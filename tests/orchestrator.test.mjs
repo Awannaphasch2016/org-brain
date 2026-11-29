@@ -28,7 +28,7 @@ function state(overrides = {}) {
 test("routeFor covers every Phase 1-3 state", () => {
   assert.deepEqual(
     PHASE_SEQUENCE.map((item) => `${item.phase}→${item.step}`),
-    ["setup→tor", "tor→project-planner", "project-planner→specification", "specification→architecture"],
+    ["setup→tor", "tor→project-planner", "project-planner→specification", "specification→architecture", "architecture→planning"],
   );
   assert.equal(routeFor(state()).agent, "tor");
   assert.equal(routeFor(state({ status: "rejected" })), null);
@@ -55,6 +55,16 @@ test("routeFor covers every Phase 1-3 state", () => {
       projectPlan: { status: "approved" },
       srs: { status: "approved" },
       architecture: { status: "approved" },
+    })).agent,
+    "planning",
+  );
+  assert.equal(
+    routeFor(state({
+      tor: { status: "approved" },
+      projectPlan: { status: "approved" },
+      srs: { status: "approved" },
+      architecture: { status: "approved" },
+      planning: { status: "approved" },
     })),
     null,
   );
@@ -105,7 +115,9 @@ test("one ISO Workflows thread walks setup, TOR, the plan, and the SRS", () => {
   const srsGate = applyGateEvent(thread, { completedStage: "srs", next: "architecture" });
   assert.equal(srsGate.advanced, true);
   assert.equal(srsGate.agent, "architecture");
-  const done = applyGateEvent(thread, { completedStage: "architecture", next: null });
+  const archGate = applyGateEvent(thread, { completedStage: "architecture", next: "planning" });
+  assert.equal(archGate.agent, "planning");
+  const done = applyGateEvent(thread, { completedStage: "planning", next: null });
   assert.equal(done.advanced, true);
   assert.equal(done.agent, null);
   assert.equal(routeFor(thread.projectState), null);

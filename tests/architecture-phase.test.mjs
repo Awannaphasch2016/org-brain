@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { openArchitectureDraft } from "../lib/architecture-draft.mjs";
+import { openIssuePlanDraft } from "../lib/planning-draft.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { phaseTaskMessage } from "../lib/phase-hop.mjs";
 
@@ -30,7 +31,7 @@ function draftClient() {
       state.pulls.push(body);
       return json({ html_url: "https://github.com/o/r/pull/101", number: 101, head: { sha: "e".repeat(40) } });
     }
-    if (method === "GET" && /\/pulls\/100$/.test(pathname)) return json({ number: 100, state: "open", merged: false, head: { ref: "arch/demo/20261129T000000Z" } });
+    if (method === "GET" && /\/pulls\/100$/.test(pathname)) return json({ number: 100, state: "open", merged: false, head: { ref: state.oldRef ?? "arch/demo/20261129T000000Z" } });
     if (method === "POST" && pathname.endsWith("/issues/100/comments")) return json({ id: 1 });
     if (method === "PATCH" && /\/pulls\/100$/.test(pathname)) {
       state.closes.push(100);
@@ -89,4 +90,48 @@ test("the hopped architecture session loads the approved SRS first", async () =>
   const tool = await read("agents/architecture/agent/tools/create_architecture_pull_request.ts");
   assert.match(tool, /openArchitectureDraft/);
   assert.doesNotMatch(tool, /approval: always\(\)/);
+});
+
+const ISSUES = `## ISS-001
+
+Title: Create tasks
+Source: C-001
+Depends: none
+Acceptance: A team member creates a task with a title.
+
+## ISS-002
+
+Title: Update task status
+Source: C-001
+Depends: ISS-001
+Acceptance: The assignee moves a task to Done.
+`;
+
+test("the feature-issue plan pull request returns a planning gate card and supersedes safely", async () => {
+  const architecture = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
+  const harness = draftClient();
+  harness.state.oldRef = "plan/demo/20261129T000000Z";
+  const opened = await openIssuePlanDraft(harness.client, {
+    projectId: "demo",
+    stamp: "20261130T000000Z",
+    baseBranch: "main",
+    architecture,
+    issues: ISSUES,
+    supersededPullNumber: 100,
+  });
+  assert.equal(opened.branch, "plan/demo/20261130T000000Z");
+  const actions = opened.card.blocks.find((block) => block.type === "actions");
+  assert.deepEqual(actions.elements.map((element) => element.action_id), ["gate:approve", "gate:reject", "gate:revise"]);
+  assert.match(JSON.stringify(opened.card), /Feature issues: 2/);
+  assert.match(JSON.stringify(opened.card), /Build order: ISS-001 → ISS-002/);
+  assert.equal(opened.superseded.status, "closed");
+});
+
+test("Phase 4b loads the hash-checked architecture and records from the gate decision", async () => {
+  const loader = await read("agents/planning/agent/tools/load_approved_architecture.ts");
+  assert.match(loader, /loadApprovedArchitecture/);
+  const record = await read("agents/planning/agent/tools/record_planning_baseline.ts");
+  assert.match(record, /recordApprovedBaseline/);
+  assert.doesNotMatch(record, /approvedBy: z\./);
+  assert.match(phaseTaskMessage({ agent: "planning", projectId: "demo" }), /Call load_approved_architecture first/);
 });

@@ -8,7 +8,7 @@ Eight Eve agents, one per ISO Workflows step. Each opens a GitHub pull request. 
 | 2 | Project Planner | Drafts the project plan from the approved TOR, with final person-days from the gate approver. | yes |
 | 3 | Specification | Turns the approved TOR and plan into an elicited, validated Software Requirements Specification. | yes |
 | 4 | Architecture | Drafts an architecture from an approved SRS baseline. | yes |
-| 4 | Planning | Turns that architecture into a feature-issue plan. | not yet |
+| 4 | Planning | Turns that architecture into a feature-issue plan. | yes |
 | 5 | Implementation | Implements feature issues and opens a pull request after the allowlisted tests pass. | not yet |
 | — | Change control | Reviews implementation feedback against the frozen TOR and the approved SRS. A contradiction is rejected and the TOR is not edited. | not planned |
 | 8 | Release | Records release verification in a pull request. It does not deploy the application. | not yet |
@@ -17,7 +17,7 @@ The workspace layout is one Eve agent per stage under `agents/`. `agents/factory
 
 ## Slack
 
-The Slack app is ISO Workflows. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS goes to the Architecture Agent (Phase 4). The phase order is `lib/phases.mjs`. A new project starts from a top-level message that mentions ISO Workflows and names no project, with the TOR pasted as text: the message goes to the TOR agent, which opens the setup pull request, and the setup gate card is posted in that thread. A gate card that a phase tool returns in a handed-over session is posted in the thread. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is ISO Workflows.
+The Slack app is ISO Workflows. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS goes to the Architecture Agent, and an approved architecture to the Planning Agent (Phase 4). The phase order is `lib/phases.mjs`. A new project starts from a top-level message that mentions ISO Workflows and names no project, with the TOR pasted as text: the message goes to the TOR agent, which opens the setup pull request, and the setup gate card is posted in that thread. A gate card that a phase tool returns in a handed-over session is posted in the thread. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is ISO Workflows.
 
 - Events and interactivity: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/slack`
 - Health: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/health`
