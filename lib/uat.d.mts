@@ -1,0 +1,15 @@
+type Run = { ok: boolean; command: string; exitCode: number; stdout: string; stderr: string };
+type Row = { item: string; result: string; evidence: string[]; note: string };
+export function acceptanceCriteria(srs: string): string[];
+export function parseUatResults(report: string): Row[];
+export function validateUat(input: { report?: string; tor?: string; srs?: string; testCases?: string; defects?: string; run?: Run }): {
+  ok: boolean; errors: string[]; results: Row[]; inScope: string[]; criteria: string[];
+  summary: { isMet: number; acMet: number; open: string[] };
+};
+export function withUatRun(report: string, run: Run): string;
+export function uatGateSummary(validation: ReturnType<typeof validateUat>, feedback?: string): string;
+export function assertUatPath(projectId: string, path: string): string;
+export function openUatPullRequest(client: any, input: {
+  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  report: string; feedback?: string; tor: string; srs: string; testCases: string; defects: string; run: Run;
+}): Promise<any>;
