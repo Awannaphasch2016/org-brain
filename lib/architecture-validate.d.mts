@@ -4,4 +4,7 @@ export function validateArchitecture(input: { architecture?: string; srs?: strin
   warnings: string[];
   report: string;
   srsSha256: string;
+  components: string[];
+  requirements: string[];
+  covered: string[];
 };

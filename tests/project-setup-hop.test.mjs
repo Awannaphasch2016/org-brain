@@ -254,3 +254,57 @@ test("without a tail position the reply is read from the start, as before", asyn
   });
   assert.equal(seen[0].startIndex, undefined);
 });
+
+test("after a phase is approved, a message in its thread starts the next phase", async () => {
+  // Live 2026-11-29: the thread was still bound to the approved SRS session,
+  // so "what is next?" went back to it instead of starting the design phase.
+  const binding = renderThreadProjectBinding({
+    projectId: "task-tracker-lite-3",
+    threadTs: "9.9",
+    agent: "specification",
+    sessionId: "sess-srs",
+    idempotencyKey: "srs-key",
+    pr: 92,
+  });
+  const started = [];
+  const outcome = await handleSpecificationInbound({
+    projectState: {
+      id: "task-tracker-lite-3",
+      status: "active",
+      tor: { status: "approved" },
+      projectPlan: { status: "approved" },
+      srs: { status: "approved" },
+      architecture: { status: "none" },
+    },
+    text: "what is next?",
+    threadMessages: [{ text: binding }],
+    continueAgent: async () => assert.fail("the approved SRS session is not continued"),
+    startAgent: async (input) => {
+      started.push(input);
+      return { agent: input.agent, sessionId: "sess-arch" };
+    },
+    readReply: async () => ({ reply: "Loading the approved SRS.", question: null, cards: [], ended: true }),
+    recordSession: async () => assert.fail("the old gate's session record is not reused"),
+  });
+  assert.equal(started.length, 1);
+  assert.equal(started[0].agent, "architecture");
+  assert.match(started[0].message, /Call load_approved_srs first/);
+  assert.equal(phaseSessionFromThread([{ text: outcome.binding }]).sessionId, "sess-arch");
+  assert.equal(phaseSessionFromThread([{ text: outcome.binding }]).pr, null);
+
+  // While the bound phase is still open, the message continues its session.
+  const continued = [];
+  await handleSpecificationInbound({
+    projectState: { id: "task-tracker-lite-3", status: "active", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
+    text: "one more change",
+    threadMessages: [{ text: binding }],
+    continueAgent: async (input) => {
+      continued.push(input);
+      return { agent: input.agent, sessionId: input.sessionId };
+    },
+    readReply: async () => ({ reply: "Revised.", question: null, cards: [], ended: true }),
+    readTail: async () => 3,
+    startAgent: async () => assert.fail("an open phase keeps its session"),
+  });
+  assert.equal(continued[0].sessionId, "sess-srs");
+});

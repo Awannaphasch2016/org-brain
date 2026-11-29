@@ -56,6 +56,7 @@ test("every Phase 1–3 agent asks through the same responder-aware ask_question
   const planner = await read("project-planner");
   assert.equal(await read("tor"), planner);
   assert.equal(await read("specification"), planner);
+  assert.equal(await read("architecture"), planner);
   assert.doesNotMatch(planner, /eve\/tools\/ask_question/);
   const torSkill = await readFile(new URL("../agents/tor/agent/skills/interview-tor/SKILL.md", import.meta.url), "utf8");
   assert.match(torSkill, /`responder`/);

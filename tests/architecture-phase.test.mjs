@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { openArchitectureDraft } from "../lib/architecture-draft.mjs";
+import { GithubClient } from "../lib/github.mjs";
+import { phaseTaskMessage } from "../lib/phase-hop.mjs";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+
+function draftClient() {
+  const state = { pulls: [], closes: [], trees: [] };
+  const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
+  const fetchImpl = async (url, init = {}) => {
+    const method = String(init.method ?? "GET").toUpperCase();
+    const { pathname } = new URL(url);
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    if (method === "GET" && pathname.includes("/git/ref/heads/main")) return json({ object: { sha: "c".repeat(40) } });
+    if (method === "GET" && pathname.includes("/git/ref/heads/")) return json({ message: "Not Found" }, 404);
+    if (method === "GET" && pathname.includes("/git/commits/")) return json({ sha: "c".repeat(40), tree: { sha: "tree-base" } });
+    if (method === "GET" && pathname.includes("/contents/")) return json({ message: "Not Found" }, 404);
+    if (method === "POST" && pathname.endsWith("/git/blobs")) return json({ sha: "blob" });
+    if (method === "POST" && pathname.endsWith("/git/trees")) {
+      state.trees.push(body);
+      return json({ sha: "tree-new" });
+    }
+    if (method === "POST" && pathname.endsWith("/git/commits")) return json({ sha: "e".repeat(40) });
+    if (method === "POST" && pathname.endsWith("/git/refs")) return json({ ref: body.ref, object: { sha: body.sha } });
+    if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return json({ object: { sha: body.sha } });
+    if (method === "POST" && pathname.endsWith("/pulls")) {
+      state.pulls.push(body);
+      return json({ html_url: "https://github.com/o/r/pull/101", number: 101, head: { sha: "e".repeat(40) } });
+    }
+    if (method === "GET" && /\/pulls\/100$/.test(pathname)) return json({ number: 100, state: "open", merged: false, head: { ref: "arch/demo/20261129T000000Z" } });
+    if (method === "POST" && pathname.endsWith("/issues/100/comments")) return json({ id: 1 });
+    if (method === "PATCH" && /\/pulls\/100$/.test(pathname)) {
+      state.closes.push(100);
+      return json({ state: "closed" });
+    }
+    return json({ message: `unhandled ${method} ${pathname}` }, 500);
+  };
+  return { state, client: new GithubClient({ fetchImpl, token: "t", owner: "o", repo: "r" }) };
+}
+
+test("the architecture pull request returns a Phase 4 gate card and supersedes safely", async () => {
+  const srs = await read("fixtures/test/p2-approved-srs/srs.md");
+  const architecture = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
+  const harness = draftClient();
+  const opened = await openArchitectureDraft(harness.client, {
+    projectId: "demo",
+    stamp: "20261130T000000Z",
+    baseBranch: "main",
+    srs,
+    architecture,
+    supersededPullNumber: 100,
+  });
+  assert.equal(opened.branch, "arch/demo/20261130T000000Z");
+  const actions = opened.card.blocks.find((block) => block.type === "actions");
+  assert.match(actions.block_id, /^gate:/);
+  assert.deepEqual(actions.elements.map((element) => element.action_id), ["gate:approve", "gate:reject", "gate:revise"]);
+  assert.match(JSON.stringify(opened.card), /Components: \d+/);
+  assert.match(JSON.stringify(opened.card), /Requirements cited by a component: \d+\/\d+/);
+  assert.equal(opened.superseded.status, "closed");
+  assert.deepEqual(harness.state.closes, [100]);
+  assert.deepEqual(harness.state.trees[0].tree.map((entry) => entry.path).sort(), [
+    "projects/demo/docs/architecture-validation.md",
+    "projects/demo/docs/architecture.md",
+  ]);
+});
+
+test("a failing architecture never opens a pull request", async () => {
+  const harness = draftClient();
+  await assert.rejects(
+    () => openArchitectureDraft(harness.client, {
+      projectId: "demo",
+      stamp: "20261130T000000Z",
+      baseBranch: "main",
+      srs: "# SRS\n",
+      architecture: "# Introduction\n",
+    }),
+    /validation fails/,
+  );
+  assert.equal(harness.state.pulls.length, 0);
+});
+
+test("the hopped architecture session loads the approved SRS first", async () => {
+  assert.match(phaseTaskMessage({ agent: "architecture", projectId: "demo", threadTs: "9.9" }), /Call load_approved_srs first/);
+  const channel = await read("agents/architecture/agent/channels/eve.ts");
+  assert.match(channel, /trustedForwarders: phaseTrustedForwarders/);
+  const tool = await read("agents/architecture/agent/tools/create_architecture_pull_request.ts");
+  assert.match(tool, /openArchitectureDraft/);
+  assert.doesNotMatch(tool, /approval: always\(\)/);
+});

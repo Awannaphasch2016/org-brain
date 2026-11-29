@@ -86,7 +86,8 @@ const RECORD = "d".repeat(40);
 test("next phase is a pure function and does not start another agent", () => {
   assert.equal(nextPhaseFor("tor"), "project-planner");
   assert.equal(nextPhaseFor("project-plan"), "specification");
-  assert.equal(nextPhaseFor("srs"), null);
+  assert.equal(nextPhaseFor("srs"), "architecture");
+  assert.equal(nextPhaseFor("architecture"), null);
 });
 
 test("an approved gate records one baseline, merges it, and writes one transition", async () => {
@@ -125,7 +126,8 @@ test("an approved gate records one baseline, merges it, and writes one transitio
     assert.equal(first.event.completedStage, stage);
     assert.equal(first.event.next, nextPhaseFor(stage));
     assert.equal(first.event.baselineMergeCommit, MERGE);
-    if (stage === "srs") assert.equal(first.notices.at(-1).text, "iteration complete");
+    // Only the last phase in lib/phases.mjs ends the iteration.
+    assert.equal(first.notices.some((notice) => notice.text === "iteration complete"), false);
     assert.equal(first.notices.some((notice) => notice.blocks?.length), false);
     const cold = chainClient({ comments: harness.comments[12].map((comment) => ({ ...comment })) });
     const second = await runApprovedGateChain({
@@ -587,7 +589,8 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     assert.equal((await readFile(new URL(`../${path}`, import.meta.url), "utf8")).includes("approval: always()"), false, path);
   }
   assert.deepEqual(keep, []);
-  for (const agent of ["tor", "project-planner", "specification"]) {
+  // Phase 4 joined the thread: its gate card is the approval, as in Phases 1–3.
+  for (const agent of ["tor", "project-planner", "specification", "architecture"]) {
     const text = await readFile(new URL(`../agents/${agent}/agent/agent.ts`, import.meta.url), "utf8");
     assert.equal(text.includes("user-approval"), false, agent);
     const tools = await readdir(new URL(`../agents/${agent}/agent/tools/`, import.meta.url));
@@ -596,7 +599,7 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
       assert.equal(text.includes("approval: always()"), false, tool);
     }
   }
-  const later = ["architecture", "planning", "implementation", "change-control", "release"];
+  const later = ["planning", "implementation", "change-control", "release"];
   const prompted = [];
   for (const agent of later) {
     const tools = await readdir(new URL(`../agents/${agent}/agent/tools/`, import.meta.url));
@@ -606,8 +609,6 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     }
   }
   assert.deepEqual(prompted.sort(), [
-    "architecture/create_architecture_pull_request.ts",
-    "architecture/record_architecture_baseline.ts",
     "change-control/create_change_pull_request.ts",
     "change-control/record_change_baseline.ts",
     "implementation/create_implementation_pull_request.ts",
