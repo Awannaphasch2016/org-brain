@@ -83,6 +83,16 @@ implementation:
     approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
     sha256: 0b8d5793941ec62ff54530c161f55e3bad5f741ef2585aaafacdffac59ade71b
     sourcePlanningCommit: ae7fd2a57857b51bb560ab75b9f8e6ae52551439
+testing:
+  path: docs/test-report.md
+  status: approved
+  pullRequest: 133
+  baseline:
+    mergeCommit: af906de70f03302412faf03da3a32ad88734f270
+    approvedAt: "2026-11-29T17:36:44.401Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: a387951812ebb7c06a016bd4c3d8c844f275ddd472d25441072422d1f6a6e052
+    sourceImplementationCommit: fd0051fba256f1928ee59256d8f643f2a926348e
 release:
   path: docs/release-verification.md
   status: none
