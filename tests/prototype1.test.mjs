@@ -228,6 +228,7 @@ test("an SRS revision closes the old pull request and opens a new stamp", async 
   const opened = await createSrsPullRequest(client, { ...srsInput("20261116T030000Z"), supersededPullNumber: 4 });
   assert.equal(opened.branch, "spec/task-tracker-lite/srs/20261116T030000Z");
   assert.deepEqual(harness.state.closes, [4]);
+  assert.equal(opened.superseded.status, "closed");
 });
 
 test("an existing file is updated and a missing file is created in one commit", async () => {
@@ -480,6 +481,10 @@ function githubHarness({ baseBranch = "main", baseSha = "abc123", files = {}, br
       state.branches[name] = body.sha;
       return http({ ref: `refs/heads/${name}`, object: { sha: body.sha } });
     }
+    if (method === "GET" && /\/pulls\/\d+$/.test(parsed.pathname)) {
+      return http({ number: Number(parsed.pathname.split("/").pop()), state: "open", merged: false, head: { ref: "spec/task-tracker-lite/srs/20261115T000000Z" } });
+    }
+    if (method === "POST" && /\/issues\/\d+\/comments$/.test(parsed.pathname)) return http({ id: 1 });
     if (method === "PATCH" && /\/pulls\/\d+$/.test(parsed.pathname)) {
       state.closes.push(Number(parsed.pathname.match(/\/pulls\/(\d+)$/)[1]));
       return http({ state: "closed", number: state.closes.at(-1) });

@@ -18,7 +18,7 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a project-plan/<id>/<stamp> pull request after validation passes. Commits the plan files only. Never merges.",
+    "Open a project-plan/<id>/<stamp> pull request after validation passes. Commits the plan files only. A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. If it is `failed` or `refused`, tell the user which pull request to close. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),

@@ -23,7 +23,7 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/tor-analysis.md or the TOR. Never merges.",
+    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/tor-analysis.md or the TOR. A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. If it is `failed` or `refused`, tell the user which pull request to close. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
