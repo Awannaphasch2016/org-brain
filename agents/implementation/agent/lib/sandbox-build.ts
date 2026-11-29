@@ -1,0 +1,50 @@
+// Shared by the Phase 5 tools: read the approved plan from the sandbox, run
+// the project's tests there, and collect the files a commit may contain.
+import { assertTestCommand } from "../../../../lib/implementation.mjs";
+
+type Sandbox = {
+  readTextFile: (input: { path: string }) => PromiseLike<string | null>;
+  run: (input: { command: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
+};
+
+export async function readOptional(sandbox: Sandbox, path: string) {
+  try {
+    return (await sandbox.readTextFile({ path })) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function projectTestCommand(projectId: string) {
+  return assertTestCommand(`node --test projects/${projectId}/tests`);
+}
+
+export async function runProjectTests(sandbox: Sandbox, projectId: string) {
+  const command = projectTestCommand(projectId);
+  const result = await sandbox.run({ command });
+  return { ok: result.exitCode === 0, command, exitCode: result.exitCode, stdout: result.stdout.slice(-4000), stderr: result.stderr.slice(-4000) };
+}
+
+// Files under src/ and tests/, plus the implementation report: the only paths
+// a build commit may hold (lib/implementation.mjs checks them again).
+export async function buildFiles(sandbox: Sandbox, projectId: string) {
+  const root = `projects/${projectId}`;
+  const listed = await sandbox.run({
+    command: `find ${root}/src ${root}/tests -type f -size -200k 2>/dev/null | sort | head -n 300; true`,
+  });
+  const paths = listed.stdout.split("\n").map((line) => line.trim()).filter(Boolean);
+  const files = [];
+  for (const path of paths) files.push({ path, content: await readOptional(sandbox, path) });
+  const report = await readOptional(sandbox, `${root}/docs/implementation-report.md`);
+  if (report) files.push({ path: `${root}/docs/implementation-report.md`, content: report });
+  return files;
+}
+
+export async function readPlan(sandbox: Sandbox, projectId: string) {
+  const root = `projects/${projectId}/docs`;
+  return {
+    issues: await readOptional(sandbox, `${root}/feature-issues.md`),
+    architecture: await readOptional(sandbox, `${root}/architecture.md`),
+    srs: await readOptional(sandbox, `${root}/srs.md`),
+  };
+}

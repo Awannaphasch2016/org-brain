@@ -1,0 +1,55 @@
+import { defineTool } from "eve/tools";
+import { z } from "zod";
+import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { buildBranchPrefix, ensureBuildIssues, parsePlan } from "../../../../lib/build.mjs";
+import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
+import { factoryConfig } from "../../../../generated/config.js";
+import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { projectTestCommand } from "../lib/sandbox-build.js";
+
+export default defineTool({
+  description:
+    "Authorize the Slack user and load the project with its approved feature-issue plan, checked against the recorded hash. " +
+    "Creates one GitHub issue per feature issue once (a repeat call reuses them) and returns the build order, a build branch name, and the test command.",
+  inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
+  async execute({ projectId }, ctx) {
+    const client = await githubClientFromContext(ctx);
+    const loaded = await loadApprovedDocument(client, {
+      projectId,
+      block: "planning",
+      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      allowedUserIds: factoryConfig.allowedUserIds,
+    });
+    if (loaded.denied || loaded.stop) return { denied: Boolean(loaded.denied), stop: true, reason: loaded.reason };
+    const sandbox = await ctx.getSandbox();
+    const conflict = await writeLoadedFiles(sandbox, loaded.files ?? {});
+    const docs = `projects/${projectId}/docs`;
+    const plan = parsePlan(
+      loaded.files?.[`${docs}/feature-issues.md`] ?? loaded.documentText ?? "",
+      loaded.files?.[`${docs}/architecture.md`] ?? "",
+      loaded.files?.[`${docs}/srs.md`] ?? "",
+    );
+    if (!plan.ok) return { stop: true, reason: `the approved plan does not validate: ${plan.errors.join("; ")}` };
+    const issues = await ensureBuildIssues(client, {
+      projectId,
+      issues: plan.issues,
+      planPullRequest: loaded.project?.planning?.pullRequest ?? null,
+    });
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    return {
+      stop: false,
+      conflict,
+      order: plan.order,
+      issues: plan.issues.map((issue) => ({
+        id: issue.id,
+        title: issue.title,
+        depends: issue.depends,
+        requirements: issue.requirements,
+        acceptance: issue.acceptance,
+        githubIssue: issues.find((item) => item.id === issue.id)?.number ?? null,
+      })),
+      branch: `${buildBranchPrefix(projectId)}${stamp}`,
+      testCommand: projectTestCommand(projectId),
+    };
+  },
+});

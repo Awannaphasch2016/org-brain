@@ -1,0 +1,11 @@
+type Plan = { ok: boolean; errors: string[]; order: string[]; issues: { id: string; title: string | null; source: string | null; requirements: string | null; depends: string[]; acceptance: string | null }[] };
+export function buildBranchPrefix(projectId: string): string;
+export function assertBuildBranch(projectId: string, branch: string): string;
+export function issueMarker(projectId: string, issueId: string): string;
+export function ensureBuildIssues(client: any, input: { projectId: string; issues: Plan["issues"]; planPullRequest?: number | null }): Promise<{ id: string; number: number; url: string; created: boolean }[]>;
+export function builtIssueIds(messages: readonly string[]): string[];
+export function assessIssueCommit(input: { plan: Plan; built: readonly string[]; issueId: string }): { ok: true; issue: Plan["issues"][number] } | { ok: false; reason: string };
+export function commitBuiltIssue(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; issueId: string; testsOk: boolean; files: { path: string; content: string }[] }): Promise<{ sha: string; branch: string; issueId: string; built: string[] }>;
+export function buildGateSummary(input: { plan: Plan; built: readonly string[]; tests: { ok: boolean; command: string } }): string;
+export function openBuildPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; tests: { ok: boolean; command: string }; title?: string; supersededPullNumber?: number; issueLinks?: readonly { id: string; number: number }[] }): Promise<any>;
+export function parsePlan(issuesMarkdown: string, architecture: string, srs: string): Plan;
