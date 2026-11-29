@@ -132,6 +132,12 @@ function sha1(text) {
   return createHash("sha1").update(text).digest("hex");
 }
 
+const WEB_FLOW = { login: "web-flow", id: 19864447 };
+
+function committerOf(login) {
+  return login === WEB_FLOW.login ? { ...WEB_FLOW } : { login, id: 1 };
+}
+
 function approvalGithub(identity) {
   const resolved = identity ?? { kind: "github-app", botLogin: "iso-workflows[bot]", label: "github-app (iso-workflows[bot])" };
   const state = {
@@ -163,7 +169,8 @@ function approvalGithub(identity) {
           sha: sha1(`${history.length}:${text}`),
           text,
           author: { login, id: 1 },
-          committer: { login, id: 1 },
+          // GitHub commits a contents API write as web-flow and signs it.
+          committer: committerOf(WEB_FLOW.login),
           commit: { verification: { verified: true, reason: "valid" } },
         });
         state.history.set(key, history);
@@ -193,18 +200,18 @@ function approvalGithub(identity) {
       if (state.history.has(key)) {
         let commits = state.history.get(key).slice(0, limit).map((commit) => ({ ...commit, author: { ...commit.author }, committer: { ...commit.committer }, commit: { verification: { ...commit.commit.verification } } }));
         if (commits.length > 0 && state.authors.has(key)) commits[0].author.login = state.authors.get(key);
-        if (commits.length > 0 && state.committers?.has(key)) commits[0].committer.login = state.committers.get(key);
+        if (commits.length > 0 && state.committers?.has(key)) commits[0].committer = committerOf(state.committers.get(key));
         if (commits.length > 0 && state.unverified?.has(key)) commits[0].commit.verification = { verified: false, reason: "unsigned" };
         return http(commits);
       }
       const login = state.files.has(key) ? state.authors.get(key) : undefined;
       if (!login) return http([]);
-      const committer = state.committers?.get(key) ?? login;
+      const committer = state.committers?.get(key) ?? WEB_FLOW.login;
       const verified = state.unverified?.has(key) ? false : true;
       return http([{
         sha: "c".repeat(40),
         author: { login, id: 1 },
-        committer: { login: committer, id: 1 },
+        committer: committerOf(committer),
         commit: { verification: { verified, reason: verified ? "valid" : "unsigned" } },
       }].slice(0, limit));
     }
@@ -1167,14 +1174,38 @@ test("a planted record is held and not overwritten", async () => {
   assert.equal(pending.reason, "RECORD_PROVENANCE_FAIL");
   assert.equal(recordPuts(foreignPending.github.client).length, 0);
 
+  // A real App write is authored by the bot and committed by web-flow: the second
+  // click sees it as the App's own record. A web-flow commit authored by anyone
+  // else (a web UI or personal-token edit) is not App provenance.
   const relayed = seedReady();
-  relayed.github.state.committers = new Map([[`${RECORDS_BRANCH}:approvals/records/iso-req-1/merge.json`, "web-flow"]]);
+  const relayedPath = `${RECORDS_BRANCH}:approvals/records/iso-req-1/merge.json`;
+  relayed.github.state.committers = new Map([[relayedPath, "web-flow"]]);
   const first = await handleApprovalClick(click(relayed, approveButton(relayed.request)));
   assert.equal(first.recorded, true);
-  relayed.github.state.authors.set(`${RECORDS_BRANCH}:approvals/records/iso-req-1/merge.json`, "iso-workflows[bot]");
+  const again = await handleApprovalClick(click(relayed, approveButton(relayed.request), { channelId: THREAD, messageTs: THREAD_CARD_TS, threadTs: THREAD_PARENT }));
+  assert.equal(again.reason, "already decided");
+  relayed.github.state.authors.set(relayedPath, "anak");
   const second = await handleApprovalClick(click(relayed, approveButton(relayed.request), { channelId: THREAD, messageTs: THREAD_CARD_TS, threadTs: THREAD_PARENT }));
   assert.equal(second.reason, "RECORD_MISMATCH");
   assert.equal(second.recorded, false);
+});
+
+test("a click is recorded when GitHub hides bypass_actors from the App", async () => {
+  // The live App view without Administration: no bypass list, only the App's own mode.
+  const appView = (mode) => (template, index) => {
+    const { bypass_actors: _hidden, ...rest } = template;
+    return { ...rest, id: index + 1, current_user_can_bypass: index === 0 ? mode : "never" };
+  };
+  const live = seedReady();
+  live.github.state.rulesets = filledRulesetTemplates(1).map(appView("always"));
+  const recorded = await handleApprovalClick(click(live, approveButton(live.request)));
+  assert.equal(recorded.recorded, true);
+
+  const wrong = seedReady();
+  wrong.github.state.rulesets = filledRulesetTemplates(1).map(appView("never"));
+  const refused = await handleApprovalClick(click(wrong, approveButton(wrong.request)));
+  assert.equal(refused.reason, "RULESET_MISMATCH");
+  assert.equal(recordPuts(wrong.github.client).length, 0);
 });
 
 test("a thread parent returned first does not hide the card", async () => {
@@ -1624,6 +1655,20 @@ test("compare accepts an ancestor of main and a second commit is not app provena
     commit: { verification: { verified: true } },
   };
   assert.equal(appCommitListOk([commit, commit], "iso-workflows[bot]", 1), false);
+  // The shape GitHub returns for a contents API write by an App (seen live on
+  // iso-approval-records, commit 05b0ed44): author is the [bot] user, committer is web-flow.
+  const live = {
+    author: { login: "iso-workflows[bot]", id: 1 },
+    committer: { login: "web-flow", id: 19864447 },
+    commit: { verification: { verified: true } },
+  };
+  assert.equal(appCommitListOk([live], "iso-workflows[bot]", 1), true);
+  assert.equal(appCommitListOk([commit], "iso-workflows[bot]", 1), true);
+  assert.equal(appCommitListOk([{ ...live, commit: { verification: { verified: false } } }], "iso-workflows[bot]", 1), false);
+  assert.equal(appCommitListOk([{ ...live, committer: { login: "web-flow", id: 2 } }], "iso-workflows[bot]", 1), false);
+  assert.equal(appCommitListOk([{ ...live, committer: { login: "anak", id: 9 } }], "iso-workflows[bot]", 1), false);
+  assert.equal(appCommitListOk([{ ...live, author: { login: "anak", id: 9 } }], "iso-workflows[bot]", 1), false);
+  assert.equal(appCommitListOk([{ ...live, author: { login: "iso-workflows[bot]", id: 2 } }], "iso-workflows[bot]", 1), false);
   const filled = filledRulesetTemplates(1);
   for (const template of RULESET_TEMPLATES) {
     const next = filled.find((item) => item.name === template.name);
