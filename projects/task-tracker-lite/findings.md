@@ -143,10 +143,10 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 
 - Found in: testing (Phase 6), 2026-11-30
 - Kind: platform bug
-- What happened: the test tool and the project's CI ran "node --test projects/task-tracker-lite/tests". This project's test loader only picks up files directly in tests/, so the report and the card counted the build's 52 tests and none of the 25 system tests. The validator checked that each test case names a system test file, not that it ran.
-- Should have been caught in: testing
-- Disposition: planned. The test tool and the project's check also run tests/system/, and the pull request is refused unless the report counts them.
-- Status: open
+- What happened: the test tool and the project's CI ran "node --test projects/task-tracker-lite/tests". In Node 24 a folder argument is not searched: Node loads tests/index.js as one module, and this project's loader only imported the build's tests. The report and the card counted the build's 52 tests and none of the 25 system tests. The validator checked that each test case names a system test file, not that it ran.
+- Should have been caught in: build (the test command was set there in Batch J)
+- Disposition: fixed (#136). Tests run as plain "node --test" from inside the project folder (79 tests instead of 52); each system test file also runs on its own and must pass; the project's check runs tests/system/ whenever it exists.
+- Status: closed
 
 ### F-017 The 2-minute schedule did not deliver the Tester Agent's result
 
