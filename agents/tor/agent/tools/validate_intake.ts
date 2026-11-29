@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readGuidelineText } from "../../../../lib/knowledge-text.mjs";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { validateIntake } from "../../../../lib/intake-validate.mjs";
@@ -24,15 +24,14 @@ export default defineTool({
   async execute({ projectId }, ctx) {
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
-    const structureMarkdown = await readFile(
-      new URL("../../../../knowledge/guidelines/tor-structure.md", import.meta.url),
-      "utf8",
-    );
+    const structureMarkdown = await readGuidelineText("tor-structure.md", sandbox);
+    const contractMarkdown = await readGuidelineText("tor-contract-fields.md", sandbox);
     const result = validateIntake({
       tor: await readOptional(sandbox, `${root}/docs/tor.md`),
       analysis: await readOptional(sandbox, `${root}/docs/tor-analysis.md`),
       elicitationLog: await readOptional(sandbox, `${root}/docs/tor-elicitation-log.md`),
       structureMarkdown,
+      contractMarkdown,
     });
     const reportPath = `${root}/docs/tor-intake-report.md`;
     const decision = assessWrite(reportPath, { allowedDocs: ["tor-intake-report.md"] });
