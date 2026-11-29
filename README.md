@@ -39,6 +39,10 @@ Gate buttons are Approve, Reject, and Request revision. Plain code renders only 
 
 A project's documents (`project.yaml`, `intake/`, `docs/`) are ISO Workflows output; its `src/`, `tests/`, `ci.json`, and `package.json` belong to the project. The gate waits for `check`, and for `project` as well on a build or test pull request. The platform's Vercel preview is not built for a change to `projects/` only, and it never decides a project's gate.
 
+## Workflow findings
+
+Each project keeps what its run taught about ISO Workflows itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned, and the next iteration of the workflow is built from it.
+
 ## Environment
 
 Secrets stay in the host environment. None are required to install, typecheck, verify knowledge, or run `pnpm build` (that command skips sandbox snapshot preparation). A deployable snapshot is `pnpm build:release`, which Vercel runs with its own credentials.
