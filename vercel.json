@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm prepare:knowledge && eve build"
+  "buildCommand": "pnpm prepare:knowledge && eve build",
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
 }

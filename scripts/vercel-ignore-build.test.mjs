@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+const script = new URL("./vercel-ignore-build.sh", import.meta.url).pathname;
+
+function git(cwd, ...args) {
+  const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+}
+
+function repoWith(changed) {
+  const cwd = mkdtempSync(join(tmpdir(), "ignore-build-"));
+  git(cwd, "init", "-q");
+  git(cwd, "config", "user.email", "test@example.com");
+  git(cwd, "config", "user.name", "test");
+  mkdirSync(join(cwd, "projects/demo/src"), { recursive: true });
+  mkdirSync(join(cwd, "lib"), { recursive: true });
+  writeFileSync(join(cwd, "lib/app.mjs"), "export const a = 1;\n");
+  writeFileSync(join(cwd, "projects/demo/src/index.mjs"), "export const b = 1;\n");
+  git(cwd, "add", ".");
+  git(cwd, "commit", "-q", "-m", "base");
+  for (const path of changed) writeFileSync(join(cwd, path), "// changed\n");
+  if (changed.length) {
+    git(cwd, "add", ".");
+    git(cwd, "commit", "-q", "-m", "change");
+  }
+  return cwd;
+}
+
+function run(cwd, env) {
+  return spawnSync("bash", [script], { cwd, env: { PATH: process.env.PATH, ...env }, encoding: "utf8" }).status;
+}
+
+test("production skips a merge that changed only projects/", () => {
+  assert.equal(run(repoWith(["projects/demo/src/index.mjs"]), { VERCEL_ENV: "production" }), 0);
+});
+
+test("production builds when anything outside projects/ changed", () => {
+  assert.equal(run(repoWith(["projects/demo/src/index.mjs", "lib/app.mjs"]), { VERCEL_ENV: "production" }), 1);
+});
+
+test("previews always build, and so does a commit with no parent or no VERCEL_ENV", () => {
+  const projectsOnly = repoWith(["projects/demo/src/index.mjs"]);
+  assert.equal(run(projectsOnly, { VERCEL_ENV: "preview" }), 1);
+  assert.equal(run(projectsOnly, {}), 1);
+  assert.equal(run(repoWith([]), { VERCEL_ENV: "production" }), 1, "the first commit has no parent");
+});
