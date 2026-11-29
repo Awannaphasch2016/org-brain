@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker Lite</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Task Tracker Lite</h1>
+    <span id="who" class="who"></span>
+    <form id="signout" method="post" action="/auth/logout">
+      <button type="submit">Sign out</button>
+    </form>
+  </header>
+  <main>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <section>
+      <h2>New task</h2>
+      <form id="create-task">
+        <label>Title <input type="text" name="title" required maxlength="200"></label>
+        <label>Description <textarea name="description" maxlength="5000"></textarea></label>
+        <label>Assignee (optional) <select id="create-assignee" name="assignee_id"><option value="">Unassigned</option></select></label>
+        <button type="submit">Create task</button>
+      </form>
+    </section>
+    <section>
+      <h2>My tasks</h2>
+      <div id="tasks"></div>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

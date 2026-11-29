@@ -1,0 +1,16 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #f6f6f8; }
+header { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.5rem; background: #fff; border-bottom: 1px solid #ddd; }
+header h1 { font-size: 1.25rem; margin: 0; flex: 1; }
+main { max-width: 52rem; margin: 1.5rem auto; padding: 0 1rem; }
+.message:empty { display: none; }
+.message { padding: 0.5rem 0.75rem; background: #fff4e5; border: 1px solid #f0c27b; border-radius: 4px; }
+.task-list { list-style: none; padding: 0; }
+.task { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.task-title { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.task-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.75rem; margin: 0.5rem 0; }
+.task-meta dt { color: #666; }
+.task-meta dd { margin: 0; }
+form.inline { display: inline-flex; gap: 0.4rem; align-items: center; margin-right: 1rem; }
+label { display: block; margin: 0.4rem 0; }
+input[type=text], textarea, select { font: inherit; padding: 0.3rem; }
+textarea { width: 100%; min-height: 4rem; }
