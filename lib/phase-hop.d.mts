@@ -62,6 +62,9 @@ export function readPhaseFollowUp(input: {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
+  budgetMs?: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<unknown>;
 }): Promise<{
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
@@ -77,6 +80,7 @@ export function readPhaseTailIndex(input: {
   auth?: Record<string, string>;
 }): Promise<number | null>;
 
+export function phaseReadBudgetMs(env?: Record<string, string | undefined>): number;
 export function readPhaseReply(input: {
   agent: string;
   sessionId: string;
@@ -84,6 +88,9 @@ export function readPhaseReply(input: {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
+  budgetMs?: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<unknown>;
 }): Promise<{
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
