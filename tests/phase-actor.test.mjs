@@ -169,8 +169,9 @@ test("a phase answer click delivers the next turn after the Slack ack", async ()
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = slack.slice(slack.indexOf("onInteraction"));
   const allowAt = handler.indexOf("allowUser(action.user.id)");
-  const deliverAt = handler.indexOf("return deliverAnsweredPhase(");
-  assert.equal(allowAt > 0 && deliverAt > allowAt, true);
+  const workAt = handler.indexOf("return runPhaseWork(");
+  const deliverAt = handler.indexOf("work: () => deliverAnsweredPhase(");
+  assert.equal(allowAt > 0 && workAt > allowAt && deliverAt > workAt, true);
   const interactions = await readFile(new URL("../node_modules/eve/dist/src/public/channels/slack/interactions.js", import.meta.url), "utf8");
   const scheduledAt = interactions.indexOf("t.waitUntil(dispatchCustomInteractions");
   const ackAt = interactions.indexOf("return r", scheduledAt);

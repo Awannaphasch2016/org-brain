@@ -6,6 +6,7 @@ import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
 import { deliverAnsweredPhase, deliverPhaseOutput, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
+import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -40,24 +41,32 @@ export default slackChannel({
     if (answer) {
       if (!allowUser(action.user.id) || !allowChannel(ctx.slack.channelId)) return;
       // Eve schedules onInteraction with waitUntil and returns Slack's ack first.
-      return deliverAnsweredPhase({
-        answer,
+      const post = async (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => {
+        const body: Record<string, unknown> = {
+          channel: ctx.slack.channelId,
+          thread_ts: payload.threadTs ?? ctx.slack.threadTs,
+          text: payload.text,
+        };
+        if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
+        await ctx.slack.request("chat.postMessage", body);
+      };
+      return runPhaseWork({
+        slack: ctx.slack,
+        channelId: ctx.slack.channelId,
         threadTs: ctx.slack.threadTs,
-        actor: {
-          userId: action.user.id,
-          teamId: ctx.slack.teamId,
-          channelId: ctx.slack.channelId,
+        ref: workRef("a", answer.interactionId),
+        post,
+        work: () => deliverAnsweredPhase({
+          answer,
           threadTs: ctx.slack.threadTs,
-        },
-        post: async (payload) => {
-          const body: Record<string, unknown> = {
-            channel: ctx.slack.channelId,
-            thread_ts: payload.threadTs ?? ctx.slack.threadTs,
-            text: payload.text,
-          };
-          if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-          await ctx.slack.request("chat.postMessage", body);
-        },
+          actor: {
+            userId: action.user.id,
+            teamId: ctx.slack.teamId,
+            channelId: ctx.slack.channelId,
+            threadTs: ctx.slack.threadTs,
+          },
+          post,
+        }),
       }).then(() => undefined);
     }
     return gate.onInteraction(action, ctx);
@@ -98,8 +107,22 @@ export default slackChannel({
       await ctx.slack.request("chat.postMessage", body);
     };
     const isTopLevel = !message.threadTs || message.threadTs === message.ts;
+    // An agent turn can take minutes. Eve already runs onMessage after Slack's
+    // webhook is answered, but dedupes retries only per instance, so the hop
+    // posts a notice with a ref first and runs once per Slack message.
+    const inBackground = async (work: () => Promise<unknown>) => {
+      await runPhaseWork({
+        slack: ctx.slack,
+        channelId: ctx.slack.channelId,
+        threadTs,
+        ref: workRef("m", message.ts),
+        post: postInThread,
+        work,
+      });
+      return null;
+    };
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
-      try {
+      return inBackground(async () => {
         const setup = await startProjectSetup({
           text: message.text,
           actor,
@@ -114,16 +137,13 @@ export default slackChannel({
           reply: setup.reply,
           question: setup.question,
           cards: setup.cards,
+          ended: setup.ended,
           agent: setup.invoked?.agent,
           sessionId: setup.invoked?.sessionId,
           threadTs,
           post: postInThread,
         });
-      } catch (error) {
-        console.error(`[specification-slack] project setup hop ${error instanceof Error ? error.message : "failed"}`);
-        await postInThread({ text: "ISO Workflows could not start the project setup. Try again in a minute." }).catch(() => undefined);
-      }
-      return null;
+      });
     }
     if (projectId) {
       try {
@@ -134,29 +154,31 @@ export default slackChannel({
         if (projectState || bound?.sessionId) {
           const routed = dispatchSpecificationInbound({ projectState, text: message.text });
           if ((routed.agent && routed.agent !== "specification") || bound?.sessionId || (bound?.agent && bound.agent !== "specification")) {
-            const outcome = await handleSpecificationInbound({
-              projectState,
-              text: message.text,
-              threadMessages,
-              actor,
-              startAgent: startPhaseAgent,
-              continueAgent: continuePhaseSession,
-              readReply: readPhaseReply,
-              recordSession: async (record: { pr?: number }) => rememberPhaseSession(await createGateGithubClient(), Number(record.pr), record),
-            });
-            if (outcome.resumed || outcome.agent !== "specification") {
+            // Every case that reaches here continues or starts a phase session
+            // and posts its output, so the whole hop can run in the background.
+            return inBackground(async () => {
+              const outcome = await handleSpecificationInbound({
+                projectState,
+                text: message.text,
+                threadMessages,
+                actor,
+                startAgent: startPhaseAgent,
+                continueAgent: continuePhaseSession,
+                readReply: readPhaseReply,
+                recordSession: async (record: { pr?: number }) => rememberPhaseSession(await createGateGithubClient(), Number(record.pr), record),
+              });
               await deliverPhaseOutput({
                 binding: outcome.binding,
                 reply: outcome.reply,
                 question: outcome.question,
                 cards: outcome.cards,
+                ended: outcome.ended,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,
                 threadTs,
                 post: postInThread,
               });
-              return null;
-            }
+            });
           }
         }
       } catch (error) {
