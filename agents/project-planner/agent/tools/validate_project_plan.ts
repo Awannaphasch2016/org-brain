@@ -35,8 +35,10 @@ export default defineTool({
       branch: `project-plan/${projectId}/draft`,
     });
     if (!decision.allowed) throw new Error(decision.reason);
-    const content = result.ok ? "pass\n" : result.errors.map((error) => `- ${error}`).join("\n");
+    const content = result.ok
+      ? "pass\n"
+      : [...result.errors.map((error) => `- ${error}`), ...result.details.map((detail) => `  - ${detail}`)].join("\n");
     await sandbox.writeTextFile({ path: reportPath, content });
-    return { ok: result.ok, errors: result.errors, reportPath };
+    return { ok: result.ok, errors: result.errors, details: result.details, reportPath };
   },
 });

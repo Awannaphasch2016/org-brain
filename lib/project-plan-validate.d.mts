@@ -11,4 +11,4 @@ export function validateProjectPlan(input?: {
   tor?: string;
   elicitationLog?: string;
   approverIds?: readonly string[];
-}): { ok: boolean; errors: string[] };
+}): { ok: boolean; errors: string[]; details: string[] };

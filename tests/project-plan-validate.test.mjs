@@ -195,3 +195,23 @@ test('"to be agreed" day rate passes', () => {
   assert.equal(result.errors.some((error) => /day rate|estimator|PEL/i.test(error)), false);
   assert.equal(result.ok, true);
 });
+
+test("an approved figure matches with a bare Slack user id and an equivalent figure", () => {
+  // Live 2026-11-29: ask_question returns the bare id U0CFRUV378D, and the
+  // planner logged it that way. Every approved figure was rejected.
+  const bare = PEL.replace(/slack:[A-Za-z0-9]+:U0CFRUV378D/g, "U0CFRUV378D");
+  assert.notEqual(bare, PEL);
+  assert.deepEqual(errorsOf({}, bare).filter((error) => /final figure|non-approver/.test(error)), []);
+  const units = bare.replace(/value: 3$/m, "value: 3 person-days");
+  assert.deepEqual(errorsOf({}, units).filter((error) => /final figure|non-approver/.test(error)), []);
+  const other = bare.replace(/value: 3$/m, "value: 4");
+  assert.ok(errorsOf({}, other).includes("final figure without matching PEL answer"));
+  const stranger = PEL.replace(/U0CFRUV378D/g, "UOTHER1234");
+  assert.ok(errorsOf({}, stranger).some((error) => /final figure|non-approver/.test(error)));
+});
+
+test("an unmatched final figure explains what the log has", () => {
+  const result = validateProjectPlan({ plan: plan(), tor: TOR, elicitationLog: PEL.replace(/value: 3$/m, "value: 4") });
+  assert.ok(result.details.some((detail) => /^I-001: final cell "3" needs a PEL entry with field s5\.work\.I-001\.final/.test(detail)), result.details.join("\n"));
+  assert.ok(result.details.some((detail) => /value "4"/.test(detail)));
+});
