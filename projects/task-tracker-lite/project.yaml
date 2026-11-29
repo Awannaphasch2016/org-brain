@@ -115,6 +115,16 @@ release:
     approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
     sha256: fbb257f7ad5297a5dba703e93b8936d01cdee419e54cb1a70baeab8f39fdc6a6
     sourceUatCommit: 72615f8c503e0127034291c6d05ce7351dd5f4c2
+closure:
+  path: docs/closure-report.md
+  status: approved
+  pullRequest: 146
+  baseline:
+    mergeCommit: 871a3a091eccf85bd74131d4f9a48ed1cfc63c74
+    approvedAt: "2026-11-29T19:34:29.663Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: b257b7a7312f8bf6e9c6e2a1325264d65a2df274eff49fcff03970b39999f828
+    sourceReleaseCommit: 144560f8d4f22b4e7f6ed3f4fdf33f49f5ed68d5
 authorization:
   allowedSlackUserIds:
     - U0CFRUV378D
