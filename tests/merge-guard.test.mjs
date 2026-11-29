@@ -209,3 +209,15 @@ test("only the required checks decide: the platform check, plus the project's ow
   });
   await assert.rejects(() => merge(buildFailed), /required CI failed/);
 });
+
+test("only the newest run of a check counts, so a re-run can replace a failure", async () => {
+  // Live 2026-11-29 (#129): after a reopen re-ran CI, GitHub listed both the
+  // old failed check and the new one on the same commit.
+  const { ciState } = await import("../lib/gate-decision.mjs");
+  const old = { id: 1, name: "check", status: "completed", conclusion: "failure", startedAt: "2026-11-29T15:54:43Z" };
+  const rerun = { id: 2, name: "check", status: "completed", conclusion: "success", startedAt: "2026-11-29T17:03:19Z" };
+  assert.equal(ciState({ checkRuns: [old, rerun], requiredChecks: ["check"] }), "success");
+  assert.equal(ciState({ checkRuns: [rerun, old], requiredChecks: ["check"] }), "success");
+  assert.equal(ciState({ checkRuns: [old, { ...rerun, status: "in_progress", conclusion: null }], requiredChecks: ["check"] }), "pending");
+  assert.equal(ciState({ checkRuns: [{ ...rerun, conclusion: "success", startedAt: "2026-11-29T15:00:00Z" }, old], requiredChecks: ["check"] }), "failure", "an older success does not hide a newer failure");
+});
