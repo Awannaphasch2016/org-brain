@@ -1,0 +1,17 @@
+{
+  "requestId": "isobp-20261125-01-reconfirm-2",
+  "key": "bootstrap",
+  "actionHash": "d1266cf1ab549161b329dad9be9219e8b27b98f2bbfeb421f93722054c4de08f",
+  "decision": "approve",
+  "decidedBy": "U0CFRUV378D",
+  "clickedCardTs": "1795932374.522099",
+  "decidedAt": "2026-11-29T13:26:21.216+07:00",
+  "cardAttestation": {
+    "channel": "C0CG6SG8PNW",
+    "ts": "1795932374.522099",
+    "user": "U0CG2QNQRLM",
+    "bot_id": "B0CFSN7F5JT",
+    "app_id": "A0CGBQ2HGN8",
+    "blocksSha256": "1fbd6fbf3faeb686405a0efac9206e5ac50e9745719f8077d20476e8616c1138"
+  }
+}
