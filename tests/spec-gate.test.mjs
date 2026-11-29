@@ -316,3 +316,23 @@ authorization:
     - U0CFRUV378D
 `;
 }
+
+test("an approved plan stamped agreed by its recording still loads from its merge commit", async () => {
+  // Live 2026-11-29, task-tracker-lite-3: recording PR #90 stamped the plan
+  // "Status: agreed" and recorded that hash, while mergeCommit kept the merged
+  // draft. load_project then reported projectPlan-paused and the SRS could not start.
+  const { mergeMatchesBaseline } = await import("../lib/project-files.mjs");
+  const { applyAgreedPlanHeader } = await import("../lib/plan-header.mjs");
+  const { sha256Bytes } = await import("../lib/baseline.mjs");
+  const merged = await readFile(new URL("../fixtures/test/p2-plan-complete/plan.md", import.meta.url), "utf8");
+  const approvedAt = "2026-11-29T10:54:44.958Z";
+  const recorded = sha256Bytes(Buffer.from(applyAgreedPlanHeader(merged, { agreedOn: approvedAt })));
+  const atMerge = { text: merged, sha256: sha256Bytes(Buffer.from(merged)) };
+  const project = { projectPlan: { baseline: { approvedAt } } };
+  assert.notEqual(atMerge.sha256, recorded);
+  assert.equal(mergeMatchesBaseline("projectPlan", atMerge, recorded, project), true);
+  assert.equal(mergeMatchesBaseline("projectPlan", atMerge, recorded, { projectPlan: { baseline: { approvedAt: "2026-12-01T00:00:00Z" } } }), false);
+  assert.equal(mergeMatchesBaseline("projectPlan", { text: `${merged}\nextra`, sha256: "x" }, recorded, project), false);
+  assert.equal(mergeMatchesBaseline("tor", atMerge, recorded, project), false, "only the plan is stamped on recording");
+  assert.equal(mergeMatchesBaseline("tor", atMerge, atMerge.sha256, project), true);
+});
