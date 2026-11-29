@@ -62,6 +62,7 @@ test("the notes name every limitation and open defect, and never claim a deploym
   assert.ok(validateDelivery({ ...base, notes: NOTES.replace("## How to run", "## Running") }).errors.includes('docs/release-notes.md has no "## How to run" section'));
   const withDefect = { ...files, "projects/demo/docs/defects.md": "### D-001 Typo\n\nSeverity: minor\nStatus: open\n" };
   assert.ok(validateDelivery({ ...base, files: withDefect, notes: NOTES }).errors.includes("Known limitations does not name open defect D-001"));
+  assert.deepEqual(validateDelivery({ ...base, files: withDefect, notes: `${NOTES}- D-001 (minor): a typo.\n` }).openDefects, ["D-001 (minor, open)"]);
   const critical = { ...files, "projects/demo/docs/defects.md": "### D-001 Lost task\n\nSeverity: critical\nStatus: open\n" };
   assert.ok(validateDelivery({ ...base, files: critical, notes: `${NOTES}- D-001\n` }).errors.includes("D-001 is an open Critical defect; it blocks delivery"));
   assert.ok(validateDelivery({ ...base, notes: `${NOTES}\nDeployed: true\n` }).errors.includes("the notes claim a deployment; the pilot delivers source and docs only"));
@@ -121,16 +122,17 @@ test("the delivery pull request carries a release gate card, and refuses a chang
       return json({ message: `unhandled ${method} ${pathname}` }, 500);
     },
   });
-  const { project, files } = fixture();
+  const { project, files: base } = fixture();
+  const files = { ...base, "projects/demo/docs/defects.md": "### D-001 Typo\n\nSeverity: minor\nStatus: open\n" };
   const input = { projectId: "demo", baseBranch: "main", stamp: "20261130T000000Z", project, files, notes: NOTES, run: RUN };
-  const opened = await openReleasePullRequest(client, input);
+  const opened = await openReleasePullRequest(client, { ...input, notes: `${NOTES}- D-001 (minor): a typo.\n` });
   assert.equal(opened.branch, "release/demo/20261130T000000Z");
   assert.equal(opened.deployed, false);
   const actions = opened.card.blocks.find((block) => block.type === "actions");
   assert.match(actions.block_id, /^gate:release:150:/);
   const card = JSON.stringify(opened.card);
   assert.match(card, /Approved baselines verified: 8\/8/);
-  assert.match(card, /Known limitations: IS-002 \(partly met\)/);
-  await assert.rejects(() => openReleasePullRequest(client, { ...input, files: { ...files, "projects/demo/docs/tor.md": "# changed\n" } }), /does not match its approved tor baseline/);
+  assert.match(card, /Known limitations: IS-002 \(partly met\), D-001 \(minor, open\)/);
+  await assert.rejects(() => openReleasePullRequest(client, { ...input, notes: `${NOTES}- D-001\n`, files: { ...files, "projects/demo/docs/tor.md": "# changed\n" } }), /does not match its approved tor baseline/);
   assert.equal(pulls.length, 1);
 });
