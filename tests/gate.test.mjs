@@ -10,7 +10,7 @@ import {
 } from "../lib/gate-decision.mjs";
 import { signSlackRequest, verifySlackRequestSignature } from "../lib/slack-signature.mjs";
 import { renderSrsGateCard } from "../lib/srs-gate.mjs";
-import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard } from "../lib/slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard, revisionInstruction } from "../lib/slack-gate.mjs";
 import { maybeStartTorAfterGate } from "../lib/tor-interview.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -539,4 +539,58 @@ test("a merged pull request with no recorded approval for this card is not resum
   const result = await handleGateClick(click(harness, { stage: "setup" }));
   assert.equal(result.status, "reask");
   assert.equal(harness.state.merges.length, 0);
+});
+
+test("after a refused merge, a revision with a thread reason replaces the approval", async () => {
+  // Live 2026-11-29, TOR PR #81: Approve was recorded but CI refused the merge.
+  // Request revision then did nothing: its modal Submit never reached the gate,
+  // and any earlier decision on the commit locked out every later one.
+  const checks = { [HEAD]: [{ name: "check", status: "completed", conclusion: "failure" }] };
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "tor" }, files: [] }] },
+    checks,
+  });
+  await assert.rejects(() => handleGateClick(click(harness)), /merge refused/);
+
+  const posts = [];
+  const waiting = await handleGateClick(click(harness, { action: "revise", post: async (payload) => posts.push(payload) }));
+  assert.equal(waiting.status, "needs-reason");
+  assert.match(posts.at(-1).text, /factory-gate-pending/);
+
+  const revised = await handleReasonReply(reply(harness, posts.at(-1).text, "Re-open after the CI fix; no content change."));
+  assert.equal(revised.status, "revise");
+  assert.equal(revised.decision.reason, "Re-open after the CI fix; no content change.");
+  assert.match(revisionInstruction(revised.decision), /create_tor_pull_request with supersededPullNumber 12/);
+
+  // The old Approve card can no longer merge, even once CI is green.
+  checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
+  const stale = await handleGateClick(click(harness));
+  assert.equal(stale.status, "ignored");
+  assert.equal(stale.reason, "a later decision replaced this approval");
+  assert.equal(harness.state.merges.length, 0);
+
+  // Clicking Request revision again records nothing new.
+  const decisions = harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length;
+  const again = await handleGateClick(click(harness, { action: "revise", reason: "Again." }));
+  assert.notEqual(again.status, "revise");
+  assert.equal(harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length, decisions);
+  assert.equal(harness.state.merges.length, 0);
+});
+
+test("a merged approval cannot be replaced", async () => {
+  const harness = openHarness();
+  assert.equal((await handleGateClick(click(harness))).status, "approved");
+  const revise = await handleGateClick(click(harness, { action: "revise", reason: "Too late." }));
+  assert.notEqual(revise.status, "revise");
+  assert.equal(harness.state.merges.length, 1);
+});
+
+test("revisionInstruction names each stage's pull request tool", () => {
+  const base = { projectId: "demo", pr: 7, reason: "Tighten scope." };
+  assert.match(revisionInstruction({ ...base, stage: "tor" }), /create_tor_pull_request with supersededPullNumber 7/);
+  assert.match(revisionInstruction({ ...base, stage: "project-plan" }), /create_project_plan_pull_request with supersededPullNumber 7/);
+  assert.match(revisionInstruction({ ...base, stage: "srs" }), /create_srs_pull_request with supersededPullNumber 7/);
+  assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
+  assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });

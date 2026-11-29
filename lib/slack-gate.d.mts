@@ -1,3 +1,5 @@
+export function revisionInstruction(decision: Record<string, unknown> | null | undefined): string | null;
+
 export function gateFailureText(message: string): string;
 
 export function actorFromUsersInfo(
