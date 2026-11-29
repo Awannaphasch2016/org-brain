@@ -29,7 +29,7 @@ test("router, gate chain, and phase hop all follow the one table", () => {
   }
   assert.equal(nextPhaseFor("not-a-stage"), undefined);
   assert.equal(isLastPhaseStage(PHASES.at(-1).stage), true);
-  assert.throws(() => phaseAgentSessionUrl("release", { VERCEL_URL: "x.example" }), /unknown agent/);
+  assert.throws(() => phaseAgentSessionUrl("change-control", { VERCEL_URL: "x.example" }), /unknown agent/);
 
   // Approving each phase in turn routes to the next one, then to nothing.
   const state = emptyProjectState("demo");
