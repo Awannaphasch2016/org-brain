@@ -74,15 +74,15 @@ planning:
     sourceArchCommit: 7a43f452cf48d9e9d2e40b8fd5d4b7afa198211c
 implementation:
   path: docs/implementation-report.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 129
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourcePlanningCommit: null
+    mergeCommit: fd0051fba256f1928ee59256d8f643f2a926348e
+    approvedAt: "2026-11-29T17:08:38.392Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 0b8d5793941ec62ff54530c161f55e3bad5f741ef2585aaafacdffac59ade71b
+    sourcePlanningCommit: ae7fd2a57857b51bb560ab75b9f8e6ae52551439
 release:
   path: docs/release-verification.md
   status: none
