@@ -732,3 +732,51 @@ test("the next agent's gate card from the handoff turn reaches the thread", asyn
   });
   assert.deepEqual(posts.at(-1), { text: "Gate tor", blocks: card.blocks, threadTs: "1.2" });
 });
+
+test("a second chain for the same Approve follows the first run's recording instead of failing", async () => {
+  // Live 2026-11-29 (#114): one Approve reached the gate twice; the second
+  // chain failed on the recording branch, and the thread said "Gate could not
+  // finish the recording".
+  const harness = chainClient({ ci: "success" });
+  let opens = 0;
+  const merges = [];
+  const run = () => runApprovedGateChain({
+    client: harness.client,
+    decision: decision("tor"),
+    allowedUserIds: ["U0CFRUV378D"],
+    signingSecret: "test-signing-secret",
+    intervalMs: 10_000,
+    timeoutMs: 50_000,
+    now: () => 0,
+    sleep: async () => {},
+    recordBaseline: async () => {
+      opens += 1;
+      if (opens > 1) throw new Error("Reference already exists");
+      return { number: 31 };
+    },
+    mergeRecording: async (client, input) => {
+      if (harness.pulls[31].merged) throw new Error("Pull Request is not mergeable");
+      merges.push(input.pullNumber);
+      harness.pulls[31].merged = true;
+      return { merged: true };
+    },
+    startAgent: async ({ agent }) => ({ agent, sessionId: `sess-${agent}` }),
+  });
+  const first = await run();
+  // The second run starts before the pointer comment is read by it: drop the
+  // pointer from its first look, so it hits the branch race like live.
+  const pointerComments = harness.comments[12].filter((comment) => comment.body.includes(RECORDING_POINTER_KIND));
+  harness.comments[12] = harness.comments[12].filter((comment) => !comment.body.includes(RECORDING_POINTER_KIND) && !comment.body.includes(TRANSITION_KIND));
+  let looks = 0;
+  const original = harness.client.request.bind(harness.client);
+  harness.client.request = async (method, path, ...rest) => {
+    if (method === "GET" && /\/issues\/12\/comments$/.test(path) && looks++ === 1) harness.comments[12].push(...pointerComments);
+    return original(method, path, ...rest);
+  };
+  const second = await run();
+  assert.equal(first.status, "transitioned");
+  // The second run does not fail: it follows #31 and finds the move already made.
+  assert.ok(["transitioned", "already-transitioned"].includes(second.status), second.status);
+  assert.equal(opens, 2);
+  assert.equal(merges.length, 1, "the recording is merged once");
+});
