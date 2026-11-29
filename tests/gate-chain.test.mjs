@@ -607,6 +607,7 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     }
   }
   const later = ["planning", "change-control", "release"];
+  // release delivers through its gate card now (Phase 8), so none of its tools prompt.
   // planning/create_github_issues.ts still asks: it writes outside the repository.
   const prompted = [];
   for (const agent of later) {
@@ -620,8 +621,6 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     "change-control/create_change_pull_request.ts",
     "change-control/record_change_baseline.ts",
     "planning/create_github_issues.ts",
-    "release/deploy_application.ts",
-    "release/prepare_release.ts",
   ]);
 });
 

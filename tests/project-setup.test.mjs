@@ -263,7 +263,7 @@ test("starter contains every document block in the empty state", () => {
       pullRequest: null,
       branch: null,
       deployed: false,
-      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null },
+      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourceUatCommit: null },
     },
     authorization: { allowedSlackUserIds: [ANAK] },
   });
