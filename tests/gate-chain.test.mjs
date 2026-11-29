@@ -706,3 +706,24 @@ function chainClient({ comments = [], ci = "pending", projectYaml = "" } = {}) {
     set ci(value) { state.ci = value; },
   };
 }
+
+test("the next agent's gate card from the handoff turn reaches the thread", async () => {
+  const card = { text: "Gate tor", blocks: [{ type: "actions", block_id: "gate:tor:5:abcdef012345", elements: [] }] };
+  const harness = chainClient({ ci: "success" });
+  const result = await runApprovedGateChain({
+    client: harness.client,
+    decision: decision("setup"),
+    threadTs: "1.2",
+    startAgent: async ({ agent }) => ({ agent, sessionId: "sess-tor", tool: "load_tor_workspace" }),
+    readReply: async () => ({ reply: "TOR pull request opened.", question: null, cards: [card] }),
+  });
+  assert.deepEqual(result.handoff.cards, [card]);
+  const posts = [];
+  await deliverPhaseOutput({
+    reply: result.handoff.reply,
+    cards: result.handoff.cards,
+    threadTs: "1.2",
+    post: async (payload) => posts.push(payload),
+  });
+  assert.deepEqual(posts.at(-1), { text: "Gate tor", blocks: card.blocks, threadTs: "1.2" });
+});

@@ -113,6 +113,7 @@ export function createSlackGate(options: SlackGateOptions) {
                 binding: chain.handoff?.binding,
                 reply: chain.handoff?.reply,
                 question: chain.handoff?.question,
+                cards: chain.handoff?.cards,
                 agent: chain.handoff?.invoked?.agent,
                 sessionId: chain.handoff?.invoked?.sessionId,
                 threadTs: ctx.slack.threadTs,

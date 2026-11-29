@@ -3,7 +3,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, deliverPhaseOutput, dispatchSpecificationInbound, handleSpecificationInbound, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { deliverAnsweredPhase, deliverPhaseOutput, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
@@ -81,19 +81,59 @@ export default slackChannel({
       threadMessages = [];
     }
     const projectId = projectIdFromThread(threadMessages) ?? projectIdFromSlackText(message.text);
+    const threadTs = ctx.slack.threadTs ?? message.ts;
+    const actor = {
+      userId: message.author.userId,
+      teamId: ctx.slack.teamId,
+      channelId: ctx.slack.channelId,
+      threadTs,
+    };
+    const postInThread = async (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => {
+      const body: Record<string, unknown> = {
+        channel: ctx.slack.channelId,
+        thread_ts: payload.threadTs ?? threadTs,
+        text: payload.text,
+      };
+      if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
+      await ctx.slack.request("chat.postMessage", body);
+    };
+    const isTopLevel = !message.threadTs || message.threadTs === message.ts;
+    if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
+      try {
+        const setup = await startProjectSetup({
+          text: message.text,
+          actor,
+          channelId: ctx.slack.channelId,
+          messageTs: message.ts,
+          threadTs,
+          startAgent: startPhaseAgent,
+          readReply: readPhaseReply,
+        });
+        await deliverPhaseOutput({
+          binding: setup.binding,
+          reply: setup.reply,
+          question: setup.question,
+          cards: setup.cards,
+          agent: setup.invoked?.agent,
+          sessionId: setup.invoked?.sessionId,
+          threadTs,
+          post: postInThread,
+        });
+      } catch (error) {
+        console.error(`[specification-slack] project setup hop ${error instanceof Error ? error.message : "failed"}`);
+        await postInThread({ text: "ISO Workflows could not start the project setup. Try again in a minute." }).catch(() => undefined);
+      }
+      return null;
+    }
     if (projectId) {
       try {
         const projectState = await loadOrchestratorProject(await createGateGithubClient(), projectId);
-        if (projectState) {
+        const bound = phaseSessionFromThread(threadMessages);
+        // During setup the project is not on the default branch yet, so only the
+        // thread's bound TOR session can continue the conversation.
+        if (projectState || bound?.sessionId) {
           const routed = dispatchSpecificationInbound({ projectState, text: message.text });
-          const bound = phaseSessionFromThread(threadMessages);
           if ((routed.agent && routed.agent !== "specification") || bound?.sessionId || (bound?.agent && bound.agent !== "specification")) {
-            const actor = {
-              userId: message.author.userId,
-              teamId: ctx.slack.teamId,
-              channelId: ctx.slack.channelId,
-              threadTs: ctx.slack.threadTs,
-            };
             const outcome = await handleSpecificationInbound({
               projectState,
               text: message.text,
@@ -109,18 +149,11 @@ export default slackChannel({
                 binding: outcome.binding,
                 reply: outcome.reply,
                 question: outcome.question,
+                cards: outcome.cards,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,
-                threadTs: ctx.slack.threadTs,
-                post: async (payload) => {
-                  const body: Record<string, unknown> = {
-                    channel: ctx.slack.channelId,
-                    thread_ts: payload.threadTs ?? ctx.slack.threadTs,
-                    text: payload.text,
-                  };
-                  if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-                  await ctx.slack.request("chat.postMessage", body);
-                },
+                threadTs,
+                post: postInThread,
               });
               return null;
             }
