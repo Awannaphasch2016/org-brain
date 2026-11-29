@@ -100,3 +100,10 @@ export function loadChangeControlSources(
     headRef?: string;
   },
 ): Promise<ProjectLoad>;
+
+export function mergeMatchesBaseline(
+  block: string,
+  atMerge: { text?: string; sha256?: string },
+  sha256: string,
+  project: Record<string, any> | null | undefined,
+): boolean;
