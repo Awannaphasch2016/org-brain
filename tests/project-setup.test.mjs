@@ -151,6 +151,7 @@ test("starter contains every document block in the empty state", () => {
     "planning",
     "implementation",
     "testing",
+    "uat",
     "release",
     "authorization",
   ]);
@@ -249,6 +250,12 @@ test("starter contains every document block in the empty state", () => {
       status: "none",
       pullRequest: null,
       baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourceImplementationCommit: null },
+    },
+    uat: {
+      path: "docs/uat-report.md",
+      status: "none",
+      pullRequest: null,
+      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourceTestingCommit: null },
     },
     release: {
       path: "docs/release-verification.md",
