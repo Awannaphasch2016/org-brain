@@ -7,13 +7,14 @@ This plan describes how the team and the client will work together on Task Track
 - **Team:** wewebplus delivery team
 - **Client:** PM, wewebplus
 - **Based on:** the agreed Terms of Reference (TOR), "Terms of Reference — Task Tracker Lite", Baseline ID TOR-001, agreed 2026-11-29
-- **Status:** draft
+- **Status:** agreed
 - **Agreed on / by:** — (filled when the team agrees the plan; the client does not sign)
 
 ### Version history
 
 | Version | Date | Agreed by (team) | What changed |
 | --- | --- | --- | --- |
+|  | 2026-11-29 | team | Agreed |
 | 1 | 2026-11-29 | — | First plan |
 
 ## 2. Scope
