@@ -2,12 +2,13 @@ export function parseIssues(markdown: string): Array<{
   id: string;
   title: string | null;
   source: string | null;
+  requirements: string | null;
   depends: string[];
   acceptance: string | null;
   body: string;
 }>;
 
-export function validateFeatureIssues(input: { issuesMarkdown?: string; architecture?: string }): {
+export function validateFeatureIssues(input: { issuesMarkdown?: string; architecture?: string; srs?: string }): {
   ok: boolean;
   errors: string[];
   warnings: string[];

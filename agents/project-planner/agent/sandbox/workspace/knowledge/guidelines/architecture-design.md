@@ -13,7 +13,9 @@ An architecture design elaborates an approved SRS. It does not replace the froze
 4. Interfaces
 5. Data
 6. Decisions and deferrals
-7. Traceability
+7. Candidates: for each key design decision, a `### D-nnn` entry that compares at least two options and names the chosen one with a reason
+8. Prototype and proof: for each risky claim, a `### P-nnn` entry with claim, method, result, and evidence. Evidence is a link or path to work a person produced or attached. Pending evidence is shown on the gate card for the owner to judge.
+9. Traceability: every `FR-nnn` and `NFR-nnn` in the approved SRS maps to a `C-nnn`, or is marked `N/A` with a reason
 
 Cite the SRS baseline hash in the form `SRS baseline: <64 hex characters>`.
 

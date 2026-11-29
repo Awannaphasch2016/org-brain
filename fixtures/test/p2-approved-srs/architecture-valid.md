@@ -34,6 +34,27 @@ A task has a title, a description, and a status. The allowed status values stay 
 
 The storage mechanism is deferred. It is not chosen here.
 
+# Candidates
+
+### D-001 Where task records are kept
+
+Options: one shared store for the team; a separate store per person
+Chosen: one shared store for the team
+Reason: every team member needs a consistent view of the same tasks.
+
+# Prototype and proof
+
+### P-001 Records survive a new session
+
+Claim: a task saved in one session is shown in the next.
+Method: save a task, end the session, open a new one, and list tasks.
+Result: the saved task is listed.
+Evidence: pending — run with the first prototype build.
+
 # Traceability
 
-C-001 traces to FR-001. C-002 traces to NFR-001.
+| Requirement | Component | Note |
+| --- | --- | --- |
+| FR-001 | C-001 | |
+| FR-002 | N/A | Status values stay an open decision until design approves them. |
+| NFR-001 | C-002 | |

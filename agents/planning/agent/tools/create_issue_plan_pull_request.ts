@@ -39,6 +39,7 @@ export default defineTool({
       baseBranch: repository.default_branch,
       supersededPullNumber,
       architecture: await readOptional(sandbox, `${root}/docs/architecture.md`),
+      srs: await readOptional(sandbox, `${root}/docs/srs.md`),
       issues: await readOptional(sandbox, `${root}/docs/feature-issues.md`),
     });
   },

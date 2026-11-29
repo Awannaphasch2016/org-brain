@@ -7,4 +7,6 @@ export function validateArchitecture(input: { architecture?: string; srs?: strin
   components: string[];
   requirements: string[];
   covered: string[];
+  decisions: string[];
+  proofsPending: string[];
 };

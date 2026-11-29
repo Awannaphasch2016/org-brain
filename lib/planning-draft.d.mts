@@ -5,6 +5,7 @@ export function openIssuePlanDraft(client: any, input: {
   baseBranch: string;
   issues: string;
   architecture: string;
+  srs?: string;
   title?: string;
   supersededPullNumber?: number;
   humanCommits?: readonly Record<string, any>[];
