@@ -78,3 +78,24 @@
 - Delivered: the task page has a create form (title, description, optional assignee from the I-005 list). Each task shows an assign control (I-005 list, current assignee selected) and a status control (To Do, In Progress, Done). Controls appear on every task and the server decides whether an action is allowed. After a successful action, the page reloads the list from C-004. When the server refuses, the page shows the server's message and re-renders the tasks it already had, so the displayed task stays unchanged. If the session has ended, the page goes to sign-in. The tests run the same browser modules against the real server, using one cookie jar per team member, and carry out AC-002 to AC-007 through the UI code path (AC-009).
 - Note: the tests run the browser modules in Node rather than in a real browser engine. The page itself uses only standard DOM, `fetch` and ES modules. A manual browser run belongs to the ISS-009 demonstration.
 - Test result: pass (50 tests total, 9 for this issue)
+
+## ISS-009 End-to-end acceptance and persistence demonstration
+
+- GitHub issue: #127
+- Paths changed: `tests/e2e-persistence.test.mjs`, `tests/stub-idp-adapter.mjs`
+- Requirements delivered: FR-003, FR-005, FR-007, FR-009, FR-011, NFR-001 (sandbox run only. The target-environment run is still pending.)
+- Delivered (sandbox run): the test starts the real entry point `src/main.mjs` as a separate process, using a test-only identity provider adapter. Through the web interface modules, Ada creates a task, assigns it to Bob, views it with status To Do, changes the status to In Progress, and signs out. The server process is then killed with SIGKILL and a new process starts on the same store file. Ada signs in again in a new browser session and sees the same title, description, creator, assignee and status, and Bob sees the same task. A non-team identity is refused by the running process.
+- Sandbox demonstration record (from the test run): server 1 started -> created task (status To Do) -> assigned to Bob -> viewed with status To Do -> status updated to In Progress -> signed out -> server 1 killed (SIGKILL) -> server 2 started -> signed in again in a new browser session: title, description, creator, assignee and status unchanged -> assignee Bob sees the same task.
+- **Open, not met in this build:** the acceptance requires the run in the target environment, with the organisation identity provider, and a demonstration record attached for the designated human reviewer (AC-008, AC-010, P-003). That cannot happen until the hosting environment (G-103, DF-001) and the identity provider (DF-003) are identified, and a concrete `IDP_ADAPTER` is written. P-001 (identity provider spike) is also still pending for the same reason.
+- Test result: pass (52 tests total, 2 for this issue)
+
+## Summary
+
+- All nine feature issues are built in the approved order: ISS-001, ISS-002, ISS-003, ISS-006, ISS-004, ISS-005, ISS-007, ISS-008, ISS-009.
+- Final test result: `node --test projects/task-tracker-lite/tests`, 52 tests, 52 pass, 0 fail.
+- Open items for the reviewer:
+  1. DF-001 / G-103: hosting environment not identified. The target-environment demonstration (ISS-009, AC-008, AC-010, P-003) is pending.
+  2. DF-003: identity provider product and protocol not chosen. No production `IDP_ADAPTER` ships with this build, and the server will not start without one. The P-001 spike is pending.
+  3. DF-002: data store is a local JSON file with atomic writes. It satisfies FR-011 for a single server instance. Running more than one instance would need a shared database.
+  4. Sessions are held in server memory, so a server restart signs everyone out. AC-008 expects a new sign-in after a restart.
+- Out of scope and not built: editing or deleting tasks (G-102, DF-004), and OS-001 to OS-005.
