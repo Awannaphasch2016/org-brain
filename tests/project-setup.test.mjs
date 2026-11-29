@@ -35,11 +35,15 @@ test("duplicate id refused (main dir and open branch)", async () => {
     () => createProjectSetup(onMain.client, setupInput()),
     /default branch/,
   );
-  const openBranch = setupClient({ refs: [{ ref: "refs/heads/setup/demo/old" }] });
+  const openPull = setupClient({ openPulls: [{ number: 76, head: { ref: "setup/demo/20261129T082304Z" } }] });
   await assert.rejects(
-    () => createProjectSetup(openBranch.client, setupInput()),
-    /open branch/,
+    () => createProjectSetup(openPull.client, setupInput()),
+    /open setup or TOR pull request \(#76\)/,
   );
+  // Live 2026-11-29: leftover branches from closed attempts blocked the id.
+  const leftover = setupClient({ refs: [{ ref: "refs/heads/setup/demo/old" }] });
+  const opened = await createProjectSetup(leftover.client, setupInput());
+  assert.equal(opened.merged, false);
 });
 
 test("binary/oversize/wrong-type file refused", () => {
@@ -454,7 +458,7 @@ function decisionComment(action) {
   return { id: 1, body: renderDecisionComment(decision, IDENTITY.label), user: { login: IDENTITY.botLogin } };
 }
 
-function setupClient({ directory = false, refs = [], files = {} } = {}) {
+function setupClient({ directory = false, refs = [], files = {}, openPulls = [] } = {}) {
   const state = { trees: [], merges: [], closes: 0, blobs: [], pulls: [] };
   const fetchImpl = async (url, init = {}) => {
     const method = String(init.method ?? "GET").toUpperCase();
@@ -502,7 +506,7 @@ function setupClient({ directory = false, refs = [], files = {} } = {}) {
     if (method === "GET" && /\/pulls\/\d+$/.test(pathname)) {
       return http(pullFixture({ number: 4, headSha: "d".repeat(40), baseSha: "c".repeat(40), headRef: `setup/demo/${STAMP}` }));
     }
-    if (method === "GET" && pathname === "/repos/o/r/pulls") return http([]);
+    if (method === "GET" && pathname === "/repos/o/r/pulls") return http(openPulls);
     if (method === "GET" && pathname.endsWith("/reviews")) return http([]);
     if (method === "GET" && pathname.endsWith("/comments")) return http([]);
     return http({ message: `unhandled ${method} ${pathname}` }, 500);

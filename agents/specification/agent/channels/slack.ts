@@ -173,10 +173,11 @@ export default slackChannel({
         });
       });
     }
-    if (projectId) {
+    const boundSetup = phaseSessionFromThread(threadMessages);
+    if (projectId || boundSetup?.sessionId) {
       try {
-        const projectState = await loadOrchestratorProject(await createGateGithubClient(), projectId);
-        const bound = phaseSessionFromThread(threadMessages);
+        const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(), projectId) : null;
+        const bound = boundSetup;
         // During setup the project is not on the default branch yet, so only the
         // thread's bound TOR session can continue the conversation.
         if (projectState || bound?.sessionId) {

@@ -113,14 +113,17 @@ test("startProjectSetup hands the message to the TOR agent and binds the thread 
   assert.equal(bound.sessionId, "sess-setup");
 });
 
-test("startProjectSetup posts no binding when the TOR agent opened no setup pull request", async () => {
+test("startProjectSetup binds the setup session even before the TOR agent opened a setup pull request", async () => {
   const setup = await startProjectSetup({
     text: "@ISO Workflows hello",
     startAgent: async () => ({ agent: "tor", sessionId: "sess-ask", tool: "load_tor_workspace" }),
     readReply: async () => ({ reply: null, question: { interactionId: "ask-1", prompt: "Paste the TOR.", options: [] }, cards: [] }),
   });
   assert.equal(setup.projectId, null);
-  assert.equal(setup.binding, null);
+  // A pasted TOR in reply then reaches the same session.
+  const bound = phaseSessionFromThread([{ text: setup.binding }]);
+  assert.equal(bound.sessionId, "sess-ask");
+  assert.equal(bound.projectId, null);
   assert.equal(setup.question.prompt, "Paste the TOR.");
 });
 
@@ -307,4 +310,37 @@ test("after a phase is approved, a message in its thread starts the next phase",
     startAgent: async () => assert.fail("an open phase keeps its session"),
   });
   assert.equal(continued[0].sessionId, "sess-srs");
+});
+
+test("a refused setup still binds the thread, so the owner's reply reaches the TOR session", async () => {
+  // Live 2026-11-29: setup was refused, no binding was posted, and the reply
+  // "Setup" in that thread got no answer.
+  const setup = await startProjectSetup({
+    text: "<@U0BOT> New project",
+    channelId: "C0CG6SG8PNW",
+    messageTs: "1.1",
+    threadTs: "1.1",
+    startAgent: async () => ({ agent: "tor", sessionId: "sess-setup" }),
+    readReply: async () => ({ reply: "The project id already has an open branch.", question: null, cards: [], ended: true }),
+  });
+  assert.equal(setup.projectId, null);
+  const bound = phaseSessionFromThread([{ text: setup.binding }]);
+  assert.equal(bound.sessionId, "sess-setup");
+  assert.equal(bound.agent, "tor");
+  const continued = [];
+  await handleSpecificationInbound({
+    projectState: null,
+    text: "Setup",
+    threadMessages: [{ text: setup.binding }],
+    continueAgent: async (input) => {
+      continued.push(input);
+      return { agent: input.agent, sessionId: input.sessionId };
+    },
+    readReply: async () => ({ reply: "Trying again.", question: null, cards: [], ended: true }),
+    readTail: async () => 5,
+    startAgent: async () => assert.fail("the setup session is continued"),
+  });
+  assert.equal(continued[0].sessionId, "sess-setup");
+  const slack = await (await import("node:fs/promises")).readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(slack, /if \(projectId \|\| boundSetup\?\.sessionId\)/);
 });
