@@ -209,3 +209,31 @@ function decisionComment() {
   });
   return { body: renderDecisionComment(decision, IDENTITY.label), login: IDENTITY.botLogin };
 }
+
+test("a block added by its first recording is checked against the standard empty block", async () => {
+  const { ensureDocumentBlock } = await import("../lib/documents.mjs");
+  let after = ensureDocumentBlock(before, "testing");
+  after = setYamlPath(after, "testing.status", "approved");
+  after = setYamlPath(after, "testing.pullRequest", 12);
+  after = setYamlPath(after, "testing.baseline.mergeCommit", MERGE);
+  after = setYamlPath(after, "testing.baseline.approvedAt", "2026-11-30T08:00:00.000Z");
+  after = setYamlPath(after, "testing.baseline.approvedBy", `slack:T0TEAM:${ANAK}`);
+  after = setYamlPath(after, "testing.baseline.sha256", "ab".repeat(32));
+  const accepted = evaluate(after, { reference: reference({ document: "testing" }) });
+  assert.equal(accepted.ok, true, accepted.reason);
+  const otherPath = evaluate(setYamlPath(after, "testing.path", "docs/other.md"), { reference: reference({ document: "testing" }) });
+  assert.equal(otherPath.reason, "wrong field", "the added block keeps the standard path");
+  // Once the block exists, its path is not a recording field.
+  const moved = setYamlPath(after, "testing.path", "docs/other.md");
+  const second = evaluateRecordingPullRequest({
+    files: [{ path: PATH, status: "modified" }],
+    reference: reference({ document: "testing" }),
+    approval: approvalFor(),
+    sourcePull: { repo: "o/r", number: 12, headSha: HEAD, merged: true, mergeCommitSha: MERGE },
+    beforeYaml: parseSimpleYaml(after),
+    afterYaml: parseSimpleYaml(moved),
+    beforeText: after,
+    afterText: moved,
+  });
+  assert.equal(second.reason, "wrong field");
+});

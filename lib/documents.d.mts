@@ -14,3 +14,4 @@ export function isSourceBranch(block: string, projectId: string, headRef: string
 export function sourceFieldsFor(block: string, project: Record<string, any> | null | undefined): Record<string, string | null>;
 export function documentPathFor(block: string, project: Record<string, any> | null | undefined): string | null;
 export function ensureBaselineFields(yaml: string, block: string): string;
+export function ensureDocumentBlock(yaml: string, block: string): string;

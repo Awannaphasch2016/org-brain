@@ -1,6 +1,6 @@
 # org-brain
 
-Nine Eve agents, one per ISO Workflows step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
+Ten Eve agents, one per ISO Workflows step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
 
 | Phase | Agent | Role | In the Slack router |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ Nine Eve agents, one per ISO Workflows step plus a build reviewer. Each opens a 
 | 5 | Implementation | Builds the feature issues as one commit each, in dependency order, and opens one build pull request after the tests pass. | yes |
 | 5 | Reviewer | Reviews the build pull request issue by issue, runs its tests, and posts one evidence-only comment. It never approves or blocks. | yes (after the build card) |
 | — | Change control | Reviews implementation feedback against the frozen TOR and the approved SRS. A contradiction is rejected and the TOR is not edited. | not planned |
+| 6 | Tester | Writes system tests and test cases for every requirement, logs defects by severity, and opens a test pull request whose report the tool writes from the run. An open Critical defect blocks the gate. | yes |
 | 8 | Release | Records release verification in a pull request. It does not deploy the application. | not yet |
 
 The workspace layout is one Eve agent per stage under `agents/`. `agents/factory/` is reserved and is not implemented. Routes, permissions, and stage notes are in `docs/prototypes/README.md`.
