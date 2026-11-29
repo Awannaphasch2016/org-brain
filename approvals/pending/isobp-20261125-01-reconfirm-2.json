@@ -1,0 +1,27 @@
+{
+  "schema": "iso-approval-pending/1",
+  "requestId": "isobp-20261125-01-reconfirm-2",
+  "blobSha": "d392e53c0c2dfdcee5e465c72f72d43974077580",
+  "actions": {
+    "bootstrap": {
+      "actionHash": "d1266cf1ab549161b329dad9be9219e8b27b98f2bbfeb421f93722054c4de08f",
+      "kind": "bootstrap-reconfirm",
+      "cardRefs": [
+        {
+          "surface": "central",
+          "channel": "C0CLPUMNYUD",
+          "ts": "1795932374.473279",
+          "threadTs": "1795932374.473279",
+          "authorUserId": "U0CG2QNQRLM"
+        },
+        {
+          "surface": "thread",
+          "channel": "C0CG6SG8PNW",
+          "ts": "1795932374.522099",
+          "threadTs": "1795932372.672189",
+          "authorUserId": "U0CG2QNQRLM"
+        }
+      ]
+    }
+  }
+}
