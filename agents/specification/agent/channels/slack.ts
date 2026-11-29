@@ -1,4 +1,3 @@
-import { connectSlackCredentials } from "@vercel/connect/eve";
 import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
@@ -7,6 +6,7 @@ import { deliverAnsweredPhase, deliverPhaseOutput, dispatchSpecificationInbound,
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
+import { slackBotToken, slackCredentials } from "../lib/slack-token.js";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
@@ -33,17 +33,8 @@ const gate = createSlackGate({
   createClient: () => createGateGithubClient(),
 });
 
-const slackCredentials = process.env.SLACK_CONNECTOR
-  ? connectSlackCredentials(process.env.SLACK_CONNECTOR)
-  : undefined;
-
-// The same bot token eve uses, resolved only to download a TOR file from
-// Slack. It is sent only to Slack's file hosts (lib/tor-file.mjs).
-async function slackBotToken(teamId: string | undefined) {
-  const token = (slackCredentials as { botToken?: string | ((context: { teamId?: string }) => string | Promise<string>) } | undefined)?.botToken;
-  if (typeof token === "function") return token({ teamId });
-  return token ?? process.env.SLACK_BOT_TOKEN ?? null;
-}
+// The bot token is resolved only to download a TOR file from Slack; it is
+// sent only to Slack's file hosts (lib/tor-file.mjs).
 
 export default slackChannel({
   credentials: slackCredentials,
@@ -167,6 +158,7 @@ export default slackChannel({
           cards: setup.cards,
           ended: setup.ended,
           nextIndex: setup.nextIndex,
+          actor,
           agent: setup.invoked?.agent,
           sessionId: setup.invoked?.sessionId,
           threadTs,
@@ -204,6 +196,7 @@ export default slackChannel({
                 cards: outcome.cards,
                 ended: outcome.ended,
                 nextIndex: outcome.nextIndex,
+                actor,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,
                 threadTs,

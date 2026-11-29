@@ -32,6 +32,8 @@ export function deliverPhaseOutput(input: {
   sessionId?: string | null;
   threadTs?: string | null;
   post: (payload: { text: string; blocks?: Record<string, any>[]; threadTs?: string | null }) => Promise<unknown> | unknown;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  review?: ((input: Record<string, any>) => Promise<unknown>) | null;
 }): Promise<void>;
 
 export function handleSpecificationInbound(input: {

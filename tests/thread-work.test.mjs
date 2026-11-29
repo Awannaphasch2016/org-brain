@@ -130,7 +130,7 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
     { text: "Continue" },
     { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
   ];
-  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41 });
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null });
   assert.equal(pendingResume(thread, "other"), null);
   assert.equal(pendingResume([...thread, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
 
@@ -150,4 +150,61 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
   assert.equal(outcome.caughtUp, true);
   assert.equal(outcome.cards.length, 1);
   assert.equal(unfinishedNotice({}).text.includes("(resume"), false);
+});
+
+test("a long turn is read again from where the stream closed, so nobody has to type continue", async () => {
+  // Live 2026-11-29: each read of the build ended after about 60 s, and the
+  // owner had to reply "continue" again and again.
+  const facts = [
+    [{ type: "content.completed", data: { kind: "text", phase: "reply", value: "Built ISS-001. " } }],
+    [{ type: "content.completed", data: { kind: "text", phase: "reply", value: "Built ISS-002. " } }],
+    [
+      { type: "content.completed", data: { kind: "text", phase: "reply", value: "Build PR opened." } },
+      { type: "turn.settled", data: { outcome: "completed" } },
+    ],
+  ];
+  const starts = [];
+  let clock = 0;
+  const turn = await readPhaseReply({
+    agent: "implementation",
+    sessionId: "s",
+    startIndex: 10,
+    env,
+    auth,
+    budgetMs: 60_000,
+    now: () => clock,
+    sleep: async () => {},
+    fetchImpl: async (url) => {
+      starts.push(Number(new URL(url).searchParams.get("startIndex")));
+      clock += 1_000;
+      return lineStream(facts[starts.length - 1]);
+    },
+  });
+  assert.equal(turn.ended, true);
+  assert.equal(turn.reply, "Built ISS-001. Built ISS-002. Build PR opened.");
+  assert.deepEqual(starts, [10, 11, 12]);
+
+  // Past the budget the read stops and reports where, for the resume notice.
+  clock = 0;
+  const cut = await readPhaseReply({
+    agent: "implementation",
+    sessionId: "s",
+    startIndex: 10,
+    env,
+    auth,
+    budgetMs: 1_500,
+    now: () => clock,
+    sleep: async () => {},
+    fetchImpl: async () => {
+      clock += 1_000;
+      return lineStream(facts[0]);
+    },
+  });
+  assert.equal(cut.ended, false);
+  assert.equal(cut.nextIndex, 12);
+
+  const { phaseReadBudgetMs } = await import("../lib/phase-hop.mjs");
+  assert.equal(phaseReadBudgetMs({}), 0, "tests and local runs read once");
+  assert.equal(phaseReadBudgetMs({ VERCEL_ENV: "production" }), 180_000);
+  assert.equal(phaseReadBudgetMs({ VERCEL_ENV: "production", FACTORY_PHASE_READ_BUDGET_MS: "720000" }), 720_000);
 });
