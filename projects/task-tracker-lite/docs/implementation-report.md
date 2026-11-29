@@ -20,3 +20,12 @@
 - Requirements delivered: FR-011, NFR-002
 - Delivered: team member references (id, display name only, no password), tasks with id, title, description, creator_id, nullable assignee_id, status limited to To Do / In Progress / Done (default To Do), created_at and updated_at. Only assignee_id and status can change after creation. Data is reloaded unchanged by a new process. The store module has no HTTP surface.
 - Test result: pass (6 tests)
+
+## ISS-002 Authentication and session gateway with the organisation identity provider
+
+- GitHub issue: #120
+- Paths changed: `src/auth.mjs`, `src/server.mjs`, `src/http.mjs`, `tests/auth.test.mjs`, `tests/helpers.mjs`
+- Requirements delivered: FR-001, NFR-002 (AD-001)
+- Delivered: unauthenticated page requests are redirected to the identity provider (I-001, I-002). The callback checks a one-time sign-in state, asks the provider adapter to authenticate, and accepts only identities for which `isTeamIdentity` is true. Non-team and unknown identities are refused. The session is an opaque random token in a `Secure; HttpOnly; SameSite=Lax` cookie, and the server keeps the team member's stable identifier. Every `/api/*` request (I-003, I-004, I-005) is checked by C-002 first; without a valid session it is refused with 401 before any task logic runs and returns no task data (AC-001). Signing out (`POST /auth/logout`) invalidates the token on the server. Sessions expire.
+- Open item: the identity provider product and protocol are still deferred (DF-003, G-103). The gateway uses a provider adapter interface (`authorizationUrl`, `authenticate`) and the tests use a stub provider. A concrete adapter and the P-001 spike result must be added once the environment is identified.
+- Test result: pass (13 tests total, 7 for this issue)
