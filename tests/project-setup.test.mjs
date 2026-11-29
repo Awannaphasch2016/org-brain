@@ -153,6 +153,7 @@ test("starter contains every document block in the empty state", () => {
     "testing",
     "uat",
     "release",
+    "closure",
     "authorization",
   ]);
   assert.deepEqual(parsed, {
@@ -264,6 +265,12 @@ test("starter contains every document block in the empty state", () => {
       branch: null,
       deployed: false,
       baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourceUatCommit: null },
+    },
+    closure: {
+      path: "docs/closure-report.md",
+      status: "none",
+      pullRequest: null,
+      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourceReleaseCommit: null },
     },
     authorization: { allowedSlackUserIds: [ANAK] },
   });

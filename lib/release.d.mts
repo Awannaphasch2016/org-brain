@@ -6,7 +6,7 @@ export const DEPLOY_DISABLED: string;
 export const RECORD_FILE: string;
 export const NOTES_FILE: string;
 export function assertNoDeployRequest(url: string): void;
-export function checkBaselines(project: any, files: Record<string, string>, projectId: string): BaselineRow[];
+export function checkBaselines(project: any, files: Record<string, string>, projectId: string, until?: string): BaselineRow[];
 export function validateDelivery(input: { projectId: string; project: any; files?: Record<string, string>; notes?: string; run?: Run }): Validation;
 export function packageManifest(projectId: string, files: Record<string, string>): ManifestEntry[];
 export function renderDeliveryRecord(input: { projectId: string; validation: Validation; manifest: ManifestEntry[]; run: Run }): string;

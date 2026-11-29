@@ -208,5 +208,14 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: platform bug
 - What happened: the card listed only the UAT items that were not fully met. D-001 and D-002 were named in the release notes but not on the card the owner approved; the Release Agent pointed this out.
 - Should have been caught in: delivery
-- Disposition: planned. The card and the delivery record list open defects with their severity.
+- Disposition: fixed (#144). The card and the delivery record list open defects with their severity.
+- Status: closed
+
+### F-024 The refusal page for a person outside the team is raw JSON
+
+- Found in: walkthrough after delivery, 2026-11-30
+- Kind: process gap
+- What happened: in a real browser, a person who is not a team member signs in and sees {"error":{"code":"not_team_member",...}} instead of a page that explains the refusal. The behaviour is correct (IS-006), but no test, review, or UAT step looked at what a refused person sees, because the UI was never exercised in a real browser before the owner's walkthrough.
+- Should have been caught in: UAT (journeys recorded in a real browser, F-021)
+- Disposition: planned. UAT records the user journeys in a real browser and links the videos on the card; refusal screens are part of the journeys.
 - Status: open
