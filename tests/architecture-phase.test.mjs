@@ -96,13 +96,15 @@ const ISSUES = `## ISS-001
 
 Title: Create tasks
 Source: C-001
+Requirements: FR-001
 Depends: none
 Acceptance: A team member creates a task with a title.
 
 ## ISS-002
 
 Title: Update task status
-Source: C-001
+Source: C-002
+Requirements: NFR-001
 Depends: ISS-001
 Acceptance: The assignee moves a task to Done.
 `;
@@ -134,4 +136,38 @@ test("Phase 4b loads the hash-checked architecture and records from the gate dec
   assert.match(record, /recordApprovedBaseline/);
   assert.doesNotMatch(record, /approvedBy: z\./);
   assert.match(phaseTaskMessage({ agent: "planning", projectId: "demo" }), /Call load_approved_architecture first/);
+});
+
+test("an architecture compares options, cites proof, and traces every requirement", async () => {
+  const { validateArchitecture } = await import("../lib/architecture-validate.mjs");
+  const srs = await read("fixtures/test/p2-approved-srs/srs.md");
+  const valid = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
+  const ok = validateArchitecture({ architecture: valid, srs });
+  assert.equal(ok.ok, true, ok.errors.join("\n"));
+  assert.deepEqual(ok.proofsPending, ["P-001"]);
+  assert.deepEqual(ok.decisions, ["D-001"]);
+
+  const oneOption = valid.replace("Options: one shared store for the team; a separate store per person", "Options: one shared store for the team");
+  assert.ok(validateArchitecture({ architecture: oneOption, srs }).errors.includes("D-001 compares fewer than two options"));
+  const noEvidence = valid.replace("Evidence: pending — run with the first prototype build.", "Evidence: none");
+  assert.ok(validateArchitecture({ architecture: noEvidence, srs }).errors.includes("P-001 is missing Evidence"));
+  const untraced = valid.replace("| FR-002 | N/A | Status values stay an open decision until design approves them. |\n", "");
+  assert.ok(validateArchitecture({ architecture: untraced, srs }).errors.includes("Traceability does not trace FR-002"));
+  const bareNa = valid.replace("| FR-002 | N/A | Status values stay an open decision until design approves them. |", "| FR-002 | N/A | |");
+  assert.ok(validateArchitecture({ architecture: bareNa, srs }).errors.some((error) => /FR-002 to no component and gives no N\/A reason/.test(error)));
+  const ghost = valid.replace("| NFR-001 | C-002 | |", "| NFR-001 | C-009 | |");
+  assert.ok(validateArchitecture({ architecture: ghost, srs }).errors.includes("Traceability cites unknown component C-009"));
+});
+
+test("a feature-issue plan builds every component and names the requirements of each issue", async () => {
+  const { validateFeatureIssues } = await import("../lib/issues-validate.mjs");
+  const srs = await read("fixtures/test/p2-approved-srs/srs.md");
+  const architecture = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
+  assert.equal(validateFeatureIssues({ issuesMarkdown: ISSUES, architecture, srs }).ok, true);
+  const missingComponent = ISSUES.replace("Source: C-002", "Source: C-001");
+  assert.ok(validateFeatureIssues({ issuesMarkdown: missingComponent, architecture, srs }).errors.includes("no issue builds component C-002"));
+  const noRequirements = ISSUES.replace("Requirements: FR-001\n", "");
+  assert.ok(validateFeatureIssues({ issuesMarkdown: noRequirements, architecture, srs }).errors.includes("ISS-001 is missing Requirements (FR-nnn or NFR-nnn)"));
+  const unknown = ISSUES.replace("Requirements: FR-001", "Requirements: FR-099");
+  assert.ok(validateFeatureIssues({ issuesMarkdown: unknown, architecture, srs }).errors.includes("ISS-001 cites unknown requirement FR-099"));
 });
