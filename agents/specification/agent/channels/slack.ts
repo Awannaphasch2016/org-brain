@@ -7,6 +7,7 @@ import { deliverAnsweredPhase, deliverPhaseOutput, dispatchSpecificationInbound,
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
+import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -32,10 +33,20 @@ const gate = createSlackGate({
   createClient: () => createGateGithubClient(),
 });
 
+const slackCredentials = process.env.SLACK_CONNECTOR
+  ? connectSlackCredentials(process.env.SLACK_CONNECTOR)
+  : undefined;
+
+// The same bot token eve uses, resolved only to download a TOR file from
+// Slack. It is sent only to Slack's file hosts (lib/tor-file.mjs).
+async function slackBotToken(teamId: string | undefined) {
+  const token = (slackCredentials as { botToken?: string | ((context: { teamId?: string }) => string | Promise<string>) } | undefined)?.botToken;
+  if (typeof token === "function") return token({ teamId });
+  return token ?? process.env.SLACK_BOT_TOKEN ?? null;
+}
+
 export default slackChannel({
-  credentials: process.env.SLACK_CONNECTOR
-    ? connectSlackCredentials(process.env.SLACK_CONNECTOR)
-    : undefined,
+  credentials: slackCredentials,
   onInteraction: async (action, ctx) => {
     const answer = phaseAnswerFromAction(action);
     if (answer) {
@@ -122,9 +133,26 @@ export default slackChannel({
       return null;
     };
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
+      // A TOR attached as a .md or .txt file is downloaded here, because the
+      // hopped TOR session cannot read Slack files.
+      const picked = pickTorFile(message.attachments);
+      if (picked.status === "refused") {
+        await postInThread({ text: picked.reason });
+        return null;
+      }
       return inBackground(async () => {
+        let torFile = null;
+        if (picked.status === "file") {
+          const downloaded = await downloadTorFile({ file: picked.file, token: await slackBotToken(ctx.slack.teamId) });
+          if (!downloaded.ok) {
+            await postInThread({ text: `${downloaded.reason} Paste the TOR as text instead, or attach it again.` });
+            return;
+          }
+          torFile = downloaded;
+        }
         const setup = await startProjectSetup({
           text: message.text,
+          torFile,
           actor,
           channelId: ctx.slack.channelId,
           messageTs: message.ts,

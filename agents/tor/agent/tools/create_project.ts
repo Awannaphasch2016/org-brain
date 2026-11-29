@@ -14,7 +14,7 @@ function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, u
 
 export default defineTool({
   description:
-    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
+    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. A TOR file handed over by the Slack channel is passed as text with slackFileId, filename, and fileSha256, and is refused if the text was changed. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
   inputSchema: z.object({
     projectId: z.string(),
     title: z.string().min(1),
@@ -23,6 +23,9 @@ export default defineTool({
     slackChannelId: z.string().min(1).optional(),
     slackMessageTs: z.string().min(1).optional(),
     allowDuplicate: z.boolean().optional(),
+    slackFileId: z.string().min(1).optional(),
+    filename: z.string().min(1).optional(),
+    fileSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   }),
   async execute(input, ctx) {
     const pasted = input.text != null;
@@ -34,6 +37,23 @@ export default defineTool({
     if (!uploadedBy) throw new Error("uploader is not the signed-in Slack user");
     const client = await githubClientFromContext(ctx);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    if (pasted && input.slackFileId) {
+      return createProjectSetup(client, {
+        projectId: input.projectId,
+        title: input.title,
+        source: "slack-file",
+        text: input.text,
+        slackFileId: input.slackFileId,
+        filename: input.filename,
+        fileSha256: input.fileSha256,
+        uploadedBy,
+        uploadedAt: new Date().toISOString(),
+        userId,
+        allowedUserIds: factoryConfig.allowedUserIds,
+        allowDuplicate: input.allowDuplicate,
+        stamp,
+      });
+    }
     if (pasted) {
       return createProjectSetup(client, {
         projectId: input.projectId,

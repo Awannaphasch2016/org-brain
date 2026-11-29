@@ -76,8 +76,10 @@ export function isNewProjectRequest(input: {
   isTopLevel: boolean;
 }): boolean;
 
+export type TorFileHandoff = { text: string; filename: string; fileId: string; sha256: string };
 export function startProjectSetup(input: {
   text?: string;
+  torFile?: TorFileHandoff | null;
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   channelId?: string | null;
   messageTs?: string | null;

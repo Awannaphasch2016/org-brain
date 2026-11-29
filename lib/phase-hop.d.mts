@@ -14,6 +14,7 @@ export function projectSetupTaskMessage(input: {
   channelId?: string | null;
   messageTs?: string | null;
   threadTs?: string | null;
+  torFile?: { text: string; filename: string; fileId: string; sha256: string } | null;
 }): string;
 
 export function gateCardFromOutput(output: unknown): { text: string; blocks: Record<string, any>[] } | null;
