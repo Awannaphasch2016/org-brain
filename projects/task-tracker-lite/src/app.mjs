@@ -3,6 +3,7 @@
 import { createStore } from './store.mjs';
 import { createAuthGateway } from './auth.mjs';
 import { createTaskCommands } from './commands.mjs';
+import { createTaskQueries } from './queries.mjs';
 import { createApi } from './api.mjs';
 import { createHttpServer } from './server.mjs';
 
@@ -24,7 +25,8 @@ export function buildApp({
     sessionTtlMs,
     onSignIn: (member) => commands.registerMember(member),
   });
-  const api = createApi({ commands });
+  const queries = createTaskQueries(store);
+  const api = createApi({ commands, queries });
   const server = createHttpServer({ auth, api });
-  return { server, store, commands, auth };
+  return { server, store, commands, queries, auth };
 }

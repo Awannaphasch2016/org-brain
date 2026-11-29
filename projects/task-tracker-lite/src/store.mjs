@@ -105,6 +105,16 @@ export function createStore({ file, now = () => new Date().toISOString(), newId 
       return copy(state.tasks[id] ?? null);
     },
 
+    // I-006 query for C-004 (ISS-006, FR-009, FR-010): only tasks where the
+    // member is the creator or the assignee are read out of the store.
+    findTasksVisibleTo(memberId) {
+      if (typeof memberId !== 'string' || memberId.length === 0) return [];
+      return Object.values(state.tasks)
+        .filter((t) => t.creator_id === memberId || t.assignee_id === memberId)
+        .sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
+        .map(copy);
+    },
+
     // Only assignee_id and status may change. creator_id, title and
     // description are fixed after creation (architecture Data, G-102).
     updateTask(id, changes) {

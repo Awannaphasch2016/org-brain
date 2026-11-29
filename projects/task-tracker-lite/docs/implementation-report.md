@@ -37,3 +37,11 @@
 - Requirements delivered: FR-002, FR-003, FR-004
 - Delivered: `POST /api/tasks` (I-003) creates a task with a title and description. The creator is the session identity, and any client-supplied `creator_id` or `status` is ignored. Status always starts as To Do. An optional `assignee_id` can be set if it is a known team member. Invalid input (missing title, unknown assignee, non-JSON body) is rejected with no state change. A request without a session gets 401 with no state change. Team member references are recorded by C-003 when a team member signs in. `src/app.mjs` is the composition root that wires C-002 to C-005.
 - Test result: pass (18 tests total, 5 for this issue)
+
+## ISS-006 My task list query with server-side visibility filter
+
+- GitHub issue: #124
+- Paths changed: `src/queries.mjs`, `src/store.mjs` (adds `findTasksVisibleTo`), `src/api.mjs`, `src/app.mjs`, `tests/my-tasks.test.mjs`
+- Requirements delivered: FR-009, FR-010
+- Delivered: `GET /api/tasks` (I-004) returns the signed-in team member's tasks, meaning those they created or are assigned to. Each task has title, description, creator, assignee (or null) and status. The filter runs in the store query (`findTasksVisibleTo`) and uses the session identity. Query parameters or headers that name another member are ignored, so direct API requests cannot widen the result (AC-007, P-002). Without a session the request is refused and returns no task data.
+- Test result: pass (23 tests total, 5 for this issue)
