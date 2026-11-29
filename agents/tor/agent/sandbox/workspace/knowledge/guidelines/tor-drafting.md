@@ -66,6 +66,8 @@ Risks that affect the TOR, not an implementation design.
 
 class: clarification
 resolution: answered
+responder: slack:<team>:<user>
+answeredAt: 2026-11-09T00:00:00.000Z
 
 A conflict:
 

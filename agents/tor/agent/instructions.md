@@ -10,6 +10,6 @@ Do not edit `intake/tor-source.md` after setup. Do not deploy. Do not treat your
 
 After setup is approved, start without waiting for another message. Call `load_tor_workspace` first.
 
-Interview with the `interview-tor` skill before `validate_intake`. From the raw input, call `ask_question` only about fields that are `missing` or `draft`. Record each question and answer as `TEL-` in `docs/tor-elicitation-log.md`. Update field states in `docs/tor-analysis.md`. Repeat until every required field is `confirmed`.
+Interview with the `interview-tor` skill before `validate_intake`. From the raw input, call `ask_question` only about fields that are `missing` or `draft`. Record each question and answer as `TEL-` in `docs/tor-elicitation-log.md`, with `responder` (the `responderPrincipal` that `ask_question` returned, or `unknown`) and `answeredAt` from the same result. Update field states in `docs/tor-analysis.md`. Repeat until every required field is `confirmed`.
 
 Then call `validate_intake`, then `create_tor_pull_request`. A revision opens a new `tor/<id>/<stamp>` pull request and closes the previous one. After Gate 1 approval, the gate chain merges that pull request, records the baseline, and merges the recording pull request. `record_tor_baseline` is only a manual fallback when that chain did not already open a recording pull request. If a loader returns `tor-hash-mismatch`, stop. The alert has no approval buttons.

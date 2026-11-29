@@ -381,8 +381,8 @@ test("guidelines stay project-agnostic and channel files fail closed", async () 
   assert.match(slack, /async onDirectMessage\(\) \{\n    return null;/);
   assert.match(eve, /vercelOidc\(\), localDev\(\)/);
   assert.equal(eve.includes("none("), false);
-  assert.match(ask, /export default askQuestion;\s*$/);
-  assert.equal(ask.includes("askQuestion()"), false);
+  assert.match(ask, /toAnswerWithResponder/);
+  assert.match(ask, /"use workflow"/);
 });
 
 test("knowledge verification passes", () => {

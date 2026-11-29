@@ -26,12 +26,13 @@ test("an answer reports the Slack user who gave it", () => {
     status: "answered",
     optionId: "3 person-days (Recommended)",
     responder: { id: "slack:T0CFZ4ZT20Z:U0CFRUV378D", type: "user" },
-  });
+  }, new Date("2026-11-29T10:00:00.000Z"));
   assert.deepEqual(answered, {
     status: "answered",
     answer: "3 person-days (Recommended)",
     responder: "U0CFRUV378D",
     responderPrincipal: "slack:T0CFZ4ZT20Z:U0CFRUV378D",
+    answeredAt: "2026-11-29T10:00:00.000Z",
   });
   assert.equal(toAnswerWithResponder({ status: "answered", text: "Anak" }).responder, null);
   assert.equal(toAnswerWithResponder({ status: "answered", text: "x", responder: { id: "eve:app" } }).responder, null);
@@ -46,4 +47,19 @@ test("the planner uses its own ask_question and its skill reads responder", asyn
   assert.match(tool, /toAnswerWithResponder/);
   const skill = await readFile(new URL("../agents/project-planner/agent/skills/ask-estimates/SKILL.md", import.meta.url), "utf8");
   assert.match(skill, /`responder`/);
+});
+
+test("every Phase 1–3 agent asks through the same responder-aware ask_question", async () => {
+  // Live 2026-11-29: the TOR and SRS logs could not say who answered, because
+  // those agents used eve's ask_question, which drops the responder.
+  const read = (agent) => readFile(new URL(`../agents/${agent}/agent/tools/ask_question.ts`, import.meta.url), "utf8");
+  const planner = await read("project-planner");
+  assert.equal(await read("tor"), planner);
+  assert.equal(await read("specification"), planner);
+  assert.doesNotMatch(planner, /eve\/tools\/ask_question/);
+  const torSkill = await readFile(new URL("../agents/tor/agent/skills/interview-tor/SKILL.md", import.meta.url), "utf8");
+  assert.match(torSkill, /`responder`/);
+  assert.match(torSkill, /`answeredAt`/);
+  const specSkill = await readFile(new URL("../agents/specification/agent/skills/elicit-requirements/SKILL.md", import.meta.url), "utf8");
+  assert.match(specSkill, /`responderPrincipal`/);
 });

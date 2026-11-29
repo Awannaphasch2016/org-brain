@@ -4,7 +4,7 @@ description: Ask one question for each required TOR contract field and structure
 
 # Interview the TOR
 
-Covers the work, the problem, objectives and outcomes, and scope (IS/OS). Ask through `ask_question`. Record each answer as `TEL-nnn`. Stop when every required field is `confirmed`.
+Covers the work, the problem, objectives and outcomes, and scope (IS/OS). Ask through `ask_question`. Record each answer as `TEL-nnn`, with `responder` (the `responderPrincipal` it returned, or `unknown`) and `answeredAt`. Stop when every required field is `confirmed`.
 
 ## Contract fields
 
