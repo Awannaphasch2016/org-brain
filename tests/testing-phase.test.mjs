@@ -22,20 +22,21 @@ Test: projects/demo/tests/system/browser.test.mjs
 Expected: the page loads in a browser.
 `;
 const FILES = ["projects/demo/tests/system/create.test.mjs", "projects/demo/tests/system/browser.test.mjs"];
-const RUN = { ok: true, command: "node --test projects/demo/tests", exitCode: 0, stdout: "# tests 5\n# pass 5\n# fail 0\n", stderr: "" };
+const RUN = { ok: true, command: "node --test", exitCode: 0, stdout: "# tests 5\n# pass 5\n# fail 0\n", stderr: "" };
+const SYSTEM_RUNS = FILES.map((file) => ({ file, ok: true, output: "# tests 2\n# pass 2\n# fail 0\n" }));
 
 test("every requirement needs a test case backed by a system test, and the run must pass", () => {
-  assert.equal(validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN }).ok, true);
-  const uncovered = validateTesting({ testCases: CASES.split("### TC-002")[0], srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN });
+  assert.equal(validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS }).ok, true);
+  const uncovered = validateTesting({ testCases: CASES.split("### TC-002")[0], srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS });
   assert.ok(uncovered.errors.includes("no test case covers NFR-001"));
-  const missingFile = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES.slice(0, 1), run: RUN });
+  const missingFile = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES.slice(0, 1), run: RUN, systemRuns: SYSTEM_RUNS });
   assert.ok(missingFile.errors.some((error) => /TC-002 Test .* is not a system test/.test(error)));
-  const failing = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: { ...RUN, ok: false } });
+  const failing = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: { ...RUN, ok: false }, systemRuns: SYSTEM_RUNS });
   assert.ok(failing.errors.includes("the project's tests do not pass"));
 });
 
 test("an open Critical defect blocks the gate, and a closed defect needs its retest", () => {
-  const base = { testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN };
+  const base = { testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS };
   const critical = validateTesting({ ...base, defects: "### D-001 Lost task\n\nSeverity: critical\nStatus: open\nIssue: ISS-001\n" });
   assert.ok(critical.errors.includes("D-001 is an open Critical defect; it blocks the test gate"));
   const minor = validateTesting({ ...base, defects: "### D-001 Typo\n\nSeverity: minor\nStatus: open\nIssue: ISS-001\n" });
@@ -47,10 +48,10 @@ test("an open Critical defect blocks the gate, and a closed defect needs its ret
 test("the test report comes from the run, in TAP or spec output", () => {
   assert.deepEqual(testCounts("# tests 5\n# pass 4\n# fail 1\n"), { tests: 5, pass: 4, fail: 1 });
   assert.deepEqual(testCounts("ℹ tests 3\nℹ pass 3\nℹ fail 0\n"), { tests: 3, pass: 3, fail: 0 });
-  const validation = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN });
+  const validation = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS });
   const report = renderTestReport({ projectId: "demo", run: RUN, validation });
   assert.match(report, /Result: pass \(exit 0\)/);
-  assert.match(report, /Tests: 5, pass 5, fail 0/);
+  assert.match(report, /Project tests: 5, pass 5, fail 0/);
   assert.match(report, /Requirements covered by a test case: 2\/2/);
 });
 
@@ -101,6 +102,7 @@ test("the test pull request carries a testing gate card, and refuses a failing s
     srs: SRS,
     issues: ISSUES,
     run: RUN,
+    systemRuns: SYSTEM_RUNS,
   };
   const opened = await openTestPullRequest(client, input);
   assert.equal(opened.branch, "test/demo/20261130T000000Z");
@@ -108,6 +110,7 @@ test("the test pull request carries a testing gate card, and refuses a failing s
   assert.match(actions.block_id, /^gate:testing:130:/);
   assert.match(JSON.stringify(opened.card), /Requirements covered: 2\/2/);
   assert.match(JSON.stringify(opened.card), /Open defects: critical 0, major 0, minor 0/);
+  assert.match(JSON.stringify(opened.card), /System tests: 4 pass, 0 fail \(2 files\)/);
   await assert.rejects(() => openTestPullRequest(client, { ...input, run: { ...RUN, ok: false } }), /tests do not pass/);
   assert.equal(pulls.length, 1);
 });
@@ -120,4 +123,20 @@ test("an older project.yaml gets its testing block on the first recording", () =
   assert.equal(parsed.testing.baseline.sourceImplementationCommit, null);
   assert.ok(ensured.indexOf("testing:") < ensured.indexOf("release:"));
   assert.equal(ensureDocumentBlock(ensured, "testing"), ensured);
+});
+
+test("every test case's system test must actually run and pass, and the report counts them", () => {
+  // Live 2026-11-30 (F-016): the report counted the build's 52 tests and none
+  // of the 25 system tests, because they never ran.
+  const base = { testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN };
+  const notRun = validateTesting({ ...base, systemRuns: SYSTEM_RUNS.slice(0, 1) });
+  assert.ok(notRun.errors.includes("TC-002 Test projects/demo/tests/system/browser.test.mjs did not run"));
+  const failed = validateTesting({ ...base, systemRuns: [SYSTEM_RUNS[0], { ...SYSTEM_RUNS[1], ok: false }] });
+  assert.ok(failed.errors.includes("TC-002 Test projects/demo/tests/system/browser.test.mjs failed"));
+  const ok = validateTesting({ ...base, systemRuns: SYSTEM_RUNS });
+  assert.equal(ok.ok, true, ok.errors.join("\n"));
+  assert.deepEqual(ok.system, { files: 2, tests: 4, pass: 4, fail: 0 });
+  const report = renderTestReport({ projectId: "demo", run: RUN, validation: ok, systemRuns: SYSTEM_RUNS });
+  assert.match(report, /System tests: 2 files, 4 tests, pass 4, fail 0/);
+  assert.match(report, /\| projects\/demo\/tests\/system\/create\.test\.mjs \| pass \| 2 \| 2 \| 0 \|/);
 });

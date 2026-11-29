@@ -7,7 +7,7 @@ Call `load_test_workspace` first. If it returns stop, the build is not approved 
 Use the `write-system-tests` skill:
 1. Write system tests under `projects/<id>/tests/system/` (Node's built-in test runner, no dependencies). They exercise the product through its public entry points, not one function at a time.
 2. Write `docs/test-cases.md`: every requirement `load_test_workspace` returned is covered by at least one test case.
-3. Run the tests with `run_tests`. A failure caused by the product is a defect: record it in `docs/defects.md`. Do not fix `src/`.
+3. Run the tests with `run_tests` (plain `node --test` and the project id). A failure caused by the product is a defect: record it in `docs/defects.md`. Do not fix `src/`.
 4. Call `create_test_pull_request`. It runs the tests again, writes `docs/test-report.md` from that run, and returns the gate card.
 
 An open Critical defect blocks the test gate: `create_test_pull_request` refuses. Tell the owner which issue it is in and that the build needs a fix before testing can finish. A Request revision means: revise, then call `create_test_pull_request` with `supersededPullNumber`.

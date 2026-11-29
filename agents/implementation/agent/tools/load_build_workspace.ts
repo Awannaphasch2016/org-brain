@@ -50,6 +50,7 @@ export default defineTool({
       })),
       branch: `${buildBranchPrefix(projectId)}${stamp}`,
       testCommand: projectTestCommand(projectId),
+      testProjectId: projectId,
     };
   },
 });

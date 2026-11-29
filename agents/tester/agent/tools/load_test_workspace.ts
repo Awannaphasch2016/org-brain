@@ -28,7 +28,8 @@ export default defineTool({
       conflict,
       requirements: listRequirementIds(loaded.files?.[`${docs}/srs.md`] ?? ""),
       issues: parseIssues(loaded.files?.[`${docs}/feature-issues.md`] ?? "").map((issue) => ({ id: issue.id, title: issue.title, requirements: issue.requirements, acceptance: issue.acceptance })),
-      testCommand: `node --test projects/${projectId}/tests`,
+      testCommand: "node --test",
+      testProjectId: projectId,
       systemTestDir: `projects/${projectId}/tests/system/`,
     };
   },
