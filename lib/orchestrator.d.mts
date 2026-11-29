@@ -27,6 +27,7 @@ export function deliverPhaseOutput(input: {
   question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
   cards?: readonly GateCard[] | null;
   ended?: boolean;
+  nextIndex?: number | null;
   agent?: string | null;
   sessionId?: string | null;
   threadTs?: string | null;
@@ -54,6 +55,7 @@ export function handleSpecificationInbound(input: {
   question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
   cards?: readonly GateCard[];
   ended?: boolean;
+  nextIndex?: number | null;
   binding?: string | null;
 }>;
 
@@ -94,5 +96,6 @@ export function startProjectSetup(input: {
   question: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
   cards: readonly GateCard[];
   ended: boolean;
+  nextIndex?: number | null;
   binding: string | null;
 }>;
