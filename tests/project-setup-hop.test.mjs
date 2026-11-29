@@ -223,7 +223,7 @@ test("a free-text answer gets the agent's next turn, not the first question agai
   const binding = renderThreadProjectBinding({ projectId: "task-tracker-lite-3", threadTs: "1.1", agent: "tor", sessionId: "sess-tor" });
   const outcome = await handleSpecificationInbound({
     projectState: { id: "task-tracker-lite-3", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
-    text: "Just me. Role PM, organisation wewebplus.",
+    text: "Just me. Role PM, internal team.",
     threadMessages: [{ text: binding }],
     continueAgent: (input) => continuePhaseSession({ ...input, env, auth, fetchImpl }),
     readReply: (invoked) => readPhaseReply({ ...invoked, env, auth, fetchImpl }),
