@@ -162,6 +162,9 @@ async function sourceFiles(dir) {
   const out = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     if (skip.has(entry.name)) continue;
+    // projects/ holds customer project data written through the gates, not source.
+    // A real TOR may name the customer organisation (live: task-tracker-lite-3).
+    if (dir === root && entry.name === "projects") continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...(await sourceFiles(path)));
     else if (/\.(md|mjs|json|yaml|yml|ts)$/.test(entry.name)) out.push(path);
