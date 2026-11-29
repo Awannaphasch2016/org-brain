@@ -400,6 +400,10 @@ function draftClient() {
       state.closes += 1;
       return http({ state: "closed" });
     }
+    if (method === "GET" && /\/pulls\/\d+$/.test(pathname)) {
+      return http({ number: Number(pathname.split("/").pop()), state: "open", merged: false, head: { ref: "tor/demo/20261101T000000Z" } });
+    }
+    if (method === "POST" && /\/issues\/\d+\/comments$/.test(pathname)) return http({ id: 1 });
     if (method === "GET" && pathname.includes("/git/ref/heads/main")) return http({ object: { sha: BASE } });
     if (method === "GET" && pathname.includes("/git/ref/heads/")) return http({ message: "Not Found" }, 404);
     if (method === "GET" && pathname.includes("/git/commits/")) return http({ sha: BASE, tree: { sha: "tree-base" } });

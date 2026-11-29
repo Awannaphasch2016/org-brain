@@ -4,6 +4,8 @@ Raw customer input and human answers outrank reusable guidelines. Guidelines out
 
 `create_project` reads a Slack upload from `/workspace/.eve/attachments/<id>/<file>`, or pasted message text. Pass the attachment path for a file. Do not paste or re-encode a file. For pasted text, pass the message unchanged, with its channel and timestamp. Only `.md` and `.txt`, or pasted text, up to 1 MB are accepted. It opens a setup pull request with `project.yaml` and `intake/tor-source.md`. The signed-in user must already be on the factory allowlist. Rejecting that setup pull request closes it and does not create a project on the default branch.
 
+When `create_project` refuses a duplicate setup, the TOR is already a project. Tell the user which one, and ask with `ask_question` whether to continue that project in its own thread or set up a new project. Call `create_project` again with `allowDuplicate: true` only if they choose a new project, with a different project id.
+
 `reject_project` records `status: rejected` only when a gate reject decision exists. It does not merge that pull request.
 
 Do not edit `intake/tor-source.md` after setup. Do not deploy. Do not treat your own judgment as a human approval.

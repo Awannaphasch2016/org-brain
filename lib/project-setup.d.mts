@@ -32,3 +32,8 @@ export function projectIdAvailable(
 export function createProjectSetup(client: any, input: Record<string, any>): Promise<any>;
 export function closeSetupProject(client: any, input: { projectId: string; pullNumber: number }): Promise<any>;
 export function openRejectedStatusPullRequest(client: any, input: Record<string, any>): Promise<any>;
+export function torFingerprint(text: string | null | undefined): string;
+export function findDuplicateSetup(
+  client: any,
+  input: { text: string; base: string },
+): Promise<{ projectId: string; where: string; pullNumber: number | null } | null>;

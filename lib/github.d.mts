@@ -196,3 +196,7 @@ export function recordApprovedBaseline(
   approvedAt: string;
   sha256: string;
 }>;
+export function closeSupersededPullRequest(
+  client: GithubClient,
+  input: { pullNumber?: number | null; newPullNumber: number; branchPrefix: string },
+): Promise<{ status: "none" | "closed" | "already-closed" | "refused" | "failed"; reason?: string }>;

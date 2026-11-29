@@ -18,7 +18,7 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a stamped tor/<id>/<stamp> pull request for the TOR, analysis, and elicitation log. A revision closes the superseded pull request. Never merges.",
+    "Open a stamped tor/<id>/<stamp> pull request for the TOR, analysis, and elicitation log. A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. If it is `failed` or `refused`, tell the user which pull request to close. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),

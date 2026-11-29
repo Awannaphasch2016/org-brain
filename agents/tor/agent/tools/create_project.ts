@@ -14,7 +14,7 @@ function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, u
 
 export default defineTool({
   description:
-    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. Never merges.",
+    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
   inputSchema: z.object({
     projectId: z.string(),
     title: z.string().min(1),
@@ -22,6 +22,7 @@ export default defineTool({
     text: z.string().optional(),
     slackChannelId: z.string().min(1).optional(),
     slackMessageTs: z.string().min(1).optional(),
+    allowDuplicate: z.boolean().optional(),
   }),
   async execute(input, ctx) {
     const pasted = input.text != null;
@@ -45,6 +46,7 @@ export default defineTool({
         uploadedAt: new Date().toISOString(),
         userId,
         allowedUserIds: factoryConfig.allowedUserIds,
+        allowDuplicate: input.allowDuplicate,
         stamp,
       });
     }
@@ -66,6 +68,7 @@ export default defineTool({
       uploadedAt: new Date().toISOString(),
       userId,
       allowedUserIds: factoryConfig.allowedUserIds,
+      allowDuplicate: input.allowDuplicate,
       stamp,
     });
   },

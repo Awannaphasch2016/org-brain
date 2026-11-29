@@ -12,11 +12,13 @@ import {
   assessTorUpload,
   closeSetupProject,
   createProjectSetup,
+  findDuplicateSetup,
   loadSlackUpload,
   openRejectedStatusPullRequest,
   renderStarterProjectYaml,
   resolveSlackAttachmentPath,
   starterYamlAcceptsWrites,
+  torFingerprint,
 } from "../lib/project-setup.mjs";
 import { assessWrite } from "../lib/write-policy.mjs";
 import { IDENTITY, pullFixture } from "./gate-harness.mjs";
@@ -499,6 +501,7 @@ function setupClient({ directory = false, refs = [], files = {} } = {}) {
     if (method === "GET" && /\/pulls\/\d+$/.test(pathname)) {
       return http(pullFixture({ number: 4, headSha: "d".repeat(40), baseSha: "c".repeat(40), headRef: `setup/demo/${STAMP}` }));
     }
+    if (method === "GET" && pathname === "/repos/o/r/pulls") return http([]);
     if (method === "GET" && pathname.endsWith("/reviews")) return http([]);
     if (method === "GET" && pathname.endsWith("/comments")) return http([]);
     return http({ message: `unhandled ${method} ${pathname}` }, 500);
@@ -576,3 +579,47 @@ function http(body, status = 200) {
     },
   };
 }
+
+// A fake repo for duplicate checks: projects on main and open setup PRs.
+function duplicateClient({ projects = {}, setupPulls = [] } = {}) {
+  const b64 = (text) => Buffer.from(text, "utf8").toString("base64");
+  const fetchImpl = async (url) => {
+    const { pathname, searchParams } = new URL(url);
+    const ref = searchParams.get("ref");
+    if (pathname === "/repos/o/r/contents/projects") {
+      return http(Object.keys(projects).map((name) => ({ type: "dir", name })));
+    }
+    if (pathname === "/repos/o/r/pulls") return http(setupPulls.map((pull) => ({ number: pull.number, head: { ref: pull.ref } })));
+    const filePath = decodeURIComponent(pathname.split("/contents/")[1] ?? "");
+    const [, id, rest] = filePath.match(/^projects\/([^/]+)\/(.+)$/) ?? [];
+    const fromPull = setupPulls.find((pull) => pull.ref === ref);
+    const project = fromPull && fromPull.id === id ? fromPull : ref === "main" ? projects[id] : null;
+    if (!project) return http({ message: "Not Found" }, 404);
+    const text = rest === "project.yaml" ? `id: ${id}\nstatus: ${project.status ?? "active"}\n` : rest === "intake/tor-source.md" ? project.tor : null;
+    if (text == null) return http({ message: "Not Found" }, 404);
+    return http({ type: "file", encoding: "base64", content: b64(text) });
+  };
+  return new GithubClient({ fetchImpl, token: "test-token", owner: "o", repo: "r" });
+}
+
+test("the same TOR pasted again is found as a duplicate setup", async () => {
+  // The 2026-11-29 run found duplicate setups of the same TOR.
+  const tor = "# Task Tracker Lite\n\n1.1 Document Identification\nTeam tasks.\n";
+  const respaced = "  # Task Tracker Lite\r\n\r\n1.1  Document Identification \nTeam tasks.";
+  assert.equal(torFingerprint(tor), torFingerprint(respaced));
+  assert.notEqual(torFingerprint(tor), torFingerprint(`${tor}Another scope item.`));
+
+  const onMain = await findDuplicateSetup(duplicateClient({ projects: { "task-tracker-lite-3": { tor } } }), { text: respaced, base: "main" });
+  assert.deepEqual(onMain, { projectId: "task-tracker-lite-3", where: "default branch", pullNumber: null });
+
+  const rejected = await findDuplicateSetup(duplicateClient({ projects: { old: { tor, status: "rejected" } } }), { text: tor, base: "main" });
+  assert.equal(rejected, null, "a rejected project may be set up again");
+
+  const inSetup = await findDuplicateSetup(
+    duplicateClient({ setupPulls: [{ number: 77, ref: "setup/task-tracker-lite-4/20261129T000000Z", id: "task-tracker-lite-4", tor }] }),
+    { text: tor, base: "main" },
+  );
+  assert.deepEqual(inSetup, { projectId: "task-tracker-lite-4", where: "open setup pull request", pullNumber: 77 });
+
+  assert.equal(await findDuplicateSetup(duplicateClient({ projects: { other: { tor: "# Other\n" } } }), { text: tor, base: "main" }), null);
+});
