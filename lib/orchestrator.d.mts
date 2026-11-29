@@ -19,10 +19,13 @@ export function deliverAnsweredPhase(input: {
   auth?: Record<string, string>;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
+export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
+
 export function deliverPhaseOutput(input: {
   binding?: string | null;
   reply?: string | null;
   question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
+  cards?: readonly GateCard[] | null;
   agent?: string | null;
   sessionId?: string | null;
   threadTs?: string | null;
@@ -30,7 +33,7 @@ export function deliverPhaseOutput(input: {
 }): Promise<void>;
 
 export function handleSpecificationInbound(input: {
-  projectState: Record<string, any>;
+  projectState: Record<string, any> | null;
   text?: string;
   threadMessages?: readonly { text?: string; body?: string }[];
   startAgent?: (input: { agent: string; message: string }) => Promise<{ agent: string; sessionId: string; tool: string }>;
@@ -47,11 +50,12 @@ export function handleSpecificationInbound(input: {
   resumed?: boolean;
   reply?: string | null;
   question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
+  cards?: readonly GateCard[];
   binding?: string | null;
 }>;
 
 export function dispatchSpecificationInbound(input: {
-  projectState: Record<string, any>;
+  projectState: Record<string, any> | null;
   text?: string;
   requestUrl?: string;
 }): {
@@ -61,3 +65,28 @@ export function dispatchSpecificationInbound(input: {
   requestUrl: string;
   bot: string;
 };
+
+export function isNewProjectRequest(input: {
+  projectId: string | null;
+  botMentioned: boolean;
+  threadMessages?: readonly { text?: string; body?: string }[];
+  isTopLevel: boolean;
+}): boolean;
+
+export function startProjectSetup(input: {
+  text?: string;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  channelId?: string | null;
+  messageTs?: string | null;
+  threadTs?: string | null;
+  startAgent?: (input: { agent: string; message: string; actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null }) => Promise<{ agent: string; sessionId: string; tool?: string }>;
+  readReply?: (invoked: { agent: string; sessionId: string }) => Promise<string | { reply?: string | null; question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null; cards?: readonly GateCard[] }>;
+}): Promise<{
+  agent: "tor";
+  invoked: { agent: string; sessionId: string; tool?: string } | null;
+  projectId: string | null;
+  reply: string | null;
+  question: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
+  cards: readonly GateCard[];
+  binding: string | null;
+}>;

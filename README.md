@@ -15,7 +15,7 @@ The workspace layout is one Eve agent per stage under `agents/`. `agents/factory
 
 ## Slack
 
-The Slack app is ISO Workflows. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS has no next Phase 1–3 agent. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is ISO Workflows.
+The Slack app is ISO Workflows. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS has no next Phase 1–3 agent. A new project starts from a top-level message that mentions ISO Workflows and names no project, with the TOR pasted as text: the message goes to the TOR agent, which opens the setup pull request, and the setup gate card is posted in that thread. A gate card that a phase tool returns in a handed-over session is posted in the thread. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is ISO Workflows.
 
 - Events and interactivity: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/slack`
 - Health: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/health`
