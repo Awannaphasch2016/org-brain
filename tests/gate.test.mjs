@@ -10,7 +10,7 @@ import {
 } from "../lib/gate-decision.mjs";
 import { signSlackRequest, verifySlackRequestSignature } from "../lib/slack-signature.mjs";
 import { renderSrsGateCard } from "../lib/srs-gate.mjs";
-import { actorFromUsersInfo, handleGateClick, handleReasonReply, renderGateCard } from "../lib/slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard } from "../lib/slack-gate.mjs";
 import { maybeStartTorAfterGate } from "../lib/tor-interview.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -491,3 +491,12 @@ async function walk(dir) {
   }
   return files;
 }
+
+test("a refused merge says the approval was recorded and why the merge was refused", () => {
+  assert.equal(
+    gateFailureText("merge refused: required CI is not green"),
+    "Gate recorded the approval, but the merge was refused: required CI is not green. Fix that, then click Approve again.",
+  );
+  assert.equal(gateFailureText("GitHub request failed (502)"), "Gate could not record the decision.");
+  assert.equal(gateFailureText(""), "Gate could not record the decision.");
+});

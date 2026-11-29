@@ -2,7 +2,7 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actionNeedsReason } from "./gate-actions.mjs";
 import { renderGateReasonModal } from "./gate-reason.mjs";
-import { actorFromUsersInfo, handleGateClick, handleReasonReply, parseGateButtonValue } from "./slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, parseGateButtonValue } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput } from "./orchestrator.mjs";
@@ -137,7 +137,7 @@ export function createSlackGate(options: SlackGateOptions) {
       } catch (error) {
         console.error(`[slack-gate] agent=${options.agent} ${scrub(error)}`);
         try {
-          await post(ctx, { text: "Gate could not record the decision." });
+          await post(ctx, { text: gateFailureText(scrub(error)) });
         } catch {
           console.error(`[slack-gate] agent=${options.agent} could not post the failure`);
         }

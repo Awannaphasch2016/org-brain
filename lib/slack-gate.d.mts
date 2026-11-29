@@ -1,3 +1,5 @@
+export function gateFailureText(message: string): string;
+
 export function actorFromUsersInfo(
   userId: string,
   info: { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } } | null,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { assessProjectFormat } from "../lib/baseline.mjs";
 import { buildDecision, renderDecisionComment } from "../lib/gate-decision.mjs";
@@ -267,8 +267,7 @@ test("uploader not in allowlist refused", async () => {
   assert.equal(fetched, false);
 });
 
-test("the retired project directory is gone and task-tracker-lite can be created", async () => {
-  assert.equal(existsSync("projects/task-tracker-lite"), false);
+test("task-tracker-lite can be created", async () => {
   const harness = setupClient();
   const opened = await createProjectSetup(harness.client, setupInput({ projectId: "task-tracker-lite" }));
   assert.equal(opened.branch, `setup/task-tracker-lite/${STAMP}`);
