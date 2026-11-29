@@ -67,9 +67,18 @@ export function readPhaseFollowUp(input: {
   cards: { text: string; blocks: Record<string, any>[] }[];
 }>;
 
+export function readPhaseTailIndex(input: {
+  agent: string;
+  sessionId: string;
+  env?: Record<string, string | undefined>;
+  fetchImpl?: typeof fetch;
+  auth?: Record<string, string>;
+}): Promise<number | null>;
+
 export function readPhaseReply(input: {
   agent: string;
   sessionId: string;
+  startIndex?: number;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
