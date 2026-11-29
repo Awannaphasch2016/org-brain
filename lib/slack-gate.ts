@@ -1,12 +1,10 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actionNeedsReason } from "./gate-actions.mjs";
-import { renderGateReasonModal } from "./gate-reason.mjs";
-import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, parseGateButtonValue } from "./slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
-import { deliverPhaseOutput } from "./orchestrator.mjs";
-import { readPhaseReply } from "./phase-hop.mjs";
+import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread } from "./orchestrator.mjs";
+import { continuePhaseSession, readPhaseReply, readPhaseTailIndex } from "./phase-hop.mjs";
 
 export type SlackGateOptions = {
   agent: string;
@@ -32,6 +30,45 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
   await ctx.slack.request("chat.postMessage", body);
 }
 
+// A recorded revision goes to the thread's bound phase session, which revises
+// the drafts and opens a superseding pull request with a new gate card.
+async function deliverRevision(
+  ctx: SlackInboundMessageContext,
+  decision: Record<string, unknown>,
+  actor: { userId?: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null },
+) {
+  const instruction = revisionInstruction(decision);
+  if (!instruction) return;
+  const threadMessages = ctx.thread.recentMessages.map((entry) => ({ text: entry.text }));
+  if (!phaseSessionFromThread(threadMessages)?.sessionId) {
+    await post(ctx, { text: `No agent session is bound to this thread. ${instruction}` });
+    return;
+  }
+  try {
+    const outcome = await handleSpecificationInbound({
+      projectState: null,
+      text: instruction,
+      threadMessages,
+      actor: actor.userId ? { ...actor, userId: actor.userId } : null,
+      continueAgent: continuePhaseSession,
+      readReply: readPhaseReply,
+      readTail: readPhaseTailIndex,
+    });
+    await deliverPhaseOutput({
+      reply: outcome.reply,
+      question: outcome.question,
+      cards: outcome.cards,
+      agent: outcome.invoked?.agent,
+      sessionId: outcome.invoked?.sessionId,
+      threadTs: ctx.slack.threadTs,
+      post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
+    });
+  } catch (error) {
+    console.error(`[slack-gate] revision hop ${scrub(error)}`);
+    await post(ctx, { text: "Gate recorded the revision, but could not reach the agent. Ask it in this thread to revise and open a new pull request." });
+  }
+}
+
 /**
  * Shared gate handlers for every agent's Slack channel.
  * Phase 1–3 inbound messages on the specification Slack URL are dispatched by
@@ -42,22 +79,11 @@ export function createSlackGate(options: SlackGateOptions) {
   return {
     async onInteraction(action: SlackInteractionAction, ctx: SlackInteractionContext) {
       if (!action.actionId.startsWith("gate:")) return;
-      let reasonCapture: "modal" | undefined;
-      const early = parseGateButtonValue(action.value ?? "");
-      if (early.ok && actionNeedsReason(early.button.action) && action.triggerId) {
-        try {
-          await ctx.slack.request("views.open", {
-            trigger_id: action.triggerId,
-            view: renderGateReasonModal({
-              title: early.button.action === "revise" ? "Request revision" : "Reject",
-              button: early.button,
-            }),
-          });
-          reasonCapture = "modal";
-        } catch {
-          reasonCapture = undefined;
-        }
-      }
+      // eve routes every Slack view_submission to its own answer flow, so a
+      // custom reason modal's Submit never reaches this handler. A reason is
+      // collected as a thread reply instead (handleGateClick posts the prompt,
+      // consumeReasonReply records it).
+      const reasonCapture: "modal" | undefined = undefined;
       try {
         const info = await ctx.slack.request("users.info", { user: action.user.id });
         const actorResult = actorFromUsersInfo(action.user.id, info as { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } });
@@ -176,6 +202,14 @@ export function createSlackGate(options: SlackGateOptions) {
         if (result.status === "ignored") return false;
         if (result.status === "approved" || result.status === "rejected" || result.status === "revise") {
           await post(ctx, { text: `Gate recorded ${result.status} for pull request #${result.decision?.pr}.` });
+        }
+        if (result.status === "revise" && result.decision) {
+          await deliverRevision(ctx, result.decision, {
+            userId: message.author?.userId,
+            teamId: message.teamId ?? ctx.slack.teamId,
+            channelId: ctx.slack.channelId,
+            threadTs: ctx.slack.threadTs,
+          });
         }
         return true;
       } catch (error) {
