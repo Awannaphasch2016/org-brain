@@ -27,6 +27,39 @@ export function renderTask(task, extra = '') {
 </li>`;
 }
 
+// The values the status control offers. The server still validates them.
+export const STATUS_OPTIONS = Object.freeze(['To Do', 'In Progress', 'Done']);
+
+export function renderMemberOptions(members, selectedId = '', { includeUnassigned = false } = {}) {
+  const opts = [];
+  if (includeUnassigned) opts.push(`<option value=""${selectedId ? '' : ' selected'}>Unassigned</option>`);
+  for (const m of members || []) {
+    const sel = m.id === selectedId ? ' selected' : '';
+    opts.push(`<option value="${escapeHtml(m.id)}"${sel}>${escapeHtml(m.displayName)}</option>`);
+  }
+  return opts.join('');
+}
+
+export function renderStatusOptions(current) {
+  return STATUS_OPTIONS.map((s) => `<option value="${escapeHtml(s)}"${s === current ? ' selected' : ''}>${escapeHtml(s)}</option>`).join('');
+}
+
+// Controls are shown on every task. Whether an action is allowed is decided
+// by the server, and a refusal is shown to the user.
+export function renderTaskControls(task, members) {
+  const id = escapeHtml(task.id);
+  const current = task.assignee ? task.assignee.id : '';
+  return `
+  <form class="inline assign-form" data-task-id="${id}">
+    <label>Assignee <select name="assignee_id" required>${current ? '' : '<option value="" selected disabled>Choose</option>'}${renderMemberOptions(members, current)}</select></label>
+    <button type="submit">Assign</button>
+  </form>
+  <form class="inline status-form" data-task-id="${id}">
+    <label>Status <select name="status">${renderStatusOptions(task.status)}</select></label>
+    <button type="submit">Update status</button>
+  </form>`;
+}
+
 export function renderTaskList(tasks, renderExtra = () => '') {
   if (!Array.isArray(tasks) || tasks.length === 0) {
     return '<p class="empty">You have no tasks yet.</p>';

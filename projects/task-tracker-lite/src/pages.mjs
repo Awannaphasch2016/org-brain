@@ -29,6 +29,8 @@ const ROUTES = {
   '/signed-out': { file: 'signed-out.html', requiresSession: false },
   '/app.js': { file: 'app.js', requiresSession: false },
   '/view.mjs': { file: 'view.mjs', requiresSession: false },
+  '/client.mjs': { file: 'client.mjs', requiresSession: false },
+  '/controller.mjs': { file: 'controller.mjs', requiresSession: false },
   '/styles.css': { file: 'styles.css', requiresSession: false },
 };
 

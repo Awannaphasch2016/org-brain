@@ -69,3 +69,12 @@
 - Requirements delivered: NFR-001, FR-001, FR-009
 - Delivered: plain HTML, CSS and an ES module that run in a standard browser, with no separate client to install. A visitor who is not signed in and opens `/` is sent to the identity provider and sees no task data. After sign-in, the page loads the list from `GET /api/tasks` (C-004) and shows title, description, creator, assignee (or "Unassigned") and status, with HTML escaped. Sign-out is a POST form. It ends the session and shows a signed-out page with a sign-in link. The view renders exactly what C-004 returns and has no identity checks or filtering. Static files come from an in-memory allowlist and are sent with a strict Content-Security-Policy, so the browser has no route to the store file or server source. `src/main.mjs` is the process entry point. It will not start without an identity provider adapter (`IDP_ADAPTER`, DF-003).
 - Test result: pass (41 tests total, 7 for this issue)
+
+## ISS-008 Web interface for creating tasks, assigning and changing status
+
+- GitHub issue: #126
+- Paths changed: `src/public/client.mjs`, `src/public/controller.mjs`, `src/public/view.mjs`, `src/public/app.js`, `src/public/index.html`, `src/pages.mjs`, `tests/web-actions.test.mjs`
+- Requirements delivered: NFR-001, FR-003, FR-005, FR-007
+- Delivered: the task page has a create form (title, description, optional assignee from the I-005 list). Each task shows an assign control (I-005 list, current assignee selected) and a status control (To Do, In Progress, Done). Controls appear on every task and the server decides whether an action is allowed. After a successful action, the page reloads the list from C-004. When the server refuses, the page shows the server's message and re-renders the tasks it already had, so the displayed task stays unchanged. If the session has ended, the page goes to sign-in. The tests run the same browser modules against the real server, using one cookie jar per team member, and carry out AC-002 to AC-007 through the UI code path (AC-009).
+- Note: the tests run the browser modules in Node rather than in a real browser engine. The page itself uses only standard DOM, `fetch` and ES modules. A manual browser run belongs to the ISS-009 demonstration.
+- Test result: pass (50 tests total, 9 for this issue)
