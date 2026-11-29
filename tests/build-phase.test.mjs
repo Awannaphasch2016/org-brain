@@ -61,6 +61,7 @@ function fakeGithub() {
     if (method === "GET" && pathname.includes("/compare/")) {
       return json({ commits: state.commits.map((commit) => ({ commit: { message: commit.message } })) });
     }
+    if (method === "GET" && pathname === "/repos/o/r/pulls") return json(state.openPulls ?? []);
     if (method === "POST" && pathname.endsWith("/pulls")) {
       state.pulls.push(body);
       return json({ html_url: "https://github.com/o/r/pull/120", number: 120, head: { sha: state.refs[body.head] } });
@@ -128,4 +129,19 @@ test("an older project.yaml gets the build baseline fields before its first reco
   assert.equal(parsed.release.status, "none");
   assert.equal(ensureBaselineFields(ensured, "implementation"), ensured, "a second call changes nothing");
   assert.equal(documentPathFor("implementation", parsed), "docs/implementation-report.md");
+});
+
+test("a build branch with an open pull request gets a fresh card instead of a second pull request", async () => {
+  // Live 2026-11-29 (#129): CI failed for a reason outside the build; after
+  // "Update branch" the pull request needed a new card, not a rebuild.
+  const github = fakeGithub();
+  const input = { projectId: "demo", baseBranch: "main", branch: "impl/demo/20261130T000000Z", plan, testsOk: true, files };
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-001" });
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-002" });
+  github.state.openPulls = [{ number: 129, html_url: "u", head: { ref: input.branch, sha: "f".repeat(40) } }];
+  const recarded = await openBuildPullRequest(github.client, { projectId: "demo", baseBranch: "main", branch: input.branch, plan, tests: { ok: true, command: "node --test" } });
+  assert.equal(recarded.recarded, true);
+  assert.equal(recarded.number, 129);
+  assert.equal(github.state.pulls.length, 0, "no second pull request");
+  assert.match(recarded.card.blocks.find((block) => block.type === "actions").block_id, /^gate:implementation:129:ffffffffffff$/);
 });

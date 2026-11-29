@@ -10,6 +10,8 @@ Build the issues in the returned order. For each issue:
 3. Call `run_tests` with the test command until it passes.
 4. Call `commit_issue` for that issue. It runs the tests again and makes one commit for the issue.
 
+Write `projects/<id>/ci.json` once, for the project's own check (`.github/workflows/project-ci.yml`): `{ "runtime": "node", "version": "24", "install": "", "test": "node --test tests" }`, matching the runtime the architecture chose. Its commands run from the project folder on its own, so nothing of the ISO Workflows repository's configuration applies to the project. Your sandbox has no network, so the build may use only what ships with that runtime.
+
 Change nothing else. Never edit the TOR or an earlier baseline. Ask only material questions through `ask_question`.
 
 When every issue is committed, call `create_build_pull_request`. Its result carries the one gate card for the build. A Request revision means: fix it on a new build branch, commit the issues again, and call `create_build_pull_request` with `supersededPullNumber`.

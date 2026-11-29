@@ -1,0 +1,42 @@
+name: Project CI
+
+on:
+  pull_request:
+    paths:
+      - "projects/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "projects/**"
+
+concurrency:
+  group: project-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Each project's own check. The project declares its runtime, version, and
+# commands in projects/<id>/ci.json (written by the build step to match the
+# architecture), and runs from a copy of its folder outside this repository,
+# so nothing of the platform's configuration applies to it.
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - id: plan
+        run: node scripts/project-ci.mjs plan "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.runtime == 'node'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ steps.plan.outputs.version }}
+      - if: steps.plan.outputs.runtime == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.plan.outputs.version }}
+      - run: node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}'

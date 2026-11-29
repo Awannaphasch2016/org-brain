@@ -12,6 +12,7 @@ import {
   postSlackMessage,
   routeFor,
 } from "../lib/orchestrator.mjs";
+import { PHASES } from "../lib/phases.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -26,10 +27,12 @@ function state(overrides = {}) {
 }
 
 test("routeFor covers every Phase 1-3 state", () => {
+  // Phases 1–3 as built; later phases follow lib/phases.mjs (tests/phases.test.mjs).
   assert.deepEqual(
-    PHASE_SEQUENCE.map((item) => `${item.phase}→${item.step}`),
-    ["setup→tor", "tor→project-planner", "project-planner→specification", "specification→architecture", "architecture→planning", "planning→implementation"],
+    PHASE_SEQUENCE.slice(0, 3).map((item) => `${item.phase}→${item.step}`),
+    ["setup→tor", "tor→project-planner", "project-planner→specification"],
   );
+  assert.deepEqual(PHASE_SEQUENCE.map((item) => item.agent), PHASES.map((phase) => phase.agent));
   assert.equal(routeFor(state()).agent, "tor");
   assert.equal(routeFor(state({ status: "rejected" })), null);
   assert.equal(routeFor(state({ tor: { status: "rejected" } })), null);
@@ -41,33 +44,12 @@ test("routeFor covers every Phase 1-3 state", () => {
     routeFor(state({ tor: { status: "approved" }, projectPlan: { status: "approved" } })).agent,
     "specification",
   );
-  assert.equal(
-    routeFor(state({
-      tor: { status: "approved" },
-      projectPlan: { status: "approved" },
-      srs: { status: "approved" },
-    })).agent,
-    "architecture",
-  );
-  assert.equal(
-    routeFor(state({
-      tor: { status: "approved" },
-      projectPlan: { status: "approved" },
-      srs: { status: "approved" },
-      architecture: { status: "approved" },
-    })).agent,
-    "planning",
-  );
-  assert.equal(
-    routeFor(state({
-      tor: { status: "approved" },
-      projectPlan: { status: "approved" },
-      srs: { status: "approved" },
-      architecture: { status: "approved" },
-      planning: { status: "approved" },
-    })).agent,
-    "implementation",
-  );
+  // Each approved phase routes to the next; after the last, nothing.
+  const approved = state();
+  for (const [index, phase] of PHASES.entries()) {
+    approved[phase.block] = { status: "approved" };
+    assert.equal(routeFor(approved)?.agent ?? null, PHASES[index + 1]?.agent ?? null, phase.id);
+  }
 });
 
 test("one ISO Workflows thread walks setup, TOR, the plan, and the SRS", () => {
@@ -112,16 +94,15 @@ test("one ISO Workflows thread walks setup, TOR, the plan, and the SRS", () => {
 
   const srsMessage = postSlackMessage(thread, "Please review the SRS.");
   assert.equal(srsMessage.agent, "specification");
-  const srsGate = applyGateEvent(thread, { completedStage: "srs", next: "architecture" });
-  assert.equal(srsGate.advanced, true);
-  assert.equal(srsGate.agent, "architecture");
-  const archGate = applyGateEvent(thread, { completedStage: "architecture", next: "planning" });
-  assert.equal(archGate.agent, "planning");
-  const planningGate = applyGateEvent(thread, { completedStage: "planning", next: "implementation" });
-  assert.equal(planningGate.agent, "implementation");
-  const done = applyGateEvent(thread, { completedStage: "implementation", next: null });
-  assert.equal(done.advanced, true);
-  assert.equal(done.agent, null);
+  // From the SRS on, each gate moves the thread to the next phase in lib/phases.mjs.
+  const from = PHASES.findIndex((phase) => phase.stage === "srs");
+  let done;
+  for (const [offset, phase] of PHASES.slice(from).entries()) {
+    const next = PHASES[from + offset + 1]?.agent ?? null;
+    done = applyGateEvent(thread, { completedStage: phase.stage, next });
+    assert.equal(done.advanced, true, phase.id);
+    assert.equal(done.agent, next, phase.id);
+  }
   assert.equal(routeFor(thread.projectState), null);
 
   assert.equal(thread.messages.every((message) => message.role !== "agent" || message.bot === BOT_IDENTITY), true);

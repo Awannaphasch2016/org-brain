@@ -15,4 +15,4 @@ export function unfinishedNotice(input: { agent?: string | null; sessionId?: str
 export function pendingResume(
   messages: readonly Record<string, any>[] | null | undefined,
   sessionId: string,
-): { agent: string; sessionId: string; startIndex: number } | null;
+): { agent: string; sessionId: string; startIndex: number; messageTs: string | null } | null;

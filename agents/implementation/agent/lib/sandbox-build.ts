@@ -35,8 +35,10 @@ export async function buildFiles(sandbox: Sandbox, projectId: string) {
   const paths = listed.stdout.split("\n").map((line) => line.trim()).filter(Boolean);
   const files = [];
   for (const path of paths) files.push({ path, content: await readOptional(sandbox, path) });
-  const report = await readOptional(sandbox, `${root}/docs/implementation-report.md`);
-  if (report) files.push({ path: `${root}/docs/implementation-report.md`, content: report });
+  for (const extra of ["docs/implementation-report.md", "ci.json", "package.json"]) {
+    const content = await readOptional(sandbox, `${root}/${extra}`);
+    if (content) files.push({ path: `${root}/${extra}`, content });
+  }
   return files;
 }
 

@@ -1,6 +1,6 @@
 # org-brain
 
-Eight Eve agents, one per ISO Workflows step. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
+Ten Eve agents, one per ISO Workflows step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
 
 | Phase | Agent | Role | In the Slack router |
 | --- | --- | --- | --- |
@@ -10,7 +10,9 @@ Eight Eve agents, one per ISO Workflows step. Each opens a GitHub pull request. 
 | 4 | Architecture | Drafts an architecture from an approved SRS baseline. | yes |
 | 4 | Planning | Turns that architecture into a feature-issue plan. | yes |
 | 5 | Implementation | Builds the feature issues as one commit each, in dependency order, and opens one build pull request after the tests pass. | yes |
+| 5 | Reviewer | Reviews the build pull request issue by issue, runs its tests, and posts one evidence-only comment. It never approves or blocks. | yes (after the build card) |
 | — | Change control | Reviews implementation feedback against the frozen TOR and the approved SRS. A contradiction is rejected and the TOR is not edited. | not planned |
+| 6 | Tester | Writes system tests and test cases for every requirement, logs defects by severity, and opens a test pull request whose report the tool writes from the run. An open Critical defect blocks the gate. | yes |
 | 8 | Release | Records release verification in a pull request. It does not deploy the application. | not yet |
 
 The workspace layout is one Eve agent per stage under `agents/`. `agents/factory/` is reserved and is not implemented. Routes, permissions, and stage notes are in `docs/prototypes/README.md`.
@@ -28,6 +30,15 @@ Phase 4 and later agents still serve `/eve/architecture/v1/slack`, `/eve/plannin
 
 Gate buttons are Approve, Reject, and Request revision. Plain code renders only the actions that are valid for the stage. The gate approver is pinned in code to Slack user `U0CFRUV378D`. `FACTORY_GATE_APPROVER_IDS` cannot add approvers. `FACTORY_GATE_DENY_SLACK_IDS` can still exclude an id. A bot or assistant click does not count. A TOR can be pasted as text or attached to the new-project message as one `.md` or `.txt` file up to 1 MB. The Slack channel downloads the file and hands it to the TOR agent with its SHA-256, and `create_project` refuses text that does not match. That default is overridable later; this change does not accept PDF or DOCX.
 
+## CI: the platform and the projects are checked separately
+
+| Check | Workflow | Runs when | Checks |
+| --- | --- | --- | --- |
+| `check` | `.github/workflows/ci.yml` | a pull request changes anything outside `projects/` (otherwise it passes at once) | the ISO Workflows platform: knowledge, unit tests, types, and the Eve build |
+| `project` | `.github/workflows/project-ci.yml` | a pull request changes `projects/**` | each changed project with its own `projects/<id>/ci.json` (runtime, version, install and test commands), run from a copy of the project folder outside this repository |
+
+A project's documents (`project.yaml`, `intake/`, `docs/`) are ISO Workflows output; its `src/`, `tests/`, `ci.json`, and `package.json` belong to the project. The gate waits for `check`, and for `project` as well on a build or test pull request. The platform's Vercel preview is not built for a change to `projects/` only, and it never decides a project's gate.
+
 ## Environment
 
 Secrets stay in the host environment. None are required to install, typecheck, verify knowledge, or run `pnpm build` (that command skips sandbox snapshot preparation). A deployable snapshot is `pnpm build:release`, which Vercel runs with its own credentials.
@@ -42,7 +53,7 @@ Secrets stay in the host environment. None are required to install, typecheck, v
 | `FACTORY_REQUIRE_APP` | Set to `1` to refuse the personal-token fallback. |
 | `FACTORY_GATE_APPROVER_IDS` | Ignored for gate approval. The approver is pinned to `U0CFRUV378D`. This variable cannot widen the list. |
 | `FACTORY_GATE_DENY_SLACK_IDS` | Slack user ids that never count, even if they are also listed as approvers. |
-| `FACTORY_REQUIRED_CHECK` | Exact GitHub check name that must be green before a merge. Unset pins `check`. Every check run on that commit must be completed and successful. |
+| `FACTORY_REQUIRED_CHECK` | Name of the platform's GitHub check that must be green before a gate merge. Unset pins `check`. A build (`impl/`) or test (`test/`) pull request also needs the project's own `project` check. No other check or commit status decides a project's gate. |
 | `GITHUB_REPOSITORY` | Required `owner/repo`. The tools refuse to guess. This repository is `Awannaphasch2016/org-brain`. |
 | `SPECIFICATION_AGENT_MODEL` | Model override for the Specification Agent. Default `anthropic/claude-opus-5.5`. Architecture, planning, implementation, change control, and release fall back to this value unless `ARCHITECTURE_AGENT_MODEL`, `PLANNING_AGENT_MODEL`, `IMPLEMENTATION_AGENT_MODEL`, `CHANGE_CONTROL_AGENT_MODEL`, or `RELEASE_AGENT_MODEL` is set. |
 | `VERCEL_OIDC_TOKEN`, team id, project id | Sandbox and AI Gateway. Supplied on Vercel. |
