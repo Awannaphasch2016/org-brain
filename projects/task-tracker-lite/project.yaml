@@ -22,15 +22,15 @@ tor:
     sha256: e6535bf6ed562ab6afc07e7bca60b70606e38c3f5521e0aa3954082b575e187a
 projectPlan:
   path: docs/project-plan.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 108
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourceTorCommit: null
+    mergeCommit: 6fc80f12a8c257c7c7862ff6c12678ebcb6b6c5a
+    approvedAt: "2026-11-29T15:00:34.423Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 03fa5ddfc5d111820efd2c58a2374dfc0c27958cf7a5dffd632a93c81d9d28a3
+    sourceTorCommit: 76d5896efd8dc1ebedd241f2d560c6abde86698c
 srs:
   path: docs/srs.md
   status: none
