@@ -61,3 +61,11 @@
 - Requirements delivered: FR-007, FR-008
 - Delivered: `POST /api/tasks/{id}/status` (I-003) lets the stored task's creator or current assignee set the status to To Do, In Progress or Done. Each change is persisted and visible to a fresh store instance (AC-005). Any other value is rejected with 400. A member who is neither creator nor assignee is refused, and the status is unchanged (AC-006). After reassignment, the former assignee loses this right. The check uses the session identity and the stored task, and client-supplied identity fields or headers are ignored (P-002).
 - Test result: pass (34 tests total, 5 for this issue)
+
+## ISS-007 Web interface for sign-in, sign-out and the task list
+
+- GitHub issue: #125
+- Paths changed: `src/public/index.html`, `src/public/signed-out.html`, `src/public/app.js`, `src/public/view.mjs`, `src/public/styles.css`, `src/pages.mjs`, `src/main.mjs`, `src/app.mjs`, `src/auth.mjs` (sign-out now redirects to `/signed-out`), `tests/web-list.test.mjs`
+- Requirements delivered: NFR-001, FR-001, FR-009
+- Delivered: plain HTML, CSS and an ES module that run in a standard browser, with no separate client to install. A visitor who is not signed in and opens `/` is sent to the identity provider and sees no task data. After sign-in, the page loads the list from `GET /api/tasks` (C-004) and shows title, description, creator, assignee (or "Unassigned") and status, with HTML escaped. Sign-out is a POST form. It ends the session and shows a signed-out page with a sign-in link. The view renders exactly what C-004 returns and has no identity checks or filtering. Static files come from an in-memory allowlist and are sent with a strict Content-Security-Policy, so the browser has no route to the store file or server source. `src/main.mjs` is the process entry point. It will not start without an identity provider adapter (`IDP_ADAPTER`, DF-003).
+- Test result: pass (41 tests total, 7 for this issue)

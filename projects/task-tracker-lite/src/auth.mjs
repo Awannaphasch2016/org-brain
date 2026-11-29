@@ -29,6 +29,7 @@ export function createAuthGateway({
   isTeamIdentity,
   onSignIn = () => {},
   callbackPath = '/auth/callback',
+  signedOutPath = '/signed-out',
   baseUrl = '',
   secureCookie = true,
   sessionTtlMs = 8 * 60 * 60 * 1000,
@@ -103,7 +104,7 @@ export function createAuthGateway({
     if (req.method === 'POST' && (req.headers.accept || '').includes('application/json')) {
       sendJson(res, 200, { signedIn: false }, clear);
     } else {
-      redirect(res, '/', clear);
+      redirect(res, signedOutPath, clear);
     }
   }
 

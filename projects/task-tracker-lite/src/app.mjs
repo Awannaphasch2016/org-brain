@@ -5,6 +5,7 @@ import { createAuthGateway } from './auth.mjs';
 import { createTaskCommands } from './commands.mjs';
 import { createTaskQueries } from './queries.mjs';
 import { createApi } from './api.mjs';
+import { createPages } from './pages.mjs';
 import { createHttpServer } from './server.mjs';
 
 export function buildApp({
@@ -27,6 +28,7 @@ export function buildApp({
   });
   const queries = createTaskQueries(store);
   const api = createApi({ commands, queries });
-  const server = createHttpServer({ auth, api });
+  const pages = createPages();
+  const server = createHttpServer({ auth, api, pages });
   return { server, store, commands, queries, auth };
 }
