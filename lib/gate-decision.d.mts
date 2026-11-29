@@ -45,6 +45,11 @@ export function verifyGateDecision(input: {
   verified?: { decision: Record<string, any> };
   authorization?: { kind: "gate"; repo: string; pr: number; headSha: string };
 };
+export function ciState(input: {
+  combinedState: string | null | undefined;
+  checkRuns: readonly { name?: string; status?: string; conclusion?: string | null }[];
+  requiredCheckName?: string;
+}): "success" | "failure" | "pending";
 export function ciIsGreen(input: {
   combinedState: string | null | undefined;
   checkRuns: readonly { name?: string; status?: string; conclusion?: string | null }[];

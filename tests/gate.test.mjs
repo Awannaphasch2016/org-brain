@@ -447,6 +447,7 @@ function click(harness, overrides = {}) {
     channelId: overrides.channelId ?? CHANNEL,
     messageTs: "1700000000.000100",
     threadTs: "1700000000.000100",
+    ciWait: overrides.ciWait ?? { timeoutMs: 0 },
     rawBody: value,
     requestTimestamp: timestamp,
     signature: signSlackRequest({ signingSecret: SECRET, timestamp, rawBody: value }),
@@ -498,9 +499,11 @@ async function walk(dir) {
 }
 
 test("a refused merge says the approval was recorded and why the merge was refused", () => {
+  assert.match(gateFailureText("merge refused: required CI is still running"), /still running, so nothing is merged yet\. Click Approve again once it is green\./);
+  assert.match(gateFailureText("merge refused: required CI failed"), /required check failed, so nothing was merged\. Click Request revision/);
   assert.equal(
-    gateFailureText("merge refused: required CI is not green"),
-    "Gate recorded the approval, but the merge was refused: required CI is not green. Fix that, then click Approve again.",
+    gateFailureText("merge refused: head SHA moved before merge"),
+    "Gate recorded the approval, but the merge was refused: head SHA moved before merge. Fix that, then click Approve again.",
   );
   assert.equal(gateFailureText("GitHub request failed (502)"), "Gate could not record the decision.");
   assert.equal(gateFailureText(""), "Gate could not record the decision.");
@@ -513,7 +516,7 @@ test("approve while CI runs, then approve again: the merge happens and the gate 
     commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
     checks,
   });
-  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: merge refused: required CI is not green$/);
+  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: merge refused: required CI is still running$/);
   assert.equal(harness.state.merges.length, 0);
   assert.match(harness.state.comments[12].at(-1).body, /"action": "approve"/);
 
@@ -529,6 +532,43 @@ test("approve while CI runs, then approve again: the merge happens and the gate 
   assert.equal(resumed.status, "approved");
   assert.equal(resumed.decision.idempotencyKey, retried.decision.idempotencyKey);
   assert.equal(harness.state.merges.length, 1);
+});
+
+test("an Approve clicked while CI runs waits for the check, then merges", async () => {
+  // Live 2026-11-29: Approve clicked seconds after the card appeared was
+  // refused, and the owner had to wait and click again.
+  const checks = { [HEAD]: [{ name: "check", status: "in_progress", conclusion: null }] };
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
+    checks,
+  });
+  let clock = 0;
+  const ciWait = {
+    timeoutMs: 60_000,
+    intervalMs: 10_000,
+    now: () => clock,
+    sleep: async (ms) => {
+      clock += ms;
+      if (clock >= 20_000) checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
+    },
+  };
+  const result = await handleGateClick(click(harness, { stage: "setup", ciWait }));
+  assert.equal(result.status, "approved");
+  assert.equal(harness.state.merges.length, 1);
+});
+
+test("an Approve on a failed check says it failed instead of waiting", async () => {
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
+    checks: { [HEAD]: [{ name: "check", status: "completed", conclusion: "failure" }] },
+  });
+  let slept = 0;
+  const ciWait = { timeoutMs: 60_000, sleep: async () => { slept += 1; } };
+  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup", ciWait })), /^Error: merge refused: required CI failed$/);
+  assert.equal(slept, 0);
+  assert.equal(harness.state.merges.length, 0);
 });
 
 test("a merged pull request with no recorded approval for this card is not resumed", async () => {

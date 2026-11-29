@@ -23,7 +23,7 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/_analysis.md or the TOR. Never merges.",
+    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/tor-analysis.md or the TOR. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
@@ -48,7 +48,7 @@ export default defineTool({
     }
     const srs = await readOptional(sandbox, `${root}/docs/srs.md`);
     const elicitationLog = await readOptional(sandbox, `${root}/docs/elicitation-log.md`);
-    const analysis = await readOptional(sandbox, `${root}/docs/_analysis.md`);
+    const analysis = await readOptional(sandbox, `${root}/docs/tor-analysis.md`);
     const traceability = await readOptional(sandbox, `${root}/docs/traceability.md`);
     const validation = validateSrs({
       srs,

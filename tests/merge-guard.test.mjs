@@ -52,12 +52,12 @@ test("merge is refused when required CI is not green", async () => {
     comment: decisionComment(),
     checks: { [HEAD]: [{ name: "check", status: "completed", conclusion: "failure" }] },
   });
-  await assert.rejects(() => merge(failing), /required CI is not green/);
+  await assert.rejects(() => merge(failing), /required CI failed/);
   const otherName = harnessFor({
     comment: decisionComment(),
     checks: { [HEAD]: [{ name: "build", status: "completed", conclusion: "success" }] },
   });
-  await assert.rejects(() => merge(otherName), /required CI is not green/);
+  await assert.rejects(() => merge(otherName), /required CI is still running/);
   const pending = harnessFor({
     comment: decisionComment(),
     checks: {
@@ -67,7 +67,7 @@ test("merge is refused when required CI is not green", async () => {
       ],
     },
   });
-  await assert.rejects(() => merge(pending), /required CI is not green/);
+  await assert.rejects(() => merge(pending), /required CI is still running/);
   assert.equal(failing.state.merges.length, 0);
 });
 

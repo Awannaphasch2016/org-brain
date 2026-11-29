@@ -336,3 +336,19 @@ test("an approved plan stamped agreed by its recording still loads from its merg
   assert.equal(mergeMatchesBaseline("tor", atMerge, recorded, project), false, "only the plan is stamped on recording");
   assert.equal(mergeMatchesBaseline("tor", atMerge, atMerge.sha256, project), true);
 });
+
+test("the SRS gap check reads the TOR agent's tor-analysis.md", async () => {
+  // Live 2026-11-29 review: both SRS tools read docs/_analysis.md, which no
+  // agent writes, so a blocking TOR gap never stopped an SRS.
+  const { readFile: read } = await import("node:fs/promises");
+  for (const tool of ["validate_srs", "create_srs_pull_request"]) {
+    const source = await read(new URL(`../agents/specification/agent/tools/${tool}.ts`, import.meta.url), "utf8");
+    assert.match(source, /docs\/tor-analysis\.md`\)/, tool);
+    assert.doesNotMatch(source, /_analysis\.md/, tool);
+  }
+  const { parseGapRegister } = await import("../lib/srs-validate.mjs");
+  const analysis = await read(new URL("../projects/task-tracker-lite-3/docs/tor-analysis.md", import.meta.url), "utf8");
+  const gaps = parseGapRegister(analysis);
+  assert.ok(gaps.length >= 6, "the TOR agent's gap register parses");
+  assert.ok(gaps.some((gap) => gap.id === "G-005" && !gap.blocking && !gap.resolved));
+});

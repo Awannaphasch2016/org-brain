@@ -7,7 +7,14 @@ import { HUMAN_GATE_ACTIONS } from "../lib/gate-actions.mjs";
 import { planWriteAllowed } from "../lib/plan-guard.mjs";
 import { torWriteAllowed } from "../lib/tor-guard.mjs";
 import { assessWrite, SPECIFICATION_DOCS } from "../lib/write-policy.mjs";
+import { TOR_DRAFT_DOCS } from "../lib/draft-write.mjs";
 import { guidelineApproverIssue } from "../scripts/knowledge.mjs";
+
+const OWNED_DOCS = {
+  tor: ["tor.md", ...TOR_DRAFT_DOCS],
+  "project-planner": ["project-plan.md", "plan-elicitation-log.md", "plan-feedback.md", "project-plan-validation.md"],
+  specification: [...SPECIFICATION_DOCS],
+};
 
 const AGENTS = {
   TOR: "tor",
@@ -43,6 +50,9 @@ test("agent ownership names every tool, stage, and a guarded path", async () => 
     assert.deepEqual([...tools].sort(), files.sort(), heading);
     for (const stage of namedStages) assert.equal(stages.has(stage), true, stage);
     assert.ok(paths.length > 0, heading);
+    // Live 2026-11-29 review: the doc listed another agent's log and left out
+    // files each agent writes, and the one-sample check still passed.
+    assert.deepEqual(paths.map((path) => path.replace("projects/<id>/docs/", "")).sort(), [...OWNED_DOCS[folder]].sort(), heading);
     for (const path of paths) {
       const sample = path.replaceAll("<id>", "demo");
       assert.equal(sampleAllowed(folder, sample), true, sample);
@@ -78,24 +88,23 @@ test("a new guideline approval cannot name an agent", () => {
 });
 
 function sampleAllowed(folder, sample) {
-  if (sample.endsWith("/docs/tor.md")) {
+  const name = sample.split("/docs/")[1];
+  if (folder === "tor") {
+    if (name !== "tor.md") return TOR_DRAFT_DOCS.includes(name);
     return torWriteAllowed({
       filePath: sample,
       branch: "tor/demo/stamp",
       grant: { agent: "tor", projectId: "demo", branchPrefix: "tor/demo/" },
     }).allowed;
   }
-  if (sample.endsWith("/docs/project-plan.md")) {
+  if (folder === "project-planner") {
     return planWriteAllowed({
       filePath: sample,
       branch: "project-plan/demo/stamp",
       grant: { agent: "project-planner", projectId: "demo", branchPrefix: "project-plan/demo/" },
     }).allowed;
   }
-  if (sample.endsWith("/docs/traceability.md")) {
-    return assessWrite(sample, { allowedDocs: SPECIFICATION_DOCS }).allowed && folder === "specification";
-  }
-  return assessWrite(sample).allowed;
+  return assessWrite(sample, { allowedDocs: SPECIFICATION_DOCS }).allowed;
 }
 
 const root = fileURLToPath(new URL("..", import.meta.url));
