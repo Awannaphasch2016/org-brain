@@ -107,3 +107,47 @@ test("deliverPhaseOutput adds the unfinished notice when the turn did not end", 
   await deliverPhaseOutput({ reply: "Done.", threadTs: "9.9", post: async (payload) => done.push(payload) });
   assert.ok(!done.some((payload) => payload.text === UNFINISHED_NOTICE.text));
 });
+
+test("an unfinished read names where it stopped, and continue reads the rest of that turn", async () => {
+  // Live 2026-11-29 (thread 1795962850.168789): the SRS turn ran past the
+  // read, its gate card came after the cut, and "continue" sent a new message
+  // and read only the answer to it, so the card was never posted.
+  const { handleSpecificationInbound, renderThreadProjectBinding } = await import("../lib/orchestrator.mjs");
+  const { pendingResume, unfinishedNotice } = await import("../lib/thread-work.mjs");
+  const reply = { type: "content.completed", data: { kind: "text", phase: "reply", value: "Drafting." } };
+  const cut = await readPhaseReply({ agent: "specification", sessionId: "s", startIndex: 40, env, auth, fetchImpl: async () => lineStream([reply]) });
+  assert.equal(cut.ended, false);
+  assert.equal(cut.nextIndex, 41);
+
+  const posts = [];
+  await deliverPhaseOutput({ reply: cut.reply, ended: false, nextIndex: cut.nextIndex, agent: "specification", sessionId: "s", threadTs: "9.9", post: async (payload) => posts.push(payload) });
+  assert.match(posts.at(-1).text, /\(resume specification s 41\)$/);
+
+  const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "9.9", agent: "specification", sessionId: "s" });
+  const thread = [
+    { text: binding, isMe: true },
+    { text: posts.at(-1).text, isMe: true },
+    { text: "Continue" },
+    { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
+  ];
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41 });
+  assert.equal(pendingResume(thread, "other"), null);
+  assert.equal(pendingResume([...thread, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
+
+  const reads = [];
+  const outcome = await handleSpecificationInbound({
+    projectState: { id: "demo", status: "active", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
+    text: "Continue",
+    threadMessages: thread,
+    continueAgent: async () => assert.fail("continue sends the agent nothing new"),
+    readTail: async () => assert.fail("the resume does not read the tail"),
+    readReply: async (input) => {
+      reads.push(input);
+      return { reply: "SRS opened.", question: null, cards: [{ text: "Gate srs", blocks: [] }], ended: true, nextIndex: 52 };
+    },
+  });
+  assert.equal(reads[0].startIndex, 41);
+  assert.equal(outcome.caughtUp, true);
+  assert.equal(outcome.cards.length, 1);
+  assert.equal(unfinishedNotice({}).text.includes("(resume"), false);
+});

@@ -11,3 +11,8 @@ export function runPhaseWork(input: {
   work: () => Promise<unknown>;
   log?: (line: string) => void;
 }): Promise<{ status: "duplicate" | "done" | "failed" }>;
+export function unfinishedNotice(input: { agent?: string | null; sessionId?: string | null; nextIndex?: number | null }): { text: string };
+export function pendingResume(
+  messages: readonly Record<string, any>[] | null | undefined,
+  sessionId: string,
+): { agent: string; sessionId: string; startIndex: number } | null;
