@@ -23,4 +23,4 @@ Cite the SRS baseline hash in the form `SRS baseline: <64 hex characters>`.
 - Do not reintroduce an exclusion from the TOR or SRS. In particular, do not add external customer access as a component obligation.
 - Do not prescribe a vendor, framework, or host unless the approved SRS or an approved decision requires it.
 - A fixture under `fixtures/test/` is test input. It is not a project baseline and cannot be approved onto a project.
-- The agent opens a pull request for a real project and never merges it. A person merges. The baseline commit is recorded only after that merge.
+- The agent opens a pull request for a real project and never merges it. The owner approves it on the Slack gate card, and the gate merges that exact commit. The baseline commit is recorded only after that merge.

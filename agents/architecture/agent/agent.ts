@@ -5,15 +5,8 @@ const model =
   process.env.SPECIFICATION_AGENT_MODEL ??
   "anthropic/claude-opus-5.5";
 
+// Phase 4 runs in the ISO Workflows thread like Phases 1–3: the gate card on
+// the pull request is the human approval, so no tool asks a second time.
 export default defineAgent({
   model,
-  approval: ({ toolName }) => {
-    if (
-      toolName === "create_architecture_pull_request" ||
-      toolName === "record_architecture_baseline"
-    ) {
-      return "user-approval";
-    }
-    return undefined;
-  },
 });
