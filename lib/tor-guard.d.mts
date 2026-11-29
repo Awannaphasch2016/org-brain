@@ -2,6 +2,7 @@ export function torWriteAllowed(input: {
   filePath: string;
   branch?: string;
   grant?: { agent: string; projectId: string; branchPrefix: string } | null;
+  sandbox?: boolean;
 }): { applies: boolean; allowed: boolean; reason?: string };
 
 export function issueTorWriteGrant(

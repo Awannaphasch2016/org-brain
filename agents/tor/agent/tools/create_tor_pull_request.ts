@@ -1,6 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { issueTorWriteGrant } from "../../../../lib/tor-guard.mjs";
+import { readGuidelineText } from "../../../../lib/knowledge-text.mjs";
 import { openTorDraft } from "../../../../lib/tor-draft.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 
@@ -38,6 +39,8 @@ export default defineTool({
       grant: issued.grant,
       baseBranch: repository.default_branch,
       supersededPullNumber,
+      structureMarkdown: await readGuidelineText("tor-structure.md", sandbox),
+      contractMarkdown: await readGuidelineText("tor-contract-fields.md", sandbox),
       tor: await readOptional(sandbox, `${root}/tor.md`),
       analysis: await readOptional(sandbox, `${root}/tor-analysis.md`),
       elicitationLog: await readOptional(sandbox, `${root}/tor-elicitation-log.md`),
