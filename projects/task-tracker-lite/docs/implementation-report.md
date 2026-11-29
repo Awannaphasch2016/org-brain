@@ -29,3 +29,11 @@
 - Delivered: unauthenticated page requests are redirected to the identity provider (I-001, I-002). The callback checks a one-time sign-in state, asks the provider adapter to authenticate, and accepts only identities for which `isTeamIdentity` is true. Non-team and unknown identities are refused. The session is an opaque random token in a `Secure; HttpOnly; SameSite=Lax` cookie, and the server keeps the team member's stable identifier. Every `/api/*` request (I-003, I-004, I-005) is checked by C-002 first; without a valid session it is refused with 401 before any task logic runs and returns no task data (AC-001). Signing out (`POST /auth/logout`) invalidates the token on the server. Sessions expire.
 - Open item: the identity provider product and protocol are still deferred (DF-003, G-103). The gateway uses a provider adapter interface (`authorizationUrl`, `authenticate`) and the tests use a stub provider. A concrete adapter and the P-001 spike result must be added once the environment is identified.
 - Test result: pass (13 tests total, 7 for this issue)
+
+## ISS-003 Create task command
+
+- GitHub issue: #121
+- Paths changed: `src/commands.mjs`, `src/present.mjs`, `src/api.mjs`, `src/app.mjs`, `tests/create-task.test.mjs`
+- Requirements delivered: FR-002, FR-003, FR-004
+- Delivered: `POST /api/tasks` (I-003) creates a task with a title and description. The creator is the session identity, and any client-supplied `creator_id` or `status` is ignored. Status always starts as To Do. An optional `assignee_id` can be set if it is a known team member. Invalid input (missing title, unknown assignee, non-JSON body) is rejected with no state change. A request without a session gets 401 with no state change. Team member references are recorded by C-003 when a team member signs in. `src/app.mjs` is the composition root that wires C-002 to C-005.
+- Test result: pass (18 tests total, 5 for this issue)
