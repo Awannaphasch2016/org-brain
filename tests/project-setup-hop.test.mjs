@@ -8,7 +8,7 @@ import {
   renderThreadProjectBinding,
   startProjectSetup,
 } from "../lib/orchestrator.mjs";
-import { gateCardFromOutput, projectSetupTaskMessage, readPhaseReply } from "../lib/phase-hop.mjs";
+import { continuePhaseSession, gateCardFromOutput, projectSetupTaskMessage, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
 
 const env = { VERCEL_URL: "factory.example" };
@@ -158,4 +158,99 @@ test("a thread bound to a setup session continues it before the project is on th
   assert.equal(outcome.resumed, true);
   assert.equal(outcome.agent, "tor");
   assert.equal(outcome.reply, "Noted.");
+});
+
+function linesStream(lines, headers = {}) {
+  const encoded = new TextEncoder().encode(lines.map((facts) => `${JSON.stringify({ at: "2026-11-29T00:00:00.000Z", facts })}\n`).join(""));
+  return {
+    ok: true,
+    headers: { get: (name) => headers[name.toLowerCase()] ?? null },
+    body: {
+      getReader() {
+        let sent = false;
+        return {
+          async read() {
+            if (sent) return { done: true, value: undefined };
+            sent = true;
+            return { done: false, value: encoded };
+          },
+          async cancel() { sent = true; },
+        };
+      },
+      async cancel() {},
+    },
+  };
+}
+
+test("readPhaseTailIndex reads the stream tail header without following the stream", async () => {
+  const urls = [];
+  const tail = await readPhaseTailIndex({
+    agent: "tor",
+    sessionId: "sess-tor",
+    env,
+    auth,
+    fetchImpl: async (url) => {
+      urls.push(url);
+      return linesStream([], { "x-eve-stream-tail-index": "41" });
+    },
+  });
+  assert.equal(tail, 41);
+  assert.equal(urls[0], "https://factory.example/eve/tor/v1/session/sess-tor/stream?startIndex=-1&includeTailIndex=1");
+  const missing = await readPhaseTailIndex({ agent: "tor", sessionId: "s", env, auth, fetchImpl: async () => linesStream([]) });
+  assert.equal(missing, null);
+});
+
+test("a free-text answer gets the agent's next turn, not the first question again", async () => {
+  // Live 2026-11-29: each thread reply re-posted the TOR agent's first question,
+  // because the reply was read from the start of the session stream.
+  const stream = [
+    [{ type: "interaction.opened", data: { interactionId: "ask-1", request: { kind: "question", prompt: "Who is the customer contact?", options: [] } } }],
+    [{ type: "turn.paused", data: { awaiting: [{ interactionId: "ask-1" }] } }],
+    [{ type: "response.submitted", data: { interactionId: "ask-1" } }],
+    [{ type: "interaction.opened", data: { interactionId: "ask-2", request: { kind: "question", prompt: "What is the delivery date?", options: [] } } }],
+    [{ type: "turn.paused", data: { awaiting: [{ interactionId: "ask-2" }] } }],
+  ];
+  const tailBeforeAnswer = 1;
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const method = String(init.method ?? "GET").toUpperCase();
+    calls.push(`${method} ${url}`);
+    if (url.includes("includeTailIndex=1")) return linesStream([], { "x-eve-stream-tail-index": String(tailBeforeAnswer) });
+    if (method === "POST") return { ok: true, async json() { return { sessionId: "sess-tor", deliveryId: "d2" }; } };
+    const start = Number(new URL(url).searchParams.get("startIndex") ?? "0");
+    return linesStream(stream.slice(start));
+  };
+  const binding = renderThreadProjectBinding({ projectId: "task-tracker-lite-3", threadTs: "1.1", agent: "tor", sessionId: "sess-tor" });
+  const outcome = await handleSpecificationInbound({
+    projectState: { id: "task-tracker-lite-3", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
+    text: "Just me. Role PM, organisation wewebplus.",
+    threadMessages: [{ text: binding }],
+    continueAgent: (input) => continuePhaseSession({ ...input, env, auth, fetchImpl }),
+    readReply: (invoked) => readPhaseReply({ ...invoked, env, auth, fetchImpl }),
+    readTail: (target) => readPhaseTailIndex({ ...target, env, auth, fetchImpl }),
+  });
+  assert.equal(outcome.resumed, true);
+  assert.equal(outcome.question.prompt, "What is the delivery date?");
+  assert.deepEqual(calls.map((call) => call.replace("https://factory.example/eve/tor/v1/session/sess-tor", "")), [
+    "GET /stream?startIndex=-1&includeTailIndex=1",
+    "POST ",
+    "GET /stream?startIndex=2",
+  ]);
+});
+
+test("without a tail position the reply is read from the start, as before", async () => {
+  const seen = [];
+  const binding = renderThreadProjectBinding({ projectId: "p", threadTs: "1.1", agent: "tor", sessionId: "sess-tor" });
+  await handleSpecificationInbound({
+    projectState: null,
+    text: "answer",
+    threadMessages: [{ text: binding }],
+    continueAgent: async () => ({ agent: "tor", sessionId: "sess-tor", tool: "load_tor_workspace" }),
+    readReply: async (invoked) => {
+      seen.push(invoked);
+      return { reply: "ok", question: null, cards: [] };
+    },
+    readTail: async () => { throw new Error("tail unavailable"); },
+  });
+  assert.equal(seen[0].startIndex, undefined);
 });
