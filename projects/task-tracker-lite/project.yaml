@@ -105,14 +105,16 @@ uat:
     sourceTestingCommit: af906de70f03302412faf03da3a32ad88734f270
 release:
   path: docs/release-verification.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 142
   branch: null
   deployed: false
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
+    mergeCommit: 144560f8d4f22b4e7f6ed3f4fdf33f49f5ed68d5
+    approvedAt: "2026-11-29T18:59:30.008Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: fbb257f7ad5297a5dba703e93b8936d01cdee419e54cb1a70baeab8f39fdc6a6
+    sourceUatCommit: 72615f8c503e0127034291c6d05ce7351dd5f4c2
 authorization:
   allowedSlackUserIds:
     - U0CFRUV378D
