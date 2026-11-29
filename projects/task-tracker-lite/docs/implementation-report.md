@@ -53,3 +53,11 @@
 - Requirements delivered: FR-005, FR-006
 - Delivered: `POST /api/tasks/{id}/assignee` (I-003) lets the stored task's creator assign or reassign it to one known team member. `assignee_id` is a single value, so a task has at most one assignee (AC-003). Anyone else is refused, including the assignee (403), and the assignee is unchanged (AC-004). A member who can neither see nor act on the task gets 404, so the task's existence is not disclosed. The check uses the session identity and the stored task. Client-supplied `creator_id`, `requester` or identity headers are ignored (P-002). `GET /api/members` (I-005) returns only `id` and `displayName`, to signed-in team members only.
 - Test result: pass (29 tests total, 6 for this issue)
+
+## ISS-005 Change task status (creator or assignee only)
+
+- GitHub issue: #123
+- Paths changed: `src/commands.mjs` (adds `changeStatus`), `src/api.mjs`, `tests/status.test.mjs`
+- Requirements delivered: FR-007, FR-008
+- Delivered: `POST /api/tasks/{id}/status` (I-003) lets the stored task's creator or current assignee set the status to To Do, In Progress or Done. Each change is persisted and visible to a fresh store instance (AC-005). Any other value is rejected with 400. A member who is neither creator nor assignee is refused, and the status is unchanged (AC-006). After reassignment, the former assignee loses this right. The check uses the session identity and the stored task, and client-supplied identity fields or headers are ignored (P-002).
+- Test result: pass (34 tests total, 5 for this issue)

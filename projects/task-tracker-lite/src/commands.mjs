@@ -2,7 +2,7 @@
 // Every command takes the requester identity from the session (C-002) and
 // checks permissions against the stored task, never client-supplied values.
 
-import { StoreError } from './store.mjs';
+import { StoreError, STATUSES } from './store.mjs';
 import { presentTask } from './present.mjs';
 
 export class CommandError extends Error {
@@ -79,6 +79,25 @@ export function createTaskCommands(store) {
       }
       try {
         return presentTask(store, store.updateTask(task.id, { assignee_id: assigneeId }));
+      } catch (err) {
+        throw fromStoreError(err);
+      }
+    },
+
+    // ISS-005: FR-007, FR-008. Only the stored task's creator or assignee, as
+    // identified by the session, may change status, and only to an allowed value.
+    changeStatus(member, taskId, input) {
+      requireMember(member);
+      const task = loadTask(member, taskId);
+      if (task.creator_id !== member.id && task.assignee_id !== member.id) {
+        throw new CommandError(403, 'forbidden', 'only the creator or the assignee can change this task status');
+      }
+      const status = input?.status;
+      if (!STATUSES.includes(status)) {
+        throw new CommandError(400, 'invalid', `status must be one of ${STATUSES.join(', ')}`);
+      }
+      try {
+        return presentTask(store, store.updateTask(task.id, { status }));
       } catch (err) {
         throw fromStoreError(err);
       }

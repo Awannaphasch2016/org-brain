@@ -31,6 +31,15 @@ export function createApi({ commands, queries }) {
       return true;
     }
 
+    // I-003 change status (creator or assignee)
+    m = pathname.match(/^\/api\/tasks\/([^/]+)\/status$/);
+    if (m && (req.method === 'POST' || req.method === 'PUT')) {
+      const body = await readJson(req);
+      const task = commands.changeStatus(member, decodeURIComponent(m[1]), body);
+      sendJson(res, 200, { task });
+      return true;
+    }
+
     // I-005 assignable team members
     if (pathname === '/api/members' && req.method === 'GET') {
       sendJson(res, 200, { members: commands.listAssignableMembers(member) });
