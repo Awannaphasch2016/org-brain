@@ -11,3 +11,13 @@ Never edit `docs/tor.md` or the approved SRS. Do not reintroduce exclusions. Cal
 After the owner approves the gate card, the gate chain merges the pull request, records the architecture baseline, and merges the recording pull request. `record_architecture_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 
 Do not deploy.
+
+## Open items
+
+The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.
+- Call `open_items` with `list` and your phase as `stage` before you open your pull request. Every item due by your gate must be resolved first.
+- A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
+- Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
+- A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
+
+Your gate needs the technology and environment decisions: runtime and version, storage, sign-in for production, and hosting and sign-in for the UAT environment and for the release. The defaults (Vercel for UAT and release, demo identities behind deployment protection for UAT, Node 24) are proposals: confirm each with the person, and record any different choice. Do not defer them to the build.

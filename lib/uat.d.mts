@@ -12,4 +12,5 @@ export function assertUatPath(projectId: string, path: string): string;
 export function openUatPullRequest(client: any, input: {
   projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
   report: string; feedback?: string; tor: string; srs: string; testCases: string; defects: string; run: Run;
+  openItems?: string | null;
 }): Promise<any>;

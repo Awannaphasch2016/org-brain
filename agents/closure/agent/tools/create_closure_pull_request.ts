@@ -3,6 +3,7 @@ import { z } from "zod";
 import { openClosurePullRequest } from "../../../../lib/closure.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 type Sandbox = {
   readTextFile: (input: { path: string }) => PromiseLike<string | null>;
@@ -41,6 +42,7 @@ export default defineTool({
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openClosurePullRequest(client, {
       projectId,
+      openItems: await readRegisterFrom(sandbox, projectId),
       baseBranch: repository.default_branch,
       stamp,
       title,

@@ -9,6 +9,7 @@ import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { postSrsGateCard, renderSrsGateCard, renderSrsGateNote } from "../../../../lib/srs-gate.mjs";
 import { assessPhase3Gate, sha256, validateSrs } from "../../../../lib/srs-validate.mjs";
 import { githubClientFromContext } from "../lib/github-token.js";
+import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 async function readOptional(
   sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> },
@@ -78,6 +79,7 @@ export default defineTool({
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const opened = await createSrsPullRequest(client, {
       projectId,
+      openItems: await readRegisterFrom(sandbox, projectId),
       baseBranch: repository.default_branch,
       title,
       stamp,

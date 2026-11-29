@@ -3,7 +3,7 @@ import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
-import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread } from "./orchestrator.mjs";
+import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader } from "./orchestrator.mjs";
 import { continuePhaseSession, readPhaseReply, readPhaseTailIndex } from "./phase-hop.mjs";
 
 export type SlackGateOptions = {
@@ -36,6 +36,7 @@ async function deliverRevision(
   ctx: SlackInboundMessageContext,
   decision: Record<string, unknown>,
   actor: { userId?: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null },
+  createClient: () => Promise<GithubClient>,
 ) {
   const instruction = revisionInstruction(decision);
   if (!instruction) return;
@@ -65,6 +66,7 @@ async function deliverRevision(
       sessionId: outcome.invoked?.sessionId,
       threadTs: ctx.slack.threadTs,
       post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
+      readRegister: registerReader(createClient),
     });
   } catch (error) {
     console.error(`[slack-gate] revision hop ${scrub(error)}`);
@@ -150,6 +152,7 @@ export function createSlackGate(options: SlackGateOptions) {
                 sessionId: chain.handoff?.invoked?.sessionId,
                 threadTs: ctx.slack.threadTs,
                 post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
+                readRegister: registerReader(options.createClient),
               });
             } catch (error) {
               console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);
@@ -215,7 +218,7 @@ export function createSlackGate(options: SlackGateOptions) {
             teamId: message.teamId ?? ctx.slack.teamId,
             channelId: ctx.slack.channelId,
             threadTs: ctx.slack.threadTs,
-          });
+          }, options.createClient);
         }
         return true;
       } catch (error) {

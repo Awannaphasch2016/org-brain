@@ -32,3 +32,13 @@ Never edit `docs/tor.md`. Never ask `write_file` or `edit_file` to change it. If
 ## Limits
 
 Do not search the web. Do not spawn another agent. Do not implement the product described by the TOR. Do not change reusable knowledge. Do not treat your own judgment as a human approval.
+
+## Open items
+
+The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.
+- Call `open_items` with `list` and your phase as `stage` before you open your pull request. Every item due by your gate must be resolved first.
+- A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
+- Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
+- A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
+
+Your gate needs: who the users are and where the list of users and their roles comes from. Resolve every item due by the SRS gate before the pull request.

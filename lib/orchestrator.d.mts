@@ -17,6 +17,7 @@ export function deliverAnsweredPhase(input: {
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
+  readRegister?: RegisterReader | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -34,7 +35,11 @@ export function deliverPhaseOutput(input: {
   post: (payload: { text: string; blocks?: Record<string, any>[]; threadTs?: string | null }) => Promise<unknown> | unknown;
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   review?: ((input: Record<string, any>) => Promise<unknown>) | null;
+  readRegister?: RegisterReader | null;
 }): Promise<void>;
+
+export type RegisterReader = (target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>;
+export function registerReader(createClient: () => Promise<any> | any): RegisterReader;
 
 export function handleSpecificationInbound(input: {
   projectState: Record<string, any> | null;

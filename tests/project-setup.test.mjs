@@ -336,6 +336,7 @@ test("task-tracker-lite can be created", async () => {
   const tree = harness.state.trees[0].tree.map((entry) => entry.path).sort();
   assert.deepEqual(tree, [
     "projects/task-tracker-lite/intake/tor-source.md",
+    "projects/task-tracker-lite/open-items.md",
     "projects/task-tracker-lite/project.yaml",
   ]);
   assert.match(harness.state.pulls[0].body, /project\.yaml/);
@@ -346,7 +347,7 @@ test("task-tracker-lite can be created", async () => {
   assert.match(opened.card.blocks[0].text.text, /Gate setup/);
 });
 
-test("setup PR contains exactly two paths", async () => {
+test("setup PR contains project.yaml, the TOR source, and the open-items register", async () => {
   const harness = setupClient();
   const opened = await createProjectSetup(harness.client, setupInput());
   assert.equal(opened.branch, `setup/demo/${STAMP}`);
@@ -354,6 +355,7 @@ test("setup PR contains exactly two paths", async () => {
   const tree = harness.state.trees[0].tree.map((entry) => entry.path).sort();
   assert.deepEqual(tree, [
     "projects/demo/intake/tor-source.md",
+    "projects/demo/open-items.md",
     "projects/demo/project.yaml",
   ]);
   const actions = opened.card.blocks.find((block) => block.type === "actions").elements.map((element) => element.action_id);

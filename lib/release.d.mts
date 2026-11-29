@@ -15,4 +15,5 @@ export function assertReleasePath(projectId: string, path: string): string;
 export function openReleasePullRequest(client: any, input: {
   projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
   project: any; files: Record<string, string>; notes: string; run: Run;
+  openItems?: string | null;
 }): Promise<any>;

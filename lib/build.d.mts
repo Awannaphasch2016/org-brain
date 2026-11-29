@@ -7,5 +7,5 @@ export function builtIssueIds(messages: readonly string[]): string[];
 export function assessIssueCommit(input: { plan: Plan; built: readonly string[]; issueId: string }): { ok: true; issue: Plan["issues"][number] } | { ok: false; reason: string };
 export function commitBuiltIssue(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; issueId: string; testsOk: boolean; files: { path: string; content: string }[] }): Promise<{ sha: string; branch: string; issueId: string; built: string[] }>;
 export function buildGateSummary(input: { plan: Plan; built: readonly string[]; tests: { ok: boolean; command: string } }): string;
-export function openBuildPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; tests: { ok: boolean; command: string }; title?: string; supersededPullNumber?: number; issueLinks?: readonly { id: string; number: number }[] }): Promise<any>;
+export function openBuildPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; tests: { ok: boolean; command: string }; title?: string; supersededPullNumber?: number; issueLinks?: readonly { id: string; number: number }[]; openItems?: string | null }): Promise<any>;
 export function parsePlan(issuesMarkdown: string, architecture: string, srs: string): Plan;

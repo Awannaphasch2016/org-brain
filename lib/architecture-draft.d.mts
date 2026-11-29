@@ -8,4 +8,5 @@ export function openArchitectureDraft(client: any, input: {
   title?: string;
   supersededPullNumber?: number;
   humanCommits?: readonly Record<string, any>[];
+  openItems?: string | null;
 }): Promise<any>;

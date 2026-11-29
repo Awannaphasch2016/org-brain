@@ -12,4 +12,5 @@ export function assertClosurePath(projectId: string, path: string): string;
 export function openClosurePullRequest(client: any, input: {
   projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
   project: any; files: Record<string, string>; report: string;
+  openItems?: string | null;
 }): Promise<any>;
