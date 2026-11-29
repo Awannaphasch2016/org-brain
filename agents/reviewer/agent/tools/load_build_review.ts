@@ -46,7 +46,8 @@ export default defineTool({
         built: source.built.includes(issue.id),
       })),
       commits: source.messages.map((message) => message.split("\n")[0]),
-      testCommand: assertTestCommand(`node --test projects/${projectId}/tests`),
+      testCommand: assertTestCommand("node --test"),
+      testProjectId: projectId,
     };
   },
 });

@@ -6,9 +6,10 @@
 //
 // projects/<id>/ci.json: { "runtime": "node" | "python", "version": "24",
 //   "install": "<command or empty>", "test": "<command>" }. Without it, a
-// project with a tests/ folder runs "node --test tests" on Node 24.
+// project with a tests/ folder runs "node --test" (every *.test.* file) on
+// Node 24. "node --test tests" would load tests/index.js as one module (F-016).
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -17,7 +18,7 @@ const RUNTIMES = new Set(["node", "python"]);
 
 export function readCiConfig(projectDir) {
   const path = join(projectDir, "ci.json");
-  const fallback = { runtime: "node", version: "24", install: "", test: existsSync(join(projectDir, "tests")) ? "node --test tests" : "" };
+  const fallback = { runtime: "node", version: "24", install: "", test: existsSync(join(projectDir, "tests")) ? "node --test" : "" };
   if (!existsSync(path)) return fallback;
   const config = JSON.parse(readFileSync(path, "utf8"));
   if (!RUNTIMES.has(config.runtime)) throw new Error(`ci.json runtime must be node or python: ${config.runtime}`);
@@ -41,18 +42,38 @@ function plan(base) {
   console.log(`version=${first.version}`);
 }
 
+// Phase 6 system tests (tests/system/) are an ISO Workflows deliverable, so
+// the project's check runs them whatever the project's own test command
+// covers (F-016: a project's test loader skipped them).
+export function systemTestFiles(projectDir) {
+  const root = join(projectDir, "tests", "system");
+  if (!existsSync(root)) return [];
+  const found = [];
+  const walk = (dir, prefix) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(join(dir, entry.name), `${prefix}${entry.name}/`);
+      else if (/\.test\.[cm]?js$/.test(entry.name)) found.push(`tests/system/${prefix}${entry.name}`);
+    }
+  };
+  walk(root, "");
+  return found.sort();
+}
+
 function run(list) {
   let failed = false;
   for (const id of JSON.parse(list || "[]")) {
     const source = join(root, "projects", id);
     const config = readCiConfig(source);
-    if (!config.test) {
+    if (!config.test && systemTestFiles(source).length === 0) {
       console.log(`# ${id}: no tests yet`);
       continue;
     }
     const workspace = mkdtempSync(join(tmpdir(), `project-${id}-`));
     cpSync(source, workspace, { recursive: true });
-    for (const [step, command] of [["install", config.install], ["test", config.test]]) {
+    const system = config.runtime === "node" ? systemTestFiles(source) : [];
+    const steps = [["install", config.install], ["test", config.test]];
+    if (system.length) steps.push(["system tests", `node --test ${system.map((file) => `'${file}'`).join(" ")}`]);
+    for (const [step, command] of steps) {
       if (!command) continue;
       console.log(`# ${id} ${step}: ${command}`);
       const result = spawnSync("bash", ["-c", command], { cwd: workspace, stdio: "inherit" });

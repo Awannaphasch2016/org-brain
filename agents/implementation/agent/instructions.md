@@ -7,10 +7,10 @@ Call `load_build_workspace` first. If it returns stop, the plan is not approved 
 Build the issues in the returned order. For each issue:
 1. Write code under `projects/<id>/src/` and tests under `projects/<id>/tests/` (Node's built-in test runner, no dependencies). Tests check the issue's Acceptance line.
 2. Add the issue to `projects/<id>/docs/implementation-report.md`: issue, paths changed, requirements delivered, and the test result.
-3. Call `run_tests` with the test command until it passes.
+3. Call `run_tests` with the test command and the project id until it passes. Use plain `node --test`: a folder argument such as `node --test tests` loads only `tests/index.js`.
 4. Call `commit_issue` for that issue. It runs the tests again and makes one commit for the issue.
 
-Write `projects/<id>/ci.json` once, for the project's own check (`.github/workflows/project-ci.yml`): `{ "runtime": "node", "version": "24", "install": "", "test": "node --test tests" }`, matching the runtime the architecture chose. Its commands run from the project folder on its own, so nothing of the ISO Workflows repository's configuration applies to the project. Your sandbox has no network, so the build may use only what ships with that runtime.
+Write `projects/<id>/ci.json` once, for the project's own check (`.github/workflows/project-ci.yml`): `{ "runtime": "node", "version": "24", "install": "", "test": "node --test" }`, matching the runtime the architecture chose. Its commands run from the project folder on its own, so nothing of the ISO Workflows repository's configuration applies to the project. Your sandbox has no network, so the build may use only what ships with that runtime.
 
 Change nothing else. Never edit the TOR or an earlier baseline. Ask only material questions through `ask_question`.
 

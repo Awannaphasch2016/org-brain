@@ -4,7 +4,7 @@ import { assertTestCommand } from "../../../../lib/implementation.mjs";
 
 type Sandbox = {
   readTextFile: (input: { path: string }) => PromiseLike<string | null>;
-  run: (input: { command: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
+  run: (input: { command: string; workingDirectory?: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
 };
 
 export async function readOptional(sandbox: Sandbox, path: string) {
@@ -15,13 +15,14 @@ export async function readOptional(sandbox: Sandbox, path: string) {
   }
 }
 
-export function projectTestCommand(projectId: string) {
-  return assertTestCommand(`node --test projects/${projectId}/tests`);
+// Every test file of the project, run from inside its folder (F-016).
+export function projectTestCommand(_projectId: string) {
+  return assertTestCommand("node --test");
 }
 
 export async function runProjectTests(sandbox: Sandbox, projectId: string) {
   const command = projectTestCommand(projectId);
-  const result = await sandbox.run({ command });
+  const result = await sandbox.run({ command, workingDirectory: `projects/${projectId}` });
   return { ok: result.exitCode === 0, command, exitCode: result.exitCode, stdout: result.stdout.slice(-4000), stderr: result.stderr.slice(-4000) };
 }
 

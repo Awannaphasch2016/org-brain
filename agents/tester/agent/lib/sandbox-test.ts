@@ -2,7 +2,7 @@ import { assertTestCommand } from "../../../../lib/implementation.mjs";
 
 type Sandbox = {
   readTextFile: (input: { path: string }) => PromiseLike<string | null>;
-  run: (input: { command: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
+  run: (input: { command: string; workingDirectory?: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
 };
 
 export async function readOptional(sandbox: Sandbox, path: string) {
@@ -14,9 +14,20 @@ export async function readOptional(sandbox: Sandbox, path: string) {
 }
 
 export async function runAllTests(sandbox: Sandbox, projectId: string) {
-  const command = assertTestCommand(`node --test projects/${projectId}/tests`);
-  const result = await sandbox.run({ command });
+  const command = assertTestCommand("node --test");
+  const result = await sandbox.run({ command, workingDirectory: `projects/${projectId}` });
   return { ok: result.exitCode === 0, command, exitCode: result.exitCode, stdout: result.stdout.slice(-20000), stderr: result.stderr.slice(-8000) };
+}
+
+// Each system test file runs on its own, so a project's test loader cannot
+// leave it out (F-016).
+export async function runSystemTests(sandbox: Sandbox, files: readonly { path: string }[]) {
+  const runs = [];
+  for (const file of files) {
+    const result = await sandbox.run({ command: assertTestCommand(`node --test ${file.path}`) });
+    runs.push({ file: file.path, ok: result.exitCode === 0, output: `${result.stdout}\n${result.stderr}`.slice(-8000) });
+  }
+  return runs;
 }
 
 export async function systemTests(sandbox: Sandbox, projectId: string) {
