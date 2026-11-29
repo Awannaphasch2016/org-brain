@@ -184,7 +184,9 @@ test("approve records the human commits and merges the pinned head once", async 
   assert.equal(harness.state.merges[0].body.sha, HEAD);
   assert.equal(harness.state.merges[0].body.merge_method, "merge");
   const second = await handleGateClick(click(harness));
-  assert.notEqual(second.status, "approved");
+  assert.equal(second.status, "approved");
+  assert.equal(second.replay, true);
+  assert.equal(second.decision.idempotencyKey, first.decision.idempotencyKey);
   assert.equal(harness.state.merges.length, 1);
 });
 
@@ -204,8 +206,11 @@ test("setup approval starts one TOR turn and reject starts none", async () => {
   assert.equal(harness.state.merges[0].body.sha, HEAD);
   assert.match(harness.state.merges[0].body.commit_message, /factory\[bot\]/);
   assert.equal(maybeStartTorAfterGate("tor", approved, started), null);
+  // A repeat click on a merged, recorded approval resumes the idempotent gate
+  // chain; it never merges again or starts a second TOR turn here.
   const replay = await handleGateClick(click(harness, { stage: "setup" }));
-  assert.notEqual(replay.status, "approved");
+  assert.equal(replay.status, "approved");
+  assert.equal(replay.replay, true);
   assert.equal(maybeStartTorAfterGate("tor", replay, started), null);
   assert.equal(harness.state.merges.length, 1);
   const rejectedHarness = openHarness();
@@ -499,4 +504,39 @@ test("a refused merge says the approval was recorded and why the merge was refus
   );
   assert.equal(gateFailureText("GitHub request failed (502)"), "Gate could not record the decision.");
   assert.equal(gateFailureText(""), "Gate could not record the decision.");
+});
+
+test("approve while CI runs, then approve again: the merge happens and the gate chain resumes", async () => {
+  const checks = { [HEAD]: [{ name: "check", status: "in_progress", conclusion: null }] };
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
+    checks,
+  });
+  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: merge refused: required CI is not green$/);
+  assert.equal(harness.state.merges.length, 0);
+  assert.match(harness.state.comments[12].at(-1).body, /"action": "approve"/);
+
+  checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
+  const retried = await handleGateClick(click(harness, { stage: "setup" }));
+  assert.equal(retried.status, "approved");
+  assert.equal(retried.replay, true);
+  assert.equal(retried.decision.action, "approve");
+  assert.equal(retried.decision.pr, 12);
+  assert.equal(harness.state.merges.length, 1);
+
+  const resumed = await handleGateClick(click(harness, { stage: "setup" }));
+  assert.equal(resumed.status, "approved");
+  assert.equal(resumed.decision.idempotencyKey, retried.decision.idempotencyKey);
+  assert.equal(harness.state.merges.length, 1);
+});
+
+test("a merged pull request with no recorded approval for this card is not resumed", async () => {
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE, state: "closed", merged: true }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
+  });
+  const result = await handleGateClick(click(harness, { stage: "setup" }));
+  assert.equal(result.status, "reask");
+  assert.equal(harness.state.merges.length, 0);
 });
