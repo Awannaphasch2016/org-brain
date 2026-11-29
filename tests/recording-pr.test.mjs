@@ -63,6 +63,13 @@ test("recording diff is accepted only for the approved pull request and commit",
   const wrongField = evaluate(setYamlPath(recordYaml(before, { pullRequest: 12, mergeCommit: MERGE }), "title", "Changed"));
   assert.equal(wrongField.reason, "wrong field");
 
+  // A recording writes only its own document's source fields (lib/documents.mjs):
+  // a TOR recording that also sets an SRS-style source field is refused.
+  const torRecorded = recordYaml(before, { pullRequest: 12, mergeCommit: MERGE });
+  const foreignSource = torRecorded.replace(`    sha256: ${"ab".repeat(32)}\n`, `    sha256: ${"ab".repeat(32)}\n    sourceSrsCommit: ${OTHER}\n`);
+  assert.notEqual(foreignSource, torRecorded);
+  assert.equal(evaluate(foreignSource).reason, "wrong field");
+
   const extraFile = evaluate(recordYaml(before, { pullRequest: 12, mergeCommit: MERGE }), {
     files: [{ path: PATH }, { path: "projects/demo/docs/tor.md" }],
   });
