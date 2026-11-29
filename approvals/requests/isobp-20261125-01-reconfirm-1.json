@@ -1,0 +1,20 @@
+{
+  "schema": "iso-approval-request/1",
+  "requestId": "isobp-20261125-01-reconfirm-1",
+  "actions": [
+    {
+      "key": "bootstrap",
+      "kind": "bootstrap-reconfirm",
+      "title": "Re-confirm Bootstrap Packet isobp-20261125-01",
+      "statement": "I re-confirm Bootstrap Packet isobp-20261125-01 with packetHash 4c696ad8c974f29c0ddba745e8287e13c55df9514a0b488b2cad0dfe407d5207, merged as be71ea1c1889998546b61fb9dac753335e2fd9ac and deployed to production as dpl_9sFyfbDQ8TgEz3KAuGHYYEGQ7eka. Approving marks the ISO approval route live.",
+      "target": {
+        "packetId": "isobp-20261125-01",
+        "packetHash": "4c696ad8c974f29c0ddba745e8287e13c55df9514a0b488b2cad0dfe407d5207",
+        "mergeSha40": "be71ea1c1889998546b61fb9dac753335e2fd9ac",
+        "deploymentId": "dpl_9sFyfbDQ8TgEz3KAuGHYYEGQ7eka",
+        "packetExpiresAt": "2026-12-09T23:59:59+07:00",
+        "cardExpiresAt": "2026-12-02T13:45:00.000+07:00"
+      }
+    }
+  ]
+}
