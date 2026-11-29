@@ -60,12 +60,7 @@ test("merge is refused when required CI is not green", async () => {
   await assert.rejects(() => merge(otherName), /required CI is still running/);
   const pending = harnessFor({
     comment: decisionComment(),
-    checks: {
-      [HEAD]: [
-        { name: "check", status: "completed", conclusion: "success" },
-        { name: "lint", status: "in_progress", conclusion: null },
-      ],
-    },
+    checks: { [HEAD]: [{ name: "check", status: "in_progress", conclusion: null }] },
   });
   await assert.rejects(() => merge(pending), /required CI is still running/);
   assert.equal(failing.state.merges.length, 0);
@@ -150,9 +145,9 @@ function merge(harness) {
   });
 }
 
-function harnessFor({ headSha = HEAD, comment = null, checks, headOnRead } = {}) {
+function harnessFor({ headSha = HEAD, comment = null, checks, headOnRead, headRef } = {}) {
   return gateGithub({
-    pulls: { 12: pullFixture({ number: 12, headSha, baseSha: BASE }) },
+    pulls: { 12: pullFixture({ number: 12, headSha, baseSha: BASE, ...(headRef ? { headRef } : {}) }) },
     comments: comment ? { 12: [{ id: 1, body: comment.body, user: { login: comment.login } }] } : {},
     checks,
     headOnRead,
@@ -178,3 +173,39 @@ function decisionComment(overrides = {}) {
   });
   return { body: renderDecisionComment(decision, IDENTITY.label), login: overrides.login ?? IDENTITY.botLogin };
 }
+
+test("only the required checks decide: the platform check, plus the project's own check on code", async () => {
+  // Owner's decision, 2026-11-30 (Option 2): the platform's Vercel preview and
+  // other checks do not block a project's gate; a build or test pull request
+  // also needs the project's own check.
+  const { requiredChecksForBranch } = await import("../lib/gate-decision.mjs");
+  assert.deepEqual(requiredChecksForBranch("tor/demo/20261130T000000Z"), ["check"]);
+  assert.deepEqual(requiredChecksForBranch("impl/demo/20261130T000000Z"), ["check", "project"]);
+  assert.deepEqual(requiredChecksForBranch("test/demo/20261130T000000Z"), ["check", "project"]);
+  assert.deepEqual(requiredChecksForBranch("impl/demo/baseline/20261130T000000Z"), ["check"]);
+
+  const unrelated = harnessFor({
+    comment: decisionComment(),
+    checks: {
+      [HEAD]: [
+        { name: "check", status: "completed", conclusion: "success" },
+        { name: "Vercel Preview Comments", status: "in_progress", conclusion: null },
+      ],
+    },
+  });
+  await merge(unrelated);
+  assert.equal(unrelated.state.merges.length, 1, "an unrelated running check does not hold the merge");
+
+  const build = harnessFor({
+    comment: decisionComment(),
+    headRef: "impl/demo/20261130T000000Z",
+    checks: { [HEAD]: [{ name: "check", status: "completed", conclusion: "success" }] },
+  });
+  await assert.rejects(() => merge(build), /required CI is still running/, "a build waits for the project's check");
+  const buildFailed = harnessFor({
+    comment: decisionComment(),
+    headRef: "impl/demo/20261130T000000Z",
+    checks: { [HEAD]: [{ name: "check", status: "completed", conclusion: "success" }, { name: "project", status: "completed", conclusion: "failure" }] },
+  });
+  await assert.rejects(() => merge(buildFailed), /required CI failed/);
+});

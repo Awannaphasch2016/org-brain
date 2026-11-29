@@ -7,6 +7,7 @@ import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
 export default defineTool({
   description:
     "After every feature issue is committed on the build branch, run the tests again and open one build pull request with its gate card. " +
+    "If the branch already has an open build pull request, it returns a fresh gate card for that pull request's current head instead. " +
     "A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),

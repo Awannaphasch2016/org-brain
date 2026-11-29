@@ -16,7 +16,7 @@
   "scripts": {
     "build": "pnpm prepare:knowledge && eve build --skip-sandbox-prewarm",
     "build:release": "pnpm prepare:knowledge && eve build",
-    "check": "pnpm verify:knowledge && pnpm test && pnpm test:projects && pnpm typecheck && pnpm build",
+    "check": "pnpm verify:knowledge && pnpm test && pnpm typecheck && pnpm build",
     "dev": "pnpm prepare:knowledge && eve dev",
     "info": "pnpm prepare:knowledge && eve info --agent specification",
     "prepare:knowledge": "node scripts/prepare-knowledge.mjs",
@@ -24,8 +24,7 @@
     "test": "node --test --test-reporter spec tests/*.test.mjs scripts/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
-    "verify:source-immutability": "node scripts/verify-source-immutability.mjs",
-    "test:projects": "node scripts/run-project-tests.mjs"
+    "verify:source-immutability": "node scripts/verify-source-immutability.mjs"
   },
   "dependencies": {
     "@vercel/connect": "2.9.1",

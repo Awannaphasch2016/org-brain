@@ -43,9 +43,12 @@ test("production builds when anything outside projects/ changed", () => {
   assert.equal(run(repoWith(["projects/demo/src/index.mjs", "lib/app.mjs"]), { VERCEL_ENV: "production" }), 1);
 });
 
-test("previews always build, and so does a commit with no parent or no VERCEL_ENV", () => {
+test("a preview that changed only projects/ is skipped too, and a commit with no parent builds", () => {
+  // Owner's decision, 2026-11-30 (Option 2): project pull requests no longer
+  // wait for the platform's preview, so the preview is not built for them.
   const projectsOnly = repoWith(["projects/demo/src/index.mjs"]);
-  assert.equal(run(projectsOnly, { VERCEL_ENV: "preview" }), 1);
-  assert.equal(run(projectsOnly, {}), 1);
+  assert.equal(run(projectsOnly, { VERCEL_ENV: "preview" }), 0);
+  assert.equal(run(projectsOnly, {}), 0);
+  assert.equal(run(repoWith(["lib/app.mjs"]), { VERCEL_ENV: "preview" }), 1);
   assert.equal(run(repoWith([]), { VERCEL_ENV: "production" }), 1, "the first commit has no parent");
 });
