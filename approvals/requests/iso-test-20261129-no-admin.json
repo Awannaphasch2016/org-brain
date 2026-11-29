@@ -1,0 +1,18 @@
+{
+  "schema": "iso-approval-request/1",
+  "requestId": "iso-test-20261129-no-admin",
+  "actions": [
+    {
+      "key": "route-check",
+      "kind": "decision",
+      "title": "Test: approval route works without Administration",
+      "statement": "Test card only. It approves nothing and releases no action. Filed after org-brain-bot's Administration permission was removed, to confirm cards still file and record. Pick Confirmed if this card appeared and the click records.",
+      "target": {
+        "options": [
+          "Confirmed",
+          "Not confirmed"
+        ]
+      }
+    }
+  ]
+}
