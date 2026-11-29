@@ -219,3 +219,31 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Should have been caught in: UAT (journeys recorded in a real browser, F-021)
 - Disposition: planned. UAT records the user journeys in a real browser and links the videos on the card; refusal screens are part of the journeys.
 - Status: open
+
+### F-025 Nothing checked the build against the architecture's component statements
+
+- Found in: closure (Phase 9), 2026-11-30, proposed by the Closure Agent
+- Kind: process gap
+- What happened: architecture C-002 says "Signing out, or closing the browser, ends the session", but the build keeps the session cookie for up to 8 hours (D-001). Neither the Reviewer nor the build gate compared the build with the component statements; system testing found it as a minor defect.
+- Should have been caught in: build (the review checks each issue against the architecture components it implements)
+- Disposition: planned. The Reviewer cites the architecture statements an issue implements and checks them.
+- Status: open
+
+### F-026 Nothing owns the work left after closure
+
+- Found in: closure (Phase 9), 2026-11-30, proposed by the Closure Agent
+- Kind: process gap
+- What happened: the closure report hands over IS-006, AC-009, AC-010, D-001 and D-002, and the Closure Agent named the project manager as owner of all five from TOR 1.1 and 5.3 without asking. No phase or record tracks those items after the project closes.
+- Should have been caught in: project plan (who owns follow-up work and where it is tracked)
+- Disposition: planned. The plan names the owner of post-closure work; closure confirms owners with the owner instead of inferring them.
+- Status: open
+
+### F-027 The approved plan still lists itself as a draft
+
+- Found in: closure (Phase 9), 2026-11-30, proposed by the Closure Agent
+- Kind: process gap
+- What happened: section 7 of the approved project plan lists the plan as "draft" and the SRS and design as "not yet". The plan gate checked the plan's agreed header but not its own document index, and later phases never update it.
+- Should have been caught in: project plan (the gate checks the index), and each later gate (the index records the documents it approved)
+- Disposition: planned. Either the gate keeps the index current or the index points to project.yaml for document status.
+- Status: open
+
