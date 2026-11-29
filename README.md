@@ -26,7 +26,7 @@ The app manifest is `docs/slack-app-manifest.yaml`. Direct messages are disabled
 
 Phase 4 and later agents still serve `/eve/architecture/v1/slack`, `/eve/planning/v1/slack`, `/eve/implementation/v1/slack`, `/eve/change-control/v1/slack`, and `/eve/release/v1/slack`. They are not in the Phase 1–3 router. Every agent's channel still imports the same gate handler (`lib/slack-gate.ts`).
 
-Gate buttons are Approve, Reject, and Request revision. Plain code renders only the actions that are valid for the stage. The gate approver is pinned in code to Slack user `U0CFRUV378D`. `FACTORY_GATE_APPROVER_IDS` cannot add approvers. `FACTORY_GATE_DENY_SLACK_IDS` can still exclude an id. A bot or assistant click does not count. Phase 1 TOR file uploads, when that flow lands (Batch E), are text only (`.md` or `.txt`) up to 1 MB. That default is overridable later; this change does not accept PDF or DOCX.
+Gate buttons are Approve, Reject, and Request revision. Plain code renders only the actions that are valid for the stage. The gate approver is pinned in code to Slack user `U0CFRUV378D`. `FACTORY_GATE_APPROVER_IDS` cannot add approvers. `FACTORY_GATE_DENY_SLACK_IDS` can still exclude an id. A bot or assistant click does not count. A TOR can be pasted as text or attached to the new-project message as one `.md` or `.txt` file up to 1 MB. The Slack channel downloads the file and hands it to the TOR agent with its SHA-256, and `create_project` refuses text that does not match. That default is overridable later; this change does not accept PDF or DOCX.
 
 ## Environment
 

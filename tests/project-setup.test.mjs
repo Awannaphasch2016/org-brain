@@ -623,3 +623,28 @@ test("the same TOR pasted again is found as a duplicate setup", async () => {
 
   assert.equal(await findDuplicateSetup(duplicateClient({ projects: { other: { tor: "# Other\n" } } }), { text: tor, base: "main" }), null);
 });
+
+test("a TOR file handed over as text is set up only when its hash matches", async () => {
+  const text = "# TOR\n\nIn scope.\n";
+  const sha = createHash("sha256").update(text).digest("hex");
+  const fileInput = (overrides = {}) => setupInput({
+    source: "slack-file",
+    text,
+    filename: "tor.md",
+    slackFileId: "F0TOR1",
+    fileSha256: sha,
+    bytes: undefined,
+    mediaType: undefined,
+    ...overrides,
+  });
+  await assert.rejects(
+    () => createProjectSetup(setupClient().client, fileInput({ text: `${text}Edited by the model.\n` })),
+    /does not match the Slack file/,
+  );
+  await assert.rejects(() => createProjectSetup(setupClient().client, fileInput({ filename: "tor.pdf" })), /wrong file type/);
+  const harness = setupClient();
+  const opened = await createProjectSetup(harness.client, fileInput());
+  assert.equal(opened.merged, false);
+  assert.match(opened.projectYaml, /slackFileId: file:F0TOR1/);
+  assert.match(opened.projectYaml, new RegExp(`sha256: ${sha}`));
+});
