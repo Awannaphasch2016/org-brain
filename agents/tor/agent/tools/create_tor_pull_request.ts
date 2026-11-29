@@ -40,7 +40,6 @@ export default defineTool({
       baseBranch: repository.default_branch,
       supersededPullNumber,
       structureMarkdown: await readGuidelineText("tor-structure.md", sandbox),
-      contractMarkdown: await readGuidelineText("tor-contract-fields.md", sandbox),
       tor: await readOptional(sandbox, `${root}/tor.md`),
       analysis: await readOptional(sandbox, `${root}/tor-analysis.md`),
       elicitationLog: await readOptional(sandbox, `${root}/tor-elicitation-log.md`),

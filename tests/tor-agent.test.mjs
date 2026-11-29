@@ -458,3 +458,14 @@ function http(body, status = 200) {
     },
   };
 }
+
+test("the bundled TOR contract matches the approved guideline byte for byte", async () => {
+  // Live 2026-11-29: validate_intake failed with ENOENT /var/task/knowledge/guidelines/tor-contract-fields.md,
+  // because the function bundle carries no knowledge/ and sandboxes do not package this file.
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../knowledge/guidelines/tor-contract-fields.md", import.meta.url), "utf8");
+  assert.equal(bundledTorContract(), source);
+  const { readFile: read } = await import("node:fs/promises");
+  const intake = await read(new URL("../lib/intake-validate.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(intake, /knowledge\/guidelines/, "the validator must not read knowledge/ at runtime");
+});
