@@ -200,3 +200,12 @@ export function closeSupersededPullRequest(
   client: GithubClient,
   input: { pullNumber?: number | null; newPullNumber: number; branchPrefix: string },
 ): Promise<{ status: "none" | "closed" | "already-closed" | "refused" | "failed"; reason?: string }>;
+export function appendCommitOnBranch(
+  client: GithubClient,
+  input: { baseBranch: string; branch: string; message: string; files: readonly { path: string; content: string }[] },
+): Promise<string>;
+export function branchCommitMessages(client: GithubClient, input: { baseBranch: string; branch: string }): Promise<string[]>;
+export function openPullRequestForBranch(
+  client: GithubClient,
+  input: { title: string; branch: string; baseBranch: string; body: string },
+): Promise<{ url: string; number: number; branch: string; headSha: string }>;

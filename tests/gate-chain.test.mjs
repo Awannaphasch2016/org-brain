@@ -1,3 +1,4 @@
+import { PHASES } from "../lib/phases.mjs";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
@@ -88,7 +89,8 @@ test("next phase is a pure function and does not start another agent", () => {
   assert.equal(nextPhaseFor("project-plan"), "specification");
   assert.equal(nextPhaseFor("srs"), "architecture");
   assert.equal(nextPhaseFor("architecture"), "planning");
-  assert.equal(nextPhaseFor("planning"), null);
+  assert.equal(nextPhaseFor("planning"), "implementation");
+  assert.equal(nextPhaseFor(PHASES.at(-1).stage), null);
 });
 
 test("an approved gate records one baseline, merges it, and writes one transition", async () => {
@@ -591,7 +593,8 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
   }
   assert.deepEqual(keep, []);
   // Phase 4 joined the thread: its gate card is the approval, as in Phases 1–3.
-  for (const agent of ["tor", "project-planner", "specification", "architecture", "planning"]) {
+  // Every phase in the Slack thread: its gate card is the approval.
+  for (const agent of PHASES.map((phase) => phase.agent)) {
     const text = await readFile(new URL(`../agents/${agent}/agent/agent.ts`, import.meta.url), "utf8");
     // Only GitHub issue creation, outside the repository, still asks.
     if (agent === "planning") assert.match(text, /toolName === "create_github_issues" \? "user-approval" : undefined/);
@@ -603,7 +606,7 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
       assert.equal(text.includes("approval: always()"), false, tool);
     }
   }
-  const later = ["planning", "implementation", "change-control", "release"];
+  const later = ["planning", "change-control", "release"];
   // planning/create_github_issues.ts still asks: it writes outside the repository.
   const prompted = [];
   for (const agent of later) {
@@ -616,8 +619,6 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
   assert.deepEqual(prompted.sort(), [
     "change-control/create_change_pull_request.ts",
     "change-control/record_change_baseline.ts",
-    "implementation/create_implementation_pull_request.ts",
-    "implementation/record_implementation_baseline.ts",
     "planning/create_github_issues.ts",
     "release/deploy_application.ts",
     "release/prepare_release.ts",

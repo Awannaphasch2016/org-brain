@@ -200,10 +200,11 @@ test("starter contains every document block in the empty state", () => {
       },
     },
     implementation: {
+      path: "docs/implementation-report.md",
       status: "none",
       pullRequest: null,
       branch: null,
-      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null },
+      baseline: { mergeCommit: null, approvedAt: null, approvedBy: null, sha256: null, sourcePlanningCommit: null },
     },
     release: {
       path: "docs/release-verification.md",

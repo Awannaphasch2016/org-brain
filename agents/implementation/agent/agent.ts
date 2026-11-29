@@ -5,12 +5,8 @@ const model =
   process.env.SPECIFICATION_AGENT_MODEL ??
   "anthropic/claude-opus-5.5";
 
+// Phase 5 runs in the ISO Workflows thread: the gate card on the build pull
+// request is the human approval, so no tool asks a second time.
 export default defineAgent({
   model,
-  approval: ({ toolName }) => {
-    if (toolName === "create_implementation_pull_request" || toolName === "record_implementation_baseline") {
-      return "user-approval";
-    }
-    return undefined;
-  },
 });
