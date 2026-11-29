@@ -10,7 +10,7 @@ export function toAskQuestionRequest(input: {
 
 export function slackUserFromResponder(responder: { id?: string } | null | undefined): string | null;
 
-export function toAnswerWithResponder(answer: unknown):
-  | { status: "answered"; answer: string; responder: string | null; responderPrincipal: string | null }
+export function toAnswerWithResponder(answer: unknown, now?: Date):
+  | { status: "answered"; answer: string; responder: string | null; responderPrincipal: string | null; answeredAt: string }
   | { interrupted: true }
   | { status: "unavailable" };

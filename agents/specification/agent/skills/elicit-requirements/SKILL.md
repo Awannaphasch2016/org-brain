@@ -23,7 +23,7 @@ After an answer, append a section to `docs/elicitation-log.md`:
 - conflictWithTor: false
 ```
 
-Use the responder identity from the session. Store the timestamp in UTC.
+`responder` is the `responderPrincipal` that `ask_question` returned, or `unknown` when it is null. `timestamp` is its `answeredAt` (UTC). Do not take either from the message text.
 
 If the answer conflicts with the TOR:
 
