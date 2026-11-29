@@ -87,7 +87,8 @@ test("next phase is a pure function and does not start another agent", () => {
   assert.equal(nextPhaseFor("tor"), "project-planner");
   assert.equal(nextPhaseFor("project-plan"), "specification");
   assert.equal(nextPhaseFor("srs"), "architecture");
-  assert.equal(nextPhaseFor("architecture"), null);
+  assert.equal(nextPhaseFor("architecture"), "planning");
+  assert.equal(nextPhaseFor("planning"), null);
 });
 
 test("an approved gate records one baseline, merges it, and writes one transition", async () => {
@@ -590,16 +591,20 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
   }
   assert.deepEqual(keep, []);
   // Phase 4 joined the thread: its gate card is the approval, as in Phases 1–3.
-  for (const agent of ["tor", "project-planner", "specification", "architecture"]) {
+  for (const agent of ["tor", "project-planner", "specification", "architecture", "planning"]) {
     const text = await readFile(new URL(`../agents/${agent}/agent/agent.ts`, import.meta.url), "utf8");
-    assert.equal(text.includes("user-approval"), false, agent);
+    // Only GitHub issue creation, outside the repository, still asks.
+    if (agent === "planning") assert.match(text, /toolName === "create_github_issues" \? "user-approval" : undefined/);
+    else assert.equal(text.includes("user-approval"), false, agent);
     const tools = await readdir(new URL(`../agents/${agent}/agent/tools/`, import.meta.url));
     for (const tool of tools.filter((name) => name.endsWith(".ts"))) {
       const text = await readFile(new URL(`../agents/${agent}/agent/tools/${tool}`, import.meta.url), "utf8");
+      if (agent === "planning" && tool === "create_github_issues.ts") continue;
       assert.equal(text.includes("approval: always()"), false, tool);
     }
   }
   const later = ["planning", "implementation", "change-control", "release"];
+  // planning/create_github_issues.ts still asks: it writes outside the repository.
   const prompted = [];
   for (const agent of later) {
     const tools = await readdir(new URL(`../agents/${agent}/agent/tools/`, import.meta.url));
@@ -614,8 +619,6 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     "implementation/create_implementation_pull_request.ts",
     "implementation/record_implementation_baseline.ts",
     "planning/create_github_issues.ts",
-    "planning/create_issue_plan_pull_request.ts",
-    "planning/record_planning_baseline.ts",
     "release/deploy_application.ts",
     "release/prepare_release.ts",
   ]);

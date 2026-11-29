@@ -1,50 +1,45 @@
 import { defineTool } from "eve/tools";
-import { always } from "eve/tools/approval";
 import { z } from "zod";
-import { githubRepoFromEnv, openReviewedPullRequest } from "../../../../lib/github.mjs";
-import { validateFeatureIssues } from "../../../../lib/issues-validate.mjs";
-import { planStagePullRequest } from "../../../../lib/stage-gate.mjs";
+import { openIssuePlanDraft } from "../../../../lib/planning-draft.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+
+async function readOptional(
+  sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> },
+  path: string,
+) {
+  try {
+    return (await sandbox.readTextFile({ path })) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export default defineTool({
   description:
-    "Open a pull request for the feature-issue plan and its validation report. Refuses fixtures and failed validation. Never merges.",
+    "Open a plan/<id>/<stamp> pull request for the feature-issue plan and its validation report after validation passes, and return its gate card. " +
+    "A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. " +
+    "If it is `failed` or `refused`, tell the user which pull request to close. Refuses fixtures and failed validation. Never merges and creates no GitHub issues.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     fixture: z.boolean().optional(),
     title: z.string().optional(),
+    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  approval: always(),
-  async execute({ projectId, fixture, title }, ctx) {
+  async execute({ projectId, fixture, title, supersededPullNumber }, ctx) {
+    if (fixture) throw new Error("A fixture is test input; it never opens a project pull request.");
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
-    const architecture = (await sandbox.readTextFile({ path: `${root}/docs/architecture.md` })) ?? "";
-    const issues = (await sandbox.readTextFile({ path: `${root}/docs/feature-issues.md` })) ?? "";
-    const validation = validateFeatureIssues({ issuesMarkdown: issues, architecture });
-    const files = [
-      { path: `${root}/docs/feature-issues.md`, content: issues },
-      { path: `${root}/docs/issues-validation.md`, content: validation.report },
-    ];
-    const plan = planStagePullRequest({
-      fixture: Boolean(fixture),
-      validationOk: validation.ok,
-      projectId,
-      files,
-      allowedDocs: ["feature-issues.md", "issues-validation.md"],
-    });
-    if (!plan.ok) throw new Error(plan.error);
-    const { owner, repo } = githubRepoFromEnv();
     const client = await githubClientFromContext(ctx);
-    const repository = await client.request("GET", `/repos/${owner}/${repo}`);
+    const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    return openReviewedPullRequest(client, {
+    return openIssuePlanDraft(client, {
       projectId,
+      stamp,
+      title,
       baseBranch: repository.default_branch,
-      branch: `plan/${projectId}/${stamp}`,
-      title: title ?? `Feature issues for ${projectId}`,
-      messagePrefix: "Plan",
-      files,
-      body: "Feature-issue plan. This pull request does not merge itself and does not create GitHub issues yet.",
+      supersededPullNumber,
+      architecture: await readOptional(sandbox, `${root}/docs/architecture.md`),
+      issues: await readOptional(sandbox, `${root}/docs/feature-issues.md`),
     });
   },
 });

@@ -86,6 +86,16 @@ export function loadApprovedSrs(
   },
 ): Promise<ProjectLoad>;
 
+export function loadApprovedArchitecture(
+  client: GithubClient,
+  input: {
+    projectId: string;
+    userId: string | null;
+    allowedUserIds: readonly string[];
+    headRef?: string;
+  },
+): Promise<ProjectLoad>;
+
 export function writeLoadedFiles(
   sandbox: { readTextFile(input: { path: string }): PromiseLike<string | null>; writeTextFile(input: { path: string; content: string }): PromiseLike<unknown> },
   files: Record<string, string>,
