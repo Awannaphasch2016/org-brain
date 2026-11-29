@@ -48,7 +48,7 @@ export default defineTool({
       torText,
       expectedTorSha256: baseline.sha256,
       elicitationLog: await readOptional(sandbox, `${root}/docs/elicitation-log.md`),
-      analysis: await readOptional(sandbox, `${root}/docs/_analysis.md`),
+      analysis: await readOptional(sandbox, `${root}/docs/tor-analysis.md`),
       traceability: await readOptional(sandbox, `${root}/docs/traceability.md`),
       changedPaths: changedPaths ?? [],
     });

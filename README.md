@@ -1,15 +1,17 @@
 # org-brain
 
-Six Eve agents, one per Software Factory stage. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
+Eight Eve agents, one per ISO Workflows step. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
 
-| Prototype | Agent | Role |
-| --- | --- | --- |
-| 1 | Specification | Turns a frozen Terms of Reference into an elicited, validated Software Requirements Specification. |
-| 2 | Architecture | Drafts an architecture from an approved SRS baseline. |
-| 3 | Planning | Turns that architecture into a feature-issue plan. GitHub issues are created only after a person merges the plan. |
-| 4 | Implementation | Implements one feature issue and opens a pull request after the allowlisted tests pass. |
-| 5 | Change control | Reviews implementation feedback against the frozen TOR and the approved SRS. A contradiction is rejected and the TOR is not edited. |
-| 6 | Release | Records release verification in a pull request. It does not deploy the application. |
+| Phase | Agent | Role | In the Slack router |
+| --- | --- | --- | --- |
+| 1 | TOR | Sets up the project from a TOR pasted in Slack, interviews for missing fields, and freezes the approved TOR. | yes |
+| 2 | Project Planner | Drafts the project plan from the approved TOR, with final person-days from the gate approver. | yes |
+| 3 | Specification | Turns the approved TOR and plan into an elicited, validated Software Requirements Specification. | yes |
+| 4 | Architecture | Drafts an architecture from an approved SRS baseline. | not yet |
+| 4 | Planning | Turns that architecture into a feature-issue plan. | not yet |
+| 5 | Implementation | Implements feature issues and opens a pull request after the allowlisted tests pass. | not yet |
+| — | Change control | Reviews implementation feedback against the frozen TOR and the approved SRS. A contradiction is rejected and the TOR is not edited. | not planned |
+| 8 | Release | Records release verification in a pull request. It does not deploy the application. | not yet |
 
 The workspace layout is one Eve agent per stage under `agents/`. `agents/factory/` is reserved and is not implemented. Routes, permissions, and stage notes are in `docs/prototypes/README.md`.
 
@@ -24,7 +26,7 @@ The app manifest is `docs/slack-app-manifest.yaml`. Direct messages are disabled
 
 Phase 4 and later agents still serve `/eve/architecture/v1/slack`, `/eve/planning/v1/slack`, `/eve/implementation/v1/slack`, `/eve/change-control/v1/slack`, and `/eve/release/v1/slack`. They are not in the Phase 1–3 router. Every agent's channel still imports the same gate handler (`lib/slack-gate.ts`).
 
-Gate buttons are Approve, Reject, and Request revision. Plain code renders only the actions that are valid for the stage. The gate approver is pinned in code to Slack user `U0CFRUV378D`. `FACTORY_GATE_APPROVER_IDS` cannot add approvers. `FACTORY_GATE_DENY_SLACK_IDS` can still exclude an id. A bot or assistant click does not count. Phase 1 TOR uploads, when that flow lands, are text only (`.md` or `.txt`) up to 1 MB. That default is overridable later; this change does not accept PDF or DOCX.
+Gate buttons are Approve, Reject, and Request revision. Plain code renders only the actions that are valid for the stage. The gate approver is pinned in code to Slack user `U0CFRUV378D`. `FACTORY_GATE_APPROVER_IDS` cannot add approvers. `FACTORY_GATE_DENY_SLACK_IDS` can still exclude an id. A bot or assistant click does not count. Phase 1 TOR file uploads, when that flow lands (Batch E), are text only (`.md` or `.txt`) up to 1 MB. That default is overridable later; this change does not accept PDF or DOCX.
 
 ## Environment
 

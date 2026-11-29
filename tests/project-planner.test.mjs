@@ -389,6 +389,7 @@ function click(harness, action, reason) {
     channelId: "C0CG6SG8PNW",
     messageTs: "1700000000.000100",
     threadTs: "1700000000.000100",
+    ciWait: { timeoutMs: 0 },
     rawBody: value,
     requestTimestamp: timestamp,
     signature: signSlackRequest({ signingSecret: SECRET, timestamp, rawBody: value }),
@@ -401,3 +402,13 @@ function click(harness, action, reason) {
     reason,
   };
 }
+
+test("the Gate 2 card shows the final person-days from the section 5 Total row", async () => {
+  const { readFile: read } = await import("node:fs/promises");
+  const { sectionFiveTotal } = await import("../lib/plan-draft.mjs");
+  // Live 2026-11-29 plan: the card showed section 5's prose instead of 9.
+  const plan = await read(new URL("../projects/task-tracker-lite-3/docs/project-plan.md", import.meta.url), "utf8");
+  assert.equal(sectionFiveTotal(plan), "9");
+  assert.equal(sectionFiveTotal("## 5. Economic evaluation\n\nNo table yet.\n\n## 6. Risks\n| **Total** | 4 |\n"), null);
+  assert.equal(sectionFiveTotal("## 4. Planned work\n| Total | 2 |\n## 5. Economic evaluation\n| Cycle | Days |\n| --- | --- |\n| Total | 7 |\n"), "7");
+});

@@ -137,6 +137,7 @@ export function mergeApprovedPullRequest(
     allowedUserIds: readonly string[];
     signingSecret?: string;
     env?: NodeJS.ProcessEnv;
+    ciWait?: { timeoutMs?: number; intervalMs?: number; sleep?: (ms: number) => Promise<unknown>; now?: () => number } | null;
   },
 ): Promise<any>;
 export function mergeRecordingPullRequest(
