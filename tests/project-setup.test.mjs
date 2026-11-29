@@ -29,21 +29,54 @@ const STAMP = "20261114T090000Z";
 const HEAD = "a".repeat(40);
 const UPLOADER = `slack:T0TEAM:${ANAK}`;
 
-test("duplicate id refused (main dir and open branch)", async () => {
+test("a taken project id gets a free random numeric suffix instead of blocking setup", async () => {
+  // Owner's request, 2026-11-29: a name conflict must not block a new project.
   const onMain = setupClient({ directory: true });
-  await assert.rejects(
-    () => createProjectSetup(onMain.client, setupInput()),
-    /default branch/,
-  );
+  const renamed = await createProjectSetup(onMain.client, setupInput({ random: () => 0.5 }));
+  assert.equal(renamed.renamed, true);
+  assert.equal(renamed.requestedProjectId, "demo");
+  assert.equal(renamed.projectId, "demo-5500");
+  assert.match(renamed.projectYaml, /^id: demo-5500$/m);
+  assert.equal(renamed.branch, `setup/demo-5500/${STAMP}`);
+  assert.match(JSON.stringify(renamed.card), /demo-5500/);
+
   const openPull = setupClient({ openPulls: [{ number: 76, head: { ref: "setup/demo/20261129T082304Z" } }] });
-  await assert.rejects(
-    () => createProjectSetup(openPull.client, setupInput()),
-    /open setup or TOR pull request \(#76\)/,
-  );
-  // Live 2026-11-29: leftover branches from closed attempts blocked the id.
+  const again = await createProjectSetup(openPull.client, setupInput({ random: () => 0 }));
+  assert.equal(again.projectId, "demo-1000");
+  assert.match(again.renameReason, /open setup or TOR pull request \(#76\)/);
+
+  // A leftover branch from a closed attempt does not take the id.
   const leftover = setupClient({ refs: [{ ref: "refs/heads/setup/demo/old" }] });
-  const opened = await createProjectSetup(leftover.client, setupInput());
-  assert.equal(opened.merged, false);
+  const kept = await createProjectSetup(leftover.client, setupInput());
+  assert.equal(kept.projectId, "demo");
+  assert.equal(kept.renamed, false);
+});
+
+test("a generated suffix that is also taken is never used", async () => {
+  const { chooseProjectId } = await import("../lib/project-setup.mjs");
+  const taken = new Set(["demo", "demo-1000"]);
+  const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
+  const client = new GithubClient({
+    token: "t",
+    owner: "o",
+    repo: "r",
+    fetchImpl: async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname === "/repos/o/r") return json({ default_branch: "main" });
+      if (pathname === "/repos/o/r/pulls") return json([]);
+      const id = decodeURIComponent(pathname.split("/contents/projects/")[1] ?? "");
+      return taken.has(id) ? json([{ type: "file", name: "project.yaml" }]) : json({ message: "Not Found" }, 404);
+    },
+  });
+  const rolls = [0, 0, 0.25];
+  const chosen = await chooseProjectId(client, "demo", { random: () => rolls.shift() });
+  assert.equal(chosen.projectId, "demo-3250");
+  await assert.rejects(() => chooseProjectId(client, "demo", { random: () => 0, attempts: 3 }), /no free project id near demo/);
+  const long = "a".repeat(48);
+  taken.add(long);
+  const trimmed = await chooseProjectId(client, long, { random: () => 0.5 });
+  assert.equal(trimmed.projectId, `${"a".repeat(43)}-5500`);
+  assert.equal(trimmed.projectId.length, 48, "the suffix keeps the id within the length limit");
 });
 
 test("binary/oversize/wrong-type file refused", () => {

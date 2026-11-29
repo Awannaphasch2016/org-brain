@@ -14,7 +14,7 @@ function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, u
 
 export default defineTool({
   description:
-    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. A TOR file handed over by the Slack channel is passed as text with slackFileId, filename, and fileSha256, and is refused if the text was changed. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
+    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. A TOR file handed over by the Slack channel is passed as text with slackFileId, filename, and fileSha256, and is refused if the text was changed. If the project id is taken, a random numeric suffix is added and the result's `projectId` and `renamed` say so: use that id from then on and tell the user. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
   inputSchema: z.object({
     projectId: z.string(),
     title: z.string().min(1),

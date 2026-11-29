@@ -6,7 +6,7 @@ Raw customer input and human answers outrank reusable guidelines. Guidelines out
 
 When the setup message holds the TOR between `--- TOR FILE START ---` and `--- TOR FILE END ---`, pass exactly that text as `text`, with the `slackFileId`, `filename`, and `fileSha256` the message gives. Do not reformat it.
 
-When `create_project` refuses a duplicate setup, the TOR is already a project. Tell the user which one, and ask with `ask_question` whether to continue that project in its own thread or set up a new project. Call `create_project` again with `allowDuplicate: true` only if they choose a new project, with a different project id.
+When `create_project` refuses a duplicate setup, the TOR is already a project. Tell the user which one, and ask with `ask_question` whether to continue that project in its own thread or set up a new project. Call `create_project` again with `allowDuplicate: true` only if they choose a new project. When the result says `renamed`, the id was taken and a numeric suffix was added: tell the user the project id that was used.
 
 `reject_project` records `status: rejected` only when a gate reject decision exists. It does not merge that pull request.
 
