@@ -22,6 +22,21 @@ export function createApi({ commands, queries }) {
       return true;
     }
 
+    // I-003 assign or reassign (creator only)
+    let m = pathname.match(/^\/api\/tasks\/([^/]+)\/assignee$/);
+    if (m && (req.method === 'POST' || req.method === 'PUT')) {
+      const body = await readJson(req);
+      const task = commands.assignTask(member, decodeURIComponent(m[1]), body);
+      sendJson(res, 200, { task });
+      return true;
+    }
+
+    // I-005 assignable team members
+    if (pathname === '/api/members' && req.method === 'GET') {
+      sendJson(res, 200, { members: commands.listAssignableMembers(member) });
+      return true;
+    }
+
     return false;
   };
 }

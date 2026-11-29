@@ -26,6 +26,17 @@ export function createTaskCommands(store) {
     if (!member || typeof member.id !== 'string') throw new CommandError(401, 'not_signed_in', 'sign in required');
   }
 
+  // Loads the stored task for a permission check. A task the requester can
+  // neither see nor act on is reported as not found, so its existence is not
+  // disclosed (FR-010).
+  function loadTask(member, taskId) {
+    const task = typeof taskId === 'string' ? store.getTask(taskId) : null;
+    if (!task || (task.creator_id !== member.id && task.assignee_id !== member.id)) {
+      throw new CommandError(404, 'not_found', 'task not found');
+    }
+    return task;
+  }
+
   return {
     // Records the minimal team member reference after a successful sign-in.
     registerMember(member) {
@@ -52,6 +63,35 @@ export function createTaskCommands(store) {
       } catch (err) {
         throw fromStoreError(err);
       }
+    },
+
+    // ISS-004: FR-005, FR-006. Only the stored task's creator, as identified
+    // by the session, may assign or reassign. A task has one assignee at most.
+    assignTask(member, taskId, input) {
+      requireMember(member);
+      const task = loadTask(member, taskId);
+      if (task.creator_id !== member.id) {
+        throw new CommandError(403, 'forbidden', 'only the task creator can assign or reassign this task');
+      }
+      const assigneeId = input?.assignee_id;
+      if (typeof assigneeId !== 'string' || !store.getMember(assigneeId)) {
+        throw new CommandError(400, 'invalid', 'assignee must be a team member');
+      }
+      try {
+        return presentTask(store, store.updateTask(task.id, { assignee_id: assigneeId }));
+      } catch (err) {
+        throw fromStoreError(err);
+      }
+    },
+
+    // I-005: team members who can be chosen as assignee, with only identifier
+    // and display name.
+    listAssignableMembers(member) {
+      requireMember(member);
+      return store
+        .listMembers()
+        .map((m) => ({ id: m.id, displayName: m.displayName }))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName));
     },
   };
 }

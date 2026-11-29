@@ -45,3 +45,11 @@
 - Requirements delivered: FR-009, FR-010
 - Delivered: `GET /api/tasks` (I-004) returns the signed-in team member's tasks, meaning those they created or are assigned to. Each task has title, description, creator, assignee (or null) and status. The filter runs in the store query (`findTasksVisibleTo`) and uses the session identity. Query parameters or headers that name another member are ignored, so direct API requests cannot widen the result (AC-007, P-002). Without a session the request is refused and returns no task data.
 - Test result: pass (23 tests total, 5 for this issue)
+
+## ISS-004 Assign and reassign a task (creator only), with assignable team member list
+
+- GitHub issue: #122
+- Paths changed: `src/commands.mjs` (adds `assignTask`, `listAssignableMembers`), `src/api.mjs`, `tests/assign.test.mjs`
+- Requirements delivered: FR-005, FR-006
+- Delivered: `POST /api/tasks/{id}/assignee` (I-003) lets the stored task's creator assign or reassign it to one known team member. `assignee_id` is a single value, so a task has at most one assignee (AC-003). Anyone else is refused, including the assignee (403), and the assignee is unchanged (AC-004). A member who can neither see nor act on the task gets 404, so the task's existence is not disclosed. The check uses the session identity and the stored task. Client-supplied `creator_id`, `requester` or identity headers are ignored (P-002). `GET /api/members` (I-005) returns only `id` and `displayName`, to signed-in team members only.
+- Test result: pass (29 tests total, 6 for this issue)
