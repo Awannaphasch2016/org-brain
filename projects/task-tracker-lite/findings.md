@@ -80,9 +80,9 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 
 - Found in: SRS (Phase 3), 2026-11-29
 - Kind: process gap
-- What happened: PR #110 was merged with GitHub's merge button, so no approval was recorded and the next phase could not start. The agent reissued it as #112.
+- What happened: PR #110 was merged with GitHub's merge button, so no approval was recorded and the next phase could not start. The agent reissued it as #112. It happened again at UAT (Phase 7, 2026-11-30): PR #139 was merged on GitHub, and the Acceptance Evaluator reissued it unchanged as #140, which was approved on its card.
 - Should have been caught in: SRS
-- Disposition: planned. Decide whether the gate's pull requests can be protected from a manual merge, or whether the owner's guidance is enough.
+- Disposition: planned. Twice in one run, so guidance alone is not enough: protect gate pull requests from a manual merge, or let the gate record a decision for a pull request that was merged by hand.
 - Status: open
 
 ### F-010 One Approve reached the gate twice and the recording failed
@@ -152,9 +152,9 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 
 - Found in: testing (Phase 6), 2026-11-30
 - Kind: platform bug
-- What happened: the unfinished notice came at 00:12 (ICT) and nothing arrived until the owner typed "continue" at 00:36. Production logs are not visible from the development session, so the cause (schedule not registered, or failing) is not known yet.
+- What happened: the unfinished notice came at 00:12 (ICT) and nothing arrived until the owner typed "continue" at 00:36. Production logs are not visible from the development session, so the cause is not known yet. Vercel lists the cron (Observability, Schedules, Cron Jobs, marked Legacy) for /eve/specification/v1/cron/..., Active, every 2 minutes, with 0 invocations on 2026-11-30. So it is registered but has not been called, or the counter started at the latest deployment.
 - Should have been caught in: build (when #128 was deployed)
-- Disposition: planned. Diagnose from the Vercel cron list and logs, then fix.
+- Disposition: planned. Read the cron's runtime logs with a Vercel token (F-020), then fix. Vercel marks Cron Jobs as legacy; consider Vercel Schedules, which Nitro can build.
 - Status: open
 
 ### F-018 The test gate was approved with system-test evidence outside the report
@@ -181,5 +181,32 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: diagnosing F-010 and F-017 needed Vercel logs; the session has no Vercel token, so each diagnosis relied on GitHub records and guesses.
 - Should have been caught in: setup of the platform, before the first run
-- Disposition: planned. A read-only Vercel token for the development environment, added by the owner.
+- Disposition: planned. The owner added a Vercel token as a network secret on 2026-11-30. The first token was not scoped to the team that owns the project, and the replacement did not reach the running session; a new session is needed to use it.
+- Status: open
+
+### F-021 The UAT environment was never defined
+
+- Found in: UAT (Phase 7), 2026-11-30
+- Kind: process gap
+- What happened: UAT ran in the agent sandbox with a test sign-in provider and simulated browser use, because no production-like environment existed. IS-006, AC-009 and AC-010 could only be partly met, and the TOR 4.3 demonstration in the real environment did not happen. A Vercel preview was considered and set aside: it would have decided hosting without a gate, and the build's local-file store does not persist on Vercel.
+- Should have been caught in: project plan (name the UAT environment and its owner), with hosting and sign-in decided at the architecture gate (F-001, F-002)
+- Disposition: planned. The plan gate requires a named, production-like UAT environment; Phase 7 runs there.
+- Status: open
+
+### F-022 The project has no run configuration
+
+- Found in: delivery (Phase 8), 2026-11-30
+- Kind: process gap
+- What happened: the project has no ci.json and no package.json. CI and the agents used the defaults (Node 24, no install, node --test), and the Release Agent wrote How to run from the approved reports. The runtime version was never recorded as a decision.
+- Should have been caught in: build (the Implementation Agent writes ci.json with the runtime chosen at the architecture gate)
+- Disposition: planned. Part of Node version pinning and recording in the improvement batch.
+- Status: open
+
+### F-023 The release card left out the open defects
+
+- Found in: delivery (Phase 8), 2026-11-30
+- Kind: platform bug
+- What happened: the card listed only the UAT items that were not fully met. D-001 and D-002 were named in the release notes but not on the card the owner approved; the Release Agent pointed this out.
+- Should have been caught in: delivery
+- Disposition: planned. The card and the delivery record list open defects with their severity.
 - Status: open

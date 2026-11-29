@@ -1,6 +1,6 @@
 type Run = { ok: boolean; command: string; exitCode: number; stdout: string; stderr: string };
 type BaselineRow = { block: string; path: string; approved: boolean; mergeCommit: string | null; sha256: string | null; matches: boolean };
-type Validation = { ok: boolean; errors: string[]; baselines: BaselineRow[]; limitations: string[]; uat: { total: number; met: number } };
+type Validation = { ok: boolean; errors: string[]; baselines: BaselineRow[]; limitations: string[]; openDefects: string[]; uat: { total: number; met: number } };
 type ManifestEntry = { path: string; bytes: number; sha256: string };
 export const DEPLOY_DISABLED: string;
 export const RECORD_FILE: string;
