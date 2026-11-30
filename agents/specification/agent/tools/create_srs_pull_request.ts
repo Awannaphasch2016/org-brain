@@ -59,6 +59,7 @@ export default defineTool({
       analysis,
       traceability,
       changedPaths: [],
+      structure: 2,
     });
     if (!validation.ok) {
       throw new Error(

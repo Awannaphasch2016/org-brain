@@ -491,6 +491,8 @@ async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
+    // Local build output (eve dev, eve info, eve build) is not source.
+    if (entry.isDirectory() && [".eve", ".output", "node_modules"].includes(entry.name)) continue;
     const path = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dir);
     if (entry.isDirectory()) files.push(...(await walk(path)));
     else files.push(path);
@@ -630,7 +632,7 @@ test("revisionInstruction names each stage's pull request tool", () => {
   const base = { projectId: "demo", pr: 7, reason: "Tighten scope." };
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /create_tor_pull_request with supersededPullNumber 7/);
   assert.match(revisionInstruction({ ...base, stage: "project-plan" }), /create_project_plan_pull_request with supersededPullNumber 7/);
-  assert.match(revisionInstruction({ ...base, stage: "srs" }), /create_srs_pull_request with supersededPullNumber 7/);
+  assert.match(revisionInstruction({ ...base, stage: "srs" }), /Call run_srs_unit with projectId demo, that reason as revisionReason, and supersededPullNumber 7\./);
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });

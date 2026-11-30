@@ -69,13 +69,13 @@ test("findings go back to the writer until the verifier accepts", async () => {
   assert.match(unitSummary(result), /accepted after 2 round\(s\)/);
 });
 
-test("when the round budget is spent the unit escalates and does not call the work complete", async () => {
+test("when three rounds are spent the unit reports which criteria are not met", async () => {
   const { openAgent } = agents({ verdicts: [verdict(7, 9), verdict(7, 9), verdict(7, 9, [{ text: "Still unclear.", kind: "writer" }])] });
   const result = await runUnit({ unit: UNIT, openAgent });
   assert.equal(result.status, "escalated");
   assert.equal(result.rounds.length, 3);
   assert.deepEqual(result.outstanding, ["clarity: 7/10", "[writer] Still unclear."]);
-  assert.match(unitSummary(result), /Not complete: the round budget \(3\) was spent/);
+  assert.match(unitSummary(result), /Not every criterion was met: 3 rounds ended before every criterion reached 8\/10/);
 });
 
 test("a failing deterministic check goes back to the writer without spending a verifier turn", async () => {
@@ -133,4 +133,40 @@ test("the unit escalates at once when another round cannot help", async () => {
   assert.equal(unchanged.status, "escalated");
   assert.match(unchanged.reason, /returned the same work in round 2/);
   assert.equal(same.log.filter((entry) => entry.name === "verifier").length, 1);
+});
+
+test("three rounds are the best effort: the unit never runs a fourth", async () => {
+  const low = () => verdict(7, 9, [{ text: "Still unclear.", kind: "writer" }]);
+  const fake = agents({ works: ["d1", "d2", "d3", "d4"], verdicts: [low(), low(), low(), verdict(9, 9)] });
+  const result = await runUnit({ unit: UNIT, openAgent: fake.openAgent });
+  assert.equal(result.status, "escalated");
+  assert.equal(result.rounds.length, 3);
+  assert.equal(fake.log.filter((entry) => entry.name === "writer").length, 3);
+  assert.match(result.reason, /3 rounds ended before every criterion reached 8\/10/);
+});
+
+test("a verifier turn without a structured verdict is asked again, and JSON text is read", async () => {
+  const good = verdict(9, 9);
+  let turn = 0;
+  const openAgent = (name) => ({
+    async send() {
+      return {
+        async result() {
+          if (name === "writer") return { status: "completed", data: { work: "draft", decisions: [] } };
+          turn += 1;
+          return turn === 1 ? { status: "completed", reply: "Here is my verdict." } : { status: "completed", data: good };
+        },
+      };
+    },
+  });
+  assert.equal((await runUnit({ unit: UNIT, openAgent })).status, "accepted");
+  assert.equal(turn, 2);
+
+  const asText = (name) => ({ async send() { return { async result() { return name === "writer" ? { status: "completed", data: { work: "draft", decisions: [] } } : { status: "failed", reply: JSON.stringify(good), error: { message: "schema" } }; } }; } });
+  assert.equal((await runUnit({ unit: UNIT, openAgent: asText })).status, "accepted");
+
+  const never = (name) => ({ async send() { return { async result() { return name === "writer" ? { status: "completed", data: { work: "draft", decisions: [] } } : { status: "failed", reply: "no", error: { message: "boom" } }; } }; } });
+  const failed = await runUnit({ unit: UNIT, openAgent: never });
+  assert.equal(failed.status, "failed");
+  assert.match(failed.reason, /verifier failed: boom/);
 });

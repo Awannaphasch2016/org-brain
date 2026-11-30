@@ -1,0 +1,245 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { GithubClient } from "../lib/github.mjs";
+import { runUnit } from "../lib/intelligent-unit.mjs";
+import { commitSrsDraft, openVerifiedSrsPullRequest, parseRubric, readSrsDraft, renderSrsVerification, srsDraftBranch, srsUnit } from "../lib/srs-unit.mjs";
+import { sha256 } from "../lib/srs-validate.mjs";
+
+const RUBRIC = await readFile(new URL("../knowledge/guidelines/srs-verification-rubric.md", import.meta.url), "utf8");
+const SRS = await readFile(new URL("samples/srs-structure-2.md", import.meta.url), "utf8");
+const TOR = "IS-001 record a note\nIS-002 team use\n";
+const PLAN = "# Plan\n";
+const TRACE = "| Requirement | Source IS | Status | Reason |\n| --- | --- | --- | --- |\n| FR-001 | IS-001 | covered | |\n| FR-002 | IS-002 | covered | |\n| NFR-001 | IS-002 | covered | |\n";
+const MERGE = "a".repeat(40);
+const YAML = `id: demo
+title: Demo
+status: active
+tor:
+  path: docs/tor.md
+  status: approved
+  pullRequest: 3
+  branch: null
+  baseline:
+    mergeCommit: ${MERGE}
+    approvedAt: "2026-11-14T08:00:00.000Z"
+    approvedBy: "slack:T0TEAM:U0CFRUV378D"
+    sha256: ${sha256(TOR)}
+projectPlan:
+  path: docs/project-plan.md
+  status: approved
+  pullRequest: 4
+  baseline:
+    mergeCommit: ${MERGE}
+    approvedAt: "2026-11-14T09:00:00.000Z"
+    approvedBy: "slack:T0TEAM:U0CFRUV378D"
+    sha256: ${sha256(PLAN)}
+srs:
+  path: docs/srs.md
+  status: none
+authorization:
+  allowedSlackUserIds:
+    - U0CFRUV378D
+`;
+
+// A small in-memory GitHub: branches point at commits, a commit is a full file map.
+function repo() {
+  const main = "c".repeat(40);
+  const state = {
+    commits: { [main]: { "projects/demo/project.yaml": YAML, "projects/demo/docs/tor.md": TOR, "projects/demo/docs/project-plan.md": PLAN, "projects/demo/docs/tor-analysis.md": "## Gap register\n" } },
+    refs: { main },
+    blobs: {},
+    trees: {},
+    pulls: [],
+    next: 1,
+  };
+  const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
+  const id = (prefix) => `${prefix}${String(state.next++).padStart(39, "0")}`;
+  const client = new GithubClient({
+    token: "t",
+    owner: "o",
+    repo: "r",
+    fetchImpl: async (url, init = {}) => {
+      const method = String(init.method ?? "GET").toUpperCase();
+      const parsed = new URL(url);
+      const path = decodeURIComponent(parsed.pathname);
+      const body = init.body ? JSON.parse(init.body) : undefined;
+      let m;
+      if (method === "GET" && (m = path.match(/\/git\/ref\/heads\/(.+)$/))) return state.refs[m[1]] ? json({ object: { sha: state.refs[m[1]] } }) : json({ message: "Not Found" }, 404);
+      if (method === "POST" && path.endsWith("/git/refs")) {
+        state.refs[body.ref.replace("refs/heads/", "")] = body.sha;
+        return json({ ref: body.ref, object: { sha: body.sha } });
+      }
+      if (method === "PATCH" && (m = path.match(/\/git\/refs\/heads\/(.+)$/))) {
+        state.refs[m[1]] = body.sha;
+        return json({ object: { sha: body.sha } });
+      }
+      if (method === "GET" && (m = path.match(/\/git\/commits\/([0-9a-f]{40})$/))) return json({ sha: m[1], tree: { sha: `tree-of-${m[1]}` } });
+      if (method === "POST" && path.endsWith("/git/blobs")) {
+        const sha = id("b");
+        state.blobs[sha] = body.content;
+        return json({ sha });
+      }
+      if (method === "POST" && path.endsWith("/git/trees")) {
+        const sha = id("d");
+        const parent = body.base_tree.replace("tree-of-", "");
+        state.trees[sha] = { ...state.commits[parent], ...Object.fromEntries(body.tree.map((entry) => [entry.path, state.blobs[entry.sha]])) };
+        return json({ sha });
+      }
+      if (method === "POST" && path.endsWith("/git/commits")) {
+        const sha = id("e");
+        state.commits[sha] = state.trees[body.tree];
+        return json({ sha });
+      }
+      if (method === "GET" && (m = path.match(/\/contents\/(.+)$/))) {
+        const ref = parsed.searchParams.get("ref");
+        const text = state.commits[state.refs[ref] ?? ref]?.[m[1]];
+        return text == null ? json({ message: "Not Found" }, 404) : json({ encoding: "base64", content: Buffer.from(text).toString("base64"), type: "file" });
+      }
+      if (method === "POST" && path.endsWith("/pulls")) {
+        state.pulls.push(body);
+        return json({ html_url: "https://example.test/pr/200", number: 200, head: { sha: state.refs[body.head] } });
+      }
+      return json({ message: `unhandled ${method} ${path}` }, 500);
+    },
+  });
+  return { client, state };
+}
+
+const draftFiles = (srs = SRS) => [
+  { path: "projects/demo/docs/srs.md", content: srs },
+  { path: "projects/demo/docs/traceability.md", content: TRACE },
+  { path: "projects/demo/docs/elicitation-log.md", content: "" },
+  { path: "projects/demo/src/app.mjs", content: "not a draft document" },
+];
+const BRANCH = srsDraftBranch("demo", "20261201T000000Z");
+
+test("the unit's rubric comes from the guideline: ten criteria, threshold 8, three rounds", () => {
+  const unit = srsUnit(RUBRIC);
+  assert.equal(unit.rubric.length, 10);
+  assert.deepEqual(unit.rubric.map((criterion) => criterion.id).slice(0, 3), ["structural-completeness", "content-completeness", "tor-coverage"]);
+  assert.equal(unit.threshold, 8);
+  assert.equal(unit.maxRounds, 3);
+  assert.notEqual(unit.writer, unit.verifier);
+  assert.deepEqual(parseRubric("| Criterion | 8 or more means |\n| --- | --- |\n"), []);
+});
+
+test("the writer's draft becomes a commit on the draft branch, limited to SRS documents", async () => {
+  const { client, state } = repo();
+  const committed = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles(), round: 1 });
+  assert.equal(state.refs[BRANCH], committed.headSha);
+  assert.deepEqual(committed.files, ["projects/demo/docs/srs.md", "projects/demo/docs/traceability.md"]);
+  assert.equal(state.commits[committed.headSha]["projects/demo/src/app.mjs"], undefined);
+  await assert.rejects(() => commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: "main", files: draftFiles() }), /not an SRS draft branch/);
+  await assert.rejects(() => commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: [] }), /no docs\/srs\.md/);
+});
+
+test("a draft is validated at its commit, and the verifier's material carries the ground truth", async () => {
+  const { client } = repo();
+  const good = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles() });
+  const read = await readSrsDraft(client, { projectId: "demo", ref: good.headSha });
+  assert.deepEqual(read.errors, []);
+  for (const part of ["Approved TOR (ground truth)", "IS-001 record a note", "Elicitation log", "Open-items register", "docs/srs.md (the work to score)", "## 16. Traceability and references"]) {
+    assert.ok(read.material.includes(part), part);
+  }
+  const bad = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles(SRS.replace("## 4. Definitions", "## 4. Glossary")) });
+  const failed = await readSrsDraft(client, { projectId: "demo", ref: bad.headSha });
+  assert.equal(failed.ok, false);
+  assert.ok(failed.errors.includes('section 4 must be titled "Definitions"'));
+});
+
+function agentsFor(client, { verdicts, drafts }) {
+  let written = 0;
+  let judged = 0;
+  const seen = [];
+  const unit = srsUnit(RUBRIC);
+  const verdict = (low) => ({ scores: unit.rubric.map((criterion, index) => ({ criterion: criterion.id, score: index === 0 ? low : 9, evidence: "seen in the draft" })), findings: low < 8 ? [{ text: "Section 13 gives no scenario.", kind: "writer" }] : [] });
+  return {
+    seen,
+    openAgent: (name) => ({
+      async send(message) {
+        seen.push({ name, message });
+        return {
+          async result() {
+            if (name === "srs-writer") {
+              const committed = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles(drafts[written++]), round: written });
+              return { status: "completed", data: { work: committed.headSha, decisions: [{ question: "One user or many?", answer: "Many", decidedBy: "U0CFRUV378D" }] } };
+            }
+            return { status: "completed", data: verdict(verdicts[judged++]) };
+          },
+        };
+      },
+    }),
+  };
+}
+
+test("the loop validates each draft, sends findings back, and submits the result to the gate", async () => {
+  const { client, state } = repo();
+  const broken = SRS.replace("Priority: Must\nVerification: AC-001", "Verification: AC-001");
+  const fake = agentsFor(client, { drafts: [broken, SRS, `${SRS}\nRevised.\n`], verdicts: [6, 9] });
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.rounds.length, 3);
+  assert.equal(result.rounds[0].check.ok, false);
+  assert.equal(fake.seen.filter((entry) => entry.name === "srs-verifier").length, 2);
+  assert.match(fake.seen.filter((entry) => entry.name === "srs-writer")[1].message, /Deterministic check: FR-001 needs Priority: Must or Should/);
+  assert.match(fake.seen.find((entry) => entry.name === "srs-verifier").message, /Approved TOR \(ground truth\)/);
+
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.equal(state.pulls.length, 1);
+  assert.equal(state.pulls[0].head, BRANCH);
+  const head = state.commits[state.refs[BRANCH]];
+  assert.match(head["projects/demo/docs/srs-verification.md"], /Result: every criterion at 8 or more/);
+  assert.match(head["projects/demo/docs/srs-verification.md"], /\| structural-completeness \| 9\/10 \|/);
+  assert.match(head["projects/demo/docs/srs-verification.md"], /Round 1: commit e\d+; deterministic check failed/);
+  assert.ok(head["projects/demo/docs/validation-report.md"]);
+  const actions = opened.card.blocks.find((block) => block.type === "actions");
+  assert.match(actions.block_id, /^gate:srs:200:/);
+  assert.match(JSON.stringify(opened.card), /Sections: 16\/16/);
+  assert.match(JSON.stringify(opened.card), /Independent verification after 3 round\(s\): 10\/10 criteria at 8 or more/);
+});
+
+test("a draft below the threshold after three rounds still goes to the gate, with the scores as decision support", async () => {
+  const { client, state } = repo();
+  const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [6, 6, 7] });
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  assert.equal(result.status, "escalated");
+  assert.equal(result.rounds.length, 3);
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.equal(state.pulls.length, 1);
+  const card = JSON.stringify(opened.card);
+  assert.match(card, /Independent verification after 3 round\(s\): 9\/10 criteria at 8 or more/);
+  assert.match(card, /Below 8: structural-completeness 7/);
+  assert.match(card, /Approve passes the gate; Request revision runs up to three more rounds/);
+  assert.ok(opened.card.blocks.find((block) => block.type === "actions"));
+  const record = state.commits[state.refs[BRANCH]]["projects/demo/docs/srs-verification.md"];
+  assert.match(record, /not every criterion at 8 or more after the unit's three rounds\. The approver decides at the gate/);
+  assert.match(record, /- \[writer\] Section 13 gives no scenario\./);
+});
+
+test("only a run with no validated, scored draft has nothing to submit", async () => {
+  const { draftForGate } = await import("../lib/srs-unit.mjs");
+  assert.deepEqual(draftForGate({ rounds: [], reason: "writer failed: boom" }), { ok: false, reason: "the unit produced no draft (writer failed: boom)" });
+  const invalid = draftForGate({ rounds: [{ work: "x", check: { ok: false, errors: ["missing section 4. Definitions"] }, scores: [] }] });
+  assert.match(invalid.reason, /does not pass validate_srs: missing section 4/);
+  assert.deepEqual(draftForGate({ rounds: [{ work: "abc", check: { ok: true, errors: [] }, scores: [{ criterion: "a", score: 5, passed: false }] }] }), { ok: true, commit: "abc" });
+});
+
+test("a revision starts from the draft the approver reviewed", async () => {
+  const { readPreviousSrsDraft } = await import("../lib/srs-unit.mjs");
+  const { client, state } = repo();
+  const committed = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles() });
+  const original = client.fetchImpl;
+  const previous = await readPreviousSrsDraft(
+    { owner: "o", repo: "r", request: async (method, path, options) => (/\/pulls\/200$/.test(path) ? { head: { ref: BRANCH, sha: committed.headSha } } : client.request(method, path, options)) },
+    { projectId: "demo", pullNumber: 200 },
+  );
+  assert.equal(previous.commit, committed.headSha);
+  assert.ok(previous.files["projects/demo/docs/srs.md"].includes("## 16. Traceability and references"));
+  await assert.rejects(
+    () => readPreviousSrsDraft({ owner: "o", repo: "r", request: async () => ({ head: { ref: "arch/demo/x", sha: "f".repeat(40) } }) }, { projectId: "demo", pullNumber: 9 }),
+    /is not an SRS pull request for demo/,
+  );
+  void original;
+  void state;
+});

@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["agents/**/*.ts", "generated/**/*.ts", "lib/**/*.d.mts"]
+  "include": ["agents/**/*.ts", "generated/**/*.ts", "lib/**/*.d.mts", "types/**/*.d.ts"]
 }

@@ -51,6 +51,7 @@ export default defineTool({
       analysis: await readOptional(sandbox, `${root}/docs/tor-analysis.md`),
       traceability: await readOptional(sandbox, `${root}/docs/traceability.md`),
       changedPaths: changedPaths ?? [],
+      structure: 2,
     });
     const reportPath = `${root}/docs/validation-report.md`;
     const decision = assessWrite(reportPath, { allowedDocs: SPECIFICATION_DOCS });
