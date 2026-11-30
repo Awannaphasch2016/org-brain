@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { assertUnit, assessVerdict, runUnit, unitSummary } from "../lib/intelligent-unit.mjs";
+
+const UNIT = {
+  id: "demo",
+  task: "Explain the product in one paragraph.",
+  writer: "writer",
+  verifier: "verifier",
+  rubric: [
+    { id: "clarity", description: "A newcomer understands it." },
+    { id: "accuracy", description: "Nothing is invented." },
+  ],
+  maxRounds: 3,
+};
+
+function agents({ verdicts, works = ["draft 1", "draft 2", "draft 3"], writerStatus = "completed" }) {
+  const log = [];
+  let written = 0;
+  let judged = 0;
+  const openAgent = (name) => ({
+    async send(message, options = {}) {
+      log.push({ name, message, hasSchema: Boolean(options.outputSchema) });
+      return {
+        async result() {
+          if (name === "writer") return writerStatus === "completed" ? { status: "completed", reply: works[written++] } : { status: writerStatus, error: { message: "boom" } };
+          return { status: "completed", data: verdicts[judged++] };
+        },
+      };
+    },
+  });
+  return { openAgent, log };
+}
+
+const verdict = (clarity, accuracy, findings = []) => ({
+  scores: [
+    { criterion: "clarity", score: clarity, evidence: "e" },
+    { criterion: "accuracy", score: accuracy, evidence: "e" },
+  ],
+  findings,
+});
+
+test("work is accepted only when every criterion reaches the threshold, not on the average", async () => {
+  const unit = assertUnit(UNIT);
+  assert.equal(assessVerdict(unit, verdict(8, 8)).accepted, true);
+  assert.equal(assessVerdict(unit, verdict(10, 7)).accepted, false);
+  assert.equal(assessVerdict(unit, { scores: [{ criterion: "clarity", score: 10, evidence: "" }], findings: [] }).accepted, false);
+  assert.equal(assessVerdict(unit, verdict(11, 9)).accepted, false);
+});
+
+test("findings go back to the writer until the verifier accepts", async () => {
+  const { openAgent, log } = agents({ verdicts: [verdict(9, 6, ["It invents a feature."]), verdict(9, 9)] });
+  const result = await runUnit({ unit: UNIT, input: "TOR text", openAgent });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.rounds.length, 2);
+  assert.equal(result.work, "draft 2");
+  const second = log.filter((entry) => entry.name === "writer")[1].message;
+  assert.match(second, /Round 2 of 3/);
+  assert.match(second, /accuracy: 6\/10/);
+  assert.match(second, /It invents a feature\./);
+  assert.ok(log.filter((entry) => entry.name === "verifier").every((entry) => entry.hasSchema));
+  assert.match(unitSummary(result), /accepted after 2 round\(s\)/);
+});
+
+test("when the round budget is spent the unit escalates and does not call the work complete", async () => {
+  const { openAgent } = agents({ verdicts: [verdict(7, 9), verdict(7, 9), verdict(7, 9, ["Still unclear."])] });
+  const result = await runUnit({ unit: UNIT, openAgent });
+  assert.equal(result.status, "escalated");
+  assert.equal(result.rounds.length, 3);
+  assert.deepEqual(result.outstanding, ["clarity: 7/10", "Still unclear."]);
+  assert.match(unitSummary(result), /Not complete: the round budget \(3\) was spent/);
+});
+
+test("a failing deterministic check goes back to the writer without spending a verifier turn", async () => {
+  const { openAgent, log } = agents({ verdicts: [verdict(9, 9)] });
+  let calls = 0;
+  const result = await runUnit({ unit: UNIT, openAgent, check: () => (calls++ === 0 ? { ok: false, errors: ["missing section"] } : { ok: true, errors: [] }) });
+  assert.equal(result.status, "accepted");
+  assert.equal(log.filter((entry) => entry.name === "verifier").length, 1);
+  assert.match(log.filter((entry) => entry.name === "writer")[1].message, /Deterministic check: missing section/);
+});
+
+test("the writer and the verifier must be separate, and a failed agent turn fails the unit", async () => {
+  assert.throws(() => assertUnit({ ...UNIT, verifier: "writer" }), /must be separate agents/);
+  assert.throws(() => assertUnit({ ...UNIT, rubric: [] }), /needs a rubric/);
+  const { openAgent } = agents({ verdicts: [], writerStatus: "failed" });
+  const result = await runUnit({ unit: UNIT, openAgent });
+  assert.equal(result.status, "failed");
+  assert.match(result.reason, /writer failed: boom/);
+});
+
+test("the temporary spike trigger starts the unit-spike agent through the phase hop", async () => {
+  const { startUnitSpike, unitSpikeTopic } = await import("../lib/unit-spike.mjs");
+  const { phaseAgentSessionUrl } = await import("../lib/phase-hop.mjs");
+  assert.equal(unitSpikeTopic("<@U0CG2QNQRLM> run unit spike: what a gate is"), "what a gate is");
+  assert.equal(unitSpikeTopic("<@U0CG2QNQRLM> Run Unit Spike"), "what an open-items register is");
+  assert.equal(unitSpikeTopic("New project: Demo"), null);
+  assert.match(phaseAgentSessionUrl("unit-spike", { VERCEL_URL: "x.example" }), /\/eve\/unit-spike\/v1\/session$/);
+  const calls = [];
+  const spike = await startUnitSpike({
+    text: "run unit spike",
+    actor: { userId: "U0CFRUV378D" },
+    threadTs: "1.2",
+    startAgent: async (input) => {
+      calls.push(input);
+      return { agent: input.agent, sessionId: "wrun_1" };
+    },
+    readReply: async () => ({ reply: "", question: { interactionId: "q1", prompt: "Which audience?" }, cards: [], ended: false, nextIndex: 4 }),
+  });
+  assert.equal(calls[0].agent, "unit-spike");
+  assert.match(calls[0].message, /Call run_unit once/);
+  assert.equal(spike.question.interactionId, "q1");
+  assert.match(spike.binding, /"agent": "unit-spike"/);
+});
