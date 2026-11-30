@@ -18,7 +18,8 @@ SRS structure: 2
 
 | Version | Date | Change | Change request | Verification | Validation | Author |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.1 | 2026-11-30 | First draft | none (initial baseline) | docs/srs-verification.md (pending) | Approver review at the SRS gate (pending) | SRS Writer |
+| 0.1 | 2026-11-30 | First draft | none (initial baseline) | docs/srs-verification.md round 1 (not accepted) | Not reviewed | SRS Writer |
+| 0.2 | 2026-11-30 | Round 2: added FR-022, FR-023 (EL-006), AC-033 to AC-036; clarified FR-009 and FR-017; added the allowed account state diagram; revised the context diagram and edit/delete flow | none (before baseline) | docs/srs-verification.md round 2 (pending) | Approver review at the SRS gate (pending) | SRS Writer |
 
 ## 2. Purpose, background and scope
 
@@ -71,7 +72,7 @@ Source labels used in this document:
 | To do | Status of a new task, or of a task moved back to it | EL-001 |
 | In progress | Status of a task being worked on | EL-001 |
 | Done | Status of a completed task | EL-001 |
-| Session | The period in which the owner is signed in; it ends at sign-out or 30 days after sign-in | EL-004 |
+| Session | The period in which the owner is signed in; it ends at sign-out, 30 days after sign-in, or at the next request after the allowed account is changed or removed | EL-004 |
 | Demo identity | A seeded, simulated sign-in identity used only in UAT | TEL-001, OI-009, OI-011, EL-004 |
 | UAT | User acceptance testing on a preview deployment | Project plan 4 |
 | Must | Priority: required by the TOR | SRS structure guideline |
@@ -123,6 +124,8 @@ flowchart LR
   TTL -->|sign-in request and identity check| Google["Google sign-in"]
   TTL -->|stores and reads tasks| Store["Task data store"]
   TTL -->|failed sign-ins and server errors| Logs["Hosting platform logs"]
+  Protect["Deployment protection (UAT only)"] -->|gates access to the UAT link| TTL
+  Owner -.->|UAT only: passes| Protect
 ```
 
 | External party | Interface | Source |
@@ -170,6 +173,20 @@ stateDiagram-v2
 
 Shows: FR-015, FR-016, FR-017, FR-018, FR-019, FR-020
 
+### Allowed account lifecycle (production)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Configured: owner sets the allowed Google account in the deployment configuration (FR-015)
+  Configured --> Usable: first successful Google sign-in with that account (FR-015)
+  Configured --> NotAllowed: owner changes or removes the account in the configuration (FR-020)
+  Usable --> NotAllowed: owner changes or removes the account in the configuration; an open session ends at its next request (FR-020)
+  NotAllowed --> NotAllowed: sign-in refused with the not-allowed message (FR-016)
+  NotAllowed --> Configured: owner sets the account back (FR-020)
+```
+
+Shows: FR-015, FR-016, FR-020
+
 ### Main journey: record and track a task
 
 ```mermaid
@@ -194,25 +211,34 @@ flowchart TD
 
 Shows: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-014, FR-015, FR-017
 
-### Edit and delete, including a task deleted in another tab
+### Edit, status change and delete, including a task deleted in another tab and a server error
+
+The outcomes of a submitted change are shown as alternatives; no requirement sets an order in which they are checked.
 
 ```mermaid
 flowchart TD
-  A["Owner chooses Edit or Delete on a task"] --> B{"Edit or Delete?"}
+  A["Owner chooses Edit, a new status, or Delete on a task"] --> B{"Which action?"}
   B -- Edit --> C["Change title or description"]
   C --> D{"Save or Cancel?"}
   D -- Cancel --> X["Task unchanged"]
-  D -- Save --> E{"Task still exists?"}
+  D -- Save --> E{"Outcome of the save"}
+  E -- "input breaks FR-002 or FR-003" --> J["Not saved; input kept; message beside the field (FR-010)"]
+  E -- "task already deleted" --> H["Refused; nothing stored; 'This task no longer exists'; current list (FR-012)"]
+  E -- "server or storage error" --> R["Nothing changed; 'Something went wrong. Your change was not saved. Please try again.'; input kept (FR-023)"]
+  E -- "accepted" --> K["Changes saved (FR-010)"]
+  B -- "New status" --> S{"Outcome of the status change"}
+  S -- "task already deleted" --> H
+  S -- "server or storage error" --> R
+  S -- "accepted" --> T["New status shown (FR-008)"]
   B -- Delete --> F["'Delete this task? This cannot be undone.'"]
   F -- Cancel --> X
-  F -- Confirm --> G["Task removed permanently (FR-011)"]
-  E -- No --> H["Refused; nothing stored; 'This task no longer exists'; current list (FR-012)"]
-  E -- Yes --> I{"Valid?"}
-  I -- No --> J["Not saved; input kept; message beside the field (FR-010)"]
-  I -- Yes --> K["Changes saved (FR-010)"]
+  F -- Confirm --> G{"Outcome of the delete"}
+  G -- "task already deleted" --> H2["'This task no longer exists'; current list; nothing else changes (FR-022)"]
+  G -- "server or storage error" --> R
+  G -- "accepted" --> Z["Task removed permanently (FR-011)"]
 ```
 
-Shows: FR-010, FR-011, FR-012
+Shows: FR-008, FR-010, FR-011, FR-012, FR-022, FR-023
 
 ## 10. Functional requirements
 
@@ -276,7 +302,7 @@ The application shall let the owner edit an existing task's title and descriptio
 Category: Task management
 Source: IS-001, EL-002, EL-003
 Priority: Should
-Verification: AC-010, AC-011
+Verification: AC-010, AC-011, AC-036
 Status: Approved
 Depends on: FR-002, FR-003, FR-004
 
@@ -308,7 +334,28 @@ When the same task is changed from two open browser tabs, the application shall 
 Category: Task management
 Source: IS-003, EL-001, EL-003
 Priority: Should
-Verification: AC-015
+Verification: AC-015, AC-035
+Status: Approved
+
+### FR-022
+
+When the owner confirms the deletion of a task that has already been deleted, the application shall show "This task no longer exists" and the current task list, and nothing else shall change.
+
+Category: Task management
+Source: IS-001, EL-006
+Priority: Should
+Verification: AC-033
+Status: Approved
+Depends on: FR-011
+
+### FR-023
+
+When a create, edit, status change or delete fails because of a server or storage error, the application shall change nothing, show "Something went wrong. Your change was not saved. Please try again.", and keep what the owner typed in the form so it can be submitted again; it shall not retry automatically.
+
+Category: Task management
+Source: IS-001, IS-003, IS-004, EL-006
+Priority: Should
+Verification: AC-034
 Status: Approved
 
 ### Task viewing
@@ -347,7 +394,7 @@ Status: Approved
 
 ### FR-009
 
-The application shall refuse a status value other than "To do", "In progress" or "Done", leaving the task unchanged.
+The application shall refuse a status value other than "To do", "In progress" or "Done", leaving the task unchanged, and shall show a message saying the status is not allowed together with the task list showing the stored status.
 
 Category: Task status
 Source: IS-003, EL-001
@@ -393,7 +440,7 @@ Status: Approved
 
 ### FR-017
 
-When a page of the application is opened without a session, the application shall show the sign-in page and no task data; a change submitted without a session shall be refused and nothing stored.
+When a page of the application is opened without a session, the application shall show the sign-in page and no task data; a change submitted without a session shall be refused, nothing stored, and the person shown the sign-in page.
 
 Category: Access and sessions
 Source: IS-005, EL-004
@@ -449,7 +496,7 @@ Status: Approved
 | Performance | Not applicable | No target set by the TOR or by the owner (EL-005); none is invented |
 | Capacity and scalability | Not applicable | Single user (IS-005); no target set (EL-005) |
 | Availability | Not applicable | No target set by the TOR or by the owner (EL-005) |
-| Reliability | Specified | FR-012, FR-013, FR-014 |
+| Reliability | Specified | FR-012, FR-013, FR-014, FR-022, FR-023 |
 | Security | Specified | NFR-005, NFR-006 |
 | Authentication and authorization | Specified | FR-015 to FR-021 |
 | Privacy and data protection | Specified | NFR-007, FR-016, FR-017 |
@@ -609,7 +656,7 @@ Verifies: FR-008
 
 ### AC-009
 
-Given a task with status "To do", when a status change with the value "Blocked" is submitted, then it is refused and the task's status remains "To do".
+Given a task with status "To do", when a status change with the value "Blocked" is submitted, then it is refused, a message saying the status is not allowed is shown, and the list shows the task's status still as "To do".
 
 Checked by: Automated test
 Verifies: FR-009
@@ -679,7 +726,7 @@ Verifies: FR-016
 
 ### AC-019
 
-Given no session, when the task list page is opened, then the sign-in page is shown and no task data; and when a create, edit, delete or status change is submitted without a session, then it is refused and nothing is stored.
+Given no session, when the task list page is opened, then the sign-in page is shown and no task data; and when a create, edit, delete or status change is submitted without a session, then it is refused, nothing is stored, and the sign-in page is shown.
 
 Checked by: Automated test
 Verifies: FR-017
@@ -728,7 +775,7 @@ Verifies: FR-021
 
 ### AC-026
 
-Given the current versions of Chrome, Edge, Firefox and Safari, when scenario SC-001 is carried out in each, then every step succeeds.
+Given the current versions of Chrome, Edge, Firefox and Safari, when each function (sign in, create, view the list, edit, delete, change status, sign out) is carried out in each, by running scenarios SC-001 and SC-003, then every step succeeds.
 
 Checked by: Person
 Verifies: NFR-001
@@ -775,6 +822,34 @@ Given a refused sign-in attempt and a provoked server error, when the hosting pl
 Checked by: Hosting
 Verifies: NFR-008
 
+### AC-033
+
+Given a task is open in two tabs and deleted in the first, when the owner chooses Delete in the second and confirms, then "This task no longer exists" is shown with the current list, and no other task is changed.
+
+Checked by: Browser
+Verifies: FR-022
+
+### AC-034
+
+Given the data store is made to fail, when the owner submits a new task, an edit, a status change, and a delete in turn, then each time "Something went wrong. Your change was not saved. Please try again." is shown, the stored tasks are unchanged, the typed title and description stay in the form for create and edit, and no automatic retry stores the change.
+
+Checked by: Automated test
+Verifies: FR-023
+
+### AC-035
+
+Given a task "Buy paper" is open for editing in two tabs, when the first saves the title "Buy A4 paper" and then the second saves the title "Buy A3 paper" with the description "Large", then after reloading both tabs show "Buy A3 paper" with the description "Large".
+
+Checked by: Browser
+Verifies: FR-013
+
+### AC-036
+
+Given an existing task, when the owner edits its title to 201 characters and saves, or edits its description to 5,001 characters and saves, then the change is not saved, the task keeps its stored values, the typed input stays in the form, and a message beside the field says it is too long.
+
+Checked by: Automated test
+Verifies: FR-010
+
 ## 13. End-to-end reference scenarios
 
 ### SC-001: Record, track and find tasks again (TOR 4.3 demonstration)
@@ -793,7 +868,7 @@ Verifies: NFR-008
 ### SC-002: Refused access
 
 - Actors: a person with a Google account that is not allowed (UAT: not-allowed demo identity)
-- Preconditions: SC-001 has been run, so tasks exist
+- Preconditions: SC-001 has been run, so tasks exist, and the owner has signed out, so there is no session
 - Data: none
 - Steps:
   1. Open the task list without signing in.
@@ -845,6 +920,7 @@ Decisions this SRS relies on:
 | Edit and delete edges: cancel, confirmation, no undo, task deleted in another tab | EL-003 | U0CFRUV378D |
 | Account set in configuration, refusal message, session end and 30-day expiry, account change, UAT identities | EL-004 | U0CFRUV378D |
 | Quality requirements and the not-applicable categories | EL-005 | U0CFRUV378D |
+| Deleting an already-deleted task shows "This task no longer exists"; server or storage errors change nothing, show a fixed message and keep the input, with no automatic retry | EL-006 | U0CFRUV378D |
 
 ## 16. Traceability and references
 
@@ -859,10 +935,10 @@ Decisions this SRS relies on:
 | FR-007 | IS-002 | AC-006 |
 | FR-008 | IS-003 | AC-007, AC-008 |
 | FR-009 | IS-003 | AC-009 |
-| FR-010 | IS-001 | AC-010, AC-011 |
+| FR-010 | IS-001 | AC-010, AC-011, AC-036 |
 | FR-011 | IS-001 | AC-012, AC-013 |
 | FR-012 | IS-001, IS-003 | AC-014 |
-| FR-013 | IS-003 | AC-015 |
+| FR-013 | IS-003 | AC-015, AC-035 |
 | FR-014 | IS-004 | AC-016 |
 | FR-015 | IS-005 | AC-017, AC-023 |
 | FR-016 | IS-005 | AC-018, AC-024 |
@@ -871,6 +947,8 @@ Decisions this SRS relies on:
 | FR-019 | IS-005 | AC-021 |
 | FR-020 | IS-005 | AC-022 |
 | FR-021 | IS-005 | AC-023, AC-024, AC-025 |
+| FR-022 | IS-001 | AC-033 |
+| FR-023 | IS-001, IS-003, IS-004 | AC-034 |
 | NFR-001 | IS-002 | AC-026 |
 | NFR-002 | IS-002 | AC-027 |
 | NFR-003 | IS-002 | AC-028 |

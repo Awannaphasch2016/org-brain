@@ -57,3 +57,14 @@ Every question was asked through `ask_question` during the SRS phase. Earlier de
 - responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
 - timestamp: 2026-11-30T20:51:52.311Z
 - conflictWithTor: false
+
+## EL-006
+
+- class: requires_human
+- resolution: answered
+- question: (1) Confirming the delete of a task already deleted in another tab shows the same "This task no longer exists" message and the current list; nothing else changes. (2) A create, edit, status change or delete that fails because of a server or storage error changes nothing, shows "Something went wrong. Your change was not saved. Please try again.", keeps the typed input in the form so it can be submitted again, and does not retry automatically. Accept both, or change some?
+- why: SRS verification round 1 found these two behaviours unspecified (findings marked person).
+- answer: Accept both (Recommended).
+- responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
+- timestamp: 2026-11-30T20:58:33.831Z
+- conflictWithTor: false
