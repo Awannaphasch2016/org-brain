@@ -23,7 +23,11 @@ function agents({ verdicts, works = ["draft 1", "draft 2", "draft 3"], writerSta
       log.push({ name, message, hasSchema: Boolean(options.outputSchema) });
       return {
         async result() {
-          if (name === "writer") return writerStatus === "completed" ? { status: "completed", reply: works[written++] } : { status: writerStatus, error: { message: "boom" } };
+          if (name === "writer") {
+            return writerStatus === "completed"
+              ? { status: "completed", data: { work: works[written++], decisions: [{ question: "Which audience?", answer: "New PM", decidedBy: "U0CFRUV378D" }] } }
+              : { status: writerStatus, error: { message: "boom" } };
+          }
           return { status: "completed", data: verdicts[judged++] };
         },
       };
@@ -49,7 +53,7 @@ test("work is accepted only when every criterion reaches the threshold, not on t
 });
 
 test("findings go back to the writer until the verifier accepts", async () => {
-  const { openAgent, log } = agents({ verdicts: [verdict(9, 6, ["It invents a feature."]), verdict(9, 9)] });
+  const { openAgent, log } = agents({ verdicts: [verdict(9, 6, [{ text: "It invents a feature.", kind: "writer" }]), verdict(9, 9)] });
   const result = await runUnit({ unit: UNIT, input: "TOR text", openAgent });
   assert.equal(result.status, "accepted");
   assert.equal(result.rounds.length, 2);
@@ -58,16 +62,19 @@ test("findings go back to the writer until the verifier accepts", async () => {
   assert.match(second, /Round 2 of 3/);
   assert.match(second, /accuracy: 6\/10/);
   assert.match(second, /It invents a feature\./);
-  assert.ok(log.filter((entry) => entry.name === "verifier").every((entry) => entry.hasSchema));
+  assert.ok(log.every((entry) => entry.hasSchema));
+  const judged = log.find((entry) => entry.name === "verifier").message;
+  assert.match(judged, /Input given to the writer:\nTOR text/);
+  assert.match(judged, /Which audience\? -> New PM \(decided by U0CFRUV378D\)/);
   assert.match(unitSummary(result), /accepted after 2 round\(s\)/);
 });
 
 test("when the round budget is spent the unit escalates and does not call the work complete", async () => {
-  const { openAgent } = agents({ verdicts: [verdict(7, 9), verdict(7, 9), verdict(7, 9, ["Still unclear."])] });
+  const { openAgent } = agents({ verdicts: [verdict(7, 9), verdict(7, 9), verdict(7, 9, [{ text: "Still unclear.", kind: "writer" }])] });
   const result = await runUnit({ unit: UNIT, openAgent });
   assert.equal(result.status, "escalated");
   assert.equal(result.rounds.length, 3);
-  assert.deepEqual(result.outstanding, ["clarity: 7/10", "Still unclear."]);
+  assert.deepEqual(result.outstanding, ["clarity: 7/10", "[writer] Still unclear."]);
   assert.match(unitSummary(result), /Not complete: the round budget \(3\) was spent/);
 });
 
@@ -111,4 +118,19 @@ test("the temporary spike trigger starts the unit-spike agent through the phase 
   assert.match(calls[0].message, /Call run_unit once/);
   assert.equal(spike.question.interactionId, "q1");
   assert.match(spike.binding, /"agent": "unit-spike"/);
+});
+
+test("the unit escalates at once when another round cannot help", async () => {
+  const person = agents({ verdicts: [verdict(9, 6, [{ text: "Nobody confirmed the audience.", kind: "person" }])] });
+  const needsPerson = await runUnit({ unit: UNIT, openAgent: person.openAgent });
+  assert.equal(needsPerson.status, "escalated");
+  assert.equal(needsPerson.rounds.length, 1);
+  assert.match(needsPerson.reason, /need a person or a change to the unit/);
+  assert.deepEqual(needsPerson.outstanding, ["accuracy: 6/10", "[person] Nobody confirmed the audience."]);
+
+  const same = agents({ works: ["draft", "draft"], verdicts: [verdict(9, 6, [{ text: "Tighten it.", kind: "writer" }])] });
+  const unchanged = await runUnit({ unit: UNIT, openAgent: same.openAgent });
+  assert.equal(unchanged.status, "escalated");
+  assert.match(unchanged.reason, /returned the same work in round 2/);
+  assert.equal(same.log.filter((entry) => entry.name === "verifier").length, 1);
 });
