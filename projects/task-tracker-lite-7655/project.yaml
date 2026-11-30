@@ -117,14 +117,14 @@ release:
     sourceUatCommit: 83870fe276904682dbff37fea406ef980394de93
 closure:
   path: docs/closure-report.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 195
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourceReleaseCommit: null
+    mergeCommit: 5a5b2c307059e081fbabf1161d3de39148024032
+    approvedAt: "2026-11-30T17:41:22.598Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 3fe8992125deb72491fdf460c9e582c786a95cac67e6552e70731f2e25ba483e
+    sourceReleaseCommit: b62a8858bcfa244cef0c7f01cd3651fd5391df14
 authorization:
   allowedSlackUserIds:
     - U0CFRUV378D
