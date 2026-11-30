@@ -70,12 +70,12 @@ Today's catalogue is `DEFAULTS_CATALOGUE` in `lib/open-items.mjs`. Some entries 
 | DEF-005 | UAT participants | project-plan | The gate approver | proposed | catalogue |
 | DEF-006 | Runtime | architecture | Node.js 24 LTS | proposed; confirmed in 7655 | catalogue, 7655 OI-001 |
 | DEF-007 | Account provisioning | architecture | UAT: seeded demo accounts; production: through the production sign-in | proposed | D-5 |
-| DEF-008 | Storage | architecture | none today. Candidate: managed Postgres from the Vercel Marketplace, one database per environment. A local file is not durable on Vercel. | candidate, needs OD-4 | 7655 D-001, F-021 |
-| DEF-009 | Framework | architecture | none today. Candidate: Next.js (App Router), which the build could not install. | candidate, needs OD-4 | 7655 OI-004, F-037 |
+| DEF-008 | Storage | architecture | Neon (managed Postgres from the Vercel Marketplace), one database per environment. A local file is not durable on Vercel. | decided (OD-4); usable once the build can install a driver (OD-8) | OD-4, 7655 D-001, F-021 |
+| DEF-009 | Framework | architecture | Next.js (App Router) | decided (OD-4); usable once the build can install packages (OD-8) | OD-4, 7655 OI-004, F-037 |
 | DEF-010 | Test runner and command | architecture | `node --test`, no dependencies | in force as a platform limit | `implementation.md`, `architecture-design.md` |
-| DEF-011 | Install command | architecture | `none`, because the build has no network | in force as a platform limit | `architecture-design.md`, F-037 |
+| DEF-011 | Install command | architecture | `none` today, because the build has no network. With OD-8: a frozen-lockfile install from the npm registry | platform limit; changes with OD-8 | `architecture-design.md`, F-037 |
 | DEF-012 | Agent model | platform | `anthropic/claude-opus-5.5` per agent, overridable by environment variable | in force | README |
-| DEF-013 | Design system | architecture | none today | needs OD-5 | — |
+| DEF-013 | Design system | architecture | The WeWebPlus design system (Figma org-brain-ui "Design System" page; company copy in wewebplus-org) | decided (OD-5) | OD-5 |
 
 Questions that must always be asked and have no default (standards with project answers): users and roles (D-5), production sign-in, post-closure owner (F-026), UAT walkthrough link and production link (D-2).
 
@@ -119,7 +119,7 @@ DEF-010 and DEF-011 are not preferences. They are what the platform can do. A de
 | Reference sources | TOR, SRS, plan template | Unchanged |
 | Defaults catalogue | Code | `knowledge/defaults/defaults.yaml` |
 | Project CI contract | `ci.json` format, `project-ci.yml` | Documented as a shared resource |
-| Design systems | none | `knowledge/design-systems/`, starting with a UX baseline: no sideways scrolling at phone width (7655 NFR-002); a refused person sees a page that explains the refusal, never raw JSON (F-024); journeys, refusal screens included, are walked in a real browser at UAT (F-024, F-042) |
+| Design systems | Figma only: org-brain-ui "Design System" page (OD-5) | `knowledge/design-systems/wewebplus/` describing it (tokens, text styles, components, Figma links), plus a UX baseline: no sideways scrolling at phone width (7655 NFR-002); a refused person sees a page that explains the refusal, never raw JSON (F-024); journeys, refusal screens included, are walked in a real browser at UAT (F-024, F-042) |
 
 ## 6. Organizational memory: lessons
 

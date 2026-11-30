@@ -8,16 +8,16 @@ Each work package (WP) is one branch and one pull request, with its own acceptan
 
 | WP | Title | Depends on | Wave | Owner input | Branch | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WP-01 | Charter, schema, and generated index | — | 0 | OD-1, OD-2 | `claude/org-brain-wp01-charter` | proposed |
+| WP-01 | Charter, schema, and generated index | — | 0 | decided | `claude/org-brain-wp01-charter` | proposed |
 | WP-02 | Company identity and decision register | WP-01 | 1 | review | `claude/org-brain-wp02-decisions` | proposed |
 | WP-03 | Mandatory standards | WP-01 | 1 | review of each class | `claude/org-brain-wp03-standards` | proposed |
-| WP-04 | Technical defaults as data | WP-01 | 1 | OD-4 | `claude/org-brain-wp04-defaults` | proposed |
-| WP-05 | Organizational memory: lessons | WP-01 | 1 | OD-3 | `claude/org-brain-wp05-lessons` | proposed |
+| WP-04 | Technical defaults as data | WP-01 | 1 | OD-8 (npm registry for the build) | `claude/org-brain-wp04-defaults` | proposed |
+| WP-05 | Organizational memory: lessons | WP-01 | 1 | decided | `claude/org-brain-wp05-lessons` | proposed |
 | WP-06 | Shared skills | WP-01 | 1 | — | `claude/org-brain-wp06-skills` | proposed |
 | WP-07 | Agents inherit the brain by phase | WP-01, WP-06 | 2 | — | `claude/org-brain-wp07-inherit` | proposed |
-| WP-08 | Design systems catalogue | WP-04 | 2 | OD-5 | `claude/org-brain-wp08-design` | proposed |
-| WP-09 | Project pin and override visibility | WP-04, WP-07 | 3 | OD-6 | `claude/org-brain-wp09-pin` | proposed |
-| WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | OD-7 | `claude/org-brain-wp10-engineering` | proposed |
+| WP-08 | Design systems catalogue | WP-04 | 2 | decided | `claude/org-brain-wp08-design` | proposed |
+| WP-09 | Project pin and override visibility | WP-04, WP-07 | 3 | decided | `claude/org-brain-wp09-pin` | proposed |
+| WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | decided | `claude/org-brain-wp10-engineering` | proposed |
 | WP-11 | Shared tool modules | — | any | — | `claude/org-brain-wp11-tools` | proposed |
 | WP-12 | End-to-end run on a fresh project | WP-07, WP-09 | 4 | the owner runs it | none (a run) | proposed |
 
@@ -129,7 +129,7 @@ Scope:
 - `knowledge/defaults/defaults.yaml`: each entry has key, question, needed-by phase, proposed answer or none, status (`decided`, `proposed`, `candidate`), decision reference, and the platform limits it must respect.
 - `lib/open-items.mjs` reads the catalogue from a generated module, written by `prepare:knowledge` in the way `generated/config.ts` is. A workflow body must not import a module that reaches `node:fs` or `node:crypto` (L-103).
 - Platform limits (no network in the build, `node --test`) are data, and the architecture validator refuses a technology choice outside them unless the owner has lifted the limit (OD-4).
-- Candidate defaults (storage, framework) enter as `candidate` and seed nothing until the owner decides OD-4.
+- Next.js and Neon enter as decided defaults (OD-4). While the build cannot install packages, the validator reports that the default needs OD-8 rather than accepting a stack the build cannot build (F-037). If OD-8 allows the npm registry, the build sandbox policy and `lib/run-config.mjs` change in the same pull request.
 
 Acceptance:
 - `seedOpenItems` produces the same register as today for the existing entries (snapshot test).
@@ -182,11 +182,12 @@ Goal: an approved design system, or a choice among approved ones, for every proj
 Scope:
 - `knowledge/design-systems/README.md` and `catalogue.yaml`: id, name, source, status, tokens, components, accessibility level.
 - `ux-baseline`: the rules learned so far (phone width without sideways scrolling, refusal pages instead of raw JSON, journeys walked in a real browser at UAT). This can be approved before any full design system exists.
-- A `design-system` entry in `defaults.yaml`, needed by the architecture, proposing the default system once OD-5 names one.
+- `knowledge/design-systems/wewebplus/`: the WeWebPlus design system decided in OD-5. Its record names the Figma file and node, and lists the color tokens, the 11 text styles, and the components, so an agent without Figma access can still follow it.
+- A `design-system` entry in `defaults.yaml`, needed by the architecture, proposing `wewebplus`.
 
 Acceptance:
 - The catalogue validates, and the architecture records the chosen system (or `none` for a product without a UI) as a technology decision.
-- Content of a real design system waits for the owner's source (OD-5). The WP can merge with the baseline only.
+- The token and text-style values in the record match the Figma file (a script exports them; the export is checked in).
 
 ### WP-09 Project pin and override visibility
 
