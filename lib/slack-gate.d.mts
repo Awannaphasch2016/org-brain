@@ -45,3 +45,5 @@ export const GATE_SUMMARY_BLOCK: string;
 export function stageDocumentPath(stage: string): string | null;
 export function gateCardLinks(input: { projectId: string; stage: string; repo: string; pr: number; headSha: string }): { label: string; url: string }[];
 export function withCardSummary<T extends { blocks?: readonly Record<string, any>[] }>(card: T, summary: string): T;
+export const GATE_LINKS_BLOCK: string;
+export function withCardLink<T extends { blocks?: readonly Record<string, any>[] }>(card: T, link: { label: string; url: string | null | undefined }): T;

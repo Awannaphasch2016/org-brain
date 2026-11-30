@@ -11,6 +11,7 @@ export function watchThread(input: {
   deliver?: (input: Record<string, any>) => Promise<unknown>;
   readRegister?: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null;
   recordNotes?: ((input: { pr: number; text: string }) => Promise<unknown>) | null;
+  documentsFor?: ((where: { channelId: string; threadTs: string | null }) => any) | null;
 }): Promise<{ status: string; ended?: boolean; nextIndex?: number }>;
 export function runPhaseWatch(input: {
   slack: SlackApi;
@@ -22,4 +23,5 @@ export function runPhaseWatch(input: {
   watch?: typeof watchThread;
   readRegister?: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null;
   recordNotes?: ((input: { pr: number; text: string }) => Promise<unknown>) | null;
+  documentsFor?: ((where: { channelId: string; threadTs: string | null }) => any) | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;
