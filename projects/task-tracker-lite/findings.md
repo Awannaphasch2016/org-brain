@@ -154,7 +154,7 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: platform bug
 - What happened: the unfinished notice came at 00:12 (ICT) and nothing arrived until the owner typed "continue" at 00:36. Production logs are not visible from the development session, so the cause is not known yet. Vercel lists the cron (Observability, Schedules, Cron Jobs, marked Legacy) for /eve/specification/v1/cron/..., Active, every 2 minutes, with 0 invocations on 2026-11-30. So it is registered but has not been called, or the counter started at the latest deployment.
 - Should have been caught in: build (when #128 was deployed)
-- Disposition: planned. Read the cron's runtime logs with a Vercel token (F-020), then fix. Vercel marks Cron Jobs as legacy; consider Vercel Schedules, which Nitro can build.
+- Disposition: planned. Vercel's logs of 2026-11-30 show vercel-cron calling the route every 2 minutes with status 200, so the schedule runs. It delivers only from an "unfinished" notice in the thread; when the reader ends without posting one, nothing is delivered (see F-029). Fix: the schedule finds unfinished sessions from the thread binding, not only from the notice.
 - Status: open
 
 ### F-018 The test gate was approved with system-test evidence outside the report
@@ -181,8 +181,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: diagnosing F-010 and F-017 needed Vercel logs; the session has no Vercel token, so each diagnosis relied on GitHub records and guesses.
 - Should have been caught in: setup of the platform, before the first run
-- Disposition: planned. The owner added a Vercel token as a network secret on 2026-11-30. The first token was not scoped to the team that owns the project, and the replacement did not reach the running session; a new session is needed to use it.
-- Status: open
+- Disposition: accepted. Resolved by the owner's environment setting, not by a pull request. A token scoped to the team, saved as a network secret in the form "Bearer <token>", reads deployments and request logs from the development session. The first token lacked the team scope and the second lacked the "Bearer " prefix.
+- Status: closed
 
 ### F-021 The UAT environment was never defined
 
@@ -246,4 +246,22 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Should have been caught in: project plan (the gate checks the index), and each later gate (the index records the documents it approved)
 - Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
 - Status: closed
+
+### F-028 An independent verifier needs the writer's ground truth
+
+- Found in: unit spike after closure, 2026-11-30
+- Kind: decision
+- What happened: the first writer and verifier trial escalated after three rounds. The verifier was given only the text, so it could not confirm the topic or the person's answer, and no rewrite could fix that.
+- Should have been caught in: design of the evaluation loop
+- Disposition: fixed (#152). The verifier receives the writer's input and decision record, findings are classed writer, person, or unit, and the unit escalates at once when a round cannot help. The next trial was accepted in one round.
+- Status: closed
+
+### F-029 A production deployment during a run strands the run
+
+- Found in: unit spike after closure, 2026-11-30
+- Kind: platform bug
+- What happened: a spike run was started seven seconds after a merge to main began deploying. Its workflow stopped twelve seconds after production switched to the new deployment, the reader ended without a result or an "unfinished" notice, and the schedule had nothing to resume from. Vercel's request logs show the sequence. "continue" in the thread did nothing, because the spike's trigger handles only the first message.
+- Should have been caught in: platform design (every merge to main deploys production)
+- Disposition: planned. Until fixed, do not merge to main while a phase is running. Fix with F-017: detect a session with no activity and no notice, resume it or tell the thread.
+- Status: open
 
