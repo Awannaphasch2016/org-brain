@@ -8,6 +8,12 @@
 //   "install": "<command or empty>", "test": "<command>" }. Without it, a
 // project with a tests/ folder runs "node --test" (every *.test.* file) on
 // Node 24. "node --test tests" would load tests/index.js as one module (F-016).
+//
+// Optional, for verification (scripts/project-verify.mjs): "build" and
+// "start" commands, a "reset" command that sets up an empty database again
+// (the build command is used when there is none), the "port" the started app
+// listens on, "services" (["postgres"]), non-secret "env" values, and the
+// "browsers" to verify in.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,10 +21,12 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const RUNTIMES = new Set(["node", "python"]);
+const SERVICES = new Set(["postgres"]);
+const BROWSERS = new Set(["chromium", "firefox", "webkit"]);
 
 export function readCiConfig(projectDir) {
   const path = join(projectDir, "ci.json");
-  const fallback = { runtime: "node", version: "24", install: "", test: existsSync(join(projectDir, "tests")) ? "node --test" : "" };
+  const fallback = { runtime: "node", version: "24", install: "", test: existsSync(join(projectDir, "tests")) ? "node --test" : "", build: "", start: "", reset: "", port: 3000, services: [], browsers: ["chromium"], env: {} };
   if (!existsSync(path)) return fallback;
   const config = JSON.parse(readFileSync(path, "utf8"));
   if (!RUNTIMES.has(config.runtime)) throw new Error(`ci.json runtime must be node or python: ${config.runtime}`);
@@ -26,7 +34,18 @@ export function readCiConfig(projectDir) {
   for (const key of ["install", "test"]) {
     if (config[key] != null && typeof config[key] !== "string") throw new Error(`ci.json ${key} must be a command string`);
   }
-  return { runtime: config.runtime, version: String(config.version), install: config.install ?? "", test: config.test ?? "" };
+  for (const key of ["build", "start", "reset"]) {
+    if (config[key] != null && typeof config[key] !== "string") throw new Error(`ci.json ${key} must be a command string`);
+  }
+  const port = config.port == null ? 3000 : Number(config.port);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error(`ci.json port must be a number from 1024 to 65535: ${config.port}`);
+  const services = Array.isArray(config.services) ? config.services.map(String) : [];
+  for (const service of services) if (!SERVICES.has(service)) throw new Error(`ci.json service is not one the check provides: ${service}`);
+  const browsers = Array.isArray(config.browsers) && config.browsers.length ? config.browsers.map(String) : ["chromium"];
+  for (const browser of browsers) if (!BROWSERS.has(browser)) throw new Error(`ci.json browser must be chromium, firefox or webkit: ${browser}`);
+  const env = config.env && typeof config.env === "object" && !Array.isArray(config.env) ? Object.fromEntries(Object.entries(config.env).map(([key, value]) => [key, String(value)])) : {};
+  for (const key of Object.keys(env)) if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error(`ci.json env name is not valid: ${key}`);
+  return { runtime: config.runtime, version: String(config.version), install: config.install ?? "", test: config.test ?? "", build: config.build ?? "", start: config.start ?? "", reset: config.reset ?? "", port, services, browsers, env };
 }
 
 export function changedProjects(paths) {
@@ -40,6 +59,14 @@ function plan(base) {
   console.log(`projects=${JSON.stringify(projects)}`);
   console.log(`runtime=${first.runtime}`);
   console.log(`version=${first.version}`);
+  // Verification (scripts/project-verify.mjs) runs when a changed project has
+  // a start command and scenarios; these are the browsers to install for it.
+  const verified = projects.filter((id) => readCiConfig(join(root, "projects", id)).start && existsSync(join(root, "projects", id, "tests", "e2e")));
+  const browsers = [...new Set(verified.flatMap((id) => readCiConfig(join(root, "projects", id)).browsers))];
+  console.log(`verify=${verified.length > 0}`);
+  console.log(`verified=${JSON.stringify(verified)}`);
+  console.log(`browsers=${browsers.join(" ")}`);
+  console.log(`postgres=${verified.some((id) => readCiConfig(join(root, "projects", id)).services.includes("postgres"))}`);
 }
 
 // Phase 6 system tests (tests/system/) are an ISO Workflows deliverable, so

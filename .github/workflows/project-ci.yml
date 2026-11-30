@@ -40,3 +40,59 @@ jobs:
         with:
           python-version: ${{ steps.plan.outputs.version }}
       - run: node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}'
+
+  # Verification: build and start the product, walk its scenarios
+  # (tests/e2e/*.scenario.mjs) in real browsers with a Postgres when the
+  # project needs one, and record a video of each. The result is posted on the
+  # pull request for the agents and the approver. Agents cannot do this in
+  # their own sandboxes, which have no network (F-037, F-042).
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - id: plan
+        run: node scripts/project-ci.mjs plan "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD^' }}" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.verify == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ steps.plan.outputs.version }}
+      - if: steps.plan.outputs.verify == 'true'
+        name: Install browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps ${{ steps.plan.outputs.browsers }}
+      - if: steps.plan.outputs.verify == 'true' && steps.plan.outputs.postgres == 'true'
+        name: Install PostgreSQL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql > /dev/null
+          sudo systemctl stop postgresql || true
+          ls /usr/lib/postgresql
+      - if: steps.plan.outputs.verify == 'true'
+        id: verify
+        name: Verify
+        env:
+          PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/pw/node_modules/playwright
+          VERIFY_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERIFY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/project-verify.mjs run '${{ steps.plan.outputs.verified }}' "$RUNNER_TEMP/verification"
+      - if: always() && steps.plan.outputs.verify == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: ${{ runner.temp }}/verification
+          if-no-files-found: warn
+          retention-days: 30
+      - if: always() && steps.plan.outputs.verify == 'true' && github.event_name == 'pull_request'
+        name: Post the result on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/project-verify.mjs comment "$RUNNER_TEMP/verification" > "$RUNNER_TEMP/verification-comment.md" && gh api "repos/${{ github.repository }}/issues/$PR/comments" -F "body=@$RUNNER_TEMP/verification-comment.md" > /dev/null

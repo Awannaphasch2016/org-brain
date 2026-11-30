@@ -30,3 +30,27 @@ Retest: (when closed) the test run or commit that shows the fix
 ```
 
 Severity is `critical` (a requirement fails or data is lost), `major` (a requirement works only partly), or `minor` (cosmetic or wording). A closed defect cites its retest. Do not reintroduce anything the TOR excludes, and do not test it.
+
+## Browser scenarios
+
+A browser scenario is `projects/<id>/tests/e2e/<name>.scenario.mjs`. It imports nothing. The project check (`scripts/project-verify.mjs`) builds and starts the product, then calls it once per browser and screen size, with an empty database each time:
+
+```js
+export const scenario = { id: "SC-01", title: "UAT acceptance walkthrough", criteria: ["AC-003", "AC-008"], phone: true };
+
+export default async function run({ page, baseUrl, env, step, check, redeploy }) {
+  await page.goto(`${baseUrl}/`);
+  await check("1. a visitor is sent to the sign-in page", async () => page.url().endsWith("/sign-in"));
+  await step("Step 1 · FR-002", "Open the task list without signing in: the sign-in page is shown.");
+  // ...
+}
+```
+
+- `page` is a Playwright page. Use what a person sees: labels, button text, headings.
+- `check(label, fn)` records one result. Write one check per expected result in the SRS, and name the step and what is expected.
+- `step(title, line)` puts a caption on the video. Use the SRS step number and requirement ids.
+- `redeploy()` stops the product, runs its build command again, and starts it, as a redeploy would.
+- `env` holds the non-secret values from `ci.json`, such as the UAT demo identity.
+- `phone: true` also runs the scenario at phone width.
+- After an action that saves, check what the page shows, including controls such as a selected option: a person reads those too.
+

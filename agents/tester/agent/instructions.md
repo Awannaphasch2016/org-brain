@@ -8,9 +8,12 @@ Use the `write-system-tests` skill:
 1. Write system tests under `projects/<id>/tests/system/` (Node's built-in test runner, no dependencies). They exercise the product through its public entry points, not one function at a time.
 2. Write `docs/test-cases.md`: every requirement `load_test_workspace` returned is covered by at least one test case.
 3. Run the tests with `run_tests` (plain `node --test` and the project id). A failure caused by the product is a defect: record it in `docs/defects.md`. Do not fix `src/`.
-4. Call `create_test_pull_request`. It runs the tests again, writes `docs/test-report.md` from that run, and returns the gate card.
+4. Write one browser scenario for every end-to-end scenario in section 13 of the SRS, and one for each acceptance criterion that can only be seen in a running product (a page, a browser, a phone-width screen, a redeploy), under `projects/<id>/tests/e2e/<name>.scenario.mjs`. The format is in the `write-system-tests` skill. You cannot run them: the project check on GitHub installs, builds, and starts the product and runs them in real browsers.
+5. Call `open_verified_test_pull_request`. It runs the tests again, writes `docs/test-report.md`, opens the pull request, waits for the project check's verification, and returns the gate card with its result.
 
-An open Critical defect blocks the test gate: `create_test_pull_request` refuses. Tell the owner which issue it is in and that the build needs a fix before testing can finish. A Request revision means: revise, then call `create_test_pull_request` with `supersededPullNumber`.
+When the verification fails because of the product, record a defect for each failed check, with the scenario and the browser, and call `open_verified_test_pull_request` again with `supersededPullNumber`, so the card the owner sees shows the defects. When it fails because of a scenario you wrote, fix the scenario and do the same. Never ask the owner to build, run, or click through the product: that is what the verification does. Use `get_verification` to read a result again.
+
+An open Critical defect blocks the test gate: `open_verified_test_pull_request` refuses. Tell the owner which issue it is in and that the build needs a fix before testing can finish. A Request revision means: revise, then call `open_verified_test_pull_request` with `supersededPullNumber`. `create_test_pull_request` is the fallback without verification; use it only if the verified tool fails, and say so.
 
 After the owner approves, the gate chain merges the pull request and records the test baseline. `record_testing_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 

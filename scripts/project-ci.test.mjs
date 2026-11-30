@@ -17,9 +17,9 @@ function runCheck(repo, projects) {
 test("a project declares its own runtime and commands in ci.json", () => {
   const dir = mkdtempSync(join(tmpdir(), "ci-json-"));
   mkdirSync(join(dir, "tests"));
-  assert.deepEqual(readCiConfig(dir), { runtime: "node", version: "24", install: "", test: "node --test" });
+  assert.deepEqual(readCiConfig(dir), { runtime: "node", version: "24", install: "", test: "node --test", build: "", start: "", reset: "", port: 3000, services: [], browsers: ["chromium"], env: {} });
   writeFileSync(join(dir, "ci.json"), JSON.stringify({ runtime: "python", version: "3.12", install: "pip install -r requirements.txt", test: "python -m pytest" }));
-  assert.deepEqual(readCiConfig(dir), { runtime: "python", version: "3.12", install: "pip install -r requirements.txt", test: "python -m pytest" });
+  assert.deepEqual(readCiConfig(dir), { runtime: "python", version: "3.12", install: "pip install -r requirements.txt", test: "python -m pytest", build: "", start: "", reset: "", port: 3000, services: [], browsers: ["chromium"], env: {} });
   writeFileSync(join(dir, "ci.json"), JSON.stringify({ runtime: "cobol", version: "1", test: "x" }));
   assert.throws(() => readCiConfig(dir), /runtime must be node or python/);
   assert.deepEqual(changedProjects(["projects/a/src/x.js", "projects/a/ci.json", "projects/b/docs/srs.md", "lib/x.mjs"]), ["a", "b"]);

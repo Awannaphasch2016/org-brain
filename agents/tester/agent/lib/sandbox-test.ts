@@ -31,7 +31,8 @@ export async function runSystemTests(sandbox: Sandbox, files: readonly { path: s
 }
 
 export async function systemTests(sandbox: Sandbox, projectId: string) {
-  const listed = await sandbox.run({ command: `find projects/${projectId}/tests/system -type f -size -200k 2>/dev/null | sort | head -n 200; true` });
+  // System tests, and the browser scenarios the project check runs (tests/e2e).
+  const listed = await sandbox.run({ command: `find projects/${projectId}/tests/system projects/${projectId}/tests/e2e -type f -size -200k 2>/dev/null | sort | head -n 200; true` });
   const files = [];
   for (const path of listed.stdout.split("\n").map((entry) => entry.trim()).filter(Boolean)) {
     files.push({ path, content: await readOptional(sandbox, path) });

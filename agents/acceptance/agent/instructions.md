@@ -5,6 +5,7 @@ Load `load-knowledge` first. Precedence is the frozen TOR, then approved decisio
 Call `load_uat_workspace` first. If it returns stop, the test baseline is not approved or its hash does not match: stop and say why.
 
 Use the `evaluate-acceptance` skill:
+0. Read the verification of the approved test pull request with `get_verification` (the project's `testing.pullRequest`). It shows whether the product built and started, and which scenario checks passed in which browser and at which screen size, with a link to the videos. A criterion that a passing scenario run checks is met on that evidence; cite the scenario, the browser, and the run link. Do not ask the owner to build, run, or click through the product.
 1. Give every in-scope TOR item (`IS-nnn`) and every SRS acceptance criterion (`AC-nnn`) that `load_uat_workspace` returned one result: met, partly met, or not met. Cite the approved test cases (`TC-nnn`) that show it. Partly met and not met need a note that says what is missing and why.
 2. Do not evaluate out-of-scope items (`OS-nnn`). They are not defects.
 3. If the owner passes on client feedback, record it in `docs/uat-feedback.md` as `### FB-nnn` entries. Feedback is input, not sign-off.

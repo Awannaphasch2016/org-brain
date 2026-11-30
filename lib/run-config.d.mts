@@ -5,6 +5,6 @@ export function technologyDecisions(architecture: string): Map<string, { decisio
 export function isNone(choice: string): boolean;
 export function parseRuntime(choice: string | undefined): { runtime: "node" | "python"; version: string } | null;
 export function technologyErrors(architecture: string, options?: { buildNetwork?: string }): string[];
-export function ciConfigFromArchitecture(architecture: string): { runtime: string; version: string; install: string; test: string } | null;
-export function renderCiConfig(config: { runtime: string; version: string; install: string; test: string }): string;
+export function ciConfigFromArchitecture(architecture: string): { runtime: string; version: string; install: string; test: string; build: string; start: string; services?: string[] } | null;
+export function renderCiConfig(config: Record<string, unknown>): string;
 export function ciConfigMismatch(ciJsonText: string | null | undefined, architecture: string): string[];
