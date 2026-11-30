@@ -119,3 +119,34 @@ The build sandbox has no network and the project check has no install step, so `
   - No route or text offers registration, password change or reset, email change, or account removal (AC-007, AC-035).
   - Plain HTML forms with no browser-specific code; device-width viewport and single-column CSS with no fixed widths (AC-023, AC-024). The tests check this source statically. Checks in real Chrome, Edge, Firefox and Safari and at phone width are part of open item OI-006.
 - Test result: `node --test` — 74 tests, 74 pass, 0 fail.
+
+### ISS-009 — Web UI: task list, create-task form, task detail and status control
+
+- GitHub issue: #179
+- Requirements: FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-019, NFR-001, NFR-002
+- Paths changed: `src/lib/ui/view.js`, `src/app/(app)/page.js`, `src/app/(app)/tasks/new/page.js`, `src/app/(app)/tasks/new/create-task-form.js`, `src/app/(app)/tasks/[id]/page.js`, `src/app/(app)/tasks/[id]/status-form.js`, `tests/iss-009-task-ui.test.js`
+- Delivered:
+  - `/` lists every task with its title and status label ("To do", "In progress", "Done"), newest first (AC-012), or "No tasks yet. Create a task" with a link to `/tasks/new` (AC-013).
+  - `/tasks/new` saves a task and redirects to the list (AC-008). A failing field shows its message directly under that field; inputs are controlled, so the typed text stays (AC-009, AC-010, AC-011). A failed save shows "Could not save. Please try again." and keeps the input; nothing appears in the list (AC-021).
+  - `/tasks/[id]` shows the title, description ("No description" when empty), status and creation date (formatted in UTC, e.g. "30 Nov 2026, 09:00 UTC", with a machine-readable `<time>`), or the 404 page (AC-014).
+  - The status control is a `<select>` built only from the three statuses (AC-015). After saving, the page is revalidated, so the detail and the list show the new status, including the same-status no-op (AC-016, AC-017). A failed save shows the save error, keeps the selection, and the stored status shown on the page is unchanged (AC-022).
+  - The app serves exactly `/sign-in`, `/`, `/tasks/new` and `/tasks/[id]`. No page offers task edit or delete. Every task page sits under the layout with "Sign out". Single-column CSS with wrapping list rows, `pre-wrap` descriptions and controls capped at 100% width (AC-023, AC-024; real-browser checks in OI-006).
+- Test result: `node --test` — 86 tests, 86 pass, 0 fail.
+
+## Summary
+
+| Issue | GitHub | Requirements | Result |
+| --- | --- | --- | --- |
+| ISS-001 | #171 | FR-021, FR-022, NFR-003 | Pass (code side; dashboard steps in OI-005) |
+| ISS-002 | #172 | FR-018, FR-019, FR-023, NFR-005, NFR-006 | Pass |
+| ISS-003 | #173 | FR-001, FR-007, FR-020, FR-021, FR-023, FR-025, FR-026, NFR-004 | Pass (P-001 evidence in OI-005) |
+| ISS-006 | #176 | FR-008, FR-009, FR-010, FR-011, FR-013, FR-019 | Pass |
+| ISS-004 | #174 | FR-003, FR-004, FR-005, FR-006, FR-024, FR-025, NFR-004 | Pass (P-004) |
+| ISS-007 | #177 | FR-014, FR-015, FR-016, FR-017, FR-019 | Pass (P-005) |
+| ISS-005 | #175 | FR-002, FR-006 | Pass (P-003) |
+| ISS-008 | #178 | FR-003, FR-004, FR-005, FR-007, FR-020, FR-024, NFR-001, NFR-002 | Pass (browser checks in OI-006) |
+| ISS-009 | #179 | FR-008 to FR-016, FR-019, NFR-001, NFR-002 | Pass (browser checks in OI-006) |
+
+Final run: `node --test` — 86 tests, 86 pass, 0 fail. Nothing outside the TOR scope was built: no extra users or roles, no task edit or delete, no registration or in-app account actions, no lockout, no conflict warning, no integrations, payments or analytics.
+
+Open items raised during implementation: OI-005 (Vercel dashboard setup and proofs P-001, P-002; needed by UAT) and OI-006 (real `next build`, run against Postgres and browser checks; needed by testing). Neither is due at the implementation gate.
