@@ -135,11 +135,15 @@ Status: Approved
 
 Given a signed-in member, when they record a note, then it appears in their list.
 
+Checked by: Browser
+
 Verifies: FR-001
 
 ### AC-002
 
 Given an invited person, when they first sign in, then their account is active; a person who was not invited is refused with a message that says why.
+
+Checked by: Automated test
 
 Verifies: FR-002
 

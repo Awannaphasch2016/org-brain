@@ -27,6 +27,7 @@ Do not deploy.
 The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.
 - Call `open_items` with `list` and your phase as `stage` before you open your pull request. Every item due by your gate must be resolved first.
 - A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
+- Do not ask again about a decision the register, the elicitation logs, or an approved document already records. Use it, and cite where it is recorded. (Live 2026-11-30: the environment decisions made at the TOR were asked again at the architecture gate.)
 - Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
 

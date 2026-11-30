@@ -314,3 +314,16 @@ test("an open item due at the SRS gate is put to the writer as a question for th
   assert.equal(read.blocking.length, 4);
   assert.match(read.blocking.at(-1), /^Open item OI-004 is due at the SRS gate and not resolved: Whether the product has one user or many/);
 });
+
+test("every acceptance criterion says who or what checks it, and the card shows the ones the workflow cannot", async () => {
+  // Live 2026-11-30: nine criteria needed a live deployment or the owner's
+  // phone. That first showed at UAT, where the owner was asked to check them.
+  const { structureErrors } = await import("../lib/srs-structure.mjs");
+  const { renderSrsGateNote } = await import("../lib/srs-gate.mjs");
+  assert.deepEqual(structureErrors(SRS), []);
+  const missing = SRS.replace("Checked by: Browser\n\n", "");
+  assert.match(structureErrors(missing).join("\n"), /AC-001 needs "Checked by: Automated test, Browser, Hosting, or Person"/);
+  const byHand = SRS.replace("Checked by: Browser", "Checked by: Person");
+  assert.match(renderSrsGateNote({ srs: byHand, torText: TOR, validationOk: true, url: "" }), /Acceptance criteria the workflow cannot check itself: AC-001 \(person\)/);
+  assert.doesNotMatch(renderSrsGateNote({ srs: SRS, torText: TOR, validationOk: true, url: "" }), /cannot check itself/);
+});

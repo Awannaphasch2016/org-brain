@@ -8,3 +8,5 @@ export function usesStructure2(srs: string | null | undefined): boolean;
 export function srsSections(srs: string | null | undefined): { number: number; title: string; body: string }[];
 export function structureErrors(srs: string | null | undefined): string[];
 export function sectionStatus(srs: string | null | undefined): { number: number; title: string; state: "present" | "not applicable" | "missing" }[];
+export const CHECKERS: readonly string[];
+export function acceptanceCheckers(srs: string): { id: string; checker: string }[];

@@ -73,7 +73,11 @@ test("the report hands over every open item with an owner and cites every findin
   assert.ok(validateClosure({ ...base, report: REPORT.replace("Owner: the owner. Next step: choose", "Next step: choose") }).errors.includes("IS-006 is handed over without an Owner"));
   assert.ok(validateClosure({ ...base, report: REPORT.replace(" Platform: F-002.", "") }).errors.includes("Lessons learned does not cite F-002"));
   assert.ok(validateClosure({ ...base, report: REPORT.replace("## Outcome", "## Summary") }).errors.includes('the closure report has no "## Outcome" section'));
-  assert.ok(validateClosure({ ...base, files: { ...files, "projects/demo/findings.md": "" }, report: REPORT }).errors.includes("findings.md has no findings; closure needs the run's lessons"));
+  // Live 2026-11-30: closure stopped until the development session wrote the
+  // findings file. Without findings, the report says so and the closure goes on.
+  const noFindings = { ...base, files: { ...files, "projects/demo/findings.md": "" } };
+  assert.ok(validateClosure({ ...noFindings, report: REPORT }).errors.some((error) => /findings\.md has no findings: say "No workflow findings were recorded\."/.test(error)));
+  assert.deepEqual(validateClosure({ ...noFindings, report: REPORT.replace("## Lessons learned", "## Lessons learned\n\nNo workflow findings were recorded.") }).errors, []);
 });
 
 test("every earlier phase, delivery included, must be approved and unchanged", () => {
@@ -152,4 +156,13 @@ test("an older project.yaml gets its closure block after release", () => {
   assert.equal(parseSimpleYaml(ensured).closure.baseline.sourceReleaseCommit, null);
   assert.ok(ensured.indexOf("release:") < ensured.indexOf("closure:"));
   assert.ok(ensured.indexOf("closure:") < ensured.indexOf("authorization:"));
+});
+
+test("a requested revision reaches the agent of every later phase", async () => {
+  // F-039: for planning onward the decision was recorded and nothing was sent.
+  const { revisionInstruction } = await import("../lib/slack-gate.mjs");
+  const tools = { planning: "create_issue_plan_pull_request", implementation: "open_reviewed_build", testing: "open_verified_test_pull_request", uat: "create_uat_pull_request", release: "create_release_pull_request", closure: "create_closure_pull_request" };
+  for (const [stage, tool] of Object.entries(tools)) {
+    assert.match(revisionInstruction({ stage, pr: 9, projectId: "demo", reason: "fix it" }), new RegExp(`then call ${tool} with supersededPullNumber 9\\.$`), stage);
+  }
 });
