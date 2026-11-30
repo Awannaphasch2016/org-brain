@@ -66,6 +66,7 @@ function plan(base) {
   console.log(`verify=${verified.length > 0}`);
   console.log(`verified=${JSON.stringify(verified)}`);
   console.log(`browsers=${browsers.join(" ")}`);
+  console.log(`postgres=${verified.some((id) => readCiConfig(join(root, "projects", id)).services.includes("postgres"))}`);
 }
 
 // Phase 6 system tests (tests/system/) are an ISO Workflows deliverable, so
