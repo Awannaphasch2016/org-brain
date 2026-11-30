@@ -29,6 +29,8 @@ A team task tracker.
 
 In scope: tasks for one team. Out of scope: external customer access.
 
+Users: single
+
 # Functional Requirements
 
 ### FR-001
