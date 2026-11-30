@@ -1,0 +1,130 @@
+id: task-tracker-lite-7655
+title: "Task Tracker Lite"
+status: active
+intake:
+  source:
+    path: intake/tor-source.md
+    sha256: 07f23728766dd63577d238dd018e3d5d1d000c0629f0e33b90311488dd3c5c72
+    mediaType: text/markdown
+    uploadedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    uploadedAt: "2026-11-30T11:39:22.717Z"
+    slackFileId: msg:C0CG6SG8PNW:1796038729.527199
+  setupPullRequest: null
+tor:
+  path: docs/tor.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+projectPlan:
+  path: docs/project-plan.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceTorCommit: null
+srs:
+  path: docs/srs.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceTorCommit: null
+    sourcePlanCommit: null
+    sourcePlanSha256: null
+  review:
+    required: false
+    reason: null
+    flaggedAt: null
+    previousSourcePlanCommit: null
+    newPlanCommit: null
+architecture:
+  path: docs/architecture.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceSrsCommit: null
+planning:
+  path: docs/feature-issues.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceArchCommit: null
+implementation:
+  path: docs/implementation-report.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourcePlanningCommit: null
+testing:
+  path: docs/test-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceImplementationCommit: null
+uat:
+  path: docs/uat-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceTestingCommit: null
+release:
+  path: docs/release-verification.md
+  status: none
+  pullRequest: null
+  branch: null
+  deployed: false
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceUatCommit: null
+closure:
+  path: docs/closure-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceReleaseCommit: null
+authorization:
+  allowedSlackUserIds:
+    - U0CFRUV378D
