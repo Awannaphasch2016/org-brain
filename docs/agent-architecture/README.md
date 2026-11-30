@@ -21,9 +21,8 @@ These rules are code in `lib/intelligent-unit.mjs`, not prompt text.
 - Each criterion is scored from 1 to 10 by a verifier that is a different agent from the writer.
 - Work is accepted only when every criterion scores at least 8. The average is not used. A criterion the verifier did not score counts as failed.
 - A deterministic check, where the unit has one, runs before the verifier.
-- Findings go back to the writer for another round. An iteration is three rounds.
-- When an iteration is used up without acceptance, the unit stops and asks the gate approver whether to authorize another iteration of three rounds. Only that person's authorization starts it (owner's decision, 2026-12-01).
-- The unit escalates, and does not call the work complete, when an iteration ends and another is not authorized, when the writer returns the same work again, or when no outstanding finding is the writer's to fix.
+- Findings go back to the writer for another round, up to three rounds. Three rounds are the unit's best effort; there are no further iterations (owner's decision, 2026-12-01).
+- Work that is still not accepted is handed off to a developer with the scores and findings. The unit does not call it complete and opens no pull request. The same happens at once when the writer returns the same work again, or when no outstanding finding is the writer's to fix.
 - A verifier turn that returns no structured verdict is asked once more before the unit fails.
 - The verifier receives the same ground truth as the writer and the writer's decision record: each question asked, the answer, and who decided. It classes each finding as `writer`, `person`, or `unit`.
 - The person's gate comes after acceptance. A verifier's score never replaces it.
@@ -63,7 +62,7 @@ The design was tried with a temporary unit (`agents/unit-spike/`) on 2026-11-30:
 The SRS unit was then run locally (`eve dev`, real models, 2026-12-01) on the first project's approved TOR and plan, with local stand-ins for the GitHub steps and a script answering as the owner:
 
 - The verifier alone caught five planted flaws by name, and on the first run's SRS it found the gaps that run's findings had recorded.
-- The full loop produced a sixteen-section SRS (35 functional and 14 non-functional requirements, 54 acceptance criteria, 7 diagrams). Criteria below 8 went from 6 to 3 to 2 over three rounds, so three rounds did not reach acceptance. This led to the authorized-iteration rule above.
+- The full loop produced a sixteen-section SRS (35 functional and 14 non-functional requirements, 54 acceptance criteria, 7 diagrams). Criteria below 8 went from 6 to 3 to 2 over three rounds, so three rounds did not reach acceptance. Under the rule above, that SRS would be handed off to a developer.
 - One verifier turn returned no structured verdict, which led to the retry rule.
 
 ## Known limits

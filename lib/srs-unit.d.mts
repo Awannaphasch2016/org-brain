@@ -10,5 +10,6 @@ export function srsDraftBranch(projectId: string, stamp: string): string;
 export function commitSrsDraft(client: any, input: { projectId: string; baseBranch: string; branch: string; files: { path: string; content: string }[]; openItems?: string | null; round?: number }): Promise<{ branch: string; headSha: string; files: string[] }>;
 export function readSrsDraft(client: any, input: { projectId: string; ref: string }): Promise<{ ok: boolean; errors: string[]; warnings?: string[]; report?: string; baseline?: any; srs?: string; torText?: string; material: string }>;
 export function renderSrsVerification(input: { projectId: string; commit: string; result: UnitResult; rubricVersion: string }): string;
+export function recordSrsHandoff(client: any, input: { projectId: string; baseBranch: string; branch: string; result: UnitResult; rubricMarkdown: string }): Promise<{ branch: string; headSha: string; record: string } | null>;
 export function verificationNote(result: UnitResult): string;
 export function openVerifiedSrsPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; result: UnitResult; rubricMarkdown: string; title?: string; summaryOfDecisions?: string; supersededPullNumber?: number }): Promise<any>;

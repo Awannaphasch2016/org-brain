@@ -208,3 +208,18 @@ test("a draft the verifier did not accept never gets a pull request", async () =
   assert.equal(state.pulls.length, 0);
   assert.match(renderSrsVerification({ projectId: "demo", commit: result.rounds.at(-1).work, result, rubricVersion: "1" }), /Result: escalated/);
 });
+
+test("an SRS not accepted in three rounds is handed off: the record goes on the draft branch, with no pull request", async () => {
+  const { recordSrsHandoff } = await import("../lib/srs-unit.mjs");
+  const { client, state } = repo();
+  const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [6, 6, 7] });
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  assert.equal(result.status, "escalated");
+  const handoff = await recordSrsHandoff(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.equal(handoff.branch, BRANCH);
+  const record = state.commits[state.refs[BRANCH]]["projects/demo/docs/srs-verification.md"];
+  assert.match(record, /Result: escalated\. Not accepted within three rounds; handed off to a developer\. No pull request was opened\./);
+  assert.match(record, /\| structural-completeness \| 7\/10 \|/);
+  assert.match(record, /- \[writer\] Section 13 gives no scenario\./);
+  assert.equal(state.pulls.length, 0);
+});
