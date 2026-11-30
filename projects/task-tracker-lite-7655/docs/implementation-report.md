@@ -31,3 +31,16 @@ The build sandbox has no network and the project check has no install step, so `
   - The App Router root layout sets the device-width viewport; `globals.css` gives a single column with no sideways overflow.
 - Operator checklist in the Vercel dashboard (OI-005): set Node.js version 24.x; set `DATABASE_URL` (UAT database), `ACCOUNT_EMAIL` and `ACCOUNT_PASSWORD` (demo identity) in the **Preview** scope only; set `DATABASE_URL` (production database), `ACCOUNT_EMAIL` and `ACCOUNT_PASSWORD` (real account) in the **Production** scope only; set `ACCOUNT_REMOVE` only when removing the account; turn on Deployment Protection → Vercel Authentication for preview deployments (AC-037, proof P-002).
 - Test result: `node --test` — 7 tests, 7 pass, 0 fail.
+
+### ISS-002 — Postgres schema, versioned migrations and the data-access module
+
+- GitHub issue: #172
+- Requirements: FR-018, FR-019, FR-023, NFR-005, NFR-006
+- Paths changed: `src/lib/db/migrations.js`, `src/lib/db/statements.js`, `src/lib/db/migrate.js`, `src/lib/db/connection.js`, `src/lib/db/pg.js`, `src/lib/db/data.js`, `tests/helpers/fake-db.js`, `tests/iss-002-data-store.test.js`
+- Delivered:
+  - Migration 1 creates `account` (`CHECK (id = 1)`, unique `email`, `password_hash`, `created_at`), `session` (`token_hash` primary key, `account_id` → `account(id)` `ON DELETE CASCADE`, `created_at`, `last_seen_at`) and `task` (`uuid` id with `gen_random_uuid()`, title `CHECK` 1–200 characters, nullable description `CHECK` ≤ 2000, status `CHECK` in `todo`/`in_progress`/`done` default `todo`, `created_at` default `now()`). `task` has no foreign key to `account`.
+  - `migrate()` records applied versions in `schema_migrations` and applies each pending migration with its bookkeeping row in one transaction. Migrations only add structure, so tasks survive every redeploy (AC-019, AC-020).
+  - `statements.js` holds every SQL statement the application sends; all values are `$n` parameters. There is no task delete, no title or description update, no TTL and no scheduled deletion (AC-027). The only personal data column is `account.email` (AC-028).
+  - `data.js` sends exactly one statement per call, so a failed write leaves no partial row (AC-021, AC-022). `connection.js` takes `DATABASE_URL` and requires TLS (`ssl.rejectUnauthorized = true`; `sslmode=disable|allow|prefer` refused). `pg.js` is the thin `pg` wiring, not loaded by tests.
+  - `tests/helpers/fake-db.js` is the in-memory Postgres stand-in used by all tests. It answers only the reviewed statements, with the schema's CHECK, foreign-key-cascade, default and ordering semantics, and can be forced to fail.
+- Test result: `node --test` — 19 tests, 19 pass, 0 fail.
