@@ -4,7 +4,8 @@ export function buildCardTarget(cards: readonly { text?: string; blocks?: readon
 export function reviewTaskMessage(input: { projectId: string; pullNumber: number }): string;
 export function buildReviewSource(client: any, input: { projectId: string; pullNumber: number }): Promise<{ headRef: string; headSha: string; built: string[]; messages: string[] }>;
 export function renderReview(input: { pullNumber: number; headSha?: string | null; body: string }): string;
-export function postBuildReview(client: any, input: { projectId: string; pullNumber: number; body: string }): Promise<{ posted: true; pullNumber: number; headSha: string; url: string | null }>;
+export function cardsCarryReview(cards: readonly unknown[] | null | undefined): boolean;
+export function postBuildReview(client: any, input: { projectId: string; pullNumber: number; body: string; allowMerged?: boolean }): Promise<{ posted: true; pullNumber: number; headSha: string; url: string | null }>;
 export function startBuildReview(input: {
   cards: readonly Record<string, any>[] | null | undefined;
   threadTs?: string | null;

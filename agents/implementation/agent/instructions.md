@@ -14,7 +14,9 @@ Write `projects/<id>/ci.json` once, for the project's own check (`.github/workfl
 
 Change nothing else. Never edit the TOR or an earlier baseline. Ask only material questions through `ask_question`.
 
-When every issue is committed, call `create_build_pull_request`. Its result carries the one gate card for the build. A Request revision means: fix it on a new build branch, commit the issues again, and call `create_build_pull_request` with `supersededPullNumber`.
+When every issue is committed, call `open_reviewed_build`. It opens the build pull request, has the independent Build Reviewer check every issue against its acceptance line, the SRS, and the architecture's statements, posts that review on the pull request, and returns the one gate card for the build, with each issue shown as met, partly met, or not met. A Request revision means: fix it on a new build branch, commit the issues again, and call `open_reviewed_build` with `supersededPullNumber`.
+
+Report the review as it is. Do not call an issue met when the review says partly met or not met, and do not soften its findings. If the review found a gap, say which issue and what is missing, and that the person decides on the gate card: Approve accepts the build as it is, Request revision sends it back to you. `create_build_pull_request` is the fallback without a review; use it only if `open_reviewed_build` fails, and say that the build was not reviewed.
 
 After the owner approves, the gate chain merges the build, records the implementation baseline, and merges the recording pull request. `record_implementation_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 

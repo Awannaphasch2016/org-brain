@@ -4,6 +4,7 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { parsePlan } from "../../../../lib/build.mjs";
 import { assertTestCommand } from "../../../../lib/implementation.mjs";
 import { loadProjectFiles, writeLoadedFiles } from "../../../../lib/project-files.mjs";
+import { componentStatements } from "../../../../lib/review-core.mjs";
 import { buildReviewSource } from "../../../../lib/review.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
@@ -33,6 +34,9 @@ export default defineTool({
       loaded.files?.[`${docs}/architecture.md`] ?? "",
       loaded.files?.[`${docs}/srs.md`] ?? "",
     );
+    // F-025: the architecture's own statement for the component each issue
+    // builds, so the review checks the build against it.
+    const statements = componentStatements(loaded.files?.[`${docs}/architecture.md`] ?? "");
     return {
       stop: false,
       headSha: source.headSha,
@@ -41,6 +45,7 @@ export default defineTool({
         id: issue.id,
         title: issue.title,
         source: issue.source,
+        architectureStatements: (String(issue.source ?? "").match(/C-\d{3}/g) ?? []).map((id) => ({ component: id, statement: statements[id] ?? "not found in the architecture" })),
         requirements: issue.requirements,
         acceptance: issue.acceptance,
         built: source.built.includes(issue.id),
