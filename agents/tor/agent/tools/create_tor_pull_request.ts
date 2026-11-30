@@ -4,6 +4,7 @@ import { issueTorWriteGrant } from "../../../../lib/tor-guard.mjs";
 import { readGuidelineText } from "../../../../lib/knowledge-text.mjs";
 import { openTorDraft } from "../../../../lib/tor-draft.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 async function readOptional(
   sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> },
@@ -34,6 +35,7 @@ export default defineTool({
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openTorDraft(client, {
       projectId,
+      openItems: await readRegisterFrom(sandbox, projectId),
       title,
       stamp,
       grant: issued.grant,

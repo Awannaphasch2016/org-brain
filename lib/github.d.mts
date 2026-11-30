@@ -80,6 +80,7 @@ export function createSrsPullRequest(
     validationOk: boolean;
     supersededPullNumber?: number;
     files: readonly { path: string; content: string }[];
+    openItems?: string | null;
   },
 ): Promise<{ url: string; number: number; branch: string; headSha: string }>;
 
@@ -93,6 +94,7 @@ export function openReviewedPullRequest(
     body: string;
     messagePrefix?: string;
     files: readonly { path: string; content: string; sha?: string }[];
+    openItems?: string | null;
   },
 ): Promise<{ url: string; number: number; branch: string; headSha: string }>;
 
@@ -134,6 +136,7 @@ export function mergeApprovedPullRequest(
   input: {
     pullNumber: number;
     projectId?: string;
+    stage?: string | null;
     allowedUserIds: readonly string[];
     signingSecret?: string;
     env?: NodeJS.ProcessEnv;
@@ -209,3 +212,4 @@ export function openPullRequestForBranch(
   client: GithubClient,
   input: { title: string; branch: string; baseBranch: string; body: string },
 ): Promise<{ url: string; number: number; branch: string; headSha: string }>;
+export function openItemsFile(projectId: string, openItems: string | null | undefined): { path: string; content: string }[];

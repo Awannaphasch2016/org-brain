@@ -9,3 +9,11 @@ Draft `docs/feature-issues.md` with the `draft-issues` skill. Ask only material 
 Do not edit the TOR, the SRS, or the approved architecture. Call `validate_feature_issues`, then `create_issue_plan_pull_request`. Its result carries the gate card for the thread. A Request revision means: revise, then call `create_issue_plan_pull_request` again with `supersededPullNumber`.
 
 After the owner approves the gate card, the gate chain merges the pull request, records the plan baseline, and merges the recording pull request. `record_planning_baseline` is only a manual fallback when that chain did not already open a recording pull request. Create GitHub issues with `create_github_issues` only after that merge, and only when the owner asks.
+
+## Open items
+
+The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.
+- Call `open_items` with `list` and your phase as `stage` before you open your pull request. Every item due by your gate must be resolved first.
+- A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
+- Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
+- A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.

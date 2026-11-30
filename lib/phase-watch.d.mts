@@ -9,6 +9,7 @@ export function watchThread(input: {
   allowedUserIds?: readonly string[];
   readReply?: (input: Record<string, any>) => Promise<any>;
   deliver?: (input: Record<string, any>) => Promise<unknown>;
+  readRegister?: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null;
 }): Promise<{ status: string; ended?: boolean; nextIndex?: number }>;
 export function runPhaseWatch(input: {
   slack: SlackApi;
@@ -18,4 +19,5 @@ export function runPhaseWatch(input: {
   now?: number;
   log?: (line: string) => void;
   watch?: typeof watchThread;
+  readRegister?: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;

@@ -1,0 +1,17 @@
+type Item = { id: string; neededBy: string; status: "open" | "resolved"; summary: string; proposed: string | null; decision: string | null; decidedBy: string | null; raisedIn: string | null };
+type Card = { text?: string; blocks: any[] };
+export const REGISTER_FILE: string;
+export const DEFAULTS_CATALOGUE: readonly { key: string; neededBy: string; summary: string; proposed: string | null }[];
+export function readRegisterFrom(sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> }, projectId: string): Promise<string>;
+export function phaseIndex(id: string): number;
+export function parseOpenItems(markdown: string | null | undefined): Item[];
+export function validateOpenItems(markdown: string | null | undefined): { ok: boolean; errors: string[]; items: Item[] };
+export function itemsDueAt(items: Item[], stage: string): Item[];
+export function renderOpenItems(projectId: string, items: Item[]): string;
+export function seedOpenItems(projectId: string): string;
+export function addOpenItem(markdown: string, projectId: string, input: { neededBy: string; summary: string; proposed?: string | null; raisedIn?: string }): { item: Item; text: string };
+export function resolveOpenItem(markdown: string, projectId: string, input: { id: string; decision: string; decidedBy: string; on: string }): { item: Item; text: string };
+export function openItemsSection(markdown: string | null | undefined, stage: string): string | null;
+export function annotateGateCards(cards: Card[] | undefined, readRegister: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null | undefined): Promise<Card[]>;
+export function assertOpenItemsResolved(readText: (path: string, ref: string) => Promise<string | null>, input: { projectId: string; stage: string; ref: string; prefix?: string }): Promise<void>;
+export function openItemsRefusal(markdown: string | null | undefined, stage: string): string | null;

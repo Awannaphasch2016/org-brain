@@ -3,6 +3,7 @@ import { z } from "zod";
 import { openUatPullRequest } from "../../../../lib/uat.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 import { readOptional, runAllTests } from "../lib/sandbox-test.js";
+import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 export default defineTool({
   description:
@@ -23,6 +24,7 @@ export default defineTool({
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openUatPullRequest(client, {
       projectId,
+      openItems: await readRegisterFrom(sandbox, projectId),
       baseBranch: repository.default_branch,
       stamp,
       title,

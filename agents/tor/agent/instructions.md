@@ -17,3 +17,13 @@ After setup is approved, start without waiting for another message. Call `load_t
 Interview with the `interview-tor` skill before `validate_intake`. From the raw input, call `ask_question` only about fields that are `missing` or `draft`. Record each question and answer as `TEL-` in `docs/tor-elicitation-log.md`, with `responder` (the `responderPrincipal` that `ask_question` returned, or `unknown`) and `answeredAt` from the same result. Update field states in `docs/tor-analysis.md`. Repeat until every required field is `confirmed`.
 
 Then call `validate_intake`, then `create_tor_pull_request`. A revision opens a new `tor/<id>/<stamp>` pull request and closes the previous one. After Gate 1 approval, the gate chain merges that pull request, records the baseline, and merges the recording pull request. `record_tor_baseline` is only a manual fallback when that chain did not already open a recording pull request. If a loader returns `tor-hash-mismatch`, stop. The alert has no approval buttons.
+
+## Open items
+
+The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.
+- Call `open_items` with `list` and your phase as `stage` before you open your pull request. Every item due by your gate must be resolved first.
+- A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
+- Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
+- A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
+
+The register is seeded at setup with the questions every project must answer. During the TOR interview, ask about the delivery context early: where UAT and the release are hosted, how people sign in, who carries out UAT, and who owns work left after closure. Record what the person decides with `resolve`, and add anything the TOR leaves open with the phase that needs it.

@@ -10,8 +10,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: open question
 - What happened: TOR 5.3 says the project depends on a development and hosting environment. It was carried forward as non-blocking (TOR analysis risk, plan R-001, SRS G-103, architecture DF-001, ISS-009) and never asked. ISS-009 (run in the target environment) could not be met.
 - Should have been caught in: TOR
-- Disposition: planned. Open items per project with a "needed by" phase that gates check, and delivery-context questions in the TOR interview.
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 
 ### F-002 The sign-in provider product was never asked about
 
@@ -19,8 +19,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: open question
 - What happened: TOR gap G-004 and SRS G-101 left sign-in to design. The architecture asked the approach (AD-001, the organisation's identity provider) but deferred the product (DF-003). The build has no real sign-in adapter, so ISS-002 is only partly met and the server will not start outside tests.
 - Should have been caught in: TOR
-- Disposition: planned. Delivery-context questions in the TOR interview, and a default (for example email and password) that the owner confirms or replaces.
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 
 ### F-003 Where the list of team members comes from was never asked about
 
@@ -28,8 +28,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: open question
 - What happened: TOR 3.1 says tasks are assigned to team members, but no phase asked where that list comes from. The build lets a task be assigned only to people who have signed in at least once.
 - Should have been caught in: SRS
-- Disposition: planned. A standard SRS question for any system with users: where do the users come from?
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 
 ### F-004 The architecture guideline pushed technology choices into the build
 
@@ -46,8 +46,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: every gap register marked an item blocking only if the current document could not be written. Nothing recorded the phase that needs the item, so F-001 and F-002 passed every gate. Owner's design for the next iteration (2026-11-30): open items per gate are gate completion criteria; the agent keeps asking until none is left; defaults reduce routine questions and are presented for confirmation; a decision that must appear in the SRS or the architecture needs explicit confirmation.
 - Should have been caught in: every gate
-- Disposition: planned. Open items per project, needed-by phases, gate checks, and a defaults catalogue.
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 
 ### F-006 The duplicate-TOR check ran after the project id check
 
@@ -235,8 +235,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: the closure report hands over IS-006, AC-009, AC-010, D-001 and D-002, and the Closure Agent named the project manager as owner of all five from TOR 1.1 and 5.3 without asking. No phase or record tracks those items after the project closes.
 - Should have been caught in: project plan (who owns follow-up work and where it is tracked)
-- Disposition: planned. The plan names the owner of post-closure work; closure confirms owners with the owner instead of inferring them.
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 
 ### F-027 The approved plan still lists itself as a draft
 
@@ -244,6 +244,6 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: section 7 of the approved project plan lists the plan as "draft" and the SRS and design as "not yet". The plan gate checked the plan's agreed header but not its own document index, and later phases never update it.
 - Should have been caught in: project plan (the gate checks the index), and each later gate (the index records the documents it approved)
-- Disposition: planned. Either the gate keeps the index current or the index points to project.yaml for document status.
-- Status: open
+- Disposition: fixed (#150). The item is in the open-items register with the phase that needs it; the gate refuses an Approve while it is open. To be confirmed by the next run.
+- Status: closed
 

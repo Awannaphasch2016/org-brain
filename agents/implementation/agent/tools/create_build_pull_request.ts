@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ensureBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
+import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 export default defineTool({
   description:
@@ -27,6 +28,7 @@ export default defineTool({
     const issueLinks = await ensureBuildIssues(client, { projectId, issues: plan.issues });
     return openBuildPullRequest(client, {
       projectId,
+      openItems: await readRegisterFrom(sandbox, projectId),
       baseBranch: repository.default_branch,
       branch,
       plan,

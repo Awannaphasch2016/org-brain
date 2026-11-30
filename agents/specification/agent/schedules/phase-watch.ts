@@ -1,6 +1,8 @@
 import { defineSchedule } from "eve/schedules";
 import { specificationConfig } from "../../../../generated/config.js";
+import { registerReader } from "../../../../lib/orchestrator.mjs";
 import { runPhaseWatch } from "../../../../lib/phase-watch.mjs";
+import { createGateGithubClient } from "../lib/github-token.js";
 import { slackWebApi } from "../lib/slack-token.js";
 
 // Every 2 minutes: deliver long agent turns that ran past a read, so nobody
@@ -18,6 +20,7 @@ export default defineSchedule({
           channelIds: specificationConfig.allowedChannelIds,
           teamId: auth?.team_id ?? null,
           allowedUserIds: specificationConfig.allowedUserIds,
+          readRegister: registerReader(createGateGithubClient),
         });
         const moved = results.filter((result) => result.status !== "idle");
         if (moved.length) console.log(`[phase-watch] ${moved.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);

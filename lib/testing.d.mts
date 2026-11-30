@@ -14,4 +14,5 @@ export function assertTestingPath(projectId: string, path: string): string;
 export function openTestPullRequest(client: any, input: {
   projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
   testCases: string; defects: string; systemTests: { path: string; content: string }[]; srs: string; issues: string; run: Run; systemRuns?: readonly SystemRun[];
+  openItems?: string | null;
 }): Promise<any>;
