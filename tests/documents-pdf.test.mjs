@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { approverName, documentAttacher, uploadToSlack } from "../lib/document-delivery.mjs";
-import { documentDefinition, documentId, documentTitle, markdownToContent, renderDocumentPdf, sha256 } from "../lib/document-pdf.mjs";
+import { approverIdentity, approverName, documentAttacher, uploadToSlack } from "../lib/document-delivery.mjs";
+import { approverLine, breakableRuns, documentDefinition, documentId, documentTitle, markdownToContent, renderDocumentPdf, sha256 } from "../lib/document-pdf.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
 
@@ -75,7 +75,8 @@ function slackFake() {
     if (method === "files.getUploadURLExternal") return { ok: true, upload_url: "https://files.slack.com/upload/v1/abc", file_id: "F1" };
     if (method === "files.completeUploadExternal") return { ok: true, files: [{ id: "F1", title: body.files[0].title }] };
     if (method === "files.info") return { ok: true, file: { permalink: "https://example.slack.com/files/U/F1/doc.pdf" } };
-    if (method === "users.info") return { ok: true, user: { real_name: "Anak W" } };
+    if (method === "users.info") return { ok: true, user: { real_name: "Anak Wannaphaschaiyong", profile: { title: "Project Manager" } } };
+    if (method === "auth.test") return { ok: true, team: "Example Org" };
     return { ok: true };
   };
   return { calls, slack };
@@ -138,16 +139,50 @@ test("the attacher makes the draft from the commit being decided, and the approv
 
   await attach({ target: { projectId: "demo", stage: "uat", pr: 191, headSha: HEAD }, status: "approved", ref: "m".repeat(40), decision: { decidedBy: "slack:T1:U0CFRUV378D", decidedAt: "2026-11-30T16:59:31.184Z" } });
   assert.equal(renders[1].status, "approved");
-  assert.equal(renders[1].approvedBy, "Anak W (U0CFRUV378D)");
+  assert.deepEqual(renders[1].approver, { name: "Anak Wannaphaschaiyong", title: "Project Manager", organisation: "Example Org", slackId: "U0CFRUV378D" });
   assert.equal(renders[1].approvedAt, "2026-11-30T16:59:31.184Z");
   assert.equal(renders[1].commit, "m".repeat(40));
 
   assert.equal(await attach({ target: { projectId: "demo", stage: "setup", pr: 1, headSha: HEAD } }), null, "setup has no document");
 });
 
-test("the approver falls back to their id when Slack cannot name them", async () => {
+test("the approver falls back to their id when Slack cannot name them, and nothing is guessed", async () => {
   assert.equal(await approverName(async () => { throw new Error("down"); }, { decidedBy: "slack:T1:U0CFRUV378D" }), "U0CFRUV378D");
   assert.equal(await approverName(async () => ({ ok: true }), null), null);
+  const noTitle = await approverIdentity(async (method) => (method === "users.info" ? { ok: true, user: { real_name: "Anak Wannaphaschaiyong", profile: {} } } : { ok: false, error: "missing_scope" }), { decidedBy: "slack:T1:U0CFRUV378D" });
+  assert.deepEqual(noTitle, { name: "Anak Wannaphaschaiyong", title: null, organisation: null, slackId: "U0CFRUV378D" });
+});
+
+test("an approved document names the individual with position and organisation, and has a sign-off block", () => {
+  const approver = { name: "Anak Wannaphaschaiyong", title: "Project Manager", organisation: "Example Org", slackId: "U0CFRUV378D" };
+  assert.equal(approverLine({ approver }), "Anak Wannaphaschaiyong, Project Manager, Example Org");
+  assert.equal(approverLine({ approver: { ...approver, title: null } }), "Anak Wannaphaschaiyong, Example Org");
+  const definition = documentDefinition("# SRS\n\nText.", { projectId: "demo", stage: "srs", status: "approved", pr: 163, commit: "928fb43ae5d8dff4d36be806eadd35d67a1e4242", approver, approvedAt: "2026-11-30T14:12:39.415Z", generatedAt: "2026-11-30T15:00:00.000Z" });
+  const cover = texts(definition.content).join("\n");
+  assert.match(cover, /Anak Wannaphaschaiyong, Project Manager, Example Org on 2026-11-30, recorded at the ISO Workflows gate/);
+  assert.match(cover, /Approval\nName\nAnak Wannaphaschaiyong\nPosition\nProject Manager\nOrganisation\nExample Org\nDate\n2026-11-30/);
+  assert.match(cover, /Pull request #163, merge commit 928fb43ae5d8, Slack user U0CFRUV378D/);
+  const draft = texts(documentDefinition("# SRS", { projectId: "demo", stage: "srs", status: "draft", pr: 163, commit: "abc" }).content).join("\n");
+  assert.doesNotMatch(draft, /^Approval$/m, "a draft has no sign-off block yet");
+});
+
+test("Thai text breaks only between words, with nothing visible between them", () => {
+  const runs = breakableRuns("ผู้ใช้ต้องสามารถสร้างงานได้ (FR-001)", { bold: true });
+  const words = runs.filter((run) => run.text !== "\u200B").map((run) => run.text);
+  assert.deepEqual(words.slice(0, 4), ["ผู้", "ใช้", "ต้อง", "สามารถ"]);
+  assert.equal(words.join(""), "ผู้ใช้ต้องสามารถสร้างงานได้ (FR-001)", "no character is lost or added");
+  const marks = runs.filter((run) => run.text === "\u200B");
+  assert.ok(marks.length >= 5);
+  assert.ok(marks.every((run) => run.fontSize === 0.1), "break marks take no visible space");
+  assert.ok(runs.filter((run) => run.text !== "\u200B").every((run) => run.bold === true), "style is kept on every word");
+  assert.deepEqual(breakableRuns("Plain English text.", { italics: true }), [{ text: "Plain English text.", italics: true }]);
+});
+
+test("a Thai document renders with Thai glyphs", async () => {
+  const thai = "# ข้อกำหนดความต้องการซอฟต์แวร์\n\n| รหัส | ความต้องการ |\n| --- | --- |\n| FR-001 | ผู้ใช้ต้องสามารถเปลี่ยนสถานะงานเป็นกำลังดำเนินการหรือเสร็จสิ้นได้ทุกเวลาโดยไม่ต้องรอผู้ดูแลระบบอนุมัติก่อน |\n";
+  const pdf = await renderDocumentPdf(thai, { projectId: "demo", projectTitle: "ระบบติดตามงาน", stage: "srs", status: "draft", pr: 1, commit: "abc" });
+  assert.equal(pdf.bytes.subarray(0, 5).toString(), "%PDF-");
+  assert.ok(pdf.bytes.includes(Buffer.from("Sarabun")), "Sarabun is embedded");
 });
 
 test("the card links the draft PDF, posted just before it; a failed PDF never stops the card", async () => {
@@ -165,11 +200,12 @@ test("the card links the draft PDF, posted just before it; a failed PDF never st
 
 test("the renderer reads no files at run time, so it works inside a bundled function", () => {
   // A bundled Vercel function has no node_modules folder: fonts come from
-  // lib/fonts/roboto.mjs, and pdfmake is imported statically so the bundler
+  // lib/fonts/sarabun.mjs, and pdfmake is imported statically so the bundler
   // includes it (checked against eve's real build output, 2026-11-30).
   const source = readFileSync(new URL("../lib/document-pdf.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(source, /createRequire|require\.resolve|readFileSync/);
   assert.match(source, /^import pdfmakeModule from "pdfmake";$/m);
-  const fonts = readFileSync(new URL("../lib/fonts/roboto.mjs", import.meta.url), "utf8");
-  assert.match(fonts, /^export const ROBOTO_REGULAR = "AAEAAA/m, "a TrueType font");
+  const fonts = readFileSync(new URL("../lib/fonts/sarabun.mjs", import.meta.url), "utf8");
+  assert.match(fonts, /^export const SARABUN_REGULAR = "AAEAAA/m, "a TrueType font");
+  assert.ok(readFileSync(new URL("../lib/fonts/Sarabun-OFL.txt", import.meta.url), "utf8").includes("SIL Open Font License"), "the font's licence ships with it");
 });
