@@ -140,3 +140,15 @@ test("every test case's system test must actually run and pass, and the report c
   assert.match(report, /System tests: 2 files, 4 tests, pass 4, fail 0/);
   assert.match(report, /\| projects\/demo\/tests\/system\/create\.test\.mjs \| pass \| 2 \| 2 \| 0 \|/);
 });
+
+test("each of the architecture's proof entries is shown by a test case, or the test cases say why not", () => {
+  // F-043: five proof entries stayed "evidence pending" through every gate.
+  const architecture = "# Introduction\n\nx\n\n# Prototype and proof\n\n### P-001 Records survive a restart\n\nEvidence: pending\n\n### P-002 Protection blocks visitors\n\nEvidence: pending\n\n# Traceability\n\n### P-009 not a proof\n";
+  const errors = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS, architecture }).errors;
+  assert.deepEqual(errors.filter((error) => /proof/.test(error)), [
+    'test-cases.md does not say which test case shows the architecture\'s proof P-001, or why none can (a "Proof: P-001" line)',
+    'test-cases.md does not say which test case shows the architecture\'s proof P-002, or why none can (a "Proof: P-002" line)',
+  ]);
+  const cited = `${CASES}\nProof: P-001 is shown by TC-001.\nProof: P-002 cannot be shown before hosting; it is handed to UAT.\n`;
+  assert.equal(validateTesting({ testCases: cited, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS, architecture }).ok, true);
+});

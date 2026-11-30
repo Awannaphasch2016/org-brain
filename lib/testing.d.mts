@@ -5,7 +5,8 @@ export function testCounts(output: string): { tests: number; pass: number; fail:
 type SystemRun = { file: string; ok: boolean; output: string };
 type Totals = { files: number; tests: number; pass: number; fail: number };
 export function systemTotals(systemRuns?: readonly SystemRun[]): Totals;
-export function validateTesting(input: { testCases?: string; defects?: string; srs?: string; issues?: string; testFiles?: readonly string[]; run?: Run; systemRuns?: readonly SystemRun[] }): {
+export function proofIds(architecture: string): string[];
+export function validateTesting(input: { testCases?: string; defects?: string; srs?: string; issues?: string; testFiles?: readonly string[]; run?: Run; systemRuns?: readonly SystemRun[]; architecture?: string }): {
   ok: boolean; errors: string[]; cases: ReturnType<typeof parseTestCases>; defects: ReturnType<typeof parseDefects>; requirements: string[]; covered: string[]; system: Totals;
 };
 export function renderTestReport(input: { projectId: string; run: Run; validation: ReturnType<typeof validateTesting>; systemRuns?: readonly SystemRun[] }): string;

@@ -60,7 +60,16 @@ Depends on: FR-002, OI-004
 - `Depends on` is optional: related requirements and open items.
 - The requirement that says how user accounts are created also has `Account provisioning:` and `Account type: real`, `simulated`, or `both`.
 
-Each acceptance criterion is a `### AC-001` heading, a Given/When/Then statement, and `Verifies: FR-001`.
+Each acceptance criterion is a `### AC-001` heading, a Given/When/Then statement, `Checked by:`, and `Verifies: FR-001`.
+
+`Checked by` says who or what can check the criterion, and decides how much of the product's acceptance the workflow can show on its own:
+
+- `Automated test`: a unit or system test in the build and test phases.
+- `Browser`: a walkthrough of the started product in a real browser, at desktop or phone width. The project check runs these.
+- `Hosting`: needs the deployed environment, for example deployment protection or HTTPS on the live address.
+- `Person`: needs someone to look, for example a real device.
+
+Prefer the first two. Write a criterion so a browser can check it when it can: "every function can be completed at 390 pixels wide without scrolling sideways", not "the tester uses their own phone". The SRS gate card lists the criteria checked by Hosting or Person, so the approver sees early what will need them.
 
 ## Non-functional applicability
 

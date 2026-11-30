@@ -14,7 +14,11 @@ const failed = [];
 for (const agent of agents) {
   if (only.length && !only.includes(agent)) continue;
   const started = Date.now();
-  const run = spawnSync(process.execPath, [eve, "build", "--skip-sandbox-prewarm"], { cwd: join(root, "agents", agent), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const build = () => spawnSync(process.execPath, [eve, "build", "--skip-sandbox-prewarm"], { cwd: join(root, "agents", agent), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  let run = build();
+  // A build reads the gateway's model list over the network. One failed fetch
+  // is retried, so a network blip does not fail the check (CI, 2026-11-30).
+  if (run.status !== 0 && /Failed to load AI Gateway model metadata/.test(`${run.stdout}${run.stderr}`)) run = build();
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   // The build output is only needed to prove the agent builds. Left in place
   // it is picked up by the tests that walk the repository.
