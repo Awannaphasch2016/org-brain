@@ -69,3 +69,16 @@ The build sandbox has no network and the project check has no install step, so `
   - A database failure on create returns "Could not save. Please try again." with the typed values and stores nothing (AC-021, proof P-005).
   - The service exposes only `create`, `list` and `detail`: no title or description update and no delete. `status.js` holds the three statuses and their labels "To do", "In progress", "Done".
 - Test result: `node --test` — 37 tests, 37 pass, 0 fail.
+
+### ISS-004 — Authentication and session service: sign-in, sliding 8-hour session, sign-out
+
+- GitHub issue: #174
+- Requirements: FR-003, FR-004, FR-005, FR-006, FR-024, FR-025, NFR-004
+- Paths changed: `src/lib/auth/auth-service.js`, `tests/helpers/cookie-jar.js`, `tests/iss-004-auth-session.test.js`
+- Delivered:
+  - Sign-in trims the email and password. A blank one returns "Email or password is incorrect" without any database query (AC-034). Otherwise the single account is read, and the password is checked against the scrypt hash with `timingSafeEqual`; a dummy hash is verified when no account exists, so timing gives nothing away.
+  - On success a random 256-bit token is set in the `ttl_session` cookie with `HttpOnly; Secure; SameSite=Lax; Path=/`, and only its SHA-256 hash is stored in `session` (AC-003).
+  - A wrong email, wrong password or removed account returns the same message, creates no session, writes nothing and keeps no attempt counter, so there is no lockout (AC-004, AC-032). After a password change the old password fails and old sessions are gone (AC-031).
+  - `currentSession` accepts a session only while its account exists and `now − last_seen_at ≤ 8 hours`; a valid request refreshes `last_seen_at`, and an expired row is deleted. Tests with an injected clock at 7h59m (valid, refreshed), exactly 8h (valid) and 8h01m (expired, row deleted) pass (AC-006, proof P-004).
+  - Sign-out deletes the session row and clears the cookie with `Max-Age=0` (AC-005).
+- Test result: `node --test` — 48 tests, 48 pass, 0 fail.
