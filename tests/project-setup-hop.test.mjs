@@ -8,7 +8,7 @@ import {
   renderThreadProjectBinding,
   startProjectSetup,
 } from "../lib/orchestrator.mjs";
-import { continuePhaseSession, gateCardFromOutput, projectSetupTaskMessage, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
+import { continuePhaseSession, gateCardFromOutput, projectSetupTaskMessage, readPhaseFollowUp, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
 
 const env = { VERCEL_URL: "factory.example" };
@@ -343,4 +343,34 @@ test("a refused setup still binds the thread, so the owner's reply reaches the T
   assert.equal(continued[0].sessionId, "sess-setup");
   const slack = await (await import("node:fs/promises")).readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.match(slack, /if \(projectId \|\| boundSetup\?\.sessionId\)/);
+});
+
+test("transport records are not counted, so a resumed read does not skip the gate card", async () => {
+  // Live 2026-11-30 (project plan, pull request #158): the reply was posted
+  // and the gate card was not. Heartbeats sent while the tool ran were counted
+  // as stream lines, so the next read started past the tool's result.
+  const card = { text: "Gate project-plan", blocks: [{ type: "actions", block_id: "gate:project-plan:158:bb527ea7e41a", elements: [] }] };
+  const stored = [
+    { at: "t", facts: [{ type: "interaction.opened", data: { interactionId: "ask-1", request: { kind: "question", prompt: "Estimator?", options: [] } } }] },
+    { at: "t", facts: [{ type: "turn.paused", data: {} }] },
+    { at: "t", facts: [{ type: "response.submitted", data: { interactionId: "ask-1" } }] },
+    { at: "t", facts: [{ type: "call.settled", data: { outcome: "completed", output: { number: 158, card } } }] },
+    { at: "t", facts: [{ type: "content.completed", data: { kind: "text", phase: "reply", value: "Plan opened as #158." } }] },
+    { at: "t", facts: [{ type: "turn.settled", data: {} }] },
+  ];
+  const body = (records) => new Response(records.map((record) => `${JSON.stringify(record)}\n`).join(""));
+  const starts = [];
+  const fetchImpl = async (url) => {
+    const start = Number(new URL(url).searchParams.get("startIndex") ?? "0");
+    starts.push(start);
+    // The first read stops while the tool is still running.
+    if (starts.length === 1) return body([...stored.slice(0, 3), { $eve: "heartbeat" }, { $eve: "heartbeat" }, { $eve: "stream.lease-ended" }]);
+    return body([{ $eve: "position", next: start }, ...stored.slice(start)]);
+  };
+  const turn = await readPhaseFollowUp({ agent: "project-planner", sessionId: "s", answeredInteractionId: "ask-1", env, auth, fetchImpl, budgetMs: 60_000, sleep: async () => {} });
+  assert.deepEqual(starts, [0, 3]);
+  assert.equal(turn.reply, "Plan opened as #158.");
+  assert.equal(turn.cards.length, 1);
+  assert.equal(turn.ended, true);
+  assert.equal(turn.nextIndex, 6);
 });
