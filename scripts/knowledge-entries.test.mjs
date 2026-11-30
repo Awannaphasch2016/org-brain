@@ -80,6 +80,7 @@ test("an entry with a missing field, a duplicate id, or a bad path is refused", 
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["F-099"] }) }), /F-099 is not in any/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["L-404"] }) }), /L-404 is not an entry/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["whatever"] }) }), /is not an entry id/);
+  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["MISSING.md"] }) }), /source path MISSING.md does not exist/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, phases: ["deploy"] }) }), /unknown phase deploy/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, owner: "x" }) }), /unknown front matter field owner/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry(STANDARD, "") }), /no body/);
