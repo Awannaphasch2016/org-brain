@@ -11,7 +11,7 @@ Each work package (WP) is one branch and one pull request, with its own acceptan
 | WP-01 | Charter, schema, and generated index | — | 0 | decided | `claude/org-brain-wp01-charter` | proposed |
 | WP-02 | Company identity and decision register | WP-01 | 1 | review | `claude/org-brain-wp02-decisions` | proposed |
 | WP-03 | Mandatory standards | WP-01 | 1 | review of each class | `claude/org-brain-wp03-standards` | proposed |
-| WP-04 | Technical defaults as data | WP-01 | 1 | OD-8 (npm registry for the build) | `claude/org-brain-wp04-defaults` | proposed |
+| WP-04 | Technical defaults as data | WP-01 | 1 | decided | `claude/org-brain-wp04-defaults` | proposed |
 | WP-05 | Organizational memory: lessons | WP-01 | 1 | decided | `claude/org-brain-wp05-lessons` | proposed |
 | WP-06 | Shared skills | WP-01 | 1 | — | `claude/org-brain-wp06-skills` | proposed |
 | WP-07 | Agents inherit the brain by phase | WP-01, WP-06 | 2 | — | `claude/org-brain-wp07-inherit` | proposed |
@@ -19,7 +19,8 @@ Each work package (WP) is one branch and one pull request, with its own acceptan
 | WP-09 | Project pin and override visibility | WP-04, WP-07 | 3 | decided | `claude/org-brain-wp09-pin` | proposed |
 | WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | decided | `claude/org-brain-wp10-engineering` | proposed |
 | WP-11 | Shared tool modules | — | any | — | `claude/org-brain-wp11-tools` | proposed |
-| WP-12 | End-to-end run on a fresh project | WP-07, WP-09 | 4 | the owner runs it | none (a run) | proposed |
+| WP-12 | End-to-end run on a fresh project | WP-07, WP-09, WP-13 | 4 | the owner runs it | none (a run) | proposed |
+| WP-13 | npm registry for the build | — | any | decided (OD-8) | `claude/org-brain-wp13-npm-registry` | proposed |
 
 ## Dependency graph
 
@@ -39,6 +40,7 @@ flowchart LR
   WP11[WP-11 Shared tools]
   WP07 --> WP12[WP-12 Fresh project run]
   WP09 --> WP12
+  WP13[WP-13 npm registry for the build] --> WP12
 ```
 
 ## Waves
@@ -49,6 +51,7 @@ flowchart LR
 - **Wave 3.** WP-09.
 - **Wave 4.** WP-12, a real run that exercises the whole brain.
 - **WP-11** has no dependency and can go in any wave. It only moves code.
+- **WP-13** has no dependency and can start now. It is the platform change that makes the Next.js and Neon defaults buildable, and it must land before WP-12.
 
 Content WPs (02 to 05) do not wait for WP-07. Until WP-07 lands, their entries exist and are checked but agents do not load them yet, which is safe.
 
@@ -71,6 +74,7 @@ Parallel pull requests conflict when they edit the same file. Two choices in WP-
 | WP-08 | `knowledge/design-systems/**`, one entry in `knowledge/defaults/defaults.yaml` | — |
 | WP-09 | `lib/project-setup.mjs`, `lib/project-yaml.mjs`, gate card text, their tests | knowledge content |
 | WP-10 | `knowledge/engineering/**`, `CLAUDE.md`, `AGENTS.md`, `README.md`, `package.json` description, `docs/agent-ownership.md` | `lib/` |
+| WP-13 | `agents/*/agent/sandbox/sandbox.ts` and subagent sandboxes that install or run project code, `lib/run-config.mjs`, `lib/implementation.mjs` (`assertTestCommand`), `knowledge/guidelines/implementation.md`, `knowledge/guidelines/architecture-design.md`, their tests | knowledge folders other WPs own |
 | WP-11 | `lib/tools/**`, `agents/*/agent/tools/{glob,grep,no_reply,web_fetch,web_search}.ts` | skills, knowledge |
 
 WP-01, WP-06 and WP-07 all touch `scripts/prepare-knowledge.mjs`. They are sequential by dependency, so the edits never overlap in time.
@@ -129,7 +133,7 @@ Scope:
 - `knowledge/defaults/defaults.yaml`: each entry has key, question, needed-by phase, proposed answer or none, status (`decided`, `proposed`, `candidate`), decision reference, and the platform limits it must respect.
 - `lib/open-items.mjs` reads the catalogue from a generated module, written by `prepare:knowledge` in the way `generated/config.ts` is. A workflow body must not import a module that reaches `node:fs` or `node:crypto` (L-103).
 - Platform limits (no network in the build, `node --test`) are data, and the architecture validator refuses a technology choice outside them unless the owner has lifted the limit (OD-4).
-- Next.js and Neon enter as decided defaults (OD-4). While the build cannot install packages, the validator reports that the default needs OD-8 rather than accepting a stack the build cannot build (F-037). If OD-8 allows the npm registry, the build sandbox policy and `lib/run-config.mjs` change in the same pull request.
+- Next.js and Neon enter as decided defaults (OD-4). Until WP-13 lands, the validator reports that they need the npm registry rather than accepting a stack the build cannot build (F-037).
 
 Acceptance:
 - `seedOpenItems` produces the same register as today for the existing entries (snapshot test).
@@ -227,13 +231,30 @@ Scope:
 Acceptance:
 - `pnpm build:agents` passes, and each agent's tool list is unchanged (`eve info` per agent).
 
+### WP-13 npm registry for the build
+
+Goal: the build can install a project's packages, so Next.js and Neon projects can be built and tested (OD-8, F-037).
+
+Scope:
+- Read `node_modules/eve/docs/` and the Vercel Sandbox network policy options first, to confirm that a policy can allow named hosts.
+- The sandboxes that install or run project code (implementation and its build reviewer, tester, acceptance, reviewer) allow `registry.npmjs.org` only. All other sandboxes stay `deny-all`.
+- `lib/run-config.mjs` accepts a frozen-lockfile install (`pnpm install --frozen-lockfile`, `npm ci`) as the install command, and still refuses any other network command. `assertTestCommand` accepts the test command the architecture decided, such as `pnpm test`, while still refusing deploy, push, and fetch.
+- The build writes the project's lockfile into the build pull request, so the project check (`project-ci.yml`, which already runs `ci.json`'s install step) installs exactly the same versions.
+- `implementation.md` and `architecture-design.md` describe the new limit: the npm registry only, frozen lockfile, no other network.
+
+Acceptance:
+- A fixture Next.js project installs and runs its tests in the build sandbox, and the same `ci.json` passes the project check.
+- A test shows the sandbox refuses a request to any host other than the registry.
+- An install command without a frozen lockfile, or one that fetches from elsewhere, is refused with a message.
+- The architecture validator accepts Next.js with an install command and still refuses a deferred row.
+
 ### WP-12 End-to-end run on a fresh project
 
 Goal: show that a new project inherits the brain.
 
 The owner starts a new project in a new thread. The run passes when:
 - No question is asked whose answer is a decided default; each default is shown for confirmation instead.
-- The architecture's technology decisions cite the defaults and stay within the platform limits.
+- The architecture's technology decisions cite the defaults (Next.js, Neon) and the build installs and tests that stack.
 - At least one agent cites a lesson by id where it applied.
 - The closure report proposes lessons, and the owner can promote one by a pull request.
 - New findings go to the project's `findings.md` as today.

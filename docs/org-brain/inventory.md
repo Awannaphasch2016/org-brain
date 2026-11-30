@@ -27,7 +27,7 @@ Status: proposal, 2026-11-30. Sources are the two runs (`projects/task-tracker-l
 | STD-SEC-002 | Slack access is an allowlist of channels and users. An empty allowlist denies everyone. Direct messages are off. Never `{ auth: null }`. | README, AGENTS.md | code: `lib/authz.mjs`, `generated/config.ts` |
 | STD-SEC-003 | The gate approver is pinned in code. No environment variable or data file can widen it; a deny list can only narrow it. | README | code: `lib/gate-actions.mjs` |
 | STD-SEC-004 | Reference documents are stored as extracted text with provenance. No PDF binaries. A snapshot is never edited; a refresh is a new dated snapshot. | `knowledge/sources/README.md` | code: `verify-source-immutability` |
-| STD-SEC-005 | The build sandbox has no network. Commands that deploy, push, or fetch are refused. Agents never deploy. | `implementation.md`, `release.md` | code: `assertTestCommand` in `lib/implementation.mjs` |
+| STD-SEC-005 | The build sandbox reaches only the npm registry, for a frozen-lockfile install (OD-8; no network until WP-13 lands). Commands that deploy, push, or fetch anything else are refused. Agents never deploy. | `implementation.md`, `release.md` | code: `assertTestCommand` in `lib/implementation.mjs` |
 
 ### Quality and evidence
 
@@ -70,10 +70,10 @@ Today's catalogue is `DEFAULTS_CATALOGUE` in `lib/open-items.mjs`. Some entries 
 | DEF-005 | UAT participants | project-plan | The gate approver | proposed | catalogue |
 | DEF-006 | Runtime | architecture | Node.js 24 LTS | proposed; confirmed in 7655 | catalogue, 7655 OI-001 |
 | DEF-007 | Account provisioning | architecture | UAT: seeded demo accounts; production: through the production sign-in | proposed | D-5 |
-| DEF-008 | Storage | architecture | Neon (managed Postgres from the Vercel Marketplace), one database per environment. A local file is not durable on Vercel. | decided (OD-4); usable once the build can install a driver (OD-8) | OD-4, 7655 D-001, F-021 |
-| DEF-009 | Framework | architecture | Next.js (App Router) | decided (OD-4); usable once the build can install packages (OD-8) | OD-4, 7655 OI-004, F-037 |
+| DEF-008 | Storage | architecture | Neon (managed Postgres from the Vercel Marketplace), one database per environment. A local file is not durable on Vercel. | decided (OD-4); needs WP-13 (npm registry for the build, OD-8) | OD-4, 7655 D-001, F-021 |
+| DEF-009 | Framework | architecture | Next.js (App Router) | decided (OD-4); needs WP-13 (npm registry for the build, OD-8) | OD-4, 7655 OI-004, F-037 |
 | DEF-010 | Test runner and command | architecture | `node --test`, no dependencies | in force as a platform limit | `implementation.md`, `architecture-design.md` |
-| DEF-011 | Install command | architecture | `none` today, because the build has no network. With OD-8: a frozen-lockfile install from the npm registry | platform limit; changes with OD-8 | `architecture-design.md`, F-037 |
+| DEF-011 | Install command | architecture | A frozen-lockfile install from the npm registry (`pnpm install --frozen-lockfile`), or `none` for a stack with no packages | decided (OD-8); `none` until WP-13 lands | `architecture-design.md`, F-037 |
 | DEF-012 | Agent model | platform | `anthropic/claude-opus-5.5` per agent, overridable by environment variable | in force | README |
 | DEF-013 | Design system | architecture | The WeWebPlus design system (Figma file wewebplus-org `yIl12IFrLKh7T89RNHJYvl`, page "Design System" `86:2811`) | decided (OD-5) | OD-5 |
 
