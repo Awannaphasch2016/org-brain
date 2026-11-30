@@ -15,5 +15,5 @@ export function assertUnit(unit: Unit): Required<Unit>;
 export function assessVerdict(unit: Required<Unit>, verdict: any): { accepted: boolean; scores: Score[]; failed: Score[]; findings: Finding[] };
 export function writerMessage(unit: Required<Unit>, input: { input?: string; round: number; previous?: any }): string;
 export function verifierMessage(unit: Required<Unit>, input: { work: string; round: number; input?: string; decisions?: readonly Decision[] }): string;
-export function runUnit(input: { unit: Unit; input?: string; openAgent: (name: string) => AgentSession; check?: ((work: string) => Promise<{ ok: boolean; errors: string[] }> | { ok: boolean; errors: string[] }) | null; signal?: AbortSignal }): Promise<UnitResult>;
+export function runUnit(input: { unit: Unit; input?: string; openAgent: (name: string) => AgentSession; check?: ((work: string) => Promise<{ ok: boolean; errors: string[]; material?: string }> | { ok: boolean; errors: string[]; material?: string }) | null; signal?: AbortSignal }): Promise<UnitResult>;
 export function unitSummary(result: UnitResult): string;

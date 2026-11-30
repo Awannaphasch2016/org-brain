@@ -491,6 +491,8 @@ async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
+    // Local build output (eve dev, eve info, eve build) is not source.
+    if (entry.isDirectory() && [".eve", ".output", "node_modules"].includes(entry.name)) continue;
     const path = new URL(`${entry.name}${entry.isDirectory() ? "/" : ""}`, dir);
     if (entry.isDirectory()) files.push(...(await walk(path)));
     else files.push(path);
