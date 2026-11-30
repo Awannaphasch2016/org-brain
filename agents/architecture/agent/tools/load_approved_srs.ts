@@ -1,6 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { REGISTER_FILE } from "../../../../lib/open-items.mjs";
 import { loadApprovedSrs } from "../../../../lib/project-files.mjs";
 import { resolveStageInput } from "../../../../lib/stage-gate.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
@@ -44,6 +45,12 @@ export default defineTool({
     const yamlPath = `projects/${projectId}/project.yaml`;
     await sandbox.writeTextFile({ path: yamlPath, content: loaded.projectYaml });
     await sandbox.writeTextFile({ path: loaded.documentPath, content: loaded.documentText });
+    // The open-items register comes with the SRS: the architecture gate checks
+    // it, and `open_items` reads it from here. Live 2026-11-30: without it the
+    // agent saw an empty register and its pull request replaced the project's.
+    const registerPath = `projects/${projectId}/${REGISTER_FILE}`;
+    const register = (loaded.files as Record<string, string> | undefined)?.[registerPath];
+    if (typeof register === "string" && register) await sandbox.writeTextFile({ path: registerPath, content: register });
     return {
       denied: false,
       fetch: true,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { openItemsFile } from "../lib/github.mjs";
+import { keptOpenItemsFile, openItemsFile } from "../lib/github.mjs";
 import {
   addOpenItem,
   annotateGateCards,
@@ -10,6 +10,7 @@ import {
   itemsDueAt,
   openItemsSection,
   parseOpenItems,
+  registerLosses,
   resolveOpenItem,
   seedOpenItems,
   validateOpenItems,
@@ -172,4 +173,39 @@ test("an SRS with many users must say how accounts are created, real or simulate
   const item = parseOpenItems(seedOpenItems("demo")).find((entry) => entry.neededBy === "srs");
   assert.match(item.summary, /how user accounts are created and made available/);
   assert.ok(parseOpenItems(seedOpenItems("demo")).some((entry) => entry.neededBy === "architecture" && /provisioned in UAT and in production/.test(entry.summary)));
+});
+
+test("a pull request may add and resolve items, never drop or replace the project's existing ones", async () => {
+  // Live 2026-11-30 (pull request #167): the architecture agent had no
+  // register in its workspace, started a new one, and its pull request
+  // replaced eleven items with four.
+  const base = seedOpenItems("demo");
+  const fresh = addOpenItem("", "demo", { neededBy: "architecture", summary: "Runtime and version", raisedIn: "architecture" }).text;
+  assert.match(registerLosses(base, fresh).join("; "), /OI-001 was replaced by a different item; OI-002 is missing/);
+
+  const added = addOpenItem(base, "demo", { neededBy: "architecture", summary: "Web framework", raisedIn: "architecture" }).text;
+  const resolved = resolveOpenItem(added, "demo", { id: "OI-001", decision: "The PM", decidedBy: ANAK, on: "2026-11-30" }).text;
+  assert.deepEqual(registerLosses(base, resolved), []);
+  // A recorded decision cannot be rewritten or reopened later.
+  const rewritten = resolved.replace("decision: The PM", "decision: Someone else");
+  assert.match(registerLosses(resolved, rewritten).join(), /OI-001 had its recorded decision changed/);
+  assert.deepEqual(registerLosses("", base), []);
+
+  const client = { owner: "o", repo: "r", request: async (method, path) => (path.includes("/contents/") ? { encoding: "base64", content: Buffer.from(base).toString("base64"), type: "file" } : null) };
+  await assert.rejects(() => keptOpenItemsFile(client, { projectId: "demo", baseBranch: "main", openItems: fresh }), /does not keep the project's existing items .*Load the project's register first/);
+  assert.equal((await keptOpenItemsFile(client, { projectId: "demo", baseBranch: "main", openItems: resolved })).length, 1);
+  assert.deepEqual(await keptOpenItemsFile(client, { projectId: "demo", baseBranch: "main", openItems: "" }), []);
+});
+
+test("every phase loader puts the register in the agent's workspace", async () => {
+  const { readdir } = await import("node:fs/promises");
+  for (const agent of AGENTS) {
+    const tools = (await readdir(`agents/${agent}/agent/tools`)).filter((name) => /^load.*\.ts$/.test(name));
+    assert.ok(tools.length > 0, agent);
+    for (const tool of tools) {
+      const text = await readFile(`agents/${agent}/agent/tools/${tool}`, "utf8");
+      // Either every project file is written, or the register is written by name.
+      assert.match(text, /writeLoadedFiles\(|Object\.entries\(|REGISTER_FILE/, `${agent}/${tool}`);
+    }
+  }
 });

@@ -15,3 +15,4 @@ export function openItemsSection(markdown: string | null | undefined, stage: str
 export function annotateGateCards(cards: Card[] | undefined, readRegister: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null | undefined): Promise<Card[]>;
 export function assertOpenItemsResolved(readText: (path: string, ref: string) => Promise<string | null>, input: { projectId: string; stage: string; ref: string; prefix?: string }): Promise<void>;
 export function openItemsRefusal(markdown: string | null | undefined, stage: string): string | null;
+export function registerLosses(baseText: string | null | undefined, nextText: string | null | undefined): string[];
