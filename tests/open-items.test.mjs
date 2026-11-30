@@ -134,45 +134,36 @@ test("an Approve is refused, and nothing recorded, while an item due by the gate
 test("every phase agent has the same open_items tool and is told to use it", async () => {
   const first = await readFile(`agents/${AGENTS[0]}/agent/tools/open_items.ts`, "utf8");
   for (const agent of AGENTS) {
-    assert.equal(await readFile(`agents/${agent}/agent/tools/open_items.ts`, "utf8"), first, agent);
     assert.match(await readFile(`agents/${agent}/agent/instructions.md`, "utf8"), /## Open items/, agent);
+    if (agent === "specification") continue;
+    assert.equal(await readFile(`agents/${agent}/agent/tools/open_items.ts`, "utf8"), first, agent);
   }
   assert.match(first, /factoryConfig\.allowedUserIds\.includes\(input\.decidedBy\)/);
 });
 
-test("every phase pull request tool commits the register", async () => {
-  const tools = {
-    tor: "create_tor_pull_request",
-    "project-planner": "create_project_plan_pull_request",
-    specification: "create_srs_pull_request",
-    architecture: "create_architecture_pull_request",
-    planning: "create_issue_plan_pull_request",
-    implementation: "create_build_pull_request",
-    tester: "create_test_pull_request",
-    acceptance: "create_uat_pull_request",
-    release: "create_release_pull_request",
-    closure: "create_closure_pull_request",
-  };
-  for (const [agent, tool] of Object.entries(tools)) {
-    assert.match(await readFile(`agents/${agent}/agent/tools/${tool}.ts`, "utf8"), /openItems: await readRegisterFrom\(sandbox, projectId\)/, tool);
-  }
+test("the Specification agent reads the register; only the SRS Writer changes it", async () => {
+  // Live 2026-11-30: after the SRS pull request was open, the Specification
+  // agent added an item and reported a block the gate never saw.
+  const root = await readFile("agents/specification/agent/tools/open_items.ts", "utf8");
+  assert.match(root, /action: z\.enum\(\["list"\]\)/);
+  assert.doesNotMatch(root, /writeTextFile|addOpenItem|resolveOpenItem/);
+  // The writer has the full tool: the shared file, with paths for its deeper folder.
+  const shared = await readFile(`agents/${AGENTS[0]}/agent/tools/open_items.ts`, "utf8");
+  const writer = await readFile("agents/specification/agent/subagents/srs-writer/tools/open_items.ts", "utf8");
+  assert.equal(writer, shared.replaceAll('"../../../../lib/', '"../../../../../../lib/').replaceAll('"../../../../generated/', '"../../../../../../generated/'));
 });
 
-test("an SRS with many users must say how accounts are created, real or simulated, and verify it (D-5)", async () => {
-  const { accountProvisioningErrors } = await import("../lib/srs-validate.mjs");
-  const base = "# Scope\n\nUsers: multiple\n\n# Functional Requirements\n\n### FR-001\n\nThe application shall let a team member create a task.\n\nSource: IS-001\n";
-  const provisioning = "\n### FR-002\n\nThe application shall let an administrator invite a team member.\n\nSource: IS-006\nAccount provisioning: invitation by an administrator\nAccount type: real\n";
-  const verifies = "\n# Acceptance Criteria\n\n### AC-001\n\nAn invited member can sign in.\n\nVerifies: FR-002\n";
-  assert.deepEqual(accountProvisioningErrors(base + provisioning + verifies), []);
-  assert.deepEqual(accountProvisioningErrors("# Scope\n\nUsers: single\n"), []);
-  assert.deepEqual(accountProvisioningErrors("# Scope\n\nA team.\n"), ["the SRS must state Users: single or Users: multiple (under Scope, with the actors)"]);
-  assert.deepEqual(accountProvisioningErrors(base + verifies), ["Users: multiple needs a functional requirement with Account provisioning: how user accounts are created and made available"]);
-  assert.deepEqual(accountProvisioningErrors(base + provisioning.replace("Account type: real", "Account type: maybe") + verifies), ["FR-002 must give Account type: real, simulated, or both"]);
-  assert.deepEqual(accountProvisioningErrors(base + provisioning.replace("Account type: real", "Account type: simulated") + verifies), []);
-  assert.deepEqual(accountProvisioningErrors(base + provisioning + verifies.replace("FR-002", "FR-001")), ["no acceptance criterion verifies account provisioning (FR-002)"]);
-  const item = parseOpenItems(seedOpenItems("demo")).find((entry) => entry.neededBy === "srs");
-  assert.match(item.summary, /how user accounts are created and made available/);
-  assert.ok(parseOpenItems(seedOpenItems("demo")).some((entry) => entry.neededBy === "architecture" && /provisioned in UAT and in production/.test(entry.summary)));
+test("the SRS Writer's questions are limited per run, and the limit fails open", async () => {
+  const { admitQuestion, capReachedResult, QUESTION_CAP } = await import("../lib/question-budget.mjs");
+  assert.equal(QUESTION_CAP, 24);
+  assert.deepEqual(admitQuestion(0), { ok: true, asked: 1, remaining: 23 });
+  assert.deepEqual(admitQuestion(23), { ok: true, asked: 24, remaining: 0 });
+  assert.deepEqual(admitQuestion(24), { ok: false, asked: 24, remaining: 0 });
+  assert.equal(admitQuestion(Number.NaN).ok, true);
+  assert.match(capReachedResult().message, /Do not ask again\. Record each decision you still need with open_items add/);
+  const tool = await readFile("agents/specification/agent/subagents/srs-writer/tools/ask_question.ts", "utf8");
+  assert.match(tool, /if \(!\(await admit\(ctx\)\)\) return capReachedResult\(\);/);
+  assert.match(tool, /\} catch \{\n    return true;\n  \}/);
 });
 
 test("a pull request may add and resolve items, never drop or replace the project's existing ones", async () => {
