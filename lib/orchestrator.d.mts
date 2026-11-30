@@ -52,6 +52,7 @@ export function handleSpecificationInbound(input: {
   recordSession?: (record: { pr?: number; idempotencyKey?: string; projectId?: string; agent?: string; sessionId?: string }) => Promise<{ agent?: string; sessionId?: string } | null>;
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   requestUrl?: string;
+  now?: number;
 }): Promise<{
   agent: string | null;
   advanced: boolean;

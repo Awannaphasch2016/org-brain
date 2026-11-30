@@ -151,3 +151,17 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   assert.equal(moved.result.status, "advanced");
   assert.match(moved.updates[0], /^The agent is still working\..* Last activity: \d\d:\d\d UTC\. \(resume implementation sess-build 180\)$/);
 });
+
+test("a thread whose first message is older than six hours is still watched", async () => {
+  // 2026-11-30: the project's thread began seven hours before the build, and
+  // the watch, which asked Slack only for roots posted in the last six hours,
+  // never saw it again.
+  const now = Date.now();
+  const asked = [];
+  const slack = async (method, body) => {
+    asked.push(body);
+    return { ok: true, messages: [{ thread_ts: "1.0", ts: String((now - 9 * 3600_000) / 1000), reply_count: 80, latest_reply: String((now - 60_000) / 1000), user: "U0CFRUV378D" }, { thread_ts: "2.0", ts: "2.0", reply_count: 3, latest_reply: String((now - 8 * 3600_000) / 1000), user: "U0CFRUV378D" }] };
+  };
+  assert.deepEqual(await recentThreads(slack, "C1", now), [{ threadTs: "1.0", rootUser: "U0CFRUV378D" }]);
+  assert.equal(asked[0].oldest, undefined);
+});

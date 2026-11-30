@@ -129,3 +129,31 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Should have been caught in: testing (each proof entry is either shown by a test case or carried forward as an open item)
 - Disposition: planned. Not addressed by the open pull requests: a pending proof entry should become an open item due at the test or UAT gate.
 - Status: open
+
+### F-044 A visible defect passed every gate: the status control resets after saving
+
+- Found in: after closure, 2026-11-30, when the development session recorded the SRS scenarios in a browser
+- Kind: process gap
+- What happened: on a task's page, after the user saves a new status, the page says the new status but the status control shows "To do" again. Saving a second time would set the task back. The data is saved correctly. 130 automated tests passed, because none of them ran the pages in a browser; the build review, the test gate, UAT, and release did not see it either.
+- Should have been caught in: testing (a browser walkthrough of the SRS scenarios)
+- Disposition: planned. The project check runs the SRS scenarios in browsers and posts the result on the test pull request (verification runner). The product defect itself is handed to the owner with the other open work of this project.
+- Status: open
+
+### F-045 Replies and cards were posted twice when the owner typed during a read
+
+- Found in: testing (Phase 6), 2026-11-30, 16:46 UTC
+- Kind: platform bug
+- What happened: the owner typed a message while the answer to a button was still being read. The typed message started a second reader on the same session; both read the same turn, and the Tester's reply and the test gate card were each posted twice. "Gate recorded approved for pull request #191" was also posted twice, because a repeated click replays the recorded decision and announced it again.
+- Should have been caught in: platform design (one reader per session at a time)
+- Disposition: planned. A typed message while a reader is at work is passed to the agent without a second read, and a replayed decision is not announced again.
+- Status: open
+
+### F-046 The 2-minute watch missed a thread older than six hours
+
+- Found in: review of production logs, 2026-11-30
+- Kind: platform bug
+- What happened: the watch asked Slack only for threads whose first message was posted in the last six hours. This project's thread began at 11:38 UTC, so from 17:38 the watch logged "threads=0" and would not have delivered a late result.
+- Should have been caught in: build of the watch (#128); a project's thread runs for a day
+- Disposition: planned. The watch looks at the channel's latest threads and keeps those with a reply in the last six hours.
+- Status: open
+
