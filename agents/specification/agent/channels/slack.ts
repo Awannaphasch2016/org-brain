@@ -5,7 +5,7 @@ import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
 import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
-import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
+import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { slackBotToken, slackCredentials } from "../lib/slack-token.js";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
@@ -50,7 +50,7 @@ export default slackChannel({
           text: payload.text,
         };
         if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-        await ctx.slack.request("chat.postMessage", body);
+        return ctx.slack.request("chat.postMessage", body);
       };
       return runPhaseWork({
         slack: ctx.slack,
@@ -58,7 +58,7 @@ export default slackChannel({
         threadTs: ctx.slack.threadTs,
         ref: workRef("a", answer.interactionId),
         post,
-        work: () => deliverAnsweredPhase({
+        work: (status) => deliverAnsweredPhase({
           answer,
           threadTs: ctx.slack.threadTs,
           actor: {
@@ -69,6 +69,7 @@ export default slackChannel({
           },
           post,
           readRegister: registerReader(createGateGithubClient),
+          status,
         }),
       }).then(() => undefined);
     }
@@ -107,13 +108,13 @@ export default slackChannel({
         text: payload.text,
       };
       if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-      await ctx.slack.request("chat.postMessage", body);
+      return ctx.slack.request("chat.postMessage", body);
     };
     const isTopLevel = !message.threadTs || message.threadTs === message.ts;
     // An agent turn can take minutes. Eve already runs onMessage after Slack's
     // webhook is answered, but dedupes retries only per instance, so the hop
     // posts a notice with a ref first and runs once per Slack message.
-    const inBackground = async (work: () => Promise<unknown>) => {
+    const inBackground = async (work: (status: StatusHandle | null) => Promise<unknown>) => {
       await runPhaseWork({
         slack: ctx.slack,
         channelId: ctx.slack.channelId,
@@ -132,7 +133,7 @@ export default slackChannel({
         await postInThread({ text: picked.reason });
         return null;
       }
-      return inBackground(async () => {
+      return inBackground(async (status) => {
         let torFile = null;
         if (picked.status === "file") {
           const downloaded = await downloadTorFile({ file: picked.file, token: await slackBotToken(ctx.slack.teamId) });
@@ -159,6 +160,9 @@ export default slackChannel({
           cards: setup.cards,
           ended: setup.ended,
           nextIndex: setup.nextIndex,
+          failed: setup.failed ?? null,
+          activity: setup.activity ?? null,
+          status,
           actor,
           agent: setup.invoked?.agent,
           sessionId: setup.invoked?.sessionId,
@@ -180,7 +184,7 @@ export default slackChannel({
           if ((routed.agent && routed.agent !== "specification") || bound?.sessionId || (bound?.agent && bound.agent !== "specification")) {
             // Every case that reaches here continues or starts a phase session
             // and posts its output, so the whole hop can run in the background.
-            return inBackground(async () => {
+            return inBackground(async (status) => {
               const outcome = await handleSpecificationInbound({
                 projectState,
                 text: message.text,
@@ -198,6 +202,9 @@ export default slackChannel({
                 cards: outcome.cards,
                 ended: outcome.ended,
                 nextIndex: outcome.nextIndex,
+                failed: outcome.failed ?? null,
+                activity: outcome.activity ?? null,
+                status,
                 actor,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,

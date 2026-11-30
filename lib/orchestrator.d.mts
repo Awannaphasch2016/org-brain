@@ -1,3 +1,4 @@
+import type { StatusHandle } from "./thread-work.mjs";
 export function projectIdFromSlackText(text: string | undefined): string | null;
 
 export function loadOrchestratorProject(
@@ -19,6 +20,7 @@ export function deliverAnsweredPhase(input: {
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
   readRegister?: RegisterReader | null;
+  status?: StatusHandle | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -37,7 +39,13 @@ export function deliverPhaseOutput(input: {
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   review?: ((input: Record<string, any>) => Promise<unknown>) | null;
   readRegister?: RegisterReader | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
+  status?: StatusHandle | null;
 }): Promise<void>;
+
+export type TurnFailure = { outcome: string; message: string | null };
+export type TurnActivity = { tool: string; label: string | null };
 
 export type RegisterReader = (target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>;
 export function registerReader(createClient: () => Promise<any> | any): RegisterReader;
@@ -65,6 +73,8 @@ export function handleSpecificationInbound(input: {
   cards?: readonly GateCard[];
   ended?: boolean;
   nextIndex?: number | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
   binding?: string | null;
 }>;
 
@@ -106,5 +116,7 @@ export function startProjectSetup(input: {
   cards: readonly GateCard[];
   ended: boolean;
   nextIndex?: number | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
   binding: string | null;
 }>;
