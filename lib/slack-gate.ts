@@ -3,7 +3,7 @@ import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
-import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader } from "./orchestrator.mjs";
+import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder } from "./orchestrator.mjs";
 import { continuePhaseSession, readPhaseReply, readPhaseTailIndex } from "./phase-hop.mjs";
 
 export type SlackGateOptions = {
@@ -69,6 +69,7 @@ async function deliverRevision(
       threadTs: ctx.slack.threadTs,
       post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
       readRegister: registerReader(createClient),
+      recordNotes: notesRecorder(createClient),
     });
   } catch (error) {
     console.error(`[slack-gate] revision hop ${scrub(error)}`);
@@ -160,6 +161,7 @@ export function createSlackGate(options: SlackGateOptions) {
                 threadTs: ctx.slack.threadTs,
                 post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
                 readRegister: registerReader(options.createClient),
+                recordNotes: notesRecorder(options.createClient),
               });
             } catch (error) {
               console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);

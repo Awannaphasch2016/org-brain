@@ -344,7 +344,7 @@ test("task-tracker-lite can be created", async () => {
   assert.match(harness.state.pulls[0].body, /Nothing is merged by the agent/);
   const actions = opened.card.blocks.find((block) => block.type === "actions").elements.map((element) => element.action_id);
   assert.deepEqual(actions, ["gate:approve", "gate:reject"]);
-  assert.match(opened.card.blocks[0].text.text, /Gate setup/);
+  assert.match(opened.card.blocks[0].text.text, /^Project setup: ready for your decision/);
 });
 
 test("setup PR contains project.yaml, the TOR source, and the open-items register", async () => {

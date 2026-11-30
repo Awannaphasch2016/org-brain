@@ -21,6 +21,7 @@ export function deliverAnsweredPhase(input: {
   auth?: Record<string, string>;
   readRegister?: RegisterReader | null;
   status?: StatusHandle | null;
+  recordNotes?: NotesRecorder | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -42,7 +43,12 @@ export function deliverPhaseOutput(input: {
   failed?: TurnFailure | null;
   activity?: TurnActivity | null;
   status?: StatusHandle | null;
+  recordNotes?: NotesRecorder | null;
 }): Promise<void>;
+
+export type NotesRecorder = (input: { pr: number; text: string }) => Promise<unknown>;
+export function notesRecorder(createClient: () => Promise<any> | any): NotesRecorder;
+export function replySummary(reply: string | null | undefined, limit?: number): string;
 
 export type TurnFailure = { outcome: string; message: string | null };
 export type TurnActivity = { tool: string; label: string | null };

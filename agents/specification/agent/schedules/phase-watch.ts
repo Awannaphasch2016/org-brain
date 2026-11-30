@@ -1,6 +1,6 @@
 import { defineSchedule } from "eve/schedules";
 import { specificationConfig } from "../../../../generated/config.js";
-import { registerReader } from "../../../../lib/orchestrator.mjs";
+import { notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
 import { runPhaseWatch } from "../../../../lib/phase-watch.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 import { slackWebApi } from "../lib/slack-token.js";
@@ -29,6 +29,7 @@ export default defineSchedule({
             teamId: auth.team_id ?? null,
             allowedUserIds: specificationConfig.allowedUserIds,
             readRegister: registerReader(createGateGithubClient),
+            recordNotes: notesRecorder(createGateGithubClient),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
         } catch (error) {
