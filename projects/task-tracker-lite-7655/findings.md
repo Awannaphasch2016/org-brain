@@ -64,7 +64,7 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: platform bug
 - What happened: the architecture loader wrote only `project.yaml` and the SRS into the agent's workspace, so the agent saw an empty register. It said so, created OI-001 to OI-004, and pull request #167 replaced the project's eleven items with those four. The card then showed "Open for later gates: 0".
 - Should have been caught in: T1 (#150): every other phase loader writes all project files
-- Disposition: planned. #182 loads the register in the architecture phase and refuses a pull request whose register drops or replaces an existing item. This project's register is left as it is on main.
+- Disposition: planned. #182 loads the register in the architecture phase and refuses a pull request whose register drops or replaces an existing item. This project's register is left as it is on main, so OI-001 to OI-004 of the architecture mean something different from the OI-005 and OI-006 that section 15 of the SRS names (raised by the Closure Agent).
 - Status: open
 
 ### F-037 The architecture chose a stack the build could not install
@@ -111,3 +111,21 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Should have been caught in: not applicable (found by testing before merge)
 - Disposition: accepted. A count that must survive between calls of a workflow tool is kept in a file in the session's workspace.
 - Status: closed
+
+### F-042 UAT and release were approved on the owner's word for nine criteria
+
+- Found in: UAT (Phase 7) and release (Phase 8), 2026-11-30, proposed by the Closure Agent
+- Kind: process gap
+- What happened: nine acceptance criteria (AC-020, AC-023, AC-024, AC-025, AC-031, AC-032, AC-033, AC-036, AC-037) can only be checked on a live deployment. The Tester and the Acceptance Evaluator could not reach one, asked the owner, and recorded the answer "passed" with no build log, table snapshot, or screenshot. Both gates were approved with those nine shown as partly met. The owner had asked the agent to run the checks itself; it could not.
+- Should have been caught in: architecture (a design whose acceptance needs a live deployment, with no way for the workflow to reach one) and UAT (evidence required before the gate)
+- Disposition: planned. #188 makes the UAT walkthrough link a gate requirement; the workflow deploying to UAT and checking it there is the unbuilt second part of T3, which needs deploy credentials from the owner. The nine criteria are handed over at closure with the owner named.
+- Status: open
+
+### F-043 The architecture's proof entries stayed pending through every later gate
+
+- Found in: closure (Phase 9), 2026-11-30, proposed by the Closure Agent
+- Kind: process gap
+- What happened: the architecture listed five risky claims to prove (P-001 to P-005), all with evidence pending. The architecture card showed that and the gate was approved. No later phase went back to them: the tests probably cover P-003 to P-005, but nothing recorded it, and P-001 and P-002 never got evidence.
+- Should have been caught in: testing (each proof entry is either shown by a test case or carried forward as an open item)
+- Disposition: planned. Not addressed by the open pull requests: a pending proof entry should become an open item due at the test or UAT gate.
+- Status: open
