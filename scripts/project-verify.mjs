@@ -16,6 +16,8 @@
 // result; redeploy() stops the app, runs the build command again, and starts
 // it, as a redeploy would. A scenario file imports nothing.
 import { spawn, spawnSync } from "node:child_process";
+import { request as httpRequest } from "node:http";
+import { createServer as createHttpsServer } from "node:https";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -168,6 +170,32 @@ async function stopApp(app) {
   }
 }
 
+// The browser reaches the product over HTTPS, as on the real host: a local
+// TLS front forwards to the app with x-forwarded-proto set. WebKit keeps no
+// Secure cookie over plain http, so without this a sign-in never sticks there
+// (CI, 2026-11-30).
+export function startHttpsFront(workDir, { appPort, port }) {
+  const dir = join(workDir, "front");
+  mkdirSync(dir, { recursive: true });
+  const made = spawnSync("bash", ["-c", `cd ${dir} && openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" 2>/dev/null`]);
+  if (made.status !== 0) throw new Error("could not make a certificate for the HTTPS front");
+  const server = createHttpsServer({ key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) }, (incoming, outgoing) => {
+    const forward = httpRequest({ host: "127.0.0.1", port: appPort, method: incoming.method, path: incoming.url, headers: { ...incoming.headers, "x-forwarded-proto": "https", "x-forwarded-host": incoming.headers.host ?? `localhost:${port}` } }, (answer) => {
+      outgoing.writeHead(answer.statusCode ?? 502, answer.headers);
+      answer.pipe(outgoing);
+    });
+    forward.on("error", () => {
+      outgoing.writeHead(502);
+      outgoing.end("the product did not answer");
+    });
+    incoming.pipe(forward);
+  });
+  return new Promise((done, fail) => {
+    server.once("error", fail);
+    server.listen(port, "127.0.0.1", () => done({ url: `https://localhost:${port}`, close: () => new Promise((closed) => server.close(() => closed())) }));
+  });
+}
+
 const CAPTION = (title, line) => {
   let el = document.getElementById("__verification");
   if (!el) {
@@ -199,7 +227,7 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
     return result;
   }
   const options = size === "phone" ? PHONE : DESKTOP;
-  const context = await instance.newContext({ ...options, recordVideo: { dir: videoDir, size: options.viewport } });
+  const context = await instance.newContext({ ...options, ignoreHTTPSErrors: true, recordVideo: { dir: videoDir, size: options.viewport } });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const step = async (title, line, pause = 1800) => {
@@ -228,7 +256,7 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
     await app.current.ready;
   };
   try {
-    await scenario.run({ page, baseUrl: appContext.baseUrl, env: { ...appContext.env }, step, check, redeploy });
+    await scenario.run({ page, baseUrl: appContext.browserUrl ?? appContext.baseUrl, env: { ...appContext.ciEnv }, step, check, redeploy });
     result.ok = result.checks.length > 0 && result.checks.every((entry) => entry.ok);
     if (result.checks.length === 0) result.error = "the scenario recorded no checks";
   } catch (error) {
@@ -259,11 +287,13 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
   mkdirSync(projectOut, { recursive: true });
   const baseUrl = `http://localhost:${ci.port}`;
   let database = null;
+  let front = null;
   const app = { current: null };
   try {
     database = ci.services.includes("postgres") ? startPostgres(work) : null;
     const env = { ...process.env, ...ci.env, ...(database?.env ?? {}), PORT: String(ci.port), NEXT_TELEMETRY_DISABLED: "1" };
-    const appContext = { cwd, env, baseUrl };
+    front = await startHttpsFront(work, { appPort: ci.port, port: ci.port + 1000 });
+    const appContext = { cwd, env, baseUrl, browserUrl: front.url, ciEnv: ci.env };
     if (ci.install) sh(ci.install, { ...appContext, label: "install" });
     if (ci.build) sh(ci.build, { ...appContext, label: "build" });
     const scenarios = [];
@@ -297,6 +327,7 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
     return { project: id, status: "failed", reason: String(error?.message ?? error).split("\n")[0].slice(0, 300), results: [] };
   } finally {
     await stopApp(app.current);
+    await front?.close();
     database?.stop();
     removeWork(work);
   }
