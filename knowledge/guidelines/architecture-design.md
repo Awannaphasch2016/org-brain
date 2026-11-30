@@ -19,10 +19,28 @@ An architecture design elaborates an approved SRS. It does not replace the froze
 
 Cite the SRS baseline hash in the form `SRS baseline: <64 hex characters>`.
 
+## Structure 2: technology decisions
+
+An architecture in structure 2 says `Architecture structure: 2` in its Introduction. Its Decisions and deferrals section has a `### Technology decisions` table with the columns `Decision | Choice | Decided by` and one row for each of:
+
+- Runtime: the language runtime and its version, for example `Node.js 24`
+- Framework: the application framework, or `none`
+- Storage: where the product keeps its data in UAT and in production
+- Production sign-in: how real users sign in, or `none` when the product has no sign-in
+- UAT hosting, UAT sign-in, Release hosting
+- Install command: the command that installs the project's packages, or `none`
+- Test command: the command that runs the project's tests. The build can run `node --test`, optionally with one path
+
+Each row is decided by a person: `Decided by` gives their Slack user id and the date. A default is a proposal until the person confirms it. No row may be deferred, left to the build, or marked to be decided.
+
+The build environment has no network. A build cannot install packages, so `Install command` is `none` and the stack uses only what ships with the runtime, unless the owner has allowed package installs for the build. Tell the person this when you ask about the framework and the storage, and offer choices that fit.
+
+The project's `ci.json` is written from these rows, so the build and the project check run what the architecture decided.
+
 ## Rules
 
 - Precedence stays: frozen TOR, then approved human decisions, then these guidelines, then model suggestions.
 - Do not reintroduce an exclusion from the TOR or SRS. In particular, do not add external customer access as a component obligation.
-- Do not prescribe a vendor, framework, or host unless the approved SRS or an approved decision requires it.
+- Do not prescribe a vendor, framework, or host unless the approved SRS or an approved decision requires it. In structure 2 the Technology decisions table records those approved decisions.
 - A fixture under `fixtures/test/` is test input. It is not a project baseline and cannot be approved onto a project.
 - The agent opens a pull request for a real project and never merges it. The owner approves it on the Slack gate card, and the gate merges that exact commit. The baseline commit is recorded only after that merge.

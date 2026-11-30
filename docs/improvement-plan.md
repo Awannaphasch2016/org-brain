@@ -31,6 +31,7 @@ Findings: F-004, F-022.
 
 - The architecture decides runtime and version, framework, storage, sign-in, and the hosting for UAT and for release. The gate refuses while any of them is deferred.
 - The build writes the project's ci.json from those decisions.
+- Built as the second Intelligent Unit: `docs/agent-architecture/architecture.md`. The gate also refuses a stack the build cannot install or test, which is where the second run failed.
 
 ### T3 Environments with walkthrough links
 
