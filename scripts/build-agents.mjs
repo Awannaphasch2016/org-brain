@@ -3,7 +3,7 @@
 // 2026-11-30 a workflow tool that reached node:crypto passed `pnpm check` and
 // then failed every production build until it was fixed.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -16,6 +16,9 @@ for (const agent of agents) {
   const started = Date.now();
   const run = spawnSync(process.execPath, [eve, "build", "--skip-sandbox-prewarm"], { cwd: join(root, "agents", agent), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  // The build output is only needed to prove the agent builds. Left in place
+  // it is picked up by the tests that walk the repository.
+  for (const leftover of [".output", ".vercel"]) rmSync(join(root, "agents", agent, leftover), { recursive: true, force: true });
   if (run.status === 0) {
     console.log(`ok   ${agent} (${seconds}s)`);
     continue;

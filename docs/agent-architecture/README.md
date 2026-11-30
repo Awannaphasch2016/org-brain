@@ -55,7 +55,7 @@ Adding a step means writing its `unit.ts`, its rubric, its two subagents, and it
 
 ## Evidence
 
-The design was tried with a temporary unit (`agents/unit-spike/`) on 2026-11-30:
+The design was tried with a temporary unit (`agents/unit-spike/`, since removed) on 2026-11-30:
 
 - Run 1: the subagents ran, scores came back structured, and the writer's question reached Slack. The unit escalated after three rounds because the verifier saw only the text. This led to the ground-truth and decision-record rules above.
 - Run 2 was started seven seconds into a production deployment and stalled when production switched (F-029).

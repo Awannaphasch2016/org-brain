@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderThreadProjectBinding } from "../lib/orchestrator.mjs";
-import { recentThreads, runPhaseWatch, watchThread } from "../lib/phase-watch.mjs";
+import { recentThreads, runPhaseWatch, STALL_MS, watchThread } from "../lib/phase-watch.mjs";
 import { unfinishedNotice } from "../lib/thread-work.mjs";
 
 const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
@@ -108,4 +108,46 @@ test("a failed Slack read is reported instead of looking like no threads", async
   });
   assert.deepEqual(results, []);
   assert.match(logged.join("\n"), /conversations\.history failed for C1: missing_scope/);
+});
+
+test("a run that stops moving is reported once, and a run that moves shows when", async () => {
+  // F-029: a production deployment during a run stops it. Nothing was posted
+  // and the thread waited without end.
+  const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
+  const start = 1_796_050_000_000;
+  const posted = (start / 1000).toFixed(6);
+  const thread = (text, edited) => [{ ts: "1.0", text: "start" }, { ts: "1.1", bot_id: "B", text: binding }, { ts: posted, bot_id: "B", text, ...(edited ? { edited: { ts: edited } } : {}) }];
+  const waiting = unfinishedNotice({ agent: "implementation", sessionId: "sess-build", nextIndex: 100 }).text;
+  const run = async ({ text, edited, now, turn }) => {
+    const updates = [];
+    const slack = async (method, body) => {
+      if (method === "conversations.replies") return { ok: true, messages: thread(text, edited) };
+      if (method === "chat.update") updates.push(body.text);
+      return { ok: true };
+    };
+    const result = await watchThread({ slack, channelId: "C1", threadTs: "1.0", now, readReply: async () => turn });
+    return { result, updates };
+  };
+  const still = { reply: "", cards: [], ended: false, nextIndex: 100 };
+
+  // Nine minutes without movement: keep waiting quietly.
+  const early = await run({ text: waiting, now: start + STALL_MS - 60_000, turn: still });
+  assert.equal(early.result.status, "waiting");
+  assert.equal(early.updates.length, 0);
+
+  // Ten minutes: say so, and keep the resume point.
+  const late = await run({ text: waiting, now: start + STALL_MS, turn: still });
+  assert.equal(late.result.status, "stalled");
+  assert.match(late.updates[0], /^The agent has made no progress for some time and may have stopped/);
+  assert.match(late.updates[0], /\(resume implementation sess-build 100\)$/);
+
+  // Already reported: do not rewrite the notice every two minutes.
+  const again = await run({ text: late.updates[0], edited: ((start + STALL_MS) / 1000).toFixed(6), now: start + 3 * STALL_MS, turn: still });
+  assert.equal(again.result.status, "stalled");
+  assert.equal(again.updates.length, 0);
+
+  // A run that moves on shows its last activity, and a stalled notice recovers.
+  const moved = await run({ text: late.updates[0], now: start + 2 * STALL_MS, turn: { ...still, nextIndex: 180 } });
+  assert.equal(moved.result.status, "advanced");
+  assert.match(moved.updates[0], /^The agent is still working\..* Last activity: \d\d:\d\d UTC\. \(resume implementation sess-build 180\)$/);
 });

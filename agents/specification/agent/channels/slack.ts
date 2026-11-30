@@ -8,7 +8,6 @@ import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../
 import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
 import { slackBotToken, slackCredentials } from "../lib/slack-token.js";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
-import { startUnitSpike, unitSpikeTopic } from "../../../../lib/unit-spike.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -125,26 +124,6 @@ export default slackChannel({
       });
       return null;
     };
-    // SPIKE (temporary, see lib/unit-spike.mjs): "@ISO Workflows run unit spike".
-    if (isTopLevel && ctx.isBotMentioned() && unitSpikeTopic(message.text)) {
-      return inBackground(async () => {
-        const spike = await startUnitSpike({ text: message.text, actor, threadTs, startAgent: startPhaseAgent, readReply: readPhaseReply });
-        if (!spike) return;
-        await deliverPhaseOutput({
-          binding: spike.binding,
-          reply: spike.reply,
-          question: spike.question,
-          cards: spike.cards,
-          ended: spike.ended,
-          nextIndex: spike.nextIndex,
-          actor,
-          agent: spike.invoked.agent,
-          sessionId: spike.invoked.sessionId,
-          threadTs,
-          post: postInThread,
-        });
-      });
-    }
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
       // A TOR attached as a .md or .txt file is downloaded here, because the
       // hopped TOR session cannot read Slack files.

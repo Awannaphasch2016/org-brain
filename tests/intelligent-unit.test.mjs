@@ -96,30 +96,6 @@ test("the writer and the verifier must be separate, and a failed agent turn fail
   assert.match(result.reason, /writer failed: boom/);
 });
 
-test("the temporary spike trigger starts the unit-spike agent through the phase hop", async () => {
-  const { startUnitSpike, unitSpikeTopic } = await import("../lib/unit-spike.mjs");
-  const { phaseAgentSessionUrl } = await import("../lib/phase-hop.mjs");
-  assert.equal(unitSpikeTopic("<@U0CG2QNQRLM> run unit spike: what a gate is"), "what a gate is");
-  assert.equal(unitSpikeTopic("<@U0CG2QNQRLM> Run Unit Spike"), "what an open-items register is");
-  assert.equal(unitSpikeTopic("New project: Demo"), null);
-  assert.match(phaseAgentSessionUrl("unit-spike", { VERCEL_URL: "x.example" }), /\/eve\/unit-spike\/v1\/session$/);
-  const calls = [];
-  const spike = await startUnitSpike({
-    text: "run unit spike",
-    actor: { userId: "U0CFRUV378D" },
-    threadTs: "1.2",
-    startAgent: async (input) => {
-      calls.push(input);
-      return { agent: input.agent, sessionId: "wrun_1" };
-    },
-    readReply: async () => ({ reply: "", question: { interactionId: "q1", prompt: "Which audience?" }, cards: [], ended: false, nextIndex: 4 }),
-  });
-  assert.equal(calls[0].agent, "unit-spike");
-  assert.match(calls[0].message, /Call run_unit once/);
-  assert.equal(spike.question.interactionId, "q1");
-  assert.match(spike.binding, /"agent": "unit-spike"/);
-});
-
 test("a question for a person keeps the unit going even when every criterion is met", async () => {
   // Live 2026-11-30: round 2 met every criterion and the unit stopped. The
   // verifier's one question for the person was never asked.

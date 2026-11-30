@@ -578,8 +578,12 @@ test("a merged pull request with no recorded approval for this card is not resum
     pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE, state: "closed", merged: true }) },
     commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
   });
-  const result = await handleGateClick(click(harness, { stage: "setup" }));
-  assert.equal(result.status, "reask");
+  // F-009: merged with GitHub's merge button (#110 and #139 in the first run).
+  // The card says what happened and what to do, instead of looking dead.
+  const posts = [];
+  const result = await handleGateClick(click(harness, { stage: "setup", post: (payload) => posts.push(payload) }));
+  assert.equal(result.status, "merged-outside-gate");
+  assert.match(JSON.stringify(posts[0].blocks), /merged on GitHub, outside the gate\. No approval is recorded.*reissue it/);
   assert.equal(harness.state.merges.length, 0);
 });
 
