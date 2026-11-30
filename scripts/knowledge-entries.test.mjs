@@ -147,3 +147,13 @@ test("every agent sandbox gets the packaged index, and nothing from projects/, f
   }
   assert.ok(agents > 0);
 });
+
+test("the standards report lists only standards that no code enforces", async () => {
+  const { unenforcedStandards } = await import("./knowledge-report.mjs");
+  const index = buildIndex([
+    { id: "STD-GOV-001", class: "standard", enforcedBy: ["lib/gate.mjs"] },
+    { id: "STD-SEC-001", class: "standard", enforcedBy: "prompt" },
+    { id: "L-001", class: "lesson" },
+  ]);
+  assert.deepEqual(unenforcedStandards(index).map((entry) => entry.id), ["STD-SEC-001"]);
+});
