@@ -1,4 +1,5 @@
 export function assertTestCommand(command: string): string;
+export function assertInstallCommand(command: string): string;
 export function runLocalTests(cwd: string, command?: string): {
   ok: boolean;
   exitCode: number;

@@ -28,14 +28,14 @@ An architecture in structure 2 says `Architecture structure: 2` in its Introduct
 - Storage: where the product keeps its data in UAT and in production. The default is Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production; with Neon, migrations and other session-level work such as advisory locks use the direct connection string, not the pooled one
 - Production sign-in: how real users sign in, or `none` when the product has no sign-in
 - UAT hosting, UAT sign-in, Release hosting
-- Install command: the command that installs the project's packages, or `none`
+- Install command: `pnpm install --frozen-lockfile` or `npm ci`, or `none` when the product has no packages
 - Build command: the command that builds the product for a deployment, or `none`
 - Start command: the command that starts the product so a browser can open it, or `none` when it is not a web application
-- Test command: the command that runs the project's unit tests. The build sandbox runs `node --test`, optionally with one path
+- Test command: the command that runs the project's unit tests: `node --test` (optionally with one path), `pnpm test`, or `npm test`
 
 Each row is decided by a person: `Decided by` gives their Slack user id and the date. A default is a proposal until the person confirms it. No row may be deferred, left to the build, or marked to be decided.
 
-Packages are allowed. The build sandbox has no network, so the unit tests it runs must need no packages: keep the product's logic in plain modules that `node --test` can load, and put the framework and the database driver in a thin layer around them. The project check on GitHub installs the packages, runs the build command against a Postgres when the storage is Postgres, starts the product with the start command, and walks the SRS scenarios through it in real browsers. Say this when you ask about the framework and the storage.
+Packages are allowed. The build sandbox reaches the npm registry and nothing else: it installs the project's packages from the lockfile and runs the unit tests with them. It cannot reach a database or any other service, so unit tests that need one use a stand-in. The project check on GitHub installs the packages, runs the build command against a Postgres when the storage is Postgres, starts the product with the start command, and walks the SRS scenarios through it in real browsers. Say this when you ask about the framework and the storage.
 
 The project's `ci.json` is written from these rows, so the build and the project check run what the architecture decided.
 
