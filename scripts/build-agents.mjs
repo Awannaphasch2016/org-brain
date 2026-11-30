@@ -18,7 +18,7 @@ for (const agent of agents) {
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   // The build output is only needed to prove the agent builds. Left in place
   // it is picked up by the tests that walk the repository.
-  for (const leftover of [".output", ".vercel"]) rmSync(join(root, "agents", agent, leftover), { recursive: true, force: true });
+  for (const leftover of [".output", ".vercel", ".eve"]) rmSync(join(root, "agents", agent, leftover), { recursive: true, force: true });
   if (run.status === 0) {
     console.log(`ok   ${agent} (${seconds}s)`);
     continue;
