@@ -1,12 +1,36 @@
 // Request handlers behind the Next.js server actions and pages (I-03 to I-06).
 // Every handler that reads or writes tasks starts with the access guard.
 // Results are plain objects: { redirect } | { notFound: true } | page data | form state.
-import { guarded, HOME_PATH } from './guard.js';
+import { guarded, HOME_PATH, SIGN_IN_PATH } from './guard.js';
 
 /** Reads one form field from FormData or a plain object. */
 export function field(form, name) {
   const value = typeof form?.get === 'function' ? form.get(name) : form?.[name];
   return typeof value === 'string' ? value : '';
+}
+
+/** Sign-in page, sign-in submission and sign-out (I-01, I-02). */
+export function createAuthHandlers({ auth }) {
+  return {
+    /** GET /sign-in: a signed-in user goes straight to the task list. */
+    async signInPage(cookies) {
+      return (await auth.currentSession(cookies)) ? { redirect: HOME_PATH } : {};
+    },
+
+    /** Sign-in submission (POST). Shows only the generic message on any failure. */
+    async signIn(cookies, form) {
+      const email = field(form, 'email');
+      const r = await auth.signIn(cookies, { email, password: field(form, 'password') });
+      if (r.ok) return { redirect: HOME_PATH };
+      return { error: r.error, values: { email } };
+    },
+
+    /** Sign-out (POST): ends the session and shows the sign-in page. */
+    async signOut(cookies) {
+      await auth.signOut(cookies);
+      return { redirect: SIGN_IN_PATH };
+    },
+  };
 }
 
 export function createTaskHandlers({ auth, tasks }) {

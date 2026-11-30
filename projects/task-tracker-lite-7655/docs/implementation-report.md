@@ -107,3 +107,15 @@ The build sandbox has no network and the project check has no install step, so `
   - Automated tests send direct create-task and change-status requests with no cookie, a forged cookie and an expired cookie (8h01m idle): each returns the sign-in redirect, the task count and status are unchanged and no task statement is sent (AC-002, AC-029, AC-030, proof P-003). After 8 hours of inactivity the next request goes to the sign-in page (AC-006).
   - `src/lib/server/runtime.js` builds one app per process on a `pg` pool (thin wiring, not loaded by tests).
 - Test result: `node --test` — 67 tests, 67 pass, 0 fail.
+
+### ISS-008 — Web UI: sign-in page and sign-out action
+
+- GitHub issue: #178
+- Requirements: FR-003, FR-004, FR-005, FR-007, FR-020, FR-024, NFR-001, NFR-002
+- Paths changed: `src/lib/handlers.js` (auth handlers), `src/lib/app.js`, `src/app/actions.js` (`signInAction`, `signOutAction`), `src/app/sign-in/page.js`, `src/app/sign-in/sign-in-form.js`, `src/app/(app)/layout.js`, `tests/helpers/source.js`, `tests/iss-008-sign-in-ui.test.js`
+- Delivered:
+  - `/sign-in` has an email field, a password field and a "Sign in" button. The form uses `noValidate`, so a blank entry still reaches the server. A correct sign-in redirects to the task list (AC-003). A failed or blank sign-in re-renders with only "Email or password is incorrect"; the email is kept and the password never echoed (AC-004, AC-034). A signed-in user opening `/sign-in` goes to `/`.
+  - The `(app)` route-group layout wraps every signed-in page with a "Sign out" button; it deletes the session, clears the cookie and redirects to `/sign-in`, after which the list address shows the sign-in page (AC-005).
+  - No route or text offers registration, password change or reset, email change, or account removal (AC-007, AC-035).
+  - Plain HTML forms with no browser-specific code; device-width viewport and single-column CSS with no fixed widths (AC-023, AC-024). The tests check this source statically. Checks in real Chrome, Edge, Firefox and Safari and at phone width are part of open item OI-006.
+- Test result: `node --test` — 74 tests, 74 pass, 0 fail.

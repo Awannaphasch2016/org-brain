@@ -15,6 +15,17 @@ async function run(handlerName, ...args) {
   return result;
 }
 
+/** Sign-in form (useActionState). Public: the only action reachable without a session. */
+export async function signInAction(_previousState, formData) {
+  const result = await run('signIn', formData);
+  return result;
+}
+
+/** "Sign out" button on every signed-in page. */
+export async function signOutAction() {
+  await run('signOut');
+}
+
 /** Create-task form (useActionState). */
 export async function createTaskAction(_previousState, formData) {
   const result = await run('createTask', formData);
