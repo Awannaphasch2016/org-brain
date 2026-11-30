@@ -12,18 +12,28 @@ export default defineSchedule({
   cron: "*/2 * * * *",
   async run({ waitUntil }) {
     const slack = slackWebApi();
+    // Every run logs one line, and a failure is logged instead of lost: live
+    // 2026-11-30 the job ran every 2 minutes, finished in about 130 ms, and
+    // delivered nothing, with no log line to say why.
     waitUntil(
       (async () => {
-        const auth = await slack("auth.test", {});
-        const results = await runPhaseWatch({
-          slack,
-          channelIds: specificationConfig.allowedChannelIds,
-          teamId: auth?.team_id ?? null,
-          allowedUserIds: specificationConfig.allowedUserIds,
-          readRegister: registerReader(createGateGithubClient),
-        });
-        const moved = results.filter((result) => result.status !== "idle");
-        if (moved.length) console.log(`[phase-watch] ${moved.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
+        try {
+          const auth = await slack("auth.test", {});
+          if (!auth?.ok) {
+            console.error(`[phase-watch] Slack auth.test failed: ${String(auth?.error ?? "no response")}`);
+            return;
+          }
+          const results = await runPhaseWatch({
+            slack,
+            channelIds: specificationConfig.allowedChannelIds,
+            teamId: auth.team_id ?? null,
+            allowedUserIds: specificationConfig.allowedUserIds,
+            readRegister: registerReader(createGateGithubClient),
+          });
+          console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
+        } catch (error) {
+          console.error(`[phase-watch] failed: ${error instanceof Error ? error.message : String(error)}`);
+        }
       })(),
     );
   },
