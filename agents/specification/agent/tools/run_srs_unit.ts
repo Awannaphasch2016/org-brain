@@ -67,7 +67,7 @@ async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work:
     return { ok: false, errors: [`the writer must return the commit that submit_srs_draft gave it; it returned: ${work.slice(0, 200)}`] };
   }
   const draft = await readSrsDraft(await githubClientFromContext(ctx), { projectId, ref: work.trim() });
-  return { ok: draft.ok, errors: draft.errors, material: draft.material };
+  return { ok: draft.ok, errors: draft.errors, material: draft.material, blocking: draft.blocking ?? [] };
 }
 
 async function openPullRequest(
