@@ -57,3 +57,15 @@ The build sandbox has no network and the project check has no install step, so `
   - Credentials are trimmed, and emails compared without regard to letter case, in the same way as sign-in (ISS-004).
 - Proof P-001 (deploy logs and table snapshots from a trial preview deployment) needs a real Vercel deploy and is tracked as open item OI-005; the automated tests above cover the same sequence against the in-memory database.
 - Test result: `node --test` — 29 tests, 29 pass, 0 fail.
+
+### ISS-006 — Task service: create, list and detail
+
+- GitHub issue: #176
+- Requirements: FR-008, FR-009, FR-010, FR-011, FR-013, FR-019
+- Paths changed: `src/lib/tasks/status.js`, `src/lib/tasks/task-service.js`, `tests/iss-006-task-create-list-detail.test.js`
+- Delivered:
+  - `create` trims the title and accepts 1–200 characters; accepts an empty description or one of at most 2000 characters (counted in Unicode characters like Postgres `char_length`, with CRLF line breaks counted once). A failing field returns its message and the typed values, and nothing is stored (AC-009, AC-010, AC-011). A valid task is one `INSERT`, taking status `todo` and `created_at = now()` from the column defaults (AC-008).
+  - `list` returns every task ordered `created_at DESC, id DESC` (AC-012). `detail` returns title, description, status and creation date by id, or `null` (not found) for an unknown or malformed id (AC-014).
+  - A database failure on create returns "Could not save. Please try again." with the typed values and stores nothing (AC-021, proof P-005).
+  - The service exposes only `create`, `list` and `detail`: no title or description update and no delete. `status.js` holds the three statuses and their labels "To do", "In progress", "Done".
+- Test result: `node --test` — 37 tests, 37 pass, 0 fail.
