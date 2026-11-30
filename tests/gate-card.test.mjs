@@ -113,3 +113,17 @@ test("without a place to keep it, or when keeping it fails, the reply is posted 
   await deliverPhaseOutput({ reply: "A question first.", post: async (payload) => noCard.push(payload), recordNotes: async () => assert.fail("no card, no notes") });
   assert.equal(noCard[0].text, "A question first.");
 });
+
+test("a build review keeps its full text on the pull request and posts its opening", async () => {
+  const { startBuildReview } = await import("../lib/review.mjs");
+  const build = renderGateCard({ projectId: "demo", stage: "implementation", repo: "o/r", pr: 180, headSha: "8135f3824190950c9c9ea2029fea3f2466e77516" });
+  const posts = [];
+  const notes = [];
+  const review = "**All nine issues look right.** Tests pass; the Next.js layer has not run yet.\n\nPer issue: …";
+  await startBuildReview({ cards: [build], post: async (payload) => posts.push(payload.text), startAgent: async () => ({ agent: "reviewer", sessionId: "s" }), readReply: async () => ({ reply: review }), recordNotes: async (entry) => notes.push(entry), log: () => undefined });
+  assert.deepEqual(notes, [{ pr: 180, text: review }]);
+  assert.equal(posts.at(-1), "Review of build #180: All nine issues look right. Tests pass; the Next.js layer has not run yet. The full review is on the pull request.");
+  const without = [];
+  await startBuildReview({ cards: [build], post: async (payload) => without.push(payload.text), startAgent: async () => ({ agent: "reviewer", sessionId: "s" }), readReply: async () => ({ reply: review }), log: () => undefined });
+  assert.equal(without.at(-1), `Review of build #180:\n${review}`);
+});
