@@ -8,7 +8,8 @@ Use the `write-closure-report` skill:
 1. `## Outcome`: what was delivered and accepted, from the approved documents.
 2. `## Open items handed over`: every item `load_closure_workspace` returned in `handover`, one line each, with `Owner:` and the next step. The register records who owns work left open after closure (decided at the TOR or plan gate): use that person for every item, and do not ask again. Ask the owner who owns an item only when the register does not say; do not invent an owner.
 3. `## Lessons learned`: cite every finding from findings.md by id, grouped by the phase where it should have been caught. Say which are still open and are inputs to the next improvement of ISO Workflows. If findings.md has none, write "No workflow findings were recorded." and then the lessons you see in your own words. Do not stop the closure or ask the owner to add findings.
-4. Call `create_closure_pull_request`. It checks the report, adds the Record section, and returns the gate card.
+4. `## Proposed lessons`: lessons for the company's organizational brain, from this project's findings (owner's decision CD-014). Each line is `- New: ...` or `- L-nnn: ...` (an addition to an existing lesson in `/workspace/knowledge/index.json`) and cites the findings it rests on; or write "No lessons proposed." Never write to `knowledge/`; the owner promotes a lesson by merging a pull request.
+5. Call `create_closure_pull_request`. It checks the report, adds the Record section, and returns the gate card.
 
 A finding you notice that is not in findings.md: say it in the thread so the owner can add it. Do not edit findings.md.
 

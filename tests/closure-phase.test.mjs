@@ -52,6 +52,11 @@ Source and docs delivered; 1 of 2 UAT items met.
 ## Lessons learned
 
 Architecture: F-001 (open, input to the improvement batch). Platform: F-002.
+
+## Proposed lessons
+
+- New: decide hosting before the architecture gate (F-001).
+- L-101: a second case of a merge stranding a run (F-002).
 `;
 
 test("closure is the ninth and last phase, after delivery", () => {
@@ -77,7 +82,8 @@ test("the report hands over every open item with an owner and cites every findin
   // findings file. Without findings, the report says so and the closure goes on.
   const noFindings = { ...base, files: { ...files, "projects/demo/findings.md": "" } };
   assert.ok(validateClosure({ ...noFindings, report: REPORT }).errors.some((error) => /findings\.md has no findings: say "No workflow findings were recorded\."/.test(error)));
-  assert.deepEqual(validateClosure({ ...noFindings, report: REPORT.replace("## Lessons learned", "## Lessons learned\n\nNo workflow findings were recorded.") }).errors, []);
+  const noLessons = REPORT.replace("## Lessons learned", "## Lessons learned\n\nNo workflow findings were recorded.").replace(/(## Proposed lessons\n\n)[\s\S]*$/, "$1No lessons proposed.\n");
+  assert.deepEqual(validateClosure({ ...noFindings, report: noLessons }).errors, []);
 });
 
 test("every earlier phase, delivery included, must be approved and unchanged", () => {
@@ -165,4 +171,15 @@ test("a requested revision reaches the agent of every later phase", async () => 
   for (const [stage, tool] of Object.entries(tools)) {
     assert.match(revisionInstruction({ stage, pr: 9, projectId: "demo", reason: "fix it" }), new RegExp(`then call ${tool} with supersededPullNumber 9\\.$`), stage);
   }
+});
+
+test("the report proposes lessons from this project's findings, or says it proposes none (CD-014)", () => {
+  const { project, files } = fixture();
+  const base = { projectId: "demo", project, files };
+  assert.ok(validateClosure({ ...base, report: REPORT.replace(/\n## Proposed lessons[\s\S]*$/, "\n") }).errors.includes('the closure report has no "## Proposed lessons" section'));
+  const none = REPORT.replace(/(## Proposed lessons\n\n)[\s\S]*$/, "$1No lessons proposed.\n");
+  assert.deepEqual(validateClosure({ ...base, report: none }).errors, []);
+  assert.ok(validateClosure({ ...base, report: REPORT.replace("(F-001).", "(F-404).") }).errors.includes("a proposed lesson cites F-404, which is not in this project's findings.md"));
+  assert.ok(validateClosure({ ...base, report: REPORT.replace(" (F-002).", ".") }).errors.some((error) => error.startsWith("a proposed lesson cites no finding")));
+  assert.ok(validateClosure({ ...base, report: REPORT.replace("- New:", "- Lesson:") }).errors.some((error) => error.startsWith("Proposed lessons line is not")));
 });
