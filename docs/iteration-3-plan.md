@@ -1,6 +1,6 @@
 # ISO Workflows: next iteration proposal (draft for discussion)
 
-Status: draft for the owner's review, 2026-11-30. Nothing here is built yet. Decisions marked **Q-n** are needed before the overnight run.
+Status: direction agreed, 2026-11-30. The owner answered Q-1 to Q-9 (section 4, Wave 0). The overnight runbook is section 6. Nothing here is built yet.
 
 ## 1. Summary
 
@@ -267,19 +267,32 @@ A database, a rewrite of the gate chain or of the hop, and Eve-native Slack sess
 
 ## 4. Prioritised plan
 
-### Wave 0: owner decisions (before the overnight run)
+### Wave 0: owner decisions (answered 2026-11-30)
 
-| # | Decision | Recommendation |
+| # | Decision | Owner's answer |
 | --- | --- | --- |
-| Q-1 | Open the sandbox network for build, test, UAT and design agents: npm registry, the project's preview host | Yes, by exact host, per agent |
-| Q-2 | A browser (Playwright/Chromium) in the sandbox snapshot | Yes |
-| Q-3 | Where project repos live: a GitHub org with the App installed (automatic), or repos you create by hand (manual) | Create an org |
-| Q-4 | Vercel: you create one Vercel project per product repo (Git integration) when the card asks, for now | Yes; automate later |
-| Q-5 | Release Approve merges to `main` and so deploys production (replaces D-4's separate trigger role) | Yes for now |
-| Q-6 | Preview data for the next run: Neon branch per preview, or a simple store | Neon branch per preview |
-| Q-7 | The design choice card is a new kind of decision (choose A/B/C), recorded like a gate decision | Approve the addition |
-| Q-8 | Numbered stage folders | Yes |
-| Q-9 | Free agent replies before cards are removed; the card carries the summary | Yes |
+| Q-1 | Open the sandbox network for build, test, UAT and design agents: npm registry, the project's preview host | **Yes**, by exact host, per agent |
+| Q-2 | A browser (Playwright/Chromium) in the sandbox snapshot | **Yes** |
+| Q-3 | Where project repos live | **A GitHub organisation**, created by the owner; ISO Workflows' own GitHub App is installed there with Administration: write |
+| Q-4 | How Vercel projects are created | **Automatically**: the platform creates the Vercel project for each new product repo through the Vercel API (Git integration), with an owner-provided token |
+| Q-5 | Release Approve merges to `main` and so deploys production (replaces D-4's separate trigger role) | **Yes** |
+| Q-6 | Preview data | **Neon branch per preview** |
+| Q-7 | The design choice card is a new kind of decision, recorded like a gate decision | **Yes** |
+| Q-8 | Numbered stage folders | **Yes** |
+| Q-9 | Free agent replies before cards are removed; the card carries the summary | **Yes** |
+
+Q-4 changes PR-8: it now also creates the Vercel project, links it to the repo, and attaches the Neon integration (Q-6). Whether the Vercel API can attach a Marketplace integration (Neon) to a new project without the dashboard is unverified. If it cannot, the fallback is that the platform creates the Neon branch per preview through the Neon API and sets `DATABASE_URL` on that preview. A spike decides this before PR-8 is built.
+
+What the owner sets up (not code):
+
+| Item | Needed by |
+| --- | --- |
+| The GitHub organisation | PR-6b |
+| ISO Workflows' GitHub App installed on the organisation with Administration: write | PR-6b |
+| Vercel's GitHub integration installed on the organisation | PR-8 |
+| A Vercel token scoped to the team, as a production environment variable | PR-8 |
+| A Neon account linked to Vercel, or a Neon API key | PR-8 |
+| A template repository, or permission for the platform to create one | PR-6b |
 
 ### Wave 1: quick wins (no decisions needed; can run overnight)
 
@@ -339,3 +352,54 @@ PR-1, PR-2, PR-3 and PR-4 fully. PR-6a fully (no decision needed; behaviour is u
 - **Cost.** The design step and evidence add model and sandbox time. Measure per run before widening.
 - **Slack limits.** Max 50 blocks per message; uploads go through `files.getUploadURLExternal`/`completeUploadExternal`; edits do not notify, so a final state that needs attention is posted as a new message (the card) rather than an edit.
 - **Network opening.** Keep the network allowance per agent and per host. The Reviewer and the verifiers stay offline.
+
+## 6. Overnight runbook
+
+### Scope
+
+| Tonight | PR | Mode |
+| --- | --- | --- |
+| Yes | PR-1 Thread hygiene | Ready for review |
+| Yes | PR-2 Live status message | Ready for review |
+| Yes | PR-3 Gate card v2 | Ready for review |
+| Yes | PR-4 Request revision for all gates | Ready for review |
+| Yes | PR-5 Capability packs and sandbox network | Ready for review |
+| Yes | PR-7 PDF documents | Ready for review |
+| Yes | PR-6a Per-project GitHub client | Ready for review |
+| Stretch | PR-6b Project repo creation and layout | Draft: organisation name from `FACTORY_PROJECT_ORG`; tested with stubs only |
+| Stretch | PR-8 Vercel previews and automatic Vercel project | Draft: tested with stubbed GitHub and Vercel APIs; the Neon spike result is written in the PR |
+| No | PR-9 to PR-12 | Next session, after the live run of PR-1 to PR-8 |
+
+### Rules for the run
+
+1. **Branches and PRs.** One branch and one pull request per PR row: `claude/iter3-<nn>-<slug>`. Independent PRs branch from `main`. A dependent PR branches from its parent's branch, with the parent as its base, and its description names the merge order.
+2. **Never** merge, deploy, post in Slack, pull Vercel environment variables, or read or print secrets (CLAUDE.md).
+3. **Tests first.** Each acceptance criterion in section 4 becomes a test before the code.
+4. **Before every push**, run `pnpm check` on Node 24 (`npx node@24`), including `build:agents` (F-032).
+5. **Eve APIs.** Read `node_modules/eve/docs` before using any Eve API not already used in the repo.
+6. **Stop rule.** If a PR cannot get `pnpm check` green after three focused attempts, push it as a draft with the failure in its description, and move on to the next independent PR.
+7. **New decisions.** A question that needs a new owner decision goes in the PR description under "Questions". Take the conservative choice, or skip that part. Do not guess.
+8. **Findings.** Record platform findings found during the work in the PR description. Do not add them to project `findings.md` files.
+
+### Morning report
+
+One file, `docs/iteration-3-report.md`, on the plan branch. It lists:
+
+- each PR with its link, its status (ready or draft), and its tests
+- what is verified only by tests and needs the live run
+- open questions
+- the merge order: PR-1, then PR-2, PR-3, PR-4, PR-5, PR-7, PR-6a, then PR-6b and PR-8 after the owner's setup
+
+Merge everything before the next project run starts, and nothing during a run (F-029).
+
+### Live check in the next Task Tracker run
+
+| Check | Expected |
+| --- | --- |
+| Messages the user sees | No JSON, no `wrun_` or ref text, no duplicates |
+| Status messages | One per run, edited in place, ends in done, waiting, failed, or no progress |
+| Gate cards | Decision first, with an **Open PDF** link; no free reply before the card |
+| PDFs | DRAFT PDF at each gate, Approved PDF after each merge; diagrams render |
+| Request revision | Reaches the agent at every gate |
+| Build and test agents | Install packages and run a browser |
+| New project (if PR-6b and PR-8 are merged and set up) | Gets its own repository in the organisation, a Vercel project, and a preview link on the build and UAT cards |
