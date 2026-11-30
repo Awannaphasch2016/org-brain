@@ -113,7 +113,10 @@ export function createSlackGate(options: SlackGateOptions) {
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
         });
-        if (result.status === "approved" || result.status === "rejected" || result.status === "revise") {
+        // A repeated click (or Slack's retry) replays a decision already
+        // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
+        // pull request #191" was posted twice.
+        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, { text: `Gate recorded ${result.status} for pull request #${result.decision?.pr}.` });
         }
         if (result.status === "approved" && result.decision) {
@@ -209,7 +212,10 @@ export function createSlackGate(options: SlackGateOptions) {
           post: (payload: GatePost) => post(ctx, payload),
         });
         if (result.status === "ignored") return false;
-        if (result.status === "approved" || result.status === "rejected" || result.status === "revise") {
+        // A repeated click (or Slack's retry) replays a decision already
+        // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
+        // pull request #191" was posted twice.
+        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, { text: `Gate recorded ${result.status} for pull request #${result.decision?.pr}.` });
         }
         if (result.status === "revise" && result.decision) {

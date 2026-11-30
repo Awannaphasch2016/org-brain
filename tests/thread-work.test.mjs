@@ -208,3 +208,55 @@ test("a long turn is read again from where the stream closed, so nobody has to t
   assert.equal(phaseReadBudgetMs({ VERCEL_ENV: "production" }), 180_000);
   assert.equal(phaseReadBudgetMs({ VERCEL_ENV: "production", FACTORY_PHASE_READ_BUDGET_MS: "720000" }), 720_000);
 });
+
+test("a typed message while an answer is being read is passed on, not read a second time", async () => {
+  // Live 2026-11-30 16:46 UTC: the owner typed while the answer to a button
+  // was being read. Both readers read the same turn, and the reply and the
+  // test gate card were each posted twice.
+  const { handleSpecificationInbound, renderThreadProjectBinding } = await import("../lib/orchestrator.mjs");
+  const now = 1_796_057_090_000;
+  const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "tester", sessionId: "sess-test" });
+  const thread = [
+    { text: binding, bot_id: "B" },
+    { ts: String((now - 32_000) / 1000), bot_id: "B", text: "Working on it. This can take a few minutes. (ref a:wrun_1-ask-1)" },
+    { ts: String((now - 1000) / 1000), user: "U0CFRUV378D", text: "U run it so u know whether it passes" },
+  ];
+  const sent = [];
+  const outcome = await handleSpecificationInbound({
+    projectState: null,
+    text: "U run it so u know whether it passes",
+    threadMessages: thread,
+    now,
+    continueAgent: async (input) => {
+      sent.push(input.message);
+      return { agent: input.agent, sessionId: input.sessionId, tool: "load_test_workspace" };
+    },
+    readReply: async () => assert.fail("the reader already at work delivers the turn"),
+    readTail: async () => 10,
+  });
+  assert.deepEqual(sent, ["U run it so u know whether it passes"]);
+  assert.equal(outcome.deferredTo, "a:wrun_1-ask-1");
+  assert.match(outcome.reply, /^Passed to the agent/);
+  assert.deepEqual(outcome.cards, []);
+
+  // Once that reader has posted, or its notice is old, the message is read as usual.
+  const later = await handleSpecificationInbound({
+    projectState: null,
+    text: "and now?",
+    threadMessages: thread,
+    now: now + 5 * 60_000,
+    continueAgent: async (input) => ({ agent: input.agent, sessionId: input.sessionId, tool: "x" }),
+    readReply: async () => ({ reply: "Here.", cards: [], ended: true, nextIndex: 12 }),
+    readTail: async () => 10,
+  });
+  assert.equal(later.reply, "Here.");
+});
+
+test("a replayed gate decision is not announced a second time", async () => {
+  // Live 2026-11-30: "Gate recorded approved for pull request #191" was posted twice.
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  const posts = source.match(/await post\(ctx, \{ text: `Gate recorded \$\{result\.status\}/g) ?? [];
+  assert.equal(posts.length, 2);
+  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, \{ text: `Gate recorded/g) ?? []).length, 2);
+});
