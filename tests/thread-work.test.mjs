@@ -256,7 +256,7 @@ test("a replayed gate decision is not announced a second time", async () => {
   // Live 2026-11-30: "Gate recorded approved for pull request #191" was posted twice.
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  const posts = source.match(/await post\(ctx, \{ text: `Gate recorded \$\{result\.status\}/g) ?? [];
+  const posts = source.match(/await post\(ctx, decisionNotice\(result\.status/g) ?? [];
   assert.equal(posts.length, 2);
-  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, \{ text: `Gate recorded/g) ?? []).length, 2);
+  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, decisionNotice\(/g) ?? []).length, 2);
 });

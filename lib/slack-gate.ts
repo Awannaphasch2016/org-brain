@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader } from "./orchestrator.mjs";
@@ -117,7 +117,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, { text: `Gate recorded ${result.status} for pull request #${result.decision?.pr}.` });
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
@@ -216,7 +216,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, { text: `Gate recorded ${result.status} for pull request #${result.decision?.pr}.` });
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
         }
         if (result.status === "revise" && result.decision) {
           await deliverRevision(ctx, result.decision, {

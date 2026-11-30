@@ -1,10 +1,11 @@
-export type Phase = { readonly id: string; readonly agent: string; readonly block: string; readonly stage: string; readonly loader: string };
+export type Phase = { readonly id: string; readonly title: string; readonly agent: string; readonly block: string; readonly stage: string; readonly loader: string };
 export const PHASES: readonly Phase[];
 export const SETUP_STAGE: "setup";
 export const PHASE_BLOCKS: readonly string[];
 export const PHASE_AGENT_NAMES: readonly string[];
 export function phaseForStage(stage: string | null | undefined): Phase | null;
 export function phaseForAgent(agent: string | null | undefined): Phase | null;
+export function stepTitle(input?: { stage?: string | null; agent?: string | null }): string;
 export function blockForStage(stage: string | null | undefined): string | null;
 export function loaderForAgent(agent: string | null | undefined): string | null;
 export function nextAgentAfter(stage: string | null | undefined): string | null | undefined;

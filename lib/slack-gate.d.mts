@@ -2,6 +2,8 @@ export function revisionInstruction(decision: Record<string, unknown> | null | u
 
 export function gateFailureText(message: string): string;
 
+export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined): { text: string };
+
 export function actorFromUsersInfo(
   userId: string,
   info: { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } } | null,
