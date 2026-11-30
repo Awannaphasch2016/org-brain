@@ -8,6 +8,8 @@ import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
+import { previewFinder, vercelClient, vercelConfig, vercelOnApproval } from "../../../../lib/vercel-previews.mjs";
+import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
@@ -32,12 +34,23 @@ function allowChannel(channelId: string | undefined) {
 const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
   documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(), channelId, threadTs });
 
+// PR-8: Vercel previews and production, only when the platform has a Vercel
+// token (FACTORY_VERCEL_TOKEN).
+const vercelSettings = vercelConfig();
+const vercel = vercelSettings ? vercelClient(vercelSettings) : null;
+const findPreview = vercel ? previewFinder({ vercel }) : null;
+const onApproved = vercel
+  ? vercelOnApproval({ vercel, createClient: createGateGithubClient, readText: readRepoTextFile, neonStoreId: vercelSettings?.neonStoreId ?? null })
+  : null;
+
 const gate = createSlackGate({
   agent: "specification",
   allowedUserIds: specificationConfig.allowedUserIds,
   allowedChannelIds: specificationConfig.allowedChannelIds,
   createClient: () => createGateGithubClient(),
   documents: documentsIn,
+  onApproved,
+  findPreview,
 });
 
 // The bot token is resolved only to download a TOR file from Slack; it is
@@ -78,6 +91,7 @@ export default slackChannel({
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
+          findPreview,
           status,
         }),
       }).then(() => undefined);
@@ -180,6 +194,7 @@ export default slackChannel({
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          findPreview,
         });
       });
     }
@@ -224,6 +239,7 @@ export default slackChannel({
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          findPreview,
               });
             });
           }

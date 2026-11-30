@@ -1,0 +1,14 @@
+export type VercelApi = (method: string, path: string, body?: Record<string, unknown>) => Promise<any>;
+export const RELEASED_SHA_ENV: string;
+export const IGNORE_COMMAND: string;
+export const PREVIEW_STAGES: Set<string>;
+export function vercelConfig(env?: Record<string, string | undefined>): { token: string; teamId: string | null; neonStoreId: string | null } | null;
+export function vercelProjectName(projectId: string): string;
+export function projectLocation(projectId: string, env?: Record<string, string | undefined>): { repo: string; rootDirectory: string };
+export function hostsUatOnVercel(architecture: string | null | undefined): boolean;
+export function vercelClient(input: { token: string; teamId?: string | null; fetchImpl?: typeof fetch }): VercelApi;
+export function ensureVercelProject(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; neonStoreId?: string | null }): Promise<{ created: boolean; project: { id: string; name: string }; database: string }>;
+export function findDeployment(vercel: VercelApi, input: { projectId: string; sha: string; production?: boolean }): Promise<{ url: string; state: string; ready: boolean; failed: boolean; id: string } | null>;
+export function deployProduction(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; sha: string }): Promise<{ url: string | null; productionUrl: string; id: string | null }>;
+export function previewFinder(input: { vercel: VercelApi; log?: (line: string) => void }): (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
+export function vercelOnApproval(input: { vercel: VercelApi; createClient: () => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; neonStoreId?: string | null; env?: Record<string, string | undefined> }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;

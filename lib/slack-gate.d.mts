@@ -47,3 +47,4 @@ export function gateCardLinks(input: { projectId: string; stage: string; repo: s
 export function withCardSummary<T extends { blocks?: readonly Record<string, any>[] }>(card: T, summary: string): T;
 export const GATE_LINKS_BLOCK: string;
 export function withCardLink<T extends { blocks?: readonly Record<string, any>[] }>(card: T, link: { label: string; url: string | null | undefined }): T;
+export function withCardNote<T extends { blocks?: readonly Record<string, any>[] }>(card: T, note: string | null | undefined): T;

@@ -23,6 +23,7 @@ export function deliverAnsweredPhase(input: {
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
+  findPreview?: PreviewFinder | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -46,7 +47,10 @@ export function deliverPhaseOutput(input: {
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
+  findPreview?: PreviewFinder | null;
 }): Promise<void>;
+
+export type PreviewFinder = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
 
 export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
 
