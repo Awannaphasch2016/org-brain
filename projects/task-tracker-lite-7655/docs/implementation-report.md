@@ -44,3 +44,16 @@ The build sandbox has no network and the project check has no install step, so `
   - `data.js` sends exactly one statement per call, so a failed write leaves no partial row (AC-021, AC-022). `connection.js` takes `DATABASE_URL` and requires TLS (`ssl.rejectUnauthorized = true`; `sslmode=disable|allow|prefer` refused). `pg.js` is the thin `pg` wiring, not loaded by tests.
   - `tests/helpers/fake-db.js` is the in-memory Postgres stand-in used by all tests. It answers only the reviewed statements, with the schema's CHECK, foreign-key-cascade, default and ordering semantics, and can be forced to fail.
 - Test result: `node --test` — 19 tests, 19 pass, 0 fail.
+
+### ISS-003 — Provisioning step at deploy: run migrations and reconcile the single account
+
+- GitHub issue: #173
+- Requirements: FR-001, FR-007, FR-020, FR-021, FR-023, FR-025, FR-026, NFR-004
+- Paths changed: `src/lib/auth/password.js`, `src/lib/auth/credentials.js`, `src/lib/provision.js`, `src/scripts/provision.js`, `tests/iss-003-provisioning.test.js`
+- Delivered:
+  - `src/scripts/provision.js` is the build-command step (`node src/scripts/provision.js && next build`). It connects with `DATABASE_URL`, takes a Postgres advisory lock, applies migrations, reconciles the account, logs the outcome without any password, and exits non-zero on any failure, which fails the deploy.
+  - Reconciliation: no account → create `id = 1` with a random 16-byte salt and an scrypt hash; same email and password → no write (AC-001); same email, new password → new hash and every session deleted in one statement (AC-031); different email → deploy fails, nothing changes; `ACCOUNT_REMOVE=true` → account deleted, sessions by cascade (AC-032); a later run re-creates the account and every task is still there with its latest status (AC-033).
+  - The step sends no statement that touches `task` (AC-020). The plain password is never stored, sent as a SQL parameter or logged (AC-026). Separate scopes hold separate databases, so demo credentials fail in production (AC-036). No route or code path other than provisioning creates the account (AC-035).
+  - Credentials are trimmed, and emails compared without regard to letter case, in the same way as sign-in (ISS-004).
+- Proof P-001 (deploy logs and table snapshots from a trial preview deployment) needs a real Vercel deploy and is tracked as open item OI-005; the automated tests above cover the same sequence against the in-memory database.
+- Test result: `node --test` — 29 tests, 29 pass, 0 fail.
