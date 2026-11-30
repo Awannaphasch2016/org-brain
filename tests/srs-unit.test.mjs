@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { GithubClient } from "../lib/github.mjs";
 import { runUnit } from "../lib/intelligent-unit.mjs";
+import { annotateGateCards, assertOpenItemsResolved, seedOpenItems } from "../lib/open-items.mjs";
 import { commitSrsDraft, openVerifiedSrsPullRequest, parseRubric, readSrsDraft, renderSrsVerification, srsDraftBranch, srsUnit } from "../lib/srs-unit.mjs";
 import { sha256 } from "../lib/srs-validate.mjs";
 
@@ -153,7 +154,12 @@ function agentsFor(client, { verdicts, drafts }) {
   let judged = 0;
   const seen = [];
   const unit = srsUnit(RUBRIC);
-  const verdict = (low) => ({ scores: unit.rubric.map((criterion, index) => ({ criterion: criterion.id, score: index === 0 ? low : 9, evidence: "seen in the draft" })), findings: low < 8 ? [{ text: "Section 13 gives no scenario.", kind: "writer" }] : [] });
+  // A verdict is the lowest score, or { low, findings } to set the findings.
+  const verdict = (entry) => {
+    const low = typeof entry === "number" ? entry : entry.low;
+    const findings = typeof entry === "number" ? (low < 8 ? [{ text: "Section 13 gives no scenario.", kind: "writer" }] : []) : entry.findings;
+    return { scores: unit.rubric.map((criterion, index) => ({ criterion: criterion.id, score: index === 0 ? low : 9, evidence: "seen in the draft" })), findings };
+  };
   return {
     seen,
     openAgent: (name) => ({
@@ -256,4 +262,55 @@ test("the modules the run_srs_unit workflow body uses import nothing", async () 
   const tool = await readFile(new URL("../agents/specification/agent/tools/run_srs_unit.ts", import.meta.url), "utf8");
   const body = tool.slice(tool.indexOf('"use workflow"'), tool.indexOf("async function prepare"));
   for (const name of ["readSrsDraft", "openVerifiedSrsPullRequest", "githubClientFromContext"]) assert.ok(!body.includes(name), `${name} must run inside a step`);
+});
+
+test("a question the last round leaves for a person reaches the gate as an open item", async () => {
+  // Live 2026-11-30 (pull request #163): the verifier's last round asked what
+  // happens to an open session when the account is removed. Every criterion
+  // was met, the pull request opened, the card said "due by this gate: none",
+  // and Approve went through with the question unanswered.
+  const { client, state } = repo();
+  const question = { text: "What happens to an open session when the account is removed?", kind: "person" };
+  const asked = { low: 9, findings: [question] };
+  const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [asked, asked, asked] });
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  // Scores alone no longer end the unit: it used its rounds to get the answer.
+  assert.equal(result.rounds.length, 3);
+  assert.equal(result.status, "escalated");
+  assert.match(fake.seen.filter((entry) => entry.name === "srs-writer")[1].message, /\[person\] What happens to an open session/);
+
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.deepEqual(opened.openItemsAdded, ["OI-001"]);
+  assert.match(opened.openItemsDue[0], /^OI-001 What happens to an open session/);
+  // The register at the pull request's head is what the card and Approve read.
+  assert.equal(opened.headSha, state.refs[BRANCH]);
+  const head = state.commits[opened.headSha];
+  assert.match(head["projects/demo/open-items.md"], /- OI-001 \| needed-by: srs \| open \| What happens to an open session.*raised-in: srs-verification/);
+  const [card] = await annotateGateCards([opened.card], async () => head["projects/demo/open-items.md"]);
+  assert.match(JSON.stringify(card), /Open items due by this gate: 1\./);
+  await assert.rejects(assertOpenItemsResolved(async () => head["projects/demo/open-items.md"], { projectId: "demo", stage: "srs", ref: opened.headSha }), /approval refused: open items due by the srs gate are not resolved: OI-001/);
+  assert.match(JSON.stringify(opened.card), /Questions still waiting for your decision are listed as open items/);
+  // Each round's findings are kept in the record.
+  assert.match(head["projects/demo/docs/srs-verification.md"], /## Findings by round[\s\S]*### Round 1[\s\S]*### Round 3\n\n- \[person\] What happens to an open session/);
+});
+
+test("a question answered in a later round leaves nothing on the register", async () => {
+  const { client, state } = repo();
+  const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nAnswered.\n`], verdicts: [{ low: 9, findings: [{ text: "Who may reopen a task?", kind: "person" }] }, 9] });
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.rounds.length, 2);
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.deepEqual(opened.openItemsAdded, []);
+  assert.deepEqual(opened.openItemsDue, []);
+  assert.equal(state.commits[opened.headSha]["projects/demo/open-items.md"], undefined);
+});
+
+test("an open item due at the SRS gate is put to the writer as a question for the person", async () => {
+  const { client, state } = repo();
+  state.commits[state.refs.main]["projects/demo/open-items.md"] = seedOpenItems("demo");
+  const draft = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles(), round: 1 });
+  const read = await readSrsDraft(client, { projectId: "demo", ref: draft.headSha });
+  assert.equal(read.blocking.length, 4);
+  assert.match(read.blocking.at(-1), /^Open item OI-004 is due at the SRS gate and not resolved: Whether the product has one user or many/);
 });

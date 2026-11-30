@@ -20,6 +20,7 @@ These rules are code in `lib/intelligent-unit.mjs`, not prompt text.
 - Every scope of work has a rubric of one or more criteria.
 - Each criterion is scored from 1 to 10 by a verifier that is a different agent from the writer.
 - Work is accepted only when every criterion scores at least 8. The average is not used. A criterion the verifier did not score counts as failed.
+- Work is also not accepted while a question waits for a person: a finding the verifier marks `person`, or an open item due at the unit's gate. The question goes to the writer, who asks the person in the next round. A question still open after the last round is added to the open-items register before the pull request is opened, so the gate refuses Approve until a person decides it.
 - A deterministic check, where the unit has one, runs before the verifier.
 - Findings go back to the writer for another round, up to three rounds. Three rounds are the unit's best effort to meet its criteria.
 - The work then goes to the person's gate whether or not every criterion was met. The scores are decision support, not a condition for passing: Approve passes the gate, and Request revision runs the unit for up to three more rounds, starting from the reviewed draft and its open findings (owner's decision, 2026-12-01).

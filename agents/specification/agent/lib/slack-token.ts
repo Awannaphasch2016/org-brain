@@ -1,4 +1,5 @@
 import { connectSlackCredentials } from "@vercel/connect/eve";
+import { slackRequestInit } from "../../../../lib/slack-web.mjs";
 
 // The same bot credentials eve's Slack channel uses: Vercel Connect when
 // SLACK_CONNECTOR is set, else SLACK_BOT_TOKEN. Used only to call Slack.
@@ -18,11 +19,7 @@ export function slackWebApi(fetchImpl: typeof fetch = fetch) {
   return async (method: string, body: Record<string, unknown>) => {
     const token = await slackBotToken();
     if (!token) throw new Error("no Slack bot token");
-    const response = await fetchImpl(`https://slack.com/api/${method}`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json; charset=utf-8" },
-      body: JSON.stringify(body),
-    });
+    const response = await fetchImpl(`https://slack.com/api/${method}`, slackRequestInit(method, body, token));
     return response.json();
   };
 }

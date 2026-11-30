@@ -120,14 +120,43 @@ test("the temporary spike trigger starts the unit-spike agent through the phase 
   assert.match(spike.binding, /"agent": "unit-spike"/);
 });
 
-test("the unit escalates at once when another round cannot help", async () => {
-  const person = agents({ verdicts: [verdict(9, 6, [{ text: "Nobody confirmed the audience.", kind: "person" }])] });
-  const needsPerson = await runUnit({ unit: UNIT, openAgent: person.openAgent });
-  assert.equal(needsPerson.status, "escalated");
-  assert.equal(needsPerson.rounds.length, 1);
-  assert.match(needsPerson.reason, /need a person or a change to the unit/);
-  assert.deepEqual(needsPerson.outstanding, ["accuracy: 6/10", "[person] Nobody confirmed the audience."]);
+test("a question for a person keeps the unit going even when every criterion is met", async () => {
+  // Live 2026-11-30: round 2 met every criterion and the unit stopped. The
+  // verifier's one question for the person was never asked.
+  const asked = agents({ verdicts: [verdict(9, 9, [{ text: "Nobody confirmed the audience.", kind: "person" }]), verdict(9, 9)] });
+  const result = await runUnit({ unit: UNIT, openAgent: asked.openAgent });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.rounds.length, 2);
+  assert.equal(result.rounds[0].accepted, false);
+  const second = asked.log.filter((entry) => entry.name === "writer")[1].message;
+  assert.match(second, /- \[person\] Nobody confirmed the audience\./);
+  assert.match(second, /needs the person's decision: ask them/);
 
+  // A question that is all the verifier raised still goes to the writer.
+  const low = agents({ verdicts: [verdict(9, 6, [{ text: "Nobody confirmed the audience.", kind: "person" }]), verdict(9, 9)] });
+  assert.equal((await runUnit({ unit: UNIT, openAgent: low.openAgent })).rounds.length, 2);
+});
+
+test("a question still waiting after the last round is reported, never dropped", async () => {
+  const waiting = () => verdict(9, 9, [{ text: "Who signs off?", kind: "person" }]);
+  const { openAgent } = agents({ verdicts: [waiting(), waiting(), waiting()] });
+  const result = await runUnit({ unit: UNIT, openAgent });
+  assert.equal(result.status, "escalated");
+  assert.equal(result.rounds.length, 3);
+  assert.match(result.reason, /3 rounds ended with 1 question\(s\) still waiting for a person/);
+  assert.deepEqual(result.outstanding, ["[person] Who signs off?"]);
+});
+
+test("something already on record for a person blocks acceptance too", async () => {
+  const { openAgent, log } = agents({ verdicts: [verdict(9, 9), verdict(9, 9)] });
+  let calls = 0;
+  const result = await runUnit({ unit: UNIT, openAgent, check: () => ({ ok: true, errors: [], blocking: calls++ === 0 ? ["Open item OI-004 is due at this gate"] : [] }) });
+  assert.equal(result.status, "accepted");
+  assert.equal(result.rounds.length, 2);
+  assert.match(log.filter((entry) => entry.name === "writer")[1].message, /\[person\] Open item OI-004 is due at this gate/);
+});
+
+test("the unit stops when the writer returns the same work", async () => {
   const same = agents({ works: ["draft", "draft"], verdicts: [verdict(9, 6, [{ text: "Tighten it.", kind: "writer" }])] });
   const unchanged = await runUnit({ unit: UNIT, openAgent: same.openAgent });
   assert.equal(unchanged.status, "escalated");
