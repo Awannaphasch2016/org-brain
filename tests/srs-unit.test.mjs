@@ -173,7 +173,7 @@ function agentsFor(client, { verdicts, drafts }) {
   };
 }
 
-test("the loop validates each draft, sends findings back, and only an accepted draft gets a pull request", async () => {
+test("the loop validates each draft, sends findings back, and submits the result to the gate", async () => {
   const { client, state } = repo();
   const broken = SRS.replace("Priority: Must\nVerification: AC-001", "Verification: AC-001");
   const fake = agentsFor(client, { drafts: [broken, SRS, `${SRS}\nRevised.\n`], verdicts: [6, 9] });
@@ -189,37 +189,57 @@ test("the loop validates each draft, sends findings back, and only an accepted d
   assert.equal(state.pulls.length, 1);
   assert.equal(state.pulls[0].head, BRANCH);
   const head = state.commits[state.refs[BRANCH]];
-  assert.match(head["projects/demo/docs/srs-verification.md"], /Result: accepted/);
+  assert.match(head["projects/demo/docs/srs-verification.md"], /Result: every criterion at 8 or more/);
   assert.match(head["projects/demo/docs/srs-verification.md"], /\| structural-completeness \| 9\/10 \|/);
   assert.match(head["projects/demo/docs/srs-verification.md"], /Round 1: commit e\d+; deterministic check failed/);
   assert.ok(head["projects/demo/docs/validation-report.md"]);
   const actions = opened.card.blocks.find((block) => block.type === "actions");
   assert.match(actions.block_id, /^gate:srs:200:/);
   assert.match(JSON.stringify(opened.card), /Sections: 16\/16/);
-  assert.match(JSON.stringify(opened.card), /Independent verification: accepted in 3 round\(s\); 10 criteria, lowest 9\/10/);
+  assert.match(JSON.stringify(opened.card), /Independent verification after 3 round\(s\): 10\/10 criteria at 8 or more/);
 });
 
-test("a draft the verifier did not accept never gets a pull request", async () => {
+test("a draft below the threshold after three rounds still goes to the gate, with the scores as decision support", async () => {
   const { client, state } = repo();
   const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [6, 6, 7] });
   const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
   assert.equal(result.status, "escalated");
-  await assert.rejects(() => openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC }), /the verifier has not accepted the draft/);
-  assert.equal(state.pulls.length, 0);
-  assert.match(renderSrsVerification({ projectId: "demo", commit: result.rounds.at(-1).work, result, rubricVersion: "1" }), /Result: escalated/);
-});
-
-test("an SRS not accepted in three rounds is handed off: the record goes on the draft branch, with no pull request", async () => {
-  const { recordSrsHandoff } = await import("../lib/srs-unit.mjs");
-  const { client, state } = repo();
-  const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [6, 6, 7] });
-  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent: fake.openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
-  assert.equal(result.status, "escalated");
-  const handoff = await recordSrsHandoff(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
-  assert.equal(handoff.branch, BRANCH);
+  assert.equal(result.rounds.length, 3);
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  assert.equal(state.pulls.length, 1);
+  const card = JSON.stringify(opened.card);
+  assert.match(card, /Independent verification after 3 round\(s\): 9\/10 criteria at 8 or more/);
+  assert.match(card, /Below 8: structural-completeness 7/);
+  assert.match(card, /Approve passes the gate; Request revision runs up to three more rounds/);
+  assert.ok(opened.card.blocks.find((block) => block.type === "actions"));
   const record = state.commits[state.refs[BRANCH]]["projects/demo/docs/srs-verification.md"];
-  assert.match(record, /Result: escalated\. Not accepted within three rounds; handed off to a developer\. No pull request was opened\./);
-  assert.match(record, /\| structural-completeness \| 7\/10 \|/);
+  assert.match(record, /not every criterion at 8 or more after the unit's three rounds\. The approver decides at the gate/);
   assert.match(record, /- \[writer\] Section 13 gives no scenario\./);
-  assert.equal(state.pulls.length, 0);
+});
+
+test("only a run with no validated, scored draft has nothing to submit", async () => {
+  const { draftForGate } = await import("../lib/srs-unit.mjs");
+  assert.deepEqual(draftForGate({ rounds: [], reason: "writer failed: boom" }), { ok: false, reason: "the unit produced no draft (writer failed: boom)" });
+  const invalid = draftForGate({ rounds: [{ work: "x", check: { ok: false, errors: ["missing section 4. Definitions"] }, scores: [] }] });
+  assert.match(invalid.reason, /does not pass validate_srs: missing section 4/);
+  assert.deepEqual(draftForGate({ rounds: [{ work: "abc", check: { ok: true, errors: [] }, scores: [{ criterion: "a", score: 5, passed: false }] }] }), { ok: true, commit: "abc" });
+});
+
+test("a revision starts from the draft the approver reviewed", async () => {
+  const { readPreviousSrsDraft } = await import("../lib/srs-unit.mjs");
+  const { client, state } = repo();
+  const committed = await commitSrsDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, files: draftFiles() });
+  const original = client.fetchImpl;
+  const previous = await readPreviousSrsDraft(
+    { owner: "o", repo: "r", request: async (method, path, options) => (/\/pulls\/200$/.test(path) ? { head: { ref: BRANCH, sha: committed.headSha } } : client.request(method, path, options)) },
+    { projectId: "demo", pullNumber: 200 },
+  );
+  assert.equal(previous.commit, committed.headSha);
+  assert.ok(previous.files["projects/demo/docs/srs.md"].includes("## 16. Traceability and references"));
+  await assert.rejects(
+    () => readPreviousSrsDraft({ owner: "o", repo: "r", request: async () => ({ head: { ref: "arch/demo/x", sha: "f".repeat(40) } }) }, { projectId: "demo", pullNumber: 9 }),
+    /is not an SRS pull request for demo/,
+  );
+  void original;
+  void state;
 });

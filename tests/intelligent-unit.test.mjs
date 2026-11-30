@@ -69,13 +69,13 @@ test("findings go back to the writer until the verifier accepts", async () => {
   assert.match(unitSummary(result), /accepted after 2 round\(s\)/);
 });
 
-test("when the round budget is spent the unit escalates and does not call the work complete", async () => {
+test("when three rounds are spent the unit reports which criteria are not met", async () => {
   const { openAgent } = agents({ verdicts: [verdict(7, 9), verdict(7, 9), verdict(7, 9, [{ text: "Still unclear.", kind: "writer" }])] });
   const result = await runUnit({ unit: UNIT, openAgent });
   assert.equal(result.status, "escalated");
   assert.equal(result.rounds.length, 3);
   assert.deepEqual(result.outstanding, ["clarity: 7/10", "[writer] Still unclear."]);
-  assert.match(unitSummary(result), /Not complete: 3 rounds ended before every criterion reached 8\/10; the work is handed off to a developer/);
+  assert.match(unitSummary(result), /Not every criterion was met: 3 rounds ended before every criterion reached 8\/10/);
 });
 
 test("a failing deterministic check goes back to the writer without spending a verifier turn", async () => {
@@ -135,14 +135,14 @@ test("the unit escalates at once when another round cannot help", async () => {
   assert.equal(same.log.filter((entry) => entry.name === "verifier").length, 1);
 });
 
-test("three rounds are the best effort: the unit never runs a fourth, and hands the work off", async () => {
+test("three rounds are the best effort: the unit never runs a fourth", async () => {
   const low = () => verdict(7, 9, [{ text: "Still unclear.", kind: "writer" }]);
   const fake = agents({ works: ["d1", "d2", "d3", "d4"], verdicts: [low(), low(), low(), verdict(9, 9)] });
   const result = await runUnit({ unit: UNIT, openAgent: fake.openAgent });
   assert.equal(result.status, "escalated");
   assert.equal(result.rounds.length, 3);
   assert.equal(fake.log.filter((entry) => entry.name === "writer").length, 3);
-  assert.match(result.reason, /3 rounds ended before every criterion reached 8\/10; the work is handed off to a developer/);
+  assert.match(result.reason, /3 rounds ended before every criterion reached 8\/10/);
 });
 
 test("a verifier turn without a structured verdict is asked again, and JSON text is read", async () => {

@@ -632,7 +632,7 @@ test("revisionInstruction names each stage's pull request tool", () => {
   const base = { projectId: "demo", pr: 7, reason: "Tighten scope." };
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /create_tor_pull_request with supersededPullNumber 7/);
   assert.match(revisionInstruction({ ...base, stage: "project-plan" }), /create_project_plan_pull_request with supersededPullNumber 7/);
-  assert.match(revisionInstruction({ ...base, stage: "srs" }), /create_srs_pull_request with supersededPullNumber 7/);
+  assert.match(revisionInstruction({ ...base, stage: "srs" }), /Call run_srs_unit with projectId demo, that reason as revisionReason, and supersededPullNumber 7\./);
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });
