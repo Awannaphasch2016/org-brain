@@ -94,3 +94,16 @@ The build sandbox has no network and the project check has no install step, so `
   - The change is the single unconditional `UPDATE task SET status = $1 WHERE id = $2`, with no version check, so two tabs end with the last save and no conflict warning (AC-018).
   - A database failure returns "Could not save. Please try again." with the selection, and the stored status stays as it was (AC-022, proof P-005). An unknown task id is not found and nothing is written.
 - Test result: `node --test` — 54 tests, 54 pass, 0 fail.
+
+### ISS-005 — Access guard in middleware and in every task server action and route handler
+
+- GitHub issue: #175
+- Requirements: FR-002, FR-006
+- Paths changed: `src/lib/guard.js`, `src/lib/handlers.js`, `src/lib/app.js`, `src/lib/server/runtime.js`, `src/middleware.js`, `src/app/actions.js`, `tests/iss-005-access-guard.test.js`
+- Delivered:
+  - `guard.js`: only `GET /sign-in` and the sign-in submission (`POST /sign-in`) are public. `decideAccess` sends every other request without a valid session to `/sign-in` (303), and a signed-in `GET /sign-in` to `/`. `guarded()` runs a handler's work only after `currentSession` succeeds; otherwise it returns `{ redirect: '/sign-in' }` without any task query.
+  - `src/middleware.js` (Node.js runtime, all routes except static assets) validates the session cookie, refreshes it, and redirects to `/sign-in` with the stale cookie cleared. It also marks responses `Cache-Control: private, no-store`.
+  - `handlers.js`: every loader and action that reads or writes tasks (`listTasks`, `newTaskPage`, `taskDetail`, `createTask`, `changeStatus`) starts with `guarded()`. `src/app/actions.js` (the Next.js server actions) only calls these handlers, so a direct POST that bypasses middleware is still refused.
+  - Automated tests send direct create-task and change-status requests with no cookie, a forged cookie and an expired cookie (8h01m idle): each returns the sign-in redirect, the task count and status are unchanged and no task statement is sent (AC-002, AC-029, AC-030, proof P-003). After 8 hours of inactivity the next request goes to the sign-in page (AC-006).
+  - `src/lib/server/runtime.js` builds one app per process on a `pg` pool (thin wiring, not loaded by tests).
+- Test result: `node --test` — 67 tests, 67 pass, 0 fail.
