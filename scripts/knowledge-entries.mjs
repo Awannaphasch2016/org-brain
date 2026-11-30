@@ -242,7 +242,7 @@ async function checkReferences(entries, repoRoot) {
         if (!byId.has(source)) throw entryError(where, `source ${source} is not an entry`);
       } else if (FINDING.test(source)) {
         if (!findings.has(source)) throw entryError(where, `finding ${source} is not in any projects/*/findings.md`);
-      } else if (source.includes("/")) {
+      } else if (source.includes("/") || /^[\w.-]+\.[a-z]+$/i.test(source)) {
         if (!existsSync(resolve(repoRoot, source))) throw entryError(where, `source path ${source} does not exist`);
       } else if (!OTHER_REFERENCE.test(source)) {
         throw entryError(where, `source ${source} is not an entry id, a finding, a repository path, D-n, OD-n, or #n`);
