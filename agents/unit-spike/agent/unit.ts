@@ -9,8 +9,8 @@ export const unit: Unit = {
   verifier: "verifier",
   rubric: [
     { id: "clarity", description: "A project manager with no technical background understands it on first reading." },
-    { id: "accuracy", description: "Every statement is true of the topic as described in the task; nothing is invented." },
-    { id: "audience", description: "It uses the audience the person chose when the writer asked, and says who it is for." },
+    { id: "accuracy", description: "It explains the topic named in the input, in general terms a practitioner would agree with; it invents no project-specific facts." },
+    { id: "audience", description: "It is written for the audience recorded in the decision record." },
     { id: "length", description: "It is one paragraph of at most 80 words." },
   ],
   threshold: 8,

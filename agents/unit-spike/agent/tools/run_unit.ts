@@ -19,6 +19,6 @@ export default defineWorkflowTool({
       },
       signal: ctx.abortSignal,
     });
-    return { status: result.status, rounds: result.rounds.length, scores: result.scores ?? [], work: result.work ?? "", outstanding: result.outstanding ?? [], summary: unitSummary(result) };
+    return { status: result.status, rounds: result.rounds.length, scores: result.scores ?? [], work: result.work ?? "", decisions: result.decisions ?? result.rounds.at(-1)?.decisions ?? [], reason: result.reason ?? null, outstanding: result.outstanding ?? [], summary: unitSummary(result) };
   },
 });
