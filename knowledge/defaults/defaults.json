@@ -1,0 +1,103 @@
+{
+  "note": "The defaults catalogue (knowledge/defaults/DEF-001.md). Setup seeds every new project's open-items register from it, in this order; a new row goes at the end, so the item ids of earlier rows never change. A proposed value is a default for a person to confirm or change, never a decision. Edit this file, not generated/defaults-catalogue.mjs.",
+  "catalogue": [
+    {
+      "key": "post-closure-owner",
+      "neededBy": "project-plan",
+      "summary": "Who owns work left open after closure, and where it is tracked",
+      "proposed": null,
+      "decision": null
+    },
+    {
+      "key": "production-deployer",
+      "neededBy": "project-plan",
+      "summary": "Which role, and which Slack user, triggers the production deployment",
+      "proposed": "The gate approver (D-4)",
+      "decision": "CD-007"
+    },
+    {
+      "key": "uat-participants",
+      "neededBy": "project-plan",
+      "summary": "Who carries out UAT, and who may give client feedback",
+      "proposed": "The gate approver",
+      "decision": null
+    },
+    {
+      "key": "users-and-roles",
+      "neededBy": "srs",
+      "summary": "Whether the product has one user or many; with many, who they are, their roles, and how user accounts are created and made available (registration or provisioning, real or simulated) (D-5)",
+      "proposed": null,
+      "decision": "CD-008"
+    },
+    {
+      "key": "runtime",
+      "neededBy": "architecture",
+      "summary": "Runtime and version the product is built and tested on",
+      "proposed": "Node 24",
+      "decision": null
+    },
+    {
+      "key": "storage",
+      "neededBy": "architecture",
+      "summary": "Where the product stores its data in UAT and in production",
+      "proposed": "Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production",
+      "decision": "CD-015"
+    },
+    {
+      "key": "sign-in",
+      "neededBy": "architecture",
+      "summary": "Sign-in provider for real users in production",
+      "proposed": null,
+      "decision": null
+    },
+    {
+      "key": "uat-hosting",
+      "neededBy": "architecture",
+      "summary": "Where the UAT environment is hosted",
+      "proposed": "Vercel preview deployment (D-1)",
+      "decision": "CD-004"
+    },
+    {
+      "key": "uat-sign-in",
+      "neededBy": "architecture",
+      "summary": "How people sign in on the UAT walkthrough link",
+      "proposed": "Named demo identities behind deployment protection (D-3)",
+      "decision": "CD-006"
+    },
+    {
+      "key": "release-hosting",
+      "neededBy": "architecture",
+      "summary": "Where the release (production) is hosted",
+      "proposed": "Vercel production deployment (D-1)",
+      "decision": "CD-004"
+    },
+    {
+      "key": "account-provisioning",
+      "neededBy": "architecture",
+      "summary": "How user accounts are provisioned in UAT and in production (D-5)",
+      "proposed": "UAT: seeded demo accounts (simulated); production: as the SRS requires, through the production sign-in",
+      "decision": "CD-008"
+    },
+    {
+      "key": "uat-walkthrough-link",
+      "neededBy": "uat",
+      "summary": "The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)",
+      "proposed": null,
+      "decision": "CD-005"
+    },
+    {
+      "key": "production-link",
+      "neededBy": "closure",
+      "summary": "The link to the production deployment; or why this project has none (D-2)",
+      "proposed": null,
+      "decision": "CD-005"
+    },
+    {
+      "key": "framework",
+      "neededBy": "architecture",
+      "summary": "Application framework the product is built with",
+      "proposed": "Next.js (App Router)",
+      "decision": "CD-015"
+    }
+  ]
+}
