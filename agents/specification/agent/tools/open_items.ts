@@ -1,72 +1,33 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem } from "../../../../lib/open-items.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
+import { itemsDueAt, parseOpenItems, REGISTER_FILE } from "../../../../lib/open-items.mjs";
 
-// The project's open-items register (projects/<id>/open-items.md). Every phase
-// agent has this same file (tests/open-items.test.mjs keeps the copies
-// identical). An item names the phase that needs it; the gate for that phase
-// cannot be approved while it is open. Only a person resolves an item.
-type Sandbox = {
-  readTextFile: (input: { path: string }) => PromiseLike<string | null>;
-  writeTextFile: (input: { path: string; content: string }) => PromiseLike<unknown>;
-};
-
-async function read(sandbox: Sandbox, path: string) {
-  try {
-    return (await sandbox.readTextFile({ path })) ?? "";
-  } catch {
-    return "";
-  }
-}
+// The Specification agent only reads the register. The SRS unit keeps it: the
+// SRS Writer adds and resolves items (its own copy of the full tool), and the
+// unit records a question left after its last round before it opens the pull
+// request. Live 2026-11-30: this agent added an item after the pull request
+// existed and told the approver the gate was blocked; the gate never saw it.
+type Sandbox = { readTextFile: (input: { path: string }) => PromiseLike<string | null> };
 
 export default defineTool({
   description:
-    "Read or change the project's open-items register. " +
-    "list: every item, and the items due by `stage` (a gate cannot be approved while one is open). " +
-    "add: record a question or decision that is still open, with the phase that needs it (`neededBy`) and any default you propose. Use it for every gap you cannot close now, instead of calling it non-blocking. " +
-    "resolve: record a person's decision. `decidedBy` is the Slack user id ask_question returned as `responder`; never resolve an item yourself or from a default the person has not confirmed. " +
-    "The register is committed with your phase's pull request.",
+    "Read the project's open-items register: every item, and the items due by `stage` (a gate cannot be approved while one is open). " +
+    "You cannot add or resolve items. `run_srs_unit` and the SRS Writer keep the register, and `run_srs_unit` returns what is due at the gate in `openItemsDue`.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
-    action: z.enum(["list", "add", "resolve"]),
+    action: z.enum(["list"]),
     stage: z.string().optional(),
-    neededBy: z.string().optional(),
-    summary: z.string().max(300).optional(),
-    proposed: z.string().max(300).optional(),
-    raisedIn: z.string().optional(),
-    id: z.string().regex(/^OI-\d{3}$/).optional(),
-    decision: z.string().max(500).optional(),
-    decidedBy: z.string().regex(/^U[A-Z0-9]{6,}$/).optional(),
   }),
   async execute(input, ctx) {
     const sandbox = (await ctx.getSandbox()) as unknown as Sandbox;
     const path = `projects/${input.projectId}/${REGISTER_FILE}`;
-    const text = await read(sandbox, path);
-    if (input.action === "list") {
-      const items = parseOpenItems(text);
-      return { path, items, due: input.stage ? itemsDueAt(items, input.stage) : [] };
+    let text = "";
+    try {
+      text = (await sandbox.readTextFile({ path })) ?? "";
+    } catch {
+      text = "";
     }
-    if (input.action === "add") {
-      const added = addOpenItem(text || renderOpenItems(input.projectId, []), input.projectId, {
-        neededBy: String(input.neededBy ?? ""),
-        summary: String(input.summary ?? ""),
-        proposed: input.proposed ?? null,
-        raisedIn: input.raisedIn,
-      });
-      await sandbox.writeTextFile({ path, content: added.text });
-      return { path, item: added.item };
-    }
-    if (!input.decidedBy || !factoryConfig.allowedUserIds.includes(input.decidedBy)) {
-      throw new Error("an item is resolved only by an allowed person: decidedBy must be the Slack user id ask_question returned as responder");
-    }
-    const resolved = resolveOpenItem(text, input.projectId, {
-      id: String(input.id ?? ""),
-      decision: String(input.decision ?? ""),
-      decidedBy: input.decidedBy,
-      on: new Date().toISOString().slice(0, 10),
-    });
-    await sandbox.writeTextFile({ path, content: resolved.text });
-    return { path, item: resolved.item };
+    const items = parseOpenItems(text);
+    return { path, items, due: input.stage ? itemsDueAt(items, input.stage) : [] };
   },
 });
