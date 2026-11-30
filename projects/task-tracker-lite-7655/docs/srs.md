@@ -10,7 +10,7 @@ SRS structure: 2
 | Project id | task-tracker-lite-7655 |
 | Status | Draft, for independent verification and approval |
 | Derived from TOR | `docs/tor.md`, Baseline ID TOR-001, merge commit 49934bec50b85ba1a37903062161d07978d4b7c0, sha256 77fab4d8df8bac30e24ca4104e0d1016fddfec7f7d9d71e500feb3bcc3678656 |
-| Derived from project plan | `docs/project-plan.md`, merge commit a95b53a6e8da5653cb49fc2c30c07118f5ec9c3b, sha256 9d6b47903f01ad10c9ff82501ff5b224faf24894dcecdbd46b4dc8df80d1d218 |
+| Derived from project plan | `docs/project-plan.md`, merge commit a95b53a6e8da5653cb49fc2c30c07118f5ec9c3b, sha256 9d6b47903f01ad10c9ff82501ff5b224faf24894dcecdbd46b4dc8df80d1d218 (as recorded in `project.yaml`, `projectPlan.baseline`) |
 | Owner and approver | Anak (PM, wewebplus) |
 | Structure model | Follows the structure of WP-SR-RS-01 and ISO/IEC/IEEE 29148. It does not claim certified conformance. |
 
@@ -18,7 +18,8 @@ SRS structure: 2
 
 | Version | Date | Change | Change request | Verification | Validation | Author |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.1 | 2026-11-30 | First draft | — (initial draft) | `docs/srs-verification.md` (pending) | Approver review of the SRS pull request (pending) | SRS Writer |
+| 0.1 | 2026-11-30 | First draft | — (initial draft, before approval) | `docs/srs-verification.md`, round 1 (not accepted) | — | SRS Writer |
+| 0.2 | 2026-11-30 | Revised after round-1 verification. FR-001 split into FR-001, FR-020, FR-021, FR-022. FR-018 split into FR-018 and FR-023. FR-002 widened to any request. FR-024 to FR-026 added (blank sign-in input, refused sign-in after removal, re-provisioning). NFR-002 restated (EL-006). Priorities set by the section 4 definitions. AC-007 split; AC-029 to AC-037 added. | — (before approval, no change request needed) | `docs/srs-verification.md`, round 2 (pending) | Approver review of the SRS pull request (pending) | SRS Writer |
 
 ## 2. Purpose, background and scope
 
@@ -32,7 +33,8 @@ Source labels used in this document:
 | --- | --- |
 | IS-nnn | An in-scope item of the approved TOR, section 3.1 |
 | OS-nnn | An out-of-scope item of the approved TOR, section 3.2 |
-| TEL-nnn | An answer recorded while the TOR was drafted (`docs/tor-elicitation-log.md`) |
+| TOR 3.2 (n) | The n-th exclusion in TOR section 3.2, whose stable TOR id is OS-00n. This SRS cites exclusions in this form only, so that no exclusion id appears as a requirement source. |
+| TEL-nnn | An answer recorded while the TOR was drafted (`docs/tor-elicitation-log.md`; quoted in the header of `docs/elicitation-log.md`) |
 | EL-nnn | An answer recorded while this SRS was drafted (`docs/elicitation-log.md`) |
 | OI-nnn | An item in the project's open-items register (`open-items.md`) |
 | TOR n.n | A section of the approved TOR |
@@ -55,16 +57,18 @@ Source labels used in this document:
 
 | Exclusion | Source |
 | --- | --- |
-| Access by external customers | TOR 3.2 (first exclusion) |
-| Taking payments of any kind | TOR 3.2 (second exclusion) |
-| Connections to third-party project-management tools | TOR 3.2 (third exclusion), TOR 5.1 |
-| Analytics beyond the task list and status | TOR 3.2 (fourth exclusion) |
-| Native apps for phones or tablets | TOR 3.2 (fifth exclusion) |
-| More than one user, and giving tasks to other people | TOR 3.2 (sixth exclusion) |
+| Access by external customers | TOR 3.2 (1) |
+| Taking payments of any kind | TOR 3.2 (2) |
+| Connections to third-party project-management tools | TOR 3.2 (3), TOR 5.1 |
+| Analytics beyond the task list and status | TOR 3.2 (4) |
+| Native apps for phones or tablets | TOR 3.2 (5) |
+| More than one user, and giving tasks to other people | TOR 3.2 (6) |
 | Editing a task's title or description after creation | EL-001 |
 | Deleting a task | EL-001 |
 | Self-registration of accounts | TEL-008, OI-011 |
 | Changing or resetting the password, and disabling or removing the account, from within the application | EL-003 |
+| A separate "disabled" account state (disabling means removal, EL-006) | EL-006 |
+| Changing the account email | EL-006 |
 | Sign-in lockout after failed attempts | EL-003 |
 | Conflict warning when the same task is changed in two places | EL-002 |
 
@@ -80,16 +84,18 @@ Source labels used in this document:
 | In progress | The status of a task whose work has started but is not finished | EL-002 |
 | Done | The status of a task whose work is finished. A Done task can be reopened. | EL-002 |
 | User | The single person who uses the application: Anak (PM, wewebplus) | IS-005, TEL-003, OI-004 |
-| Visitor | Anyone who opens the application without being signed in | IS-006, EL-003 |
-| Operator | The person who runs the provisioning step at deploy. This is Anak, acting outside the application. | TEL-009, EL-003 |
-| Provisioning step | The seed step run at deploy that creates the single account and sets or changes its email and password. It can also remove the account. | TEL-008, OI-011, EL-003 |
+| Visitor | Anyone who sends a request to the application without being signed in | IS-006, EL-003 |
+| Operator | The person who runs the provisioning step at deploy and triggers the production deployment. This is Anak, acting outside the application. | TEL-009, OI-002, EL-003 |
+| Provisioning step | The seed step run at deploy. It creates the single account if it does not exist, sets or changes its password, or removes the account. It never changes the account email and never changes tasks. | TEL-008, OI-011, EL-003, EL-006 |
+| Account removal | The operator deletes the account through the provisioning step. This is the only way to disable the account. | EL-003, EL-006 |
 | Demo identity | The one seeded, simulated account used on the UAT environment, which sits behind deployment protection | TEL-007, OI-009 |
 | Session | The period in which the user is signed in. It starts with a successful sign-in and ends at sign-out or on inactivity expiry. | IS-006, EL-003 |
 | Inactivity expiry | The session ends when 8 hours pass with no request from the user to the application | EL-003 |
+| Phone-width browser window | A browser window as wide as a typical phone screen held in portrait, on the tester's own phone. No pixel width is fixed. | EL-004, EL-006 |
 | UAT environment | The protected preview environment where the user carries out acceptance testing | OI-008, OI-003 |
 | Production | The released environment, used with the real account | OI-010 |
-| Must | Priority: required by the TOR | srs-structure guideline |
-| Should | Priority: a proposed decision, binding once approved | srs-structure guideline |
+| Must | Priority: the requirement is a capability or restriction that a TOR in-scope item states directly | srs-structure guideline |
+| Should | Priority: the requirement's specific content (a value, a rule, a message, or an exclusion) comes from an owner decision (EL-nnn, TEL-nnn or OI-nnn), not from the TOR text. It is a proposed decision in principle, and binding once approved. Every Should requirement in this version has been approved by the owner. | srs-structure guideline |
 | Approved | Requirement status: supported by the TOR or by an approved person's decision | srs-structure guideline |
 | Proposed | Requirement status: awaiting a person's decision. No requirement in this version has this status. | srs-structure guideline |
 | Withdrawn | Requirement status: removed through a change request. Its id is never reused. No requirement in this version has this status. | srs-structure guideline |
@@ -110,14 +116,14 @@ The application has no roles. Every signed-in session belongs to the single user
 
 ## 6. Account lifecycle and access control
 
-- **Created:** the provisioning step at deploy creates the single account (FR-001). In production it is a real account with an email and a password. In UAT it is one simulated demo identity. There is no self-registration.
-- **Made usable:** the account can be used as soon as the provisioning step has run. On UAT the demo identity can be reached only through deployment protection (TEL-007).
+- **Created:** the provisioning step at deploy creates the single account if it does not exist (FR-001). In production it is a real account with an email and a password. In UAT it is one simulated demo identity (FR-021). There is no self-registration (FR-020).
+- **Made usable:** the account can be used as soon as the provisioning step has run. On UAT the application can be reached only through deployment protection (FR-022).
 - **Given a role:** not applicable. There is one user and there are no roles (OI-004).
-- **Changed:** the operator changes the email or password only through the provisioning step. The application offers no password change or reset (FR-007).
-- **Disabled or removed:** the operator removes the account only through the provisioning step. The application offers no disable or remove action (FR-007). After removal, sign-in is refused as in FR-004.
-- **Session start:** a session starts when the user signs in with the correct email and password (FR-003).
-- **Session end:** a session ends when the user signs out (FR-005) or after 8 hours of inactivity (FR-006). After that, any page sends the user to sign-in (FR-002). Input that was not saved is not kept.
-- **Refused access:** a visitor sees no task data (FR-002). Wrong credentials give one generic message (FR-004).
+- **Changed:** the operator changes the password only through the provisioning step. The account email cannot be changed. The application offers no password change or reset (FR-007).
+- **Disabled or removed:** there is no separate disabled state. To disable the account, the operator removes it through the provisioning step (FR-007, EL-006). After removal, sign-in with the old credentials is refused with the generic message (FR-025). Tasks are not removed (FR-023). If the provisioning step creates the account again, the existing tasks are available again (FR-026).
+- **Session start:** a session starts when the user signs in with the correct email and password (FR-003). Wrong, empty or blank credentials start no session (FR-004, FR-024).
+- **Session end:** a session ends when the user signs out (FR-005) or after 8 hours of inactivity (FR-006). After that, any request shows the sign-in page (FR-002). Input that was not saved is not kept.
+- **Refused access:** a visitor sees no task data and cannot create or change anything (FR-002).
 
 ## 7. Permission matrix
 
@@ -133,7 +139,10 @@ The application has no roles. Every signed-in session belongs to the single user
 | Register an account | No | No | No | TEL-008, OI-011 |
 | Create the account | No | No | Yes | TEL-008, OI-011 |
 | Change the account's password | No | No | Yes | EL-003 |
-| Remove the account | No | No | Yes | EL-003 |
+| Change the account's email | No | No | No | EL-006 |
+| Remove (disable) the account | No | No | Yes | EL-003, EL-006 |
+
+A refused action shows the sign-in page to a visitor and changes nothing (FR-002). The application offers the user no control for an action marked No.
 
 ## 8. System context and external interfaces
 
@@ -148,13 +157,13 @@ flowchart LR
 
 | External party | Interface | Source |
 | --- | --- | --- |
-| User (Anak) | Web interface in a desktop or phone browser (NFR-001, NFR-002), over HTTPS (NFR-003) | IS-005, TOR 5.1, EL-004 |
+| User (Anak) | Web interface in a desktop browser or a phone-width browser window (NFR-001, NFR-002), over HTTPS (NFR-003) | IS-005, TOR 5.1, EL-004 |
 | Visitor | The sign-in page only (FR-002) | IS-006, EL-003 |
-| Operator (Anak) | The provisioning step at deploy, which creates, changes or removes the single account (FR-001, FR-007) | TEL-008, OI-011, EL-003 |
+| Operator (Anak) | The provisioning step at deploy, which creates the account, changes its password or removes it (FR-001, FR-007) | TEL-008, OI-011, EL-003, EL-006 |
 | Hosting platform | A Vercel preview deployment for UAT, behind deployment protection, and a Vercel production deployment for the release | OI-008, OI-009, OI-010 |
 | Data store | Persistent storage for tasks and the account. The choice is made in architecture (OI-006). | IS-004, OI-006 |
 
-There are no integrations with project-management or other third-party systems (TOR 3.2, TOR 5.1).
+There are no integrations with project-management or other third-party systems (TOR 5.1).
 
 ## 9. Behaviour and interaction diagrams
 
@@ -172,11 +181,14 @@ stateDiagram-v2
     InProgress --> Done : user changes status
     Done --> ToDo : user changes status (reopen)
     Done --> InProgress : user changes status (reopen)
+    ToDo --> ToDo : same status selected - no change
+    InProgress --> InProgress : same status selected - no change
+    Done --> Done : same status selected - no change
 ```
 
 Shows: FR-008, FR-014, FR-015, FR-016
 
-Selecting the status a task already has changes nothing (FR-016). A task is never deleted (EL-001), so there is no final state.
+A task is never deleted (EL-001), so there is no final state.
 
 ### 9.2 Session (state diagram)
 
@@ -185,14 +197,14 @@ stateDiagram-v2
     state "Not signed in" as Out
     state "Signed in" as In
     [*] --> Out
-    Out --> Out : any page requested - sent to sign-in page
-    Out --> Out : wrong email or password - generic message
+    Out --> Out : any request - sign-in page shown, nothing changes
+    Out --> Out : wrong, empty or blank email or password - generic message
     Out --> In : correct email and password
     In --> Out : user signs out
     In --> Out : 8 hours with no request (inactivity expiry)
 ```
 
-Shows: FR-002, FR-003, FR-004, FR-005, FR-006
+Shows: FR-002, FR-003, FR-004, FR-005, FR-006, FR-024
 
 ### 9.3 Single account (state diagram)
 
@@ -204,11 +216,12 @@ stateDiagram-v2
     [*] --> None
     None --> Active : operator runs provisioning step
     Active --> Active : operator changes password through provisioning step
-    Active --> Removed : operator removes account through provisioning step
-    Removed --> Active : operator provisions the account again
+    Active --> Removed : operator removes (disables) account through provisioning step
+    Removed --> Removed : sign-in attempt - generic message, no session
+    Removed --> Active : provisioning step creates the account again - tasks still present
 ```
 
-Shows: FR-001, FR-007
+Shows: FR-001, FR-007, FR-025, FR-026
 
 ### 9.4 Create a task (flow)
 
@@ -258,25 +271,25 @@ Shows: FR-015, FR-016, FR-017, FR-019
 
 ### FR-001
 
-The application shall have exactly one user account. The provisioning step at deploy creates it, and the application shall offer no self-registration. In production the account is the real user's email and password. On the UAT environment it is one seeded demo identity, reachable only behind deployment protection.
+The application shall have exactly one user account. That account shall be created only by the provisioning step at deploy, which creates it if it does not already exist.
 
 Category: Access and account
-Source: IS-005, IS-006, TEL-007, TEL-008
+Source: IS-005, IS-006, TEL-008
 Priority: Must
 Verification: AC-001
 Status: Approved
-Depends on: OI-011
+Depends on: OI-011, FR-020, FR-021
 Account provisioning: seed/provisioning step run at deploy by the operator; no self-registration
 Account type: both
 
 ### FR-002
 
-When a visitor who is not signed in requests any page of the application other than the sign-in page, the application shall show the sign-in page and shall show no task data.
+When a visitor who is not signed in sends any request other than for the sign-in page or a sign-in submission, including a page request, a task creation or a status change, the application shall show the sign-in page, show no task data, and create or change nothing.
 
 Category: Access and account
 Source: IS-006, EL-003
 Priority: Must
-Verification: AC-002
+Verification: AC-002, AC-029, AC-030
 Status: Approved
 
 ### FR-003
@@ -295,7 +308,7 @@ When the email or the password submitted on the sign-in page is wrong, the appli
 
 Category: Access and account
 Source: IS-006, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-004
 Status: Approved
 
@@ -305,7 +318,7 @@ The application shall offer a "Sign out" action to the signed-in user. Using it 
 
 Category: Access and account
 Source: IS-006, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-005
 Status: Approved
 
@@ -315,20 +328,85 @@ The application shall end a session after 8 hours with no request from the user.
 
 Category: Access and account
 Source: IS-006, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-006
 Status: Approved
 
 ### FR-007
 
-The application shall offer no password change or reset, and no action to disable or remove the account. The operator shall change the account's password, or remove the account, only through the provisioning step at deploy.
+The application shall offer no password change or reset, no email change, and no action to disable or remove the account. The operator shall change the account's password, or remove the account, only through the provisioning step at deploy. Removing the account is the only way to disable it.
 
 Category: Access and account
-Source: IS-006, EL-003
-Priority: Must
-Verification: AC-007
+Source: IS-006, EL-003, EL-006
+Priority: Should
+Verification: AC-007, AC-031, AC-032
 Status: Approved
 Depends on: FR-001
+
+### FR-020
+
+The application shall offer no way to register or self-create an account.
+
+Category: Access and account
+Source: IS-006, TEL-008
+Priority: Should
+Verification: AC-035
+Status: Approved
+Depends on: OI-011
+
+### FR-021
+
+In production the single account shall be a real account that signs in with the user's email and password. On the UAT environment the single account shall be one seeded, simulated demo identity.
+
+Category: Access and account
+Source: IS-005, IS-006, TEL-007, TEL-008
+Priority: Should
+Verification: AC-036
+Status: Approved
+Depends on: OI-007, OI-009, OI-011
+
+### FR-022
+
+On the UAT environment the application shall be reachable only after the deployment protection has been passed.
+
+Category: Access and account
+Source: IS-006, TEL-007
+Priority: Should
+Verification: AC-037
+Status: Approved
+Depends on: OI-009
+
+### FR-024
+
+When the sign-in form is submitted with the email or the password empty or made only of spaces, the application shall show "Email or password is incorrect" and start no session.
+
+Category: Access and account
+Source: IS-006, EL-006
+Priority: Should
+Verification: AC-034
+Status: Approved
+
+### FR-025
+
+After the operator has removed the account, a sign-in with the removed account's credentials shall show "Email or password is incorrect" and start no session.
+
+Category: Access and account
+Source: IS-006, EL-006
+Priority: Should
+Verification: AC-032
+Status: Approved
+Depends on: FR-007
+
+### FR-026
+
+When the provisioning step runs after the account has been removed, it shall create the account again. After sign-in, every existing task shall be available with its latest saved status.
+
+Category: Access and account
+Source: IS-004, IS-006, EL-006
+Priority: Should
+Verification: AC-033
+Status: Approved
+Depends on: FR-001, FR-023
 
 ### 10.2 Task creation
 
@@ -348,7 +426,7 @@ The application shall accept a title only if it has 1 to 200 characters after le
 
 Category: Task creation
 Source: IS-001, EL-001
-Priority: Must
+Priority: Should
 Verification: AC-009, AC-010
 Status: Approved
 
@@ -358,7 +436,7 @@ The application shall accept an empty description or one of at most 2000 charact
 
 Category: Task creation
 Source: IS-001, EL-001
-Priority: Must
+Priority: Should
 Verification: AC-011
 Status: Approved
 
@@ -380,7 +458,7 @@ When there are no tasks, the task list shall show the text "No tasks yet" and a 
 
 Category: Task viewing
 Source: IS-002, EL-001
-Priority: Must
+Priority: Should
 Verification: AC-013
 Status: Approved
 
@@ -402,7 +480,7 @@ A task's status shall always be exactly one of "To do", "In progress" or "Done".
 
 Category: Task status
 Source: IS-003, EL-002
-Priority: Must
+Priority: Should
 Verification: AC-015
 Status: Approved
 
@@ -423,7 +501,7 @@ When the user selects the status a task already has, the application shall chang
 
 Category: Task status
 Source: IS-003, EL-002
-Priority: Must
+Priority: Should
 Verification: AC-017
 Status: Approved
 
@@ -433,7 +511,7 @@ When the same task's status is changed in two browser tabs or windows, the appli
 
 Category: Task status
 Source: IS-003, EL-002
-Priority: Must
+Priority: Should
 Verification: AC-018
 Status: Approved
 
@@ -441,7 +519,7 @@ Status: Approved
 
 ### FR-018
 
-The application shall keep every created task and its latest saved status after sign-out, session expiry, closing the browser, and redeployment. The provisioning step shall not remove or change tasks.
+The application shall keep every created task and its latest saved status after sign-out, session expiry, closing the browser, and redeployment.
 
 Category: Persistence
 Source: IS-004, EL-004
@@ -450,13 +528,23 @@ Verification: AC-019, AC-020
 Status: Approved
 Depends on: OI-006
 
+### FR-023
+
+The provisioning step shall not remove or change any task, whether it creates the account, changes its password, or removes it.
+
+Category: Persistence
+Source: IS-004, EL-004, EL-006
+Priority: Should
+Verification: AC-020, AC-033
+Status: Approved
+
 ### FR-019
 
 When saving a new task or a status change fails, the application shall show "Could not save. Please try again.", keep the user's input or selection on screen, and shall not show the task or the change as saved. It shall store no part of the failed change.
 
 Category: Persistence
 Source: IS-001, IS-003, IS-004, EL-005
-Priority: Must
+Priority: Should
 Verification: AC-021, AC-022
 Status: Approved
 
@@ -469,13 +557,13 @@ Status: Approved
 | Availability | Not applicable | Internal tool with no service-level agreement (EL-004) |
 | Reliability | Specified | FR-017 (last save wins), FR-019 (failed saves store nothing partial) |
 | Security | Specified | NFR-003, NFR-004 |
-| Authentication and authorization | Specified | FR-001 to FR-007; permission matrix in section 7 |
+| Authentication and authorization | Specified | FR-001 to FR-007, FR-020 to FR-022, FR-024, FR-025; permission matrix in section 7 |
 | Privacy and data protection | Specified | NFR-006 |
 | Usability and accessibility | Specified | NFR-002. Formal accessibility conformance is not applicable by the owner's decision (EL-004). |
-| Browser and device compatibility | Specified | NFR-001, NFR-002. Mobile-native apps are excluded by TOR 3.2. |
+| Browser and device compatibility | Specified | NFR-001, NFR-002. Native mobile apps are excluded (TOR 3.2 (5)). |
 | Data retention and recovery | Specified | NFR-005 sets retention. For recovery, the owner decided to rely on any backup the chosen data store provides, with no recovery-point or recovery-time target (EL-004). The data store is chosen in architecture (OI-006). |
 | Logging and monitoring | Not applicable | Logging is limited to what the hosting platform provides, and the application has no logging requirement of its own (EL-004). |
-| Maintainability and operational support | Specified | The operator's support tasks (creating the account, changing its password, removing it) are FR-001 and FR-007. No other maintainability requirement was set. The TOR defers technical details to design (TOR 5.1). |
+| Maintainability and operational support | Specified | The operator's support tasks (creating the account, changing its password, removing it) are FR-001, FR-007 and FR-026. No other maintainability requirement was set. The TOR defers technical details to design (TOR 5.1). |
 
 ### NFR-001
 
@@ -483,17 +571,17 @@ The application shall support all functions in section 10 in the current version
 
 Category: Browser and device compatibility
 Source: IS-005, EL-004
-Priority: Must
+Priority: Should
 Verification: AC-023
 Status: Approved
 
 ### NFR-002
 
-All functions in section 10 shall be usable in a phone browser window, without a native application.
+In a phone-width browser window (section 4), the user shall be able to complete each of these without scrolling sideways: sign in, create a task, view the list, view a task's details, change a status, and sign out.
 
 Category: Usability and accessibility
-Source: IS-005, EL-004
-Priority: Must
+Source: IS-005, EL-004, EL-006
+Priority: Should
 Verification: AC-024
 Status: Approved
 
@@ -503,7 +591,7 @@ The application shall serve all pages and data only over HTTPS.
 
 Category: Security
 Source: IS-006, EL-004
-Priority: Must
+Priority: Should
 Verification: AC-025
 Status: Approved
 
@@ -513,7 +601,7 @@ The application shall store the account password only as a salted hash and never
 
 Category: Security
 Source: IS-006, EL-004
-Priority: Must
+Priority: Should
 Verification: AC-026
 Status: Approved
 
@@ -523,7 +611,7 @@ The application shall keep tasks for as long as the application is in service. I
 
 Category: Data retention and recovery
 Source: IS-004, EL-004
-Priority: Must
+Priority: Should
 Verification: AC-027
 Status: Approved
 
@@ -533,181 +621,235 @@ The application shall store no personal data other than the account email addres
 
 Category: Privacy and data protection
 Source: IS-005, EL-004
-Priority: Must
+Priority: Should
 Verification: AC-028
 Status: Approved
 
 ## 12. Acceptance criteria and verification
 
-Verification method per criterion: Test, unless stated otherwise. UAT is run by Anak on the UAT environment (OI-003).
+Each criterion names its method. UAT is run by Anak on the UAT environment (OI-003).
 
 ### AC-001
 
-Given the provisioning step has run for the environment, When the user signs in with the provisioned account (the real email and password in production, the demo identity behind deployment protection on UAT), Then sign-in succeeds; and When anyone looks for a way to register an account in the application, Then none is offered.
+Method: Test. Given the provisioning step has run for an environment where no account existed, When the user signs in with the provisioned credentials, Then sign-in succeeds; and When the provisioning step runs again, Then there is still exactly one account and the same credentials still work.
 
 Verifies: FR-001
 
 ### AC-002
 
-Given no one is signed in, When a visitor opens the task list address or a task detail address directly, Then the sign-in page is shown and no task title, description or status appears.
+Method: Test. Given no one is signed in, When a visitor opens the task list address or a task detail address directly, Then the sign-in page is shown and no task title, description or status appears.
 
 Verifies: FR-002
 
 ### AC-003
 
-Given the user is not signed in, When they submit the correct email and password, Then a session starts and the task list is shown.
+Method: Test. Given the user is not signed in, When they submit the correct email and password, Then a session starts and the task list is shown.
 
 Verifies: FR-003
 
 ### AC-004
 
-Given the user is not signed in, When they submit a correct email with a wrong password, and then a wrong email with any password, Then each attempt shows "Email or password is incorrect", no session starts, no data changes; and When they then submit the correct email and password, Then sign-in succeeds (no lockout).
+Method: Test. Given the user is not signed in, When they submit a correct email with a wrong password, and then a wrong email with any password, Then each attempt shows "Email or password is incorrect", no session starts and no data changes; and When they then submit the correct email and password, Then sign-in succeeds (no lockout).
 
 Verifies: FR-004
 
 ### AC-005
 
-Given the user is signed in, When they choose "Sign out", Then the sign-in page is shown; and When they then open the task list address, Then the sign-in page is shown instead.
+Method: Test. Given the user is signed in, When they choose "Sign out", Then the sign-in page is shown; and When they then open the task list address, Then the sign-in page is shown instead.
 
 Verifies: FR-005
 
 ### AC-006
 
-Given the user is signed in and has typed a title into the create-task form without submitting it, When 8 hours pass with no request and they then submit or open any page, Then the sign-in page is shown, the typed title is not saved, and after signing in again it does not appear in the list.
+Method: Test. Given the user is signed in and has typed a title into the create-task form without submitting it, When 8 hours pass with no request and they then submit or open any page, Then the sign-in page is shown, the typed title is not saved, and after signing in again it does not appear in the list.
 
 Verifies: FR-006
 
 ### AC-007
 
-Given the user is signed in, When they look for password change, password reset, disable account or remove account actions, Then none is offered. Method: Demonstration. Given the operator changes the password through the provisioning step and redeploys, When the user signs in with the old password, Then it is refused as in AC-004, and with the new password it succeeds.
+Method: Test. Given the user is signed in, When they look through every page of the application, Then no password change, password reset, email change, disable account or remove account action is offered.
 
 Verifies: FR-007
 
 ### AC-008
 
-Given the user is signed in, When they create a task with title "Prepare report" and description "Q4 figures", Then the task appears in the list with status "To do", and its detail shows that description and its creation date.
+Method: Test. Given the user is signed in, When they create a task with title "Prepare report" and description "Q4 figures", Then the task appears in the list with status "To do", and its detail shows that description and its creation date.
 
 Verifies: FR-008
 
 ### AC-009
 
-Given the create-task form, When the user submits with an empty title or a title of only spaces, Then a message appears next to the title field, the typed text stays in the form, and no task is added to the list.
+Method: Test. Given the create-task form, When the user submits with an empty title or a title of only spaces, Then a message appears next to the title field, the typed text stays in the form, and no task is added to the list.
 
 Verifies: FR-009
 
 ### AC-010
 
-Given the create-task form, When the user submits a title of 201 characters, Then a message appears next to the title field and no task is saved; and When they submit a title of exactly 200 characters, or one of 1 character, Then the task is saved.
+Method: Test. Given the create-task form, When the user submits a title of 201 characters, Then a message appears next to the title field and no task is saved; and When they submit a title of exactly 200 characters, or one of 1 character, Then the task is saved.
 
 Verifies: FR-009
 
 ### AC-011
 
-Given the create-task form with a valid title, When the user submits a description of 2001 characters, Then a message appears next to the description field, the typed text stays, and no task is saved; and When they submit an empty description, or one of exactly 2000 characters, Then the task is saved.
+Method: Test. Given the create-task form with a valid title, When the user submits a description of 2001 characters, Then a message appears next to the description field, the typed text stays, and no task is saved; and When they submit an empty description, or one of exactly 2000 characters, Then the task is saved.
 
 Verifies: FR-010
 
 ### AC-012
 
-Given three tasks created in the order A, B, C with different statuses, When the user opens the task list, Then it shows C, B, A in that order, each with its title and current status.
+Method: Test. Given three tasks created in the order A, B, C with different statuses, When the user opens the task list, Then it shows C, B, A in that order, each with its title and current status.
 
 Verifies: FR-011
 
 ### AC-013
 
-Given there are no tasks, When the user opens the task list, Then it shows "No tasks yet" and a link that opens the create-task form.
+Method: Test. Given there are no tasks, When the user opens the task list, Then it shows "No tasks yet" and a link that opens the create-task form.
 
 Verifies: FR-012
 
 ### AC-014
 
-Given a task exists, When the user selects it in the list, Then its title, description, status and creation date are shown.
+Method: Test. Given a task exists, When the user selects it in the list, Then its title, description, status and creation date are shown.
 
 Verifies: FR-013
 
 ### AC-015
 
-Given a task exists, When the user opens the status choice for it, Then exactly "To do", "In progress" and "Done" are offered and no other value.
+Method: Test. Given a task exists, When the user opens the status choice for it, Then exactly "To do", "In progress" and "Done" are offered and no other value.
 
 Verifies: FR-014
 
 ### AC-016
 
-Given a task with status "To do", When the user changes it to "In progress", then to "Done", then back to "To do", and then directly to "Done", Then after each change the new status is shown in the list and in the detail.
+Method: Test. Given a task with status "To do", When the user changes it to "In progress", then to "Done", then back to "To do", and then directly to "Done", Then after each change the new status is shown in the list and in the detail.
 
 Verifies: FR-015
 
 ### AC-017
 
-Given a task with status "In progress", When the user selects "In progress" again, Then the status stays "In progress" and nothing else about the task changes.
+Method: Test. Given a task with status "In progress", When the user selects "In progress" again, Then the status stays "In progress" and nothing else about the task changes.
 
 Verifies: FR-016
 
 ### AC-018
 
-Given a task with status "To do" is open in two browser tabs, When the user sets it to "In progress" in the first tab and then to "Done" in the second tab, Then after reloading either tab the status is "Done" and no conflict warning was shown.
+Method: Test. Given a task with status "To do" is open in two browser tabs, When the user sets it to "In progress" in the first tab and then to "Done" in the second tab, Then after reloading either tab the status is "Done" and no conflict warning was shown.
 
 Verifies: FR-017
 
 ### AC-019
 
-Given the user has created tasks and changed a status, When they sign out, close the browser, open it again and sign in, Then every task is listed with its latest saved status.
+Method: Test. Given the user has created tasks and changed a status, When they sign out, close the browser, open it again and sign in, Then every task is listed with its latest saved status.
 
 Verifies: FR-018
 
 ### AC-020
 
-Given tasks exist, When the application is redeployed and the provisioning step runs again, Then after sign-in every task is still listed with its latest saved status. Method: Demonstration on the UAT environment.
+Method: Demonstration on the UAT environment. Given tasks exist, When the application is redeployed and the provisioning step runs again, Then after sign-in every task is still listed with its latest saved status.
 
-Verifies: FR-018
+Verifies: FR-018, FR-023
 
 ### AC-021
 
-Given saving is made to fail (for example, the data store is unreachable in a test environment), When the user submits a valid new task, Then "Could not save. Please try again." is shown, the title and description stay in the form, and after saving is restored the task does not appear in the list.
+Method: Test. Given saving is made to fail (for example, the data store is unreachable in a test environment), When the user submits a valid new task, Then "Could not save. Please try again." is shown, the title and description stay in the form, and after saving is restored the task does not appear in the list.
 
 Verifies: FR-019
 
 ### AC-022
 
-Given saving is made to fail, When the user changes a task's status from "To do" to "Done", Then "Could not save. Please try again." is shown, and after saving is restored and the page is reloaded the stored status is still "To do".
+Method: Test. Given saving is made to fail, When the user changes a task's status from "To do" to "Done", Then "Could not save. Please try again." is shown, and after saving is restored and the page is reloaded the stored status is still "To do".
 
 Verifies: FR-019
 
 ### AC-023
 
-Given the current versions of Chrome, Edge, Firefox and Safari on desktop, When AC-003, AC-008, AC-012 and AC-016 are run in each, Then each passes.
+Method: Test. Given the current versions of Chrome, Edge, Firefox and Safari on desktop, When AC-003, AC-008, AC-012, AC-016 and AC-005 are run in each, Then each passes.
 
 Verifies: NFR-001
 
 ### AC-024
 
-Given a phone browser, When the user signs in, creates a task, views the list and the detail, changes a status, and signs out, Then each step can be completed. Method: Demonstration.
+Method: Demonstration. Given the tester's own phone with its browser in portrait, When the user signs in, creates a task, views the list, views the task's details, changes its status, and signs out, Then each step can be completed without scrolling sideways.
 
 Verifies: NFR-002
 
 ### AC-025
 
-Given the UAT and production addresses, When pages and data are loaded, Then every response is delivered over HTTPS. Method: Inspection.
+Method: Inspection. Given the UAT and production addresses, When pages and data are loaded, Then every response is delivered over HTTPS.
 
 Verifies: NFR-003
 
 ### AC-026
 
-Given the provisioned account, When the stored account record is inspected, Then the password is held only as a salted hash and the plain password appears nowhere in stored data. Method: Inspection.
+Method: Inspection. Given the provisioned account, When the stored account record is inspected, Then the password is held only as a salted hash and the plain password appears nowhere in stored data.
 
 Verifies: NFR-004
 
 ### AC-027
 
-Given the design and configuration of data storage, When they are inspected, Then no automatic deletion or expiry of task data exists. Method: Inspection.
+Method: Inspection. Given the design and configuration of data storage, When they are inspected, Then no automatic deletion or expiry of task data exists.
 
 Verifies: NFR-005
 
 ### AC-028
 
-Given the stored data, When it is inspected, Then the only personal data present is the account email address. Method: Inspection.
+Method: Inspection. Given the stored data, When it is inspected, Then the only personal data present is the account email address.
 
 Verifies: NFR-006
+
+### AC-029
+
+Method: Test. Given no one is signed in and the task list holds N tasks, When a visitor sends a task-creation request directly to the application (not through the signed-in form), Then the sign-in page or a sign-in redirect is the response, and after the user signs in the list still holds exactly N tasks.
+
+Verifies: FR-002
+
+### AC-030
+
+Method: Test. Given no one is signed in and a task has status "To do", When a visitor sends a status-change request for that task to "Done" directly to the application, Then the sign-in page or a sign-in redirect is the response, and after the user signs in the task's status is still "To do".
+
+Verifies: FR-002
+
+### AC-031
+
+Method: Demonstration. Given the operator changes the password through the provisioning step and redeploys, When the user signs in with the old password, Then "Email or password is incorrect" is shown and no session starts; and When they sign in with the new password, Then sign-in succeeds.
+
+Verifies: FR-007
+
+### AC-032
+
+Method: Demonstration. Given the operator removes the account through the provisioning step and redeploys, When anyone signs in with the removed account's old email and password, Then "Email or password is incorrect" is shown and no session starts.
+
+Verifies: FR-007, FR-025
+
+### AC-033
+
+Method: Demonstration. Given tasks existed before the account was removed (AC-032), When the operator runs the provisioning step to create the account again and the user signs in, Then sign-in succeeds and every earlier task is listed with its latest saved status.
+
+Verifies: FR-026, FR-023
+
+### AC-034
+
+Method: Test. Given the sign-in page, When the user submits with the email empty, then with the password empty, then with each made only of spaces, Then each attempt shows "Email or password is incorrect" and no session starts.
+
+Verifies: FR-024
+
+### AC-035
+
+Method: Test. Given the application in UAT and in production, When the sign-in page and every other page reachable without signing in are examined, Then no registration or account-creation function is offered.
+
+Verifies: FR-020
+
+### AC-036
+
+Method: Demonstration. Given production and UAT are both deployed, When the user signs in to production with the real email and password, and to UAT with the demo identity, Then each sign-in succeeds; and When the demo identity's credentials are tried in production, Then "Email or password is incorrect" is shown.
+
+Verifies: FR-021
+
+### AC-037
+
+Method: Test. Given the UAT address, When it is opened in a browser that has not passed deployment protection, Then the application's sign-in page is not shown; and When deployment protection is passed, Then the sign-in page is shown.
+
+Verifies: FR-022
 
 ## 13. End-to-end reference scenarios
 
@@ -733,24 +875,24 @@ Verifies: NFR-006
 - Preconditions: production is deployed and the provisioning step has created the real account.
 - Data: the real email and password set by the provisioning step. One task, title "First task".
 - Steps:
-  1. Sign in with the real email and password (FR-001, FR-003).
+  1. Sign in with the real email and password (FR-001, FR-003, FR-021).
   2. Create "First task" (FR-008).
   3. The operator redeploys production, and the provisioning step runs again.
   4. Sign in again.
-- Expected result: "First task" is still listed with status "To do" (FR-018). All traffic is over HTTPS (NFR-003).
+- Expected result: "First task" is still listed with status "To do" (FR-018, FR-023). All traffic is over HTTPS (NFR-003).
 
 ## 14. Constraints, assumptions and dependencies
 
 | Constraint or assumption | Source | If it does not hold |
 | --- | --- | --- |
-| The application is for internal use only | TOR 5.1, TOR 3.2 | External access would be a new project (the TOR is never changed) |
-| The interface is browser-based; there are no native apps | TOR 5.1, TOR 3.2 | Out of scope; a new project |
-| No external project-management integrations | TOR 5.1, TOR 3.2 | Out of scope; a new project |
+| The application is for internal use only | TOR 5.1, TOR 3.2 (1) | External access would be a new project (the TOR is never changed) |
+| The interface is browser-based; there are no native apps | TOR 5.1, TOR 3.2 (5) | Out of scope; a new project |
+| No external project-management integrations | TOR 5.1, TOR 3.2 (3) | Out of scope; a new project |
 | Technical implementation details are set in later design work | TOR 5.1 | — |
-| UAT is hosted on a Vercel preview deployment behind deployment protection, and production on a Vercel production deployment | OI-008, OI-009, OI-010 | Hosting decisions in architecture would need a new decision. FR-001 depends on deployment protection for UAT. |
+| UAT is hosted on a Vercel preview deployment behind deployment protection, and production on a Vercel production deployment | OI-008, OI-009, OI-010 | Hosting would need a new decision. FR-022 depends on deployment protection for UAT. |
 | The project has access to a suitable development and hosting environment | TOR 5.3, plan R-003 | Delivery is blocked until access is available |
-| Exactly one user. The approved TOR accepted the single-user change from the upload at Gate 1. | IS-005, TEL-003, TEL-004, OI-004 | Multiple users are excluded by TOR 3.2. A change would be a new project (plan R-001). |
-| A data store that keeps data across sessions and deployments is chosen in architecture | IS-004, OI-006 | FR-018 and NFR-005 cannot be met |
+| Exactly one user. The approved TOR accepted the single-user change from the upload at Gate 1. | IS-005, TEL-003, TEL-004, OI-004 | Multiple users are excluded (TOR 3.2 (6)). A change would be a new project (plan R-001). |
+| A data store that keeps data across sessions and deployments is chosen in architecture | IS-004, OI-006 | FR-018, FR-023 and NFR-005 cannot be met |
 | Recovery relies on any backup the chosen data store provides | EL-004 | Data loss cannot be recovered. A recovery target would need a change request. |
 | One person is the user, operator, UAT performer and approver | Plan R-004, OI-002, OI-003 | Progress is limited by that person's availability |
 
@@ -763,7 +905,7 @@ Still open (none affects behaviour, scope or acceptance):
 | Item | Needed by | Why it can wait |
 | --- | --- | --- |
 | OI-005 Runtime and version (proposed: Node 24) | architecture | A technology choice. This SRS does not depend on it (TOR 5.1). |
-| OI-006 Where data is stored in UAT and production | architecture | The required behaviour is fixed by FR-018, FR-019 and NFR-005. Only the storage choice remains (plan R-002). |
+| OI-006 Where data is stored in UAT and production | architecture | The required behaviour is fixed by FR-018, FR-019, FR-023 and NFR-005. Only the storage choice remains (plan R-002). |
 
 Decided:
 
@@ -774,11 +916,13 @@ Decided:
 | UAT demo identity behind deployment protection | OI-009, TEL-007 |
 | Account provisioning by a seed step at deploy; no self-registration | OI-011, TEL-008 |
 | Hosting on Vercel preview (UAT) and Vercel production | OI-008, OI-010, TEL-006 |
+| Operator and UAT performer is Anak | OI-002, OI-003, TEL-009 |
 | Task fields and validation, no edit or delete, list order, empty list and detail | EL-001 |
 | Status set, any-to-any transitions, last save wins | EL-002 |
 | Unauthenticated access, sign-in failure, sign-out, 8-hour inactivity expiry, account changes only through provisioning | EL-003 |
 | Non-functional decisions: retention, recovery, browsers, HTTPS, password hashing, privacy, the categories not applicable | EL-004 |
 | Behaviour when a save fails | EL-005 |
+| Disabling means removal; refused sign-in after removal; re-provisioning; password-only change; blank sign-in input; meaning of phone-width usability | EL-006 |
 
 ## 16. Traceability and references
 
@@ -786,13 +930,13 @@ The full matrix is in `docs/traceability.md`.
 
 | Requirement | Source | Verification |
 | --- | --- | --- |
-| FR-001 | IS-005, IS-006, TEL-007, TEL-008 | AC-001 |
-| FR-002 | IS-006, EL-003 | AC-002 |
+| FR-001 | IS-005, IS-006, TEL-008 | AC-001 |
+| FR-002 | IS-006, EL-003 | AC-002, AC-029, AC-030 |
 | FR-003 | IS-006, TEL-008 | AC-003 |
 | FR-004 | IS-006, EL-003 | AC-004 |
 | FR-005 | IS-006, EL-003 | AC-005 |
 | FR-006 | IS-006, EL-003 | AC-006 |
-| FR-007 | IS-006, EL-003 | AC-007 |
+| FR-007 | IS-006, EL-003, EL-006 | AC-007, AC-031, AC-032 |
 | FR-008 | IS-001, EL-001, EL-002 | AC-008 |
 | FR-009 | IS-001, EL-001 | AC-009, AC-010 |
 | FR-010 | IS-001, EL-001 | AC-011 |
@@ -805,8 +949,15 @@ The full matrix is in `docs/traceability.md`.
 | FR-017 | IS-003, EL-002 | AC-018 |
 | FR-018 | IS-004, EL-004 | AC-019, AC-020 |
 | FR-019 | IS-001, IS-003, IS-004, EL-005 | AC-021, AC-022 |
+| FR-020 | IS-006, TEL-008 | AC-035 |
+| FR-021 | IS-005, IS-006, TEL-007, TEL-008 | AC-036 |
+| FR-022 | IS-006, TEL-007 | AC-037 |
+| FR-023 | IS-004, EL-004, EL-006 | AC-020, AC-033 |
+| FR-024 | IS-006, EL-006 | AC-034 |
+| FR-025 | IS-006, EL-006 | AC-032 |
+| FR-026 | IS-004, IS-006, EL-006 | AC-033 |
 | NFR-001 | IS-005, EL-004 | AC-023 |
-| NFR-002 | IS-005, EL-004 | AC-024 |
+| NFR-002 | IS-005, EL-004, EL-006 | AC-024 |
 | NFR-003 | IS-006, EL-004 | AC-025 |
 | NFR-004 | IS-006, EL-004 | AC-026 |
 | NFR-005 | IS-004, EL-004 | AC-027 |
@@ -818,7 +969,7 @@ References:
 | --- | --- |
 | Task Tracker Lite — Terms of Reference (`docs/tor.md`) | TOR-001, merge commit 49934bec50b85ba1a37903062161d07978d4b7c0 |
 | Project Plan — Task Tracker Lite (`docs/project-plan.md`) | merge commit a95b53a6e8da5653cb49fc2c30c07118f5ec9c3b |
-| TOR elicitation log (`docs/tor-elicitation-log.md`) | as of the TOR baseline commit |
+| TOR elicitation log (`docs/tor-elicitation-log.md`) | as of TOR merge commit 49934bec50b85ba1a37903062161d07978d4b7c0; the entries cited here are quoted in `docs/elicitation-log.md` |
 | SRS elicitation log (`docs/elicitation-log.md`) | this draft |
 | Open-items register (`open-items.md`) | this draft |
 | Traceability matrix (`docs/traceability.md`) | this draft |

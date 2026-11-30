@@ -2,7 +2,17 @@
 
 Source: approved TOR `docs/tor.md` (merge commit 49934bec50b85ba1a37903062161d07978d4b7c0, sha256 77fab4d8df8bac30e24ca4104e0d1016fddfec7f7d9d71e500feb3bcc3678656) and approved project plan `docs/project-plan.md` (merge commit a95b53a6e8da5653cb49fc2c30c07118f5ec9c3b).
 
-Earlier decisions that this SRS relies on are not asked again: TEL-003 to TEL-005 and OI-004 (single user), TEL-007 and OI-009/OI-011 (UAT demo identity, simulated), TEL-008 and OI-007/OI-011 (production email and password, seeded account, no self-registration), TEL-006 and OI-008/OI-010 (Vercel preview and production hosting).
+Earlier decisions that this SRS relies on are not asked again. They are recorded in `docs/tor-elicitation-log.md` (committed with the TOR baseline 49934bec50b85ba1a37903062161d07978d4b7c0) and in `open-items.md`. They are quoted here so they can be checked:
+
+| Id | Responder | Answered at | Question (short) | Answer as recorded |
+| --- | --- | --- | --- | --- |
+| TEL-003 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:09:33.037Z | Who else takes part, and how many users? | "just me. TOR was written in wrong." (class conflict, escalated; resolved by Gate 1 approval of the single-user TOR) |
+| TEL-004 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:10:09.863Z | How should the TEL-003 conflict be resolved? | "Draft single-user, escalate to Gate 1" |
+| TEL-005 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:10:26.269Z | Confirm the single-user changes to the TOR | "Confirm all four changes". The single user must sign in. |
+| TEL-006 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:11:06.586Z | Where are UAT and the release hosted? | "Vercel preview + Vercel prod" (OI-008, OI-010) |
+| TEL-007 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:11:33.675Z | How does the user sign in on the UAT link? | "Demo identity behind protection". One seeded demo account (simulated) behind Vercel deployment protection (OI-009, OI-011). |
+| TEL-008 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:11:47.452Z | Production sign-in provider and how the production account is created | "Email + password, seeded account". Built-in email and password sign-in. The single account is created by a seed/provisioning step at deploy. There is no self-registration (OI-007, OI-011). |
+| TEL-009 | slack:T0CFZ4ZT20Z:U0CFRUV378D | 2026-11-30T12:12:05.025Z | Who carries out UAT and gives client feedback, and who triggers the production deployment? | "Me for both". Anak, the gate approver, does both (OI-002, OI-003). |
 
 ## EL-001
 
@@ -57,4 +67,15 @@ Earlier decisions that this SRS relies on are not asked again: TEL-003 to TEL-00
 - answer: "Accept (Recommended)".
 - responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
 - timestamp: 2026-11-30T13:12:04.304Z
+- conflictWithTor: false
+
+## EL-006
+
+- class: requires_human
+- resolution: answered
+- question: (a) Disabling the account means removing it through the provisioning step. There is no separate disabled state. After removal, signing in with the old credentials shows "Email or password is incorrect" and no session starts. Running the provisioning step again later creates the account again, and existing tasks remain. (b) The provisioning step can change only the password, not the account email. (c) A sign-in submitted with an empty or spaces-only email or password shows "Email or password is incorrect" and no session starts. (d) "Usable in a phone-width browser window" means that, in a browser window as wide as a typical phone screen in portrait, every function (sign in, create, list, detail, status change, sign out) can be completed without scrolling sideways. The tester uses their own phone, and no pixel width is fixed.
+- why: Round-1 verification findings. Account disable versus removal, email change, blank sign-in input, and a checkable meaning of "usable" for EL-004(b) were not defined.
+- answer: "Accept all (Recommended)". (a) to (d) are approved as proposed.
+- responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
+- timestamp: 2026-11-30T13:34:07.128Z
 - conflictWithTor: false
