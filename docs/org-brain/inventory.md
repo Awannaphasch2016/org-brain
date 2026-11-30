@@ -75,7 +75,7 @@ Today's catalogue is `DEFAULTS_CATALOGUE` in `lib/open-items.mjs`. Some entries 
 | DEF-010 | Test runner and command | architecture | `node --test`, no dependencies | in force as a platform limit | `implementation.md`, `architecture-design.md` |
 | DEF-011 | Install command | architecture | `none` today, because the build has no network. With OD-8: a frozen-lockfile install from the npm registry | platform limit; changes with OD-8 | `architecture-design.md`, F-037 |
 | DEF-012 | Agent model | platform | `anthropic/claude-opus-5.5` per agent, overridable by environment variable | in force | README |
-| DEF-013 | Design system | architecture | The WeWebPlus design system (Figma org-brain-ui "Design System" page; company copy in wewebplus-org) | decided (OD-5) | OD-5 |
+| DEF-013 | Design system | architecture | The WeWebPlus design system (Figma file wewebplus-org `yIl12IFrLKh7T89RNHJYvl`, page "Design System" `86:2811`) | decided (OD-5) | OD-5 |
 
 Questions that must always be asked and have no default (standards with project answers): users and roles (D-5), production sign-in, post-closure owner (F-026), UAT walkthrough link and production link (D-2).
 
@@ -119,7 +119,7 @@ DEF-010 and DEF-011 are not preferences. They are what the platform can do. A de
 | Reference sources | TOR, SRS, plan template | Unchanged |
 | Defaults catalogue | Code | `knowledge/defaults/defaults.yaml` |
 | Project CI contract | `ci.json` format, `project-ci.yml` | Documented as a shared resource |
-| Design systems | Figma only: org-brain-ui "Design System" page (OD-5) | `knowledge/design-systems/wewebplus/` describing it (tokens, text styles, components, Figma links), plus a UX baseline: no sideways scrolling at phone width (7655 NFR-002); a refused person sees a page that explains the refusal, never raw JSON (F-024); journeys, refusal screens included, are walked in a real browser at UAT (F-024, F-042) |
+| Design systems | Figma only: wewebplus-org, "Design System" page (OD-5) | `knowledge/design-systems/wewebplus/` describing it (tokens, text styles, components, Figma links), plus a UX baseline: no sideways scrolling at phone width (7655 NFR-002); a refused person sees a page that explains the refusal, never raw JSON (F-024); journeys, refusal screens included, are walked in a real browser at UAT (F-024, F-042) |
 
 ## 6. Organizational memory: lessons
 

@@ -182,12 +182,12 @@ Goal: an approved design system, or a choice among approved ones, for every proj
 Scope:
 - `knowledge/design-systems/README.md` and `catalogue.yaml`: id, name, source, status, tokens, components, accessibility level.
 - `ux-baseline`: the rules learned so far (phone width without sideways scrolling, refusal pages instead of raw JSON, journeys walked in a real browser at UAT). This can be approved before any full design system exists.
-- `knowledge/design-systems/wewebplus/`: the WeWebPlus design system decided in OD-5. Its record names the Figma file and node, and lists the color tokens, the 11 text styles, and the components, so an agent without Figma access can still follow it.
+- `knowledge/design-systems/wewebplus/`: the WeWebPlus design system decided in OD-5. Its record names the Figma file (wewebplus-org, `yIl12IFrLKh7T89RNHJYvl`) and page (`86:2811`), and lists the color tokens, the 11 text styles, and the components, so an agent without Figma access can still follow it.
 - A `design-system` entry in `defaults.yaml`, needed by the architecture, proposing `wewebplus`.
 
 Acceptance:
 - The catalogue validates, and the architecture records the chosen system (or `none` for a product without a UI) as a technology decision.
-- The token and text-style values in the record match the Figma file (a script exports them; the export is checked in).
+- The token and text-style values in the record match the Figma file (a script exports them; the export is checked in). This needs read access to wewebplus-org from the session doing WP-08.
 
 ### WP-09 Project pin and override visibility
 

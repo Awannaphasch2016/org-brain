@@ -112,7 +112,7 @@ Each standard records `enforcedBy`. A standard enforced only by prompt text is v
 | OD-2 | Evolve `knowledge/` or start a separate `company/` tree? | Evolve `knowledge/`. | WP-01 |
 | OD-3 | Lesson promotion: the Closure Agent proposes lessons, the owner approves them by reviewing a pull request. | Yes. No new gate type. | WP-05 |
 | OD-4 | Company defaults for framework and storage | Next.js and Neon. The build sandbox opens with `networkPolicy: "deny-all"` and `lib/run-config.mjs` refuses any install command, so these defaults need the build to reach the npm registry (OD-8). | WP-04 |
-| OD-5 | Which design system? | The WeWebPlus design system: the "Design System" page of the Figma file org-brain-ui (`NdzDZgky3CWecu6psVKsB1`, node `86:2813`), with its components, the "WeWebPlus Color" variables (19, Light mode), and 11 text styles (Geist, Geist Mono). A company copy lives in the Figma file wewebplus-org (`Xxy0PdzvCJQnuVzOLqBtkM`). | WP-08 |
+| OD-5 | Which design system? | The WeWebPlus design system: the "Design System" page (node `86:2811`) of the owner's Figma file wewebplus-org, https://www.figma.com/design/yIl12IFrLKh7T89RNHJYvl/wewebplus-org. It was copied from org-brain-ui (`NdzDZgky3CWecu6psVKsB1`), whose design system has the "WeWebPlus Color" variables (19, Light mode), 11 text styles (Geist, Geist Mono), and the components of its "Foundations & Components" page. wewebplus-org is the source of truth; org-brain-ui is the origin only. | WP-08 |
 | OD-6 | Confirm several defaults on one card? | Yes, each default with its own confirm or change choice. | WP-09 |
 | OD-7 | Move platform engineering rules into `knowledge/engineering/`? | Yes; `CLAUDE.md` keeps the short list and points there. | WP-10 |
 
