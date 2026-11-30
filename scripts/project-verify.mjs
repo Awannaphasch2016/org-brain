@@ -78,7 +78,9 @@ function sh(command, { cwd, env, label }) {
 // A local Postgres over TLS, as a managed host would offer it. Uses the
 // PostgreSQL installed on the runner; returns the connection settings.
 export function startPostgres(workDir) {
-  const bin = ["16", "17", "15", "14"].map((version) => `/usr/lib/postgresql/${version}/bin`).find((dir) => existsSync(`${dir}/initdb`));
+  // Any installed version; the newest first.
+  const versions = existsSync("/usr/lib/postgresql") ? readdirSync("/usr/lib/postgresql").filter((name) => /^\d+$/.test(name)).sort((a, b) => Number(b) - Number(a)) : [];
+  const bin = versions.map((version) => `/usr/lib/postgresql/${version}/bin`).find((dir) => existsSync(`${dir}/initdb`));
   if (!bin) throw new Error("PostgreSQL is not installed on this runner");
   const dir = join(workDir, "postgres");
   mkdirSync(join(dir, "certs"), { recursive: true });
