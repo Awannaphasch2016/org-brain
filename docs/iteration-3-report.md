@@ -16,6 +16,8 @@ Nothing was merged or deployed, and nothing was posted in Slack. Nothing touched
 | 4 | [#206](https://github.com/Awannaphasch2016/org-brain/pull/206) Each gate's document as a PDF | A draft PDF is posted before each card and linked from it. The approved PDF, naming the approver, is posted after Approve. Each opens with document control (ISO 9001 §7.5) and the source's SHA-256. |
 | 5 | [#207](https://github.com/Awannaphasch2016/org-brain/pull/207) Describe each step's deliverable in the step registry | Nothing visible. Adding a step is one entry in `lib/phases.mjs` plus its agent folder. |
 | 6 | [#208](https://github.com/Awannaphasch2016/org-brain/pull/208) Keep the build review on the pull request | The Reviewer's 400-word review becomes one line in the thread; the full text is on the PR. |
+| 7 | [#211](https://github.com/Awannaphasch2016/org-brain/pull/211) PDFs in Thai, and the approver named with position and organisation | The Sarabun font, with Thai wrapping at word boundaries. An Approval block with real name, position, organisation, date, and the approval record. |
+| 8 | [#213](https://github.com/Awannaphasch2016/org-brain/pull/213) Vercel projects, previews, and production on release Approve | Off until the platform has a Vercel token. Then: a Vercel project per product, a preview link on the build, test and UAT cards, and production only on release Approve. |
 
 The sample PDFs were sent in the session: the 7655 SRS (approved) and UAT report (draft).
 
@@ -67,7 +69,14 @@ Verified only by tests, or locally:
 - **Silent failures.** A turn that settled `failed` or `cancelled` was read as ended with nothing to post, so the thread went quiet. Fixed in #202.
 - **Correction to my plan.** The "tool duplication" in the review (section 3.6) was overstated. See PR-5 above.
 
-## Questions for you
+## Owner's answers (2026-11-30, after the report)
+
+1. **Keep the agents' sandbox offline.** Q-1/Q-2 are withdrawn, and the GitHub verify job (#197) stays the place for installs, builds, browsers and videos.
+2. **Client documents are in Thai.** The PDFs use Sarabun and wrap Thai at word boundaries (#211).
+3. **The approved PDF names the individual by real name, with job title and organisation** (#211). The name and title come from the approver's Slack profile, so it needs the full name and job title filled in. The organisation is the Slack workspace's name.
+4. **Automatic Vercel projects: built** (#213). The GitHub organisation cannot be created through the API on github.com (only GitHub Enterprise Server has that endpoint), so the owner creates it in the web UI.
+
+## Questions asked overnight
 
 1. **Q-1/Q-2:** keep the agents' sandbox offline and rely on the GitHub verify job (recommended), or still open it?
 2. **PDF fonts:** they cover Latin text only. Will any client document be written in Thai? If so, a font with Thai glyphs is needed (about 300 KB more in the function).

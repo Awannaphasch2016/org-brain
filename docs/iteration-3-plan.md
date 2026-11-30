@@ -271,8 +271,8 @@ A database, a rewrite of the gate chain or of the hop, and Eve-native Slack sess
 
 | # | Decision | Owner's answer |
 | --- | --- | --- |
-| Q-1 | Open the sandbox network for build, test, UAT and design agents: npm registry, the project's preview host | **Yes**, by exact host, per agent |
-| Q-2 | A browser (Playwright/Chromium) in the sandbox snapshot | **Yes** |
+| Q-1 | Open the sandbox network for build, test, UAT and design agents: npm registry, the project's preview host | **Superseded: keep offline** (owner, later on 2026-11-30, after #197 moved installs and browsers to the GitHub verify job) |
+| Q-2 | A browser (Playwright/Chromium) in the sandbox snapshot | **Superseded: not in the sandbox** (the GitHub verify job has browsers) |
 | Q-3 | Where project repos live | **A GitHub organisation**, created by the owner; ISO Workflows' own GitHub App is installed there with Administration: write |
 | Q-4 | How Vercel projects are created | **Automatically**: the platform creates the Vercel project for each new product repo through the Vercel API (Git integration), with an owner-provided token |
 | Q-5 | Release Approve merges to `main` and so deploys production (replaces D-4's separate trigger role) | **Yes** |
