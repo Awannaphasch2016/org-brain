@@ -1,5 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
+import { ciConfigFromArchitecture, renderCiConfig } from "../../../../lib/run-config.mjs";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { buildBranchPrefix, ensureBuildIssues, parsePlan } from "../../../../lib/build.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
@@ -24,6 +25,11 @@ export default defineTool({
     const sandbox = await ctx.getSandbox();
     const conflict = await writeLoadedFiles(sandbox, loaded.files ?? {});
     const docs = `projects/${projectId}/docs`;
+    // T2: the run configuration follows from the architecture's technology
+    // decisions. ci.json is written here, so the build does not choose it.
+    const ciConfig = ciConfigFromArchitecture(loaded.files?.[`${docs}/architecture.md`] ?? "");
+    const ciPath = `projects/${projectId}/ci.json`;
+    if (ciConfig && !loaded.files?.[ciPath]) await sandbox.writeTextFile({ path: ciPath, content: renderCiConfig(ciConfig) });
     const plan = parsePlan(
       loaded.files?.[`${docs}/feature-issues.md`] ?? loaded.documentText ?? "",
       loaded.files?.[`${docs}/architecture.md`] ?? "",
@@ -50,6 +56,7 @@ export default defineTool({
       })),
       branch: `${buildBranchPrefix(projectId)}${stamp}`,
       testCommand: projectTestCommand(projectId),
+      ciConfig,
       testProjectId: projectId,
     };
   },

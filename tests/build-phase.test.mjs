@@ -61,6 +61,12 @@ function fakeGithub() {
     if (method === "GET" && pathname.includes("/compare/")) {
       return json({ commits: state.commits.map((commit) => ({ commit: { message: commit.message } })) });
     }
+    // File reads: state.contents maps "<ref>:<path>" to text; anything else is absent.
+    if (method === "GET" && pathname.includes("/contents/")) {
+      const path = decodeURIComponent(pathname.split("/contents/")[1]);
+      const text = state.contents?.[`${new URL(url).searchParams.get("ref")}:${path}`];
+      return text == null ? json({ message: "Not Found" }, 404) : json({ encoding: "base64", content: Buffer.from(text).toString("base64"), type: "file" });
+    }
     if (method === "GET" && pathname === "/repos/o/r/pulls") return json(state.openPulls ?? []);
     if (method === "POST" && pathname.endsWith("/pulls")) {
       state.pulls.push(body);
@@ -118,6 +124,23 @@ test("one build pull request and one gate card, only once every issue is built a
   assert.match(JSON.stringify(opened.card), /Feature issues built: 2\/2/);
   assert.match(JSON.stringify(opened.card), /Build order: ISS-001 → ISS-002/);
   assert.match(github.state.pulls[0].body, /ISS-001: #50/);
+});
+
+test("the build pull request is refused when ci.json is not what the architecture decided", async () => {
+  // T2: the architecture's Technology decisions set the run configuration.
+  const decided = ["### Technology decisions", "", "| Decision | Choice | Decided by |", "| --- | --- | --- |", "| Runtime | Node.js 24 | U0CFRUV378D 2026-11-30 |", "| Install command | none | U0CFRUV378D 2026-11-30 |", "| Test command | node --test | U0CFRUV378D 2026-11-30 |", ""].join("\n");
+  const branch = "impl/demo/20261130T000000Z";
+  const github = fakeGithub();
+  github.state.contents = { "main:projects/demo/docs/architecture.md": decided };
+  const input = { projectId: "demo", baseBranch: "main", branch, plan, testsOk: true, files };
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-001" });
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-002" });
+  const open = { projectId: "demo", baseBranch: "main", branch, plan, tests: { ok: true, command: "node --test" } };
+  await assert.rejects(() => openBuildPullRequest(github.client, open), /Refusing to open the build pull request: ci\.json is missing/);
+  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "22", install: "", test: "node --test" });
+  await assert.rejects(() => openBuildPullRequest(github.client, open), /ci\.json version is "22", but the architecture decided "24"/);
+  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "24", install: "", test: "node --test" });
+  assert.equal((await openBuildPullRequest(github.client, open)).number, 120);
 });
 
 test("an older project.yaml gets the build baseline fields before its first recording", () => {

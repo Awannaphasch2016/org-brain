@@ -1,0 +1,10 @@
+export const BUILD_NETWORK: string;
+export const BUILD_TEST_COMMAND: RegExp;
+export const TECHNOLOGY_DECISIONS: readonly { key: string; label: string; hint: string }[];
+export function technologyDecisions(architecture: string): Map<string, { decision: string; choice: string; decidedBy: string }> | null;
+export function isNone(choice: string): boolean;
+export function parseRuntime(choice: string | undefined): { runtime: "node" | "python"; version: string } | null;
+export function technologyErrors(architecture: string, options?: { buildNetwork?: string }): string[];
+export function ciConfigFromArchitecture(architecture: string): { runtime: string; version: string; install: string; test: string } | null;
+export function renderCiConfig(config: { runtime: string; version: string; install: string; test: string }): string;
+export function ciConfigMismatch(ciJsonText: string | null | undefined, architecture: string): string[];
