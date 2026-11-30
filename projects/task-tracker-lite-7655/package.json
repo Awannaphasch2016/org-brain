@@ -1,0 +1,22 @@
+{
+  "name": "task-tracker-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "provision": "node src/scripts/provision.js",
+    "build": "node src/scripts/provision.js && next build",
+    "start": "next start",
+    "dev": "next dev",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "pg": "^8.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
