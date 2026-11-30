@@ -298,7 +298,17 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
   } finally {
     await stopApp(app.current);
     database?.stop();
+    removeWork(work);
+  }
+}
+
+// The database folder belongs to the postgres user; cleaning up never fails
+// the verification.
+function removeWork(work) {
+  try {
     rmSync(work, { recursive: true, force: true });
+  } catch {
+    spawnSync("bash", ["-c", `${process.getuid?.() === 0 ? "" : "sudo "}rm -rf '${work}'`]);
   }
 }
 
