@@ -1,0 +1,113 @@
+# Workflow findings: task-tracker-lite-7655
+
+What this project's run taught about ISO Workflows itself: where the workflow behaved wrongly, asked too late, or let something through. Each entry says where it was found and where it should have been caught, so a later project can trace the precedent. This is a record about the workflow, not a project deliverable. The numbering continues from `projects/task-tracker-lite/findings.md`.
+
+Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or decision), `What happened`, `Should have been caught in`, `Disposition` (fixed, planned, temporary, or accepted), `Status` (open or closed). A fixed entry names its pull request. A temporary entry has a `Removal` condition.
+
+### F-030 The plan's gate card was not posted
+
+- Found in: project plan (Phase 2), 2026-11-30
+- Kind: platform bug
+- What happened: the Project Planner opened pull request #158 and told the owner to use the gate card. The reply was posted; the card was not. The reader that follows an agent's session counted transport records (heartbeats) as session lines, so its next read started past the line that carried the card.
+- Should have been caught in: platform tests (no test had heartbeats between two reads)
+- Disposition: fixed (#159). Transport records are not counted, as in Eve's own client.
+- Status: closed
+
+### F-031 Every production build failed after the SRS unit was merged
+
+- Found in: SRS unit rollout (#154), 2026-11-30
+- Kind: platform bug
+- What happened: `run_srs_unit` is a workflow tool, and its body imported a module that reaches `node:crypto`. Vercel's build of the Specification agent refused it. Production stayed on the code of #153 for 90 minutes, so the SRS unit and the fix for F-030 were not live while the owner was testing them.
+- Should have been caught in: the check before merge (see F-032)
+- Disposition: fixed (#160). The parts the workflow body uses are in a module that imports nothing.
+- Status: closed
+
+### F-032 The check passed a change that could not be deployed
+
+- Found in: SRS unit rollout (#154), 2026-11-30
+- Kind: process gap
+- What happened: `pnpm check` and CI were green for #154. The root build does not apply the checks that a single agent's build applies, and Vercel builds each agent on its own. Nobody looked at the deployment state after the merge.
+- Should have been caught in: CI
+- Disposition: planned. #183 builds every agent on its own inside `pnpm check`; it reproduces the #154 failure locally and runs in CI.
+- Status: open
+
+### F-033 The 2-minute job could not read a Slack thread
+
+- Found in: SRS (Phase 3), 2026-11-30
+- Kind: platform bug
+- What happened: the SRS step waited twice, 18 minutes and 9 minutes, until the owner typed "continue". The scheduled job ran every 2 minutes and returned in about 130 ms each time. It called `conversations.replies` with a JSON body, which Slack rejects with `invalid_arguments`, and it treated that as "no threads waiting". This is the cause of F-017 in the first run.
+- Should have been caught in: build (when the job was added in #128); a failed Slack call was read as an empty list
+- Disposition: fixed (#165, #166). #165: every run logs what it did, and a failed call is reported; #166: read calls are form-encoded. Production logs of 2026-11-30 show `delivered` at 16:29 and 16:35 UTC without a "continue".
+- Status: closed
+
+### F-034 The SRS was approved with a question for the approver unanswered
+
+- Found in: SRS (Phase 3), 2026-11-30
+- Kind: process gap
+- What happened: round 2 of the SRS unit met every criterion, so the unit stopped. The verifier's last round held one finding marked for a person: what happens to an open session when the account is removed. Only the writer asks the person, and no writer turn followed. The gate card said "due by this gate: none" and pull request #163 was approved. The architecture later decided the point.
+- Should have been caught in: SRS (the unit's stop condition looked only at scores)
+- Disposition: fixed (#166). A draft is accepted only when every criterion is met and no question waits for a person; a question left after the last round is added to the register before the pull request opens. Not yet exercised by a real SRS run.
+- Status: open
+
+### F-035 The Specification agent reported a block the gate did not enforce
+
+- Found in: SRS (Phase 3), 2026-11-30
+- Kind: process gap
+- What happened: after the SRS pull request was open, the Specification agent said it had added OI-012 and that approval was blocked until the owner decided it. The register at the pull request's head had no OI-012, and Approve went through. The agent had changed the register in its own workspace, after the unit had finished.
+- Should have been caught in: SRS unit design (the root agent kept write access to the register)
+- Disposition: planned. #166 tells the agent not to; #184 makes its register tool read-only.
+- Status: open
+
+### F-036 The architecture pull request replaced the project's open-items register
+
+- Found in: architecture (Phase 4), 2026-11-30
+- Kind: platform bug
+- What happened: the architecture loader wrote only `project.yaml` and the SRS into the agent's workspace, so the agent saw an empty register. It said so, created OI-001 to OI-004, and pull request #167 replaced the project's eleven items with those four. The card then showed "Open for later gates: 0".
+- Should have been caught in: T1 (#150): every other phase loader writes all project files
+- Disposition: planned. #182 loads the register in the architecture phase and refuses a pull request whose register drops or replaces an existing item. This project's register is left as it is on main.
+- Status: open
+
+### F-037 The architecture chose a stack the build could not install
+
+- Found in: build (Phase 5), 2026-11-30
+- Kind: process gap
+- What happened: the architecture decided Next.js and managed Postgres. The Implementation agent then reported that its environment has no network and the project check has no install step, and asked the owner how to build. This is F-004 and F-022 of the first run, met from the other side.
+- Should have been caught in: architecture
+- Disposition: planned. #186 requires the technology decisions at the architecture gate, refuses a stack the build cannot install or test, and writes `ci.json` from the decisions. Whether the build may install packages is the owner's decision.
+- Status: open
+
+### F-038 Nothing in the thread showed whether an agent was still working
+
+- Found in: SRS (Phase 3), 2026-11-30
+- Kind: process gap
+- What happened: after the "still working" notice the owner could not tell a running agent from a stopped one, and asked the development session three times. The logs did not show it either, because model calls print nothing.
+- Should have been caught in: platform design
+- Disposition: planned. #183 shows the time of the last activity on the notice and reports a run that has not moved for ten minutes. A run stopped before any notice is still not detected (F-029).
+- Status: open
+
+### F-039 A requested revision did not reach the agent after the SRS
+
+- Found in: plan review, 2026-11-30
+- Kind: platform bug
+- What happened: Request revision records the decision and then sends an instruction to the phase's agent. The instruction existed only for the TOR, the plan, and the SRS. For the architecture and every later gate the decision was recorded and nothing was sent, so the owner had to tell the agent in the thread.
+- Should have been caught in: build of each later phase
+- Disposition: planned. #186 sends it for the architecture. Planning, build, test, UAT, release, and closure are not covered yet.
+- Status: open
+
+### F-040 The development session cannot see what a run costs
+
+- Found in: SRS (Phase 3), 2026-11-30
+- Kind: open question
+- What happened: the gateway key available to the development session reported 14.993 of credit and 0.007 used after a day of production runs on the largest model. Production's spend is recorded somewhere this key does not show. The owner's rule is to stop and plan a cost reduction below 10.
+- Should have been caught in: platform design
+- Disposition: planned. The owner reads the balance on the Vercel dashboard. A cost line per run in the thread needs a key that can read production usage.
+- Status: open
+
+### F-041 Eve session state is not shared between a workflow tool's runs
+
+- Found in: development of #184, 2026-11-30
+- Kind: decision
+- What happened: a counter kept with `defineState` and updated in a step of a workflow tool never reached its limit: each call of the tool saw the starting value. A local run showed it; nothing reported an error.
+- Should have been caught in: not applicable (found by testing before merge)
+- Disposition: accepted. A count that must survive between calls of a workflow tool is kept in a file in the session's workspace.
+- Status: closed
