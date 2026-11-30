@@ -218,3 +218,11 @@ test("a project needs a walkthrough link at UAT and a production link at closure
   // A decision for another gate is not repeated on this one.
   assert.doesNotMatch(openItemsSection(answered, "testing"), /Decided for this gate/);
 });
+
+test("Neon is the proposed default for storage, still a proposal for the person to confirm", () => {
+  // Owner's decision, 2026-11-30.
+  const storage = parseOpenItems(seedOpenItems("demo")).find((item) => /stores its data/.test(item.summary));
+  assert.equal(storage.neededBy, "architecture");
+  assert.equal(storage.status, "open");
+  assert.match(storage.proposed, /^Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production$/);
+});
