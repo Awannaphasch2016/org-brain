@@ -27,3 +27,5 @@ export function validateSrs(input: {
   report: string;
   torSha256: string;
 };
+export const ACCOUNT_TYPES: readonly string[];
+export function accountProvisioningErrors(srs: string, blocks?: readonly { id: string; body: string }[]): string[];

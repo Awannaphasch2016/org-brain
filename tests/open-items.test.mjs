@@ -68,7 +68,7 @@ test("only a person resolves an item, with the decision, their Slack id, and the
 test("the gate card shows the items due by its gate", async () => {
   const seeded = seedOpenItems("demo");
   assert.match(openItemsSection(seeded, "project-plan"), /Open items due by this gate: 3\.\* Approve is refused until they are resolved/);
-  assert.match(openItemsSection(seeded, "tor"), /Open items due by this gate:\* none\.\nOpen for later gates: 10\./);
+  assert.match(openItemsSection(seeded, "tor"), /Open items due by this gate:\* none\.\nOpen for later gates: 11\./);
   assert.equal(openItemsSection(null, "tor"), null);
   const card = renderGateCard({ projectId: "demo", stage: "architecture", repo: "o/r", pr: 12, headSha: HEAD });
   const reads = [];
@@ -155,4 +155,21 @@ test("every phase pull request tool commits the register", async () => {
   for (const [agent, tool] of Object.entries(tools)) {
     assert.match(await readFile(`agents/${agent}/agent/tools/${tool}.ts`, "utf8"), /openItems: await readRegisterFrom\(sandbox, projectId\)/, tool);
   }
+});
+
+test("an SRS with many users must say how accounts are created, real or simulated, and verify it (D-5)", async () => {
+  const { accountProvisioningErrors } = await import("../lib/srs-validate.mjs");
+  const base = "# Scope\n\nUsers: multiple\n\n# Functional Requirements\n\n### FR-001\n\nThe application shall let a team member create a task.\n\nSource: IS-001\n";
+  const provisioning = "\n### FR-002\n\nThe application shall let an administrator invite a team member.\n\nSource: IS-006\nAccount provisioning: invitation by an administrator\nAccount type: real\n";
+  const verifies = "\n# Acceptance Criteria\n\n### AC-001\n\nAn invited member can sign in.\n\nVerifies: FR-002\n";
+  assert.deepEqual(accountProvisioningErrors(base + provisioning + verifies), []);
+  assert.deepEqual(accountProvisioningErrors("# Scope\n\nUsers: single\n"), []);
+  assert.deepEqual(accountProvisioningErrors("# Scope\n\nA team.\n"), ["the SRS must state Users: single or Users: multiple (under Scope, with the actors)"]);
+  assert.deepEqual(accountProvisioningErrors(base + verifies), ["Users: multiple needs a functional requirement with Account provisioning: how user accounts are created and made available"]);
+  assert.deepEqual(accountProvisioningErrors(base + provisioning.replace("Account type: real", "Account type: maybe") + verifies), ["FR-002 must give Account type: real, simulated, or both"]);
+  assert.deepEqual(accountProvisioningErrors(base + provisioning.replace("Account type: real", "Account type: simulated") + verifies), []);
+  assert.deepEqual(accountProvisioningErrors(base + provisioning + verifies.replace("FR-002", "FR-001")), ["no acceptance criterion verifies account provisioning (FR-002)"]);
+  const item = parseOpenItems(seedOpenItems("demo")).find((entry) => entry.neededBy === "srs");
+  assert.match(item.summary, /how user accounts are created and made available/);
+  assert.ok(parseOpenItems(seedOpenItems("demo")).some((entry) => entry.neededBy === "architecture" && /provisioned in UAT and in production/.test(entry.summary)));
 });
