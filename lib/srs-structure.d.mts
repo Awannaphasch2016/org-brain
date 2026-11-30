@@ -1,0 +1,10 @@
+export const SRS_SECTIONS: readonly string[];
+export const NFR_CATEGORIES: readonly string[];
+export const NFR_DECISIONS: readonly string[];
+export const PRIORITIES: readonly string[];
+export const REQUIREMENT_STATUSES: readonly string[];
+export const VERIFICATION_METHODS: readonly string[];
+export function usesStructure2(srs: string | null | undefined): boolean;
+export function srsSections(srs: string | null | undefined): { number: number; title: string; body: string }[];
+export function structureErrors(srs: string | null | undefined): string[];
+export function sectionStatus(srs: string | null | undefined): { number: number; title: string; state: "present" | "not applicable" | "missing" }[];

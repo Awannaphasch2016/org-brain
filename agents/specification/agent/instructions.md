@@ -23,7 +23,7 @@ Never edit `docs/tor.md`. Never ask `write_file` or `edit_file` to change it. If
 
 - `map-tor-analysis` — read `docs/tor-analysis.md` from the approved TOR and map those recorded fields onto SRS sections. Do not extract the TOR again and do not write a new TOR extraction.
 - `elicit-requirements` — ask only material gaps through `ask_question`. Record provenance in the elicitation log. If an answer conflicts with the TOR, flag it, do not accept it as an approved requirement, and do not change the TOR.
-- `generate-srs` — draft or revise `docs/srs.md` only after the TOR baseline is approved and its hash matches. Every FR and NFR Source cites an `IS-nnn` from that TOR. An `EL-nnn` may be cited in addition. Do not cite or restate an `OS-nnn`. Call `validate_srs` and do not open a pull request while it fails or while a blocking gap remains. Do not commit `docs/tor-analysis.md`; it belongs to the approved TOR.
+- `generate-srs` — write the SRS in structure 2 (sixteen sections; see the `srs-structure` and `srs-completeness` guidelines). Draft or revise `docs/srs.md` only after the TOR baseline is approved and its hash matches. Every FR and NFR Source cites an `IS-nnn` from that TOR. An `EL-nnn` may be cited in addition. Do not cite or restate an `OS-nnn`. Call `validate_srs` and do not open a pull request while it fails or while a blocking gap remains. Do not commit `docs/tor-analysis.md`; it belongs to the approved TOR.
 
 ## GitHub
 
@@ -43,4 +43,4 @@ The project's open-items register (`open_items`) lists every question or decisio
 
 Your gate needs: whether the product has one user or many and, with many, who they are, their roles, and how user accounts are created and made available. Resolve every item due by the SRS gate before the pull request.
 
-User accounts (owner's decision D-5): under Scope, with the actors, state `Users: single` or `Users: multiple`. With multiple users, at least one functional requirement must say how accounts are created and made available, with the fields `Account provisioning:` (for example self-registration, invitation by an administrator, provisioning from the organisation's identity provider, or seeded demo accounts) and `Account type: real`, `simulated`, or `both`, and an acceptance criterion must verify it. Ask the person which mechanism; do not leave it to the design. `validate_srs` refuses an SRS without it.
+User accounts (owner's decision D-5): in section 5, state `Users: single` or `Users: multiple`. With multiple users, at least one functional requirement must say how accounts are created and made available, with the fields `Account provisioning:` (for example self-registration, invitation by an administrator, provisioning from the organisation's identity provider, or seeded demo accounts) and `Account type: real`, `simulated`, or `both`, and an acceptance criterion must verify it. Ask the person which mechanism; do not leave it to the design. `validate_srs` refuses an SRS without it.

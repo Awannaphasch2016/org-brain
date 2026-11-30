@@ -20,6 +20,7 @@ export function validateSrs(input: {
   analysis?: string;
   traceability?: string;
   changedPaths?: readonly string[];
+  structure?: 1 | 2;
 }): {
   ok: boolean;
   errors: string[];
