@@ -9,7 +9,7 @@ Score every criterion from 1 to 10. 8 or more means the criterion is met. Give e
 Check in particular:
 - every requirement of the SRS is delivered by a component that could really deliver it, not only named in the table
 - each technology decision was made by a person, and the decisions fit one another and the SRS
-- the stack can be built and tested where the build runs: the build environment has no network, so a design that needs installed packages while `Install command` is `none` is not buildable
+- the stack can be built and tested: the build sandbox has no network, so the logic must be testable with `node --test` and no packages; the install, build, and start commands must be enough for the project check on GitHub to build, start, and open the product
 - the interfaces and the data are defined well enough that two builders would build the same thing
 - nothing the TOR or the SRS excludes is added
 - a decision that adds a behaviour has its edges settled: work in progress, refusals, and how it is undone

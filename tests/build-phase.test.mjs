@@ -128,7 +128,7 @@ test("one build pull request and one gate card, only once every issue is built a
 
 test("the build pull request is refused when ci.json is not what the architecture decided", async () => {
   // T2: the architecture's Technology decisions set the run configuration.
-  const decided = ["### Technology decisions", "", "| Decision | Choice | Decided by |", "| --- | --- | --- |", "| Runtime | Node.js 24 | U0CFRUV378D 2026-11-30 |", "| Install command | none | U0CFRUV378D 2026-11-30 |", "| Test command | node --test | U0CFRUV378D 2026-11-30 |", ""].join("\n");
+  const decided = ["### Technology decisions", "", "| Decision | Choice | Decided by |", "| --- | --- | --- |", "| Runtime | Node.js 24 | U0CFRUV378D 2026-11-30 |", "| Install command | none | U0CFRUV378D 2026-11-30 |", "| Build command | none | U0CFRUV378D 2026-11-30 |", "| Start command | none | U0CFRUV378D 2026-11-30 |", "| Test command | node --test | U0CFRUV378D 2026-11-30 |", ""].join("\n");
   const branch = "impl/demo/20261130T000000Z";
   const github = fakeGithub();
   github.state.contents = { "main:projects/demo/docs/architecture.md": decided };
@@ -137,9 +137,9 @@ test("the build pull request is refused when ci.json is not what the architectur
   await commitBuiltIssue(github.client, { ...input, issueId: "ISS-002" });
   const open = { projectId: "demo", baseBranch: "main", branch, plan, tests: { ok: true, command: "node --test" } };
   await assert.rejects(() => openBuildPullRequest(github.client, open), /Refusing to open the build pull request: ci\.json is missing/);
-  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "22", install: "", test: "node --test" });
+  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "22", install: "", test: "node --test", build: "", start: "" });
   await assert.rejects(() => openBuildPullRequest(github.client, open), /ci\.json version is "22", but the architecture decided "24"/);
-  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "24", install: "", test: "node --test" });
+  github.state.contents[`${branch}:projects/demo/ci.json`] = JSON.stringify({ runtime: "node", version: "24", install: "", test: "node --test", build: "", start: "" });
   assert.equal((await openBuildPullRequest(github.client, open)).number, 120);
 });
 

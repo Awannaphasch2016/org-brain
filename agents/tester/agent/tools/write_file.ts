@@ -6,7 +6,7 @@ import { assertTestingPath } from "../../../../lib/testing.mjs";
 // code under src/ is never changed in Phase 6.
 export default defineTool({
   ...writeFile,
-  description: "Write under projects/<id>/tests/system/, or docs/test-cases.md and docs/defects.md. Refuses src/ and everything else.",
+  description: "Write under projects/<id>/tests/system/, projects/<id>/tests/e2e/<name>.scenario.mjs, or docs/test-cases.md and docs/defects.md. Refuses src/ and everything else.",
   async execute(input, ctx) {
     const path = String(input.filePath ?? "").replace(/^\/workspace\//, "");
     const projectId = path.match(/^projects\/([a-z0-9][a-z0-9-]*)\//)?.[1] ?? "";

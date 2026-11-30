@@ -29,11 +29,13 @@ An architecture in structure 2 says `Architecture structure: 2` in its Introduct
 - Production sign-in: how real users sign in, or `none` when the product has no sign-in
 - UAT hosting, UAT sign-in, Release hosting
 - Install command: the command that installs the project's packages, or `none`
-- Test command: the command that runs the project's tests. The build can run `node --test`, optionally with one path
+- Build command: the command that builds the product for a deployment, or `none`
+- Start command: the command that starts the product so a browser can open it, or `none` when it is not a web application
+- Test command: the command that runs the project's unit tests. The build sandbox runs `node --test`, optionally with one path
 
 Each row is decided by a person: `Decided by` gives their Slack user id and the date. A default is a proposal until the person confirms it. No row may be deferred, left to the build, or marked to be decided.
 
-The build environment has no network. A build cannot install packages, so `Install command` is `none` and the stack uses only what ships with the runtime, unless the owner has allowed package installs for the build. Tell the person this when you ask about the framework and the storage, and offer choices that fit.
+Packages are allowed. The build sandbox has no network, so the unit tests it runs must need no packages: keep the product's logic in plain modules that `node --test` can load, and put the framework and the database driver in a thin layer around them. The project check on GitHub installs the packages, runs the build command against a Postgres when the storage is Postgres, starts the product with the start command, and walks the SRS scenarios through it in real browsers. Say this when you ask about the framework and the storage.
 
 The project's `ci.json` is written from these rows, so the build and the project check run what the architecture decided.
 

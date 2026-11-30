@@ -1,0 +1,1 @@
+{ "runtime": "node", "version": "24", "install": "", "test": "node --test", "build": "", "start": "node src/server.mjs", "port": 3311, "env": { "GREETING": "Hello" } }

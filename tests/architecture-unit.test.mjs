@@ -24,6 +24,8 @@ const ROWS = {
   "UAT sign-in": "Named demo identity behind deployment protection",
   "Release hosting": "Vercel production deployment",
   "Install command": "none",
+  "Build command": "none",
+  "Start command": "node src/server.mjs",
   "Test command": "node --test",
 };
 
@@ -59,15 +61,18 @@ test("structure 2 needs every technology decision, made by a person, with none d
   assert.match(technologyErrors(architecture({ ...ROWS, Runtime: "Deno" })).join("\n"), /Runtime "Deno" is not a runtime the project check can run/);
 });
 
-test("a stack the build cannot install or test is refused at the architecture gate", () => {
-  // Live 2026-11-30: the architecture chose Next.js and Postgres. The build
-  // found out that it has no network and no install step.
-  const next = architecture({ ...ROWS, Framework: "Next.js (App Router)", "Install command": "npm ci", "Test command": "npm test" });
-  const errors = technologyErrors(next).join("\n");
-  assert.match(errors, /Install command is "npm ci", but the build environment has no network/);
-  assert.match(errors, /Test command is "npm test", but the build can run only "node --test"/);
-  // When the owner allows installs for the build, the same decision passes.
-  assert.doesNotMatch(technologyErrors(next, { buildNetwork: "allow-all" }).join("\n"), /no network/);
+test("a stack with packages is allowed when it says how it is built and started", () => {
+  // Owner's decision, 2026-11-30: the architecture may choose packages such as
+  // Next.js and Postgres. The project check on GitHub installs, builds,
+  // starts, and verifies them; the build sandbox runs only plain unit tests.
+  const next = architecture({ ...ROWS, Framework: "Next.js (App Router)", Storage: "Managed Postgres", "Install command": "npm ci", "Build command": "npm run build", "Start command": "npm start" });
+  assert.deepEqual(technologyErrors(next), []);
+  assert.deepEqual(ciConfigFromArchitecture(next), { runtime: "node", version: "24", install: "npm ci", test: "node --test", build: "npm run build", start: "npm start", services: ["postgres"] });
+  // Packages with no way to build or start the product cannot be verified.
+  const unclear = architecture({ ...ROWS, "Install command": "npm ci", "Build command": "none", "Start command": "none" });
+  assert.match(technologyErrors(unclear).join("\n"), /no build or start command/);
+  // The unit tests still run in the build sandbox, which runs node --test only.
+  assert.match(technologyErrors(architecture({ ...ROWS, "Test command": "npm test" })).join("\n"), /Test command is "npm test", but the build can run only "node --test"/);
 });
 
 test("the build limits named in the rule are the build's real limits", async () => {
@@ -78,7 +83,7 @@ test("the build limits named in the rule are the build's real limits", async () 
 
 test("ci.json follows from the architecture, and a different one is refused", () => {
   const config = ciConfigFromArchitecture(architecture());
-  assert.deepEqual(config, { runtime: "node", version: "24", install: "", test: "node --test" });
+  assert.deepEqual(config, { runtime: "node", version: "24", install: "", test: "node --test", build: "", start: "node src/server.mjs" });
   assert.deepEqual(ciConfigMismatch(renderCiConfig(config), architecture()), []);
   assert.match(ciConfigMismatch(JSON.stringify({ ...config, version: "22" }), architecture()).join(), /ci\.json version is "22", but the architecture decided "24"/);
   assert.match(ciConfigMismatch(null, architecture()).join(), /ci\.json is missing/);
@@ -205,7 +210,7 @@ test("the loop validates each draft in structure 2, sends findings back, and sub
   assert.match(head["projects/demo/docs/architecture-verification.md"], /Result: every criterion at 8 or more, and no question waiting for a person/);
   assert.match(head["projects/demo/docs/architecture-verification.md"], /### Round 1: commit e\d+; deterministic check failed/);
   assert.ok(head["projects/demo/docs/architecture-validation.md"]);
-  assert.deepEqual(opened.ciConfig, { runtime: "node", version: "24", install: "", test: "node --test" });
+  assert.deepEqual(opened.ciConfig, { runtime: "node", version: "24", install: "", test: "node --test", build: "", start: "node src/server.mjs" });
   const card = JSON.stringify(opened.card);
   assert.match(opened.card.blocks.find((block) => block.type === "actions").block_id, /^gate:architecture:300:/);
   assert.match(card, /Independent verification after 3 round\(s\): 10\/10 criteria at 8 or more/);
