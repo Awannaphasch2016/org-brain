@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { EntryError, loadEntries } from "./knowledge-entries.mjs";
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const knowledgeRoot = resolve(repoRoot, "knowledge");
@@ -234,6 +235,31 @@ async function verifyProvenance(source) {
   return provenancePath;
 }
 
+// knowledge/company.json: who the company is. The gate approver stays pinned
+// in lib/gate-actions.mjs; this file records the same people, and data here
+// never widens what code allows (tests/company.test.mjs compares the two).
+async function verifyCompany(path, agent) {
+  let company;
+  try {
+    company = JSON.parse(await readFile(path, "utf8"));
+  } catch {
+    fail("company.json must contain valid JSON.");
+  }
+  const keys = ["name", "owner", "gateApproverSlackId", "allowedChannelIds", "allowedUserIds"];
+  const extra = Object.keys(company ?? {}).filter((key) => !keys.includes(key) && key !== "note");
+  if (extra.length > 0) fail(`company.json has unknown fields: ${extra.join(", ")}.`);
+  if (!isNonEmptyString(company?.name)) fail("company.json needs name.");
+  if (!isNonEmptyString(company?.owner?.name) || !/^[UW][A-Z0-9]+$/.test(company?.owner?.slackId ?? "")) {
+    fail("company.json needs owner.name and owner.slackId.");
+  }
+  if (!/^[UW][A-Z0-9]+$/.test(company.gateApproverSlackId ?? "")) fail("company.json needs gateApproverSlackId.");
+  validateSlackIds(company.allowedChannelIds, /^[CG][A-Z0-9]+$/, "company.json allowedChannelIds");
+  validateSlackIds(company.allowedUserIds, /^[UW][A-Z0-9]+$/, "company.json allowedUserIds");
+  if (!sameList(company.allowedChannelIds, agent.allowedChannelIds) || !sameList(company.allowedUserIds, agent.allowedUserIds)) {
+    fail("company.json allowedChannelIds and allowedUserIds must equal those in manifest.json.");
+  }
+}
+
 export async function verifyKnowledge() {
   const manifest = await readManifest();
   if (manifest.schemaVersion !== 1) fail("schemaVersion must be 1.");
@@ -382,8 +408,29 @@ export async function verifyKnowledge() {
     }
   }
 
+  let entries;
+  let entryFiles;
+  try {
+    ({ entries, files: entryFiles } = await loadEntries({ repoRoot, knowledgeRoot }));
+  } catch (error) {
+    if (error instanceof EntryError) fail(error.message);
+    throw error;
+  }
+  for (const entry of entries) {
+    const contents = await readFile(resolve(knowledgeRoot, entry.path), "utf8");
+    if (BANNED_GUIDELINE.test(contents)) {
+      fail(`knowledge/${entry.path} contains project-specific content. Company knowledge must stay reusable.`);
+    }
+  }
+  const companyPath = resolve(knowledgeRoot, "company.json");
+  const hasCompany = allKnowledgeFiles.includes(companyPath);
+  if (hasCompany) await verifyCompany(companyPath, agent);
+
   const allowedFiles = new Set([
     manifestPath,
+    resolve(knowledgeRoot, "README.md"),
+    ...(hasCompany ? [companyPath] : []),
+    ...entryFiles,
     resolve(knowledgeRoot, "manifest.schema.json"),
     resolve(knowledgeRoot, "guidelines/README.md"),
     resolve(knowledgeRoot, "guidelines/tor-contract-fields.md"),
