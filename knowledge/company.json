@@ -1,0 +1,15 @@
+{
+  "name": "WeWebPlus",
+  "note": "The company this repository belongs to. Platform code does not spell out the name; it reads it from here. The gate approver is pinned in lib/gate-actions.mjs and this file never widens it.",
+  "owner": {
+    "name": "Anak Wannaphaschaiyong",
+    "slackId": "U0CFRUV378D"
+  },
+  "gateApproverSlackId": "U0CFRUV378D",
+  "allowedChannelIds": [
+    "C0CG6SG8PNW"
+  ],
+  "allowedUserIds": [
+    "U0CFRUV378D"
+  ]
+}
