@@ -138,7 +138,9 @@ test("every phase agent has the same open_items tool and is told to use it", asy
     if (agent === "specification") continue;
     assert.equal(await readFile(`agents/${agent}/agent/tools/open_items.ts`, "utf8"), first, agent);
   }
-  assert.match(first, /factoryConfig\.allowedUserIds\.includes\(input\.decidedBy\)/);
+  assert.match(first, /^export \{ default \} from "\.\.\/\.\.\/\.\.\/\.\.\/lib\/tools\/open_items\.js";$/m);
+  const shared = await readFile("lib/tools/open_items.ts", "utf8");
+  assert.match(shared, /factoryConfig\.allowedUserIds\.includes\(input\.decidedBy\)/);
 });
 
 test("the Specification agent reads the register; only the SRS Writer changes it", async () => {
@@ -147,10 +149,10 @@ test("the Specification agent reads the register; only the SRS Writer changes it
   const root = await readFile("agents/specification/agent/tools/open_items.ts", "utf8");
   assert.match(root, /action: z\.enum\(\["list"\]\)/);
   assert.doesNotMatch(root, /writeTextFile|addOpenItem|resolveOpenItem/);
-  // The writer has the full tool: the shared file, with paths for its deeper folder.
+  // The writer has the full tool: the shared file, re-exported from its deeper folder.
   const shared = await readFile(`agents/${AGENTS[0]}/agent/tools/open_items.ts`, "utf8");
   const writer = await readFile("agents/specification/agent/subagents/srs-writer/tools/open_items.ts", "utf8");
-  assert.equal(writer, shared.replaceAll('"../../../../lib/', '"../../../../../../lib/').replaceAll('"../../../../generated/', '"../../../../../../generated/'));
+  assert.equal(writer, shared.replaceAll('"../../../../lib/', '"../../../../../../lib/'));
 });
 
 test("the SRS Writer's questions are limited per run, and the limit fails open", async () => {

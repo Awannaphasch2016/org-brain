@@ -41,8 +41,11 @@ test("an answer reports the Slack user who gave it", () => {
   assert.deepEqual(toAnswerWithResponder({ status: "unavailable" }), { status: "unavailable" });
 });
 
-test("the planner uses its own ask_question and its skill reads responder", async () => {
-  const tool = await readFile(new URL("../agents/project-planner/agent/tools/ask_question.ts", import.meta.url), "utf8");
+const SHARED_ASK = 'export { default } from "../../../../lib/tools/ask_question.js";';
+
+test("the planner uses the shared ask_question and its skill reads responder", async () => {
+  assert.match(await readFile(new URL("../agents/project-planner/agent/tools/ask_question.ts", import.meta.url), "utf8"), /lib\/tools\/ask_question\.js/);
+  const tool = await readFile(new URL("../lib/tools/ask_question.ts", import.meta.url), "utf8");
   assert.match(tool, /"use workflow"/);
   assert.match(tool, /toAnswerWithResponder/);
   const skill = await readFile(new URL("../agents/project-planner/agent/skills/ask-estimates/SKILL.md", import.meta.url), "utf8");
@@ -54,11 +57,13 @@ test("every Phase 1–3 agent asks through the same responder-aware ask_question
   // those agents used eve's ask_question, which drops the responder.
   const read = (agent) => readFile(new URL(`../agents/${agent}/agent/tools/ask_question.ts`, import.meta.url), "utf8");
   const planner = await read("project-planner");
+  assert.ok(planner.includes(SHARED_ASK));
   assert.equal(await read("tor"), planner);
   assert.equal(await read("specification"), planner);
   assert.equal(await read("architecture"), planner);
   assert.equal(await read("planning"), planner);
-  assert.doesNotMatch(planner, /eve\/tools\/ask_question/);
+  const shared = await readFile(new URL("../lib/tools/ask_question.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(shared, /eve\/tools\/ask_question/);
   const torSkill = await readFile(new URL("../agents/tor/agent/skills/interview-tor/SKILL.md", import.meta.url), "utf8");
   assert.match(torSkill, /`responder`/);
   assert.match(torSkill, /`answeredAt`/);
