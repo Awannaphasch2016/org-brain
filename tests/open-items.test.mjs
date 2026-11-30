@@ -69,7 +69,7 @@ test("only a person resolves an item, with the decision, their Slack id, and the
 test("the gate card shows the items due by its gate", async () => {
   const seeded = seedOpenItems("demo");
   assert.match(openItemsSection(seeded, "project-plan"), /Open items due by this gate: 3\.\* Approve is refused until they are resolved/);
-  assert.match(openItemsSection(seeded, "tor"), /Open items due by this gate:\* none\.\nOpen for later gates: 11\./);
+  assert.match(openItemsSection(seeded, "tor"), /Open items due by this gate:\* none\.\nOpen for later gates: 13\./);
   assert.equal(openItemsSection(null, "tor"), null);
   const card = renderGateCard({ projectId: "demo", stage: "architecture", repo: "o/r", pr: 12, headSha: HEAD });
   const reads = [];
@@ -199,4 +199,22 @@ test("every phase loader puts the register in the agent's workspace", async () =
       assert.match(text, /writeLoadedFiles\(|Object\.entries\(|REGISTER_FILE/, `${agent}/${tool}`);
     }
   }
+});
+
+test("a project needs a walkthrough link at UAT and a production link at closure, and the card shows what was decided", () => {
+  // Owner's decision D-2: the approver gets a link to walk through the product.
+  const seeded = seedOpenItems("demo");
+  const items = parseOpenItems(seeded);
+  const uat = items.find((item) => /UAT build can be walked through/.test(item.summary));
+  const production = items.find((item) => /production deployment; or why/.test(item.summary));
+  assert.equal(uat.neededBy, "uat");
+  assert.equal(production.neededBy, "closure");
+  // Open: the UAT gate is refused. The same item does not block an earlier gate.
+  assert.ok(itemsDueAt(items, "uat").some((item) => item.id === uat.id));
+  assert.ok(!itemsDueAt(items, "testing").some((item) => item.id === uat.id));
+  // Resolved: the card shows the link, or the reason there is none.
+  const answered = resolveOpenItem(seeded, "demo", { id: uat.id, decision: "https://demo-uat.example.app, sign in as demo@example.com", decidedBy: ANAK, on: "2026-12-01" }).text;
+  assert.match(openItemsSection(answered, "uat"), new RegExp(`\\*Decided for this gate:\\*\\n• ${uat.id} The link where the UAT build can be walked through.*: https://demo-uat\\.example\\.app, sign in as demo@example\\.com`));
+  // A decision for another gate is not repeated on this one.
+  assert.doesNotMatch(openItemsSection(answered, "testing"), /Decided for this gate/);
 });

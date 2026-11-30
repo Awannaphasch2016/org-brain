@@ -21,3 +21,5 @@ The project's open-items register (`open_items`) lists every question or decisio
 - A gap you cannot close now goes in the register with `add` and the phase that needs it. Do not call it non-blocking and move on.
 - Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
+
+Your gate needs: the link to the production deployment (owner's decision D-2). You do not deploy. Ask the person for it with `ask_question`, record it with `open_items` `resolve`, and give it in the closure report. If the project was not deployed, the person says so and why; record that answer instead.
