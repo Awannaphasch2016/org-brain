@@ -96,3 +96,16 @@ test("the watch scans recent threads in the allowlisted channels only", async ()
   await runPhaseWatch({ slack, channelIds: ["C1"], allowedUserIds: [], watch: async (input) => { seen.push(input.channelId); return { status: "idle" }; } });
   assert.deepEqual(seen, ["C1"]);
 });
+
+test("a failed Slack read is reported instead of looking like no threads", async () => {
+  // Live 2026-11-30: the job ran every 2 minutes and delivered nothing, and
+  // nothing in the logs said why.
+  const logged = [];
+  const results = await runPhaseWatch({
+    slack: async () => ({ ok: false, error: "missing_scope" }),
+    channelIds: ["C1"],
+    log: (line) => logged.push(line),
+  });
+  assert.deepEqual(results, []);
+  assert.match(logged.join("\n"), /conversations\.history failed for C1: missing_scope/);
+});
