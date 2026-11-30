@@ -39,6 +39,8 @@ Findings: F-021, F-024. Decisions: D-1 to D-4.
 - UAT deploys the approved, tested build to the UAT environment. The UAT card carries the walkthrough link and the user-journey videos recorded in a real browser, refusal screens included.
 - After the delivery gate, the role holder named in the plan triggers the production deployment from Slack. The delivery record and the closure report carry the production link.
 - The deploy credentials and the per-project hosting setup are added by the owner. The platform does not change Vercel settings on its own.
+- First part, built: every new project has two open items, the UAT walkthrough link (due at the UAT gate) and the production link (due at closure). A person answers each with the link, or with the reason there is none, and the gate card shows the answer. Deploying is still done by a person.
+- Second part, not built: the platform deploying to UAT and to production itself, the named demo identities (D-3), and the production trigger by the role the plan names (D-4). It needs deploy credentials and a hosting setup for each project from the owner, and it cannot be tested without them.
 
 ### T4 Reviews and cards
 
