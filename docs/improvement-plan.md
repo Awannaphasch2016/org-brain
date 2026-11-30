@@ -49,7 +49,16 @@ Findings: F-014, F-015, F-019, F-025.
 
 ### T5 Platform reliability
 
-Findings: F-009, F-017, F-020.
+Findings: F-009, F-017, F-029. (F-020 is closed: the development session reads Vercel logs.)
 
 - A gate pull request merged by hand is detected, and the gate can record the decision, or the merge is prevented.
 - The 2-minute schedule is diagnosed from Vercel logs with a token scoped to the team.
+- A session that stops without a result or a notice, for example when production is deployed mid-run, is detected and resumed or reported (F-029).
+
+### T6 Agent architecture, starting with the SRS
+
+Decision: every step is an Intelligent Unit described on six dimensions, with a rubric scored by an independent verifier (`docs/agent-architecture/README.md`). Finding: F-028.
+
+- The SRS step is rebuilt first (`docs/agent-architecture/srs.md`): a writer and a verifier under the Specification agent, the sixteen-section structure modelled on WP-SR-RS-01, and a ten-criterion rubric.
+- T6 comes before T2, because the SRS comes before the architecture. The same skeleton is then applied to the other steps.
+
