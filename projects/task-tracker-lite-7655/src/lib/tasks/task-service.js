@@ -1,5 +1,6 @@
 // Task service (C-004). Server-side validation is authoritative. There is no path that
 // edits a title or description and no path that deletes a task.
+import { isStatus } from './status.js';
 
 export const TITLE_MAX = 200;
 export const DESCRIPTION_MAX = 2000;
@@ -7,6 +8,7 @@ export const DESCRIPTION_MAX = 2000;
 export const MESSAGES = Object.freeze({
   titleLength: `Enter a title of 1 to ${TITLE_MAX} characters.`,
   descriptionLength: `The description can have at most ${DESCRIPTION_MAX} characters.`,
+  statusInvalid: 'Choose To do, In progress or Done.',
   saveFailed: 'Could not save. Please try again.',
 });
 
@@ -67,6 +69,26 @@ export function createTaskService(data) {
     async detail(id) {
       if (!isTaskId(id)) return null;
       return data.getTask(id);
+    },
+
+    /**
+     * Change status (FR-014 to FR-017, FR-019). Only the three statuses are accepted; any
+     * status may move to either other one. The same status writes nothing. A change is one
+     * unconditional UPDATE with no version check, so the last save wins.
+     */
+    async changeStatus(id, status) {
+      if (!isStatus(status)) return { ok: false, fieldError: MESSAGES.statusInvalid };
+      if (!isTaskId(id)) return { ok: false, notFound: true };
+      try {
+        const current = await data.getTask(id);
+        if (!current) return { ok: false, notFound: true };
+        if (current.status === status) return { ok: true, status, changed: false };
+        const updated = await data.updateTaskStatus(id, status);
+        if (updated === 0) return { ok: false, notFound: true };
+        return { ok: true, status, changed: true };
+      } catch {
+        return { ok: false, saveError: MESSAGES.saveFailed, status };
+      }
     },
   };
 }

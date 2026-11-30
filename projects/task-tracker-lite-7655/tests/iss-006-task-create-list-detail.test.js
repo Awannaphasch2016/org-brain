@@ -106,7 +106,7 @@ test('a forced database failure returns the save error and stores nothing (AC-02
 
 test('the service has no edit or delete path', () => {
   const { tasks } = setup();
-  assert.deepEqual(Object.keys(tasks).sort(), ['create', 'detail', 'list']);
+  assert.deepEqual(Object.keys(tasks).sort(), ['changeStatus', 'create', 'detail', 'list']);
   assert.deepEqual([...STATUSES], ['todo', 'in_progress', 'done']);
   assert.deepEqual({ ...STATUS_LABELS }, { todo: 'To do', in_progress: 'In progress', done: 'Done' });
 });

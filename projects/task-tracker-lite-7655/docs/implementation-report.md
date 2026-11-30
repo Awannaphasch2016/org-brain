@@ -82,3 +82,15 @@ The build sandbox has no network and the project check has no install step, so `
   - `currentSession` accepts a session only while its account exists and `now − last_seen_at ≤ 8 hours`; a valid request refreshes `last_seen_at`, and an expired row is deleted. Tests with an injected clock at 7h59m (valid, refreshed), exactly 8h (valid) and 8h01m (expired, row deleted) pass (AC-006, proof P-004).
   - Sign-out deletes the session row and clears the cookie with `Max-Age=0` (AC-005).
 - Test result: `node --test` — 48 tests, 48 pass, 0 fail.
+
+### ISS-007 — Task service: change status, last save wins
+
+- GitHub issue: #177
+- Requirements: FR-014, FR-015, FR-016, FR-017, FR-019
+- Paths changed: `src/lib/tasks/task-service.js`, `tests/iss-006-task-create-list-detail.test.js` (service method list now includes `changeStatus`), `tests/iss-007-task-status.test.js`
+- Delivered:
+  - `changeStatus(id, status)` accepts only `todo`, `in_progress` or `done`; anything else returns "Choose To do, In progress or Done." and writes nothing (AC-015).
+  - Any status can move to either of the other two, including from `done` back (AC-016). Selecting the current status writes nothing (AC-017).
+  - The change is the single unconditional `UPDATE task SET status = $1 WHERE id = $2`, with no version check, so two tabs end with the last save and no conflict warning (AC-018).
+  - A database failure returns "Could not save. Please try again." with the selection, and the stored status stays as it was (AC-022, proof P-005). An unknown task id is not found and nothing is written.
+- Test result: `node --test` — 54 tests, 54 pass, 0 fail.
