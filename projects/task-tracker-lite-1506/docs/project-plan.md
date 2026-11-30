@@ -7,7 +7,7 @@ This plan describes how the team and the client will work together on Task Track
 - **Team:** Anak (PM), supported by the delivery team
 - **Client:** Anak (PM and sole operator). There are no other stakeholders.
 - **Based on:** the agreed Terms of Reference (TOR), "Terms of Reference: Task Tracker Lite" (TOR-001), agreed 2026-11-30
-- **Status:** draft
+- **Status:** agreed
 - **Agreed on / by:** to be filled when the team agrees the plan
 
 ### Roles and responsibilities
@@ -25,6 +25,7 @@ Work left open after closure is listed in the closure report, and Anak owns it f
 
 | Version | Date | Agreed by (team) | What changed |
 | --- | --- | --- | --- |
+|  | 2026-11-30 | team | Agreed |
 | 1 | 2026-11-30 | — | First plan |
 
 ## 2. Scope
