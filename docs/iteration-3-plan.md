@@ -1,6 +1,6 @@
 # ISO Workflows: next iteration proposal (draft for discussion)
 
-Status: direction agreed, 2026-11-30. The owner answered Q-1 to Q-9 (section 4, Wave 0). The overnight runbook is section 6. Nothing here is built yet.
+Status: direction agreed, 2026-11-30. The owner answered Q-1 to Q-9 (section 4, Wave 0). The overnight runbook is section 6. The overnight results, and where they differ from this plan, are in `docs/iteration-3-report.md`.
 
 ## 1. Summary
 
