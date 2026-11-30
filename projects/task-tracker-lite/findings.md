@@ -82,7 +82,7 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: PR #110 was merged with GitHub's merge button, so no approval was recorded and the next phase could not start. The agent reissued it as #112. It happened again at UAT (Phase 7, 2026-11-30): PR #139 was merged on GitHub, and the Acceptance Evaluator reissued it unchanged as #140, which was approved on its card.
 - Should have been caught in: SRS
-- Disposition: planned. Twice in one run, so guidance alone is not enough: protect gate pull requests from a manual merge, or let the gate record a decision for a pull request that was merged by hand.
+- Disposition: planned. Twice in one run, so guidance alone is not enough: protect gate pull requests from a manual merge, or let the gate record a decision for a pull request that was merged by hand. #183 makes the card say what happened and what to do; preventing the merge needs a branch rule on GitHub, which is the owner's setting.
 - Status: open
 
 ### F-010 One Approve reached the gate twice and the recording failed
@@ -154,8 +154,8 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: platform bug
 - What happened: the unfinished notice came at 00:12 (ICT) and nothing arrived until the owner typed "continue" at 00:36. Production logs are not visible from the development session, so the cause is not known yet. Vercel lists the cron (Observability, Schedules, Cron Jobs, marked Legacy) for /eve/specification/v1/cron/..., Active, every 2 minutes, with 0 invocations on 2026-11-30. So it is registered but has not been called, or the counter started at the latest deployment.
 - Should have been caught in: build (when #128 was deployed)
-- Disposition: planned. Vercel's logs of 2026-11-30 show vercel-cron calling the route every 2 minutes with status 200, so the schedule runs. It delivers only from an "unfinished" notice in the thread; when the reader ends without posting one, nothing is delivered (see F-029). Fix: the schedule finds unfinished sessions from the thread binding, not only from the notice.
-- Status: open
+- Disposition: fixed (#166). The cause was not the schedule: the job called Slack's `conversations.replies` with a JSON body, Slack rejected it, and the job read that as no threads waiting (task-tracker-lite-7655 F-033). Production logs of 2026-11-30 show it delivering twice without a "continue".
+- Status: closed
 
 ### F-018 The test gate was approved with system-test evidence outside the report
 
@@ -262,6 +262,6 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: platform bug
 - What happened: a spike run was started seven seconds after a merge to main began deploying. Its workflow stopped twelve seconds after production switched to the new deployment, the reader ended without a result or an "unfinished" notice, and the schedule had nothing to resume from. Vercel's request logs show the sequence. "continue" in the thread did nothing, because the spike's trigger handles only the first message.
 - Should have been caught in: platform design (every merge to main deploys production)
-- Disposition: planned. Until fixed, do not merge to main while a phase is running. Fix with F-017: detect a session with no activity and no notice, resume it or tell the thread.
+- Disposition: planned. Until fixed, do not merge to main while a phase is running. #183 reports a run whose notice has not moved for ten minutes. A run stopped before any notice was posted is still not detected: that needs the start position recorded when the work begins.
 - Status: open
 
