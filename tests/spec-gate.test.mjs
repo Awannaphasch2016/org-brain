@@ -23,6 +23,8 @@ A requirements document.
 
 In scope: the reviewed document.
 
+Users: single
+
 # Functional Requirements
 
 ### FR-001

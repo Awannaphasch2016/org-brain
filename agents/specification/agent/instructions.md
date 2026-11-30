@@ -41,4 +41,6 @@ The project's open-items register (`open_items`) lists every question or decisio
 - Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
 
-Your gate needs: who the users are and where the list of users and their roles comes from. Resolve every item due by the SRS gate before the pull request.
+Your gate needs: whether the product has one user or many and, with many, who they are, their roles, and how user accounts are created and made available. Resolve every item due by the SRS gate before the pull request.
+
+User accounts (owner's decision D-5): under Scope, with the actors, state `Users: single` or `Users: multiple`. With multiple users, at least one functional requirement must say how accounts are created and made available, with the fields `Account provisioning:` (for example self-registration, invitation by an administrator, provisioning from the organisation's identity provider, or seeded demo accounts) and `Account type: real`, `simulated`, or `both`, and an acceptance criterion must verify it. Ask the person which mechanism; do not leave it to the design. `validate_srs` refuses an SRS without it.
