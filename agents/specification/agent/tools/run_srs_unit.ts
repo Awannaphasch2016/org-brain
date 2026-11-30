@@ -2,7 +2,8 @@ import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?raw";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
-import { draftForGate, openVerifiedSrsPullRequest, readSrsDraft, srsDraftBranch, srsUnit } from "../../../../lib/srs-unit.mjs";
+import { draftForGate, srsDraftBranch, srsUnit } from "../../../../lib/srs-unit-core.mjs";
+import { openVerifiedSrsPullRequest, readSrsDraft } from "../../../../lib/srs-unit.mjs";
 import { githubClientFromContext } from "../lib/github-token.js";
 
 // The SRS unit (docs/agent-architecture/srs.md): the writer subagent drafts,

@@ -243,3 +243,17 @@ test("a revision starts from the draft the approver reviewed", async () => {
   void original;
   void state;
 });
+
+test("the modules the run_srs_unit workflow body uses import nothing", async () => {
+  // Live 2026-11-30: production builds failed from #154 on, because the
+  // workflow body reached node:crypto through lib/srs-unit.mjs. Vercel builds
+  // check this; a local `eve build` does not.
+  const { readFile } = await import("node:fs/promises");
+  for (const file of ["lib/srs-unit-core.mjs", "lib/intelligent-unit.mjs"]) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /^\s*import\s/m, file);
+  }
+  const tool = await readFile(new URL("../agents/specification/agent/tools/run_srs_unit.ts", import.meta.url), "utf8");
+  const body = tool.slice(tool.indexOf('"use workflow"'), tool.indexOf("async function prepare"));
+  for (const name of ["readSrsDraft", "openVerifiedSrsPullRequest", "githubClientFromContext"]) assert.ok(!body.includes(name), `${name} must run inside a step`);
+});
