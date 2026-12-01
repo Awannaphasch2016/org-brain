@@ -88,17 +88,17 @@ Port: `withTransaction(fn)` where `fn(tx)` receives `findTask(id)`, `listTasks(f
 
 ### C-005 Sign-in and session gate
 
-Source: FR-003, FR-004, FR-005, FR-008, NFR-001
+Source: FR-003, FR-004, FR-005, FR-007, FR-008, FR-009, FR-028, NFR-001
 
 Responsibility: who the actor is on every request. Files: `auth.js` (Auth.js configuration, Node.js runtime only), `middleware.js` (Edge runtime), `lib/server/actor.js`, `app/api/session/end/route.js`. Framework versions: Next.js 15 and `next-auth` 5, both pinned in `package-lock.json`.
 
 - Production: Auth.js Google provider, registered when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set (they are required on Vercel production, OI-014).
 - Google flow: The `signIn` callback accepts only a Google profile with `email_verified` true whose lower-cased email matches an Active account (C-004); otherwise it redirects to `/signin?error=denied`, which shows "You do not have access", and no session is created (FR-003).
 - Demo sign-in: an Auth.js Credentials provider `demo` that takes an email. The sign-in page offers only the three named demo identities (Admin One, Member A, Member B) as buttons and one free email field, so a newly created account (AC-001), a Disabled account or an address with no account (AC-007) can be tried; it never lists other accounts or their emails before sign-in (SRS 11 privacy, NFR-001, FR-006). It is registered only when `VERCEL_ENV` is `preview`, or `DEMO_SIGN_IN` is `1` and `VERCEL_ENV` is not `production`. When `VERCEL_ENV` is `production` it is never registered, whatever other variables say. The same Active-account check applies (FR-003, FR-028, OI-009).
-- Session: Auth.js JWT session cookie (HTTP-only, SameSite=Lax, Secure on HTTPS) holding the email and `signedInAt`, a claim the `jwt` callback sets once at sign-in and never refreshes; Auth.js default expiry of 30 days is the product's expiry (FR-005, OI-007). Signing in requires `AUTH_SECRET`; outside Vercel (the project check) Auth.js also needs `AUTH_TRUST_HOST=true` (see Interfaces).
-- `middleware.js` runs in the Edge runtime and imports only `next/server`; it never imports `auth.js`, `lib/server/*` or `lib/repo/pg.js`. Every path except `/signin`, `/api/auth/*`, `/api/session/end` and static assets requires that a request carry an Auth.js session cookie by name: `__Secure-authjs.session-token` (HTTPS) or `authjs.session-token` (plain HTTP, as in the project check), including their chunked forms ending `.0`. Without one the request is redirected to `/signin` and nothing is carried out (NFR-001, FR-005). Middleware does not verify the cookie; `getActor()` does.
-- `getActor()`: Node.js runtime; called first by every page and every server action. Calls Auth.js `auth()` to verify and decode the session, then loads the account from C-004 on every request. No valid session (missing, expired, or not verifiable): redirect to `/signin` (NFR-001, FR-005; unsaved input is lost). Account missing, Disabled, or `signedInAt` earlier than the account's `sessions_valid_after`: nothing is carried out and the person is redirected to `/api/session/end` (FR-008, FR-003). Otherwise returns `{id, email, displayName, role}` read fresh, so a role change applies from the next request (FR-007).
-- `/api/session/end` (route handler, GET): deletes both session cookie names (and chunks), then redirects to `/signin?error=denied`, which shows "You do not have access". Pages cannot change cookies during render, so the cookie is cleared here. Even if a person never reaches this handler while Disabled, the session still cannot work again after re-enabling: disabling sets `sessions_valid_after`, and every session signed in before it is refused by `getActor()`. The person signs in again after re-enabling (FR-008, FR-009).
+- Session: Auth.js JWT session cookie (HTTP-only, SameSite=Lax, Secure on HTTPS) holding the email and `signedInAt`, a claim the `jwt` callback sets once at sign-in and never refreshes. `signedInAt` is the database clock: the sign-in account lookup (`SELECT ..., now()::text AS signed_in_at FROM accounts WHERE email = $1`) returns Postgres `now()` with microseconds, and that text is stored unchanged. `sessions_valid_after` is set by the same database clock (`now()` in the disable transaction), so no Vercel-function clock is ever compared with a database time; Auth.js default expiry of 30 days is the product's expiry (FR-005, OI-007). Signing in requires `AUTH_SECRET`; outside Vercel (the project check) Auth.js also needs `AUTH_TRUST_HOST=true` (see Interfaces).
+- `middleware.js` runs in the Edge runtime and imports only `next/server`; it never imports `auth.js`, `lib/server/*` or `lib/repo/pg.js`. Every path except `/signin`, `/api/auth/*`, `/api/session/end` and static assets requires that a request carry an Auth.js session cookie by name: `__Secure-authjs.session-token` (HTTPS) or `authjs.session-token` (plain HTTP, as in the project check), including their chunked forms ending `.0`. Without one the request is redirected to `/signin` with HTTP status 303 for every method, so a form POST after sign-out or expiry becomes a GET of `/signin` and is never re-posted; nothing is carried out (NFR-001, FR-005). Middleware does not verify the cookie; `getActor()` does.
+- `getActor()`: Node.js runtime; called first by every page and every server action. Calls Auth.js `auth()` to verify and decode the session, then loads the account from C-004 on every request. No valid session (missing, expired, or not verifiable): redirect to `/signin` (NFR-001, FR-005; unsaved input is lost). The account lookup compares in SQL: `sessions_valid_after IS NOT NULL AND sessions_valid_after >= $signedInAt::timestamptz` means the session is no longer valid (a tie counts as invalid). Account missing or Disabled: nothing is carried out and the person is redirected to `/api/session/end?reason=denied` (FR-008, FR-003). Account Active but the session is no longer valid (it was signed in before a disable and the account has since been re-enabled): nothing is carried out and the person is redirected to `/api/session/end?reason=signin`, which ends at `/signin` without any refusal message, because the person has access and only needs to sign in again (FR-009). Otherwise returns `{id, email, displayName, role}` read fresh, so a role change applies from the next request (FR-007).
+- `/api/session/end` (route handler, GET): deletes both session cookie names (and chunks), then redirects with 303 to `/signin?error=denied` (shows "You do not have access") when `reason=denied`, or to plain `/signin` when `reason=signin` or no reason is given. Pages cannot change cookies during render, so the cookie is cleared here. Even if a person never reaches this handler while Disabled, the session still cannot work again after re-enabling: disabling sets `sessions_valid_after`, and every session signed in before it is refused by `getActor()`. The person signs in again after re-enabling (FR-008, FR-009).
 - Sign-out: a server action calling Auth.js `signOut`, then `/signin` (FR-004).
 
 ### C-006 Web interface
@@ -146,7 +146,7 @@ Responsibility: deployment settings, no product code. Vercel project with Next.j
 | --- | --- | --- | --- |
 | `/signin` | GET | anyone | Google button (production) or demo sign-in form (when enabled); with `?error=denied` shows "You do not have access" |
 | `/api/auth/*` | GET, POST | anyone | Auth.js endpoints (callback, sign-in, sign-out) |
-| `/api/session/end` | GET | anyone | Route handler: clears the session cookies, redirects to `/signin?error=denied` (C-005) |
+| `/api/session/end?reason=denied\|signin` | GET | anyone | Route handler: clears the session cookies, redirects to `/signin?error=denied` or `/signin` (C-005) |
 | `/` | GET | signed in | Redirects to `/tasks` |
 | `/tasks?mine=1&status=todo\|in_progress\|done` | GET | signed in | Task list with filters; empty states "No tasks yet" with a link to `/tasks/new`, and "No tasks match this filter" with a link to `/tasks` that clears filters |
 | `/tasks/new` | GET | signed in | Create form with optional assignee (Active accounts only) |
@@ -233,10 +233,10 @@ Index on `(created_at desc, id desc)` for the list; index on `assignee_id`. A de
 | Column | Type | Rule |
 | --- | --- | --- |
 | id | bigint identity | primary key |
-| actor_account_id | bigint | the Administrator who made the change; null only for the first Administrator created at deployment |
+| actor_account_id | bigint | the Administrator who made the change; null only for accounts created by the build step (C-007), that is the first production Administrator and the demo seed accounts; `detail` then says which: `{"source": "first-admin"}` or `{"source": "demo-seed"}` |
 | target_account_id | bigint | not null, references `accounts(id)` |
 | change | text | `created`, `role_changed`, `disabled`, `enabled` |
-| detail | jsonb | for `role_changed`: `{from, to}` |
+| detail | jsonb | for `role_changed`: `{from, to}`; for build-step `created` records: `{source}` as above; otherwise empty |
 | changed_at | timestamptz | set by the database |
 
 Written in the same transaction as the change it records (NFR-009). No screen reads it.
@@ -267,6 +267,8 @@ Personal data is limited to `email` and `display_name` (SRS 11, privacy). Data l
 
 Test layout. The unit tests live in `test/unit/*.test.js` and import only C-001, C-002, C-003, the in-memory repository (C-004), `lib/repo/errors.js` and `lib/domain/seedPlan.js`; they import no package, so `node --test` runs them in the build sandbox. Every test that needs a package, a database or a browser lives under `checks/` with names ending `.check.js` (`checks/pg/*.check.js` for P-002, `checks/browser/*.check.js` for P-006 and P-007); no default `node --test` pattern matches them (no `test` directory, no `test`/`.test`/`-test`/`_test` in the name), so the sandbox run never loads them. They run with `npm run check:pg` (`node --test "checks/pg/*.check.js"`, needs `DATABASE_URL` and a migrated Postgres) and `npm run check:browser` (`node --test "checks/browser/*.check.js"`, Playwright and `@axe-core/playwright` against the started product at `http://localhost:3000`). Nothing else in the repository uses those names.
 
+Proof workflow (decided by U0CFRUV378D 2026-12-01). Because neither the build sandbox nor the standard project check runs these two scripts, the repository has its own GitHub Actions workflow `.github/workflows/checks.yml`, run automatically on every pull request and on demand (`workflow_dispatch`) on a GitHub-hosted `ubuntu-latest` runner, which has network. Steps: a `postgres:16` service container; Node 24; `npm ci`; `npx playwright install --with-deps chromium firefox webkit`; `npm run build` with `DATABASE_URL` and `DATABASE_URL_UNPOOLED` pointing at the service and `DEMO_SIGN_IN=1` (migrates and seeds); `npm run check:pg`; `npm run start` in the background with `DEMO_SIGN_IN=1`, `AUTH_TRUST_HOST=true` and a test-only `AUTH_SECRET`, waiting until `http://localhost:3000/signin` answers; `npm run check:browser`. It needs no repository secrets and never touches Neon or Vercel. Nobody runs it by hand; the testing phase links the run for the tested commit in `docs/test-report.md`.
+
 `package.json` sets `"type": "module"` and the scripts `"build": "node scripts/migrate.js && next build"`, `"start": "next start"` (port from `PORT`, default 3000), `"check:pg"` and `"check:browser"`. The project check sets `DEMO_SIGN_IN=1`, `AUTH_TRUST_HOST=true` and a test-only `AUTH_SECRET`, with its own Postgres URLs.
 
 OI-007 in the register records the demo sign-in decision including the later permission for the project check (`DEMO_SIGN_IN=1`), never in production (U0CFRUV378D 2026-12-01).
@@ -275,6 +277,7 @@ OI-007 in the register records the demo sign-in decision including the later per
 
 - Demo sign-in in the project check (decided by U0CFRUV378D 2026-12-01): demo seed and demo sign-in are on when `VERCEL_ENV=preview` or `DEMO_SIGN_IN=1`, and always off when `VERCEL_ENV=production`.
 - Edges of the sign-in decision (confirmed by U0CFRUV378D 2026-12-01): an empty production database without `FIRST_ADMIN_EMAIL` fails the build; after the first account exists the variable is ignored; the demo seed never overwrites changed demo accounts. A Disabled person mid-session loses the request and the session at the next request (FR-008); a role change applies at the next request (FR-007); the first Administrator, once created, is managed in the application like any other account.
+- Where the proof scripts run (decided by U0CFRUV378D 2026-12-01): `npm run check:pg` and `npm run check:browser` run in an extra repository GitHub Actions workflow `.github/workflows/checks.yml` on every pull request, as described above; the test report links its log.
 - Undoing a change is done by making another change (SRS 3); a disable is undone by re-enabling, a role change by changing back.
 
 ### Deferrals
@@ -362,9 +365,9 @@ Evidence: pending — the build-phase test run log for this repository.
 ### P-002 Last-Administrator rule holds under concurrency
 
 Claim: two concurrent requests that would each remove one of the last two Active Administrators cannot both succeed (FR-010).
-Method: `checks/pg/last-admin.check.js`, run by `npm run check:pg` against a migrated Postgres (the project check's Postgres service, or the Neon preview branch's `DATABASE_URL`): with exactly two Active Administrators A and B, A disables B and B disables A through `lib/services/accounts.js` with `lib/repo/pg.js`, started together 20 times; each time exactly one succeeds, the other gets `LAST_ADMIN`, and one Active Administrator remains. `ci.json` holds only the install, build, start and test commands, so this script is run in the testing phase and its output recorded in `docs/test-report.md`.
+Method: `checks/pg/last-admin.check.js`, run by `npm run check:pg` against a migrated Postgres (the project check's Postgres service, or the Neon preview branch's `DATABASE_URL`): with exactly two Active Administrators A and B, A disables B and B disables A through `lib/services/accounts.js` with `lib/repo/pg.js`, started together 20 times; each time exactly one succeeds, the other gets `LAST_ADMIN`, and one Active Administrator remains. It runs in the proof workflow `.github/workflows/checks.yml` (GitHub-hosted runner with a `postgres:16` service, see Decisions and deferrals) on every pull request; the testing phase links that run.
 Result: not yet run.
-Evidence: pending — `npm run check:pg` output recorded in `docs/test-report.md`.
+Evidence: pending — the `checks.yml` run log for the tested commit, linked in `docs/test-report.md`.
 
 ### P-003 Sign-in refuses and session gate applies at the next request
 
@@ -390,16 +393,16 @@ Evidence: pending — UAT and release build logs.
 ### P-006 Accessibility, widths and browsers
 
 Claim: the screens meet WCAG 2.1 AA, work at 1280 px and 390 px without sideways scrolling, and in current Chrome, Edge, Firefox and Safari (NFR-004, NFR-005, NFR-006).
-Method: the project check's browser walkthrough of SC-001 and SC-002 in real browsers; plus `npm run check:browser` against the started product (`npm run start` with `DEMO_SIGN_IN=1`): `@axe-core/playwright` on every screen for WCAG 2.1 A and AA rules, keyboard-only completion of SC-001, and a check that `document.documentElement.scrollWidth` does not exceed the viewport at 1280 px and 390 px, in Chromium, Firefox and WebKit; run in the testing phase and recorded in `docs/test-report.md`; the person's review for AC-055 in UAT.
+Method: the project check's browser walkthrough of SC-001 and SC-002 in real browsers; plus `npm run check:browser` against the started product (`npm run start` with `DEMO_SIGN_IN=1`): `@axe-core/playwright` on every screen for WCAG 2.1 A and AA rules, keyboard-only completion of SC-001, and a check that `document.documentElement.scrollWidth` does not exceed the viewport at 1280 px and 390 px, in Chromium, Firefox and WebKit (Playwright browsers installed by the proof workflow `.github/workflows/checks.yml` on its GitHub-hosted runner); the testing phase links that run; the person's review for AC-055 in UAT. Edge is Chromium-based and is covered by the project check's walkthrough.
 Result: not yet run.
-Evidence: pending — project check walkthrough record, `npm run check:browser` output in `docs/test-report.md`, and the person's AC-055 review in the UAT report.
+Evidence: pending — project check walkthrough record, the `checks.yml` run log linked in `docs/test-report.md`, and the person's AC-055 review in the UAT report.
 
 ### P-007 Auth.js under `npm run start` outside Vercel
 
 Claim: with `AUTH_TRUST_HOST=true`, `AUTH_SECRET` and `DEMO_SIGN_IN=1`, Auth.js 5 under `next start` on plain HTTP at `localhost:3000` signs a demo identity in (cookie `authjs.session-token`), refuses a Disabled account and an unknown email with "You do not have access", and the Edge middleware recognises the cookie name; the Google provider is registered only when `AUTH_GOOGLE_ID` is set and fails neither the build nor start when it is absent.
-Method: `checks/browser/auth.check.js` run by `npm run check:browser` against `npm run start`: sign in as Admin One, Member A, an unknown email and a Disabled account; disable Member B while Member B has a session and check that Member B's next request ends at `/signin?error=denied` with the cookie removed, and that after re-enabling the old cookie (replayed) is still refused; plus the project check's own walkthrough, which cannot sign in at all unless this works. Google sign-in itself is proved on the production deployment under P-003.
+Method: `checks/browser/auth.check.js` run by `npm run check:browser` in the proof workflow `.github/workflows/checks.yml` against `npm run start` on its GitHub-hosted runner: sign in as Admin One, Member A, an unknown email and a Disabled account; disable Member B while Member B has a session and check that Member B's next request ends at `/signin?error=denied` with the cookie removed, and that after re-enabling the old cookie (replayed) is refused and leads to plain `/signin` without "You do not have access"; plus the project check's own walkthrough, which cannot sign in at all unless this works. Google sign-in itself is proved on the production deployment under P-003.
 Result: not yet run.
-Evidence: pending — project check walkthrough record and `npm run check:browser` output in `docs/test-report.md`.
+Evidence: pending — project check walkthrough record and the `checks.yml` run log linked in `docs/test-report.md`.
 
 # Traceability
 
