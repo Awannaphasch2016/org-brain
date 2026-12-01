@@ -33,17 +33,17 @@ projectPlan:
     sourceTorCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
 srs:
   path: docs/srs.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 256
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourceTorCommit: null
-    sourcePlanCommit: null
-    sourcePlanSha256: null
+    mergeCommit: 2142e86063795377436542369de042fee76e9077
+    approvedAt: "2026-12-01T08:38:51.929Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 36e816fa7017835b2d758ab5c4b72ca0da355e9fa2dc7a442efa8f685920338d
+    sourceTorCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
+    sourcePlanCommit: 29142377500b9f02b6f75a0da80f39c59b726ee3
+    sourcePlanSha256: 1e791f311822eea06cc4d593bf302512d103ec7eb8db2f6b61fa454fec50204d
   review:
     required: false
     reason: null
