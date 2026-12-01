@@ -3,7 +3,7 @@ import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
-import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader } from "./orchestrator.mjs";
+import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { continuePhaseSession, readPhaseReply, readPhaseTailIndex } from "./phase-hop.mjs";
 
 export type SlackGateOptions = {
@@ -11,6 +11,14 @@ export type SlackGateOptions = {
   allowedUserIds: readonly string[];
   allowedChannelIds: readonly string[];
   createClient: () => Promise<GithubClient>;
+  // PR-7: makes a gate's document as a PDF in the thread. Passed in by the
+  // channel that serves the ISO Workflows thread, so other agents' bundles
+  // do not carry the PDF renderer.
+  documents?: ((where: { channelId: string; threadTs: string | null }) => DocumentAttacher) | null;
+  // PR-8: Vercel projects and production (set only when the platform has a
+  // Vercel token): what to do after an Approve, and the preview for a card.
+  onApproved?: ((input: { decision: Record<string, unknown>; mergeCommit: string | null }) => Promise<string | null>) | null;
+  findPreview?: PreviewFinder | null;
 };
 
 type GatePost = { text: string; blocks?: readonly Record<string, unknown>[] };
@@ -37,6 +45,8 @@ async function deliverRevision(
   decision: Record<string, unknown>,
   actor: { userId?: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null },
   createClient: () => Promise<GithubClient>,
+  attachDocument: DocumentAttacher | null = null,
+  findPreview: PreviewFinder | null = null,
 ) {
   const instruction = revisionInstruction(decision);
   if (!instruction) return;
@@ -61,12 +71,17 @@ async function deliverRevision(
       cards: outcome.cards,
       ended: outcome.ended,
       nextIndex: outcome.nextIndex,
+      failed: outcome.failed ?? null,
+      activity: outcome.activity ?? null,
       actor: actor.userId ? { ...actor, userId: actor.userId } : null,
       agent: outcome.invoked?.agent,
       sessionId: outcome.invoked?.sessionId,
       threadTs: ctx.slack.threadTs,
       post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
       readRegister: registerReader(createClient),
+      recordNotes: notesRecorder(createClient),
+      attachDocument,
+      findPreview,
     });
   } catch (error) {
     console.error(`[slack-gate] revision hop ${scrub(error)}`);
@@ -143,6 +158,31 @@ export function createSlackGate(options: SlackGateOptions) {
                 }),
               });
               for (const notice of chain.notices ?? []) await post(ctx, notice);
+              const attach = options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null;
+              // PR-7: once the baseline is recorded, the approved document as a
+              // PDF that names the approver, made from the merge commit.
+              const mergeCommit = (chain as { event?: { baselineMergeCommit?: string | null } | null }).event?.baselineMergeCommit ?? null;
+              if (attach && mergeCommit) {
+                try {
+                  await attach({
+                    target: { projectId: String(decision.projectId), stage: String(decision.stage), pr: Number(decision.pr), headSha: String(decision.headSha) },
+                    status: "approved",
+                    decision: decision as Record<string, unknown>,
+                    ref: mergeCommit,
+                  });
+                } catch (error) {
+                  console.error(`[documents] approved PDF for ${String(decision.projectId)} ${String(decision.stage)} failed: ${scrub(error)}`);
+                }
+              }
+              if (options.onApproved) {
+                try {
+                  const line = await options.onApproved({ decision: decision as Record<string, unknown>, mergeCommit });
+                  if (line) await post(ctx, { text: line });
+                } catch (error) {
+                  console.error(`[vercel] after ${String(decision.stage)} approval for ${String(decision.projectId)}: ${scrub(error)}`);
+                  await post(ctx, { text: `The Vercel step after this approval did not finish: ${scrub(error)}. Nothing else is affected.` }).catch(() => undefined);
+                }
+              }
               await deliverPhaseOutput({
                 binding: chain.handoff?.binding,
                 reply: chain.handoff?.reply,
@@ -150,12 +190,17 @@ export function createSlackGate(options: SlackGateOptions) {
                 cards: chain.handoff?.cards,
                 ended: chain.handoff?.ended,
                 nextIndex: chain.handoff?.nextIndex,
+                failed: chain.handoff?.failed ?? null,
+                activity: chain.handoff?.activity ?? null,
                 actor: actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
                 agent: chain.handoff?.invoked?.agent,
                 sessionId: chain.handoff?.invoked?.sessionId,
                 threadTs: ctx.slack.threadTs,
                 post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
                 readRegister: registerReader(options.createClient),
+                recordNotes: notesRecorder(options.createClient),
+                attachDocument: attach,
+                findPreview: options.findPreview ?? null,
               });
             } catch (error) {
               console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);
@@ -224,7 +269,7 @@ export function createSlackGate(options: SlackGateOptions) {
             teamId: message.teamId ?? ctx.slack.teamId,
             channelId: ctx.slack.channelId,
             threadTs: ctx.slack.threadTs,
-          }, options.createClient);
+          }, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
         return true;
       } catch (error) {
