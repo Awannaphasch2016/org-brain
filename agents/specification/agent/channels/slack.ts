@@ -2,11 +2,15 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
+import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
-import { runPhaseWork, workRef } from "../../../../lib/thread-work.mjs";
-import { slackBotToken, slackCredentials } from "../lib/slack-token.js";
+import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
+import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
+import { documentAttacher } from "../../../../lib/document-delivery.mjs";
+import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
+import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
+import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
@@ -26,11 +30,39 @@ function allowChannel(channelId: string | undefined) {
   return allow.length > 0 && Boolean(channelId && allow.includes(channelId));
 }
 
+// PR-7: a gate's document as a PDF in the thread, made from the commit being
+// decided. Slack's upload calls are form-encoded (slackWebApi).
+const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
+  documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(), channelId, threadTs });
+
+// PR-8: Vercel previews and production, only when the platform has a Vercel
+// token (FACTORY_VERCEL_TOKEN).
+const vercelSettings = vercelConfig();
+const neonSettings = neonConfig();
+const vercel = vercelSettings ? vercelClient(vercelSettings) : null;
+const findPreview = vercel ? previewFinder({ vercel }) : null;
+const onApproved = vercel
+  ? vercelOnApproval({
+      vercel,
+      createClient: createGateGithubClient,
+      readText: readRepoTextFile,
+      // A Neon project per ISO Workflows project, when the platform has a Neon
+      // organisation key (FACTORY_NEON_API_KEY, FACTORY_NEON_ORG_ID).
+      database: neonSettings
+        ? (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
+            provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables })
+        : null,
+    })
+  : null;
+
 const gate = createSlackGate({
   agent: "specification",
   allowedUserIds: specificationConfig.allowedUserIds,
   allowedChannelIds: specificationConfig.allowedChannelIds,
   createClient: () => createGateGithubClient(),
+  documents: documentsIn,
+  onApproved,
+  findPreview,
 });
 
 // The bot token is resolved only to download a TOR file from Slack; it is
@@ -50,7 +82,7 @@ export default slackChannel({
           text: payload.text,
         };
         if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-        await ctx.slack.request("chat.postMessage", body);
+        return ctx.slack.request("chat.postMessage", body);
       };
       return runPhaseWork({
         slack: ctx.slack,
@@ -58,7 +90,7 @@ export default slackChannel({
         threadTs: ctx.slack.threadTs,
         ref: workRef("a", answer.interactionId),
         post,
-        work: () => deliverAnsweredPhase({
+        work: (status) => deliverAnsweredPhase({
           answer,
           threadTs: ctx.slack.threadTs,
           actor: {
@@ -69,6 +101,10 @@ export default slackChannel({
           },
           post,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
+          findPreview,
+          status,
         }),
       }).then(() => undefined);
     }
@@ -107,13 +143,13 @@ export default slackChannel({
         text: payload.text,
       };
       if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-      await ctx.slack.request("chat.postMessage", body);
+      return ctx.slack.request("chat.postMessage", body);
     };
     const isTopLevel = !message.threadTs || message.threadTs === message.ts;
     // An agent turn can take minutes. Eve already runs onMessage after Slack's
     // webhook is answered, but dedupes retries only per instance, so the hop
     // posts a notice with a ref first and runs once per Slack message.
-    const inBackground = async (work: () => Promise<unknown>) => {
+    const inBackground = async (work: (status: StatusHandle | null) => Promise<unknown>) => {
       await runPhaseWork({
         slack: ctx.slack,
         channelId: ctx.slack.channelId,
@@ -132,7 +168,7 @@ export default slackChannel({
         await postInThread({ text: picked.reason });
         return null;
       }
-      return inBackground(async () => {
+      return inBackground(async (status) => {
         let torFile = null;
         if (picked.status === "file") {
           const downloaded = await downloadTorFile({ file: picked.file, token: await slackBotToken(ctx.slack.teamId) });
@@ -159,12 +195,18 @@ export default slackChannel({
           cards: setup.cards,
           ended: setup.ended,
           nextIndex: setup.nextIndex,
+          failed: setup.failed ?? null,
+          activity: setup.activity ?? null,
+          status,
           actor,
           agent: setup.invoked?.agent,
           sessionId: setup.invoked?.sessionId,
           threadTs,
           post: postInThread,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          findPreview,
         });
       });
     }
@@ -180,7 +222,7 @@ export default slackChannel({
           if ((routed.agent && routed.agent !== "specification") || bound?.sessionId || (bound?.agent && bound.agent !== "specification")) {
             // Every case that reaches here continues or starts a phase session
             // and posts its output, so the whole hop can run in the background.
-            return inBackground(async () => {
+            return inBackground(async (status) => {
               const outcome = await handleSpecificationInbound({
                 projectState,
                 text: message.text,
@@ -198,12 +240,18 @@ export default slackChannel({
                 cards: outcome.cards,
                 ended: outcome.ended,
                 nextIndex: outcome.nextIndex,
+                failed: outcome.failed ?? null,
+                activity: outcome.activity ?? null,
+                status,
                 actor,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,
                 threadTs,
                 post: postInThread,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          findPreview,
               });
             });
           }
