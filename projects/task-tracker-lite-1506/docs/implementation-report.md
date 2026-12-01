@@ -71,4 +71,11 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-016 (task still listed after signing out and in) is a browser test in the project check; NFR-009 backup is a Neon setting checked in ISS-018.
 - Test result: `node --test` passed (7 tests in this issue's file).
 
+### ISS-005 Task service with typed outcomes
+
+- Requirements: FR-001, FR-004, FR-008, FR-010, FR-011, FR-012, FR-013, FR-022, FR-023 (C-002)
+- Paths: `src/lib/task-service.mjs`, `tests/iss-005-task-service.test.js`
+- Delivered: `createTask`, `listTasks`, `getTask`, `editTask`, `setStatus`, `deleteTask` against an injected I-2 store; each returns `ok`, `invalid`, `invalid_status`, `not_found` or `error` and never throws (even if the store or the logger throws synchronously). New tasks get `todo`; `invalid` and `error` carry the submitted values; a missing or malformed id gives `not_found` before the store is called; each change is one store call with no retry; a store error logs `server_error` with the operation, `errorName` and `errorCode` only; edits overwrite, so the last saved wins.
+- Test result: `node --test` passed (10 tests in this issue's file).
+
 <!-- issues-end -->
