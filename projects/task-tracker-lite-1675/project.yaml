@@ -12,14 +12,14 @@ intake:
   setupPullRequest: null
 tor:
   path: docs/tor.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 252
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
+    mergeCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
+    approvedAt: "2026-12-01T07:38:49.124Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 6595053df51a31b320d67540c3154348a0b75681ada464c999302ab830ebb008
 projectPlan:
   path: docs/project-plan.md
   status: none
