@@ -107,3 +107,20 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
   - `last-admin.check.js` (P-002): 20 runs, each with exactly one success, one `LAST_ADMIN` and one Active Administrator.
 
   Each check file migrates its own schema, so the seeded public schema stays as the build left it.
+
+### ISS-009 Sign-in, session gate and sign-out
+
+- Requirements: FR-003, FR-004, FR-005, FR-007, FR-008, FR-009, FR-028, NFR-001
+- Paths: `src/lib/domain/session.js`, `src/middleware.js`, `src/auth.js`, `src/lib/server/actor.js`, `src/app/api/auth/[...nextauth]/route.js`, `src/app/api/session/end/route.js`, `src/app/signin/page.js`, `src/app/signin/actions.js`, `src/app/actions/session.js`, `src/app/layout.js`, `src/app/page.js`, `src/app/globals.css`, `src/components/Shell.js`, `tests/unit/session.test.js`, `tests/checks/browser/lib/browser.js`, `tests/checks/browser/auth.check.js`
+- Delivered:
+  - Gate rules in plain `session.js`, shared by the Edge middleware and the server:
+    - Public paths are `/signin`, `/api/auth/*`, `/api/session/end` and static assets.
+    - Both cookie names and their chunks are recognised.
+    - Without a session cookie, every method gets a 303 to `/signin`.
+    - Sign-in is allowed only for an Active account. Google needs a verified email.
+    - `getActor` decides: missing or Disabled is denied; a session from before a disable means sign in again.
+  - The middleware imports only `next/server` and that plain module.
+  - `auth.js` registers Google only when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set. It registers the demo Credentials provider only through `demoSignInEnabled`, so never when `VERCEL_ENV=production`. It stores the email and the database-clock `signedInAt` in the JWT once, at sign-in. The Auth.js default 30-day expiry applies.
+  - `getActor()` verifies with `auth()` and reads the account on every request. It ends refused sessions through `/api/session/end`, which clears both cookie names and their chunks and answers 303 to `/signin?error=denied` or plain `/signin`.
+  - The sign-in page offers Google, the three demo identities and one free email field, and never lists other accounts. Sign-out is a server action.
+- Test result: `node --test` passes, 133 of 133 (14 new): the gate, sign-in and actor decisions, plus source checks that hold the middleware import boundary and the provider-registration rules. `tests/checks/browser/auth.check.js` (P-007) was written but not run here (no packages, browser or server). It covers AC-045 and AC-009 (303 for unsigned GET and form POST), AC-006, AC-007, AC-014, the FR-009 replayed cookie, AC-013 and AC-008. It uses the account screens of ISS-011 and runs with `npm run check:browser` in the proof workflow. Google sign-in itself is proved on production under P-003 and AC-005.
