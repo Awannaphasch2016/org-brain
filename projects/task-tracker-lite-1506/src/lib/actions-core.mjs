@@ -5,7 +5,7 @@
 import { hashToken } from './access.mjs';
 import { logEvent, errorFields } from './log.mjs';
 import { MESSAGES } from './messages.mjs';
-import { createTask, setStatus } from './task-service.mjs';
+import { createTask, editTask, setStatus } from './task-service.mjs';
 
 function text(v) {
   return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v);
@@ -36,6 +36,20 @@ export async function createCore(prev, input, { guard, store, log = logEvent }) 
   if (decision !== 'owner') return { state: errorFormState(prev, values) };
   const r = await createTask(store, values, { log });
   if (r.kind === 'ok') return { redirect: '/' };
+  if (r.kind === 'invalid') return { state: invalidFormState(prev, values, r.errors) };
+  return { state: errorFormState(prev, values) };
+}
+
+// editTask action: ok -> /; invalid -> field messages and values; not_found -> /?notice=gone;
+// error or guard error -> fixed message and values.
+export async function editCore(prev, input, { guard, store, log = logEvent }) {
+  const values = formValues(input);
+  const decision = await guard();
+  if (decision === 'signin') return { redirect: '/signin' };
+  if (decision !== 'owner') return { state: errorFormState(prev, values) };
+  const r = await editTask(store, text(input?.id), values, { log });
+  if (r.kind === 'ok') return { redirect: '/' };
+  if (r.kind === 'not_found') return { redirect: '/?notice=gone' };
   if (r.kind === 'invalid') return { state: invalidFormState(prev, values, r.errors) };
   return { state: errorFormState(prev, values) };
 }

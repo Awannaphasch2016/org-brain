@@ -61,15 +61,16 @@ export function renderText(node) {
   return renderText(node.props?.children);
 }
 
-// Finds every host element in a stub React tree that matches the predicate.
+// Finds every element in a stub React tree that matches the predicate; component elements
+// are matched too, then expanded by calling them.
 export function findAll(node, predicate, out = []) {
   if (node === null || node === undefined || typeof node !== 'object') return out;
   if (Array.isArray(node)) {
     for (const n of node) findAll(n, predicate, out);
     return out;
   }
-  if (typeof node.type === 'function') return findAll(node.type(node.props), predicate, out);
   if (predicate(node)) out.push(node);
+  if (typeof node.type === 'function') return findAll(node.type(node.props), predicate, out);
   findAll(node.props?.children, predicate, out);
   return out;
 }

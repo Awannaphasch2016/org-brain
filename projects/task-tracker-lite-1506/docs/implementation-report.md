@@ -135,4 +135,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: the browser walk-throughs of AC-007 to AC-009, AC-014 and AC-034 (status part) run in the project check.
 - Test result: `node --test` passed (115 tests in total, 6 in this issue's file).
 
+### ISS-015 Edit page
+
+- Requirements: FR-010, FR-004, FR-012, FR-023 (C-009)
+- Paths: `src/app/tasks/[id]/edit/page.js`, `src/app/tasks/[id]/edit/view.js`, `src/app/actions.js` (`editTaskAction`), `src/lib/actions-core.mjs` (`editCore`), `src/lib/pages-core.mjs` (`loadTaskPage`), `src/app/home-view.js` ("Edit" link per row), `tests/iss-015-edit.test.js`, `tests/helpers/stubs.mjs` (`findAll` also matches component elements)
+- Delivered: `/tasks/[id]/edit` runs the guard, reads the task and shows the shared `TaskForm` with the stored title and description, "Save" and a "Cancel" link to `/` (a plain link: nothing is submitted or stored). A missing or malformed id redirects to `/?notice=gone`; a store or guard failure shows the fixed message with no task data. `editTaskAction`: `ok` → `/`; `invalid` → field messages and the typed values; `not_found` → `/?notice=gone`; `error` or guard `error` → the fixed message and the typed values; no session → `/signin`. Saves overwrite, so of two tabs the one saved last is kept.
+- Not verifiable in the sandbox: the browser walk-throughs of AC-010, AC-011 (with JavaScript off, P-008), AC-014, AC-015, AC-035, AC-036 and AC-034 (edit part) run in the project check.
+- Test result: `node --test` passed (123 tests in total, 8 in this issue's file).
+
 <!-- issues-end -->

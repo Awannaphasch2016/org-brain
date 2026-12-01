@@ -31,7 +31,7 @@ export function statusForm(task) {
 }
 
 export function taskActions(task) {
-  return [statusForm(task)];
+  return [statusForm(task), h('a', { key: 'edit', href: `/tasks/${task.id}/edit` }, 'Edit')];
 }
 
 export function taskRow(task) {
