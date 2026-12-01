@@ -57,8 +57,9 @@ const ENTRY_REFERENCE = /^(STD-[A-Z]{3}-\d{3}|ENG-\d{3}|DEF-\d{3}|CD-\d{3}|L-\d{
 // Workflow findings, recorded in projects/<id>/findings.md.
 const FINDING = /^F-\d{3}$/;
 // Other references a source may name: an owner decision of the improvement
-// plan (D-1), an organizational-brain decision (OD-1), a pull request (#150).
-const OTHER_REFERENCE = /^(D-\d+|OD-\d+|#\d+)$/;
+// plan (D-1), an organizational-brain decision (OD-1), an iteration-3 owner
+// question (Q-5), a pull request (#150).
+const OTHER_REFERENCE = /^(D-\d+|OD-\d+|Q-\d+|#\d+)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLACK_USER = /^[UW][A-Z0-9]{6,}$/;
 
@@ -245,7 +246,7 @@ async function checkReferences(entries, repoRoot) {
       } else if (source.includes("/") || /^[\w.-]+\.[a-z]+$/i.test(source)) {
         if (!existsSync(resolve(repoRoot, source))) throw entryError(where, `source path ${source} does not exist`);
       } else if (!OTHER_REFERENCE.test(source)) {
-        throw entryError(where, `source ${source} is not an entry id, a finding, a repository path, D-n, OD-n, or #n`);
+        throw entryError(where, `source ${source} is not an entry id, a finding, a repository path, D-n, OD-n, Q-n, or #n`);
       }
     }
     if (Array.isArray(entry.enforcedBy)) {
