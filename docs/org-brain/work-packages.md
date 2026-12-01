@@ -8,19 +8,31 @@ Each work package (WP) is one branch and one pull request, with its own acceptan
 
 | WP | Title | Depends on | Wave | Owner input | Branch | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| WP-01 | Charter, schema, and generated index | — | 0 | decided | `claude/org-brain-wp01-charter` | proposed |
-| WP-02 | Company identity and decision register | WP-01 | 1 | review | `claude/org-brain-wp02-decisions` | proposed |
-| WP-03 | Mandatory standards | WP-01 | 1 | review of each class | `claude/org-brain-wp03-standards` | proposed |
-| WP-04 | Technical defaults as data | WP-01 | 1 | decided | `claude/org-brain-wp04-defaults` | proposed |
-| WP-05 | Organizational memory: lessons | WP-01 | 1 | decided | `claude/org-brain-wp05-lessons` | proposed |
-| WP-06 | Shared skills | WP-01 | 1 | — | `claude/org-brain-wp06-skills` | proposed |
-| WP-07 | Agents inherit the brain by phase | WP-01, WP-06 | 2 | — | `claude/org-brain-wp07-inherit` | proposed |
-| WP-08 | Design systems catalogue | WP-04 | 2 | decided | `claude/org-brain-wp08-design` | proposed |
-| WP-09 | Project pin and override visibility | WP-04, WP-07 | 3 | decided | `claude/org-brain-wp09-pin` | proposed |
-| WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | decided | `claude/org-brain-wp10-engineering` | proposed |
-| WP-11 | Shared tool modules | — | any | — | `claude/org-brain-wp11-tools` | proposed |
-| WP-12 | End-to-end run on a fresh project | WP-07, WP-09, WP-13 | 4 | the owner runs it | none (a run) | proposed |
-| WP-13 | npm registry for the build | — | any | decided (OD-8) | `claude/org-brain-wp13-npm-registry` | proposed |
+| WP-01 | Charter, schema, and generated index | — | 0 | decided | `claude/org-brain-wp01-charter` | draft PR #212 |
+| WP-02 | Company identity and decision register | WP-01 | 1 | review | `claude/org-brain-wp02-decisions` | draft PR #214 |
+| WP-03 | Mandatory standards | WP-01 | 1 | review of each class | `claude/org-brain-wp03-standards` | draft PR #217 |
+| WP-04 | Technical defaults as data | WP-01 | 1 | decided | `claude/org-brain-wp04-defaults` | draft PR #220 |
+| WP-05 | Organizational memory: lessons | WP-01 | 1 | decided | `claude/org-brain-wp05-lessons` | draft PR #221 |
+| WP-06 | Shared skills | WP-01 | 1 | — | `claude/org-brain-wp06-skills` | draft PR #222 |
+| WP-07 | Agents inherit the brain by phase | WP-01, WP-06 | 2 | — | `claude/org-brain-wp07-inherit` | draft PR #222 |
+| WP-08 | Design systems catalogue | WP-04 | 2 | decided | `claude/org-brain-wp08-design` | draft PR #223 |
+| WP-09 | Project pin and override visibility | WP-04, WP-07 | 3 | decided | `claude/org-brain-wp09-pin` | draft PR #225 |
+| WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | decided | `claude/org-brain-wp10-engineering` | draft PR #224 |
+| WP-11 | Shared tool modules | — | any | — | `claude/org-brain-wp11-tools` | draft PR #216 |
+| WP-12 | End-to-end run on a fresh project | WP-07, WP-09, WP-13 | 4 | the owner runs it | none (a run) | waits for the owner's run |
+| WP-13 | npm registry for the build | — | any | decided (OD-8) | `claude/org-brain-wp13-npm-registry` | draft PR #215 |
+
+## Status (2026-12-01)
+
+All packages but WP-12 are open as draft pull requests. WP-01 to WP-10 form one chain, each based on the one before, in merge order: #212, #214, #217, #220, #221, #222, #223, #224, #225. #215 (WP-13) and #216 (WP-11) are based on `main`; merged on top of the whole chain, they apply without conflicts and `pnpm check` passes (440 tests). Do not merge while a phase is running (L-101).
+
+Changes from this plan made during the work:
+- Data files are JSON, not YAML (no YAML dependency): `knowledge/company.json`, `knowledge/defaults/defaults.json`, `knowledge/design-systems/design-system.json`.
+- WP-06 and WP-07 are one pull request (#222): the shared skill only makes sense once the sandbox holds the entries it points to.
+- Platform lessons stay in `lessons/` (L-101 and up) with `audience: platform`; `engineering/` holds only platform standards (ENG-nnn).
+- Packaged sandbox copies of knowledge are no longer committed (#212): they were stale on `main`.
+- WP-11 found glob, grep, no_reply, web_fetch, and web_search already re-export Eve's own tools; it shared ask_question and open_items instead.
+- WP-09's batch confirmation reuses `ask_question` and `open_items` through the shared skill; no new Slack buttons.
 
 ## Dependency graph
 
