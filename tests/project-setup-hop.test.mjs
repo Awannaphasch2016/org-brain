@@ -137,7 +137,7 @@ test("deliverPhaseOutput posts each gate card with its buttons in the thread", a
     threadTs: "9.9",
     post: async (payload) => posts.push(payload),
   });
-  assert.deepEqual(posts.map((item) => item.text), ["binding", "Opened.", card.text]);
+  assert.deepEqual(posts.map((item) => item.text), ["This step started.\nbinding", "Opened.", card.text]);
   assert.deepEqual(posts[2].blocks, card.blocks);
   assert.equal(posts[2].threadTs, "9.9");
 });

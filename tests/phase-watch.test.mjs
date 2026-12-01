@@ -71,7 +71,7 @@ test("finished with nothing to post marks the notice done; idle and raced thread
   const finished = slackFake(waiting);
   const done = await watchThread({ slack: finished.slack, channelId: "C1", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], ended: true, nextIndex: 5560 }) });
   assert.equal(done.status, "finished");
-  assert.match(finished.calls.find((call) => call.method === "chat.update").body.text, /finished/);
+  assert.match(finished.calls.find((call) => call.method === "chat.update").body.text, /^Build: done/);
 
   const idle = slackFake([...waiting, { ts: "1.3", bot_id: "B1", text: "The build PR is up." }]);
   assert.equal((await watchThread({ slack: idle.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no read") })).status, "idle");
@@ -138,7 +138,7 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   // Ten minutes: say so, and keep the resume point.
   const late = await run({ text: waiting, now: start + STALL_MS, turn: still });
   assert.equal(late.result.status, "stalled");
-  assert.match(late.updates[0], /^The agent has made no progress for some time and may have stopped/);
+  assert.match(late.updates[0], /^Build: No progress for some time: the agent may have stopped/);
   assert.match(late.updates[0], /\(resume implementation sess-build 100\)$/);
 
   // Already reported: do not rewrite the notice every two minutes.
@@ -149,7 +149,7 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   // A run that moves on shows its last activity, and a stalled notice recovers.
   const moved = await run({ text: late.updates[0], now: start + 2 * STALL_MS, turn: { ...still, nextIndex: 180 } });
   assert.equal(moved.result.status, "advanced");
-  assert.match(moved.updates[0], /^The agent is still working\..* Last activity: \d\d:\d\d UTC\. \(resume implementation sess-build 180\)$/);
+  assert.match(moved.updates[0], /^Build is still working\. 20 min so far\. Last activity: \d\d:\d\d UTC\..* \(resume implementation sess-build 180\)$/);
 });
 
 test("a thread whose first message is older than six hours is still watched", async () => {

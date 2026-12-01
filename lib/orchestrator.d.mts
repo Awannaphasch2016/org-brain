@@ -1,3 +1,4 @@
+import type { StatusHandle } from "./thread-work.mjs";
 export function projectIdFromSlackText(text: string | undefined): string | null;
 
 export function loadOrchestratorProject(
@@ -7,6 +8,7 @@ export function loadOrchestratorProject(
 
 export function projectIdFromThread(messages: readonly { text?: string; body?: string }[] | undefined): string | null;
 
+export function bindingMessage(binding: string): { text: string; blocks: Record<string, unknown>[] };
 export function phaseSessionFromThread(messages: readonly { text?: string; body?: string }[] | undefined): Record<string, any> | null;
 
 export function deliverAnsweredPhase(input: {
@@ -18,6 +20,10 @@ export function deliverAnsweredPhase(input: {
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
   readRegister?: RegisterReader | null;
+  status?: StatusHandle | null;
+  recordNotes?: NotesRecorder | null;
+  attachDocument?: DocumentAttacher | null;
+  findPreview?: PreviewFinder | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -36,7 +42,24 @@ export function deliverPhaseOutput(input: {
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   review?: ((input: Record<string, any>) => Promise<unknown>) | null;
   readRegister?: RegisterReader | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
+  status?: StatusHandle | null;
+  recordNotes?: NotesRecorder | null;
+  attachDocument?: DocumentAttacher | null;
+  findPreview?: PreviewFinder | null;
 }): Promise<void>;
+
+export type PreviewFinder = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
+
+export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
+
+export type NotesRecorder = (input: { pr: number; text: string }) => Promise<unknown>;
+export function notesRecorder(createClient: () => Promise<any> | any): NotesRecorder;
+export function replySummary(reply: string | null | undefined, limit?: number): string;
+
+export type TurnFailure = { outcome: string; message: string | null };
+export type TurnActivity = { tool: string; label: string | null };
 
 export type RegisterReader = (target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>;
 export function registerReader(createClient: () => Promise<any> | any): RegisterReader;
@@ -64,6 +87,8 @@ export function handleSpecificationInbound(input: {
   cards?: readonly GateCard[];
   ended?: boolean;
   nextIndex?: number | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
   binding?: string | null;
 }>;
 
@@ -105,5 +130,7 @@ export function startProjectSetup(input: {
   cards: readonly GateCard[];
   ended: boolean;
   nextIndex?: number | null;
+  failed?: TurnFailure | null;
+  activity?: TurnActivity | null;
   binding: string | null;
 }>;

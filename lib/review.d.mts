@@ -9,7 +9,9 @@ export function postBuildReview(client: any, input: { projectId: string; pullNum
 export function startBuildReview(input: {
   cards: readonly Record<string, any>[] | null | undefined;
   threadTs?: string | null;
-  post: (payload: { text: string; threadTs?: string | null }) => Promise<unknown>;
+  post: (payload: { text: string; threadTs?: string | null
+  recordNotes?: ((input: { pr: number; text: string }) => Promise<unknown>) | null;
+}) => Promise<unknown>;
   startAgent?: (input: { agent: string; message: string }) => Promise<{ agent: string; sessionId: string }>;
   readReply?: (invoked: { agent: string; sessionId: string }) => Promise<unknown>;
   log?: (line: string) => void;

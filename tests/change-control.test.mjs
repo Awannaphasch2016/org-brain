@@ -50,7 +50,7 @@ test("change recording uses the verified decision and does not auto-merge", asyn
   assert.equal(yaml.srs.baseline.approvedBy, `slack:T0TEAM:${ANAK}`);
   assert.equal(yaml.srs.baseline.sha256, opened.sha256);
   const card = changePullRequestCard({ projectId: "demo", repo: "o/r", pr: 12, headSha: HEAD });
-  assert.match(card.text, /Gate srs/);
+  assert.match(card.text, /^Requirements \(SRS\): ready for your decision/);
   assert.equal(card.blocks.some((block) => block.type === "actions"), true);
 });
 
