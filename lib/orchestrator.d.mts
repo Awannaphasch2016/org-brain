@@ -22,6 +22,7 @@ export function deliverAnsweredPhase(input: {
   readRegister?: RegisterReader | null;
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
+  attachDocument?: DocumentAttacher | null;
 }): Promise<{ reply: string; question: { interactionId: string; prompt?: string; options?: { id: string; label?: string }[] } | null }>;
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
@@ -44,7 +45,10 @@ export function deliverPhaseOutput(input: {
   activity?: TurnActivity | null;
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
+  attachDocument?: DocumentAttacher | null;
 }): Promise<void>;
+
+export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
 
 export type NotesRecorder = (input: { pr: number; text: string }) => Promise<unknown>;
 export function notesRecorder(createClient: () => Promise<any> | any): NotesRecorder;

@@ -6,7 +6,8 @@ import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { slackBotToken, slackCredentials } from "../lib/slack-token.js";
+import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
+import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 
@@ -26,11 +27,17 @@ function allowChannel(channelId: string | undefined) {
   return allow.length > 0 && Boolean(channelId && allow.includes(channelId));
 }
 
+// PR-7: a gate's document as a PDF in the thread, made from the commit being
+// decided. Slack's upload calls are form-encoded (slackWebApi).
+const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
+  documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(), channelId, threadTs });
+
 const gate = createSlackGate({
   agent: "specification",
   allowedUserIds: specificationConfig.allowedUserIds,
   allowedChannelIds: specificationConfig.allowedChannelIds,
   createClient: () => createGateGithubClient(),
+  documents: documentsIn,
 });
 
 // The bot token is resolved only to download a TOR file from Slack; it is
@@ -70,6 +77,7 @@ export default slackChannel({
           post,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
           status,
         }),
       }).then(() => undefined);
@@ -171,6 +179,7 @@ export default slackChannel({
           post: postInThread,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
         });
       });
     }
@@ -214,6 +223,7 @@ export default slackChannel({
                 post: postInThread,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
+          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
               });
             });
           }
