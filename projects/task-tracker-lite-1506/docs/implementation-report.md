@@ -26,4 +26,19 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 
 ## Issues
 
+### ISS-001 Safe logger, `safe()` wrapper and error boundary pages
+
+- Requirements: NFR-007, NFR-008 (C-010)
+- Commit: caf2e0cc5e55a5772f5922dd9297ea2ef6f3d135 (this entry was added to the report with the ISS-002 commit)
+- Paths: `src/lib/log.mjs`, `src/lib/safe-core.mjs`, `src/lib/messages.mjs` (fixed server message; completed in ISS-002), `src/app-server/safe.mjs`, `src/app/error.js`, `src/app/global-error.js`, `tests/iss-001-safe-logger.test.js`, `tests/helpers/stubs.mjs`, `tests/stubs/*.mjs`
+- Delivered: `logEvent(fields, write = console.log)` writes one JSON line with only `event`, `operation`, `taskId`, `reason`, `errorCode`, `errorName`, `time`; non-string values (error objects) are dropped, so no message or stack is written. `safe(operation, fn, onError)` re-throws Next.js control signals through `unstable_rethrow` (and, as a second line, by digest), logs other errors as `server_error` with `operation`, `errorName`, `errorCode`, and returns the caller's error outcome. `error.js` and `global-error.js` render the fixed message only and do not log.
+- Test result: `node --test` passed (11 tests in this issue's file).
+
+### ISS-002 Task rules and fixed messages
+
+- Requirements: FR-002, FR-003, FR-005, FR-009 (C-001)
+- Paths: `src/lib/task-rules.mjs`, `src/lib/messages.mjs`, `tests/iss-002-task-rules.test.js`
+- Delivered: `validateTaskInput` trims the title (1 to 200 code points), keeps the description untrimmed (0 to 5,000 code points), counts code points with `[...s].length`, and returns the fixed field messages; `STATUSES` (`todo` "To do", `in_progress` "In progress", `done` "Done"), `INITIAL_STATUS = 'todo'`, `isAllowedStatus`; `MESSAGES` holds the nine fixed messages of C-001 verbatim.
+- Test result: `node --test` passed (19 tests in total, 8 in this issue's file).
+
 <!-- issues-end -->
