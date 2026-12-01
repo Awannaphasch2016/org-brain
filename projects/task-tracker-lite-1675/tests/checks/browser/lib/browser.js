@@ -59,9 +59,9 @@ export function pathOf(page) {
 // Account screens (ISS-011).
 export async function createAccount(adminPage, { email, displayName, role = 'Member' }) {
   await adminPage.goto('/accounts/new');
-  await adminPage.getByLabel('Sign-in email').fill(email);
-  await adminPage.getByLabel('Display name').fill(displayName);
-  await adminPage.getByLabel('Role').selectOption({ label: role });
+  await adminPage.getByLabel('Sign-in email', { exact: true }).fill(email);
+  await adminPage.getByLabel('Display name', { exact: true }).fill(displayName);
+  await adminPage.getByLabel('Role', { exact: true }).selectOption({ label: role });
   await adminPage.getByRole('button', { name: 'Create account' }).click();
   await adminPage.waitForURL(/\/accounts$/);
 }
@@ -81,7 +81,7 @@ export async function setAccountStatus(adminPage, displayName, action) {
 
 export async function changeRole(adminPage, displayName, roleLabel) {
   await openAccount(adminPage, displayName);
-  await adminPage.getByLabel('Role').selectOption({ label: roleLabel });
+  await adminPage.getByLabel('Role', { exact: true }).selectOption({ label: roleLabel });
   await adminPage.getByRole('button', { name: 'Save role' }).click();
   await adminPage.waitForLoadState('load');
 }

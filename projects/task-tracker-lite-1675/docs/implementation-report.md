@@ -142,3 +142,19 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
   - "Delete task" is linked only for Administrators.
   - A successful create opens the new task's details.
 - Test result: `node --test` passes, 146 of 146 (13 new): result-to-screen mapping and source checks of the wiring. `tests/checks/browser/tasks.check.js` was written but not run here (no browser or server in the sandbox). It runs with client JavaScript turned off and covers AC-022, AC-025, AC-028, AC-030, AC-031, AC-032, AC-033, AC-036, AC-038, AC-039, AC-042 and AC-044, plus field-message linking, `STALE`, the 404 pages and a Member's delete refusal. AC-029 ("No tasks yet") needs an empty database and is checked in the first scenario step (ISS-012).
+
+### ISS-011 Account screens and account server actions
+
+- Requirements: FR-001, FR-006, FR-007, FR-008, FR-009, FR-011, FR-012, FR-013, FR-027
+- Paths: `src/app/actions/accounts.js`, `src/components/AccountForms.js`, `src/app/accounts/page.js`, `src/app/accounts/new/page.js`, `src/app/accounts/[id]/page.js`, `src/app/accounts/[id]/not-found.js`, `src/components/TaskControls.js` (form headings renamed so they do not share a name with field labels), `tests/unit/account-screens.test.js`, `tests/checks/browser/lib/browser.js` (exact label matching), `tests/checks/browser/accounts.check.js`
+- Delivered:
+  - Account list: display name, sign-in email, role and status, in the service's case-insensitive order.
+  - Create-account form.
+  - Account details: the sign-in email as read-only text, plus forms to change the display name, change the role, and disable or re-enable. There is no delete or email-change control or action.
+  - Server actions call `getActor()` first:
+    - `VALIDATION` keeps the values, with linked field messages.
+    - `LAST_ADMIN` and `STALE` show their SRS texts and change nothing. `STALE` shows the current version.
+    - `NOT_FOUND` returns to `/accounts`.
+  - A Member opening `/accounts`, `/accounts/new` or `/accounts/[id]` sees "You are not allowed to do this" and no account data.
+  - An unknown account id answers 404 with a link to the account list.
+- Test result: `node --test` passes, 152 of 152 (6 new). `tests/checks/browser/accounts.check.js` was written but not run here. It runs with client JavaScript turned off and covers AC-001, AC-010, AC-011, AC-012, AC-015 and AC-018, plus the last-Administrator refusal, AC-021 (`STALE`) in the browser, validation and the duplicate-email message, and the 404.

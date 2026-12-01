@@ -21,7 +21,7 @@ export function AssignForm({ taskId, version, assigneeId, assignees }) {
   const errors = state?.errors ?? {};
   return (
     <form action={formAction} key={state?.stamp ?? 'initial'} className="stack panel" aria-labelledby="assign-heading">
-      <h2 id="assign-heading">Assign</h2>
+      <h2 id="assign-heading">Change assignee</h2>
       <FormMessage state={state} subject="The assignee" />
       <CurrentVersion state={state} />
       <input type="hidden" name="id" defaultValue={taskId} />
@@ -47,7 +47,7 @@ export function StatusForm({ taskId, version, status }) {
   const errors = state?.errors ?? {};
   return (
     <form action={formAction} key={state?.stamp ?? 'initial'} className="stack panel" aria-labelledby="status-heading">
-      <h2 id="status-heading">Status</h2>
+      <h2 id="status-heading">Change status</h2>
       <FormMessage state={state} subject="The status" />
       <CurrentVersion state={state} />
       <input type="hidden" name="id" defaultValue={taskId} />
