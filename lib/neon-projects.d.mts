@@ -1,0 +1,10 @@
+export type NeonApi = (method: string, path: string, body?: Record<string, unknown>) => Promise<any>;
+export const NEON_DEFAULT_REGION: string;
+export const PRODUCTION_BRANCH: string;
+export const PREVIEW_BRANCH: string;
+export function neonConfig(env?: Record<string, string | undefined>): { apiKey: string; orgId: string; region: string } | null;
+export function neonClient(input: { apiKey: string; fetchImpl?: typeof fetch }): NeonApi;
+export function ensureNeonProject(neon: NeonApi, input: { name: string; orgId: string; region?: string }): Promise<{ created: boolean; projectId: string; region: string; productionBranchId: string; previewBranchId: string; role: string; database: string }>;
+export function branchConnection(neon: NeonApi, input: { projectId: string; branchId: string; role?: string; database?: string }): Promise<{ pooled: string; direct: string }>;
+export function databaseVariables(input: { production: { pooled: string; direct: string }; preview: { pooled: string; direct: string } }): { key: string; value: string; type: string; target: string[] }[];
+export function provisionDatabase(neon: NeonApi, input: { name: string; orgId: string; region?: string; setVariables: (variables: Record<string, unknown>[]) => Promise<unknown> }): Promise<{ summary: string; created: boolean; projectId: string; region: string }>;

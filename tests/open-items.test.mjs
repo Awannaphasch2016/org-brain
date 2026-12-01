@@ -69,7 +69,7 @@ test("only a person resolves an item, with the decision, their Slack id, and the
 test("the gate card shows the items due by its gate", async () => {
   const seeded = seedOpenItems("demo");
   assert.match(openItemsSection(seeded, "project-plan"), /Open items due by this gate: 3\.\* Approve is refused until they are resolved/);
-  assert.match(openItemsSection(seeded, "tor"), /Open items due by this gate:\* none\.\nOpen for later gates: 14\./);
+  assert.match(openItemsSection(seeded, "tor"), /^\*Open items:\* none due at this gate \(14 for later gates\)\.$/m);
   assert.equal(openItemsSection(null, "tor"), null);
   const card = renderGateCard({ projectId: "demo", stage: "architecture", repo: "o/r", pr: 12, headSha: HEAD });
   const reads = [];
@@ -224,5 +224,5 @@ test("Neon is the proposed default for storage, still a proposal for the person 
   const storage = parseOpenItems(seedOpenItems("demo")).find((item) => /stores its data/.test(item.summary));
   assert.equal(storage.neededBy, "architecture");
   assert.equal(storage.status, "open");
-  assert.match(storage.proposed, /^Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production$/);
+  assert.match(storage.proposed, /^Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews$/);
 });

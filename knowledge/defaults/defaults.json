@@ -12,8 +12,8 @@
       "key": "production-deployer",
       "neededBy": "project-plan",
       "summary": "Which role, and which Slack user, triggers the production deployment",
-      "proposed": "The gate approver (D-4)",
-      "decision": "CD-007"
+      "proposed": "No separate role: the gate approver's Approve at the release gate deploys production (CD-022)",
+      "decision": "CD-022"
     },
     {
       "key": "uat-participants",
@@ -40,8 +40,8 @@
       "key": "storage",
       "neededBy": "architecture",
       "summary": "Where the product stores its data in UAT and in production",
-      "proposed": "Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production",
-      "decision": "CD-015"
+      "proposed": "Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews",
+      "decision": "CD-023"
     },
     {
       "key": "sign-in",
