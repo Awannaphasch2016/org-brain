@@ -1,5 +1,7 @@
 export type SlackApi = (method: string, body: Record<string, unknown>) => Promise<any>;
 export function uploadToSlack(input: { slack: SlackApi; fetchImpl?: typeof fetch; channelId: string; threadTs?: string | null; filename: string; title: string; bytes: Uint8Array; comment?: string }): Promise<{ fileId: string; permalink: string | null }>;
+export type Approver = { name: string | null; title: string | null; organisation: string | null; slackId: string | null };
+export function approverIdentity(slack: SlackApi, decision: Record<string, any> | null | undefined): Promise<Approver | null>;
 export function approverName(slack: SlackApi, decision: Record<string, any> | null | undefined): Promise<string | null>;
 export function documentAttacher(input: {
   createClient: () => Promise<any> | any;
