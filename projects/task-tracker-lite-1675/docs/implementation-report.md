@@ -1,0 +1,40 @@
+# Implementation report: Task Tracker Lite
+
+- Project id: task-tracker-lite-1675
+- Built from: approved feature-issue plan `docs/feature-issues.md`, merge commit 5659b9fb91d1c7cc18c95d338891d1b1011c22f4, from architecture merge commit 2f154fe4d070a4dafa7fc2e978b93a5e00f3cb71.
+- Build branch: `impl/task-tracker-lite-1675/20261201T090106Z`
+- Test command: `node --test`, run from the project folder in the build sandbox (Node 24, no network, no `node_modules`).
+
+## Path mapping
+
+The build may write only under `src/`, `tests/`, `package.json`, `ci.json` and this report. The architecture names paths at the application root; they are placed as follows. Next.js resolves `src/app` and `src/middleware.js` natively.
+
+| Architecture path | Built at |
+| --- | --- |
+| `lib/...` | `src/lib/...` |
+| `app/...` | `src/app/...` |
+| `auth.js`, `middleware.js` | `src/auth.js`, `src/middleware.js` |
+| `scripts/migrate.js`, `migrations/` | `src/scripts/migrate.js`, `src/migrations/` |
+| `test/unit/*.test.js` | `tests/unit/*.test.js` |
+| `checks/pg/*.check.js`, `checks/browser/*.check.js` | `tests/checks/pg/*.check.js`, `tests/checks/browser/*.check.js` |
+| `README` | `src/README.md` |
+| `.github/workflows/checks.yml` | ready copy at `tests/checks/workflow/checks.yml` (OI-018) |
+
+So the `build` script is `node src/scripts/migrate.js && next build` instead of `node scripts/migrate.js && next build`.
+
+## What this sandbox could not produce
+
+- `package-lock.json` (OI-016): no network and no write access. Versions are pinned exactly in `package.json`. `npm ci` fails until someone runs `npm install` with network and commits the lockfile.
+- `.github/workflows/checks.yml` (OI-018): no write access outside the project's `src/` and `tests/`.
+- Vercel project settings (OI-017): these are hosting settings, not files.
+- `npm run check:pg` and `npm run check:browser` are written but not run here: they need packages, Postgres and browsers.
+
+## Issues
+
+### ISS-001 Application skeleton, scripts and Vercel project settings
+
+- Requirements: NFR-003, NFR-008
+- Paths: `package.json`, `ci.json` (port, reset, env, browsers added; the architecture's commands unchanged), `src/README.md`, `tests/unit/skeleton.test.js`
+- Delivered: ES module project on Node 24 with the scripts `build`, `start`, `check:pg` and `check:browser`. Next.js 15.5.7, `next-auth` 5.0.0-beta.29 and `pg` 8.13.1 are pinned exactly in `package.json`. The operations notes record HTTPS-only hosting by Vercel (AC-047 on the live deployment) and recovery from Neon standard backups and point-in-time restore (NFR-008).
+- Not delivered here: `package-lock.json` (OI-016), the root README (written as `src/README.md`), and the Vercel preset and protection settings (OI-017).
+- Test result: `node --test` passes, 7 of 7, with no `node_modules`.

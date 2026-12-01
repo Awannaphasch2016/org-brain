@@ -1,0 +1,27 @@
+{
+  "name": "task-tracker-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node src/scripts/migrate.js && next build",
+    "start": "next start",
+    "test": "node --test",
+    "check:pg": "node --test --test-concurrency=1 \"tests/checks/pg/*.check.js\"",
+    "check:browser": "node --test --test-concurrency=1 \"tests/checks/browser/*.check.js\""
+  },
+  "dependencies": {
+    "next": "15.5.7",
+    "next-auth": "5.0.0-beta.29",
+    "pg": "8.13.1",
+    "react": "19.1.2",
+    "react-dom": "19.1.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.1",
+    "playwright": "1.49.1"
+  }
+}
