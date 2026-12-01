@@ -52,15 +52,15 @@ srs:
     newPlanCommit: null
 architecture:
   path: docs/architecture.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 228
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourceSrsCommit: null
+    mergeCommit: d3c94233104c82a5e1fb609e86493f08ceeec2eb
+    approvedAt: "2026-12-01T04:08:00.236Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 6623501058fa9005a7b734103de928c54622de9d061a06f7f274198fdd9be3de
+    sourceSrsCommit: 74c1ab38542095fa8b8725d6ccab654dac296af4
 planning:
   path: docs/feature-issues.md
   status: none
