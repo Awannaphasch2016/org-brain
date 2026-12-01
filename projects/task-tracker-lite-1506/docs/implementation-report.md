@@ -86,4 +86,13 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-020 (after "Sign out" the row is gone and the old cookie no longer opens the list) is a browser test in the project check; the sign-out logic is unit-tested in ISS-012.
 - Test result: `node --test` passed (5 tests in this issue's file).
 
+### ISS-009 Request guard on every page and server action (fail closed)
+
+- Requirements: FR-017, FR-019, FR-020, FR-023 (C-006)
+- Paths: `src/lib/guard-rules.mjs`, `src/lib/cookies.mjs`, `src/app-server/guard.mjs`, `src/app/auth/end/route.js`, `tests/iss-009-guard.test.js`, `tests/helpers/fake-db.mjs`
+- Delivered: `decideGuard` (`owner` only for `valid`; `signin` for no cookie, no row, `expired`, `account_changed`; `error` when the lookup or the allowed-account read fails). `runGuard` reads the session and, only when a row exists, the allowed account; on `signin` it deletes the row; on `error` it deletes nothing and logs `server_error` with operation `guard` and the code. `guardAction()` deletes the cookie and redirects to `/signin`; `guardPage()` redirects to `/signin`.
+- Design note: a Next.js page render cannot change cookies, so `guardPage()` sends a browser that has a cookie to `GET /auth/end`, a helper route of the guard that runs the guard again, clears the cookie when the decision is `signin` and redirects to `/signin`; a valid session is left untouched (redirect to `/`). This route is not listed in I-1; it adds no capability.
+- Not verifiable in the sandbox: AC-019, AC-021 and the P-009 page part as browser tests in the project check; the page rendering of the guard `error` is unit-tested in ISS-013.
+- Test result: `node --test` passed (8 tests in this issue's file).
+
 <!-- issues-end -->
