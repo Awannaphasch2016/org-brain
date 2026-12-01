@@ -73,6 +73,7 @@ test('unit tests and the plain modules they load import no package', () => {
     ...jsFiles(join(root, 'src', 'lib', 'domain')),
     ...jsFiles(join(root, 'src', 'lib', 'services')),
     ...jsFiles(join(root, 'src', 'lib', 'migrate')),
+    ...jsFiles(join(root, 'src', 'lib', 'ui')),
     ...jsFiles(join(root, 'src', 'lib', 'repo')).filter((f) => !f.endsWith('pg.js')),
   ];
   assert.ok(files.length > 0);

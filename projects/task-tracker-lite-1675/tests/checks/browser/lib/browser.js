@@ -89,3 +89,39 @@ export async function changeRole(adminPage, displayName, roleLabel) {
 export function unique(label) {
   return `${label}${Date.now().toString(36)}`;
 }
+
+// Task screens (ISS-010).
+export async function createTask(page, { title, description = '', assignee = 'Unassigned' }) {
+  await page.goto('/tasks/new');
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await page.getByLabel('Description', { exact: true }).fill(description);
+  await page.getByLabel('Assignee', { exact: true }).selectOption({ label: assignee });
+  await page.getByRole('button', { name: 'Create task' }).click();
+  await page.waitForURL(/\/tasks\/\d+$/);
+  return Number(new URL(page.url()).pathname.split('/').pop());
+}
+
+export async function setAssignee(page, taskId, assignee) {
+  await page.goto(`/tasks/${taskId}`);
+  await page.getByLabel('Assignee', { exact: true }).selectOption({ label: assignee });
+  await page.getByRole('button', { name: 'Save assignee' }).click();
+  await page.waitForLoadState('load');
+}
+
+export async function setStatus(page, taskId, statusLabel) {
+  await page.goto(`/tasks/${taskId}`);
+  await page.getByLabel('New status', { exact: true }).selectOption({ label: statusLabel });
+  await page.getByRole('button', { name: 'Save status' }).click();
+  await page.waitForLoadState('load');
+}
+
+// Rows of the task list as [title, assignee, status].
+export async function listRows(page, query = '') {
+  await page.goto(`/tasks${query}`);
+  return page.locator('table tbody tr').evaluateAll((rows) =>
+    rows.map((r) => [...r.querySelectorAll('td')].map((td) => td.textContent.trim())));
+}
+
+export function emailFor(name) {
+  return `${name.trim().replace(/\s+/g, '.').toLowerCase()}@demo.test`;
+}

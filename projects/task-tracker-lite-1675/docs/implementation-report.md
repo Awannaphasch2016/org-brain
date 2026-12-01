@@ -124,3 +124,21 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
   - `getActor()` verifies with `auth()` and reads the account on every request. It ends refused sessions through `/api/session/end`, which clears both cookie names and their chunks and answers 303 to `/signin?error=denied` or plain `/signin`.
   - The sign-in page offers Google, the three demo identities and one free email field, and never lists other accounts. Sign-out is a server action.
 - Test result: `node --test` passes, 133 of 133 (14 new): the gate, sign-in and actor decisions, plus source checks that hold the middleware import boundary and the provider-registration rules. `tests/checks/browser/auth.check.js` (P-007) was written but not run here (no packages, browser or server). It covers AC-045 and AC-009 (303 for unsigned GET and form POST), AC-006, AC-007, AC-014, the FR-009 replayed cookie, AC-013 and AC-008. It uses the account screens of ISS-011 and runs with `npm run check:browser` in the proof workflow. Google sign-in itself is proved on production under P-003 and AC-005.
+
+### ISS-010 Task screens and task server actions
+
+- Requirements: FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-024, FR-026, FR-027
+- Paths: `src/lib/ui/presenter.js`, `src/app/actions/tasks.js`, `src/components/FormMessage.js`, `src/components/TaskForm.js`, `src/components/TaskControls.js`, `src/app/tasks/page.js`, `src/app/tasks/new/page.js`, `src/app/tasks/[id]/page.js`, `src/app/tasks/[id]/not-found.js`, `src/app/tasks/[id]/edit/page.js`, `src/app/tasks/[id]/delete/page.js`, `src/app/not-found.js`, `src/app/globals.css`, `tests/unit/task-screens.test.js`, `tests/unit/skeleton.test.js` (scan includes `src/lib/ui`), `tests/checks/browser/lib/browser.js`, `tests/checks/browser/tasks.check.js`
+- Delivered: server-rendered task list, create, details, edit and delete-confirmation pages, and five server actions. Each action calls `getActor()` first and maps the service result as the architecture's table says:
+  - `VALIDATION`: entered values kept, with a message next to each failing field, linked by `aria-describedby` and `aria-invalid`.
+  - Refusals: the SRS text with `role="alert"`.
+  - `STALE`: the message, with the current version in the form.
+  - `NOT_FOUND` on a save or delete: redirect to `/tasks?notice=task-gone`, which shows "This task no longer exists".
+
+  Missing tasks answer 404 through `notFound()` and `tasks/[id]/not-found.js`, with only that message and a link to the list. Forms use `useActionState` with server actions, which also post as plain HTML forms, so no client JavaScript is needed. The list has the "Assigned to me" and Status filters (GET form), both empty states, and "(disabled)" after a Disabled assignee.
+- Choices within the architecture:
+  - The assign and status forms are shown to every signed-in person on the task details. Someone without permission who tries gets "You are not allowed to do this", which is SC-002 step 2. The service refuses either way.
+  - "Edit task" is linked for everyone; the edit page shows the refusal to anyone but the creator or an Administrator.
+  - "Delete task" is linked only for Administrators.
+  - A successful create opens the new task's details.
+- Test result: `node --test` passes, 146 of 146 (13 new): result-to-screen mapping and source checks of the wiring. `tests/checks/browser/tasks.check.js` was written but not run here (no browser or server in the sandbox). It runs with client JavaScript turned off and covers AC-022, AC-025, AC-028, AC-030, AC-031, AC-032, AC-033, AC-036, AC-038, AC-039, AC-042 and AC-044, plus field-message linking, `STALE`, the 404 pages and a Member's delete refusal. AC-029 ("No tasks yet") needs an empty database and is checked in the first scenario step (ISS-012).
