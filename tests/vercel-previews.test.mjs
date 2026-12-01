@@ -52,7 +52,7 @@ function fakeVercel({ projects = {}, deployments = [] } = {}) {
 
 test("nothing runs without the platform's Vercel token", () => {
   assert.equal(vercelConfig({}), null);
-  assert.deepEqual(vercelConfig({ FACTORY_VERCEL_TOKEN: " t ", FACTORY_VERCEL_TEAM_ID: "team_1", FACTORY_NEON_STORE_ID: "store_1" }), { token: "t", teamId: "team_1", neonStoreId: "store_1" });
+  assert.deepEqual(vercelConfig({ FACTORY_VERCEL_TOKEN: " t ", FACTORY_VERCEL_TEAM_ID: "team_1" }), { token: "t", teamId: "team_1" });
   assert.equal(vercelProjectName("Task_Tracker-1506"), "iso-task-tracker-1506");
   assert.deepEqual(projectLocation("demo", ENV), { repo: "o/r", rootDirectory: "projects/demo" });
 });
@@ -71,14 +71,17 @@ test("the client sends the token and team, and reports Vercel's error", async ()
 
 test("the Vercel project is created once, linked to the project's folder, with the production guard", async () => {
   const { calls, vercel } = fakeVercel();
-  const first = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV), neonStoreId: "store_1" });
+  const stored = [];
+  const first = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV), database: async (setVariables) => { await setVariables([{ key: "DATABASE_URL" }]); stored.push("set"); return { summary: "A Neon database was created." }; } });
   assert.equal(first.created, true);
-  assert.equal(first.database, "connected");
+  assert.deepEqual(first.database, { status: "connected", summary: "A Neon database was created." });
   const create = calls.find((call) => call.path === "/v11/projects");
   assert.deepEqual(create.body, { name: "iso-demo", gitRepository: { type: "github", repo: "o/r" }, rootDirectory: "projects/demo", commandForIgnoringBuildStep: IGNORE_COMMAND });
-  const connect = calls.find((call) => call.path.startsWith("/v1/storage/stores/"));
-  assert.equal(connect.path, "/v1/storage/stores/store_1/connections");
-  assert.deepEqual(connect.body, { projectId: "prj_iso-demo", envVarEnvironments: ["production", "preview"] });
+  const variables = calls.find((call) => call.path.startsWith("/v10/projects/prj_iso-demo/env"));
+  assert.equal(variables.path, "/v10/projects/prj_iso-demo/env?upsert=true");
+  assert.deepEqual(variables.body, [{ key: "DATABASE_URL" }]);
+  const failed = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV), database: async () => { throw new Error("Neon POST /projects failed: 422"); } });
+  assert.deepEqual(failed.database, { status: "failed", summary: "Neon POST /projects failed: 422" }, "an existing project retries the database step, and a failure is reported");
   const again = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
   assert.equal(again.created, false);
   assert.equal(calls.filter((call) => call.path === "/v11/projects").length, 1);
