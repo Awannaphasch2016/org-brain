@@ -151,4 +151,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: the browser walk-throughs of AC-012, AC-013, AC-033 and AC-034 (delete part) run in the project check.
 - Test result: `node --test` passed (5 tests in this issue's file).
 
+### ISS-017 UAT (Vercel preview) configuration and end-to-end scenarios
+
+- Requirements: FR-021, NFR-006, FR-020 (C-012 preview part)
+- Paths: `src/lib/deployment-config.mjs`, `tests/iss-017-uat-scenarios.test.js`
+- Delivered in code: SC-001, SC-002 and SC-003 walked end to end through the demo route, the pages and the server actions over the stubbed thin layer; the AC-022 / P-010 sequence (allowed account changed → next request ends the session and the account is refused; set back → sign-in works and all tasks are there); `deployment-config.mjs` states the Preview and Production settings of C-012 as data, with `missingSettings(env)`.
+- **Not delivered by the agent (owner's hosting actions, UAT phase):** the Vercel Preview environment settings (deployment protection on, Neon UAT database, `AUTH_MODE=demo`, Edge Config store "ttl-uat" with `allowedGoogleEmail = "demo-owner@uat.invalid"`), the two preview builds that show the migration changes nothing (P-002), the private-window check (AC-030, P-004), the UAT/production separation check (AC-025), the live Edge Config change (AC-022, P-010). The agent never deploys and has no network. The project check walks SC-001 to SC-003 in browsers on GitHub. OI-012 (the UAT link) remains open for the UAT phase.
+- Test result: `node --test` passed (4 tests in this issue's file).
+
 <!-- issues-end -->
