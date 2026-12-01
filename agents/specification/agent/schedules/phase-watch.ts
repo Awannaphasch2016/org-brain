@@ -3,6 +3,9 @@ import { specificationConfig } from "../../../../generated/config.js";
 import { notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
 import { runPhaseWatch } from "../../../../lib/phase-watch.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
+import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
+
+const vercelSettings = vercelConfig();
 import { createGateGithubClient } from "../lib/github-token.js";
 import { slackWebApi } from "../lib/slack-token.js";
 
@@ -33,6 +36,7 @@ export default defineSchedule({
             recordNotes: notesRecorder(createGateGithubClient),
             documentsFor: ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
               documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs }),
+            findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
         } catch (error) {
