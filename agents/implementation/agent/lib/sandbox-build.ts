@@ -1,11 +1,12 @@
 // Shared by the Phase 5 tools: read the approved plan from the sandbox, run
 // the project's tests there, and collect the files a commit may contain.
 import { assertInstallCommand, assertTestCommand } from "../../../../lib/implementation.mjs";
-import { buildRunCommands } from "../../../../lib/run-config.mjs";
+import { buildRunCommands, withPackageNetwork } from "../../../../lib/run-config.mjs";
 
 type Sandbox = {
   readTextFile: (input: { path: string }) => PromiseLike<string | null>;
   run: (input: { command: string; workingDirectory?: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
+  setNetworkPolicy?: (policy: unknown) => PromiseLike<void>;
 };
 
 export async function readOptional(sandbox: Sandbox, path: string) {
@@ -23,14 +24,17 @@ export function projectTestCommand(_projectId: string) {
   return assertTestCommand("node --test");
 }
 
-// The project's own commands from ci.json: a frozen-lockfile install (the
-// sandbox reaches the npm registry only, OD-8), then its test command.
+// The project's own commands from ci.json: its install, with only the stack's
+// registries open for that command (CD-028), then its test command. The first
+// build has no lockfile yet: the install then creates it, and the build
+// commits it, so the project check installs exactly what was tested here.
 export async function runProjectTests(sandbox: Sandbox, projectId: string) {
   const cwd = `projects/${projectId}`;
-  const commands = buildRunCommands(await readOptional(sandbox, `${cwd}/ci.json`));
+  const hasLockfile = Boolean((await readOptional(sandbox, `${cwd}/package-lock.json`)) || (await readOptional(sandbox, `${cwd}/pnpm-lock.yaml`)));
+  const commands = buildRunCommands(await readOptional(sandbox, `${cwd}/ci.json`), { hasLockfile });
   if (!commands.ok) return { ok: false, command: "", exitCode: 1, stdout: "", stderr: commands.error };
   if (commands.install) {
-    const install = await sandbox.run({ command: assertInstallCommand(commands.install), workingDirectory: cwd });
+    const install = await withPackageNetwork(sandbox, commands.network, () => sandbox.run({ command: assertInstallCommand(commands.install), workingDirectory: cwd }));
     if (install.exitCode !== 0) {
       return { ok: false, command: commands.install, exitCode: install.exitCode, stdout: install.stdout.slice(-4000), stderr: install.stderr.slice(-4000) };
     }

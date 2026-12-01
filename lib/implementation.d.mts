@@ -12,3 +12,4 @@ export function planImplementationPullRequest(input: {
   projectId: string;
   files: readonly { path: string }[];
 }): { ok: true; paths: string[] } | { ok: false; error: string };
+export function isInstallCommand(command: string): boolean;

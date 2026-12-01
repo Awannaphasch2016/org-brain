@@ -71,15 +71,15 @@ test("a stack with packages is allowed when it says how it is built and started"
   // Packages with no way to build or start the product cannot be verified.
   const unclear = architecture({ ...ROWS, "Install command": "npm ci", "Build command": "none", "Start command": "none" });
   assert.match(technologyErrors(unclear).join("\n"), /no build or start command/);
-  // The build installs from a lockfile only, and runs the decided test command (OD-8).
+  // The project check installs from the committed lockfile, and the build runs the decided test command (CD-028).
   assert.deepEqual(technologyErrors(architecture({ ...ROWS, "Test command": "npm test" })), []);
   assert.match(technologyErrors(architecture({ ...ROWS, "Test command": "jest --watch" })).join("\n"), /Test command is "jest --watch", but the build runs only/);
-  assert.match(technologyErrors(architecture({ ...ROWS, "Install command": "npm install", "Build command": "npm run build", "Start command": "npm start" })).join("\n"), /Install command is "npm install", but the build installs only from a lockfile/);
+  assert.match(technologyErrors(architecture({ ...ROWS, "Install command": "npm install", "Build command": "npm run build", "Start command": "npm start" })).join("\n"), /Install command is "npm install", but the project check installs only from the lockfile the build commits/);
 });
 
 test("the build limits named in the rule are the build's real limits", async () => {
-  assert.deepEqual(BUILD_NETWORK, { allow: { "registry.npmjs.org": [] } });
-  assert.match(await read("agents/implementation/agent/sandbox/sandbox.ts"), /networkPolicy: \{ allow: \{ \[NPM_REGISTRY\]: \[\] \} \}/);
+  assert.equal(BUILD_NETWORK, "deny-all");
+  assert.match(await read("agents/implementation/agent/sandbox/sandbox.ts"), /networkPolicy: CLOSED_NETWORK/);
   assert.match(await read("lib/implementation.mjs"), new RegExp(`const ALLOWED_TEST = ${BUILD_TEST_COMMAND.toString().replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")};`));
 });
 
