@@ -103,4 +103,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-023 and AC-024 as browser walk-throughs in the project check; P-007 on the production deployment (ISS-018).
 - Test result: `node --test` passed (11 tests in this issue's file).
 
+### ISS-011 Google sign-in (OpenID Connect code flow with state and PKCE)
+
+- Requirements: FR-015, FR-016, NFR-008 (C-007)
+- Paths: `src/lib/oidc.mjs`, `src/app/auth/google/route.js`, `src/app/auth/google/callback/route.js`, `tests/iss-011-google-signin.test.js`
+- Delivered: `redirectUri(APP_BASE_URL)` = `APP_BASE_URL + "/auth/google/callback"` (never the request host); `authorizationUrl` with `state`, `code_challenge` (S256) and `scope=openid email`; `checkIdTokenClaims` refuses a wrong `iss`, wrong `aud`, expired `exp`, `email_verified` false or a missing e-mail. `/auth/google` sets `ttl_oauth_state` and `ttl_oauth_pkce` (HttpOnly, SameSite=Lax, Max-Age 600, Path `/auth/google`, Secure on Vercel) and redirects to Google. The callback compares `state` in constant time, exchanges the code with plain `fetch` and the PKCE verifier, reads the ID token payload received over TLS from Google's token endpoint, checks the claims and then runs the shared `completeSignIn` (ISS-010): allowed account → session and `/`; refused → `/signin?refused=1`, no session, `signin_refused`; `state_mismatch`, `token_exchange`, `invalid_token`, `config` → `signin_failed` with the reason and `/signin`; allowed-account read or session-insert failure → `server_error` and `/signin?error=1`. Both routes answer 404 in `demo` mode. Flow cookies are cleared on every callback outcome.
+- Not verifiable in the sandbox: AC-017 and AC-018 on production and P-003 are the owner's hosting checks at release (ISS-018).
+- Test result: `node --test` passed (10 tests in this issue's file).
+
 <!-- issues-end -->
