@@ -98,3 +98,14 @@
 - responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
 - timestamp: 2026-12-01T08:22:13.368Z
 - conflictWithTor: false
+
+## EL-010
+
+- class: requires_human
+- resolution: answered
+- question: Verifier follow-up. (1) Refusing to disable or demote the last active Administrator shows "There must be at least one active Administrator" and nothing changes. (2) While an account is Disabled, an Administrator may still change its display name and its role; the new values apply when it is re-enabled. (3) The "assigned to me" filter and the status filter can be used together. (4) Display name: leading and trailing spaces are removed before the 1–100 check, as for task titles; a name of only spaces is refused. (5) Account list sorted alphabetically by display name, ignoring upper and lower case. (6) A request assigning a task to a Disabled account is refused with "This person's account is disabled" and nothing changes. Accept all, or which should change?
+- why: Verifier findings on FR-010, Disabled-account edits, FR-018, FR-001/FR-011, FR-006 and FR-015 needed the owner's decision.
+- answer: Accept all (Recommended)
+- responder: slack:T0CFZ4ZT20Z:U0CFRUV378D
+- timestamp: 2026-12-01T08:30:47.265Z
+- conflictWithTor: false

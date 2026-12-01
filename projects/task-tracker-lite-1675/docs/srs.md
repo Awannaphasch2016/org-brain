@@ -7,12 +7,13 @@
 - SRS structure: 2
 - Status: Draft for verification and approval
 - Derived from: TOR-001 (`docs/tor.md`), approved baseline merge commit 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d, sha256 6595053df51a31b320d67540c3154348a0b75681ada464c999302ab830ebb008; project plan (`docs/project-plan.md`), approved baseline merge commit 29142377500b9f02b6f75a0da80f39c59b726ee3
-- Decisions: `docs/elicitation-log.md` (EL-001 to EL-009); open-items register `open-items.md`
+- Decisions: `docs/elicitation-log.md` (EL-001 to EL-010); open-items register `open-items.md`
 - Approver: Project requester (Slack U0CFRUV378D), the designated reviewer (TOR 5.3)
 
 | Version | Date | Change | Change request | Verification | Validation | Author |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.1 | 2026-12-01 | First draft | None (initial) | `docs/srs-verification.md` (pending) | Approver review of the SRS pull request (pending) | SRS Writer |
+| 0.1 | 2026-12-01 | First draft | None (initial, before approval) | `docs/srs-verification.md` round 1 (not accepted) | Not yet reviewed | SRS Writer |
+| 0.2 | 2026-12-01 | Revised for verification round 1 findings and decision EL-010; FR-002 split into FR-002 and FR-028; priorities aligned with section 4 | None (before approval) | `docs/srs-verification.md` round 2 (pending) | Approver review of the SRS pull request (pending) | SRS Writer |
 
 ## 2. Purpose, background and scope
 
@@ -41,8 +42,9 @@ In scope:
 | View tasks and their current status | IS-003 |
 | Update task status | IS-004 |
 | Persist task information between sessions | IS-005 |
-| Support internal team use: accounts, roles and permissions for the team | IS-006, EL-001 |
-| Edit and delete tasks, as limited by the permission matrix | IS-001, IS-003, EL-002 |
+| Support internal team use: accounts, roles and permissions for the team | IS-006, TOR 3.3, EL-001 |
+| Edit a task's title and description, as limited by the permission matrix | IS-001, EL-002 |
+| Delete a task (Administrator only) | EL-002 |
 
 Out of scope:
 
@@ -67,7 +69,7 @@ Out of scope:
 | Task | A work item with a title, a description, an assignee, a status, a creator, and created and last-updated times | IS-001, EL-002 |
 | Title | Required text of a task, 1 to 200 characters after leading and trailing spaces are removed | EL-002 |
 | Description | Optional text of a task, up to 5000 characters | EL-002 |
-| Assignee | The one team member a task is assigned to, or none ("Unassigned") | IS-002, EL-002 |
+| Assignee | The one account a task is assigned to, or none ("Unassigned") | IS-002, EL-002 |
 | Creator | The account that created the task; set by the system | EL-002 |
 | Task status | One of To do, In progress, Done | IS-004, EL-002 |
 | To do | Status of a newly created task | EL-002 |
@@ -75,16 +77,16 @@ Out of scope:
 | Done | Status meaning the task is finished; it can be reopened | EL-002 |
 | Account | The record that lets one person sign in: sign-in email, display name, role, account status | IS-006, EL-001, EL-004 |
 | Sign-in email | The email address that identifies an account at sign-in; unique, cannot be changed | EL-004, EL-005 |
-| Display name | The name shown for an account, 1 to 100 characters | EL-004 |
+| Display name | The name shown for an account, 1 to 100 characters after leading and trailing spaces are removed | EL-004, EL-010 |
 | Member | Role of a team member who works with tasks | EL-001 |
 | Administrator | Role of a team member who works with tasks and also manages accounts | EL-001 |
 | Active | Account status: the person can sign in and act | EL-001 |
 | Disabled | Account status: the person cannot sign in; the account and its history remain | EL-001, EL-003 |
-| Session | The period between a successful sign-in and sign-out or expiry | EL-003 |
+| Session | The period between a successful sign-in and sign-out, expiry, or the account being disabled | EL-003 |
 | Stale change | A save of a task or account that changed after the person opened it | EL-003, EL-008 |
 | Refusal | The product does not carry out a requested action, shows why, and changes nothing | EL-002 |
-| Must | Priority: required by the TOR | srs-structure guideline |
-| Should | Priority: an elaboration decided by the project owner; binding once this SRS is approved | srs-structure guideline |
+| Must | Priority: required by the TOR itself, either an in-scope item (IS-001 to IS-006) or a TOR 3.3 high-level requirement ("distinguish users and enforce appropriate task permissions", "task information shall persist") | srs-structure guideline, TOR 3.1, TOR 3.3 |
+| Should | Priority: an elaboration decided by the project owner (EL-nnn) that refines how a Must capability behaves; binding once this SRS is approved | srs-structure guideline |
 | Approved, Proposed, Withdrawn | Requirement status values | srs-structure guideline |
 | Automated test, Browser, Hosting, Person | Who or what checks an acceptance criterion (see section 12) | srs-structure guideline |
 | Severity levels | Not used in this document | — |
@@ -96,18 +98,18 @@ Users: multiple
 | User | Account | What they do |
 | --- | --- | --- |
 | Member | Yes; internal; real in production, simulated (seeded demo accounts) in UAT | Signs in, views all tasks, creates tasks, and assigns, updates status of and edits tasks as the permission matrix allows |
-| Administrator | Yes; internal; real in production, simulated (seeded demo accounts) in UAT | Everything a Member does on any task, deletes tasks, and creates, edits, changes the role of, disables and re-enables accounts |
-| Deployer (project requester) | No account role of its own; acts outside the application | Sets up the first Administrator account once at first production deployment (EL-006) |
+| Administrator | Yes; internal; real in production, simulated (seeded demo accounts) in UAT | Everything a Member does, on any task; deletes tasks; creates, edits, changes the role of, disables and re-enables accounts |
+| Deployer (project requester) | No account role of its own; acts outside the application | Sets up the first Administrator account once at first production deployment (FR-002) |
 | Sign-in provider | No; external system | Confirms the identity of the person signing in in production; chosen in architecture (OI-007) |
 
 ## 6. Account lifecycle and access control
 
-- Creation: there is no self-registration. An Administrator creates an account with a sign-in email, a display name and a role (FR-001). The first Administrator in production is set up once at first deployment, outside the application (FR-002). In UAT the accounts are seeded demo accounts: at least one Administrator and two Members (FR-002).
+- Creation: there is no self-registration. An Administrator creates an account with a sign-in email, a display name and a role (FR-001). The first Administrator in production is set up once at first deployment, outside the application (FR-002). In UAT the accounts are seeded demo accounts: at least one Administrator and two Members (FR-028).
 - Made usable: an account is Active from creation and is usable from the person's first sign-in (FR-003).
-- Role: set at creation; an Administrator may change it; the change applies from the person's next request (FR-007). The last Active Administrator cannot be demoted (FR-010).
-- Change: an Administrator may edit the display name; the sign-in email cannot be changed (FR-011).
-- Disabling: an Administrator may disable an account; any open session of that account ends at its next request; its assigned tasks stay assigned (FR-008). The last Active Administrator cannot be disabled (FR-010).
-- Re-enabling: an Administrator may re-enable a Disabled account; the person can sign in again with the same role (FR-009).
+- Role: set at creation; an Administrator may change it, on an Active or a Disabled account; for an Active account the change applies from the person's next request (FR-007). The last Active Administrator cannot be changed to Member (FR-010).
+- Change: an Administrator may edit the display name of an Active or a Disabled account; the sign-in email cannot be changed (FR-011).
+- Disabling: an Administrator may disable an account. At the account's next request its open session ends, the person is taken to sign-in, and sign-in is refused under FR-003. Its assigned tasks stay assigned (FR-008). The last Active Administrator cannot be disabled (FR-010).
+- Re-enabling: an Administrator may re-enable a Disabled account; the person can sign in again with the account's current role and display name, including any changed while it was Disabled (FR-009).
 - Removal: accounts are never deleted (FR-012).
 - Session start: a person with an Active account signs in through the sign-in provider (FR-003). A person with no account or a Disabled account is refused with "You do not have access" and gets no session.
 - Session end: sign-out (FR-004), expiry (FR-005), or disabling of the account (FR-008). After expiry the next action takes the person to sign-in and unsaved input is lost. The expiry time is the sign-in provider's (OI-007); this SRS sets no product-specific value.
@@ -117,6 +119,7 @@ stateDiagram-v2
     [*] --> Active: Administrator creates account (FR-001) / first Administrator set up at deployment (FR-002)
     Active --> Active: Administrator changes role or display name (FR-007, FR-011)
     Active --> Disabled: Administrator disables (FR-008), not the last Active Administrator (FR-010)
+    Disabled --> Disabled: Administrator changes role or display name (FR-007, FR-011)
     Disabled --> Active: Administrator re-enables (FR-009)
 ```
 
@@ -124,22 +127,22 @@ Shows: FR-001, FR-002, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012 (no transi
 
 ## 7. Permission matrix
 
-The Member column applies to any Member; the Condition column narrows it. An Administrator may do every task action on any task. Every refusal follows FR-027.
+An Administrator may do every task action on any task. The Condition column narrows a Yes. Every refusal follows FR-027 unless the row names another rule.
 
-| Action | Member | Administrator | Condition for a Member | Source |
+| Action | Member | Administrator | Condition | Source |
 | --- | --- | --- | --- | --- |
-| Sign in and sign out | Yes | Yes | Account is Active | IS-006, EL-001, EL-004 |
+| Sign in and sign out | Yes | Yes | Account is Active (FR-003) | IS-006, EL-001, EL-004 |
 | View the task list and any task's details | Yes | Yes | — | IS-003, EL-002 |
 | Create a task | Yes | Yes | — | IS-001, EL-002 |
-| Assign, reassign or unassign a task | Yes | Yes | Member is the task's creator or current assignee | IS-002, EL-002 |
-| Change a task's status | Yes | Yes | Member is the task's creator or assignee | IS-004, EL-002 |
-| Edit a task's title and description | Yes | Yes | Member is the task's creator | IS-001, EL-002 |
+| Assign, reassign or unassign a task | Yes | Yes | Member: only as the task's creator or current assignee. New assignee must be Active (FR-015) | IS-002, EL-002, EL-010 |
+| Change a task's status | Yes | Yes | Member: only as the task's creator or assignee | IS-004, EL-002 |
+| Edit a task's title and description | Yes | Yes | Member: only as the task's creator | IS-001, EL-002 |
 | Delete a task | No | Yes | — | EL-002 |
 | View the account list | No | Yes | — | IS-006, EL-007 |
 | Create an account | No | Yes | — | IS-006, EL-001 |
-| Edit an account's display name | No | Yes | — | IS-006, EL-005 |
-| Change an account's role | No | Yes | Not the last Active Administrator | IS-006, EL-001 |
-| Disable an account | No | Yes | Not the last Active Administrator | IS-006, EL-001 |
+| Edit an account's display name (Active or Disabled account) | No | Yes | — | IS-006, EL-005, EL-010 |
+| Change an account's role (Active or Disabled account) | No | Yes | Not changing the last Active Administrator to Member (FR-010) | IS-006, EL-001, EL-010 |
+| Disable an account | No | Yes | Not the last Active Administrator (FR-010) | IS-006, EL-001 |
 | Re-enable an account | No | Yes | — | IS-006, EL-001, EL-005 |
 | Delete an account | No | No | — | EL-001 |
 | Change an account's sign-in email | No | No | — | EL-005 |
@@ -187,6 +190,8 @@ Shows: FR-014, FR-020, FR-022
 
 ### 9.2 Main journey: create, assign, view, update
 
+The diagram shows the actions and their outcomes; it does not fix which screen follows each action, which is left to design.
+
 ```mermaid
 flowchart TD
     S[Sign in - FR-003] --> L[Task list - FR-016]
@@ -194,16 +199,17 @@ flowchart TD
     L --> C[Create task: title, description, optional assignee - FR-014, FR-015]
     E --> C
     C -->|invalid input| CE[Message next to the field, nothing saved - FR-014]
-    CE --> C
-    C -->|valid| T[Task details, status To do - FR-019]
+    C -->|valid| N[Task saved with status To do - FR-014]
+    L -->|select a task| T[Task details - FR-016, FR-019]
     T --> AS[Assign or reassign - FR-015]
     T --> ST[Change status - FR-020]
     AS -->|not permitted| R[You are not allowed to do this, nothing changes - FR-027]
     ST -->|not permitted| R
+    AS -->|new assignee Disabled| RD[This person's account is disabled, nothing changes - FR-015]
     AS -->|task changed meanwhile| X[This task was changed by someone else, current version shown - FR-023]
     ST -->|task changed meanwhile| X
-    AS --> L
-    ST --> L
+    AS -->|permitted| AOK[Assignee saved - FR-015]
+    ST -->|permitted| SOK[Status saved - FR-020]
 ```
 
 Shows: FR-003, FR-014, FR-015, FR-016, FR-017, FR-019, FR-020, FR-023, FR-027
@@ -212,15 +218,15 @@ Shows: FR-003, FR-014, FR-015, FR-016, FR-017, FR-019, FR-020, FR-023, FR-027
 
 ```mermaid
 flowchart TD
-    V[Person opens the application - NFR-001] -->|no session| SI[Sign-in - FR-003]
+    V[Person makes a request without a session - NFR-001] --> SI[Taken to sign-in - FR-003]
     SI -->|Active account| OK[Session starts]
     SI -->|no account or Disabled| NO[You do not have access, no session - FR-003]
     OK --> U[Uses the application]
     U -->|sign-out| END[Session ends - FR-004]
-    U -->|session expired| EXP[Next action goes to sign-in, unsaved input lost - FR-005]
-    U -->|account disabled| DIS[Session ends at next request - FR-008]
+    U -->|session expired| EXP[Next action not carried out, unsaved input lost - FR-005]
+    U -->|account disabled| DIS[Session ends at next request, action not carried out - FR-008]
     EXP --> SI
-    DIS --> NO
+    DIS --> SI
 ```
 
 Shows: NFR-001, FR-003, FR-004, FR-005, FR-008
@@ -248,24 +254,24 @@ Shows: FR-023 (the same pattern applies to accounts, FR-013)
 
 ### FR-001
 
-The application shall let an Administrator create an account by entering a sign-in email, a display name and a role (Member or Administrator); the new account is Active. The sign-in email is required, shall be a valid email address, and shall not already belong to another account; the display name is required and shall be 1 to 100 characters after leading and trailing spaces are removed. When an input fails, the application shall show a message next to the field naming the rule that failed and shall not create the account.
+The application shall let an Administrator create an account by entering a sign-in email, a display name and a role (Member or Administrator); the new account is Active. The sign-in email is required, shall be a valid email address, and shall not already belong to another account. The display name is required and shall be 1 to 100 characters after leading and trailing spaces are removed, so a name of only spaces is refused. When an input fails, the application shall show a message next to the field naming the rule that failed and shall not create the account.
 
 Category: Accounts
-Source: IS-006, EL-001, EL-004
+Source: IS-006, TOR 3.3, EL-001, EL-004, EL-010
 Priority: Must
 Verification: AC-001, AC-002, AC-003
 Status: Approved
-Account provisioning: created by an Administrator in the application (no self-registration); usable from the person's first sign-in; in UAT, seeded demo accounts (FR-002)
+Account provisioning: created by an Administrator in the application (no self-registration); usable from the person's first sign-in; the first production Administrator is set up at deployment (FR-002); in UAT, seeded demo accounts (FR-028)
 Account type: both
 
 ### FR-002
 
-The first Administrator account in production (the project requester's email) shall be set up once at first deployment, outside the application. The UAT environment shall contain seeded demo accounts including at least one Administrator and at least two Members.
+The first Administrator account in production, for the project requester's email, shall be set up once at first deployment, outside the application.
 
 Category: Accounts
 Source: IS-006, EL-006, OI-011
 Priority: Should
-Verification: AC-004, AC-005
+Verification: AC-005
 Status: Approved
 
 ### FR-003
@@ -273,71 +279,71 @@ Status: Approved
 The application shall start a session only for a person whose sign-in identity matches an Active account; a person with no account or with a Disabled account shall be refused with "You do not have access" and get no session.
 
 Category: Accounts
-Source: IS-006, EL-001, EL-004
+Source: IS-006, TOR 3.3, EL-001, EL-004
 Priority: Must
-Verification: AC-006, AC-007
+Verification: AC-001, AC-006, AC-007, AC-014
 Status: Approved
 Depends on: OI-007
 
 ### FR-004
 
-The application shall let a signed-in person sign out, which ends the session; any later action requires signing in again.
+The application shall let a signed-in person sign out, which ends the session; any later request is handled as in NFR-001.
 
 Category: Accounts
 Source: IS-006, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-008
 Status: Approved
 
 ### FR-005
 
-When a session has expired, the application shall take the person to sign-in at their next action, without carrying out that action; unsaved input is lost. The expiry time is that of the sign-in provider chosen in architecture.
+When a session has expired, the application shall not carry out the person's next action and shall take them to sign-in; unsaved input is lost. The expiry time is that of the sign-in provider chosen in architecture.
 
 Category: Accounts
 Source: IS-006, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-009
 Status: Approved
 Depends on: OI-007
 
 ### FR-006
 
-The application shall show Administrators an account list containing every account, Active and Disabled, with display name, sign-in email, role and account status, sorted alphabetically by display name.
+The application shall show Administrators an account list containing every account, Active and Disabled, with display name, sign-in email, role and account status, sorted alphabetically by display name ignoring upper and lower case. The list has no empty state, because at least one Active Administrator always exists (FR-002, FR-010).
 
 Category: Accounts
-Source: IS-006, EL-007
+Source: IS-006, EL-007, EL-010
 Priority: Should
 Verification: AC-010, AC-011
 Status: Approved
 
 ### FR-007
 
-The application shall let an Administrator change an account's role between Member and Administrator; the new role applies from that person's next request, including a session already open.
+The application shall let an Administrator change the role of an Active or a Disabled account between Member and Administrator. For an Active account the new role applies from that person's next request, including in a session already open; for a Disabled account it applies when the account is re-enabled.
 
 Category: Accounts
-Source: IS-006, EL-001, EL-005
-Priority: Must
-Verification: AC-012, AC-013
+Source: IS-006, EL-001, EL-005, EL-010
+Priority: Should
+Verification: AC-012, AC-013, AC-052
 Status: Approved
 
 ### FR-008
 
-The application shall let an Administrator disable an Active account. A session the account has open shall end at its next request, which is then treated as in FR-003. Tasks assigned to the account stay assigned to it.
+The application shall let an Administrator disable an Active account. At the account's next request, its open session shall end, the request shall not be carried out, and the person shall be taken to sign-in, where sign-in is refused under FR-003. Tasks assigned to the account stay assigned to it.
 
 Category: Accounts
 Source: IS-006, EL-001, EL-003
-Priority: Must
+Priority: Should
 Verification: AC-014, AC-015
 Status: Approved
 
 ### FR-009
 
-The application shall let an Administrator re-enable a Disabled account; the person can sign in again with the role the account had, and tasks assigned to them are still assigned to them.
+The application shall let an Administrator re-enable a Disabled account; the person can sign in again with the account's current role and display name, and tasks assigned to them are still assigned to them.
 
 Category: Accounts
-Source: IS-006, EL-001, EL-003, EL-005
-Priority: Must
-Verification: AC-016
+Source: IS-006, EL-001, EL-003, EL-005, EL-010
+Priority: Should
+Verification: AC-016, AC-052
 Status: Approved
 
 ### FR-010
@@ -345,19 +351,19 @@ Status: Approved
 The application shall refuse to disable, or to change to Member, the last Active Administrator account, showing "There must be at least one active Administrator" and changing nothing.
 
 Category: Accounts
-Source: IS-006, EL-001
-Priority: Must
+Source: IS-006, EL-001, EL-010
+Priority: Should
 Verification: AC-017
 Status: Approved
 
 ### FR-011
 
-The application shall let an Administrator edit an account's display name under the rules of FR-001; the sign-in email shall not be editable.
+The application shall let an Administrator edit the display name of an Active or a Disabled account under the display-name rules of FR-001; the sign-in email shall not be editable.
 
 Category: Accounts
-Source: IS-006, EL-005
+Source: IS-006, EL-005, EL-010
 Priority: Should
-Verification: AC-018, AC-019
+Verification: AC-018, AC-019, AC-052
 Status: Approved
 
 ### FR-012
@@ -380,6 +386,16 @@ Priority: Should
 Verification: AC-021
 Status: Approved
 
+### FR-028
+
+The UAT environment shall contain seeded demo accounts including at least one Administrator and at least two Members.
+
+Category: Accounts
+Source: IS-006, EL-006, OI-011
+Priority: Should
+Verification: AC-004
+Status: Approved
+
 ### 10.2 Task management
 
 ### FR-014
@@ -394,10 +410,10 @@ Status: Approved
 
 ### FR-015
 
-The application shall let the task's creator, its current assignee, or an Administrator assign the task to one Active account, reassign it, or make it Unassigned, including when creating the task. Only Active accounts shall be offered as assignees.
+The application shall let the task's creator, its current assignee, or an Administrator assign the task to one Active account, reassign it, or make it Unassigned, including when creating the task. Only Active accounts shall be offered as assignees. A request that assigns a task to a Disabled account shall be refused with "This person's account is disabled", and nothing changes.
 
 Category: Task management
-Source: IS-002, EL-002, EL-003
+Source: IS-002, EL-002, EL-003, EL-010
 Priority: Must
 Verification: AC-025, AC-026, AC-027
 Status: Approved
@@ -424,10 +440,10 @@ Status: Approved
 
 ### FR-018
 
-The application shall let a person narrow the task list to tasks assigned to them, or to one status; when a filter matches no tasks, the list shall show "No tasks match this filter" with a control that clears the filter.
+The application shall offer two task-list filters, "assigned to me" and status (one of To do, In progress, Done), which can be used alone or together; when used together, the list shows only tasks that match both. When the filters in use match no tasks, the list shall show "No tasks match this filter" with a control that clears the filters.
 
 Category: Task management
-Source: IS-003, EL-003, EL-009
+Source: IS-003, EL-003, EL-009, EL-010
 Priority: Should
 Verification: AC-030, AC-031
 Status: Approved
@@ -449,7 +465,7 @@ The application shall let the task's assignee, its creator, or an Administrator 
 Category: Task management
 Source: IS-004, EL-002
 Priority: Must
-Verification: AC-033, AC-034, AC-035
+Verification: AC-033, AC-034, AC-035, AC-053
 Status: Approved
 
 ### FR-021
@@ -459,7 +475,7 @@ The application shall let the task's creator or an Administrator edit the task's
 Category: Task management
 Source: IS-001, EL-002
 Priority: Should
-Verification: AC-036, AC-037
+Verification: AC-036, AC-037, AC-054
 Status: Approved
 
 ### FR-022
@@ -467,7 +483,7 @@ Status: Approved
 The application shall let an Administrator delete a task after confirming the deletion; a deleted task is removed permanently and cannot be restored. Cancelling the confirmation changes nothing.
 
 Category: Task management
-Source: IS-003, EL-002, EL-003
+Source: IS-001, EL-002, EL-003
 Priority: Should
 Verification: AC-038, AC-039, AC-040
 Status: Approved
@@ -514,10 +530,10 @@ Status: Approved
 
 ### FR-027
 
-When a person attempts an action the permission matrix (section 7) does not allow them, the application shall refuse it with "You are not allowed to do this" and change nothing.
+When a signed-in person attempts an action the permission matrix (section 7) does not allow their role, the application shall refuse it with "You are not allowed to do this" and change nothing. Refusals with their own message (FR-010, FR-015) follow those requirements.
 
 Category: Access control
-Source: IS-006, EL-002, EL-007
+Source: IS-006, TOR 3.3, EL-002, EL-007
 Priority: Must
 Verification: AC-003, AC-011, AC-026, AC-035, AC-037, AC-040
 Status: Approved
@@ -529,10 +545,10 @@ Status: Approved
 | Performance | Not applicable | Small internal tool; the owner set no numeric target (EL-004) |
 | Capacity and scalability | Not applicable | Small internal team; the owner set no numeric target (EL-004) |
 | Availability | Not applicable | Internal tool; the owner set no availability target (EL-004) |
-| Reliability | Specified | FR-023, FR-025 (no lost or overwritten changes, data kept) |
+| Reliability | Specified | FR-013, FR-023, FR-025 (no lost or overwritten changes, data kept) |
 | Security | Specified | NFR-001, NFR-003 |
 | Authentication and authorization | Specified | NFR-001, NFR-002, FR-003, FR-027 |
-| Privacy and data protection | Specified | Personal data is limited to display name and sign-in email (FR-001), visible only to signed-in Active accounts (NFR-001); the account list with sign-in emails is for Administrators only (FR-006) |
+| Privacy and data protection | Specified | Personal data is limited to display name and sign-in email (FR-001), available only to signed-in Active accounts (NFR-001); the account list with sign-in emails is for Administrators only (FR-006) |
 | Usability and accessibility | Specified | NFR-006 |
 | Browser and device compatibility | Specified | NFR-004, NFR-005 |
 | Data retention and recovery | Specified | NFR-007, NFR-008 |
@@ -541,10 +557,10 @@ Status: Approved
 
 ### NFR-001
 
-Every page and every action of the application shall require a signed-in Active account; a request without one shall be taken to sign-in and carry out nothing.
+Every page and every action of the application shall require a signed-in Active account. A request without a session shall not be carried out, and the person shall be taken to sign-in, where FR-003 applies.
 
 Category: Security
-Source: IS-006, EL-004
+Source: IS-006, TOR 3.3, EL-004
 Priority: Must
 Verification: AC-045
 Status: Approved
@@ -556,7 +572,7 @@ The permission matrix shall be enforced for every request the application receiv
 Category: Authentication and authorization
 Source: IS-006, TOR 3.3
 Priority: Must
-Verification: AC-046
+Verification: AC-003, AC-026, AC-035, AC-040, AC-046
 Status: Approved
 
 ### NFR-003
@@ -596,7 +612,7 @@ The task and account screens shall meet WCAG 2.1 level AA.
 Category: Usability and accessibility
 Source: IS-006, TOR 3.3, EL-004
 Priority: Should
-Verification: AC-050
+Verification: AC-050, AC-055
 Status: Approved
 
 ### NFR-007
@@ -642,24 +658,24 @@ Verifies: FR-001, FR-003
 
 ### AC-002
 
-Given an Administrator is signed in, when they try to create an account with an empty display name, a display name of 101 characters, an invalid email "not-an-email", or an email already used by another account, then a message next to the failing field names the rule, and no account is created.
+Given an Administrator is signed in, when they try to create an account with an empty display name, a display name of only spaces, a display name of 101 characters, an invalid email "not-an-email", or an email already used by another account, then a message next to the failing field names the rule, and no account is created.
 
 Checked by: Automated test
 Verifies: FR-001
 
 ### AC-003
 
-Given a Member is signed in, when they attempt to create, edit, change the role of, disable or re-enable an account, including by a direct request, then they see "You are not allowed to do this" and no account changes.
+Given a Member is signed in, when they attempt to create, edit, change the role of, disable or re-enable an account, including by a direct request, then they see "You are not allowed to do this" and no account is created or changed.
 
 Checked by: Automated test
-Verifies: FR-027, NFR-002
+Verifies: FR-001, FR-027, NFR-002
 
 ### AC-004
 
 Given the UAT environment has been set up, when the account list is opened by a seeded Administrator, then it contains at least one Administrator and at least two Members.
 
 Checked by: Browser
-Verifies: FR-002
+Verifies: FR-028
 
 ### AC-005
 
@@ -726,7 +742,7 @@ Verifies: FR-007
 
 ### AC-014
 
-Given a Member has an open session and is assignee of task "Write notes", when an Administrator disables the Member's account and the Member then makes any request, then the session ends, the Member sees "You do not have access", and "Write notes" is still assigned to them.
+Given a Member has an open session and is assignee of task "Write notes", when an Administrator disables the Member's account and the Member then makes any request, then the request is not carried out, the Member is taken to sign-in and sees "You do not have access" with no session, and "Write notes" is still assigned to them.
 
 Checked by: Automated test
 Verifies: FR-008, FR-003
@@ -761,7 +777,7 @@ Verifies: FR-011
 
 ### AC-019
 
-Given an Administrator edits an account, when they save an empty display name or one of 101 characters, then a message next to the field names the rule and the name is unchanged.
+Given an Administrator edits an account, when they save an empty display name, a name of only spaces, or one of 101 characters, then a message next to the field names the rule and the name is unchanged.
 
 Checked by: Automated test
 Verifies: FR-011
@@ -817,7 +833,7 @@ Verifies: FR-015, FR-027, NFR-002
 
 ### AC-027
 
-Given an account is Disabled, when anyone chooses an assignee for a task, then the Disabled account is not offered, and a direct request assigning a task to it is refused with nothing changed.
+Given an account is Disabled, when the task creator chooses an assignee, then the Disabled account is not offered; and when a request assigning the task to the Disabled account is sent, then "This person's account is disabled" is shown and the assignee is unchanged.
 
 Checked by: Automated test
 Verifies: FR-015
@@ -838,14 +854,14 @@ Verifies: FR-017
 
 ### AC-030
 
-Given tasks assigned to different people and in different statuses, when a person narrows the list to "assigned to me" and then to status Done, then only matching tasks are shown each time.
+Given Member A has tasks in To do and Done, and Member B has a task in Done, when Member A uses "assigned to me" alone, then only Member A's two tasks are shown; when Member A uses status Done alone, then both Done tasks are shown; when Member A uses "assigned to me" together with Done, then only Member A's Done task is shown.
 
 Checked by: Browser
 Verifies: FR-018
 
 ### AC-031
 
-Given no task has status In progress, when a person narrows the list to In progress, then "No tasks match this filter" is shown with a control that, when used, shows the full list again.
+Given no task has status In progress, when a person filters the list to In progress, then "No tasks match this filter" is shown with a control that, when used, clears the filters and shows the full list again.
 
 Checked by: Browser
 Verifies: FR-018
@@ -943,7 +959,7 @@ Verifies: FR-026
 
 ### AC-045
 
-Given no one is signed in, when the task list, a task's details, the create form, or the account list is requested, then the person is taken to sign-in and no data is shown or changed.
+Given no one is signed in, when the task list, a task's details, the create form, the account list, or a save is requested, then nothing is carried out, the person is taken to sign-in, and no data is shown or changed.
 
 Checked by: Automated test
 Verifies: NFR-001
@@ -990,18 +1006,46 @@ Given an Administrator creates an account, changes its role, disables it and re-
 Checked by: Automated test
 Verifies: NFR-009
 
+### AC-052
+
+Given a Disabled Member account "Member D", when an Administrator changes its display name to "Member Dee" and its role to Administrator and then re-enables it, then both changes are saved while it is Disabled, and after re-enabling the person signs in as an Administrator shown as "Member Dee".
+
+Checked by: Automated test
+Verifies: FR-007, FR-009, FR-011
+
+### AC-053
+
+Given a task created by Member A and assigned to Member B, when an Administrator who is neither creator nor assignee changes its status to In progress, then the status becomes In progress.
+
+Checked by: Automated test
+Verifies: FR-020
+
+### AC-054
+
+Given Member A created a task, when Member A saves the task with a description of 5001 characters, then a message next to the description field names the rule and the task is unchanged.
+
+Checked by: Automated test
+Verifies: FR-021
+
+### AC-055
+
+Given the started product, when a person reviews the task and account screens against the WCAG 2.1 AA success criteria that an automated check and keyboard use cannot decide (for example meaningful text alternatives, headings and labels, and error identification), then no failure is found.
+
+Checked by: Person
+Verifies: NFR-006
+
 ## 13. End-to-end reference scenarios
 
 ### SC-001: Create, assign, view and update with persisted data (TOR 4.3)
 
-- Actors: Administrator "Admin One"; Members "Member A" and "Member B" (UAT seeded demo accounts, FR-002).
+- Actors: Administrator "Admin One"; Members "Member A" and "Member B" (UAT seeded demo accounts, FR-028).
 - Preconditions: the three accounts are Active; no tasks exist.
 - Data: task title "Prepare team agenda", description "Topics for the weekly meeting".
 - Steps:
   1. Member A signs in; the task list shows "No tasks yet" (FR-003, FR-017).
   2. Member A creates the task with the data above and assigns it to Member B (FR-014, FR-015).
   3. The list shows the task, assignee Member B, status To do (FR-016).
-  4. Member A signs out (FR-004). Member B signs in, narrows the list to "assigned to me" and sees the task (FR-018).
+  4. Member A signs out (FR-004). Member B signs in, filters the list to "assigned to me" and sees the task (FR-018).
   5. Member B changes the status to In progress, then to Done (FR-020).
   6. Member B signs out; the application is restarted; Admin One signs in (FR-025).
 - Expected result: Admin One sees the task with its title, description, assignee Member B and status Done; the details show creator Member A.
@@ -1009,13 +1053,13 @@ Verifies: NFR-009
 ### SC-002: Refusals and account control
 
 - Actors: Admin One, Member A, Member B, a third Member "Member C" created in step 1.
-- Preconditions: SC-001 completed.
+- Preconditions: SC-001 completed; Admin One is the only Administrator.
 - Steps:
   1. Admin One creates Member C (FR-001).
   2. Member C opens the task "Prepare team agenda" and tries to change its status: refused with "You are not allowed to do this" (FR-027).
-  3. Member C tries to open the account list: refused (FR-006).
-  4. Admin One disables Member B; Member B's open session ends at the next request; the task shows "Member B (disabled)" (FR-008, FR-026).
-  5. Admin One tries to disable their own account as the only Administrator: refused (FR-010).
+  3. Member C tries to open the account list: refused (FR-006, FR-027).
+  4. Admin One disables Member B; Member B's next request is not carried out and Member B is taken to sign-in and refused with "You do not have access"; the task shows "Member B (disabled)" (FR-008, FR-003, FR-026).
+  5. Admin One tries to disable their own account as the only Administrator: refused with "There must be at least one active Administrator" (FR-010).
   6. Admin One re-enables Member B; Member B signs in and still has the task (FR-009).
 - Expected result: every refusal leaves data unchanged; the final state is as after step 6.
 
@@ -1039,12 +1083,13 @@ Decisions taken for this SRS (all by the project owner, U0CFRUV378D, recorded in
 - EL-001: multiple users; roles Member and Administrator; Administrator-created accounts; disable instead of delete; last Administrator protected; account type both. Resolves OI-004.
 - EL-002: task fields and limits; status values and free transitions; permissions; refusal and validation behaviour.
 - EL-003: task list, stale-change refusal for tasks, confirmed permanent deletion, sessions, disabling.
-- EL-004: account inputs, security, browsers and widths, WCAG 2.1 AA, retention and recovery, account change record, performance, capacity and availability not applicable.
+- EL-004: account inputs, security, browsers and widths, WCAG 2.1 AA, retention and recovery, account change record; performance, capacity and availability not applicable.
 - EL-005: role change timing, task deleted while open, display name editing, re-enabling, no undo feature.
 - EL-006: first Administrator at first deployment; UAT seed content.
 - EL-007: account list.
 - EL-008: stale-change refusal for accounts.
 - EL-009: empty filtered list.
+- EL-010: last-Administrator message; role and display-name changes on Disabled accounts; combined filters; display-name trimming; case-insensitive account list order; refusal of a Disabled assignee.
 
 Still open (in `open-items.md`); none is needed by the SRS gate and none changes the behaviour, scope or acceptance stated here:
 
@@ -1060,41 +1105,42 @@ Full matrix: `docs/traceability.md`.
 
 | Requirement | Source | Verification |
 | --- | --- | --- |
-| FR-001 | IS-006, EL-001, EL-004 | AC-001, AC-002, AC-003 |
-| FR-002 | IS-006, EL-006 | AC-004, AC-005 |
-| FR-003 | IS-006, EL-001, EL-004 | AC-006, AC-007 |
+| FR-001 | IS-006, TOR 3.3, EL-001, EL-004, EL-010 | AC-001, AC-002, AC-003 |
+| FR-002 | IS-006, EL-006, OI-011 | AC-005 |
+| FR-003 | IS-006, TOR 3.3, EL-001, EL-004 | AC-001, AC-006, AC-007, AC-014 |
 | FR-004 | IS-006, EL-003 | AC-008 |
 | FR-005 | IS-006, EL-003 | AC-009 |
-| FR-006 | IS-006, EL-007 | AC-010, AC-011 |
-| FR-007 | IS-006, EL-001, EL-005 | AC-012, AC-013 |
+| FR-006 | IS-006, EL-007, EL-010 | AC-010, AC-011 |
+| FR-007 | IS-006, EL-001, EL-005, EL-010 | AC-012, AC-013, AC-052 |
 | FR-008 | IS-006, EL-001, EL-003 | AC-014, AC-015 |
-| FR-009 | IS-006, EL-001, EL-003, EL-005 | AC-016 |
-| FR-010 | IS-006, EL-001 | AC-017 |
-| FR-011 | IS-006, EL-005 | AC-018, AC-019 |
+| FR-009 | IS-006, EL-001, EL-003, EL-005, EL-010 | AC-016, AC-052 |
+| FR-010 | IS-006, EL-001, EL-010 | AC-017 |
+| FR-011 | IS-006, EL-005, EL-010 | AC-018, AC-019, AC-052 |
 | FR-012 | IS-006, EL-001 | AC-020 |
 | FR-013 | IS-006, EL-008 | AC-021 |
 | FR-014 | IS-001, EL-002 | AC-022, AC-023, AC-024 |
-| FR-015 | IS-002, EL-002, EL-003 | AC-025, AC-026, AC-027 |
+| FR-015 | IS-002, EL-002, EL-003, EL-010 | AC-025, AC-026, AC-027 |
 | FR-016 | IS-003, EL-003 | AC-028 |
 | FR-017 | IS-003, EL-003 | AC-029 |
-| FR-018 | IS-003, EL-003, EL-009 | AC-030, AC-031 |
+| FR-018 | IS-003, EL-003, EL-009, EL-010 | AC-030, AC-031 |
 | FR-019 | IS-003, EL-002 | AC-032 |
-| FR-020 | IS-004, EL-002 | AC-033, AC-034, AC-035 |
-| FR-021 | IS-001, EL-002 | AC-036, AC-037 |
-| FR-022 | IS-003, EL-002, EL-003 | AC-038, AC-039, AC-040 |
+| FR-020 | IS-004, EL-002 | AC-033, AC-034, AC-035, AC-053 |
+| FR-021 | IS-001, EL-002 | AC-036, AC-037, AC-054 |
+| FR-022 | IS-001, EL-002, EL-003 | AC-038, AC-039, AC-040 |
 | FR-023 | IS-004, EL-003 | AC-041 |
 | FR-024 | IS-004, EL-005 | AC-042 |
-| FR-025 | IS-005 | AC-043 |
+| FR-025 | IS-005, TOR 3.3 | AC-043 |
 | FR-026 | IS-002, EL-003 | AC-044 |
-| FR-027 | IS-006, EL-002, EL-007 | AC-003, AC-011, AC-026, AC-035, AC-037, AC-040 |
-| NFR-001 | IS-006, EL-004 | AC-045 |
-| NFR-002 | IS-006, TOR 3.3 | AC-046 |
+| FR-027 | IS-006, TOR 3.3, EL-002, EL-007 | AC-003, AC-011, AC-026, AC-035, AC-037, AC-040 |
+| FR-028 | IS-006, EL-006, OI-011 | AC-004 |
+| NFR-001 | IS-006, TOR 3.3, EL-004 | AC-045 |
+| NFR-002 | IS-006, TOR 3.3 | AC-003, AC-026, AC-035, AC-040, AC-046 |
 | NFR-003 | IS-006, EL-004 | AC-047 |
-| NFR-004 | IS-006, EL-004 | AC-048 |
-| NFR-005 | IS-006, EL-004 | AC-049 |
-| NFR-006 | IS-006, EL-004 | AC-050 |
+| NFR-004 | IS-006, TOR 5.1, EL-004 | AC-048 |
+| NFR-005 | IS-006, TOR 3.3, EL-004 | AC-049 |
+| NFR-006 | IS-006, TOR 3.3, EL-004 | AC-050, AC-055 |
 | NFR-007 | IS-005, EL-004 | Inspection |
-| NFR-008 | IS-005, EL-004 | Inspection |
+| NFR-008 | IS-005, EL-004, OI-006 | Inspection |
 | NFR-009 | IS-006, EL-004 | AC-051 |
 
 References:
