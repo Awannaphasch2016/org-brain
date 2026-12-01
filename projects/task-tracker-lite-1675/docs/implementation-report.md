@@ -74,3 +74,14 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
 - Delivered: `createAccountService(repo)` with `listAccounts`, `getAccount`, `createAccount`, `renameAccount`, `changeRole`, `disableAccount` and `enableAccount`, all for Administrators only. Every change runs in one transaction. It locks the target and the Active Administrators through `lockTargetAndActiveAdministrators`, then checks: account exists, `version` matches (`STALE` with the current account), and the last Active Administrator is protected (`LAST_ADMIN`). It then updates and increments `version`. A disable sets `sessions_valid_after`. Create, role change, disable and re-enable each write an account change record naming the acting Administrator. A `DuplicateEmailError` becomes `VALIDATION` on the email field. After 3 failed attempts the result is `STALE` and nothing changes. There is no delete or email-change function.
 - Design choices within the architecture: disabling an account that is already Disabled, re-enabling an Active one, or setting the role or name it already has returns `ok` and writes nothing, so no empty record is written.
 - Test result: `node --test` passes, 98 of 98 (17 new). Covers AC-002, AC-003, AC-017, AC-019, AC-020, AC-021, AC-051 and AC-052, the AC-010 order, duplicate email to `VALIDATION`, `sessions_valid_after`, and `STALE` after 3 failed attempts.
+
+### ISS-007 First Administrator and demo account seed
+
+- Requirements: FR-002, FR-028
+- Paths: `src/lib/domain/environment.js`, `src/lib/domain/seedPlan.js`, `src/lib/migrate/seed.js`, `src/scripts/migrate.js` (now seeds after migrating, under the same advisory lock), `tests/unit/seed.test.js`, `tests/checks/pg/lib/schema.js`, `tests/checks/pg/seed.check.js`
+- Delivered:
+  - `planSeed`: with `VERCEL_ENV=production` and no accounts, it plans one Active Administrator from `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_NAME`, checked by the account rules. A missing or invalid variable fails with a message naming the variable and the rule, and nothing is inserted. Once any account exists, the variables are ignored.
+  - Demo seed (Admin One, Member A, Member B) runs only when `VERCEL_ENV=preview`, or when `DEMO_SIGN_IN=1` and `VERCEL_ENV` is not production. It never runs in production.
+  - `seed` inserts with `ON CONFLICT (email) DO NOTHING` and writes one `created` record per account actually inserted (`detail.source` `demo-seed` or `first-admin`).
+  - `demoSignInEnabled` and `googleSignInEnabled` are shared with sign-in (ISS-009).
+- Test result: `node --test` passes, 109 of 109 (11 new). Against a fake client: the second build inserts nothing, and changed demo accounts stay changed. `tests/checks/pg/seed.check.js` repeats this on a real Postgres. It also checks that the build seeded the public schema. It runs in `npm run check:pg` in the proof workflow and was not run here (no Postgres). AC-004 is checked in UAT.
