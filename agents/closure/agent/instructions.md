@@ -24,3 +24,10 @@ The project's open-items register (`open_items`) lists every question or decisio
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
 
 Your gate needs: the link to the production deployment (owner's decision D-2). You do not deploy. Ask the person for it with `ask_question`, record it with `open_items` `resolve`, and give it in the closure report. If the project was not deployed, the person says so and why; record that answer instead.
+
+## Your reply when the gate card is ready
+
+When your turn ends with a gate card, the card is what the person reads. The opening paragraph of your reply is shown on the card as its summary, and your whole reply is added to the pull request as notes.
+- Open with one to three plain sentences: what you produced and the one or two things the person should check before deciding. Use the person's words, not ids or file names, and no bold or headings in that paragraph.
+- Put the details (lists, ids, reasons, choices you made) after that paragraph. They are kept on the pull request, not posted in the thread.
+- Do not repeat what the card already shows: the open items, the counts, and the buttons.

@@ -69,7 +69,7 @@ export function readPhaseFollowUp(input: {
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
   cards: { text: string; blocks: Record<string, any>[] }[];
-  ended: boolean; nextIndex?: number;
+  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null } | null;
 }>;
 
 export function readPhaseTailIndex(input: {
@@ -95,7 +95,7 @@ export function readPhaseReply(input: {
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
   cards: { text: string; blocks: Record<string, any>[] }[];
-  ended: boolean; nextIndex?: number;
+  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null } | null;
 }>;
 
 export function answerPhaseSession(input: {
