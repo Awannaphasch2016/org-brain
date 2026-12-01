@@ -55,7 +55,7 @@ Responsibility: carries out every task operation for a given actor: checks permi
 - `getTask(actor, id)`: details with creator and assignee names, disabled flags, created and last-updated times, and `version` (FR-019, FR-026); `NOT_FOUND` when absent.
 - `createTask(actor, {title, description, assigneeId?})`: status `todo`, creator = actor, times set by the database, `version` 1 (FR-014); an assignee given at creation follows the assign rules (FR-015).
 - `editTask(actor, id, version, {title, description})` (FR-021), `assignTask(actor, id, version, assigneeId|null)` (FR-015), `changeStatus(actor, id, version, status)` (FR-020): order of checks: task exists (else `NOT_FOUND`, FR-024), permission (else `FORBIDDEN`, FR-027), validation (else `VALIDATION`), for assign the new assignee is Active (else `ASSIGNEE_DISABLED`, FR-015), then a conditional update on `version` (else `STALE` with the current task, FR-023). A successful change increments `version` and sets the last-updated time.
-- `deleteTask(actor, id)`: Administrator only (else `FORBIDDEN`); deletes the row permanently (FR-022). Confirmation is a UI step in C-006; the service is only called after confirmation.
+- `deleteTask(actor, id)`: Administrator only (else `FORBIDDEN`); deletes the row permanently (FR-022); when no row was deleted (the task was already deleted) returns `NOT_FOUND`. Confirmation is a UI step in C-006; the service is only called after confirmation.
 - `listAssignableAccounts(actor)`: Active accounts only (FR-015).
 
 ### C-003 Account service
@@ -65,8 +65,14 @@ Source: FR-001, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, 
 Responsibility: carries out every account operation for an Administrator actor and writes the account change record. File: `lib/services/accounts.js`. Plain module; repository passed in.
 
 - `listAccounts(actor)`: Administrators only; every account, Active and Disabled, with display name, sign-in email, role and status, ordered by lower-cased display name then id (FR-006).
-- `createAccount(actor, input)`: validation (C-001), email not already used (else `VALIDATION` on the email field), inserts an Active account with `version` 1 and an account change record `created` (FR-001, NFR-009).
-- `renameAccount(actor, id, version, displayName)` (FR-011), `changeRole(actor, id, version, role)` (FR-007), `disableAccount(actor, id, version)` (FR-008), `enableAccount(actor, id, version)` (FR-009): permission, validation, then in one transaction: lock the account row and the rows of every Active Administrator (`FOR UPDATE`), check `version` (else `STALE` with the current account, FR-013), apply the last-Administrator rule for a disable or a change to Member of an Active Administrator (else `LAST_ADMIN`, FR-010), update, increment `version`, and write an account change record for role change, disable and re-enable (NFR-009). Role and display-name changes are allowed on Disabled accounts and take effect for the person when re-enabled (FR-007, FR-009, FR-011).
+- `createAccount(actor, input)`: validation (C-001), email not already used (else `VALIDATION` on the email field: "This email already belongs to another account"), inserts an Active account with `version` 1 and an account change record `created` (FR-001, NFR-009). When two creations race past the check, the database unique index on `accounts.email` rejects the second; the repository raises `DuplicateEmailError` (defined in the plain module `lib/repo/errors.js`, raised by both repository implementations; the `pg` one on SQLSTATE `23505` for that index) and the service returns the same `VALIDATION` result on the email field, never an unhandled error.
+- `renameAccount(actor, id, version, displayName)` (FR-011), `changeRole(actor, id, version, role)` (FR-007), `disableAccount(actor, id, version)` (FR-008), `enableAccount(actor, id, version)` (FR-009): permission, validation, then in one transaction:
+  1. Lock, in one statement and in id order, the target row together with every Active Administrator row: `SELECT ... FROM accounts WHERE id = $target OR (role = 'administrator' AND status = 'active') ORDER BY id FOR UPDATE` (repository `lockTargetAndActiveAdministrators(id)`). Every account change takes its locks in the same id order, so two changes cannot wait on each other in a cycle. Under READ COMMITTED, a row changed by a transaction this one waited for is re-checked against the condition after the wait, so the returned Active Administrator set is the committed one.
+  2. Target missing: `NOT_FOUND`. Target `version` differs from the form's: `STALE` with the current account (FR-013).
+  3. Last-Administrator rule: for a disable, or a change to Member, of an account that is in the locked Active Administrator set, refuse with `LAST_ADMIN` when that set has only one row (FR-010).
+  4. Update, increment `version`; for a disable also set `sessions_valid_after = now()` (C-005, FR-008); write an account change record for role change, disable and re-enable (NFR-009).
+  If Postgres still reports a deadlock (`40P01`) or serialization failure (`40001`), the repository rolls back and `withTransaction` runs the whole function again, up to 3 attempts; the retry re-reads the account, so it ends as `STALE`, `LAST_ADMIN` or success. After 3 failed attempts the service returns `STALE` with the current account, so the person sees "This account was changed by someone else" and nothing changed.
+  Role and display-name changes are allowed on Disabled accounts and take effect for the person when re-enabled (FR-007, FR-009, FR-011).
 - No delete or email-change function exists (FR-012).
 
 ### C-004 Repository
@@ -78,19 +84,21 @@ Responsibility: the only code that touches stored data. A port with two implemen
 - `lib/repo/memory.js`: plain-module in-memory implementation used by unit tests (no packages).
 - `lib/repo/pg.js`: Postgres implementation using the `pg` package, a `Pool` on `DATABASE_URL` (pooled). Imported only by the server layer (C-005, C-006), never by C-001 to C-003 or the unit tests.
 
-Port: `withTransaction(fn)` where `fn(tx)` receives `findTask(id)`, `listTasks(filter)`, `insertTask(row)`, `updateTaskIfVersion(id, version, changes)` (returns the updated row or `null`), `deleteTask(id)`, `findAccountById(id, {lock})`, `findAccountByEmail(email)`, `listAccounts()`, `listActiveAccounts()`, `lockActiveAdministrators()`, `insertAccount(row)`, `updateAccountIfVersion(id, version, changes)`, `insertAccountChange(row)`. Data persists in Postgres between sessions and restarts (FR-025). No code deletes accounts or purges tasks; the only delete is `deleteTask` called by an Administrator's confirmed deletion (NFR-007).
+Port: `withTransaction(fn)` where `fn(tx)` receives `findTask(id)`, `listTasks(filter)`, `insertTask(row)`, `updateTaskIfVersion(id, version, changes)` (returns the updated row or `null`), `deleteTask(id)` (returns whether a row was deleted), `findAccountById(id, {share})`, `findAccountByEmail(email)`, `listAccounts()`, `listActiveAccounts()`, `lockTargetAndActiveAdministrators(id)`, `insertAccount(row)` (raises `DuplicateEmailError`), `updateAccountIfVersion(id, version, changes)`, `insertAccountChange(row)`. `withTransaction` retries the function on `40P01` and `40001`, up to 3 attempts (C-003). The assignee check in C-002 reads the new assignee with `FOR SHARE` in the same transaction, so a concurrent disable cannot slip between check and update. Data persists in Postgres between sessions and restarts (FR-025). No code deletes accounts or purges tasks; the only delete is `deleteTask` called by an Administrator's confirmed deletion (NFR-007).
 
 ### C-005 Sign-in and session gate
 
 Source: FR-003, FR-004, FR-005, FR-008, NFR-001
 
-Responsibility: who the actor is on every request. Files: `auth.js` (Auth.js configuration), `middleware.js`, `lib/server/actor.js`.
+Responsibility: who the actor is on every request. Files: `auth.js` (Auth.js configuration, Node.js runtime only), `middleware.js` (Edge runtime), `lib/server/actor.js`, `app/api/session/end/route.js`. Framework versions: Next.js 15 and `next-auth` 5, both pinned in `package-lock.json`.
 
-- Production: Auth.js Google provider. The `signIn` callback accepts only a Google profile with `email_verified` true whose lower-cased email matches an Active account (C-004); otherwise it redirects to `/signin?error=denied`, which shows "You do not have access", and no session is created (FR-003).
-- Demo sign-in: an Auth.js Credentials provider `demo` that takes an email (the sign-in page lists every account's email as shortcuts and has a free email field so a person with no account can be tried). It is registered only when `VERCEL_ENV` is `preview`, or `DEMO_SIGN_IN` is `1` and `VERCEL_ENV` is not `production`. When `VERCEL_ENV` is `production` it is never registered, whatever other variables say. The same Active-account check applies (FR-003, FR-028, OI-009).
-- Session: Auth.js JWT session cookie (HTTP-only, Secure, SameSite=Lax) holding only the email; Auth.js default expiry of 30 days is the product's expiry (FR-005, OI-007). Signing in requires `AUTH_SECRET`.
-- `middleware.js`: every path except `/signin`, `/api/auth/*` and static assets requires a session cookie; without one the request is redirected to `/signin` and nothing is carried out (NFR-001, FR-005).
-- `getActor()`: called first by every page and every server action. Reads the session email, loads the account from C-004 on every request. No session: redirect to `/signin` (NFR-001, FR-005; unsaved input is lost). Account missing or Disabled: the session cookie is cleared, nothing is carried out, redirect to `/signin?error=denied` (FR-008, FR-003). Otherwise returns `{id, email, displayName, role}` read fresh, so a role change applies from the next request (FR-007).
+- Production: Auth.js Google provider, registered when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set (they are required on Vercel production, OI-014).
+- Google flow: The `signIn` callback accepts only a Google profile with `email_verified` true whose lower-cased email matches an Active account (C-004); otherwise it redirects to `/signin?error=denied`, which shows "You do not have access", and no session is created (FR-003).
+- Demo sign-in: an Auth.js Credentials provider `demo` that takes an email. The sign-in page offers only the three named demo identities (Admin One, Member A, Member B) as buttons and one free email field, so a newly created account (AC-001), a Disabled account or an address with no account (AC-007) can be tried; it never lists other accounts or their emails before sign-in (SRS 11 privacy, NFR-001, FR-006). It is registered only when `VERCEL_ENV` is `preview`, or `DEMO_SIGN_IN` is `1` and `VERCEL_ENV` is not `production`. When `VERCEL_ENV` is `production` it is never registered, whatever other variables say. The same Active-account check applies (FR-003, FR-028, OI-009).
+- Session: Auth.js JWT session cookie (HTTP-only, SameSite=Lax, Secure on HTTPS) holding the email and `signedInAt`, a claim the `jwt` callback sets once at sign-in and never refreshes; Auth.js default expiry of 30 days is the product's expiry (FR-005, OI-007). Signing in requires `AUTH_SECRET`; outside Vercel (the project check) Auth.js also needs `AUTH_TRUST_HOST=true` (see Interfaces).
+- `middleware.js` runs in the Edge runtime and imports only `next/server`; it never imports `auth.js`, `lib/server/*` or `lib/repo/pg.js`. Every path except `/signin`, `/api/auth/*`, `/api/session/end` and static assets requires that a request carry an Auth.js session cookie by name: `__Secure-authjs.session-token` (HTTPS) or `authjs.session-token` (plain HTTP, as in the project check), including their chunked forms ending `.0`. Without one the request is redirected to `/signin` and nothing is carried out (NFR-001, FR-005). Middleware does not verify the cookie; `getActor()` does.
+- `getActor()`: Node.js runtime; called first by every page and every server action. Calls Auth.js `auth()` to verify and decode the session, then loads the account from C-004 on every request. No valid session (missing, expired, or not verifiable): redirect to `/signin` (NFR-001, FR-005; unsaved input is lost). Account missing, Disabled, or `signedInAt` earlier than the account's `sessions_valid_after`: nothing is carried out and the person is redirected to `/api/session/end` (FR-008, FR-003). Otherwise returns `{id, email, displayName, role}` read fresh, so a role change applies from the next request (FR-007).
+- `/api/session/end` (route handler, GET): deletes both session cookie names (and chunks), then redirects to `/signin?error=denied`, which shows "You do not have access". Pages cannot change cookies during render, so the cookie is cleared here. Even if a person never reaches this handler while Disabled, the session still cannot work again after re-enabling: disabling sets `sessions_valid_after`, and every session signed in before it is refused by `getActor()`. The person signs in again after re-enabling (FR-008, FR-009).
 - Sign-out: a server action calling Auth.js `signOut`, then `/signin` (FR-004).
 
 ### C-006 Web interface
@@ -107,7 +115,10 @@ Responsibility: the screens and the server actions. Next.js App Router, server-r
 | `ASSIGNEE_DISABLED` | "This person's account is disabled", nothing changed |
 | `LAST_ADMIN` | "There must be at least one active Administrator", nothing changed |
 | `STALE` | "This task was changed by someone else" or "This account was changed by someone else", with the current version shown in the form |
-| `NOT_FOUND` (task) | "This task no longer exists" and the task list (FR-024) |
+| `NOT_FOUND` (task, on a save or a delete) | Redirect to `/tasks?notice=task-gone`; the task list shows "This task no longer exists" above the list (FR-024) |
+| `NOT_FOUND` (account) | Redirect to `/accounts` |
+
+Pages `/tasks/[id]`, `/tasks/[id]/edit` and `/tasks/[id]/delete` for a task that does not exist (never existed or deleted) respond with HTTP status 404 and show only "This task no longer exists" and a link to the task list; no task data is shown (FR-022, AC-038, FR-024). `/accounts/[id]` for an unknown id responds 404 with a link to the account list.
 
 Pages render `FORBIDDEN` the same way, so a Member opening `/accounts` sees the refusal and no account data (FR-006). Pages for tasks show "(disabled)" after a Disabled assignee's name (FR-026). Delete is a separate confirmation page `/tasks/[id]/delete` with Delete and Cancel; Cancel returns to the task unchanged (FR-022). Styling is plain CSS with a single-column layout below 640 px, no fixed widths above 390 px, visible focus, labels on every control, headings in order, and colour contrast of at least 4.5:1 (NFR-005, NFR-006). No browser-specific APIs are used (NFR-004).
 
@@ -118,8 +129,8 @@ Source: FR-002, FR-028, FR-025
 Responsibility: creates and evolves the schema and the initial accounts, run by the build command. File: `scripts/migrate.js` (uses `pg` and `DATABASE_URL_UNPOOLED`) with SQL files in `migrations/NNN-name.sql`; the decision of what to seed is a plain function `lib/domain/seedPlan.js` that unit tests cover.
 
 - Takes `pg_advisory_lock` on the direct connection so two builds cannot migrate at once; applies each SQL file not yet in `schema_migrations`, each in its own transaction; releases the lock.
-- First Administrator (FR-002): when `VERCEL_ENV` is `production` and the `accounts` table is empty, inserts an Active Administrator with `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_NAME`, and an account change record `created` with no actor. When the table is empty and `FIRST_ADMIN_EMAIL` is unset, the build fails with "FIRST_ADMIN_EMAIL is required for the first production deployment". When the table is not empty the variables are ignored.
-- Demo seed (FR-028): when demo sign-in is enabled (same rule as C-005), inserts "Admin One" (`admin.one@demo.test`, Administrator), "Member A" (`member.a@demo.test`) and "Member B" (`member.b@demo.test`), Members, each with `ON CONFLICT (email) DO NOTHING`, so changes made in UAT survive later builds. Never in production.
+- First Administrator (FR-002): when `VERCEL_ENV` is `production` and the `accounts` table is empty, `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_NAME` and role Administrator are passed through `validateAccountInput` (C-001): the email is lower-cased and must be of valid form, the name is trimmed and must be 1 to 100 characters. If `FIRST_ADMIN_EMAIL` or `FIRST_ADMIN_NAME` is unset or fails a rule, the build fails with a message naming the variable and the rule, for example "FIRST_ADMIN_NAME must be 1 to 100 characters", and nothing is inserted. Otherwise it inserts the Active Administrator and an account change record `created` with no actor (set up at deployment). When the table is not empty the variables are ignored.
+- Demo seed (FR-028): when demo sign-in is enabled (same rule as C-005), inserts "Admin One" (`admin.one@demo.test`, Administrator), "Member A" (`member.a@demo.test`) and "Member B" (`member.b@demo.test`), Members, each with `ON CONFLICT (email) DO NOTHING`, so changes made in UAT survive later builds. For each account actually inserted it writes an account change record `created` with no actor; an account that already existed gets no record. Never in production.
 
 ### C-008 Hosting and environment configuration
 
@@ -135,12 +146,13 @@ Responsibility: deployment settings, no product code. Vercel project with Next.j
 | --- | --- | --- | --- |
 | `/signin` | GET | anyone | Google button (production) or demo sign-in form (when enabled); with `?error=denied` shows "You do not have access" |
 | `/api/auth/*` | GET, POST | anyone | Auth.js endpoints (callback, sign-in, sign-out) |
+| `/api/session/end` | GET | anyone | Route handler: clears the session cookies, redirects to `/signin?error=denied` (C-005) |
 | `/` | GET | signed in | Redirects to `/tasks` |
 | `/tasks?mine=1&status=todo\|in_progress\|done` | GET | signed in | Task list with filters; empty states "No tasks yet" with a link to `/tasks/new`, and "No tasks match this filter" with a link to `/tasks` that clears filters |
 | `/tasks/new` | GET | signed in | Create form with optional assignee (Active accounts only) |
-| `/tasks/[id]` | GET | signed in | Details, with assign and status forms where permitted |
-| `/tasks/[id]/edit` | GET | signed in | Edit title and description |
-| `/tasks/[id]/delete` | GET | Administrator | Delete confirmation |
+| `/tasks/[id]` | GET | signed in | Details, with assign and status forms where permitted; 404 "This task no longer exists" when absent |
+| `/tasks/[id]/edit` | GET | signed in | Edit title and description; 404 as above when absent |
+| `/tasks/[id]/delete` | GET | Administrator | Delete confirmation; 404 as above when absent |
 | `/accounts` | GET | Administrator | Account list, link to create |
 | `/accounts/new` | GET | Administrator | Create account form |
 | `/accounts/[id]` | GET | Administrator | Edit display name, role; disable or re-enable; email shown read-only |
@@ -174,10 +186,12 @@ Every service function returns `{ ok: true, value }` or `{ ok: false, code, mess
 | --- | --- | --- | --- |
 | `DATABASE_URL` | ISO Workflows | Vercel production and preview; the project check | C-004 |
 | `DATABASE_URL_UNPOOLED` | ISO Workflows | Vercel production and preview; the project check | C-007 |
-| `AUTH_SECRET` | Project owner | Vercel production and preview; the project check | C-005 |
+| `AUTH_SECRET` | Project owner | Vercel production and preview | C-005 |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Project owner (Google OAuth client) | Vercel production | C-005 |
 | `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_NAME` | Project owner | Vercel production | C-007 |
 | `DEMO_SIGN_IN=1` | Project check (`ci.json`) | The project check only | C-005, C-007 |
+| `AUTH_TRUST_HOST=true` | Project check (`ci.json`) | The project check only (on Vercel, Auth.js trusts the host by detecting `VERCEL`) | C-005 |
+| `AUTH_SECRET` for the check | Project check (`ci.json`), a fixed test-only value | The project check only | C-005 |
 | `VERCEL_ENV` | Vercel | Vercel builds and runtime | C-005, C-007 |
 
 # Data
@@ -194,9 +208,10 @@ Postgres schema (C-004, C-007). Times are `timestamptz` set by the database (`no
 | role | text | `member` or `administrator` (check constraint) |
 | status | text | `active` or `disabled` (check constraint) |
 | version | integer | starts at 1, incremented on every change (FR-013) |
+| sessions_valid_after | timestamptz | null; set to `now()` when the account is disabled; sessions signed in before it are refused (C-005, FR-008) |
 | created_at, updated_at | timestamptz | set by the database |
 
-No delete is ever issued on `accounts` (FR-012, NFR-007).
+Unique index on `email`. No delete is ever issued on `accounts` (FR-012, NFR-007).
 
 ### tasks
 
@@ -239,7 +254,7 @@ Personal data is limited to `email` and `display_name` (SRS 11, privacy). Data l
 | Decision | Choice | Decided by |
 | --- | --- | --- |
 | Runtime | Node.js 24 | U0CFRUV378D 2026-12-01 (OI-005, TEL-001) |
-| Framework | Next.js (App Router) with Auth.js (`next-auth` v5) and the `pg` driver; exact versions pinned in `package-lock.json`; product logic in plain ES modules without packages | U0CFRUV378D 2026-12-01 |
+| Framework | Next.js 15 (App Router) with Auth.js (`next-auth` 5) and the `pg` driver; exact versions pinned in `package-lock.json`; product logic in plain ES modules without packages | U0CFRUV378D 2026-12-01 |
 | Storage | Neon Postgres in Singapore, in a Neon project ISO Workflows creates when the feature-issue plan is approved: production branch for production; preview branch, copied from it, for the build, test and UAT previews. ISO Workflows sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) on the Vercel project; the product creates no database and runs migrations and advisory locks on `DATABASE_URL_UNPOOLED` | U0CFRUV378D 2026-12-01 (OI-006, TEL-001) |
 | Production sign-in | Google sign-in via Auth.js; verified Google email matched to an Active account; Auth.js default 30-day session expiry; first Administrator created by the production build from `FIRST_ADMIN_EMAIL`/`FIRST_ADMIN_NAME` only when no account exists | U0CFRUV378D 2026-12-01 (OI-007) |
 | UAT hosting | Vercel preview deployment | U0CFRUV378D 2026-12-01 (OI-008, TEL-001) |
@@ -250,9 +265,11 @@ Personal data is limited to `email` and `display_name` (SRS 11, privacy). Data l
 | Start command | `npm run start` | U0CFRUV378D 2026-12-01 |
 | Test command | `node --test` | U0CFRUV378D 2026-12-01 |
 
-The unit tests live in `test/unit/*.test.js` and import only C-001, C-002, C-003, the in-memory repository (C-004) and `lib/domain/seedPlan.js`; they import no package, so `node --test` runs them in the build sandbox. `package.json` sets `"type": "module"` and the scripts `"build": "node scripts/migrate.js && next build"` and `"start": "next start"` (port from `PORT`, default 3000). The project check sets `DEMO_SIGN_IN=1` and `AUTH_SECRET` with its own Postgres URLs.
+Test layout. The unit tests live in `test/unit/*.test.js` and import only C-001, C-002, C-003, the in-memory repository (C-004), `lib/repo/errors.js` and `lib/domain/seedPlan.js`; they import no package, so `node --test` runs them in the build sandbox. Every test that needs a package, a database or a browser lives under `checks/` with names ending `.check.js` (`checks/pg/*.check.js` for P-002, `checks/browser/*.check.js` for P-006 and P-007); no default `node --test` pattern matches them (no `test` directory, no `test`/`.test`/`-test`/`_test` in the name), so the sandbox run never loads them. They run with `npm run check:pg` (`node --test "checks/pg/*.check.js"`, needs `DATABASE_URL` and a migrated Postgres) and `npm run check:browser` (`node --test "checks/browser/*.check.js"`, Playwright and `@axe-core/playwright` against the started product at `http://localhost:3000`). Nothing else in the repository uses those names.
 
-Note on OI-007: its recorded decision says the demo-identity picker runs only on Vercel previews; the owner then also allowed it in the project check through `DEMO_SIGN_IN=1`, never in production (U0CFRUV378D 2026-12-01, recorded below under Other decisions).
+`package.json` sets `"type": "module"` and the scripts `"build": "node scripts/migrate.js && next build"`, `"start": "next start"` (port from `PORT`, default 3000), `"check:pg"` and `"check:browser"`. The project check sets `DEMO_SIGN_IN=1`, `AUTH_TRUST_HOST=true` and a test-only `AUTH_SECRET`, with its own Postgres URLs.
+
+OI-007 in the register records the demo sign-in decision including the later permission for the project check (`DEMO_SIGN_IN=1`), never in production (U0CFRUV378D 2026-12-01).
 
 ### Other decisions
 
@@ -307,7 +324,7 @@ Reason: FR-013 and FR-023 refuse a save if the record changed after it was opene
 
 Options: lock all Active Administrator rows with `FOR UPDATE` in the change transaction; transaction-level advisory lock; check in application code without locking
 Chosen: `FOR UPDATE` on Active Administrator rows
-Reason: FR-010 must hold even when two Administrators disable each other at the same time; row locks serialise those transactions and work on the pooled connection inside a transaction, whereas a check without locking lets both succeed; advisory locks belong on the direct connection (storage decision).
+Reason: FR-010 must hold even when two Administrators disable each other at the same time. A check without locking lets both succeed. A transaction-level advisory lock (`pg_advisory_xact_lock`) would also work on the pooled connection, but it serialises every account change through one key that the code must remember to take, while the row locks come with the read itself: taken in one statement in id order they cannot form a wait cycle, and after waiting Postgres re-checks each locked row against the Active Administrator condition, so the count the rule uses is the committed one. Remaining deadlock or serialization errors are retried (C-003).
 
 ### D-007 Session handling
 
@@ -345,9 +362,9 @@ Evidence: pending — the build-phase test run log for this repository.
 ### P-002 Last-Administrator rule holds under concurrency
 
 Claim: two concurrent requests that would each remove one of the last two Active Administrators cannot both succeed (FR-010).
-Method: integration test in the project check against its Postgres: two transactions through `lib/repo/pg.js` disabling two Administrators in parallel; exactly one succeeds and the other gets `LAST_ADMIN`.
+Method: `checks/pg/last-admin.check.js`, run by `npm run check:pg` against a migrated Postgres (the project check's Postgres service, or the Neon preview branch's `DATABASE_URL`): with exactly two Active Administrators A and B, A disables B and B disables A through `lib/services/accounts.js` with `lib/repo/pg.js`, started together 20 times; each time exactly one succeeds, the other gets `LAST_ADMIN`, and one Active Administrator remains. `ci.json` holds only the install, build, start and test commands, so this script is run in the testing phase and its output recorded in `docs/test-report.md`.
 Result: not yet run.
-Evidence: pending — project check log on GitHub for the implementation pull request.
+Evidence: pending — `npm run check:pg` output recorded in `docs/test-report.md`.
 
 ### P-003 Sign-in refuses and session gate applies at the next request
 
@@ -373,9 +390,16 @@ Evidence: pending — UAT and release build logs.
 ### P-006 Accessibility, widths and browsers
 
 Claim: the screens meet WCAG 2.1 AA, work at 1280 px and 390 px without sideways scrolling, and in current Chrome, Edge, Firefox and Safari (NFR-004, NFR-005, NFR-006).
-Method: automated axe check and keyboard walkthrough in the project check at both widths in each browser engine; the person's review for AC-055.
+Method: the project check's browser walkthrough of SC-001 and SC-002 in real browsers; plus `npm run check:browser` against the started product (`npm run start` with `DEMO_SIGN_IN=1`): `@axe-core/playwright` on every screen for WCAG 2.1 A and AA rules, keyboard-only completion of SC-001, and a check that `document.documentElement.scrollWidth` does not exceed the viewport at 1280 px and 390 px, in Chromium, Firefox and WebKit; run in the testing phase and recorded in `docs/test-report.md`; the person's review for AC-055 in UAT.
 Result: not yet run.
-Evidence: pending — project check report and the person's AC-055 review in the UAT report.
+Evidence: pending — project check walkthrough record, `npm run check:browser` output in `docs/test-report.md`, and the person's AC-055 review in the UAT report.
+
+### P-007 Auth.js under `npm run start` outside Vercel
+
+Claim: with `AUTH_TRUST_HOST=true`, `AUTH_SECRET` and `DEMO_SIGN_IN=1`, Auth.js 5 under `next start` on plain HTTP at `localhost:3000` signs a demo identity in (cookie `authjs.session-token`), refuses a Disabled account and an unknown email with "You do not have access", and the Edge middleware recognises the cookie name; the Google provider is registered only when `AUTH_GOOGLE_ID` is set and fails neither the build nor start when it is absent.
+Method: `checks/browser/auth.check.js` run by `npm run check:browser` against `npm run start`: sign in as Admin One, Member A, an unknown email and a Disabled account; disable Member B while Member B has a session and check that Member B's next request ends at `/signin?error=denied` with the cookie removed, and that after re-enabling the old cookie (replayed) is still refused; plus the project check's own walkthrough, which cannot sign in at all unless this works. Google sign-in itself is proved on the production deployment under P-003.
+Result: not yet run.
+Evidence: pending — project check walkthrough record and `npm run check:browser` output in `docs/test-report.md`.
 
 # Traceability
 
