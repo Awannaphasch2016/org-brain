@@ -45,3 +45,10 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
 - Paths: `src/lib/domain/validation.js`, `src/lib/domain/permissions.js`, `src/lib/domain/messages.js`, `tests/unit/domain.test.js`
 - Delivered: `validateTaskInput` (title trimmed, 1 to 200 characters; description up to 5000), `validateAccountInput` (email required, valid form, lower-cased; display name trimmed, 1 to 100; role Member or Administrator), `isValidStatus` (the three statuses), and `can(actor, action, task)` implementing the SRS 7 matrix with no `deleteAccount` or `changeEmail` action. `messages` holds the exact SRS texts. Each field message names its rule.
 - Test result: `node --test` passes, 25 of 25 (18 new).
+
+### ISS-003 Repository port, error types and in-memory repository
+
+- Requirements: FR-012, FR-013, FR-023, NFR-007
+- Paths: `src/lib/repo/port.js`, `src/lib/repo/errors.js`, `src/lib/repo/memory.js`, `tests/unit/port-contract.js`, `tests/unit/repo-memory.test.js`
+- Delivered: the port's transaction functions (`findTask`, `listTasks`, `insertTask`, `updateTaskIfVersion`, `deleteTask`, `findAccountById`, `findAccountByEmail`, `listAccounts`, `listActiveAccounts`, `lockTargetAndActiveAdministrators`, `insertAccount`, `updateAccountIfVersion`, `insertAccountChange`) plus a read-only `listAccountChanges`, which no screen uses; it lets the tests check NFR-009 records. `DuplicateEmailError`, `RetryExhaustedError` and `runWithRetry` live in `errors.js` and are shared by both implementations: retry on `40P01` and `40001`, up to 3 attempts. The in-memory repository runs one transaction at a time and restores its state when an attempt fails. The port contract in `tests/unit/port-contract.js` is the same test set the Postgres check runs (ISS-008).
+- Test result: `node --test` passes, 43 of 43 (18 new). The contract shows: version mismatch returns `null`; a successful update increments `version`; a duplicate email raises `DuplicateEmailError`; rollback and retry on `40P01` and `40001`; giving up after 3 attempts with nothing changed; and no port function deletes an account or purges tasks.
