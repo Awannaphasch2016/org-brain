@@ -63,4 +63,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Delivered: `isAllowed` (verified e-mail, case-insensitive match, refuses all when no allowed account), `newSessionToken` (32 random bytes, base64url, with its SHA-256 hex hash), `hashToken`, `sessionState` (`none`, `expired` at `created_at` + 30 days and later, `account_changed`, `valid`), `SESSION_DAYS = 30`, cookie name `ttl_session`.
 - Test result: `node --test` passed (5 tests in this issue's file).
 
+### ISS-004 Postgres task store and in-memory task store
+
+- Requirements: FR-014, NFR-009 (C-003)
+- Paths: `src/app-server/db.mjs`, `src/app-server/pg-task-store.mjs`, `src/lib/memory-task-store.mjs`, `src/lib/ids.mjs`, `tests/iss-004-task-store.test.js`
+- Delivered: `createPgTaskStore(pool)` implements `insert`, `list`, `get`, `update`, `updateStatus`, `remove` with parameterised single statements; `list()` orders by `created_at DESC, id DESC`; no row gives `null` / `false`; errors are not caught. `getPool()` creates one shared Pool on `DATABASE_URL` and reports its `error` event as `server_error` with operation `pool` and the code only. `createMemoryTaskStore()` has the same interface and `failWith(code)` to reject every call. `isUuid` screens ids.
+- Not verifiable in the sandbox: AC-016 (task still listed after signing out and in) is a browser test in the project check; NFR-009 backup is a Neon setting checked in ISS-018.
+- Test result: `node --test` passed (7 tests in this issue's file).
+
 <!-- issues-end -->
