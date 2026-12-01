@@ -1,0 +1,19 @@
+# Open items: task-tracker-lite-1675
+
+Every item names the phase that needs it. The gate for that phase cannot be approved while the item is open.
+Only a person resolves an item: `decision:` says what was decided and `decided-by:` gives that person's Slack id and the date.
+A `proposed:` value is a default for the owner to confirm, not a decision.
+
+- OI-001 | needed-by: project-plan | resolved | Who owns work left open after closure, and where it is tracked | decision: The project owner (the uploader, U0CFRUV378D) owns work left open after closure; it is tracked as GitHub issues in this project's repository (TEL-003). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-002 | needed-by: project-plan | resolved | Which role, and which Slack user, triggers the production deployment | proposed: The gate approver (D-4) | decision: The gate approver triggers the production deployment (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-003 | needed-by: project-plan | resolved | Who carries out UAT, and who may give client feedback | proposed: The gate approver | decision: The gate approver carries out UAT and gives client feedback (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-004 | needed-by: srs | open | Whether the product has one user or many; with many, who they are, their roles, and how user accounts are created and made available (registration or provisioning, real or simulated) (D-5) | raised-in: setup
+- OI-005 | needed-by: architecture | resolved | Runtime and version the product is built and tested on | proposed: Node 24 | decision: Node 24 (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-006 | needed-by: architecture | resolved | Where the product stores its data in UAT and in production | proposed: Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews | decision: Neon Postgres in Singapore, created by ISO Workflows: production branch for production, preview branch for UAT and other previews (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-007 | needed-by: architecture | open | Sign-in provider for real users in production | raised-in: setup
+- OI-008 | needed-by: architecture | resolved | Where the UAT environment is hosted | proposed: Vercel preview deployment (D-1) | decision: UAT hosted on a Vercel preview deployment (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-009 | needed-by: architecture | resolved | How people sign in on the UAT walkthrough link | proposed: Named demo identities behind deployment protection (D-3) | decision: Named demo identities behind deployment protection for the UAT link (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-010 | needed-by: architecture | resolved | Where the release (production) is hosted | proposed: Vercel production deployment (D-1) | decision: Release hosted on a Vercel production deployment (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-011 | needed-by: architecture | resolved | How user accounts are provisioned in UAT and in production (D-5) | proposed: UAT: seeded demo accounts (simulated); production: as the SRS requires, through the production sign-in | decision: UAT: seeded demo accounts (simulated); production: as the SRS requires, through the production sign-in (default accepted, TEL-001). | decided-by: U0CFRUV378D 2026-12-01 | raised-in: setup
+- OI-012 | needed-by: uat | open | The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2) | raised-in: setup
+- OI-013 | needed-by: closure | open | The link to the production deployment; or why this project has none (D-2) | raised-in: setup
