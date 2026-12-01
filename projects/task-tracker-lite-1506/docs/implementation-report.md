@@ -49,4 +49,11 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: the run against a real Postgres (P-002) happens in the project check. **`npm ci` needs a `package-lock.json`, which the sandbox cannot produce (no network) and the build tooling cannot write.** Until a lockfile is committed, the project check's install step fails. Recorded in the open-items register.
 - Test result: `node --test` passed (28 tests in total, 9 in this issue's file).
 
+### ISS-006 Allowed-account source
+
+- Requirements: FR-015, FR-020 (C-013)
+- Paths: `src/lib/allowed-account-source.mjs`, `src/app-server/allowed-account.mjs`, `tests/iss-006-allowed-account.test.js`
+- Delivered: `allowedAccountSource(env)` (`edge-config` for `VERCEL_ENV` `preview`/`production`, `env` otherwise), `envAllowedAccount(env)` (`ALLOWED_GOOGLE_EMAIL` or `demo-owner@uat.invalid`), and `readAllowedAccount()`, which calls Edge Config `get('allowedGoogleEmail')` at every call with no cache; a missing or empty item returns `null`; on Vercel a missing `EDGE_CONFIG` or a failed read throws an error with a `code` (no message is passed on) and the environment fallback is never used. Any other non-empty `VERCEL_ENV` value (for example `development`) also fails closed.
+- Test result: `node --test` passed (7 tests in this issue's file).
+
 <!-- issues-end -->
