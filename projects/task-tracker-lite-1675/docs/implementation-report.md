@@ -85,3 +85,25 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
   - `seed` inserts with `ON CONFLICT (email) DO NOTHING` and writes one `created` record per account actually inserted (`detail.source` `demo-seed` or `first-admin`).
   - `demoSignInEnabled` and `googleSignInEnabled` are shared with sign-in (ISS-009).
 - Test result: `node --test` passes, 109 of 109 (11 new). Against a fake client: the second build inserts nothing, and changed demo accounts stay changed. `tests/checks/pg/seed.check.js` repeats this on a real Postgres. It also checks that the build seeded the public schema. It runs in `npm run check:pg` in the proof workflow and was not run here (no Postgres). AC-004 is checked in UAT.
+
+### ISS-008 Postgres repository with row locks and retries
+
+- Requirements: FR-010, FR-013, FR-023, FR-025, NFR-007, NFR-009
+- Paths: `src/lib/repo/pg.js`, `src/lib/server/repository.js`, `tests/unit/repo-pg.test.js`, `tests/checks/pg/port.check.js`, `tests/checks/pg/last-admin.check.js`
+- Delivered: `createPgRepository(pool)` implements the port in hand-written SQL.
+  - Each `withTransaction` attempt is one READ COMMITTED transaction (BEGIN, COMMIT, ROLLBACK on error). It is retried on `40P01` and `40001` up to 3 attempts, through the shared `runWithRetry`.
+  - SQLSTATE `23505` on `accounts_email_key` raises `DuplicateEmailError`.
+  - `lockTargetAndActiveAdministrators` is the one-statement `... ORDER BY id FOR UPDATE`. A new assignee is read `FOR SHARE`.
+  - Conditional updates compare and increment `version`, and only touch allowed columns. A disable sets `sessions_valid_after = now()`.
+  - Account change records go through the same transaction client.
+  - The sign-in and session lookups `findAccountForSignIn` (returns `now()::text`) and `findActorForSession` (compares `sessions_valid_after >= $signedInAt::timestamptz` in SQL) are used by ISS-009.
+  - `createPgRepositoryFromEnv` loads `pg` and opens a `Pool` on `DATABASE_URL`. `src/lib/server/repository.js` keeps one per server process.
+- Design choice: `pg.js` loads the `pg` package only inside `createPgRepositoryFromEnv` (dynamic import). Its SQL, error mapping and retry are therefore unit-tested here with a fake pool. Domain rules, services and unit tests never load `pg`.
+- Test result: `node --test` passes, 119 of 119 (10 new, against a fake pool). `npm run check:pg` was written but not run here (no Postgres in the sandbox). It runs in the proof workflow:
+  - the full port contract on a real Postgres;
+  - the duplicate-email race;
+  - change records rolled back with their change;
+  - the database-clock session check;
+  - `last-admin.check.js` (P-002): 20 runs, each with exactly one success, one `LAST_ADMIN` and one Active Administrator.
+
+  Each check file migrates its own schema, so the seeded public schema stays as the build left it.
