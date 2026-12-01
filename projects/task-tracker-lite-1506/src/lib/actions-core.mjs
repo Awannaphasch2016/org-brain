@@ -1,8 +1,44 @@
 // Server-action logic (C-009 with C-006 and C-002), plain and injectable. The thin
 // `app/actions.js` calls these and turns `redirect` into a Next.js redirect.
-// Every action calls the guard first: `signin` -> /signin, nothing stored.
+// Every task action calls the guard first: `signin` -> /signin, nothing stored;
+// `error` -> the fixed message (typed values kept) or /?notice=error, nothing stored.
 import { hashToken } from './access.mjs';
 import { logEvent, errorFields } from './log.mjs';
+import { MESSAGES } from './messages.mjs';
+import { createTask } from './task-service.mjs';
+
+function text(v) {
+  return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v);
+}
+
+export function formValues(input) {
+  return { title: text(input?.title), description: text(input?.description) };
+}
+
+export function initialFormState(values = { title: '', description: '' }) {
+  return { values: formValues(values), errors: {}, message: null, n: 0 };
+}
+
+// The action state after an error: the fixed message and the typed values.
+export function errorFormState(prev, input) {
+  return { values: formValues(input), errors: {}, message: MESSAGES.serverError, n: (prev?.n ?? 0) + 1 };
+}
+
+function invalidFormState(prev, values, errors) {
+  return { values, errors, message: null, n: (prev?.n ?? 0) + 1 };
+}
+
+// createTask action: ok -> /; invalid -> field messages and values; error -> fixed message and values.
+export async function createCore(prev, input, { guard, store, log = logEvent }) {
+  const values = formValues(input);
+  const decision = await guard();
+  if (decision === 'signin') return { redirect: '/signin' };
+  if (decision !== 'owner') return { state: errorFormState(prev, values) };
+  const r = await createTask(store, values, { log });
+  if (r.kind === 'ok') return { redirect: '/' };
+  if (r.kind === 'invalid') return { state: invalidFormState(prev, values, r.errors) };
+  return { state: errorFormState(prev, values) };
+}
 
 // signOut: deletes the session row and the cookie, then /signin. If the delete fails the
 // cookie is still cleared and server_error is logged.

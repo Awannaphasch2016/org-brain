@@ -3,9 +3,27 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { safe } from '../app-server/safe.mjs';
+import { guardAction } from '../app-server/guard.mjs';
+import { taskStore } from '../app-server/pg-task-store.mjs';
 import { sessionStore } from '../app-server/pg-session-store.mjs';
-import { signOutCore } from '../lib/actions-core.mjs';
+import { createCore, signOutCore, errorFormState } from '../lib/actions-core.mjs';
 import { SESSION_COOKIE } from '../lib/access.mjs';
+
+function field(formData, name) {
+  const v = formData?.get?.(name);
+  return typeof v === 'string' ? v : '';
+}
+
+export async function createTaskAction(prevState, formData) {
+  const input = { title: field(formData, 'title'), description: field(formData, 'description') };
+  const r = await safe(
+    'createTask',
+    () => createCore(prevState, input, { guard: guardAction, store: taskStore() }),
+    () => ({ state: errorFormState(prevState, input) })
+  );
+  if (r.redirect) redirect(r.redirect);
+  return r.state;
+}
 
 export async function signOutAction() {
   const jar = await cookies();

@@ -119,4 +119,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-020 as a browser walk-through in the project check (its logic is unit-tested here).
 - Test result: `node --test` passed (7 tests in this issue's file).
 
+### ISS-013 Task list and create form
+
+- Requirements: FR-001, FR-004, FR-006, FR-007, FR-023, NFR-001, NFR-002, NFR-003, NFR-004 (C-009)
+- Paths: `src/app/page.js`, `src/app/home-view.js`, `src/app/task-form.js`, `src/app/actions.js` (`createTaskAction`), `src/lib/actions-core.mjs` (`createCore`, form states), `src/lib/pages-core.mjs`, `src/lib/notices.mjs`, `tests/iss-013-list-create.test.js`, `tests/helpers/app.mjs`
+- Delivered: `/` runs `guardPage()` and `listTasks` inside `safe()`; it shows the create form, the list newest first with title, description and status label, "No tasks yet" when empty, the I-1 `notice` message above the list (unknown values ignored), or the fixed message with no task data when the guard or the list fails. `createTaskAction` runs in `safe()`, calls the guard first and `createCore`: `ok` → redirect `/`; `invalid` → field messages and the typed values; `error` or guard `error` → the fixed message and the typed values. `TaskForm` (client) uses `useActionState`, renders `values` as `defaultValue`, field messages linked with `aria-describedby`, the fixed message above the fields, and remounts per submission; no `maxlength`/`required` attributes, so the server messages are what the owner sees. Every field has a `<label>`; controls are native forms, buttons and links; the layout is one column with no fixed widths.
+- Not verifiable in the sandbox: the browser walk-throughs (AC-001 to AC-006, AC-026 to AC-028, P-008 with JavaScript off, AC-034 create part, Chromium/Firefox/WebKit at 390 and 1280 pixels) run in the project check; the unit tests here cover the same logic and markup.
+- Test result: `node --test` passed (11 tests in this issue's file).
+
 <!-- issues-end -->
