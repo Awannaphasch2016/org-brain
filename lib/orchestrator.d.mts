@@ -7,6 +7,7 @@ export function loadOrchestratorProject(
 
 export function projectIdFromThread(messages: readonly { text?: string; body?: string }[] | undefined): string | null;
 
+export function bindingMessage(binding: string): { text: string; blocks: Record<string, unknown>[] };
 export function phaseSessionFromThread(messages: readonly { text?: string; body?: string }[] | undefined): Record<string, any> | null;
 
 export function deliverAnsweredPhase(input: {
