@@ -20,13 +20,17 @@ Each work package (WP) is one branch and one pull request, with its own acceptan
 | WP-10 | Platform engineering knowledge and doc fixes | WP-03, WP-05 | 2 | decided | `claude/org-brain-wp10-engineering` | draft PR #224 |
 | WP-11 | Shared tool modules | — | any | — | `claude/org-brain-wp11-tools` | draft PR #216 |
 | WP-12 | End-to-end run on a fresh project | WP-07, WP-09, WP-13 | 4 | the owner runs it | none (a run) | waits for the owner's run |
-| WP-13 | npm registry for the build | — | any | decided (OD-8) | `claude/org-brain-wp13-npm-registry` | draft PR #215 |
+| WP-13 | Layer 3: read-only registry fallback per project (CD-028) | — | any | decided | `claude/org-brain-wp13-npm-registry` | draft PR #215, to be reworked |
+| WP-14 | Layer 1: web stack profile image | — | any | owner: VCR push, profile list owner | `claude/org-brain-wp14-web-profile` | proposed |
+| WP-15 | Layer 2: projects start from the profile lockfile, install offline | WP-14 | after 14 | — | `claude/org-brain-wp15-profile-lockfile` | proposed |
+| WP-16 | Agents run and verify the application in the sandbox before the PR | WP-14, WP-15 | after 15 | — | `claude/org-brain-wp16-verify-in-sandbox` | proposed |
 
 ## Status (2026-12-01)
 
 All packages but WP-12 are open as draft pull requests. WP-01 to WP-10 form one chain, each based on the one before, in merge order: #212, #214, #217, #220, #221, #222, #223, #224, #225. #215 (WP-13) and #216 (WP-11) are based on `main`; merged on top of the whole chain, they apply without conflicts and `pnpm check` passes (440 tests). Do not merge while a phase is running (L-101).
 
 Changes from this plan made during the work:
+- 2026-12-01: CD-028 (three layers) replaces OD-8's npm access for five sandboxes. WP-13 is reworked as Layer 3, and WP-14 to WP-16 are added.
 - Data files are JSON, not YAML (no YAML dependency): `knowledge/company.json`, `knowledge/defaults/defaults.json`, `knowledge/design-systems/design-system.json`.
 - WP-06 and WP-07 are one pull request (#222): the shared skill only makes sense once the sandbox holds the entries it points to.
 - Platform lessons stay in `lessons/` (L-101 and up) with `audience: platform`; `engineering/` holds only platform standards (ENG-nnn).
@@ -52,7 +56,10 @@ flowchart LR
   WP11[WP-11 Shared tools]
   WP07 --> WP12[WP-12 Fresh project run]
   WP09 --> WP12
-  WP13[WP-13 npm registry for the build] --> WP12
+  WP13[WP-13 Layer 3 registry fallback] --> WP12
+  WP14[WP-14 Web stack profile] --> WP15[WP-15 Profile lockfile]
+  WP15 --> WP16[WP-16 Verify in the sandbox]
+  WP16 --> WP12
 ```
 
 ## Waves
@@ -243,22 +250,56 @@ Scope:
 Acceptance:
 - `pnpm build:agents` passes, and each agent's tool list is unchanged (`eve info` per agent).
 
-### WP-13 npm registry for the build
+### Dependencies and in-sandbox verification (CD-028, 2026-12-01)
 
-Goal: the build can install a project's packages, so Next.js and Neon projects can be built and tested (OD-8, F-037).
+The owner's principle: the agent runs, tests, and verifies the actual application inside its sandbox before it opens a pull request; CI is a second, independent check. Isolation is kept wherever it does not stop that. Dependencies come in three layers.
+
+### WP-14 Layer 1: web stack profile image
+
+Goal: a prepared sandbox image for Node.js + Next.js projects, so the agent can run the real application with no downloads.
 
 Scope:
-- Read `node_modules/eve/docs/` and the Vercel Sandbox network policy options first, to confirm that a policy can allow named hosts.
-- The sandboxes that install or run project code (implementation and its build reviewer, tester, acceptance, reviewer) allow `registry.npmjs.org` only. All other sandboxes stay `deny-all`.
-- `lib/run-config.mjs` accepts a frozen-lockfile install (`pnpm install --frozen-lockfile`, `npm ci`) as the install command, and still refuses any other network command. `assertTestCommand` accepts the test command the architecture decided, such as `pnpm test`, while still refusing deploy, push, and fetch.
-- The build writes the project's lockfile into the build pull request, so the project check (`project-ci.yml`, which already runs `ci.json`'s install step) installs exactly the same versions.
-- `implementation.md` and `architecture-design.md` describe the new limit: the npm registry only, frozen lockfile, no other network.
+- A Dockerfile for the web profile: Node.js 24 and pnpm, Postgres (runs locally in the sandbox), Chromium and Playwright, local fakes for sign-in and configuration services, and a pnpm store pre-filled from a curated, version-locked package list.
+- A GitHub Actions workflow builds and pushes it to Vercel Container Registry; the implementation, build-reviewer, tester, and acceptance agents' Eve environments use it as `image`.
+- The profile's version is recorded in `project.yaml` beside the knowledge pin.
+- A spike first: Eve fixes each agent's image at platform build; confirm that a custom VCR image works with Eve's snapshot preparation.
 
-Acceptance:
-- A fixture Next.js project installs and runs its tests in the build sandbox, and the same `ci.json` passes the project check.
-- A test shows the sandbox refuses a request to any host other than the registry.
-- An install command without a frozen lockfile, or one that fetches from elsewhere, is refused with a message.
-- The architecture validator accepts Next.js with an install command and still refuses a deferred row.
+Owner input: a token that can push to VCR (a GitHub secret), and who owns the profile's package list.
+
+Acceptance: a session sandbox from the image starts Postgres, runs `next build`, and opens a page in Chromium with no network.
+
+### WP-15 Layer 2: projects start from the profile lockfile
+
+Goal: no project starts without a lockfile, and installs are offline for packages in the profile.
+
+Scope:
+- When the plan is approved, the project's `package.json` and lockfile are created from the profile, for the stack the architecture decided.
+- The build installs with `pnpm install --offline` from the image's store. The lockfile is committed with every issue, and the project check installs from it (`pnpm install --frozen-lockfile`).
+- This closes the lockfile gap found on 2026-12-01 (an architecture with `npm ci` and no step that makes the lockfile).
+
+Acceptance: a fixture project builds and tests offline from the profile; its project check passes with the committed lockfile.
+
+### WP-13 Layer 3: read-only registry fallback per project (rework of #215)
+
+Goal: a package outside the profile can still be installed and tested in the sandbox, under control.
+
+Scope:
+- The registries a project's sandbox may reach are derived from its approved architecture's stack (npm for Node.js, PyPI for Python, none for a stack without packages), recorded with the project, and applied when an agent's session starts (Vercel `updateNetworkPolicy`, Eve `setNetworkPolicy`). Phases that do not run project code stay offline. The agent cannot widen the list.
+- Requests are limited to `GET`, so nothing can be published or written.
+- The build card lists every package added outside the profile; repeated ones join the profile's list.
+- #215 currently opens npm to five sandboxes with frozen installs only; it is reworked to the above.
+
+Acceptance: a Next.js project's sandbox reaches the npm registry with `GET` only; a stack without packages gets no network; a package added outside the profile appears on the build card.
+
+### WP-16 Agents run and verify the application in the sandbox
+
+Goal: the agent's own run, not CI, is the first place the application runs.
+
+Scope:
+- The implementation agent starts the application with local Postgres, walks the SRS scenarios in Chromium, and fixes what fails before opening the build pull request. The Build Reviewer and the Tester repeat the walk.
+- After the pull request opens, the agent reads the project check's result and fixes a failure before the card is posted.
+
+Acceptance: a fixture with a deliberate runtime error is caught and fixed in the sandbox before the pull request opens.
 
 ### WP-12 End-to-end run on a fresh project
 
