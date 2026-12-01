@@ -41,4 +41,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Delivered: `validateTaskInput` trims the title (1 to 200 code points), keeps the description untrimmed (0 to 5,000 code points), counts code points with `[...s].length`, and returns the fixed field messages; `STATUSES` (`todo` "To do", `in_progress` "In progress", `done` "Done"), `INITIAL_STATUS = 'todo'`, `isAllowedStatus`; `MESSAGES` holds the nine fixed messages of C-001 verbatim.
 - Test result: `node --test` passed (19 tests in total, 8 in this issue's file).
 
+### ISS-003 Database migration in the build, and package scripts
+
+- Requirements: FR-014, FR-021 (C-011)
+- Paths: `src/lib/migrate-core.mjs`, `src/scripts/migrate.mjs`, `src/scripts/reset-db.mjs`, `package.json`, `ci.json`, `tests/iss-003-migration.test.js`
+- Delivered: the migration creates `tasks` (with the Data-section checks), `tasks_created_at_idx` on `(created_at DESC, id DESC)` and `sessions`, all `IF NOT EXISTS`, under `pg_advisory_lock`, over `DATABASE_URL_UNPOOLED` or else `DATABASE_URL`; with neither set it exits 1. The script imports `pg` only after the configuration check. `package.json`: `"type": "module"`, `build` = `node src/scripts/migrate.mjs && next build` (the script sits under `src/`, see Layout; the acceptance line names `scripts/migrate.mjs`), `start` = `next start`, dependencies `next`, `react`, `react-dom`, `pg`, `@vercel/edge-config`. `ci.json` keeps every value written from the Technology decisions table unchanged and adds what the check needs and the architecture does not set: `port` 3000, `reset` (`node src/scripts/reset-db.mjs`: migrate, then empty `tasks` and `sessions`; refused when `VERCEL_ENV` is set), non-secret `env` for the UAT demo identity (`AUTH_MODE=demo`, `ALLOWED_GOOGLE_EMAIL=demo-owner@uat.invalid`) and `browsers`.
+- Not verifiable in the sandbox: the run against a real Postgres (P-002) happens in the project check. **`npm ci` needs a `package-lock.json`, which the sandbox cannot produce (no network) and the build tooling cannot write.** Until a lockfile is committed, the project check's install step fails. Recorded in the open-items register.
+- Test result: `node --test` passed (28 tests in total, 9 in this issue's file).
+
 <!-- issues-end -->
