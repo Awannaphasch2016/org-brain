@@ -38,3 +38,10 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
 - Delivered: ES module project on Node 24 with the scripts `build`, `start`, `check:pg` and `check:browser`. Next.js 15.5.7, `next-auth` 5.0.0-beta.29 and `pg` 8.13.1 are pinned exactly in `package.json`. The operations notes record HTTPS-only hosting by Vercel (AC-047 on the live deployment) and recovery from Neon standard backups and point-in-time restore (NFR-008).
 - Not delivered here: `package-lock.json` (OI-016), the root README (written as `src/README.md`), and the Vercel preset and protection settings (OI-017).
 - Test result: `node --test` passes, 7 of 7, with no `node_modules`.
+
+### ISS-002 Domain rules: validation, permission matrix and messages
+
+- Requirements: FR-001, FR-011, FR-014, FR-015, FR-020, FR-021, FR-027, NFR-002
+- Paths: `src/lib/domain/validation.js`, `src/lib/domain/permissions.js`, `src/lib/domain/messages.js`, `tests/unit/domain.test.js`
+- Delivered: `validateTaskInput` (title trimmed, 1 to 200 characters; description up to 5000), `validateAccountInput` (email required, valid form, lower-cased; display name trimmed, 1 to 100; role Member or Administrator), `isValidStatus` (the three statuses), and `can(actor, action, task)` implementing the SRS 7 matrix with no `deleteAccount` or `changeEmail` action. `messages` holds the exact SRS texts. Each field message names its rule.
+- Test result: `node --test` passes, 25 of 25 (18 new).
