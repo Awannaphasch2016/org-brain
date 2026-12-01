@@ -6,7 +6,7 @@ import { safe } from '../app-server/safe.mjs';
 import { guardAction } from '../app-server/guard.mjs';
 import { taskStore } from '../app-server/pg-task-store.mjs';
 import { sessionStore } from '../app-server/pg-session-store.mjs';
-import { createCore, signOutCore, errorFormState } from '../lib/actions-core.mjs';
+import { createCore, statusCore, signOutCore, errorFormState } from '../lib/actions-core.mjs';
 import { SESSION_COOKIE } from '../lib/access.mjs';
 
 function field(formData, name) {
@@ -23,6 +23,12 @@ export async function createTaskAction(prevState, formData) {
   );
   if (r.redirect) redirect(r.redirect);
   return r.state;
+}
+
+export async function setStatusAction(formData) {
+  const input = { id: field(formData, 'id'), status: field(formData, 'status') };
+  const r = await safe('setStatus', () => statusCore(input, { guard: guardAction, store: taskStore() }), () => ({ redirect: '/?notice=error' }));
+  redirect(r.redirect);
 }
 
 export async function signOutAction() {

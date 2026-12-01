@@ -3,9 +3,9 @@
 import { createElement as h } from 'react';
 import TaskForm from './task-form.js';
 import SignOutForm from './sign-out-form.js';
-import { createTaskAction } from './actions.js';
+import { createTaskAction, setStatusAction } from './actions.js';
 import { initialFormState } from '../lib/actions-core.mjs';
-import { statusLabel } from '../lib/task-rules.mjs';
+import { STATUSES, statusLabel } from '../lib/task-rules.mjs';
 import { MESSAGES } from '../lib/messages.mjs';
 
 export function header() {
@@ -16,17 +16,36 @@ export function errorView() {
   return h('main', null, header(), h('p', { role: 'alert', className: 'message' }, MESSAGES.serverError));
 }
 
-export function taskRow(task, extras = {}) {
-  const parts = [
-    h('p', { key: 't', className: 'task-title' }, task.title),
-    task.description ? h('p', { key: 'd', className: 'task-description' }, task.description) : null,
-    h('p', { key: 's', className: 'task-status' }, 'Status: ', h('strong', null, statusLabel(task.status))),
-  ];
-  if (extras.actions) parts.push(h('div', { key: 'a', className: 'task-actions' }, ...extras.actions(task)));
-  return h('li', { key: task.id, className: 'task', 'data-task-id': task.id }, ...parts.filter(Boolean));
+// Per-task status form: a "Status" select and an "Update status" button; nothing changes on
+// selection alone (FR-008).
+export function statusForm(task) {
+  const selectId = `status-${task.id}`;
+  return h(
+    'form',
+    { key: 'status', action: setStatusAction, className: 'row' },
+    h('input', { type: 'hidden', name: 'id', value: task.id }),
+    h('label', { htmlFor: selectId }, 'Status'),
+    h('select', { id: selectId, name: 'status', defaultValue: task.status }, ...STATUSES.map((s) => h('option', { key: s.value, value: s.value }, s.label))),
+    h('button', { type: 'submit' }, 'Update status')
+  );
 }
 
-export function homeView(data, { rowActions } = {}) {
+export function taskActions(task) {
+  return [statusForm(task)];
+}
+
+export function taskRow(task) {
+  return h(
+    'li',
+    { key: task.id, className: 'task', 'data-task-id': task.id },
+    h('p', { className: 'task-title' }, task.title),
+    task.description ? h('p', { className: 'task-description' }, task.description) : null,
+    h('p', { className: 'task-status' }, 'Status: ', h('strong', null, statusLabel(task.status))),
+    h('div', { className: 'task-actions' }, ...taskActions(task))
+  );
+}
+
+export function homeView(data) {
   if (!data || data.kind !== 'ok') return errorView();
   const { tasks, notice } = data;
   const formKey = `create-${tasks.length}-${tasks[0]?.id ?? 'none'}`;
@@ -38,8 +57,6 @@ export function homeView(data, { rowActions } = {}) {
     h(TaskForm, { key: formKey, action: createTaskAction, initialState: initialFormState(), idPrefix: 'new-task', submitLabel: 'Add task' }),
     h('h2', { key: 'list' }, 'Tasks'),
     notice ? h('p', { key: 'notice', role: 'status', className: 'notice' }, notice) : null,
-    tasks.length === 0
-      ? h('p', { key: 'empty' }, MESSAGES.noTasks)
-      : h('ul', { key: 'tasks', className: 'tasks' }, ...tasks.map((t) => taskRow(t, { actions: rowActions })))
+    tasks.length === 0 ? h('p', { key: 'empty' }, MESSAGES.noTasks) : h('ul', { key: 'tasks', className: 'tasks' }, ...tasks.map((t) => taskRow(t)))
   );
 }

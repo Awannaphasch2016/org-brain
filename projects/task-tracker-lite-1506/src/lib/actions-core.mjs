@@ -5,7 +5,7 @@
 import { hashToken } from './access.mjs';
 import { logEvent, errorFields } from './log.mjs';
 import { MESSAGES } from './messages.mjs';
-import { createTask } from './task-service.mjs';
+import { createTask, setStatus } from './task-service.mjs';
 
 function text(v) {
   return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v);
@@ -38,6 +38,19 @@ export async function createCore(prev, input, { guard, store, log = logEvent }) 
   if (r.kind === 'ok') return { redirect: '/' };
   if (r.kind === 'invalid') return { state: invalidFormState(prev, values, r.errors) };
   return { state: errorFormState(prev, values) };
+}
+
+// setStatus action: ok -> /; invalid_status -> /?notice=status_not_allowed;
+// not_found -> /?notice=gone; error or guard error -> /?notice=error.
+export async function statusCore(input, { guard, store, log = logEvent }) {
+  const decision = await guard();
+  if (decision === 'signin') return { redirect: '/signin' };
+  if (decision !== 'owner') return { redirect: '/?notice=error' };
+  const r = await setStatus(store, text(input?.id), text(input?.status), { log });
+  if (r.kind === 'ok') return { redirect: '/' };
+  if (r.kind === 'invalid_status') return { redirect: '/?notice=status_not_allowed' };
+  if (r.kind === 'not_found') return { redirect: '/?notice=gone' };
+  return { redirect: '/?notice=error' };
 }
 
 // signOut: deletes the session row and the cookie, then /signin. If the delete fails the

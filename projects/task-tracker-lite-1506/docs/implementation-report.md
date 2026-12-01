@@ -127,4 +127,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: the browser walk-throughs (AC-001 to AC-006, AC-026 to AC-028, P-008 with JavaScript off, AC-034 create part, Chromium/Firefox/WebKit at 390 and 1280 pixels) run in the project check; the unit tests here cover the same logic and markup.
 - Test result: `node --test` passed (11 tests in this issue's file).
 
+### ISS-014 Per-task status change
+
+- Requirements: FR-008, FR-009, FR-012, FR-023 (C-009)
+- Paths: `src/app/home-view.js` (`statusForm`), `src/app/actions.js` (`setStatusAction`), `src/lib/actions-core.mjs` (`statusCore`), `tests/iss-014-status.test.js`
+- Delivered: every row has its own form with a `<select name="status">` labelled "Status" (preselected with the stored status, no change handler) and an "Update status" submit button. `setStatusAction` runs in `safe()`, calls the guard first and redirects: `ok` → `/`; `invalid_status` → `/?notice=status_not_allowed`; `not_found` → `/?notice=gone`; store `error` or guard `error` → `/?notice=error`; no session → `/signin`. The list is re-read, so the stored status is shown.
+- Not verifiable in the sandbox: the browser walk-throughs of AC-007 to AC-009, AC-014 and AC-034 (status part) run in the project check.
+- Test result: `node --test` passed (115 tests in total, 6 in this issue's file).
+
 <!-- issues-end -->
