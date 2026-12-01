@@ -95,4 +95,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-019, AC-021 and the P-009 page part as browser tests in the project check; the page rendering of the guard `error` is unit-tested in ISS-013.
 - Test result: `node --test` passed (8 tests in this issue's file).
 
+### ISS-010 Sign-in mode and UAT demo sign-in
+
+- Requirements: FR-021, FR-015, FR-016 (C-008)
+- Paths: `src/lib/auth-mode.mjs`, `src/lib/signin-flow.mjs`, `src/app/auth/demo/route.js`, `tests/iss-010-demo-signin.test.js`
+- Delivered: `authMode(env)` with the four C-008 rules (production always `google`; preview without `AUTH_MODE` is `google`). `completeSignIn` is shared by the demo and the Google sign-in: allowed-account read, `isAllowed`, session insert, then removal of sessions older than 30 days (a failed clean-up is logged and does not undo the sign-in). `POST /auth/demo`: `identity=owner` (`demo-owner@uat.invalid`) starts a session; `identity=other` (`demo-other@uat.invalid`) is refused with a redirect to `/signin?refused=1`, no session and a `signin_refused` log event; a failed read or insert goes to `/signin?error=1`; in `google` mode the route answers 404 without touching the database. The cookie is `Secure` when `VERCEL_ENV` is set.
+- Not verifiable in the sandbox: AC-023 and AC-024 as browser walk-throughs in the project check; P-007 on the production deployment (ISS-018).
+- Test result: `node --test` passed (11 tests in this issue's file).
+
 <!-- issues-end -->
