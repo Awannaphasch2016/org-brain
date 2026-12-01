@@ -57,7 +57,7 @@ The rule, in plain sentences.
 | `status` | yes | `proposed`, `approved`, or `superseded` |
 | `audience` | yes | `delivery` or `platform`; fixed by the folder except in `decisions/` and `lessons/` |
 | `phases` | yes | Phase ids from `lib/phases.mjs`, or `[all]`. A platform entry has `[]`. |
-| `sources` | yes | Entry ids, findings (`F-nnn`, which must exist in a project's `findings.md`), repository paths, `D-n`, `OD-n`, or pull requests (`#n`) |
+| `sources` | yes | Entry ids, findings (`F-nnn`, which must exist in a project's `findings.md`), repository paths, `D-n`, `OD-n`, `Q-n` (iteration-3 owner questions), or pull requests (`#n`) |
 | `enforcedBy` | standards | Paths of the code and tests that enforce it, or `prompt`, `review`, or `none` |
 | `supersedes`, `supersededBy` | no | Both ends must name each other. A superseded entry has `status: superseded`. |
 | `files` | no | Data files in the same folder that belong to this entry. Every non-Markdown file in a class folder belongs to exactly one entry. |
