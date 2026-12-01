@@ -63,15 +63,15 @@ architecture:
     sourceSrsCommit: 74c1ab38542095fa8b8725d6ccab654dac296af4
 planning:
   path: docs/feature-issues.md
-  status: none
-  pullRequest: null
+  status: approved
+  pullRequest: 231
   branch: null
   baseline:
-    mergeCommit: null
-    approvedAt: null
-    approvedBy: null
-    sha256: null
-    sourceArchCommit: null
+    mergeCommit: 6a199c31a7a1ee997bc9995bf9a0d2968a553650
+    approvedAt: "2026-12-01T04:16:57.235Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: b1c0c32e4758c5c6cc0efd388cd636a3272713a44ad575a390d167e7c2b44553
+    sourceArchCommit: d3c94233104c82a5e1fb609e86493f08ceeec2eb
 implementation:
   path: docs/implementation-report.md
   status: none
