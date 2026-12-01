@@ -111,4 +111,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: AC-017 and AC-018 on production and P-003 are the owner's hosting checks at release (ISS-018).
 - Test result: `node --test` passed (10 tests in this issue's file).
 
+### ISS-012 Sign-in page and sign-out
+
+- Requirements: FR-018 (C-009)
+- Paths: `src/app/layout.js`, `src/app/signin/page.js`, `src/app/signin/view.js`, `src/app/actions.js` (`signOutAction`), `src/app/sign-out-form.js`, `src/lib/actions-core.mjs` (`signOutCore`), `tests/iss-012-signin-signout.test.js`
+- Delivered: `/signin` shows "Sign in with Google" (a link to `/auth/google`) in `google` mode and the "Demo owner" / "Demo not allowed" buttons (forms posting `identity` to `/auth/demo`) in `demo` mode; `?refused=1` and `?error=1` show their messages; the page reads no task data. "Sign out" is a form posting to `signOutAction`, which deletes the session row and the cookie and redirects to `/signin`; if the delete fails the cookie is still cleared and `server_error` (operation `signOut`) is logged. The root layout gives the single-column responsive layout used by every page. `signOut` does not call the guard first (I-1 lists it with the other actions); its documented behaviour (delete row and cookie, always show `/signin`) is the same for every guard outcome.
+- Not verifiable in the sandbox: AC-020 as a browser walk-through in the project check (its logic is unit-tested here).
+- Test result: `node --test` passed (7 tests in this issue's file).
+
 <!-- issues-end -->
