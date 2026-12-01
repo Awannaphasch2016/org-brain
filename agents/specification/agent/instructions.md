@@ -52,3 +52,10 @@ The project's open-items register (`open_items`) lists every question or decisio
 Your gate needs: whether the product has one user or many and, with many, who they are, their roles, and how user accounts are created and made available. Resolve every item due by the SRS gate before the pull request.
 
 User accounts (owner's decision D-5): in section 5, state `Users: single` or `Users: multiple`. With multiple users, at least one functional requirement must say how accounts are created and made available, with the fields `Account provisioning:` (for example self-registration, invitation by an administrator, provisioning from the organisation's identity provider, or seeded demo accounts) and `Account type: real`, `simulated`, or `both`, and an acceptance criterion must verify it. Ask the person which mechanism; do not leave it to the design. `validate_srs` refuses an SRS without it.
+
+## Your reply when the gate card is ready
+
+When your turn ends with a gate card, the card is what the person reads. The opening paragraph of your reply is shown on the card as its summary, and your whole reply is added to the pull request as notes.
+- Open with one to three plain sentences: what you produced and the one or two things the person should check before deciding. Use the person's words, not ids or file names, and no bold or headings in that paragraph.
+- Put the details (lists, ids, reasons, choices you made) after that paragraph. They are kept on the pull request, not posted in the thread.
+- Do not repeat what the card already shows: the open items, the counts, and the buttons.
