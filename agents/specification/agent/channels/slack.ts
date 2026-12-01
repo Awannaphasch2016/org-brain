@@ -8,7 +8,8 @@ import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
-import { previewFinder, vercelClient, vercelConfig, vercelOnApproval } from "../../../../lib/vercel-previews.mjs";
+import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
+import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
@@ -37,10 +38,21 @@ const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: str
 // PR-8: Vercel previews and production, only when the platform has a Vercel
 // token (FACTORY_VERCEL_TOKEN).
 const vercelSettings = vercelConfig();
+const neonSettings = neonConfig();
 const vercel = vercelSettings ? vercelClient(vercelSettings) : null;
 const findPreview = vercel ? previewFinder({ vercel }) : null;
 const onApproved = vercel
-  ? vercelOnApproval({ vercel, createClient: createGateGithubClient, readText: readRepoTextFile, neonStoreId: vercelSettings?.neonStoreId ?? null })
+  ? vercelOnApproval({
+      vercel,
+      createClient: createGateGithubClient,
+      readText: readRepoTextFile,
+      // A Neon project per ISO Workflows project, when the platform has a Neon
+      // organisation key (FACTORY_NEON_API_KEY, FACTORY_NEON_ORG_ID).
+      database: neonSettings
+        ? (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
+            provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables })
+        : null,
+    })
   : null;
 
 const gate = createSlackGate({

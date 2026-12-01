@@ -64,7 +64,8 @@ Secrets stay in the host environment. None are required to install, typecheck, v
 | `SPECIFICATION_AGENT_MODEL` | Model override for the Specification Agent. Default `anthropic/claude-opus-5.5`. Architecture, planning, implementation, change control, and release fall back to this value unless `ARCHITECTURE_AGENT_MODEL`, `PLANNING_AGENT_MODEL`, `IMPLEMENTATION_AGENT_MODEL`, `CHANGE_CONTROL_AGENT_MODEL`, or `RELEASE_AGENT_MODEL` is set. |
 | `FACTORY_VERCEL_TOKEN` | Optional. A Vercel token for the projects ISO Workflows creates (PR-8). Without it, no Vercel project is created and cards show no preview. Scope it to one team. |
 | `FACTORY_VERCEL_TEAM_ID` | Optional. The Vercel team the projects are created in. |
-| `FACTORY_NEON_STORE_ID` | Optional. A Neon store from the Vercel Marketplace, connected to each new project; its branch-per-preview setting gives each preview its own database. |
+| `FACTORY_NEON_API_KEY`, `FACTORY_NEON_ORG_ID` | Optional, together. A Neon organisation API key and that organisation's id. With them, each project whose architecture stores data in Postgres gets its own Neon project (branches `production` and `preview`), and its Vercel project gets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and for previews. The code creates and reads; it never deletes. |
+| `FACTORY_NEON_REGION` | Optional. The Neon region for new projects. Default `aws-ap-southeast-1` (Singapore). |
 | `VERCEL_OIDC_TOKEN`, team id, project id | Sandbox and AI Gateway. Supplied on Vercel. |
 
 ## Commands
