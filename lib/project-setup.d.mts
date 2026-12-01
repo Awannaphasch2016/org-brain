@@ -23,6 +23,7 @@ export function renderStarterProjectYaml(input: {
   slackFileId: string;
   sourceSha256: string;
   mediaType: string;
+  knowledgeCommit?: string | null;
 }): string;
 export function starterYamlAcceptsWrites(yaml: string): Record<string, any>;
 export function projectIdAvailable(
