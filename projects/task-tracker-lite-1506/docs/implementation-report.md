@@ -78,4 +78,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Delivered: `createTask`, `listTasks`, `getTask`, `editTask`, `setStatus`, `deleteTask` against an injected I-2 store; each returns `ok`, `invalid`, `invalid_status`, `not_found` or `error` and never throws (even if the store or the logger throws synchronously). New tasks get `todo`; `invalid` and `error` carry the submitted values; a missing or malformed id gives `not_found` before the store is called; each change is one store call with no retry; a store error logs `server_error` with the operation, `errorName` and `errorCode` only; edits overwrite, so the last saved wins.
 - Test result: `node --test` passed (10 tests in this issue's file).
 
+### ISS-008 Postgres session store
+
+- Requirements: FR-018, FR-019, FR-020 (C-005)
+- Paths: `src/app-server/pg-session-store.mjs`, `src/lib/memory-session-store.mjs` (test double with the I-3 interface), `tests/iss-008-session-store.test.js`
+- Delivered: `create`, `find`, `remove`, `removeOlderThan(cutoff)` (`DELETE ... WHERE created_at < $1`, returns the row count) on the shared Pool; only the SHA-256 token hash is stored; storage errors are not caught.
+- Not verifiable in the sandbox: AC-020 (after "Sign out" the row is gone and the old cookie no longer opens the list) is a browser test in the project check; the sign-out logic is unit-tested in ISS-012.
+- Test result: `node --test` passed (5 tests in this issue's file).
+
 <!-- issues-end -->
