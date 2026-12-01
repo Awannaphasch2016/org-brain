@@ -2,6 +2,8 @@ export function revisionInstruction(decision: Record<string, unknown> | null | u
 
 export function gateFailureText(message: string): string;
 
+export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined): { text: string };
+
 export function actorFromUsersInfo(
   userId: string,
   info: { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } } | null,
@@ -25,6 +27,7 @@ export function renderGateCard(input: {
   }[];
   stale?: boolean;
   note?: string;
+  summary?: string;
 }): { text: string; blocks: readonly Record<string, unknown>[] };
 export function renderHashMismatchAlert(input: { projectId: string; reason?: string }): {
   text: string;
@@ -37,3 +40,11 @@ export function handleGateClick(input: Record<string, any>): Promise<Record<stri
 export function pendingFromThread(threadMessages: readonly { text?: string; isBot?: boolean }[]): Record<string, any> | null;
 export function handleReasonReply(input: Record<string, any>): Promise<Record<string, any>>;
 export const DECISION_KIND: string;
+
+export const GATE_SUMMARY_BLOCK: string;
+export function stageDocumentPath(stage: string): string | null;
+export function gateCardLinks(input: { projectId: string; stage: string; repo: string; pr: number; headSha: string }): { label: string; url: string }[];
+export function withCardSummary<T extends { blocks?: readonly Record<string, any>[] }>(card: T, summary: string): T;
+export const GATE_LINKS_BLOCK: string;
+export function withCardLink<T extends { blocks?: readonly Record<string, any>[] }>(card: T, link: { label: string; url: string | null | undefined }): T;
+export function withCardNote<T extends { blocks?: readonly Record<string, any>[] }>(card: T, note: string | null | undefined): T;
