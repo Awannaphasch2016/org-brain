@@ -56,4 +56,11 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Delivered: `allowedAccountSource(env)` (`edge-config` for `VERCEL_ENV` `preview`/`production`, `env` otherwise), `envAllowedAccount(env)` (`ALLOWED_GOOGLE_EMAIL` or `demo-owner@uat.invalid`), and `readAllowedAccount()`, which calls Edge Config `get('allowedGoogleEmail')` at every call with no cache; a missing or empty item returns `null`; on Vercel a missing `EDGE_CONFIG` or a failed read throws an error with a `code` (no message is passed on) and the environment fallback is never used. Any other non-empty `VERCEL_ENV` value (for example `development`) also fails closed.
 - Test result: `node --test` passed (7 tests in this issue's file).
 
+### ISS-007 Access and session rules
+
+- Requirements: FR-015, FR-016, FR-019, FR-020 (C-004)
+- Paths: `src/lib/access.mjs`, `tests/iss-007-access.test.js`
+- Delivered: `isAllowed` (verified e-mail, case-insensitive match, refuses all when no allowed account), `newSessionToken` (32 random bytes, base64url, with its SHA-256 hex hash), `hashToken`, `sessionState` (`none`, `expired` at `created_at` + 30 days and later, `account_changed`, `valid`), `SESSION_DAYS = 30`, cookie name `ttl_session`.
+- Test result: `node --test` passed (5 tests in this issue's file).
+
 <!-- issues-end -->
