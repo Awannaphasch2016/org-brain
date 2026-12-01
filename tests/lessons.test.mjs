@@ -24,3 +24,14 @@ test("no agent may write company knowledge; the owner promotes a lesson by mergi
     assert.equal(assessWrite(path).allowed, false, path);
   }
 });
+
+test("platform engineering rules live in knowledge/engineering/ and reach no phase agent (CD-018)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { entries } = await loadEntries({ repoRoot });
+  const engineering = entries.filter((entry) => entry.path.startsWith("engineering/"));
+  assert.ok(engineering.length >= 10);
+  for (const entry of engineering) assert.equal(entry.audience, "platform", entry.id);
+  assert.equal(packagedIndex(entries).entries.some((entry) => entry.id.startsWith("ENG-")), false);
+  assert.match(await readFile(new URL("../CLAUDE.md", import.meta.url), "utf8"), /knowledge\/engineering\//);
+  assert.match(await readFile(new URL("../AGENTS.md", import.meta.url), "utf8"), /knowledge\/engineering\//);
+});

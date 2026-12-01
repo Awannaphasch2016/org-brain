@@ -41,9 +41,13 @@ Gate buttons are Approve, Reject, and Request revision. Plain code renders only 
 
 A project's documents (`project.yaml`, `intake/`, `docs/`) are ISO Workflows output; its `src/`, `tests/`, `ci.json`, and `package.json` belong to the project. The gate waits for `check`, and for `project` as well on a build or test pull request. The platform's Vercel preview is not built for a change to `projects/` only, and it never decides a project's gate.
 
+## Organizational brain
+
+`knowledge/` is the company's organizational brain (`knowledge/README.md`): standards no project can waive, the owner's decisions, the defaults catalogue that seeds every project's open-items register, lessons learned from earlier runs, the design system, and the shared `load-knowledge` skill. Every phase agent gets the entries for its phase in its sandbox. The owner approves a change by merging its pull request; agents never write there.
+
 ## Workflow findings
 
-Each project keeps what its run taught about ISO Workflows itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned, and the next iteration of the workflow is built from it.
+Each project keeps what its run taught about ISO Workflows itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned and proposes lessons for `knowledge/lessons/`, and the next iteration of the workflow is built from it.
 
 ## Environment
 
@@ -86,7 +90,7 @@ The reusable corpus is approved. `knowledge/manifest.json` records `approvedBy` 
 
 ## Sample project
 
-The retired Task Tracker Lite tree is not on this branch. Its `project.yaml` and `docs/tor.md` are a byte-identical fixture at `fixtures/test/task-tracker-lite/` for the old-format tests. The rest of that project remains in git history. The fixture TOR is baseline TOR-001. `tor.gitCommit` in that yaml is `33df89bb531e635f8fea2f751d9559c15c3a4065`.
+The first Task Tracker Lite project is in `projects/task-tracker-lite/`. Its original `project.yaml` and `docs/tor.md` are also a byte-identical fixture at `fixtures/test/task-tracker-lite/` for the old-format tests. The rest of that project remains in git history. The fixture TOR is baseline TOR-001. `tor.gitCommit` in that yaml is `33df89bb531e635f8fea2f751d9559c15c3a4065`.
 
 ## Still outside this change
 
