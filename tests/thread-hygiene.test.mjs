@@ -27,7 +27,7 @@ test("notices show text without run markers, and keep the markers in the text", 
   const unfinished = unfinishedNotice({ agent: "implementation", sessionId: "wrun_9", nextIndex: 9072, lastActivity: Date.UTC(2026, 10, 30, 16, 5) });
   assert.match(unfinished.text, /\(resume implementation wrun_9 9072\)$/);
   assert.doesNotMatch(shown(unfinished), PLUMBING);
-  assert.match(shown(unfinished), /Last activity: 16:05 UTC\.$/);
+  assert.match(shown(unfinished), /^Build is still working\. Last activity: 16:05 UTC\./);
   assert.doesNotMatch(shown(FINISHED_NOTICE), PLUMBING);
   assert.equal(visibleText("a (ref x) b (resume tester s 1)"), "a b");
 });
@@ -88,5 +88,5 @@ test("the watch rewrites a notice with its blocks, so the old text does not stay
   calls.length = 0;
   const ended = await watchThread({ slack, channelId: "C", teamId: "T", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], question: null, ended: true, nextIndex: 20 }) });
   assert.equal(ended.status, "finished");
-  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "The agent finished this step.");
+  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "Build: done. Ready for you below.");
 });
