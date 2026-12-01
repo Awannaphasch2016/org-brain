@@ -224,5 +224,5 @@ test("Neon is the proposed default for storage, still a proposal for the person 
   const storage = parseOpenItems(seedOpenItems("demo")).find((item) => /stores its data/.test(item.summary));
   assert.equal(storage.neededBy, "architecture");
   assert.equal(storage.status, "open");
-  assert.match(storage.proposed, /^Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production$/);
+  assert.match(storage.proposed, /^Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews$/);
 });
