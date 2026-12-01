@@ -124,7 +124,7 @@ test("revise opens a new stamped pull request and supersedes the old one", async
   assert.equal(opened.branch, `tor/demo/${STAMP}`);
   assert.equal(harness.state.closes, 1);
   assert.equal(opened.merged, false);
-  assert.match(opened.card.text, /edit the draft|Gate tor/);
+  assert.match(opened.card.text, /edit the draft|^TOR: ready for your decision/);
   assert.match(JSON.stringify(opened.card.blocks), /edit the draft/);
   const paths = harness.state.trees[0].tree.map((entry) => entry.path).sort();
   assert.deepEqual(paths, [

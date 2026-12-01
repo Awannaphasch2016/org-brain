@@ -2,7 +2,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
+import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
@@ -69,6 +69,7 @@ export default slackChannel({
           },
           post,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
           status,
         }),
       }).then(() => undefined);
@@ -169,6 +170,7 @@ export default slackChannel({
           threadTs,
           post: postInThread,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
         });
       });
     }
@@ -211,6 +213,7 @@ export default slackChannel({
                 threadTs,
                 post: postInThread,
           readRegister: registerReader(createGateGithubClient),
+          recordNotes: notesRecorder(createGateGithubClient),
               });
             });
           }
