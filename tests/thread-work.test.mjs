@@ -130,7 +130,7 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
     { text: "Continue" },
     { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
   ];
-  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false });
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null });
   assert.equal(pendingResume(thread, "other"), null);
   assert.equal(pendingResume([...thread, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
 
@@ -256,7 +256,7 @@ test("a replayed gate decision is not announced a second time", async () => {
   // Live 2026-11-30: "Gate recorded approved for pull request #191" was posted twice.
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  const posts = source.match(/await post\(ctx, \{ text: `Gate recorded \$\{result\.status\}/g) ?? [];
+  const posts = source.match(/await post\(ctx, decisionNotice\(result\.status/g) ?? [];
   assert.equal(posts.length, 2);
-  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, \{ text: `Gate recorded/g) ?? []).length, 2);
+  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, decisionNotice\(/g) ?? []).length, 2);
 });
