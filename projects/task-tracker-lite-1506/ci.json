@@ -1,0 +1,11 @@
+{
+  "runtime": "node",
+  "version": "24",
+  "install": "npm ci",
+  "test": "node --test",
+  "build": "npm run build",
+  "start": "npm run start",
+  "services": [
+    "postgres"
+  ]
+}
