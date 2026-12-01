@@ -7,7 +7,7 @@ This plan describes how the team and the client will work together on Task Track
 - **Team:** Delivery team (internal)
 - **Client:** Project requester (internal team)
 - **Based on:** the agreed Terms of Reference (TOR), "Terms of Reference: Task Tracker Lite" (TOR-001), agreed 2026-12-01
-- **Status:** draft
+- **Status:** agreed
 - **Agreed on / by:** — (filled when the team agrees the plan; the client does not sign)
 
 ### Roles
@@ -22,6 +22,7 @@ This plan describes how the team and the client will work together on Task Track
 
 | Version | Date | Agreed by (team) | What changed |
 | --- | --- | --- | --- |
+|  | 2026-12-01 | team | Agreed |
 | 1 | 2026-12-01 | — | First plan |
 
 ## 2. Scope
