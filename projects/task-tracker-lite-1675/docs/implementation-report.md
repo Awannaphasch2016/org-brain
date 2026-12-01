@@ -158,3 +158,18 @@ So the `build` script is `node src/scripts/migrate.js && next build` instead of 
   - A Member opening `/accounts`, `/accounts/new` or `/accounts/[id]` sees "You are not allowed to do this" and no account data.
   - An unknown account id answers 404 with a link to the account list.
 - Test result: `node --test` passes, 152 of 152 (6 new). `tests/checks/browser/accounts.check.js` was written but not run here. It runs with client JavaScript turned off and covers AC-001, AC-010, AC-011, AC-012, AC-015 and AC-018, plus the last-Administrator refusal, AC-021 (`STALE`) in the browser, validation and the duplicate-email message, and the 404.
+
+### ISS-012 Browser proof workflow: walkthroughs, accessibility, widths and browsers
+
+- Requirements: NFR-004, NFR-005, NFR-006
+- Paths: `tests/checks/workflow/checks.yml` (ready copy of `.github/workflows/checks.yml`), `tests/checks/browser/1-scenarios.check.js`, `tests/checks/browser/quality.check.js`, `tests/checks/restart/persistence.check.js`, `tests/checks/browser/lib/browser.js` (SC-001 data), `tests/unit/proof-workflow.test.js`
+- Delivered:
+  - The workflow runs on `pull_request` and `workflow_dispatch`, on `ubuntu-latest` with a `postgres:16` service and Node 24. Its steps, in order: `npm ci`, Playwright browsers, unit tests, `npm run build` with `DEMO_SIGN_IN=1`, `npm run check:pg`, `npm run start` (waits for `/signin`), `npm run check:browser`, then a restart of the product and the after-restart check (FR-025, SC-001 step 6). It uses no repository secrets and does not touch Neon or Vercel.
+  - `1-scenarios.check.js` walks SC-001 and SC-002 in Chromium, Firefox and WebKit. It runs first, on the freshly seeded database, so "No tasks yet" (AC-029) is checked in the first browser.
+  - `quality.check.js` runs axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) and the sideways-scroll check at 1280 px and 390 px on: sign-in, task list (full and empty-filtered), task details, the create form (empty and with errors), edit form, delete confirmation, account list, the create-account form (empty and with errors), and account details, in all three browsers. It also completes SC-001 by keyboard only in Chromium.
+  - Browser order is alphabetical by file name: scenarios, accounts, auth, quality, tasks.
+- Not delivered:
+  - `.github/workflows/checks.yml` is not in place (OI-018). The copy must be moved there.
+  - The workflow cannot pass until `package-lock.json` exists (OI-016). So the acceptance clause "and passes" is not met yet.
+  - Edge is not run separately: it is Chromium-based and covered by the project check's walkthrough (P-006). AC-055 is the person's review in UAT.
+- Test result: `node --test` passes, 156 of 156 (4 new: the workflow content and check coverage). None of the browser, Postgres or restart checks were run in this sandbox (no packages, network, browsers or Postgres).

@@ -125,3 +125,7 @@ export async function listRows(page, query = '') {
 export function emailFor(name) {
   return `${name.trim().replace(/\s+/g, '.').toLowerCase()}@demo.test`;
 }
+
+// SRS 13, SC-001 data.
+export const SC_TITLE = 'Prepare team agenda';
+export const SC_DESCRIPTION = 'Topics for the weekly meeting';
