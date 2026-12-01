@@ -143,4 +143,12 @@ Browser tests (Chromium, Firefox, WebKit) and the walk-through of SC-001 to SC-0
 - Not verifiable in the sandbox: the browser walk-throughs of AC-010, AC-011 (with JavaScript off, P-008), AC-014, AC-015, AC-035, AC-036 and AC-034 (edit part) run in the project check.
 - Test result: `node --test` passed (123 tests in total, 8 in this issue's file).
 
+### ISS-016 Delete confirmation and delete
+
+- Requirements: FR-011, FR-012, FR-022, FR-023 (C-009)
+- Paths: `src/app/tasks/[id]/delete/page.js`, `src/app/tasks/[id]/delete/view.js`, `src/app/actions.js` (`deleteTaskAction`), `src/lib/actions-core.mjs` (`deleteCore`), `src/app/home-view.js` ("Delete" link per row), `tests/iss-016-delete.test.js`
+- Delivered: `/tasks/[id]/delete` runs the guard and shows the task title, "Delete this task? This cannot be undone.", a "Confirm" submit button (posts the id to `deleteTaskAction`) and a "Cancel" link to `/` that stores nothing; a missing task redirects to `/?notice=gone`. `deleteTaskAction`: `ok` → `/` (the row is deleted permanently); `not_found` → `/?notice=gone` with nothing else changed; store `error` or guard `error` → `/?notice=error` with nothing deleted; no session → `/signin`.
+- Not verifiable in the sandbox: the browser walk-throughs of AC-012, AC-013, AC-033 and AC-034 (delete part) run in the project check.
+- Test result: `node --test` passed (5 tests in this issue's file).
+
 <!-- issues-end -->

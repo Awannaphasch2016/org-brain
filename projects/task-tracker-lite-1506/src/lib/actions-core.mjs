@@ -5,7 +5,7 @@
 import { hashToken } from './access.mjs';
 import { logEvent, errorFields } from './log.mjs';
 import { MESSAGES } from './messages.mjs';
-import { createTask, editTask, setStatus } from './task-service.mjs';
+import { createTask, editTask, setStatus, deleteTask } from './task-service.mjs';
 
 function text(v) {
   return typeof v === 'string' ? v : v === undefined || v === null ? '' : String(v);
@@ -63,6 +63,18 @@ export async function statusCore(input, { guard, store, log = logEvent }) {
   const r = await setStatus(store, text(input?.id), text(input?.status), { log });
   if (r.kind === 'ok') return { redirect: '/' };
   if (r.kind === 'invalid_status') return { redirect: '/?notice=status_not_allowed' };
+  if (r.kind === 'not_found') return { redirect: '/?notice=gone' };
+  return { redirect: '/?notice=error' };
+}
+
+// deleteTask action (from the confirmation page): ok -> /; not_found -> /?notice=gone and
+// nothing else changes; error or guard error -> /?notice=error.
+export async function deleteCore(input, { guard, store, log = logEvent }) {
+  const decision = await guard();
+  if (decision === 'signin') return { redirect: '/signin' };
+  if (decision !== 'owner') return { redirect: '/?notice=error' };
+  const r = await deleteTask(store, text(input?.id), { log });
+  if (r.kind === 'ok') return { redirect: '/' };
   if (r.kind === 'not_found') return { redirect: '/?notice=gone' };
   return { redirect: '/?notice=error' };
 }
