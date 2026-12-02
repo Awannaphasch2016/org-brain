@@ -14,4 +14,5 @@ export const DEFAULTS_CATALOGUE = Object.freeze([
   Object.freeze({"key":"uat-walkthrough-link","neededBy":"uat","summary":"The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)","proposed":null,"decision":"CD-005"}),
   Object.freeze({"key":"production-link","neededBy":"closure","summary":"The link to the production deployment; or why this project has none (D-2)","proposed":null,"decision":"CD-005"}),
   Object.freeze({"key":"framework","neededBy":"architecture","summary":"Application framework the product is built with","proposed":"Next.js (App Router)","decision":"CD-015"}),
+  Object.freeze({"key":"design-system","neededBy":"architecture","summary":"The design system the user interface is built with, or none when the product has no interface","proposed":"The company design system (DS-company)","decision":"CD-016"}),
 ]);
