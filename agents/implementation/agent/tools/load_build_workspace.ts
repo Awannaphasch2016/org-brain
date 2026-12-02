@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ciConfigFromArchitecture, renderCiConfig } from "../../../../lib/run-config.mjs";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { buildBranchPrefix, ensureBuildIssues, parsePlan } from "../../../../lib/build.mjs";
+import { renderVercelJson, VERCEL_JSON, vercelJsonFromArchitecture } from "../../../../lib/vercel-previews.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
@@ -30,6 +31,11 @@ export default defineTool({
     const ciConfig = ciConfigFromArchitecture(loaded.files?.[`${docs}/architecture.md`] ?? "");
     const ciPath = `projects/${projectId}/ci.json`;
     if (ciConfig && !loaded.files?.[ciPath]) await sandbox.writeTextFile({ path: ciPath, content: renderCiConfig(ciConfig) });
+    // The project's own Vercel settings, from the same architecture: Vercel
+    // deploys the project only when its folder changes (owner, 2026-12-02).
+    const vercelJson = vercelJsonFromArchitecture(loaded.files?.[`${docs}/architecture.md`] ?? "");
+    const vercelPath = `projects/${projectId}/${VERCEL_JSON}`;
+    if (vercelJson && !loaded.files?.[vercelPath]) await sandbox.writeTextFile({ path: vercelPath, content: renderVercelJson(vercelJson) });
     const plan = parsePlan(
       loaded.files?.[`${docs}/feature-issues.md`] ?? loaded.documentText ?? "",
       loaded.files?.[`${docs}/architecture.md`] ?? "",
@@ -57,6 +63,7 @@ export default defineTool({
       branch: `${buildBranchPrefix(projectId)}${stamp}`,
       testCommand: projectTestCommand(projectId),
       ciConfig,
+      vercelJson,
       testProjectId: projectId,
     };
   },

@@ -15,3 +15,7 @@ export function findDeployment(vercel: VercelApi, input: { projectId: string; sh
 export function deployProduction(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; sha: string }): Promise<{ url: string | null; productionUrl: string; id: string | null }>;
 export function previewFinder(input: { vercel: VercelApi; log?: (line: string) => void }): (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
 export function vercelOnApproval(input: { vercel: VercelApi; createClient: () => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; database?: ((projectId: string) => DatabaseSetup) | null; env?: Record<string, string | undefined> }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;
+export const VERCEL_JSON: "vercel.json";
+export function vercelJsonFromArchitecture(architecture: string): { framework?: string; ignoreCommand: string } | null;
+export function renderVercelJson(config: { framework?: string; ignoreCommand: string }): string;
+export function vercelJsonMismatch(vercelJsonText: string | null | undefined, architecture: string): string[];
