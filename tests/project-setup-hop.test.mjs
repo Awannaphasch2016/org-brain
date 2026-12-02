@@ -146,6 +146,7 @@ test("a thread bound to a setup session continues it before the project is on th
   const binding = renderThreadProjectBinding({ projectId: "task-tracker-lite", threadTs: "9.9", agent: "tor", sessionId: "sess-setup" });
   const continued = [];
   const outcome = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState: null,
     text: "The sponsor is the operations lead.",
     threadMessages: [{ text: binding }],
@@ -241,21 +242,41 @@ test("a free-text answer gets the agent's next turn, not the first question agai
   ]);
 });
 
-test("without a tail position the reply is read from the start, as before", async () => {
+test("without a tail position nothing is sent and no older answer is read", async () => {
+  // Live 2026-12-02: a failed tail lookup read the session from its start and
+  // posted the agent's previous answer as the reply to a revision.
   const seen = [];
+  const sent = [];
+  let lookups = 0;
   const binding = renderThreadProjectBinding({ projectId: "p", threadTs: "1.1", agent: "tor", sessionId: "sess-tor" });
+  await assert.rejects(handleSpecificationInbound({
+    projectState: null,
+    text: "answer",
+    threadMessages: [{ text: binding }],
+    continueAgent: async (input) => (sent.push(input), { agent: "tor", sessionId: "sess-tor", tool: "load_tor_workspace" }),
+    readReply: async (invoked) => {
+      seen.push(invoked);
+      return { reply: "an older answer", question: null, cards: [] };
+    },
+    readTail: async () => { lookups += 1; throw new Error("tail unavailable"); },
+    tailSleep: async () => undefined,
+  }), /could not find where tor's output ends; the message was not sent/);
+  assert.equal(lookups, 3, "the lookup is tried again before giving up");
+  assert.deepEqual(sent, []);
+  assert.deepEqual(seen, []);
+  // A lookup that recovers on a retry sends the message and reads only after the tail.
+  let attempt = 0;
   await handleSpecificationInbound({
     projectState: null,
     text: "answer",
     threadMessages: [{ text: binding }],
-    continueAgent: async () => ({ agent: "tor", sessionId: "sess-tor", tool: "load_tor_workspace" }),
-    readReply: async (invoked) => {
-      seen.push(invoked);
-      return { reply: "ok", question: null, cards: [] };
-    },
-    readTail: async () => { throw new Error("tail unavailable"); },
+    continueAgent: async (input) => (sent.push(input), { agent: "tor", sessionId: "sess-tor", tool: "load_tor_workspace" }),
+    readReply: async (invoked) => (seen.push(invoked), { reply: "ok", question: null, cards: [] }),
+    readTail: async () => { attempt += 1; if (attempt < 2) throw new Error("flaky"); return 41; },
+    tailSleep: async () => undefined,
   });
-  assert.equal(seen[0].startIndex, undefined);
+  assert.equal(sent.length, 1);
+  assert.equal(seen[0].startIndex, 42);
 });
 
 test("after a phase is approved, a message in its thread starts the next phase", async () => {
@@ -271,6 +292,7 @@ test("after a phase is approved, a message in its thread starts the next phase",
   });
   const started = [];
   const outcome = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState: {
       id: "task-tracker-lite-3",
       status: "active",

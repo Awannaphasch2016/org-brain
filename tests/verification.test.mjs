@@ -79,3 +79,13 @@ test("the runner starts the product, walks the scenario, records videos, and rep
     assert.ok(existsSync(join(outDir, "verify-app", result.video)), result.video);
   }
 });
+
+test("the project check gives a Postgres project both database names, pointing at the same database", async () => {
+  // Live 2026-12-02: a build that migrates on DATABASE_URL_UNPOOLED (as the
+  // architecture guideline says) failed the check, which set only DATABASE_URL.
+  const { postgresEnv, VERIFY_DATABASE_URL } = await import("../scripts/project-verify.mjs");
+  const env = postgresEnv("/tmp/w");
+  assert.equal(env.DATABASE_URL, VERIFY_DATABASE_URL);
+  assert.equal(env.DATABASE_URL_UNPOOLED, VERIFY_DATABASE_URL);
+  assert.equal(env.PGSSLROOTCERT, "/tmp/w/postgres-ca.crt");
+});

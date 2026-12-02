@@ -2,7 +2,8 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn, revisionInstruction } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
-import { gateDecisionRecord, logDecision } from "./decision-log.mjs";
+import { finalNotice, runPhaseWork, workRef, type StatusHandle } from "./thread-work.mjs";
+import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
@@ -63,10 +64,40 @@ async function deliverRevision(
     return;
   }
   trace({ ...where, step: "revision-handoff", result: "to-session", agent: bound.agent ?? null, session: bound.sessionId });
-  try {
+  // A revision is followed like any other agent run: a working notice with a
+  // ref first, edited into a resume marker while the agent works, so the
+  // phase watch reads on until the agent finishes (live 2026-12-02: a
+  // revision's real work was never posted until someone typed "continue").
+  const postReturning = async (payload: GatePost & { threadTs?: string | null }) => {
+    const body: Record<string, unknown> = { channel: ctx.slack.channelId, text: payload.text };
+    const threadTs = payload.threadTs ?? ctx.slack.threadTs;
+    if (threadTs) body.thread_ts = threadTs;
+    if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
+    return ctx.slack.request("chat.postMessage", body);
+  };
+  const ref = workRef("r", String(decision.idempotencyKey ?? decision.headSha ?? Date.now()));
+  await runPhaseWork({
+    slack: ctx.slack,
+    channelId: ctx.slack.channelId,
+    threadTs: ctx.slack.threadTs,
+    ref,
+    post: postReturning,
+    work: async (status: StatusHandle | null) => {
+      try {
+        await revisionTurn(status);
+      } catch (error) {
+        trace({ ...where, step: "revision-turn", result: "error" });
+        console.error(`[slack-gate] revision hop ${scrub(error)}`);
+        await post(ctx, { text: "Gate recorded the revision, but could not reach the agent. Reply in this thread to ask it to revise." });
+        if (status) await status.update(finalNotice({ state: "failed", ref })).catch(() => undefined);
+      }
+    },
+  });
+
+  async function revisionTurn(status: StatusHandle | null) {
     const outcome = await handleSpecificationInbound({
       projectState: null,
-      text: instruction,
+      text: instruction ?? "",
       threadMessages,
       actor: actor.userId ? { ...actor, userId: actor.userId } : null,
       continueAgent: continuePhaseSession,
@@ -90,24 +121,30 @@ async function deliverRevision(
       recordNotes: notesRecorder(createClient),
       attachDocument,
       findPreview,
+      status,
     });
     trace({ ...where, step: "revision-turn", agent: outcome.invoked?.agent ?? null, session: outcome.invoked?.sessionId ?? null, reply: Boolean(outcome.reply), cards: outcome.cards?.length ?? 0, ended: outcome.ended ?? null, failed: Boolean(outcome.failed) });
-  } catch (error) {
-    trace({ ...where, step: "revision-turn", result: "error" });
-    console.error(`[slack-gate] revision hop ${scrub(error)}`);
-    await post(ctx, { text: "Gate recorded the revision, but could not reach the agent. Ask it in this thread to revise and open a new pull request." });
   }
 }
 
 // CD-031: a recorded gate decision also goes to the project's decision log,
 // pointing at the signed decision comment on the pull request.
-async function logGateDecision(options: SlackGateOptions, decision: Record<string, unknown> | undefined) {
+async function logGateDecision(options: SlackGateOptions, decision: Record<string, unknown> | undefined, ctx: SlackInteractionContext | SlackInboundMessageContext) {
   if (!options.logDecisions || !decision) return;
   try {
     const client = await options.createClient();
     const record = gateDecisionRecord(decision, { repo: `${(client as { owner?: string }).owner}/${(client as { repo?: string }).repo}` });
     if (!record) return;
-    const logged = await logDecision(client, record);
+    let messages: readonly { text?: string }[] = [];
+    try {
+      await ctx.thread.refresh();
+      messages = ctx.thread.recentMessages ?? [];
+    } catch {
+      messages = [];
+    }
+    const knownIssue = record.projectId ? decisionLogFromMessages(messages, record.projectId) : null;
+    const logged = await logDecision(client, record, { knownIssue });
+    if (logged?.created && record.projectId) await post(ctx, decisionLogRecord(record.projectId, logged.issue));
     trace({ project: record.projectId, step: "decision-log", result: "logged", source: "gate", issue: logged?.issue ?? null });
   } catch {
     trace({ step: "decision-log", result: "failed", source: "gate" });
@@ -158,7 +195,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
-          await logGateDecision(options, result.decision as Record<string, unknown> | undefined);
+          await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
@@ -300,7 +337,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
-          await logGateDecision(options, result.decision as Record<string, unknown> | undefined);
+          await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "revise" && result.decision) {
           await deliverRevision(ctx, result.decision, {
