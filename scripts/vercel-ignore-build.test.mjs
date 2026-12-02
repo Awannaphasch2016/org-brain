@@ -19,7 +19,10 @@ function repoWith(changed) {
   git(cwd, "config", "user.name", "test");
   mkdirSync(join(cwd, "projects/demo/src"), { recursive: true });
   mkdirSync(join(cwd, "lib"), { recursive: true });
+  mkdirSync(join(cwd, "docs"), { recursive: true });
+  mkdirSync(join(cwd, ".claude/skills/demo"), { recursive: true });
   writeFileSync(join(cwd, "lib/app.mjs"), "export const a = 1;\n");
+  for (const path of ["docs/plan.md", ".claude/skills/demo/SKILL.md", "CLAUDE.md", "AGENTS.md", "README.md"]) writeFileSync(join(cwd, path), "# doc\n");
   writeFileSync(join(cwd, "projects/demo/src/index.mjs"), "export const b = 1;\n");
   git(cwd, "add", ".");
   git(cwd, "commit", "-q", "-m", "base");
@@ -51,4 +54,14 @@ test("a preview that changed only projects/ is skipped too, and a commit with no
   assert.equal(run(projectsOnly, {}), 0);
   assert.equal(run(repoWith(["lib/app.mjs"]), { VERCEL_ENV: "preview" }), 1);
   assert.equal(run(repoWith([]), { VERCEL_ENV: "production" }), 1, "the first commit has no parent");
+});
+
+test("a change only to docs/ or Claude Code instructions does not rebuild or redeploy the platform", () => {
+  for (const env of [{ VERCEL_ENV: "production" }, { VERCEL_ENV: "preview" }]) {
+    assert.equal(run(repoWith(["docs/plan.md", ".claude/skills/demo/SKILL.md", "CLAUDE.md", "AGENTS.md"]), env), 0);
+    assert.equal(run(repoWith(["CLAUDE.md", "projects/demo/src/index.mjs"]), env), 0);
+    // Anything the platform reads or ships still builds, the README included.
+    assert.equal(run(repoWith(["CLAUDE.md", "lib/app.mjs"]), env), 1);
+    assert.equal(run(repoWith(["README.md"]), env), 1);
+  }
 });

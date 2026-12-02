@@ -11,6 +11,8 @@ import {
   IGNORE_COMMAND,
   deployProduction,
   ensureVercelProject,
+  PLATFORM_BUILD_COMMAND,
+  projectSettingsRepair,
   findDeployment,
   hostsUatOnVercel,
   previewFinder,
@@ -40,8 +42,14 @@ function fakeVercel({ projects = {}, deployments = [] } = {}) {
       return found;
     }
     if (method === "POST" && path === "/v11/projects") {
-      projects[body.name] = { id: `prj_${body.name}`, name: body.name };
+      projects[body.name] = { id: `prj_${body.name}`, ...body };
       return projects[body.name];
+    }
+    const patch = path.match(/^\/v9\/projects\/([^/?]+)$/);
+    if (method === "PATCH" && patch) {
+      const found = Object.values(projects).find((item) => item.id === decodeURIComponent(patch[1]));
+      Object.assign(found, body);
+      return found;
     }
     if (method === "GET" && path.startsWith("/v6/deployments")) return { deployments };
     if (method === "POST" && path === "/v13/deployments") return { id: "dpl_1", url: "iso-demo-abc123.vercel.app" };
@@ -84,6 +92,8 @@ test("the Vercel project is created once, linked to the project's folder, with t
   assert.deepEqual(failed.database, { status: "failed", summary: "Neon POST /projects failed: 422" }, "an existing project retries the database step, and a failure is reported");
   const again = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
   assert.equal(again.created, false);
+  assert.deepEqual(again.repaired, [], "a project with the right settings is left alone");
+  assert.equal(calls.filter((call) => call.method === "PATCH").length, 0);
   assert.equal(calls.filter((call) => call.path === "/v11/projects").length, 1);
 });
 
@@ -155,4 +165,24 @@ test("after Approve: the plan sets up the Vercel project when UAT is on Vercel; 
   const noProject = vercelOnApproval({ vercel: fakeVercel().vercel, createClient: async () => ({}), readText: async () => architecture, env: ENV });
   assert.equal(await noProject({ decision: { stage: "release", projectId: "demo" }, mergeCommit: MERGE }), null, "no Vercel project: no production deploy");
   assert.equal(hostsUatOnVercel("no table"), false);
+});
+
+test("an existing project carrying the platform's settings is put back to its own (2026-12-02)", async () => {
+  const drifted = { id: "prj_1675", name: "iso-demo", rootDirectory: "projects/demo", commandForIgnoringBuildStep: "bash scripts/vercel-ignore-build.sh", buildCommand: PLATFORM_BUILD_COMMAND };
+  const { calls, vercel, projects } = fakeVercel({ projects: { "iso-demo": drifted } });
+  const result = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
+  assert.equal(result.created, false);
+  assert.deepEqual(result.repaired, ["commandForIgnoringBuildStep", "buildCommand"]);
+  const patch = calls.find((call) => call.method === "PATCH");
+  assert.equal(patch.path, "/v9/projects/prj_1675");
+  assert.deepEqual(patch.body, { commandForIgnoringBuildStep: IGNORE_COMMAND, buildCommand: null });
+  assert.equal(projects["iso-demo"].commandForIgnoringBuildStep, IGNORE_COMMAND);
+  // A build command a person chose for the project is not the platform's, so it stays.
+  assert.deepEqual(projectSettingsRepair({ commandForIgnoringBuildStep: IGNORE_COMMAND, buildCommand: "npm run build" }), {});
+});
+
+test("the platform build command the repair looks for is the one in vercel.json", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const config = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+  assert.equal(config.buildCommand, PLATFORM_BUILD_COMMAND);
 });

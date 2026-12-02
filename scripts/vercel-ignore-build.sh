@@ -11,8 +11,12 @@
 if ! git rev-parse --verify --quiet HEAD^ >/dev/null; then
   exit 1
 fi
-if git diff --quiet HEAD^ HEAD -- . ':(exclude)projects/'; then
-  echo "Only projects/ changed; skipping the ISO Workflows build."
+# Files the running platform never reads also need no build: Claude Code's
+# instructions and skills (CLAUDE.md, AGENTS.md, .claude/) and the docs/ folder.
+# A merge that changes only these does not redeploy production, so it cannot
+# strand a running phase (L-101).
+if git diff --quiet HEAD^ HEAD -- . ':(exclude)projects/' ':(exclude).claude/' ':(exclude)docs/' ':(exclude)CLAUDE.md' ':(exclude)AGENTS.md'; then
+  echo "Only projects/, docs/, or Claude Code instructions changed; skipping the ISO Workflows build."
   exit 0
 fi
 exit 1
