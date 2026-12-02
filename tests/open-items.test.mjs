@@ -69,7 +69,7 @@ test("only a person resolves an item, with the decision, their Slack id, and the
 test("the gate card shows the items due by its gate", async () => {
   const seeded = seedOpenItems("demo");
   assert.match(openItemsSection(seeded, "project-plan"), /Open items due by this gate: 3\.\* Approve is refused until they are resolved/);
-  assert.match(openItemsSection(seeded, "tor"), /^\*Open items:\* none due at this gate \(14 for later gates\)\.$/m);
+  assert.match(openItemsSection(seeded, "tor"), /^\*Open items:\* none due at this gate \(15 for later gates\)\.$/m);
   assert.equal(openItemsSection(null, "tor"), null);
   const card = renderGateCard({ projectId: "demo", stage: "architecture", repo: "o/r", pr: 12, headSha: HEAD });
   const reads = [];

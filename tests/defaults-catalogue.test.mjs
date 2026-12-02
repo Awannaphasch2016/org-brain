@@ -18,7 +18,7 @@ test("setup seeds the same questions, with the same item ids, as before the move
     "post-closure-owner", "production-deployer", "uat-participants", "users-and-roles", "runtime", "storage", "sign-in",
     "uat-hosting", "uat-sign-in", "release-hosting", "account-provisioning", "uat-walkthrough-link", "production-link",
   ];
-  assert.deepEqual(DEFAULTS_CATALOGUE.map((row) => row.key), [...before, "framework"]);
+  assert.deepEqual(DEFAULTS_CATALOGUE.map((row) => row.key), [...before, "framework", "design-system"]);
   const items = parseOpenItems(seedOpenItems("demo"));
   assert.equal(items.length, DEFAULTS_CATALOGUE.length);
   const framework = items.find((item) => /framework/.test(item.summary));

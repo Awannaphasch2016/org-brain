@@ -98,6 +98,13 @@
       "summary": "Application framework the product is built with",
       "proposed": "Next.js (App Router)",
       "decision": "CD-015"
+    },
+    {
+      "key": "design-system",
+      "neededBy": "architecture",
+      "summary": "The design system the user interface is built with, or none when the product has no interface",
+      "proposed": "The company design system (DS-company)",
+      "decision": "CD-016"
     }
   ]
 }

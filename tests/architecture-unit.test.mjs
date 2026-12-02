@@ -242,9 +242,9 @@ test("the project's register is in the material, and an item due at the gate goe
   assert.equal(readBack.ok, true);
   assert.match(readBack.material, /===== Open-items register =====\n# Open items: demo/);
   // Eleven setup items are due by the architecture gate, plus the framework
-  // (OI-014, CD-015), which the catalogue appends at the end.
-  assert.equal(readBack.blocking.length, 12);
-  assert.match(readBack.blocking.at(-1), /^Open item OI-014 is due at the architecture gate and not resolved/);
+  // (OI-014, CD-015) and the design system (OI-015, CD-016), appended at the end.
+  assert.equal(readBack.blocking.length, 13);
+  assert.match(readBack.blocking.at(-1), /^Open item OI-015 is due at the architecture gate and not resolved/);
   // A draft whose register drops the project's items is refused (step 1).
   await assert.rejects(() => commitArchitectureDraft(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, architecture: architecture(), openItems: "# Open items: demo\n\n- OI-001 | needed-by: architecture | open | Runtime\n" }), /does not keep the project's existing items/);
 });

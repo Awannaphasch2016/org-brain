@@ -1,0 +1,408 @@
+{
+  "note": "Exported read-only from the Figma file on 2026-12-01. The Figma file is the source of truth; re-export when it changes.",
+  "figma": {
+    "fileKey": "yIl12IFrLKh7T89RNHJYvl",
+    "designSystemPage": "86:2811",
+    "componentsPage": "Foundations & Components"
+  },
+  "colors": {
+    "mode": "Light",
+    "tokens": [
+      {
+        "name": "background",
+        "value": "#ffffff"
+      },
+      {
+        "name": "surface",
+        "value": "#f9fafb"
+      },
+      {
+        "name": "foreground",
+        "value": "#1b1f2a"
+      },
+      {
+        "name": "primary",
+        "value": "#2f5bd8"
+      },
+      {
+        "name": "primary-foreground",
+        "value": "#fcfcfc"
+      },
+      {
+        "name": "muted",
+        "value": "#f2f4f7"
+      },
+      {
+        "name": "muted-foreground",
+        "value": "#5b6272"
+      },
+      {
+        "name": "accent",
+        "value": "#e9effc"
+      },
+      {
+        "name": "accent-foreground",
+        "value": "#1f3f9e"
+      },
+      {
+        "name": "border",
+        "value": "#e2e5eb"
+      },
+      {
+        "name": "input",
+        "value": "#d5d9e1"
+      },
+      {
+        "name": "destructive",
+        "value": "#c8312b"
+      },
+      {
+        "name": "danger-soft",
+        "value": "#fcebea"
+      },
+      {
+        "name": "success",
+        "value": "#1e7a4c"
+      },
+      {
+        "name": "success-soft",
+        "value": "#e3f6ea"
+      },
+      {
+        "name": "warning",
+        "value": "#8a5a06"
+      },
+      {
+        "name": "warning-soft",
+        "value": "#fdf3dc"
+      },
+      {
+        "name": "info-soft",
+        "value": "#ebf0fb"
+      },
+      {
+        "name": "amber-dot",
+        "value": "#f59e0b"
+      }
+    ]
+  },
+  "textStyles": [
+    {
+      "name": "Heading/Page",
+      "family": "Geist",
+      "style": "SemiBold",
+      "size": 24,
+      "lineHeight": "32px",
+      "letterSpacing": "-1%"
+    },
+    {
+      "name": "Heading/Section",
+      "family": "Geist",
+      "style": "SemiBold",
+      "size": 18,
+      "lineHeight": "26px",
+      "letterSpacing": "-1%"
+    },
+    {
+      "name": "Title",
+      "family": "Geist",
+      "style": "SemiBold",
+      "size": 16,
+      "lineHeight": "22px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Body",
+      "family": "Geist",
+      "style": "Regular",
+      "size": 14,
+      "lineHeight": "20px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Body/Medium",
+      "family": "Geist",
+      "style": "Medium",
+      "size": 14,
+      "lineHeight": "20px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Body/SemiBold",
+      "family": "Geist",
+      "style": "SemiBold",
+      "size": 14,
+      "lineHeight": "20px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Small",
+      "family": "Geist",
+      "style": "Regular",
+      "size": 12,
+      "lineHeight": "16px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Small/Medium",
+      "family": "Geist",
+      "style": "Medium",
+      "size": 12,
+      "lineHeight": "16px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Small/SemiBold",
+      "family": "Geist",
+      "style": "SemiBold",
+      "size": 12,
+      "lineHeight": "16px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Micro",
+      "family": "Geist",
+      "style": "Medium",
+      "size": 11,
+      "lineHeight": "14px",
+      "letterSpacing": "0"
+    },
+    {
+      "name": "Mono",
+      "family": "Geist Mono",
+      "style": "Regular",
+      "size": 12,
+      "lineHeight": "18px",
+      "letterSpacing": "0"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "properties": {
+        "Label": "TEXT",
+        "Show icon": "BOOLEAN",
+        "Icon": "INSTANCE_SWAP",
+        "Variant": [
+          "Primary",
+          "Outline",
+          "Ghost",
+          "Destructive"
+        ],
+        "Size": [
+          "Default",
+          "Small"
+        ]
+      }
+    },
+    {
+      "name": "Status Badge",
+      "properties": {
+        "Status": [
+          "AI working",
+          "Waiting for input",
+          "In review",
+          "Finalizing handoff",
+          "Completed",
+          "Failed",
+          "Cancelled"
+        ]
+      }
+    },
+    {
+      "name": "Pill",
+      "properties": {
+        "Label": "TEXT",
+        "Tone": [
+          "Neutral",
+          "Success",
+          "Warning",
+          "Info",
+          "Danger",
+          "Accent"
+        ]
+      }
+    },
+    {
+      "name": "Avatar",
+      "properties": {
+        "Initials": "TEXT",
+        "Color": [
+          "Blue",
+          "Green",
+          "Amber",
+          "Rose"
+        ]
+      }
+    },
+    {
+      "name": "Stage Step",
+      "properties": {
+        "Label": "TEXT",
+        "Number": "TEXT",
+        "State": [
+          "Completed",
+          "Active",
+          "Locked",
+          "Viewing"
+        ]
+      }
+    },
+    {
+      "name": "Reference Chip",
+      "properties": {
+        "Label": "TEXT",
+        "Icon": "INSTANCE_SWAP"
+      }
+    },
+    {
+      "name": "Option Row",
+      "properties": {
+        "Label": "TEXT",
+        "Description": "TEXT",
+        "Show description": "BOOLEAN",
+        "Kind": [
+          "Radio",
+          "Checkbox"
+        ],
+        "Selected": [
+          "Off",
+          "On"
+        ]
+      }
+    },
+    {
+      "name": "Tree Row",
+      "properties": {
+        "Name": "TEXT",
+        "Version": "TEXT",
+        "Show changed": "BOOLEAN",
+        "Kind": [
+          "Folder",
+          "Document",
+          "File"
+        ]
+      }
+    },
+    {
+      "name": "Workspace Tab",
+      "properties": {
+        "Label": "TEXT",
+        "Icon": "INSTANCE_SWAP",
+        "State": [
+          "Active",
+          "Inactive"
+        ]
+      }
+    },
+    {
+      "name": "Verification Row",
+      "properties": {
+        "Text": "TEXT",
+        "Outcome": [
+          "Pass",
+          "Warning",
+          "Info",
+          "Fail"
+        ]
+      }
+    },
+    {
+      "name": "Deliverable Row",
+      "properties": {
+        "Name": "TEXT",
+        "Show changed": "BOOLEAN",
+        "State": [
+          "Opened",
+          "Not opened"
+        ]
+      }
+    },
+    {
+      "name": "Top Bar",
+      "properties": {
+        "Waiting count": "TEXT",
+        "Active": [
+          "Home",
+          "Waiting",
+          "None"
+        ]
+      }
+    },
+    {
+      "name": "Sidebar Project Item",
+      "properties": {
+        "Name": "TEXT",
+        "Pending": "TEXT",
+        "Show pending": "BOOLEAN",
+        "State": [
+          "Default",
+          "Active"
+        ]
+      }
+    },
+    {
+      "name": "Project Sidebar",
+      "properties": {}
+    },
+    {
+      "name": "AI Message",
+      "properties": {
+        "Body": "TEXT",
+        "Time": "TEXT"
+      }
+    },
+    {
+      "name": "Status Line",
+      "properties": {
+        "Text": "TEXT"
+      }
+    },
+    {
+      "name": "User Instruction",
+      "properties": {
+        "Text": "TEXT"
+      }
+    }
+  ],
+  "icons": [
+    "home",
+    "inbox",
+    "check",
+    "lock",
+    "file-text",
+    "folder",
+    "bot",
+    "search",
+    "settings",
+    "chevron-right",
+    "chevron-down",
+    "circle-check",
+    "circle",
+    "sparkles",
+    "paperclip",
+    "monitor-play",
+    "code",
+    "globe",
+    "loader",
+    "plus",
+    "arrow-left",
+    "question",
+    "clipboard-check",
+    "git-branch",
+    "send",
+    "panel-left",
+    "history",
+    "key",
+    "upload",
+    "rotate-cw",
+    "maximize",
+    "external",
+    "flask",
+    "x",
+    "alert",
+    "more",
+    "pencil",
+    "download"
+  ]
+}
