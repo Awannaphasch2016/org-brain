@@ -1,6 +1,7 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, revisionInstruction } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, revisionInstruction } from "./slack-gate.mjs";
+import { trace } from "./trace.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
@@ -51,10 +52,14 @@ async function deliverRevision(
   const instruction = revisionInstruction(decision);
   if (!instruction) return;
   const threadMessages = ctx.thread.recentMessages.map((entry) => ({ text: entry.text }));
-  if (!phaseSessionFromThread(threadMessages)?.sessionId) {
+  const bound = phaseSessionFromThread(threadMessages);
+  const where = { project: String(decision.projectId ?? ""), thread: ctx.slack.threadTs ?? null, pr: Number(decision.pr) || null };
+  if (!bound?.sessionId) {
+    trace({ ...where, step: "revision-handoff", result: "no-session" });
     await post(ctx, { text: `No agent session is bound to this thread. ${instruction}` });
     return;
   }
+  trace({ ...where, step: "revision-handoff", result: "to-session", agent: bound.agent ?? null, session: bound.sessionId });
   try {
     const outcome = await handleSpecificationInbound({
       projectState: null,
@@ -83,7 +88,9 @@ async function deliverRevision(
       attachDocument,
       findPreview,
     });
+    trace({ ...where, step: "revision-turn", agent: outcome.invoked?.agent ?? null, session: outcome.invoked?.sessionId ?? null, reply: Boolean(outcome.reply), cards: outcome.cards?.length ?? 0, ended: outcome.ended ?? null, failed: Boolean(outcome.failed) });
   } catch (error) {
+    trace({ ...where, step: "revision-turn", result: "error" });
     console.error(`[slack-gate] revision hop ${scrub(error)}`);
     await post(ctx, { text: "Gate recorded the revision, but could not reach the agent. Ask it in this thread to revise and open a new pull request." });
   }
@@ -232,7 +239,13 @@ export function createSlackGate(options: SlackGateOptions) {
         const hasPending = ctx.thread.recentMessages.some(
           (entry) => (entry.isMe || Boolean(entry.botId)) && entry.text.includes("factory-gate-pending"),
         );
-        if (!hasPending) return false;
+        const where = { thread: ctx.slack.threadTs ?? null, msg: message.ts };
+        if (!hasPending) {
+          trace({ ...where, step: "gate-reason", pending: false });
+          return false;
+        }
+        const pendingRecord = pendingFromThread(ctx.thread.recentMessages.map((entry) => ({ text: entry.text, isBot: entry.isMe || Boolean(entry.botId) })));
+        const traced = { project: pendingRecord?.projectId ?? null, ...where, pr: Number(pendingRecord?.pr) || null, stage: pendingRecord?.stage ?? null };
         const client = await options.createClient();
         const result = await handleReasonReply({
           text: message.text,
@@ -256,6 +269,7 @@ export function createSlackGate(options: SlackGateOptions) {
           allowedChannelIds: options.allowedChannelIds,
           post: (payload: GatePost) => post(ctx, payload),
         });
+        trace({ ...traced, step: "gate-reason", pending: true, result: String(result.status ?? ""), reason: result.reason ? String(result.reason).replace(/\s+/g, "-") : null, consumed: result.status !== "ignored" });
         if (result.status === "ignored") return false;
         // A repeated click (or Slack's retry) replays a decision already
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
@@ -273,6 +287,7 @@ export function createSlackGate(options: SlackGateOptions) {
         }
         return true;
       } catch (error) {
+        trace({ thread: ctx.slack.threadTs ?? null, msg: message.ts, step: "gate-reason", result: "error" });
         console.error(`[slack-gate] agent=${options.agent} reason ${scrub(error)}`);
         return false;
       }

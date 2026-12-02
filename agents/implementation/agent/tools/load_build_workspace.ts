@@ -8,6 +8,7 @@ import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-
 import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 import { projectTestCommand } from "../lib/sandbox-build.js";
+import { trace } from "../../../../lib/trace.mjs";
 
 export default defineTool({
   description:
@@ -22,7 +23,10 @@ export default defineTool({
       userId: slackUserIdFromAuth(ctx.session.auth.current),
       allowedUserIds: factoryConfig.allowedUserIds,
     });
-    if (loaded.denied || loaded.stop) return { denied: Boolean(loaded.denied), stop: true, reason: loaded.reason };
+    if (loaded.denied || loaded.stop) {
+      trace({ project: projectId, step: "build-workspace", result: loaded.denied ? "denied" : "stopped" });
+      return { denied: Boolean(loaded.denied), stop: true, reason: loaded.reason };
+    }
     const sandbox = await ctx.getSandbox();
     const conflict = await writeLoadedFiles(sandbox, loaded.files ?? {});
     const docs = `projects/${projectId}/docs`;
@@ -41,13 +45,17 @@ export default defineTool({
       loaded.files?.[`${docs}/architecture.md`] ?? "",
       loaded.files?.[`${docs}/srs.md`] ?? "",
     );
-    if (!plan.ok) return { stop: true, reason: `the approved plan does not validate: ${plan.errors.join("; ")}` };
+    if (!plan.ok) {
+      trace({ project: projectId, step: "build-workspace", result: "plan-invalid" });
+      return { stop: true, reason: `the approved plan does not validate: ${plan.errors.join("; ")}` };
+    }
     const issues = await ensureBuildIssues(client, {
       projectId,
       issues: plan.issues,
       planPullRequest: loaded.project?.planning?.pullRequest ?? null,
     });
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    trace({ project: projectId, step: "build-workspace", result: "loaded", branch: `${buildBranchPrefix(projectId)}${stamp}`, issues: plan.issues.length, ciJson: Boolean(ciConfig), vercelJson: Boolean(vercelJson), conflict: Boolean(conflict) });
     return {
       stop: false,
       conflict,

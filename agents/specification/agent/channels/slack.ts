@@ -13,6 +13,7 @@ import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
+import { trace } from "../../../../lib/trace.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
 
@@ -116,11 +117,25 @@ export default slackChannel({
   async onMessage(ctx, message) {
     if (!message.author || message.author.isBot) return null;
     if (message.raw.channel_type === "im") return null;
-    if (!allowUser(message.author.userId) || !allowChannel(message.channelId)) return null;
-    if (await gate.consumeReasonReply(ctx, message)) return null;
-    if (specificationConfig.status !== "approved") return null;
+    const seen = { thread: ctx.slack.threadTs ?? message.threadTs ?? null, msg: message.ts };
+    trace({ ...seen, step: "received", user: message.author.userId ?? null, mentioned: ctx.isBotMentioned() });
+    if (!allowUser(message.author.userId) || !allowChannel(message.channelId)) {
+      trace({ ...seen, step: "dropped", reason: "user-or-channel-not-allowed" });
+      return null;
+    }
+    if (await gate.consumeReasonReply(ctx, message)) {
+      trace({ ...seen, step: "dropped", reason: "consumed-by-gate" });
+      return null;
+    }
+    if (specificationConfig.status !== "approved") {
+      trace({ ...seen, step: "dropped", reason: "agent-not-approved" });
+      return null;
+    }
     const auth = defaultSlackAuth(message, ctx);
-    if (!auth) return null;
+    if (!auth) {
+      trace({ ...seen, step: "dropped", reason: "no-auth" });
+      return null;
+    }
     let threadMessages: readonly { text?: string }[] = [];
     try {
       await ctx.thread.refresh();
@@ -130,6 +145,8 @@ export default slackChannel({
     }
     const projectId = projectIdFromThread(threadMessages) ?? projectIdFromSlackText(message.text);
     const threadTs = ctx.slack.threadTs ?? message.ts;
+    const where = { project: projectId, thread: threadTs, msg: message.ts };
+    trace({ ...where, step: "thread-read", messages: threadMessages.length, projectFrom: projectIdFromThread(threadMessages) ? "thread" : projectId ? "text" : null });
     const actor = {
       userId: message.author.userId,
       teamId: ctx.slack.teamId,
@@ -161,6 +178,7 @@ export default slackChannel({
       return null;
     };
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
+      trace({ ...where, step: "routed", to: "new-project-setup" });
       // A TOR attached as a .md or .txt file is downloaded here, because the
       // hopped TOR session cannot read Slack files.
       const picked = pickTorFile(message.attachments);
@@ -219,7 +237,9 @@ export default slackChannel({
         // thread's bound TOR session can continue the conversation.
         if (projectState || bound?.sessionId) {
           const routed = dispatchSpecificationInbound({ projectState, text: message.text });
+          trace({ ...where, step: "route", projectLoaded: Boolean(projectState), router: routed.agent ?? null, boundAgent: bound?.agent ?? null, boundSession: bound?.sessionId ?? null });
           if ((routed.agent && routed.agent !== "specification") || bound?.sessionId || (bound?.agent && bound.agent !== "specification")) {
+            trace({ ...where, step: "routed", to: "phase-hop" });
             // Every case that reaches here continues or starts a phase session
             // and posts its output, so the whole hop can run in the background.
             return inBackground(async (status) => {
@@ -257,15 +277,21 @@ export default slackChannel({
           }
         }
       } catch (error) {
+        trace({ ...where, step: "routed", to: "error" });
         console.error(`[specification-slack] phase hop ${error instanceof Error ? error.message : "failed"}`);
         return null;
       }
     }
-    if (ctx.isBotMentioned()) return { auth };
+    if (ctx.isBotMentioned()) {
+      trace({ ...where, step: "routed", to: "specification-agent", why: "mentioned" });
+      return { auth };
+    }
     const inThread = message.threadTs !== message.ts;
     if (ctx.edit || (inThread && (await ctx.isSubscribed()))) {
+      trace({ ...where, step: "routed", to: "specification-agent", why: "subscribed-thread" });
       return { auth, status: "deferred" as const, guidance: THREAD_GUIDANCE };
     }
+    trace({ ...where, step: "dropped", reason: "no-route" });
     return null;
   },
   onMessageEdited() {
