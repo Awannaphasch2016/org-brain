@@ -2,6 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem } from "../open-items.mjs";
 import { factoryConfig } from "../../generated/config.js";
+import { slackUserIdFromAuth } from "../authz.mjs";
 
 // The project's open-items register (projects/<id>/open-items.md). Every phase
 // agent re-exports this file from its tools/open_items.ts (tests/open-items.test.mjs).
@@ -25,7 +26,7 @@ export default defineTool({
     "Read or change the project's open-items register. " +
     "list: every item, and the items due by `stage` (a gate cannot be approved while one is open). " +
     "add: record a question or decision that is still open, with the phase that needs it (`neededBy`) and any default you propose. Use it for every gap you cannot close now, instead of calling it non-blocking. " +
-    "resolve: record a person's decision. `decidedBy` is the Slack user id ask_question returned as `responder`; never resolve an item yourself or from a default the person has not confirmed. " +
+    "resolve: record a person's decision. `decidedBy` is the Slack user id ask_question returned as `responder`, and it must be the person whose answer or reply this turn acts on (their decision is logged); never resolve an item yourself or from a default the person has not confirmed. " +
     "The register is committed with your phase's pull request.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
@@ -59,6 +60,13 @@ export default defineTool({
     }
     if (!input.decidedBy || !factoryConfig.allowedUserIds.includes(input.decidedBy)) {
       throw new Error("an item is resolved only by an allowed person: decidedBy must be the Slack user id ask_question returned as responder");
+    }
+    // CD-031: the decider is the person whose logged decision started this
+    // turn (their answer or reply, forwarded as the session's principal), not
+    // a name the agent chose.
+    const decider = slackUserIdFromAuth(ctx.session.auth.current);
+    if (decider !== input.decidedBy) {
+      throw new Error(`an item is resolved only by the person whose answer this turn acts on (${decider ?? "no person"}), not ${input.decidedBy}`);
     }
     const resolved = resolveOpenItem(text, input.projectId, {
       id: String(input.id ?? ""),

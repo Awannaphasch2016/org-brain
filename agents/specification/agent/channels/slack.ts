@@ -15,6 +15,7 @@ import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { trace } from "../../../../lib/trace.mjs";
+import { answeredCard, decisionLine, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
 
@@ -36,6 +37,21 @@ function allowChannel(channelId: string | undefined) {
 // decided. Slack's upload calls are form-encoded (slackWebApi).
 const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
   documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(), channelId, threadTs });
+
+// CD-031: every human decision goes to the project's decision log (a GitHub
+// issue). Logging never stops the work; a failure is traced.
+async function logInBackground(record: DecisionRecord) {
+  if (!record.projectId) {
+    trace({ thread: null, step: "decision-log", result: "no-project", source: record.source });
+    return;
+  }
+  try {
+    const logged = await logDecision(await createGateGithubClient(), record);
+    trace({ project: record.projectId, step: "decision-log", result: "logged", source: record.source, issue: logged?.issue ?? null });
+  } catch {
+    trace({ project: record.projectId, step: "decision-log", result: "failed", source: record.source });
+  }
+}
 
 // PR-8: Vercel previews and production, only when the platform has a Vercel
 // token (FACTORY_VERCEL_TOKEN).
@@ -73,6 +89,7 @@ const gate = createSlackGate({
   documents: documentsIn,
   onApproved,
   findPreview,
+  logDecisions: true,
 });
 
 // The bot token is resolved only to download a TOR file from Slack; it is
@@ -94,13 +111,44 @@ export default slackChannel({
         if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
         return ctx.slack.request("chat.postMessage", body);
       };
+      // CD-031: acknowledge and log the answer before the agent acts on it.
+      // The question card is replaced by the answer, so it shows what was
+      // decided and cannot be clicked again.
+      let record: DecisionRecord | null = null;
+      try {
+        const context = await threadDecisionContext({
+          slack: ctx.slack,
+          channelId: ctx.slack.channelId,
+          threadTs: ctx.slack.threadTs ?? "",
+          messageTs: action.messageTs ?? null,
+          projectIdFrom: (messages) => projectIdFromThread(messages),
+        });
+        record = decisionRecord({
+          projectId: context.projectId,
+          step: answer.agent,
+          question: context.question,
+          answer: action.label ?? answer.optionId,
+          userId: action.user.id,
+          teamId: ctx.slack.teamId ?? null,
+          source: "button",
+          ref: answer.interactionId,
+        });
+        if (action.messageTs) {
+          await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...answeredCard(record) });
+        }
+      } catch {
+        trace({ thread: ctx.slack.threadTs ?? null, step: "decision-ack", result: "failed", source: "button" });
+      }
       return runPhaseWork({
         slack: ctx.slack,
         channelId: ctx.slack.channelId,
         threadTs: ctx.slack.threadTs,
         ref: workRef("a", answer.interactionId),
         post,
-        work: (status) => deliverAnsweredPhase({
+        ack: record ? decisionLine(record) : null,
+        work: async (status) => {
+          if (record) await logInBackground(record);
+          return deliverAnsweredPhase({
           answer,
           threadTs: ctx.slack.threadTs,
           actor: {
@@ -115,7 +163,8 @@ export default slackChannel({
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
           findPreview,
           status,
-        }),
+          });
+        },
       }).then(() => undefined);
     }
     return gate.onInteraction(action, ctx);
@@ -175,6 +224,24 @@ export default slackChannel({
     // An agent turn can take minutes. Eve already runs onMessage after Slack's
     // webhook is answered, but dedupes retries only per instance, so the hop
     // posts a notice with a ref first and runs once per Slack message.
+    // CD-031: a reply that starts agent work is acknowledged (who, when, what)
+    // and logged before the agent acts on it.
+    const replyRecord = (() => {
+      try {
+        return decisionRecord({
+          projectId,
+          step: null,
+          answer: message.text ?? "",
+          userId: message.author.userId ?? "",
+          teamId: ctx.slack.teamId ?? null,
+          at: new Date(Number(message.ts) * 1000),
+          source: "reply",
+          ref: message.ts,
+        });
+      } catch {
+        return null;
+      }
+    })();
     const inBackground = async (work: (status: StatusHandle | null) => Promise<unknown>) => {
       await runPhaseWork({
         slack: ctx.slack,
@@ -182,7 +249,11 @@ export default slackChannel({
         threadTs,
         ref: workRef("m", message.ts),
         post: postInThread,
-        work,
+        ack: replyRecord ? decisionLine(replyRecord) : null,
+        work: async (status) => {
+          if (replyRecord) await logInBackground(replyRecord);
+          return work(status);
+        },
       });
       return null;
     };
