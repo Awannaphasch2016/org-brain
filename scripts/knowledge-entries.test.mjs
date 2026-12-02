@@ -135,14 +135,22 @@ test("every agent sandbox gets the packaged index, and nothing from projects/, f
   const { existsSync } = await import("node:fs");
   const repoRoot = join(dirname(new URL(import.meta.url).pathname), "..");
   const { entries } = await loadEntries({ repoRoot });
-  const expected = packagedIndex(entries);
+  const { phaseForKnowledge } = await import("../lib/skills/load-knowledge.mjs");
   let agents = 0;
   for (const name of await readdir(join(repoRoot, "agents"))) {
     const root = join(repoRoot, "agents", name, "agent/sandbox/workspace/knowledge");
     if (!existsSync(join(repoRoot, "agents", name, "agent/sandbox/sandbox.ts"))) continue;
     agents += 1;
     assert.ok(existsSync(join(root, "index.json")), `${name}: run pnpm prepare:knowledge first`);
+    const expected = packagedIndex(entries, phaseForKnowledge(name));
     assert.deepEqual(JSON.parse(await readFile(join(root, "index.json"), "utf8")), expected, name);
+    for (const row of expected.entries) assert.ok(existsSync(join(root, row.path)), `${name} lacks ${row.path}`);
+    const kept = new Set(expected.entries.map((row) => row.path));
+    for (const folder of ["standards", "decisions", "defaults", "lessons", "design-systems", "skills"]) {
+      for (const file of await readdir(join(root, folder)).catch(() => [])) {
+        if (file.endsWith(".md")) assert.ok(kept.has(`${folder}/${file}`), `${name} holds ${folder}/${file}, which is not for its phase`);
+      }
+    }
     for (const banned of ["projects", "fixtures", "engineering"]) assert.ok(!existsSync(join(root, banned)), `${name} holds ${banned}/`);
   }
   assert.ok(agents > 0);

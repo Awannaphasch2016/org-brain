@@ -290,6 +290,17 @@ export function buildIndex(entries) {
 // platform entry (how ISO Workflows itself is built) never reaches a project
 // agent, and a proposed or superseded entry is not company knowledge yet or
 // any more.
-export function packagedIndex(entries) {
-  return buildIndex(entries.filter((entry) => entry.audience === "delivery" && entry.status === "approved"));
+export function packagedIndex(entries, phase = null) {
+  return buildIndex(packagedEntries(entries, phase));
+}
+
+// The entries a phase agent gets: approved delivery entries tagged for its
+// phase or for all phases. Without a phase, every approved delivery entry.
+export function packagedEntries(entries, phase = null) {
+  return entries.filter(
+    (entry) =>
+      entry.audience === "delivery" &&
+      entry.status === "approved" &&
+      (phase === null || entry.phases.includes("all") || entry.phases.includes(phase)),
+  );
 }
