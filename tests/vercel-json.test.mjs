@@ -6,17 +6,22 @@ import test from "node:test";
 import { planImplementationPullRequest } from "../lib/implementation.mjs";
 import { IGNORE_COMMAND, renderVercelJson, vercelJsonFromArchitecture, vercelJsonMismatch } from "../lib/vercel-previews.mjs";
 
-function architecture({ framework = "Next.js (App Router)", uat = "Vercel preview deployment", release = "Vercel production deployment" } = {}) {
-  const rows = { Runtime: "Node.js 24", Framework: framework, "UAT hosting": uat, "Release hosting": release };
+function architecture({ framework = "Next.js (App Router)", uat = "Vercel preview deployment", release = "Vercel production deployment", install = "`npm ci`", build = "`npm run build`" } = {}) {
+  const rows = { Runtime: "Node.js 24", Framework: framework, "UAT hosting": uat, "Release hosting": release, "Install command": install, "Build command": build };
   return ["### Technology decisions", "", "| Decision | Choice | Decided by |", "| --- | --- | --- |", ...Object.entries(rows).map(([decision, choice]) => `| ${decision} | ${choice} | U0CFRUV378D 2026-12-02 |`), ""].join("\n");
 }
 
 test("vercel.json follows the architecture: the framework Vercel knows, and the project's own ignored build step", () => {
-  assert.deepEqual(vercelJsonFromArchitecture(architecture()), { framework: "nextjs", ignoreCommand: IGNORE_COMMAND });
-  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "SvelteKit" })), { framework: "sveltekit", ignoreCommand: IGNORE_COMMAND });
+  const commands = { installCommand: "npm ci", buildCommand: "npm run build" };
+  assert.deepEqual(vercelJsonFromArchitecture(architecture()), { framework: "nextjs", ...commands, ignoreCommand: IGNORE_COMMAND });
+  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "SvelteKit" })), { framework: "sveltekit", ...commands, ignoreCommand: IGNORE_COMMAND });
   // A framework Vercel has no preset for (or none) is left to Vercel's detection.
-  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "FastAPI on Python 3.14" })), { ignoreCommand: IGNORE_COMMAND });
-  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "none" })), { ignoreCommand: IGNORE_COMMAND });
+  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "FastAPI on Python 3.14" })), { ...commands, ignoreCommand: IGNORE_COMMAND });
+  assert.deepEqual(vercelJsonFromArchitecture(architecture({ framework: "none" })), { ...commands, ignoreCommand: IGNORE_COMMAND });
+  // No packages and nothing to build: Vercel gets no commands.
+  assert.deepEqual(vercelJsonFromArchitecture(architecture({ install: "none", build: "none" })), { framework: "nextjs", ignoreCommand: IGNORE_COMMAND });
+  // Only one of UAT and release on Vercel still needs the file.
+  assert.equal(vercelJsonFromArchitecture(architecture({ release: "Render" })).buildCommand, "npm run build");
   // Not hosted on Vercel, or no Technology decisions table: no vercel.json.
   assert.equal(vercelJsonFromArchitecture(architecture({ uat: "Render", release: "Render" })), null);
   assert.equal(vercelJsonFromArchitecture("# Architecture\n"), null);
@@ -32,7 +37,11 @@ test("a vercel.json that differs from the architecture is refused", () => {
   assert.match(vercelJsonMismatch(null, arch).join(), /missing or is not JSON/);
   assert.match(vercelJsonMismatch(JSON.stringify({ framework: "nextjs", ignoreCommand: "bash scripts/vercel-ignore-build.sh" }), arch).join(), /ignoreCommand is not the platform's/);
   assert.match(vercelJsonMismatch(JSON.stringify({ framework: "vite", ignoreCommand: IGNORE_COMMAND }), arch).join(), /framework is "vite", but the architecture implies "nextjs"/);
-  assert.match(vercelJsonMismatch(JSON.stringify({ framework: "nextjs", ignoreCommand: IGNORE_COMMAND, buildCommand: "pnpm prepare:knowledge && eve build" }), arch).join(), /sets buildCommand/);
+  // Live 2026-12-02: the project ran the platform's own build command.
+  assert.match(vercelJsonMismatch(JSON.stringify({ framework: "nextjs", installCommand: "npm ci", buildCommand: "pnpm prepare:knowledge && eve build", ignoreCommand: IGNORE_COMMAND }), arch).join(), /buildCommand is "pnpm prepare:knowledge && eve build", but the architecture's Build command is "npm run build"/);
+  // A vercel.json from before the commands were added is brought up to date.
+  assert.match(vercelJsonMismatch(JSON.stringify({ framework: "nextjs", ignoreCommand: IGNORE_COMMAND }), arch).join(), /installCommand is "".*buildCommand is ""/);
+  assert.match(vercelJsonMismatch(JSON.stringify({ framework: "nextjs", installCommand: "npm ci", buildCommand: "npm run build", ignoreCommand: IGNORE_COMMAND, outputDirectory: "out" }), arch).join(), /sets outputDirectory/);
   // Not on Vercel: nothing to check.
   assert.deepEqual(vercelJsonMismatch(null, architecture({ uat: "Render", release: "Render" })), []);
 });

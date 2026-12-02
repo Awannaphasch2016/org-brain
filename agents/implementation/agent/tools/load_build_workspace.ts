@@ -36,10 +36,13 @@ export default defineTool({
     const ciPath = `projects/${projectId}/ci.json`;
     if (ciConfig && !loaded.files?.[ciPath]) await sandbox.writeTextFile({ path: ciPath, content: renderCiConfig(ciConfig) });
     // The project's own Vercel settings, from the same architecture: Vercel
-    // deploys the project only when its folder changes (owner, 2026-12-02).
+    // deploys the project only when its folder changes, with the
+    // architecture's install and build commands (owner, 2026-12-02). Written
+    // on every build, so an older file is brought up to date: the build gate
+    // refuses a vercel.json that differs from the architecture.
     const vercelJson = vercelJsonFromArchitecture(loaded.files?.[`${docs}/architecture.md`] ?? "");
     const vercelPath = `projects/${projectId}/${VERCEL_JSON}`;
-    if (vercelJson && !loaded.files?.[vercelPath]) await sandbox.writeTextFile({ path: vercelPath, content: renderVercelJson(vercelJson) });
+    if (vercelJson) await sandbox.writeTextFile({ path: vercelPath, content: renderVercelJson(vercelJson) });
     const plan = parsePlan(
       loaded.files?.[`${docs}/feature-issues.md`] ?? loaded.documentText ?? "",
       loaded.files?.[`${docs}/architecture.md`] ?? "",
