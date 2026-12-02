@@ -187,7 +187,12 @@ function checkFields(data, path, folder) {
 
 // Read and check every entry. Returns the entries and the files they account
 // for (entries, attached data files, and each class folder's README.md).
-export async function loadEntries({ repoRoot, knowledgeRoot = resolve(repoRoot, "knowledge") }) {
+// checkPaths: whether repository paths named in sources and enforcedBy must
+// exist. The full check (pnpm verify:knowledge, CI) checks them; the Vercel
+// build does not, because Vercel removes the paths in .vercelignore (tests/)
+// before it builds, and the knowledge must still package (2026-12-02: every
+// platform build failed on "enforcedBy path tests/... does not exist").
+export async function loadEntries({ repoRoot, knowledgeRoot = resolve(repoRoot, "knowledge"), checkPaths = true }) {
   const entries = [];
   const accounted = new Set();
   const attachedBy = new Map();
@@ -225,11 +230,11 @@ export async function loadEntries({ repoRoot, knowledgeRoot = resolve(repoRoot, 
       throw new EntryError(`knowledge/${relative(knowledgeRoot, file).split(sep).join("/")}: a data file must be attached to one entry through files: [ ]`);
     }
   }
-  await checkReferences(entries, repoRoot);
+  await checkReferences(entries, repoRoot, { checkPaths });
   return { entries, files: [...accounted] };
 }
 
-async function checkReferences(entries, repoRoot) {
+async function checkReferences(entries, repoRoot, { checkPaths = true } = {}) {
   const byId = new Map();
   for (const entry of entries) {
     if (byId.has(entry.id)) throw entryError(`knowledge/${entry.path}`, `id ${entry.id} is also used by knowledge/${byId.get(entry.id).path}`);
@@ -244,14 +249,14 @@ async function checkReferences(entries, repoRoot) {
       } else if (FINDING.test(source)) {
         if (!findings.has(source)) throw entryError(where, `finding ${source} is not in any projects/*/findings.md`);
       } else if (source.includes("/") || /^[\w.-]+\.[a-z]+$/i.test(source)) {
-        if (!existsSync(resolve(repoRoot, source))) throw entryError(where, `source path ${source} does not exist`);
+        if (checkPaths && !existsSync(resolve(repoRoot, source))) throw entryError(where, `source path ${source} does not exist`);
       } else if (!OTHER_REFERENCE.test(source)) {
         throw entryError(where, `source ${source} is not an entry id, a finding, a repository path, D-n, OD-n, Q-n, or #n`);
       }
     }
     if (Array.isArray(entry.enforcedBy)) {
       for (const path of entry.enforcedBy) {
-        if (!existsSync(resolve(repoRoot, path))) throw entryError(where, `enforcedBy path ${path} does not exist`);
+        if (checkPaths && !existsSync(resolve(repoRoot, path))) throw entryError(where, `enforcedBy path ${path} does not exist`);
       }
     }
     for (const key of ["supersedes", "supersededBy"]) {
