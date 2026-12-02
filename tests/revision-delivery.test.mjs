@@ -1,0 +1,150 @@
+// Owner, 2026-12-02: a recorded Request revision reaches its agent exactly
+// once. Live that day the gate recorded two revisions of the test pull
+// request, but neither was sent: the gate re-read the agent's previous answer.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { buildDecision, buildPending, renderDecisionComment, renderPendingComment } from "../lib/gate-decision.mjs";
+import { handleSpecificationInbound, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
+import { deliverRecordedRevision, deliveredKeys, renderDelivered, REDELIVERY_GRACE_MS, revisionRedeliverer, undeliveredRevision } from "../lib/revision-delivery.mjs";
+import { unfinishedNotice } from "../lib/thread-work.mjs";
+
+const HEAD = "a".repeat(40);
+const KEY = "o/r:12:T0TEAM:C1:1.1:U0CFRUV378D:revise:" + HEAD;
+const BOT = "factory-bot[bot]";
+const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "tester", sessionId: "sess-test" });
+// The tester's earlier run left a "still working" notice for its session.
+const oldNotice = unfinishedNotice({ agent: "tester", sessionId: "sess-test", nextIndex: 40, ref: "m:old" });
+
+function decision(overrides = {}) {
+  return buildDecision({
+    projectId: "demo",
+    stage: "testing",
+    repo: "o/r",
+    pr: 12,
+    headSha: HEAD,
+    action: "revise",
+    decidedBy: "slack:T0TEAM:U0CFRUV378D",
+    decidedAt: "2026-12-02T18:55:00.000Z",
+    slack: { channel: "C1", ts: "1.1", verification: "hmac", requestTimestamp: "1" },
+    reason: "OI-018 was answered by mistake.",
+    idempotencyKey: KEY,
+    ...overrides,
+  });
+}
+
+function pendingText() {
+  return renderPendingComment(buildPending({ projectId: "demo", stage: "testing", repo: "o/r", pr: 12, headSha: HEAD, action: "revise", requestedBy: "slack:T0TEAM:U0CFRUV378D", idempotencyKey: KEY, slack: { channel: "C1", threadTs: "1.1", messageTs: "1.1" } }), "bot");
+}
+
+test("a revision is always sent, even when an old 'still working' notice is in the thread", async () => {
+  const sent = [];
+  const reads = [];
+  const messages = [{ text: binding, isMe: true }, { text: oldNotice.text, isMe: true }, { text: "Revision requested", isMe: true }];
+  const common = {
+    projectState: null,
+    text: "Gate requested a revision of pull request #12.",
+    threadMessages: messages,
+    continueAgent: async (input) => (sent.push(input), { agent: "tester", sessionId: "sess-test", tool: "load_test_workspace" }),
+    readReply: async (invoked) => (reads.push(invoked), { reply: "Revising.", question: null, cards: [], ended: false, nextIndex: 61 }),
+    readTail: async () => 60,
+  };
+  const outcome = await handleSpecificationInbound({ ...common, mustSend: true });
+  assert.equal(sent.length, 1, "the revision is sent");
+  assert.equal(sent[0].message, "Gate requested a revision of pull request #12.");
+  assert.equal(reads[0].startIndex, 61, "only output after the revision is read");
+  assert.equal(outcome.reply, "Revising.");
+
+  // The same thread without bot flags (how the gate passed it before): the
+  // old notice looked current, and nothing was sent.
+  sent.length = 0;
+  await handleSpecificationInbound({ ...common, threadMessages: messages.map((message) => ({ text: message.text })) });
+  assert.equal(sent.length, 0);
+  const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  assert.match(gate, /threadMessages: ctx\.thread\.recentMessages\.map\(\(entry\) => \(\{ text: entry\.text, isMe: entry\.isMe, botId: entry\.botId \}\)\)/);
+  assert.match(gate, /await deliverRecordedRevision\(\{/);
+});
+
+function fakeSlack() {
+  const calls = [];
+  let ts = 100;
+  const slack = async (method, body) => {
+    calls.push({ method, body });
+    if (method === "conversations.replies") return { ok: true, messages: [] };
+    ts += 1;
+    return { ok: true, ts: `${ts}.0` };
+  };
+  return { slack, calls };
+}
+
+function fakeGithub({ comments = [], state = "open" } = {}) {
+  const posted = [];
+  const client = {
+    owner: "o",
+    repo: "r",
+    identity: { botLogin: BOT },
+    async request(method, path, options = {}) {
+      if (method === "GET" && path === "/repos/o/r/issues/12/comments") return [...comments, ...posted].map((body) => ({ body, user: { login: BOT } }));
+      if (method === "POST" && path === "/repos/o/r/issues/12/comments") return (posted.push(options.body.body), {});
+      if (method === "GET" && path === "/repos/o/r/pulls/12") return { number: 12, state, head: { sha: HEAD } };
+      if (method === "GET" && /\/pulls\/12\/(reviews|comments)$/.test(path)) return [];
+      throw new Error(`unexpected ${method} ${path}`);
+    },
+  };
+  return { client, posted };
+}
+
+test("a delivered revision is followed with a working notice, and its delivery is recorded on the pull request", async () => {
+  const { slack, calls } = fakeSlack();
+  const { client, posted } = fakeGithub();
+  const sent = [];
+  const result = await deliverRecordedRevision({
+    slack,
+    channelId: "C1",
+    threadTs: "1.1",
+    threadMessages: [{ text: binding, bot_id: "B1" }, { text: oldNotice.text, bot_id: "B1" }],
+    decision: decision(),
+    createClient: async () => client,
+    continueAgent: async (input) => (sent.push(input), { agent: "tester", sessionId: "sess-test", tool: "load_test_workspace" }),
+    readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+    readTail: async () => 60,
+    now: () => "2026-12-02T19:00:00.000Z",
+  });
+  assert.equal(result.status, "sent");
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].message, /Gate requested a revision of pull request #12/);
+  const postsAndEdits = calls.filter((call) => call.method === "chat.postMessage" || call.method === "chat.update");
+  assert.match(postsAndEdits[0].body.text, /^Working on it\..*\(ref r:/s, "a working notice first");
+  assert.ok(postsAndEdits.some((call) => /\(resume tester sess-test 70\)/.test(call.body.text ?? "")), "the notice carries the resume marker the phase watch follows");
+  assert.equal(posted.length, 1);
+  assert.ok(deliveredKeys(posted.map((body) => ({ body }))).has(KEY));
+});
+
+test("the phase watch re-sends a recorded revision that never reached its agent, once", async () => {
+  const thread = [{ text: binding, bot_id: "B1" }, { text: pendingText(), bot_id: "B1" }, { text: "reason", user: "U0CFRUV378D" }];
+  const recorded = renderDecisionComment(decision(), "bot");
+  const decidedAt = Date.parse("2026-12-02T18:55:00.000Z");
+
+  const fresh = fakeGithub({ comments: [recorded] });
+  assert.equal(await undeliveredRevision(fresh.client, thread, { now: decidedAt + 60_000 }), null, "the gate's own delivery gets a grace period");
+  const missed = await undeliveredRevision(fresh.client, thread, { now: decidedAt + REDELIVERY_GRACE_MS + 1 });
+  assert.equal(missed?.idempotencyKey, KEY);
+
+  const delivered = fakeGithub({ comments: [recorded, renderDelivered({ idempotencyKey: KEY, agent: "tester", sessionId: "s", at: "t" })] });
+  assert.equal(await undeliveredRevision(delivered.client, thread, { now: decidedAt + REDELIVERY_GRACE_MS + 1 }), null, "a delivered revision is not sent again");
+
+  const closed = fakeGithub({ comments: [recorded], state: "closed" });
+  assert.equal(await undeliveredRevision(closed.client, thread, { now: decidedAt + REDELIVERY_GRACE_MS + 1 }), null, "a closed pull request's revision is not sent");
+
+  const noDecision = fakeGithub({ comments: [] });
+  assert.equal(await undeliveredRevision(noDecision.client, thread, { now: decidedAt + REDELIVERY_GRACE_MS + 1 }), null, "a prompt without a recorded decision is not a revision");
+
+  const deliveries = [];
+  const redeliver = revisionRedeliverer({ createClient: async () => fresh.client, deliver: async (input) => (deliveries.push(input), { status: "sent" }) });
+  const out = await redeliver({ slack: async () => ({ ok: true }), channelId: "C1", threadTs: "1.1", messages: thread, now: decidedAt + REDELIVERY_GRACE_MS + 60_000 });
+  assert.deepEqual(out, { status: "sent" });
+  assert.equal(deliveries[0].decision.idempotencyKey, KEY);
+  assert.match(deliveries[0].attempt, /^\d+$/, "a re-send is a new run, so the thread's duplicate check does not skip it");
+  const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
+  assert.match(watch, /redeliver: revisionRedeliverer\(/);
+});
