@@ -1,0 +1,102 @@
+# Proof workflow (architecture, Decisions and deferrals: "Proof workflow"; P-002, P-006, P-007).
+# READY COPY: the build agent may not write outside the project's src/ and tests/, so this file
+# must be copied to the repository's .github/workflows/checks.yml (open item OI-018).
+# It needs package-lock.json for `npm ci` (open item OI-016).
+# Runs on every pull request and on demand, on a GitHub-hosted runner with network, a postgres:16
+# service and no repository secrets; it never touches Neon or Vercel.
+name: checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: projects/task-tracker-lite-1675
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tasktracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/tasktracker
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/tasktracker
+      DEMO_SIGN_IN: "1"
+      AUTH_TRUST_HOST: "true"
+      AUTH_SECRET: proof-workflow-only-not-a-secret-3b9d0c51e7a24f68
+      PORT: "3000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Unit tests
+        run: node --test
+
+      - name: Build (migrates and seeds the demo accounts)
+        run: npm run build
+
+      - name: Postgres checks (P-002 and the port tests)
+        run: npm run check:pg
+
+      - name: Start the product
+        run: |
+          nohup npm run start > server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -o /dev/null http://localhost:3000/signin; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - name: Browser checks (SC-001, SC-002, auth, screens, WCAG 2.1 AA, widths, three browsers)
+        run: npm run check:browser
+
+      - name: Restart the product
+        run: |
+          pkill -f "next start" || true
+          sleep 3
+          nohup npm run start > server-restarted.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -o /dev/null http://localhost:3000/signin; then exit 0; fi
+            sleep 1
+          done
+          cat server-restarted.log
+          exit 1
+
+      - name: Data kept after the restart (FR-025, SC-001 step 6)
+        run: node --test "tests/checks/restart/*.check.js"
+
+      - name: Server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-logs
+          path: |
+            projects/task-tracker-lite-1675/server.log
+            projects/task-tracker-lite-1675/server-restarted.log
+          if-no-files-found: ignore
