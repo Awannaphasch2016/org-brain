@@ -7,7 +7,7 @@ Call `load_test_workspace` first. If it returns stop, the build is not approved 
 Use the `write-system-tests` skill:
 1. Write system tests under `projects/<id>/tests/system/` (Node's built-in test runner, no dependencies). They exercise the product through its public entry points, not one function at a time.
 2. Write `docs/test-cases.md`: every requirement `load_test_workspace` returned is covered by at least one test case.
-3. Run the tests with `run_tests` (plain `node --test` and the project id). A failure caused by the product is a defect: record it in `docs/defects.md`. Do not fix `src/`.
+3. Run the tests with `run_tests` (the install command from `ci.json` first when it has one, then its test command, with the project id). A failure caused by the product is a defect: record it in `docs/defects.md`. Do not fix `src/`.
 4. Write one browser scenario for every end-to-end scenario in section 13 of the SRS, and one for each acceptance criterion that can only be seen in a running product (a page, a browser, a phone-width screen, a redeploy), under `projects/<id>/tests/e2e/<name>.scenario.mjs`. The format is in the `write-system-tests` skill. You cannot run them: the project check on GitHub installs, builds, and starts the product and runs them in real browsers.
 5. Call `open_verified_test_pull_request`. It runs the tests again, writes `docs/test-report.md`, opens the pull request, waits for the project check's verification, and returns the gate card with its result.
 

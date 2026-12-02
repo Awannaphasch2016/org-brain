@@ -9,6 +9,6 @@ For each feature issue, in build order, check its commit against:
 - the architecture component it builds
 - the tests that cover it
 
-Run the project's tests with `run_tests` (plain `node --test` and the project id) and the command `load_build_review` returns.
+Run the project's tests with `run_tests` (the install command from `ci.json` first when it has one, then its test command, with the project id) and the command `load_build_review` returns.
 
 Then call `post_review` once with a short review: one line per issue (looks right, or what is missing or wrong, with file and line), the test result, and anything outside the approved scope. Say plainly when you found nothing. Reply in the thread with the same summary in a few lines.
