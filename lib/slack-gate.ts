@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, revisionInstruction } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn, revisionInstruction } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
@@ -271,6 +271,11 @@ export function createSlackGate(options: SlackGateOptions) {
         });
         trace({ ...traced, step: "gate-reason", pending: true, result: String(result.status ?? ""), reason: result.reason ? String(result.reason).replace(/\s+/g, "-") : null, consumed: result.status !== "ignored" });
         if (result.status === "ignored") return false;
+        if (replayPassesOn(result, message.ts)) {
+          trace({ ...traced, step: "gate-reason", result: "replay-passed-on" });
+          await post(ctx, { text: REPLAY_PASSED_ON_TEXT });
+          return false;
+        }
         // A repeated click (or Slack's retry) replays a decision already
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.

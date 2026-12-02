@@ -39,6 +39,8 @@ export function resolveGateClick(input: { value?: string; blockId?: string; reas
 export function handleGateClick(input: Record<string, any>): Promise<Record<string, any>>;
 export function pendingFromThread(threadMessages: readonly { text?: string; isBot?: boolean }[]): Record<string, any> | null;
 export function handleReasonReply(input: Record<string, any>): Promise<Record<string, any>>;
+export const REPLAY_PASSED_ON_TEXT: string;
+export function replayPassesOn(result: Record<string, any> | null | undefined, messageTs: string | number | undefined): boolean;
 export const DECISION_KIND: string;
 
 export const GATE_SUMMARY_BLOCK: string;
