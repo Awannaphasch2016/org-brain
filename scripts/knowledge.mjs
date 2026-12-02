@@ -3,6 +3,7 @@ import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EntryError, loadEntries } from "./knowledge-entries.mjs";
+import { readCatalogue, validateCatalogue } from "./defaults-catalogue.mjs";
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const knowledgeRoot = resolve(repoRoot, "knowledge");
@@ -416,6 +417,11 @@ export async function verifyKnowledge() {
     if (error instanceof EntryError) fail(error.message);
     throw error;
   }
+  const catalogueErrors = validateCatalogue(
+    await readCatalogue(repoRoot).catch(() => fail("knowledge/defaults/defaults.json is missing or not JSON.")),
+    new Set(entries.filter((entry) => entry.class === "decision").map((entry) => entry.id)),
+  );
+  if (catalogueErrors.length > 0) fail(catalogueErrors.join("\n"));
   for (const entry of entries) {
     const contents = await readFile(resolve(knowledgeRoot, entry.path), "utf8");
     if (BANNED_GUIDELINE.test(contents)) {
