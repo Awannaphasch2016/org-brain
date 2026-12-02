@@ -1,6 +1,8 @@
 type Run = { ok: boolean; command: string; exitCode: number; stdout: string; stderr: string };
 export function parseTestCases(markdown: string): { id: string; requirements: string[]; issues: string[]; test: string | null; expected: string | null }[];
 export function parseDefects(markdown: string): { id: string; severity: string; status: string; issue: string | null; retest: string | null }[];
+export const CODE_FIX_SEVERITIES: readonly string[];
+export function codeFixDefects(markdown: string | null | undefined): ReturnType<typeof parseDefects>;
 export function testCounts(output: string): { tests: number; pass: number; fail: number };
 type SystemRun = { file: string; ok: boolean; output: string };
 type Totals = { files: number; tests: number; pass: number; fail: number };
