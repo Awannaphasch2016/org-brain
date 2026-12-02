@@ -14,7 +14,7 @@ import { companyKnowledgeText } from "./company-knowledge.mjs";
 import { MODULE_PATH, readCatalogue, renderCatalogueModule } from "./defaults-catalogue.mjs";
 
 const generatedRoot = resolve(repoRoot, "generated");
-const manifest = await verifyKnowledge();
+const manifest = await verifyKnowledge({ checkPaths: false });
 const activeSources = manifest.sources.filter((source) => source.status === "approved");
 const files = [...(await guidelineFiles())];
 
@@ -72,7 +72,9 @@ const runtimeManifest = {
 // The organizational brain (knowledge/README.md): each agent gets the approved
 // delivery entries tagged for its phase or for all phases, their attached
 // files, and an index of them. Platform entries never reach a phase agent.
-const { entries } = await loadEntries({ repoRoot, knowledgeRoot });
+// The Vercel build runs this without the paths in .vercelignore; the full
+// check of those paths is pnpm verify:knowledge (CI).
+const { entries } = await loadEntries({ repoRoot, knowledgeRoot, checkPaths: false });
 
 for (const outputRoot of agentRoots) {
   await writeFile(

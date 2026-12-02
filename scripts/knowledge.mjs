@@ -261,7 +261,7 @@ async function verifyCompany(path, agent) {
   }
 }
 
-export async function verifyKnowledge() {
+export async function verifyKnowledge({ checkPaths = true } = {}) {
   const manifest = await readManifest();
   if (manifest.schemaVersion !== 1) fail("schemaVersion must be 1.");
   if (!["draft", "approved"].includes(manifest.status)) {
@@ -412,7 +412,7 @@ export async function verifyKnowledge() {
   let entries;
   let entryFiles;
   try {
-    ({ entries, files: entryFiles } = await loadEntries({ repoRoot, knowledgeRoot }));
+    ({ entries, files: entryFiles } = await loadEntries({ repoRoot, knowledgeRoot, checkPaths }));
   } catch (error) {
     if (error instanceof EntryError) fail(error.message);
     throw error;
