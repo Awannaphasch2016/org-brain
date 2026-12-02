@@ -44,9 +44,11 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
 }
 
 // A recorded revision goes to the thread's bound phase session
-// (lib/revision-delivery.mjs). The thread's messages keep which ones are the
-// app's: without that an old "still working" notice looked current and the
-// revision was never sent (live 2026-12-02).
+// (lib/revision-delivery.mjs), which revises the drafts; the workflow adds
+// them to the same pull request (CD-029), and the new head gets a new gate
+// card. The thread's messages keep which ones are the app's: without that
+// an old "still working" notice looked current and the revision was never
+// sent (live 2026-12-02).
 async function deliverRevision(
   ctx: SlackInboundMessageContext,
   decision: Record<string, unknown>,
@@ -216,7 +218,7 @@ export function createSlackGate(options: SlackGateOptions) {
         }
         if (result.status === "revise" && result.decision?.stage === "srs" && options.agent === "specification") {
           await ctx.send(
-            `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request with supersededPullNumber ${result.decision.pr}. Reason: ${result.decision.reason ?? ""}`,
+            `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
           );
         }
       } catch (error) {

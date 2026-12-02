@@ -257,8 +257,8 @@ test("the project's register is in the material, and an item due at the gate goe
 });
 
 test("a requested revision runs the unit again for the SRS and for the architecture", () => {
-  assert.match(revisionInstruction({ stage: "architecture", pr: 167, projectId: "demo", reason: "Use SQLite" }), /Call run_architecture_unit with projectId demo, that reason as revisionReason, and supersededPullNumber 167\./);
-  assert.match(revisionInstruction({ stage: "srs", pr: 163, projectId: "demo", reason: "x" }), /Call run_srs_unit with projectId demo/);
+  assert.match(revisionInstruction({ stage: "architecture", pr: 167, projectId: "demo", reason: "Use SQLite" }), /Call run_architecture_unit again with projectId demo and that reason as revisionReason\. The new commits go into the same pull request #167;/);
+  assert.match(revisionInstruction({ stage: "srs", pr: 163, projectId: "demo", reason: "x" }), /Call run_srs_unit again with projectId demo/);
 });
 
 test("the modules the run_architecture_unit workflow body uses reach no Node.js builtin", async () => {

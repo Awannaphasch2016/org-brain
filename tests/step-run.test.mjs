@@ -2,6 +2,7 @@
 // commits to the step's open pull request; the agent never chooses, opens,
 // supersedes, or closes one.
 import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { commitToStepRun, findOpenStepRun, GithubClient, isStepRunBranch, openStepRunPullRequest, stepRunBranch, stepRunPrefixOf } from "../lib/github.mjs";
 
@@ -124,4 +125,28 @@ test("a branch that holds its commits reuses its open pull request, and an open 
   await assert.rejects(() => openStepRunPullRequest(client, { branchPrefix: "arch/demo/", branch: "arch/demo/20261202T000000Z", baseBranch: "main", title: "t", body: "x" }), /already has open pull request #167/);
   const fresh = await stepRunBranch(harness().client, { branchPrefix: "arch/demo/", stamp: "20261202T000000Z" });
   assert.deepEqual(fresh, { branch: "arch/demo/20261202T000000Z", pull: null });
+});
+
+test("no agent tool, library, or gate message takes a supersededPullNumber, and no library closes a superseded pull request", async () => {
+  const root = new URL("../", import.meta.url);
+  const sources = [];
+  for (const agent of await readdir(new URL("agents/", root))) {
+    for (const folder of ["agent/tools/", "agent/lib/"]) {
+      let names = [];
+      try {
+        names = await readdir(new URL(`agents/${agent}/${folder}`, root));
+      } catch {
+        continue;
+      }
+      for (const name of names.filter((item) => item.endsWith(".ts"))) sources.push([`agents/${agent}/${folder}${name}`, await readFile(new URL(`agents/${agent}/${folder}${name}`, root), "utf8")]);
+    }
+  }
+  for (const name of (await readdir(new URL("lib/", root))).filter((item) => /\.(mjs|mts|ts)$/.test(item))) {
+    sources.push([`lib/${name}`, await readFile(new URL(`lib/${name}`, root), "utf8")]);
+  }
+  assert.ok(sources.length > 50);
+  for (const [path, text] of sources) {
+    assert.equal(/supersededPullNumber/.test(text), false, `${path} mentions supersededPullNumber`);
+    assert.equal(/closeSupersededPullRequest/.test(text), false, `${path} closes a superseded pull request`);
+  }
 });

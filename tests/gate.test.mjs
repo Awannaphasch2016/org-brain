@@ -607,7 +607,7 @@ test("after a refused merge, a revision with a thread reason replaces the approv
   const revised = await handleReasonReply(reply(harness, posts.at(-1).text, "Re-open after the CI fix; no content change."));
   assert.equal(revised.status, "revise");
   assert.equal(revised.decision.reason, "Re-open after the CI fix; no content change.");
-  assert.match(revisionInstruction(revised.decision), /create_tor_pull_request with supersededPullNumber 12/);
+  assert.match(revisionInstruction(revised.decision), /call create_tor_pull_request again\. The new commits go into the same pull request #12/);
 
   // The old Approve card can no longer merge, even once CI is green.
   checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
@@ -650,6 +650,31 @@ test("after a recorded revision, a later reply goes to the agent and a redeliver
   assert.equal(replayPassesOn({ status: "ignored" }, String(decidedSeconds + 60)), false);
 });
 
+test("after a revision's commits move the pull request's head, a later reply goes to the agent and the old card is not posted again", async () => {
+  // CD-029: a revision adds commits to the same pull request, so its head
+  // moves; the used-up reason prompt must not bring back a card for it.
+  const commits = { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "build" }, files: [] }] };
+  const harness = gateGithub({ pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) }, commits });
+  const posts = [];
+  await handleGateClick(click(harness, { action: "revise", post: async (payload) => posts.push(payload) }));
+  const revised = await handleReasonReply(reply(harness, posts.at(-1).text, "Add the missing lockfile."));
+  assert.equal(revised.status, "revise");
+  const moved = "e".repeat(40);
+  harness.state.pulls[12] = pullFixture({ number: 12, headSha: moved, baseSha: BASE });
+  commits[12].push({ sha: moved, author: { login: "factory[bot]" }, commit: { message: "ISS-001: revise" }, files: [] });
+  const later = [];
+  const result = await handleReasonReply({ ...reply(harness, posts.at(-1).text, "continue"), post: async (payload) => later.push(payload) });
+  assert.equal(result.status, "replay");
+  assert.equal(replayPassesOn(result, String(Date.parse(result.decidedAt) / 1000 + 60)), true, "the reply is passed on to the agent");
+  assert.deepEqual(later, [], "no card for the older commit");
+
+  // The old card's buttons re-ask with a card for the new head.
+  const stale = await handleGateClick(click(harness, { action: "approve", post: async (payload) => later.push(payload) }));
+  assert.equal(stale.status, "reask");
+  assert.match(JSON.stringify(later.at(-1)), /eeeeeeeeeeee/);
+  assert.equal(harness.state.merges.length, 0);
+});
+
 test("a reply to a reason prompt whose pull request is closed goes to the router, and the old card is not posted again", async () => {
   // Live 2026-12-02: #275's revision prompt stayed in the thread after #281
   // superseded #275; every later "continue testing" brought back #275's card.
@@ -689,9 +714,15 @@ test("a merged approval cannot be replaced", async () => {
 
 test("revisionInstruction names each stage's pull request tool", () => {
   const base = { projectId: "demo", pr: 7, reason: "Tighten scope." };
-  assert.match(revisionInstruction({ ...base, stage: "tor" }), /create_tor_pull_request with supersededPullNumber 7/);
-  assert.match(revisionInstruction({ ...base, stage: "project-plan" }), /create_project_plan_pull_request with supersededPullNumber 7/);
-  assert.match(revisionInstruction({ ...base, stage: "srs" }), /Call run_srs_unit with projectId demo, that reason as revisionReason, and supersededPullNumber 7\./);
+  assert.match(revisionInstruction({ ...base, stage: "tor" }), /then call create_tor_pull_request again\./);
+  assert.match(revisionInstruction({ ...base, stage: "project-plan" }), /then call create_project_plan_pull_request again\./);
+  assert.match(revisionInstruction({ ...base, stage: "srs" }), /Call run_srs_unit again with projectId demo and that reason as revisionReason\./);
+  // CD-029: the agent never names, opens, or closes a pull request.
+  for (const stage of ["tor", "project-plan", "srs", "architecture", "implementation", "testing"]) {
+    const text = revisionInstruction({ ...base, stage });
+    assert.match(text, /The new commits go into the same pull request #7; do not open, close, or replace a pull request\.$/, stage);
+    assert.doesNotMatch(text, /supersed/i, stage);
+  }
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });
