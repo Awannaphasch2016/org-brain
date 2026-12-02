@@ -1,13 +1,13 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn, revisionInstruction } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
-import { finalNotice, runPhaseWork, workRef, type StatusHandle } from "./thread-work.mjs";
+import { deliverRecordedRevision } from "./revision-delivery.mjs";
 import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
-import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
-import { continuePhaseSession, readPhaseReply, readPhaseTailIndex } from "./phase-hop.mjs";
+import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
+import { readPhaseReply } from "./phase-hop.mjs";
 
 export type SlackGateOptions = {
   agent: string;
@@ -43,88 +43,27 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
   await ctx.slack.request("chat.postMessage", body);
 }
 
-// A recorded revision goes to the thread's bound phase session, which revises
-// the drafts and opens a superseding pull request with a new gate card.
+// A recorded revision goes to the thread's bound phase session
+// (lib/revision-delivery.mjs). The thread's messages keep which ones are the
+// app's: without that an old "still working" notice looked current and the
+// revision was never sent (live 2026-12-02).
 async function deliverRevision(
   ctx: SlackInboundMessageContext,
   decision: Record<string, unknown>,
-  actor: { userId?: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null },
   createClient: () => Promise<GithubClient>,
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
 ) {
-  const instruction = revisionInstruction(decision);
-  if (!instruction) return;
-  const threadMessages = ctx.thread.recentMessages.map((entry) => ({ text: entry.text }));
-  const bound = phaseSessionFromThread(threadMessages);
-  const where = { project: String(decision.projectId ?? ""), thread: ctx.slack.threadTs ?? null, pr: Number(decision.pr) || null };
-  if (!bound?.sessionId) {
-    trace({ ...where, step: "revision-handoff", result: "no-session" });
-    await post(ctx, { text: `No agent session is bound to this thread. ${instruction}` });
-    return;
-  }
-  trace({ ...where, step: "revision-handoff", result: "to-session", agent: bound.agent ?? null, session: bound.sessionId });
-  // A revision is followed like any other agent run: a working notice with a
-  // ref first, edited into a resume marker while the agent works, so the
-  // phase watch reads on until the agent finishes (live 2026-12-02: a
-  // revision's real work was never posted until someone typed "continue").
-  const postReturning = async (payload: GatePost & { threadTs?: string | null }) => {
-    const body: Record<string, unknown> = { channel: ctx.slack.channelId, text: payload.text };
-    const threadTs = payload.threadTs ?? ctx.slack.threadTs;
-    if (threadTs) body.thread_ts = threadTs;
-    if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-    return ctx.slack.request("chat.postMessage", body);
-  };
-  const ref = workRef("r", String(decision.idempotencyKey ?? decision.headSha ?? Date.now()));
-  await runPhaseWork({
-    slack: ctx.slack,
+  await deliverRecordedRevision({
+    slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
-    threadTs: ctx.slack.threadTs,
-    ref,
-    post: postReturning,
-    work: async (status: StatusHandle | null) => {
-      try {
-        await revisionTurn(status);
-      } catch (error) {
-        trace({ ...where, step: "revision-turn", result: "error" });
-        console.error(`[slack-gate] revision hop ${scrub(error)}`);
-        await post(ctx, { text: "Gate recorded the revision, but could not reach the agent. Reply in this thread to ask it to revise." });
-        if (status) await status.update(finalNotice({ state: "failed", ref })).catch(() => undefined);
-      }
-    },
+    threadTs: ctx.slack.threadTs ?? null,
+    threadMessages: ctx.thread.recentMessages.map((entry) => ({ text: entry.text, isMe: entry.isMe, botId: entry.botId })),
+    decision,
+    createClient,
+    attachDocument,
+    findPreview,
   });
-
-  async function revisionTurn(status: StatusHandle | null) {
-    const outcome = await handleSpecificationInbound({
-      projectState: null,
-      text: instruction ?? "",
-      threadMessages,
-      actor: actor.userId ? { ...actor, userId: actor.userId } : null,
-      continueAgent: continuePhaseSession,
-      readReply: readPhaseReply,
-      readTail: readPhaseTailIndex,
-    });
-    await deliverPhaseOutput({
-      reply: outcome.reply,
-      question: outcome.question,
-      cards: outcome.cards,
-      ended: outcome.ended,
-      nextIndex: outcome.nextIndex,
-      failed: outcome.failed ?? null,
-      activity: outcome.activity ?? null,
-      actor: actor.userId ? { ...actor, userId: actor.userId } : null,
-      agent: outcome.invoked?.agent,
-      sessionId: outcome.invoked?.sessionId,
-      threadTs: ctx.slack.threadTs,
-      post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
-      readRegister: registerReader(createClient),
-      recordNotes: notesRecorder(createClient),
-      attachDocument,
-      findPreview,
-      status,
-    });
-    trace({ ...where, step: "revision-turn", agent: outcome.invoked?.agent ?? null, session: outcome.invoked?.sessionId ?? null, reply: Boolean(outcome.reply), cards: outcome.cards?.length ?? 0, ended: outcome.ended ?? null, failed: Boolean(outcome.failed) });
-  }
 }
 
 // CD-031: a recorded gate decision also goes to the project's decision log,
@@ -340,12 +279,7 @@ export function createSlackGate(options: SlackGateOptions) {
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "revise" && result.decision) {
-          await deliverRevision(ctx, result.decision, {
-            userId: message.author?.userId,
-            teamId: message.teamId ?? ctx.slack.teamId,
-            channelId: ctx.slack.channelId,
-            threadTs: ctx.slack.threadTs,
-          }, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
+          await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
         return true;
       } catch (error) {

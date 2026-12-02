@@ -77,6 +77,7 @@ export function handleSpecificationInbound(input: {
   requestUrl?: string;
   now?: number;
   tailSleep?: (ms: number) => Promise<unknown>;
+  mustSend?: boolean;
 }): Promise<{
   agent: string | null;
   advanced: boolean;

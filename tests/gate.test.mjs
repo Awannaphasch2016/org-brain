@@ -695,14 +695,3 @@ test("revisionInstruction names each stage's pull request tool", () => {
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });
-
-test("a revision is followed like any agent run: a working notice first, the phase watch after", async () => {
-  // Live 2026-12-02: a revision's work was never posted until someone typed
-  // "continue", because the revision posted no working notice to follow.
-  const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("async function deliverRevision"), source.indexOf("async function logGateDecision"));
-  assert.match(body, /await runPhaseWork\(\{/);
-  assert.match(body, /ref = workRef\("r", /);
-  assert.match(body, /\n\s+status,\n\s+\}\);/);
-  assert.match(body, /could not reach the agent/);
-});

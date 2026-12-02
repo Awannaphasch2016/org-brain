@@ -1,0 +1,21 @@
+export const REVISION_DELIVERED_KIND: string;
+export const REDELIVERY_GRACE_MS: number;
+export function renderDelivered(input: { idempotencyKey: string; agent: string; sessionId: string; at: string }): string;
+export function deliveredKeys(comments: readonly { body?: string; authorLogin?: string }[] | null | undefined, botLogin?: string | null): Set<string>;
+export function undeliveredRevision(client: any, messages: readonly Record<string, any>[] | null | undefined, options?: { now?: number }): Promise<Record<string, any> | null>;
+export function deliverRecordedRevision(input: {
+  slack: (method: string, body: Record<string, unknown>) => Promise<any>;
+  channelId: string;
+  threadTs: string | null;
+  threadMessages: readonly Record<string, any>[];
+  decision: Record<string, any>;
+  createClient: () => Promise<any>;
+  attachDocument?: any;
+  findPreview?: any;
+  continueAgent?: (input: any) => Promise<any>;
+  readReply?: (input: any) => Promise<any>;
+  readTail?: (input: any) => Promise<number | null>;
+  attempt?: string | null;
+  now?: () => string;
+}): Promise<{ status: string }>;
+export function revisionRedeliverer(input: { createClient: () => Promise<any>; attachDocument?: any; findPreview?: any; deliver?: typeof deliverRecordedRevision }): (input: { slack: (method: string, body: Record<string, unknown>) => Promise<any>; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>;
