@@ -2,6 +2,8 @@
 
 Read `AGENTS.md` first. Its operator notes apply here too.
 
+The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to ENG-010), with the platform lessons in `knowledge/lessons/` (L-101 and up). The short list below stays here. Company knowledge for the phase agents is described in `knowledge/README.md`.
+
 ## Development loop
 
 - Work on a feature branch and open a pull request. Never push to `main`.

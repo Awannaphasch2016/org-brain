@@ -7,3 +7,4 @@
 - Reusable guidelines stay project-agnostic. Project requirements live under `projects/`.
 - `pnpm prepare:knowledge` packages approved knowledge into the sandbox seed. It does not copy `projects/`.
 - `pnpm build` skips sandbox prewarm so it runs without Vercel credentials. Deploy with `pnpm build:release` or the `vercel.json` build command.
+- The organizational brain is `knowledge/` (`knowledge/README.md`). Platform rules: `knowledge/engineering/`. Platform lessons: `knowledge/lessons/` L-101 and up. `pnpm knowledge:report` lists the standards no code enforces.
