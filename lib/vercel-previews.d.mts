@@ -8,12 +8,14 @@ export function projectLocation(projectId: string, env?: Record<string, string |
 export function hostsUatOnVercel(architecture: string | null | undefined): boolean;
 export function vercelClient(input: { token: string; teamId?: string | null; fetchImpl?: typeof fetch }): VercelApi;
 export type DatabaseSetup = (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) => Promise<{ summary?: string } | null>;
-export function ensureVercelProject(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; database?: DatabaseSetup | null }): Promise<{ created: boolean; repaired: string[]; project: { id: string; name: string }; database: { status: string; summary?: string | null } }>;
+export function ensureVercelProject(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; database?: DatabaseSetup | null }): Promise<{ created: boolean; project: { id: string; name: string }; database: { status: string; summary?: string | null } }>;
 export function variableSetter(vercel: VercelApi, project: { id: string }): (variables: Record<string, unknown>[]) => Promise<unknown>;
 export function storesPostgres(architecture: string | null | undefined): boolean;
 export function findDeployment(vercel: VercelApi, input: { projectId: string; sha: string; production?: boolean }): Promise<{ url: string; state: string; ready: boolean; failed: boolean; id: string } | null>;
 export function deployProduction(vercel: VercelApi, input: { projectId: string; location: { repo: string; rootDirectory: string }; sha: string }): Promise<{ url: string | null; productionUrl: string; id: string | null }>;
 export function previewFinder(input: { vercel: VercelApi; log?: (line: string) => void }): (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
 export function vercelOnApproval(input: { vercel: VercelApi; createClient: () => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; database?: ((projectId: string) => DatabaseSetup) | null; env?: Record<string, string | undefined> }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;
-export const PLATFORM_BUILD_COMMAND: string;
-export function projectSettingsRepair(project: { commandForIgnoringBuildStep?: string | null; buildCommand?: string | null } | null | undefined): { commandForIgnoringBuildStep?: string; buildCommand?: null };
+export const VERCEL_JSON: "vercel.json";
+export function vercelJsonFromArchitecture(architecture: string): { framework?: string; ignoreCommand: string } | null;
+export function renderVercelJson(config: { framework?: string; ignoreCommand: string }): string;
+export function vercelJsonMismatch(vercelJsonText: string | null | undefined, architecture: string): string[];
