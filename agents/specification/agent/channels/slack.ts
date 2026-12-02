@@ -82,6 +82,9 @@ const onApproved = deploymentOnApproval({
   createClient: createGateGithubClient,
   readText: readRepoTextFile,
   hosts: vercelHost ? { vercel: vercelHost } : {},
+  // CD-033: ISO Workflows creates a project's database only when its
+  // architecture chose Neon and the platform has a Neon key.
+  neonConnected: Boolean(neonSettings),
 });
 
 const gate = createSlackGate({
