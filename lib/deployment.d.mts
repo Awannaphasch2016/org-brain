@@ -1,0 +1,13 @@
+export const HOST_VERCEL: "vercel";
+export const HOST_OTHER: "other";
+export const HOST_NONE: "none";
+export const PLATFORM_HOSTS: readonly string[];
+export type HostingEnvironment = { choice: string | null; host: string };
+export type DeploymentPlan = { uat: HostingEnvironment; release: HostingEnvironment; framework: string | null; install: string | null; build: string | null; start: string | null };
+export function hostOf(choice: string | null | undefined): string;
+export function deploymentPlan(architecture: string | null | undefined): DeploymentPlan | null;
+export function deployedByPlatform(environment: HostingEnvironment | null | undefined): boolean;
+export function hostingLine(projectId: string, plan: DeploymentPlan | null): string;
+export const DEPLOYMENT_STAGES: Set<string>;
+export type HostAdapter = (input: { decision: Record<string, any>; mergeCommit: string; architecture: string | null; plan: DeploymentPlan | null }) => Promise<string | null>;
+export function deploymentOnApproval(input: { createClient: () => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; hosts?: Record<string, HostAdapter> }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;

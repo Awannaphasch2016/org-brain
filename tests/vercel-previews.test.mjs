@@ -140,7 +140,7 @@ test("release Approve records the approved commit and deploys it to production",
 });
 
 test("after Approve: the plan sets up the Vercel project when UAT is on Vercel; the release deploys production", async () => {
-  const architecture = "## Technology decisions\n\n| Decision | Choice | Decided by |\n| --- | --- | --- |\n| UAT hosting | Vercel preview deployment | U0CFRUV378D 2026-11-30 |\n";
+  const architecture = "## Technology decisions\n\n| Decision | Choice | Decided by |\n| --- | --- | --- |\n| UAT hosting | Vercel preview deployment | U0CFRUV378D 2026-11-30 |\n| Release hosting | Vercel production deployment | U0CFRUV378D 2026-11-30 |\n";
   const { vercel, calls } = fakeVercel();
   const reads = [];
   const onApproved = vercelOnApproval({ vercel, createClient: async () => ({}), readText: async (client, path, ref) => (reads.push({ path, ref }), architecture), env: ENV });
@@ -153,6 +153,11 @@ test("after Approve: the plan sets up the Vercel project when UAT is on Vercel; 
   const elsewhere = vercelOnApproval({ vercel: fakeVercel().vercel, createClient: async () => ({}), readText: async () => architecture.replace("Vercel preview deployment", "Render"), env: ENV });
   assert.equal(await elsewhere({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: MERGE }), null, "UAT not on Vercel: nothing is created");
   const noProject = vercelOnApproval({ vercel: fakeVercel().vercel, createClient: async () => ({}), readText: async () => architecture, env: ENV });
-  assert.equal(await noProject({ decision: { stage: "release", projectId: "demo" }, mergeCommit: MERGE }), null, "no Vercel project: no production deploy");
+  assert.match(await noProject({ decision: { stage: "release", projectId: "demo" }, mergeCommit: MERGE }), /has no Vercel project, so nothing was deployed/, "no Vercel project: no production deploy");
+  // UAT on Vercel, release elsewhere: the release is never deployed to Vercel.
+  const split = fakeVercel({ projects: { "iso-demo": { id: "prj_1", name: "iso-demo" } } });
+  const releaseElsewhere = vercelOnApproval({ vercel: split.vercel, createClient: async () => ({}), readText: async () => architecture.replace("Vercel production deployment", "The customer's own servers"), env: ENV });
+  assert.equal(await releaseElsewhere({ decision: { stage: "release", projectId: "demo" }, mergeCommit: MERGE }), null);
+  assert.equal(split.calls.some((call) => call.path === "/v13/deployments"), false);
   assert.equal(hostsUatOnVercel("no table"), false);
 });

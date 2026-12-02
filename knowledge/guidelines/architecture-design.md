@@ -37,7 +37,7 @@ Each row is decided by a person: `Decided by` gives their Slack user id and the 
 
 Packages are allowed. The build sandbox has no network except during an install, when only the registries of the decided stack are open (npm for Node.js, PyPI for Python): it installs the project's packages, commits the lockfile, and runs the unit tests with them. It cannot reach a database or any other service, so unit tests that need one use a stand-in. The project check on GitHub installs the packages, runs the build command against a Postgres when the storage is Postgres, starts the product with the start command, and walks the SRS scenarios through it in real browsers. Say this when you ask about the framework and the storage.
 
-The project's `ci.json` is written from these rows, so the build and the project check run what the architecture decided.
+The project's `ci.json` is written from these rows, so the build and the project check run what the architecture decided. The same rows decide how the project is deployed: UAT hosting and Release hosting are this project's choice (Vercel is the company default, CD-004, and any other host is allowed), and when either is Vercel the project's `vercel.json` is written from the Framework, Install command, and Build command rows. When a host is not one ISO Workflows deploys to, the thread says so and the team deploys it.
 
 ## Rules
 

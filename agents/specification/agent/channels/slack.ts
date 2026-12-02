@@ -13,6 +13,7 @@ import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
+import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { trace } from "../../../../lib/trace.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -42,7 +43,10 @@ const vercelSettings = vercelConfig();
 const neonSettings = neonConfig();
 const vercel = vercelSettings ? vercelClient(vercelSettings) : null;
 const findPreview = vercel ? previewFinder({ vercel }) : null;
-const onApproved = vercel
+// Where each project runs is said in its thread for every project, whatever
+// its host (lib/deployment.mjs). Vercel is the one host the platform deploys
+// to itself, and only when it has a Vercel token (FACTORY_VERCEL_TOKEN).
+const vercelHost = vercel
   ? vercelOnApproval({
       vercel,
       createClient: createGateGithubClient,
@@ -55,6 +59,11 @@ const onApproved = vercel
         : null,
     })
   : null;
+const onApproved = deploymentOnApproval({
+  createClient: createGateGithubClient,
+  readText: readRepoTextFile,
+  hosts: vercelHost ? { vercel: vercelHost } : {},
+});
 
 const gate = createSlackGate({
   agent: "specification",
