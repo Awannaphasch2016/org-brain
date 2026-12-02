@@ -8,6 +8,7 @@ import {
   sandboxKnowledgeRoot,
   verifyKnowledge,
 } from "./knowledge.mjs";
+import { loadEntries, packagedIndex } from "./knowledge-entries.mjs";
 
 const generatedRoot = resolve(repoRoot, "generated");
 const manifest = await verifyKnowledge();
@@ -65,12 +66,18 @@ const runtimeManifest = {
   })),
 };
 
+// The organizational brain's index (knowledge/README.md): approved delivery
+// entries only. Which entries each phase agent loads is decided from it.
+const { entries } = await loadEntries({ repoRoot, knowledgeRoot });
+const index = `${JSON.stringify(packagedIndex(entries), null, 2)}\n`;
+
 for (const outputRoot of agentRoots) {
   await writeFile(
     resolve(outputRoot, "manifest.json"),
     `${JSON.stringify(runtimeManifest, null, 2)}\n`,
   );
-  preparedFileCount += 1;
+  await writeFile(resolve(outputRoot, "index.json"), index);
+  preparedFileCount += 2;
 }
 
 await mkdir(generatedRoot, { recursive: true });
