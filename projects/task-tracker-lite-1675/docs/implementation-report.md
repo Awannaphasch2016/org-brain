@@ -1,0 +1,203 @@
+# Implementation report: Task Tracker Lite
+
+- Project id: task-tracker-lite-1675
+- Built from: approved feature-issue plan `docs/feature-issues.md`, merge commit 5659b9fb91d1c7cc18c95d338891d1b1011c22f4, from architecture merge commit 2f154fe4d070a4dafa7fc2e978b93a5e00f3cb71.
+- Build branch: `impl/task-tracker-lite-1675/20261202T144245Z` (revision of pull request #275, branch `impl/task-tracker-lite-1675/20261201T090106Z`)
+- Test command: `node --test`, run from the project folder in the build sandbox (Node 24, no network, no `node_modules`).
+
+## Path mapping
+
+The build may write only under `src/`, `tests/`, `package.json`, `ci.json` and this report. The architecture names paths at the application root; they are placed as follows. Next.js resolves `src/app` and `src/middleware.js` natively.
+
+| Architecture path | Built at |
+| --- | --- |
+| `lib/...` | `src/lib/...` |
+| `app/...` | `src/app/...` |
+| `auth.js`, `middleware.js` | `src/auth.js`, `src/middleware.js` |
+| `scripts/migrate.js`, `migrations/` | `src/scripts/migrate.js`, `src/migrations/` |
+| `test/unit/*.test.js` | `tests/unit/*.test.js` |
+| `checks/pg/*.check.js`, `checks/browser/*.check.js` | `tests/checks/pg/*.check.js`, `tests/checks/browser/*.check.js` |
+| `README` | `src/README.md` |
+| `.github/workflows/checks.yml` | ready copy at `tests/checks/workflow/checks.yml` (OI-018) |
+
+So the `build` script is `node src/scripts/migrate.js && next build` instead of `node scripts/migrate.js && next build`.
+
+## What this sandbox could not produce
+
+- `package-lock.json`: produced in the revision (see "Revision 1" below).
+- `.github/workflows/checks.yml` (OI-018): no write access outside the project's `src/` and `tests/`.
+- Vercel project settings (OI-017): these are hosting settings, not files.
+- `npm run check:pg` and `npm run check:browser` are written but not run here: they need packages, Postgres and browsers.
+
+## Issues
+
+### ISS-001 Application skeleton, scripts and Vercel project settings
+
+- Requirements: NFR-003, NFR-008
+- Paths: `package.json`, `ci.json` (port, reset, env, browsers added; the architecture's commands unchanged), `src/README.md`, `tests/unit/skeleton.test.js`
+- Delivered: ES module project on Node 24 with the scripts `build`, `start`, `check:pg` and `check:browser`. Next.js 15.5.7, `next-auth` 5.0.0-beta.29 and `pg` 8.13.1 are pinned exactly in `package.json`. The operations notes record HTTPS-only hosting by Vercel (AC-047 on the live deployment) and recovery from Neon standard backups and point-in-time restore (NFR-008).
+- Not delivered here: the root README (written as `src/README.md`) and deployment protection on previews (OI-017). In revision 1, `package-lock.json` and `vercel.json` (Next.js preset) were added.
+- Test result: `node --test` passes, 7 of 7, with no `node_modules`.
+
+### ISS-002 Domain rules: validation, permission matrix and messages
+
+- Requirements: FR-001, FR-011, FR-014, FR-015, FR-020, FR-021, FR-027, NFR-002
+- Paths: `src/lib/domain/validation.js`, `src/lib/domain/permissions.js`, `src/lib/domain/messages.js`, `tests/unit/domain.test.js`
+- Delivered: `validateTaskInput` (title trimmed, 1 to 200 characters; description up to 5000), `validateAccountInput` (email required, valid form, lower-cased; display name trimmed, 1 to 100; role Member or Administrator), `isValidStatus` (the three statuses), and `can(actor, action, task)` implementing the SRS 7 matrix with no `deleteAccount` or `changeEmail` action. `messages` holds the exact SRS texts. Each field message names its rule.
+- Test result: `node --test` passes, 25 of 25 (18 new).
+
+### ISS-003 Repository port, error types and in-memory repository
+
+- Requirements: FR-012, FR-013, FR-023, NFR-007
+- Paths: `src/lib/repo/port.js`, `src/lib/repo/errors.js`, `src/lib/repo/memory.js`, `tests/unit/port-contract.js`, `tests/unit/repo-memory.test.js`
+- Delivered: the port's transaction functions (`findTask`, `listTasks`, `insertTask`, `updateTaskIfVersion`, `deleteTask`, `findAccountById`, `findAccountByEmail`, `listAccounts`, `listActiveAccounts`, `lockTargetAndActiveAdministrators`, `insertAccount`, `updateAccountIfVersion`, `insertAccountChange`) plus a read-only `listAccountChanges`, which no screen uses; it lets the tests check NFR-009 records. `DuplicateEmailError`, `RetryExhaustedError` and `runWithRetry` live in `errors.js` and are shared by both implementations: retry on `40P01` and `40001`, up to 3 attempts. The in-memory repository runs one transaction at a time and restores its state when an attempt fails. The port contract in `tests/unit/port-contract.js` is the same test set the Postgres check runs (ISS-008).
+- Test result: `node --test` passes, 43 of 43 (18 new). The contract shows: version mismatch returns `null`; a successful update increments `version`; a duplicate email raises `DuplicateEmailError`; rollback and retry on `40P01` and `40001`; giving up after 3 attempts with nothing changed; and no port function deletes an account or purges tasks.
+
+### ISS-006 Database schema and migration runner
+
+- Requirements: FR-025, FR-012, NFR-007
+- Paths: `src/migrations/001-initial.sql`, `src/lib/migrate/runner.js`, `src/scripts/migrate.js`, `tests/unit/fake-pg-client.js`, `tests/unit/migrate.test.js`
+- Delivered: `accounts`, `tasks` and `account_changes`, with the columns, check constraints, unique index `accounts_email_key` and the indexes `(created_at desc, id desc)` and `(assignee_id)` from the architecture's Data section. `schema_migrations` is created by the runner. The runner takes `pg_advisory_lock` on the direct connection and applies each file not yet recorded in its own transaction. A failing file is rolled back. The lock is released afterwards. `src/scripts/migrate.js` connects with `DATABASE_URL_UNPOOLED` only. No migration deletes, truncates or drops accounts, and no foreign key cascades.
+- Test result: `node --test` passes, 53 of 53 (10 new). A second run against the same (fake) database applies nothing. Running the SQL against a real Postgres happens in the build step of the project check and the proof workflow; it was not run here.
+
+### ISS-004 Task service: create, list, view, assign, change status, edit and delete
+
+- Requirements: FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-023, FR-024, FR-026, FR-027, NFR-002
+- Paths: `src/lib/services/result.js`, `src/lib/services/tasks.js`, `tests/unit/fixtures.js`, `tests/unit/tasks.test.js`
+- Delivered: `createTaskService(repo)` with `listTasks`, `getTask`, `listAssignableAccounts`, `createTask`, `editTask`, `assignTask`, `changeStatus` and `deleteTask`. Each returns the result contract. Edit, assign and status changes check, in one transaction: exists, then permission, then validation, then Active assignee, then a conditional update on `version`. `STALE` carries the current task. The list is newest first. It applies "assigned to me", status, or both, and states which empty text applies. Rows and details carry the assignee's disabled flag. Details carry the actor's permissions, so the screens can hide controls; the service still checks every call.
+- Test result: `node --test` passes, 81 of 81 (28 new). Covers AC-023, AC-024, AC-026, AC-027, AC-034, AC-035, AC-037, AC-040, AC-041, AC-042, AC-053 and AC-054, plus list order, filters, disabled flags and check order. Every refusal is shown to change nothing.
+
+### ISS-005 Account service: list, create, rename, change role, disable and re-enable
+
+- Requirements: FR-001, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, NFR-002, NFR-009
+- Paths: `src/lib/services/accounts.js`, `tests/unit/accounts.test.js`
+- Delivered: `createAccountService(repo)` with `listAccounts`, `getAccount`, `createAccount`, `renameAccount`, `changeRole`, `disableAccount` and `enableAccount`, all for Administrators only. Every change runs in one transaction. It locks the target and the Active Administrators through `lockTargetAndActiveAdministrators`, then checks: account exists, `version` matches (`STALE` with the current account), and the last Active Administrator is protected (`LAST_ADMIN`). It then updates and increments `version`. A disable sets `sessions_valid_after`. Create, role change, disable and re-enable each write an account change record naming the acting Administrator. A `DuplicateEmailError` becomes `VALIDATION` on the email field. After 3 failed attempts the result is `STALE` and nothing changes. There is no delete or email-change function.
+- Design choices within the architecture: disabling an account that is already Disabled, re-enabling an Active one, or setting the role or name it already has returns `ok` and writes nothing, so no empty record is written.
+- Test result: `node --test` passes, 98 of 98 (17 new). Covers AC-002, AC-003, AC-017, AC-019, AC-020, AC-021, AC-051 and AC-052, the AC-010 order, duplicate email to `VALIDATION`, `sessions_valid_after`, and `STALE` after 3 failed attempts.
+
+### ISS-007 First Administrator and demo account seed
+
+- Requirements: FR-002, FR-028
+- Paths: `src/lib/domain/environment.js`, `src/lib/domain/seedPlan.js`, `src/lib/migrate/seed.js`, `src/scripts/migrate.js` (now seeds after migrating, under the same advisory lock), `tests/unit/seed.test.js`, `tests/checks/pg/lib/schema.js`, `tests/checks/pg/seed.check.js`
+- Delivered:
+  - `planSeed`: with `VERCEL_ENV=production` and no accounts, it plans one Active Administrator from `FIRST_ADMIN_EMAIL` and `FIRST_ADMIN_NAME`, checked by the account rules. A missing or invalid variable fails with a message naming the variable and the rule, and nothing is inserted. Once any account exists, the variables are ignored.
+  - Demo seed (Admin One, Member A, Member B) runs only when `VERCEL_ENV=preview`, or when `DEMO_SIGN_IN=1` and `VERCEL_ENV` is not production. It never runs in production.
+  - `seed` inserts with `ON CONFLICT (email) DO NOTHING` and writes one `created` record per account actually inserted (`detail.source` `demo-seed` or `first-admin`).
+  - `demoSignInEnabled` and `googleSignInEnabled` are shared with sign-in (ISS-009).
+- Test result: `node --test` passes, 109 of 109 (11 new). Against a fake client: the second build inserts nothing, and changed demo accounts stay changed. `tests/checks/pg/seed.check.js` repeats this on a real Postgres. It also checks that the build seeded the public schema. It runs in `npm run check:pg` in the proof workflow and was not run here (no Postgres). AC-004 is checked in UAT.
+
+### ISS-008 Postgres repository with row locks and retries
+
+- Requirements: FR-010, FR-013, FR-023, FR-025, NFR-007, NFR-009
+- Paths: `src/lib/repo/pg.js`, `src/lib/server/repository.js`, `tests/unit/repo-pg.test.js`, `tests/checks/pg/port.check.js`, `tests/checks/pg/last-admin.check.js`
+- Delivered: `createPgRepository(pool)` implements the port in hand-written SQL.
+  - Each `withTransaction` attempt is one READ COMMITTED transaction (BEGIN, COMMIT, ROLLBACK on error). It is retried on `40P01` and `40001` up to 3 attempts, through the shared `runWithRetry`.
+  - SQLSTATE `23505` on `accounts_email_key` raises `DuplicateEmailError`.
+  - `lockTargetAndActiveAdministrators` is the one-statement `... ORDER BY id FOR UPDATE`. A new assignee is read `FOR SHARE`.
+  - Conditional updates compare and increment `version`, and only touch allowed columns. A disable sets `sessions_valid_after = now()`.
+  - Account change records go through the same transaction client.
+  - The sign-in and session lookups `findAccountForSignIn` (returns `now()::text`) and `findActorForSession` (compares `sessions_valid_after >= $signedInAt::timestamptz` in SQL) are used by ISS-009.
+  - `createPgRepositoryFromEnv` loads `pg` and opens a `Pool` on `DATABASE_URL`. `src/lib/server/repository.js` keeps one per server process.
+- Design choice: `pg.js` loads the `pg` package only inside `createPgRepositoryFromEnv` (dynamic import). Its SQL, error mapping and retry are therefore unit-tested here with a fake pool. Domain rules, services and unit tests never load `pg`.
+- Test result: `node --test` passes, 119 of 119 (10 new, against a fake pool). `npm run check:pg` was written but not run here (no Postgres in the sandbox). It runs in the proof workflow:
+  - the full port contract on a real Postgres;
+  - the duplicate-email race;
+  - change records rolled back with their change;
+  - the database-clock session check;
+  - `last-admin.check.js` (P-002): 20 runs, each with exactly one success, one `LAST_ADMIN` and one Active Administrator.
+
+  Each check file migrates its own schema, so the seeded public schema stays as the build left it.
+
+### ISS-009 Sign-in, session gate and sign-out
+
+- Requirements: FR-003, FR-004, FR-005, FR-007, FR-008, FR-009, FR-028, NFR-001
+- Paths: `src/lib/domain/session.js`, `src/middleware.js`, `src/auth.js`, `src/lib/server/actor.js`, `src/app/api/auth/[...nextauth]/route.js`, `src/app/api/session/end/route.js`, `src/app/signin/page.js`, `src/app/signin/actions.js`, `src/app/actions/session.js`, `src/app/layout.js`, `src/app/page.js`, `src/app/globals.css`, `src/components/Shell.js`, `tests/unit/session.test.js`, `tests/checks/browser/lib/browser.js`, `tests/checks/browser/auth.check.js`
+- Delivered:
+  - Gate rules in plain `session.js`, shared by the Edge middleware and the server:
+    - Public paths are `/signin`, `/api/auth/*`, `/api/session/end` and static assets.
+    - Both cookie names and their chunks are recognised.
+    - Without a session cookie, every method gets a 303 to `/signin`.
+    - Sign-in is allowed only for an Active account. Google needs a verified email.
+    - `getActor` decides: missing or Disabled is denied; a session from before a disable means sign in again.
+  - The middleware imports only `next/server` and that plain module.
+  - `auth.js` registers Google only when `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` are set. It registers the demo Credentials provider only through `demoSignInEnabled`, so never when `VERCEL_ENV=production`. It stores the email and the database-clock `signedInAt` in the JWT once, at sign-in. The Auth.js default 30-day expiry applies.
+  - `getActor()` verifies with `auth()` and reads the account on every request. It ends refused sessions through `/api/session/end`, which clears both cookie names and their chunks and answers 303 to `/signin?error=denied` or plain `/signin`.
+  - The sign-in page offers Google, the three demo identities and one free email field, and never lists other accounts. Sign-out is a server action.
+- Test result: `node --test` passes, 133 of 133 (14 new): the gate, sign-in and actor decisions, plus source checks that hold the middleware import boundary and the provider-registration rules. `tests/checks/browser/auth.check.js` (P-007) was written but not run here (no packages, browser or server). It covers AC-045 and AC-009 (303 for unsigned GET and form POST), AC-006, AC-007, AC-014, the FR-009 replayed cookie, AC-013 and AC-008. It uses the account screens of ISS-011 and runs with `npm run check:browser` in the proof workflow. Google sign-in itself is proved on production under P-003 and AC-005.
+
+### ISS-010 Task screens and task server actions
+
+- Requirements: FR-014, FR-015, FR-016, FR-017, FR-018, FR-019, FR-020, FR-021, FR-022, FR-024, FR-026, FR-027
+- Paths: `src/lib/ui/presenter.js`, `src/app/actions/tasks.js`, `src/components/FormMessage.js`, `src/components/TaskForm.js`, `src/components/TaskControls.js`, `src/app/tasks/page.js`, `src/app/tasks/new/page.js`, `src/app/tasks/[id]/page.js`, `src/app/tasks/[id]/not-found.js`, `src/app/tasks/[id]/edit/page.js`, `src/app/tasks/[id]/delete/page.js`, `src/app/not-found.js`, `src/app/globals.css`, `tests/unit/task-screens.test.js`, `tests/unit/skeleton.test.js` (scan includes `src/lib/ui`), `tests/checks/browser/lib/browser.js`, `tests/checks/browser/tasks.check.js`
+- Delivered: server-rendered task list, create, details, edit and delete-confirmation pages, and five server actions. Each action calls `getActor()` first and maps the service result as the architecture's table says:
+  - `VALIDATION`: entered values kept, with a message next to each failing field, linked by `aria-describedby` and `aria-invalid`.
+  - Refusals: the SRS text with `role="alert"`.
+  - `STALE`: the message, with the current version in the form.
+  - `NOT_FOUND` on a save or delete: redirect to `/tasks?notice=task-gone`, which shows "This task no longer exists".
+
+  Missing tasks answer 404 through `notFound()` and `tasks/[id]/not-found.js`, with only that message and a link to the list. Forms use `useActionState` with server actions, which also post as plain HTML forms, so no client JavaScript is needed. The list has the "Assigned to me" and Status filters (GET form), both empty states, and "(disabled)" after a Disabled assignee.
+- Choices within the architecture:
+  - The assign and status forms are shown to every signed-in person on the task details. Someone without permission who tries gets "You are not allowed to do this", which is SC-002 step 2. The service refuses either way.
+  - "Edit task" is linked for everyone; the edit page shows the refusal to anyone but the creator or an Administrator.
+  - "Delete task" is linked only for Administrators.
+  - A successful create opens the new task's details.
+- Test result: `node --test` passes, 146 of 146 (13 new): result-to-screen mapping and source checks of the wiring. `tests/checks/browser/tasks.check.js` was written but not run here (no browser or server in the sandbox). It runs with client JavaScript turned off and covers AC-022, AC-025, AC-028, AC-030, AC-031, AC-032, AC-033, AC-036, AC-038, AC-039, AC-042 and AC-044, plus field-message linking, `STALE`, the 404 pages and a Member's delete refusal. AC-029 ("No tasks yet") needs an empty database and is checked in the first scenario step (ISS-012).
+
+### ISS-011 Account screens and account server actions
+
+- Requirements: FR-001, FR-006, FR-007, FR-008, FR-009, FR-011, FR-012, FR-013, FR-027
+- Paths: `src/app/actions/accounts.js`, `src/components/AccountForms.js`, `src/app/accounts/page.js`, `src/app/accounts/new/page.js`, `src/app/accounts/[id]/page.js`, `src/app/accounts/[id]/not-found.js`, `src/components/TaskControls.js` (form headings renamed so they do not share a name with field labels), `tests/unit/account-screens.test.js`, `tests/checks/browser/lib/browser.js` (exact label matching), `tests/checks/browser/accounts.check.js`
+- Delivered:
+  - Account list: display name, sign-in email, role and status, in the service's case-insensitive order.
+  - Create-account form.
+  - Account details: the sign-in email as read-only text, plus forms to change the display name, change the role, and disable or re-enable. There is no delete or email-change control or action.
+  - Server actions call `getActor()` first:
+    - `VALIDATION` keeps the values, with linked field messages.
+    - `LAST_ADMIN` and `STALE` show their SRS texts and change nothing. `STALE` shows the current version.
+    - `NOT_FOUND` returns to `/accounts`.
+  - A Member opening `/accounts`, `/accounts/new` or `/accounts/[id]` sees "You are not allowed to do this" and no account data.
+  - An unknown account id answers 404 with a link to the account list.
+- Test result: `node --test` passes, 152 of 152 (6 new). `tests/checks/browser/accounts.check.js` was written but not run here. It runs with client JavaScript turned off and covers AC-001, AC-010, AC-011, AC-012, AC-015 and AC-018, plus the last-Administrator refusal, AC-021 (`STALE`) in the browser, validation and the duplicate-email message, and the 404.
+
+### ISS-012 Browser proof workflow: walkthroughs, accessibility, widths and browsers
+
+- Requirements: NFR-004, NFR-005, NFR-006
+- Paths: `tests/checks/workflow/checks.yml` (ready copy of `.github/workflows/checks.yml`), `tests/checks/browser/1-scenarios.check.js`, `tests/checks/browser/quality.check.js`, `tests/checks/restart/persistence.check.js`, `tests/checks/browser/lib/browser.js` (SC-001 data), `tests/unit/proof-workflow.test.js`
+- Delivered:
+  - The workflow runs on `pull_request` and `workflow_dispatch`, on `ubuntu-latest` with a `postgres:16` service and Node 24. Its steps, in order: `npm ci`, Playwright browsers, unit tests, `npm run build` with `DEMO_SIGN_IN=1`, `npm run check:pg`, `npm run start` (waits for `/signin`), `npm run check:browser`, then a restart of the product and the after-restart check (FR-025, SC-001 step 6). It uses no repository secrets and does not touch Neon or Vercel.
+  - `1-scenarios.check.js` walks SC-001 and SC-002 in Chromium, Firefox and WebKit. It runs first, on the freshly seeded database, so "No tasks yet" (AC-029) is checked in the first browser.
+  - `quality.check.js` runs axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) and the sideways-scroll check at 1280 px and 390 px on: sign-in, task list (full and empty-filtered), task details, the create form (empty and with errors), edit form, delete confirmation, account list, the create-account form (empty and with errors), and account details, in all three browsers. It also completes SC-001 by keyboard only in Chromium.
+  - Browser order is alphabetical by file name: scenarios, accounts, auth, quality, tasks.
+- Not delivered:
+  - `.github/workflows/checks.yml` is not in place (OI-018). The copy must be moved there.
+  - Whether the workflow passes is unknown until it runs on GitHub, so the acceptance clause "and passes" is not shown yet.
+  - Edge is not run separately: it is Chromium-based and covered by the project check's walkthrough (P-006). AC-055 is the person's review in UAT.
+- Test result: `node --test` passes, 156 of 156 (4 new: the workflow content and check coverage). None of the browser, Postgres or restart checks were run in this sandbox (no packages, network, browsers or Postgres).
+
+## Revision 1 (supersedes pull request #275)
+
+Reason: the project check failed because `npm ci` had no `package-lock.json`.
+
+- Installed the packages with `run_tests` (`npm install`), which created `package-lock.json`.
+- npm marked `next@15.5.7` as having a known security vulnerability, and the audit listed 3 critical and 3 high. So every package was moved to its latest release within the approved majors, and pinned exactly:
+
+  | Package | Was | Now |
+  | --- | --- | --- |
+  | `next` | 15.5.7 | 15.5.29 |
+  | `react`, `react-dom` | 19.1.2 | 19.1.10 |
+  | `next-auth` | 5.0.0-beta.29 | 5.0.0-beta.32 |
+  | `pg` | 8.13.1 | 8.23.1 |
+  | `playwright` (dev) | 1.49.1 | 1.65.2 |
+  | `@axe-core/playwright` (dev) | 4.10.1 | 4.14.1 |
+
+  After the change, `npm install` reports 3 vulnerabilities (1 moderate, 2 high) and no critical ones. `npm audit` cannot run offline here, so the remaining three are not identified; they need a look with network.
+- Paths: `package.json`, `package-lock.json`, `vercel.json` (written by the build workspace: Next.js preset and the release ignore command), `ci.json` (project-check additions restored after the workspace rewrote it), `tests/unit/skeleton.test.js`.
+- Checked in the sandbox:
+  - `npm ci` succeeds from the lockfile.
+  - `next build` compiles every route and the middleware. The build script's migration step was skipped, because there is no Postgres here.
+  - `next start` with `DEMO_SIGN_IN=1`, probed with curl:
+    - `/signin` answers 200 with the demo identities and the email field. `?error=denied` shows "You do not have access".
+    - `/tasks`, `/tasks/new`, `/accounts/3` and a form POST without a cookie answer 303 to `/signin`.
+    - `/api/session/end?reason=denied` answers 303 to `/signin?error=denied` and clears both session cookie names. `reason=signin` goes to plain `/signin`.
+- Still not run here: anything that needs Postgres or browsers (`npm run check:pg`, `npm run check:browser`, the restart check). The proof workflow copy is still not in `.github/workflows/` (OI-018).
+- Test result: `node --test` passes, 158 of 158. Two new tests: the lockfile pins every package at the version `package.json` names, with integrity hashes; and `vercel.json` uses the Next.js preset.
