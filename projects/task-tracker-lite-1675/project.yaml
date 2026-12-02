@@ -1,0 +1,130 @@
+id: task-tracker-lite-1675
+title: "Task Tracker Lite"
+status: active
+intake:
+  source:
+    path: intake/tor-source.md
+    sha256: 07f23728766dd63577d238dd018e3d5d1d000c0629f0e33b90311488dd3c5c72
+    mediaType: text/markdown
+    uploadedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    uploadedAt: "2026-12-01T07:32:39.120Z"
+    slackFileId: msg:C0CG6SG8PNW:1796110314.869889
+  setupPullRequest: null
+tor:
+  path: docs/tor.md
+  status: approved
+  pullRequest: 252
+  branch: null
+  baseline:
+    mergeCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
+    approvedAt: "2026-12-01T07:38:49.124Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 6595053df51a31b320d67540c3154348a0b75681ada464c999302ab830ebb008
+projectPlan:
+  path: docs/project-plan.md
+  status: approved
+  pullRequest: 254
+  branch: null
+  baseline:
+    mergeCommit: 29142377500b9f02b6f75a0da80f39c59b726ee3
+    approvedAt: "2026-12-01T07:59:18.782Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 1e791f311822eea06cc4d593bf302512d103ec7eb8db2f6b61fa454fec50204d
+    sourceTorCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
+srs:
+  path: docs/srs.md
+  status: approved
+  pullRequest: 256
+  branch: null
+  baseline:
+    mergeCommit: 2142e86063795377436542369de042fee76e9077
+    approvedAt: "2026-12-01T08:38:51.929Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 36e816fa7017835b2d758ab5c4b72ca0da355e9fa2dc7a442efa8f685920338d
+    sourceTorCommit: 9d640ab0009b484a3c4eb5465a9464b2de8c4e5d
+    sourcePlanCommit: 29142377500b9f02b6f75a0da80f39c59b726ee3
+    sourcePlanSha256: 1e791f311822eea06cc4d593bf302512d103ec7eb8db2f6b61fa454fec50204d
+  review:
+    required: false
+    reason: null
+    flaggedAt: null
+    previousSourcePlanCommit: null
+    newPlanCommit: null
+architecture:
+  path: docs/architecture.md
+  status: approved
+  pullRequest: 258
+  branch: null
+  baseline:
+    mergeCommit: 2f154fe4d070a4dafa7fc2e978b93a5e00f3cb71
+    approvedAt: "2026-12-01T08:57:02.886Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: 714037301d5ef8db88866ac343ccdedefc0a12448f2042406a3254ac3cfe23ac
+    sourceSrsCommit: 2142e86063795377436542369de042fee76e9077
+planning:
+  path: docs/feature-issues.md
+  status: approved
+  pullRequest: 260
+  branch: null
+  baseline:
+    mergeCommit: 5659b9fb91d1c7cc18c95d338891d1b1011c22f4
+    approvedAt: "2026-12-01T08:59:53.069Z"
+    approvedBy: "slack:T0CFZ4ZT20Z:U0CFRUV378D"
+    sha256: d93fbba77d844be20818a4389d8e63c185c13721e7311ea8ab3c55821b2a8882
+    sourceArchCommit: 2f154fe4d070a4dafa7fc2e978b93a5e00f3cb71
+implementation:
+  path: docs/implementation-report.md
+  status: none
+  pullRequest: null
+  branch: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourcePlanningCommit: null
+testing:
+  path: docs/test-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceImplementationCommit: null
+uat:
+  path: docs/uat-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceTestingCommit: null
+release:
+  path: docs/release-verification.md
+  status: none
+  pullRequest: null
+  branch: null
+  deployed: false
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceUatCommit: null
+closure:
+  path: docs/closure-report.md
+  status: none
+  pullRequest: null
+  baseline:
+    mergeCommit: null
+    approvedAt: null
+    approvedBy: null
+    sha256: null
+    sourceReleaseCommit: null
+authorization:
+  allowedSlackUserIds:
+    - U0CFRUV378D

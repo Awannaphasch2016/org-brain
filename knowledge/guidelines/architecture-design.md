@@ -25,7 +25,7 @@ An architecture in structure 2 says `Architecture structure: 2` in its Introduct
 
 - Runtime: the language runtime and its version, for example `Node.js 24`
 - Framework: the application framework, or `none`
-- Storage: where the product keeps its data in UAT and in production. The default is Neon Postgres from the Vercel Marketplace, with separate databases for UAT and production; with Neon, migrations and other session-level work such as advisory locks use the direct connection string, not the pooled one
+- Storage: where the product keeps its data in UAT and in production. The default is Neon Postgres in Singapore, in a Neon project that ISO Workflows creates for this project when the feature-issue plan is approved: a production branch for production, and a preview branch, copied from it, for the build, test, and UAT previews. ISO Workflows sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) on the project's Vercel project for each. The product reads them and creates no database itself; migrations and other session-level work such as advisory locks use `DATABASE_URL_UNPOOLED`, not the pooled one
 - Production sign-in: how real users sign in, or `none` when the product has no sign-in
 - UAT hosting, UAT sign-in, Release hosting
 - Install command: `pnpm install --frozen-lockfile` or `npm ci`, or `none` when the product has no packages

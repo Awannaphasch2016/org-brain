@@ -25,3 +25,10 @@ The project's open-items register (`open_items`) lists every question or decisio
 - Do not ask again about a decision the register, the elicitation logs, or an approved document already records. Use it, and cite where it is recorded. (Live 2026-11-30: the environment decisions made at the TOR were asked again at the architecture gate.)
 - Only a person resolves an item. Ask with `ask_question`. When an item has a `proposed` default, offer it as the recommended option and say it is a default. Then call `resolve` with the answer and the `responder` that ask_question returned. Never resolve an item yourself.
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
+
+## Your reply when the gate card is ready
+
+When your turn ends with a gate card, the card is what the person reads. The opening paragraph of your reply is shown on the card as its summary, and your whole reply is added to the pull request as notes.
+- Open with one to three plain sentences: what you produced and the one or two things the person should check before deciding. Use the person's words, not ids or file names, and no bold or headings in that paragraph.
+- Put the details (lists, ids, reasons, choices you made) after that paragraph. They are kept on the pull request, not posted in the thread.
+- Do not repeat what the card already shows: the open items, the counts, and the buttons.
