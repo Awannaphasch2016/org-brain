@@ -378,7 +378,8 @@ test("guidelines stay project-agnostic and channel files fail closed", async () 
   }
   const slack = await readRepo("agents/specification/agent/channels/slack.ts");
   const eve = await readRepo("agents/specification/agent/channels/eve.ts");
-  const ask = await readRepo("agents/specification/agent/tools/ask_question.ts");
+  assert.match(await readRepo("agents/specification/agent/tools/ask_question.ts"), /lib\/tools\/ask_question\.js/);
+  const ask = await readRepo("lib/tools/ask_question.ts");
   assert.equal(slack.includes("auth: null"), false);
   assert.equal(slack.includes("defaultSlackAuth"), true);
   assert.match(slack, /async onDirectMessage\(\) \{\n    return null;/);
