@@ -14,3 +14,5 @@ export function openClosurePullRequest(client: any, input: {
   project: any; files: Record<string, string>; report: string;
   openItems?: string | null;
 }): Promise<any>;
+
+export function proposedLessonErrors(text: string, findings: readonly { id: string }[]): string[];
