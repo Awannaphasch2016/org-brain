@@ -7,7 +7,7 @@ type Context = Parameters<typeof githubClientFromContext>[0] & { getSandbox: () 
 
 // Runs the tests in the sandbox and opens the test pull request. Shared by
 // create_test_pull_request and open_verified_test_pull_request.
-export async function openTestFromSandbox(ctx: Context, { projectId, title, supersededPullNumber }: { projectId: string; title?: string; supersededPullNumber?: number }) {
+export async function openTestFromSandbox(ctx: Context, { projectId, title }: { projectId: string; title?: string }) {
   const sandbox = await ctx.getSandbox();
   const docs = `projects/${projectId}/docs`;
   const run = await runAllTests(sandbox, projectId);
@@ -29,7 +29,6 @@ export async function openTestFromSandbox(ctx: Context, { projectId, title, supe
     baseBranch: repository.default_branch,
     stamp,
     title,
-    supersededPullNumber,
     testCases: await readOptional(sandbox, `${docs}/test-cases.md`),
     defects: await readOptional(sandbox, `${docs}/defects.md`),
     systemTests: files,

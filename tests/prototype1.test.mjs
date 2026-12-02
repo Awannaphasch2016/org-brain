@@ -219,18 +219,26 @@ test("GitHub client rejects an unapproved merge and the create flow never calls 
   assert.equal(harness.calls.some((call) => call.method === "PUT"), false);
 });
 
-test("an SRS revision closes the old pull request and opens a new stamp", async () => {
-  const harness = githubHarness();
+test("an SRS revision is a new commit on the open SRS pull request (CD-029)", async () => {
+  const branch = "spec/task-tracker-lite/srs/20261115T000000Z";
+  const harness = githubHarness({
+    branches: { [branch]: "head-old" },
+    openPulls: [{ number: 4, state: "open", html_url: "https://github.com/o/r/pull/4", head: { ref: branch, sha: "head-old" } }],
+  });
   const client = new GithubClient({
     fetchImpl: harness.fetchImpl,
     token: "test-token",
     owner: "o",
     repo: "r",
   });
-  const opened = await createSrsPullRequest(client, { ...srsInput("20261116T030000Z"), supersededPullNumber: 4 });
-  assert.equal(opened.branch, "spec/task-tracker-lite/srs/20261116T030000Z");
-  assert.deepEqual(harness.state.closes, [4]);
-  assert.equal(opened.superseded.status, "closed");
+  const opened = await createSrsPullRequest(client, srsInput("20261116T030000Z"));
+  assert.equal(opened.number, 4);
+  assert.equal(opened.branch, branch, "the open pull request's branch, not a new stamp");
+  assert.deepEqual(harness.state.commits[0].parents, ["head-old"], "on top of the branch head");
+  assert.equal(harness.calls.some((call) => call.method === "PATCH" && call.body?.force === true), false, "never force-reset");
+  assert.equal(harness.calls.some((call) => call.method === "POST" && call.path.endsWith("/pulls")), false, "no new pull request");
+  assert.deepEqual(harness.state.closes, [], "nothing is closed");
+  assert.equal(harness.state.branches[branch], "commit-new");
 });
 
 test("an existing file is updated and a missing file is created in one commit", async () => {
@@ -424,7 +432,7 @@ function contentsCall(harness, filePath) {
   return call;
 }
 
-function githubHarness({ baseBranch = "main", baseSha = "abc123", files = {}, branches = {} } = {}) {
+function githubHarness({ baseBranch = "main", baseSha = "abc123", files = {}, branches = {}, openPulls = [] } = {}) {
   const calls = [];
   const state = {
     baseSha,
@@ -433,6 +441,7 @@ function githubHarness({ baseBranch = "main", baseSha = "abc123", files = {}, br
     trees: [],
     blobCount: 0,
     closes: [],
+    updates: [],
   };
   const fetchImpl = async (url, init) => {
     const method = init.method.toUpperCase();
@@ -484,13 +493,16 @@ function githubHarness({ baseBranch = "main", baseSha = "abc123", files = {}, br
       state.branches[name] = body.sha;
       return http({ ref: `refs/heads/${name}`, object: { sha: body.sha } });
     }
+    if (method === "GET" && parsed.pathname.endsWith("/pulls")) return http(openPulls);
     if (method === "GET" && /\/pulls\/\d+$/.test(parsed.pathname)) {
       return http({ number: Number(parsed.pathname.split("/").pop()), state: "open", merged: false, head: { ref: "spec/task-tracker-lite/srs/20261115T000000Z" } });
     }
     if (method === "POST" && /\/issues\/\d+\/comments$/.test(parsed.pathname)) return http({ id: 1 });
     if (method === "PATCH" && /\/pulls\/\d+$/.test(parsed.pathname)) {
-      state.closes.push(Number(parsed.pathname.match(/\/pulls\/(\d+)$/)[1]));
-      return http({ state: "closed", number: state.closes.at(-1) });
+      const number = Number(parsed.pathname.match(/\/pulls\/(\d+)$/)[1]);
+      if (body?.state === "closed") state.closes.push(number);
+      else state.updates.push({ number, ...body });
+      return http({ state: body?.state ?? "open", number });
     }
     if (method === "POST" && parsed.pathname.endsWith("/pulls")) {
       return http({

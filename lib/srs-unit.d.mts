@@ -7,11 +7,13 @@ export function parseRubric(markdown: string): { id: string; description: string
 export function rubricVersion(markdown: string): string;
 export function srsUnit(rubricMarkdown: string): Unit;
 export function srsDraftBranch(projectId: string, stamp: string): string;
+export function srsStepPrefix(projectId: string): string;
+export function srsStepRun(client: any, input: { projectId: string; stamp: string }): Promise<{ branch: string; pullNumber: number | null }>;
 export function commitSrsDraft(client: any, input: { projectId: string; baseBranch: string; branch: string; files: { path: string; content: string }[]; openItems?: string | null; round?: number }): Promise<{ branch: string; headSha: string; files: string[] }>;
 export function readSrsDraft(client: any, input: { projectId: string; ref: string }): Promise<{ ok: boolean; errors: string[]; warnings?: string[]; report?: string; baseline?: any; srs?: string; torText?: string; openItems?: string; blocking?: string[]; material: string }>;
 export function renderSrsVerification(input: { projectId: string; commit: string; result: UnitResult; rubricVersion: string }): string;
 export function verificationNote(result: UnitResult): string;
-export function openVerifiedSrsPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; result: UnitResult; rubricMarkdown: string; title?: string; summaryOfDecisions?: string; supersededPullNumber?: number }): Promise<any>;
+export function openVerifiedSrsPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; result: UnitResult; rubricMarkdown: string; title?: string; summaryOfDecisions?: string }): Promise<any>;
 export function draftForGate(result: UnitResult): { ok: true; commit: string } | { ok: false; reason: string };
 export function readPreviousSrsDraft(client: any, input: { projectId: string; pullNumber: number }): Promise<{ pullNumber: number; branch: string; commit: string; files: Record<string, string> }>;
 export function personFindingsLeft(result: UnitResult): string[];

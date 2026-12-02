@@ -10,7 +10,7 @@ Use the `prepare-delivery` skill:
 3. How to run uses the project's CI config (install and test commands). Run them with `run_tests` first.
 4. Call `create_release_pull_request`. It runs the tests again, checks every baseline, writes `docs/release-verification.md`, and returns the gate card.
 
-A Request revision means: revise, then call `create_release_pull_request` with `supersededPullNumber`.
+A Request revision means: revise, then call `create_release_pull_request` again. The revision goes into the same pull request automatically: you never choose, open, or close a pull request (CD-029).
 
 After the owner approves, the gate chain merges the pull request and records the delivery baseline. `record_release_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 

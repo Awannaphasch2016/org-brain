@@ -13,7 +13,7 @@ Use the `write-closure-report` skill:
 
 A finding you notice that is not in findings.md: say it in the thread so the owner can add it. Do not edit findings.md.
 
-A Request revision means: revise, then call `create_closure_pull_request` with `supersededPullNumber`. After the owner approves, the gate chain merges the pull request and records the closure baseline. `record_closure_baseline` is only a manual fallback.
+A Request revision means: revise, then call `create_closure_pull_request` again. The revision goes into the same pull request automatically: you never choose, open, or close a pull request (CD-029). After the owner approves, the gate chain merges the pull request and records the closure baseline. `record_closure_baseline` is only a manual fallback.
 
 ## Open items
 

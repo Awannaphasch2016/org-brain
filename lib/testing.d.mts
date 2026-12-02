@@ -13,7 +13,7 @@ export function renderTestReport(input: { projectId: string; run: Run; validatio
 export function testingGateSummary(input: { run: Run; validation: ReturnType<typeof validateTesting> }): string;
 export function assertTestingPath(projectId: string, path: string): string;
 export function openTestPullRequest(client: any, input: {
-  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  projectId: string; baseBranch: string; stamp: string; title?: string;
   testCases: string; defects: string; systemTests: { path: string; content: string }[]; srs: string; issues: string; run: Run; systemRuns?: readonly SystemRun[];
   openItems?: string | null;
 }): Promise<any>;

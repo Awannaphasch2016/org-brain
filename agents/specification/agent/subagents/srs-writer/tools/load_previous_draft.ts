@@ -5,7 +5,7 @@ import { githubClientFromContext } from "../../../lib/github-token.js";
 
 export default defineTool({
   description:
-    "For a revision: load the draft the approver reviewed (SRS, traceability, elicitation log, open-items register, and the verification record with its findings) from the superseded SRS pull request into your workspace. Call load_project first.",
+    "For a revision: load the draft the approver reviewed (SRS, traceability, elicitation log, open-items register, and the verification record with its findings) from the step's open SRS pull request into your workspace. Call load_project first.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     pullNumber: z.number().int().positive(),

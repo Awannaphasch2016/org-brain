@@ -115,6 +115,7 @@ test("the delivery pull request carries a release gate card, and refuses a chang
       if (method === "POST" && pathname.endsWith("/git/commits")) return json({ sha: "e".repeat(40) });
       if (method === "POST" && pathname.endsWith("/git/refs")) return json({ ref: body.ref, object: { sha: body.sha } });
       if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return json({ object: { sha: body.sha } });
+      if (method === "GET" && pathname.endsWith("/pulls")) return json([]);
       if (method === "POST" && pathname.endsWith("/pulls")) {
         pulls.push(body);
         return json({ html_url: "u", number: 150, head: { sha: "e".repeat(40) } });

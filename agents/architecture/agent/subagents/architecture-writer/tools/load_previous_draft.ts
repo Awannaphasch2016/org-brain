@@ -5,7 +5,7 @@ import { githubClientFromContext } from "../../../../../specification/agent/lib/
 
 export default defineTool({
   description:
-    "For a revision: load the draft the approver reviewed (the architecture, the open-items register, and the verification record with its findings) from the superseded architecture pull request into your workspace. Call load_approved_srs first.",
+    "For a revision: load the draft the approver reviewed (the architecture, the open-items register, and the verification record with its findings) from the step's open architecture pull request into your workspace. Call load_approved_srs first.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     pullNumber: z.number().int().positive(),

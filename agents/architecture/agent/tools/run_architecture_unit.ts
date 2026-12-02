@@ -1,8 +1,8 @@
 import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import rubric from "../../../../knowledge/guidelines/architecture-verification-rubric.md?raw";
-import { architectureDraftBranch, architectureUnit, draftForGate } from "../../../../lib/architecture-unit-core.mjs";
-import { openVerifiedArchitecturePullRequest, readArchitectureDraft } from "../../../../lib/architecture-unit.mjs";
+import { architectureUnit, draftForGate } from "../../../../lib/architecture-unit-core.mjs";
+import { architectureStepRun, openVerifiedArchitecturePullRequest, readArchitectureDraft } from "../../../../lib/architecture-unit.mjs";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 
@@ -16,16 +16,15 @@ export default defineWorkflowTool({
   description:
     "Produce the project's architecture with the architecture unit: the Architecture Writer asks the person for the technology decisions and drafts, validate_architecture checks each draft in structure 2, and the independent Architecture Verifier scores it against the rubric. The unit makes up to three rounds to bring every criterion to 8 of 10 with no question left for the person. " +
     "It then opens the architecture pull request with the verification record and returns the gate card, whether or not every criterion was met: the scores are decision support for the approver. " +
-    "For a revision the approver requested, pass the reason and the superseded pull request number. Never merges.",
+    "For a revision the approver requested, pass the reason: the workflow finds the step's open architecture pull request, the writer starts from that draft, and the new commits land on that same pull request. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     revisionReason: z.string().max(2000).optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, revisionReason, supersededPullNumber }, ctx) {
+  async execute({ projectId, revisionReason }, ctx) {
     "use workflow";
-    const start = await prepare(ctx);
-    const branch = architectureDraftBranch(projectId, start.stamp);
+    const start = await prepare(ctx, projectId);
+    const branch = start.branch;
     const unit = architectureUnit(rubric);
     const result = await runUnit({
       unit,
@@ -33,7 +32,7 @@ export default defineWorkflowTool({
         `Project id: ${projectId}.`,
         `Draft branch for submit_architecture_draft: ${branch}.`,
         revisionReason ? `The approver requested a revision of the architecture: ${revisionReason}` : "",
-        supersededPullNumber ? `Start from the draft the approver reviewed: call load_previous_draft with pull request ${supersededPullNumber}, then read docs/architecture-verification.md for the findings that were still open.` : "",
+        start.pullNumber ? `Start from the draft the approver reviewed: call load_previous_draft with pull request ${start.pullNumber}, then read docs/architecture-verification.md for the findings that were still open.` : "",
       ]
         .filter(Boolean)
         .join("\n"),
@@ -46,19 +45,20 @@ export default defineWorkflowTool({
     if (!gate.ok) {
       return { status: "failed", rounds: result.rounds.length, summary, reason: gate.reason, branch, pullRequest: null };
     }
-    const opened = await openPullRequest(ctx, { projectId, baseBranch: start.baseBranch, branch, result, supersededPullNumber });
+    const opened = await openPullRequest(ctx, { projectId, baseBranch: start.baseBranch, branch, result });
     return { status: result.status === "accepted" ? "all-criteria-met" : "criteria-below-threshold", rounds: result.rounds.length, summary, scores: result.scores ?? [], outstanding: result.outstanding ?? [], ...opened };
   },
 });
 
-async function prepare(ctx: WorkflowStepToolContext) {
+// CD-029: the workflow chooses the run's branch. A revision drafts on the
+// step's open pull request, so its commits land on that pull request.
+async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   "use step";
   const client = await githubClientFromContext(ctx);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
-  return {
-    baseBranch: String(repository.default_branch),
-    stamp: new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"),
-  };
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const run = await architectureStepRun(client, { projectId, stamp });
+  return { baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {
@@ -72,7 +72,7 @@ async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work:
 
 async function openPullRequest(
   ctx: WorkflowStepToolContext,
-  input: { projectId: string; baseBranch: string; branch: string; result: UnitResult; supersededPullNumber?: number },
+  input: { projectId: string; baseBranch: string; branch: string; result: UnitResult },
 ) {
   "use step";
   return openVerifiedArchitecturePullRequest(await githubClientFromContext(ctx), { ...input, rubricMarkdown: rubric });

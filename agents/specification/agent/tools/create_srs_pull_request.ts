@@ -24,14 +24,13 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/tor-analysis.md or the TOR. A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. If it is `failed` or `refused`, tell the user which pull request to close. Never merges.",
+    "Open a pull request for the SRS, elicitation log, and validation report after the approved TOR hash matches. Does not commit docs/tor-analysis.md or the TOR. A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
     summaryOfDecisions: z.string().min(1),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, title, summaryOfDecisions, supersededPullNumber }, ctx) {
+  async execute({ projectId, title, summaryOfDecisions }, ctx) {
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
     const projectYaml = await sandbox.readTextFile({ path: `${root}/project.yaml` });
@@ -85,7 +84,6 @@ export default defineTool({
       title,
       stamp,
       validationOk: true,
-      supersededPullNumber,
       files,
       body: buildSrsPullRequestBody({
         projectId,

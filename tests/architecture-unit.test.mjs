@@ -149,6 +149,11 @@ function repo({ register = null } = {}) {
         const text = state.commits[state.refs[ref] ?? ref]?.[m[1]];
         return text == null ? json({ message: "Not Found" }, 404) : json({ encoding: "base64", content: Buffer.from(text).toString("base64"), type: "file" });
       }
+      if (method === "GET" && path.endsWith("/pulls")) return json(state.openPulls ?? []);
+      if (method === "PATCH" && (m = path.match(/\/pulls\/(\d+)$/))) {
+        (state.pullUpdates ??= []).push({ number: Number(m[1]), ...body });
+        return json({ number: Number(m[1]) });
+      }
       if (method === "POST" && path.endsWith("/pulls")) {
         state.pulls.push(body);
         return json({ html_url: "https://example.test/pr/300", number: 300, head: { sha: state.refs[body.head] } });

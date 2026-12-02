@@ -87,6 +87,7 @@ test("the test pull request carries a testing gate card, and refuses a failing s
       if (method === "POST" && pathname.endsWith("/git/commits")) return json({ sha: "e".repeat(40) });
       if (method === "POST" && pathname.endsWith("/git/refs")) return json({ ref: body.ref, object: { sha: body.sha } });
       if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return json({ object: { sha: body.sha } });
+      if (method === "GET" && pathname.endsWith("/pulls")) return json([]);
       if (method === "POST" && pathname.endsWith("/pulls")) {
         pulls.push(body);
         return json({ html_url: "u", number: 130, head: { sha: "e".repeat(40) } });

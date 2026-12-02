@@ -79,7 +79,6 @@ export function createSrsPullRequest(
     body: string;
     stamp: string;
     validationOk: boolean;
-    supersededPullNumber?: number;
     files: readonly { path: string; content: string }[];
     openItems?: string | null;
   },
@@ -94,10 +93,11 @@ export function openReviewedPullRequest(
     title: string;
     body: string;
     messagePrefix?: string;
+    branchPrefix?: string;
     files: readonly { path: string; content: string; sha?: string }[];
     openItems?: string | null;
   },
-): Promise<{ url: string; number: number; branch: string; headSha: string }>;
+): Promise<{ url: string; number: number; branch: string; headSha: string; reused: boolean }>;
 
 export function getPullRequestStatus(
   client: GithubClient,
@@ -200,10 +200,19 @@ export function recordApprovedBaseline(
   approvedAt: string;
   sha256: string;
 }>;
-export function closeSupersededPullRequest(
+export type StepRunPull = { number: number; url: string; branch: string; headSha: string | null };
+export function isStepRunBranch(branch: string, branchPrefix: string): boolean;
+export function stepRunPrefixOf(branch: string): string;
+export function findOpenStepRun(client: GithubClient, input: { branchPrefix: string }): Promise<StepRunPull | null>;
+export function stepRunBranch(client: GithubClient, input: { branchPrefix: string; stamp: string }): Promise<{ branch: string; pull: StepRunPull | null }>;
+export function commitToStepRun(
   client: GithubClient,
-  input: { pullNumber?: number | null; newPullNumber: number; branchPrefix: string },
-): Promise<{ status: "none" | "closed" | "already-closed" | "refused" | "failed"; reason?: string }>;
+  input: { branchPrefix: string; branch: string; baseBranch: string; message: string; files: readonly { path: string; content: string }[]; title?: string; body?: string; torGrant?: unknown; planGrant?: unknown },
+): Promise<{ url: string; number: number; branch: string; headSha: string; reused: boolean }>;
+export function openStepRunPullRequest(
+  client: GithubClient,
+  input: { branchPrefix: string; branch: string; baseBranch: string; title: string; body: string },
+): Promise<{ url: string; number: number; branch: string; headSha: string; reused: boolean }>;
 export function appendCommitOnBranch(
   client: GithubClient,
   input: { baseBranch: string; branch: string; message: string; files: readonly { path: string; content: string }[] },

@@ -117,6 +117,7 @@ test("plan pull request commits only the plan files", async () => {
       if (method === "POST" && pathname.endsWith("/git/commits")) return { sha: HEAD };
       if (method === "POST" && pathname.endsWith("/git/refs")) return {};
       if (method === "PATCH") return {};
+      if (method === "GET" && pathname.split("?")[0].endsWith("/pulls")) return [];
       if (method === "POST" && pathname.endsWith("/pulls")) {
         return { html_url: "https://github.com/o/r/pull/8", number: 8, head: { sha: HEAD } };
       }

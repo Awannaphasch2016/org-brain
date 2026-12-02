@@ -19,12 +19,11 @@ export default defineWorkflowTool({
   description:
     "After every feature issue is committed on the build branch: run the tests again, open one build pull request, have the independent Build Reviewer review it, post the review on the pull request, and return the gate card with the review's result for each issue. " +
     "If the branch already has an open build pull request, it reviews that pull request's current head and returns a fresh card. " +
-    "A revision opens the new pull request first, then closes the superseded one. Never merges. Use this instead of create_build_pull_request.",
+    "A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). Never merges. Use this instead of create_build_pull_request.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     branch: z.string().min(1),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
   async execute(input, ctx) {
     "use workflow";
@@ -40,11 +39,11 @@ export default defineWorkflowTool({
       reason = error instanceof Error ? error.message : "the reviewer failed";
     }
     const finished = await finish(ctx, { projectId: input.projectId, pullNumber: opened.number, headSha: opened.headSha, summary: opened.summary, review, reason });
-    return { opened: true, url: opened.url, number: opened.number, branch: opened.branch, headSha: opened.headSha, superseded: opened.superseded, merged: false, card: finished.card, review: review ? { counts: review.counts, issues: review.issues, tests: review.tests, outOfScope: review.outOfScope, summary: review.summary } : null, reviewPosted: finished.posted, reviewUnavailable: review ? null : reason };
+    return { opened: true, url: opened.url, number: opened.number, branch: opened.branch, headSha: opened.headSha, merged: false, card: finished.card, review: review ? { counts: review.counts, issues: review.issues, tests: review.tests, outOfScope: review.outOfScope, summary: review.summary } : null, reviewPosted: finished.posted, reviewUnavailable: review ? null : reason };
   },
 });
 
-async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, title, supersededPullNumber }: { projectId: string; branch: string; title?: string; supersededPullNumber?: number }) {
+async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, title }: { projectId: string; branch: string; title?: string }) {
   "use step";
   const sandbox = await ctx.getSandbox();
   const text = await readPlan(sandbox, projectId);
@@ -63,7 +62,6 @@ async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, titl
     plan,
     tests: { ok: true, command: tests.command },
     title,
-    supersededPullNumber,
     issueLinks,
   });
   return {
@@ -73,7 +71,6 @@ async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, titl
     branch: String(result.branch),
     headSha: String(result.headSha),
     summary: String(result.summary),
-    superseded: result.superseded ?? { status: "none" },
     issueIds: plan.issues.map((issue: { id: string }) => issue.id),
   };
 }

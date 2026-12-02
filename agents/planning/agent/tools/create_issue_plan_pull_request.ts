@@ -18,15 +18,14 @@ async function readOptional(
 export default defineTool({
   description:
     "Open a plan/<id>/<stamp> pull request for the feature-issue plan and its validation report after validation passes, and return its gate card. " +
-    "A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. " +
+    "A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). " +
     "If it is `failed` or `refused`, tell the user which pull request to close. Refuses fixtures and failed validation. Never merges and creates no GitHub issues.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     fixture: z.boolean().optional(),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, fixture, title, supersededPullNumber }, ctx) {
+  async execute({ projectId, fixture, title }, ctx) {
     if (fixture) throw new Error("A fixture is test input; it never opens a project pull request.");
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
@@ -39,7 +38,6 @@ export default defineTool({
       stamp,
       title,
       baseBranch: repository.default_branch,
-      supersededPullNumber,
       architecture: await readOptional(sandbox, `${root}/docs/architecture.md`),
       srs: await readOptional(sandbox, `${root}/docs/srs.md`),
       issues: await readOptional(sandbox, `${root}/docs/feature-issues.md`),

@@ -10,13 +10,12 @@ export default defineTool({
   description:
     "Run the tests once more, check that every earlier phase is approved and its document still matches its baseline, check the release notes, write the delivery record (baselines, acceptance, test run, file manifest with hashes), and open a release/<id>/<stamp> pull request with its gate card. " +
     "Refuses while a baseline is missing or changed, the notes lack What is delivered, How to run, or Known limitations, a UAT item that is not fully met or an open defect is missing from Known limitations, a Critical defect is open, or the tests fail. " +
-    "Delivers source and docs only: it never deploys and never merges. A revision opens the new pull request first, then closes the superseded one.",
+    "Delivers source and docs only: it never deploys and never merges. A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029).",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, title, supersededPullNumber }, ctx) {
+  async execute({ projectId, title }, ctx) {
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
     const run = await runAllTests(sandbox, projectId);
@@ -35,7 +34,6 @@ export default defineTool({
       baseBranch: repository.default_branch,
       stamp,
       title,
-      supersededPullNumber,
       project: parseSimpleYaml(files[`${root}/project.yaml`] ?? ""),
       files,
       notes: await readOptional(sandbox, `${root}/${NOTES_FILE}`),

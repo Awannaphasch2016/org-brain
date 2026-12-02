@@ -9,13 +9,12 @@ export default defineTool({
   description:
     "Run the approved tests once more, add that run to docs/uat-report.md, check the report, and open a uat/<id>/<stamp> pull request with its gate card. " +
     "Refuses while an in-scope TOR item or SRS acceptance criterion has no result, a result cites an unknown test case, a partly met or not met result has no note, the tests fail, or a Critical defect is open. " +
-    "A revision opens the new pull request first, then closes the superseded one. Never merges.",
+    "A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, title, supersededPullNumber }, ctx) {
+  async execute({ projectId, title }, ctx) {
     const sandbox = await ctx.getSandbox();
     const docs = `projects/${projectId}/docs`;
     const run = await runAllTests(sandbox, projectId);
@@ -28,7 +27,6 @@ export default defineTool({
       baseBranch: repository.default_branch,
       stamp,
       title,
-      supersededPullNumber,
       report: await readOptional(sandbox, `${docs}/uat-report.md`),
       feedback: await readOptional(sandbox, `${docs}/uat-feedback.md`),
       tor: await readOptional(sandbox, `${docs}/tor.md`),

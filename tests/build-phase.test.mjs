@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assessIssueCommit, commitBuiltIssue, ensureBuildIssues, issueMarker, openBuildPullRequest, parsePlan } from "../lib/build.mjs";
+import { assessIssueCommit, buildRunBranch, commitBuiltIssue, ensureBuildIssues, issueMarker, openBuildPullRequest, parsePlan } from "../lib/build.mjs";
 import { documentPathFor, ensureBaselineFields } from "../lib/documents.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
@@ -68,6 +68,10 @@ function fakeGithub() {
       return text == null ? json({ message: "Not Found" }, 404) : json({ encoding: "base64", content: Buffer.from(text).toString("base64"), type: "file" });
     }
     if (method === "GET" && pathname === "/repos/o/r/pulls") return json(state.openPulls ?? []);
+    if (method === "PATCH" && /\/pulls\/\d+$/.test(pathname)) {
+      (state.pullUpdates ??= []).push({ number: Number(pathname.split("/").pop()), ...body });
+      return json({ number: Number(pathname.split("/").pop()) });
+    }
     if (method === "POST" && pathname.endsWith("/pulls")) {
       state.pulls.push(body);
       return json({ html_url: "https://github.com/o/r/pull/120", number: 120, head: { sha: state.refs[body.head] } });
@@ -162,9 +166,34 @@ test("a build branch with an open pull request gets a fresh card instead of a se
   await commitBuiltIssue(github.client, { ...input, issueId: "ISS-001" });
   await commitBuiltIssue(github.client, { ...input, issueId: "ISS-002" });
   github.state.openPulls = [{ number: 129, html_url: "u", head: { ref: input.branch, sha: "f".repeat(40) } }];
+  github.state.refs[input.branch] = "f".repeat(40);
   const recarded = await openBuildPullRequest(github.client, { projectId: "demo", baseBranch: "main", branch: input.branch, plan, tests: { ok: true, command: "node --test" } });
   assert.equal(recarded.recarded, true);
   assert.equal(recarded.number, 129);
   assert.equal(github.state.pulls.length, 0, "no second pull request");
   assert.match(recarded.card.blocks.find((block) => block.type === "actions").block_id, /^gate:implementation:129:ffffffffffff$/);
+});
+
+test("a build revision adds commits to the open build pull request's branch, and no other branch (CD-029)", async () => {
+  const github = fakeGithub();
+  const branch = "impl/demo/20261130T000000Z";
+  const input = { projectId: "demo", baseBranch: "main", branch, plan, testsOk: true, files };
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-001" });
+  await commitBuiltIssue(github.client, { ...input, issueId: "ISS-002" });
+  github.state.openPulls = [{ number: 129, html_url: "u", state: "open", head: { ref: branch, sha: github.state.refs[branch] } }];
+  // The workflow, not the agent, names the run's branch: the open pull request's.
+  assert.deepEqual(await buildRunBranch(github.client, { projectId: "demo", stamp: "20261201T000000Z" }), { branch, pullNumber: 129 });
+  await assert.rejects(() => commitBuiltIssue(github.client, { ...input, branch: "impl/demo/20261201T000000Z", issueId: "ISS-001" }), /build run's branch is impl\/demo\/20261130T000000Z \(pull request #129\)/);
+  const head = github.state.refs[branch];
+  const revised = await commitBuiltIssue(github.client, { ...input, issueId: "ISS-001" });
+  assert.equal(revised.pullNumber, 129);
+  assert.deepEqual(github.state.commits.at(-1).parents, [head], "the revision stacks on the branch head");
+  assert.match(github.state.commits.at(-1).message, /^ISS-001: revise Create tasks/);
+  const reopened = await openBuildPullRequest(github.client, { projectId: "demo", baseBranch: "main", branch, plan, tests: { ok: true, command: "node --test" } });
+  assert.equal(reopened.number, 129);
+  assert.equal(reopened.headSha, revised.sha, "the card is for the new head");
+  assert.equal(github.state.pulls.length, 0, "no second pull request");
+  // With no open build pull request, a new run gets a new stamped branch.
+  github.state.openPulls = [];
+  assert.deepEqual(await buildRunBranch(github.client, { projectId: "demo", stamp: "20261201T000000Z" }), { branch: "impl/demo/20261201T000000Z", pullNumber: null });
 });
