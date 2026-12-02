@@ -76,6 +76,7 @@ export function handleSpecificationInbound(input: {
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   requestUrl?: string;
   now?: number;
+  tailSleep?: (ms: number) => Promise<unknown>;
 }): Promise<{
   agent: string | null;
   advanced: boolean;

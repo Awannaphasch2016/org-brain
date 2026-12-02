@@ -122,9 +122,9 @@ test("the clicked question and the thread's project are read from Slack", async 
     },
   };
   const context = await threadDecisionContext({ slack, channelId: "C1", threadTs: "100.1", messageTs: "100.5", projectIdFrom: (messages) => (messages.length === 2 ? "demo" : null) });
-  assert.deepEqual(context, { projectId: "demo", question: "Which option?" });
+  assert.deepEqual(context, { projectId: "demo", question: "Which option?", logIssue: null });
   const failing = await threadDecisionContext({ slack: { request: async () => { throw new Error("down"); } }, channelId: "C1", threadTs: "1", messageTs: "2", projectIdFrom: () => null });
-  assert.deepEqual(failing, { projectId: null, question: null });
+  assert.deepEqual(failing, { projectId: null, question: null, logIssue: null });
 });
 
 test("the Slack channel acknowledges and logs answers and replies, and the gate logs its decisions", async () => {
@@ -141,4 +141,48 @@ test("an open item is resolved only by the person whose decision this turn acts 
   const tool = await readFile(new URL("../lib/tools/open_items.ts", import.meta.url), "utf8");
   assert.match(tool, /const decider = slackUserIdFromAuth\(/);
   assert.match(tool, /if \(decider !== input\.decidedBy\) \{\n\s+throw new Error/);
+});
+
+test("the thread remembers the log issue, so a stale issue list does not create another log", async () => {
+  const { decisionLogFromMessages, decisionLogRecord } = await import("../lib/decision-log.mjs");
+  const remembered = decisionLogRecord("demo", 292);
+  assert.match(remembered.text, /^Decision log for `demo`: issue #292\./);
+  assert.equal(decisionLogFromMessages([{ text: "hello" }, { text: remembered.text }], "demo"), 292);
+  assert.equal(decisionLogFromMessages([{ text: remembered.text }], "other"), null);
+
+  // The issue list is stale (it does not show #292), but the thread knows it.
+  const calls = [];
+  const client = {
+    owner: "o",
+    repo: "r",
+    async request(method, path, options = {}) {
+      calls.push({ method, path });
+      if (method === "GET" && path === "/repos/o/r/issues/292") return { number: 292, html_url: "https://github.com/o/r/issues/292", body: decisionLogMarker("demo") };
+      if (method === "GET" && path.startsWith("/repos/o/r/issues?")) return [];
+      if (method === "POST" && path.endsWith("/comments")) return { html_url: "c" };
+      throw new Error(`unexpected ${method} ${path} ${JSON.stringify(options.body ?? {})}`);
+    },
+  };
+  const logged = await logDecision(client, button(), { knownIssue: 292 });
+  assert.deepEqual(logged, { issue: 292, url: "c", created: false });
+  assert.equal(calls.some((call) => call.method === "POST" && call.path === "/repos/o/r/issues"), false);
+
+  // Without a remembered issue, the oldest of several matching issues is the log.
+  const listed = { owner: "o", repo: "r", async request(method, path) {
+    if (method === "GET" && path.startsWith("/repos/o/r/issues?")) return [
+      { number: 293, html_url: "u293", body: decisionLogMarker("demo") },
+      { number: 292, html_url: "u292", body: decisionLogMarker("demo") },
+    ];
+    throw new Error(`unexpected ${method} ${path}`);
+  } };
+  assert.deepEqual(await ensureDecisionLog(listed, "demo"), { number: 292, url: "u292", created: false });
+});
+
+test("a newly created log issue is remembered in the thread, for answers, replies, and gate decisions", async () => {
+  const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(channel, /if \(logged\?\.created && remember\) await remember\(decisionLogRecord\(record\.projectId, logged\.issue\)\)/);
+  assert.match(channel, /logInBackground\(record, knownLog, post\)/);
+  assert.match(channel, /logInBackground\(replyRecord, projectId \? decisionLogFromMessages\(threadMessages, projectId\) : null, postInThread\)/);
+  const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  assert.match(gate, /if \(logged\?\.created && record\.projectId\) await post\(ctx, decisionLogRecord\(record\.projectId, logged\.issue\)\)/);
 });

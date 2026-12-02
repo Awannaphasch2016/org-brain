@@ -15,7 +15,7 @@ import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { trace } from "../../../../lib/trace.mjs";
-import { answeredCard, decisionLine, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
+import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
 
@@ -40,13 +40,16 @@ const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: str
 
 // CD-031: every human decision goes to the project's decision log (a GitHub
 // issue). Logging never stops the work; a failure is traced.
-async function logInBackground(record: DecisionRecord) {
+// knownIssue: the log issue the thread remembers; a newly created log issue
+// is remembered by posting its quiet record in the thread.
+async function logInBackground(record: DecisionRecord, knownIssue: number | null = null, remember: ((payload: { text: string; blocks?: readonly Record<string, unknown>[] }) => Promise<unknown>) | null = null) {
   if (!record.projectId) {
     trace({ thread: null, step: "decision-log", result: "no-project", source: record.source });
     return;
   }
   try {
-    const logged = await logDecision(await createGateGithubClient(), record);
+    const logged = await logDecision(await createGateGithubClient(), record, { knownIssue });
+    if (logged?.created && remember) await remember(decisionLogRecord(record.projectId, logged.issue));
     trace({ project: record.projectId, step: "decision-log", result: "logged", source: record.source, issue: logged?.issue ?? null });
   } catch {
     trace({ project: record.projectId, step: "decision-log", result: "failed", source: record.source });
@@ -115,6 +118,7 @@ export default slackChannel({
       // The question card is replaced by the answer, so it shows what was
       // decided and cannot be clicked again.
       let record: DecisionRecord | null = null;
+      let knownLog: number | null = null;
       try {
         const context = await threadDecisionContext({
           slack: ctx.slack,
@@ -123,6 +127,7 @@ export default slackChannel({
           messageTs: action.messageTs ?? null,
           projectIdFrom: (messages) => projectIdFromThread(messages),
         });
+        knownLog = context.logIssue;
         record = decisionRecord({
           projectId: context.projectId,
           step: answer.agent,
@@ -147,7 +152,7 @@ export default slackChannel({
         post,
         ack: record ? decisionLine(record) : null,
         work: async (status) => {
-          if (record) await logInBackground(record);
+          if (record) await logInBackground(record, knownLog, post);
           return deliverAnsweredPhase({
           answer,
           threadTs: ctx.slack.threadTs,
@@ -251,7 +256,7 @@ export default slackChannel({
         post: postInThread,
         ack: replyRecord ? decisionLine(replyRecord) : null,
         work: async (status) => {
-          if (replyRecord) await logInBackground(replyRecord);
+          if (replyRecord) await logInBackground(replyRecord, projectId ? decisionLogFromMessages(threadMessages, projectId) : null, postInThread);
           return work(status);
         },
       });

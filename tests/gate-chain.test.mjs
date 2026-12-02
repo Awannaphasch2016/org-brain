@@ -400,7 +400,7 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
     if (method === "POST" && url.endsWith("/v1/session")) {
       return { ok: true, async json() { return { sessionId: "sess-tor", deliveryId: "d1" }; } };
     }
-    if (method === "GET" && url.endsWith("/stream")) return replyStream(replyText);
+    if (method === "GET" && url.split("?")[0].endsWith("/stream")) return replyStream(replyText);
     if (method === "POST" && url.endsWith("/sess-tor")) {
       return { ok: true, async json() { return { sessionId: "sess-tor", deliveryId: "d2" }; } };
     }
@@ -426,6 +426,7 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
   assert.deepEqual(posts[1], { text: "What is the objective?", threadTs: "1.2" });
   replyText = "I will draft the TOR from that objective.";
   const follow = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState: { id: "demo", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
     text: "Task tracking for a small team",
     threadMessages: [{ text: posts[0].text }],
@@ -513,6 +514,7 @@ test("a thread message starts a missing phase session once", async () => {
     return record;
   };
   const first = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState,
     text: "continue",
     threadMessages: [{ text: pending }],
@@ -521,6 +523,7 @@ test("a thread message starts a missing phase session once", async () => {
     readReply: async () => "Which objective?",
   });
   const second = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState,
     text: "task tracking",
     threadMessages: [{ text: first.binding }],
@@ -530,6 +533,7 @@ test("a thread message starts a missing phase session once", async () => {
     readReply: async () => "Drafting.",
   });
   const third = await handleSpecificationInbound({
+    readTail: async () => -1,
     projectState,
     text: "again",
     threadMessages: [{ text: pending }],

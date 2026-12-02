@@ -79,6 +79,23 @@ function sh(command, { cwd, env, label }) {
 
 // A local Postgres over TLS, as a managed host would offer it. Uses the
 // PostgreSQL installed on the runner; returns the connection settings.
+// What a project's build and start see of the check's Postgres. Both names
+// point at the same database: projects run migrations and other session-level
+// work on DATABASE_URL_UNPOOLED, as on their Vercel deployments
+// (knowledge/guidelines/architecture-design.md, Storage). Live 2026-12-02: a
+// build that migrates on DATABASE_URL_UNPOOLED failed here with only
+// DATABASE_URL set, and the Tester recorded it as a product defect.
+export const VERIFY_DATABASE_URL = "postgres://app:verify@localhost:54329/verify";
+
+export function postgresEnv(workDir) {
+  return {
+    DATABASE_URL: VERIFY_DATABASE_URL,
+    DATABASE_URL_UNPOOLED: VERIFY_DATABASE_URL,
+    PGSSLROOTCERT: `${workDir}/postgres-ca.crt`,
+    NODE_EXTRA_CA_CERTS: `${workDir}/postgres-ca.crt`,
+  };
+}
+
 export function startPostgres(workDir) {
   // Any installed version; the newest first.
   const versions = existsSync("/usr/lib/postgresql") ? readdirSync("/usr/lib/postgresql").filter((name) => /^\d+$/.test(name)).sort((a, b) => Number(b) - Number(a)) : [];
@@ -110,7 +127,7 @@ export function startPostgres(workDir) {
   const admin = `PGPASSWORD=verify psql "host=127.0.0.1 port=54329 user=app dbname=postgres sslmode=require" -q`;
   return {
     reset: () => run(`${admin} -c "drop database if exists verify with (force)" -c "create database verify"`),
-    env: { DATABASE_URL: "postgres://app:verify@localhost:54329/verify", PGSSLROOTCERT: `${workDir}/postgres-ca.crt`, NODE_EXTRA_CA_CERTS: `${workDir}/postgres-ca.crt` },
+    env: postgresEnv(workDir),
     stop: () => spawnSync("bash", ["-c", asPostgres(`${bin}/pg_ctl -D ${dir}/data -m fast stop >/dev/null`)]),
   };
 }
