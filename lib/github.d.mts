@@ -6,6 +6,7 @@ export function assertMergeAuthorized(
   body: { sha?: string; merge_method?: string } | undefined,
   mergeAuthorization: unknown,
 ): void;
+export function hasParentOrEmptySegment(path: string): boolean;
 export function assertInsideProject(projectId: string, filePath: string): string;
 export function assertSrsCommitPath(projectId: string, filePath: string): string;
 export function assertSetupCommitPath(projectId: string, filePath: string): string;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { GithubClient } from "../lib/github.mjs";
+import { assertInsideProject, GithubClient } from "../lib/github.mjs";
 import { sha256Bytes } from "../lib/baseline.mjs";
 import {
   classifyRef,
@@ -66,6 +66,37 @@ test("loader reads at a branch, a pull request head, and a commit", async () => 
   assert.equal(commit.files[TOR_PATH], "from-commit\n");
   assert.equal(classifyRef("pull/0").ok, false);
   assert.equal(classifyRef("../main").ok, false);
+});
+
+test("a Next.js catch-all route folder ([...name]) is inside the project; a .. folder is not", async () => {
+  // Live 2026-12-02, task-tracker-lite-1675: src/app/api/auth/[...nextauth]/route.js
+  // was refused as "path-refused", so the build review and the testing phase
+  // loaded nothing.
+  for (const path of [
+    `projects/${PROJECT}/src/app/api/auth/[...nextauth]/route.js`,
+    `projects/${PROJECT}/src/app/docs/[[...slug]]/page.js`,
+    `projects/${PROJECT}/notes..md`,
+  ]) {
+    assert.equal(assertInsideProject(PROJECT, path), path);
+  }
+  for (const path of [
+    `projects/${PROJECT}/../other/project.yaml`,
+    `projects/${PROJECT}/src/../../other/x.js`,
+    `projects/${PROJECT}/..`,
+    `projects/${PROJECT}//x.js`,
+    "projects/other/x.js",
+  ]) {
+    assert.throws(() => assertInsideProject(PROJECT, path), /refusing path outside/, path);
+  }
+
+  const route = `projects/${PROJECT}/src/app/api/auth/[...nextauth]/route.js`;
+  const { client } = repoClient({
+    branches: { main: HEAD },
+    filesBySha: { [HEAD]: { ...filesFor("tor"), [route]: "export { GET, POST } from '../../../../auth.js';\n" } },
+  });
+  const loaded = await loadProjectFiles(client, { projectId: PROJECT, ref: "main", userId: ANAK, allowedUserIds: ALLOW });
+  assert.equal(loaded.stop, false, loaded.reason);
+  assert.match(loaded.files[route], /export \{ GET, POST \}/);
 });
 
 test("loader authorizes before any fetch", async () => {

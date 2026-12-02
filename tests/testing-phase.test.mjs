@@ -61,6 +61,8 @@ test("the Tester Agent writes only system tests and its test documents", async (
   assert.throws(() => assertTestingPath("demo", "projects/demo/src/tasks.mjs"), /writes only tests\/system/);
   assert.throws(() => assertTestingPath("demo", "projects/demo/tests/unit.test.mjs"), /writes only tests\/system/);
   assert.throws(() => assertTestingPath("demo", "projects/other/tests/system/a.mjs"), /refusing/);
+  assert.equal(assertTestingPath("demo", "projects/demo/tests/system/[...slug].test.mjs"), "projects/demo/tests/system/[...slug].test.mjs");
+  assert.throws(() => assertTestingPath("demo", "projects/demo/tests/system/../../src/x.mjs"), /refusing/);
   const tool = await readFile(new URL("../agents/tester/agent/tools/write_file.ts", import.meta.url), "utf8");
   assert.match(tool, /test report is written by create_test_pull_request/);
 });
