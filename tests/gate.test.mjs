@@ -650,6 +650,29 @@ test("after a recorded revision, a later reply goes to the agent and a redeliver
   assert.equal(replayPassesOn({ status: "ignored" }, String(decidedSeconds + 60)), false);
 });
 
+test("a reply to a reason prompt whose pull request is closed goes to the router, and the old card is not posted again", async () => {
+  // Live 2026-12-02: #275's revision prompt stayed in the thread after #281
+  // superseded #275; every later "continue testing" brought back #275's card.
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "build" }, files: [] }] },
+  });
+  const posts = [];
+  await handleGateClick(click(harness, { action: "revise", post: async (payload) => posts.push(payload) }));
+  harness.state.pulls[12].state = "closed";
+  const later = [];
+  const result = await handleReasonReply({ ...reply(harness, posts.at(-1).text, "continue testing"), post: async (payload) => later.push(payload) });
+  assert.equal(result.status, "ignored");
+  assert.equal(result.reason, "the pull request of the reason prompt is closed");
+  assert.deepEqual(later, []);
+  assert.equal(harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length, 0);
+
+  // A click on the closed pull request's card is still answered with the closed card.
+  const clicked = await handleGateClick(click(harness, { action: "approve" }));
+  assert.notEqual(clicked.status, "approved");
+  assert.equal(harness.state.merges.length, 0);
+});
+
 test("the gate posts a notice and hands a later reply to the router instead of keeping it", async () => {
   const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(source, /if \(replayPassesOn\(result, message\.ts\)\) \{\n[^\n]*replay-passed-on[^\n]*\n\s+await post\(ctx, \{ text: REPLAY_PASSED_ON_TEXT \}\);\n\s+return false;/);
