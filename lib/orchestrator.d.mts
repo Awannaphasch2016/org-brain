@@ -48,7 +48,11 @@ export function deliverPhaseOutput(input: {
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
   findPreview?: PreviewFinder | null;
+  readinessFor?: ReadinessFor | null;
 }): Promise<void>;
+
+export type ReadinessFor = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;
+export function readinessReader(createClient: (() => Promise<any> | any) | null | undefined): ReadinessFor | null;
 
 export type PreviewFinder = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
 
@@ -61,7 +65,7 @@ export function replySummary(reply: string | null | undefined, limit?: number): 
 export type TurnFailure = { outcome: string; message: string | null };
 export type TurnActivity = { tool: string; label: string | null };
 
-export type RegisterReader = (target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>;
+export type RegisterReader = ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) & { createClient?: () => Promise<any> | any };
 export function registerReader(createClient: () => Promise<any> | any): RegisterReader;
 
 export function handleSpecificationInbound(input: {

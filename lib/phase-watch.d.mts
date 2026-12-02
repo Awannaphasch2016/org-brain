@@ -1,3 +1,4 @@
+export type ReadinessWatch = (input: { slack: (method: string, body: Record<string, unknown>) => Promise<any>; channelId: string; teamId?: string | null; threadTs: string; rootUser?: string | null; allowedUserIds?: readonly string[]; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>;
 type SlackApi = (method: string, body: Record<string, unknown>) => Promise<any>;
 export function recentThreads(slack: SlackApi, channelId: string, now?: number): Promise<{ threadTs: string; rootUser: string | null }[]>;
 export function watchThread(input: {
@@ -14,6 +15,7 @@ export function watchThread(input: {
   documentsFor?: ((where: { channelId: string; threadTs: string | null }) => any) | null;
   findPreview?: ((target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>) | null;
   redeliver?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>) | null;
+  readinessWatch?: ReadinessWatch | null;
 }): Promise<{ status: string; ended?: boolean; nextIndex?: number }>;
 export function runPhaseWatch(input: {
   slack: SlackApi;
@@ -28,4 +30,5 @@ export function runPhaseWatch(input: {
   documentsFor?: ((where: { channelId: string; threadTs: string | null }) => any) | null;
   findPreview?: ((target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>) | null;
   redeliver?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>) | null;
+  readinessWatch?: ReadinessWatch | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;

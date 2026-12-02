@@ -129,7 +129,8 @@ export function humanCommitsSince(
   commits: readonly { sha: string; authorLogin: string | null; message?: string; files?: readonly { filename: string; additions?: number; deletions?: number }[] }[],
   options?: { botLogin?: string | null; afterSha?: string | null },
 ): { sha: string; summary: string; files: readonly { filename: string; additions?: number; deletions?: number }[]; additions: number; deletions: number }[];
-export function getCombinedStatus(client: GithubClient, sha: string): Promise<{ state: string; checkRuns: { name: string; status: string; conclusion: string | null }[] }>;
+export function getCombinedStatus(client: GithubClient, sha: string): Promise<{ state: string; statuses: { context: string; state: string }[]; checkRuns: { name: string; status: string; conclusion: string | null }[] }>;
+export function commitReadiness(client: GithubClient, input: { sha: string; stage: string; projectId?: string | null; env?: Record<string, string | undefined>; platformCheck?: string; expectPreview?: boolean }): Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;
 export function readRepoBytes(client: GithubClient, filePath: string, ref: string): Promise<Buffer | null>;
 export function readRepoTextFile(client: GithubClient, filePath: string, ref: string): Promise<string | null>;
 export function mergeApprovedPullRequest(

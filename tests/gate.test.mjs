@@ -511,65 +511,40 @@ test("a refused merge says the approval was recorded and why the merge was refus
   assert.equal(gateFailureText(""), "Gate could not record the decision.");
 });
 
-test("approve while CI runs, then approve again: the merge happens and the gate chain resumes", async () => {
+test("CD-034: an Approve while the phase's checks run is refused and records nothing; once they pass it merges", async () => {
+  // Live 2026-11-29 the approval was recorded while CI ran and merged later.
+  // Since CD-034 the card offers Approve only once every mandatory check has
+  // passed, and the gate refuses an earlier Approve without recording it.
   const checks = { [HEAD]: [{ name: "check", status: "in_progress", conclusion: null }] };
   const harness = gateGithub({
     pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
     commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
     checks,
   });
-  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: merge refused: required CI is still running$/);
+  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: Approve is not available yet for pull request #12: 0 of 1 mandatory checks have passed\./);
   assert.equal(harness.state.merges.length, 0);
-  assert.match(harness.state.comments[12].at(-1).body, /"action": "approve"/);
+  assert.equal((harness.state.comments[12] ?? []).some((comment) => comment.body.includes('"action": "approve"')), false);
+  assert.match(gateFailureText("Approve is not available yet for pull request #12: 0 of 1 mandatory checks have passed."), /^Gate did not record the approval\. Approve is not available yet/);
 
   checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
-  const retried = await handleGateClick(click(harness, { stage: "setup" }));
-  assert.equal(retried.status, "approved");
-  assert.equal(retried.replay, true);
-  assert.equal(retried.decision.action, "approve");
-  assert.equal(retried.decision.pr, 12);
+  const approved = await handleGateClick(click(harness, { stage: "setup" }));
+  assert.equal(approved.status, "approved");
   assert.equal(harness.state.merges.length, 1);
 
   const resumed = await handleGateClick(click(harness, { stage: "setup" }));
   assert.equal(resumed.status, "approved");
-  assert.equal(resumed.decision.idempotencyKey, retried.decision.idempotencyKey);
+  assert.equal(resumed.replay, true);
+  assert.equal(resumed.decision.idempotencyKey, approved.decision.idempotencyKey);
   assert.equal(harness.state.merges.length, 1);
 });
 
-test("an Approve clicked while CI runs waits for the check, then merges", async () => {
-  // Live 2026-11-29: Approve clicked seconds after the card appeared was
-  // refused, and the owner had to wait and click again.
-  const checks = { [HEAD]: [{ name: "check", status: "in_progress", conclusion: null }] };
-  const harness = gateGithub({
-    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
-    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
-    checks,
-  });
-  let clock = 0;
-  const ciWait = {
-    timeoutMs: 60_000,
-    intervalMs: 10_000,
-    now: () => clock,
-    sleep: async (ms) => {
-      clock += ms;
-      if (clock >= 20_000) checks[HEAD] = [{ name: "check", status: "completed", conclusion: "success" }];
-    },
-  };
-  const result = await handleGateClick(click(harness, { stage: "setup", ciWait }));
-  assert.equal(result.status, "approved");
-  assert.equal(harness.state.merges.length, 1);
-});
-
-test("an Approve on a failed check says it failed instead of waiting", async () => {
+test("CD-034: an Approve on a failed check names it and records nothing", async () => {
   const harness = gateGithub({
     pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
     commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "setup" }, files: [] }] },
     checks: { [HEAD]: [{ name: "check", status: "completed", conclusion: "failure" }] },
   });
-  let slept = 0;
-  const ciWait = { timeoutMs: 60_000, sleep: async () => { slept += 1; } };
-  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup", ciWait })), /^Error: merge refused: required CI failed$/);
-  assert.equal(slept, 0);
+  await assert.rejects(() => handleGateClick(click(harness, { stage: "setup" })), /^Error: Approve is not available for pull request #12: these mandatory checks failed: Platform checks\. Use Request revision or Reject\.$/);
   assert.equal(harness.state.merges.length, 0);
 });
 
@@ -591,7 +566,16 @@ test("after a refused merge, a revision with a thread reason replaces the approv
   // Live 2026-11-29, TOR PR #81: Approve was recorded but CI refused the merge.
   // Request revision then did nothing: its modal Submit never reached the gate,
   // and any earlier decision on the commit locked out every later one.
-  const checks = { [HEAD]: [{ name: "check", status: "completed", conclusion: "failure" }] };
+  // The check passed when Approve was recorded, then a re-run failed before
+  // the merge.
+  let reads = 0;
+  let fixed = null;
+  const checks = {};
+  Object.defineProperty(checks, HEAD, {
+    enumerable: true,
+    get: () => fixed ?? ((reads += 1) === 1 ? [{ name: "check", status: "completed", conclusion: "success" }] : [{ name: "check", status: "completed", conclusion: "failure" }]),
+    set: (value) => { fixed = value; },
+  });
   const harness = gateGithub({
     pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
     commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "tor" }, files: [] }] },

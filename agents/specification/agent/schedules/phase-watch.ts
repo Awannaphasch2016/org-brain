@@ -9,6 +9,7 @@ const vercelSettings = vercelConfig();
 import { createGateGithubClient } from "../lib/github-token.js";
 import { slackWebApi } from "../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
+import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
 
 // Every 2 minutes: deliver long agent turns that ran past a read, so nobody
 // has to reply "continue" (owner's request, 2026-11-29). A Vercel cron this
@@ -38,6 +39,7 @@ export default defineSchedule({
             documentsFor: ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
               documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs }),
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
+            readinessWatch: readinessWatcher({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
             redeliver: revisionRedeliverer({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
