@@ -74,7 +74,7 @@ test("the Vercel project is created once, linked to the project's folder, with t
   const stored = [];
   const first = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV), database: async (setVariables) => { await setVariables([{ key: "DATABASE_URL" }]); stored.push("set"); return { summary: "A Neon database was created." }; } });
   assert.equal(first.created, true);
-  assert.deepEqual(first.database, { status: "connected", summary: "A Neon database was created." });
+  assert.deepEqual(first.database, { status: "connected", summary: "A Neon database was created.", created: false });
   const create = calls.find((call) => call.path === "/v11/projects");
   assert.deepEqual(create.body, { name: "iso-demo", gitRepository: { type: "github", repo: "o/r" }, rootDirectory: "projects/demo", commandForIgnoringBuildStep: IGNORE_COMMAND });
   const variables = calls.find((call) => call.path.startsWith("/v10/projects/prj_iso-demo/env"));

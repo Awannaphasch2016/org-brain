@@ -3,13 +3,33 @@ import { specificationConfig } from "../../../../generated/config.js";
 import { notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
 import { runPhaseWatch } from "../../../../lib/phase-watch.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
-import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
+import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
+import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
+import { readRepoTextFile } from "../../../../lib/github.mjs";
+import { databaseCatcher } from "../../../../lib/database-catch-up.mjs";
 
 const vercelSettings = vercelConfig();
+const neonSettings = neonConfig();
 import { createGateGithubClient } from "../lib/github-token.js";
 import { slackWebApi } from "../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
+
+// CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
+// database once, when the platform has both a Vercel token and a Neon key.
+const catchUpDatabase = vercelSettings && neonSettings
+  ? databaseCatcher({
+      createClient: createGateGithubClient,
+      readText: readRepoTextFile,
+      catchUp: vercelOnApproval({
+        vercel: vercelClient(vercelSettings),
+        createClient: createGateGithubClient,
+        readText: readRepoTextFile,
+        database: (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
+          provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables }),
+      }),
+    })
+  : null;
 
 // Every 2 minutes: deliver long agent turns that ran past a read, so nobody
 // has to reply "continue" (owner's request, 2026-11-29). A Vercel cron this
@@ -40,6 +60,7 @@ export default defineSchedule({
               documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs }),
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
             readinessWatch: readinessWatcher({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+            catchUpDatabase,
             redeliver: revisionRedeliverer({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
