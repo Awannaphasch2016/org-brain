@@ -23,3 +23,7 @@ Read `AGENTS.md` first. Its operator notes apply here too.
 
 - ISO Workflows is the product: the Slack app, the Phase 1–3 router in `lib/orchestrator.mjs`, the gate in `lib/slack-gate.mjs`, and the agents under `agents/`.
 - Keep changes focused on that product. Ask before adding approval or governance infrastructure.
+
+## Writing to the owner
+
+Before your final reply to the owner, invoke the `self-contained-message` skill and revise the reply with it. A short acknowledgement that asks nothing and reports nothing new is exempt.
