@@ -1,0 +1,110 @@
+# Proof checks for the project task-tracker-lite-1675 (its architecture's
+# "Proof workflow": P-002, P-006, P-007; open item OI-018). Copied from the
+# project's ready copy, projects/task-tracker-lite-1675/tests/checks/workflow/checks.yml,
+# because a project's build may not write .github/. Changed from that copy:
+# it runs only for pull requests that touch this project's folder (the copy
+# ran on every pull request in the repository), and actions are pinned like the
+# repository's other workflows. Runs on a GitHub-hosted runner with a postgres:16
+# service and no repository secrets; it never touches Neon or Vercel.
+name: Proof checks (task-tracker-lite-1675)
+
+on:
+  pull_request:
+    paths:
+      - "projects/task-tracker-lite-1675/**"
+  workflow_dispatch:
+
+concurrency:
+  group: proof-task-tracker-lite-1675-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: projects/task-tracker-lite-1675
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tasktracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/tasktracker
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/tasktracker
+      DEMO_SIGN_IN: "1"
+      AUTH_TRUST_HOST: "true"
+      AUTH_SECRET: proof-workflow-only-not-a-secret-3b9d0c51e7a24f68
+      PORT: "3000"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Unit tests
+        run: node --test
+
+      - name: Build (migrates and seeds the demo accounts)
+        run: npm run build
+
+      - name: Postgres checks (P-002 and the port tests)
+        run: npm run check:pg
+
+      - name: Start the product
+        run: |
+          nohup npm run start > server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -o /dev/null http://localhost:3000/signin; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+
+      - name: Browser checks (SC-001, SC-002, auth, screens, WCAG 2.1 AA, widths, three browsers)
+        run: npm run check:browser
+
+      - name: Restart the product
+        run: |
+          pkill -f "next start" || true
+          sleep 3
+          nohup npm run start > server-restarted.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -s -o /dev/null http://localhost:3000/signin; then exit 0; fi
+            sleep 1
+          done
+          cat server-restarted.log
+          exit 1
+
+      - name: Data kept after the restart (FR-025, SC-001 step 6)
+        run: node --test "tests/checks/restart/*.check.js"
+
+      - name: Server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-logs
+          path: |
+            projects/task-tracker-lite-1675/server.log
+            projects/task-tracker-lite-1675/server-restarted.log
+          if-no-files-found: ignore
