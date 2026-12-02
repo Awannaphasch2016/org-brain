@@ -4,6 +4,8 @@ export function assertBuildBranch(projectId: string, branch: string): string;
 export function buildRunBranch(client: any, input: { projectId: string; stamp: string }): Promise<{ branch: string; pullNumber: number | null }>;
 export function issueMarker(projectId: string, issueId: string): string;
 export function ensureBuildIssues(client: any, input: { projectId: string; issues: Plan["issues"]; planPullRequest?: number | null }): Promise<{ id: string; number: number; url: string; created: boolean }[]>;
+export function findBuildIssues(client: any, input: { projectId: string; issues: Plan["issues"] }): Promise<{ id: string; number: number | null; url: string | null }[]>;
+export function startBuildRun(client: any, input: { projectId: string; planPullRequest?: number | null; baseBranch?: string | null }): Promise<{ issues: { id: string; number: number; url: string; created: boolean }[]; created: number }>;
 export function builtIssueIds(messages: readonly string[]): string[];
 export function assessIssueCommit(input: { plan: Plan; built: readonly string[]; issueId: string; revision?: boolean }): { ok: true; issue: Plan["issues"][number]; revision?: boolean } | { ok: false; reason: string };
 export function commitBuiltIssue(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; issueId: string; testsOk: boolean; files: { path: string; content: string }[] }): Promise<{ sha: string; branch: string; issueId: string; built: string[]; pullNumber: number | null }>;

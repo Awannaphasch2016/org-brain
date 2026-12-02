@@ -1,6 +1,6 @@
 import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
-import { ensureBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
+import { findBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 import { assessReview, BUILD_REVIEWER, reviewCommentBody, reviewGateNote, reviewMessage, REVIEW_SCHEMA, type Review } from "../../../../lib/review-core.mjs";
 import { postBuildReview } from "../../../../lib/review.mjs";
@@ -53,7 +53,7 @@ async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, titl
   if (!tests.ok) return { opened: false as const, tests };
   const client = await githubClientFromContext(ctx);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
-  const issueLinks = await ensureBuildIssues(client, { projectId, issues: plan.issues });
+  const issueLinks = (await findBuildIssues(client, { projectId, issues: plan.issues })).flatMap((link) => (link.number ? [{ id: link.id, number: link.number }] : []));
   const result = await openBuildPullRequest(client, {
     projectId,
     openItems: await readRegisterFrom(sandbox, projectId),

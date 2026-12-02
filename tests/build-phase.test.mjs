@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assessIssueCommit, buildRunBranch, commitBuiltIssue, ensureBuildIssues, issueMarker, openBuildPullRequest, parsePlan } from "../lib/build.mjs";
+import { assessIssueCommit, buildRunBranch, commitBuiltIssue, ensureBuildIssues, findBuildIssues, issueMarker, openBuildPullRequest, parsePlan, startBuildRun } from "../lib/build.mjs";
 import { documentPathFor, ensureBaselineFields } from "../lib/documents.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
@@ -196,4 +196,24 @@ test("a build revision adds commits to the open build pull request's branch, and
   // With no open build pull request, a new run gets a new stamped branch.
   github.state.openPulls = [];
   assert.deepEqual(await buildRunBranch(github.client, { projectId: "demo", stamp: "20261201T000000Z" }), { branch: "impl/demo/20261201T000000Z", pullNumber: null });
+});
+
+test("the build run's start creates the approved plan's issues once, and the agent's read finds them", async () => {
+  const github = fakeGithub();
+  github.state.contents = {
+    "main:projects/demo/docs/feature-issues.md": ISSUES,
+    "main:projects/demo/docs/architecture.md": ARCH,
+    "main:projects/demo/docs/srs.md": SRS,
+  };
+  assert.deepEqual((await findBuildIssues(github.client, { projectId: "demo", issues: plan.issues })).map((link) => link.number), [null, null], "reading creates nothing");
+  assert.equal(github.state.issues.length, 0);
+  const started = await startBuildRun(github.client, { projectId: "demo", planPullRequest: 110, baseBranch: "main" });
+  assert.equal(started.created, 2);
+  assert.match(github.state.issues[0].body, /Approved plan: #110/);
+  const again = await startBuildRun(github.client, { projectId: "demo", planPullRequest: 110, baseBranch: "main" });
+  assert.equal(again.created, 0, "idempotent");
+  assert.equal(github.state.issues.length, 2);
+  assert.deepEqual((await findBuildIssues(github.client, { projectId: "demo", issues: plan.issues })).map((link) => link.number), [50, 51]);
+  github.state.contents["main:projects/demo/docs/feature-issues.md"] = "## ISS-001\n";
+  await assert.rejects(() => startBuildRun(github.client, { projectId: "demo", baseBranch: "main" }), /approved plan does not validate/);
 });

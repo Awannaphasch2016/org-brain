@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { ensureBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
+import { findBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
@@ -24,7 +24,7 @@ export default defineTool({
     if (!tests.ok) return { opened: false, tests };
     const client = await githubClientFromContext(ctx);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
-    const issueLinks = await ensureBuildIssues(client, { projectId, issues: plan.issues });
+    const issueLinks = (await findBuildIssues(client, { projectId, issues: plan.issues })).flatMap((link) => (link.number ? [{ id: link.id, number: link.number }] : []));
     return openBuildPullRequest(client, {
       projectId,
       openItems: await readRegisterFrom(sandbox, projectId),
