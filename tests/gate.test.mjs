@@ -10,7 +10,7 @@ import {
 } from "../lib/gate-decision.mjs";
 import { signSlackRequest, verifySlackRequestSignature } from "../lib/slack-signature.mjs";
 import { renderSrsGateCard } from "../lib/srs-gate.mjs";
-import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard, revisionInstruction } from "../lib/slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard, replayPassesOn, REPLAY_PASSED_ON_TEXT, revisionInstruction } from "../lib/slack-gate.mjs";
 import { maybeStartTorAfterGate } from "../lib/tor-interview.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -622,6 +622,38 @@ test("after a refused merge, a revision with a thread reason replaces the approv
   assert.notEqual(again.status, "revise");
   assert.equal(harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length, decisions);
   assert.equal(harness.state.merges.length, 0);
+});
+
+test("after a recorded revision, a later reply goes to the agent and a redelivered reason stays with the gate", async () => {
+  // Live 2026-12-02, PR #275: replies sent after a recorded revision were taken
+  // as repeats of it and dropped, so no agent saw them and no one was told.
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "build" }, files: [] }] },
+  });
+  const posts = [];
+  await handleGateClick(click(harness, { action: "revise", post: async (payload) => posts.push(payload) }));
+  const revised = await handleReasonReply(reply(harness, posts.at(-1).text, "npm ci has no package-lock.json"));
+  assert.equal(revised.status, "revise");
+  const decisions = harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length;
+
+  const later = await handleReasonReply(reply(harness, posts.at(-1).text, "Revise the build: create package-lock.json."));
+  assert.equal(later.status, "replay");
+  assert.equal(later.decidedAt, revised.decision.decidedAt);
+  assert.equal(harness.state.comments[12].filter((comment) => comment.body.includes("factory-gate-decision")).length, decisions);
+
+  const decidedSeconds = Date.parse(later.decidedAt) / 1000;
+  assert.equal(replayPassesOn(later, String(decidedSeconds + 60)), true);
+  assert.equal(replayPassesOn(later, String(decidedSeconds - 1)), false);
+  assert.equal(replayPassesOn({ status: "replay", decidedAt: null }, String(decidedSeconds + 60)), false);
+  assert.equal(replayPassesOn(revised, String(decidedSeconds + 60)), false);
+  assert.equal(replayPassesOn({ status: "ignored" }, String(decidedSeconds + 60)), false);
+});
+
+test("the gate posts a notice and hands a later reply to the router instead of keeping it", async () => {
+  const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  assert.match(source, /if \(replayPassesOn\(result, message\.ts\)\) \{\n[^\n]*replay-passed-on[^\n]*\n\s+await post\(ctx, \{ text: REPLAY_PASSED_ON_TEXT \}\);\n\s+return false;/);
+  assert.match(REPLAY_PASSED_ON_TEXT, /already recorded\. Passing your message to the agent\./);
 });
 
 test("a merged approval cannot be replaced", async () => {
