@@ -15,6 +15,7 @@ import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { trace } from "../../../../lib/trace.mjs";
+import { gateLockNotice, pendingGate } from "../../../../lib/gate-lock.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -189,6 +190,45 @@ export default slackChannel({
     if (await gate.consumeReasonReply(ctx, message)) {
       trace({ ...seen, step: "dropped", reason: "consumed-by-gate" });
       return null;
+    }
+    // CD-032: while a step waits at its gate, a thread message reaches no
+    // agent and changes nothing. Only its sender is told how to use the card;
+    // the message is logged as refused.
+    if (message.threadTs && message.threadTs !== message.ts) {
+      let lockMessages: readonly { text?: string; isMe?: boolean; botId?: string; ts?: string }[] = [];
+      try {
+        await ctx.thread.refresh();
+        lockMessages = ctx.thread.recentMessages ?? [];
+      } catch {
+        lockMessages = [];
+      }
+      let pending: { pr: number; headSha: string } | null = null;
+      try {
+        pending = await pendingGate(await createGateGithubClient(), lockMessages);
+      } catch {
+        pending = null;
+      }
+      if (pending) {
+        const lockedProject = projectIdFromThread(lockMessages);
+        trace({ ...seen, project: lockedProject, pr: pending.pr, step: "dropped", reason: "gate-pending" });
+        await ctx.thread.postEphemeral(message.author.userId, gateLockNotice(pending)).catch(() => undefined);
+        try {
+          const refused = decisionRecord({
+            projectId: lockedProject,
+            question: `Gate pending for pull request #${pending.pr} at commit ${pending.headSha.slice(0, 7)}`,
+            answer: message.text ?? "",
+            userId: message.author.userId ?? "",
+            teamId: ctx.slack.teamId ?? null,
+            at: new Date(Number(message.ts) * 1000),
+            source: "refused",
+            ref: message.ts,
+          });
+          await logInBackground(refused, lockedProject ? decisionLogFromMessages(lockMessages, lockedProject) : null, null);
+        } catch {
+          // The refusal stands even when it cannot be logged.
+        }
+        return null;
+      }
     }
     if (specificationConfig.status !== "approved") {
       trace({ ...seen, step: "dropped", reason: "agent-not-approved" });
