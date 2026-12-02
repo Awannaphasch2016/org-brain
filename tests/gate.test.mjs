@@ -761,4 +761,6 @@ test("CD-032: Request revision opens a field on the card instead of asking in th
   assert.equal(sent.decision.reason, "Fix the lock file.");
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(gate, /const reasonCapture = "card" as const;/);
+  // A revision from the card's field reaches the agent at once.
+  assert.match(gate, /\} else if \(result\.status === "revise" && result\.decision && !\(result as \{ replay\?: boolean \}\)\.replay\) \{[\s\S]{0,300}await ctx\.thread\.refresh\(\);\n\s+await deliverRevision\(ctx, /);
 });

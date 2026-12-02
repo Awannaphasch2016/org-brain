@@ -50,7 +50,7 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
 // an old "still working" notice looked current and the revision was never
 // sent (live 2026-12-02).
 async function deliverRevision(
-  ctx: SlackInboundMessageContext,
+  ctx: SlackInboundMessageContext | SlackInteractionContext,
   decision: Record<string, unknown>,
   createClient: () => Promise<GithubClient>,
   attachDocument: DocumentAttacher | null = null,
@@ -245,6 +245,11 @@ export function createSlackGate(options: SlackGateOptions) {
           await ctx.send(
             `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
           );
+        } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
+          // CD-032: a revision typed in the card's field goes to the agent now,
+          // the same way as one sent in the thread, not at the next phase watch.
+          await ctx.thread.refresh();
+          await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
       } catch (error) {
         console.error(`[slack-gate] agent=${options.agent} ${scrub(error)}`);
