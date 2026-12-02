@@ -2,6 +2,7 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn, revisionInstruction } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
+import { gateDecisionRecord, logDecision } from "./decision-log.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, handleSpecificationInbound, phaseSessionFromThread, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
@@ -20,6 +21,8 @@ export type SlackGateOptions = {
   // Vercel token): what to do after an Approve, and the preview for a card.
   onApproved?: ((input: { decision: Record<string, unknown>; mergeCommit: string | null }) => Promise<string | null>) | null;
   findPreview?: PreviewFinder | null;
+  // CD-031: log gate decisions in the project's decision log. Off when null.
+  logDecisions?: boolean;
 };
 
 type GatePost = { text: string; blocks?: readonly Record<string, unknown>[] };
@@ -96,6 +99,21 @@ async function deliverRevision(
   }
 }
 
+// CD-031: a recorded gate decision also goes to the project's decision log,
+// pointing at the signed decision comment on the pull request.
+async function logGateDecision(options: SlackGateOptions, decision: Record<string, unknown> | undefined) {
+  if (!options.logDecisions || !decision) return;
+  try {
+    const client = await options.createClient();
+    const record = gateDecisionRecord(decision, { repo: `${(client as { owner?: string }).owner}/${(client as { repo?: string }).repo}` });
+    if (!record) return;
+    const logged = await logDecision(client, record);
+    trace({ project: record.projectId, step: "decision-log", result: "logged", source: "gate", issue: logged?.issue ?? null });
+  } catch {
+    trace({ step: "decision-log", result: "failed", source: "gate" });
+  }
+}
+
 /**
  * Shared gate handlers for every agent's Slack channel.
  * Phase 1–3 inbound messages on the specification Slack URL are dispatched by
@@ -140,6 +158,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
+          await logGateDecision(options, result.decision as Record<string, unknown> | undefined);
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
@@ -281,6 +300,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
+          await logGateDecision(options, result.decision as Record<string, unknown> | undefined);
         }
         if (result.status === "revise" && result.decision) {
           await deliverRevision(ctx, result.decision, {

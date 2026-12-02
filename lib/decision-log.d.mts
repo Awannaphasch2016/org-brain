@@ -1,0 +1,27 @@
+export const DECISION_KIND: string;
+export const DECISION_SOURCES: readonly string[];
+export type DecisionRecord = {
+  schema: 1;
+  kind: string;
+  projectId: string | null;
+  step: string | null;
+  question: string | null;
+  answer: string;
+  decidedBy: string;
+  userId: string;
+  decidedAt: string;
+  source: "button" | "reply" | "gate";
+  ref: string | null;
+  link: string | null;
+};
+export function decisionRecord(input: { projectId?: string | null; step?: string | null; question?: string | null; answer: string; userId: string; teamId?: string | null; at?: Date | string; source: "button" | "reply" | "gate"; ref?: string | null; link?: string | null }): DecisionRecord;
+export function decisionLine(record: DecisionRecord): string;
+export function answeredCard(record: DecisionRecord): { text: string; blocks: Record<string, unknown>[] };
+export function decisionLogMarker(projectId: string): string;
+export function decisionLogTitle(projectId: string): string;
+export function renderDecisionComment(record: DecisionRecord): string;
+export function decisionsFromComments(comments: readonly { body?: string }[] | null | undefined): DecisionRecord[];
+export function ensureDecisionLog(client: any, projectId: string): Promise<{ number: number; url: string; created: boolean }>;
+export function logDecision(client: any, record: DecisionRecord): Promise<{ issue: number; url: string } | null>;
+export function threadDecisionContext(input: { slack: { request: (method: string, body: Record<string, unknown>) => Promise<any> }; channelId: string; threadTs: string; messageTs?: string | null; projectIdFrom?: (messages: readonly Record<string, any>[]) => string | null }): Promise<{ projectId: string | null; question: string | null }>;
+export function gateDecisionRecord(decision: Record<string, any> | null | undefined, options?: { repo?: string | null }): DecisionRecord | null;

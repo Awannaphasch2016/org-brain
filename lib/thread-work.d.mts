@@ -3,7 +3,7 @@ export type Notice = { text: string; blocks: Record<string, unknown>[] };
 export type StatusHandle = { ts: string; ref: string | null; startedAt: number; update: (payload: { text: string; blocks?: readonly Record<string, unknown>[] }) => Promise<unknown> };
 export function visibleText(text: string | null | undefined): string;
 export function quietBlocks(text: string): Record<string, unknown>[];
-export function workingNotice(ref: string): Notice;
+export function workingNotice(ref: string, ack?: string | null): Notice;
 export const FINISHED_NOTICE: Notice;
 export const STALLED_NOTICE: { text: string };
 export function elapsedText(ms: number): string;
@@ -21,6 +21,7 @@ export function runPhaseWork(input: {
   ref: string;
   post: (payload: { text: string; blocks?: readonly Record<string, unknown>[] }) => Promise<unknown>;
   work: (status: StatusHandle | null) => Promise<unknown>;
+  ack?: string | null;
   log?: (line: string) => void;
 }): Promise<{ status: "duplicate" | "done" | "failed" }>;
 export function unfinishedNotice(input: { agent?: string | null; sessionId?: string | null; nextIndex?: number | null; lastActivity?: number | null; stalled?: boolean; activity?: { tool: string; label: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null }): Notice;

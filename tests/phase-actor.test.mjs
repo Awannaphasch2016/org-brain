@@ -170,7 +170,11 @@ test("a phase answer click delivers the next turn after the Slack ack", async ()
   const handler = slack.slice(slack.indexOf("onInteraction"));
   const allowAt = handler.indexOf("allowUser(action.user.id)");
   const workAt = handler.indexOf("return runPhaseWork(");
-  const deliverAt = handler.indexOf("work: (status) => deliverAnsweredPhase(");
+  // CD-031: the answer is acknowledged and logged inside the work, before the
+  // agent is asked to continue.
+  const deliverAt = handler.indexOf("return deliverAnsweredPhase(");
+  const logAt = handler.indexOf("await logInBackground(record)");
+  assert.equal(logAt > workAt && deliverAt > logAt, true);
   assert.equal(allowAt > 0 && workAt > allowAt && deliverAt > workAt, true);
   const interactions = await readFile(new URL("../node_modules/eve/dist/src/public/channels/slack/interactions.js", import.meta.url), "utf8");
   const scheduledAt = interactions.indexOf("t.waitUntil(dispatchCustomInteractions");
