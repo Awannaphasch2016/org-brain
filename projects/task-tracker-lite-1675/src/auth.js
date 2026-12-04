@@ -12,7 +12,7 @@ import { normaliseEmail } from './lib/domain/validation.js';
 
 const DENIED = '/signin?error=denied';
 
-async function activeAccountForSignIn(email) {
+export async function activeAccountForSignIn(email) {
   if (!email) return null;
   const repo = await getRepository();
   const account = await repo.findAccountForSignIn(email);

@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   launch, newPage, DEMO, signIn, pathOf, createAccount, setAccountStatus, unique, emailFor,
-  createTask, setAssignee, setStatus, listRows,
+  createTask, setAssignee, setStatus, listRows, submit,
 } from './lib/browser.js';
 
 let browser;
@@ -26,6 +26,7 @@ test('AC-031: filtering to In progress when no task has it shows "No tasks match
   assert.deepEqual(rows, [], 'precondition: no task is In progress');
   await page.getByText('No tasks match this filter').waitFor();
   await page.getByRole('link', { name: 'Clear filters' }).last().click();
+  await page.waitForURL((u) => u.pathname === '/tasks' && u.search === '');
   assert.equal(pathOf(page), '/tasks');
   assert.ok((await page.locator('table tbody tr').count()) > 0);
 });
@@ -52,16 +53,14 @@ test('field messages are linked by aria-describedby and the entered values are k
   const { page } = pages.a;
   await page.goto('/tasks/new');
   await page.getByLabel('Description', { exact: true }).fill('keep me');
-  await page.getByRole('button', { name: 'Create task' }).click();
-  await page.waitForLoadState('load');
+  await submit(page, page.getByRole('button', { name: 'Create task' }));
   const title = page.getByLabel('Title', { exact: true });
   assert.equal(await title.getAttribute('aria-invalid'), 'true');
   assert.match(await title.getAttribute('aria-describedby'), /task-title-error/);
   assert.match(await page.locator('#task-title-error').textContent(), /Title is required/);
   assert.equal(await page.getByLabel('Description', { exact: true }).inputValue(), 'keep me');
   await page.getByLabel('Title', { exact: true }).fill('x'.repeat(201));
-  await page.getByRole('button', { name: 'Create task' }).click();
-  await page.waitForLoadState('load');
+  await submit(page, page.getByRole('button', { name: 'Create task' }));
   assert.match(await page.locator('#task-title-error').textContent(), /1 to 200 characters/);
 });
 

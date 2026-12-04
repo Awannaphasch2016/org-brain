@@ -6,7 +6,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as axeModule from '@axe-core/playwright';
 import {
-  browserNames, launch, newPage, DEMO, signIn, signOut, pathOf, createTask, openAccount, unique,
+  browserNames, launch, newPage, DEMO, signIn, signOut, pathOf, createTask, openAccount, unique, submit,
 } from './lib/browser.js';
 
 const AxeBuilder = axeModule.default?.default ?? axeModule.default ?? axeModule.AxeBuilder;
@@ -121,8 +121,7 @@ test('SC-001 by keyboard only (Chromium)', async () => {
   assert.ok(await tabTo(page, (e) => e.id === 'status-select'));
   await page.keyboard.type('Done');
   assert.ok(await tabTo(page, (e) => e.tag === 'button' && e.text === 'Save status'));
-  await page.keyboard.press('Enter');
-  await page.waitForLoadState('load');
+  await submit(page, null, { key: 'Enter' });
   await page.goto(pathOf(page));
   assert.equal(await page.locator('dl.details dt:text-is("Status") + dd').textContent(), 'Done');
   await signOut(page);

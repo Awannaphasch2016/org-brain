@@ -3,7 +3,10 @@
 import { demoSignInEnabled, googleSignInEnabled, DEMO_ACCOUNTS } from '../../lib/domain/environment.js';
 import { isAccessDeniedError } from '../../lib/domain/session.js';
 import { messages } from '../../lib/domain/messages.js';
-import { demoSignInAction, googleSignInAction } from './actions.js';
+import { googleSignInAction } from './actions.js';
+
+// D-003: the demo forms POST to this route handler as plain HTML forms (full page load).
+const DEMO_SIGNIN_PATH = '/api/auth/demo-signin';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Sign in - Task Tracker Lite' };
@@ -29,14 +32,14 @@ export default async function SignInPage({ searchParams }) {
       {demo && (
         <section aria-labelledby="demo-heading" className="stack">
           <h2 id="demo-heading">Demo identities</h2>
-          <form action={demoSignInAction} className="stack">
+          <form method="post" action={DEMO_SIGNIN_PATH} className="stack">
             {DEMO_ACCOUNTS.map((a) => (
               <button key={a.email} type="submit" name="email" value={a.email}>
                 Sign in as {a.displayName}
               </button>
             ))}
           </form>
-          <form action={demoSignInAction} className="stack">
+          <form method="post" action={DEMO_SIGNIN_PATH} className="stack">
             <div className="field">
               <label htmlFor="signin-email">Email</label>
               <input id="signin-email" name="email" type="email" autoComplete="email" required />

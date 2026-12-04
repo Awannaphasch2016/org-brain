@@ -201,3 +201,172 @@ Reason: the project check failed because `npm ci` had no `package-lock.json`.
     - `/api/session/end?reason=denied` answers 303 to `/signin?error=denied` and clears both session cookie names. `reason=signin` goes to plain `/signin`.
 - Still not run here: anything that needs Postgres or browsers (`npm run check:pg`, `npm run check:browser`, the restart check). The proof workflow copy is still not in `.github/workflows/` (OI-018).
 - Test result: `node --test` passes, 158 of 158. Two new tests: the lockfile pins every package at the version `package.json` names, with integrity hashes; and `vercel.json` uses the Next.js preset.
+
+## Defect fixes D-002 and D-003 (ISS-009, build run 20261204T075855Z)
+
+Reason: testing (CD-030) found two open major defects on ISS-009, both in the project check on pull request #301 (run 46961567806) and again on #302 (run 46963479206). Details are in `docs/defects.md`.
+
+- D-002 (FR-008, FR-003, AC-014): a disabled Member's next request ended at an `https://` address that the started product does not serve, instead of sign-in with "You do not have access".
+- D-003 (FR-003, AC-007): signing in with an email that has no account did not end at sign-in with "You do not have access" and no session.
+
+Cause, as far as the sandbox can show: both refusals end in a redirect whose address was built absolute on the server. The session-end handler built it from the request's address. A refused demo sign-in went through Auth.js, which builds absolute addresses from its own guess of the scheme and host. The redirect the browser follows must not depend on that guess. The sandbox serves plain HTTP with correct addresses even before the fix, and it has no browser, so the exact https address seen in the project check could not be reproduced here.
+
+Fix: every redirect on these refusal paths is now a relative path, so the browser stays on the scheme, host and port it used.
+
+- `src/app/api/session/end/route.js`: answers 303 with `Location: /signin?error=denied` (or `/signin`) as a relative path. It no longer uses `NextResponse.redirect(new URL(..., request.url))`. It still clears both session cookie names and every chunk.
+- `src/app/signin/actions.js`: the demo sign-in now refuses an email with no Active account before Auth.js runs, and redirects to `/signin?error=denied` with no session started. Auth.js is called with `redirect: false`. The browser is then sent only `/tasks`, or `/signin?error=denied` when Auth.js reports an error. An absolute address built by Auth.js is never sent.
+- `src/auth.js`: `activeAccountForSignIn` is exported, so the action uses the same Active-account rule as the provider. Nothing else changed.
+- `src/lib/domain/session.js`: new pure helpers `endSessionRedirect`, `signInDestination`, `isRelativeTarget` and `DENIED_PATH`.
+- `tests/unit/session.test.js`: 4 new tests, and the existing session-end source check is updated:
+  - The session-end answer is a 303 to a relative path and clears the cookies.
+  - The handler never builds its address from the request.
+  - Any address Auth.js returns maps to `/tasks` or `/signin?error=denied`, including `https://localhost:4000/signin?error=CredentialsSignin`.
+  - The demo action decides the refusal before calling Auth.js and redirects only to relative paths.
+
+Unchanged: Google sign-in and sign-out. Sign-out passed in every browser (AC-008).
+
+Checked in the sandbox with `next build` and `next start`. Postgres is not available here, so a temporary account stand-in replaced `src/lib/server/repository.js` for this probe only; it was restored before the commit. Probed with curl, with and without `X-Forwarded-Proto: https`:
+
+- A no-JavaScript form post of `nobody@example.test` answers 303 to `/signin?error=denied` and sets no cookie.
+- Member B signing in answers 303 to `/tasks` (relative) with the session cookie.
+- After Member B is disabled, `/tasks` with that cookie gives 307 to `/api/session/end?reason=denied`, then 303 to `/signin?error=denied`. That page shows "You do not have access", and the cookie jar is empty afterwards.
+- Member B signing in again is refused with 303 to `/signin?error=denied` and no cookie.
+
+Requirements delivered: FR-003, FR-008 (AC-007, AC-014). The retest of D-002 and D-003 in browsers is the project check, after this build is approved.
+
+- Test result: `node --test` passes, 227 of 227 (4 new).
+
+### Revision 1 of pull request #309 (automatic send-back: Browser verification and Proof checks failed on commit dab000d)
+
+The project check run on commit dab000d (https://github.com/Awannaphasch2016/org-brain/actions/runs/47296240190) passed 16 of 23 scenario runs.
+
+- D-002 is fixed. Member B's next request after the disable now ends at sign-in with "You do not have access" and the cookie removed (SC-002 step 4 checks passed in all four runs).
+- Still failing:
+  - E2E-SESSION, Chromium, Firefox and WebKit: "You do not have access" is shown and no session starts (AC-007).
+  - SC-002, all four runs: Member B signing in again (now Disabled) is refused with "You do not have access" and gets no session.
+- Both are a refused demo sign-in, so D-003 was not fixed.
+
+Cause: the refusal was a server-action redirect from `/signin` to `/signin?error=denied`, and with client JavaScript the Next.js client router carries it out. Next.js 15.5's own code shows this:
+
+- `server-action-reducer.js` sets the new address (`canonicalUrl`) first.
+- It then rejects the action with a redirect error.
+- `RedirectBoundary` catches it and renders `null` for the page until its `router.push` to the same address completes.
+
+So for a moment the address already reads `/signin?error=denied` while the page, and with it the message, is empty. The scenario checks at the moment the address changes. A person would see a blank page and then the message.
+
+The D-002 path is a full page load (GET, then 307, then 303, then the sign-in page) and it passes in every browser. A successful sign-in leaves the sign-in page, so it is not affected.
+
+Fix: demo sign-in no longer uses a server action.
+
+- `src/app/signin/page.js`: the two demo forms (identity buttons and email field) are plain HTML forms, `method="post"`, posting to `/api/auth/demo-signin`. Labels, buttons and field names are unchanged. With or without client JavaScript the browser does an ordinary POST, 303 and full page load, so the address and the message arrive together.
+- `src/app/api/auth/demo-signin/route.js` (new, POST only; GET answers 405). It checks, in this order, before Auth.js runs:
+  - demo sign-in is enabled (never when `VERCEL_ENV=production`);
+  - the POST is same-origin, a guard server actions gave and a plain form POST does not;
+  - the email has an Active account.
+  
+  Any refusal answers 303 to `/signin?error=denied` with no cookie. Otherwise it calls Auth.js `signIn('demo', { redirect: false })` and answers 303 to `/tasks`. The session cookie is added to that response. Every `Location` is a relative path.
+  
+  The route sits under `/api/auth/*`, which C-005 already makes public as the Auth.js sign-in endpoints. The middleware gate is unchanged. This static route takes precedence over Auth.js's catch-all.
+- `src/app/signin/actions.js`: keeps only the Google sign-in server action.
+- `src/lib/domain/session.js`: new `sameOriginPost(headers)`. It refuses `Sec-Fetch-Site: cross-site` or `same-site`, an `Origin` of `null`, and an `Origin` whose host differs from the request host.
+- `tests/unit/session.test.js`: the action test is replaced by 3 tests:
+  - the demo forms are plain POSTs to the public route;
+  - the route's checks run in order before Auth.js and answer only relative 303s;
+  - only same-origin POSTs are accepted.
+- No check or scenario was changed or weakened.
+
+Deviation to note: the architecture's C-006 says forms post to server actions. The demo sign-in forms now post to a route handler under `/api/auth/*`. The reasons are the client-router behaviour above and that the result has to be the same with and without JavaScript (NFR-004). All other forms still post to server actions.
+
+Checked in the sandbox with `next build` and `next start`. A temporary account stand-in replaced `src/lib/server/repository.js` and was restored before the commit. Probed with curl:
+
+- the sign-in page renders both demo forms as `method="post" action="/api/auth/demo-signin"`;
+- `nobody@example.test` answers 303 to `/signin?error=denied` with no cookie;
+- Member B (Active) answers 303 to `/tasks` with the session cookie, and `/api/auth/session` then shows Member B;
+- a POST with `Origin: https://evil.example` is refused with 303 to `/signin?error=denied`;
+- GET answers 405;
+- after Member B is disabled, `/tasks` with Member B's cookie ends at `/signin?error=denied` with the message, and the cookie is removed;
+- Member B signing in again is refused with 303 to `/signin?error=denied` and no cookie.
+
+No browser is available here, so the browser result is shown only by the project check on the new commit.
+
+- Test result: `node --test` passes, 229 of 229.
+
+### Revision 2 of pull request #309 (automatic send-back 2 of 2: Proof checks failed on commit 21db485)
+
+On commit 21db485 only "Proof checks" failed; browser verification is no longer listed as failed. The pull request shows no per-check log for the proof checks, and this sandbox cannot run them (no browsers, no Postgres). So the cause below comes from reading the check code, not from a log.
+
+- Proof checks: `npm run check:pg` and `npm run check:browser` (P-002, P-006, P-007). They failed on both dab000d and 21db485.
+
+Cause found in the browser-check helpers (`tests/checks/browser/lib/browser.js`) and three check files: after clicking a submit button they waited only for `waitForLoadState('load')`.
+
+- With client JavaScript, a server-action form does not load a new document, so that wait returned at once, before the action had finished. The next assertion then read the old page.
+- The first test of `auth.check.js` asserts `/tasks` straight after the `before` hook's sign-in.
+- SC-001 in `1-scenarios.check.js` reads the status straight after "Save status".
+- The same race affected the disable, enable and role steps, and the keyboard walkthrough's "Save status".
+- The helpers also assumed port 3000. The project check started the product on port 4000.
+
+Fix (tests only; no assertion was removed or loosened):
+
+- `browser.js`:
+  - New `submit(page, button)`. It clicks (or presses Enter), waits for the POST to be answered, then for `load` and network idle. It works the same with and without client JavaScript.
+  - `signIn`, `setAccountStatus`, `changeRole`, `setAssignee` and `setStatus` use it. `signIn` then waits until the address leaves plain `/signin` (the task list, or `/signin?error=denied`).
+  - `BASE_URL` is `BASE_URL`, else `http://localhost:$PORT`, else port 3000.
+- `accounts.check.js`: the two "Create account" validation submits and the "Disable account" submit use `submit`.
+- `tasks.check.js`: the "Create task" validation submit uses `submit`, and "Clear filters" waits for `/tasks` before the address is checked.
+- `quality.check.js`: the keyboard "Save status" uses `submit` with Enter.
+
+No product code changed in this revision. Unit tests: `node --test` passes, 229 of 229. Whether the proof checks pass is shown only by the project check on the new commit.
+
+### Revision 3 of pull request #309 (gate revision: missing-task and missing-account pages; ISS-010, ISS-011)
+
+Reason from the gate: two browser tests in the proof checks failed.
+
+- `/accounts/999999999` answered 404 but did not show "Back to the account list".
+- After a task was deleted, `/tasks/<id>`, `/tasks/<id>/edit` and `/tasks/<id>/delete` answered 404 but did not show "This task no longer exists".
+
+The gate asked for a product fix with the tests unchanged.
+
+Cause (reproduced in the sandbox with `next build` and `next start`, using a temporary in-memory stand-in for the database that was removed before the commit):
+
+- When a page calls `notFound()`, Next.js 15.5 answers 404 with an empty error document (`<html id="__next_error__">`, empty body). The segment's `not-found.js` is only drawn by client JavaScript.
+- React's server renderer does not run error boundaries. A one-line `renderToString` test confirms this.
+- Both browser tests run with JavaScript turned off, so the page stayed empty.
+- The same happened with a minimal page that only calls `notFound()`, with and without a `layout.js`.
+- Throwing from `generateMetadata`, or inside a `Suspense` boundary, shows the content but answers 200, so neither works.
+- An unknown address (for example `/xyz`) is rendered on the server with 404 by the root `not-found.js`.
+
+Fix: a missing task or account is now answered with the root 404 page, rendered on the server.
+
+- `src/middleware.js`, for a GET or HEAD of `/tasks/<id>`, `/tasks/<id>/edit`, `/tasks/<id>/delete` or `/accounts/<id>` (not `/new`):
+  - It asks `/api/session/exists?kind=…&id=…` with the person's own cookies.
+  - On 404 it rewrites the request to the unrouted path `/_missing`, with the request header `x-tt-missing: task|account`. Next.js answers that with 404 and the root `not-found.js`.
+  - Otherwise, or if the check fails, the request goes on to the page as before.
+  - It still imports only `next/server` and the gate rules. The 303 to `/signin` for a request without a session is unchanged and comes first, for every method.
+  - Form POSTs (server actions) are not checked, so a save on a task deleted meanwhile still goes to the list with "This task no longer exists" (AC-042).
+  - An `x-tt-missing` header sent by a browser is removed.
+- `src/app/api/session/exists/route.js` (new, GET):
+  - It calls `getActor()` and then the services (`getTask`, `getAccount`).
+  - It answers 404 only when the service says NOT_FOUND for this person, and 204 otherwise.
+  - A Member asking about an account gets 204, because the account page refuses that Member before any lookup. So nothing about accounts is revealed.
+  - It is not a public path.
+- `src/app/not-found.js`: for `x-tt-missing: task` it renders `tasks/[id]/not-found.js` ("This task no longer exists", "Back to the task list"). For `account` it renders `accounts/[id]/not-found.js` ("This account does not exist", "Back to the account list"). Otherwise it shows the existing "Page not found".
+- `src/lib/domain/session.js`: new plain helpers `missingCheckTarget`, `missingKind` and the three constants. The middleware passes the request to `missingCheckTarget`, which reads the method and path.
+- Unchanged: the pages still call `notFound()` if a record vanishes between the check and the render. The segment `not-found.js` files are unchanged and are what the root page shows.
+- Tests: no existing test changed. New `tests/unit/missing-pages.test.js` has 7 tests for which requests are checked, the variants and the wiring.
+
+Checked with curl against `next start` and the stand-in, signed in as Admin One:
+
+- `/tasks/999`, `/tasks/999/edit` and `/tasks/999/delete` answer 404 with the heading "This task no longer exists" and the link "Back to the task list".
+- `/accounts/999999999` answers 404 with "This account does not exist" and "Back to the account list".
+- An existing task at `/tasks/1`, `/edit` and `/delete`, and `/accounts/1`, answer 200 with their pages.
+- `/tasks`, `/tasks/new` and `/accounts/new` answer 200.
+- `/xyz` answers 404 "Page not found", even with a forged `x-tt-missing` header.
+- Without a session, `/tasks/999` still answers 303 to `/signin`.
+
+Cost and deviation:
+
+- Each GET of a task or account page now makes one extra internal request from the middleware to the server.
+- The architecture (C-005) describes the middleware as a cookie-name gate only. This existence check, made through the server with the person's own session, is new and is recorded here for the approver.
+- On a Vercel preview behind deployment protection, the internal request carries the person's cookies. If it is still refused, the page answers as before: 404, with the content shown by client JavaScript.
+
+Unit tests: `node --test` passes, 236 of 236. The browser result is shown by the proof checks on the new commit.
