@@ -10,11 +10,11 @@ export type DecisionRecord = {
   decidedBy: string;
   userId: string;
   decidedAt: string;
-  source: "button" | "reply" | "gate";
+  source: "button" | "reply" | "gate" | "refused";
   ref: string | null;
   link: string | null;
 };
-export function decisionRecord(input: { projectId?: string | null; step?: string | null; question?: string | null; answer: string; userId: string; teamId?: string | null; at?: Date | string; source: "button" | "reply" | "gate"; ref?: string | null; link?: string | null }): DecisionRecord;
+export function decisionRecord(input: { projectId?: string | null; step?: string | null; question?: string | null; answer: string; userId: string; teamId?: string | null; at?: Date | string; source: "button" | "reply" | "gate" | "refused"; ref?: string | null; link?: string | null }): DecisionRecord;
 export function decisionLine(record: DecisionRecord): string;
 export function answeredCard(record: DecisionRecord): { text: string; blocks: Record<string, unknown>[] };
 export function decisionLogMarker(projectId: string): string;

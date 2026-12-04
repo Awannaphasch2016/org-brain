@@ -726,3 +726,41 @@ test("revisionInstruction names each stage's pull request tool", () => {
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
 });
+
+test("CD-032: Request revision opens a field on the card instead of asking in the thread", async () => {
+  const { reasonEntryBlocks, swapDecisionBlocks, gateDecisionBlocks } = await import("../lib/slack-gate.mjs");
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "build" }, files: [] }] },
+  });
+  const posts = [];
+  const result = await handleGateClick({ ...click(harness, { action: "revise", post: async (payload) => posts.push(payload) }), reasonCapture: "card" });
+  assert.equal(result.status, "needs-reason");
+  assert.equal(result.capture, "card");
+  assert.equal(result.button.action, "revise");
+  assert.deepEqual(posts, [], "no 'reply in this thread' prompt");
+  assert.equal((harness.state.comments[12] ?? []).length, 0, "nothing is recorded until the reason is sent");
+
+  // The card keeps its summary and footer; its buttons become the field and Cancel.
+  const card = renderGateCard(cardInput("tor"));
+  const entry = swapDecisionBlocks(card.blocks, reasonEntryBlocks(result.button));
+  assert.equal(entry.at(-1).type, "context", "the footer stays last");
+  assert.equal(entry.some((block) => block.type === "actions" && String(block.block_id).startsWith("gate:")), false, "the buttons are gone");
+  const field = entry.find((block) => block.type === "input");
+  assert.equal(field.dispatch_action, true);
+  assert.equal(field.element.action_id, "gate:revise");
+  assert.equal(JSON.parse(field.block_id).action, "revise");
+  assert.ok(entry.some((block) => block.type === "actions" && block.elements[0].action_id === "gate:cancel-reason"));
+  const restored = swapDecisionBlocks(entry, gateDecisionBlocks({ projectId: "demo", stage: "tor", repo: "o/r", pr: 12, headSha: HEAD }));
+  assert.equal(restored.some((block) => block.type === "input"), false);
+  assert.deepEqual(restored.find((block) => block.type === "actions").elements.map((element) => element.action_id), ["gate:approve", "gate:reject", "gate:revise"]);
+
+  // The text sent from the field records the decision with that reason.
+  const sent = await handleGateClick({ ...click(harness, { action: "revise" }), value: "Fix the lock file.", blockId: field.block_id, reasonCapture: "card" });
+  assert.equal(sent.status, "revise");
+  assert.equal(sent.decision.reason, "Fix the lock file.");
+  const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  assert.match(gate, /const reasonCapture = "card" as const;/);
+  // A revision from the card's field reaches the agent at once.
+  assert.match(gate, /\} else if \(result\.status === "revise" && result\.decision && !\(result as \{ replay\?: boolean \}\)\.replay\) \{[\s\S]{0,300}await ctx\.thread\.refresh\(\);\n\s+await deliverRevision\(ctx, /);
+});

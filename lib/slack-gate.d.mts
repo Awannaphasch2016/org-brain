@@ -50,3 +50,6 @@ export function withCardSummary<T extends { blocks?: readonly Record<string, any
 export const GATE_LINKS_BLOCK: string;
 export function withCardLink<T extends { blocks?: readonly Record<string, any>[] }>(card: T, link: { label: string; url: string | null | undefined }): T;
 export function withCardNote<T extends { blocks?: readonly Record<string, any>[] }>(card: T, note: string | null | undefined): T;
+export function gateDecisionBlocks(input: { projectId: string; stage: string; repo: string; pr: number; headSha: string; actions?: readonly string[] }): Record<string, unknown>[];
+export function reasonEntryBlocks(button: Record<string, any>): Record<string, unknown>[];
+export function swapDecisionBlocks(blocks: readonly Record<string, unknown>[] | null | undefined, replacement: readonly Record<string, unknown>[]): Record<string, unknown>[];

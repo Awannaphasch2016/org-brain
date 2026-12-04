@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, REPLAY_PASSED_ON_TEXT, replayPassesOn } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { deliverRecordedRevision } from "./revision-delivery.mjs";
 import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
@@ -50,7 +50,7 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
 // an old "still working" notice looked current and the revision was never
 // sent (live 2026-12-02).
 async function deliverRevision(
-  ctx: SlackInboundMessageContext,
+  ctx: SlackInboundMessageContext | SlackInteractionContext,
   decision: Record<string, unknown>,
   createClient: () => Promise<GithubClient>,
   attachDocument: DocumentAttacher | null = null,
@@ -92,6 +92,22 @@ async function logGateDecision(options: SlackGateOptions, decision: Record<strin
   }
 }
 
+// Replaces the gate card's decision controls in place (chat.update), keeping
+// its summary, facts, links, and footer as Slack holds them.
+async function swapCardControls(ctx: SlackInteractionContext, messageTs: string | undefined, controls: (button: Record<string, any>) => Record<string, unknown>[], encodedButton: string | undefined) {
+  if (!messageTs || !ctx.slack.threadTs) return;
+  let button: Record<string, any>;
+  try {
+    button = JSON.parse(String(encodedButton ?? ""));
+  } catch {
+    return;
+  }
+  const found = (await ctx.slack.request("conversations.replies", { channel: ctx.slack.channelId, ts: ctx.slack.threadTs, latest: messageTs, oldest: messageTs, inclusive: true, limit: 1 })) as { ok?: boolean; messages?: { ts?: string; text?: string; blocks?: Record<string, unknown>[] }[] };
+  const card = found?.messages?.find((message) => message.ts === messageTs);
+  if (!card?.blocks) return;
+  await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: messageTs, text: card.text ?? "", blocks: swapDecisionBlocks(card.blocks, controls(button)) });
+}
+
 /**
  * Shared gate handlers for every agent's Slack channel.
  * Phase 1–3 inbound messages on the specification Slack URL are dispatched by
@@ -102,11 +118,15 @@ export function createSlackGate(options: SlackGateOptions) {
   return {
     async onInteraction(action: SlackInteractionAction, ctx: SlackInteractionContext) {
       if (!action.actionId.startsWith("gate:")) return;
-      // eve routes every Slack view_submission to its own answer flow, so a
-      // custom reason modal's Submit never reaches this handler. A reason is
-      // collected as a thread reply instead (handleGateClick posts the prompt,
-      // consumeReasonReply records it).
-      const reasonCapture: "modal" | undefined = undefined;
+      // CD-032: a reason is entered in a field on the card (eve routes every
+      // Slack view_submission to its own answer flow, so a pop-up's Submit
+      // would never reach this handler). Request revision and Reject turn the
+      // card's buttons into that field; Cancel brings the buttons back.
+      const reasonCapture = "card" as const;
+      if (action.actionId === "gate:cancel-reason") {
+        await swapCardControls(ctx, action.messageTs, (button) => gateDecisionBlocks({ projectId: button.projectId, stage: button.stage, repo: button.repo, pr: button.pr, headSha: button.headSha }), action.value);
+        return;
+      }
       try {
         const info = await ctx.slack.request("users.info", { user: action.user.id });
         const actorResult = actorFromUsersInfo(action.user.id, info as { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } });
@@ -131,6 +151,11 @@ export function createSlackGate(options: SlackGateOptions) {
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
         });
+        if (result.status === "needs-reason" && (result as { capture?: string }).capture === "card") {
+          const button = (result as { button?: Record<string, any> }).button;
+          if (button) await swapCardControls(ctx, action.messageTs, () => reasonEntryBlocks(button), JSON.stringify(button));
+          return;
+        }
         // A repeated click (or Slack's retry) replays a decision already
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
@@ -220,6 +245,11 @@ export function createSlackGate(options: SlackGateOptions) {
           await ctx.send(
             `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
           );
+        } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
+          // CD-032: a revision typed in the card's field goes to the agent now,
+          // the same way as one sent in the thread, not at the next phase watch.
+          await ctx.thread.refresh();
+          await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
       } catch (error) {
         console.error(`[slack-gate] agent=${options.agent} ${scrub(error)}`);
