@@ -4,7 +4,7 @@ export function assessAgentDraftWrite(
   filePath: string,
   options: {
     agent: "tor" | "project-planner";
-    createClient: () => Promise<{ owner: string; repo: string; request: Function }>;
+    createClient: (target?: any) => Promise<{ owner: string; repo: string; request: Function }>;
     issueTorGrant?: Function;
     issuePlanGrant?: Function;
   },

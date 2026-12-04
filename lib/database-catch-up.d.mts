@@ -5,7 +5,7 @@ export const NOTHING_RUNNING: string;
 export function catchUpRecord(projectId: string, line: string | null, options?: { failed?: boolean; next?: string | null }): { text: string; blocks: Record<string, any>[] };
 export function caughtUp(messages: readonly Record<string, any>[] | null | undefined, projectId: string): boolean;
 export function databaseCatcher(input: {
-  createClient: () => Promise<any>;
+  createClient: (target?: any) => Promise<any>;
   readText: (client: any, path: string, ref: string) => Promise<string | null>;
   catchUp: (input: { decision: Record<string, any>; mergeCommit: string | null; architecture?: string | null; catchUp?: boolean }) => Promise<string | null>;
   ref?: string;

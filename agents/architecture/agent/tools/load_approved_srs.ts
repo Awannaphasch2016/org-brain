@@ -25,7 +25,7 @@ export default defineTool({
         root: input.root,
       };
     }
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedSrs(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),

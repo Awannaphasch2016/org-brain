@@ -1,6 +1,7 @@
 // The per-project check (.github/workflows/project-ci.yml).
 //   plan <base>      prints, for GitHub outputs, the changed projects and the
 //                    runtime and version from the first one's ci.json
+//   plan-for <id>    the same for one named project
 //   run <projects>   runs each project's install and test commands from a
 //                    copy of its folder outside this repository
 //
@@ -54,7 +55,20 @@ export function changedProjects(paths) {
 
 function plan(base) {
   const diff = spawnSync("git", ["diff", "--name-only", `${base}...HEAD`, "--", "projects/"], { cwd: root, encoding: "utf8" });
-  const projects = changedProjects(String(diff.stdout ?? "").split("\n")).filter((id) => existsSync(join(root, "projects", id)));
+  planFor(changedProjects(String(diff.stdout ?? "").split("\n")).filter((id) => existsSync(join(root, "projects", id))));
+}
+
+// CD-036: a project in its own repository is checked whole, whatever the
+// commit changed (.github/workflows/project-repo-ci.yml).
+function planOne(id) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(String(id ?? "")) || !existsSync(join(root, "projects", id))) {
+    console.error(`project not found: ${id}`);
+    process.exit(2);
+  }
+  planFor([id]);
+}
+
+function planFor(projects) {
   const first = projects[0] ? readCiConfig(join(root, "projects", projects[0])) : { runtime: "node", version: "24" };
   console.log(`projects=${JSON.stringify(projects)}`);
   console.log(`runtime=${first.runtime}`);
@@ -117,9 +131,10 @@ function run(list) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [command, value] = process.argv.slice(2);
   if (command === "plan") plan(value);
+  else if (command === "plan-for") planOne(value);
   else if (command === "run") run(value);
   else {
-    console.error("usage: project-ci.mjs plan <base> | run <projects-json>");
+    console.error("usage: project-ci.mjs plan <base> | plan-for <id> | run <projects-json>");
     process.exit(2);
   }
 }

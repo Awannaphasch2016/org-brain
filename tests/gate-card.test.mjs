@@ -61,7 +61,7 @@ test("changes people made are shown only when there are some", () => {
 test("the card's target is read from its buttons, so its text can change", () => {
   const card = renderGateCard({ ...input, stage: "implementation", pr: 180 });
   assert.deepEqual(gateCardTarget(card), { stage: "implementation", pr: 180, headSha: HEAD, projectId: "task-tracker-lite-7655", repo: "Awannaphasch2016/org-brain" });
-  assert.deepEqual(buildCardTarget([card]), { projectId: "task-tracker-lite-7655", pullNumber: 180 });
+  assert.deepEqual(buildCardTarget([card]), { projectId: "task-tracker-lite-7655", pullNumber: 180, repo: "Awannaphasch2016/org-brain" });
   // A card posted before the redesign is still understood.
   const old = { blocks: [{ type: "section", text: { text: `Project \`demo\`\nHead \`${HEAD}\`` } }, { type: "actions", block_id: `gate:srs:9:${HEAD.slice(0, 12)}`, elements: [] }] };
   assert.deepEqual(gateCardTarget(old), { stage: "srs", pr: 9, headSha: HEAD, projectId: "demo", repo: null });
@@ -96,7 +96,7 @@ test("with a gate card, the reply goes to the pull request and the card carries 
     recordNotes: async (entry) => notes.push(entry),
     review: null,
   });
-  assert.deepEqual(notes, [{ pr: 191, text: reply }]);
+  assert.deepEqual(notes, [{ pr: 191, text: reply, projectId: "task-tracker-lite-7655", repo: "Awannaphasch2016/org-brain" }]);
   assert.equal(posts.length, 2, "only the card is posted, then the next step");
   assert.match(posts[1].text, /^Next step for you: decide on the .+ card above \(pull request #191\)/);
   assert.equal(posts[0].blocks[1].text.text, "I opened the UAT report for your decision.");
@@ -122,7 +122,7 @@ test("a build review keeps its full text on the pull request and posts its openi
   const notes = [];
   const review = "**All nine issues look right.** Tests pass; the Next.js layer has not run yet.\n\nPer issue: …";
   await startBuildReview({ cards: [build], post: async (payload) => posts.push(payload.text), startAgent: async () => ({ agent: "reviewer", sessionId: "s" }), readReply: async () => ({ reply: review }), recordNotes: async (entry) => notes.push(entry), log: () => undefined });
-  assert.deepEqual(notes, [{ pr: 180, text: review }]);
+  assert.deepEqual(notes, [{ pr: 180, text: review, projectId: "demo", repo: "o/r" }]);
   assert.equal(posts.at(-1), "Review of build #180: All nine issues look right. Tests pass; the Next.js layer has not run yet. The full review is on the pull request.");
   const without = [];
   await startBuildReview({ cards: [build], post: async (payload) => without.push(payload.text), startAgent: async () => ({ agent: "reviewer", sessionId: "s" }), readReply: async () => ({ reply: review }), log: () => undefined });

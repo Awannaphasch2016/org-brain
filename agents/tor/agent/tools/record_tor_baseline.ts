@@ -12,7 +12,7 @@ export default defineTool({
     pullNumber: z.number().int().positive(),
   }),
   async execute({ projectId, pullNumber }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return recordTorBaseline(client, {
       projectId,

@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { always } from "eve/tools/approval";
 import { z } from "zod";
-import { getPullRequestStatus, githubRepoFromEnv } from "../../../../lib/github.mjs";
+import { getPullRequestStatus } from "../../../../lib/github.mjs";
 import { planGithubIssueWrites, validateFeatureIssues } from "../../../../lib/issues-validate.mjs";
 import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
 
@@ -21,8 +21,7 @@ export default defineTool({
     const issuesMarkdown = (await sandbox.readTextFile({ path: `${root}/docs/feature-issues.md` })) ?? "";
     const validation = validateFeatureIssues({ issuesMarkdown, architecture });
     if (!validation.ok) throw new Error(validation.errors.join("; "));
-    const { owner, repo } = githubRepoFromEnv();
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const status = fixture ? { merged: false } : await getPullRequestStatus(client, pullNumber);
     const plan = planGithubIssueWrites({
       fixture: Boolean(fixture),
@@ -32,7 +31,7 @@ export default defineTool({
     if (!plan.ok) throw new Error(plan.error);
     const created = [];
     for (const issue of validation.issues) {
-      const response = await client.request("POST", `/repos/${owner}/${repo}/issues`, {
+      const response = await client.request("POST", `/repos/${client.owner}/${client.repo}/issues`, {
         body: {
           title: issue.title,
           body: `${issue.body}\n\nSource plan pull request: #${pullNumber}`,

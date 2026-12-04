@@ -21,7 +21,7 @@ const gate = createSlackGate({
   agent: "change-control",
   allowedUserIds: factoryConfig.allowedUserIds,
   allowedChannelIds: factoryConfig.allowedChannelIds,
-  createClient: () => createGateGithubClient(),
+  createClient: createGateGithubClient,
 });
 
 export default slackChannel({

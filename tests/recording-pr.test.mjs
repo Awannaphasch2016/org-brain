@@ -4,6 +4,8 @@ import { buildDecision, renderDecisionComment } from "../lib/gate-decision.mjs";
 import { mergeApprovedPullRequest, mergeRecordingPullRequest } from "../lib/github.mjs";
 import { parseSimpleYaml, setYamlPath } from "../lib/project-yaml.mjs";
 import { evaluateRecordingPullRequest, renderRecordingReference } from "../lib/recording-pr.mjs";
+import { ensureBaselineFields, ensureDocumentBlock } from "../lib/documents.mjs";
+import { withRepositoryPointer } from "../lib/project-repository.mjs";
 import { verifyGateDecision } from "../lib/gate-decision.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -175,6 +177,31 @@ function approvalFor() {
   return verified.verified;
 }
 
+// CD-036: the feature plan's record may also name the project's repository.
+test("the feature plan's record may add the project's repository, once, and only the platform's own", () => {
+  let plan = ensureBaselineFields(ensureDocumentBlock(before, "planning"), "planning");
+  plan = setYamlPath(plan, "planning.status", "approved");
+  plan = setYamlPath(plan, "planning.pullRequest", 12);
+  plan = setYamlPath(plan, "planning.baseline.mergeCommit", MERGE);
+  plan = setYamlPath(plan, "planning.baseline.approvedAt", "2026-11-14T08:00:00.000Z");
+  plan = setYamlPath(plan, "planning.baseline.approvedBy", `slack:T0TEAM:${ANAK}`);
+  plan = setYamlPath(plan, "planning.baseline.sha256", "ab".repeat(32));
+  const planning = { reference: { ...reference(), document: "planning" } };
+  assert.equal(evaluate(plan, planning).ok, true, evaluate(plan, planning).reason);
+
+  const pointed = withRepositoryPointer(plan, { owner: "Karant-ai", name: "demo" });
+  const accepted = evaluate(pointed, { ...planning, projectsOwner: "Karant-ai" });
+  assert.equal(accepted.ok, true, accepted.reason);
+  assert.equal(accepted.paths.includes("repository"), true);
+
+  // Not without a projects organization, not another organization or name,
+  // and not on another document's record.
+  assert.equal(evaluate(pointed, planning).reason, "wrong field");
+  assert.equal(evaluate(pointed, { ...planning, projectsOwner: "Other-org" }).reason, "wrong field");
+  assert.equal(evaluate(withRepositoryPointer(plan, { owner: "Karant-ai", name: "other" }), { ...planning, projectsOwner: "Karant-ai" }).reason, "wrong field");
+  assert.equal(evaluate(withRepositoryPointer(recordYaml(before, { pullRequest: 12, mergeCommit: MERGE }), { owner: "Karant-ai", name: "demo" }), { projectsOwner: "Karant-ai" }).reason, "wrong field");
+});
+
 function evaluate(after, overrides = {}) {
   return evaluateRecordingPullRequest({
     files: overrides.files ?? [{ path: PATH, status: "modified" }],
@@ -187,6 +214,7 @@ function evaluate(after, overrides = {}) {
     afterYaml: parseSimpleYaml(after),
     beforeText: before,
     afterText: overrides.afterText ?? after,
+    projectsOwner: overrides.projectsOwner ?? null,
   });
 }
 

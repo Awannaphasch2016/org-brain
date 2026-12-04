@@ -12,7 +12,7 @@ export default defineTool({
     review: z.string().min(1).max(20_000),
   }),
   async execute({ projectId, pullNumber, review }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     return postBuildReview(client, { projectId, pullNumber, body: review });
   },
 });

@@ -12,12 +12,26 @@ import { approvedCodeDefects, deferGateChain, runApprovedGateChain } from "./gat
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
+import { clientFor } from "./thread-target.mjs";
+
+// CD-036: a client is made for a project and, for a card or a decision, the
+// repository it was made in (lib/thread-target.mjs clientFor).
+export type CreateClient = (target?: { projectId?: string | null; repo?: string | null } | null) => Promise<GithubClient>;
+
+function buttonTarget(value: string | undefined) {
+  try {
+    const button = JSON.parse(String(value ?? "")) as { projectId?: unknown; repo?: unknown };
+    return { projectId: typeof button.projectId === "string" ? button.projectId : null, repo: typeof button.repo === "string" ? button.repo : null };
+  } catch {
+    return null;
+  }
+}
 
 export type SlackGateOptions = {
   agent: string;
   allowedUserIds: readonly string[];
   allowedChannelIds: readonly string[];
-  createClient: () => Promise<GithubClient>;
+  createClient: CreateClient;
   // PR-7: makes a gate's document as a PDF in the thread. Passed in by the
   // channel that serves the ISO Workflows thread, so other agents' bundles
   // do not carry the PDF renderer.
@@ -55,7 +69,7 @@ async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, p
 async function deliverRevision(
   ctx: SlackInboundMessageContext | SlackInteractionContext,
   decision: Record<string, unknown>,
-  createClient: () => Promise<GithubClient>,
+  createClient: CreateClient,
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
 ) {
@@ -76,7 +90,7 @@ async function deliverRevision(
 async function approvalOutlook(options: SlackGateOptions, result: { status?: string; decision?: Record<string, any> }) {
   if (result.status !== "approved" || result.decision?.stage !== "testing") return {};
   try {
-    return { codeFixes: await approvedCodeDefects(await options.createClient(), result.decision) };
+    return { codeFixes: await approvedCodeDefects(await clientFor(options.createClient, result.decision), result.decision) };
   } catch {
     return { codeFixes: null };
   }
@@ -87,7 +101,7 @@ async function approvalOutlook(options: SlackGateOptions, result: { status?: str
 async function logGateDecision(options: SlackGateOptions, decision: Record<string, unknown> | undefined, ctx: SlackInteractionContext | SlackInboundMessageContext) {
   if (!options.logDecisions || !decision) return;
   try {
-    const client = await options.createClient();
+    const client = await clientFor(options.createClient, decision as { projectId?: string | null; repo?: string | null });
     const record = gateDecisionRecord(decision, { repo: `${(client as { owner?: string }).owner}/${(client as { repo?: string }).repo}` });
     if (!record) return;
     let messages: readonly { text?: string }[] = [];
@@ -129,14 +143,14 @@ async function swapCardControls(ctx: SlackInteractionContext, messageTs: string 
 // CD-034: the not-ready button. The card is brought up to date with the
 // commit's checks, and the person who clicked is told privately why Approve
 // is not offered yet.
-async function explainNotReady(ctx: SlackInteractionContext, action: SlackInteractionAction, createClient: () => Promise<GithubClient>) {
+async function explainNotReady(ctx: SlackInteractionContext, action: SlackInteractionAction, createClient: CreateClient) {
   let button: Record<string, any>;
   try {
     button = JSON.parse(String(action.value ?? ""));
   } catch {
     return;
   }
-  const ready = await commitReadiness(await createClient(), { sha: String(button.headSha), stage: String(button.stage), projectId: String(button.projectId), withFailures: true });
+  const ready = await commitReadiness(await clientFor(createClient, { projectId: String(button.projectId), repo: typeof button.repo === "string" ? button.repo : null }), { sha: String(button.headSha), stage: String(button.stage), projectId: String(button.projectId), withFailures: true });
   if (action.messageTs && ctx.slack.threadTs) {
     const card = await readCard(ctx, action.messageTs);
     if (card?.blocks) {
@@ -191,7 +205,7 @@ export function createSlackGate(options: SlackGateOptions) {
           await post(ctx, { text: "Gate could not confirm the Slack user, so the click was ignored." });
           return;
         }
-        const client = await options.createClient();
+        const client = await clientFor(options.createClient, buttonTarget(action.value));
         const result = await handleGateClick({
           actionId: action.actionId,
           value: action.value,
@@ -251,7 +265,7 @@ export function createSlackGate(options: SlackGateOptions) {
               if (attach && mergeCommit) {
                 try {
                   await attach({
-                    target: { projectId: String(decision.projectId), stage: String(decision.stage), pr: Number(decision.pr), headSha: String(decision.headSha) },
+                    target: { projectId: String(decision.projectId), stage: String(decision.stage), pr: Number(decision.pr), headSha: String(decision.headSha), repo: typeof decision.repo === "string" ? decision.repo : null },
                     status: "approved",
                     decision: decision as Record<string, unknown>,
                     ref: mergeCommit,
@@ -333,7 +347,7 @@ export function createSlackGate(options: SlackGateOptions) {
         }
         const pendingRecord = pendingFromThread(ctx.thread.recentMessages.map((entry) => ({ text: entry.text, isBot: entry.isMe || Boolean(entry.botId) })));
         const traced = { project: pendingRecord?.projectId ?? null, ...where, pr: Number(pendingRecord?.pr) || null, stage: pendingRecord?.stage ?? null };
-        const client = await options.createClient();
+        const client = await clientFor(options.createClient, pendingRecord ? { projectId: pendingRecord.projectId ?? null, repo: pendingRecord.repo ?? null } : null);
         const result = await handleReasonReply({
           text: message.text,
           actor: {

@@ -11,7 +11,7 @@ const buildCard = renderGateCard({ projectId: "demo", stage: "implementation", r
 const srsCard = renderGateCard({ projectId: "demo", stage: "srs", repo: "o/r", pr: 99, headSha: HEAD });
 
 test("only a build gate card starts a review", () => {
-  assert.deepEqual(buildCardTarget([srsCard, buildCard]), { projectId: "demo", pullNumber: 120 });
+  assert.deepEqual(buildCardTarget([srsCard, buildCard]), { projectId: "demo", pullNumber: 120, repo: "o/r" });
   assert.equal(buildCardTarget([srsCard]), null);
   assert.equal(buildCardTarget([]), null);
 });

@@ -13,7 +13,7 @@ export default defineTool({
     setup: z.boolean().optional(),
   }),
   async execute({ projectId, pullNumber, setup }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     if (setup) return closeSetupProject(client, { projectId, pullNumber });
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openRejectedStatusPullRequest(client, {

@@ -13,7 +13,7 @@ export default defineTool({
     "Returns every approved baseline and whether it still matches, the items to hand over open (UAT results not fully met and open defects), and every finding in findings.md, which the report must cite as lessons.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "release",

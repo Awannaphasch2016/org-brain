@@ -12,6 +12,6 @@ export default defineTool({
     pullNumber: z.number().int().positive(),
   }),
   async execute({ projectId, pullNumber }, ctx) {
-    return readVerification(await githubClientFromContext(ctx), { projectId, pullNumber });
+    return readVerification(await githubClientFromContext(ctx, projectId), { projectId, pullNumber });
   },
 });

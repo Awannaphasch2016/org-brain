@@ -21,7 +21,7 @@ export default defineTool({
     } catch {
       architecture = "";
     }
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     return commitArchitectureDraft(client, {
       projectId,

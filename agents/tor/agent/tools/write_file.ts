@@ -9,7 +9,7 @@ export default defineTool({
   async execute(input, ctx) {
     const decision = await assessAgentDraftWrite(input.filePath, {
       agent: "tor",
-      createClient: () => githubClientFromContext(ctx),
+      createClient: () => githubClientFromContext(ctx, null),
     });
     if (!decision.allowed) throw new Error(decision.reason);
     return (await writeFile.execute(input, ctx)) as { existed: boolean; path: string };

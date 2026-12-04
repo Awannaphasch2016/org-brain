@@ -28,7 +28,7 @@ export default defineTool({
     for (const name of ["srs.md", "traceability.md", "elicitation-log.md"]) {
       files.push({ path: `${docs}/${name}`, content: await readOptional(sandbox, `${docs}/${name}`) });
     }
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     return commitSrsDraft(client, {
       projectId,

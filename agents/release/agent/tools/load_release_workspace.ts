@@ -13,7 +13,7 @@ export default defineTool({
     "Returns the approved baselines and whether each still matches, the UAT results that are not fully met (each must be a known limitation), the project's CI config, and the test command.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "uat",

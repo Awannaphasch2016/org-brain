@@ -29,7 +29,7 @@ export default defineTool({
     if (fixture) throw new Error("A fixture is test input; it never opens a project pull request.");
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openIssuePlanDraft(client, {

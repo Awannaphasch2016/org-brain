@@ -17,7 +17,7 @@ export default defineTool({
     "The workflow chooses the branch (CD-029): the open build pull request's branch when there is one, so a revision adds commits to that same pull request.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "planning",

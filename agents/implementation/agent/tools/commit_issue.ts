@@ -20,7 +20,7 @@ export default defineTool({
     if (!plan.ok) throw new Error(`the approved plan does not validate: ${plan.errors.join("; ")}`);
     const tests = await runProjectTests(sandbox, projectId);
     if (!tests.ok) return { committed: false, tests };
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const committed = await commitBuiltIssue(client, {
       projectId,

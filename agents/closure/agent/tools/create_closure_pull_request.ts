@@ -36,7 +36,7 @@ export default defineTool({
       if (path === `${root}/docs/closure-report.md`) continue;
       files[path] = await readOptional(sandbox, path);
     }
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     return openClosurePullRequest(client, {

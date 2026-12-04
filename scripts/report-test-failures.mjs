@@ -13,7 +13,7 @@
 // Annotations: GitHub keeps about 10 error annotations per step, so the step
 // writes at most PER_TEST of them, one per failed test, plus one summary
 // annotation (title SUMMARY_TITLE) whose message is JSON with every failure.
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SUMMARY_TITLE } from "../lib/check-failures.mjs";
 
@@ -120,6 +120,10 @@ function main(argv) {
   }
   const text = files.filter((file) => existsSync(file)).map((file) => readFileSync(file, "utf8")).join("\n");
   const report = failedTests(text);
+  // CD-036: for a project in its own repository the job cannot annotate that
+  // repository's commit itself, so the failures are also saved for the job
+  // that reports the check there (scripts/project-repo-check.mjs).
+  if (process.env.TEST_FAILURES_JSON) writeFileSync(process.env.TEST_FAILURES_JSON, JSON.stringify({ label, total: report.total, failed: report.failed }));
   if (report.failed.length === 0) {
     console.log(`${label}: no failed tests in the saved output.`);
     return 0;

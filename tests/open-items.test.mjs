@@ -77,7 +77,7 @@ test("the gate card shows the items due by its gate", async () => {
     reads.push(target);
     return seeded;
   });
-  assert.deepEqual(reads, [{ stage: "architecture", pr: 12, headSha: HEAD, projectId: "demo" }]);
+  assert.deepEqual(reads, [{ stage: "architecture", pr: 12, headSha: HEAD, projectId: "demo", repo: "o/r" }]);
   const at = annotated.blocks.findIndex((block) => block.type === "actions");
   assert.match(annotated.blocks[at - 1].text.text, /OI-008 Where the UAT environment is hosted \(proposed: Vercel preview deployment \(D-1\)\)/);
   const [untouched] = await annotateGateCards([card], async () => null);

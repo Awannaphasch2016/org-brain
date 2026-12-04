@@ -9,7 +9,7 @@ export default defineTool({
   async execute(input, ctx) {
     const decision = await assessAgentDraftWrite(input.path, {
       agent: "project-planner",
-      createClient: () => githubClientFromContext(ctx),
+      createClient: () => githubClientFromContext(ctx, null),
     });
     if (!decision.allowed) throw new Error(decision.reason);
     return (await editFile.execute(input, ctx)) as { path: string; replacements: number };

@@ -17,7 +17,7 @@ export default defineTool({
     pullNumber: z.number().int().positive(),
   }),
   async execute({ projectId, pullNumber }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const source = await buildReviewSource(client, { projectId, pullNumber });
     const loaded = await loadProjectFiles(client, {
       projectId,
