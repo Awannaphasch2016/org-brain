@@ -5,7 +5,7 @@
 
 The system tests (`node --test`, 2026-12-02: 223 pass, 0 fail, of which 65 are system tests) found no defect in the product. The project check run on pull request #301 (https://github.com/Awannaphasch2016/org-brain/actions/runs/46961567806) passed 16 of 23 scenario runs and found D-002 and D-003, both on refusal screens.
 
-Retest on build cdd397e (2026-12-04): `node --test` passes 242 of 242 (8 system test files, 71 system tests, including the new retest file `tests/system/refusal-redirects.test.mjs`). D-002 and D-003 stay open until the project check on this test pull request shows the refusal screens in the browsers.
+Retest on build cdd397e (2026-12-04): `node --test` passes 242 of 242 (8 system test files, 71 system tests, including the new retest file `tests/system/refusal-redirects.test.mjs`). The project check on test pull request #312 (commit e64fb54, run https://github.com/Awannaphasch2016/org-brain/actions/runs/47361062811) passed 23 of 23 scenario runs, so D-002 and D-003 are closed. No new defect was found. No defect is open.
 
 ### D-001 The build fails in the project check, so no browser scenario runs (not a product defect)
 
@@ -19,7 +19,7 @@ Retest: project check run 46961567806 on pull request #301, with the platform fi
 ### D-002 A disabled Member's next request lands on an https address the product does not serve, instead of sign-in with "You do not have access"
 
 Severity: major
-Status: open
+Status: closed
 Issue: ISS-009
 Requirements: FR-008, FR-003 (AC-014; SRS 13 SC-002 step 4)
 Scenario: SC-002 "Refusals and account control", step 4. Failed in chromium (desktop), firefox (desktop), webkit (desktop) and chromium (phone).
@@ -32,12 +32,12 @@ Actual: the navigation fails with a TLS error in every browser: chromium "net::E
 Notes: replaying a saved session cookie works in the session scenario (its role-change checks passed in all three browsers), so the fault is on the disabled-account path. The step that builds an absolute address there is the session-end handler (`new URL('/signin?error=denied', request.url)`) after `getActor()` redirects. The middleware redirect for requests with no session, built the same way, worked in every browser (all AC-045 checks passed). Videos: SC-002-chromium.webm, SC-002-firefox.webm, SC-002-webkit.webm, SC-002-chromium-phone.webm in the run above.
 Reproduced: run 46963479206 on pull request #302 failed the same way in the same four runs.
 Fix: build run 20261204T075855Z (pull request #309, merge commit cdd397e): the session-end handler answers a relative `Location`.
-Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); browser retest pending: SC-002 step 4 in the project check on this test pull request.
+Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); project check run https://github.com/Awannaphasch2016/org-brain/actions/runs/47361062811 on pull request #312 (commit e64fb54): SC-002 passed 19 of 19 checks in chromium, firefox and webkit (desktop) and chromium (phone), including step 4: Member B at `/signin?error=denied` with "You do not have access", cookie removed, sign-in again refused.
 
 ### D-003 Signing in with an email that has no account does not show "You do not have access" at sign-in
 
 Severity: major
-Status: open
+Status: closed
 Issue: ISS-009
 Requirements: FR-003 (AC-007)
 Scenario: E2E-SESSION "Sign-in, sign-out and the session gate", step AC-007. Failed in chromium, firefox and webkit (desktop). The other 12 checks of the scenario passed in each browser.
@@ -48,4 +48,4 @@ Actual: the check "\"You do not have access\" is shown and no session starts (AC
 Notes: signing in as a seeded identity, sign-out, and the redirect to sign-in without a session all passed in the same scenario. Videos: E2E-SESSION-chromium.webm, E2E-SESSION-firefox.webm, E2E-SESSION-webkit.webm in the run above.
 Reproduced: run 46963479206 on pull request #302 failed the same check in the same three browsers.
 Fix: build run 20261204T075855Z (pull request #309, merge commit cdd397e): the demo sign-in forms are plain HTML form POSTs to `/api/auth/demo-signin`, which refuses before Auth.js and answers relative 303s.
-Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); browser retest pending: E2E-SESSION step AC-007 and SC-002 step 4 in the project check on this test pull request.
+Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); project check run https://github.com/Awannaphasch2016/org-brain/actions/runs/47361062811 on pull request #312 (commit e64fb54): E2E-SESSION passed 13 of 13 checks in chromium, firefox and webkit, including AC-007 ("You do not have access" at sign-in, no session); SC-002 step 4 (a Disabled Member signing in again is refused) passed in all four runs.
