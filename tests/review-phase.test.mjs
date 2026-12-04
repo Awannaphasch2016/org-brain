@@ -41,7 +41,7 @@ test("posting a build card starts the Reviewer Agent and posts its summary, with
 
   const none = [];
   await deliverPhaseOutput({ cards: [srsCard], post: async (payload) => none.push(payload), review: async () => assert.fail("no review for other gates") });
-  assert.equal(none.length, 1);
+  assert.equal(none.length, 2, "the card, then the next step");
 });
 
 test("a review that fails says so and leaves the gate alone", async () => {
@@ -140,7 +140,7 @@ test("a build reviewed inside its own run does not start a second review", async
   assert.equal(cardsCarryReview([buildCard]), false);
   const posts = [];
   await deliverPhaseOutput({ cards: [reviewed], post: async (payload) => posts.push(payload), review: async () => assert.fail("already reviewed") });
-  assert.equal(posts.length, 1);
+  assert.equal(posts.length, 2, "the card, then the next step");
 });
 
 test("the reviewer is given the architecture's own statement for each component", async () => {

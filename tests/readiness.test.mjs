@@ -128,12 +128,13 @@ test("a posted gate card shows its readiness, read at its own commit", async () 
     readinessFor: async (target) => (reads.push(target), readiness({ stage: target.stage, projectId: target.projectId, checkRuns: [run("check", null, "queued")] })),
   });
   assert.deepEqual(reads, [{ stage: "testing", pr: 302, headSha: HEAD, projectId: "demo", repo: "o/r" }]);
-  assert.equal(approveButton(posts.at(-1).blocks).text.text, "⏳ Checks running (0 of 3)");
+  assert.equal(approveButton(posts.at(-2).blocks).text.text, "⏳ Checks running (0 of 3)");
+  assert.equal(posts.at(-1).text, "Next step for you: decide on the Testing card above (pull request #302): Approve, Reject, or Request revision. Approve appears on it once its checks pass; the other buttons work now.");
 
   // A phase with no Approve (a baseline) is left as it is.
   const quiet = [];
   await deliverPhaseOutput({ cards: [card("implementation-baseline")], post: async (payload) => quiet.push(payload), review: null, readinessFor: async () => assert.fail("not read") });
-  assert.equal(readinessFromBlocks(quiet.at(-1).blocks), null);
+  assert.equal(readinessFromBlocks(quiet.at(-2).blocks), null);
 });
 
 function fakeGithub({ checkRuns, statuses = [], comments = [], headSha = HEAD, state = "open" }) {

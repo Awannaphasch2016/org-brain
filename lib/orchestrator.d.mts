@@ -49,6 +49,8 @@ export function deliverPhaseOutput(input: {
   attachDocument?: DocumentAttacher | null;
   findPreview?: PreviewFinder | null;
   readinessFor?: ReadinessFor | null;
+  threadMessages?: readonly Record<string, any>[] | null;
+  pendingDecision?: ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string | null } | null>) | null;
 }): Promise<void>;
 
 export type ReadinessFor = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;

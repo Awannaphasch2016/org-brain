@@ -88,5 +88,5 @@ test("the watch rewrites a notice with its blocks, so the old text does not stay
   calls.length = 0;
   const ended = await watchThread({ slack, channelId: "C", teamId: "T", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], question: null, ended: true, nextIndex: 20 }) });
   assert.equal(ended.status, "finished");
-  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "Build: done. Ready for you below.");
+  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "Build: done. The reply is below.");
 });

@@ -353,6 +353,7 @@ export default slackChannel({
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
           findPreview,
+          threadMessages,
         });
       });
     }
@@ -400,6 +401,7 @@ export default slackChannel({
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
           findPreview,
+          threadMessages,
               });
             });
           }
