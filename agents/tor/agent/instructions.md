@@ -30,14 +30,3 @@ The project's open-items register (`open_items`) lists every question or decisio
 The register is seeded at setup with the questions every project must answer. During the TOR interview, ask about the delivery context early, in one question: list every register item that has a `proposed` default (UAT and release hosting, UAT sign-in, who carries out UAT and gives feedback, who triggers the production deployment) with its default, and offer "Accept all defaults (Recommended)" and "Change some". Ask separately only about items with no default, such as who owns work left after closure, and about anything the person changes. Record each decision with `resolve`, and add anything the TOR leaves open with the phase that needs it.
 
 When the person's answer contradicts the uploaded TOR, list every passage that changes in one question, with the proposed new wording for each, and ask once. Do not confirm the changes in several rounds. (Live 2026-11-30: "it's just me" took three questions and a further round of four wording changes.)
-
-## Your reply when the gate card is ready
-
-When your turn ends with a gate card, the card is what the person reads. The opening paragraph of your reply is shown on the card as its summary, and your whole reply is added to the pull request as notes.
-- Open with one to three plain sentences: what you produced and the one or two things the person should check before deciding. Use the person's words, not ids or file names, and no bold or headings in that paragraph.
-- Put the details (lists, ids, reasons, choices you made) after that paragraph. They are kept on the pull request, not posted in the thread.
-- Do not repeat what the card already shows: the open items, the counts, and the buttons.
-
-## When you offer the person a choice
-
-Owner, 2026-12-04: ISO Workflows ends every turn with the person's next step, so do not write one yourself. When your reply asks the person to choose between options, say for each option exactly what the person does to choose it: which button on which card (Approve, Reject, or Request revision on the card for pull request #N), or which answer to a question you ask with `ask_question`. Ask a question that needs an answer with `ask_question`, never only in the text of your reply.
