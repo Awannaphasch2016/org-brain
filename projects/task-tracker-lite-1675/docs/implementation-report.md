@@ -290,3 +290,29 @@ Checked in the sandbox with `next build` and `next start`. A temporary account s
 No browser is available here, so the browser result is shown only by the project check on the new commit.
 
 - Test result: `node --test` passes, 229 of 229.
+
+### Revision 2 of pull request #309 (automatic send-back 2 of 2: Proof checks failed on commit 21db485)
+
+On commit 21db485 only "Proof checks" failed; browser verification is no longer listed as failed. The pull request shows no per-check log for the proof checks, and this sandbox cannot run them (no browsers, no Postgres). So the cause below comes from reading the check code, not from a log.
+
+- Proof checks: `npm run check:pg` and `npm run check:browser` (P-002, P-006, P-007). They failed on both dab000d and 21db485.
+
+Cause found in the browser-check helpers (`tests/checks/browser/lib/browser.js`) and three check files: after clicking a submit button they waited only for `waitForLoadState('load')`.
+
+- With client JavaScript, a server-action form does not load a new document, so that wait returned at once, before the action had finished. The next assertion then read the old page.
+- The first test of `auth.check.js` asserts `/tasks` straight after the `before` hook's sign-in.
+- SC-001 in `1-scenarios.check.js` reads the status straight after "Save status".
+- The same race affected the disable, enable and role steps, and the keyboard walkthrough's "Save status".
+- The helpers also assumed port 3000. The project check started the product on port 4000.
+
+Fix (tests only; no assertion was removed or loosened):
+
+- `browser.js`:
+  - New `submit(page, button)`. It clicks (or presses Enter), waits for the POST to be answered, then for `load` and network idle. It works the same with and without client JavaScript.
+  - `signIn`, `setAccountStatus`, `changeRole`, `setAssignee` and `setStatus` use it. `signIn` then waits until the address leaves plain `/signin` (the task list, or `/signin?error=denied`).
+  - `BASE_URL` is `BASE_URL`, else `http://localhost:$PORT`, else port 3000.
+- `accounts.check.js`: the two "Create account" validation submits and the "Disable account" submit use `submit`.
+- `tasks.check.js`: the "Create task" validation submit uses `submit`, and "Clear filters" waits for `/tasks` before the address is checked.
+- `quality.check.js`: the keyboard "Save status" uses `submit` with Enter.
+
+No product code changed in this revision. Unit tests: `node --test` passes, 229 of 229. Whether the proof checks pass is shown only by the project check on the new commit.

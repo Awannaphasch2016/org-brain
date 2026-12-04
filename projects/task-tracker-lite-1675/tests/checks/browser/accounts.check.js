@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  launch, newPage, DEMO, signIn, pathOf, createAccount, openAccount, setAccountStatus, changeRole, unique, emailFor,
+  launch, newPage, DEMO, signIn, pathOf, createAccount, openAccount, setAccountStatus, changeRole, unique, emailFor, submit,
 } from './lib/browser.js';
 
 let browser;
@@ -42,8 +42,7 @@ test('create-account validation keeps the values and links each message to its f
   await admin.page.goto('/accounts/new');
   await admin.page.getByLabel('Sign-in email', { exact: true }).fill('not-an-email');
   await admin.page.getByLabel('Display name', { exact: true }).fill('   ');
-  await admin.page.getByRole('button', { name: 'Create account' }).click();
-  await admin.page.waitForLoadState('load');
+  await submit(admin.page, admin.page.getByRole('button', { name: 'Create account' }));
   const email = admin.page.getByLabel('Sign-in email', { exact: true });
   assert.equal(await email.inputValue(), 'not-an-email');
   assert.match(await email.getAttribute('aria-describedby'), /account-email-error/);
@@ -51,8 +50,7 @@ test('create-account validation keeps the values and links each message to its f
   assert.match(await admin.page.locator('#account-name-error').textContent(), /Display name is required/);
   await admin.page.getByLabel('Sign-in email', { exact: true }).fill(DEMO.memberA.email);
   await admin.page.getByLabel('Display name', { exact: true }).fill('Duplicate');
-  await admin.page.getByRole('button', { name: 'Create account' }).click();
-  await admin.page.waitForLoadState('load');
+  await submit(admin.page, admin.page.getByRole('button', { name: 'Create account' }));
   assert.equal(await admin.page.locator('#account-email-error').textContent(), 'This email already belongs to another account');
 });
 
@@ -109,8 +107,7 @@ test('AC-021: a change based on an old version shows "This account was changed b
   const other = await newPage(browser, noJs);
   await signIn(other.page, DEMO.admin.name);
   await openAccount(other.page, name);
-  await other.page.getByRole('button', { name: 'Disable account' }).click();
-  await other.page.waitForLoadState('load');
+  await submit(other.page, other.page.getByRole('button', { name: 'Disable account' }));
   await admin.page.getByLabel('Role', { exact: true }).selectOption({ label: 'Administrator' });
   await admin.page.getByRole('button', { name: 'Save role' }).click();
   await admin.page.getByRole('alert').filter({ hasText: 'This account was changed by someone else' }).waitFor();

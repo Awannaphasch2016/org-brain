@@ -2,7 +2,8 @@
 // DEMO_SIGN_IN=1 at http://localhost:3000). Needs Playwright; never loaded by `node --test`.
 import { chromium, firefox, webkit, request as playwrightRequest } from 'playwright';
 
-export const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+// The started product: BASE_URL when given, else the PORT it was started on, else 3000.
+export const BASE_URL = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
 const ENGINES = { chromium, firefox, webkit };
 
 export function browserNames() {
@@ -24,6 +25,18 @@ export async function apiContext() {
   return playwrightRequest.newContext({ baseURL: BASE_URL });
 }
 
+// Submits a form by clicking (or pressing Enter on) its button and waits until the outcome is on
+// the page: the POST has been answered (a server action with client JavaScript, or a plain form
+// POST without it), and any navigation or re-render it caused has finished. Waiting only for
+// 'load' returned at once with client JavaScript, before the action had finished.
+export async function submit(page, locator, { key } = {}) {
+  const posted = page.waitForResponse((r) => r.request().method() === 'POST', { timeout: 30000 });
+  if (key) await page.keyboard.press(key); else await locator.click();
+  await posted;
+  await page.waitForLoadState('load');
+  await page.waitForLoadState('networkidle');
+}
+
 export const DEMO = {
   admin: { name: 'Admin One', email: 'admin.one@demo.test' },
   memberA: { name: 'Member A', email: 'member.a@demo.test' },
@@ -35,11 +48,11 @@ export async function signIn(page, who) {
   await page.goto('/signin');
   if (who.includes('@')) {
     await page.getByLabel('Email', { exact: true }).fill(who);
-    await page.getByRole('button', { name: 'Sign in with email' }).click();
+    await submit(page, page.getByRole('button', { name: 'Sign in with email' }));
   } else {
-    await page.getByRole('button', { name: `Sign in as ${who}` }).click();
+    await submit(page, page.getByRole('button', { name: `Sign in as ${who}` }));
   }
-  await page.waitForLoadState('load');
+  await page.waitForURL((u) => u.pathname !== '/signin' || u.searchParams.has('error'));
 }
 
 export async function signOut(page) {
@@ -75,15 +88,13 @@ export async function openAccount(adminPage, displayName) {
 export async function setAccountStatus(adminPage, displayName, action) {
   await openAccount(adminPage, displayName);
   const label = action === 'disable' ? 'Disable account' : 'Re-enable account';
-  await adminPage.getByRole('button', { name: label }).click();
-  await adminPage.waitForLoadState('load');
+  await submit(adminPage, adminPage.getByRole('button', { name: label }));
 }
 
 export async function changeRole(adminPage, displayName, roleLabel) {
   await openAccount(adminPage, displayName);
   await adminPage.getByLabel('Role', { exact: true }).selectOption({ label: roleLabel });
-  await adminPage.getByRole('button', { name: 'Save role' }).click();
-  await adminPage.waitForLoadState('load');
+  await submit(adminPage, adminPage.getByRole('button', { name: 'Save role' }));
 }
 
 export function unique(label) {
@@ -104,15 +115,13 @@ export async function createTask(page, { title, description = '', assignee = 'Un
 export async function setAssignee(page, taskId, assignee) {
   await page.goto(`/tasks/${taskId}`);
   await page.getByLabel('Assignee', { exact: true }).selectOption({ label: assignee });
-  await page.getByRole('button', { name: 'Save assignee' }).click();
-  await page.waitForLoadState('load');
+  await submit(page, page.getByRole('button', { name: 'Save assignee' }));
 }
 
 export async function setStatus(page, taskId, statusLabel) {
   await page.goto(`/tasks/${taskId}`);
   await page.getByLabel('New status', { exact: true }).selectOption({ label: statusLabel });
-  await page.getByRole('button', { name: 'Save status' }).click();
-  await page.waitForLoadState('load');
+  await submit(page, page.getByRole('button', { name: 'Save status' }));
 }
 
 // Rows of the task list as [title, assignee, status].
