@@ -76,6 +76,23 @@ export function signInDestination(authUrl) {
   return '/tasks';
 }
 
+// Demo sign-in POST guard: a plain form POST has no built-in origin check (server actions do),
+// so a POST from another site is refused. headers: anything with get(name).
+export function sameOriginPost(headers) {
+  const site = headers.get('sec-fetch-site');
+  if (site === 'cross-site' || site === 'same-site') return false;
+  const origin = headers.get('origin');
+  if (origin == null) return true;
+  let originHost;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return false; // includes Origin: null
+  }
+  const host = headers.get('x-forwarded-host') ?? headers.get('host');
+  return !!host && originHost === host.split(',')[0].trim();
+}
+
 // True for a redirect target the product may send: a same-app path, never an absolute address.
 export function isRelativeTarget(location) {
   return typeof location === 'string' && location.startsWith('/') && !location.startsWith('//');

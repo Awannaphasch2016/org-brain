@@ -235,3 +235,58 @@ Checked in the sandbox with `next build` and `next start`. Postgres is not avail
 Requirements delivered: FR-003, FR-008 (AC-007, AC-014). The retest of D-002 and D-003 in browsers is the project check, after this build is approved.
 
 - Test result: `node --test` passes, 227 of 227 (4 new).
+
+### Revision 1 of pull request #309 (automatic send-back: Browser verification and Proof checks failed on commit dab000d)
+
+The project check run on commit dab000d (https://github.com/Awannaphasch2016/org-brain/actions/runs/47296240190) passed 16 of 23 scenario runs.
+
+- D-002 is fixed. Member B's next request after the disable now ends at sign-in with "You do not have access" and the cookie removed (SC-002 step 4 checks passed in all four runs).
+- Still failing:
+  - E2E-SESSION, Chromium, Firefox and WebKit: "You do not have access" is shown and no session starts (AC-007).
+  - SC-002, all four runs: Member B signing in again (now Disabled) is refused with "You do not have access" and gets no session.
+- Both are a refused demo sign-in, so D-003 was not fixed.
+
+Cause: the refusal was a server-action redirect from `/signin` to `/signin?error=denied`, and with client JavaScript the Next.js client router carries it out. Next.js 15.5's own code shows this:
+
+- `server-action-reducer.js` sets the new address (`canonicalUrl`) first.
+- It then rejects the action with a redirect error.
+- `RedirectBoundary` catches it and renders `null` for the page until its `router.push` to the same address completes.
+
+So for a moment the address already reads `/signin?error=denied` while the page, and with it the message, is empty. The scenario checks at the moment the address changes. A person would see a blank page and then the message.
+
+The D-002 path is a full page load (GET, then 307, then 303, then the sign-in page) and it passes in every browser. A successful sign-in leaves the sign-in page, so it is not affected.
+
+Fix: demo sign-in no longer uses a server action.
+
+- `src/app/signin/page.js`: the two demo forms (identity buttons and email field) are plain HTML forms, `method="post"`, posting to `/api/auth/demo-signin`. Labels, buttons and field names are unchanged. With or without client JavaScript the browser does an ordinary POST, 303 and full page load, so the address and the message arrive together.
+- `src/app/api/auth/demo-signin/route.js` (new, POST only; GET answers 405). It checks, in this order, before Auth.js runs:
+  - demo sign-in is enabled (never when `VERCEL_ENV=production`);
+  - the POST is same-origin, a guard server actions gave and a plain form POST does not;
+  - the email has an Active account.
+  
+  Any refusal answers 303 to `/signin?error=denied` with no cookie. Otherwise it calls Auth.js `signIn('demo', { redirect: false })` and answers 303 to `/tasks`. The session cookie is added to that response. Every `Location` is a relative path.
+  
+  The route sits under `/api/auth/*`, which C-005 already makes public as the Auth.js sign-in endpoints. The middleware gate is unchanged. This static route takes precedence over Auth.js's catch-all.
+- `src/app/signin/actions.js`: keeps only the Google sign-in server action.
+- `src/lib/domain/session.js`: new `sameOriginPost(headers)`. It refuses `Sec-Fetch-Site: cross-site` or `same-site`, an `Origin` of `null`, and an `Origin` whose host differs from the request host.
+- `tests/unit/session.test.js`: the action test is replaced by 3 tests:
+  - the demo forms are plain POSTs to the public route;
+  - the route's checks run in order before Auth.js and answer only relative 303s;
+  - only same-origin POSTs are accepted.
+- No check or scenario was changed or weakened.
+
+Deviation to note: the architecture's C-006 says forms post to server actions. The demo sign-in forms now post to a route handler under `/api/auth/*`. The reasons are the client-router behaviour above and that the result has to be the same with and without JavaScript (NFR-004). All other forms still post to server actions.
+
+Checked in the sandbox with `next build` and `next start`. A temporary account stand-in replaced `src/lib/server/repository.js` and was restored before the commit. Probed with curl:
+
+- the sign-in page renders both demo forms as `method="post" action="/api/auth/demo-signin"`;
+- `nobody@example.test` answers 303 to `/signin?error=denied` with no cookie;
+- Member B (Active) answers 303 to `/tasks` with the session cookie, and `/api/auth/session` then shows Member B;
+- a POST with `Origin: https://evil.example` is refused with 303 to `/signin?error=denied`;
+- GET answers 405;
+- after Member B is disabled, `/tasks` with Member B's cookie ends at `/signin?error=denied` with the message, and the cookie is removed;
+- Member B signing in again is refused with 303 to `/signin?error=denied` and no cookie.
+
+No browser is available here, so the browser result is shown only by the project check on the new commit.
+
+- Test result: `node --test` passes, 229 of 229.
