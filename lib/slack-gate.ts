@@ -2,6 +2,8 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
+import { NOT_READY_ACTION, notReadyText, readinessFromBlocks, withReadiness, withReadinessControls } from "./readiness.mjs";
+import { commitReadiness } from "./github.mjs";
 import { deliverRecordedRevision } from "./revision-delivery.mjs";
 import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
 import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
@@ -94,7 +96,12 @@ async function logGateDecision(options: SlackGateOptions, decision: Record<strin
 
 // Replaces the gate card's decision controls in place (chat.update), keeping
 // its summary, facts, links, and footer as Slack holds them.
-async function swapCardControls(ctx: SlackInteractionContext, messageTs: string | undefined, controls: (button: Record<string, any>) => Record<string, unknown>[], encodedButton: string | undefined) {
+async function readCard(ctx: SlackInteractionContext, messageTs: string) {
+  const found = (await ctx.slack.request("conversations.replies", { channel: ctx.slack.channelId, ts: ctx.slack.threadTs, latest: messageTs, oldest: messageTs, inclusive: true, limit: 1 })) as { ok?: boolean; messages?: { ts?: string; text?: string; blocks?: Record<string, unknown>[] }[] };
+  return found?.messages?.find((message) => message.ts === messageTs) ?? null;
+}
+
+async function swapCardControls(ctx: SlackInteractionContext, messageTs: string | undefined, controls: (button: Record<string, any>, blocks: Record<string, unknown>[]) => Record<string, unknown>[], encodedButton: string | undefined) {
   if (!messageTs || !ctx.slack.threadTs) return;
   let button: Record<string, any>;
   try {
@@ -102,10 +109,28 @@ async function swapCardControls(ctx: SlackInteractionContext, messageTs: string 
   } catch {
     return;
   }
-  const found = (await ctx.slack.request("conversations.replies", { channel: ctx.slack.channelId, ts: ctx.slack.threadTs, latest: messageTs, oldest: messageTs, inclusive: true, limit: 1 })) as { ok?: boolean; messages?: { ts?: string; text?: string; blocks?: Record<string, unknown>[] }[] };
-  const card = found?.messages?.find((message) => message.ts === messageTs);
+  const card = await readCard(ctx, messageTs);
   if (!card?.blocks) return;
-  await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: messageTs, text: card.text ?? "", blocks: swapDecisionBlocks(card.blocks, controls(button)) });
+  await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: messageTs, text: card.text ?? "", blocks: swapDecisionBlocks(card.blocks, controls(button, card.blocks)) });
+}
+
+// CD-034: the not-ready button. The card is brought up to date with the
+// commit's checks, and the person who clicked is told privately why Approve
+// is not offered yet.
+async function explainNotReady(ctx: SlackInteractionContext, action: SlackInteractionAction, createClient: () => Promise<GithubClient>) {
+  let button: Record<string, any>;
+  try {
+    button = JSON.parse(String(action.value ?? ""));
+  } catch {
+    return;
+  }
+  const ready = await commitReadiness(await createClient(), { sha: String(button.headSha), stage: String(button.stage), projectId: String(button.projectId) });
+  if (action.messageTs && ctx.slack.threadTs) {
+    const card = await readCard(ctx, action.messageTs);
+    if (card?.blocks) await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...withReadiness({ text: card.text ?? "", blocks: card.blocks }, ready) });
+  }
+  const text = ready.state === "passed" ? `All mandatory checks have passed for pull request #${button.pr}. The card now offers Approve.` : notReadyText(ready, Number(button.pr));
+  await ctx.slack.request("chat.postEphemeral", { channel: ctx.slack.channelId, user: action.user.id, text, ...(ctx.slack.threadTs ? { thread_ts: ctx.slack.threadTs } : {}) });
 }
 
 /**
@@ -124,7 +149,16 @@ export function createSlackGate(options: SlackGateOptions) {
       // card's buttons into that field; Cancel brings the buttons back.
       const reasonCapture = "card" as const;
       if (action.actionId === "gate:cancel-reason") {
-        await swapCardControls(ctx, action.messageTs, (button) => gateDecisionBlocks({ projectId: button.projectId, stage: button.stage, repo: button.repo, pr: button.pr, headSha: button.headSha }), action.value);
+        // The buttons come back as the card last showed them (CD-034).
+        await swapCardControls(ctx, action.messageTs, (button, blocks) => withReadinessControls(gateDecisionBlocks({ projectId: button.projectId, stage: button.stage, repo: button.repo, pr: button.pr, headSha: button.headSha }), readinessFromBlocks(blocks)), action.value);
+        return;
+      }
+      if (action.actionId === NOT_READY_ACTION) {
+        try {
+          await explainNotReady(ctx, action, options.createClient);
+        } catch (error) {
+          console.error(`[slack-gate] agent=${options.agent} readiness ${scrub(error)}`);
+        }
         return;
       }
       try {

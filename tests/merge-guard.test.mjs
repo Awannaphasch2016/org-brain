@@ -180,7 +180,7 @@ test("only the required checks decide: the platform check, plus the project's ow
   // also needs the project's own check.
   const { requiredChecksForBranch } = await import("../lib/gate-decision.mjs");
   assert.deepEqual(requiredChecksForBranch("tor/demo/20261130T000000Z"), ["check"]);
-  assert.deepEqual(requiredChecksForBranch("impl/demo/20261130T000000Z"), ["check", "project"]);
+  assert.deepEqual(requiredChecksForBranch("impl/demo/20261130T000000Z"), ["check", "project", "verify"]);
   assert.deepEqual(requiredChecksForBranch("test/demo/20261130T000000Z"), ["check", "project"]);
   assert.deepEqual(requiredChecksForBranch("impl/demo/baseline/20261130T000000Z"), ["check"]);
 
