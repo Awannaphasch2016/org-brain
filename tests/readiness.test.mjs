@@ -16,6 +16,7 @@ import {
   previewContext,
   readiness,
   readinessFromBlocks,
+  readinessLine,
   withReadiness,
   withReadinessControls,
 } from "../lib/readiness.mjs";
@@ -46,7 +47,8 @@ test("each phase has its mandatory checks: the platform check for documents, and
   }
   assert.equal(previewContext("Demo_1"), "Vercel – iso-demo-1");
   // The merge requires browser verification on a code branch.
-  assert.deepEqual(requiredChecksForBranch("test/demo/20261202T000000Z"), ["check", "project", "verify"]);
+  assert.deepEqual(requiredChecksForBranch("impl/demo/20261202T000000Z"), ["check", "project", "verify"]);
+  assert.deepEqual(requiredChecksForBranch("test/demo/20261202T000000Z"), ["check", "project"], "a test report's verification failures are its defects");
 });
 
 test("readiness counts each mandatory check: running until all pass, failed as soon as one fails", () => {
@@ -64,11 +66,20 @@ test("readiness counts each mandatory check: running until all pass, failed as s
   assert.equal(all.state, "passed");
   assert.equal(all.total, 5, "another Vercel project's status is not this project's preview");
 
-  // Live 2026-12-02, #301 and #302: verification and the preview failed.
-  const failed = readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", "failure"), run("proof", null, "in_progress")], statuses: [{ context: "Vercel – iso-demo", state: "failure" }] });
+  // A build whose verification and preview failed is not ready.
+  const failed = readiness({ stage: "implementation", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", "failure"), run("proof", null, "in_progress")], statuses: [{ context: "Vercel – iso-demo", state: "failure" }] });
   assert.equal(failed.state, "failed");
   assert.equal(notReadyText(failed, 302), "Approve is not available for pull request #302: these mandatory checks failed: Browser verification, Vercel preview. Use Request revision or Reject.");
   assert.match(notReadyText(running, 302), /2 of 3 mandatory checks have passed/);
+
+  // Testing (owner, 2026-12-04): the same failures are the test report's
+  // defects. Live 2026-12-02, #302: verification and the preview failed, and
+  // approving the report is what starts the build run that fixes them.
+  const report = readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", "failure"), run("proof", "failure")], statuses: [{ context: "Vercel – iso-demo", state: "failure" }] });
+  assert.equal(report.state, "passed");
+  assert.match(readinessLine(report), /✓ Browser verification \(ran; its failures go in the report as defects\)/);
+  assert.equal(readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", null, "in_progress")] }).state, "running", "it must still finish");
+  assert.equal(readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check"), run("project", "failure"), run("verify")] }).state, "failed", "the project's own build and tests must pass");
 
   // UAT hosted on Vercel: the preview is expected before it appears.
   assert.equal(readiness({ stage: "uat", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify")], expectPreview: true }).state, "running");
@@ -95,7 +106,7 @@ test("the card's first button shows the checks running, then Approve; Reject and
   assert.equal(approveButton(passed.blocks).text.text, "Approve");
   assert.equal(approveButton(passed.blocks).style, "primary");
 
-  const failed = withReadiness(passed, readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", "failure")] }), { note: "Sent back." });
+  const failed = withReadiness(passed, readiness({ stage: "implementation", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify", "failure")] }), { note: "Sent back." });
   assert.equal(approveButton(failed.blocks).text.text, "✗ Checks failed");
   assert.match(JSON.stringify(failed.blocks), /✗ Browser verification\\nSent back\./);
 
@@ -188,7 +199,7 @@ test("the phase watch turns the button into Approve once every check passes, and
 test("a failed check sends the work back to the agent automatically, at most twice per pull request", async () => {
   const runs = [run("check"), run("project"), run("verify", "failure")];
   const github = fakeGithub({ checkRuns: () => runs });
-  const posted = withReadiness(card(), readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check", null, "in_progress")] }));
+  const posted = withReadiness(card("implementation"), readiness({ stage: "implementation", projectId: "demo", checkRuns: [run("check", null, "in_progress")] }));
   const { slack, calls } = fakeSlack();
   const delivered = [];
   const watch = readinessWatcher({ createClient: async () => github.client, deliver: async (input) => (delivered.push(input), { status: "sent" }), now: () => "2026-12-02T22:00:00.000Z" });
@@ -247,4 +258,16 @@ test("the gate, the phase watch, and the card's controls are wired to the readin
   assert.match(schedule, /readinessWatch: readinessWatcher\(\{ createClient: createGateGithubClient/);
   const orchestrator = await readFile(new URL("../lib/orchestrator.mjs", import.meta.url), "utf8");
   assert.match(orchestrator, /readinessFor = readinessReader\(readRegister\?\.createClient\)/);
+});
+
+test("a test report whose verification found failures is not sent back: its card offers Approve", async () => {
+  const runs = [run("check"), run("project"), run("verify", "failure")];
+  const github = fakeGithub({ checkRuns: () => runs });
+  const posted = withReadiness(card("testing"), readiness({ stage: "testing", projectId: "demo", checkRuns: [run("check", null, "in_progress")] }));
+  const { slack, calls } = fakeSlack();
+  const watch = readinessWatcher({ createClient: async () => github.client, deliver: async () => assert.fail("a test report is not sent back for its findings") });
+  const result = await watch({ slack, channelId: "C1", teamId: "T1", threadTs: "1.0", rootUser: OWNER, allowedUserIds: [OWNER], messages: threadWith(posted) });
+  assert.deepEqual(result, { status: "readiness-passed" });
+  assert.equal(approveButton(calls[0].body.blocks).action_id, "gate:approve");
+  assert.equal(github.comments.length, 0);
 });
