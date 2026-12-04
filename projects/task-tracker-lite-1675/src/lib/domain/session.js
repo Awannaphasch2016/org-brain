@@ -93,6 +93,35 @@ export function sameOriginPost(headers) {
   return !!host && originHost === host.split(',')[0].trim();
 }
 
+// Missing task or account pages (ISS-010, ISS-011, FR-024). Next.js renders a segment's
+// not-found.js only in the browser after notFound() is thrown, so without client JavaScript a
+// missing task or account showed an empty 404 page. The middleware therefore asks the server
+// (MISSING_CHECK_PATH, with the person's cookies) whether the record exists, and for a missing
+// one rewrites the request to an unrouted path. Next.js answers that with 404 and the root
+// not-found.js, which reads MISSING_HEADER and shows the task or account not-found page.
+export const MISSING_HEADER = 'x-tt-missing';
+export const MISSING_CHECK_PATH = '/api/session/exists';
+export const MISSING_REWRITE_PATH = '/_missing';
+
+// Which record a page request shows: { kind: 'task' | 'account', id } or null. Only GET and HEAD
+// are checked: a form POST (server action) to the same path must reach its action, which answers
+// a deleted task with the task list and "This task no longer exists" (AC-042). The unsigned-request
+// redirect in the middleware does not depend on this: it is 303 for every method.
+export function missingCheckTarget({ method, nextUrl }) {
+  const pathname = nextUrl.pathname;
+  if (method !== 'GET' && method !== 'HEAD') return null;
+  const task = /^\/tasks\/([^/]+)(?:\/(?:edit|delete))?\/?$/.exec(pathname);
+  if (task && task[1] !== 'new') return { kind: 'task', id: decodeURIComponent(task[1]) };
+  const account = /^\/accounts\/([^/]+)\/?$/.exec(pathname);
+  if (account && account[1] !== 'new') return { kind: 'account', id: decodeURIComponent(account[1]) };
+  return null;
+}
+
+// The not-found page the root not-found.js shows for a MISSING_HEADER value.
+export function missingKind(value) {
+  return value === 'task' || value === 'account' ? value : null;
+}
+
 // True for a redirect target the product may send: a same-app path, never an absolute address.
 export function isRelativeTarget(location) {
   return typeof location === 'string' && location.startsWith('/') && !location.startsWith('//');

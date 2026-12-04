@@ -316,3 +316,57 @@ Fix (tests only; no assertion was removed or loosened):
 - `quality.check.js`: the keyboard "Save status" uses `submit` with Enter.
 
 No product code changed in this revision. Unit tests: `node --test` passes, 229 of 229. Whether the proof checks pass is shown only by the project check on the new commit.
+
+### Revision 3 of pull request #309 (gate revision: missing-task and missing-account pages; ISS-010, ISS-011)
+
+Reason from the gate: two browser tests in the proof checks failed.
+
+- `/accounts/999999999` answered 404 but did not show "Back to the account list".
+- After a task was deleted, `/tasks/<id>`, `/tasks/<id>/edit` and `/tasks/<id>/delete` answered 404 but did not show "This task no longer exists".
+
+The gate asked for a product fix with the tests unchanged.
+
+Cause (reproduced in the sandbox with `next build` and `next start`, using a temporary in-memory stand-in for the database that was removed before the commit):
+
+- When a page calls `notFound()`, Next.js 15.5 answers 404 with an empty error document (`<html id="__next_error__">`, empty body). The segment's `not-found.js` is only drawn by client JavaScript.
+- React's server renderer does not run error boundaries. A one-line `renderToString` test confirms this.
+- Both browser tests run with JavaScript turned off, so the page stayed empty.
+- The same happened with a minimal page that only calls `notFound()`, with and without a `layout.js`.
+- Throwing from `generateMetadata`, or inside a `Suspense` boundary, shows the content but answers 200, so neither works.
+- An unknown address (for example `/xyz`) is rendered on the server with 404 by the root `not-found.js`.
+
+Fix: a missing task or account is now answered with the root 404 page, rendered on the server.
+
+- `src/middleware.js`, for a GET or HEAD of `/tasks/<id>`, `/tasks/<id>/edit`, `/tasks/<id>/delete` or `/accounts/<id>` (not `/new`):
+  - It asks `/api/session/exists?kind=…&id=…` with the person's own cookies.
+  - On 404 it rewrites the request to the unrouted path `/_missing`, with the request header `x-tt-missing: task|account`. Next.js answers that with 404 and the root `not-found.js`.
+  - Otherwise, or if the check fails, the request goes on to the page as before.
+  - It still imports only `next/server` and the gate rules. The 303 to `/signin` for a request without a session is unchanged and comes first, for every method.
+  - Form POSTs (server actions) are not checked, so a save on a task deleted meanwhile still goes to the list with "This task no longer exists" (AC-042).
+  - An `x-tt-missing` header sent by a browser is removed.
+- `src/app/api/session/exists/route.js` (new, GET):
+  - It calls `getActor()` and then the services (`getTask`, `getAccount`).
+  - It answers 404 only when the service says NOT_FOUND for this person, and 204 otherwise.
+  - A Member asking about an account gets 204, because the account page refuses that Member before any lookup. So nothing about accounts is revealed.
+  - It is not a public path.
+- `src/app/not-found.js`: for `x-tt-missing: task` it renders `tasks/[id]/not-found.js` ("This task no longer exists", "Back to the task list"). For `account` it renders `accounts/[id]/not-found.js` ("This account does not exist", "Back to the account list"). Otherwise it shows the existing "Page not found".
+- `src/lib/domain/session.js`: new plain helpers `missingCheckTarget`, `missingKind` and the three constants. The middleware passes the request to `missingCheckTarget`, which reads the method and path.
+- Unchanged: the pages still call `notFound()` if a record vanishes between the check and the render. The segment `not-found.js` files are unchanged and are what the root page shows.
+- Tests: no existing test changed. New `tests/unit/missing-pages.test.js` has 7 tests for which requests are checked, the variants and the wiring.
+
+Checked with curl against `next start` and the stand-in, signed in as Admin One:
+
+- `/tasks/999`, `/tasks/999/edit` and `/tasks/999/delete` answer 404 with the heading "This task no longer exists" and the link "Back to the task list".
+- `/accounts/999999999` answers 404 with "This account does not exist" and "Back to the account list".
+- An existing task at `/tasks/1`, `/edit` and `/delete`, and `/accounts/1`, answer 200 with their pages.
+- `/tasks`, `/tasks/new` and `/accounts/new` answer 200.
+- `/xyz` answers 404 "Page not found", even with a forged `x-tt-missing` header.
+- Without a session, `/tasks/999` still answers 303 to `/signin`.
+
+Cost and deviation:
+
+- Each GET of a task or account page now makes one extra internal request from the middleware to the server.
+- The architecture (C-005) describes the middleware as a cookie-name gate only. This existence check, made through the server with the person's own session, is new and is recorded here for the approver.
+- On a Vercel preview behind deployment protection, the internal request carries the person's cookies. If it is still refused, the page answers as before: 404, with the content shown by client JavaScript.
+
+Unit tests: `node --test` passes, 236 of 236. The browser result is shown by the proof checks on the new commit.
