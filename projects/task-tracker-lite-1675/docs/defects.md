@@ -28,6 +28,7 @@ Steps:
 Expected: the request is not carried out, Member B ends at `/signin?error=denied` with "You do not have access", and the cookie is removed (architecture C-005: `getActor()` redirects to `/api/session/end?reason=denied`, which answers 303 to `/signin?error=denied`).
 Actual: the navigation fails with a TLS error in every browser: chromium "net::ERR_SSL_PROTOCOL_ERROR at https://localhost:4000/tasks", firefox "SSL_ERROR_UNKNOWN", webkit "Error performing TLS handshake: An unexpected TLS packet was received". The browser was sent to an `https://` address on a product that serves plain HTTP, so Member B sees an error, not the sign-in page with "You do not have access". The rest of SC-002 did not run: refused sign-in, "Member B (disabled)", last Administrator, re-enable.
 Notes: replaying a saved session cookie works in the session scenario (its role-change checks passed in all three browsers), so the fault is on the disabled-account path. The step that builds an absolute address there is the session-end handler (`new URL('/signin?error=denied', request.url)`) after `getActor()` redirects. The middleware redirect for requests with no session, built the same way, worked in every browser (all AC-045 checks passed). Videos: SC-002-chromium.webm, SC-002-firefox.webm, SC-002-webkit.webm, SC-002-chromium-phone.webm in the run above.
+Reproduced: run 46963479206 on pull request #302 failed the same way in the same four runs.
 Retest: (open)
 
 ### D-003 Signing in with an email that has no account does not show "You do not have access" at sign-in
@@ -42,4 +43,5 @@ Steps:
 Expected: the person is at `/signin`, sees "You do not have access", and has no session cookie (architecture C-005: a refused demo sign-in ends at `/signin?error=denied`).
 Actual: the check "\"You do not have access\" is shown and no session starts (AC-007)" failed in all three browsers. The page left plain `/signin`, but did not show `/signin` with the message and no session cookie. Which part failed (address, message or cookie) is in the video. Like D-002, this refusal ends with a redirect the product builds itself (Auth.js credentials refusal, then `redirect('/signin?error=denied')`).
 Notes: signing in as a seeded identity, sign-out, and the redirect to sign-in without a session all passed in the same scenario. Videos: E2E-SESSION-chromium.webm, E2E-SESSION-firefox.webm, E2E-SESSION-webkit.webm in the run above.
+Reproduced: run 46963479206 on pull request #302 failed the same check in the same three browsers.
 Retest: (open)
