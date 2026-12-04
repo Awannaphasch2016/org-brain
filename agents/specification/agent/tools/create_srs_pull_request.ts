@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   buildSrsPullRequestBody,
   createSrsPullRequest,
-  githubRepoFromEnv,
 } from "../../../../lib/github.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { postSrsGateCard, renderSrsGateCard, renderSrsGateNote } from "../../../../lib/srs-gate.mjs";
@@ -73,9 +72,8 @@ export default defineTool({
       { path: `${root}/docs/validation-report.md`, content: report },
       { path: `${root}/docs/traceability.md`, content: traceability },
     ];
-    const { owner, repo } = githubRepoFromEnv();
-    const client = await githubClientFromContext(ctx);
-    const repository = await client.request("GET", `/repos/${owner}/${repo}`);
+    const client = await githubClientFromContext(ctx, projectId);
+    const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const opened = await createSrsPullRequest(client, {
       projectId,
@@ -101,7 +99,7 @@ export default defineTool({
     });
     const card = renderSrsGateCard({
       projectId,
-      repo: `${owner}/${repo}`,
+      repo: `${client.owner}/${client.repo}`,
       pr: opened.number,
       headSha: opened.headSha,
       note,

@@ -14,7 +14,7 @@ export default defineTool({
   }),
   async execute({ projectId, pullNumber, fixture }, ctx) {
     if (fixture) throw new Error("Refusing to record a baseline from a fixture.");
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const opened = await recordApprovedBaseline(client, {
       projectId,

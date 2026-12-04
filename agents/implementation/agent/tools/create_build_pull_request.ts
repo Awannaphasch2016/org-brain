@@ -22,7 +22,7 @@ export default defineTool({
     if (!plan.ok) throw new Error(`the approved plan does not validate: ${plan.errors.join("; ")}`);
     const tests = await runProjectTests(sandbox, projectId);
     if (!tests.ok) return { opened: false, tests };
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const issueLinks = (await findBuildIssues(client, { projectId, issues: plan.issues })).flatMap((link) => (link.number ? [{ id: link.id, number: link.number }] : []));
     return openBuildPullRequest(client, {

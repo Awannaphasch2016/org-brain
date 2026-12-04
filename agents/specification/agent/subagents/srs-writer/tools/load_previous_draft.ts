@@ -11,7 +11,7 @@ export default defineTool({
     pullNumber: z.number().int().positive(),
   }),
   async execute({ projectId, pullNumber }, ctx) {
-    const previous = await readPreviousSrsDraft(await githubClientFromContext(ctx), { projectId, pullNumber });
+    const previous = await readPreviousSrsDraft(await githubClientFromContext(ctx, projectId), { projectId, pullNumber });
     const sandbox = await ctx.getSandbox();
     for (const [path, content] of Object.entries(previous.files)) await sandbox.writeTextFile({ path, content });
     return { pullNumber, branch: previous.branch, commit: previous.commit, files: Object.keys(previous.files) };

@@ -18,4 +18,4 @@ export function deployedByPlatform(environment: HostingEnvironment | null | unde
 export function hostingLine(projectId: string, plan: DeploymentPlan | null): string;
 export const DEPLOYMENT_STAGES: Set<string>;
 export type HostAdapter = (input: { decision: Record<string, any>; mergeCommit: string; architecture: string | null; plan: DeploymentPlan | null; catchUp?: boolean }) => Promise<string | null>;
-export function deploymentOnApproval(input: { createClient: () => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; hosts?: Record<string, HostAdapter>; neonConnected?: boolean }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;
+export function deploymentOnApproval(input: { createClient: (target?: any) => Promise<any>; readText: (client: any, path: string, ref: string) => Promise<string | null>; hosts?: Record<string, HostAdapter>; neonConnected?: boolean }): (input: { decision: Record<string, any>; mergeCommit: string | null }) => Promise<string | null>;

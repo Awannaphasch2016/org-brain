@@ -3,7 +3,7 @@ import { always } from "eve/tools/approval";
 import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { changePullRequestCard, changePullRequestFiles, changeReviewValidationInput, validateChangeReview } from "../../../../lib/change-review.mjs";
-import { githubRepoFromEnv, openReviewedPullRequest } from "../../../../lib/github.mjs";
+import { openReviewedPullRequest } from "../../../../lib/github.mjs";
 import { loadChangeControlSources } from "../../../../lib/project-files.mjs";
 import { planStagePullRequest } from "../../../../lib/stage-gate.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
@@ -19,7 +19,7 @@ export default defineTool({
   }),
   approval: always(),
   async execute({ projectId, fixture, title }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadChangeControlSources(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
@@ -54,8 +54,7 @@ export default defineTool({
       allowedDocs: files.map((file) => file.path.slice(`projects/${projectId}/docs/`.length)),
     });
     if (!plan.ok) throw new Error(plan.error);
-    const { owner, repo } = githubRepoFromEnv();
-    const repository = await client.request("GET", `/repos/${owner}/${repo}`);
+    const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const opened = await openReviewedPullRequest(client, {
       projectId,
@@ -70,7 +69,7 @@ export default defineTool({
       ...opened,
       card: changePullRequestCard({
         projectId,
-        repo: `${owner}/${repo}`,
+        repo: `${client.owner}/${client.repo}`,
         pr: opened.number,
         headSha: opened.headSha,
       }),

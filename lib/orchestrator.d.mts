@@ -55,22 +55,22 @@ export function deliverPhaseOutput(input: {
   pendingDecision?: ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string | null } | null>) | null;
 }): Promise<void>;
 
-export type ReadinessFor = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;
-export function readinessReader(createClient: (() => Promise<any> | any) | null | undefined): ReadinessFor | null;
+export type ReadinessFor = (target: { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null }) => Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;
+export function readinessReader(createClient: ((target?: any) => Promise<any> | any) | null | undefined): ReadinessFor | null;
 
 export type PreviewFinder = (target: { projectId: string; stage: string; pr: number; headSha: string }) => Promise<{ url?: string; label?: string; note?: string } | null>;
 
-export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
+export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
 
 export type NotesRecorder = (input: { pr: number; text: string }) => Promise<unknown>;
-export function notesRecorder(createClient: () => Promise<any> | any): NotesRecorder;
+export function notesRecorder(createClient: (target?: any) => Promise<any> | any): NotesRecorder;
 export function replySummary(reply: string | null | undefined, limit?: number): string;
 
 export type TurnFailure = { outcome: string; message: string | null };
 export type TurnActivity = { tool: string; label: string | null };
 
 export type RegisterReader = ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) & { createClient?: () => Promise<any> | any };
-export function registerReader(createClient: () => Promise<any> | any): RegisterReader;
+export function registerReader(createClient: (target?: any) => Promise<any> | any): RegisterReader;
 
 export function handleSpecificationInbound(input: {
   projectState: Record<string, any> | null;

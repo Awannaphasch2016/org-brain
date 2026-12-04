@@ -18,7 +18,7 @@ export default defineTool({
       const input = resolveStageInput({ fixtureId, previousBaselineApproved: false });
       return { denied: false, fetch: false, fixture: true, recordBaseline: false, root: input.root };
     }
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedArchitecture(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),

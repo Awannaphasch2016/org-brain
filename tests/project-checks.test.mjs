@@ -1,0 +1,145 @@
+// CD-036: a project's own repository runs no workflow. ISO Workflows asks the
+// platform's workflow to check each commit on a pull request there, and the
+// workflow reports the results onto that commit.
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { failuresFromAnnotations, readCheckFailures, trustedApp } from "../lib/check-failures.mjs";
+import { appendCommitOnBranch, openPullRequestForBranch } from "../lib/github.mjs";
+import { CHECK_EVENT, checksNeedRequest, inProjectRepository, requestProjectChecks, STALE_MS, UNSEEN_MS } from "../lib/project-checks.mjs";
+import { readiness } from "../lib/readiness.mjs";
+import { checkRunBody, layoutProblems, readTarget } from "../scripts/project-repo-check.mjs";
+
+const SHA = "a".repeat(40);
+const NEW = "f".repeat(40);
+
+function clients({ openPull = true } = {}) {
+  const dispatched = [];
+  const calls = [];
+  const origin = { owner: "o", repo: "r", async request(method, path, options) { dispatched.push({ method, path, body: options?.body }); return {}; } };
+  const home = {
+    owner: "Karant-ai",
+    repo: "demo",
+    projectId: "demo",
+    origin,
+    identity: { botLogin: "org-brain-bot[bot]", kind: "github-app", label: "x" },
+    async request(method, path, options) {
+      calls.push(`${method} ${path}`);
+      if (method === "GET" && path.includes("/git/ref/heads/")) return { object: { sha: SHA } };
+      if (method === "GET" && path.includes("/git/commits/")) return { tree: { sha: "t" } };
+      if (method === "POST" && path.endsWith("/git/blobs")) return { sha: "b" };
+      if (method === "POST" && path.endsWith("/git/trees")) return { sha: "t2" };
+      if (method === "POST" && path.endsWith("/git/commits")) return { sha: NEW };
+      if (method === "PATCH") return {};
+      if (method === "GET" && path.includes("/pulls?state=open")) return openPull ? [{ number: 4 }] : [];
+      if (method === "POST" && path.endsWith("/pulls")) return { number: 4, html_url: "u", head: { sha: SHA } };
+      throw new Error(`unhandled ${method} ${path} ${JSON.stringify(options ?? {})}`);
+    },
+  };
+  return { origin, home, dispatched, calls };
+}
+
+test("a commit on a pull request in a project's repository asks the platform's workflow to check it", async () => {
+  const { home, dispatched } = clients();
+  await appendCommitOnBranch(home, { baseBranch: "main", branch: "impl/demo/s", message: "m", files: [{ path: "projects/demo/src/a.js", content: "x" }] });
+  assert.deepEqual(dispatched, [{ method: "POST", path: "/repos/o/r/dispatches", body: { event_type: CHECK_EVENT, client_payload: { owner: "Karant-ai", repo: "demo", projectId: "demo", sha: NEW, branch: "impl/demo/s" } } }]);
+
+  // Before the pull request exists, a commit asks for nothing (the build
+  // commits issue by issue); opening the pull request asks.
+  const early = clients({ openPull: false });
+  await appendCommitOnBranch(early.home, { baseBranch: "main", branch: "impl/demo/s", message: "m", files: [{ path: "projects/demo/src/a.js", content: "x" }] });
+  assert.equal(early.dispatched.length, 0);
+  await openPullRequestForBranch(early.home, { title: "t", branch: "impl/demo/s", baseBranch: "main", body: "b" });
+  assert.equal(early.dispatched.length, 1);
+  assert.equal(early.dispatched[0].body.client_payload.sha, SHA);
+});
+
+test("nothing is asked for in the platform's own repository, and a failed request never fails the commit", async () => {
+  const { home, dispatched } = clients();
+  const plain = { ...home, origin: undefined, projectId: undefined };
+  assert.equal(inProjectRepository(plain), false);
+  await appendCommitOnBranch(plain, { baseBranch: "main", branch: "impl/demo/s", message: "m", files: [{ path: "projects/demo/src/a.js", content: "x" }] });
+  assert.equal(dispatched.length, 0);
+  assert.equal(await requestProjectChecks(plain, { sha: SHA }), false);
+
+  const broken = clients();
+  broken.origin.request = async () => { throw new Error("GitHub POST /dispatches failed (500)"); };
+  const logged = console.error;
+  console.error = () => undefined;
+  try {
+    assert.equal(await appendCommitOnBranch(broken.home, { baseBranch: "main", branch: "impl/demo/s", message: "m", files: [{ path: "projects/demo/src/a.js", content: "x" }] }), NEW);
+  } finally {
+    console.error = logged;
+  }
+});
+
+test("a lost request or a run that died is asked for again; a run in progress is left alone", () => {
+  const now = Date.parse("2026-12-04T12:00:00Z");
+  const none = readiness({ stage: "implementation", projectId: "demo", checkRuns: [] }).items;
+  assert.equal(checksNeedRequest(none, { cardAgeMs: UNSEEN_MS - 1, now }), false, "the request may still be on its way");
+  assert.equal(checksNeedRequest(none, { cardAgeMs: UNSEEN_MS, now }), true);
+  const running = (startedAt) => readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "in_progress", conclusion: null, startedAt, app: "org-brain-bot" })) }).items;
+  assert.equal(checksNeedRequest(running(new Date(now - 20 * 60_000).toISOString()), { cardAgeMs: 60 * 60_000, now }), false, "asking again would cancel the run");
+  assert.equal(checksNeedRequest(running(new Date(now - STALE_MS).toISOString()), { cardAgeMs: 2 * STALE_MS, now }), true);
+  const done = readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "completed", conclusion: "success", startedAt: new Date(now - 2 * STALE_MS).toISOString() })) }).items;
+  assert.equal(checksNeedRequest(done, { cardAgeMs: 2 * STALE_MS, now }), false);
+});
+
+test("the workflow's request is checked, and the repository may hold only the project's folder", async () => {
+  const env = { TARGET_OWNER: "Karant-ai", TARGET_REPO: "demo", TARGET_PROJECT: "demo", TARGET_SHA: SHA };
+  assert.deepEqual(readTarget(env), { owner: "Karant-ai", repo: "demo", project: "demo", sha: SHA });
+  assert.throws(() => readTarget({ ...env, TARGET_SHA: "main; rm -rf /" }), /sha is not valid/);
+  assert.throws(() => readTarget({ ...env, TARGET_OWNER: "a/b" }), /owner is not valid/);
+  assert.throws(() => readTarget({ ...env, TARGET_REPO: "other" }), /not the project's/);
+
+  const dir = await mkdtemp(join(tmpdir(), "layout-"));
+  await mkdir(join(dir, ".git"));
+  await mkdir(join(dir, "projects", "demo"), { recursive: true });
+  await writeFile(join(dir, "projects", "demo", "project.yaml"), "id: demo\n");
+  assert.deepEqual(layoutProblems(dir, "demo"), []);
+  await mkdir(join(dir, ".github", "workflows"), { recursive: true });
+  await mkdir(join(dir, "projects", "other"));
+  assert.deepEqual(layoutProblems(dir, "demo").sort(), [".github", "projects/other"]);
+});
+
+test("failed tests reach the gate card through the reported check run", async () => {
+  const body = checkRunBody({ name: "project", sha: SHA, result: "failure", runUrl: "https://github.com/o/r/actions/runs/9", projectId: "demo", failures: { label: "Project build and tests", total: 12, failed: [{ name: "adds a task", error: "expected 1, got 0" }, { name: "lists tasks", error: "" }] } });
+  assert.equal(body.name, "project");
+  assert.equal(body.head_sha, SHA);
+  assert.equal(body.conclusion, "failure");
+  assert.equal(body.details_url, "https://github.com/o/r/actions/runs/9");
+  // What ISO Workflows reads back from those annotations.
+  assert.deepEqual(failuresFromAnnotations(body.output.annotations), { total: 12, failed: [{ name: "adds a task", error: "expected 1, got 0" }, { name: "lists tasks", error: "" }], truncated: false });
+  assert.equal(checkRunBody({ name: "verify", sha: SHA, result: "success", projectId: "demo" }).conclusion, "success");
+  assert.equal(checkRunBody({ name: "verify", sha: SHA, result: "skipped", projectId: "demo" }).conclusion, "cancelled", "a job that did not run is never a pass");
+
+  // In a project's repository the platform's app reports the checks, so its
+  // runs are the trusted ones there; elsewhere only GitHub Actions' are.
+  const { home } = clients();
+  home.request = async () => body.output.annotations;
+  assert.equal(trustedApp(home, "org-brain-bot"), true);
+  assert.equal(trustedApp(home, "github-actions"), false);
+  assert.equal(trustedApp({ owner: "o", repo: "r" }, "github-actions"), true);
+  assert.equal(trustedApp({ owner: "o", repo: "r" }, "org-brain-bot"), false);
+  assert.equal((await readCheckFailures(home, { id: 5, app: "org-brain-bot", url: "u" })).failed.length, 2);
+  assert.equal(await readCheckFailures(home, { id: 5, app: "someone-else", url: "u" }), null);
+});
+
+test("the workflow reports each check as soon as its own job ends, and keeps the platform's token away from project code", async () => {
+  const workflow = await readFile(new URL("../.github/workflows/project-repo-ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /repository_dispatch:\n\s+types: \[project-check\]/);
+  // The jobs that run the project's code get a read-only token and never the
+  // one that reports.
+  for (const job of ["project", "verify"]) {
+    const start = workflow.indexOf(`\n  ${job}:\n`);
+    const text = workflow.slice(start, workflow.indexOf("\n  # ", start + 1));
+    assert.match(text, /permission-contents: read/);
+    assert.equal(/permission-checks|GH_TOKEN/.test(text), false, job);
+    assert.match(text, /persist-credentials: false/);
+  }
+  for (const reporter of ["report-project", "report-verify"]) assert.match(workflow, new RegExp(`\\n  ${reporter}:\\n\\s+needs: \\[target, `));
+  // Nothing from the request is put into a shell command.
+  assert.equal(/run:.*client_payload/.test(workflow), false);
+});

@@ -14,7 +14,7 @@ export default defineTool({
     "Returns every item the UAT report must give a result for (TOR in-scope items and SRS acceptance criteria), the out-of-scope items, and the approved test case ids.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "testing",

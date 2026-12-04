@@ -12,7 +12,7 @@ export default defineTool({
     "Load the approved TOR and SRS baselines, then check a change review against tor.baseline.sha256 and the current SRS ids. Rejects accepted contradictions and dropped ids.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadChangeControlSources(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),

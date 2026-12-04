@@ -12,7 +12,7 @@ export default defineTool({
     "Authorize the Slack user and load the project with its approved build, checked against the recorded hash: product code, unit tests, SRS, and feature issues. Returns the requirements every test case set must cover and the test command.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "implementation",

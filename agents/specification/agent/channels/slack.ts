@@ -15,6 +15,8 @@ import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient } from "../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
+import { threadTarget } from "../../../../lib/thread-target.mjs";
+import { projectLocationFor } from "../../../../lib/project-home.mjs";
 import { trace } from "../../../../lib/trace.mjs";
 import { gateLockNotice, pendingGate } from "../../../../lib/gate-lock.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
@@ -50,7 +52,7 @@ async function logInBackground(record: DecisionRecord, knownIssue: number | null
     return;
   }
   try {
-    const logged = await logDecision(await createGateGithubClient(), record, { knownIssue });
+    const logged = await logDecision(await createGateGithubClient(record.projectId), record, { knownIssue });
     if (logged?.created && remember) await remember(decisionLogRecord(record.projectId, logged.issue));
     trace({ project: record.projectId, step: "decision-log", result: "logged", source: record.source, issue: logged?.issue ?? null });
   } catch {
@@ -72,6 +74,8 @@ const vercelHost = vercel
       vercel,
       createClient: createGateGithubClient,
       readText: readRepoTextFile,
+      // CD-036: the Vercel project follows the project to its own repository.
+      locate: async (projectId: string) => projectLocationFor(await createGateGithubClient(), projectId),
       // A Neon project per ISO Workflows project, when the platform has a Neon
       // organisation key (FACTORY_NEON_API_KEY, FACTORY_NEON_ORG_ID).
       database: neonSettings
@@ -93,7 +97,7 @@ const gate = createSlackGate({
   agent: "specification",
   allowedUserIds: specificationConfig.allowedUserIds,
   allowedChannelIds: specificationConfig.allowedChannelIds,
-  createClient: () => createGateGithubClient(),
+  createClient: createGateGithubClient,
   documents: documentsIn,
   onApproved,
   findPreview,
@@ -201,7 +205,7 @@ export default slackChannel({
       }
       let pending: { pr: number; headSha: string } | null = null;
       try {
-        pending = await pendingGate(await createGateGithubClient(), lockMessages);
+        pending = await pendingGate(await createGateGithubClient(threadTarget(lockMessages)), lockMessages);
       } catch {
         pending = null;
       }
@@ -347,7 +351,7 @@ export default slackChannel({
     const boundSetup = phaseSessionFromThread(threadMessages);
     if (projectId || boundSetup?.sessionId) {
       try {
-        const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(), projectId) : null;
+        const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(projectId), projectId) : null;
         const bound = boundSetup;
         // During setup the project is not on the default branch yet, so only the
         // thread's bound TOR session can continue the conversation.
@@ -367,7 +371,7 @@ export default slackChannel({
                 startAgent: startPhaseAgent,
                 continueAgent: continuePhaseSession,
                 readReply: readPhaseReply,
-                recordSession: async (record: { pr?: number }) => rememberPhaseSession(await createGateGithubClient(), Number(record.pr), record),
+                recordSession: async (record: { pr?: number; projectId?: string | null; repo?: string | null }) => rememberPhaseSession(await createGateGithubClient({ projectId: record.projectId ?? null, repo: record.repo ?? null }), Number(record.pr), record),
               });
               // Owner, 2026-12-04 (option A): a "continue" reads on from the
               // run's own status, which then takes over from this message's

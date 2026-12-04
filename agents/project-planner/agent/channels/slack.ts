@@ -27,7 +27,7 @@ const gate = createSlackGate({
   agent: "project-planner",
   allowedUserIds: factoryConfig.allowedUserIds,
   allowedChannelIds: factoryConfig.allowedChannelIds,
-  createClient: () => createGateGithubClient(),
+  createClient: createGateGithubClient,
 });
 
 export default slackChannel({
@@ -46,7 +46,7 @@ export default slackChannel({
     const projectId = projectIdFromSlackText(message.text);
     if (projectId) {
       try {
-        const projectState = await loadOrchestratorProject(await createGateGithubClient(), projectId);
+        const projectState = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId);
         const dispatched = projectState ? dispatchSpecificationInbound({ projectState, text: message.text }) : null;
         if (dispatched && dispatched.agent !== "project-planner") return null;
       } catch {

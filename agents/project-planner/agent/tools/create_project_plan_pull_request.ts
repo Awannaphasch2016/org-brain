@@ -27,7 +27,7 @@ export default defineTool({
   async execute({ projectId, title }, ctx) {
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const issued = await issuePlanWriteGrant(client, projectId);
     if (!issued.ok) throw new Error(issued.reason);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);

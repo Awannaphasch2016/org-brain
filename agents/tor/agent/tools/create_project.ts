@@ -35,7 +35,7 @@ export default defineTool({
     const userId = slackUserIdFromAuth(ctx.session.auth.current);
     const uploadedBy = uploadedByFromAuth(ctx.session.auth.current, userId);
     if (!uploadedBy) throw new Error("uploader is not the signed-in Slack user");
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, null);
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     if (pasted && input.slackFileId) {
       return createProjectSetup(client, {

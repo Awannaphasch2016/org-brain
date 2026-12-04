@@ -54,7 +54,7 @@ async function open(ctx: WorkflowStepToolContext, input: { projectId: string; ti
 
 async function check(ctx: WorkflowStepToolContext, projectId: string, pullNumber: number) {
   "use step";
-  return readVerification(await githubClientFromContext(ctx), { projectId, pullNumber });
+  return readVerification(await githubClientFromContext(ctx, projectId), { projectId, pullNumber });
 }
 
 async function renderCard(
@@ -62,7 +62,7 @@ async function renderCard(
   input: { projectId: string; pullNumber: number; headSha: string; summary: string; verification: { status: string; report: unknown } | null; expected: boolean },
 ) {
   "use step";
-  const client = await githubClientFromContext(ctx);
+  const client = await githubClientFromContext(ctx, input.projectId);
   const note = input.expected
     ? verificationNote(input.verification?.report as never, { pending: !input.verification || input.verification.status === "pending" })
     : "Verification on GitHub: not applicable (no start command or no tests/e2e scenarios).";

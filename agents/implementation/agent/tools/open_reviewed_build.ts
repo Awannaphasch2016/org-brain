@@ -51,7 +51,7 @@ async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, titl
   if (!plan.ok) throw new Error(`the approved plan does not validate: ${plan.errors.join("; ")}`);
   const tests = await runProjectTests(sandbox, projectId);
   if (!tests.ok) return { opened: false as const, tests };
-  const client = await githubClientFromContext(ctx);
+  const client = await githubClientFromContext(ctx, projectId);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const issueLinks = (await findBuildIssues(client, { projectId, issues: plan.issues })).flatMap((link) => (link.number ? [{ id: link.id, number: link.number }] : []));
   const result = await openBuildPullRequest(client, {
@@ -80,7 +80,7 @@ async function finish(
   { projectId, pullNumber, headSha, summary, review, reason }: { projectId: string; pullNumber: number; headSha: string; summary: string; review: Review | null; reason: string },
 ) {
   "use step";
-  const client = await githubClientFromContext(ctx);
+  const client = await githubClientFromContext(ctx, projectId);
   let posted = false;
   if (review) {
     try {

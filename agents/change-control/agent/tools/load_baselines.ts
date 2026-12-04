@@ -12,7 +12,7 @@ export default defineTool({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   }),
   async execute({ projectId }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadChangeControlSources(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),

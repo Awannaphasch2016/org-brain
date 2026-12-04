@@ -13,7 +13,7 @@ export async function openTestFromSandbox(ctx: Context, { projectId, title }: { 
   const run = await runAllTests(sandbox, projectId);
   const files = await systemTests(sandbox, projectId);
   const systemRuns = await runSystemTests(sandbox, files.filter((file) => /\.test\.[cm]?js$/.test(file.path)));
-  const client = await githubClientFromContext(ctx);
+  const client = await githubClientFromContext(ctx, projectId);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const ciJson = await readOptional(sandbox, `projects/${projectId}/ci.json`);

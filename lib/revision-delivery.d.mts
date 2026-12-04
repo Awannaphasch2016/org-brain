@@ -9,7 +9,7 @@ export function deliverRecordedRevision(input: {
   threadTs: string | null;
   threadMessages: readonly Record<string, any>[];
   decision: Record<string, any>;
-  createClient: () => Promise<any>;
+  createClient: (target?: any) => Promise<any>;
   attachDocument?: any;
   findPreview?: any;
   continueAgent?: (input: any) => Promise<any>;
@@ -19,4 +19,4 @@ export function deliverRecordedRevision(input: {
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
   now?: () => string;
 }): Promise<{ status: string }>;
-export function revisionRedeliverer(input: { createClient: () => Promise<any>; attachDocument?: any; findPreview?: any; deliver?: typeof deliverRecordedRevision }): (input: { slack: (method: string, body: Record<string, unknown>) => Promise<any>; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>;
+export function revisionRedeliverer(input: { createClient: (target?: any) => Promise<any>; attachDocument?: any; findPreview?: any; deliver?: typeof deliverRecordedRevision }): (input: { slack: (method: string, body: Record<string, unknown>) => Promise<any>; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>;

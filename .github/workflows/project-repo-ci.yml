@@ -1,0 +1,312 @@
+name: Project repository checks
+
+# CD-036: the checks of a project that has its own repository. ISO Workflows
+# asks for them after each commit on a pull request there
+# (lib/project-checks.mjs). They run here, in the platform's repository, so
+# none of the platform's scripts is copied into a project's repository. The
+# results are reported onto the project's commit as the check runs `check`,
+# `project`, and `verify`, which the gate card reads; each is reported as soon
+# as its own job ends.
+#
+# Needs two repository secrets: ORG_BRAIN_APP_ID and ORG_BRAIN_APP_PRIVATE_KEY
+# (the platform's GitHub App, installed on the projects organization).
+on:
+  repository_dispatch:
+    types: [project-check]
+
+concurrency:
+  group: project-repo-${{ github.event.client_payload.repo }}-${{ github.event.client_payload.branch || github.event.client_payload.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The request is checked once; every other job uses these outputs.
+  target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      owner: ${{ steps.target.outputs.owner }}
+      repo: ${{ steps.target.outputs.repo }}
+      project: ${{ steps.target.outputs.project }}
+      sha: ${{ steps.target.outputs.sha }}
+      check_id: ${{ steps.start.outputs.check_id }}
+      project_id: ${{ steps.start.outputs.project_id }}
+      verify_id: ${{ steps.start.outputs.verify_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: target
+        env:
+          TARGET_OWNER: ${{ github.event.client_payload.owner }}
+          TARGET_REPO: ${{ github.event.client_payload.repo }}
+          TARGET_PROJECT: ${{ github.event.client_payload.projectId }}
+          TARGET_SHA: ${{ github.event.client_payload.sha }}
+        run: node scripts/project-repo-check.mjs target >> "$GITHUB_OUTPUT"
+      # The three checks show as running on the commit from the start, so the
+      # gate card says "Checks running" and nothing asks for them twice.
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ steps.target.outputs.owner }}
+          repositories: ${{ steps.target.outputs.repo }}
+          permission-checks: write
+      - id: start
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          TARGET_OWNER: ${{ steps.target.outputs.owner }}
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_PROJECT: ${{ steps.target.outputs.project }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/project-repo-check.mjs start >> "$GITHUB_OUTPUT"
+
+  # `check`: the repository holds the project's folder and nothing else.
+  layout:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-contents: read
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ needs.target.outputs.owner }}/${{ needs.target.outputs.repo }}
+          ref: ${{ needs.target.outputs.sha }}
+          token: ${{ steps.token.outputs.token }}
+          path: project-repo
+          persist-credentials: false
+      - id: layout
+        env:
+          PROJECT: ${{ needs.target.outputs.project }}
+        run: set -o pipefail; node scripts/project-repo-check.mjs layout project-repo "$PROJECT" | tee "$RUNNER_TEMP/layout.json"
+      # This job runs none of the project's code, so it reports its own result.
+      - id: report-token
+        if: always()
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-checks: write
+      - if: always()
+        env:
+          GH_TOKEN: ${{ steps.report-token.outputs.token }}
+          REPORT: check
+          TARGET_OWNER: ${{ needs.target.outputs.owner }}
+          TARGET_REPO: ${{ needs.target.outputs.repo }}
+          TARGET_PROJECT: ${{ needs.target.outputs.project }}
+          TARGET_SHA: ${{ needs.target.outputs.sha }}
+          ID_CHECK: ${{ needs.target.outputs.check_id }}
+          RESULT_CHECK: ${{ steps.layout.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LAYOUT_JSON: ${{ runner.temp }}/layout.json
+        run: node scripts/project-repo-check.mjs report
+
+  # `project`: the project's own install and tests, as in project-ci.yml. The
+  # project's folder is put where the platform's scripts expect it.
+  project:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-contents: read
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ needs.target.outputs.owner }}/${{ needs.target.outputs.repo }}
+          ref: ${{ needs.target.outputs.sha }}
+          token: ${{ steps.token.outputs.token }}
+          path: project-repo
+          persist-credentials: false
+      - name: Put the project in place
+        env:
+          PROJECT: ${{ needs.target.outputs.project }}
+        run: |
+          rm -rf projects
+          mkdir projects
+          cp -R "project-repo/projects/$PROJECT" "projects/$PROJECT"
+          rm -rf project-repo
+      - id: plan
+        env:
+          PROJECT: ${{ needs.target.outputs.project }}
+        run: node scripts/project-ci.mjs plan-for "$PROJECT" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.runtime == 'node'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ steps.plan.outputs.version }}
+      - if: steps.plan.outputs.runtime == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ steps.plan.outputs.version }}
+      - run: set -o pipefail; node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}' 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
+      - name: Save failed tests
+        if: always()
+        env:
+          TEST_FAILURES_JSON: ${{ runner.temp }}/project-failures.json
+        run: node scripts/report-test-failures.mjs "Project build and tests" "$RUNNER_TEMP/test-output.txt"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-failures
+          path: ${{ runner.temp }}/project-failures.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # `verify`: browser verification, as in project-ci.yml.
+  verify:
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-contents: read
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ needs.target.outputs.owner }}/${{ needs.target.outputs.repo }}
+          ref: ${{ needs.target.outputs.sha }}
+          token: ${{ steps.token.outputs.token }}
+          path: project-repo
+          persist-credentials: false
+      - name: Put the project in place
+        env:
+          PROJECT: ${{ needs.target.outputs.project }}
+        run: |
+          rm -rf projects
+          mkdir projects
+          cp -R "project-repo/projects/$PROJECT" "projects/$PROJECT"
+          rm -rf project-repo
+      - id: plan
+        env:
+          PROJECT: ${{ needs.target.outputs.project }}
+        run: node scripts/project-ci.mjs plan-for "$PROJECT" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.verify == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ steps.plan.outputs.version }}
+      - if: steps.plan.outputs.verify == 'true'
+        name: Install browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps ${{ steps.plan.outputs.browsers }}
+      - if: steps.plan.outputs.verify == 'true' && steps.plan.outputs.postgres == 'true'
+        name: Install PostgreSQL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql > /dev/null
+          sudo systemctl stop postgresql || true
+          ls /usr/lib/postgresql
+      - if: steps.plan.outputs.verify == 'true'
+        name: Verify
+        env:
+          PLAYWRIGHT_MODULE_DIR: ${{ runner.temp }}/pw/node_modules/playwright
+          VERIFY_COMMIT: ${{ needs.target.outputs.sha }}
+          VERIFY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/project-verify.mjs run '${{ steps.plan.outputs.verified }}' "$RUNNER_TEMP/verification"
+      - if: always() && steps.plan.outputs.verify == 'true'
+        name: Write the result for the pull request
+        env:
+          VERIFY_COMMIT: ${{ needs.target.outputs.sha }}
+          VERIFY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: mkdir -p "$RUNNER_TEMP/verification" && node scripts/project-verify.mjs comment "$RUNNER_TEMP/verification" > "$RUNNER_TEMP/verification/verification-comment.md"
+      - if: always() && steps.plan.outputs.verify == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification
+          path: ${{ runner.temp }}/verification
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Reports `project` onto the project's commit. It runs none of the project's
+  # code, and it holds the token that can write there.
+  report-project:
+    needs: [target, project]
+    if: ${{ !cancelled() && needs.target.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/results
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-checks: write
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPORT: project
+          TARGET_OWNER: ${{ needs.target.outputs.owner }}
+          TARGET_REPO: ${{ needs.target.outputs.repo }}
+          TARGET_PROJECT: ${{ needs.target.outputs.project }}
+          TARGET_SHA: ${{ needs.target.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ID_PROJECT: ${{ needs.target.outputs.project_id }}
+          RESULT_PROJECT: ${{ needs.project.result }}
+          PROJECT_FAILURES_JSON: ${{ runner.temp }}/results/project-failures/project-failures.json
+        run: node scripts/project-repo-check.mjs report
+
+  # Reports `verify` onto the project's commit. It runs none of the project's
+  # code, and it holds the token that can write there.
+  report-verify:
+    needs: [target, verify]
+    if: ${{ !cancelled() && needs.target.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/results
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ORG_BRAIN_APP_ID }}
+          private-key: ${{ secrets.ORG_BRAIN_APP_PRIVATE_KEY }}
+          owner: ${{ needs.target.outputs.owner }}
+          repositories: ${{ needs.target.outputs.repo }}
+          permission-checks: write
+          permission-pull-requests: write
+          permission-issues: write
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPORT: verify
+          TARGET_OWNER: ${{ needs.target.outputs.owner }}
+          TARGET_REPO: ${{ needs.target.outputs.repo }}
+          TARGET_PROJECT: ${{ needs.target.outputs.project }}
+          TARGET_SHA: ${{ needs.target.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ID_VERIFY: ${{ needs.target.outputs.verify_id }}
+          RESULT_VERIFY: ${{ needs.verify.result }}
+          VERIFICATION_COMMENT: ${{ runner.temp }}/results/verification/verification-comment.md
+        run: node scripts/project-repo-check.mjs report

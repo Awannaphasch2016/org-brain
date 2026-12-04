@@ -54,7 +54,7 @@ export default defineWorkflowTool({
 // step's open pull request, so its commits land on that pull request.
 async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   "use step";
-  const client = await githubClientFromContext(ctx);
+  const client = await githubClientFromContext(ctx, projectId);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await srsStepRun(client, { projectId, stamp });
@@ -66,7 +66,7 @@ async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work:
   if (!/^[0-9a-f]{40}$/.test(work.trim())) {
     return { ok: false, errors: [`the writer must return the commit that submit_srs_draft gave it; it returned: ${work.slice(0, 200)}`] };
   }
-  const draft = await readSrsDraft(await githubClientFromContext(ctx), { projectId, ref: work.trim() });
+  const draft = await readSrsDraft(await githubClientFromContext(ctx, projectId), { projectId, ref: work.trim() });
   return { ok: draft.ok, errors: draft.errors, material: draft.material, blocking: draft.blocking ?? [] };
 }
 
@@ -75,5 +75,5 @@ async function openPullRequest(
   input: { projectId: string; baseBranch: string; branch: string; result: UnitResult },
 ) {
   "use step";
-  return openVerifiedSrsPullRequest(await githubClientFromContext(ctx), { ...input, rubricMarkdown: rubric });
+  return openVerifiedSrsPullRequest(await githubClientFromContext(ctx, input.projectId), { ...input, rubricMarkdown: rubric });
 }

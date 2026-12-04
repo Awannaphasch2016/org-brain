@@ -629,6 +629,77 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
   ]);
 });
 
+// CD-036 (owner, 2026-12-04): Implementation begins by creating the
+// project's own repository; the build's issues and the build agent come after.
+test("approving the feature plan creates the project's repository before the build starts", async () => {
+  const planned = "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\n";
+  const run = async (provisionRepository) => {
+    const harness = chainClient({ projectYaml: planned });
+    const order = [];
+    const recorded = [];
+    const chain = await runApprovedGateChain({
+      client: harness.client,
+      decision: decision("planning"),
+      env: { GITHUB_PROJECTS_OWNER: "Karant-ai", GITHUB_PROJECTS_INSTALLATION_ID: "189125793" },
+      now: () => harness.clock,
+      sleep: async (ms) => {
+        harness.clock += ms;
+        harness.ci = "success";
+      },
+      recordBaseline: async (client, input) => {
+        recorded.push(input.repository);
+        return { number: 31 };
+      },
+      mergeRecording: async () => {
+        harness.pulls[31].merged = true;
+        harness.pulls[31].merge_commit_sha = RECORD;
+      },
+      provisionRepository: async (client, input) => {
+        order.push(`repository from ${input.sourceSha}`);
+        return provisionRepository(client, input);
+      },
+      startBuildRun: async (client, input) => {
+        order.push(`issues in ${client.owner}/${client.repo}`);
+        assert.equal(input.planPullRequest, client === harness.client ? 12 : null, "a pull request number of the platform's repository means nothing in the project's");
+        return { issues: [], created: 0 };
+      },
+      startAgent: async ({ agent }) => {
+        order.push(`agent ${agent}`);
+        return { agent, sessionId: `sess-${agent}`, url: "https://factory.example/eve" };
+      },
+    });
+    return { chain, order, recorded };
+  };
+
+  const home = {
+    owner: "Karant-ai",
+    repo: "demo",
+    projectId: "demo",
+    origin: {},
+    identity: IDENTITY,
+    async request(method, path) {
+      return path.includes("/contents/") ? { encoding: "base64", content: Buffer.from(planned).toString("base64") } : { default_branch: "main" };
+    },
+  };
+  const moved = await run(async () => ({ client: home, repo: "Karant-ai/demo", url: "https://github.com/Karant-ai/demo", created: true, imported: true, files: 20, checked: ["tor"] }));
+  // The record names the repository, and the copy is taken from the recording's merge commit.
+  assert.deepEqual(moved.recorded, [{ owner: "Karant-ai", name: "demo" }]);
+  assert.deepEqual(moved.order.slice(0, 2), [`repository from ${RECORD}`, "issues in Karant-ai/demo"]);
+  assert.equal(moved.order.at(-1), "agent implementation");
+  assert.match(moved.chain.notices[0].text, /^Repository created for `demo`: <https:\/\/github\.com\/Karant-ai\/demo\|Karant-ai\/demo>\. 20 files copied as approved; every approved document matches its recorded fingerprint\. From here on, this project's code, issues, pull requests, and approvals are in that repository\.$/);
+
+  // A failure stops before the issues and the agent, and says how to retry.
+  const failed = await run(async () => { throw new Error("could not create the repository for Karant-ai/demo: GitHub POST /orgs/Karant-ai/repos failed (403): Resource not accessible by integration"); });
+  assert.equal(failed.chain.status, "repository-blocked");
+  assert.deepEqual(failed.order, [`repository from ${RECORD}`]);
+  assert.match(failed.chain.notices[0].text, /^The repository for `demo` is not ready: could not create the repository .*\(403\).*Implementation has not started\. Click Approve on the feature plan's card again to try again; what was already done is kept\.$/);
+
+  // A project that stays in the platform's repository builds there as before.
+  const stays = await run(async () => null);
+  assert.deepEqual(stays.order.slice(0, 2), [`repository from ${RECORD}`, "issues in o/r"]);
+  assert.equal(stays.chain.notices.some((notice) => /Repository/.test(notice.text)), false);
+});
+
 function decision(stage) {
   return {
     stage,

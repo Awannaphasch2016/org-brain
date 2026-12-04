@@ -13,7 +13,7 @@ export default defineTool({
     ref: z.string().min(1).optional(),
   }),
   async execute({ projectId, ref }, ctx) {
-    const client = await githubClientFromContext(ctx);
+    const client = await githubClientFromContext(ctx, projectId);
     const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
     const loaded = await loadProjectFiles(client, {
       projectId,

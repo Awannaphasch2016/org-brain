@@ -12,6 +12,7 @@ import { parseIssues } from "../../../../lib/issues-validate.mjs";
 const vercelSettings = vercelConfig();
 const neonSettings = neonConfig();
 import { createGateGithubClient } from "../lib/github-token.js";
+import { projectLocationFor } from "../../../../lib/project-home.mjs";
 import { slackWebApi } from "../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
@@ -26,6 +27,7 @@ const catchUpDatabase = vercelSettings && neonSettings
         vercel: vercelClient(vercelSettings),
         createClient: createGateGithubClient,
         readText: readRepoTextFile,
+        locate: async (projectId: string) => projectLocationFor(await createGateGithubClient(), projectId),
         database: (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
           provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables }),
       }),
@@ -65,7 +67,7 @@ export default defineSchedule({
             // The build's feature issues, for the status's work count.
             workTotal: async ({ agent, projectId }: { agent: string; projectId: string }) => {
               if (agent !== "implementation") return null;
-              const text = await readRepoTextFile(await createGateGithubClient(), `projects/${projectId}/docs/feature-issues.md`, "main");
+              const text = await readRepoTextFile(await createGateGithubClient(projectId), `projects/${projectId}/docs/feature-issues.md`, "main");
               const count = parseIssues(text ?? "").length;
               return count > 0 ? count : null;
             },
