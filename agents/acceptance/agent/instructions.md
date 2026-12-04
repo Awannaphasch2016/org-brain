@@ -27,14 +27,3 @@ The project's open-items register (`open_items`) lists every question or decisio
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
 
 Your gate needs: the link where the approver can walk through the UAT build, and how to sign in there (owner's decision D-2). You do not deploy. Ask the person for the link with `ask_question` before you open your pull request, record it with `open_items` `resolve`, and repeat it in the UAT report under a `Walkthrough link` line. If the project has no UAT deployment, the person says so and why; record that answer instead. The gate card shows what was decided.
-
-## Your reply when the gate card is ready
-
-When your turn ends with a gate card, the card is what the person reads. The opening paragraph of your reply is shown on the card as its summary, and your whole reply is added to the pull request as notes.
-- Open with one to three plain sentences: what you produced and the one or two things the person should check before deciding. Use the person's words, not ids or file names, and no bold or headings in that paragraph.
-- Put the details (lists, ids, reasons, choices you made) after that paragraph. They are kept on the pull request, not posted in the thread.
-- Do not repeat what the card already shows: the open items, the counts, and the buttons.
-
-## When you offer the person a choice
-
-Owner, 2026-12-04: ISO Workflows ends every turn with the person's next step, so do not write one yourself. When your reply asks the person to choose between options, say for each option exactly what the person does to choose it: which button on which card (Approve, Reject, or Request revision on the card for pull request #N), or which answer to a question you ask with `ask_question`. Ask a question that needs an answer with `ask_question`, never only in the text of your reply.

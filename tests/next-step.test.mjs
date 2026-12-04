@@ -4,7 +4,6 @@
 // status line said "Ready for you below" though no card came.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { readdir } from "node:fs/promises";
 import test from "node:test";
 import { nextStepLine, pendingDecisionReader } from "../lib/next-step.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
@@ -80,16 +79,10 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
 });
 
 test("every phase agent is told to say how each option is chosen, and to ask questions with ask_question", async () => {
-  const root = new URL("../agents/", import.meta.url);
-  let checked = 0;
-  for (const entry of await readdir(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const text = await readFile(new URL(`${entry.name}/agent/instructions.md`, root), "utf8").catch(() => "");
-    if (!text.includes("## Your reply when the gate card is ready")) continue;
-    assert.match(text, /## When you offer the person a choice\n\nOwner, 2026-12-04: ISO Workflows ends every turn with the person's next step/, entry.name);
-    checked += 1;
-  }
-  assert.equal(checked, 10);
+  // Kept once in the shared extension (tests/shared-agent-context.test.mjs
+  // checks that every phase agent mounts it).
+  const shared = await readFile(new URL("../packages/iso-agent-shared/extension/instructions.md", import.meta.url), "utf8");
+  assert.match(shared, /## When you offer the person a choice\n\nOwner, 2026-12-04: ISO Workflows ends every turn with the person's next step/);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.equal((slack.match(/\n\s+threadMessages,\n/g) ?? []).length >= 2, true);
 });

@@ -34,8 +34,10 @@ test("a complete run produced every step's deliverable where the registry says",
 });
 
 test("every step's agent opens its final reply with the card's summary", () => {
+  // The rule is kept once in the shared extension that every step's agent mounts.
+  const shared = readFileSync(new URL("packages/iso-agent-shared/extension/instructions.md", root), "utf8");
+  assert.match(shared, /## Your reply when the gate card is ready/);
   for (const phase of PHASES) {
-    const instructions = readFileSync(new URL(`agents/${phase.agent}/agent/instructions.md`, root), "utf8");
-    assert.match(instructions, /## Your reply when the gate card is ready/, phase.agent);
+    assert.ok(existsSync(new URL(`agents/${phase.agent}/agent/extensions/shared.ts`, root)), phase.agent);
   }
 });
