@@ -14,3 +14,5 @@ export function deferGateChain(waitUntil: (work: Promise<void>) => void, start: 
 export function runApprovedGateChain(input: Record<string, any>): Promise<Record<string, any>>;
 
 export function approvedCodeDefects(client: any, decision: Record<string, any> | null | undefined): Promise<{ id: string; severity: string }[] | null | undefined>;
+export function workflowOutlook(client: any, decision: Record<string, any> | null | undefined): Promise<{ next?: string | null }>;
+export function completionText(project: unknown): string;
