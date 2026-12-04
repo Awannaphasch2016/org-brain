@@ -2,9 +2,11 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
+import { deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread, startProjectSetup } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
-import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
+import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
+import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
+import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
@@ -296,6 +298,68 @@ export default slackChannel({
       });
       return null;
     };
+    // CD-037: a debug run, started by the approver with a top-level message
+    // ("debug implementation from <project id>"). It names its source
+    // project, so it is recognised before the message is routed to that project.
+    const debugCommand = isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseDebugCommand(message.text) : null;
+    if (debugCommand) {
+      trace({ ...where, step: "routed", to: "debug-run" });
+      if (!gateApproverIds().includes(message.author.userId ?? "")) {
+        await postInThread({ text: "Only the approver can start a debug run. Nothing was started." });
+        return null;
+      }
+      await runPhaseWork({
+        slack: ctx.slack,
+        channelId: ctx.slack.channelId,
+        threadTs,
+        ref: workRef("m", message.ts),
+        post: postInThread,
+        ack: null,
+        work: async (status) => {
+          let started;
+          try {
+            started = await startDebugRun({
+              origin: await createGateGithubClient(null),
+              source: debugCommand.source,
+              phases: debugCommand.phases,
+              actor,
+              threadTs,
+              startAgent: startPhaseAgent,
+              taskMessage: phaseTaskMessage,
+              // Hosting and database, as after an ISO project's plan approval.
+              afterSeed: (run: { projectId: string; repo: string; branch: string }) => onApproved({ decision: { stage: "planning", projectId: run.projectId, repo: run.repo }, mergeCommit: run.branch }),
+            });
+          } catch (error) {
+            await postInThread({ text: `The debug run was not started: ${error instanceof Error ? error.message : "failed"}. ${DEBUG_USAGE}` });
+            return;
+          }
+          for (const notice of started.notices) await postInThread(notice);
+          const turn = await readBoundTurn(readPhaseReply, started.invoked);
+          await deliverPhaseOutput({
+            binding: started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null,
+            reply: turn.reply,
+            question: turn.question,
+            cards: turn.cards,
+            ended: turn.ended,
+            nextIndex: turn.nextIndex,
+            failed: turn.failed ?? null,
+            activity: turn.activity ?? null,
+            status,
+            actor,
+            agent: started.agent,
+            sessionId: started.invoked?.sessionId,
+            threadTs,
+            post: postInThread,
+            readRegister: registerReader(createGateGithubClient),
+            recordNotes: notesRecorder(createGateGithubClient),
+            attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+            findPreview,
+            threadMessages,
+          });
+        },
+      });
+      return null;
+    }
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
       trace({ ...where, step: "routed", to: "new-project-setup" });
       // A TOR attached as a .md or .txt file is downloaded here, because the
