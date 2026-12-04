@@ -7,6 +7,7 @@ import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProj
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { databaseCatcher } from "../../../../lib/database-catch-up.mjs";
+import { parseIssues } from "../../../../lib/issues-validate.mjs";
 
 const vercelSettings = vercelConfig();
 const neonSettings = neonConfig();
@@ -61,6 +62,13 @@ export default defineSchedule({
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
             readinessWatch: readinessWatcher({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
             catchUpDatabase,
+            // The build's feature issues, for the status's work count.
+            workTotal: async ({ agent, projectId }: { agent: string; projectId: string }) => {
+              if (agent !== "implementation") return null;
+              const text = await readRepoTextFile(await createGateGithubClient(), `projects/${projectId}/docs/feature-issues.md`, "main");
+              const count = parseIssues(text ?? "").length;
+              return count > 0 ? count : null;
+            },
             redeliver: revisionRedeliverer({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);

@@ -130,9 +130,13 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
     { text: "Continue" },
     { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
   ];
-  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null, lastActivity: pendingResume(thread, "s").lastActivity, activity: null, carry: null });
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null, lastActivity: pendingResume(thread, "s").lastActivity, activity: null, carry: null, stage: null, work: null });
   assert.equal(pendingResume(thread, "other"), null);
-  assert.equal(pendingResume([...thread, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
+  // A status written before option A is passed by once a reply follows it;
+  // a (v 2) status keeps its run's position until the run ends.
+  const older = thread.map((message) => ({ ...message, text: message.text.replace(" (v 2)", "") }));
+  assert.equal(pendingResume([...older, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
+  assert.equal(pendingResume([...thread, { text: "An early reply.", isMe: true }], "s").startIndex, 41);
 
   const reads = [];
   const outcome = await handleSpecificationInbound({

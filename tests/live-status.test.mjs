@@ -100,13 +100,15 @@ test("a failed turn says it stopped, never that it is still working", async () =
   assert.ok(posted[0].blocks?.length);
 });
 
-test("output posted mid-run keeps the resume notice last", async () => {
+test("output posted mid-run leaves one status: the run's own, updated where it is", async () => {
+  // Owner, 2026-12-04 (option A): no second "still working" notice below the
+  // early reply; the status keeps the run's position.
   const { updates, status } = fakeStatus();
   const posts = [];
   await deliverPhaseOutput({ reply: "Halfway there.", ended: false, nextIndex: 77, agent: "specification", sessionId: "s", post: async (payload) => posts.push(payload), status });
-  assert.equal(posts[0].text, "Halfway there.");
-  assert.match(posts.at(-1).text, /\(resume specification s 77\)$/);
-  assert.match(updates[0].text, /^Requirements \(SRS\): progress posted below\./);
+  assert.deepEqual(posts.map((post) => post.text), ["Halfway there."]);
+  assert.equal(updates.length, 1);
+  assert.match(updates[0].text, /^Requirements \(SRS\) is still working\..*\(v 2\) \(ref m:5\.5\) \(resume specification s 77\)$/);
 });
 
 test("runPhaseWork turns its working notice into the run's status message", async () => {

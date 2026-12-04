@@ -1,0 +1,10 @@
+export const STAGES: Readonly<Record<string, readonly (readonly [string, RegExp])[]>>;
+export const USUAL_MINUTES: Readonly<Record<string, number>>;
+export const WORK_UNITS: Readonly<Record<string, { tool: string; one: string; many: string }>>;
+export function stageCount(agent: string | null | undefined): number;
+export function stageOf(agent: string | null | undefined, tool: string | null | undefined): number | null;
+export function nextStage(agent: string | null | undefined, previous: number | null | undefined, tool: string | null | undefined): number | null;
+export function stageWords(agent: string | null | undefined, stage: number): string | null;
+export function progressBar(agent: string | null | undefined, stage: number | null | undefined, options?: { done?: boolean }): string;
+export function workWords(agent: string | null | undefined, work: { count: number; total?: number | null } | null | undefined): string;
+export function estimateWords(agent: string | null | undefined, elapsedMs: number): { words: string; late: boolean };
