@@ -1,9 +1,11 @@
 # Defects: Task Tracker Lite
 
 - Project: task-tracker-lite-1675
-- Tested build: implementation baseline merge commit 94fe5f6b9338d41b0b48333a6d85c16a9472b9d2
+- Tested build: implementation baseline merge commit cdd397e20423a1f64bd9c34323eee358c231d02c (pull request #309, the build run that fixed D-002 and D-003). D-001 to D-003 were found on build 94fe5f6b9338d41b0b48333a6d85c16a9472b9d2.
 
 The system tests (`node --test`, 2026-12-02: 223 pass, 0 fail, of which 65 are system tests) found no defect in the product. The project check run on pull request #301 (https://github.com/Awannaphasch2016/org-brain/actions/runs/46961567806) passed 16 of 23 scenario runs and found D-002 and D-003, both on refusal screens.
+
+Retest on build cdd397e (2026-12-04): `node --test` passes 242 of 242 (8 system test files, 71 system tests, including the new retest file `tests/system/refusal-redirects.test.mjs`). D-002 and D-003 stay open until the project check on this test pull request shows the refusal screens in the browsers.
 
 ### D-001 The build fails in the project check, so no browser scenario runs (not a product defect)
 
@@ -29,7 +31,8 @@ Expected: the request is not carried out, Member B ends at `/signin?error=denied
 Actual: the navigation fails with a TLS error in every browser: chromium "net::ERR_SSL_PROTOCOL_ERROR at https://localhost:4000/tasks", firefox "SSL_ERROR_UNKNOWN", webkit "Error performing TLS handshake: An unexpected TLS packet was received". The browser was sent to an `https://` address on a product that serves plain HTTP, so Member B sees an error, not the sign-in page with "You do not have access". The rest of SC-002 did not run: refused sign-in, "Member B (disabled)", last Administrator, re-enable.
 Notes: replaying a saved session cookie works in the session scenario (its role-change checks passed in all three browsers), so the fault is on the disabled-account path. The step that builds an absolute address there is the session-end handler (`new URL('/signin?error=denied', request.url)`) after `getActor()` redirects. The middleware redirect for requests with no session, built the same way, worked in every browser (all AC-045 checks passed). Videos: SC-002-chromium.webm, SC-002-firefox.webm, SC-002-webkit.webm, SC-002-chromium-phone.webm in the run above.
 Reproduced: run 46963479206 on pull request #302 failed the same way in the same four runs.
-Retest: (open)
+Fix: build run 20261204T075855Z (pull request #309, merge commit cdd397e): the session-end handler answers a relative `Location`.
+Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); browser retest pending: SC-002 step 4 in the project check on this test pull request.
 
 ### D-003 Signing in with an email that has no account does not show "You do not have access" at sign-in
 
@@ -44,4 +47,5 @@ Expected: the person is at `/signin`, sees "You do not have access", and has no 
 Actual: the check "\"You do not have access\" is shown and no session starts (AC-007)" failed in all three browsers. The page left plain `/signin`, but did not show `/signin` with the message and no session cookie. Which part failed (address, message or cookie) is in the video. Like D-002, this refusal ends with a redirect the product builds itself (Auth.js credentials refusal, then `redirect('/signin?error=denied')`).
 Notes: signing in as a seeded identity, sign-out, and the redirect to sign-in without a session all passed in the same scenario. Videos: E2E-SESSION-chromium.webm, E2E-SESSION-firefox.webm, E2E-SESSION-webkit.webm in the run above.
 Reproduced: run 46963479206 on pull request #302 failed the same check in the same three browsers.
-Retest: (open)
+Fix: build run 20261204T075855Z (pull request #309, merge commit cdd397e): the demo sign-in forms are plain HTML form POSTs to `/api/auth/demo-signin`, which refuses before Auth.js and answers relative 303s.
+Retest: system test `tests/system/refusal-redirects.test.mjs` passes on cdd397e (node --test, 2026-12-04); browser retest pending: E2E-SESSION step AC-007 and SC-002 step 4 in the project check on this test pull request.
