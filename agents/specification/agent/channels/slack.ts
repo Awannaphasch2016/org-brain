@@ -6,6 +6,7 @@ import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
+import { postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
@@ -109,15 +110,8 @@ export default slackChannel({
     if (answer) {
       if (!allowUser(action.user.id) || !allowChannel(ctx.slack.channelId)) return;
       // Eve schedules onInteraction with waitUntil and returns Slack's ack first.
-      const post = async (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => {
-        const body: Record<string, unknown> = {
-          channel: ctx.slack.channelId,
-          thread_ts: payload.threadTs ?? ctx.slack.threadTs,
-          text: payload.text,
-        };
-        if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-        return ctx.slack.request("chat.postMessage", body);
-      };
+      const post = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) =>
+        postRecord((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload);
       // CD-031: acknowledge and log the answer before the agent acts on it.
       // The question card is replaced by the answer, so it shows what was
       // decided and cannot be clicked again.
@@ -143,7 +137,7 @@ export default slackChannel({
           ref: answer.interactionId,
         });
         if (action.messageTs) {
-          await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...answeredCard(record) });
+          await reviseRecord((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId }, action.messageTs, answeredCard(record));
         }
       } catch {
         trace({ thread: ctx.slack.threadTs ?? null, step: "decision-ack", result: "failed", source: "button" });
@@ -214,7 +208,7 @@ export default slackChannel({
       if (pending) {
         const lockedProject = projectIdFromThread(lockMessages);
         trace({ ...seen, project: lockedProject, pr: pending.pr, step: "dropped", reason: "gate-pending" });
-        await ctx.thread.postEphemeral(message.author.userId, gateLockNotice(pending)).catch(() => undefined);
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, message.author.userId, gateLockNotice(pending)).catch(() => undefined);
         try {
           const refused = decisionRecord({
             projectId: lockedProject,
@@ -259,15 +253,8 @@ export default slackChannel({
       channelId: ctx.slack.channelId,
       threadTs,
     };
-    const postInThread = async (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => {
-      const body: Record<string, unknown> = {
-        channel: ctx.slack.channelId,
-        thread_ts: payload.threadTs ?? threadTs,
-        text: payload.text,
-      };
-      if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-      return ctx.slack.request("chat.postMessage", body);
-    };
+    const postInThread = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) =>
+      postRecord((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, payload);
     const isTopLevel = !message.threadTs || message.threadTs === message.ts;
     // An agent turn can take minutes. Eve already runs onMessage after Slack's
     // webhook is answered, but dedupes retries only per instance, so the hop

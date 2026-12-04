@@ -130,10 +130,13 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   };
   const still = { reply: "", cards: [], ended: false, nextIndex: 100 };
 
-  // Nine minutes without movement: keep waiting quietly.
+  // Nine minutes without movement: still waiting, and the status is
+  // refreshed all the same, so its elapsed time keeps moving (CD-035).
   const early = await run({ text: waiting, now: start + STALL_MS - 60_000, turn: still });
   assert.equal(early.result.status, "waiting");
-  assert.equal(early.updates.length, 0);
+  assert.equal(early.updates.length, 1);
+  assert.match(early.updates[0], /^Build is still working\. 9 min so far\. Started <!date\^\d+\^\{time\}\|\d\d:\d\d UTC>\. Last activity: /);
+  assert.match(early.updates[0], /\(active 1796050000\) \(resume implementation sess-build 100\)$/, "the last activity is kept, not moved to now");
 
   // Ten minutes: say so, and keep the resume point.
   const late = await run({ text: waiting, now: start + STALL_MS, turn: still });
@@ -149,7 +152,7 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   // A run that moves on shows its last activity, and a stalled notice recovers.
   const moved = await run({ text: late.updates[0], now: start + 2 * STALL_MS, turn: { ...still, nextIndex: 180 } });
   assert.equal(moved.result.status, "advanced");
-  assert.match(moved.updates[0], /^Build is still working\. 20 min so far\. Last activity: \d\d:\d\d UTC\..* \(resume implementation sess-build 180\)$/);
+  assert.match(moved.updates[0], /^Build is still working\. 20 min so far\. Started <!date[^>]+>\. Last activity: \d\d:\d\d UTC\..* \(resume implementation sess-build 180\)$/);
 });
 
 test("a thread whose first message is older than six hours is still watched", async () => {

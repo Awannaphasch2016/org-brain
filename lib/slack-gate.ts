@@ -2,6 +2,7 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
+import { postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
 import { NOT_READY_ACTION, notReadyText, readinessFromBlocks, withReadiness, withReadinessControls } from "./readiness.mjs";
 import { commitReadiness } from "./github.mjs";
@@ -36,14 +37,13 @@ function scrub(error: unknown) {
   return message.replace(/ghs_[A-Za-z0-9_]+/g, "[redacted]").replace(/github_pat_[A-Za-z0-9_]+/g, "[redacted]").slice(0, 300);
 }
 
+// Every Slack message goes through lib/thread-messages.mjs (CD-035).
+function slackOf(ctx: SlackInteractionContext | SlackInboundMessageContext) {
+  return (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+}
+
 async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, payload: GatePost) {
-  const body: Record<string, unknown> = {
-    channel: ctx.slack.channelId,
-    text: payload.text,
-  };
-  if (ctx.slack.threadTs) body.thread_ts = ctx.slack.threadTs;
-  if (payload.blocks && payload.blocks.length > 0) body.blocks = payload.blocks;
-  await ctx.slack.request("chat.postMessage", body);
+  await postRecord(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload);
 }
 
 // A recorded revision goes to the thread's bound phase session
@@ -106,7 +106,7 @@ async function logGateDecision(options: SlackGateOptions, decision: Record<strin
   }
 }
 
-// Replaces the gate card's decision controls in place (chat.update), keeping
+// Replaces the gate card's decision controls in place (reviseRecord), keeping
 // its summary, facts, links, and footer as Slack holds them.
 async function readCard(ctx: SlackInteractionContext, messageTs: string) {
   const found = (await ctx.slack.request("conversations.replies", { channel: ctx.slack.channelId, ts: ctx.slack.threadTs, latest: messageTs, oldest: messageTs, inclusive: true, limit: 1 })) as { ok?: boolean; messages?: { ts?: string; text?: string; blocks?: Record<string, unknown>[] }[] };
@@ -123,7 +123,7 @@ async function swapCardControls(ctx: SlackInteractionContext, messageTs: string 
   }
   const card = await readCard(ctx, messageTs);
   if (!card?.blocks) return;
-  await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: messageTs, text: card.text ?? "", blocks: swapDecisionBlocks(card.blocks, controls(button, card.blocks)) });
+  await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, messageTs, { text: card.text ?? "", blocks: swapDecisionBlocks(card.blocks, controls(button, card.blocks)) });
 }
 
 // CD-034: the not-ready button. The card is brought up to date with the
@@ -141,7 +141,7 @@ async function explainNotReady(ctx: SlackInteractionContext, action: SlackIntera
     const card = await readCard(ctx, action.messageTs);
     if (card?.blocks) {
       const updated = withReadiness({ text: card.text ?? "", blocks: card.blocks }, ready);
-      await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...updated });
+      await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, action.messageTs, updated);
       // The next-step line under the card follows it (owner, 2026-12-04).
       try {
         await ctx.thread.refresh();
@@ -153,7 +153,7 @@ async function explainNotReady(ctx: SlackInteractionContext, action: SlackIntera
     }
   }
   const text = ready.state === "passed" ? `All mandatory checks have passed for pull request #${button.pr}. The card now offers Approve.` : notReadyText(ready, Number(button.pr));
-  await ctx.slack.request("chat.postEphemeral", { channel: ctx.slack.channelId, user: action.user.id, text, ...(ctx.slack.threadTs ? { thread_ts: ctx.slack.threadTs } : {}) });
+  await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, text);
 }
 
 /**
@@ -283,6 +283,9 @@ export function createSlackGate(options: SlackGateOptions) {
                 sessionId: chain.handoff?.invoked?.sessionId,
                 threadTs: ctx.slack.threadTs,
                 post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
+                // CD-035: the run a gate approval starts has one status
+                // message from its first moment.
+                startStatus: (payload: GatePost, extra: { carry?: string | null }) => startRunStatus(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload, extra),
                 readRegister: registerReader(options.createClient),
                 recordNotes: notesRecorder(options.createClient),
                 attachDocument: attach,

@@ -129,7 +129,7 @@ test("the clicked question and the thread's project are read from Slack", async 
 
 test("the Slack channel acknowledges and logs answers and replies, and the gate logs its decisions", async () => {
   const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
-  assert.match(channel, /chat\.update", \{ channel: ctx\.slack\.channelId, ts: action\.messageTs, \.\.\.answeredCard\(record\) \}/);
+  assert.match(channel, /await reviseRecord\(.*, \{ channelId: ctx\.slack\.channelId \}, action\.messageTs, answeredCard\(record\)\);/);
   assert.match(channel, /ack: record \? decisionLine\(record\) : null/);
   assert.match(channel, /ack: replyRecord \? decisionLine\(replyRecord\) : null/);
   assert.match(channel, /logDecisions: true/);

@@ -249,7 +249,7 @@ test("a failed check sends the work back to the agent automatically, at most twi
 test("the gate, the phase watch, and the card's controls are wired to the readiness", async () => {
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(gate, /if \(action\.actionId === NOT_READY_ACTION\) \{\n\s+try \{\n\s+await explainNotReady\(ctx, action, options\.createClient\);/);
-  assert.match(gate, /chat\.postEphemeral/);
+  assert.match(gate, /await whisper\(slackOf\(ctx\), .*, action\.user\.id, text\);/);
   assert.match(gate, /withReadinessControls\(gateDecisionBlocks\(/);
   const gateMjs = await readFile(new URL("../lib/slack-gate.mjs", import.meta.url), "utf8");
   assert.match(gateMjs, /const ready = await commitReadiness\(input\.client, \{ sha: button\.headSha, stage: button\.stage, projectId: button\.projectId/);

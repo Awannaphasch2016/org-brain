@@ -53,7 +53,7 @@ test("a message at a pending gate is refused privately, logged as refused, and n
   const routeAt = channel.indexOf("const projectId = projectIdFromThread(threadMessages)");
   assert.ok(gateAt > 0 && lockAt > gateAt && routeAt > lockAt, "the lock runs after the gate's own reason check and before any routing to an agent");
   const block = channel.slice(lockAt, routeAt);
-  assert.match(block, /await ctx\.thread\.postEphemeral\(message\.author\.userId, gateLockNotice\(pending\)\)/);
+  assert.match(block, /await whisper\(.*, message\.author\.userId, gateLockNotice\(pending\)\)/);
   assert.match(block, /source: "refused"/);
   assert.match(block, /return null;/);
 });
