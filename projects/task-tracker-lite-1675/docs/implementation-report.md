@@ -201,3 +201,4 @@ Reason: the project check failed because `npm ci` had no `package-lock.json`.
     - `/api/session/end?reason=denied` answers 303 to `/signin?error=denied` and clears both session cookie names. `reason=signin` goes to plain `/signin`.
 - Still not run here: anything that needs Postgres or browsers (`npm run check:pg`, `npm run check:browser`, the restart check). The proof workflow copy is still not in `.github/workflows/` (OI-018).
 - Test result: `node --test` passes, 158 of 158. Two new tests: the lockfile pins every package at the version `package.json` names, with integrity hashes; and `vercel.json` uses the Next.js preset.
+
