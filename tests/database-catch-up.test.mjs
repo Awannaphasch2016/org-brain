@@ -19,7 +19,7 @@ function thread(stage = "testing", extra = []) {
   return [{ ts: "1.0", user: "U0CFRUV378D", text: "root" }, { ts: "5.0", bot_id: "B1", text: card.text, blocks: card.blocks }, ...extra];
 }
 
-function harness(text = architecture({}), line = "A Neon database for demo was created in aws-ap-southeast-1.") {
+function harness(text = architecture({}), line = "A Neon database for demo was created in aws-ap-southeast-1.", pending = null) {
   const posts = [];
   const catchUps = [];
   const reads = [];
@@ -27,6 +27,7 @@ function harness(text = architecture({}), line = "A Neon database for demo was c
     createClient: async () => ({}),
     readText: async (client, path, ref) => (reads.push({ path, ref }), text),
     catchUp: async (input) => (catchUps.push(input), line),
+    pendingDecision: async () => pending,
   });
   const slack = async (method, body) => (posts.push({ method, body }), { ok: true });
   return { catcher, slack, posts, catchUps, reads };
@@ -59,7 +60,7 @@ test("nothing is done before the plan is approved, or for a project that did not
     assert.equal(posts.length + catchUps.length, 0);
   }
   // A database that already existed is recorded quietly as set up.
-  assert.match(catchUpRecord("demo", null).text, /^The Neon database for `demo` is set up\.\n```json/);
+  assert.match(catchUpRecord("demo", null).text, /^The Neon database for `demo` is set up, and its connection settings are on the project's Vercel previews\. The next preview deployment uses it\. This is a background check, not an agent run: nothing is running now\.\n```json/);
 });
 
 test("the phase watch runs the catch-up only when the platform has a Vercel token and a Neon key", async () => {
@@ -86,4 +87,22 @@ test("a failed attempt is tried again at the next run, at most three times; one 
   assert.equal(caughtUp(after, "demo"), true);
   assert.equal(await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: after }), null);
   assert.equal(catchUps.length, 2);
+});
+
+test("the notice says nothing is running, and ends with the person's next step", async () => {
+  // Live 2026-12-04: "The Neon database for task-tracker-lite-1675 is set up."
+  // left the owner asking whether something still ran and what to do next,
+  // while the Testing card for #302 waited earlier in the thread.
+  const { catcher, slack, posts } = harness(architecture({}), null, { pr: 302, step: "Testing", url: "https://github.com/o/r/pull/302" });
+  await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: thread() });
+  const { text, blocks } = posts[0].body;
+  assert.match(text, /^The Neon database for `demo` is set up, .* nothing is running now\.\nNext step for you: the Testing card for <https:\/\/github\.com\/o\/r\/pull\/302\|pull request #302>, earlier in this thread, is waiting for your decision: Approve, Reject, or Request revision\./);
+  assert.equal(blocks.length, 2);
+  assert.match(blocks[1].elements[0].text, /^\*Next step for you:\* the Testing card/);
+  assert.equal(caughtUp([{ ts: "6.0", bot_id: "B1", text }], "demo"), true, "the record still reads back");
+
+  // Nothing waiting: it says so.
+  const idle = harness(architecture({}), null, null);
+  await idle.catcher({ slack: idle.slack, channelId: "C1", threadTs: "1.0", messages: thread() });
+  assert.match(idle.posts[0].body.text, /\nNext step for you: nothing is waiting for you\./);
 });
