@@ -6,7 +6,7 @@ import { deliverAnsweredPhase, deliverPhaseOutput, registerReader, notesRecorder
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
+import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
@@ -369,6 +369,23 @@ export default slackChannel({
                 readReply: readPhaseReply,
                 recordSession: async (record: { pr?: number }) => rememberPhaseSession(await createGateGithubClient(), Number(record.pr), record),
               });
+              // Owner, 2026-12-04 (option A): a "continue" reads on from the
+              // run's own status, which then takes over from this message's
+              // working notice. If another check moved the run on meanwhile,
+              // nothing is posted.
+              let runStatus = status;
+              const resume = (outcome as { resume?: Record<string, any> | null }).resume ?? null;
+              if (resume?.messageTs && outcome.invoked?.sessionId) {
+                runStatus = await adoptRunStatus({
+                  slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
+                  channelId: ctx.slack.channelId,
+                  threadTs,
+                  sessionId: outcome.invoked.sessionId,
+                  resume,
+                  ack: status,
+                });
+                if (!runStatus) return;
+              }
               await deliverPhaseOutput({
                 binding: outcome.binding,
                 reply: outcome.reply,
@@ -378,7 +395,8 @@ export default slackChannel({
                 nextIndex: outcome.nextIndex,
                 failed: outcome.failed ?? null,
                 activity: outcome.activity ?? null,
-                status,
+                status: runStatus,
+                work: (outcome as { work?: number }).work ?? 0,
                 actor,
                 agent: outcome.invoked?.agent,
                 sessionId: outcome.invoked?.sessionId,

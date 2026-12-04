@@ -66,7 +66,7 @@ test("nothing is done before the plan is approved, or for a project that did not
 test("the phase watch runs the catch-up only when the platform has a Vercel token and a Neon key", async () => {
   const schedule = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
   assert.match(schedule, /const catchUpDatabase = vercelSettings && neonSettings\n\s+\? databaseCatcher\(/);
-  assert.match(schedule, /catchUpDatabase,\n\s+redeliver: revisionRedeliverer\(/);
+  assert.match(schedule, /catchUpDatabase,\n[\s\S]*?redeliver: revisionRedeliverer\(/);
   const watch = await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8");
   assert.match(watch, /await catchUpDatabase\(\{ slack, channelId, threadTs, messages \}\);\n\s+\} catch \(error\) \{/);
 });

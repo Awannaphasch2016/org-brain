@@ -73,7 +73,9 @@ test("finished with nothing to post marks the notice done; idle and raced thread
   assert.equal(done.status, "finished");
   assert.match(finished.calls.find((call) => call.method === "chat.update").body.text, /^Build: done/);
 
-  const idle = slackFake([...waiting, { ts: "1.3", bot_id: "B1", text: "The build PR is up." }]);
+  // A status written before option A is passed by once other output follows it.
+  const legacy = waiting.map((message) => ({ ...message, text: String(message.text).replace(" (v 2)", "") }));
+  const idle = slackFake([...legacy, { ts: "1.3", bot_id: "B1", text: "The build PR is up." }]);
   assert.equal((await watchThread({ slack: idle.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no read") })).status, "idle");
 
   const moved = unfinishedNotice({ agent: "implementation", sessionId: "sess-build", nextIndex: 7000 }).text;
@@ -136,7 +138,7 @@ test("a run that stops moving is reported once, and a run that moves shows when"
   assert.equal(early.result.status, "waiting");
   assert.equal(early.updates.length, 1);
   assert.match(early.updates[0], /^Build is still working\. 9 min so far\. Started <!date\^\d+\^\{time\}\|\d\d:\d\d UTC>\. Last activity: /);
-  assert.match(early.updates[0], /\(active 1796050000\) \(resume implementation sess-build 100\)$/, "the last activity is kept, not moved to now");
+  assert.match(early.updates[0], /\(active 1796050000\) \(v 2\) \(resume implementation sess-build 100\)$/, "the last activity is kept, not moved to now");
 
   // Ten minutes: say so, and keep the resume point.
   const late = await run({ text: waiting, now: start + STALL_MS, turn: still });

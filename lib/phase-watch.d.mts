@@ -17,6 +17,7 @@ export function watchThread(input: {
   redeliver?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>) | null;
   readinessWatch?: ReadinessWatch | null;
   catchUpDatabase?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[] }) => Promise<{ status: string } | null>) | null;
+  workTotal?: ((input: { agent: string; projectId: string }) => Promise<number | null> | number | null) | null;
 }): Promise<{ status: string; ended?: boolean; nextIndex?: number }>;
 export function runPhaseWatch(input: {
   slack: SlackApi;
@@ -33,4 +34,5 @@ export function runPhaseWatch(input: {
   redeliver?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>) | null;
   readinessWatch?: ReadinessWatch | null;
   catchUpDatabase?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[] }) => Promise<{ status: string } | null>) | null;
+  workTotal?: ((input: { agent: string; projectId: string }) => Promise<number | null> | number | null) | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;

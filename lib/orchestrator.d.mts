@@ -49,6 +49,7 @@ export function deliverPhaseOutput(input: {
   attachDocument?: DocumentAttacher | null;
   findPreview?: PreviewFinder | null;
   readinessFor?: ReadinessFor | null;
+  work?: number;
   startStatus?: ((payload: { text: string; blocks?: readonly Record<string, unknown>[] }, options: { carry?: string | null }) => Promise<any> | any) | null;
   threadMessages?: readonly Record<string, any>[] | null;
   pendingDecision?: ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string | null } | null>) | null;

@@ -37,7 +37,7 @@ async function sources(dir) {
 
 test("no other file posts or edits a Slack message: every message goes through the two types", async () => {
   const allowed = new Set(["lib/thread-messages.mjs", "lib/slack-web.mjs"]);
-  const direct = /chat\.(postMessage|update|postEphemeral)|\.postEphemeral\(/;
+  const direct = /chat\.(postMessage|update|postEphemeral)|\.postEphemeral\(|pins\.(add|remove)/;
   const offenders = [];
   for (const path of [...(await sources("lib/")), ...(await sources("agents/")), ...(await sources("packages/"))]) {
     if (allowed.has(path)) continue;
@@ -77,7 +77,7 @@ const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0",
 test("a run status shows the start time, the elapsed time, the activity and the last activity, and keeps its state in hidden markers", () => {
   const notice = unfinishedNotice({ agent: "tester", sessionId: "sess-test", nextIndex: 40, activity: { tool: "open_verified_test_pull_request", label: null }, lastActivity: START + 60_000, startedAt: START, now: START + 6 * 60_000, ref: "m:1" });
   assert.equal(visibleText(notice.text), `Testing is still working: opening the pull request. 6 min so far. Started <!date^1796396794^{time}|15:06 UTC>. Last activity: 15:07 UTC. The answer is posted here when it is ready; reply "continue" to check now.`);
-  assert.match(notice.text, /\(active 1796396854\) \(doing open_verified_test_pull_request\) \(ref m:1\) \(resume tester sess-test 40\)$/);
+  assert.match(notice.text, /\(active 1796396854\) \(doing open_verified_test_pull_request\) \(stage 4\) \(v 2\) \(ref m:1\) \(resume tester sess-test 40\)$/);
   assert.equal(JSON.stringify(notice.blocks).includes("(resume"), false, "people never see the markers");
   const read = pendingResume([{ bot_id: "B", ts: "1796396794.000000", text: `${notice.text}\n${binding}` }], "sess-test");
   assert.equal(read.lastActivity, START + 60_000);
@@ -144,7 +144,7 @@ test("a run a gate approval starts has one status message from its first moment,
     review: null,
   });
   assert.equal(posts.length, 0, "no separate 'started' line and no second status message");
-  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.update"]);
+  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.update", "pins.add"], "one message, updated, then pinned while the run is active");
   assert.equal(visibleText(calls[0].body.text), "Testing started for `demo`.");
   assert.equal(calls[1].body.ts, started.postedTs, "the same message is edited");
   assert.match(visibleText(calls[1].body.text), /^Testing is still working: reading the project documents\. Under a minute so far\. Started /);
