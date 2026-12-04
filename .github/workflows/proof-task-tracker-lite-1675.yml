@@ -62,14 +62,17 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
+      # Each test step also saves its output; the last step reports every failed
+      # test as an annotation on this check (scripts/report-test-failures.mjs),
+      # which ISO Workflows reads for the card and the automatic send-back.
       - name: Unit tests
-        run: node --test
+        run: set -o pipefail; node --test 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
 
       - name: Build (migrates and seeds the demo accounts)
         run: npm run build
 
       - name: Postgres checks (P-002 and the port tests)
-        run: npm run check:pg
+        run: set -o pipefail; npm run check:pg 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
 
       - name: Start the product
         run: |
@@ -82,7 +85,7 @@ jobs:
           exit 1
 
       - name: Browser checks (SC-001, SC-002, auth, screens, WCAG 2.1 AA, widths, three browsers)
-        run: npm run check:browser
+        run: set -o pipefail; npm run check:browser 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
 
       - name: Restart the product
         run: |
@@ -97,7 +100,11 @@ jobs:
           exit 1
 
       - name: Data kept after the restart (FR-025, SC-001 step 6)
-        run: node --test "tests/checks/restart/*.check.js"
+        run: set -o pipefail; node --test "tests/checks/restart/*.check.js" 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
+
+      - name: Report failed tests
+        if: always()
+        run: node "$GITHUB_WORKSPACE/scripts/report-test-failures.mjs" "Proof checks" "$RUNNER_TEMP/test-output.txt"
 
       - name: Server logs
         if: always()

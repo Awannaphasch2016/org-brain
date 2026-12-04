@@ -39,7 +39,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ steps.plan.outputs.version }}
-      - run: node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}'
+      - run: set -o pipefail; node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}' 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
+      # Every failed test becomes an annotation on this check, which ISO
+      # Workflows reads for the card and the automatic send-back.
+      - name: Report failed tests
+        if: always()
+        run: node scripts/report-test-failures.mjs "Project build and tests" "$RUNNER_TEMP/test-output.txt"
 
   # Verification: build and start the product, walk its scenarios
   # (tests/e2e/*.scenario.mjs) in real browsers with a Postgres when the

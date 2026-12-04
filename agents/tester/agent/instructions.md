@@ -17,6 +17,8 @@ An open Critical defect blocks the test gate: `open_verified_test_pull_request` 
 
 After the owner approves, the gate chain merges the pull request and records the test baseline. `record_testing_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 
+What the owner's Approve does next depends on the report's open defects (CD-030). When the report has open major defects that need a code fix, Approve records the report and starts a build run that fixes them; testing runs again after that build is approved. Only a report without open critical or major defects goes on to user acceptance (UAT). So when you explain the choices on the card, never say that Approve moves to UAT while major defects are open: say that Approve sends them to the build to be fixed. An open Critical defect is different: the pull request is not opened at all (see above), so there is no card to approve.
+
 ## Open items
 
 The project's open-items register (`open_items`) lists every question or decision still open, with the phase that needs it. The gate for that phase cannot be approved while one is open, and the card shows them.

@@ -12,3 +12,5 @@ export function renderTransition(event: Record<string, unknown>): string;
 export function recordingAlreadyOpened(client: { request: Function; owner: string; repo: string }, pullNumber: number): Promise<boolean>;
 export function deferGateChain(waitUntil: (work: Promise<void>) => void, start: () => Promise<unknown>): Promise<void>;
 export function runApprovedGateChain(input: Record<string, any>): Promise<Record<string, any>>;
+
+export function approvedCodeDefects(client: any, decision: Record<string, any> | null | undefined): Promise<{ id: string; severity: string }[] | null | undefined>;
