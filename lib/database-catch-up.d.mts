@@ -1,6 +1,7 @@
 export const DATABASE_CATCH_UP_KIND: string;
 export function codeCardProject(messages: readonly Record<string, any>[] | null | undefined): { stage: string; pr: number; headSha: string; projectId: string } | null;
-export function catchUpRecord(projectId: string, line: string | null): { text: string; blocks: Record<string, any>[] };
+export const CATCH_UP_ATTEMPTS: number;
+export function catchUpRecord(projectId: string, line: string | null, options?: { failed?: boolean }): { text: string; blocks: Record<string, any>[] };
 export function caughtUp(messages: readonly Record<string, any>[] | null | undefined, projectId: string): boolean;
 export function databaseCatcher(input: {
   createClient: () => Promise<any>;

@@ -114,3 +114,30 @@ test("only a project that stores data in Postgres gets a database", async () => 
   assert.doesNotMatch(await noDb({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: "a".repeat(40) }), /Neon/);
   assert.deepEqual(asked, ["demo"]);
 });
+
+test("a request Neon refuses while the project is busy (423) is sent again after a wait", async () => {
+  // Live 2026-12-04: the preview branch was asked for in the same second as
+  // its project, and Neon answered 423 "project already has running
+  // conflicting operations".
+  const { neonClient: client } = await import("../lib/neon-projects.mjs");
+  const answers = [423, 423, 201];
+  const waits = [];
+  const neon = client({
+    apiKey: "napi_key",
+    sleep: async (ms) => waits.push(ms),
+    busyWaitMs: 10,
+    fetchImpl: async () => {
+      const status = answers.shift();
+      return { ok: status < 400, status, text: async () => JSON.stringify(status < 400 ? { branch: { id: "br" } } : { code: "", message: "project already has running conflicting operations" }) };
+    },
+  });
+  assert.deepEqual(await neon("POST", "/projects/p/branches", {}), { branch: { id: "br" } });
+  assert.deepEqual(waits, [10, 20]);
+
+  const busy = client({ apiKey: "napi_key", sleep: async () => {}, busyRetries: 2, fetchImpl: async () => ({ ok: false, status: 423, text: async () => "{}" }) });
+  await assert.rejects(busy("POST", "/projects/p/branches", {}), (error) => error.status === 423);
+  const other = [];
+  const notBusy = client({ apiKey: "napi_key", sleep: async (ms) => other.push(ms), fetchImpl: async () => ({ ok: false, status: 500, text: async () => "{}" }) });
+  await assert.rejects(notBusy("GET", "/projects", null));
+  assert.equal(other.length, 0, "only a busy project is waited for");
+});
