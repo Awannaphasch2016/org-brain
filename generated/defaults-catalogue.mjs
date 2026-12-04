@@ -5,7 +5,7 @@ export const DEFAULTS_CATALOGUE = Object.freeze([
   Object.freeze({"key":"uat-participants","neededBy":"project-plan","summary":"Who carries out UAT, and who may give client feedback","proposed":"The gate approver","decision":null}),
   Object.freeze({"key":"users-and-roles","neededBy":"srs","summary":"Whether the product has one user or many; with many, who they are, their roles, and how user accounts are created and made available (registration or provisioning, real or simulated) (D-5)","proposed":null,"decision":"CD-008"}),
   Object.freeze({"key":"runtime","neededBy":"architecture","summary":"Runtime and version the product is built and tested on","proposed":"Node 24","decision":null}),
-  Object.freeze({"key":"storage","neededBy":"architecture","summary":"Where the product stores its data in UAT and in production","proposed":"Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews","decision":"CD-023"}),
+  Object.freeze({"key":"storage","neededBy":"architecture","summary":"Where the product stores its data in UAT and in production","proposed":"Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews","decision":"CD-033"}),
   Object.freeze({"key":"sign-in","neededBy":"architecture","summary":"Sign-in provider for real users in production","proposed":null,"decision":null}),
   Object.freeze({"key":"uat-hosting","neededBy":"architecture","summary":"Where the UAT environment is hosted","proposed":"Vercel preview deployment (D-1)","decision":"CD-004"}),
   Object.freeze({"key":"uat-sign-in","neededBy":"architecture","summary":"How people sign in on the UAT walkthrough link","proposed":"Named demo identities behind deployment protection (D-3)","decision":"CD-006"}),
@@ -14,4 +14,5 @@ export const DEFAULTS_CATALOGUE = Object.freeze([
   Object.freeze({"key":"uat-walkthrough-link","neededBy":"uat","summary":"The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)","proposed":null,"decision":"CD-005"}),
   Object.freeze({"key":"production-link","neededBy":"closure","summary":"The link to the production deployment; or why this project has none (D-2)","proposed":null,"decision":"CD-005"}),
   Object.freeze({"key":"framework","neededBy":"architecture","summary":"Application framework the product is built with","proposed":"Next.js (App Router)","decision":"CD-015"}),
+  Object.freeze({"key":"design-system","neededBy":"architecture","summary":"The design system the user interface is built with, or none when the product has no interface","proposed":"The company design system (DS-company)","decision":"CD-016"}),
 ]);
