@@ -69,3 +69,21 @@ test("the phase watch runs the catch-up only when the platform has a Vercel toke
   const watch = await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8");
   assert.match(watch, /await catchUpDatabase\(\{ slack, channelId, threadTs, messages \}\);\n\s+\} catch \(error\) \{/);
 });
+
+test("a failed attempt is tried again at the next run, at most three times; one written before this fix counts as failed", async () => {
+  const failure = "The Neon database for demo was not set up: Neon POST /projects/p/branches failed: 423. Nothing else is affected; the next approval tries again.";
+  const { catcher, slack, posts, catchUps } = harness(architecture({}), failure);
+  // The record posted on 2026-12-04, before failures were marked.
+  const old = { ts: "6.0", bot_id: "B1", text: catchUpRecord("demo", failure).text };
+  assert.equal(caughtUp(thread("testing", [old]), "demo"), false);
+  assert.deepEqual(await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: thread("testing", [old]) }), { status: "database-catch-up" });
+  assert.match(posts[0].body.text, /was not set up: .*ISO Workflows tries again in a few minutes \(attempt 2 of 3\)\./);
+  assert.match(posts[0].body.text, /"status": "failed"/);
+  const third = await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: thread("testing", [old, { ts: "7.0", bot_id: "B1", text: posts[0].body.text }]) });
+  assert.deepEqual(third, { status: "database-catch-up" });
+  assert.match(posts[1].body.text, /That was the last automatic attempt; the next approval in this project tries again\./);
+  const after = thread("testing", [old, { ts: "7.0", bot_id: "B1", text: posts[0].body.text }, { ts: "8.0", bot_id: "B1", text: posts[1].body.text }]);
+  assert.equal(caughtUp(after, "demo"), true);
+  assert.equal(await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: after }), null);
+  assert.equal(catchUps.length, 2);
+});
