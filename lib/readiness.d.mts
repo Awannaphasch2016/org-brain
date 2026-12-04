@@ -1,4 +1,5 @@
-export type ReadinessItem = { name: string; label: string; state: "running" | "passed" | "failed" };
+export type CheckFailures = { total: number | null; failed: { name: string; error: string }[]; truncated?: boolean; url?: string | null };
+export type ReadinessItem = { name: string; label: string; state: "running" | "passed" | "failed"; found?: string; run?: { id: number | null; app: string | null; url: string | null } | null; failures?: CheckFailures };
 export type Readiness = { state: "running" | "passed" | "failed"; passed: number; total: number; items?: ReadinessItem[] };
 export const READINESS_BLOCK: string;
 export const NOT_READY_ACTION: string;
@@ -16,4 +17,6 @@ export function approveElement(element: Record<string, any>, result: Readiness):
 export function withReadinessControls(blocks: readonly Record<string, any>[], result: Readiness | null): Record<string, any>[];
 export function withReadiness<T extends { text?: string; blocks?: readonly Record<string, any>[] }>(card: T, result: (Readiness & { items: ReadinessItem[] }) | null, options?: { note?: string | null }): T & { blocks: Record<string, any>[] };
 export function renderAutoRevision(input: { projectId: string; stage: string; pr: number; headSha: string; attempt: number; failed: string[]; at: string }): string;
-export function autoRevisionReason(input: { pr: number; headSha: string; failed: string[]; attempt: number }): string;
+export const CARD_FAILURES: number;
+export function failureLines(result: { items?: ReadinessItem[] } | null): string[];
+export function autoRevisionReason(input: { pr: number; headSha: string; failed: string[]; attempt: number; result?: (Readiness & { items: ReadinessItem[] }) | null }): string;

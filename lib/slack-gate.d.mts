@@ -2,7 +2,7 @@ export function revisionInstruction(decision: Record<string, unknown> | null | u
 
 export function gateFailureText(message: string): string;
 
-export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined): { text: string };
+export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined, options?: { codeFixes?: { id: string }[] | null }): { text: string };
 
 export function actorFromUsersInfo(
   userId: string,

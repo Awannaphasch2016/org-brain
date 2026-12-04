@@ -2,11 +2,12 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
+import { refreshNextStep } from "./next-step.mjs";
 import { NOT_READY_ACTION, notReadyText, readinessFromBlocks, withReadiness, withReadinessControls } from "./readiness.mjs";
 import { commitReadiness } from "./github.mjs";
 import { deliverRecordedRevision } from "./revision-delivery.mjs";
 import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
-import { deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
+import { approvedCodeDefects, deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
@@ -70,6 +71,17 @@ async function deliverRevision(
   });
 }
 
+// Owner, 2026-12-04: an approved test report says what runs next from its
+// open defects, not from the phase order (CD-030).
+async function approvalOutlook(options: SlackGateOptions, result: { status?: string; decision?: Record<string, any> }) {
+  if (result.status !== "approved" || result.decision?.stage !== "testing") return {};
+  try {
+    return { codeFixes: await approvedCodeDefects(await options.createClient(), result.decision) };
+  } catch {
+    return { codeFixes: null };
+  }
+}
+
 // CD-031: a recorded gate decision also goes to the project's decision log,
 // pointing at the signed decision comment on the pull request.
 async function logGateDecision(options: SlackGateOptions, decision: Record<string, unknown> | undefined, ctx: SlackInteractionContext | SlackInboundMessageContext) {
@@ -124,10 +136,21 @@ async function explainNotReady(ctx: SlackInteractionContext, action: SlackIntera
   } catch {
     return;
   }
-  const ready = await commitReadiness(await createClient(), { sha: String(button.headSha), stage: String(button.stage), projectId: String(button.projectId) });
+  const ready = await commitReadiness(await createClient(), { sha: String(button.headSha), stage: String(button.stage), projectId: String(button.projectId), withFailures: true });
   if (action.messageTs && ctx.slack.threadTs) {
     const card = await readCard(ctx, action.messageTs);
-    if (card?.blocks) await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...withReadiness({ text: card.text ?? "", blocks: card.blocks }, ready) });
+    if (card?.blocks) {
+      const updated = withReadiness({ text: card.text ?? "", blocks: card.blocks }, ready);
+      await ctx.slack.request("chat.update", { channel: ctx.slack.channelId, ts: action.messageTs, ...updated });
+      // The next-step line under the card follows it (owner, 2026-12-04).
+      try {
+        await ctx.thread.refresh();
+        const messages = ctx.thread.recentMessages.map((entry) => ({ ts: entry.ts, text: entry.text, isMe: entry.isMe, botId: entry.botId }));
+        await refreshNextStep({ slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, messages, cardTs: action.messageTs, card: updated });
+      } catch {
+        // The card itself is up to date.
+      }
+    }
   }
   const text = ready.state === "passed" ? `All mandatory checks have passed for pull request #${button.pr}. The card now offers Approve.` : notReadyText(ready, Number(button.pr));
   await ctx.slack.request("chat.postEphemeral", { channel: ctx.slack.channelId, user: action.user.id, text, ...(ctx.slack.threadTs ? { thread_ts: ctx.slack.threadTs } : {}) });
@@ -194,7 +217,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "approved" && result.decision) {
@@ -341,7 +364,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined));
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "revise" && result.decision) {

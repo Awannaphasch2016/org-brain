@@ -9,6 +9,7 @@ export function startBuildRun(client: any, input: { projectId: string; planPullR
 export function builtIssueIds(messages: readonly string[]): string[];
 export function assessIssueCommit(input: { plan: Plan; built: readonly string[]; issueId: string; revision?: boolean }): { ok: true; issue: Plan["issues"][number]; revision?: boolean } | { ok: false; reason: string };
 export function commitBuiltIssue(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; issueId: string; testsOk: boolean; files: { path: string; content: string }[] }): Promise<{ sha: string; branch: string; issueId: string; built: string[]; pullNumber: number | null }>;
+export function builtSummary(built: readonly string[]): { order: string[]; revised: string[] };
 export function buildGateSummary(input: { plan: Plan; built: readonly string[]; tests: { ok: boolean; command: string }; packages?: readonly string[] }): string;
 export function openBuildPullRequest(client: any, input: { projectId: string; baseBranch: string; branch: string; plan: Plan; tests: { ok: boolean; command: string }; title?: string; issueLinks?: readonly { id: string; number: number }[]; openItems?: string | null }): Promise<any>;
 export function parsePlan(issuesMarkdown: string, architecture: string, srs: string): Plan;
