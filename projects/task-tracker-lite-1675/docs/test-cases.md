@@ -1,7 +1,7 @@
 # Test cases: Task Tracker Lite
 
 - Project: task-tracker-lite-1675
-- Tested build: implementation baseline merge commit 94fe5f6b9338d41b0b48333a6d85c16a9472b9d2 (approved 2026-12-02 by U0CFRUV378D)
+- Tested build: implementation baseline merge commit cdd397e20423a1f64bd9c34323eee358c231d02c (pull request #309, approved 2026-12-04 by U0CFRUV378D), the build run that fixed D-002 and D-003 (CD-030). Earlier test run: build 94fe5f6b9338d41b0b48333a6d85c16a9472b9d2, test pull request #302.
 - Requirements: approved SRS `docs/srs.md` (merge commit 2142e86063795377436542369de042fee76e9077); proof entries: approved architecture `docs/architecture.md` (merge commit 2f154fe4d070a4dafa7fc2e978b93a5e00f3cb71)
 - Open items due at testing: OI-016 confirmed by U0CFRUV378D on 2026-12-02 (lock file committed). OI-018 was confirmed by mistake and corrected by the owner's revision request on pull request #287: the proof workflow is not in `.github/workflows`, and it is carried forward to UAT as OI-022.
 - Proof checks not run in testing: P-002 (last Administrator on Postgres), P-006 (axe WCAG 2.1 A and AA scan and keyboard walkthrough of SC-001 in `npm run check:browser`) and P-007 (`tests/checks/browser/auth.check.js`) were not run, because `.github/workflows/checks.yml` is not in place (OI-022, due at UAT).
@@ -19,6 +19,7 @@ How the tests reach the product. The system tests under `tests/system/` drive th
 | TC-017 | FR-025, NFR-007 | `sc-001-…` (redeploy) |
 | TC-018 | FR-002, FR-028 | `accounts.scenario.mjs` |
 | TC-019 | NFR-003 to NFR-006, NFR-008 | all scenarios, `keyboard.scenario.mjs` |
+| TC-020 | FR-003, FR-008 (retest of D-002, D-003) | `session.scenario.mjs`, `sc-002-refusals-and-accounts.scenario.mjs` |
 
 ### TC-001 SC-001: a team creates, assigns, views and updates a task, and it survives a restart
 
@@ -195,3 +196,13 @@ Browser: every scenario in `tests/e2e/` in Chromium, Firefox and WebKit; `sc-001
 Expected: Vercel's Next.js preset and the operations notes record HTTPS-only hosting and Neon backups; the screens use plain HTML forms without browser-specific APIs, a single column under 640 px, visible focus and a label for every control; the scenarios complete in all three engines and at both widths. AC-047 (plain HTTP refused on the live deployment) is shown at release; AC-055 (a person's WCAG review) at UAT; Edge is Chromium-based and covered by the Chromium runs.
 Proof: P-004 — needs the live production deployment; shown by the release verification record for AC-047 (OI-021).
 Proof: P-006 — the browser scenarios run here in three engines at two widths with keyboard-only use; the axe WCAG 2.1 A and AA scan and the keyboard walkthrough of SC-001 (`npm run check:browser`) were NOT run in testing, because `.github/workflows/checks.yml` is not in place (OI-022, due at UAT); the person's AC-055 review is at UAT (OI-020).
+
+### TC-020 Retest of D-002 and D-003: refused sign-in and a disabled person's next request end at sign-in with "You do not have access"
+
+Requirements: FR-003, FR-008
+Issues: ISS-009
+Acceptance: AC-007, AC-014
+Test: projects/task-tracker-lite-1675/tests/system/refusal-redirects.test.mjs
+Browser: projects/task-tracker-lite-1675/tests/e2e/session.scenario.mjs (step AC-007), projects/task-tracker-lite-1675/tests/e2e/sc-002-refusals-and-accounts.scenario.mjs (step 4)
+Expected: a demo sign-in with an email that has no account, or with a Disabled account, is refused before a session starts and answers a relative 303 to `/signin?error=denied`; a POST from another site and a production deployment are refused; whatever address Auth.js returns, the browser is sent only `/tasks` or `/signin?error=denied`; a disabled Member's old session is denied and the session end answers a relative 303 to `/signin?error=denied` that clears every session cookie and is not built from the request's address. In the browsers, the person sees "You do not have access" on the sign-in page, with no session cookie, in Chromium, Firefox and WebKit (and at phone width for SC-002).
+
