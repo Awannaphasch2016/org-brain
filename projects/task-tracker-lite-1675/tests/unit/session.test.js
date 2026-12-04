@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   gateDecision, isPublicPath, hasSessionCookie, signInAllowed, googleProfileAllowed,
   decideActor, endSessionTarget, cookiesToClear, isAccessDeniedError,
+  endSessionRedirect, signInDestination, isRelativeTarget, DENIED_PATH,
 } from '../../src/lib/domain/session.js';
 import { demoSignInEnabled, googleSignInEnabled } from '../../src/lib/domain/environment.js';
 
@@ -119,8 +120,68 @@ describe('provider registration (FR-028, OI-007)', () => {
     assert.match(g, /redirect\('\/api\/session\/end\?reason=denied'\)/);
     assert.match(g, /redirect\('\/api\/session\/end\?reason=signin'\)/);
     const end = src('app/api/session/end/route.js');
-    assert.match(end, /NextResponse\.redirect\(target, 303\)/);
+    assert.match(end, /endSessionRedirect\(/);
+    assert.match(end, /headers: \{ Location: location \}/);
     assert.match(end, /maxAge: 0/);
   });
 });
 
+// D-002 and D-003: the refusal redirects are relative paths, so the browser stays on the scheme,
+// host and port it used (the project check serves plain HTTP; nothing may send it to https).
+describe('refusal redirects are relative (D-002, D-003; AC-007, AC-014)', () => {
+  test('the session-end answer is a 303 to a relative path and clears every session cookie', () => {
+    const denied = endSessionRedirect('denied', ['authjs.session-token', 'authjs.session-token.1', 'other']);
+    assert.equal(denied.status, 303);
+    assert.equal(denied.location, '/signin?error=denied');
+    assert.equal(isRelativeTarget(denied.location), true);
+    assert.deepEqual(denied.clear, ['__Secure-authjs.session-token', 'authjs.session-token', 'authjs.session-token.1']);
+    const signin = endSessionRedirect('signin', []);
+    assert.equal(signin.location, '/signin');
+    assert.equal(isRelativeTarget(signin.location), true);
+    for (const reason of ['denied', 'signin', null, 'https://evil.example/']) {
+      assert.doesNotMatch(endSessionRedirect(reason).location, /^[a-z]+:|^\/\//i, String(reason));
+    }
+  });
+
+  test('the session-end handler never builds its Location from request.url', () => {
+    const end = src('app/api/session/end/route.js');
+    assert.doesNotMatch(end, /request\.url/);
+    assert.doesNotMatch(end, /new URL\(/);
+    assert.doesNotMatch(end, /NextResponse\.redirect\(/);
+  });
+
+  test('a demo sign-in ends at a relative path whatever address Auth.js returns', () => {
+    for (const u of [
+      'https://localhost:4000/signin?error=CredentialsSignin&code=credentials',
+      'http://localhost:4000/signin?error=AccessDenied',
+      '/signin?error=denied',
+      'https://localhost:4000/api/auth/error?error=Configuration',
+      'https://localhost:4000/signin',
+      '',
+      null,
+      undefined,
+    ]) {
+      assert.equal(signInDestination(u), DENIED_PATH, String(u));
+    }
+    for (const u of ['https://localhost:4000/tasks', 'http://localhost:3000/tasks', '/tasks']) {
+      assert.equal(signInDestination(u), '/tasks', u);
+    }
+    assert.equal(isRelativeTarget('/tasks'), true);
+    assert.equal(isRelativeTarget('//evil.example/'), false);
+    assert.equal(isRelativeTarget('https://localhost:4000/tasks'), false);
+  });
+
+  test('the demo sign-in action refuses an email without an Active account before Auth.js and redirects only to relative paths', () => {
+    const a = src('app/signin/actions.js');
+    const body = a.slice(a.indexOf('export async function demoSignInAction'), a.indexOf('export async function googleSignInAction'));
+    const precheck = body.indexOf('if (!(await activeAccountForSignIn(email))) redirect(DENIED_PATH)');
+    assert.ok(precheck > 0, 'refusal is decided before Auth.js');
+    assert.ok(precheck < body.indexOf("signIn('demo'"), 'the refusal check runs before signIn');
+    assert.match(body, /signIn\('demo', \{ email, redirect: false, redirectTo: '\/tasks' \}\)/);
+    assert.match(body, /redirect\(signInDestination\(authUrl\)\)/);
+    for (const m of body.matchAll(/redirect\(([^)]*)\)/g)) {
+      assert.ok(['DENIED_PATH', 'signInDestination(authUrl', 'false, redirectTo: \'/tasks\' }'].some((ok) => m[1].startsWith(ok) || m[0].includes('redirect: false')), m[0]);
+    }
+    assert.match(src('auth.js'), /export async function activeAccountForSignIn\(email\)/);
+  });
+});

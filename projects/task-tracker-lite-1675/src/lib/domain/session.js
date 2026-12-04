@@ -48,8 +48,37 @@ export function decideActor(row) {
   };
 }
 
+export const DENIED_PATH = '/signin?error=denied';
+
 export function endSessionTarget(reason) {
-  return reason === 'denied' ? '/signin?error=denied' : '/signin';
+  return reason === 'denied' ? DENIED_PATH : '/signin';
+}
+
+// D-002: the session-end handler's answer. The Location is a relative path, never built from
+// request.url, so the browser stays on the scheme, host and port it used.
+export function endSessionRedirect(reason, requestCookieNames = []) {
+  return { status: 303, location: endSessionTarget(reason), clear: cookiesToClear(requestCookieNames) };
+}
+
+// D-003: where a demo sign-in ends, from the address Auth.js returns with redirect: false.
+// Only the decision is taken from it; the browser is always sent a relative path: the denied
+// sign-in page for an error or an Auth.js sign-in/error page, otherwise the task list.
+export function signInDestination(authUrl) {
+  let u;
+  try {
+    u = new URL(String(authUrl ?? ''), 'http://relative.invalid');
+  } catch {
+    return DENIED_PATH;
+  }
+  if (!authUrl || u.searchParams.has('error') || u.pathname === '/signin' || u.pathname.startsWith('/api/auth')) {
+    return DENIED_PATH;
+  }
+  return '/tasks';
+}
+
+// True for a redirect target the product may send: a same-app path, never an absolute address.
+export function isRelativeTarget(location) {
+  return typeof location === 'string' && location.startsWith('/') && !location.startsWith('//');
 }
 
 // Cookies the session-end handler removes: both base names and every chunk the request carries.

@@ -202,3 +202,36 @@ Reason: the project check failed because `npm ci` had no `package-lock.json`.
 - Still not run here: anything that needs Postgres or browsers (`npm run check:pg`, `npm run check:browser`, the restart check). The proof workflow copy is still not in `.github/workflows/` (OI-018).
 - Test result: `node --test` passes, 158 of 158. Two new tests: the lockfile pins every package at the version `package.json` names, with integrity hashes; and `vercel.json` uses the Next.js preset.
 
+## Defect fixes D-002 and D-003 (ISS-009, build run 20261204T075855Z)
+
+Reason: testing (CD-030) found two open major defects on ISS-009, both in the project check on pull request #301 (run 46961567806) and again on #302 (run 46963479206). Details are in `docs/defects.md`.
+
+- D-002 (FR-008, FR-003, AC-014): a disabled Member's next request ended at an `https://` address that the started product does not serve, instead of sign-in with "You do not have access".
+- D-003 (FR-003, AC-007): signing in with an email that has no account did not end at sign-in with "You do not have access" and no session.
+
+Cause, as far as the sandbox can show: both refusals end in a redirect whose address was built absolute on the server. The session-end handler built it from the request's address. A refused demo sign-in went through Auth.js, which builds absolute addresses from its own guess of the scheme and host. The redirect the browser follows must not depend on that guess. The sandbox serves plain HTTP with correct addresses even before the fix, and it has no browser, so the exact https address seen in the project check could not be reproduced here.
+
+Fix: every redirect on these refusal paths is now a relative path, so the browser stays on the scheme, host and port it used.
+
+- `src/app/api/session/end/route.js`: answers 303 with `Location: /signin?error=denied` (or `/signin`) as a relative path. It no longer uses `NextResponse.redirect(new URL(..., request.url))`. It still clears both session cookie names and every chunk.
+- `src/app/signin/actions.js`: the demo sign-in now refuses an email with no Active account before Auth.js runs, and redirects to `/signin?error=denied` with no session started. Auth.js is called with `redirect: false`. The browser is then sent only `/tasks`, or `/signin?error=denied` when Auth.js reports an error. An absolute address built by Auth.js is never sent.
+- `src/auth.js`: `activeAccountForSignIn` is exported, so the action uses the same Active-account rule as the provider. Nothing else changed.
+- `src/lib/domain/session.js`: new pure helpers `endSessionRedirect`, `signInDestination`, `isRelativeTarget` and `DENIED_PATH`.
+- `tests/unit/session.test.js`: 4 new tests, and the existing session-end source check is updated:
+  - The session-end answer is a 303 to a relative path and clears the cookies.
+  - The handler never builds its address from the request.
+  - Any address Auth.js returns maps to `/tasks` or `/signin?error=denied`, including `https://localhost:4000/signin?error=CredentialsSignin`.
+  - The demo action decides the refusal before calling Auth.js and redirects only to relative paths.
+
+Unchanged: Google sign-in and sign-out. Sign-out passed in every browser (AC-008).
+
+Checked in the sandbox with `next build` and `next start`. Postgres is not available here, so a temporary account stand-in replaced `src/lib/server/repository.js` for this probe only; it was restored before the commit. Probed with curl, with and without `X-Forwarded-Proto: https`:
+
+- A no-JavaScript form post of `nobody@example.test` answers 303 to `/signin?error=denied` and sets no cookie.
+- Member B signing in answers 303 to `/tasks` (relative) with the session cookie.
+- After Member B is disabled, `/tasks` with that cookie gives 307 to `/api/session/end?reason=denied`, then 303 to `/signin?error=denied`. That page shows "You do not have access", and the cookie jar is empty afterwards.
+- Member B signing in again is refused with 303 to `/signin?error=denied` and no cookie.
+
+Requirements delivered: FR-003, FR-008 (AC-007, AC-014). The retest of D-002 and D-003 in browsers is the project check, after this build is approved.
+
+- Test result: `node --test` passes, 227 of 227 (4 new).
