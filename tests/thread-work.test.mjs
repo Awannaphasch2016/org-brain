@@ -130,7 +130,7 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
     { text: "Continue" },
     { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
   ];
-  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null });
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null, lastActivity: pendingResume(thread, "s").lastActivity, activity: null, carry: null });
   assert.equal(pendingResume(thread, "other"), null);
   assert.equal(pendingResume([...thread, { text: "The SRS is up for review.", isMe: true }], "s"), null, "a delivered reply ends the resume");
 

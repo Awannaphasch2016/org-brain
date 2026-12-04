@@ -1,0 +1,30 @@
+export type SlackCaller = ((method: string, body: Record<string, unknown>) => Promise<any>) | { request: (method: string, body: Record<string, unknown>) => Promise<any> };
+export type Where = { channelId: string; threadTs?: string | null };
+export type MessagePayload = { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null };
+export type Notice = { text: string; blocks: Record<string, unknown>[] };
+export type StatusHandle = { ts: string; ref: string | null; carry: string | null; startedAt: number; update: (payload: { text: string; blocks?: readonly Record<string, unknown>[] }) => Promise<unknown> };
+export type PendingRun = { agent: string; sessionId: string; startIndex: number; messageTs: string | null; changedTs: string | null; stalled: boolean; ref: string | null; lastActivity: number | null; activity: { tool: string; label: string | null } | null; carry: string | null };
+
+export function postRecord(slack: SlackCaller, where: Where, payload: MessagePayload): Promise<any>;
+export function reviseRecord(slack: SlackCaller, where: { channelId: string }, ts: string, payload: { text?: string; blocks?: readonly Record<string, unknown>[] }): Promise<any>;
+export function whisper(slack: SlackCaller, where: Where, userId: string, text: string): Promise<any>;
+
+export function visibleText(text: string | null | undefined): string;
+export function quietBlocks(text: string): Record<string, unknown>[];
+export function carriedRecord(text: string | null | undefined): string | null;
+export function workingNotice(ref: string, ack?: string | null): Notice;
+export function startedNotice(input: { agent?: string | null; projectId?: string | null; ref?: string | null }): Notice;
+export const FINISHED_NOTICE: Notice;
+export const UNFINISHED_NOTICE: { text: string };
+export const STALLED_NOTICE: { text: string };
+export function elapsedText(ms: number): string;
+export function unfinishedNotice(input: { agent?: string | null; sessionId?: string | null; nextIndex?: number | null; lastActivity?: number | null; stalled?: boolean; activity?: { tool: string; label: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null }): Notice;
+export function finalNotice(input: { agent?: string | null; state: "done" | "waiting" | "failed" | "posted" | "decision"; failed?: { outcome: string; message: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null }): Notice;
+export function isStalledNotice(text: string | null | undefined): boolean;
+export function pendingResume(messages: readonly Record<string, any>[] | null | undefined, sessionId: string): PendingRun | null;
+export function statusHandle(input: { slack: unknown; channelId: string | null | undefined; ts: string | null | undefined; ref?: string | null; startedAt?: number | null; carry?: string | null }): StatusHandle | null;
+export function startRunStatus(slack: SlackCaller, where: Where, payload: { text: string; blocks?: readonly Record<string, unknown>[] }, options?: { ref?: string | null; carry?: string | null }): Promise<StatusHandle | null>;
+export const STALL_MS: number;
+export const LONG_STALL_MS: number;
+export function stallAllowanceMs(activity: { tool?: string | null } | null | undefined): number;
+export function refreshedRunStatus(input: { pending: PendingRun; turn: { nextIndex?: number | null; activity?: { tool: string; label: string | null } | null } | null; startedAt?: number | null; now?: number }): { notice: Notice; state: "advanced" | "waiting" | "stalled"; nextIndex: number; minutes: number };

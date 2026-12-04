@@ -1,0 +1,169 @@
+// CD-035 (owner, 2026-12-04): every Slack message is a state record or a run
+// status, and lib/thread-messages.mjs posts both. Live 2026-12-04: a run a
+// gate approval started showed "Under a minute so far" for six minutes.
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+import test from "node:test";
+import { deliverPhaseOutput, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
+import { watchThread } from "../lib/phase-watch.mjs";
+import {
+  LONG_STALL_MS,
+  STALL_MS,
+  carriedRecord,
+  pendingResume,
+  postRecord,
+  refreshedRunStatus,
+  reviseRecord,
+  stallAllowanceMs,
+  startRunStatus,
+  statusHandle,
+  unfinishedNotice,
+  visibleText,
+  whisper,
+} from "../lib/thread-messages.mjs";
+
+const root = new URL("../", import.meta.url);
+
+async function sources(dir) {
+  const out = [];
+  for (const entry of await readdir(new URL(dir, root), { withFileTypes: true })) {
+    if ([".eve", ".output", "node_modules", "dist", "sandbox"].includes(entry.name)) continue;
+    const path = `${dir}${entry.name}`;
+    if (entry.isDirectory()) out.push(...(await sources(`${path}/`)));
+    else if (/\.(mjs|ts)$/.test(entry.name) && !entry.name.endsWith(".d.mts")) out.push(path);
+  }
+  return out;
+}
+
+test("no other file posts or edits a Slack message: every message goes through the two types", async () => {
+  const allowed = new Set(["lib/thread-messages.mjs", "lib/slack-web.mjs"]);
+  const direct = /chat\.(postMessage|update|postEphemeral)|\.postEphemeral\(/;
+  const offenders = [];
+  for (const path of [...(await sources("lib/")), ...(await sources("agents/")), ...(await sources("packages/"))]) {
+    if (allowed.has(path)) continue;
+    if (direct.test(await readFile(new URL(path, root), "utf8"))) offenders.push(path);
+  }
+  assert.deepEqual(offenders, [], "use postRecord, reviseRecord, whisper, or a run status from lib/thread-messages.mjs");
+});
+
+function fakeSlack(messages = []) {
+  const calls = [];
+  // A posted message gets a timestamp of now, as in Slack.
+  const postedTs = (Date.now() / 1000).toFixed(6);
+  const slack = async (method, body) => {
+    calls.push({ method, body });
+    if (method === "conversations.replies") return { ok: true, messages };
+    return { ok: true, ts: postedTs };
+  };
+  return { slack, calls, postedTs };
+}
+
+test("a state record is posted once, revised only on an event, and can be shown to one person", async () => {
+  const { slack, calls } = fakeSlack();
+  await postRecord(slack, { channelId: "C", threadTs: "1.0" }, { text: "Request received.", blocks: [{ type: "context" }] });
+  await postRecord({ request: slack }, { channelId: "C" }, { text: "Top level." });
+  await reviseRecord(slack, { channelId: "C" }, "5.0", { text: "Answered: yes", blocks: [] });
+  await whisper(slack, { channelId: "C", threadTs: "1.0" }, "U1", "Use the card's buttons.");
+  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.postMessage", "chat.update", "chat.postEphemeral"]);
+  assert.deepEqual(calls[0].body, { channel: "C", text: "Request received.", thread_ts: "1.0", blocks: [{ type: "context" }] });
+  assert.equal("thread_ts" in calls[1].body, false);
+  assert.deepEqual(calls[2].body, { channel: "C", ts: "5.0", text: "Answered: yes", blocks: [] });
+  assert.deepEqual(calls[3].body, { channel: "C", user: "U1", text: "Use the card's buttons.", thread_ts: "1.0" });
+});
+
+const START = 1_796_396_794_000;
+const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "tester", sessionId: "sess-test" });
+
+test("a run status shows the start time, the elapsed time, the activity and the last activity, and keeps its state in hidden markers", () => {
+  const notice = unfinishedNotice({ agent: "tester", sessionId: "sess-test", nextIndex: 40, activity: { tool: "open_verified_test_pull_request", label: null }, lastActivity: START + 60_000, startedAt: START, now: START + 6 * 60_000, ref: "m:1" });
+  assert.equal(visibleText(notice.text), `Testing is still working: opening the pull request. 6 min so far. Started <!date^1796396794^{time}|15:06 UTC>. Last activity: 15:07 UTC. The answer is posted here when it is ready; reply "continue" to check now.`);
+  assert.match(notice.text, /\(active 1796396854\) \(doing open_verified_test_pull_request\) \(ref m:1\) \(resume tester sess-test 40\)$/);
+  assert.equal(JSON.stringify(notice.blocks).includes("(resume"), false, "people never see the markers");
+  const read = pendingResume([{ bot_id: "B", ts: "1796396794.000000", text: `${notice.text}\n${binding}` }], "sess-test");
+  assert.equal(read.lastActivity, START + 60_000);
+  assert.deepEqual(read.activity, { tool: "open_verified_test_pull_request", label: null });
+  assert.equal(read.carry, binding);
+  assert.equal(visibleText(`${notice.text}\n${binding}`).includes("factory-thread-project"), false);
+});
+
+test("the watch refreshes an active run on every run, whether or not the agent did anything", async () => {
+  // The 2026-12-04 case: the Tester waits for browser verification. Nothing
+  // new in the session for six minutes; the status must still move on.
+  const first = unfinishedNotice({ agent: "tester", sessionId: "sess-test", nextIndex: 40, activity: { tool: "open_verified_test_pull_request", label: null }, lastActivity: START, startedAt: START, now: START });
+  const posted = (START / 1000).toFixed(6);
+  const thread = [{ ts: "1.0", user: "U1", text: "root" }, { ts: posted, bot_id: "B", text: `${first.text}\n${binding}` }];
+  const { slack, calls } = fakeSlack(thread);
+  const quiet = { reply: "", cards: [], question: null, ended: false, nextIndex: 40, activity: null };
+  const result = await watchThread({ slack, channelId: "C", threadTs: "1.0", now: START + 6 * 60_000, readReply: async () => quiet, deliver: async () => assert.fail("nothing to deliver") });
+  assert.equal(result.status, "waiting");
+  const update = calls.find((call) => call.method === "chat.update");
+  assert.equal(update.body.ts, posted, "the same message is edited");
+  assert.match(visibleText(update.body.text), /^Testing is still working: opening the pull request\. 6 min so far\. Started .* Last activity: 15:06 UTC\./);
+  assert.equal(carriedRecord(update.body.text), binding, "the session binding stays in the message");
+  assert.equal(phaseSessionFromThread([{ bot_id: "B", text: update.body.text }]).sessionId, "sess-test");
+  assert.equal(calls.some((call) => call.method === "chat.postMessage"), false);
+
+  // Twelve quiet minutes while waiting for verification is not a stopped run.
+  const patient = fakeSlack(thread);
+  const later = await watchThread({ slack: patient.slack, channelId: "C", threadTs: "1.0", now: START + 12 * 60_000, readReply: async () => quiet });
+  assert.equal(later.status, "waiting");
+  // Past the long allowance, it says so once.
+  const stalled = fakeSlack(thread);
+  const gone = await watchThread({ slack: stalled.slack, channelId: "C", threadTs: "1.0", now: START + LONG_STALL_MS, readReply: async () => quiet });
+  assert.equal(gone.status, "stalled");
+  assert.match(stalled.calls.find((call) => call.method === "chat.update").body.text, /^Testing: No progress for some time/);
+});
+
+test("how long a run may be quiet depends on what it is doing", () => {
+  assert.equal(stallAllowanceMs({ tool: "open_verified_test_pull_request" }), LONG_STALL_MS);
+  assert.equal(stallAllowanceMs({ tool: "open_reviewed_build" }), LONG_STALL_MS);
+  assert.equal(stallAllowanceMs({ tool: "run_srs_unit" }), LONG_STALL_MS);
+  assert.equal(stallAllowanceMs({ tool: "run_tests" }), STALL_MS);
+  assert.equal(stallAllowanceMs(null), STALL_MS);
+  const pending = { agent: "implementation", sessionId: "s", startIndex: 10, lastActivity: START, activity: { tool: "run_tests", label: null }, ref: null };
+  assert.equal(refreshedRunStatus({ pending, turn: { nextIndex: 10 }, startedAt: START, now: START + STALL_MS }).state, "stalled");
+  const moved = refreshedRunStatus({ pending, turn: { nextIndex: 25, activity: { tool: "write_file", label: null } }, startedAt: START, now: START + STALL_MS });
+  assert.equal(moved.state, "advanced");
+  assert.match(moved.notice.text, /\(doing write_file\).*\(resume implementation s 25\)$/);
+});
+
+test("a run a gate approval starts has one status message from its first moment, which also binds the thread", async () => {
+  const started = fakeSlack();
+  const { slack, calls } = started;
+  const posts = [];
+  await deliverPhaseOutput({
+    binding,
+    ended: false,
+    nextIndex: 12,
+    agent: "tester",
+    sessionId: "sess-test",
+    activity: { tool: "load_test_workspace", label: null },
+    threadTs: "1.0",
+    post: async (payload) => posts.push(payload),
+    startStatus: (payload, extra) => startRunStatus(slack, { channelId: "C", threadTs: "1.0" }, payload, extra),
+    review: null,
+  });
+  assert.equal(posts.length, 0, "no separate 'started' line and no second status message");
+  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.update"]);
+  assert.equal(visibleText(calls[0].body.text), "Testing started for `demo`.");
+  assert.equal(calls[1].body.ts, started.postedTs, "the same message is edited");
+  assert.match(visibleText(calls[1].body.text), /^Testing is still working: reading the project documents\. Under a minute so far\. Started /);
+  // The one message carries the binding and the resume point through its edits.
+  const thread = [{ bot_id: "B", ts: started.postedTs, text: calls[1].body.text }];
+  assert.equal(phaseSessionFromThread(thread).sessionId, "sess-test");
+  assert.equal(pendingResume(thread, "sess-test").startIndex, 12);
+
+  // A run started by a thread message: its working notice becomes that one message.
+  const typed = fakeSlack();
+  const status = statusHandle({ slack: typed.slack, channelId: "C", ts: "200.000000", ref: "m:9" });
+  const more = [];
+  await deliverPhaseOutput({ binding, reply: "Done.", ended: true, agent: "tester", sessionId: "sess-test", threadTs: "1.0", post: async (payload) => more.push(payload), status, review: null, pendingDecision: null });
+  assert.deepEqual(more.map((payload) => payload.text.split("\n")[0]), ["Done.", "Next step for you: nothing is waiting for you. ISO Workflows posts here when something needs you. To give the agent an instruction, reply in this thread."]);
+  const edits = typed.calls.filter((call) => call.method === "chat.update");
+  assert.equal(edits.every((call) => call.body.ts === "200.000000" && carriedRecord(call.body.text) === binding), true);
+  assert.match(visibleText(edits.at(-1).body.text), /^Testing: done.*The reply is below\.$/);
+  assert.equal(pendingResume([{ bot_id: "B", ts: "200.000000", text: edits.at(-1).body.text }], "sess-test"), null, "an ended run is never refreshed again");
+
+  const gate = await readFile(new URL("lib/slack-gate.ts", root), "utf8");
+  assert.match(gate, /startStatus: \(payload: GatePost, extra: \{ carry\?: string \| null \}\) => startRunStatus\(slackOf\(ctx\), /);
+});
