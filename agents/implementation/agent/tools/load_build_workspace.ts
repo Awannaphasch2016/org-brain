@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { ciConfigFromArchitecture, renderCiConfig } from "../../../../lib/run-config.mjs";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
-import { buildBranchPrefix, ensureBuildIssues, parsePlan } from "../../../../lib/build.mjs";
+import { buildRunBranch, findBuildIssues, parsePlan } from "../../../../lib/build.mjs";
 import { renderVercelJson, VERCEL_JSON, vercelJsonFromArchitecture } from "../../../../lib/vercel-previews.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
@@ -13,7 +13,8 @@ import { trace } from "../../../../lib/trace.mjs";
 export default defineTool({
   description:
     "Authorize the Slack user and load the project with its approved feature-issue plan, checked against the recorded hash. " +
-    "Creates one GitHub issue per feature issue once (a repeat call reuses them) and returns the build order, a build branch name, and the test command.",
+    "Returns the build order, the GitHub issue the workflow created for each feature issue when the build run started, the build run's branch, and the test command. " +
+    "The workflow chooses the branch (CD-029): the open build pull request's branch when there is one, so a revision adds commits to that same pull request.",
   inputSchema: z.object({ projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/) }),
   async execute({ projectId }, ctx) {
     const client = await githubClientFromContext(ctx);
@@ -52,13 +53,12 @@ export default defineTool({
       trace({ project: projectId, step: "build-workspace", result: "plan-invalid" });
       return { stop: true, reason: `the approved plan does not validate: ${plan.errors.join("; ")}` };
     }
-    const issues = await ensureBuildIssues(client, {
-      projectId,
-      issues: plan.issues,
-      planPullRequest: loaded.project?.planning?.pullRequest ?? null,
-    });
+    // CD-029: the workflow created the issues when the build run started; this
+    // tool only reads their numbers.
+    const issues = await findBuildIssues(client, { projectId, issues: plan.issues });
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    trace({ project: projectId, step: "build-workspace", result: "loaded", branch: `${buildBranchPrefix(projectId)}${stamp}`, issues: plan.issues.length, ciJson: Boolean(ciConfig), vercelJson: Boolean(vercelJson), conflict: Boolean(conflict) });
+    const run = await buildRunBranch(client, { projectId, stamp });
+    trace({ project: projectId, step: "build-workspace", result: "loaded", branch: run.branch, pullRequest: run.pullNumber, issues: plan.issues.length, ciJson: Boolean(ciConfig), vercelJson: Boolean(vercelJson), conflict: Boolean(conflict) });
     return {
       stop: false,
       conflict,
@@ -71,7 +71,8 @@ export default defineTool({
         acceptance: issue.acceptance,
         githubIssue: issues.find((item) => item.id === issue.id)?.number ?? null,
       })),
-      branch: `${buildBranchPrefix(projectId)}${stamp}`,
+      branch: run.branch,
+      pullRequest: run.pullNumber,
       testCommand: projectTestCommand(projectId),
       ciConfig,
       vercelJson,

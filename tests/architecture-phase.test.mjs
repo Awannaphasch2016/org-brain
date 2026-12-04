@@ -9,14 +9,18 @@ import { phaseTaskMessage } from "../lib/phase-hop.mjs";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 function draftClient() {
-  const state = { pulls: [], closes: [], trees: [] };
+  const state = { pulls: [], closes: [], updates: [], trees: [], commits: [], openPulls: [], heads: {} };
   const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
   const fetchImpl = async (url, init = {}) => {
     const method = String(init.method ?? "GET").toUpperCase();
     const { pathname } = new URL(url);
     const body = init.body ? JSON.parse(init.body) : undefined;
     if (method === "GET" && pathname.includes("/git/ref/heads/main")) return json({ object: { sha: "c".repeat(40) } });
-    if (method === "GET" && pathname.includes("/git/ref/heads/")) return json({ message: "Not Found" }, 404);
+    if (method === "GET" && pathname.includes("/git/ref/heads/")) {
+      const head = state.heads[decodeURIComponent(pathname.split("/git/ref/heads/")[1])];
+      return head ? json({ object: { sha: head } }) : json({ message: "Not Found" }, 404);
+    }
+    if (method === "GET" && pathname.endsWith("/pulls")) return json(state.openPulls);
     if (method === "GET" && pathname.includes("/git/commits/")) return json({ sha: "c".repeat(40), tree: { sha: "tree-base" } });
     if (method === "GET" && pathname.includes("/contents/")) return json({ message: "Not Found" }, 404);
     if (method === "POST" && pathname.endsWith("/git/blobs")) return json({ sha: "blob" });
@@ -24,7 +28,10 @@ function draftClient() {
       state.trees.push(body);
       return json({ sha: "tree-new" });
     }
-    if (method === "POST" && pathname.endsWith("/git/commits")) return json({ sha: "e".repeat(40) });
+    if (method === "POST" && pathname.endsWith("/git/commits")) {
+      state.commits.push(body);
+      return json({ sha: "e".repeat(40) });
+    }
     if (method === "POST" && pathname.endsWith("/git/refs")) return json({ ref: body.ref, object: { sha: body.sha } });
     if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return json({ object: { sha: body.sha } });
     if (method === "POST" && pathname.endsWith("/pulls")) {
@@ -34,34 +41,39 @@ function draftClient() {
     if (method === "GET" && /\/pulls\/100$/.test(pathname)) return json({ number: 100, state: "open", merged: false, head: { ref: state.oldRef ?? "arch/demo/20261129T000000Z" } });
     if (method === "POST" && pathname.endsWith("/issues/100/comments")) return json({ id: 1 });
     if (method === "PATCH" && /\/pulls\/100$/.test(pathname)) {
-      state.closes.push(100);
-      return json({ state: "closed" });
+      if (body.state === "closed") state.closes.push(100);
+      else state.updates.push(body);
+      return json({ number: 100 });
     }
     return json({ message: `unhandled ${method} ${pathname}` }, 500);
   };
   return { state, client: new GithubClient({ fetchImpl, token: "t", owner: "o", repo: "r" }) };
 }
 
-test("the architecture pull request returns a Phase 4 gate card and supersedes safely", async () => {
+test("the architecture pull request returns a Phase 4 gate card, and a revision stays in the open pull request (CD-029)", async () => {
   const srs = await read("fixtures/test/p2-approved-srs/srs.md");
   const architecture = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
   const harness = draftClient();
+  harness.state.openPulls = [{ number: 100, state: "open", html_url: "https://github.com/o/r/pull/100", head: { ref: "arch/demo/20261129T000000Z", sha: "d".repeat(40) } }];
+  harness.state.heads["arch/demo/20261129T000000Z"] = "d".repeat(40);
   const opened = await openArchitectureDraft(harness.client, {
     projectId: "demo",
     stamp: "20261130T000000Z",
     baseBranch: "main",
     srs,
     architecture,
-    supersededPullNumber: 100,
   });
-  assert.equal(opened.branch, "arch/demo/20261130T000000Z");
+  assert.equal(opened.branch, "arch/demo/20261129T000000Z", "the open pull request's branch, not a new stamp");
+  assert.equal(opened.number, 100);
+  assert.equal(opened.reused, true);
+  assert.equal(harness.state.pulls.length, 0, "no new pull request");
+  assert.deepEqual(harness.state.closes, [], "nothing is closed");
+  assert.deepEqual(harness.state.commits[0].parents, ["d".repeat(40)], "the revision commits on top of the branch head");
   const actions = opened.card.blocks.find((block) => block.type === "actions");
   assert.match(actions.block_id, /^gate:/);
   assert.deepEqual(actions.elements.map((element) => element.action_id), ["gate:approve", "gate:reject", "gate:revise"]);
   assert.match(JSON.stringify(opened.card), /Components: \d+/);
   assert.match(JSON.stringify(opened.card), /Requirements cited by a component: \d+\/\d+/);
-  assert.equal(opened.superseded.status, "closed");
-  assert.deepEqual(harness.state.closes, [100]);
   assert.deepEqual(harness.state.trees[0].tree.map((entry) => entry.path).sort(), [
     "projects/demo/docs/architecture-validation.md",
     "projects/demo/docs/architecture.md",
@@ -109,24 +121,29 @@ Depends: ISS-001
 Acceptance: The assignee moves a task to Done.
 `;
 
-test("the feature-issue plan pull request returns a planning gate card and supersedes safely", async () => {
+test("the feature-issue plan pull request returns a planning gate card, on a new branch when the step has no open pull request", async () => {
   const architecture = await read("fixtures/test/p2-approved-srs/architecture-valid.md");
   const harness = draftClient();
-  harness.state.oldRef = "plan/demo/20261129T000000Z";
+  // Another step's and a baseline record's open pull requests are not this step run.
+  harness.state.openPulls = [
+    { number: 90, state: "open", head: { ref: "arch/demo/20261129T000000Z", sha: "a".repeat(40) } },
+    { number: 91, state: "open", head: { ref: "plan/demo/baseline/20261129T000000Z", sha: "b".repeat(40) } },
+  ];
   const opened = await openIssuePlanDraft(harness.client, {
     projectId: "demo",
     stamp: "20261130T000000Z",
     baseBranch: "main",
     architecture,
     issues: ISSUES,
-    supersededPullNumber: 100,
   });
   assert.equal(opened.branch, "plan/demo/20261130T000000Z");
+  assert.equal(opened.number, 101);
+  assert.equal(harness.state.pulls.length, 1);
+  assert.deepEqual(harness.state.closes, []);
   const actions = opened.card.blocks.find((block) => block.type === "actions");
   assert.deepEqual(actions.elements.map((element) => element.action_id), ["gate:approve", "gate:reject", "gate:revise"]);
   assert.match(JSON.stringify(opened.card), /Feature issues: 2/);
   assert.match(JSON.stringify(opened.card), /Build order: ISS-001 → ISS-002/);
-  assert.equal(opened.superseded.status, "closed");
 });
 
 test("Phase 4b loads the hash-checked architecture and records from the gate decision", async () => {

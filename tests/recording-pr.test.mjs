@@ -237,3 +237,30 @@ test("a block added by its first recording is checked against the standard empty
   });
   assert.equal(second.reason, "wrong field");
 });
+
+test("a testing record may send the build back for review only as needs-review, with testing too (CD-030)", () => {
+  const block = (name, status) => `${name}:\n  path: docs/${name}.md\n  status: ${status}\n  pullRequest: null\n  branch: null\n  baseline:\n    mergeCommit: null\n    approvedAt: null\n    approvedBy: null\n    sha256: null\n`;
+  const beforeText = before.replace("authorization:", `${block("implementation", "approved")}${block("testing", "none")}authorization:`);
+  let recorded = setYamlPath(beforeText, "testing.status", "approved");
+  recorded = setYamlPath(recorded, "testing.pullRequest", 12);
+  recorded = setYamlPath(recorded, "testing.baseline.mergeCommit", MERGE);
+  recorded = setYamlPath(recorded, "testing.baseline.approvedAt", "2026-11-14T08:00:00.000Z");
+  recorded = setYamlPath(recorded, "testing.baseline.approvedBy", `slack:T0TEAM:${ANAK}`);
+  recorded = setYamlPath(recorded, "testing.baseline.sha256", "ab".repeat(32));
+  const check = (after, document = "testing") => evaluateRecordingPullRequest({
+    files: [{ path: PATH, status: "modified" }],
+    reference: reference({ document }),
+    approval: approvalFor(),
+    sourcePull: { repo: "o/r", number: 12, headSha: HEAD, merged: true, mergeCommitSha: MERGE },
+    beforeYaml: parseSimpleYaml(beforeText),
+    afterYaml: parseSimpleYaml(after),
+    beforeText,
+    afterText: after,
+  });
+  assert.equal(check(recorded).ok, true, check(recorded).reason);
+  const flagged = setYamlPath(setYamlPath(recorded, "implementation.status", "needs-review"), "testing.status", "needs-review");
+  assert.equal(check(flagged).ok, true, check(flagged).reason);
+  assert.equal(check(setYamlPath(recorded, "implementation.status", "needs-review")).reason, "wrong field", "testing must be marked too");
+  assert.equal(check(setYamlPath(flagged, "implementation.status", "rejected")).reason, "wrong field");
+  assert.equal(check(setYamlPath(recorded, "implementation.pullRequest", 99)).reason, "wrong field");
+});

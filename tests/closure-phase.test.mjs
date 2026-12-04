@@ -138,6 +138,7 @@ test("the closure pull request carries a closure gate card, and refuses an incom
       if (method === "POST" && pathname.endsWith("/git/commits")) return json({ sha: "e".repeat(40) });
       if (method === "POST" && pathname.endsWith("/git/refs")) return json({ ref: body.ref, object: { sha: body.sha } });
       if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return json({ object: { sha: body.sha } });
+      if (method === "GET" && pathname.endsWith("/pulls")) return json([]);
       if (method === "POST" && pathname.endsWith("/pulls")) {
         pulls.push(body);
         return json({ html_url: "u", number: 160, head: { sha: "e".repeat(40) } });
@@ -169,7 +170,7 @@ test("a requested revision reaches the agent of every later phase", async () => 
   const { revisionInstruction } = await import("../lib/slack-gate.mjs");
   const tools = { planning: "create_issue_plan_pull_request", implementation: "open_reviewed_build", testing: "open_verified_test_pull_request", uat: "create_uat_pull_request", release: "create_release_pull_request", closure: "create_closure_pull_request" };
   for (const [stage, tool] of Object.entries(tools)) {
-    assert.match(revisionInstruction({ stage, pr: 9, projectId: "demo", reason: "fix it" }), new RegExp(`then call ${tool} with supersededPullNumber 9\\.$`), stage);
+    assert.match(revisionInstruction({ stage, pr: 9, projectId: "demo", reason: "fix it" }), new RegExp(`then call ${tool} again\\. The new commits go into the same pull request #9;`), stage);
   }
 });
 

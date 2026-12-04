@@ -19,13 +19,12 @@ async function readOptional(
 
 export default defineTool({
   description:
-    "Open a project-plan/<id>/<stamp> pull request after validation passes. Commits the plan files only. A revision opens the new pull request first, then closes the superseded one; `superseded.status` in the result says whether it was closed. If it is `failed` or `refused`, tell the user which pull request to close. Never merges.",
+    "Open a project-plan/<id>/<stamp> pull request after validation passes. Commits the plan files only. A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
-  async execute({ projectId, title, supersededPullNumber }, ctx) {
+  async execute({ projectId, title }, ctx) {
     const sandbox = await ctx.getSandbox();
     const root = `projects/${projectId}`;
     const client = await githubClientFromContext(ctx);
@@ -41,7 +40,6 @@ export default defineTool({
       branch: `project-plan/${projectId}/${stamp}`,
       grant: issued.grant,
       baseBranch: repository.default_branch,
-      supersededPullNumber,
       approverIds: gateApproverIds(),
       plan: await readOptional(sandbox, `${root}/docs/project-plan.md`),
       tor: await readOptional(sandbox, `${root}/docs/tor.md`),

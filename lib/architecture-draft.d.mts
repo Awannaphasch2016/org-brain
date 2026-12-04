@@ -6,7 +6,6 @@ export function openArchitectureDraft(client: any, input: {
   architecture: string;
   srs: string;
   title?: string;
-  supersededPullNumber?: number;
   humanCommits?: readonly Record<string, any>[];
   openItems?: string | null;
 }): Promise<any>;

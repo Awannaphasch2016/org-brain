@@ -10,7 +10,6 @@ export default defineTool({
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
     title: z.string().optional(),
-    supersededPullNumber: z.number().int().positive().optional(),
   }),
   async execute(input, ctx) {
     return (await openTestFromSandbox(ctx, input)).opened;

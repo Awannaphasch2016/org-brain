@@ -10,7 +10,7 @@ export function withClosureRecord(report: string, input: { validation: Validatio
 export function closureGateSummary(validation: Validation): string;
 export function assertClosurePath(projectId: string, path: string): string;
 export function openClosurePullRequest(client: any, input: {
-  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  projectId: string; baseBranch: string; stamp: string; title?: string;
   project: any; files: Record<string, string>; report: string;
   openItems?: string | null;
 }): Promise<any>;

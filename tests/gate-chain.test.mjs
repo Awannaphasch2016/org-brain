@@ -783,3 +783,77 @@ test("a second chain for the same Approve follows the first run's recording inst
   assert.equal(opens, 2);
   assert.equal(merges.length, 1, "the recording is merged once");
 });
+
+test("the workflow creates the build's GitHub issues when the feature-issue plan is approved, before the build agent starts (CD-029)", async () => {
+  const yaml = "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\nimplementation:\n  status: none\n";
+  const order = [];
+  const chain = chainClient({ projectYaml: yaml, ci: "success" });
+  const result = await runApprovedGateChain({
+    client: chain.client,
+    decision: decision("planning"),
+    allowedUserIds: ["U0CFRUV378D"],
+    signingSecret: "test-signing-secret",
+    recordBaseline: async () => ({ number: 31 }),
+    mergeRecording: async () => {
+      chain.pulls[31].merged = true;
+    },
+    startBuildRun: async (_client, input) => {
+      order.push(["issues", input]);
+      return { issues: [], created: 0 };
+    },
+    startAgent: async (input) => {
+      order.push(["agent", input.agent]);
+      return { agent: input.agent, sessionId: "sess-implementation" };
+    },
+  });
+  assert.equal(result.status, "transitioned");
+  assert.deepEqual(order.map(([kind]) => kind), ["issues", "agent"], "the issues come first");
+  assert.deepEqual(order[0][1], { projectId: "demo", planPullRequest: 12, baseBranch: null });
+  assert.equal(order[1][1], "implementation");
+
+  // A failed issue step is said in the thread and does not stop the build.
+  const again = chainClient({ projectYaml: yaml, ci: "success" });
+  const failed = await runApprovedGateChain({
+    client: again.client,
+    decision: decision("planning"),
+    allowedUserIds: ["U0CFRUV378D"],
+    signingSecret: "test-signing-secret",
+    recordBaseline: async () => ({ number: 31 }),
+    mergeRecording: async () => {
+      again.pulls[31].merged = true;
+    },
+    startBuildRun: async () => {
+      throw new Error("rate limited");
+    },
+    startAgent: async (input) => ({ agent: input.agent, sessionId: "sess-implementation" }),
+  });
+  assert.equal(failed.status, "transitioned");
+  assert.ok(failed.notices.some((notice) => /build's GitHub issues were not created: rate limited/.test(notice.text)));
+
+  // No other approval starts a build run.
+  let other = 0;
+  const tor = chainClient({ projectYaml: "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: none\n", ci: "success" });
+  await runApprovedGateChain({
+    client: tor.client,
+    decision: decision("tor"),
+    allowedUserIds: ["U0CFRUV378D"],
+    signingSecret: "test-signing-secret",
+    recordBaseline: async () => ({ number: 31 }),
+    mergeRecording: async () => {
+      tor.pulls[31].merged = true;
+    },
+    startBuildRun: async () => {
+      other += 1;
+    },
+    startAgent: async (input) => ({ agent: input.agent, sessionId: "s" }),
+  });
+  assert.equal(other, 0);
+});
+
+test("the build agent's tools only read the issue numbers; none of them creates issues", async () => {
+  for (const tool of ["load_build_workspace.ts", "create_build_pull_request.ts", "open_reviewed_build.ts"]) {
+    const text = await readFile(new URL(`../agents/implementation/agent/tools/${tool}`, import.meta.url), "utf8");
+    assert.equal(/ensureBuildIssues/.test(text), false, tool);
+    assert.match(text, /findBuildIssues/, tool);
+  }
+});

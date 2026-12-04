@@ -99,14 +99,15 @@ test("refuses unmerged or foreign PR", async () => {
   await assert.rejects(() => recordTorBaseline(foreign.client, recordInput()), /foreign branch/);
 });
 
-test("revise opens a new stamped pull request and supersedes the old one", async () => {
+test("a revision commits on top of the open TOR pull request and keeps it (CD-029)", async () => {
   const harness = draftClient();
+  harness.state.openPulls = [{ number: 9, state: "open", html_url: "https://github.com/o/r/pull/9", head: { ref: "tor/demo/20261101T000000Z", sha: "d".repeat(40) } }];
+  harness.state.heads["tor/demo/20261101T000000Z"] = "d".repeat(40);
   const opened = await openTorDraft(harness.client, {
     projectId: "demo",
     stamp: STAMP,
     baseBranch: "main",
     grant: { agent: "tor", projectId: "demo", branchPrefix: "tor/demo/" },
-    supersededPullNumber: 9,
     tor: await read("fixtures/test/p1-intake-complete/tor.md"),
     analysis: await read("fixtures/test/p1-intake-complete/tor-analysis.md"),
     elicitationLog: await read("fixtures/test/p1-intake-complete/tor-elicitation-log.md"),
@@ -121,8 +122,11 @@ test("revise opens a new stamped pull request and supersedes the old one", async
       },
     ],
   });
-  assert.equal(opened.branch, `tor/demo/${STAMP}`);
-  assert.equal(harness.state.closes, 1);
+  assert.equal(opened.branch, "tor/demo/20261101T000000Z");
+  assert.equal(opened.number, 9);
+  assert.equal(harness.state.closes, 0, "nothing is closed");
+  assert.equal(harness.state.opened, 0, "no new pull request");
+  assert.deepEqual(harness.state.commits[0].parents, ["d".repeat(40)]);
   assert.equal(opened.merged, false);
   assert.match(opened.card.text, /edit the draft|^TOR: ready for your decision/);
   assert.match(JSON.stringify(opened.card.blocks), /edit the draft/);
@@ -378,6 +382,7 @@ function recordingClient({ headRef, files, merged = true }) {
     if (method === "POST" && pathname.endsWith("/git/trees")) return http({ sha: "tree-new" });
     if (method === "POST" && pathname.endsWith("/git/commits")) return http({ sha: "e".repeat(40) });
     if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return http({ object: { sha: body.sha } });
+    if (method === "GET" && pathname.endsWith("/pulls")) return http([]);
     if (method === "POST" && pathname.endsWith("/pulls")) {
       return http({ html_url: "https://github.com/o/r/pull/15", number: 15, head: { sha: "e".repeat(40) } });
     }
@@ -390,22 +395,26 @@ function recordingClient({ headRef, files, merged = true }) {
 }
 
 function draftClient() {
-  const state = { trees: [], closes: 0 };
+  const state = { trees: [], closes: 0, opened: 0, commits: [], openPulls: [], heads: {} };
   const fetchImpl = async (url, init = {}) => {
     const method = String(init.method ?? "GET").toUpperCase();
     const parsed = new URL(url);
     const { pathname } = parsed;
     const body = init.body ? JSON.parse(init.body) : undefined;
     if (method === "PATCH" && /\/pulls\/\d+$/.test(pathname)) {
-      state.closes += 1;
-      return http({ state: "closed" });
+      if (body?.state === "closed") state.closes += 1;
+      return http({ state: body?.state ?? "open" });
     }
+    if (method === "GET" && pathname.endsWith("/pulls")) return http(state.openPulls);
     if (method === "GET" && /\/pulls\/\d+$/.test(pathname)) {
       return http({ number: Number(pathname.split("/").pop()), state: "open", merged: false, head: { ref: "tor/demo/20261101T000000Z" } });
     }
     if (method === "POST" && /\/issues\/\d+\/comments$/.test(pathname)) return http({ id: 1 });
     if (method === "GET" && pathname.includes("/git/ref/heads/main")) return http({ object: { sha: BASE } });
-    if (method === "GET" && pathname.includes("/git/ref/heads/")) return http({ message: "Not Found" }, 404);
+    if (method === "GET" && pathname.includes("/git/ref/heads/")) {
+      const head = state.heads[decodeURIComponent(pathname.split("/git/ref/heads/")[1])];
+      return head ? http({ object: { sha: head } }) : http({ message: "Not Found" }, 404);
+    }
     if (method === "GET" && pathname.includes("/git/commits/")) return http({ sha: BASE, tree: { sha: "tree-base" } });
     if (method === "GET" && pathname.includes("/contents/")) return http({ message: "Not Found" }, 404);
     if (method === "POST" && pathname.endsWith("/git/refs")) return http({ ref: body.ref, object: { sha: body.sha } });
@@ -414,9 +423,13 @@ function draftClient() {
       state.trees.push(body);
       return http({ sha: "tree-new" });
     }
-    if (method === "POST" && pathname.endsWith("/git/commits")) return http({ sha: "e".repeat(40) });
+    if (method === "POST" && pathname.endsWith("/git/commits")) {
+      state.commits.push(body);
+      return http({ sha: "e".repeat(40) });
+    }
     if (method === "PATCH" && pathname.includes("/git/refs/heads/")) return http({ object: { sha: body.sha } });
     if (method === "POST" && pathname.endsWith("/pulls")) {
+      state.opened += 1;
       return http({ html_url: "https://github.com/o/r/pull/16", number: 16, head: { sha: "e".repeat(40) } });
     }
     return http({ message: `unhandled ${method} ${pathname}` }, 500);

@@ -13,7 +13,7 @@ export function renderDeliveryRecord(input: { projectId: string; validation: Val
 export function releaseGateSummary(input: { validation: Validation; manifest: ManifestEntry[] }): string;
 export function assertReleasePath(projectId: string, path: string): string;
 export function openReleasePullRequest(client: any, input: {
-  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  projectId: string; baseBranch: string; stamp: string; title?: string;
   project: any; files: Record<string, string>; notes: string; run: Run;
   openItems?: string | null;
 }): Promise<any>;

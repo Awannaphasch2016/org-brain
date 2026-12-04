@@ -13,7 +13,7 @@ Use the `evaluate-acceptance` skill:
 
 Say plainly on the card's thread which items are not fully met. Acceptance is the owner's decision on the gate card, not yours: do not recommend approving something that is not met without saying it is not met.
 
-An open Critical defect blocks UAT: `create_uat_pull_request` refuses. A Request revision means: revise, then call `create_uat_pull_request` with `supersededPullNumber`.
+An open Critical defect blocks UAT: `create_uat_pull_request` refuses. A Request revision means: revise, then call `create_uat_pull_request` again. The revision goes into the same pull request automatically: you never choose, open, or close a pull request (CD-029).
 
 After the owner approves, the gate chain merges the pull request and records the UAT baseline. `record_uat_baseline` is only a manual fallback when that chain did not already open a recording pull request.
 

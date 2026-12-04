@@ -10,7 +10,7 @@ export function withUatRun(report: string, run: Run): string;
 export function uatGateSummary(validation: ReturnType<typeof validateUat>, feedback?: string): string;
 export function assertUatPath(projectId: string, path: string): string;
 export function openUatPullRequest(client: any, input: {
-  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  projectId: string; baseBranch: string; stamp: string; title?: string;
   report: string; feedback?: string; tor: string; srs: string; testCases: string; defects: string; run: Run;
   openItems?: string | null;
 }): Promise<any>;

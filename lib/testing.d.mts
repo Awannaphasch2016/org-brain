@@ -1,6 +1,8 @@
 type Run = { ok: boolean; command: string; exitCode: number; stdout: string; stderr: string };
 export function parseTestCases(markdown: string): { id: string; requirements: string[]; issues: string[]; test: string | null; expected: string | null }[];
 export function parseDefects(markdown: string): { id: string; severity: string; status: string; issue: string | null; retest: string | null }[];
+export const CODE_FIX_SEVERITIES: readonly string[];
+export function codeFixDefects(markdown: string | null | undefined): ReturnType<typeof parseDefects>;
 export function testCounts(output: string): { tests: number; pass: number; fail: number };
 type SystemRun = { file: string; ok: boolean; output: string };
 type Totals = { files: number; tests: number; pass: number; fail: number };
@@ -13,7 +15,7 @@ export function renderTestReport(input: { projectId: string; run: Run; validatio
 export function testingGateSummary(input: { run: Run; validation: ReturnType<typeof validateTesting> }): string;
 export function assertTestingPath(projectId: string, path: string): string;
 export function openTestPullRequest(client: any, input: {
-  projectId: string; baseBranch: string; stamp: string; title?: string; supersededPullNumber?: number;
+  projectId: string; baseBranch: string; stamp: string; title?: string;
   testCases: string; defects: string; systemTests: { path: string; content: string }[]; srs: string; issues: string; run: Run; systemRuns?: readonly SystemRun[];
   openItems?: string | null;
 }): Promise<any>;
