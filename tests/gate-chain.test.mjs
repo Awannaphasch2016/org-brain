@@ -441,8 +441,9 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
   });
   assert.equal(follow.resumed, true);
   assert.equal(follow.invoked.sessionId, "sess-tor");
-  assert.equal(posts.at(-1).text, "I will draft the TOR from that objective.");
-  assert.equal(posts.at(-1).threadTs, "1.2");
+  assert.equal(posts.at(-2).text, "I will draft the TOR from that objective.");
+  assert.equal(posts.at(-2).threadTs, "1.2");
+  assert.match(posts.at(-1).text, /^Next step for you: nothing is waiting for you\./);
   assert.equal(calls.filter((call) => call.method === "POST" && call.url.endsWith("/v1/session")).length, 1);
   assert.equal(calls.find((call) => call.method === "POST" && call.url.endsWith("/sess-tor")).body.message, "Task tracking for a small team");
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
@@ -733,7 +734,7 @@ test("the next agent's gate card from the handoff turn reaches the thread", asyn
     threadTs: "1.2",
     post: async (payload) => posts.push(payload),
   });
-  assert.deepEqual(posts.at(-1), { text: "Gate tor", blocks: card.blocks, threadTs: "1.2" });
+  assert.deepEqual(posts.at(-2), { text: "Gate tor", blocks: card.blocks, threadTs: "1.2" });
 });
 
 test("a second chain for the same Approve follows the first run's recording instead of failing", async () => {

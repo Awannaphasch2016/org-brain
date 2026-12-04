@@ -194,7 +194,7 @@ test("the card links the draft PDF, posted just before it; a failed PDF never st
 
   const failing = [];
   await deliverPhaseOutput({ cards: [card], post: async (payload) => failing.push(payload), review: null, attachDocument: async () => { throw new Error("upload failed"); } });
-  assert.equal(failing.length, 1);
+  assert.equal(failing.length, 2, "the card, then the next step");
   assert.doesNotMatch(failing[0].blocks.find((block) => block.block_id === "gate:links").text.text, /Open the PDF/);
 });
 

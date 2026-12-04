@@ -97,7 +97,8 @@ test("with a gate card, the reply goes to the pull request and the card carries 
     review: null,
   });
   assert.deepEqual(notes, [{ pr: 191, text: reply }]);
-  assert.equal(posts.length, 1, "only the card is posted");
+  assert.equal(posts.length, 2, "only the card is posted, then the next step");
+  assert.match(posts[1].text, /^Next step for you: decide on the .+ card above \(pull request #191\)/);
   assert.equal(posts[0].blocks[1].text.text, "I opened the UAT report for your decision.");
 });
 
