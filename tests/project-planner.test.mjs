@@ -41,7 +41,7 @@ test("planner refuses when TOR not approved", async () => {
     async request(method, path) {
       if (path === "/repos/o/r") return { default_branch: "main" };
       if (String(path).includes("project.yaml")) {
-        return { encoding: "base64", content: Buffer.from("id: demo\nstatus: active\ntor:\n  status: none\n  path: docs/tor.md\n  baseline:\n    mergeCommit: null\n    sha256: null\n").toString("base64") };
+        return { encoding: "base64", content: Buffer.from("id: demo\nstatus: active\nworkflowDefinition: iso\ntor:\n  status: none\n  path: docs/tor.md\n  baseline:\n    mergeCommit: null\n    sha256: null\n").toString("base64") };
       }
       return null;
     },

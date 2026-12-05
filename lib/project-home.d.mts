@@ -4,8 +4,12 @@ export { pointerMatches, projectsSettings, repositoryFor, repositoryPointer, wit
 export interface ProjectTargetInput { projectId?: string | null; repo?: string | null }
 export interface HomeOptions { env?: Record<string, string | undefined>; mint?: (...args: any[]) => Promise<{ token: string; botLogin: string }>; now?: () => number }
 export function forgetProjectHomes(): void;
-export function readRepositoryPointer(origin: GithubClient, projectId: string): Promise<RepositoryPointer | null>;
+export function readRepositoryPointer(origin: GithubClient, projectId: string, options?: HomeOptions): Promise<RepositoryPointer | null>;
 export function homeClient(origin: GithubClient, pointer: RepositoryPointer, projectId: string, options?: HomeOptions): Promise<GithubClient>;
 export function projectClient(origin: GithubClient, target?: ProjectTargetInput, options?: HomeOptions): Promise<GithubClient>;
-export function projectLocationFor(origin: GithubClient, projectId: string): Promise<{ repo: string; rootDirectory: string }>;
+export function projectLocationFor(origin: GithubClient, projectId: string, options?: HomeOptions): Promise<{ repo: string; rootDirectory: string }>;
 export function provisionProjectRepository(origin: GithubClient, input: { projectId: string; sourceSha: string; env?: Record<string, string | undefined>; sleep?: (ms: number) => Promise<void> }): Promise<null | { client: GithubClient; repo: string; url: string; branch: string; created: boolean; imported: boolean; files: number; checked: string[] }>;
+export function seededFrom(project: unknown): { project: string; commit: string } | null;
+export function seededProjectYaml(yaml: string, input: { projectId: string; definition: string }): string;
+export function seedProjectRepository(origin: GithubClient, input: Record<string, any>): Promise<{ client: GithubClient; repo: string; url: string; branch: string; created: boolean; imported: boolean; files: number; checked: string[] }>;
+export function repositoryState(origin: GithubClient, name: string, options?: HomeOptions): Promise<"none" | "empty" | "seeded">;

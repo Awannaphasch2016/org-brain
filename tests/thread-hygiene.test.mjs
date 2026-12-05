@@ -53,7 +53,7 @@ test("the session binding shows one line naming the step, and the record still b
 
 test("a recorded decision names the step and what happens next, not the plumbing", () => {
   assert.equal(
-    decisionNotice("approved", { stage: "planning", pr: 169 }).text,
+    decisionNotice("approved", { stage: "planning", pr: 169 }, { next: "implementation" }).text,
     "Approved: Feature-issue plan (pull request #169). Recording it as the new baseline. Build starts next.",
   );
   assert.equal(decisionNotice("approved", { stage: "closure", pr: 195 }).text, "Approved: Closure (pull request #195). Recording it as the new baseline.");

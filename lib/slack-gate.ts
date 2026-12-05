@@ -8,7 +8,7 @@ import { NOT_READY_ACTION, notReadyText, readinessFromBlocks, withReadiness, wit
 import { commitReadiness } from "./github.mjs";
 import { deliverRecordedRevision } from "./revision-delivery.mjs";
 import { decisionLogFromMessages, decisionLogRecord, gateDecisionRecord, logDecision } from "./decision-log.mjs";
-import { approvedCodeDefects, deferGateChain, runApprovedGateChain } from "./gate-chain.mjs";
+import { approvedCodeDefects, deferGateChain, runApprovedGateChain, workflowOutlook } from "./gate-chain.mjs";
 import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
@@ -88,11 +88,19 @@ async function deliverRevision(
 // Owner, 2026-12-04: an approved test report says what runs next from its
 // open defects, not from the phase order (CD-030).
 async function approvalOutlook(options: SlackGateOptions, result: { status?: string; decision?: Record<string, any> }) {
-  if (result.status !== "approved" || result.decision?.stage !== "testing") return {};
+  if (result.status !== "approved" || !result.decision) return {};
+  // CD-037: a project on another workflow than ISO starts what that workflow says.
+  let outlook: { next?: string | null } = {};
   try {
-    return { codeFixes: await approvedCodeDefects(await clientFor(options.createClient, result.decision), result.decision) };
+    outlook = await workflowOutlook(await clientFor(options.createClient, result.decision), result.decision);
   } catch {
-    return { codeFixes: null };
+    outlook = {};
+  }
+  if (result.decision.stage !== "testing") return outlook;
+  try {
+    return { ...outlook, codeFixes: await approvedCodeDefects(await clientFor(options.createClient, result.decision), result.decision) };
+  } catch {
+    return { ...outlook, codeFixes: null };
   }
 }
 

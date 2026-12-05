@@ -144,3 +144,5 @@ export function startProjectSetup(input: {
   activity?: TurnActivity | null;
   binding: string | null;
 }>;
+export function renderThreadProjectBinding(input: { projectId: string | null; threadTs?: string | null; agent?: string | null; sessionId?: string | null; idempotencyKey?: string | null; pr?: number | null; repo?: string | null }): string;
+export function readBoundTurn(readReply: ((invoked: any) => Promise<any>) | null | undefined, invoked: any): Promise<{ reply: string | null; question: any; cards: any[]; ended: boolean; nextIndex?: number | null; activity?: any; failed?: any; work?: number }>;
