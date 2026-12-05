@@ -300,8 +300,8 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
     await launchSetup(at, { text: asked.text, file: picked.status === "file" ? picked.file : null, messageTs: threadTs });
     return;
   }
-  // Prototype: its build from a description is a later change.
-  await tell("The Prototype workflow cannot be started yet: its build from a description is not available. Nothing was created. Choose ISO to start now.");
+  // A definition with no Start yet never gets here (lib/onboarding-slack.mjs).
+  await tell("That workflow cannot be started yet. Nothing was created.");
 }
 
 // The bot token is resolved only to download a TOR file from Slack; it is

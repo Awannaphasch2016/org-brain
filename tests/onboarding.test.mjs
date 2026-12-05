@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { definitionsFor, isDefinitionOffered, namedDefinition, ONBOARDING, proposeDefinition, requestFrom } from "../lib/onboarding.mjs";
+import { definitionsFor, isDefinitionAvailable, isDefinitionOffered, namedDefinition, ONBOARDING, proposeDefinition, requestFrom } from "../lib/onboarding.mjs";
 import { ACTIONS, choiceCard, chosenRecord, onboardingAction, pendingOnboarding, readThread, startedRecord, stepCard } from "../lib/onboarding-slack.mjs";
 import { WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
 
@@ -40,7 +40,8 @@ test("naming the workflow in the message skips the proposal; a passing mention o
 test("the proposal follows what the message carries, says why, and is empty when nothing points anywhere", () => {
   assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new project", hasFile: true }), { key: "iso", reason: "your message has a file attached, which looks like terms of reference" });
   assert.equal(proposeDefinition({ text: "New project. The TOR is below." }).key, "iso");
-  assert.equal(proposeDefinition({ text: "a quick demo of a booking page" }).key, "prototype");
+  // Prototype cannot start yet (plan #324), so it is not proposed.
+  assert.equal(proposeDefinition({ text: "a quick demo of a booking page" }).key, null);
   // Debug is proposed to an admin only; anyone else gets the next best match or nothing.
   assert.equal(proposeDefinition({ text: "debug the build", admin: true }).key, "debug");
   assert.deepEqual(proposeDefinition({ text: "debug the build" }), { key: null, reason: null });
@@ -75,8 +76,21 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
 });
 
+test("a definition that cannot start yet is shown as such and has no Start", () => {
+  // Prototype's build from a description is not built yet (plan #324).
+  assert.equal(isDefinitionAvailable("prototype"), false);
+  assert.equal(isDefinitionAvailable("iso"), true);
+  assert.equal(definitionsFor().find((definition) => definition.key === "prototype").title, "Prototype (not available yet)");
+  const card = stepCard({ definition: "prototype" });
+  assert.equal(elements(card, "onboard_step").length, 0);
+  assert.match(card.text, /not available yet\. Nothing was created/);
+  assert.equal(pendingOnboarding([card]), false);
+  // A Start for it that arrives anyway is not an onboarding click.
+  assert.equal(onboardingAction({ actionId: ACTIONS.start, value: JSON.stringify({ definition: "prototype" }) }), null);
+});
+
 test("each definition's step says what it needs and ends at Start", () => {
-  for (const definition of ["iso", "prototype"]) {
+  for (const definition of ["iso"]) {
     const card = stepCard({ definition });
     const [start] = elements(card, "onboard_step");
     assert.equal(start.text.text, "Start");
