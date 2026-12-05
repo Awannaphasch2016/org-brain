@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { readRegisterFrom } from "../../../../../../lib/open-items.mjs";
 import { commitSrsDraft } from "../../../../../../lib/srs-unit.mjs";
-import { githubClientFromContext } from "../../../lib/github-token.js";
+import { githubClientFromContext } from "../../../../../../lib/github-token.js";
 
 async function readOptional(sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> }, path: string) {
   try {

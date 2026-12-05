@@ -6,7 +6,7 @@ import { buildRunBranch, findBuildIssues, parsePlan } from "../../../../lib/buil
 import { renderVercelJson, VERCEL_JSON, vercelJsonFromArchitecture } from "../../../../lib/vercel-previews.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { projectTestCommand } from "../lib/sandbox-build.js";
 import { trace } from "../../../../lib/trace.mjs";
 

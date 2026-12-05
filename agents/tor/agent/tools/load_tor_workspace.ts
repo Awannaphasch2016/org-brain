@@ -3,7 +3,7 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadProjectFiles } from "../../../../lib/project-files.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

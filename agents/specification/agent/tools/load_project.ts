@@ -4,7 +4,7 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { assessPhase3Gate } from "../../../../lib/srs-validate.mjs";
 import { specificationConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

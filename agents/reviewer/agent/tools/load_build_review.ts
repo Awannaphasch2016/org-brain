@@ -7,7 +7,7 @@ import { loadProjectFiles, writeLoadedFiles } from "../../../../lib/project-file
 import { componentStatements } from "../../../../lib/review-core.mjs";
 import { buildReviewSource } from "../../../../lib/review.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

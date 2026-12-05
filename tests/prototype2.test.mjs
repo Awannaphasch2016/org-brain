@@ -55,8 +55,9 @@ test("architecture writes stay off the TOR and the factory slot is empty", async
   assert.equal(assessWrite("projects/task-tracker-lite/docs/tor.md").allowed, false);
   assert.equal(assessWrite("fixtures/test/p2-approved-srs/srs.md").allowed, false);
   await assert.rejects(access(new URL("agents/factory/agent/agent.ts", root)));
-  const slack = await read("agents/architecture/agent/channels/slack.ts");
-  assert.equal(slack.includes("auth: null"), false);
+  // CD-039: Slack reaches the platform through one endpoint only; the phase
+  // agents have no Slack endpoint of their own.
+  await assert.rejects(access(new URL("agents/architecture/agent/channels/slack.ts", root)));
   assert.throws(
     () => assertMergeAuthorized("PUT", "/repos/o/r/pulls/3/merge", undefined, undefined),
     new RegExp(MERGE_REFUSED),

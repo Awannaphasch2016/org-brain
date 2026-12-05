@@ -6,7 +6,7 @@ import { parseScopeIds } from "../../../../lib/scope-ids.mjs";
 import { parseTestCases } from "../../../../lib/testing.mjs";
 import { acceptanceCriteria } from "../../../../lib/uat.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

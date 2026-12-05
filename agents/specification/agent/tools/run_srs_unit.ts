@@ -4,7 +4,7 @@ import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { draftForGate, srsUnit } from "../../../../lib/srs-unit-core.mjs";
 import { openVerifiedSrsPullRequest, readSrsDraft, srsStepRun } from "../../../../lib/srs-unit.mjs";
-import { githubClientFromContext } from "../lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 // The SRS unit (docs/agent-architecture/srs.md): the writer subagent drafts,
 // the validator checks, the independent verifier subagent scores the rubric,

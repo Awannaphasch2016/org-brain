@@ -3,7 +3,7 @@ import { always } from "eve/tools/approval";
 import { z } from "zod";
 import { getPullRequestStatus } from "../../../../lib/github.mjs";
 import { planGithubIssueWrites, validateFeatureIssues } from "../../../../lib/issues-validate.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

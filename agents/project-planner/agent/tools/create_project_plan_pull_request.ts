@@ -3,7 +3,7 @@ import { z } from "zod";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { issuePlanWriteGrant } from "../../../../lib/plan-guard.mjs";
 import { openPlanDraft } from "../../../../lib/plan-draft.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 async function readOptional(

@@ -1,5 +1,5 @@
-import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "../../../../lib/authorize.mjs";
-import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
+import { databaseConfigured, platform } from "./platform-db.mjs";
 
 // CD-039: the platform's permission check for a Slack event. null when the
 // platform has no database connected: the caller then keeps the earlier

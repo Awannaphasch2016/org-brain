@@ -1,6 +1,6 @@
 import { openTestPullRequest } from "../../../../lib/testing.mjs";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readOptional, runAllTests, runSystemTests, systemTests } from "./sandbox-test.js";
 
 type Context = Parameters<typeof githubClientFromContext>[0] & { getSandbox: () => Promise<any> };

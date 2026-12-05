@@ -1,8 +1,8 @@
 import { getToken } from "@vercel/connect";
 import { connect } from "@vercel/connect/eve";
-import { GithubClient, githubRepoFromEnv } from "../../../../lib/github.mjs";
-import { resolveGithubIdentityFromEnv } from "../../../../lib/github-identity.mjs";
-import { projectClient } from "../../../../lib/project-home.mjs";
+import { GithubClient, githubRepoFromEnv } from "./github.mjs";
+import { resolveGithubIdentityFromEnv } from "./github-identity.mjs";
+import { projectClient } from "./project-home.mjs";
 
 type TokenContext = {
   getToken: (

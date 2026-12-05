@@ -4,7 +4,7 @@ import rubric from "../../../../knowledge/guidelines/architecture-verification-r
 import { architectureUnit, draftForGate } from "../../../../lib/architecture-unit-core.mjs";
 import { architectureStepRun, openVerifiedArchitecturePullRequest, readArchitectureDraft } from "../../../../lib/architecture-unit.mjs";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 // The architecture unit (docs/agent-architecture/architecture.md): the writer
 // subagent drafts, the validator checks structure 2, the independent verifier

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { renderGateCard } from "../../../../lib/slack-gate.mjs";
 import { verificationNote } from "../../../../lib/verification.mjs";
 import { readVerification } from "../../../../lib/verification-github.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { openTestFromSandbox } from "../lib/open-test.js";
 
 // Opens the test pull request, then waits for the project check on GitHub to

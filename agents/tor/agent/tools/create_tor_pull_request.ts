@@ -3,7 +3,7 @@ import { z } from "zod";
 import { issueTorWriteGrant } from "../../../../lib/tor-guard.mjs";
 import { readGuidelineText } from "../../../../lib/knowledge-text.mjs";
 import { openTorDraft } from "../../../../lib/tor-draft.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 async function readOptional(

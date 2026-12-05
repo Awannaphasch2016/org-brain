@@ -5,7 +5,7 @@ import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 import { assessReview, BUILD_REVIEWER, reviewCommentBody, reviewGateNote, reviewMessage, REVIEW_SCHEMA, type Review } from "../../../../lib/review-core.mjs";
 import { postBuildReview } from "../../../../lib/review.mjs";
 import { renderGateCard } from "../../../../lib/slack-gate.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
 
 // T4: the build is reviewed before its gate card exists. This tool opens the

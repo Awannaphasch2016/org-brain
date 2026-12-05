@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { readPreviousSrsDraft } from "../../../../../../lib/srs-unit.mjs";
-import { githubClientFromContext } from "../../../lib/github-token.js";
+import { githubClientFromContext } from "../../../../../../lib/github-token.js";
 
 export default defineTool({
   description:

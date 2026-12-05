@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { findBuildIssues, openBuildPullRequest, parsePlan } from "../../../../lib/build.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
