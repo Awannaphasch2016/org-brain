@@ -13,10 +13,22 @@ import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
 import { clientFor } from "./thread-target.mjs";
+import type { SlackPolicy } from "./authorize.mjs";
 
 // CD-036: a client is made for a project and, for a card or a decision, the
 // repository it was made in (lib/thread-target.mjs clientFor).
 export type CreateClient = (target?: { projectId?: string | null; repo?: string | null } | null) => Promise<GithubClient>;
+
+const GATE_ACTION: Record<string, string> = { approve: "phase.approve", reject: "phase.reject", "reject-draft": "phase.reject", revise: "phase.request_revision" };
+
+// Who may take this decision here: from the platform's policy when it is
+// connected, otherwise the configured allow-list.
+async function decidersOf(options: { deciders?: SlackGateOptions["deciders"]; allowedUserIds: readonly string[] }, where: { teamId?: string | null; channelId?: string | null }, target: { projectId?: unknown; stage?: unknown; action?: unknown } | null | undefined) {
+  if (!options.deciders) return options.allowedUserIds;
+  const action = GATE_ACTION[String(target?.action ?? "")];
+  if (!action || !target?.projectId) return [];
+  return options.deciders({ teamId: where.teamId ?? null, channelId: where.channelId ?? null, action, projectId: String(target.projectId), stage: target.stage ? String(target.stage) : null });
+}
 
 function buttonTarget(value: string | undefined) {
   try {
@@ -29,6 +41,12 @@ function buttonTarget(value: string | undefined) {
 
 export type SlackGateOptions = {
   agent: string;
+  // CD-039: the platform's permission check for a Slack event, or null when
+  // the platform has no database connected (the earlier allow-lists apply).
+  policy?: SlackPolicy | null;
+  // CD-039: with the policy, the Slack user ids that may take a decision in a
+  // place. The merge step checks the recorded decider against it.
+  deciders?: ((input: { teamId?: string | null; channelId?: string | null; action: string; projectId?: string | null; stage?: string | null }) => Promise<string[]>) | null;
   allowedUserIds: readonly string[];
   allowedChannelIds: readonly string[];
   createClient: CreateClient;
@@ -214,6 +232,13 @@ export function createSlackGate(options: SlackGateOptions) {
           return;
         }
         const client = await clientFor(options.createClient, buttonTarget(action.value));
+        let clicked: Record<string, unknown> | null = null;
+        try {
+          clicked = JSON.parse(String(action.value ?? "")) as Record<string, unknown>;
+        } catch {
+          clicked = null;
+        }
+        const here = { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId };
         const result = await handleGateClick({
           actionId: action.actionId,
           value: action.value,
@@ -225,11 +250,17 @@ export function createSlackGate(options: SlackGateOptions) {
           trustedWebhook: "eve",
           env: process.env,
           client,
-          allowedUserIds: options.allowedUserIds,
+          allowedUserIds: await decidersOf(options, here, clicked),
           allowedChannelIds: options.allowedChannelIds,
+          policy: options.policy ?? undefined,
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
         });
+        // CD-039: someone who may not decide this gate is told so, privately.
+        if (result.status === "ignored" && options.policy && result.reason && !/^(bot click|button |action id|GitHub identity|slack team)/.test(String(result.reason))) {
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, `Your click was not recorded: ${String(result.reason)}.`).catch(() => undefined);
+          return;
+        }
         if (result.status === "needs-reason" && (result as { capture?: string }).capture === "card") {
           const button = (result as { button?: Record<string, any> }).button;
           if (button) await swapCardControls(ctx, action.messageTs, () => reasonEntryBlocks(button), JSON.stringify(button));
@@ -253,7 +284,7 @@ export function createSlackGate(options: SlackGateOptions) {
               const chain = await runApprovedGateChain({
                 client,
                 decision,
-                allowedUserIds: options.allowedUserIds,
+                allowedUserIds: await decidersOf(options, here, { ...decision, action: "approve" }),
                 signingSecret: process.env.SLACK_SIGNING_SECRET,
                 env: process.env,
                 threadTs: ctx.slack.threadTs,
@@ -374,8 +405,9 @@ export function createSlackGate(options: SlackGateOptions) {
           trustedWebhook: "eve",
           env: process.env,
           client,
-          allowedUserIds: options.allowedUserIds,
+          allowedUserIds: await decidersOf(options, { teamId: message.teamId ?? ctx.slack.teamId, channelId: message.channelId }, pendingRecord),
           allowedChannelIds: options.allowedChannelIds,
+          policy: options.policy ?? undefined,
           post: (payload: GatePost) => post(ctx, payload),
         });
         trace({ ...traced, step: "gate-reason", pending: true, result: String(result.status ?? ""), reason: result.reason ? String(result.reason).replace(/\s+/g, "-") : null, consumed: result.status !== "ignored" });

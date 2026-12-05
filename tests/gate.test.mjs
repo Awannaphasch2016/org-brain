@@ -145,6 +145,44 @@ test("Slack signatures accept the fixture and reject a bad, missing, or stale si
   await assert.rejects(() => verifySlackRequest(rejected, { signingSecret: SECRET, now: () => now }), /signature/i);
 });
 
+// CD-039: with the platform's permission check, the organisation's roles and
+// approval policy decide who may decide a gate, not the pinned approver.
+test("with the platform's permission check, the organisation's policy decides a gate", async () => {
+  const asked = [];
+  const policy = (answer) => async (input) => (asked.push(input), answer);
+  const other = { id: "U0OTHER", isBot: false, teamId: "T0TEAM" };
+
+  // Refused by the policy: nothing is recorded, and the reason is the policy's.
+  const refusedHarness = openHarness();
+  const refused = await handleGateClick({ ...click(refusedHarness, { actor: other }), policy: policy({ allowed: false, reason: "this person is not a member of Demo" }) });
+  assert.deepEqual({ status: refused.status, reason: refused.reason }, { status: "ignored", reason: "this person is not a member of Demo" });
+  assert.equal(refusedHarness.calls.some((call) => call.method === "PUT" || call.method === "POST"), false);
+  assert.deepEqual(asked[0], { teamId: "T0TEAM", channelId: CHANNEL, userId: "U0OTHER", action: "phase.approve", projectId: "demo", stage: "tor" });
+
+  // Allowed by the policy: someone who is not the pinned approver, and is on no allow-list, decides.
+  const allowedHarness = openHarness();
+  // The merge step checks the recorded decider against the people the policy lets approve here.
+  const allowed = await handleGateClick({ ...click(allowedHarness, { actor: other, allowedUserIds: ["U0OTHER"] }), allowedChannelIds: [], policy: policy({ allowed: true }) });
+  assert.notEqual(allowed.status, "ignored", allowed.reason);
+  assert.equal(allowed.decision.decidedBy, "slack:T0TEAM:U0OTHER");
+  assert.equal(allowedHarness.state.merges.length, 1);
+  // If that list does not name the decider, nothing merges, whatever the click check said.
+  const unlisted = openHarness();
+  await assert.rejects(() => handleGateClick({ ...click(unlisted, { actor: other, allowedUserIds: [ANAK] }), policy: policy({ allowed: true }) }), /decider is not on the allowlist/);
+  assert.equal(unlisted.state.merges.length, 0);
+
+  // Each decision is asked as its own action.
+  asked.length = 0;
+  for (const action of ["reject", "revise"]) await handleGateClick({ ...click(openHarness(), { actor: other, action, reason: "The scope is wrong for this." }), policy: policy({ allowed: false, reason: "no" }) });
+  assert.deepEqual(asked.map((input) => input.action), ["phase.reject", "phase.request_revision"]);
+
+  // Bots and the block list are refused before the policy is asked.
+  asked.length = 0;
+  assert.equal((await handleGateClick({ ...click(openHarness(), { actor: { ...other, isBot: true } }), policy: policy({ allowed: true }) })).reason, "bot click");
+  assert.equal((await handleGateClick({ ...click(openHarness(), { actor: other, env: { SLACK_SIGNING_SECRET: SECRET, FACTORY_GATE_DENY_SLACK_IDS: "U0OTHER" } }), policy: policy({ allowed: true }) })).reason, "user is not a gate approver");
+  assert.equal(asked.length, 0);
+});
+
 test("onInteraction ignores eve controls, bots, and non-allowlisted people or channels", async () => {
   const harness = openHarness();
   assert.equal((await handleGateClick(click(harness, { actionId: "eve_input:approve" }))).reason, "eve control");

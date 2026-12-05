@@ -1,0 +1,8 @@
+import type { PlatformStore } from "./platform-store.mjs";
+export interface Decision { allowed: boolean; reason?: string; user?: any; org?: any; project?: any; roles?: string[]; unregistered?: boolean }
+export type Authorize = ((input: { place?: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string }; action: string; projectKey?: string | null; phase?: string | null }) => Promise<Decision>) & { member: (input: { place: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string } }) => Promise<Decision> };
+export function authorizer(store: PlatformStore): Authorize;
+export type SlackPolicy = (input: { teamId?: string | null; channelId?: string | null; userId?: string | null; action: string; projectId?: string | null; stage?: string | null }) => Promise<Decision>;
+export function slackPolicy(authorize: Authorize, log?: (line: string) => void): SlackPolicy;
+export function memberCheck(store: PlatformStore): (input: { place: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string } }) => Promise<Decision>;
+export function allowedIdentities(store: PlatformStore): (input: { place: { kind: string; workspaceId?: string; channelId?: string }; action: string; projectKey?: string | null; phase?: string | null }) => Promise<string[]>;

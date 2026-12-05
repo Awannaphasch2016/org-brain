@@ -7,6 +7,7 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
+import { accessPolicy, decidersFor } from "../lib/access.js";
 import { definitionOf, unassignedText } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
@@ -38,6 +39,17 @@ function allowUser(userId: string | undefined) {
 function allowChannel(channelId: string | undefined) {
   const allow = specificationConfig.allowedChannelIds;
   return allow.length > 0 && Boolean(channelId && allow.includes(channelId));
+}
+
+// CD-039: who may act. With the platform's permission check, the place's
+// organisation, the person's membership and roles decide. Without it (no
+// database connected) the earlier allow-lists apply: one user, one channel.
+const policy = accessPolicy();
+
+async function mayAct(where: { teamId?: string | null; channelId?: string; userId?: string }, action: string, projectId: string | null = null) {
+  if (!policy) return { allowed: allowUser(where.userId) && allowChannel(where.channelId), reason: null as string | null };
+  const decided = await policy({ teamId: where.teamId ?? null, channelId: where.channelId ?? null, userId: where.userId ?? null, action, projectId });
+  return { allowed: decided.allowed === true, reason: decided.reason ?? null };
 }
 
 // PR-7: a gate's document as a PDF in the thread, made from the commit being
@@ -98,6 +110,8 @@ const onApproved = deploymentOnApproval({
 
 const gate = createSlackGate({
   agent: "specification",
+  policy,
+  deciders: decidersFor(),
   allowedUserIds: specificationConfig.allowedUserIds,
   allowedChannelIds: specificationConfig.allowedChannelIds,
   createClient: createGateGithubClient,
@@ -115,7 +129,7 @@ export default slackChannel({
   onInteraction: async (action, ctx) => {
     const answer = phaseAnswerFromAction(action);
     if (answer) {
-      if (!allowUser(action.user.id) || !allowChannel(ctx.slack.channelId)) return;
+      if (!(await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: action.user.id }, "member")).allowed) return;
       // Eve schedules onInteraction with waitUntil and returns Slack's ack first.
       const post = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) =>
         postRecord((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload);
@@ -187,8 +201,13 @@ export default slackChannel({
     if (message.raw.channel_type === "im") return null;
     const seen = { thread: ctx.slack.threadTs ?? message.threadTs ?? null, msg: message.ts };
     trace({ ...seen, step: "received", user: message.author.userId ?? null, mentioned: ctx.isBotMentioned() });
-    if (!allowUser(message.author.userId) || !allowChannel(message.channelId)) {
+    const member = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "member");
+    if (!member.allowed) {
       trace({ ...seen, step: "dropped", reason: "user-or-channel-not-allowed" });
+      // Someone who addressed the app and may not use it here is told so, privately.
+      if (policy && ctx.isBotMentioned() && member.reason) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, message.author.userId ?? "", `I can't act on that: ${member.reason}.`).catch(() => undefined);
+      }
       return null;
     }
     if (await gate.consumeReasonReply(ctx, message)) {
@@ -305,8 +324,9 @@ export default slackChannel({
     const debugCommand = isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseDebugCommand(message.text) : null;
     if (debugCommand) {
       trace({ ...where, step: "routed", to: "debug-run" });
-      if (!gateApproverIds().includes(message.author.userId ?? "")) {
-        await postInThread({ text: "Only the approver can start a debug run. Nothing was started." });
+      const mayDebug = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : gateApproverIds().includes(message.author.userId ?? "");
+      if (!mayDebug) {
+        await postInThread({ text: "Only an organisation admin can start a debug run. Nothing was started." });
         return null;
       }
       await runPhaseWork({
@@ -361,7 +381,15 @@ export default slackChannel({
       });
       return null;
     }
+    // CD-039: once the project is known, the action is checked for it.
+    const refuse = async (reason: string | null) => {
+      trace({ ...where, step: "dropped", reason: "not-permitted" });
+      await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, message.author?.userId ?? "", `I can't act on that: ${reason ?? "you don't have permission here"}.`).catch(() => undefined);
+      return null;
+    };
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
+      const mayCreate = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "project.create");
+      if (!mayCreate.allowed) return refuse(mayCreate.reason);
       trace({ ...where, step: "routed", to: "new-project-setup" });
       // A TOR attached as a .md or .txt file is downloaded here, because the
       // hopped TOR session cannot read Slack files.
@@ -415,6 +443,10 @@ export default slackChannel({
     }
     const boundSetup = phaseSessionFromThread(threadMessages);
     if (projectId || boundSetup?.sessionId) {
+      if (projectId) {
+        const mayReply = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "thread.reply", projectId);
+        if (!mayReply.allowed) return refuse(mayReply.reason);
+      }
       try {
         const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(projectId), projectId) : null;
         const bound = boundSetup;
@@ -508,8 +540,8 @@ export default slackChannel({
   onMessageEdited() {
     return null;
   },
-  onAnswers(ctx, submission) {
-    if (!allowUser(submission.user.id) || !allowChannel(ctx.slack.channelId)) return null;
+  async onAnswers(ctx, submission) {
+    if (!(await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: submission.user.id }, "member")).allowed) return null;
     return { auth: ctx.defaultAuth };
   },
 });
