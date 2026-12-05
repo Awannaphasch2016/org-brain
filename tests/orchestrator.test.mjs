@@ -162,6 +162,8 @@ test("the live hostname remains only on host URLs and historical prototype recor
   for (const hit of hits) {
     // The company's name is data, recorded once in knowledge/company.json.
     if (hit.file === "knowledge/company.json" && /^\s*"name":/.test(hit.text)) continue;
+    // CD-038: the platform's organisations are data too, in its starting data.
+    if (hit.file === "platform/seed.json") continue;
     assert.equal(allowed.has(hit.file), true, `${hit.file}:${hit.line}`);
     assert.equal(hit.text.includes(host), true, `${hit.file}:${hit.line}`);
   }

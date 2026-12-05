@@ -1,0 +1,48 @@
+{
+  "note": "The platform's starting data, applied once to an empty database and safe to apply again (owner, 2026-12-05). It is configuration, not code: nothing in lib/ names an organisation. Slack and GitHub ids are identifiers, not secrets. Changes after the first application are made in the database.",
+  "users": [
+    {
+      "ref": "anak",
+      "displayName": "Anak Wannaphaschaiyong",
+      "identities": [
+        { "provider": "slack", "tenant": "T0CFZ4ZT20Z", "externalId": "U0CFRUV378D" },
+        { "provider": "github", "tenant": "", "externalId": "Awannaphasch2016" }
+      ],
+      "platformRoles": ["platform_owner"]
+    }
+  ],
+  "organizations": [
+    {
+      "key": "karant",
+      "name": "Karant.ai",
+      "type": "internal",
+      "members": [{ "user": "anak", "roles": ["org_admin"] }],
+      "approval": { "approverRole": "org_admin" },
+      "channels": [],
+      "integrations": [{ "kind": "github", "account": "Karant-ai", "installationRef": "189125793" }],
+      "knowledgeSources": [
+        { "kind": "google_drive", "address": "1OqA_YnaO2WRD1No87TEJZMQA-PBOZI7D", "title": "karant-knowledge-base", "credentialRef": "GOOGLE_SERVICE_ACCOUNT_KEY" }
+      ],
+      "projects": []
+    },
+    {
+      "key": "wewebplus",
+      "name": "WeWebPlus",
+      "type": "client",
+      "members": [{ "user": "anak", "roles": ["org_admin"] }],
+      "approval": { "approverRole": "org_admin" },
+      "channels": [{ "kind": "slack", "workspaceId": "T0CFZ4ZT20Z", "channelId": "C0CG6SG8PNW" }],
+      "integrations": [{ "kind": "github", "account": "wewebplus-ai", "installationRef": "189263505" }],
+      "knowledgeSources": [
+        { "kind": "google_drive", "address": "1EId1eiS61D2aXgXxtFseYZZrwQUEoaD0", "title": "wewebplus-knowledge-base", "credentialRef": "GOOGLE_SERVICE_ACCOUNT_KEY" }
+      ],
+      "projects": [
+        { "key": "task-tracker-lite", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
+        { "key": "task-tracker-lite-3", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
+        { "key": "task-tracker-lite-1506", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
+        { "key": "task-tracker-lite-1675", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
+        { "key": "task-tracker-lite-7655", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" }
+      ]
+    }
+  ]
+}
