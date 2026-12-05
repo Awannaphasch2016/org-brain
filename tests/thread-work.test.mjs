@@ -140,7 +140,7 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
 
   const reads = [];
   const outcome = await handleSpecificationInbound({
-    projectState: { id: "demo", status: "active", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
+    projectState: { id: "demo", status: "active", workflowDefinition: "iso", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
     text: "Continue",
     threadMessages: thread,
     continueAgent: async () => assert.fail("continue sends the agent nothing new"),

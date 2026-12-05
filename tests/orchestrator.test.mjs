@@ -19,6 +19,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 function state(overrides = {}) {
   return {
     status: "active",
+    workflowDefinition: "iso",
     tor: { status: "none" },
     projectPlan: { status: "none" },
     srs: { status: "none" },

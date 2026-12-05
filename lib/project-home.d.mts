@@ -10,6 +10,6 @@ export function projectClient(origin: GithubClient, target?: ProjectTargetInput,
 export function projectLocationFor(origin: GithubClient, projectId: string, options?: HomeOptions): Promise<{ repo: string; rootDirectory: string }>;
 export function provisionProjectRepository(origin: GithubClient, input: { projectId: string; sourceSha: string; env?: Record<string, string | undefined>; sleep?: (ms: number) => Promise<void> }): Promise<null | { client: GithubClient; repo: string; url: string; branch: string; created: boolean; imported: boolean; files: number; checked: string[] }>;
 export function seededFrom(project: unknown): { project: string; commit: string } | null;
-export function seededProjectYaml(yaml: string, input: { projectId: string; workflow: string }): string;
+export function seededProjectYaml(yaml: string, input: { projectId: string; definition: string }): string;
 export function seedProjectRepository(origin: GithubClient, input: Record<string, any>): Promise<{ client: GithubClient; repo: string; url: string; branch: string; created: boolean; imported: boolean; files: number; checked: string[] }>;
 export function repositoryState(origin: GithubClient, name: string, options?: HomeOptions): Promise<"none" | "empty" | "seeded">;

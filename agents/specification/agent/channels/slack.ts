@@ -7,6 +7,7 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
+import { definitionOf, unassignedText } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../lib/slack-token.js";
@@ -417,6 +418,13 @@ export default slackChannel({
       try {
         const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(projectId), projectId) : null;
         const bound = boundSetup;
+        // CD-037: no default workflow. A project that names no valid
+        // definition starts nothing, and the thread says why.
+        if (projectState && projectId && !definitionOf(projectState)) {
+          trace({ ...where, step: "route", result: "no-workflow-definition" });
+          await postInThread({ text: unassignedText(projectId) });
+          return null;
+        }
         // During setup the project is not on the default branch yet, so only the
         // thread's bound TOR session can continue the conversation.
         if (projectState || bound?.sessionId) {

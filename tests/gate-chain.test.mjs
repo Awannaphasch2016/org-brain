@@ -290,6 +290,7 @@ test("load_project leaves a different local SRS draft unchanged", async () => {
 test("runApprovedGateChain starts the next agent from the durable transition record", async () => {
   const torYaml = `id: demo
 status: active
+workflowDefinition: iso
 tor:
   status: approved
 projectPlan:
@@ -299,6 +300,7 @@ srs:
 `;
   const planYaml = `id: demo
 status: active
+workflowDefinition: iso
 tor:
   status: approved
 projectPlan:
@@ -427,7 +429,7 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
   replyText = "I will draft the TOR from that objective.";
   const follow = await handleSpecificationInbound({
     readTail: async () => -1,
-    projectState: { id: "demo", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
+    projectState: { id: "demo", status: "active", workflowDefinition: "iso", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
     text: "Task tracking for a small team",
     threadMessages: [{ text: posts[0].text }],
     startAgent: async () => { throw new Error("duplicate session"); },
@@ -502,7 +504,7 @@ test("a thread message starts a missing phase session once", async () => {
     pr: 12,
     threadTs: "1.2",
   });
-  const projectState = { id: "demo", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } };
+  const projectState = { id: "demo", status: "active", workflowDefinition: "iso", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } };
   const startAgent = async ({ agent }) => {
     starts.push(agent);
     return { agent, sessionId: "sess-thread", tool: "load_tor_workspace", url: "https://factory.example/eve/tor/v1/session" };
@@ -632,7 +634,7 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
 // CD-036 (owner, 2026-12-04): Implementation begins by creating the
 // project's own repository; the build's issues and the build agent come after.
 test("approving the feature plan creates the project's repository before the build starts", async () => {
-  const planned = "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\n";
+  const planned = "id: demo\nstatus: active\nworkflowDefinition: iso\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\n";
   const run = async (provisionRepository) => {
     const harness = chainClient({ projectYaml: planned });
     const order = [];
@@ -711,7 +713,7 @@ function decision(stage) {
   };
 }
 
-function chainClient({ comments = [], ci = "pending", projectYaml = "" } = {}) {
+function chainClient({ comments = [], ci = "pending", projectYaml = "id: demo\nstatus: active\nworkflowDefinition: iso\n" } = {}) {
   const state = {
     clock: 0,
     ci,
@@ -857,7 +859,7 @@ test("a second chain for the same Approve follows the first run's recording inst
 });
 
 test("the workflow creates the build's GitHub issues when the feature-issue plan is approved, before the build agent starts (CD-029)", async () => {
-  const yaml = "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\nimplementation:\n  status: none\n";
+  const yaml = "id: demo\nstatus: active\nworkflowDefinition: iso\ntor:\n  status: approved\nprojectPlan:\n  status: approved\nsrs:\n  status: approved\narchitecture:\n  status: approved\nplanning:\n  status: approved\nimplementation:\n  status: none\n";
   const order = [];
   const chain = chainClient({ projectYaml: yaml, ci: "success" });
   const result = await runApprovedGateChain({
@@ -904,7 +906,7 @@ test("the workflow creates the build's GitHub issues when the feature-issue plan
 
   // No other approval starts a build run.
   let other = 0;
-  const tor = chainClient({ projectYaml: "id: demo\nstatus: active\ntor:\n  status: approved\nprojectPlan:\n  status: none\n", ci: "success" });
+  const tor = chainClient({ projectYaml: "id: demo\nstatus: active\nworkflowDefinition: iso\ntor:\n  status: approved\nprojectPlan:\n  status: none\n", ci: "success" });
   await runApprovedGateChain({
     client: tor.client,
     decision: decision("tor"),

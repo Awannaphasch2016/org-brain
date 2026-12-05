@@ -32,7 +32,7 @@ test("only open critical or major defects need a code fix", () => {
 
 test("with the build and testing marked for review, the router sends the project to the build, then to testing", () => {
   const approved = { status: "approved" };
-  const state = { id: "demo", tor: approved, projectPlan: approved, srs: approved, architecture: approved, planning: approved, implementation: { status: "needs-review" }, testing: { status: "needs-review" } };
+  const state = { id: "demo", workflowDefinition: "iso", tor: approved, projectPlan: approved, srs: approved, architecture: approved, planning: approved, implementation: { status: "needs-review" }, testing: { status: "needs-review" } };
   assert.equal(routeFor(state).agent, "implementation");
   assert.equal(routeFor({ ...state, implementation: approved }).agent, "tester");
   assert.equal(routeFor({ ...state, implementation: approved, testing: approved }).agent, "acceptance");

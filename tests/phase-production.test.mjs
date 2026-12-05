@@ -8,6 +8,7 @@ function state(overrides = {}) {
   return {
     id: "demo",
     status: "active",
+    workflowDefinition: "iso",
     tor: { status: "none" },
     projectPlan: { status: "none" },
     srs: { status: "none" },

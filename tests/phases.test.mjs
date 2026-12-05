@@ -32,7 +32,7 @@ test("router, gate chain, and phase hop all follow the one table", () => {
   assert.throws(() => phaseAgentSessionUrl("change-control", { VERCEL_URL: "x.example" }), /unknown agent/);
 
   // Approving each phase in turn routes to the next one, then to nothing.
-  const state = emptyProjectState("demo");
+  const state = { ...emptyProjectState("demo"), workflowDefinition: "iso" };
   assert.equal(routeFor(state).agent, PHASES[0].agent);
   for (const [index, phase] of PHASES.entries()) {
     state[phase.block] = { status: "approved" };

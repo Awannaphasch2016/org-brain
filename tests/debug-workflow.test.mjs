@@ -10,7 +10,7 @@ import { routeFor } from "../lib/orchestrator.mjs";
 import { loadApprovedDocument } from "../lib/project-files.mjs";
 import { forgetProjectHomes, projectClient, seededProjectYaml } from "../lib/project-home.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
-import { workflowOf, workflowYaml } from "../lib/workflows.mjs";
+import { definitionOf, definitionYaml } from "../lib/workflows.mjs";
 import { IDENTITY } from "./gate-harness.mjs";
 
 const ENV = { GITHUB_PROJECTS_OWNER: "Karant-ai", GITHUB_PROJECTS_INSTALLATION_ID: "189125793", GITHUB_APP_ID: "1", GITHUB_APP_PRIVATE_KEY: "key" };
@@ -164,10 +164,11 @@ test("a debug project is the source as it was when its plan was approved, under 
   assert.equal(project.id, "demo-debug-1");
   assert.equal(project.planning.baseline.mergeCommit, PLAN_MERGE, "the approval is the source's real one");
   assert.equal(project.implementation.status, "none");
-  assert.deepEqual(project.workflow, { name: "debug", phases: ["implementation"], seededFrom: { project: "demo", commit: SEED } });
+  assert.equal(project.workflowDefinition, "debug");
+  assert.deepEqual(project.seed, { project: "demo", commit: SEED });
   // Its workflow starts at Implementation and ends there.
   assert.equal(routeFor(project).agent, "implementation");
-  assert.deepEqual(workflowOf(project).phases.map((phase) => phase.id), ["implementation"]);
+  assert.deepEqual(definitionOf(project).phases.map((phase) => phase.id), ["implementation"]);
   // Nothing was written to the source project.
   assert.equal(main["projects/demo/project.yaml"], sourceYaml({ later: true }));
 
@@ -214,16 +215,17 @@ test("a run is refused, with the reason, when it cannot be seeded", async () => 
   assert.equal(homes.size, 0, "nothing was created");
 });
 
-test("the seeded project.yaml drops the source's repository and workflow entries", () => {
-  const workflow = workflowYaml({ name: "debug", phases: ["implementation"], seededFrom: { project: "demo", commit: SEED } });
-  const moved = `${sourceYaml()}repository:\n  owner: Karant-ai\n  name: demo\n`;
-  const seeded = seededProjectYaml(moved, { projectId: "demo-debug-1", workflow });
+test("the seeded project.yaml drops the source's repository, definition and seed entries", () => {
+  const definition = definitionYaml({ key: "debug", seed: { project: "demo", commit: SEED } });
+  const moved = `${sourceYaml()}workflowDefinition: iso\nrepository:\n  owner: Karant-ai\n  name: demo\n`;
+  const seeded = seededProjectYaml(moved, { projectId: "demo-debug-1", definition });
   const project = parseSimpleYaml(seeded);
   assert.equal(project.id, "demo-debug-1");
   assert.equal(project.repository, undefined);
-  assert.equal(project.workflow.seededFrom.project, "demo");
+  assert.equal(project.workflowDefinition, "debug");
+  assert.equal(project.seed.project, "demo");
   assert.equal(project.tor.baseline.mergeCommit, TOR_MERGE);
-  assert.throws(() => seededProjectYaml("title: x\n", { projectId: "a", workflow }), /no id/);
+  assert.throws(() => seededProjectYaml("title: x\n", { projectId: "a", definition }), /no id/);
 });
 
 test("the run starts like an ISO build: repository, issues, hosting, then the agent", async () => {

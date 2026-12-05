@@ -226,7 +226,7 @@ test("a free-text answer gets the agent's next turn, not the first question agai
   };
   const binding = renderThreadProjectBinding({ projectId: "task-tracker-lite-3", threadTs: "1.1", agent: "tor", sessionId: "sess-tor" });
   const outcome = await handleSpecificationInbound({
-    projectState: { id: "task-tracker-lite-3", status: "active", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
+    projectState: { id: "task-tracker-lite-3", status: "active", workflowDefinition: "iso", tor: { status: "none" }, projectPlan: { status: "none" }, srs: { status: "none" } },
     text: "Just me. Role PM, internal team.",
     threadMessages: [{ text: binding }],
     continueAgent: (input) => continuePhaseSession({ ...input, env, auth, fetchImpl }),
@@ -296,6 +296,7 @@ test("after a phase is approved, a message in its thread starts the next phase",
     projectState: {
       id: "task-tracker-lite-3",
       status: "active",
+      workflowDefinition: "iso",
       tor: { status: "approved" },
       projectPlan: { status: "approved" },
       srs: { status: "approved" },
@@ -320,7 +321,7 @@ test("after a phase is approved, a message in its thread starts the next phase",
   // While the bound phase is still open, the message continues its session.
   const continued = [];
   await handleSpecificationInbound({
-    projectState: { id: "task-tracker-lite-3", status: "active", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
+    projectState: { id: "task-tracker-lite-3", status: "active", workflowDefinition: "iso", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } },
     text: "one more change",
     threadMessages: [{ text: binding }],
     continueAgent: async (input) => {

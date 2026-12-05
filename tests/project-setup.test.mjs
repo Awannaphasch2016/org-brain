@@ -143,6 +143,7 @@ test("starter contains every document block in the empty state", () => {
     "id",
     "title",
     "status",
+    "workflowDefinition",
     "intake",
     "tor",
     "projectPlan",
@@ -160,6 +161,7 @@ test("starter contains every document block in the empty state", () => {
     id: "demo",
     title: "Demo",
     status: "active",
+    workflowDefinition: "iso",
     intake: {
       source: {
         path: "intake/tor-source.md",

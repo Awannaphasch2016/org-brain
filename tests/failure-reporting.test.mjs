@@ -161,9 +161,11 @@ test("the build card counts feature issues, not commits, and names the revised o
 test("an approved test report says what runs next from its open defects", async () => {
   const decision = { stage: "testing", pr: 302 };
   assert.equal(decisionNotice("approved", decision, { codeFixes: [{ id: "D-002" }, { id: "D-003" }] }).text, "Approved: Testing (pull request #302). Recording it as the new baseline. The report has open defects that need a code fix (D-002, D-003), so a build run fixes them next; testing runs again after that build is approved.");
-  assert.match(decisionNotice("approved", decision, { codeFixes: [] }).text, /User acceptance \(UAT\) starts next\.$/);
+  assert.match(decisionNotice("approved", decision, { codeFixes: [], next: "acceptance" }).text, /User acceptance \(UAT\) starts next\.$/);
   assert.match(decisionNotice("approved", decision, { codeFixes: null }).text, /What starts next depends on the report's open defects/);
-  assert.match(decisionNotice("approved", { stage: "implementation", pr: 309 }).text, /Testing starts next\.$/);
+  assert.match(decisionNotice("approved", { stage: "implementation", pr: 309 }, { next: "tester" }).text, /Testing starts next\.$/);
+  // CD-037: without knowing the project's workflow definition, the notice assumes no order.
+  assert.equal(decisionNotice("approved", { stage: "implementation", pr: 309 }).text, "Approved: Build (pull request #309). Recording it as the new baseline.");
   const gate = await read("lib/slack-gate.ts");
   assert.equal((gate.match(/decisionNotice\(result\.status, result\.decision as \{ stage\?: string; pr\?: number \} \| undefined, await approvalOutlook\(options, result\)\)/g) ?? []).length, 2);
   const tester = await read("agents/tester/agent/instructions.md");
