@@ -68,6 +68,7 @@ test("create_project refuses file text that differs from the downloaded file", a
   assert.match(source, /source === "slack-file"/);
   assert.match(source, /file text does not match the Slack file/);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
-  assert.match(slack, /pickTorFile\(message\.attachments\)/);
+  // CD-043: the TOR file is taken from the thread when Start is pressed.
+  assert.match(slack, /pickTorFile\(asked\.files\)/);
   assert.match(slack, /downloadTorFile\(/);
 });

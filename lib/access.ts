@@ -1,5 +1,6 @@
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
+import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
 import { liveChecks, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
 import { slackBotToken } from "./slack-token.js";
@@ -47,4 +48,20 @@ export async function adminCommand(command: AdminCommand, where: { teamId: strin
     key,
     checks: liveChecks({ slackToken: () => slackBotToken(where.teamId) }),
   });
+}
+
+// CD-043: the projects a debug run can copy, for the place it is asked in:
+// the organisation's own projects that are not debug copies themselves.
+// Without a database, the projects that began in the platform's repository.
+export async function debugSources(where: { teamId: string; channelId: string }): Promise<{ key: string }[]> {
+  if (!databaseConfigured()) return Object.keys(ASSIGNED_BEFORE_DEFINITIONS).map((key) => ({ key }));
+  try {
+    const store = await platform();
+    const org = await store.organizationForPlace({ kind: "slack", workspaceId: where.teamId, channelId: where.channelId });
+    if (!org) return [];
+    return (await store.projectsOf(org.id)).filter((project: { workflow_definition: string }) => project.workflow_definition !== "debug").map((project: { key: string }) => ({ key: project.key }));
+  } catch (error) {
+    console.error(`[onboarding] debug sources: ${error instanceof Error ? error.message : "failed"}`);
+    return [];
+  }
 }

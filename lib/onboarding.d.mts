@@ -1,0 +1,7 @@
+export const ONBOARDING: Readonly<Record<string, { short: string; summary: string; needs: string; start: string; adminOnly: boolean }>>;
+export function definitionsFor(input?: { admin?: boolean }): { key: string; title: string; short: string; summary: string }[];
+export function namedDefinition(text: string | null | undefined): string | null;
+export function proposeDefinition(input?: { text?: string | null; hasFile?: boolean; admin?: boolean }): { key: string | null; reason: string | null };
+export function isDefinitionOffered(key: string | null | undefined, input?: { admin?: boolean }): boolean;
+export interface ThreadFile { id: string; name?: string; size?: number; url?: string }
+export function requestFrom(messages: readonly { text?: string | null; isBot?: boolean; files?: readonly ThreadFile[] }[] | null | undefined): { text: string; files: ThreadFile[] };
