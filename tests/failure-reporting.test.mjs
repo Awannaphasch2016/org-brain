@@ -1,6 +1,6 @@
 // Owner, 2026-12-04: four fixes after the Task Tracker Lite 1675 build card
 // for pull request #309. (1) A test job reports each failed test as an
-// annotation on its own check run, and ISO Workflows names them on the card
+// annotation on its own check run, and karant.ai names them on the card
 // and in the automatic send-back (option C). (2) The next-step line follows
 // its card. (3) The build card counts feature issues, not commits. (4) An
 // approved test report says what runs next from its open defects.
@@ -68,7 +68,7 @@ test("each failure becomes an annotation, at most 9 per step, and one summary an
   assert.match(summaryMarkdown("Proof checks", { total: 50, failed }), /^### Proof checks: 12 failed of 50/);
 });
 
-test("ISO Workflows reads the failures only from check runs made by GitHub Actions", async () => {
+test("karant.ai reads the failures only from check runs made by GitHub Actions", async () => {
   const failed = [{ name: "a test", error: "boom" }];
   const annotations = [
     { annotation_level: "failure", title: "Proof checks: a test", message: "boom" },

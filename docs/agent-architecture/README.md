@@ -1,6 +1,6 @@
 # Agent architecture: the Intelligent Unit
 
-Every step of ISO Workflows is described, built, and evaluated as an Intelligent Unit: a unit of agent work with a simple interface and an explicit inside. This page is the template. Each step has its own page that fills it in (`srs.md` is the first).
+Every step of karant.ai is described, built, and evaluated as an Intelligent Unit: a unit of agent work with a simple interface and an explicit inside. This page is the template. Each step has its own page that fills it in (`srs.md` is the first).
 
 ## The six dimensions
 
@@ -31,12 +31,12 @@ These rules are code in `lib/intelligent-unit.mjs`, not prompt text.
 
 ## How a unit is built on Eve
 
-One Eve agent per unit. ISO Workflows starts that agent and reads its result; it does not know what is inside.
+One Eve agent per unit. karant.ai starts that agent and reads its result; it does not know what is inside.
 
 ```
 agents/<unit>/agent/
   unit.ts            the unit's definition: writer, verifier, task, rubric, threshold, round budget
-  agent.ts           the unit root: the interface to ISO Workflows (thread, gate card)
+  agent.ts           the unit root: the interface to karant.ai (thread, gate card)
   instructions.md
   tools/run_unit.ts  calls the shared loop with unit.ts
   subagents/

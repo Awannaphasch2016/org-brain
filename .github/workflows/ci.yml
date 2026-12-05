@@ -13,7 +13,7 @@ concurrency:
 permissions:
   contents: read
 
-# The ISO Workflows platform's own check. A pull request that changes only
+# The karant.ai platform's own check. A pull request that changes only
 # projects/** (a project's documents or code) skips the platform suite: each
 # project has its own check (.github/workflows/project-ci.yml).
 jobs:

@@ -78,7 +78,7 @@ test("a failed attempt is tried again at the next run, at most three times; one 
   const old = { ts: "6.0", bot_id: "B1", text: catchUpRecord("demo", failure).text };
   assert.equal(caughtUp(thread("testing", [old]), "demo"), false);
   assert.deepEqual(await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: thread("testing", [old]) }), { status: "database-catch-up" });
-  assert.match(posts[0].body.text, /was not set up: .*ISO Workflows tries again in a few minutes \(attempt 2 of 3\)\./);
+  assert.match(posts[0].body.text, /was not set up: .*karant.ai tries again in a few minutes \(attempt 2 of 3\)\./);
   assert.match(posts[0].body.text, /"status": "failed"/);
   const third = await catcher({ slack, channelId: "C1", threadTs: "1.0", messages: thread("testing", [old, { ts: "7.0", bot_id: "B1", text: posts[0].body.text }]) });
   assert.deepEqual(third, { status: "database-catch-up" });

@@ -83,7 +83,7 @@ function planFor(projects) {
   console.log(`postgres=${verified.some((id) => readCiConfig(join(root, "projects", id)).services.includes("postgres"))}`);
 }
 
-// Phase 6 system tests (tests/system/) are an ISO Workflows deliverable, so
+// Phase 6 system tests (tests/system/) are an karant.ai deliverable, so
 // the project's check runs them whatever the project's own test command
 // covers (F-016: a project's test loader skipped them).
 export function systemTestFiles(projectDir) {

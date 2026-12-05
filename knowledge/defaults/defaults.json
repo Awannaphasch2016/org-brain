@@ -40,7 +40,7 @@
       "key": "storage",
       "neededBy": "architecture",
       "summary": "Where the product stores its data in UAT and in production",
-      "proposed": "Neon Postgres in Singapore, created by ISO Workflows for this project: a production branch for production and a preview branch for UAT and the other previews",
+      "proposed": "Neon Postgres in Singapore, created by karant.ai for this project: a production branch for production and a preview branch for UAT and the other previews",
       "decision": "CD-033"
     },
     {

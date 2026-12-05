@@ -2,7 +2,7 @@
   "name": "@iso-workflows/agent-shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Context shared by every ISO Workflows phase agent: instructions and skills, written once and mounted by each agent (agent/extensions/shared.ts).",
+  "description": "Context shared by every karant.ai phase agent: instructions and skills, written once and mounted by each agent (agent/extensions/shared.ts).",
   "type": "module",
   "eve": {
     "extension": {

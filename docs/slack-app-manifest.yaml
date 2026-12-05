@@ -1,11 +1,14 @@
 display_information:
-  name: ISO Workflows
+  name: karant.ai
   description: Software Factory - turns a frozen TOR into an approved SRS
 features:
   bot_user:
-    display_name: ISO Workflows
+    display_name: karant.ai
     always_online: true
 oauth_config:
+  # CD-042: where Slack sends a browser back after a workspace adds the app.
+  redirect_urls:
+    - https://wewebplus-software-factory.vercel.app/eve/specification/v1/slack/oauth
   scopes:
     bot:
       - app_mentions:read
@@ -17,6 +20,8 @@ oauth_config:
       - files:read
       - files:write
       - users:read
+      - pins:write
+      - channels:manage
 settings:
   event_subscriptions:
     request_url: https://wewebplus-software-factory.vercel.app/eve/specification/v1/slack

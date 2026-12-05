@@ -1,5 +1,5 @@
 // Owner, 2026-12-04: every agent turn ends with the person's next step,
-// worked out by ISO Workflows. Live 2026-12-03 (Task Tracker Lite 1675): the
+// worked out by karant.ai. Live 2026-12-03 (Task Tracker Lite 1675): the
 // Tester's reply ended with two options and no way to pick either, and the
 // status line said "Ready for you below" though no card came.
 import assert from "node:assert/strict";
@@ -25,7 +25,7 @@ test("a reply with no card points to the card still waiting earlier in the threa
   // The 1675 case: a reply about OI-015 while the Testing card for #302 waited.
   const line = nextStepLine({ pending: { pr: 302, step: "Testing", url: "https://github.com/o/r/pull/302" } });
   assert.equal(line, "*Next step for you:* the Testing card for <https://github.com/o/r/pull/302|pull request #302>, earlier in this thread, is waiting for your decision: Approve, Reject, or Request revision. Nothing else is needed from you before that.");
-  assert.match(nextStepLine({}), /nothing is waiting for you\. ISO Workflows posts here when something needs you\. To give the agent an instruction, reply in this thread\.$/);
+  assert.match(nextStepLine({}), /nothing is waiting for you\. karant.ai posts here when something needs you\. To give the agent an instruction, reply in this thread\.$/);
 });
 
 test("the waiting card is found from the thread and its pull request", async () => {
@@ -82,7 +82,7 @@ test("every phase agent is told to say how each option is chosen, and to ask que
   // Kept once in the shared extension (tests/shared-agent-context.test.mjs
   // checks that every phase agent mounts it).
   const shared = await readFile(new URL("../packages/iso-agent-shared/extension/instructions.md", import.meta.url), "utf8");
-  assert.match(shared, /## When you offer the person a choice\n\nOwner, 2026-12-04: ISO Workflows ends every turn with the person's next step/);
+  assert.match(shared, /## When you offer the person a choice\n\nOwner, 2026-12-04: karant.ai ends every turn with the person's next step/);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.equal((slack.match(/\n\s+threadMessages,\n/g) ?? []).length >= 2, true);
 });

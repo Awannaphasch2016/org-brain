@@ -64,7 +64,7 @@ jobs:
 
       # Each test step also saves its output; the last step reports every failed
       # test as an annotation on this check (scripts/report-test-failures.mjs),
-      # which ISO Workflows reads for the card and the automatic send-back.
+      # which karant.ai reads for the card and the automatic send-back.
       - name: Unit tests
         run: set -o pipefail; node --test 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
 

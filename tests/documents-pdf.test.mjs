@@ -30,7 +30,7 @@ test("the PDF opens with document control: id, status, approver, and the source'
   assert.match(cover, /Document control/);
   assert.match(cover, /TASK-TRACKER-LITE-7655-SRS-PR163/);
   assert.match(cover, /Software Requirements Specification/);
-  assert.match(cover, /Anak \(U0CFRUV378D\) on 2026-11-30, recorded at the ISO Workflows gate/);
+  assert.match(cover, /Anak \(U0CFRUV378D\) on 2026-11-30, recorded at the karant.ai gate/);
   assert.ok(cover.includes(sha256(SRS)), "the full SHA-256 of the Markdown is on the cover");
   assert.equal(definition.watermark, undefined, "an approved document has no draft watermark");
   assert.match(definition.footer(3, 24).columns[1].text, /^Page 3 of 24$/);
@@ -159,7 +159,7 @@ test("an approved document names the individual with position and organisation, 
   assert.equal(approverLine({ approver: { ...approver, title: null } }), "Anak Wannaphaschaiyong, Example Org");
   const definition = documentDefinition("# SRS\n\nText.", { projectId: "demo", stage: "srs", status: "approved", pr: 163, commit: "928fb43ae5d8dff4d36be806eadd35d67a1e4242", approver, approvedAt: "2026-11-30T14:12:39.415Z", generatedAt: "2026-11-30T15:00:00.000Z" });
   const cover = texts(definition.content).join("\n");
-  assert.match(cover, /Anak Wannaphaschaiyong, Project Manager, Example Org on 2026-11-30, recorded at the ISO Workflows gate/);
+  assert.match(cover, /Anak Wannaphaschaiyong, Project Manager, Example Org on 2026-11-30, recorded at the karant.ai gate/);
   assert.match(cover, /Approval\nName\nAnak Wannaphaschaiyong\nPosition\nProject Manager\nOrganisation\nExample Org\nDate\n2026-11-30/);
   assert.match(cover, /Pull request #163, merge commit 928fb43ae5d8, Slack user U0CFRUV378D/);
   const draft = texts(documentDefinition("# SRS", { projectId: "demo", stage: "srs", status: "draft", pr: 163, commit: "abc" }).content).join("\n");

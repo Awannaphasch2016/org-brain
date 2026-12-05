@@ -1,4 +1,4 @@
-// CD-029: ISO Workflows owns one pull request per step run. A revision adds
+// CD-029: karant.ai owns one pull request per step run. A revision adds
 // commits to the step's open pull request; the agent never chooses, opens,
 // supersedes, or closes one.
 import assert from "node:assert/strict";

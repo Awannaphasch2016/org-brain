@@ -1,4 +1,4 @@
-// CD-036: a project's own repository runs no workflow. ISO Workflows asks the
+// CD-036: a project's own repository runs no workflow. karant.ai asks the
 // platform's workflow to check each commit on a pull request there, and the
 // workflow reports the results onto that commit.
 import assert from "node:assert/strict";
@@ -113,7 +113,7 @@ test("failed tests reach the gate card through the reported check run", async ()
   assert.equal(body.head_sha, SHA);
   assert.equal(body.conclusion, "failure");
   assert.equal(body.details_url, "https://github.com/o/r/actions/runs/9");
-  // What ISO Workflows reads back from those annotations.
+  // What karant.ai reads back from those annotations.
   assert.deepEqual(failuresFromAnnotations(body.output.annotations), { total: 12, failed: [{ name: "adds a task", error: "expected 1, got 0" }, { name: "lists tasks", error: "" }], truncated: false });
   assert.equal(checkRunBody({ name: "verify", sha: SHA, result: "success", projectId: "demo" }).conclusion, "success");
   assert.equal(checkRunBody({ name: "verify", sha: SHA, result: "skipped", projectId: "demo" }).conclusion, "cancelled", "a job that did not run is never a pass");

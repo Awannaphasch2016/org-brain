@@ -272,3 +272,10 @@ test("a test report whose verification found failures is not sent back: its card
   assert.equal(approveButton(calls[0].body.blocks).action_id, "gate:approve");
   assert.equal(github.comments.length, 0);
 });
+
+test("in a project's own repository the card names the check for what it is there", () => {
+  const runs = [{ id: 1, name: "check", status: "completed", conclusion: "success", startedAt: "2026-12-05T00:00:00Z" }];
+  const label = (input) => readiness({ stage: "tor", projectId: "demo", checkRuns: runs, ...input }).items.find((item) => item.name === "check").label;
+  assert.equal(label({}), "Platform checks");
+  assert.equal(label({ ownRepository: true }), "Repository layout");
+});

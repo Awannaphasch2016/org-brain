@@ -292,7 +292,7 @@ export function buildIndex(entries) {
 }
 
 // What a phase agent's sandbox gets: approved delivery entries only. A
-// platform entry (how ISO Workflows itself is built) never reaches a project
+// platform entry (how karant.ai itself is built) never reaches a project
 // agent, and a proposed or superseded entry is not company knowledge yet or
 // any more.
 export function packagedIndex(entries, phase = null) {

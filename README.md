@@ -1,6 +1,6 @@
 # org-brain
 
-Ten Eve agents, one per ISO Workflows step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
+Ten Eve agents, one per karant.ai step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
 
 | Phase | Agent | Role | In the Slack router |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ The workspace layout is one Eve agent per stage under `agents/`. `agents/factory
 
 ## Slack
 
-The Slack app is ISO Workflows. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS goes to the Architecture Agent, an approved architecture to the Planning Agent (Phase 4), an approved feature-issue plan to the Implementation Agent (Phase 5), an approved build to the Tester (Phase 6), an approved test baseline to the Acceptance Evaluator (Phase 7), an approved UAT baseline to the Release Agent (Phase 8), and an approved delivery to the Closure Agent (Phase 9). The phase order is `lib/phases.mjs`. A new project starts from a top-level message that mentions ISO Workflows and names no project, with the TOR pasted as text: the message goes to the TOR agent, which opens the setup pull request, and the setup gate card is posted in that thread. A gate card that a phase tool returns in a handed-over session is posted in the thread. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is ISO Workflows.
+The Slack app is karant.ai. Humans use one thread. `lib/orchestrator.mjs` is the Phase 1–3 router: setup and an open TOR go to the TOR agent, an approved TOR goes to the Project Planner, and an approved project plan or an SRS in `needs-review` goes to the Specification Agent. An approved SRS goes to the Architecture Agent, an approved architecture to the Planning Agent (Phase 4), an approved feature-issue plan to the Implementation Agent (Phase 5), an approved build to the Tester (Phase 6), an approved test baseline to the Acceptance Evaluator (Phase 7), an approved UAT baseline to the Release Agent (Phase 8), and an approved delivery to the Closure Agent (Phase 9). The phase order is `lib/phases.mjs`. A new project starts from a top-level message that mentions karant.ai and names no project, with the TOR pasted as text: the message goes to the TOR agent, which opens the setup pull request, and the setup gate card is posted in that thread. A gate card that a phase tool returns in a handed-over session is posted in the thread. A Slack message does not advance the phase. The next agent starts from the gate transition, and the bot identity is karant.ai.
 
 - Events and interactivity: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/slack`
 - Health: `https://wewebplus-software-factory.vercel.app/eve/specification/v1/health`
@@ -36,10 +36,10 @@ Gate buttons are Approve, Reject, and Request revision. Plain code renders only 
 
 | Check | Workflow | Runs when | Checks |
 | --- | --- | --- | --- |
-| `check` | `.github/workflows/ci.yml` | a pull request changes anything outside `projects/` (otherwise it passes at once) | the ISO Workflows platform: knowledge, unit tests, types, and the Eve build |
+| `check` | `.github/workflows/ci.yml` | a pull request changes anything outside `projects/` (otherwise it passes at once) | the karant.ai platform: knowledge, unit tests, types, and the Eve build |
 | `project` | `.github/workflows/project-ci.yml` | a pull request changes `projects/**` | each changed project with its own `projects/<id>/ci.json` (runtime, version, install and test commands), run from a copy of the project folder outside this repository |
 
-A project's documents (`project.yaml`, `intake/`, `docs/`) are ISO Workflows output; its `src/`, `tests/`, `ci.json`, and `package.json` belong to the project. The gate waits for `check`, and for `project` as well on a build or test pull request. The platform's Vercel preview is not built for a change to `projects/` only, and it never decides a project's gate.
+A project's documents (`project.yaml`, `intake/`, `docs/`) are karant.ai output; its `src/`, `tests/`, `ci.json`, and `package.json` belong to the project. The gate waits for `check`, and for `project` as well on a build or test pull request. The platform's Vercel preview is not built for a change to `projects/` only, and it never decides a project's gate.
 
 ## Organizational brain
 
@@ -47,7 +47,7 @@ A project's documents (`project.yaml`, `intake/`, `docs/`) are ISO Workflows out
 
 ## Workflow findings
 
-Each project keeps what its run taught about ISO Workflows itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned and proposes lessons for `knowledge/lessons/`, and the next iteration of the workflow is built from it.
+Each project keeps what its run taught about karant.ai itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned and proposes lessons for `knowledge/lessons/`, and the next iteration of the workflow is built from it.
 
 ## Environment
 
@@ -68,7 +68,7 @@ Secrets stay in the host environment. None are required to install, typecheck, v
 | `DATABASE_URL` | The platform's Postgres database (CD-038): organisations, members, roles, projects, connections. The schema and starting data (`platform/seed.json`) are created on first use. Until the entry points use it, nothing reads this. |
 | `GITHUB_REPOSITORY` | Required `owner/repo`. The tools refuse to guess. This repository is `Awannaphasch2016/org-brain`. |
 | `SPECIFICATION_AGENT_MODEL` | Model override for the Specification Agent. Default `anthropic/claude-opus-5.5`. Architecture, planning, implementation, change control, and release fall back to this value unless `ARCHITECTURE_AGENT_MODEL`, `PLANNING_AGENT_MODEL`, `IMPLEMENTATION_AGENT_MODEL`, `CHANGE_CONTROL_AGENT_MODEL`, or `RELEASE_AGENT_MODEL` is set. |
-| `FACTORY_VERCEL_TOKEN` | Optional. A Vercel token for the projects ISO Workflows creates (PR-8). Without it, no Vercel project is created and cards show no preview. Scope it to one team. |
+| `FACTORY_VERCEL_TOKEN` | Optional. A Vercel token for the projects karant.ai creates (PR-8). Without it, no Vercel project is created and cards show no preview. Scope it to one team. |
 | `FACTORY_VERCEL_TEAM_ID` | Optional. The Vercel team the projects are created in. |
 | `FACTORY_NEON_API_KEY`, `FACTORY_NEON_ORG_ID` | Optional, together. A Neon organisation API key and that organisation's id. With them, each project whose architecture stores data in Postgres gets its own Neon project (branches `production` and `preview`), and its Vercel project gets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and for previews. The code creates and reads; it never deletes. |
 | `FACTORY_NEON_REGION` | Optional. The Neon region for new projects. Default `aws-ap-southeast-1` (Singapore). |

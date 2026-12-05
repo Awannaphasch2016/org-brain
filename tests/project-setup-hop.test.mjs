@@ -90,7 +90,7 @@ test("startProjectSetup hands the message to the TOR agent and binds the thread 
   const card = setupCard("task-tracker-lite");
   const actor = { userId: "U0CFRUV378D", teamId: "T1", channelId: "C0CG6SG8PNW", threadTs: "9.9" };
   const setup = await startProjectSetup({
-    text: "@ISO Workflows New project: Task Tracker Lite. TOR body",
+    text: "@karant.ai New project: Task Tracker Lite. TOR body",
     actor,
     channelId: "C0CG6SG8PNW",
     messageTs: "9.9",
@@ -115,7 +115,7 @@ test("startProjectSetup hands the message to the TOR agent and binds the thread 
 
 test("startProjectSetup binds the setup session even before the TOR agent opened a setup pull request", async () => {
   const setup = await startProjectSetup({
-    text: "@ISO Workflows hello",
+    text: "@karant.ai hello",
     startAgent: async () => ({ agent: "tor", sessionId: "sess-ask", tool: "load_tor_workspace" }),
     readReply: async () => ({ reply: null, question: { interactionId: "ask-1", prompt: "Paste the TOR.", options: [] }, cards: [] }),
   });

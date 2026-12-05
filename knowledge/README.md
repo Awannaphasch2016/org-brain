@@ -22,7 +22,7 @@ A project's own knowledge (its TOR, plan, decisions, documents, register, and ra
 ## Audiences
 
 - **delivery**: the phase agents that run a project. Approved delivery entries are packaged into their sandboxes.
-- **platform**: coding agents that build ISO Workflows itself (`engineering/`, and platform lessons). Never packaged into a phase agent.
+- **platform**: coding agents that build karant.ai itself (`engineering/`, and platform lessons). Never packaged into a phase agent.
 
 ## Precedence
 

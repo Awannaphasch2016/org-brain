@@ -53,7 +53,7 @@ test("routeFor covers every Phase 1-3 state", () => {
   }
 });
 
-test("one ISO Workflows thread walks setup, TOR, the plan, and the SRS", () => {
+test("one karant.ai thread walks setup, TOR, the plan, and the SRS", () => {
   const thread = createWorkflowThread(state());
   const hello = postSlackMessage(thread, "Here is the idea for the project.");
   assert.equal(hello.agent, "tor");
@@ -125,10 +125,10 @@ test("a Slack message cannot advance the phase and a gate transition can", () =>
   assert.equal(thread.messages.at(-1).source, "gate-event");
 });
 
-test("the ISO Workflows manifest has no canvas scope", async () => {
+test("the karant.ai manifest has no canvas scope", async () => {
   const manifest = await readFile(new URL("../docs/slack-app-manifest.yaml", import.meta.url), "utf8");
-  assert.match(manifest, /name: ISO Workflows/);
-  assert.match(manifest, /display_name: ISO Workflows/);
+  assert.match(manifest, /name: karant.ai/);
+  assert.match(manifest, /display_name: karant.ai/);
   assert.equal(manifest.includes("canvases"), false);
   const needle = ["canvases", "write"].join(":");
   const files = await sourceFiles(root);

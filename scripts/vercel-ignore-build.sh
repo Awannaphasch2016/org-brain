@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Vercel "Ignored Build Step": exit 0 skips this build, any other exit builds.
 #
-# projects/** holds the projects ISO Workflows manages: their documents and
-# code. The ISO Workflows app reads them from GitHub, not from its bundle, so
+# projects/** holds the projects karant.ai manages: their documents and
+# code. The karant.ai app reads them from GitHub, not from its bundle, so
 # a commit that changed nothing outside projects/ needs no new build of the
 # app, in production or as a preview. The gate does not wait for the app's
 # preview on a project pull request; each project has its own check
@@ -16,7 +16,7 @@ fi
 # A merge that changes only these does not redeploy production, so it cannot
 # strand a running phase (L-101).
 if git diff --quiet HEAD^ HEAD -- . ':(exclude)projects/' ':(exclude).claude/' ':(exclude)docs/' ':(exclude)CLAUDE.md' ':(exclude)AGENTS.md'; then
-  echo "Only projects/, docs/, or Claude Code instructions changed; skipping the ISO Workflows build."
+  echo "Only projects/, docs/, or Claude Code instructions changed; skipping the karant.ai build."
   exit 0
 fi
 exit 1

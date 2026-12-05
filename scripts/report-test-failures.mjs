@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The last step of a test job (owner, 2026-12-04, option C): reads the test
 // output that the job's earlier steps saved, and reports each failed test as
-// an annotation on the job's own check run. ISO Workflows reads the
+// an annotation on the job's own check run. karant.ai reads the
 // annotations through the Checks API and names the failed tests on the gate
 // card and in the automatic send-back reason; the agents cannot read the
 // Actions log themselves.

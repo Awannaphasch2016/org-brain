@@ -1,4 +1,4 @@
-// Owner, 2026-12-02: each project ISO Workflows builds decides where it is
+// Owner, 2026-12-02: each project karant.ai builds decides where it is
 // hosted. Vercel is the company default (CD-004), not a constraint, and the
 // thread says where every project runs, whatever its host.
 import assert from "node:assert/strict";
@@ -44,14 +44,14 @@ test("the deployment plan comes from the architecture's own rows, whatever the h
 test("the hosting line says where UAT and the release run, and who deploys them", () => {
   assert.equal(
     hostingLine("demo", deploymentPlan(architecture({}))),
-    "Hosting for `demo`: UAT: Vercel preview deployment, deployed by ISO Workflows; release: Vercel production deployment, deployed by ISO Workflows.",
+    "Hosting for `demo`: UAT: Vercel preview deployment, deployed by karant.ai; release: Vercel production deployment, deployed by karant.ai.",
   );
   assert.equal(
     hostingLine("demo", deploymentPlan(architecture({ "Release hosting": "The customer's own servers" }))),
-    "Hosting for `demo`: UAT: Vercel preview deployment, deployed by ISO Workflows; release: The customer's own servers, not deployed by ISO Workflows: the team deploys it and records the production link in the open-items register.",
+    "Hosting for `demo`: UAT: Vercel preview deployment, deployed by karant.ai; release: The customer's own servers, not deployed by karant.ai: the team deploys it and records the production link in the open-items register.",
   );
   assert.match(hostingLine("demo", deploymentPlan(architecture({ "UAT hosting": "none" }))), /UAT: none recorded, so nothing is deployed/);
-  assert.match(hostingLine("demo", null), /no Technology decisions table, so ISO Workflows deploys nothing/);
+  assert.match(hostingLine("demo", null), /no Technology decisions table, so karant.ai deploys nothing/);
 });
 
 test("after the plan and the release are approved, every project's thread says where it runs, and only a platform host is acted on", async () => {
@@ -72,7 +72,7 @@ test("after the plan and the release are approved, every project's thread says w
   calls.length = 0;
   const elsewhere = onApproved(architecture({ "UAT hosting": "Render web service", "Release hosting": "Render web service" }), { vercel });
   const line = await elsewhere({ decision: { stage: "release", projectId: "demo" }, mergeCommit: MERGE });
-  assert.match(line, /^Hosting for `demo`: UAT: Render web service, not deployed by ISO Workflows/);
+  assert.match(line, /^Hosting for `demo`: UAT: Render web service, not deployed by karant.ai/);
   assert.equal(line.split("\n").length, 2, "the hosting line and the storage line, nothing from a host adapter");
   assert.equal(calls.length, 0);
 
@@ -83,19 +83,19 @@ test("after the plan and the release are approved, every project's thread says w
 
   // On Vercel, but the platform has no Vercel token: say so instead of staying silent.
   const unconnected = onApproved(architecture({}), {});
-  assert.match(await unconnected({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: MERGE }), /\nVercel is not connected to ISO Workflows \(no token\), so nothing was set up or deployed there\./);
+  assert.match(await unconnected({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: MERGE }), /\nVercel is not connected to karant.ai \(no token\), so nothing was set up or deployed there\./);
 });
 
-test("CD-033: storage is the project's choice; ISO Workflows creates only Neon, and says who creates what", async () => {
+test("CD-033: storage is the project's choice; karant.ai creates only Neon, and says who creates what", async () => {
   const { storageLine, storageProviderOf } = await import("../lib/deployment.mjs");
   assert.equal(storageProviderOf("Neon Postgres in Singapore"), "neon");
   assert.equal(storageProviderOf("Supabase Postgres"), "postgres");
   assert.equal(storageProviderOf("MongoDB Atlas"), "other");
   assert.equal(storageProviderOf("none"), "none");
   const plan = (storage) => deploymentPlan(architecture({ Storage: storage }));
-  assert.match(storageLine("demo", plan("Neon Postgres in Singapore"), { neonConnected: true }), /Neon Postgres in Singapore, created by ISO Workflows.*temporary Postgres/);
-  assert.match(storageLine("demo", plan("Neon Postgres in Singapore")), /but Neon is not connected to ISO Workflows \(no key\), so no database was created/);
-  assert.match(storageLine("demo", plan("Supabase Postgres"), { neonConnected: true }), /Supabase Postgres, not created by ISO Workflows: the team creates it and sets DATABASE_URL and DATABASE_URL_UNPOOLED/);
+  assert.match(storageLine("demo", plan("Neon Postgres in Singapore"), { neonConnected: true }), /Neon Postgres in Singapore, created by karant.ai.*temporary Postgres/);
+  assert.match(storageLine("demo", plan("Neon Postgres in Singapore")), /but Neon is not connected to karant.ai \(no key\), so no database was created/);
+  assert.match(storageLine("demo", plan("Supabase Postgres"), { neonConnected: true }), /Supabase Postgres, not created by karant.ai: the team creates it and sets DATABASE_URL and DATABASE_URL_UNPOOLED/);
   assert.match(storageLine("demo", plan("MongoDB Atlas")), /has no test database for this storage/);
   assert.match(storageLine("demo", plan("none")), /none recorded, so no database is created/);
 
@@ -106,7 +106,7 @@ test("CD-033: storage is the project's choice; ISO Workflows creates only Neon, 
   assert.equal(await onApproved("Neon Postgres", true)({ decision: { stage: "testing", projectId: "demo" }, mergeCommit: MERGE }), "A Neon database was created in aws-ap-southeast-1.");
   assert.equal(calls.at(-1).catchUp, true);
   calls.length = 0;
-  assert.equal(await onApproved("Supabase Postgres", true)({ decision: { stage: "testing", projectId: "demo" }, mergeCommit: MERGE }), null, "another provider is never created by ISO Workflows");
+  assert.equal(await onApproved("Supabase Postgres", true)({ decision: { stage: "testing", projectId: "demo" }, mergeCommit: MERGE }), null, "another provider is never created by karant.ai");
   assert.equal(await onApproved("Neon Postgres", false)({ decision: { stage: "testing", projectId: "demo" }, mergeCommit: MERGE }), null, "nothing to do until Neon is connected");
   assert.equal(calls.length, 0);
   const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");

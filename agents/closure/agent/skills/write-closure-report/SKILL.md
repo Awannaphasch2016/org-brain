@@ -20,7 +20,7 @@ What was delivered (source and docs, not deployed), and the UAT result: how many
 
 ## Lessons learned
 
-Group the findings by where they should have been caught (TOR, plan, SRS, architecture, build, testing, UAT, delivery, platform). Cite each by id (F-001 ...). Name the open ones as inputs to the next improvement of ISO Workflows.
+Group the findings by where they should have been caught (TOR, plan, SRS, architecture, build, testing, UAT, delivery, platform). Cite each by id (F-001 ...). Name the open ones as inputs to the next improvement of karant.ai.
 
 ## Proposed lessons
 
