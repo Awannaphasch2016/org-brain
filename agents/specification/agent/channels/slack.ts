@@ -17,10 +17,9 @@ import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProj
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
-import { createGateGithubClient } from "../../../../lib/github-token.js";
+import { createGateGithubClient, projectHomeFor, projectLocation } from "../../../../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { threadTarget } from "../../../../lib/thread-target.mjs";
-import { projectLocationFor } from "../../../../lib/project-home.mjs";
 import { trace } from "../../../../lib/trace.mjs";
 import { gateLockNotice, pendingGate } from "../../../../lib/gate-lock.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
@@ -90,7 +89,7 @@ const vercelHost = vercel
       createClient: createGateGithubClient,
       readText: readRepoTextFile,
       // CD-036: the Vercel project follows the project to its own repository.
-      locate: async (projectId: string) => projectLocationFor(await createGateGithubClient(), projectId),
+      locate: projectLocation,
       // A Neon project per ISO Workflows project, when the platform has a Neon
       // organisation key (FACTORY_NEON_API_KEY, FACTORY_NEON_ORG_ID).
       database: neonSettings
@@ -339,8 +338,11 @@ export default slackChannel({
         work: async (status) => {
           let started;
           try {
+            const origin = await createGateGithubClient(null);
             started = await startDebugRun({
-              origin: await createGateGithubClient(null),
+              origin,
+              // CD-041: the debug project belongs to this place's organisation.
+              home: await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: message.channelId, definition: "debug" }),
               source: debugCommand.source,
               phases: debugCommand.phases,
               actor,

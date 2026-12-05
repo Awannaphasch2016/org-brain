@@ -3,7 +3,13 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { createProjectSetup, loadSlackUpload } from "../../../../lib/project-setup.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { githubClientFromContext, projectHomeFor } from "../../../../lib/github-token.js";
+
+// The Slack workspace of the signed-in user ("slack:<workspace>:<user>").
+function workspaceFromAuth(auth: { principalId?: string } | null | undefined) {
+  const match = typeof auth?.principalId === "string" ? auth.principalId.match(/^slack:(T[A-Z0-9]+):[UW][A-Z0-9]+$/) : null;
+  return match ? match[1] : null;
+}
 
 function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, userId: string | null) {
   const principal = auth?.principalId;
@@ -14,7 +20,7 @@ function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, u
 
 export default defineTool({
   description:
-    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. A TOR file handed over by the Slack channel is passed as text with slackFileId, filename, and fileSha256, and is refused if the text was changed. If the project id is taken, a random numeric suffix is added and the result's `projectId` and `renamed` say so: use that id from then on and tell the user. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. Never merges.",
+    "Open a setup pull request from a Slack upload or from pasted message text. A file is read from /workspace/.eve/attachments. Pasted text is saved unchanged. A TOR file handed over by the Slack channel is passed as text with slackFileId, filename, and fileSha256, and is refused if the text was changed. If the project id is taken, a random numeric suffix is added and the result's `projectId` and `renamed` say so: use that id from then on and tell the user. Refuses a TOR that is already a project unless allowDuplicate is true, which only the user's choice allows. When the result has `repository`, the project has its own GitHub repository: give the user its `url`. Pass slackChannelId when you know the Slack channel, so the project is made for that channel's organisation. Never merges.",
   inputSchema: z.object({
     projectId: z.string(),
     title: z.string().min(1),
@@ -36,6 +42,10 @@ export default defineTool({
     const uploadedBy = uploadedByFromAuth(ctx.session.auth.current, userId);
     if (!uploadedBy) throw new Error("uploader is not the signed-in Slack user");
     const client = await githubClientFromContext(ctx, null);
+    // CD-041: with the platform's database, the project gets its own
+    // repository now, in the GitHub organisation of the organisation this
+    // Slack place belongs to. The place decides, never the person.
+    const home = await projectHomeFor(client, { teamId: workspaceFromAuth(ctx.session.auth.current), channelId: input.slackChannelId ?? null, definition: "iso" });
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     if (pasted && input.slackFileId) {
       return createProjectSetup(client, {
@@ -51,6 +61,7 @@ export default defineTool({
         userId,
         allowedUserIds: factoryConfig.allowedUserIds,
         allowDuplicate: input.allowDuplicate,
+        home,
         stamp,
       });
     }
@@ -67,6 +78,7 @@ export default defineTool({
         userId,
         allowedUserIds: factoryConfig.allowedUserIds,
         allowDuplicate: input.allowDuplicate,
+        home,
         stamp,
       });
     }
@@ -89,6 +101,7 @@ export default defineTool({
       userId,
       allowedUserIds: factoryConfig.allowedUserIds,
       allowDuplicate: input.allowDuplicate,
+      home,
       stamp,
     });
   },

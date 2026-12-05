@@ -30,11 +30,12 @@ export function readTarget(env = process.env) {
   return target;
 }
 
-// What the repository holds besides the project's folder.
+// What the repository holds besides the project's folder. README.md is
+// GitHub's first commit in a repository made when its project was (CD-041).
 export function layoutProblems(dir, projectId) {
   const problems = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === ".git") continue;
+    if (entry.name === ".git" || (entry.name === "README.md" && entry.isFile())) continue;
     if (entry.name !== "projects") problems.push(entry.name);
   }
   const projects = join(dir, "projects");

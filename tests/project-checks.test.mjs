@@ -99,6 +99,9 @@ test("the workflow's request is checked, and the repository may hold only the pr
   await mkdir(join(dir, "projects", "demo"), { recursive: true });
   await writeFile(join(dir, "projects", "demo", "project.yaml"), "id: demo\n");
   assert.deepEqual(layoutProblems(dir, "demo"), []);
+  // CD-041: GitHub's first commit in a repository made with its project.
+  await writeFile(join(dir, "README.md"), "# demo\n");
+  assert.deepEqual(layoutProblems(dir, "demo"), []);
   await mkdir(join(dir, ".github", "workflows"), { recursive: true });
   await mkdir(join(dir, "projects", "other"));
   assert.deepEqual(layoutProblems(dir, "demo").sort(), [".github", "projects/other"]);
