@@ -190,12 +190,13 @@ test("the card links the draft PDF, posted just before it; a failed PDF never st
   const posts = [];
   await deliverPhaseOutput({ cards: [card], post: async (payload) => posts.push(payload), review: null, attachDocument: async ({ target }) => ({ permalink: `https://slack/files/${target.pr}.pdf`, documentId: "D" }) });
   const links = posts[0].blocks.find((block) => block.block_id === "gate:links").text.text;
-  assert.match(links, /^<https:\/\/slack\/files\/191\.pdf\|Open the PDF>  ·  <https:\/\/github\.com\/o\/r\/blob\//);
+  // L-112: the links follow the order of a review; the file to keep is last.
+  assert.match(links, /^<https:\/\/github\.com\/o\/r\/blob\/[^|]+\|View results>  ·  .*  ·  <https:\/\/slack\/files\/191\.pdf\|Open PDF>$/);
 
   const failing = [];
   await deliverPhaseOutput({ cards: [card], post: async (payload) => failing.push(payload), review: null, attachDocument: async () => { throw new Error("upload failed"); } });
   assert.equal(failing.length, 2, "the card, then the next step");
-  assert.doesNotMatch(failing[0].blocks.find((block) => block.block_id === "gate:links").text.text, /Open the PDF/);
+  assert.doesNotMatch(failing[0].blocks.find((block) => block.block_id === "gate:links").text.text, /Open PDF/);
 });
 
 test("the renderer reads no files at run time, so it works inside a bundled function", () => {

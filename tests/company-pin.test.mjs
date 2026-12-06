@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { openItemsSection, parseOpenItems, resolveOpenItem, seedOpenItems } from "../lib/open-items.mjs";
+import { decisionCounts, decisionsSection, openItemsSection, parseOpenItems, resolveOpenItem, seedOpenItems } from "../lib/open-items.mjs";
 import { renderStarterProjectYaml } from "../lib/project-setup.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
 
@@ -34,9 +34,20 @@ test("a resolved default says whether the person confirmed or changed it, and ev
   assert.equal(after.get(signIn.id).default, null, "no company default, so neither");
   assert.match(text, new RegExp(`- ${storage.id} \\| needed-by: architecture \\| resolved \\| .* \\| default: changed$`, "m"));
   const card = openItemsSection(text, "architecture");
-  assert.match(card, new RegExp(`• ${runtime.id} .*: Node 24 \\(company default confirmed\\)`));
-  assert.match(card, new RegExp(`• ${storage.id} .*: SQLite on a mounted volume \\(changed from the company default\\)`));
-  assert.match(card, /\*Company defaults changed for this project: 1\.\*/);
-  // A later gate's card still shows the change.
-  assert.match(openItemsSection(text, "uat"), new RegExp(`• ${storage.id}: SQLite on a mounted volume \\(default was: Neon`));
+  // L-112: the card carries counts; the list is one click away.
+  const decided = decisionCounts(text, "architecture");
+  assert.equal(decided.changed, 1);
+  assert.ok(decided.confirmed >= 1);
+  assert.ok(decided.none >= 1);
+  assert.match(card, new RegExp(`\\*Decisions for this gate: ${decided.total}\\*  ·  1 recorded as changed from the company default  ·  ${decided.confirmed} confirmed the company default  ·  ${decided.none} had no default`));
+  assert.doesNotMatch(card, /SQLite on a mounted volume/);
+  assert.match(card, new RegExp(`Company defaults changed in this project so far: 1 \\(${storage.id}\\)\\.`));
+  // The full list, for the phase document, says each outcome in words.
+  const list = decisionsSection(text, "architecture");
+  assert.match(list, /^## Decisions for this gate\n/);
+  assert.match(list, new RegExp(`- \\*\\*${runtime.id}\\*\\* \\(company default confirmed\\): .*\\*\\*Decision:\\*\\* Node 24`));
+  assert.match(list, new RegExp(`- \\*\\*${storage.id}\\*\\* \\(recorded as changed from the company default\\): .*SQLite on a mounted volume\\. The default was: Neon`));
+  assert.match(list, new RegExp(`- \\*\\*${signIn.id}\\*\\* \\(no company default\\)`));
+  // A later gate's card still counts the change.
+  assert.match(openItemsSection(text, "uat"), new RegExp(`Company defaults changed in this project so far: 1 \\(${storage.id}\\)`));
 });

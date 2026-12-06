@@ -2,19 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { keptOpenItemsFile, openItemsFile } from "../lib/github.mjs";
-import {
-  addOpenItem,
-  annotateGateCards,
-  assertOpenItemsResolved,
-  DEFAULTS_CATALOGUE,
-  itemsDueAt,
-  openItemsSection,
-  parseOpenItems,
-  registerLosses,
-  resolveOpenItem,
-  seedOpenItems,
-  validateOpenItems,
-} from "../lib/open-items.mjs";
+import { addOpenItem, annotateGateCards, assertOpenItemsResolved, decisionCounts, decisionsSection, DEFAULTS_CATALOGUE, itemsDueAt, openItemsSection, parseOpenItems, registerLosses, resolveOpenItem, seedOpenItems, validateOpenItems } from "../lib/open-items.mjs";
 import { gateFailureText, handleGateClick, renderGateCard } from "../lib/slack-gate.mjs";
 import { signSlackRequest } from "../lib/slack-signature.mjs";
 import { gateGithub, pullFixture } from "./gate-harness.mjs";
@@ -78,7 +66,7 @@ test("the gate card shows the items due by its gate", async () => {
     return seeded;
   });
   assert.deepEqual(reads, [{ stage: "architecture", pr: 12, headSha: HEAD, projectId: "demo", repo: "o/r" }]);
-  const at = annotated.blocks.findIndex((block) => block.type === "actions");
+  const at = annotated.blocks.findIndex((block) => block.block_id === "gate:links");
   assert.match(annotated.blocks[at - 1].text.text, /OI-008 Where the UAT environment is hosted \(proposed: Vercel preview deployment \(D-1\)\)/);
   const [untouched] = await annotateGateCards([card], async () => null);
   assert.deepEqual(untouched, card);
@@ -216,9 +204,12 @@ test("a project needs a walkthrough link at UAT and a production link at closure
   assert.ok(!itemsDueAt(items, "testing").some((item) => item.id === uat.id));
   // Resolved: the card shows the link, or the reason there is none.
   const answered = resolveOpenItem(seeded, "demo", { id: uat.id, decision: "https://demo-uat.example.app, sign in as demo@example.com", decidedBy: ANAK, on: "2026-12-01" }).text;
-  assert.match(openItemsSection(answered, "uat"), new RegExp(`\\*Decided for this gate:\\*\\n• ${uat.id} The link where the UAT build can be walked through.*: https://demo-uat\\.example\\.app, sign in as demo@example\\.com`));
-  // A decision for another gate is not repeated on this one.
-  assert.doesNotMatch(openItemsSection(answered, "testing"), /Decided for this gate/);
+  // L-112: the card counts the decision; the list for the phase document holds it in full.
+  assert.match(openItemsSection(answered, "uat"), /\*Decisions for this gate: 1\*  ·  1 had no default/);
+  assert.match(decisionsSection(answered, "uat"), new RegExp(`- \\*\\*${uat.id}\\*\\* \\(no company default\\): The link where the UAT build can be walked through.*\\*\\*Decision:\\*\\* https://demo-uat\\.example\\.app, sign in as demo@example\\.com\\. Decided by`));
+  // A decision for another gate is not counted on this one.
+  assert.doesNotMatch(openItemsSection(answered, "testing"), /Decisions for this gate/);
+  assert.equal(decisionsSection(answered, "testing"), null);
 });
 
 test("Neon is the proposed default for storage, still a proposal for the person to confirm", () => {

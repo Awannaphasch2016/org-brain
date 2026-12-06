@@ -1,0 +1,34 @@
+import type { CardRetry } from "./phase-watch.mjs";
+
+type Card = { text?: string; blocks?: readonly Record<string, any>[] };
+type Target = { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null };
+type Outcome = { kind: "delivered" | "temporary" | "format" | "access" | "unknown" | string; code: string | null; detail?: string | null; retryAfter?: number | null; ts?: string | null };
+type Place = { channel: string; threadTs: string | null; messageTs?: string | null };
+type Problem = { block: number; type: string; part: string; size: number; limit: number; fixable: boolean };
+type SlackApi = (method: string, body: Record<string, unknown>) => Promise<any>;
+type CreateClient = (target?: any) => Promise<any> | any;
+
+export const CARD_ATTEMPTS: number;
+export const SLACK_LIMITS: Readonly<Record<string, number>>;
+export const NOTIFY_ACTION: string;
+export const DELIVERY_BLOCK: string;
+export const DELIVERY_KIND: string;
+export type DeliveryLog = { record: (target: Target, body: string) => Promise<unknown>; latest: (target: { projectId: string; pr: number; headSha: string }) => Promise<Record<string, any> | null> };
+export type FailureReporter = (input: { target: Target; outcome?: Outcome | null; attempts?: number | null; slack?: Place | null; auto?: boolean }) => Promise<unknown>;
+export function cardProblems(card: Card): Problem[];
+export function fitCard(card: Card): { ok: boolean; card: Card; problems: Problem[]; shortened: Problem[] };
+export function sendOutcome(input?: { result?: any; error?: unknown }): Outcome;
+export function reasonWords(outcome: Outcome | null | undefined): string;
+export function owedNotice(target: Target, outcome: Outcome): { text: string; blocks: Record<string, any>[] };
+export function failureMessage(target: Target, outcome: Outcome, attempts: number): { text: string; blocks: Record<string, any>[] };
+export function reportedMessage(target: Target, by?: { userId?: string | null; url?: string | null }): { text: string; blocks: Record<string, any>[] };
+export function owedCard(messages: readonly Record<string, any>[] | null | undefined): { projectId: string; pr: number; headSha: string } | null;
+export function missingCard(messages: readonly Record<string, any>[] | null | undefined): { stage: string; pr: number } | null;
+export function renderDeliveryRecord(input: { target: Target; status: "retrying" | "failed" | "delivered"; attempt: number; outcome?: Outcome | null; slack?: Place | null; card?: Card | null; problems?: Problem[] | null; at: string }): string;
+export function latestDelivery(comments: readonly Record<string, any>[] | null | undefined, target: { projectId: string; pr: number; headSha: string }, botLogin?: string | null): Record<string, any> | null;
+export function deliveryLog(createClient: CreateClient): DeliveryLog;
+export function sendGateCard(input: { post: (payload: any) => Promise<any> | any; card: Card; threadTs?: string | null; log?: DeliveryLog | null; report?: FailureReporter | null; slack?: Place | null; wait?: (ms: number) => Promise<unknown>; now?: () => Date }): Promise<{ status: "delivered" | "owed" | "failed"; card: Card; outcome: Outcome; attempts: number; said?: boolean }>;
+export function cardRetrier(input: { createClient: CreateClient; readRegister?: any; report?: FailureReporter | null; wait?: (ms: number) => Promise<unknown>; clock?: () => Date }): CardRetry;
+export function threadLink(slack: Place | null | undefined): string | null;
+export function deliveryReport(input: { target: Target; record?: Record<string, any> | null; outcome?: Outcome | null; attempts?: number | null; slack?: Place | null; reporter?: string | null; auto?: boolean; at: string }): Record<string, any>;
+export function reportFailedCard(input: { createClient: CreateClient; notify: (report: Record<string, any>, options: { client: any }) => Promise<{ where: string; url: string | null }>; slack: SlackApi; channelId: string; threadTs?: string | null; messageTs?: string | null; target: Target; userId?: string | null; now?: () => Date }): Promise<{ report: Record<string, any>; sent: { where: string; url: string | null } }>;
