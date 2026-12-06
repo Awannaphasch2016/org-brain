@@ -20,7 +20,7 @@ import {
   withReadiness,
   withReadinessControls,
 } from "../lib/readiness.mjs";
-import { newestReadinessCard, readinessWatcher } from "../lib/readiness-watch.mjs";
+import { newestReadinessCard, readinessWatcher, cardsSeen } from "../lib/readiness-watch.mjs";
 import { gateDecisionBlocks, renderGateCard } from "../lib/slack-gate.mjs";
 
 const HEAD = "a".repeat(40);
@@ -278,4 +278,48 @@ test("in a project's own repository the card names the check for what it is ther
   const label = (input) => readiness({ stage: "tor", projectId: "demo", checkRuns: runs, ...input }).items.find((item) => item.name === "check").label;
   assert.equal(label({}), "Platform checks");
   assert.equal(label({ ownRepository: true }), "Repository layout");
+});
+
+// L-111: the watch says what it read and did, and reads Slack's answer to an edit.
+test("each run logs one line for a thread's card, and a refused edit is logged with Slack's reason", async () => {
+  const runs = [run("check"), run("project"), run("verify")];
+  const { client } = fakeGithub({ checkRuns: () => runs });
+  const lines = [];
+  const common = { channelId: "C1", teamId: "T1", threadTs: "1.0", rootUser: OWNER, allowedUserIds: [OWNER] };
+  const watch = readinessWatcher({ createClient: async () => client, log: (line) => lines.push(line) });
+
+  // Edited: what was shown, what the checks say, and that Slack took the edit.
+  const { slack } = fakeSlack();
+  await watch({ ...common, slack, messages: threadWith(card()) });
+  assert.match(lines[0], /^\[readiness\] thread=1\.0 result=edited pr=302 sha=[0-9a-f]{7} stage=testing shown=unknown state=passed checks=check:passed,project:passed,verify:passed edit=ok note=none$/);
+
+  // Slack refuses the edit: the card stays as it was, and the log says why.
+  const errors = [];
+  const original = console.error;
+  console.error = (line) => errors.push(String(line));
+  try {
+    await watch({ ...common, slack: async () => ({ ok: false, error: "invalid_blocks", response_metadata: { messages: ["[ERROR] must be less than 3001 characters"] } }), messages: threadWith(card()) });
+  } finally {
+    console.error = original;
+  }
+  assert.match(lines[1], /result=edited .* edit=invalid_blocks \[ERROR\] must be less than 3001 characters/);
+  assert.match(errors[0], /^\[readiness\] thread=1\.0 pr=302 the card could not be edited: invalid_blocks/);
+
+  // A card the watch does not take up, and a card the thread only points to.
+  const person = [{ ts: "5.0", user: OWNER, text: "copied", blocks: card().blocks }];
+  assert.equal(await watch({ ...common, slack, messages: person }), null);
+  assert.match(lines[2], /result=no-card-taken messages=1 withBlocks=1 cards=1 pr=302 sha=[0-9a-f]{7} fromApp=false shown=none approve=true$/);
+  assert.deepEqual(cardsSeen(person).newest.fromApp, false);
+  await watch({ ...common, slack, messages: [{ ts: "6.0", bot_id: "B1", text: "Next step for you: decide on the Testing card above (pull request #302): Approve, Reject, or Request revision." }] });
+  assert.match(lines[3], /result=no-card-in-messages messages=1 withBlocks=0$/);
+  // A thread with no card at all stays quiet.
+  await watch({ ...common, slack, messages: [{ ts: "1.0", user: OWNER, text: "root" }] });
+  assert.equal(lines.length, 4);
+
+  // A pull request that moved on, and a card already showing Approve.
+  const moved = fakeGithub({ checkRuns: () => runs, headSha: "c".repeat(40) });
+  await readinessWatcher({ createClient: async () => moved.client, log: (line) => lines.push(line) })({ ...common, slack, messages: threadWith(card()) });
+  assert.match(lines[4], /result=pull-moved-or-closed pr=302 .* repo=o\/r pull=open head=ccccccc$/);
+  await watch({ ...common, slack, messages: threadWith(withReadiness(card(), readiness({ stage: "testing", projectId: "demo", checkRuns: runs }))) });
+  assert.match(lines[5], /result=shown-passed pr=302/);
 });
