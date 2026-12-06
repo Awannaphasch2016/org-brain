@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { readOnlyDrive, serviceAccountFrom } from "../lib/google-drive.mjs";
+import { readOnlyDrive, refusalReason, serviceAccountFrom } from "../lib/google-drive.mjs";
 import { knowledge } from "../lib/knowledge.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -127,4 +127,25 @@ test("the Drive client can only read", async () => {
   // The credential is looked up by the name a source records, and a missing one is named.
   assert.throws(() => serviceAccountFrom({}, "GOOGLE_SERVICE_ACCOUNT_KEY"), /GOOGLE_SERVICE_ACCOUNT_KEY is not set/);
   assert.throws(() => serviceAccountFrom({ GOOGLE_SERVICE_ACCOUNT_KEY: "not json" }, "GOOGLE_SERVICE_ACCOUNT_KEY"), /not a service account key/);
+});
+
+test("a refused Drive read says Google's own reason, so the fix is known", async () => {
+  // Live 2026-12-06: the knowledge check answered "Google Drive GET /files
+  // failed (403)" and nothing said whether an API was off or a folder was not shared.
+  const answer = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => JSON.stringify(body) });
+  const drive = (files) => readOnlyDrive({ clientEmail: "x", privateKey }, {
+    fetchImpl: async (url) => (String(url).includes("oauth2.googleapis.com") ? answer(200, { access_token: "t" }) : files),
+  });
+  const disabled = { error: { code: 403, message: "Google Drive API has not been used in project 123456789 before or it is disabled. Enable it by visiting the console then retry.", errors: [{ domain: "usageLimits", reason: "accessNotConfigured" }], status: "PERMISSION_DENIED" } };
+  await assert.rejects(() => drive(answer(403, disabled)).tree("folder"), /^Error: Google Drive GET \/files failed \(403\): accessNotConfigured: Google Drive API has not been used in project 123456789 before or it is disabled\./);
+  // A reason code without a message, an answer that is not JSON, and a long message.
+  await assert.rejects(() => drive(answer(403, { error: { status: "PERMISSION_DENIED" } })).tree("folder"), /failed \(403\): PERMISSION_DENIED$/);
+  await assert.rejects(() => drive({ ok: false, status: 502, json: async () => { throw new Error("not JSON"); } }).tree("folder"), /failed \(502\)$/);
+  assert.equal((await refusalReason(answer(403, { error: { message: "x".repeat(1000) } }))).length, 300);
+  assert.equal(await refusalReason(answer(400, { error: "invalid_grant", error_description: "Invalid JWT Signature." })), "invalid_grant: Invalid JWT Signature.");
+  // A refused key says why as well.
+  const refused = readOnlyDrive({ clientEmail: "x", privateKey }, { fetchImpl: async () => answer(400, { error: "invalid_grant", error_description: "Invalid JWT Signature." }) });
+  await assert.rejects(() => refused.tree("folder"), /^Error: Google refused the service account \(400\): invalid_grant: Invalid JWT Signature\.$/);
+  // A folder that is not there is still "nothing", not an error.
+  assert.deepEqual(await drive(answer(404, {})).tree("folder"), { documents: [], truncated: false });
 });
