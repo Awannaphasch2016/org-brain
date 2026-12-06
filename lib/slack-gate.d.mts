@@ -53,3 +53,10 @@ export function withCardNote<T extends { blocks?: readonly Record<string, any>[]
 export function gateDecisionBlocks(input: { projectId: string; stage: string; repo: string; pr: number; headSha: string; actions?: readonly string[] }): Record<string, unknown>[];
 export function reasonEntryBlocks(button: Record<string, any>): Record<string, unknown>[];
 export function swapDecisionBlocks(blocks: readonly Record<string, unknown>[] | null | undefined, replacement: readonly Record<string, unknown>[]): Record<string, unknown>[];
+export const GATE_APPROVERS_BLOCK: string;
+export const ACCESS_OPEN_ACTION: string;
+export const APPROVAL_KIND: string;
+export interface GateApprovalPlan { mode: "off" | "named"; rule: "all" | "any"; approvers: string[] }
+export function approversText(input: { plan: GateApprovalPlan | null | undefined; approvals?: readonly { userId: string; at: string }[]; approved?: boolean; stage?: string | null }): string | null;
+export function withApprovers(blocks: readonly Record<string, any>[] | null | undefined, input: { plan: GateApprovalPlan | null | undefined; approvals?: readonly { userId: string; at: string }[]; approved?: boolean; projectId?: string | null; stage?: string | null }): Record<string, any>[];
+export function approvalsOn(comments: readonly { authorLogin?: string | null; body?: string }[] | null | undefined, botLogin: string | null, pr: number, headSha: string): { userId: string; at: string }[];

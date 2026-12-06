@@ -45,7 +45,7 @@ export default defineTool({
     // CD-041: with the platform's database, the project gets its own
     // repository now, in the GitHub organisation of the organisation this
     // Slack place belongs to. The place decides, never the person.
-    const home = await projectHomeFor(client, { teamId: workspaceFromAuth(ctx.session.auth.current), channelId: input.slackChannelId ?? null, definition: "iso" });
+    const home = await projectHomeFor(client, { teamId: workspaceFromAuth(ctx.session.auth.current), channelId: input.slackChannelId ?? null, userId, definition: "iso" });
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     if (pasted && input.slackFileId) {
       return createProjectSetup(client, {

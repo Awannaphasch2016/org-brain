@@ -166,7 +166,7 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         started = await startDebugRun({
           origin,
           // CD-041: the debug project belongs to this place's organisation.
-          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, definition: "debug" }),
+          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, userId: at.actor.userId, definition: "debug" }),
           source: run.source,
           phases: run.phases,
           actor: at.actor,

@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
@@ -264,6 +264,26 @@ export function createSlackGate(options: SlackGateOptions) {
         if (result.status === "needs-reason" && (result as { capture?: string }).capture === "card") {
           const button = (result as { button?: Record<string, any> }).button;
           if (button) await swapCardControls(ctx, action.messageTs, () => reasonEntryBlocks(button), JSON.stringify(button));
+          return;
+        }
+        // CD-045: the card says who approved and who it is still waiting
+        // for. An approval that does not complete the phase changes only that.
+        const collected = result as { plan?: Parameters<typeof withApprovers>[1]["plan"]; approvals?: { userId: string; at: string }[]; waiting?: string[]; replay?: boolean };
+        if ((result.status === "approval-recorded" || result.status === "approved") && collected.plan && action.messageTs && ctx.slack.threadTs) {
+          try {
+            const card = await readCard(ctx, action.messageTs);
+            if (card?.blocks) {
+              const target = clicked ?? {};
+              const blocks = withApprovers(card.blocks, { plan: collected.plan, approvals: collected.approvals ?? [], approved: result.status === "approved", projectId: String(target.projectId ?? ""), stage: String(target.stage ?? "") });
+              await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, action.messageTs, { text: card.text ?? "", blocks });
+            }
+          } catch {
+            trace({ thread: ctx.slack.threadTs ?? null, step: "gate-approvers", result: "card-not-updated" });
+          }
+        }
+        if (result.status === "approval-recorded") {
+          const waiting = (collected.waiting ?? []).map((id) => `<@${id}>`).join(", ");
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, collected.replay ? `Your approval is already recorded. Still waiting for ${waiting}.` : `Your approval is recorded. The phase is approved once ${waiting} ${(collected.waiting ?? []).length === 1 ? "has" : "have"} approved too.`).catch(() => undefined);
           return;
         }
         // A repeated click (or Slack's retry) replays a decision already
