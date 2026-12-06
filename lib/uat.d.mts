@@ -7,7 +7,10 @@ export function validateUat(input: { report?: string; tor?: string; srs?: string
   summary: { isMet: number; acMet: number; open: string[] };
 };
 export function withUatRun(report: string, run: Run): string;
-export function uatGateSummary(validation: ReturnType<typeof validateUat>, feedback?: string): string;
+export function uatGateSummary(validation: ReturnType<typeof validateUat>, feedback?: string, options?: { openItems?: string | null }): string;
+export function withUatDecisions(report: string, openItems: string | null | undefined): string;
+export function reportSummary(report: string, limit?: number): string;
+export function uatAttention(results: readonly { item: string; result: string; note?: string }[] | null | undefined, openItems: string | null | undefined): string[];
 export function assertUatPath(projectId: string, path: string): string;
 export function openUatPullRequest(client: any, input: {
   projectId: string; baseBranch: string; stamp: string; title?: string;

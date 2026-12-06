@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, closedCard } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
@@ -160,6 +160,16 @@ async function readCard(ctx: SlackInteractionContext, messageTs: string) {
   return found?.messages?.find((message) => message.ts === messageTs) ?? null;
 }
 
+// L-112: a decided card says what was decided, by whom and why, in place of
+// its buttons, so an old card is never mistaken for one still waiting.
+async function closeDecidedCard(ctx: SlackInteractionContext, messageTs: string | undefined, status: string, decision: { reason?: unknown } | undefined, userId: string) {
+  if (!messageTs || !ctx.slack.threadTs) return;
+  const card = await readCard(ctx, messageTs);
+  if (!card?.blocks) return;
+  const closed = closedCard({ text: card.text ?? "", blocks: card.blocks }, { status, userId, reason: typeof decision?.reason === "string" ? decision.reason : null });
+  await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, messageTs, { text: closed.text ?? "", blocks: closed.blocks as Record<string, unknown>[] });
+}
+
 async function swapCardControls(ctx: SlackInteractionContext, messageTs: string | undefined, controls: (button: Record<string, any>, blocks: Record<string, unknown>[]) => Record<string, unknown>[], encodedButton: string | undefined) {
   if (!messageTs || !ctx.slack.threadTs) return;
   let button: Record<string, any>;
@@ -300,6 +310,7 @@ export function createSlackGate(options: SlackGateOptions) {
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
+          await closeDecidedCard(ctx, action.messageTs, result.status, result.decision as { reason?: unknown } | undefined, action.user.id).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
