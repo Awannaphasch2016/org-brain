@@ -316,3 +316,29 @@ test("each run logs one line for a thread's card, and a refused edit is logged w
   await watch({ ...common, slack, messages: threadWith(withReadiness(card(), readiness({ stage: "testing", projectId: "demo", checkRuns: runs }))) });
   assert.match(lines[5], /result=shown-passed pr=302/);
 });
+
+// Owner, 2026-12-06: the card that follows an automatic send-back gets its draft document.
+test("an automatic send-back hands the thread's draft-document step to the revision", async () => {
+  const runs = [run("check"), run("project"), run("verify", "failure")];
+  const github = fakeGithub({ checkRuns: () => runs });
+  const { slack } = fakeSlack();
+  const delivered = [];
+  const asked = [];
+  const attacher = async () => ({ permalink: "https://slack/files/draft" });
+  const watch = readinessWatcher({
+    createClient: async () => github.client,
+    documentsFor: (where) => (asked.push(where), attacher),
+    deliver: async (input) => (delivered.push(input), { status: "sent" }),
+    now: () => "2026-12-06T09:20:00.000Z",
+    log: () => undefined,
+  });
+  const result = await watch({ slack, channelId: "C1", teamId: "T1", threadTs: "1.0", rootUser: OWNER, allowedUserIds: [OWNER], messages: threadWith(card("implementation")) });
+  assert.equal(result.status, "auto-revision");
+  assert.deepEqual(asked, [{ channelId: "C1", threadTs: "1.0" }]);
+  assert.equal(delivered[0].attachDocument, attacher);
+  // Without it, as before: the revision is sent with no draft step.
+  const bare = fakeGithub({ checkRuns: () => runs });
+  const plain = [];
+  await readinessWatcher({ createClient: async () => bare.client, deliver: async (input) => (plain.push(input), { status: "sent" }), log: () => undefined })({ slack, channelId: "C1", teamId: "T1", threadTs: "1.0", rootUser: OWNER, allowedUserIds: [OWNER], messages: threadWith(card("implementation")) });
+  assert.equal(plain[0].attachDocument, null);
+});
