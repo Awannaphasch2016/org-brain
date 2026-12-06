@@ -1,8 +1,8 @@
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
-import { accessView, addProjectMember, nameApprovers, removeProjectMember, rulesView, switchApprovalRules } from "./project-access.mjs";
-import { liveChecks, runAdminCommand } from "./slack-admin.mjs";
+import { accessView, addProjectMember, defineRole, nameApprovers, removeProjectMember, rolesOverview, rulesView, setMemberAdmin, setMemberRole, switchApprovalRules } from "./project-access.mjs";
+import { addPerson, liveChecks, organizationConnections, removePerson, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
 import { slackBotToken } from "./slack-token.js";
 
@@ -99,6 +99,37 @@ export const projectAccess = {
   async switchRules(where: Where, state: "on" | "off") {
     const { store, actorUserId } = await acting(where);
     return switchApprovalRules(store, { place: placeOf(where), state, actorUserId });
+  },
+};
+
+// Plan #347: what Organization settings reads and changes, for the person
+// acting in a Slack place. Who may do it is asked by the caller first.
+export const orgSettings = {
+  async overview(where: Where) {
+    return rolesOverview(await platform(), { place: placeOf(where) });
+  },
+  async setRole(where: Where, slackId: string, role: string) {
+    const { store, actorUserId } = await acting(where);
+    return setMemberRole(store, { place: placeOf(where), slackId, role, actorUserId });
+  },
+  async setAdmin(where: Where, slackId: string, admin: boolean) {
+    const { store, actorUserId } = await acting(where);
+    return setMemberAdmin(store, { place: placeOf(where), slackId, admin, actorUserId });
+  },
+  async add(where: Where, slackId: string, role: string) {
+    const { store, actorUserId } = await acting(where);
+    return addPerson(store, { place: placeOf(where), slackId, role, actorUserId });
+  },
+  async remove(where: Where, slackId: string) {
+    const { store, actorUserId } = await acting(where);
+    return removePerson(store, { place: placeOf(where), slackId, actorUserId });
+  },
+  async define(where: Where, role: string, stages: readonly string[], actions: readonly string[]) {
+    const { store, actorUserId } = await acting(where);
+    return defineRole(store, { place: placeOf(where), role, stages, actions, actorUserId });
+  },
+  async connections(where: Where) {
+    return organizationConnections(await platform(), { place: placeOf(where), checks: liveChecks({ slackToken: () => slackBotToken(where.teamId) }) });
   },
 };
 
