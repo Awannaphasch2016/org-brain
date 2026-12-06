@@ -11,7 +11,7 @@ import { groupedStages, groupOf, PHASE_GROUPS, stepTitle } from "../lib/phases.m
 import { accessView, addProjectMember, defineRole, nameApprovers, rolesOverview, setMemberRole } from "../lib/project-access.mjs";
 import { accessCard, approversCard } from "../lib/project-access-slack.mjs";
 import { runAdminCommand } from "../lib/slack-admin.mjs";
-import { parseAdminCommand } from "../lib/slack-install.mjs";
+import { parseAdminCommand, withoutMentions } from "../lib/slack-install.mjs";
 import { approvableStages } from "../lib/workflows.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -241,4 +241,16 @@ test("the starting data gives the owner the PM role, and an existing database is
   const member = await old("Old member", "U0OLDMEMBER", "org_member");
   await db.query(bring, []);
   assert.deepEqual([await store.jobRole(client.id, admin.id), await store.jobRole(client.id, manager.id), await store.jobRole(client.id, member.id)], ["pm", "pm", null]);
+});
+
+// Live 2026-12-07: "@karant.ai add pm @User" reached the app as
+// "<@BOT> ai add pm <@U…>" and started a project instead of adding a PM.
+test("a leftover of the app's name after the mention does not hide a command", () => {
+  const want = { kind: "add-member", role: "org_member", slackUserId: "U0CPTB230RZ", jobRole: "pm" };
+  assert.deepEqual(parseAdminCommand("<@U0BOT> ai add pm <@U0CPTB230RZ|User>"), want);
+  assert.deepEqual(parseAdminCommand("<@U0BOT> .ai add pm <@U0CPTB230RZ>"), want);
+  assert.deepEqual(parseAdminCommand("<@U0BOT> add pm <@U0CPTB230RZ>"), want);
+  assert.equal(parseAdminCommand("<@U0BOT> aide add pm <@U0CPTB230RZ>"), null);
+  assert.equal(withoutMentions("<@U0BOT> .ai"), "");
+  assert.equal(withoutMentions("<@U0BOT> AI chatbot for support"), "chatbot for support");
 });
