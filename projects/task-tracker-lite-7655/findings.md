@@ -157,3 +157,21 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Disposition: planned. The watch looks at the channel's latest threads and keeps those with a reply in the last six hours.
 - Status: open
 
+
+### F-047 A gate card Slack refused left the thread pointing at nothing
+
+- Found in: the User acceptance gate of a later project (task-tracker-lite-1675, pull request #339), 2026-12-06
+- Kind: platform bug
+- What happened: one section of the gate card was 4,076 characters. Slack allows 3,000 in a section and refused the whole message. Nothing read Slack's answer, so the status line said "Your decision is needed on the card below", the next-step line said "decide on the card above", and no card was in the thread. The automatic send-back for a failed check did not run either, because it works through the card.
+- Should have been caught in: build of the gate card (every part of a Slack message has a size limit, and Slack answers a request it refuses with "not ok", not with an error)
+- Disposition: fixed (#341). A card is checked against Slack's limits before it is sent, Slack's answer is read, a temporary failure gets one more attempt, and a failure that stays is said in the thread with a "Notify developers" button (L-111).
+- Status: closed
+
+### F-048 The gate card did not answer the reviewer's questions
+
+- Found in: review of the User acceptance gate of a later project (task-tracker-lite-1675, pull request #339), 2026-12-06
+- Kind: process gap
+- What happened: the reviewer's questions (what am I approving, which decisions need my attention, what changed since my last review, what evidence shows the criteria were met, is anything unresolved) could not be answered from the card. Nothing named the revision; two cards for one pull request differed by seven characters of a commit id. The card's summary was the agent's first paragraph cut at 420 characters, and the cut removed the sentence naming the one criterion not met. Twelve bullets of decisions, five of them twice, had to be read to find four ids. "Open the document" landed at the top of a 123-line report, "What changed" always showed the whole pull request, and nothing linked the browser verification of the commit. A decided card kept its buttons or its reason field.
+- Should have been caught in: design of the gate card (the card was laid out by what the workflow had, not by what the reviewer asks)
+- Disposition: fixed (#342). The card names its revision, decisions are counted on the card and listed in the document, links are named for what the reviewer wants to do and land on the exact place, the pull request's brief links back to the card, and a decided card shows its outcome (L-112).
+- Status: closed
