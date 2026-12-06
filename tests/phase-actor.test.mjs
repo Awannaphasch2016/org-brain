@@ -168,7 +168,8 @@ test("a phase answer click delivers the next turn after the Slack ack", async ()
   assert.equal(allowed.includes(clicker), true);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = slack.slice(slack.indexOf("onInteraction"));
-  const allowAt = handler.indexOf("allowUser(action.user.id)");
+  // CD-039: the person is checked first (membership of the place's organisation).
+  const allowAt = handler.indexOf("userId: action.user.id }, \"member\")");
   const workAt = handler.indexOf("return runPhaseWork(");
   // CD-031: the answer is acknowledged and logged inside the work, before the
   // agent is asked to continue.
