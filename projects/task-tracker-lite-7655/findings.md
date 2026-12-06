@@ -157,3 +157,12 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Disposition: planned. The watch looks at the channel's latest threads and keeps those with a reply in the last six hours.
 - Status: open
 
+
+### F-047 A gate card Slack refused left the thread pointing at nothing
+
+- Found in: the User acceptance gate of a later project (task-tracker-lite-1675, pull request #339), 2026-12-06
+- Kind: platform bug
+- What happened: one section of the gate card was 4,076 characters. Slack allows 3,000 in a section and refused the whole message. Nothing read Slack's answer, so the status line said "Your decision is needed on the card below", the next-step line said "decide on the card above", and no card was in the thread. The automatic send-back for a failed check did not run either, because it works through the card.
+- Should have been caught in: build of the gate card (every part of a Slack message has a size limit, and Slack answers a request it refuses with "not ok", not with an error)
+- Disposition: planned. A card is checked against Slack's limits before it is sent, Slack's answer is read, a temporary failure gets one more attempt, and a failure that stays is said in the thread with a "Notify developers" button (L-111).
+- Status: open

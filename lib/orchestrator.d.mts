@@ -62,7 +62,11 @@ export type PreviewFinder = (target: { projectId: string; stage: string; pr: num
 
 export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
 
-export type NotesRecorder = (input: { pr: number; text: string }) => Promise<unknown>;
+export type NotesRecorder = ((input: { pr: number; text: string }) => Promise<unknown>) & {
+  // L-111: the pull request's record of a gate card that did not reach Slack.
+  delivery?: import("./card-delivery.mjs").DeliveryLog;
+  report?: import("./card-delivery.mjs").FailureReporter;
+};
 export function notesRecorder(createClient: (target?: any) => Promise<any> | any): NotesRecorder;
 export function replySummary(reply: string | null | undefined, limit?: number): string;
 
