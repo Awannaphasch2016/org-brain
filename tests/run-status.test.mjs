@@ -198,3 +198,14 @@ test("the build's feature issues are counted across reads, with the total read o
   assert.match(update.body.text, /\(work 7\/12\)/);
   assert.match(shown(update.body), /stage 2 of 3: building the feature issues · 7 of 12 feature issues/);
 });
+
+test("the final status names who has to act next", () => {
+  // Plan #347: the people who may decide the card, or the person the agent asked.
+  const decision = finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000, waitingFor: ["U0KRIT", "U0NAN", "U0KRIT", null, "not an id"] });
+  assert.equal(shown(decision), "✅ Build: done (14 min). Your decision is needed on the card below. Waiting for <@U0KRIT>, <@U0NAN>.\n🟩🟩🟩");
+  assert.equal(shown(finalNotice({ agent: "tor", state: "waiting", startedAt: START, now: START + 3 * 60_000, waitingFor: ["U0ANAK"] })), "💬 TOR: waiting for your answer below (3 min). Waiting for <@U0ANAK>.");
+  // Nobody to name: the sentence is as before. A finished or failed run names nobody.
+  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "✅ Build: done (14 min). Your decision is needed on the card below.\n🟩🟩🟩");
+  assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "done", waitingFor: ["U0KRIT"] })), /Waiting for/);
+  assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "failed", waitingFor: ["U0KRIT"] })), /Waiting for/);
+});

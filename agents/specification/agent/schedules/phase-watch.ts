@@ -15,7 +15,7 @@ import { createGateGithubClient, projectLocation } from "../../../../lib/github-
 import { slackWebApi } from "../../../../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
-import { watchActors } from "../../../../lib/access.js";
+import { setupStarter, watchActors } from "../../../../lib/access.js";
 import { cardRetrier } from "../../../../lib/card-delivery.mjs";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
@@ -78,6 +78,8 @@ export default defineSchedule({
               const count = parseIssues(text ?? "").length;
               return count > 0 ? count : null;
             },
+            // Plan #347: a project started from the menu hangs under the app's own message.
+            starterOf: ({ channelId, threadTs }: { channelId: string; threadTs: string }) => setupStarter(auth.team_id ?? null, channelId, threadTs),
             redeliver: revisionRedeliverer({ createClient: createGateGithubClient, documentsFor, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);

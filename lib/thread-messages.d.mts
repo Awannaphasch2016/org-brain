@@ -21,7 +21,7 @@ export const UNFINISHED_NOTICE: { text: string };
 export const STALLED_NOTICE: { text: string };
 export function elapsedText(ms: number): string;
 export function unfinishedNotice(input: { agent?: string | null; sessionId?: string | null; nextIndex?: number | null; lastActivity?: number | null; stalled?: boolean; activity?: { tool: string; label: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null; stage?: number | null; work?: Work | null }): Notice;
-export function finalNotice(input: { agent?: string | null; state: "done" | "waiting" | "failed" | "posted" | "decision"; failed?: { outcome: string; message: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null }): Notice;
+export function finalNotice(input: { agent?: string | null; state: "done" | "waiting" | "failed" | "posted" | "decision" | "undelivered"; failed?: { outcome: string; message: string | null } | null; startedAt?: number | null; now?: number; ref?: string | null; waitingFor?: readonly (string | null | undefined)[] }): Notice;
 export function isStalledNotice(text: string | null | undefined): boolean;
 export function pendingResume(messages: readonly Record<string, any>[] | null | undefined, sessionId: string): PendingRun | null;
 export function statusHandle(input: { slack: unknown; channelId: string | null | undefined; ts: string | null | undefined; ref?: string | null; startedAt?: number | null; carry?: string | null; pinned?: boolean; stage?: number | null; work?: Work | null }): StatusHandle | null;

@@ -8,3 +8,4 @@ export function isLastStageIn(project: unknown, stage: string): boolean;
 export function unassignedText(projectId: string): string;
 export function definitionYaml(input: { key: string; seed?: { project: string; commit: string } | null }): string;
 export const ASSIGNED_BEFORE_DEFINITIONS: Readonly<Record<string, string>>;
+export function approvableStages(key: string | null | undefined): string[];

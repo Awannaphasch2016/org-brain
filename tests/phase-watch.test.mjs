@@ -93,10 +93,31 @@ test("finished with nothing to post marks the notice done; idle and raced thread
 test("the watch scans recent threads in the allowlisted channels only", async () => {
   const { slack } = slackFake(waiting);
   const threads = await recentThreads(slack, "C1");
-  assert.deepEqual(threads, [{ threadTs: "1.0", rootUser: "U0CFRUV378D" }]);
+  assert.deepEqual(threads, [{ threadTs: "1.0", rootUser: "U0CFRUV378D", rootIsApp: false }]);
   const seen = [];
   await runPhaseWatch({ slack, channelIds: ["C1"], allowedUserIds: [], watch: async (input) => { seen.push(input.channelId); return { status: "idle" }; } });
   assert.deepEqual(seen, ["C1"]);
+});
+
+test("a thread under the app's own message continues in the name of whoever started its project", async () => {
+  // Plan #347: a project started from the menu hangs under the app's message.
+  const history = async (method) => (method === "conversations.history"
+    ? { ok: true, messages: [
+        { ts: "1.0", thread_ts: "1.0", reply_count: 2, latest_reply: String(Date.now() / 1000), user: "U0APP", bot_id: "B1" },
+        { ts: "2.0", thread_ts: "2.0", reply_count: 1, latest_reply: String(Date.now() / 1000), user: "U0PERSON" },
+      ] }
+    : { ok: true });
+  assert.deepEqual(await recentThreads(history, "C1"), [{ threadTs: "1.0", rootUser: "U0APP", rootIsApp: true }, { threadTs: "2.0", rootUser: "U0PERSON", rootIsApp: false }]);
+  const seen = [];
+  const asked = [];
+  const watch = async (input) => { seen.push([input.threadTs, input.rootUser, "rootIsApp" in input]); return { status: "idle" }; };
+  await runPhaseWatch({ slack: history, channelIds: ["C1"], allowedUserIds: [], watch, starterOf: async (where) => { asked.push(where); return "U0STARTER"; } });
+  assert.deepEqual(seen, [["1.0", "U0STARTER", false], ["2.0", "U0PERSON", false]]);
+  assert.deepEqual(asked, [{ channelId: "C1", threadTs: "1.0" }], "asked only for a thread under the app's message");
+  // A starter that cannot be read leaves the thread to be watched as before.
+  seen.length = 0;
+  await runPhaseWatch({ slack: history, channelIds: ["C1"], allowedUserIds: [], watch, starterOf: async () => { throw new Error("database unreachable"); } });
+  assert.deepEqual(seen[0], ["1.0", "U0APP", false]);
 });
 
 test("a failed Slack read is reported instead of looking like no threads", async () => {
@@ -167,7 +188,7 @@ test("a thread whose first message is older than six hours is still watched", as
     asked.push(body);
     return { ok: true, messages: [{ thread_ts: "1.0", ts: String((now - 9 * 3600_000) / 1000), reply_count: 80, latest_reply: String((now - 60_000) / 1000), user: "U0CFRUV378D" }, { thread_ts: "2.0", ts: "2.0", reply_count: 3, latest_reply: String((now - 8 * 3600_000) / 1000), user: "U0CFRUV378D" }] };
   };
-  assert.deepEqual(await recentThreads(slack, "C1", now), [{ threadTs: "1.0", rootUser: "U0CFRUV378D" }]);
+  assert.deepEqual(await recentThreads(slack, "C1", now), [{ threadTs: "1.0", rootUser: "U0CFRUV378D", rootIsApp: false }]);
   assert.equal(asked[0].oldest, undefined);
 });
 
