@@ -1,6 +1,7 @@
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
+import { accessView, addProjectMember, nameApprovers, removeProjectMember, rulesView, switchApprovalRules } from "./project-access.mjs";
 import { liveChecks, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
 import { slackBotToken } from "./slack-token.js";
@@ -65,3 +66,38 @@ export async function debugSources(where: { teamId: string; channelId: string })
     return [];
   }
 }
+
+// CD-045: the access card's and the approval rules switch's reads and
+// changes, for the person acting in a Slack place. Who may make a change is
+// asked by the caller first (accessPolicy).
+type Where = { teamId: string; channelId: string; userId: string };
+const placeOf = (where: Where) => ({ kind: "slack", workspaceId: where.teamId, channelId: where.channelId });
+async function acting(where: Where) {
+  const store = await platform();
+  const user = await store.userByIdentity({ provider: "slack", tenant: where.teamId, externalId: where.userId });
+  return { store, actorUserId: (user?.id as string | undefined) ?? null };
+}
+export const projectAccess = {
+  async view(where: Where, projectKey: string) {
+    return accessView(await platform(), { place: placeOf(where), projectKey });
+  },
+  async addMember(where: Where, projectKey: string, slackId: string) {
+    const { store, actorUserId } = await acting(where);
+    return addProjectMember(store, { place: placeOf(where), projectKey, slackId, actorUserId });
+  },
+  async removeMember(where: Where, projectKey: string, slackId: string) {
+    const { store, actorUserId } = await acting(where);
+    return removeProjectMember(store, { place: placeOf(where), projectKey, slackId, actorUserId });
+  },
+  async nameApprovers(where: Where, projectKey: string, stage: string, slackIds: readonly string[], rule: string) {
+    const { store, actorUserId } = await acting(where);
+    return nameApprovers(store, { place: placeOf(where), projectKey, stage, slackIds, rule, actorUserId });
+  },
+  async rules(where: Where) {
+    return rulesView(await platform(), { place: placeOf(where) });
+  },
+  async switchRules(where: Where, state: "on" | "off") {
+    const { store, actorUserId } = await acting(where);
+    return switchApprovalRules(store, { place: placeOf(where), state, actorUserId });
+  },
+};

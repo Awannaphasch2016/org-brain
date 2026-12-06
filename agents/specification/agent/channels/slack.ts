@@ -7,7 +7,11 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
-import { accessPolicy, adminCommand, debugSources, decidersFor } from "../../../../lib/access.js";
+import { accessPolicy, adminCommand, debugSources, decidersFor, projectAccess } from "../../../../lib/access.js";
+import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
+import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
+import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
+import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom } from "../../../../lib/onboarding.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
@@ -304,6 +308,130 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   await tell("That workflow cannot be started yet. Nothing was created.");
 }
 
+// CD-045: a click on the access card, the approver cards, or the approval
+// rules switch. The permission is asked at every click.
+type CardContext = { slack: { request: (method: string, body: Record<string, unknown>) => Promise<unknown>; teamId?: string | null; channelId: string; threadTs?: string | null } };
+
+async function cardBlocks(ctx: CardContext, messageTs: string): Promise<Record<string, any>[] | null> {
+  const found = (await ctx.slack.request("conversations.replies", { channel: ctx.slack.channelId, ts: ctx.slack.threadTs ?? messageTs, latest: messageTs, oldest: messageTs, inclusive: true, limit: 1 })) as { messages?: { ts?: string; blocks?: Record<string, any>[] }[] } | null;
+  return found?.messages?.find((message) => message.ts === messageTs)?.blocks ?? null;
+}
+
+// People's names for a dropdown or a button, which cannot show a mention.
+async function slackNames(ctx: CardContext, ids: readonly (string | null)[]) {
+  const names: Record<string, string> = {};
+  for (const id of [...new Set(ids.filter((entry): entry is string => Boolean(entry)))].slice(0, 100)) {
+    try {
+      const info = (await ctx.slack.request("users.info", { user: id })) as { ok?: boolean; user?: { real_name?: string; name?: string } } | null;
+      const name = info?.user?.real_name || info?.user?.name;
+      if (info?.ok && name) names[id] = name;
+    } catch {
+      // The id is shown instead.
+    }
+  }
+  return names;
+}
+
+// The waiting approval card of a phase follows a change of its approvers.
+async function refreshGateCard(ctx: CardContext, threadTs: string, projectId: string, stage: string) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const found = (await request("conversations.replies", { channel: ctx.slack.channelId, ts: threadTs, limit: 200 })) as { messages?: { ts?: string; text?: string; blocks?: Record<string, any>[] }[] } | null;
+  const card = [...(found?.messages ?? [])].reverse().find((message) => {
+    const target = gateCardTarget({ blocks: message.blocks ?? [] });
+    return target?.projectId === projectId && target.stage === stage;
+  });
+  if (!card?.ts || !card.blocks) return;
+  const plan = await approvalPlanFor({ projectId, stage, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId });
+  if (plan) await reviseRecord(request, { channelId: ctx.slack.channelId }, card.ts, { text: card.text ?? "", blocks: withApprovers(card.blocks, { plan, projectId, stage }) });
+}
+
+async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: action.user.id };
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
+  const card = action.messageTs;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, action.user.id, text).catch(() => undefined);
+  const show = (payload: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, card ?? "", payload);
+  if (!policy || !card) return;
+  trace({ thread: threadTs, step: "access", kind: step.kind });
+  try {
+    // The approval rules switch.
+    if ((Object.values(RULES) as string[]).includes(step.kind)) {
+      const may = await mayAct(where, "org.manage_approval_rules");
+      if (!may.allowed) return void (await tell("Only an organisation admin can change the approval rules. Nothing was changed."));
+      if (step.kind === RULES.off) return void (await show(rulesConfirmCard(await projectAccess.rules(where))));
+      if (step.kind === RULES.done) {
+        const view = await projectAccess.rules(where);
+        return void (await show(accessRecord(`Approval rules for ${view.organization.name}: ${view.state === "on" ? "on" : "off"}. Nothing was changed.`)));
+      }
+      const view = await projectAccess.switchRules(where, step.kind === RULES.on ? "on" : "off");
+      await show(accessRecord(`<@${action.user.id}> turned approval rules ${view.state} for ${view.organization.name}.`));
+      // Everyone is told, at the top level of the channel.
+      if (view.changed) await postRecord(request, { channelId: ctx.slack.channelId, threadTs: null }, rulesNotice(view, { userId: action.user.id }));
+      return;
+    }
+
+    // The access cards. A dropdown or radio click carries only its own
+    // value, so the project and the open choices are read from its card.
+    const fromCard = [ACCESS.pickAdd, ACCESS.pickRemove, ACCESS.pickPhase, ACCESS.rule].includes(step.kind) ? await cardBlocks(ctx, card) : null;
+    const open = fromCard ? approverState(fromCard) : null;
+    const projectId = step.projectId ?? open?.projectId ?? cardProject(fromCard);
+    if (!projectId) return;
+    const may = await mayAct(where, "project.manage_access", projectId);
+    if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    const view = await projectAccess.view(where, projectId);
+    const names = () => slackNames(ctx, [...view.members.map((member) => member.slackId), ...view.candidates.map((person) => person.slackId)]);
+    const post = (payload: { text: string; blocks: Record<string, unknown>[] }) => postRecord(request, { channelId: ctx.slack.channelId, threadTs }, payload);
+
+    switch (step.kind) {
+      // "Name approvers" on a blocked approval card: that card stays as it is.
+      case ACCESS.open:
+        return void (await post(step.stage ? approversCard(view, { stage: step.stage, names: await names() }) : accessCard(view, { manage: true })));
+      case ACCESS.home:
+        return void (await show(accessCard(view, { manage: true })));
+      case ACCESS.done:
+        return void (await show(accessRecord(`Access to ${projectId}: ${view.members.length} member${view.members.length === 1 ? "" : "s"}, ${view.stages.filter((stage) => stage.approvers.length > 0).length} of ${view.stages.length} phases have approvers.`)));
+      case ACCESS.add:
+        return void (await show(addMemberCard(view, { names: await names() })));
+      case ACCESS.pickAdd:
+        return void (await show(addMemberCard(view, { picked: step.selected ?? null, names: await names() })));
+      case ACCESS.remove:
+        return void (await show(removeMemberCard(view, { names: await names() })));
+      case ACCESS.pickRemove:
+        return void (await show(removeMemberCard(view, { picked: step.selected ?? null, names: await names() })));
+      case ACCESS.saveAdd:
+      case ACCESS.saveRemove: {
+        if (!step.pick) return void (await tell("Choose a person first."));
+        const adding = step.kind === ACCESS.saveAdd;
+        const after = adding ? await projectAccess.addMember(where, projectId, step.pick) : await projectAccess.removeMember(where, projectId, step.pick);
+        await show(accessRecord(`<@${action.user.id}> ${adding ? "added" : "removed"} <@${step.pick}> ${adding ? "to" : "from"} ${projectId}.`));
+        return void (await post(accessCard(after, { manage: true })));
+      }
+      case ACCESS.approvers:
+        return void (await show(phaseCard(view)));
+      case ACCESS.pickPhase:
+        return void (await show(approversCard(view, { stage: step.selected ?? null, names: await names() })));
+      case ACCESS.toggle:
+        return void (await show(approversCard(view, { stage: step.stage ?? null, picked: step.picked ?? [], rule: step.rule ?? null, names: await names() })));
+      case ACCESS.rule:
+        return void (await show(approversCard(view, { stage: open?.stage ?? null, picked: open?.picked ?? [], rule: step.selected ?? null, names: await names() })));
+      case ACCESS.saveApprovers: {
+        if (!step.stage) return;
+        const after = await projectAccess.nameApprovers(where, projectId, step.stage, step.picked ?? [], step.rule ?? "any");
+        const named = after.stages.find((stage) => stage.stage === step.stage);
+        const people = (named?.approvers ?? []).map((id) => `<@${id}>`).join(" and ");
+        await show(accessRecord(`<@${action.user.id}> named ${people} approver${(named?.approvers.length ?? 0) === 1 ? "" : "s"} of ${named?.title ?? step.stage} for ${projectId}${(named?.approvers.length ?? 0) > 1 ? (named?.rule === "all" ? "; all must approve" : "; any one is enough") : ""}.`));
+        await refreshGateCard(ctx, threadTs, projectId, step.stage).catch(() => undefined);
+        return void (await post(accessCard(after, { manage: true })));
+      }
+      default:
+        return;
+    }
+  } catch (error) {
+    await tell(`That did not work: ${error instanceof Error ? error.message : "it failed"}. Nothing was changed.`);
+  }
+}
+
 // The bot token is resolved only to download a TOR file from Slack; it is
 // sent only to Slack's file hosts (lib/tor-file.mjs).
 
@@ -376,6 +504,8 @@ export default slackChannel({
     }
     const onboarding = onboardingAction(action);
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
+    const access = accessAction(action);
+    if (access) return handleAccess(access, action, ctx);
     return gate.onInteraction(action, ctx);
   },
   async onDirectMessage() {
@@ -506,6 +636,33 @@ export default slackChannel({
     // CD-037: a debug run, started by the approver with a top-level message
     // ("debug implementation from <project id>"). It names its source
     // project, so it is recognised before the message is routed to that project.
+    // CD-045: "approval rules" at the top level of the channel shows the
+    // organisation's switch; "access" in a project's thread shows that
+    // project's members and approvers. Answered at once; no agent runs.
+    if (policy && ctx.isBotMentioned() && isRulesCommand(message.text)) {
+      trace({ ...where, step: "routed", to: "approval-rules" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      if (!isTopLevel) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "Write this at the top level of the channel. It applies to the whole organisation, not to one project.").catch(() => undefined);
+        return null;
+      }
+      await postInThread(rulesCard(await projectAccess.rules(asker), { manage: (await mayAct(asker, "org.manage_approval_rules")).allowed }));
+      return null;
+    }
+    if (policy && ctx.isBotMentioned() && isAccessCommand(message.text)) {
+      trace({ ...where, step: "routed", to: "access" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      if (!projectId) {
+        await postInThread({ text: "Write `access` in a project's thread. It shows that project's members and approvers." });
+        return null;
+      }
+      try {
+        await postInThread(accessCard(await projectAccess.view(asker, projectId), { manage: (await mayAct(asker, "project.manage_access", projectId)).allowed }));
+      } catch (error) {
+        await postInThread({ text: `The access card could not be shown: ${error instanceof Error ? error.message : "it failed"}.` });
+      }
+      return null;
+    }
     // CD-042: an admin's command (approve a workspace, add a person, check the
     // connections). Answered at once; no agent runs.
     const admin = policy && isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseAdminCommand(message.text) : null;
