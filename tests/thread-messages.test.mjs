@@ -146,12 +146,13 @@ test("a run a gate approval starts has one status message from its first moment,
     review: null,
   });
   assert.equal(posts.length, 0, "no separate 'started' line and no second status message");
-  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.update", "pins.add"], "one message, updated, then pinned while the run is active");
+  // The thread's first message is read once, to see whether it is a project's line in the channel.
+  assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "conversations.replies", "chat.update", "pins.add"], "one message, updated, then pinned while the run is active");
   assert.equal(visibleText(calls[0].body.text), "Testing started for `demo`.");
-  assert.equal(calls[1].body.ts, started.postedTs, "the same message is edited");
-  assert.match(visibleText(calls[1].body.text), /^Testing is still working: reading the project documents\. Under a minute so far\. Started /);
+  assert.equal(calls[2].body.ts, started.postedTs, "the same message is edited");
+  assert.match(visibleText(calls[2].body.text), /^Testing is still working: reading the project documents\. Under a minute so far\. Started /);
   // The one message carries the binding and the resume point through its edits.
-  const thread = [{ bot_id: "B", ts: started.postedTs, text: calls[1].body.text }];
+  const thread = [{ bot_id: "B", ts: started.postedTs, text: calls[2].body.text }];
   assert.equal(phaseSessionFromThread(thread).sessionId, "sess-test");
   assert.equal(pendingResume(thread, "sess-test").startIndex, 12);
 

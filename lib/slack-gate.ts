@@ -2,7 +2,7 @@ import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteracti
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
-import { postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
+import { followProjectLine, postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
 import { NOT_READY_ACTION, notReadyText, readinessFromBlocks, withReadiness, withReadinessControls } from "./readiness.mjs";
 import { commitReadiness } from "./github.mjs";
@@ -127,6 +127,15 @@ async function approvalOutlook(options: SlackGateOptions, result: { status?: str
   } catch {
     return { ...outlook, codeFixes: null };
   }
+}
+
+// Plan #347: the project's message in the channel follows a decision: what
+// was decided, and whether anything is left for anyone to do.
+async function followDecision(ctx: SlackInteractionContext | SlackInboundMessageContext, status: string, decision: { stage?: string } | undefined, outlook: { next?: string | null }) {
+  const threadTs = ctx.slack.threadTs;
+  if (!threadTs || !decision?.stage) return;
+  const state = status === "approved" ? (outlook.next === null ? "complete" : "approved") : status === "rejected" ? "rejected" : "revision";
+  await followProjectLine(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs }, { stage: decision.stage, state });
 }
 
 // CD-031: a recorded gate decision also goes to the project's decision log,
@@ -328,7 +337,9 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
+          const outlook = await approvalOutlook(options, result);
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
+          await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
           await closeDecidedCard(ctx, action.messageTs, result.status, result.decision as { reason?: unknown } | undefined, action.user.id).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
         }
@@ -480,7 +491,9 @@ export function createSlackGate(options: SlackGateOptions) {
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
+          const outlook = await approvalOutlook(options, result);
+          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
+          await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if (result.status === "revise" && result.decision) {

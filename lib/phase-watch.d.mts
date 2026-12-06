@@ -41,3 +41,4 @@ export function runPhaseWatch(input: {
   starterOf?: ((where: { channelId: string; threadTs: string }) => Promise<string | null> | string | null) | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;
 export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | null | undefined): T[];
+export function checkedWords(result: { status?: string; minutes?: number } | null | undefined): string;
