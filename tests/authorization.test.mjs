@@ -1,151 +1,232 @@
-// CD-039: who may do what. One check, deny by default, per organisation.
-// The two organisations of the starting data are the reference cases: the
-// owner is admin of both, through two separate memberships.
+// CD-039, CD-045: who may do what. One check, deny by default, in three
+// layers: a role in the organisation, membership of a project, and being
+// named for a phase. The two organisations of the starting data are the
+// reference cases: the owner is admin of both, through two memberships, and
+// is the named approver of every phase of the five existing projects.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
-import { allowedIdentities, authorizer, slackPolicy } from "../lib/authorize.mjs";
+import { allowedIdentities, approvalPlanner, authorizer, slackPolicy } from "../lib/authorize.mjs";
 import { GATE_ACTIONS, isAction, PERMISSIONS, ROLES } from "../lib/permissions.mjs";
+import { approvableStages } from "../lib/workflows.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const WORKSPACE = "T0CFZ4ZT20Z";
 const CHANNEL = "C0CG6SG8PNW";
 const SECOND = "T0SECOND";
+const OWNER = "U0CFRUV378D";
 
-// The starting data, plus: the internal organisation connected to a second
-// workspace; a regular member of each organisation; an approver of one
-// project; an outsider.
+// The starting data, plus, in the client organisation: a project manager, a
+// member who is on no project, a member of one project, and a member of that
+// project who is named for one phase. The internal organisation is connected
+// to a second workspace and has one project.
 async function world() {
   const fixture = await platformFixture();
   const { store, internal, client, anak } = fixture;
   await store.connectPlace({ orgId: internal.id, kind: "slack", workspaceId: SECOND });
   await store.linkIdentity({ userId: anak.id, provider: "slack", tenant: SECOND, externalId: "U0ANAK2" });
-  const person = async (name, tenant, externalId) => {
+  const person = async (name, tenant, externalId, org = null, role = "org_member") => {
     const user = await store.createUser({ displayName: name });
     await store.linkIdentity({ userId: user.id, provider: "slack", tenant, externalId });
+    if (org) {
+      await store.addMember({ orgId: org.id, userId: user.id });
+      await store.assignRole({ userId: user.id, role, orgId: org.id });
+    }
     return user;
   };
-  const clientMember = await person("Client member", WORKSPACE, "U0CLIENT");
-  await store.addMember({ orgId: client.id, userId: clientMember.id });
-  await store.assignRole({ userId: clientMember.id, role: "org_member", orgId: client.id });
-  const internalMember = await person("Internal member", SECOND, "U0INTERNAL");
-  await store.addMember({ orgId: internal.id, userId: internalMember.id });
-  await store.assignRole({ userId: internalMember.id, role: "org_member", orgId: internal.id });
-  const project = await store.projectByKey(client.id, "task-tracker-lite-1675");
-  const approver = await person("Project approver", WORKSPACE, "U0APPROVER");
-  await store.addMember({ orgId: client.id, userId: approver.id });
-  await store.assignRole({ userId: approver.id, role: "project_approver", orgId: client.id, projectId: project.id });
+  const manager = await person("Project manager", WORKSPACE, "U0PM", client, "org_pm");
+  await person("Member on no project", WORKSPACE, "U0CLIENT", client);
+  const member = await person("Project member", WORKSPACE, "U0MEMBER", client);
+  const approver = await person("Phase approver", WORKSPACE, "U0APPROVER", client);
   await person("Outsider", WORKSPACE, "U0OUTSIDE");
-  const mine = await store.createProject({ orgId: internal.id, key: "internal-tool", workflowDefinition: "prototype", repository: "internal-org/internal-tool" });
+  await person("Internal member", SECOND, "U0INTERNAL", internal);
+  const project = await store.projectByKey(client.id, "task-tracker-lite-1675");
+  for (const user of [member, approver]) await store.assignRole({ userId: user.id, role: "project_member", orgId: client.id, projectId: project.id });
+  await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "uat", userIds: [approver.id] });
+  const mine = await store.createProject({ orgId: internal.id, key: "internal-tool", workflowDefinition: "prototype", repository: "internal-org/internal-tool", createdBy: anak.id });
   const authorize = authorizer(store);
   const inClient = (userId, action, extra = {}) => authorize({ place: { kind: "slack", workspaceId: WORKSPACE, channelId: CHANNEL }, identity: { provider: "slack", tenant: WORKSPACE, externalId: userId }, action, ...extra });
   const inInternal = (userId, action, extra = {}) => authorize({ place: { kind: "slack", workspaceId: SECOND, channelId: "C1" }, identity: { provider: "slack", tenant: SECOND, externalId: userId }, action, ...extra });
-  return { ...fixture, authorize, inClient, inInternal, clientMember, internalMember, approver, project, mine };
+  return { ...fixture, authorize, inClient, inInternal, manager, member, approver, project, mine };
 }
 const P = { projectKey: "task-tracker-lite-1675" };
+const OTHER = { projectKey: "task-tracker-lite-7655" };
+const DECISIONS = ["phase.approve", "phase.reject", "phase.request_revision"];
+const yes = async (answer, note) => assert.equal((await answer).allowed, true, note);
+const no = async (answer, note) => assert.equal((await answer).allowed, false, note);
 
-test("an admin, a member, and a project approver can each do what their role lists, and nothing more", async () => {
+test("an organisation role says what a person may start and manage", async () => {
   const { inClient } = await world();
-  // Organisation admin.
-  for (const action of ["project.create", "debug.start", "org.manage_members", "org.manage_integrations"]) assert.equal((await inClient("U0CFRUV378D", action)).allowed, true, action);
-  for (const action of ["thread.reply", "phase.approve", "phase.reject", "phase.request_revision", "project.read"]) assert.equal((await inClient("U0CFRUV378D", action, P)).allowed, true, action);
-  // Regular member: works in projects, decides no gate, manages nothing.
-  assert.equal((await inClient("U0CLIENT", "project.create")).allowed, true);
-  assert.equal((await inClient("U0CLIENT", "thread.reply", P)).allowed, true);
-  for (const action of ["phase.approve", "phase.reject", "phase.request_revision"]) assert.equal((await inClient("U0CLIENT", action, P)).allowed, false, action);
-  for (const action of ["org.manage_members", "org.manage_integrations", "debug.start"]) assert.equal((await inClient("U0CLIENT", action)).allowed, false, action);
-  // Project approver: that project's gates only.
-  assert.equal((await inClient("U0APPROVER", "phase.request_revision", P)).allowed, true);
-  assert.equal((await inClient("U0APPROVER", "phase.request_revision", { projectKey: "task-tracker-lite-7655" })).allowed, false, "another project of the same organisation");
-  assert.equal((await inClient("U0APPROVER", "project.create")).allowed, false);
+  // Admin: everything in the organisation, and every project's thread.
+  for (const action of ["project.create", "debug.start", "org.manage_members", "org.manage_integrations", "org.manage_approval_rules"]) await yes(inClient(OWNER, action), action);
+  for (const action of ["thread.reply", "project.read", "project.manage_access"]) await yes(inClient(OWNER, action, P), action);
+  // Project manager: starts projects, manages nothing else in the organisation.
+  await yes(inClient("U0PM", "project.create"));
+  for (const action of ["debug.start", "org.manage_members", "org.manage_approval_rules"]) await no(inClient("U0PM", action), action);
+  // A member starts nothing.
+  for (const user of ["U0CLIENT", "U0MEMBER", "U0APPROVER"]) await no(inClient(user, "project.create"), user);
+});
+
+test("only a project's members work in its thread", async () => {
+  const { inClient, client } = await world();
+  await yes(inClient("U0MEMBER", "thread.reply", P));
+  await yes(inClient("U0MEMBER", "project.read", P));
+  // The same person in another project of the same organisation: no.
+  await no(inClient("U0MEMBER", "thread.reply", OTHER));
+  // A member of the organisation who is on no project, and a project manager who is not on this one.
+  const outside = await inClient("U0CLIENT", "thread.reply", P);
+  assert.deepEqual({ allowed: outside.allowed, reason: outside.reason }, { allowed: false, reason: "this person is not a member of project task-tracker-lite-1675" });
+  await no(inClient("U0PM", "thread.reply", P));
+  // Being a member decides nothing and manages nothing.
+  for (const action of [...DECISIONS, "project.manage_access"]) await no(inClient("U0MEMBER", action, { ...P, phase: "uat" }), action);
+  assert.equal(client.type, "client");
+});
+
+test("a project's access is managed by an admin or by the project manager who started it", async () => {
+  const { store, inClient, client, manager } = await world();
+  await store.createProject({ orgId: client.id, key: "started-by-the-manager", workflowDefinition: "iso", repository: "client-org/started-by-the-manager", createdBy: manager.id });
+  await yes(inClient("U0PM", "project.manage_access", { projectKey: "started-by-the-manager" }));
+  await yes(inClient(OWNER, "project.manage_access", { projectKey: "started-by-the-manager" }));
+  const notTheirs = await inClient("U0PM", "project.manage_access", P);
+  assert.deepEqual({ allowed: notTheirs.allowed, reason: notTheirs.reason }, { allowed: false, reason: "only an organisation admin or the project manager who started this project can change its access" });
+  await no(inClient("U0APPROVER", "project.manage_access", P));
 });
 
 test("someone who is not a member is refused, and so is a place nobody connected", async () => {
   const { inClient, authorize, client } = await world();
   const outsider = await inClient("U0OUTSIDE", "thread.reply", P);
   assert.deepEqual({ allowed: outsider.allowed, reason: outsider.reason }, { allowed: false, reason: `this person is not a member of ${client.name}` });
-  assert.equal((await inClient("U0NOBODY", "project.create")).allowed, false, "unknown to the platform");
-  const elsewhere = await authorize({ place: { kind: "slack", workspaceId: "T0UNKNOWN", channelId: "C1" }, identity: { provider: "slack", tenant: "T0UNKNOWN", externalId: "U0CFRUV378D" }, action: "project.create" });
+  await no(inClient("U0NOBODY", "project.create"), "unknown to the platform");
+  const elsewhere = await authorize({ place: { kind: "slack", workspaceId: "T0UNKNOWN", channelId: "C1" }, identity: { provider: "slack", tenant: "T0UNKNOWN", externalId: OWNER }, action: "project.create" });
   assert.deepEqual({ allowed: elsewhere.allowed, reason: elsewhere.reason }, { allowed: false, reason: "this place is not connected to an organisation" });
 });
 
 test("nothing crosses from one organisation to the other", async () => {
-  const { inClient, inInternal, authorize, client } = await world();
-  // A member of the internal organisation only, in its own place and not in the client's.
-  assert.equal((await inInternal("U0INTERNAL", "project.create")).allowed, true);
-  const wrongPlace = await authorize({ place: { kind: "slack", workspaceId: WORKSPACE, channelId: CHANNEL }, identity: { provider: "slack", tenant: SECOND, externalId: "U0INTERNAL" }, action: "project.create" });
+  const { store, inClient, inInternal, authorize, client, internal, anak, mine } = await world();
+  await yes(inInternal("U0ANAK2", "project.create"));
+  const wrongPlace = await authorize({ place: { kind: "slack", workspaceId: WORKSPACE, channelId: CHANNEL }, identity: { provider: "slack", tenant: SECOND, externalId: "U0INTERNAL" }, action: "thread.reply", ...P });
   assert.equal(wrongPlace.allowed, false);
   // The admin of both: in the client's channel, the internal organisation's project is out of reach, and the reverse.
-  const cross = await inClient("U0CFRUV378D", "phase.approve", { projectKey: "internal-tool" });
+  await store.setPhaseApprovers({ orgId: internal.id, projectId: mine.id, phase: "implementation", userIds: [anak.id] });
+  const cross = await inClient(OWNER, "phase.approve", { projectKey: "internal-tool", phase: "implementation" });
   assert.deepEqual({ allowed: cross.allowed, reason: cross.reason }, { allowed: false, reason: `project internal-tool does not belong to ${client.name}` });
-  assert.equal((await inInternal("U0ANAK2", "phase.approve", P)).allowed, false);
-  assert.equal((await inInternal("U0ANAK2", "phase.approve", { projectKey: "internal-tool" })).allowed, true);
+  await no(inInternal("U0ANAK2", "phase.approve", { ...P, phase: "tor" }));
+  await yes(inInternal("U0ANAK2", "phase.approve", { projectKey: "internal-tool", phase: "implementation" }));
   // The organisation in the answer is the place's, whoever asked.
-  assert.equal((await inClient("U0CFRUV378D", "project.create")).org.type, "client");
+  assert.equal((await inClient(OWNER, "project.create")).org.type, "client");
   assert.equal((await inInternal("U0ANAK2", "project.create")).org.type, "internal");
 });
 
 test("a role does not reach beyond its scope", async () => {
-  const { store, authorize, inClient, clientMember, client, anak, internal } = await world();
+  const { store, authorize, inClient, manager, client, anak, internal } = await world();
   const platform = (externalId, action) => authorize({ identity: { provider: "slack", tenant: WORKSPACE, externalId }, action });
   // Platform actions: the platform owner only, not an organisation admin.
-  assert.equal((await platform("U0CFRUV378D", "platform.approve_installation")).allowed, true);
-  await store.assignRole({ userId: clientMember.id, role: "org_admin", orgId: client.id });
-  assert.equal((await platform("U0CLIENT", "platform.approve_installation")).allowed, false);
-  assert.equal((await platform("U0CLIENT", "platform.manage_organizations")).allowed, false);
+  await yes(platform(OWNER, "platform.approve_installation"));
+  await store.assignRole({ userId: manager.id, role: "org_admin", orgId: client.id });
+  await no(platform("U0PM", "platform.approve_installation"));
+  await no(platform("U0PM", "platform.manage_organizations"));
   // Platform owner alone grants nothing inside an organisation.
   await store.removeRole({ userId: anak.id, role: "org_admin", orgId: client.id });
-  assert.equal((await inClient("U0CFRUV378D", "org.manage_members")).allowed, false);
-  assert.equal((await inClient("U0CFRUV378D", "phase.approve", P)).allowed, false);
+  for (const action of ["org.manage_members", "debug.start", "project.create"]) await no(inClient(OWNER, action), action);
   // And the admin role in the other organisation is unaffected.
   assert.deepEqual((await store.rolesOf(anak.id, { orgId: internal.id })).organization, ["org_admin"]);
   // An action that is not in the catalogue is refused for everyone.
-  assert.equal((await inClient("U0CLIENT", "org.delete_everything")).allowed, false);
+  await no(inClient("U0PM", "org.delete_everything"));
   assert.equal(isAction("org.delete_everything"), false);
 });
 
-test("a revoked membership ends access at once, roles and all", async () => {
+test("a revoked membership ends access at once, roles, project and phase alike", async () => {
   const { store, inClient, anak, client } = await world();
-  assert.equal((await inClient("U0CFRUV378D", "phase.approve", P)).allowed, true);
+  await yes(inClient(OWNER, "phase.approve", { ...P, phase: "tor" }));
   await store.revokeMember({ orgId: client.id, userId: anak.id });
-  assert.equal((await inClient("U0CFRUV378D", "phase.approve", P)).allowed, false);
-  assert.equal((await inClient("U0CFRUV378D", "thread.reply", P)).allowed, false);
+  await no(inClient(OWNER, "phase.approve", { ...P, phase: "tor" }));
+  await no(inClient(OWNER, "thread.reply", P));
 });
 
-test("the approval policy names who approves, per organisation, project, and phase", async () => {
+test("a phase is decided by the people named for it, and by nobody else", async () => {
   const { store, inClient, client, project } = await world();
-  // Default: organisation admins approve. The project approver may request a revision but not approve.
-  assert.equal((await inClient("U0APPROVER", "phase.approve", { ...P, phase: "release" })).allowed, false);
-  // The project's policy hands approval to its approver; the admin then no longer approves there.
-  await store.setApprovalPolicy({ orgId: client.id, projectId: project.id, approverRole: "project_approver" });
-  assert.equal((await inClient("U0APPROVER", "phase.approve", { ...P, phase: "release" })).allowed, true);
-  const admin = await inClient("U0CFRUV378D", "phase.approve", { ...P, phase: "release" });
-  assert.deepEqual({ allowed: admin.allowed, reason: admin.reason }, { allowed: false, reason: `${client.name}'s approval policy names another role for this` });
-  // Other projects keep the organisation's policy.
-  assert.equal((await inClient("U0CFRUV378D", "phase.approve", { projectKey: "task-tracker-lite-7655", phase: "release" })).allowed, true);
+  // UAT names one approver. Approve, reject and send back are all theirs.
+  for (const action of DECISIONS) await yes(inClient("U0APPROVER", action, { ...P, phase: "uat" }), action);
+  // The organisation admin is not named for UAT, so cannot decide it.
+  const admin = await inClient(OWNER, "phase.approve", { ...P, phase: "uat" });
+  assert.deepEqual({ allowed: admin.allowed, reason: admin.reason }, { allowed: false, reason: "this phase of task-tracker-lite-1675 is decided by the approvers named for it" });
+  // Being named for one phase is not being named for another.
+  await no(inClient("U0APPROVER", "phase.approve", { ...P, phase: "release" }));
+  await yes(inClient(OWNER, "phase.approve", { ...P, phase: "release" }), "the starting data names the owner for every phase");
+  // No fallback: a phase nobody is named for is decided by nobody, admin included.
+  await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "release", userIds: [] });
+  for (const user of [OWNER, "U0APPROVER", "U0PM"]) {
+    const refused = await inClient(user, "phase.approve", { ...P, phase: "release" });
+    assert.deepEqual({ allowed: refused.allowed, reason: refused.reason, code: refused.code }, { allowed: false, reason: "nobody is named to approve this phase of task-tracker-lite-1675", code: "no-approvers" }, user);
+  }
 });
 
-test("a project that is not registered yet is reachable through organisation roles only, and never across organisations", async () => {
+test("the starting data names the owner for every phase of the five existing projects", async () => {
+  const { store, client, anak } = await world();
+  const projects = await store.projectsOf(client.id);
+  assert.equal(projects.length, 5);
+  for (const project of projects.filter((entry) => entry.key !== "task-tracker-lite-1675")) {
+    assert.equal(project.created_by, anak.id);
+    const named = await store.phaseApprovers({ projectId: project.id });
+    assert.deepEqual(named.map((entry) => entry.phase).sort(), [...approvableStages("iso")].sort(), project.key);
+    assert.ok(named.every((entry) => entry.user_id === anak.id));
+    assert.deepEqual((await store.projectMembers({ orgId: client.id, projectId: project.id, tenant: WORKSPACE })).map((entry) => entry.external_id), [OWNER]);
+  }
+  assert.deepEqual(approvableStages("iso"), ["setup", "tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
+  assert.deepEqual(approvableStages("debug"), ["implementation"]);
+});
+
+test("while an organisation's approval rules are off, an organisation admin decides, and nothing named is lost", async () => {
+  const { store, inClient, inInternal, client, anak } = await world();
+  assert.equal((await store.approvalRules(client.id)).state, "on");
+  await store.setApprovalRules({ orgId: client.id, state: "off", userId: anak.id });
+  const admin = await inClient(OWNER, "phase.approve", { ...P, phase: "uat" });
+  assert.deepEqual({ allowed: admin.allowed, mode: admin.mode }, { allowed: true, mode: "off" });
+  const named = await inClient("U0APPROVER", "phase.approve", { ...P, phase: "uat" });
+  assert.deepEqual({ allowed: named.allowed, reason: named.reason }, { allowed: false, reason: `approval rules are off in ${client.name}, so an organisation admin decides` });
+  await no(inClient("U0PM", "phase.approve", { ...P, phase: "uat" }));
+  // The other organisation is not affected.
+  await no(inInternal("U0ANAK2", "phase.approve", { projectKey: "internal-tool", phase: "implementation" }), "nobody is named there");
+  // On again: the named approver decides, as before.
+  await store.setApprovalRules({ orgId: client.id, state: "on", userId: anak.id });
+  const again = await inClient("U0APPROVER", "phase.approve", { ...P, phase: "uat" });
+  assert.deepEqual({ allowed: again.allowed, mode: again.mode }, { allowed: true, mode: "named" });
+  await no(inClient(OWNER, "phase.approve", { ...P, phase: "uat" }));
+});
+
+test("a project the registry does not hold is reachable by an organisation admin only, and its phases cannot be decided", async () => {
   const { inClient } = await world();
-  const admin = await inClient("U0CFRUV378D", "phase.approve", { projectKey: "set-up-before-the-registry" });
-  assert.equal(admin.allowed, true);
-  assert.equal(admin.unregistered, true);
-  assert.equal((await inClient("U0APPROVER", "phase.request_revision", { projectKey: "set-up-before-the-registry" })).allowed, false, "a project role is for its own project");
+  const admin = await inClient(OWNER, "thread.reply", { projectKey: "not-in-the-registry" });
+  assert.deepEqual({ allowed: admin.allowed, unregistered: admin.unregistered }, { allowed: true, unregistered: true });
+  await no(inClient("U0MEMBER", "thread.reply", { projectKey: "not-in-the-registry" }));
+  assert.equal((await inClient(OWNER, "phase.approve", { projectKey: "not-in-the-registry", phase: "tor" })).code, "no-approvers");
 });
 
-test("the merge step's list of deciders comes from the same policy as the click", async () => {
-  const { store, client, project } = await world();
+test("the merge step's list of deciders and the approval card's plan come from the same rules as the click", async () => {
+  const { store, client, project, anak, approver } = await world();
   const allowed = allowedIdentities(store);
+  const plan = approvalPlanner(store);
   const place = { kind: "slack", workspaceId: WORKSPACE, channelId: CHANNEL };
-  // Default policy: the organisation's admin approves; the project approver may also request a revision.
-  assert.deepEqual(await allowed({ place, action: "phase.approve", ...P }), ["U0CFRUV378D"]);
-  assert.deepEqual(await allowed({ place, action: "phase.request_revision", ...P }), ["U0APPROVER", "U0CFRUV378D"]);
-  // The project's own policy changes who is on the list.
-  await store.setApprovalPolicy({ orgId: client.id, projectId: project.id, approverRole: "project_approver" });
-  assert.deepEqual(await allowed({ place, action: "phase.approve", ...P }), ["U0APPROVER"]);
-  // Another organisation's project, or a place nobody connected: nobody.
-  assert.deepEqual(await allowed({ place, action: "phase.approve", projectKey: "internal-tool" }), []);
-  assert.deepEqual(await allowed({ place: { kind: "slack", workspaceId: "T0UNKNOWN", channelId: "C1" }, action: "phase.approve", ...P }), []);
+  assert.deepEqual(await allowed({ place, action: "phase.approve", ...P, phase: "uat" }), ["U0APPROVER"]);
+  assert.deepEqual(await allowed({ place, action: "phase.reject", ...P, phase: "tor" }), [OWNER]);
+  const one = await plan({ place, ...P, phase: "uat" });
+  assert.deepEqual({ mode: one.mode, rule: one.rule, approvers: one.approvers }, { mode: "named", rule: "any", approvers: ["U0APPROVER"] });
+  // Two approvers, all of them: both are deciders, and the plan says so.
+  await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "uat", userIds: [approver.id, anak.id], rule: "all" });
+  assert.deepEqual((await allowed({ place, action: "phase.approve", ...P, phase: "uat" })).sort(), ["U0APPROVER", OWNER].sort());
+  const both = await plan({ place, ...P, phase: "uat" });
+  assert.deepEqual({ mode: both.mode, rule: both.rule, approvers: [...both.approvers].sort() }, { mode: "named", rule: "all", approvers: ["U0APPROVER", OWNER].sort() });
+  // Nobody named: an empty plan, which the card shows as blocked.
+  await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "uat", userIds: [] });
+  assert.deepEqual((await plan({ place, ...P, phase: "uat" })).approvers, []);
+  assert.deepEqual(await allowed({ place, action: "phase.approve", ...P, phase: "uat" }), []);
+  // Rules off: the plan says an admin decides.
+  await store.setApprovalRules({ orgId: client.id, state: "off", userId: anak.id });
+  assert.equal((await plan({ place, ...P, phase: "uat" })).mode, "off");
+  assert.deepEqual(await allowed({ place, action: "phase.approve", ...P, phase: "uat" }), [OWNER]);
+  // Another organisation's project, or a place nobody connected: nobody, and no plan.
+  assert.deepEqual(await allowed({ place, action: "phase.approve", projectKey: "internal-tool", phase: "implementation" }), []);
+  assert.equal(await plan({ place: { kind: "slack", workspaceId: "T0UNKNOWN", channelId: "C1" }, ...P, phase: "uat" }), null);
 });
 
 test("when the check cannot be made, the answer is no", async () => {
