@@ -22,7 +22,7 @@ import { startFromBrief, startsFromBrief } from "../../../../lib/brief-start.mjs
 import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
 import { approvableStages, definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
+import { adoptRunStatus, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
@@ -58,9 +58,10 @@ function allowChannel(channelId: string | undefined) {
 const policy = accessPolicy();
 
 async function mayAct(where: { teamId?: string | null; channelId?: string; userId?: string }, action: string, projectId: string | null = null) {
-  if (!policy) return { allowed: allowUser(where.userId) && allowChannel(where.channelId), reason: null as string | null };
+  if (!policy) return { allowed: allowUser(where.userId) && allowChannel(where.channelId), reason: null as string | null, organization: null as string | null };
   const decided = await policy({ teamId: where.teamId ?? null, channelId: where.channelId ?? null, userId: where.userId ?? null, action, projectId });
-  return { allowed: decided.allowed === true, reason: decided.reason ?? null };
+  const organization = (decided as { org?: { name?: string } | null }).org?.name ?? null;
+  return { allowed: decided.allowed === true, reason: decided.reason ?? null, organization };
 }
 
 // PR-7: a gate's document as a PDF in the thread, made from the commit being
@@ -956,9 +957,11 @@ export default slackChannel({
     const member = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "member");
     if (!member.allowed) {
       trace({ ...seen, step: "dropped", reason: "user-or-channel-not-allowed" });
-      // Someone who addressed the app and may not use it here is told so, privately.
+      // Someone who addressed the app and may not use it here is told so and
+      // how to get in, privately; in the thread if Slack refuses the whisper.
       if (policy && ctx.isBotMentioned() && member.reason) {
-        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, message.author.userId ?? "", `I can't act on that: ${member.reason}.`).catch(() => undefined);
+        const told = await tellOnePerson((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null, replyTs: message.ts }, message.author.userId ?? "", notMemberNotice({ organization: member.organization, reason: member.reason }));
+        trace({ ...seen, step: "told-not-member", result: told });
       }
       return null;
     }
