@@ -177,3 +177,28 @@ test("a stalled notice written before the app was renamed is still recognised", 
   assert.equal(isStalledNotice(STALLED_NOTICE.text.replace("karant.ai", ["ISO", "Workflows"].join(" "))), true);
   assert.equal(isStalledNotice("The agent finished this step."), false);
 });
+
+// Issue #356: a non-member who mentions the app is never left with silence.
+test("tellOnePerson whispers, and posts under the message when Slack refuses the whisper", async () => {
+  const { tellOnePerson } = await import("../lib/thread-messages.mjs");
+  const calls = [];
+  const ok = async (method, body) => (calls.push({ method, body }), { ok: true });
+  assert.equal(await tellOnePerson(ok, { channelId: "C", replyTs: "9.0" }, "U2", "Hi."), "whispered");
+  assert.deepEqual(calls.map((call) => call.method), ["chat.postEphemeral"]);
+
+  calls.length = 0;
+  const refusing = async (method, body) => (calls.push({ method, body }), method === "chat.postEphemeral" ? { ok: false, error: "user_not_in_channel" } : { ok: true });
+  assert.equal(await tellOnePerson(refusing, { channelId: "C", replyTs: "9.0" }, "U2", "Hi."), "posted");
+  assert.deepEqual(calls[1], { method: "chat.postMessage", body: { channel: "C", text: "<@U2> Hi.", thread_ts: "9.0" } });
+
+  const throwing = async () => { throw new Error("slack down"); };
+  assert.equal(await tellOnePerson(throwing, { channelId: "C" }, "U2", "Hi."), "failed");
+});
+
+test("notMemberNotice says how to get added", async () => {
+  const { notMemberNotice } = await import("../lib/thread-messages.mjs");
+  const text = notMemberNotice({ organization: "Acme", reason: "this person is not a member of Acme" });
+  assert.match(text, /not a member of Acme/);
+  assert.match(text, /Organization settings, then Members and roles, then Add a person/);
+  assert.equal(notMemberNotice({ reason: "this place is not connected to an organisation" }), "I can't act on that: this place is not connected to an organisation.");
+});
