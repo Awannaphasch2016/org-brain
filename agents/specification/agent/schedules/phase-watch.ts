@@ -15,6 +15,7 @@ import { createGateGithubClient, projectLocation } from "../../../../lib/github-
 import { slackWebApi } from "../../../../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
+import { watchActors } from "../../../../lib/access.js";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -55,7 +56,7 @@ export default defineSchedule({
             slack,
             channelIds: specificationConfig.allowedChannelIds,
             teamId: auth.team_id ?? null,
-            allowedUserIds: specificationConfig.allowedUserIds,
+            allowedUserIds: await watchActors(auth.team_id ?? null, specificationConfig.allowedUserIds),
             readRegister: registerReader(createGateGithubClient),
             recordNotes: notesRecorder(createGateGithubClient),
             documentsFor: ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>

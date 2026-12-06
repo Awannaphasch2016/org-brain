@@ -101,3 +101,22 @@ export const projectAccess = {
     return switchApprovalRules(store, { place: placeOf(where), state, actorUserId });
   },
 };
+
+// CD-045: the people in whose name the scheduled watch may continue a
+// thread's work: the members of the organisations that have a place in the
+// workspace, by their Slack ids there. Without a database, the fixed list.
+// Unreadable: nobody, so the watch still delivers and acts for no one.
+export async function watchActors(teamId: string | null | undefined, fixed: readonly string[]): Promise<readonly string[]> {
+  if (!databaseConfigured()) return fixed;
+  try {
+    const store = await platform();
+    const ids = new Set<string>();
+    for (const org of await store.organizationsInWorkspace({ kind: "slack", workspaceId: teamId ?? "" })) {
+      for (const member of await store.membersWithIdentity(org.id, { provider: "slack", tenant: teamId ?? "" })) ids.add(member.external_id as string);
+    }
+    return [...ids];
+  } catch (error) {
+    console.error(`[phase-watch] actors: ${error instanceof Error ? error.message : "failed"}`);
+    return [];
+  }
+}
