@@ -19,7 +19,7 @@ import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
 import { briefStartedRecord, choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { startFromBrief, startsFromBrief } from "../../../../lib/brief-start.mjs";
-import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
+import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { approvableStages, definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
@@ -594,7 +594,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
 
 // A message that is only a mention of the app, with nothing after it.
 function isBareMention(text: string | null | undefined) {
-  return String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ").trim() === "";
+  return withoutMentions(String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ")) === "";
 }
 
 // CD-045: a click on the access card, the approver cards, or the approval
