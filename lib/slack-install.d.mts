@@ -26,6 +26,7 @@ export type AdminCommand =
   | { kind: "check-connections" };
 export function parseAdminCommand(text: string | null | undefined): AdminCommand | null;
 export interface ConnectionLine { label: string; ok: boolean; detail: string }
+export function connectionAdvice(line: ConnectionLine | null | undefined): string | null;
 export function connectionCheck(input: { store: any; organization: { id: string; name: string }; checks: { slack: () => Promise<string>; github: (connection: any) => Promise<string>; knowledge: (source: any) => Promise<string> } }): Promise<ConnectionLine[]>;
 export function connectionReport(organization: { name: string }, lines: readonly ConnectionLine[]): string;
 export function redirectUriFor(requestUrl: string, env?: Record<string, string | undefined>): string;

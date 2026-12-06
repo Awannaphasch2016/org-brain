@@ -21,3 +21,4 @@ export interface RolesOverview { organization: { id: string; key: string; name: 
 export function rolesOverview(store: any, input: { place: AccessPlace }): Promise<RolesOverview>;
 export function setMemberRole(store: any, input: { place: AccessPlace; slackId: string; role: string; actorUserId?: string | null }): Promise<{ organization: { id: string; key: string; name: string }; role: string; before: string | null; changed: boolean }>;
 export function defineRole(store: any, input: { place: AccessPlace; role: string; stages: readonly string[]; actions: readonly string[]; actorUserId?: string | null }): Promise<{ organization: { id: string; key: string; name: string }; definition: RoleDefinitionView }>;
+export function setMemberAdmin(store: any, input: { place: AccessPlace; slackId: string; admin: boolean; actorUserId?: string | null }): Promise<{ organization: { id: string; key: string; name: string }; admin: boolean; changed: boolean }>;

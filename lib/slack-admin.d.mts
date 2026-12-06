@@ -1,3 +1,7 @@
 import type { AdminCommand } from "./slack-install.mjs";
 export function liveChecks(input: { env?: Record<string, string | undefined>; slackToken: () => Promise<string | null>; fetchImpl?: typeof fetch }): { slack: () => Promise<string>; github: (connection: any) => Promise<string>; knowledge: (source: any) => Promise<string> };
 export function runAdminCommand(command: AdminCommand, input: { store: any; authorize: (input: any) => Promise<any>; place: { kind: string; workspaceId: string; channelId: string }; identity: { provider: string; tenant: string; externalId: string }; key?: Buffer | null; checks: ReturnType<typeof liveChecks>; [key: string]: unknown }): Promise<string>;
+type Place = { kind: string; workspaceId: string; channelId: string };
+export function addPerson(store: any, input: { place: Place; slackId: string; role: string; actorUserId?: string | null }): Promise<{ organization: { id: string; key: string; name: string }; role: string }>;
+export function removePerson(store: any, input: { place: Place; slackId: string; actorUserId?: string | null }): Promise<{ organization: { id: string; key: string; name: string } }>;
+export function organizationConnections(store: any, input: { place: Place; checks: ReturnType<typeof liveChecks> }): Promise<{ organization: { id: string; key: string; name: string }; lines: { label: string; ok: boolean; detail: string; advice: string | null }[] }>;

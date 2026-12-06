@@ -7,7 +7,9 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
-import { accessPolicy, adminCommand, debugSources, decidersFor, projectAccess } from "../../../../lib/access.js";
+import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess } from "../../../../lib/access.js";
+import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
+import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
 import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
 import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
@@ -308,6 +310,11 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   await tell("That workflow cannot be started yet. Nothing was created.");
 }
 
+// A message that is only a mention of the app, with nothing after it.
+function isBareMention(text: string | null | undefined) {
+  return String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ").trim() === "";
+}
+
 // CD-045: a click on the access card, the approver cards, or the approval
 // rules switch. The permission is asked at every click.
 type CardContext = { slack: { request: (method: string, body: Record<string, unknown>) => Promise<unknown>; teamId?: string | null; channelId: string; threadTs?: string | null } };
@@ -343,6 +350,146 @@ async function refreshGateCard(ctx: CardContext, threadTs: string, projectId: st
   if (!card?.ts || !card.blocks) return;
   const plan = await approvalPlanFor({ projectId, stage, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId });
   if (plan) await reviseRecord(request, { channelId: ctx.slack.channelId }, card.ts, { text: card.text ?? "", blocks: withApprovers(card.blocks, { plan, projectId, stage }) });
+}
+
+// Plan #347: a click on the top-level menu or on an Organization settings
+// card. Only the person the card was posted for can use it, and what they
+// may do is asked again at every click, so an old card never does more than
+// the person may do now.
+const ADDING: string[] = [SETTINGS.add, SETTINGS.pickPerson, SETTINGS.pickNewRole, SETTINGS.saveAdd];
+function settingsPermission(kind: string) {
+  if (kind === SETTINGS.connections) return "org.manage_integrations";
+  if (kind === SETTINGS.rules) return "org.manage_approval_rules";
+  if (([SETTINGS.pickRole, SETTINGS.saveRole, SETTINGS.definitions, SETTINGS.pickDefinition, SETTINGS.toggleStage, SETTINGS.toggleAction, SETTINGS.saveDefinition] as string[]).includes(kind)) return "org.manage_roles";
+  return "org.manage_members";
+}
+
+// The people of the Slack workspace who are not members yet, for the "Add a person" card.
+async function workspacePeople(ctx: CardContext, members: readonly { slackId: string }[]) {
+  const listed = (await ctx.slack.request("users.list", { limit: 200 })) as { ok?: boolean; members?: { id?: string; deleted?: boolean; is_bot?: boolean; real_name?: string; name?: string }[] } | null;
+  const taken = new Set(members.map((member) => member.slackId));
+  return (listed?.members ?? [])
+    .filter((person) => person.id && !person.deleted && !person.is_bot && person.id !== "USLACKBOT" && !taken.has(person.id))
+    .map((person) => ({ slackId: person.id as string, name: person.real_name || person.name || null }))
+    .sort((a, b) => String(a.name ?? a.slackId).localeCompare(String(b.name ?? b.slackId)));
+}
+
+async function handleSettings(step: NonNullable<ReturnType<typeof settingsAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: action.user.id };
+  const card = action.messageTs;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, text).catch(() => undefined);
+  const show = (payload: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, card ?? "", payload);
+  if (!policy || !card) return;
+  // A dropdown click carries only what was chosen: the rest is on its card.
+  const open = step.fromCard ? settingsState(await cardBlocks(ctx, card)) : null;
+  const asker = step.asker ?? open?.asker ?? null;
+  if (!asker) return;
+  if (asker !== action.user.id) return void (await tell(notYours(asker)));
+  trace({ thread: ctx.slack.threadTs ?? card, step: "settings", kind: step.kind });
+  const me = action.user.id;
+  try {
+    if (step.kind === MENU.cancel) return void (await show(settingsRecord(`Closed by <@${me}>. Nothing was changed.`)));
+    if (step.kind === MENU.start) {
+      const may = await mayAct(where, "project.create");
+      if (!may.allowed) return void (await tell("Only a member whose role includes starting a project can do this. Ask an organization admin. Nothing was started."));
+      return void (await show(settingsRecord("*Start a project.* Mention the app in this channel with the project's terms of reference, as a file or as text. The setup continues in a thread under your message.", `Asked by <@${me}>.`)));
+    }
+    const may = await mayAct(where, settingsPermission(step.kind));
+    if (!may.allowed) {
+      return void (await tell(ADDING.includes(step.kind) ? "Only an organization admin can add people. Ask an admin to invite this person." : "Only an organization admin can use Organization settings. Nothing was changed."));
+    }
+    const view = await orgSettings.overview(where);
+    const organization = view.organization;
+    const names = () => slackNames(ctx, view.members.map((member) => member.slackId));
+    const memberOf = (slackId: string | null | undefined) => view.members.find((member) => member.slackId === slackId) ?? null;
+
+    switch (step.kind) {
+      case MENU.settings:
+      case SETTINGS.home:
+        return void (await show(settingsCard({ asker, organization })));
+      case SETTINGS.close:
+        return void (await show(settingsRecord(`Organization settings of ${organization.name} closed by <@${me}>.`)));
+      case SETTINGS.members:
+        return void (await show(membersCard({ asker, organization, members: view.members, names: await names() })));
+      case SETTINGS.pickMember: {
+        const member = memberOf(step.selected ?? step.member);
+        if (!member) return void (await tell("That person is not a member any more. Open Members and roles again."));
+        return void (await show(memberCard({ asker, organization, member })));
+      }
+      case SETTINGS.pickRole: {
+        const member = memberOf(open?.member);
+        if (!member) return;
+        return void (await show(memberCard({ asker, organization, member, picked: step.selected ?? null })));
+      }
+      case SETTINGS.saveRole: {
+        const member = memberOf(step.member);
+        if (!member) return void (await tell("That person is not a member any more. Nothing was changed."));
+        if (!step.role) return void (await tell("Choose a role first, then press Save."));
+        const done = await orgSettings.setRole(where, member.slackId, step.role);
+        if (!done.changed) return void (await show(settingsRecord(`<@${member.slackId}> is already ${jobRoleTitle(done.role)} in ${organization.name}. Nothing was changed.`)));
+        return void (await show(settingsRecord(
+          `:white_check_mark: <@${member.slackId}> is now ${jobRoleTitle(done.role)} in ${organization.name}${done.before ? ` (was ${jobRoleTitle(done.before)})` : ""}. Changed by <@${me}>.`,
+          "Nothing is granted by this. On each project, whoever edits its approvals decides which steps they may approve. Anything allowed before that the new role is not eligible for stops at once.",
+        )));
+      }
+      case SETTINGS.admin: {
+        const member = memberOf(step.member);
+        if (!member) return void (await tell("That person is not a member any more. Nothing was changed."));
+        await orgSettings.setAdmin(where, member.slackId, step.admin === true);
+        const again = (await orgSettings.overview(where)).members.find((entry) => entry.slackId === member.slackId) ?? member;
+        return void (await show(memberCard({ asker, organization, member: again, picked: step.role ?? null })));
+      }
+      case SETTINGS.remove: {
+        const member = memberOf(step.member);
+        if (!member) return void (await tell("That person is not a member any more. Nothing was changed."));
+        return void (await show(removeConfirmCard({ asker, organization, member })));
+      }
+      case SETTINGS.removeYes: {
+        if (!step.member) return;
+        await orgSettings.remove(where, step.member);
+        return void (await show(settingsRecord(`:white_check_mark: <@${step.member}> is no longer a member of ${organization.name}. Removed by <@${me}>.`)));
+      }
+      case SETTINGS.add:
+        return void (await show(addPersonCard({ asker, organization, candidates: await workspacePeople(ctx, view.members) })));
+      case SETTINGS.pickPerson:
+        return void (await show(addPersonCard({ asker, organization, candidates: await workspacePeople(ctx, view.members), picked: step.selected ?? null, role: open?.role ?? null })));
+      case SETTINGS.pickNewRole:
+        return void (await show(addPersonCard({ asker, organization, candidates: await workspacePeople(ctx, view.members), picked: open?.person ?? null, role: step.selected ?? null })));
+      case SETTINGS.saveAdd: {
+        if (!step.person || !step.role) return void (await tell("Choose a person and a role first, then press Add."));
+        const done = await orgSettings.add(where, step.person, step.role);
+        return void (await show(settingsRecord(`:white_check_mark: <@${step.person}> is now in ${organization.name} as ${jobRoleTitle(done.role)}. Added by <@${me}>.`, "Whoever edits a project's approvals can now put them on that project.")));
+      }
+      case SETTINGS.definitions:
+        return void (await show(definitionsCard({ asker, organization })));
+      case SETTINGS.pickDefinition: {
+        const definition = view.definitions.find((entry) => entry.role === step.selected);
+        if (!definition) return;
+        return void (await show(definitionCard({ asker, organization, role: definition.role, stages: definition.stages, actions: definition.actions })));
+      }
+      case SETTINGS.toggleStage:
+      case SETTINGS.toggleAction:
+        if (!step.role) return;
+        return void (await show(definitionCard({ asker, organization, role: step.role, stages: step.stages ?? [], actions: step.actions ?? [] })));
+      case SETTINGS.saveDefinition: {
+        if (!step.role) return;
+        const done = await orgSettings.define(where, step.role, step.stages ?? [], step.actions ?? []);
+        return void (await show(settingsRecord(`:white_check_mark: Role ${done.definition.title} in ${organization.name} saved by <@${me}>. ${definitionWords(done.definition)}`, "It applies to every project at once. Nobody is allowed a step by this: that is done on each project.")));
+      }
+      case SETTINGS.connections: {
+        await show(checkingCard({ organization }));
+        const checked = await orgSettings.connections(where);
+        return void (await show(connectionsCard({ asker, organization, lines: checked.lines })));
+      }
+      case SETTINGS.rules:
+        return void (await show(rulesCard(await projectAccess.rules(where), { manage: true })));
+      default:
+        return;
+    }
+  } catch (error) {
+    await tell(`That did not work: ${error instanceof Error ? error.message : "it failed"}. Nothing else was changed.`);
+  }
 }
 
 async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
@@ -506,6 +653,8 @@ export default slackChannel({
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
     const access = accessAction(action);
     if (access) return handleAccess(access, action, ctx);
+    const settings = settingsAction(action);
+    if (settings) return handleSettings(settings, action, ctx);
     return gate.onInteraction(action, ctx);
   },
   async onDirectMessage() {
@@ -669,6 +818,24 @@ export default slackChannel({
     if (admin) {
       trace({ ...where, step: "routed", to: `admin:${admin.kind}` });
       await postInThread({ text: await adminCommand(admin, { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" }) });
+      return null;
+    }
+    // Plan #347: a mention with nothing else, at the top level of the
+    // channel, asks for the menu. It is posted in the channel, for this
+    // person, with only what they may do.
+    if (policy && isTopLevel && ctx.isBotMentioned() && !projectId && isBareMention(message.text) && (message.attachments ?? []).length === 0) {
+      trace({ ...where, step: "routed", to: "menu" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+      try {
+        const [canStart, canSettings] = await Promise.all([mayAct(asker, "project.create"), mayAct(asker, "org.manage_members")]);
+        const view = await orgSettings.overview(asker);
+        const menu = menuCard({ asker: asker.userId, organization: view.organization, canStart: canStart.allowed, canSettings: canSettings.allowed });
+        if (menu) await postRecord(request, { channelId: ctx.slack.channelId, threadTs: null }, menu);
+        else await whisper(request, { channelId: ctx.slack.channelId, threadTs: null }, asker.userId, NOTHING_TO_START).catch(() => undefined);
+      } catch (error) {
+        await postInThread({ text: `The menu could not be shown: ${error instanceof Error ? error.message : "it failed"}.` });
+      }
       return null;
     }
     const debugCommand = isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseDebugCommand(message.text) : null;
