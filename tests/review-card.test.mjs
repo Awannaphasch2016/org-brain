@@ -10,7 +10,7 @@ import { parseFencedRecord } from "../lib/gate-decision.mjs";
 import { annotateGateCards, decisionsUrl, resolveOpenItem, seedOpenItems, parseOpenItems } from "../lib/open-items.mjs";
 import { BRIEF_KIND, briefNumber, deliverPhaseOutput, documentSummary, notesRecorder, renderGateBrief } from "../lib/orchestrator.mjs";
 import { verificationUrl } from "../lib/readiness-watch.mjs";
-import { cardLinks, changesUrl, closedCard, documentLead, GATE_WHERE_BLOCK, renderGateCard, withCardLink, withCardRevision } from "../lib/slack-gate.mjs";
+import { cardLinks, changesUrl, closedCard, documentLead, draftDocumentLabel, GATE_WHERE_BLOCK, renderGateCard, withCardLink, withCardRevision } from "../lib/slack-gate.mjs";
 import { reportSummary, uatAttention, withUatDecisions, withUatRun } from "../lib/uat.mjs";
 
 const HEAD = "3833b9c93239c1067b3c32ed9a7bdb4a19beb1ef";
@@ -24,12 +24,12 @@ const labels = (card) => cardLinks(card).map((link) => link.label);
 test("links are put in the order of a review, whatever order they were added in", () => {
   let card = renderGateCard(TARGET);
   assert.deepEqual(labels(card), ["View results", "View changes", "Open pull request"]);
-  card = withCardLink(card, { label: "Open PDF", url: "https://slack/files/1.pdf" });
+  card = withCardLink(card, { label: draftDocumentLabel("uat"), url: "https://slack/files/1.pdf" });
   card = withCardLink(card, { label: "Read decisions", url: "https://github.com/o/r/blob/x/d.md#decisions-for-this-gate" });
   card = withCardLink(card, { label: "View verification", url: "https://github.com/o/r/pull/339#issuecomment-2" });
   // The agent's notes stand in for the top of the pull request.
   card = withCardLink(card, { label: "Read notes", url: "https://github.com/o/r/pull/339#issuecomment-1", replaces: "Open pull request" });
-  assert.deepEqual(labels(card), ["View results", "View verification", "Read decisions", "Read notes", "View changes", "Open PDF"]);
+  assert.deepEqual(labels(card), ["View results", "View verification", "Read decisions", "Read notes", "View changes", "View draft acceptance report"]);
   // A link added twice is replaced, not repeated.
   card = withCardLink(card, { label: "View changes", url: changesUrl({ ...TARGET, since: EARLIER }) });
   assert.equal(labels(card).filter((label) => label === "View changes").length, 1);
@@ -247,4 +247,16 @@ test("the browser verification of a commit is found by its comment on the pull r
   const { client } = github(comments);
   assert.equal(await verificationUrl(client, TARGET), "https://github.com/o/r/pull/339#issuecomment-12");
   assert.equal(await verificationUrl(github().client, TARGET), null);
+});
+
+// Owner, 2026-12-06: the label says what the reviewer will see; the file's format is left out.
+test("the link to the draft file names the document it opens, for every step", () => {
+  assert.equal(draftDocumentLabel("srs"), "View draft specification");
+  assert.equal(draftDocumentLabel("uat"), "View draft acceptance report");
+  assert.equal(draftDocumentLabel("tor"), "View draft terms of reference");
+  assert.equal(draftDocumentLabel("testing"), "View draft test report");
+  for (const stage of ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]) {
+    assert.match(draftDocumentLabel(stage), /^View draft [a-z -]+$/, stage);
+    assert.doesNotMatch(draftDocumentLabel(stage), /pdf/i, stage);
+  }
 });
