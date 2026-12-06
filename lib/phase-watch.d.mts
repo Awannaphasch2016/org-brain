@@ -39,3 +39,4 @@ export function runPhaseWatch(input: {
   catchUpDatabase?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[] }) => Promise<{ status: string } | null>) | null;
   workTotal?: ((input: { agent: string; projectId: string }) => Promise<number | null> | number | null) | null;
 }): Promise<Array<{ threadTs: string; status: string }>>;
+export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | null | undefined): T[];

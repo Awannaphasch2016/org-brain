@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { renderThreadProjectBinding } from "../lib/orchestrator.mjs";
-import { recentThreads, runPhaseWatch, STALL_MS, watchThread } from "../lib/phase-watch.mjs";
+import { inTimeOrder, recentThreads, runPhaseWatch, STALL_MS, watchThread } from "../lib/phase-watch.mjs";
 import { unfinishedNotice } from "../lib/thread-work.mjs";
 
 const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
@@ -169,4 +169,36 @@ test("a thread whose first message is older than six hours is still watched", as
   };
   assert.deepEqual(await recentThreads(slack, "C1", now), [{ threadTs: "1.0", rootUser: "U0CFRUV378D" }]);
   assert.equal(asked[0].oldest, undefined);
+});
+
+// Live 2026-12-06: in a thread longer than one page, the watch took the
+// thread's first gate card for its newest, so the newest card was never read.
+test("a long thread's pages are put in time order, and its first message is kept once", async () => {
+  const root = { ts: "1.0", user: "U0CFRUV378D", text: "New project" };
+  const old = [root, { ts: "2.0", bot_id: "B1", text: "first card" }, { ts: "3.0", bot_id: "B1", text: "second card" }];
+  const recent = [root, { ts: "8.0", bot_id: "B1", text: "newest card" }, { ts: "9.0", bot_id: "B1", text: "next step" }];
+  assert.deepEqual(inTimeOrder([...recent, ...old]).map((message) => message.ts), ["1.0", "2.0", "3.0", "8.0", "9.0"]);
+  assert.deepEqual(inTimeOrder([...old, ...recent]).map((message) => message.ts), ["1.0", "2.0", "3.0", "8.0", "9.0"]);
+  assert.deepEqual(inTimeOrder(null), []);
+
+  // Slack's pages, newest first, each led by the thread's first message.
+  const cursors = [];
+  const slack = async (method, body) => {
+    if (method !== "conversations.replies") return { ok: true };
+    cursors.push(body.cursor ?? null);
+    return body.cursor ? { ok: true, messages: old } : { ok: true, messages: recent, response_metadata: { next_cursor: "older" } };
+  };
+  const seen = [];
+  const lines = [];
+  const original = console.log;
+  console.log = (line) => lines.push(String(line));
+  try {
+    const result = await watchThread({ slack, channelId: "C1", threadTs: "1.0", readinessWatch: async ({ messages }) => (seen.push(messages.map((message) => message.ts)), null) });
+    assert.deepEqual(result, { status: "idle" });
+  } finally {
+    console.log = original;
+  }
+  assert.deepEqual(cursors, [null, "older"]);
+  assert.deepEqual(seen, [["1.0", "2.0", "3.0", "8.0", "9.0"]], "the newest message is last");
+  assert.ok(lines.some((line) => /^\[phase-watch\] thread=1\.0 pages=2 read=6 messages=5 reordered=true more=false$/.test(line)), lines.join(" | "));
 });
