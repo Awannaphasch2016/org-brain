@@ -7,7 +7,9 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
-import { accessPolicy, adminCommand, decidersFor } from "../../../../lib/access.js";
+import { accessPolicy, adminCommand, debugSources, decidersFor } from "../../../../lib/access.js";
+import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom } from "../../../../lib/onboarding.mjs";
+import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
@@ -121,6 +123,187 @@ const gate = createSlackGate({
   logDecisions: true,
 });
 
+// Where and for whom a piece of work is started: from a message, or from a
+// click on an onboarding card (CD-043).
+type Post = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => Promise<unknown>;
+type Launch = {
+  slack: { request: (method: string, body: Record<string, unknown>) => Promise<unknown> };
+  teamId: string | null | undefined;
+  channelId: string;
+  threadTs: string;
+  ref: string;
+  post: Post;
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null };
+  threadMessages?: readonly Record<string, unknown>[] | null;
+};
+
+function deliveryFor(at: Launch) {
+  return {
+    actor: at.actor,
+    threadTs: at.threadTs,
+    post: at.post,
+    readRegister: registerReader(createGateGithubClient),
+    recordNotes: notesRecorder(createGateGithubClient),
+    attachDocument: documentsIn({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs }),
+    findPreview,
+    threadMessages: at.threadMessages ?? null,
+  };
+}
+
+// CD-037: a debug run, from its command or from the Debug onboarding.
+async function launchDebug(at: Launch, run: { source: string; phases: readonly string[] }) {
+  return runPhaseWork({
+    slack: at.slack,
+    channelId: at.channelId,
+    threadTs: at.threadTs,
+    ref: at.ref,
+    post: at.post,
+    ack: null,
+    work: async (status) => {
+      let started;
+      try {
+        const origin = await createGateGithubClient(null);
+        started = await startDebugRun({
+          origin,
+          // CD-041: the debug project belongs to this place's organisation.
+          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, definition: "debug" }),
+          source: run.source,
+          phases: run.phases,
+          actor: at.actor,
+          threadTs: at.threadTs,
+          startAgent: startPhaseAgent,
+          taskMessage: phaseTaskMessage,
+          // Hosting and database, as after an ISO project's plan approval.
+          afterSeed: (seeded: { projectId: string; repo: string; branch: string }) => onApproved({ decision: { stage: "planning", projectId: seeded.projectId, repo: seeded.repo }, mergeCommit: seeded.branch }),
+        });
+      } catch (error) {
+        await at.post({ text: `The debug run was not started: ${error instanceof Error ? error.message : "failed"}. ${DEBUG_USAGE}` });
+        return;
+      }
+      for (const notice of started.notices) await at.post(notice);
+      const turn = await readBoundTurn(readPhaseReply, started.invoked);
+      await deliverPhaseOutput({
+        binding: started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs: at.threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null,
+        reply: turn.reply,
+        question: turn.question,
+        cards: turn.cards,
+        ended: turn.ended,
+        nextIndex: turn.nextIndex,
+        failed: turn.failed ?? null,
+        activity: turn.activity ?? null,
+        status,
+        agent: started.agent,
+        sessionId: started.invoked?.sessionId,
+        ...deliveryFor(at),
+      });
+    },
+  });
+}
+
+// An ISO project's setup: the TOR Agent reads the request and opens the
+// setup for approval. file: a TOR attached in Slack, downloaded here because
+// the hopped TOR session cannot read Slack files.
+async function launchSetup(at: Launch, request: { text: string; file: { id: string; name?: string; size?: number; url?: string } | null; messageTs: string }) {
+  return runPhaseWork({
+    slack: at.slack,
+    channelId: at.channelId,
+    threadTs: at.threadTs,
+    ref: at.ref,
+    post: at.post,
+    ack: null,
+    work: async (status) => {
+      let torFile = null;
+      if (request.file) {
+        const downloaded = await downloadTorFile({ file: request.file, token: await slackBotToken(at.teamId ?? undefined) });
+        if (!downloaded.ok) {
+          await at.post({ text: `${downloaded.reason} Paste the TOR as text in this thread instead, or attach it again, and mention me to start over.` });
+          return;
+        }
+        torFile = downloaded;
+      }
+      const setup = await startProjectSetup({
+        text: request.text,
+        torFile,
+        actor: at.actor,
+        channelId: at.channelId,
+        messageTs: request.messageTs,
+        threadTs: at.threadTs,
+        startAgent: startPhaseAgent,
+        readReply: readPhaseReply,
+      });
+      await deliverPhaseOutput({
+        binding: setup.binding,
+        reply: setup.reply,
+        question: setup.question,
+        cards: setup.cards,
+        ended: setup.ended,
+        nextIndex: setup.nextIndex,
+        failed: setup.failed ?? null,
+        activity: setup.activity ?? null,
+        status,
+        agent: setup.invoked?.agent,
+        sessionId: setup.invoked?.sessionId,
+        ...deliveryFor(at),
+      });
+    },
+  });
+}
+
+// CD-043: a click on an onboarding card. The person must be allowed to
+// start a project here; Debug needs an organisation admin.
+async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAction>>, action: { messageTs?: string; user: { id: string } }, ctx: { slack: { request: (method: string, body: Record<string, unknown>) => Promise<unknown>; teamId?: string | null; channelId: string; threadTs?: string | null } }) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const where = { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: action.user.id };
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
+  const card = action.messageTs;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, action.user.id, text).catch(() => undefined);
+  const post: Post = (payload) => postRecord(request, { channelId: ctx.slack.channelId, threadTs }, payload);
+  if (!card) return;
+  const mayCreate = await mayAct(where, "project.create");
+  if (!mayCreate.allowed) return void (await tell(`I can't act on that: ${mayCreate.reason ?? "you don't have permission here"}.`));
+  const admin = policy ? (await mayAct(where, "debug.start")).allowed : gateApproverIds().includes(action.user.id);
+  const place = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId };
+  trace({ thread: threadTs, step: "onboarding", kind: step.kind });
+
+  if (step.kind === "pick") {
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin }));
+    return;
+  }
+  if (step.kind === "continue") {
+    if (!step.definition || !isDefinitionOffered(step.definition, { admin })) return void (await tell("Choose a workflow first, then press Continue."));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, chosenRecord({ definition: step.definition, userId: action.user.id }));
+    await post(stepCard({ definition: step.definition, sources: step.definition === "debug" ? await debugSources(place) : [] }));
+    return;
+  }
+  if (step.kind === "source") {
+    if (!admin) return void (await tell("Only an organisation admin can start a debug run."));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, stepCard({ definition: "debug", sources: await debugSources(place), source: step.source }));
+    return;
+  }
+
+  // Start. Everything is checked before the card is replaced, so a refusal
+  // leaves it in place to try again.
+  if (!isDefinitionOffered(step.definition, { admin })) return void (await tell("Only an organisation admin can start a debug run."));
+  const at: Launch = { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs, ref: workRef("o", card), post, actor: { userId: action.user.id, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs } };
+  if (step.definition === "debug") {
+    if (!step.source) return void (await tell("Choose the project to copy first, then press Start."));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, startedRecord({ definition: "debug", userId: action.user.id, source: step.source }));
+    await launchDebug(at, { source: step.source, phases: ["implementation"] });
+    return;
+  }
+  const asked = requestFrom(await readThread(request, { channelId: ctx.slack.channelId, threadTs }));
+  if (step.definition === "iso") {
+    const picked = pickTorFile(asked.files);
+    if (picked.status === "refused") return void (await tell(picked.reason));
+    if (picked.status === "none" && !asked.text) return void (await tell("Add the terms of reference in this thread first, as a .md or .txt file or as text, then press Start."));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, startedRecord({ definition: "iso", userId: action.user.id }));
+    await launchSetup(at, { text: asked.text, file: picked.status === "file" ? picked.file : null, messageTs: threadTs });
+    return;
+  }
+  // A definition with no Start yet never gets here (lib/onboarding-slack.mjs).
+  await tell("That workflow cannot be started yet. Nothing was created.");
+}
+
 // The bot token is resolved only to download a TOR file from Slack; it is
 // sent only to Slack's file hosts (lib/tor-file.mjs).
 
@@ -191,6 +374,8 @@ export default slackChannel({
         },
       }).then(() => undefined);
     }
+    const onboarding = onboardingAction(action);
+    if (onboarding) return handleOnboarding(onboarding, action, ctx);
     return gate.onInteraction(action, ctx);
   },
   async onDirectMessage() {
@@ -337,59 +522,7 @@ export default slackChannel({
         await postInThread({ text: "Only an organisation admin can start a debug run. Nothing was started." });
         return null;
       }
-      await runPhaseWork({
-        slack: ctx.slack,
-        channelId: ctx.slack.channelId,
-        threadTs,
-        ref: workRef("m", message.ts),
-        post: postInThread,
-        ack: null,
-        work: async (status) => {
-          let started;
-          try {
-            const origin = await createGateGithubClient(null);
-            started = await startDebugRun({
-              origin,
-              // CD-041: the debug project belongs to this place's organisation.
-              home: await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: message.channelId, definition: "debug" }),
-              source: debugCommand.source,
-              phases: debugCommand.phases,
-              actor,
-              threadTs,
-              startAgent: startPhaseAgent,
-              taskMessage: phaseTaskMessage,
-              // Hosting and database, as after an ISO project's plan approval.
-              afterSeed: (run: { projectId: string; repo: string; branch: string }) => onApproved({ decision: { stage: "planning", projectId: run.projectId, repo: run.repo }, mergeCommit: run.branch }),
-            });
-          } catch (error) {
-            await postInThread({ text: `The debug run was not started: ${error instanceof Error ? error.message : "failed"}. ${DEBUG_USAGE}` });
-            return;
-          }
-          for (const notice of started.notices) await postInThread(notice);
-          const turn = await readBoundTurn(readPhaseReply, started.invoked);
-          await deliverPhaseOutput({
-            binding: started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null,
-            reply: turn.reply,
-            question: turn.question,
-            cards: turn.cards,
-            ended: turn.ended,
-            nextIndex: turn.nextIndex,
-            failed: turn.failed ?? null,
-            activity: turn.activity ?? null,
-            status,
-            actor,
-            agent: started.agent,
-            sessionId: started.invoked?.sessionId,
-            threadTs,
-            post: postInThread,
-            readRegister: registerReader(createGateGithubClient),
-            recordNotes: notesRecorder(createGateGithubClient),
-            attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
-            findPreview,
-            threadMessages,
-          });
-        },
-      });
+      await launchDebug({ slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs, ref: workRef("m", message.ts), post: postInThread, actor, threadMessages }, debugCommand);
       return null;
     }
     // CD-039: once the project is known, the action is checked for it.
@@ -401,56 +534,20 @@ export default slackChannel({
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
       const mayCreate = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "project.create");
       if (!mayCreate.allowed) return refuse(mayCreate.reason);
-      trace({ ...where, step: "routed", to: "new-project-setup" });
-      // A TOR attached as a .md or .txt file is downloaded here, because the
-      // hopped TOR session cannot read Slack files.
-      const picked = pickTorFile(message.attachments);
-      if (picked.status === "refused") {
-        await postInThread({ text: picked.reason });
+      // CD-043: a request becomes a project through its workflow's
+      // onboarding, which ends at Start. Nothing is created here.
+      const admin = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : gateApproverIds().includes(message.author.userId ?? "");
+      const named = namedDefinition(message.text);
+      if (named && isDefinitionOffered(named, { admin })) {
+        // Naming the workflow skips the proposal.
+        trace({ ...where, step: "routed", to: `onboarding:${named}` });
+        await postInThread(stepCard({ definition: named, sources: named === "debug" ? await debugSources({ teamId: ctx.slack.teamId ?? "", channelId: message.channelId }) : [] }));
         return null;
       }
-      return inBackground(async (status) => {
-        let torFile = null;
-        if (picked.status === "file") {
-          const downloaded = await downloadTorFile({ file: picked.file, token: await slackBotToken(ctx.slack.teamId) });
-          if (!downloaded.ok) {
-            await postInThread({ text: `${downloaded.reason} Paste the TOR as text instead, or attach it again.` });
-            return;
-          }
-          torFile = downloaded;
-        }
-        const setup = await startProjectSetup({
-          text: message.text,
-          torFile,
-          actor,
-          channelId: ctx.slack.channelId,
-          messageTs: message.ts,
-          threadTs,
-          startAgent: startPhaseAgent,
-          readReply: readPhaseReply,
-        });
-        await deliverPhaseOutput({
-          binding: setup.binding,
-          reply: setup.reply,
-          question: setup.question,
-          cards: setup.cards,
-          ended: setup.ended,
-          nextIndex: setup.nextIndex,
-          failed: setup.failed ?? null,
-          activity: setup.activity ?? null,
-          status,
-          actor,
-          agent: setup.invoked?.agent,
-          sessionId: setup.invoked?.sessionId,
-          threadTs,
-          post: postInThread,
-          readRegister: registerReader(createGateGithubClient),
-          recordNotes: notesRecorder(createGateGithubClient),
-          attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
-          findPreview,
-          threadMessages,
-        });
-      });
+      const proposal = proposeDefinition({ text: message.text, hasFile: (message.attachments ?? []).length > 0, admin });
+      trace({ ...where, step: "routed", to: "onboarding:choice", proposed: proposal.key });
+      await postInThread(choiceCard({ chosen: proposal.key, reason: proposal.reason, admin }));
+      return null;
     }
     const boundSetup = phaseSessionFromThread(threadMessages);
     if (projectId || boundSetup?.sessionId) {

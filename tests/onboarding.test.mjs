@@ -1,0 +1,159 @@
+// CD-043 (owner, 2026-12-05): a request becomes a project through its
+// workflow definition's onboarding: a proposal in a dropdown with Continue,
+// then the definition's own step, ending at Start. Nothing exists before Start.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { definitionsFor, isDefinitionAvailable, isDefinitionOffered, namedDefinition, ONBOARDING, proposeDefinition, requestFrom } from "../lib/onboarding.mjs";
+import { ACTIONS, choiceCard, chosenRecord, onboardingAction, pendingOnboarding, readThread, startedRecord, stepCard } from "../lib/onboarding-slack.mjs";
+import { WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
+
+function elements(card, blockId) {
+  return card.blocks.find((block) => block.block_id === blockId)?.elements ?? [];
+}
+function click(element, extra = {}) {
+  return { actionId: element.action_id, value: element.value, ...extra };
+}
+
+test("every workflow definition has an onboarding, and Debug is offered to admins only", () => {
+  assert.deepEqual(Object.keys(ONBOARDING).sort(), Object.keys(WORKFLOW_DEFINITIONS).sort());
+  assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "prototype"]);
+  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "prototype", "debug"]);
+  assert.equal(isDefinitionOffered("debug"), false);
+  assert.equal(isDefinitionOffered("debug", { admin: true }), true);
+  assert.equal(isDefinitionOffered("nothing", { admin: true }), false);
+  for (const about of Object.values(ONBOARDING)) assert.match(about.start, /^Start /);
+});
+
+test("naming the workflow in the message skips the proposal; a passing mention of one does not", () => {
+  assert.equal(namedDefinition("<@U0BOT> Prototype: a booking page for a barber"), "prototype");
+  assert.equal(namedDefinition("<@U0BOT> ISO workflow - new project, TOR attached"), "iso");
+  assert.equal(namedDefinition("<@U0BOT> please use the prototype workflow for this"), "prototype");
+  assert.equal(namedDefinition("<@U0BOT> new project, workflow: iso"), "iso");
+  assert.equal(namedDefinition("<@U0BOT> debug workflow"), "debug");
+  assert.equal(namedDefinition("<@U0BOT> build a prototype of a booking page"), null);
+  assert.equal(namedDefinition("<@U0BOT> our ISO certificate needs a tracker"), null);
+  assert.equal(namedDefinition("<@U0BOT> new project"), null);
+  assert.equal(namedDefinition(""), null);
+});
+
+test("the proposal follows what the message carries, says why, and is empty when nothing points anywhere", () => {
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new project", hasFile: true }), { key: "iso", reason: "your message has a file attached, which looks like terms of reference" });
+  assert.equal(proposeDefinition({ text: "New project. The TOR is below." }).key, "iso");
+  // Prototype cannot start yet (plan #324), so it is not proposed.
+  assert.equal(proposeDefinition({ text: "a quick demo of a booking page" }).key, null);
+  // Debug is proposed to an admin only; anyone else gets the next best match or nothing.
+  assert.equal(proposeDefinition({ text: "debug the build", admin: true }).key, "debug");
+  assert.deepEqual(proposeDefinition({ text: "debug the build" }), { key: null, reason: null });
+  assert.deepEqual(proposeDefinition({ text: "we need an inventory system" }), { key: null, reason: null });
+});
+
+test("the choice card is a dropdown that can be typed in, with Continue carrying what is selected", () => {
+  const proposed = choiceCard({ chosen: "iso", reason: "your message mentions terms of reference", admin: false });
+  const [select, proceed] = elements(proposed, "onboard_choice");
+  assert.equal(select.type, "static_select", "Slack filters a static select as the person types");
+  assert.deepEqual(select.options.map((option) => option.value), ["iso", "prototype"]);
+  assert.equal(select.initial_option.value, "iso");
+  assert.equal(proceed.text.text, "Continue");
+  assert.deepEqual(onboardingAction(click(proceed)), { kind: "continue", definition: "iso" });
+  assert.match(proposed.text, /I suggest \*ISO\*, because your message mentions terms of reference/);
+
+  // Nothing proposed: nothing is selected, and Continue carries no choice.
+  const open = choiceCard({ admin: true });
+  const [openSelect, openProceed] = elements(open, "onboard_choice");
+  assert.equal(openSelect.initial_option, undefined);
+  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "prototype", "debug"]);
+  assert.deepEqual(onboardingAction(click(openProceed)), { kind: "continue", definition: null });
+
+  // Picking an option rewrites the card, so Continue then carries it.
+  assert.deepEqual(onboardingAction({ actionId: ACTIONS.pick, selectedOptionValue: "prototype" }), { kind: "pick", definition: "prototype" });
+  const picked = choiceCard({ chosen: "prototype", admin: true });
+  assert.deepEqual(onboardingAction(click(elements(picked, "onboard_choice")[1])), { kind: "continue", definition: "prototype" });
+  // A definition the person may not choose is never shown as selected.
+  assert.equal(elements(choiceCard({ chosen: "debug", admin: false }), "onboard_choice")[0].initial_option, undefined);
+  // Slack allows 75 characters in an option; nothing is cut off.
+  for (const option of openSelect.options) assert.equal(option.description.text, ONBOARDING[option.value].short);
+  for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
+});
+
+test("a definition that cannot start yet is shown as such and has no Start", () => {
+  // Prototype's build from a description is not built yet (plan #324).
+  assert.equal(isDefinitionAvailable("prototype"), false);
+  assert.equal(isDefinitionAvailable("iso"), true);
+  assert.equal(definitionsFor().find((definition) => definition.key === "prototype").title, "Prototype (not available yet)");
+  const card = stepCard({ definition: "prototype" });
+  assert.equal(elements(card, "onboard_step").length, 0);
+  assert.match(card.text, /not available yet\. Nothing was created/);
+  assert.equal(pendingOnboarding([card]), false);
+  // A Start for it that arrives anyway is not an onboarding click.
+  assert.equal(onboardingAction({ actionId: ACTIONS.start, value: JSON.stringify({ definition: "prototype" }) }), null);
+});
+
+test("each definition's step says what it needs and ends at Start", () => {
+  for (const definition of ["iso"]) {
+    const card = stepCard({ definition });
+    const [start] = elements(card, "onboard_step");
+    assert.equal(start.text.text, "Start");
+    assert.deepEqual(onboardingAction(click(start)), { kind: "start", definition, source: null });
+    assert.ok(card.text.includes(ONBOARDING[definition].needs));
+    assert.match(JSON.stringify(card.blocks), /Nothing exists until then/);
+  }
+  // Debug asks for the project to copy; Start carries it once it is picked.
+  const sources = [{ key: "alpha" }, { key: "beta" }];
+  const [select, start] = elements(stepCard({ definition: "debug", sources }), "onboard_step");
+  assert.deepEqual(select.options.map((option) => option.value), ["alpha", "beta"]);
+  assert.deepEqual(onboardingAction(click(start)), { kind: "start", definition: "debug", source: null });
+  assert.deepEqual(onboardingAction({ actionId: ACTIONS.source, selectedOptionValue: "beta" }), { kind: "source", source: "beta" });
+  const chosen = stepCard({ definition: "debug", sources, source: "beta" });
+  assert.deepEqual(onboardingAction(click(elements(chosen, "onboard_step")[1])), { kind: "start", definition: "debug", source: "beta" });
+  // A source that is not on the list is not carried.
+  assert.deepEqual(onboardingAction(click(elements(stepCard({ definition: "debug", sources, source: "gamma" }), "onboard_step")[1])), { kind: "start", definition: "debug", source: null });
+  const none = stepCard({ definition: "debug", sources: [] });
+  assert.equal(elements(none, "onboard_step").length, 0);
+  assert.match(none.text, /no project to copy yet/);
+});
+
+test("an answered card becomes one line with nothing to click, and other clicks are not onboarding", () => {
+  for (const record of [chosenRecord({ definition: "iso", userId: "U1" }), startedRecord({ definition: "debug", userId: "U1", source: "alpha" })]) {
+    assert.ok(record.blocks.every((block) => block.type === "context"));
+    assert.equal(pendingOnboarding([record]), false);
+    assert.match(record.text, /<@U1>/);
+  }
+  assert.match(startedRecord({ definition: "debug", userId: "U1", source: "alpha" }).text, /from `alpha`/);
+  assert.equal(pendingOnboarding([choiceCard({})]), true);
+  assert.equal(pendingOnboarding([stepCard({ definition: "iso" })]), true);
+  assert.equal(onboardingAction({ actionId: "gate_approve", value: "{}" }), null);
+  assert.equal(onboardingAction({ actionId: ACTIONS.start, value: "not json" }), null);
+  assert.equal(onboardingAction({ actionId: ACTIONS.start, value: JSON.stringify({ definition: "made-up" }) }), null);
+  assert.equal(onboardingAction(null), null);
+});
+
+test("the request is what people wrote in the thread before Start, without the app's own messages", async () => {
+  const pages = [
+    { ok: true, messages: [{ ts: "1.0", text: "<@U0BOT> new project", files: [{ id: "F1", name: "tor.md", size: 10, url_private_download: "https://files.slack.com/a" }] }, { ts: "1.1", text: "Which workflow?", bot_id: "B1" }], response_metadata: { next_cursor: "next" } },
+    { ok: true, messages: [{ ts: "1.2", text: "It must work on phones." }, { ts: "1.3", text: "card", subtype: "bot_message" }] },
+  ];
+  const asked = [];
+  const thread = await readThread(async (method, body) => (asked.push([method, body.cursor ?? null]), pages.shift()), { channelId: "C1", threadTs: "1.0" });
+  assert.deepEqual(asked, [["conversations.replies", null], ["conversations.replies", "next"]]);
+  assert.deepEqual(thread.map((message) => message.isBot), [false, true, false, true]);
+  const request = requestFrom(thread);
+  assert.equal(request.text, "new project\n\nIt must work on phones.");
+  assert.deepEqual(request.files, [{ id: "F1", name: "tor.md", size: 10, url: "https://files.slack.com/a" }]);
+  assert.deepEqual(requestFrom([]), { text: "", files: [] });
+  assert.deepEqual(await readThread(async () => ({ ok: false }), { channelId: "C1", threadTs: "1.0" }), []);
+});
+
+test("the Slack entry point creates nothing before Start", async () => {
+  const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  const message = source.slice(source.indexOf("async onMessage("), source.indexOf("onMessageEdited()"));
+  // A new request only posts a card; the setup starts from a click.
+  assert.ok(!message.includes("startProjectSetup("), "a message does not start a project's setup");
+  assert.match(message, /choiceCard\(/);
+  assert.match(message, /stepCard\(/);
+  const clicks = source.slice(source.indexOf("async function handleOnboarding("), source.indexOf("// The bot token is resolved only"));
+  // The person's permission is asked before anything, and each launch follows the card's replacement.
+  assert.ok(clicks.indexOf('mayAct(where, "project.create")') < clicks.indexOf("reviseRecord("));
+  assert.ok(clicks.indexOf('startedRecord({ definition: "iso"') < clicks.indexOf("launchSetup(at"));
+  assert.ok(clicks.indexOf('startedRecord({ definition: "debug"') < clicks.indexOf("launchDebug(at"));
+});
