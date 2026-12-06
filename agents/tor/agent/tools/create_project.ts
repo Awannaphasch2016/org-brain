@@ -2,8 +2,8 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { createProjectSetup, loadSlackUpload } from "../../../../lib/project-setup.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext, projectHomeFor } from "../../../../lib/github-token.js";
+import { startersHere } from "../../../../lib/actors.js";
 
 // The Slack workspace of the signed-in user ("slack:<workspace>:<user>").
 function workspaceFromAuth(auth: { principalId?: string } | null | undefined) {
@@ -42,6 +42,7 @@ export default defineTool({
     const uploadedBy = uploadedByFromAuth(ctx.session.auth.current, userId);
     if (!uploadedBy) throw new Error("uploader is not the signed-in Slack user");
     const client = await githubClientFromContext(ctx, null);
+    const starters = await startersHere(ctx);
     // CD-041: with the platform's database, the project gets its own
     // repository now, in the GitHub organisation of the organisation this
     // Slack place belongs to. The place decides, never the person.
@@ -59,7 +60,7 @@ export default defineTool({
         uploadedBy,
         uploadedAt: new Date().toISOString(),
         userId,
-        allowedUserIds: factoryConfig.allowedUserIds,
+        allowedUserIds: starters,
         allowDuplicate: input.allowDuplicate,
         home,
         stamp,
@@ -76,7 +77,7 @@ export default defineTool({
         uploadedBy,
         uploadedAt: new Date().toISOString(),
         userId,
-        allowedUserIds: factoryConfig.allowedUserIds,
+        allowedUserIds: starters,
         allowDuplicate: input.allowDuplicate,
         home,
         stamp,
@@ -99,7 +100,7 @@ export default defineTool({
       uploadedBy,
       uploadedAt: new Date().toISOString(),
       userId,
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: starters,
       allowDuplicate: input.allowDuplicate,
       home,
       stamp,

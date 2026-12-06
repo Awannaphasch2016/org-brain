@@ -6,8 +6,8 @@ import { changePullRequestCard, changePullRequestFiles, changeReviewValidationIn
 import { openReviewedPullRequest } from "../../../../lib/github.mjs";
 import { loadChangeControlSources } from "../../../../lib/project-files.mjs";
 import { planStagePullRequest } from "../../../../lib/stage-gate.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -23,7 +23,7 @@ export default defineTool({
     const loaded = await loadChangeControlSources(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop || !loaded.torText || !loaded.srsText || !loaded.torSha256) {
       throw new Error(`project load stopped: ${loaded.reason ?? "tor.baseline.sha256 is missing"}`);

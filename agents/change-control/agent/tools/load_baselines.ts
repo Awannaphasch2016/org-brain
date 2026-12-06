@@ -2,8 +2,8 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadChangeControlSources } from "../../../../lib/project-files.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -16,7 +16,7 @@ export default defineTool({
     const loaded = await loadChangeControlSources(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop || !loaded.projectYaml || !loaded.torText || !loaded.srsText) {
       return { denied: loaded.denied, fetch: false, stop: true, projectId, reason: loaded.reason };

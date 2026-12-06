@@ -262,3 +262,59 @@ test("the catalogue is the one source of truth for actions and roles", async () 
   await walk("agents/");
   for (const action of asked) assert.ok(isAction(action), `${action} is used in code but not in the catalogue`);
 });
+
+test("the agents' tools check the person against the project's members and the phase's approvers", async () => {
+  const { store, client, anak } = await world();
+  const { projectActors, projectStarters, phaseDeciders } = await import("../lib/authorize.mjs");
+  const { authorizeSlackActor, fromPlatform, platformActors } = await import("../lib/authz.mjs");
+  const { loadProjectFiles } = await import("../lib/project-files.mjs");
+  // Who may work in the project: its members and the organisation's admins.
+  assert.deepEqual((await projectActors(store)({ projectKey: P.projectKey, tenant: WORKSPACE })).sort(), ["U0APPROVER", OWNER, "U0MEMBER"].sort());
+  assert.deepEqual(await projectActors(store)({ projectKey: OTHER.projectKey, tenant: WORKSPACE }), [OWNER]);
+  assert.deepEqual(await projectActors(store)({ projectKey: "not-in-the-registry", tenant: WORKSPACE }), []);
+  assert.deepEqual(await projectActors(store)({ projectKey: P.projectKey, tenant: SECOND }), ["U0ANAK2"], "the same people, by their ids in the workspace asked for");
+  // Who may start a project there, and who decides a phase.
+  assert.deepEqual((await projectStarters(store)({ tenant: WORKSPACE })).sort(), [OWNER, "U0PM"].sort());
+  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE }), ["U0APPROVER"]);
+  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "tor", tenant: WORKSPACE }), [OWNER]);
+  await store.setApprovalRules({ orgId: client.id, state: "off", userId: anak.id });
+  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE }), [OWNER], "rules off: the admins");
+
+  // A list from the platform replaces the list a project keeps in its own
+  // project.yaml; a plain list does not.
+  const marked = platformActors(["U0MEMBER", "U0MEMBER"]);
+  assert.deepEqual([...marked], ["U0MEMBER"]);
+  assert.equal(fromPlatform(marked), true);
+  assert.equal(fromPlatform(["U0MEMBER"]), false);
+  assert.equal(fromPlatform([...marked]), false, "a copy is not the platform's list");
+  assert.equal(authorizeSlackActor({ userId: "U0MEMBER", allowedUserIds: marked }).allowed, true);
+  assert.equal(authorizeSlackActor({ userId: "U0CLIENT", allowedUserIds: marked }).allowed, false);
+  assert.equal(authorizeSlackActor({ userId: "U0MEMBER", allowedUserIds: platformActors([]) }).allowed, false, "an empty list allows nobody");
+  const { renderStarterProjectYaml } = await import("../lib/project-setup.mjs");
+  // A project whose own list names only the person who set it up.
+  const yaml = renderStarterProjectYaml({ id: "demo", title: "Demo", uploader: `slack:${WORKSPACE}:${OWNER}`, uploadedAt: "2026-12-05T00:00:00.000Z", slackFileId: "F1", sourceSha256: "a".repeat(64), mediaType: "text/markdown", knowledgeCommit: "b".repeat(40) });
+  const files = { "projects/demo/project.yaml": yaml };
+  const reply = (body, status = 200) => ({ ok: status < 400, status, statusText: "x", async text() { return JSON.stringify(body); } });
+  const { GithubClient } = await import("../lib/github.mjs");
+  const github = new GithubClient({
+    token: "t",
+    owner: "o",
+    repo: "r",
+    fetchImpl: async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname.endsWith("/git/ref/heads/main")) return reply({ object: { sha: "a".repeat(40) } });
+      if (pathname.includes("/contents/")) {
+        const content = files[decodeURIComponent(pathname.split("/contents/")[1])];
+        return content == null ? reply({ message: "Not Found" }, 404) : reply({ encoding: "base64", content: Buffer.from(content).toString("base64") });
+      }
+      if (pathname.includes("/git/trees/")) return reply({ tree: [] });
+      return reply({ message: "Not Found" }, 404);
+    },
+  });
+  const load = (allowedUserIds) => loadProjectFiles(github, { projectId: "demo", ref: "main", userId: "U0MEMBER", allowedUserIds });
+  const plain = await load(["U0MEMBER"]);
+  assert.deepEqual({ denied: plain.denied, reason: plain.reason }, { denied: true, reason: "user is not authorized for this project" }, "the earlier rule: the project's own list must name the person");
+  const platform = await load(marked);
+  assert.notEqual(platform.denied, true, platform.reason);
+  assert.equal(platform.project.id, "demo");
+});

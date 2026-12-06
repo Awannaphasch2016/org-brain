@@ -6,3 +6,8 @@ export type SlackPolicy = (input: { teamId?: string | null; channelId?: string |
 export function slackPolicy(authorize: Authorize, log?: (line: string) => void): SlackPolicy;
 export function memberCheck(store: PlatformStore): (input: { place: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string } }) => Promise<Decision>;
 export function allowedIdentities(store: PlatformStore): (input: { place: { kind: string; workspaceId?: string; channelId?: string }; action: string; projectKey?: string | null; phase?: string | null }) => Promise<string[]>;
+export interface ApprovalPlan { mode: "off" | "named"; rule: "all" | "any"; approvers: string[]; org?: any; project?: any }
+export function approvalPlanner(store: PlatformStore): (input: { place?: { kind: string; workspaceId?: string; channelId?: string } | null; projectKey?: string | null; phase?: string | null }) => Promise<ApprovalPlan | null>;
+export function projectActors(store: PlatformStore): (input: { projectKey: string | null; tenant: string }) => Promise<string[]>;
+export function projectStarters(store: PlatformStore): (input: { tenant: string }) => Promise<string[]>;
+export function phaseDeciders(store: PlatformStore): (input: { projectKey: string | null; phase: string; tenant: string }) => Promise<string[]>;

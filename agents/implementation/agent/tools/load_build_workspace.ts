@@ -5,10 +5,10 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { buildRunBranch, findBuildIssues, parsePlan } from "../../../../lib/build.mjs";
 import { renderVercelJson, VERCEL_JSON, vercelJsonFromArchitecture } from "../../../../lib/vercel-previews.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { projectTestCommand } from "../lib/sandbox-build.js";
 import { trace } from "../../../../lib/trace.mjs";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -22,7 +22,7 @@ export default defineTool({
       projectId,
       block: "planning",
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) {
       trace({ project: projectId, step: "build-workspace", result: loaded.denied ? "denied" : "stopped" });
