@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { writeFile } from "eve/tools/write_file";
 import { assessAgentDraftWrite } from "../../../../lib/draft-write.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   ...writeFile,

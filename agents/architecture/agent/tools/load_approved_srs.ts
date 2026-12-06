@@ -5,7 +5,7 @@ import { REGISTER_FILE } from "../../../../lib/open-items.mjs";
 import { loadApprovedSrs } from "../../../../lib/project-files.mjs";
 import { resolveStageInput } from "../../../../lib/stage-gate.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

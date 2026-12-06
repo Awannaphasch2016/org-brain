@@ -1,5 +1,5 @@
 import { connectSlackCredentials } from "@vercel/connect/eve";
-import { slackRequestInit } from "../../../../lib/slack-web.mjs";
+import { slackRequestInit } from "./slack-web.mjs";
 
 // The same bot credentials eve's Slack channel uses: Vercel Connect when
 // SLACK_CONNECTOR is set, else SLACK_BOT_TOKEN. Used only to call Slack.

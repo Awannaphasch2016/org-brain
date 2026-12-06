@@ -4,7 +4,7 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor } from "../../../../lib/project-files.mjs";
 import { renderHashMismatchAlert } from "../../../../lib/slack-gate.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

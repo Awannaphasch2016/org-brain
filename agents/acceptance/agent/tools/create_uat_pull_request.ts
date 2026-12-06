@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { openUatPullRequest } from "../../../../lib/uat.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readOptional, runAllTests } from "../lib/sandbox-test.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 

@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { recordTorBaseline } from "../../../../lib/tor-draft.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

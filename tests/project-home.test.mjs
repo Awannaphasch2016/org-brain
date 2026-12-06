@@ -298,15 +298,42 @@ test("every client for a project is made through the lookup", async () => {
     // Shared code names the card, decision, or thread it acts on.
     if (/\bcreateClient\(\s*\)/.test(text)) bad.push(`${file}: createClient() without a target`);
     // Only one place builds a client, and only the lookup picks a repository.
-    if (/new GithubClient\(/.test(text) && !["lib/project-home.mjs", "agents/specification/agent/lib/github-token.ts"].includes(file)) bad.push(`${file}: builds its own client`);
-    if (/githubRepoFromEnv\(\)/.test(text) && !["lib/github.mjs", "agents/specification/agent/lib/github-token.ts"].includes(file)) bad.push(`${file}: reads the repository from settings`);
+    if (/new GithubClient\(/.test(text) && !["lib/project-home.mjs", "lib/github-token.ts"].includes(file)) bad.push(`${file}: builds its own client`);
+    if (/githubRepoFromEnv\(\)/.test(text) && !["lib/github.mjs", "lib/github-token.ts"].includes(file)) bad.push(`${file}: reads the repository from settings`);
     // The platform's repository without a project is asked for only to find where a project lives.
     for (const line of text.split("\n")) {
       if (/createGateGithubClient\(\s*\)/.test(line) && !/projectLocationFor\(await createGateGithubClient\(\)/.test(line)) bad.push(`${file}: createGateGithubClient() without a target`);
     }
   }
   assert.deepEqual(bad, []);
-  const token = await readFile(new URL("agents/specification/agent/lib/github-token.ts", root), "utf8");
+  const token = await readFile(new URL("lib/github-token.ts", root), "utf8");
   assert.match(token, /export async function githubClientFromContext\(ctx: TokenContext, project: ProjectTarget\)/, "the project is a required argument");
   assert.equal((token.match(/projectClient\(clientFromIdentity\(/g) ?? []).length, 2);
+});
+
+// Plan #321: shared code lives in lib/, not in one agent's folder, and Slack
+// reaches the platform through one endpoint.
+test("no agent keeps helpers that other agents import, and only one agent has a Slack endpoint", async () => {
+  const root = new URL("..", import.meta.url);
+  const bad = [];
+  const slackEndpoints = [];
+  const walk = async (dir) => {
+    for (const entry of await readdir(new URL(dir, root), { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+      if (entry.isDirectory()) await walk(`${dir}${entry.name}/`);
+      else if (/\.ts$/.test(entry.name)) {
+        const file = `${dir}${entry.name}`;
+        const agent = file.split("/")[1];
+        if (/\/channels\/slack\.ts$/.test(file)) slackEndpoints.push(agent);
+        const text = await readFile(new URL(file, root), "utf8");
+        // A helper another agent needs belongs in lib/. (A subagent may reuse another agent's tool.)
+        for (const match of text.matchAll(/from "((?:\.\.\/)+)([a-z-]+)\/agent\/lib\//g)) {
+          if (match[2] !== agent) bad.push(`${file} imports a helper from the ${match[2]} agent`);
+        }
+      }
+    }
+  };
+  await walk("agents/");
+  assert.deepEqual(bad, []);
+  assert.deepEqual(slackEndpoints, ["specification"]);
 });

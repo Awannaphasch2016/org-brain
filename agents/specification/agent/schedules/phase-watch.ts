@@ -11,9 +11,9 @@ import { parseIssues } from "../../../../lib/issues-validate.mjs";
 
 const vercelSettings = vercelConfig();
 const neonSettings = neonConfig();
-import { createGateGithubClient } from "../lib/github-token.js";
+import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { projectLocationFor } from "../../../../lib/project-home.mjs";
-import { slackWebApi } from "../lib/slack-token.js";
+import { slackWebApi } from "../../../../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
 import { cardRetrier } from "../../../../lib/card-delivery.mjs";

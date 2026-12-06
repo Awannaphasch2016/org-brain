@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { commitArchitectureDraft } from "../../../../../../lib/architecture-unit.mjs";
 import { readRegisterFrom } from "../../../../../../lib/open-items.mjs";
-import { githubClientFromContext } from "../../../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../../../lib/github-token.js";
 
 export default defineTool({
   description:

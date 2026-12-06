@@ -5,7 +5,7 @@ import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-
 import { checkBaselines, NOTES_FILE } from "../../../../lib/release.mjs";
 import { parseUatResults } from "../../../../lib/uat.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

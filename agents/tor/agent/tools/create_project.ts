@@ -3,7 +3,7 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { createProjectSetup, loadSlackUpload } from "../../../../lib/project-setup.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 function uploadedByFromAuth(auth: { principalId?: string } | null | undefined, userId: string | null) {
   const principal = auth?.principalId;

@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { openClosurePullRequest } from "../../../../lib/closure.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 type Sandbox = {

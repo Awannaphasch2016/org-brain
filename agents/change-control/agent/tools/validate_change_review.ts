@@ -5,7 +5,7 @@ import { changeReviewValidationInput, validateChangeReview } from "../../../../l
 import { loadChangeControlSources } from "../../../../lib/project-files.mjs";
 import { assessWrite } from "../../../../lib/write-policy.mjs";
 import { factoryConfig } from "../../../../generated/config.js";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
   description:

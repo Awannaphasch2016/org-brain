@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { NOTES_FILE, RECORD_FILE, openReleasePullRequest } from "../../../../lib/release.mjs";
-import { githubClientFromContext } from "../../../specification/agent/lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readOptional, runAllTests } from "../lib/sandbox-test.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 

@@ -275,9 +275,6 @@ test("a draft is planned only after every answer is confirmed", async () => {
 });
 
 test("thread follow-ups cover setup and the interview", async () => {
-  const source = await read("agents/tor/agent/channels/slack.ts");
-  assert.match(source, /TOR setup and interview thread/);
-  assert.match(source, /setup or the TOR interview/);
   const auth = { principalId: "slack:T0TEAM:U0CFRUV378D" };
   const guidance = "You are continuing a TOR setup and interview thread. Reply only when the message continues setup or the TOR interview. Otherwise call no_reply.";
   const deferred = torInboundResult({

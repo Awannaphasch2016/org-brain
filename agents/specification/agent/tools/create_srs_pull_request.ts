@@ -7,7 +7,7 @@ import {
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { postSrsGateCard, renderSrsGateCard, renderSrsGateNote } from "../../../../lib/srs-gate.mjs";
 import { assessPhase3Gate, sha256, validateSrs } from "../../../../lib/srs-validate.mjs";
-import { githubClientFromContext } from "../lib/github-token.js";
+import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
 
 async function readOptional(
