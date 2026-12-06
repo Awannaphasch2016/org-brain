@@ -48,7 +48,7 @@ async function world() {
 test("the steps are listed under eight phase names, in the workflow's order", () => {
   assert.deepEqual(PHASE_GROUPS, ["Initiation", "Requirements", "Design", "Implementation", "Testing", "Acceptance", "Release", "Closure"]);
   assert.deepEqual(groupedStages(approvableStages("iso")), [
-    { group: "Initiation", stages: ["setup", "tor", "project-plan"] },
+    { group: "Initiation", stages: ["tor", "project-plan"] },
     { group: "Requirements", stages: ["srs"] },
     { group: "Design", stages: ["architecture"] },
     { group: "Implementation", stages: ["planning", "implementation"] },
@@ -66,9 +66,9 @@ test("the steps are listed under eight phase names, in the workflow's order", ()
 
 test("the starting definitions are the ones the owner gave", () => {
   const stages = (role) => startingDefinition(role).stages;
-  assert.deepEqual(stages("pm"), ["setup", "tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
-  assert.deepEqual(stages("sa"), ["setup", "tor", "project-plan", "srs", "architecture", "uat", "release"]);
-  assert.deepEqual(stages("ae"), ["setup", "tor", "project-plan", "srs", "uat", "release"], "as SA, without Architecture");
+  assert.deepEqual(stages("pm"), ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
+  assert.deepEqual(stages("sa"), ["tor", "project-plan", "srs", "architecture", "uat", "release"]);
+  assert.deepEqual(stages("ae"), ["tor", "project-plan", "srs", "uat", "release"], "as SA, without Architecture");
   assert.deepEqual(stages("dev"), ["planning", "implementation", "testing", "uat", "release"]);
   // Every role can be allowed Release; only the PM can be allowed Closure.
   for (const role of JOB_ROLE_KEYS) assert.equal(eligibleFor(null, role, "release"), true, role);
@@ -80,6 +80,12 @@ test("the starting definitions are the ones the owner gave", () => {
   assert.equal(jobRoleFrom(" Dev "), "dev");
   assert.equal(jobRoleFrom("designer"), null);
   assert.equal(startingDefinition("designer"), null);
+  // CD-047: Setup is not a step, so no definition names it. A setup card
+  // posted before that follows the first step, so it can still be decided.
+  assert.equal(JOB_ROLE_KEYS.some((role) => startingDefinition(role).stages.includes("setup")), false);
+  assert.deepEqual(cleanDefinition("pm", { stages: ["setup", "tor"], actions: [] }).stages, ["tor"]);
+  assert.deepEqual(JOB_ROLE_KEYS.filter((role) => eligibleFor(null, role, "setup")), ["pm", "sa", "ae"]);
+  assert.equal(eligibleFor({ sa: { stages: ["srs"], actions: [] } }, "sa", "setup"), false, "a role that lost the first step lost the old setup card with it");
 });
 
 test("a definition an organisation changed is the limit from then on, and Closure stays the PM's", () => {
@@ -216,7 +222,7 @@ test("an organisation admin gives a member their role by a command, and anyone i
   assert.match(listed, new RegExp(`• <@${OWNER}> · PM · organization admin`));
   assert.match(listed, /• <@U0DEV> · Dev\n/);
   assert.match(listed, /• \*Dev\* can be allowed to approve: Feature-issue plan, Build, Testing, User acceptance \(UAT\), Release\./);
-  assert.match(listed, /• \*PM\* can be allowed to approve: Project setup, .*Closure\. Can also: Start a project; Edit the approvals of projects they are on\./);
+  assert.match(listed, /• \*PM\* can be allowed to approve: TOR, .*Closure\. Can also: Start a project; Edit the approvals of projects they are on\./);
   const overview = await rolesOverview(store, { place });
   assert.deepEqual(overview.definitions.map((definition) => [definition.role, definition.changed]), [["pm", false], ["sa", false], ["ae", false], ["dev", false]]);
 });

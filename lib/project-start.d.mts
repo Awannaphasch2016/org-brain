@@ -1,0 +1,30 @@
+export const TOR_PATH: string;
+export const INPUT_LIMIT: number;
+export type StartingInput = { kind: "tor" | "brief"; label: string; title: string; path: string };
+export function startingInput(definition: string | null | undefined): StartingInput | null;
+export function inputTitle(text: string | null | undefined): string;
+export function nameFrom(typed: string | null | undefined): string | null;
+export function suggestProjectId(input: { origin?: any; home: any; wanted: string; random?: () => number; attempts?: number }): Promise<{ projectId: string; wanted: string; taken: boolean; reason: string | null }>;
+export function writeFirstFiles(client: any, input: { projectId: string; branch: string; files: readonly { path: string; content: string }[]; message: string }): Promise<{ written: boolean; commit?: string }>;
+export function setupProject(input: {
+  origin?: any;
+  home: any;
+  definition: string;
+  projectId: string;
+  title?: string | null;
+  input: { text: string; source?: string | null; ref?: string | null; mediaType?: string | null };
+  by: string;
+  now?: () => Date;
+}): Promise<{
+  projectId: string;
+  title: string;
+  definition: string;
+  repo: string;
+  url: string;
+  branch: string;
+  client: any;
+  created: boolean;
+  written: boolean;
+  input: { kind: "tor" | "brief"; label: string; path: string; sha256: string };
+  first: string | null;
+}>;

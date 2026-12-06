@@ -10,7 +10,7 @@ Phase 4 and later agents are not covered.
 
 | Paths | Gate stages | Tools | Slack access |
 | --- | --- | --- | --- |
-| projects/<id>/docs/tor.md | setup, tor | ask_question, create_project, create_tor_pull_request, edit_file, get_pr_status, glob, grep, load_tor_workspace, no_reply, open_items, knowledge, read_file, record_tor_baseline, reject_project, validate_intake, write_file | allowedUserIds and allowedChannelIds in generated/config.ts; gate approver is pinned to U0CFRUV378D; FACTORY_GATE_APPROVER_IDS cannot widen it |
+| projects/<id>/docs/tor.md | setup, tor | ask_question, create_tor_pull_request, edit_file, get_pr_status, glob, grep, load_tor_workspace, no_reply, open_items, knowledge, read_file, record_tor_baseline, reject_project, validate_intake, write_file | allowedUserIds and allowedChannelIds in generated/config.ts; gate approver is pinned to U0CFRUV378D; FACTORY_GATE_APPROVER_IDS cannot widen it |
 | projects/<id>/docs/tor-analysis.md | | | |
 | projects/<id>/docs/tor-elicitation-log.md | | | |
 

@@ -181,7 +181,7 @@ test("the starting data names the owner for every phase of the five existing pro
     assert.ok(named.every((entry) => entry.user_id === anak.id));
     assert.deepEqual((await store.projectMembers({ orgId: client.id, projectId: project.id, tenant: WORKSPACE })).map((entry) => entry.external_id), [OWNER]);
   }
-  assert.deepEqual(approvableStages("iso"), ["setup", "tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
+  assert.deepEqual(approvableStages("iso"), ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
   assert.deepEqual(approvableStages("debug"), ["implementation"]);
 });
 

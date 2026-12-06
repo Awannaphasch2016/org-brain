@@ -6,9 +6,8 @@ import {
   isNewProjectRequest,
   phaseSessionFromThread,
   renderThreadProjectBinding,
-  startProjectSetup,
 } from "../lib/orchestrator.mjs";
-import { continuePhaseSession, gateCardFromOutput, projectSetupTaskMessage, readPhaseFollowUp, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
+import { continuePhaseSession, gateCardFromOutput, readPhaseFollowUp, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
 
 const env = { VERCEL_URL: "factory.example" };
@@ -74,57 +73,6 @@ test("a top-level bot mention with no project and no bound session is a new proj
   assert.equal(isNewProjectRequest({ projectId: null, botMentioned: false, threadMessages: [], isTopLevel: true }), false);
   assert.equal(isNewProjectRequest({ projectId: null, botMentioned: true, threadMessages: [], isTopLevel: false }), false);
   assert.equal(isNewProjectRequest({ projectId: null, botMentioned: true, threadMessages: [{ text: bound }], isTopLevel: true }), false);
-});
-
-test("the setup task asks the TOR agent for create_project with the pasted message unchanged", () => {
-  const message = projectSetupTaskMessage({ text: "TOR body", channelId: "C1", messageTs: "9.9", threadTs: "9.9" });
-  assert.match(message, /create_project/);
-  assert.match(message, /Slack channel C1\./);
-  assert.match(message, /Slack message ts 9\.9\./);
-  assert.match(message, /User message: TOR body$/);
-  assert.doesNotMatch(message, /Call load_tor_workspace first/);
-});
-
-test("startProjectSetup hands the message to the TOR agent and binds the thread to the setup project", async () => {
-  const started = [];
-  const card = setupCard("task-tracker-lite");
-  const actor = { userId: "U0CFRUV378D", teamId: "T1", channelId: "C0CG6SG8PNW", threadTs: "9.9" };
-  const setup = await startProjectSetup({
-    text: "@karant.ai New project: Task Tracker Lite. TOR body",
-    actor,
-    channelId: "C0CG6SG8PNW",
-    messageTs: "9.9",
-    threadTs: "9.9",
-    startAgent: async (input) => {
-      started.push(input);
-      return { agent: "tor", sessionId: "sess-setup", tool: "load_tor_workspace" };
-    },
-    readReply: async () => ({ reply: "Opened the setup pull request.", question: null, cards: [card] }),
-  });
-  assert.equal(started.length, 1);
-  assert.equal(started[0].agent, "tor");
-  assert.deepEqual(started[0].actor, actor);
-  assert.match(started[0].message, /create_project/);
-  assert.equal(setup.projectId, "task-tracker-lite");
-  assert.deepEqual(setup.cards, [card]);
-  const bound = phaseSessionFromThread([{ text: setup.binding }]);
-  assert.equal(bound.projectId, "task-tracker-lite");
-  assert.equal(bound.agent, "tor");
-  assert.equal(bound.sessionId, "sess-setup");
-});
-
-test("startProjectSetup binds the setup session even before the TOR agent opened a setup pull request", async () => {
-  const setup = await startProjectSetup({
-    text: "@karant.ai hello",
-    startAgent: async () => ({ agent: "tor", sessionId: "sess-ask", tool: "load_tor_workspace" }),
-    readReply: async () => ({ reply: null, question: { interactionId: "ask-1", prompt: "Paste the TOR.", options: [] }, cards: [] }),
-  });
-  assert.equal(setup.projectId, null);
-  // A pasted TOR in reply then reaches the same session.
-  const bound = phaseSessionFromThread([{ text: setup.binding }]);
-  assert.equal(bound.sessionId, "sess-ask");
-  assert.equal(bound.projectId, null);
-  assert.equal(setup.question.prompt, "Paste the TOR.");
 });
 
 test("deliverPhaseOutput posts each gate card with its buttons in the thread", async () => {
@@ -335,18 +283,11 @@ test("after a phase is approved, a message in its thread starts the next phase",
   assert.equal(continued[0].sessionId, "sess-srs");
 });
 
-test("a refused setup still binds the thread, so the owner's reply reaches the TOR session", async () => {
-  // Live 2026-11-29: setup was refused, no binding was posted, and the reply
-  // "Setup" in that thread got no answer.
-  const setup = await startProjectSetup({
-    text: "<@U0BOT> New project",
-    channelId: "C0CG6SG8PNW",
-    messageTs: "1.1",
-    threadTs: "1.1",
-    startAgent: async () => ({ agent: "tor", sessionId: "sess-setup" }),
-    readReply: async () => ({ reply: "The project id already has an open branch.", question: null, cards: [], ended: true }),
-  });
-  assert.equal(setup.projectId, null);
+test("a thread bound to a session with no project yet still reaches that session", async () => {
+  // Live 2026-11-29: a setup the TOR agent refused posted no binding, and the
+  // reply "Setup" in that thread got no answer. Setup is not an agent's work
+  // any more (lib/project-start.mjs), but a thread from then stays answered.
+  const setup = { binding: renderThreadProjectBinding({ projectId: null, threadTs: "1.1", agent: "tor", sessionId: "sess-setup" }) };
   const bound = phaseSessionFromThread([{ text: setup.binding }]);
   assert.equal(bound.sessionId, "sess-setup");
   assert.equal(bound.agent, "tor");

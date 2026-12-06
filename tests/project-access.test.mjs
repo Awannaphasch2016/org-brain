@@ -46,9 +46,9 @@ test("the access card shows a project's members and the approvers of every phase
   const view = await accessView(store, on);
   assert.deepEqual(view.members.map((member) => [member.slackId, member.starter]), [[OWNER, true]]);
   assert.deepEqual(view.candidates.map((person) => person.slackId).sort(), ["U0LEE", "U0SAM"], "organisation members who are not on the project");
-  assert.equal(view.stages.length, 11);
+  assert.equal(view.stages.length, 10);
   assert.ok(view.stages.every((stage) => stage.approvers.length === 1 && stage.approvers[0] === OWNER && stage.rule === "any"));
-  assert.deepEqual(view.stages.slice(0, 3).map((stage) => stage.title), ["Project setup", "TOR", "Project plan"]);
+  assert.deepEqual(view.stages.slice(0, 3).map((stage) => stage.title), ["TOR", "Project plan", "Requirements (SRS)"]);
 
   const managed = accessCard(view, { manage: true });
   assert.match(text(managed), new RegExp(`Access to ${PROJECT}\\* · ${client.name}`));
@@ -148,7 +148,7 @@ test("the approver cards: pick the phase, tick people, choose all or any, and Sa
   const view = await addProjectMember(store, { ...on, slackId: "U0LEE" });
   const phases = phaseCard(view);
   const select = elements(phases, "access_phase")[0];
-  assert.equal(select.options.length, 11);
+  assert.equal(select.options.length, 10);
   assert.deepEqual(select.options.find((option) => option.value === "uat").description.text, "1 approver");
   assert.deepEqual(accessAction({ actionId: ACCESS.pickPhase, selectedOptionValue: "uat" }), { kind: ACCESS.pickPhase, projectId: null, selected: "uat" });
 
