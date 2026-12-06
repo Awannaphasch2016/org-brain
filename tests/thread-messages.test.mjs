@@ -20,6 +20,8 @@ import {
   unfinishedNotice,
   visibleText,
   whisper,
+  isStalledNotice,
+  STALLED_NOTICE,
 } from "../lib/thread-messages.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -158,7 +160,7 @@ test("a run a gate approval starts has one status message from its first moment,
   const status = statusHandle({ slack: typed.slack, channelId: "C", ts: "200.000000", ref: "m:9" });
   const more = [];
   await deliverPhaseOutput({ binding, reply: "Done.", ended: true, agent: "tester", sessionId: "sess-test", threadTs: "1.0", post: async (payload) => more.push(payload), status, review: null, pendingDecision: null });
-  assert.deepEqual(more.map((payload) => payload.text.split("\n")[0]), ["Done.", "Next step for you: nothing is waiting for you. ISO Workflows posts here when something needs you. To give the agent an instruction, reply in this thread."]);
+  assert.deepEqual(more.map((payload) => payload.text.split("\n")[0]), ["Done.", "Next step for you: nothing is waiting for you. karant.ai posts here when something needs you. To give the agent an instruction, reply in this thread."]);
   const edits = typed.calls.filter((call) => call.method === "chat.update");
   assert.equal(edits.every((call) => call.body.ts === "200.000000" && carriedRecord(call.body.text) === binding), true);
   assert.match(visibleText(edits.at(-1).body.text), /^Testing: done.*The reply is below\.$/);
@@ -166,4 +168,11 @@ test("a run a gate approval starts has one status message from its first moment,
 
   const gate = await readFile(new URL("lib/slack-gate.ts", root), "utf8");
   assert.match(gate, /startStatus: \(payload: GatePost, extra: \{ carry\?: string \| null \}\) => startRunStatus\(slackOf\(ctx\), /);
+});
+
+test("a stalled notice written before the app was renamed is still recognised", () => {
+  assert.match(STALLED_NOTICE.text, /ask karant\.ai to start this step again/);
+  assert.equal(isStalledNotice(STALLED_NOTICE.text), true);
+  assert.equal(isStalledNotice(STALLED_NOTICE.text.replace("karant.ai", ["ISO", "Workflows"].join(" "))), true);
+  assert.equal(isStalledNotice("The agent finished this step."), false);
 });

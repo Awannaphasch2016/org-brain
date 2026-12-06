@@ -93,7 +93,7 @@ const vercelHost = vercel
       readText: readRepoTextFile,
       // CD-036: the Vercel project follows the project to its own repository.
       locate: projectLocation,
-      // A Neon project per ISO Workflows project, when the platform has a Neon
+      // A Neon project per karant.ai project, when the platform has a Neon
       // organisation key (FACTORY_NEON_API_KEY, FACTORY_NEON_ORG_ID).
       database: neonSettings
         ? (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
@@ -105,7 +105,7 @@ const onApproved = deploymentOnApproval({
   createClient: createGateGithubClient,
   readText: readRepoTextFile,
   hosts: vercelHost ? { vercel: vercelHost } : {},
-  // CD-033: ISO Workflows creates a project's database only when its
+  // CD-033: karant.ai creates a project's database only when its
   // architecture chose Neon and the platform has a Neon key.
   neonConnected: Boolean(neonSettings),
 });

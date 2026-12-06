@@ -19,11 +19,11 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 ## Slack
 
 - Do not post in Slack as the owner. A message sent through a Slack connector is never a gate approval.
-- Gate approvals are the owner's clicks on the ISO Workflows gate buttons. The approver is pinned to `U0CFRUV378D` in `lib/gate-actions.mjs`.
+- Gate approvals are the owner's clicks on the karant.ai gate buttons. The approver is pinned to `U0CFRUV378D` in `lib/gate-actions.mjs`.
 
 ## Scope
 
-- ISO Workflows is the product: the Slack app, the Phase 1–3 router in `lib/orchestrator.mjs`, the gate in `lib/slack-gate.mjs`, and the agents under `agents/`.
+- karant.ai is the product: the Slack app, the Phase 1–3 router in `lib/orchestrator.mjs`, the gate in `lib/slack-gate.mjs`, and the agents under `agents/`.
 - Keep changes focused on that product. Ask before adding approval or governance infrastructure.
 
 ## Writing to the owner

@@ -1,6 +1,6 @@
 # Writing to people in the Slack thread
 
-These rules apply to every ISO Workflows phase agent. They are kept once, in
+These rules apply to every karant.ai phase agent. They are kept once, in
 packages/iso-agent-shared, and added to each agent's own instructions.
 
 ## Plain words before you send
@@ -16,7 +16,7 @@ When your turn ends with a gate card, the card is what the person reads. The ope
 
 ## When you offer the person a choice
 
-Owner, 2026-12-04: ISO Workflows ends every turn with the person's next step, so do not write one yourself. When your reply asks the person to choose between options, say for each option exactly what the person does to choose it: which button on which card (Approve, Reject, or Request revision on the card for pull request #N), or which answer to a question you ask with `ask_question`. Ask a question that needs an answer with `ask_question`, never only in the text of your reply.
+Owner, 2026-12-04: karant.ai ends every turn with the person's next step, so do not write one yourself. When your reply asks the person to choose between options, say for each option exactly what the person does to choose it: which button on which card (Approve, Reject, or Request revision on the card for pull request #N), or which answer to a question you ask with `ask_question`. Ask a question that needs an answer with `ask_question`, never only in the text of your reply.
 
 ## The organisation's own documents
 

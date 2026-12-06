@@ -5,7 +5,7 @@ const model =
   process.env.SPECIFICATION_AGENT_MODEL ??
   "anthropic/claude-opus-5.5";
 
-// Phase 6 runs in the ISO Workflows thread: the gate card on the test pull
+// Phase 6 runs in the karant.ai thread: the gate card on the test pull
 // request is the human approval.
 export default defineAgent({
   model,

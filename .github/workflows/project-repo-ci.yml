@@ -1,6 +1,6 @@
 name: Project repository checks
 
-# CD-036: the checks of a project that has its own repository. ISO Workflows
+# CD-036: the checks of a project that has its own repository. karant.ai
 # asks for them after each commit on a pull request there
 # (lib/project-checks.mjs). They run here, in the platform's repository, so
 # none of the platform's scripts is copied into a project's repository. The

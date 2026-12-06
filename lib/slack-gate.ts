@@ -54,7 +54,7 @@ export type SlackGateOptions = {
   allowedChannelIds: readonly string[];
   createClient: CreateClient;
   // PR-7: makes a gate's document as a PDF in the thread. Passed in by the
-  // channel that serves the ISO Workflows thread, so other agents' bundles
+  // channel that serves the karant.ai thread, so other agents' bundles
   // do not carry the PDF renderer.
   documents?: ((where: { channelId: string; threadTs: string | null }) => DocumentAttacher) | null;
   // PR-8: Vercel projects and production (set only when the platform has a

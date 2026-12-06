@@ -77,7 +77,7 @@ test("finished work turns the status message into done, or waiting when there is
   const done = fakeStatus();
   const posts = [];
   await deliverPhaseOutput({ reply: "PR opened.", ended: true, agent: "planning", sessionId: "s", post: async (payload) => posts.push(payload), status: done.status, review: null });
-  assert.deepEqual(posts.map((post) => post.text), ["PR opened.", "Next step for you: nothing is waiting for you. ISO Workflows posts here when something needs you. To give the agent an instruction, reply in this thread."]);
+  assert.deepEqual(posts.map((post) => post.text), ["PR opened.", "Next step for you: nothing is waiting for you. karant.ai posts here when something needs you. To give the agent an instruction, reply in this thread."]);
   assert.match(done.updates[0].text, /^Feature-issue plan: done \(3 min\)\. The reply is below\./);
 
   const waiting = fakeStatus();

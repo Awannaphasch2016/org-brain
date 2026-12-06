@@ -8,7 +8,7 @@ export const AUTO_REVISION_LIMIT: number;
 export const CODE_STAGES: Set<string>;
 export function previewContext(projectId: string | null): string;
 export function mandatoryChecks(stage: string, options?: { projectId?: string | null; platformCheck?: string; expectPreview?: boolean }): { runs: string[]; whenPresent: string[]; preview: { context: string; expected: boolean } | null };
-export function readiness(input: { stage: string; projectId?: string | null; checkRuns?: readonly Record<string, any>[]; statuses?: readonly Record<string, any>[]; platformCheck?: string; expectPreview?: boolean }): Readiness & { items: ReadinessItem[] };
+export function readiness(input: { stage: string; projectId?: string | null; checkRuns?: readonly Record<string, any>[]; statuses?: readonly Record<string, any>[]; platformCheck?: string; expectPreview?: boolean; ownRepository?: boolean }): Readiness & { items: ReadinessItem[] };
 export function readinessLine(result: Readiness & { items: ReadinessItem[] }): string;
 export function failedChecks(result: Readiness & { items: ReadinessItem[] }): string[];
 export function notReadyText(result: Readiness & { items: ReadinessItem[] }, pr: number): string;
