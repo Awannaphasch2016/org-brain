@@ -53,6 +53,11 @@ export default defineSchedule({
             console.error(`[phase-watch] Slack auth.test failed: ${String(auth?.error ?? "no response")}`);
             return;
           }
+          // The draft document of a thread's card, for every path that ends
+          // in a card: a late turn, a revision sent late, and the card that
+          // follows an automatic send-back.
+          const documentsFor = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
+            documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs });
           const results = await runPhaseWatch({
             slack,
             channelIds: specificationConfig.allowedChannelIds,
@@ -60,10 +65,9 @@ export default defineSchedule({
             allowedUserIds: await watchActors(auth.team_id ?? null, specificationConfig.allowedUserIds),
             readRegister: registerReader(createGateGithubClient),
             recordNotes: notesRecorder(createGateGithubClient),
-            documentsFor: ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
-              documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs }),
+            documentsFor,
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
-            readinessWatch: readinessWatcher({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+            readinessWatch: readinessWatcher({ createClient: createGateGithubClient, documentsFor, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
             // L-111: the second attempt for a gate card that did not reach Slack.
             cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report }),
             catchUpDatabase,
@@ -74,7 +78,7 @@ export default defineSchedule({
               const count = parseIssues(text ?? "").length;
               return count > 0 ? count : null;
             },
-            redeliver: revisionRedeliverer({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+            redeliver: revisionRedeliverer({ createClient: createGateGithubClient, documentsFor, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
         } catch (error) {
