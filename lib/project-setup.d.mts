@@ -38,4 +38,4 @@ export function findDuplicateSetup(
   client: any,
   input: { text: string; base: string },
 ): Promise<{ projectId: string; where: string; pullNumber: number | null } | null>;
-export function chooseProjectId(client: any, requested: string, options?: { random?: () => number; attempts?: number }): Promise<{ projectId: string; requestedProjectId: string; renamed: boolean; reason?: string; base: string }>;
+export function chooseProjectId(client: any, requested: string, options?: { random?: () => number; attempts?: number; available?: ((projectId: string) => Promise<{ ok: boolean; reason?: string; base?: string }>) | null }): Promise<{ projectId: string; requestedProjectId: string; renamed: boolean; reason?: string; base?: string }>;

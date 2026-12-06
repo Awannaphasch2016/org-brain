@@ -11,8 +11,7 @@ import { parseIssues } from "../../../../lib/issues-validate.mjs";
 
 const vercelSettings = vercelConfig();
 const neonSettings = neonConfig();
-import { createGateGithubClient } from "../../../../lib/github-token.js";
-import { projectLocationFor } from "../../../../lib/project-home.mjs";
+import { createGateGithubClient, projectLocation } from "../../../../lib/github-token.js";
 import { slackWebApi } from "../../../../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
@@ -28,7 +27,7 @@ const catchUpDatabase = vercelSettings && neonSettings
         vercel: vercelClient(vercelSettings),
         createClient: createGateGithubClient,
         readText: readRepoTextFile,
-        locate: async (projectId: string) => projectLocationFor(await createGateGithubClient(), projectId),
+        locate: projectLocation,
         database: (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
           provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables }),
       }),

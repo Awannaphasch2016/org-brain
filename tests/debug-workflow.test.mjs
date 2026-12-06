@@ -215,6 +215,30 @@ test("a run is refused, with the reason, when it cannot be seeded", async () => 
   assert.equal(homes.size, 0, "nothing was created");
 });
 
+test("with an organisation, the debug project is made through its GitHub connection and recorded", async () => {
+  forgetProjectHomes();
+  const { client, homes } = github();
+  const recorded = [];
+  const asked = [];
+  // CD-041: no projects organisation in the settings; the organisation's connection names it.
+  const home = {
+    organization: { name: "Org" },
+    github: { account: "Karant-ai", installation_ref: "42" },
+    owns: async (id) => id === "demo",
+    unrecorded: async (id) => id !== "demo-debug-1",
+    record: async (id, repo) => recorded.push([id, repo]),
+  };
+  const io = { env: { GITHUB_APP_ID: "1", GITHUB_APP_PRIVATE_KEY: "key" }, mint: async ({ installationId }) => (asked.push(installationId), { token: "t", botLogin: IDENTITY.botLogin }), sleep: async () => undefined };
+  const run = await prepareDebugProject(client, { source: "demo", phases: ["implementation"], home, ...io });
+  // demo-debug-1 is another project's id already, so the next one is used.
+  assert.equal(run.projectId, "demo-debug-2");
+  assert.equal(run.repo, "Karant-ai/demo-debug-2");
+  assert.ok(homes.has("demo-debug-2"));
+  assert.deepEqual(asked, ["42"]);
+  assert.deepEqual(recorded, [["demo-debug-2", "Karant-ai/demo-debug-2"]]);
+  await assert.rejects(() => prepareDebugProject(client, { source: "demo", phases: ["implementation"], home: { ...home, owns: async () => false }, ...io }), /Org has no project demo/);
+});
+
 test("the seeded project.yaml drops the source's repository, definition and seed entries", () => {
   const definition = definitionYaml({ key: "debug", seed: { project: "demo", commit: SEED } });
   const moved = `${sourceYaml()}workflowDefinition: iso\nrepository:\n  owner: Karant-ai\n  name: demo\n`;

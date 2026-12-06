@@ -6,6 +6,7 @@ export function startDebugRun(input: {
   origin: any;
   source: string;
   phases: readonly string[];
+  home?: any;
   actor?: any;
   threadTs?: string | null;
   env?: Record<string, string | undefined>;

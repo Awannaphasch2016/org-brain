@@ -2,7 +2,9 @@ import { getToken } from "@vercel/connect";
 import { connect } from "@vercel/connect/eve";
 import { GithubClient, githubRepoFromEnv } from "./github.mjs";
 import { resolveGithubIdentityFromEnv } from "./github-identity.mjs";
-import { projectClient } from "./project-home.mjs";
+import { databaseConfigured, platform } from "./platform-db.mjs";
+import { projectClient, projectLocationFor } from "./project-home.mjs";
+import { projectHome, type ProjectHome } from "./project-registration.mjs";
 
 type TokenContext = {
   getToken: (
@@ -61,8 +63,21 @@ function targetOf(project: ProjectTarget) {
   return { projectId: project.projectId ?? null, repo: project.repo ?? null };
 }
 
+// CD-041: the platform's project registry answers where a project lives,
+// when the platform has a database. Without one, the project's project.yaml
+// does (CD-036). Only a project id needs the registry.
+async function lookup(target: { projectId?: string | null }) {
+  return { registry: target.projectId && databaseConfigured() ? await platform() : null };
+}
+
 export async function githubClientFromContext(ctx: TokenContext, project: ProjectTarget) {
-  return projectClient(clientFromIdentity(await resolveGithubIdentity(ctx)), targetOf(project)) as Promise<GithubClient>;
+  const target = targetOf(project);
+  return projectClient(clientFromIdentity(await resolveGithubIdentity(ctx)), target, await lookup(target)) as Promise<GithubClient>;
+}
+
+// Where a project's code lives, for the host (lib/vercel-previews.mjs).
+export async function projectLocation(projectId: string) {
+  return projectLocationFor(await createGateGithubClient(), projectId, await lookup({ projectId }));
 }
 
 export async function createGateGithubClient(project: ProjectTarget = null) {
@@ -75,5 +90,18 @@ export async function createGateGithubClient(project: ProjectTarget = null) {
       return getToken(connector, { subject: { type: "app" } });
     },
   });
-  return projectClient(clientFromIdentity(identity), targetOf(project)) as Promise<GithubClient>;
+  const target = targetOf(project);
+  return projectClient(clientFromIdentity(identity), target, await lookup(target)) as Promise<GithubClient>;
+}
+
+// CD-041: what makes a new project in its own repository, for the
+// organisation of the Slack place the request came from. null when the
+// platform has no database: the project then starts in the platform's
+// repository, as before.
+export async function projectHomeFor(origin: GithubClient, input: { teamId?: string | null; channelId?: string | null; definition: string }): Promise<ProjectHome | null> {
+  if (!databaseConfigured()) return null;
+  return projectHome(origin, await platform(), {
+    place: { kind: "slack", workspaceId: input.teamId ?? "", channelId: input.channelId ?? "" },
+    definition: input.definition,
+  });
 }

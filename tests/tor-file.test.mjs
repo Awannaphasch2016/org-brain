@@ -58,7 +58,8 @@ test("the setup handoff carries the file text with its id, name, and hash", () =
     threadTs: "1.2",
     torFile: { text: TOR, filename: "tor.md", fileId: "F0TOR1", sha256: torFileSha256(TOR) },
   });
-  assert.match(message, /slackFileId F0TOR1, filename tor\.md, and fileSha256 [a-f0-9]{64}/);
+  // CD-041: the channel goes to create_project, so the project is made for that channel's organisation.
+  assert.match(message, /slackFileId F0TOR1, filename tor\.md, slackChannelId C0CG6SG8PNW, and fileSha256 [a-f0-9]{64}/);
   assert.ok(message.includes(`--- TOR FILE START ---\n${TOR}\n--- TOR FILE END ---`));
 });
 
