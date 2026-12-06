@@ -45,11 +45,14 @@ test("the card leads with the step and the decision, not the plumbing", () => {
 
 test("the card links the document at the commit being decided, the changes, and the pull request", () => {
   const links = gateCardLinks(input);
-  assert.deepEqual(links.map((link) => link.label), ["Open the document", "What changed", "Pull request #191"]);
-  assert.equal(links[0].url, `https://github.com/Awannaphasch2016/org-brain/blob/${HEAD}/projects/task-tracker-lite-7655/docs/uat-report.md`);
+  // L-112: each link is named for what the reviewer wants to do.
+  assert.deepEqual(links.map((link) => link.label), ["View results", "View changes", "Open pull request"]);
+  // The acceptance report's link lands on its results, not on the top of the file.
+  assert.equal(links[0].url, `https://github.com/Awannaphasch2016/org-brain/blob/${HEAD}/projects/task-tracker-lite-7655/docs/uat-report.md#results`);
+  assert.deepEqual(gateCardLinks({ ...input, stage: "srs" })[0], { label: "View document", url: `https://github.com/Awannaphasch2016/org-brain/blob/${HEAD}/projects/task-tracker-lite-7655/docs/srs.md` });
   assert.equal(links[1].url, "https://github.com/Awannaphasch2016/org-brain/pull/191/files");
-  assert.match(sections(renderGateCard(input)), /<https:\/\/github\.com\/[^|]+\/docs\/uat-report\.md\|Open the document>/);
-  assert.deepEqual(gateCardLinks({ ...input, stage: "setup" }).map((link) => link.label), ["What changed", "Pull request #191"]);
+  assert.match(sections(renderGateCard(input)), /<https:\/\/github\.com\/[^|]+\/docs\/uat-report\.md#results\|View results>/);
+  assert.deepEqual(gateCardLinks({ ...input, stage: "setup" }).map((link) => link.label), ["View changes", "Open pull request"]);
 });
 
 test("changes people made are shown only when there are some", () => {
@@ -67,11 +70,13 @@ test("the card's target is read from its buttons, so its text can change", () =>
   assert.deepEqual(gateCardTarget(old), { stage: "srs", pr: 9, headSha: HEAD, projectId: "demo", repo: null });
 });
 
-test("the open items go above the buttons, and none due is one short line", async () => {
+test("the open items go above the links and the buttons, and none due is one short line", async () => {
   const card = renderGateCard(input);
   const register = "| ID | Summary | Needed by | Status | Proposed | Decision | Decided by |\n| --- | --- | --- | --- | --- | --- | --- |\n";
   const [annotated] = await annotateGateCards([card], async () => register);
-  const at = annotated.blocks.findIndex((block) => block.type === "actions");
+  // L-112: the links come last before the buttons.
+  const at = annotated.blocks.findIndex((block) => block.block_id === "gate:links");
+  assert.equal(annotated.blocks[at + 1].type, "actions");
   assert.match(annotated.blocks[at - 1].text.text, /^\*Open items:\* none due at this gate \(0 for later gates\)\.$/);
 });
 
@@ -96,7 +101,7 @@ test("with a gate card, the reply goes to the pull request and the card carries 
     recordNotes: async (entry) => notes.push(entry),
     review: null,
   });
-  assert.deepEqual(notes, [{ pr: 191, text: reply, projectId: "task-tracker-lite-7655", repo: "Awannaphasch2016/org-brain" }]);
+  assert.deepEqual(notes, [{ pr: 191, text: reply, projectId: "task-tracker-lite-7655", repo: "Awannaphasch2016/org-brain", stage: "uat", headSha: HEAD, summary: null, decisions: null }]);
   assert.equal(posts.length, 2, "only the card is posted, then the next step");
   assert.match(posts[1].text, /^Next step for you: decide on the .+ card above \(pull request #191\)/);
   assert.equal(posts[0].blocks[1].text.text, "I opened the UAT report for your decision.");

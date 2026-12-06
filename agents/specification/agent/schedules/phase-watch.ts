@@ -16,6 +16,7 @@ import { projectLocationFor } from "../../../../lib/project-home.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
 import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
+import { cardRetrier } from "../../../../lib/card-delivery.mjs";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -63,6 +64,8 @@ export default defineSchedule({
               documentAttacher({ createClient: createGateGithubClient, slack, channelId, threadTs }),
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
             readinessWatch: readinessWatcher({ createClient: createGateGithubClient, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+            // L-111: the second attempt for a gate card that did not reach Slack.
+            cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report }),
             catchUpDatabase,
             // The build's feature issues, for the status's work count.
             workTotal: async ({ agent, projectId }: { agent: string; projectId: string }) => {
