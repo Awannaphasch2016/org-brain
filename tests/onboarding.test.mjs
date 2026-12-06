@@ -17,8 +17,8 @@ function click(element, extra = {}) {
 
 test("every workflow definition has an onboarding, and Debug is offered to admins only", () => {
   assert.deepEqual(Object.keys(ONBOARDING).sort(), Object.keys(WORKFLOW_DEFINITIONS).sort());
-  assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "prototype"]);
-  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "prototype", "debug"]);
+  assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "uiux", "prototype"]);
+  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "uiux", "prototype", "debug"]);
   assert.equal(isDefinitionOffered("debug"), false);
   assert.equal(isDefinitionOffered("debug", { admin: true }), true);
   assert.equal(isDefinitionOffered("nothing", { admin: true }), false);
@@ -40,8 +40,10 @@ test("naming the workflow in the message skips the proposal; a passing mention o
 test("the proposal follows what the message carries, says why, and is empty when nothing points anywhere", () => {
   assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new project", hasFile: true }), { key: "iso", reason: "your message has a file attached, which looks like terms of reference" });
   assert.equal(proposeDefinition({ text: "New project. The TOR is below." }).key, "iso");
-  // Prototype cannot start yet (plan #324), so it is not proposed.
-  assert.equal(proposeDefinition({ text: "a quick demo of a booking page" }).key, null);
+  // Owner, 2026-12-06: Prototype and UI/UX start from a brief, so both are proposed.
+  assert.deepEqual(proposeDefinition({ text: "a quick demo of a booking page" }), { key: "prototype", reason: "your message asks for something quick to try" });
+  assert.deepEqual(proposeDefinition({ text: "we need UI/UX for the booking flow" }), { key: "uiux", reason: "your message asks for screens or flows" });
+  assert.equal(proposeDefinition({ text: "wireframes for a prototype" }).key, "uiux");
   // Debug is proposed to an admin only; anyone else gets the next best match or nothing.
   assert.equal(proposeDefinition({ text: "debug the build", admin: true }).key, "debug");
   assert.deepEqual(proposeDefinition({ text: "debug the build" }), { key: null, reason: null });
@@ -52,7 +54,7 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   const proposed = choiceCard({ chosen: "iso", reason: "your message mentions terms of reference", admin: false });
   const [select, proceed] = elements(proposed, "onboard_choice");
   assert.equal(select.type, "static_select", "Slack filters a static select as the person types");
-  assert.deepEqual(select.options.map((option) => option.value), ["iso", "prototype"]);
+  assert.deepEqual(select.options.map((option) => option.value), ["iso", "uiux", "prototype"]);
   assert.equal(select.initial_option.value, "iso");
   assert.equal(proceed.text.text, "Continue");
   assert.deepEqual(onboardingAction(click(proceed)), { kind: "continue", definition: "iso" });
@@ -62,7 +64,7 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   const open = choiceCard({ admin: true });
   const [openSelect, openProceed] = elements(open, "onboard_choice");
   assert.equal(openSelect.initial_option, undefined);
-  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "prototype", "debug"]);
+  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "uiux", "prototype", "debug"]);
   assert.deepEqual(onboardingAction(click(openProceed)), { kind: "continue", definition: null });
 
   // Picking an option rewrites the card, so Continue then carries it.
@@ -76,17 +78,21 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
 });
 
-test("a definition that cannot start yet is shown as such and has no Start", () => {
-  // Prototype's build from a description is not built yet (plan #324).
-  assert.equal(isDefinitionAvailable("prototype"), false);
+test("the UI/UX and Prototype workflows start from a brief, and their card says that nothing is built from it yet", () => {
+  // Owner, 2026-12-06: the brief is the starting input; how the workflow
+  // goes on from it is decided later.
+  for (const definition of ["uiux", "prototype"]) {
+    assert.equal(isDefinitionAvailable(definition), true);
+    assert.doesNotMatch(definitionsFor().find((entry) => entry.key === definition).title, /not available/);
+    const card = stepCard({ definition });
+    const [start] = elements(card, "onboard_step");
+    assert.equal(start.text.text, "Start");
+    assert.deepEqual(onboardingAction(click(start)), { kind: "start", definition, source: null });
+    assert.match(card.blocks[0].text.text, /A brief: .+ as text in this thread or as a \.md or \.txt file\./);
+    assert.match(card.blocks[0].text.text, /Start creates the project's repository and saves the brief in it\. Nothing is (built|designed) yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./);
+    assert.equal(pendingOnboarding([card]), true);
+  }
   assert.equal(isDefinitionAvailable("iso"), true);
-  assert.equal(definitionsFor().find((definition) => definition.key === "prototype").title, "Prototype (not available yet)");
-  const card = stepCard({ definition: "prototype" });
-  assert.equal(elements(card, "onboard_step").length, 0);
-  assert.match(card.text, /not available yet\. Nothing was created/);
-  assert.equal(pendingOnboarding([card]), false);
-  // A Start for it that arrives anyway is not an onboarding click.
-  assert.equal(onboardingAction({ actionId: ACTIONS.start, value: JSON.stringify({ definition: "prototype" }) }), null);
 });
 
 test("each definition's step says what it needs and ends at Start", () => {
