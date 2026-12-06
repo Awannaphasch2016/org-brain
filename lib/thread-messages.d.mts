@@ -7,6 +7,7 @@ export type StatusHandle = { ts: string; ref: string | null; carry: string | nul
 export type PendingRun = { agent: string; sessionId: string; startIndex: number; messageTs: string | null; changedTs: string | null; stalled: boolean; ref: string | null; lastActivity: number | null; activity: { tool: string; label: string | null } | null; carry: string | null; stage: number | null; work: Work | null };
 
 export function postRecord(slack: SlackCaller, where: Where, payload: MessagePayload): Promise<any>;
+export function pinRecord(slack: SlackCaller, where: { channelId: string }, ts: string): Promise<any>;
 export function reviseRecord(slack: SlackCaller, where: { channelId: string }, ts: string, payload: { text?: string; blocks?: readonly Record<string, unknown>[] }): Promise<any>;
 export function whisper(slack: SlackCaller, where: Where, userId: string, text: string): Promise<any>;
 

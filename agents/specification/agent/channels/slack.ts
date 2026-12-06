@@ -7,7 +7,8 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
-import { accessPolicy, decidersFor } from "../../../../lib/access.js";
+import { accessPolicy, adminCommand, decidersFor } from "../../../../lib/access.js";
+import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
@@ -53,8 +54,8 @@ async function mayAct(where: { teamId?: string | null; channelId?: string; userI
 
 // PR-7: a gate's document as a PDF in the thread, made from the commit being
 // decided. Slack's upload calls are form-encoded (slackWebApi).
-const documentsIn = ({ channelId, threadTs }: { channelId: string; threadTs: string | null }) =>
-  documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(), channelId, threadTs });
+const documentsIn = ({ teamId = null, channelId, threadTs }: { teamId?: string | null; channelId: string; threadTs: string | null }) =>
+  documentAttacher({ createClient: createGateGithubClient, slack: slackWebApi(fetch, teamId), channelId, threadTs });
 
 // CD-031: every human decision goes to the project's decision log (a GitHub
 // issue). Logging never stops the work; a failure is traced.
@@ -183,7 +184,7 @@ export default slackChannel({
           post,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
-          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
+          attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }),
           findPreview,
           status,
           });
@@ -320,6 +321,14 @@ export default slackChannel({
     // CD-037: a debug run, started by the approver with a top-level message
     // ("debug implementation from <project id>"). It names its source
     // project, so it is recognised before the message is routed to that project.
+    // CD-042: an admin's command (approve a workspace, add a person, check the
+    // connections). Answered at once; no agent runs.
+    const admin = policy && isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseAdminCommand(message.text) : null;
+    if (admin) {
+      trace({ ...where, step: "routed", to: `admin:${admin.kind}` });
+      await postInThread({ text: await adminCommand(admin, { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" }) });
+      return null;
+    }
     const debugCommand = isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseDebugCommand(message.text) : null;
     if (debugCommand) {
       trace({ ...where, step: "routed", to: "debug-run" });
@@ -375,7 +384,7 @@ export default slackChannel({
             post: postInThread,
             readRegister: registerReader(createGateGithubClient),
             recordNotes: notesRecorder(createGateGithubClient),
-            attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+            attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
             findPreview,
             threadMessages,
           });
@@ -437,7 +446,7 @@ export default slackChannel({
           post: postInThread,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
-          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
           findPreview,
           threadMessages,
         });
@@ -514,7 +523,7 @@ export default slackChannel({
                 post: postInThread,
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
-          attachDocument: documentsIn({ channelId: ctx.slack.channelId, threadTs }),
+          attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
           findPreview,
           threadMessages,
               });

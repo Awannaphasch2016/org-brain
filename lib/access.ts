@@ -1,5 +1,8 @@
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
+import { liveChecks, runAdminCommand } from "./slack-admin.mjs";
+import { installSettings, type AdminCommand } from "./slack-install.mjs";
+import { slackBotToken } from "./slack-token.js";
 
 // CD-039: the platform's permission check for a Slack event. null when the
 // platform has no database connected: the caller then keeps the earlier
@@ -24,4 +27,24 @@ export function decidersFor(): ((input: { teamId?: string | null; channelId?: st
       return [];
     }
   };
+}
+
+// CD-042: runs one admin command for the person who typed it in a Slack
+// place, and returns the answer to post.
+export async function adminCommand(command: AdminCommand, where: { teamId: string; channelId: string; userId: string }): Promise<string> {
+  const store = await platform();
+  let key: Buffer | null = null;
+  try {
+    key = installSettings()?.key ?? null;
+  } catch {
+    key = null;
+  }
+  return runAdminCommand(command, {
+    store,
+    authorize: authorizer(store),
+    place: { kind: "slack", workspaceId: where.teamId, channelId: where.channelId },
+    identity: { provider: "slack", tenant: where.teamId, externalId: where.userId },
+    key,
+    checks: liveChecks({ slackToken: () => slackBotToken(where.teamId) }),
+  });
 }
