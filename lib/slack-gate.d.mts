@@ -49,7 +49,8 @@ export function gateCardLinks(input: { projectId: string; stage: string; repo: s
 export function withCardSummary<T extends { blocks?: readonly Record<string, any>[] }>(card: T, summary: string): T;
 export const GATE_LINKS_BLOCK: string;
 export function withCardLink<T extends { blocks?: readonly Record<string, any>[] }>(card: T, link: { label: string; url: string | null | undefined; replaces?: string | null }): T;
-export const LINK_LABELS: Readonly<{ results: string; document: string; verification: string; decisions: string; notes: string; changes: string; pullRequest: string; pdf: string }>;
+export const LINK_LABELS: Readonly<{ results: string; document: string; verification: string; decisions: string; notes: string; changes: string; pullRequest: string }>;
+export function draftDocumentLabel(stage: string): string;
 export function documentLink(input: { projectId: string; stage: string; repo?: string | null; headSha: string; anchor?: string | null }): { label: string; url: string } | null;
 export function changesUrl(input: { repo: string; pr: number; headSha?: string | null; since?: string | null }): string;
 export function cardLinks(card: { blocks?: readonly Record<string, any>[] } | null | undefined): { label: string; url: string }[];
