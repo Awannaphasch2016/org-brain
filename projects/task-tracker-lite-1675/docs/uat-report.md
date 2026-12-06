@@ -38,6 +38,8 @@ Limitations on met criteria:
 - AC-004 (seeded UAT accounts): met in the project check, which seeds the way the UAT preview does. There is no UAT preview at this gate, and its build log (proof P-005) was not checked, by the owner's decision (OI-012, OI-020).
 - AC-048 (Chrome, Edge, Firefox, Safari): met with the Chromium, Firefox and WebKit engines. Edge is Chromium-based and Safari is WebKit-based; branded Edge and Safari were not run.
 
+Browser verification on the UAT pull request (#339, commit 3833b9c, run https://github.com/Awannaphasch2016/org-brain/actions/runs/47605430035): 22 of 23 scenario runs passed. E2E-TASK-CHANGES in WebKit failed one check for AC-038: after an Administrator deleted a task, opening its address did not answer 404 with "This task no longer exists". The product and tests are unchanged since test pull request #312, where that check passed in all three engines (run 47362711512), so the fault is intermittent. In the failing run the deleted task's data was still not shown. The UAT step does not change product code or tests. The fault is recorded as OI-023, for the build phase to look into before release. The check was not weakened or skipped.
+
 Out of scope and not evaluated: OS-001 to OS-005.
 
 ## Results
@@ -87,7 +89,7 @@ Out of scope and not evaluated: OS-001 to OS-005.
 | AC-035 | met | TC-002, TC-003 | SC-002 step 2 passed in three engines and at phone width (run 47362711512). |
 | AC-036 | met | TC-012 | E2E-TASK-CHANGES passed in three engines (run 47362711512). |
 | AC-037 | met | TC-003, TC-012 | E2E-TASK-CHANGES passed in three engines (run 47362711512). |
-| AC-038 | met | TC-013 | E2E-TASK-CHANGES passed in three engines (run 47362711512). |
+| AC-038 | met | TC-013 | E2E-TASK-CHANGES passed in three engines (run 47362711512). On the same, unchanged product, the WebKit run on PR #339 (run 47605430035) failed one check: the deleted task's address did not answer 404 with "This task no longer exists". The next check, "no task data is shown and no action restores it", passed in that run. Recorded as an intermittent fault for the build phase (OI-023). |
 | AC-039 | met | TC-013 | E2E-TASK-CHANGES passed in three engines (run 47362711512). |
 | AC-040 | met | TC-003, TC-013 | E2E-TASK-CHANGES passed in three engines (run 47362711512). |
 | AC-041 | met | TC-013 | |
@@ -121,3 +123,14 @@ Still open for later gates: OI-014 and OI-021 (release), OI-013 (closure). OI-02
 ## Test run at UAT
 
 Command: `node --test` (from the project folder). Result: pass. Tests: 242, pass 242, fail 0.
+
+## Decisions for this gate
+
+Decisions for this gate: 6; 5 recorded as changed from the company default; 1 had no default.
+
+- **OI-012** (no company default): The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2). **Decision:** No UAT deployment and no walkthrough link at this gate: this is a Prototype 1 workflow test, so UAT goes ahead without a deployed link (owner's answer 1, 2026-12-06). Decided by U0CFRUV378D 2026-12-06.
+- **OI-015** (recorded as changed from the company default): Set AUTH_SECRET on the Vercel preview environment for the UAT deployment. **Decision:** Done: the project owner set AUTH_SECRET on the Vercel preview environment of iso-task-tracker-lite-1675. The default was: The project owner sets it before the UAT preview is deployed. Decided by U0CFRUV378D 2026-12-04.
+- **OI-017** (recorded as changed from the company default): The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make. **Decision:** The project owner sets up the Vercel project himself for this first run (Next.js preset, Root Directory projects/task-tracker-lite-1675, deployment protection on previews), to see what the agent can reliably do before handing the step over. (Answer to the UAT question, 2026-12-04.) The default was: The project owner (or ISO Workflows when it creates the Vercel project) sets Next.js preset, Root Directory projects/task-tracker-lite-1675 and deployment protection on previews. Decided by U0CFRUV378D 2026-12-04.
+- **OI-019** (recorded as changed from the company default): Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result. **Decision:** Not done at this gate: the extra checks workflow (checks.yml: P-002, P-006, P-007) is not run at UAT, so no run is linked; AC-050 is recorded as partly met (owner's answer 2(b), 2026-12-04). The default was: The project owner checks that the checks.yml run on the test pull request passed and records its link in the UAT report. Decided by U0CFRUV378D 2026-12-06.
+- **OI-020** (recorded as changed from the company default): Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006). **Decision:** Neither done at this gate: the UAT preview build log is not checked (P-005, answer 3(b)), and the person's WCAG 2.1 AA review is left undone, so AC-055 is not met (answer 4(b)) (owner's answers, 2026-12-06). The default was: Recorded in the UAT report by the gate approver during UAT. Decided by U0CFRUV378D 2026-12-06.
+- **OI-022** (recorded as changed from the company default): Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run. **Decision:** Not done at this gate: checks.yml is not copied to .github/workflows or run at UAT; P-002, P-006 and P-007 stay unrun and are listed as UAT limitations (owner's answer 2(b), 2026-12-06). The default was: The project owner copies tests/checks/workflow/checks.yml to .github/workflows/checks.yml after testing; its run for the tested commit is linked before the UAT gate (with OI-019). Decided by U0CFRUV378D 2026-12-06.
