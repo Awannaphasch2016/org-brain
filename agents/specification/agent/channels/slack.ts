@@ -17,7 +17,8 @@ import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
-import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
+import { briefStartedRecord, choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
+import { startFromBrief, startsFromBrief } from "../../../../lib/brief-start.mjs";
 import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
 import { approvableStages, definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
@@ -336,6 +337,39 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
     if (picked.status === "none" && !asked.text) return void (await tell("Add the terms of reference in this thread first, as a .md or .txt file or as text, then press Start."));
     await reviseRecord(request, { channelId: ctx.slack.channelId }, card, startedRecord({ definition: "iso", userId: action.user.id }));
     await launchSetup(at, { text: asked.text, file: picked.status === "file" ? picked.file : null, messageTs: threadTs });
+    return;
+  }
+  // Owner, 2026-12-06: the UI/UX and Prototype workflows start from a brief.
+  // The project's repository is made and the brief is saved in it, unchanged.
+  // No agent is started: how the workflow goes on from it is not decided yet.
+  if (startsFromBrief(step.definition)) {
+    const picked = pickTorFile(asked.files);
+    if (picked.status === "refused") return void (await tell(picked.reason.replace(/\bTOR\b/g, "brief")));
+    if (picked.status === "none" && !asked.text) return void (await tell("Add the brief in this thread first, as text or as a .md or .txt file, then press Start."));
+    let text = asked.text;
+    let source = "Slack message";
+    if (picked.status === "file") {
+      const downloaded = await downloadTorFile({ file: picked.file, token: await slackBotToken(ctx.slack.teamId ?? undefined) });
+      if (!downloaded.ok) return void (await tell(`${downloaded.reason.replace(/\bTOR\b/g, "brief")} Paste the brief as text in this thread instead, then press Start.`));
+      // The file is the brief; what was typed beside it is kept above it.
+      text = asked.text ? `${asked.text}\n\n${downloaded.text}` : downloaded.text;
+      source = String(picked.file.name ?? "a Slack file");
+    }
+    try {
+      // The platform's own repository, named as "no project yet": the new
+      // project's repository is made by its home, in its organisation's GitHub organisation.
+      const home = await projectHomeFor(await createGateGithubClient(null), { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: action.user.id, definition: step.definition });
+      const done = await startFromBrief({ home, definition: step.definition, text, source, by: `slack:${ctx.slack.teamId ?? ""}:${action.user.id}` });
+      await reviseRecord(request, { channelId: ctx.slack.channelId }, card, startedRecord({ definition: step.definition, userId: action.user.id }));
+      await post(briefStartedRecord({ ...done, userId: action.user.id, binding: renderThreadProjectBinding({ projectId: done.projectId, threadTs, agent: null, sessionId: null }) }));
+      // A project started from the menu gets its name on its message in the channel.
+      if (inSetup) {
+        await projectSetup.update(inSetup.setup!.id, { status: "done" });
+        await reviseRecord(request, { channelId: ctx.slack.channelId }, threadTs, projectNamedLine({ starter: action.user.id, projectId: done.projectId, workflow: WORKFLOW_DEFINITIONS[step.definition].title })).catch(() => undefined);
+      }
+    } catch (error) {
+      await tell(`The project was not started: ${error instanceof Error ? error.message : "it failed"}. Nothing else was changed. Press Start to try again.`);
+    }
     return;
   }
   // A definition with no Start yet never gets here (lib/onboarding-slack.mjs).
@@ -1176,6 +1210,13 @@ export default slackChannel({
         if (projectState && projectId && !definitionOf(projectState)) {
           trace({ ...where, step: "route", result: "no-workflow-definition" });
           await postInThread({ text: unassignedText(projectId) });
+          return null;
+        }
+        // Owner, 2026-12-06: a project that started from a brief has its
+        // brief saved and nothing else. No agent takes a message for it yet.
+        if (projectState?.startsFrom === "brief" && projectId) {
+          trace({ ...where, step: "route", result: "starts-from-brief" });
+          if (ctx.isBotMentioned()) await postInThread({ text: `\`${projectId}\` was started from a brief, which is saved in its repository. How the ${definitionOf(projectState)?.title ?? "project's"} workflow goes on from a brief is still to be decided, so nothing starts from a message here yet.` });
           return null;
         }
         // During setup the project is not on the default branch yet, so only the
