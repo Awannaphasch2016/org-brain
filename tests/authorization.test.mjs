@@ -16,28 +16,29 @@ const CHANNEL = "C0CG6SG8PNW";
 const SECOND = "T0SECOND";
 const OWNER = "U0CFRUV378D";
 
-// The starting data, plus, in the client organisation: a project manager, a
-// member who is on no project, a member of one project, and a member of that
-// project who is named for one phase. The internal organisation is connected
+// The starting data, plus, in the client organisation: a PM, a Dev who is on
+// no project, a Dev who is a member of one project, and an AE on that project
+// who is named for one phase (plan #347: every member has one role). The internal organisation is connected
 // to a second workspace and has one project.
 async function world() {
   const fixture = await platformFixture();
   const { store, internal, client, anak } = fixture;
   await store.connectPlace({ orgId: internal.id, kind: "slack", workspaceId: SECOND });
   await store.linkIdentity({ userId: anak.id, provider: "slack", tenant: SECOND, externalId: "U0ANAK2" });
-  const person = async (name, tenant, externalId, org = null, role = "org_member") => {
+  const person = async (name, tenant, externalId, org = null, jobRole = null) => {
     const user = await store.createUser({ displayName: name });
     await store.linkIdentity({ userId: user.id, provider: "slack", tenant, externalId });
     if (org) {
       await store.addMember({ orgId: org.id, userId: user.id });
-      await store.assignRole({ userId: user.id, role, orgId: org.id });
+      await store.assignRole({ userId: user.id, role: "org_member", orgId: org.id });
+      if (jobRole) await store.setJobRole({ orgId: org.id, userId: user.id, role: jobRole });
     }
     return user;
   };
-  const manager = await person("Project manager", WORKSPACE, "U0PM", client, "org_pm");
-  await person("Member on no project", WORKSPACE, "U0CLIENT", client);
-  const member = await person("Project member", WORKSPACE, "U0MEMBER", client);
-  const approver = await person("Phase approver", WORKSPACE, "U0APPROVER", client);
+  const manager = await person("Project manager", WORKSPACE, "U0PM", client, "pm");
+  await person("Member on no project", WORKSPACE, "U0CLIENT", client, "dev");
+  const member = await person("Project member", WORKSPACE, "U0MEMBER", client, "dev");
+  const approver = await person("Phase approver", WORKSPACE, "U0APPROVER", client, "ae");
   await person("Outsider", WORKSPACE, "U0OUTSIDE");
   await person("Internal member", SECOND, "U0INTERNAL", internal);
   const project = await store.projectByKey(client.id, "task-tracker-lite-1675");
@@ -56,15 +57,20 @@ const yes = async (answer, note) => assert.equal((await answer).allowed, true, n
 const no = async (answer, note) => assert.equal((await answer).allowed, false, note);
 
 test("an organisation role says what a person may start and manage", async () => {
-  const { inClient } = await world();
+  const { inClient, store, client, anak } = await world();
   // Admin: everything in the organisation, and every project's thread.
-  for (const action of ["project.create", "debug.start", "org.manage_members", "org.manage_integrations", "org.manage_approval_rules"]) await yes(inClient(OWNER, action), action);
+  for (const action of ["debug.start", "org.manage_members", "org.manage_roles", "org.manage_integrations", "org.manage_approval_rules"]) await yes(inClient(OWNER, action), action);
   for (const action of ["thread.reply", "project.read", "project.manage_access"]) await yes(inClient(OWNER, action, P), action);
-  // Project manager: starts projects, manages nothing else in the organisation.
+  // Plan #347: starting a project is an action of a role (PM), apart from
+  // being an admin. The owner is both. A PM manages nothing in the organisation.
+  await yes(inClient(OWNER, "project.create"));
   await yes(inClient("U0PM", "project.create"));
-  for (const action of ["debug.start", "org.manage_members", "org.manage_approval_rules"]) await no(inClient("U0PM", action), action);
-  // A member starts nothing.
+  for (const action of ["debug.start", "org.manage_members", "org.manage_roles", "org.manage_approval_rules"]) await no(inClient("U0PM", action), action);
+  // A Dev or an AE starts nothing, and neither does an admin whose role is not PM.
   for (const user of ["U0CLIENT", "U0MEMBER", "U0APPROVER"]) await no(inClient(user, "project.create"), user);
+  await store.setJobRole({ orgId: client.id, userId: anak.id, role: "dev" });
+  await no(inClient(OWNER, "project.create"), "an admin who is a Dev");
+  await yes(inClient(OWNER, "org.manage_members"), "and is still an admin");
 });
 
 test("only a project's members work in its thread", async () => {
@@ -82,14 +88,17 @@ test("only a project's members work in its thread", async () => {
   assert.equal(client.type, "client");
 });
 
-test("a project's access is managed by an admin or by the project manager who started it", async () => {
-  const { store, inClient, client, manager } = await world();
-  await store.createProject({ orgId: client.id, key: "started-by-the-manager", workflowDefinition: "iso", repository: "client-org/started-by-the-manager", createdBy: manager.id });
-  await yes(inClient("U0PM", "project.manage_access", { projectKey: "started-by-the-manager" }));
-  await yes(inClient(OWNER, "project.manage_access", { projectKey: "started-by-the-manager" }));
-  const notTheirs = await inClient("U0PM", "project.manage_access", P);
-  assert.deepEqual({ allowed: notTheirs.allowed, reason: notTheirs.reason }, { allowed: false, reason: "only an organisation admin or the project manager who started this project can change its access" });
+test("a project's approvals are edited by an admin, or by a member of it whose role includes that", async () => {
+  const { store, inClient, client, manager, project } = await world();
+  await yes(inClient(OWNER, "project.manage_access", P));
+  // A PM who is not on the project: no. On it: yes.
+  const notOnIt = await inClient("U0PM", "project.manage_access", P);
+  assert.deepEqual({ allowed: notOnIt.allowed, reason: notOnIt.reason }, { allowed: false, reason: "only a member of project task-tracker-lite-1675 whose role allows it, or an organisation admin, can change its approvals" });
+  await store.assignRole({ userId: manager.id, role: "project_member", orgId: client.id, projectId: project.id });
+  await yes(inClient("U0PM", "project.manage_access", P));
+  // A member of the project whose role does not include it: no.
   await no(inClient("U0APPROVER", "project.manage_access", P));
+  await no(inClient("U0MEMBER", "project.manage_access", P));
 });
 
 test("someone who is not a member is refused, and so is a place nobody connected", async () => {
@@ -127,7 +136,7 @@ test("a role does not reach beyond its scope", async () => {
   await no(platform("U0PM", "platform.manage_organizations"));
   // Platform owner alone grants nothing inside an organisation.
   await store.removeRole({ userId: anak.id, role: "org_admin", orgId: client.id });
-  for (const action of ["org.manage_members", "debug.start", "project.create"]) await no(inClient(OWNER, action), action);
+  for (const action of ["org.manage_members", "org.manage_roles", "debug.start"]) await no(inClient(OWNER, action), action);
   // And the admin role in the other organisation is unaffected.
   assert.deepEqual((await store.rolesOf(anak.id, { orgId: internal.id })).organization, ["org_admin"]);
   // An action that is not in the catalogue is refused for everyone.
@@ -157,7 +166,7 @@ test("a phase is decided by the people named for it, and by nobody else", async 
   await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "release", userIds: [] });
   for (const user of [OWNER, "U0APPROVER", "U0PM"]) {
     const refused = await inClient(user, "phase.approve", { ...P, phase: "release" });
-    assert.deepEqual({ allowed: refused.allowed, reason: refused.reason, code: refused.code }, { allowed: false, reason: "nobody is named to approve this phase of task-tracker-lite-1675", code: "no-approvers" }, user);
+    assert.deepEqual({ allowed: refused.allowed, reason: refused.reason, code: refused.code }, { allowed: false, reason: "nobody is named to approve this phase of task-tracker-lite-1675", code: "not-allowed" }, user);
   }
 });
 

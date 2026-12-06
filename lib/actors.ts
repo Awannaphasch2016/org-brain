@@ -32,7 +32,7 @@ export async function workersOf(ctx: ToolContext, projectId: string): Promise<re
   return fromPlatformOr(() => factoryConfig.allowedUserIds, (store) => projectActors(store)({ projectKey: projectId, tenant: workspaceOf(ctx) }), `workers of ${projectId}`);
 }
 
-// Who may start a project: the organisation's admins and project managers.
+// Who may start a project: the members whose role includes it (the PM's, to begin with).
 export async function startersHere(ctx: ToolContext): Promise<readonly string[]> {
   return fromPlatformOr(() => factoryConfig.allowedUserIds, (store) => projectStarters(store)({ tenant: workspaceOf(ctx) }), "project starters");
 }

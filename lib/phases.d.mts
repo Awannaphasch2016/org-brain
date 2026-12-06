@@ -1,7 +1,11 @@
 export type Deliverable = { readonly path: string; readonly code: string; readonly name: string };
-export type Phase = { readonly id: string; readonly title: string; readonly deliverable: Deliverable; readonly agent: string; readonly block: string; readonly stage: string; readonly loader: string };
+export type Phase = { readonly id: string; readonly group: string; readonly title: string; readonly deliverable: Deliverable; readonly agent: string; readonly block: string; readonly stage: string; readonly loader: string };
 export const PHASES: readonly Phase[];
 export const SETUP_STAGE: "setup";
+export const SETUP_GROUP: string;
+export const PHASE_GROUPS: readonly string[];
+export function groupOf(stage: string | null | undefined): string | null;
+export function groupedStages(stages: readonly string[] | null | undefined): { group: string; stages: string[] }[];
 export const PHASE_BLOCKS: readonly string[];
 export const PHASE_AGENT_NAMES: readonly string[];
 export function phaseForStage(stage: string | null | undefined): Phase | null;

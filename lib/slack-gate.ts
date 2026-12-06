@@ -296,7 +296,7 @@ export function createSlackGate(options: SlackGateOptions) {
         });
         // CD-039: someone who may not decide this gate is told so, privately.
         if (result.status === "ignored" && options.policy && result.reason && !/^(bot click|button |action id|GitHub identity|slack team)/.test(String(result.reason))) {
-          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, `Your click was not recorded: ${String(result.reason)}.`).catch(() => undefined);
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, typeof (result as { say?: unknown }).say === "string" ? String((result as { say?: unknown }).say) : `Your click was not recorded: ${String(result.reason)}.`).catch(() => undefined);
           return;
         }
         if (result.status === "needs-reason" && (result as { capture?: string }).capture === "card") {
