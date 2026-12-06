@@ -62,7 +62,13 @@ export type PreviewFinder = (target: { projectId: string; stage: string; pr: num
 
 export type DocumentAttacher = (input: { target: { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null }; status?: "draft" | "approved"; decision?: Record<string, any> | null; ref?: string | null }) => Promise<{ permalink: string | null; documentId: string } | null>;
 
-export type NotesRecorder = ((input: { pr: number; text: string }) => Promise<unknown>) & {
+export const BRIEF_KIND: string;
+export function renderGateBrief(input: { stage: string; pr: number; projectId: string | null; headSha: string; revision: number; previousSha?: string | null; repo?: string | null; summary?: string | null; decisions?: { line: string | null; url: string | null } | null; text: string }): string;
+export function briefNumber(comments: readonly Record<string, any>[] | null | undefined, headSha: string, botLogin?: string | null): { revision: number; previousSha: string | null };
+export function documentSummary(card: { blocks?: readonly Record<string, any>[] } | null | undefined): string | null;
+export type NotesRecorder = ((input: { pr: number; text: string; projectId?: string | null; repo?: string | null; stage?: string | null; headSha?: string | null; summary?: string | null; decisions?: { line: string | null; url: string | null } | null }) => Promise<unknown>) & {
+  // L-112: the brief gets its link to the card once the card is in Slack.
+  linkCard?: (input: { projectId?: string | null; repo?: string | null; id: number | null; body: string | null; url: string }) => Promise<unknown>;
   // L-111: the pull request's record of a gate card that did not reach Slack.
   delivery?: import("./card-delivery.mjs").DeliveryLog;
   report?: import("./card-delivery.mjs").FailureReporter;

@@ -119,7 +119,7 @@ test("the card links the ready preview of the commit being decided, or says why 
   const posts = [];
   const card = renderGateCard({ projectId: "demo", stage: "uat", repo: "o/r", pr: 191, headSha: HEAD });
   await deliverPhaseOutput({ cards: [card], post: async (payload) => posts.push(payload), review: null, findPreview: find });
-  assert.match(posts[0].blocks.find((block) => block.block_id === "gate:links").text.text, /^<https:\/\/iso-demo-git-impl\.vercel\.app\|Open the preview>/);
+  assert.match(posts[0].blocks.find((block) => block.block_id === "gate:links").text.text, /<https:\/\/iso-demo-git-impl\.vercel\.app\|Open the preview>$/);
   const noted = [];
   await deliverPhaseOutput({ cards: [card], post: async (payload) => noted.push(payload), review: null, findPreview: none });
   assert.ok(noted[0].blocks.some((block) => block.type === "context" && /not built yet/.test(block.elements[0].text)));
