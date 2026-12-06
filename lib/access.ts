@@ -2,6 +2,7 @@ import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./
 import { databaseConfigured, platform } from "./platform-db.mjs";
 import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
 import { accessView, addProjectMember, defineRole, nameApprovers, removeProjectMember, rolesOverview, rulesView, setMemberAdmin, setMemberRole, switchApprovalRules } from "./project-access.mjs";
+import { openSetup, projectTeamView, removeSetupMember, setMemberApprovals, setSetupMember, setupView } from "./project-team.mjs";
 import { addPerson, liveChecks, organizationConnections, removePerson, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
 import { slackBotToken } from "./slack-token.js";
@@ -132,6 +133,46 @@ export const orgSettings = {
     return organizationConnections(await platform(), { place: placeOf(where), checks: liveChecks({ slackToken: () => slackBotToken(where.teamId) }) });
   },
 };
+
+// Plan #347: a project's setup in its thread, and the team of a project
+// that exists, for the person acting in a Slack place.
+export const projectSetup = {
+  async open(where: Where, threadTs: string) {
+    return openSetup(await platform(), { place: placeOf(where), threadTs, slackId: where.userId });
+  },
+  async view(where: { teamId: string; channelId: string }, threadTs: string) {
+    return setupView(await platform(), { place: { kind: "slack", workspaceId: where.teamId, channelId: where.channelId }, threadTs });
+  },
+  async update(setupId: string, fields: { workflow?: string; step?: string; status?: string; torAfter?: string; cardTs?: string }) {
+    return (await platform()).updateSetup(setupId, fields);
+  },
+  async setMember(where: Where, threadTs: string, slackId: string, stages: readonly string[]) {
+    return setSetupMember(await platform(), { place: placeOf(where), threadTs, slackId, stages });
+  },
+  async removeMember(where: Where, threadTs: string, slackId: string) {
+    return removeSetupMember(await platform(), { place: placeOf(where), threadTs, slackId });
+  },
+  async team(where: Where, projectKey: string) {
+    return projectTeamView(await platform(), { place: placeOf(where), projectKey });
+  },
+  async setApprovals(where: Where, projectKey: string, slackId: string, stages: readonly string[]) {
+    const { store, actorUserId } = await acting(where);
+    return setMemberApprovals(store, { place: placeOf(where), projectKey, slackId, stages, actorUserId });
+  },
+};
+
+// Plan #347: who started the project of a thread that hangs under the app's
+// own message, by their Slack id, for the scheduled watch. null when the
+// thread is not such a project's, or when it cannot be read.
+export async function setupStarter(teamId: string | null | undefined, channelId: string, threadTs: string): Promise<string | null> {
+  if (!databaseConfigured()) return null;
+  try {
+    return (await projectSetup.view({ teamId: teamId ?? "", channelId }, threadTs))?.starter ?? null;
+  } catch (error) {
+    console.error(`[phase-watch] starter of ${threadTs}: ${error instanceof Error ? error.message : "failed"}`);
+    return null;
+  }
+}
 
 // CD-045: the people in whose name the scheduled watch may continue a
 // thread's work: the members of the organisations that have a place in the

@@ -7,17 +7,19 @@ import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
-import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess } from "../../../../lib/access.js";
+import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
+import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, memberCard as teamMemberCard, projectLine, projectMenuCard, projectNamedLine, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary, torStepCard, withTeamBlock } from "../../../../lib/project-setup-slack.mjs";
+import { setupBlocker } from "../../../../lib/project-team.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
 import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
 import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
-import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom } from "../../../../lib/onboarding.mjs";
+import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { parseAdminCommand } from "../../../../lib/slack-install.mjs";
-import { definitionOf, unassignedText } from "../../../../lib/workflows.mjs";
+import { approvableStages, definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { adoptRunStatus, postRecord, reviseRecord, whisper } from "../../../../lib/thread-messages.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
@@ -141,6 +143,8 @@ type Launch = {
   post: Post;
   actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null };
   threadMessages?: readonly Record<string, unknown>[] | null;
+  // Plan #347: called when the setup run made its project, before its card is posted.
+  onProject?: (projectId: string) => Promise<void>;
 };
 
 function deliveryFor(at: Launch) {
@@ -237,11 +241,23 @@ async function launchSetup(at: Launch, request: { text: string; file: { id: stri
         startAgent: startPhaseAgent,
         readReply: readPhaseReply,
       });
+      // Plan #347: a project that was set up in this thread shows its team
+      // on its setup card, and its message in the channel gets its name.
+      let cards = setup.cards;
+      if (setup.projectId && at.onProject) {
+        await at.onProject(setup.projectId).catch((error) => console.error(`[setup] ${setup.projectId}: ${error instanceof Error ? error.message : "failed"}`));
+        try {
+          const team = await projectSetup.team({ teamId: at.teamId ?? "", channelId: at.channelId, userId: at.actor.userId }, setup.projectId);
+          cards = (setup.cards ?? []).map((card) => withTeamBlock(card, team));
+        } catch (error) {
+          console.error(`[setup] team of ${setup.projectId}: ${error instanceof Error ? error.message : "failed"}`);
+        }
+      }
       await deliverPhaseOutput({
         binding: setup.binding,
         reply: setup.reply,
         question: setup.question,
-        cards: setup.cards,
+        cards,
         ended: setup.ended,
         nextIndex: setup.nextIndex,
         failed: setup.failed ?? null,
@@ -271,12 +287,28 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   const place = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId };
   trace({ thread: threadTs, step: "onboarding", kind: step.kind });
 
+  // Plan #347: a project that is set up in this thread, step by step. Only
+  // the person who started it answers its cards.
+  const guided = policy ? await projectSetup.view(place, threadTs).catch(() => null) : null;
+  const inSetup = guided?.setup?.status === "open" ? guided : null;
+  if (inSetup && inSetup.starter !== action.user.id) return void (await tell(notYours(inSetup.starter ?? "")));
   if (step.kind === "pick") {
-    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null }));
     return;
   }
   if (step.kind === "continue") {
     if (!step.definition || !isDefinitionOffered(step.definition, { admin })) return void (await tell("Choose a workflow first, then press Continue."));
+    if (inSetup && step.definition === "iso") {
+      const steps = approvableStages(step.definition).length;
+      await projectSetup.update(inSetup.setup!.id, { workflow: step.definition, step: "tor" });
+      await reviseRecord(request, { channelId: ctx.slack.channelId }, card, stepRecord(2, `Workflow: *${WORKFLOW_DEFINITIONS[step.definition].title}*, chosen by <@${action.user.id}>. It has ${steps} approval steps.`));
+      const posted = (await post(torStepCard({ asker: action.user.id, key: threadTs }))) as { ts?: string } | null;
+      if (posted?.ts) await projectSetup.update(inSetup.setup!.id, { cardTs: posted.ts });
+      await reviseRecord(request, { channelId: ctx.slack.channelId }, threadTs, projectLine({ starter: action.user.id, step: 3, what: "terms of reference" })).catch(() => undefined);
+      return;
+    }
+    // Any other workflow keeps its own card; the guided steps are the ISO workflow's.
+    if (inSetup) await projectSetup.update(inSetup.setup!.id, { workflow: step.definition, step: "own-card" });
     await reviseRecord(request, { channelId: ctx.slack.channelId }, card, chosenRecord({ definition: step.definition, userId: action.user.id }));
     await post(stepCard({ definition: step.definition, sources: step.definition === "debug" ? await debugSources(place) : [] }));
     return;
@@ -308,6 +340,221 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   }
   // A definition with no Start yet never gets here (lib/onboarding-slack.mjs).
   await tell("That workflow cannot be started yet. Nothing was created.");
+}
+
+// Plan #347, setup step 1: the connections a project needs are checked
+// before anything is asked. When they all work the setup goes on by itself.
+// cardTs: the message to rewrite, or null to post a new one in the thread.
+async function checkSetupConnections(ctx: CardContext, at: { asker: string; threadTs: string; cardTs: string | null }) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: at.asker };
+  const view = await projectSetup.view(where, at.threadTs);
+  if (!view?.setup) return;
+  const checking = checkingCard({ organization: view.organization, what: "the connections this project needs" });
+  let card = at.cardTs;
+  if (card) await reviseRecord(request, { channelId: ctx.slack.channelId }, card, checking);
+  else card = ((await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, checking)) as { ts?: string } | null)?.ts ?? null;
+  if (!card) return;
+  const checked = await orgSettings.connections(where);
+  const { blocked, optional } = connectionProblems(checked.lines);
+  if (blocked.length + optional.length > 0) {
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, connectionsStepCard({ asker: at.asker, key: at.threadTs, organization: view.organization, lines: checked.lines }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, at.threadTs, projectLine({ starter: at.asker, step: 1, what: `connections: ${[...blocked, ...optional].map((line) => line.label).join(", ")} ${blocked.length + optional.length === 1 ? "needs" : "need"} attention` })).catch(() => undefined);
+    return;
+  }
+  await reviseRecord(request, { channelId: ctx.slack.channelId }, card, stepRecord(1, `Connections: ${checked.lines.map((line) => line.label).join(", ")} all work. Checked by <@${at.asker}>.`));
+  await beginWorkflowStep(ctx, { asker: at.asker, threadTs: at.threadTs, setupId: view.setup.id });
+}
+
+// Setup step 2: the workflow card, in the thread.
+async function beginWorkflowStep(ctx: CardContext, at: { asker: string; threadTs: string; setupId: string }) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: at.asker };
+  await projectSetup.update(at.setupId, { step: "workflow" });
+  const admin = (await mayAct(where, "debug.start")).allowed;
+  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: "iso", reason: null, admin, head: stepHead(2, "Workflow") }));
+  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.threadTs, projectLine({ starter: at.asker, step: 2, what: "workflow" })).catch(() => undefined);
+}
+
+// What the person who started a setup has sent for the terms of reference,
+// as the step's card shows it and as Create project uses it.
+async function torOf(ctx: CardContext, view: { starter: string | null; setup?: { tor_after: string } }, threadTs: string) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const sent = setupRequestFrom(await readThread(request, { channelId: ctx.slack.channelId, threadTs }), { user: view.starter, after: view.setup?.tor_after ?? "" });
+  const picked = pickTorFile(sent.files);
+  const received = {
+    file: picked.status === "file" ? String(picked.file.name ?? "a file") : null,
+    messages: sent.count,
+    preview: sent.text ? `${sent.text.replace(/\s+/g, " ").slice(0, 60)}${sent.text.length > 60 ? "…" : ""}` : null,
+    problem: picked.status === "refused" ? picked.reason : null,
+  };
+  return { sent, picked, received };
+}
+
+// Plan #347: a click on a setup card, or on "Project approvals" in the
+// thread of a project. Only the person the card was posted for can use it,
+// and what they may do is asked again at every click.
+async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: me };
+  const card = action.messageTs;
+  const threadTs = ctx.slack.threadTs ?? card ?? "";
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const show = (payload: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, card ?? "", payload);
+  const post = (payload: { text: string; blocks?: Record<string, unknown>[] }) => postRecord(request, { channelId: ctx.slack.channelId, threadTs }, payload);
+  if (!policy || !card) return;
+  const open = step.fromCard ? setupState(await cardBlocks(ctx, card)) : null;
+  const asker = step.asker ?? open?.asker ?? null;
+  const mode = (step.fromCard ? open?.mode : step.mode) ?? "setup";
+  const key = (step.fromCard ? open?.key : step.key) ?? null;
+  if (!asker || !key) return;
+  if (asker !== me) return void (await tell(notYours(asker)));
+  trace({ thread: threadTs, step: "setup", kind: step.kind, mode });
+  try {
+    // --- a project that exists: Project approvals --------------------------------
+    if (mode === "project") {
+      if (step.kind === SETUP.close) return void (await show(setupRecord(`Closed by <@${me}>. Nothing was changed.`)));
+      const may = await mayAct(where, "project.manage_access", key);
+      if (!may.allowed) return void (await tell("Only a PM on this project, or an organization admin, can change who approves its steps. Nothing was changed."));
+      const view = await projectSetup.team(where, key);
+      const names = () => slackNames(ctx, [...view.team, ...view.candidates].map((person) => person.slackId));
+      const personOf = (slackId: string | null | undefined) => [...view.team, ...view.candidates].find((person) => person.slackId === slackId) ?? null;
+      switch (step.kind) {
+        case SETUP.approvals:
+        case SETUP.team:
+          return void (await show(teamCard(view, { asker, names: await names() })));
+        case SETUP.pickPerson: {
+          const person = personOf(step.selected);
+          if (!person) return;
+          return void (await show(teamMemberCard(view, { asker, member: person })));
+        }
+        case SETUP.toggle: {
+          const person = personOf(step.member);
+          if (!person) return;
+          return void (await show(teamMemberCard(view, { asker, member: person, ticked: step.stages ?? [] })));
+        }
+        case SETUP.saveMember: {
+          const person = personOf(step.member);
+          if (!person) return;
+          const done = await projectSetup.setApprovals(where, key, person.slackId, step.stages ?? []);
+          const record = approvalsRecord({ by: me, slackId: person.slackId, role: person.role, projectId: key, added: done.added, removed: done.removed, joined: done.joined });
+          if (record) await post(record);
+          // The waiting approval card of each step that changed follows at once.
+          for (const stage of done.view.steps.filter((entry) => [...done.added, ...done.removed].includes(entry.title))) await refreshGateCard(ctx, threadTs, key, stage.stage).catch(() => undefined);
+          return void (await show(teamCard(done.view, { asker, names: await names() })));
+        }
+        default:
+          return;
+      }
+    }
+
+    // --- a project that is being set up ---------------------------------------------
+    const view = await projectSetup.view(where, key);
+    if (!view?.setup) return void (await tell("This setup is not known any more. Mention the app in the channel to start again."));
+    if (view.starter !== me) return void (await tell(notYours(view.starter ?? asker)));
+    if (step.kind === SETUP.cancel) {
+      if (view.setup.status !== "open") return void (await tell("This setup can no longer be cancelled: the project is being created or exists."));
+      await projectSetup.update(view.setup.id, { status: "cancelled" });
+      await show(setupRecord(`Setup cancelled by <@${me}>. Nothing was created.`));
+      await reviseRecord(request, { channelId: ctx.slack.channelId }, key, cancelledLine({ by: me })).catch(() => undefined);
+      return;
+    }
+    if (view.setup.status !== "open") return void (await tell("This step is closed: the project is being created, was created, or its setup was cancelled."));
+    const may = await mayAct(where, "project.create");
+    if (!may.allowed) return void (await tell("Only a member whose role includes starting a project can do this. Ask an organization admin. Nothing was changed."));
+    const root = (line: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, key, line).catch(() => undefined);
+    const names = () => slackNames(ctx, [...view.team, ...view.candidates].map((person) => person.slackId));
+    const personOf = (slackId: string | null | undefined) => [...view.team, ...view.candidates].find((person) => person.slackId === slackId) ?? null;
+
+    switch (step.kind) {
+      case SETUP.check:
+        return void (await checkSetupConnections(ctx, { asker: me, threadTs: key, cardTs: card }));
+      case SETUP.skipKnowledge: {
+        const checked = await orgSettings.connections(where);
+        const { blocked, optional } = connectionProblems(checked.lines);
+        if (blocked.length > 0) return void (await show(connectionsStepCard({ asker: me, key, organization: view.organization, lines: checked.lines })));
+        await show(stepRecord(1, optional.length ? `Connections: ${checked.lines.filter((line) => line.ok).map((line) => line.label).join(", ")} work. ${optional.map((line) => line.label).join(", ")} ${optional.length === 1 ? "does" : "do"} not; <@${me}> continued without it.` : `Connections: all work. Checked by <@${me}>.`));
+        return void (await beginWorkflowStep(ctx, { asker: me, threadTs: key, setupId: view.setup.id }));
+      }
+      case SETUP.clearTor: {
+        const latest = (await readThread(request, { channelId: ctx.slack.channelId, threadTs: key })).at(-1)?.ts ?? String(Date.now() / 1000);
+        await projectSetup.update(view.setup.id, { torAfter: latest });
+        return void (await show(torStepCard({ asker: me, key })));
+      }
+      case SETUP.useTor: {
+        const tor = await torOf(ctx, view, key);
+        if (tor.received.problem) return void (await show(torStepCard({ asker: me, key, received: tor.received })));
+        if (tor.picked.status !== "file" && !tor.sent.text) return void (await tell("Reply in this thread with the terms of reference first, as a .md or .txt file or as text."));
+        await projectSetup.update(view.setup.id, { step: "team" });
+        await show(stepRecord(3, `Terms of reference: ${tor.received.file ?? `${tor.received.messages} message${tor.received.messages === 1 ? "" : "s"} of text`}, from <@${me}>.`));
+        await post(teamCard(view, { asker: me, names: await names() }));
+        return void (await root(projectLine({ starter: me, step: 4, what: "team and approvals" })));
+      }
+      case SETUP.team:
+        return void (await show(teamCard(view, { asker: me, names: await names() })));
+      case SETUP.pickPerson: {
+        const person = personOf(step.selected);
+        if (!person) return;
+        return void (await show(teamMemberCard(view, { asker: me, member: person })));
+      }
+      case SETUP.toggle: {
+        const person = personOf(step.member);
+        if (!person) return;
+        return void (await show(teamMemberCard(view, { asker: me, member: person, ticked: step.stages ?? [] })));
+      }
+      case SETUP.saveMember: {
+        if (!step.member) return;
+        const next = await projectSetup.setMember(where, key, step.member, step.stages ?? []);
+        return void (await show(teamCard(next, { asker: me, names: await names() })));
+      }
+      case SETUP.removeMember: {
+        if (!step.member) return;
+        const next = await projectSetup.removeMember(where, key, step.member);
+        return void (await show(teamCard(next, { asker: me, names: await names() })));
+      }
+      case SETUP.done: {
+        const blocker = setupBlocker(view);
+        if (blocker) return void (await tell(blocker));
+        await projectSetup.update(view.setup.id, { step: "create" });
+        await show(stepRecord(4, `${teamSummary(view)} Set by <@${me}>.`));
+        await post(createCard(view, { asker: me }));
+        return void (await root(projectLine({ starter: me, step: 5, what: "create the project" })));
+      }
+      case SETUP.create: {
+        const blocker = setupBlocker(view);
+        if (blocker) return void (await tell(blocker));
+        const tor = await torOf(ctx, view, key);
+        if (tor.picked.status === "refused") return void (await tell(tor.picked.reason));
+        if (tor.picked.status !== "file" && !tor.sent.text) return void (await tell("The terms of reference are missing. Reply in this thread with them, then press Create project again."));
+        // From here the project takes the team over when it is made (lib/project-registration.mjs).
+        await projectSetup.update(view.setup.id, { status: "creating", step: "creating" });
+        await show(stepRecord(5, `Create the project: started by <@${me}>.`));
+        await root(projectLine({ starter: me, step: 5, what: "the project is being created", waiting: false }));
+        const workflow = WORKFLOW_DEFINITIONS[view.workflow ?? "iso"]?.title ?? "ISO";
+        await launchSetup(
+          {
+            slack: ctx.slack,
+            teamId: ctx.slack.teamId,
+            channelId: ctx.slack.channelId,
+            threadTs: key,
+            ref: workRef("s", card),
+            post: (payload) => postRecord(request, { channelId: ctx.slack.channelId, threadTs: key }, payload),
+            actor: { userId: me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: key },
+            onProject: async (projectId) => {
+              await root(projectNamedLine({ starter: me, projectId, workflow }));
+            },
+          },
+          { text: tor.sent.text, file: tor.picked.status === "file" ? tor.picked.file : null, messageTs: tor.sent.firstTs ?? key },
+        );
+        return;
+      }
+      default:
+        return;
+    }
+  } catch (error) {
+    await tell(`That did not work: ${error instanceof Error ? error.message : "it failed"}. Nothing else was changed.`);
+  }
 }
 
 // A message that is only a mention of the app, with nothing after it.
@@ -393,7 +640,12 @@ async function handleSettings(step: NonNullable<ReturnType<typeof settingsAction
     if (step.kind === MENU.start) {
       const may = await mayAct(where, "project.create");
       if (!may.allowed) return void (await tell("Only a member whose role includes starting a project can do this. Ask an organization admin. Nothing was started."));
-      return void (await show(settingsRecord("*Start a project.* Mention the app in this channel with the project's terms of reference, as a file or as text. The setup continues in a thread under your message.", `Asked by <@${me}>.`)));
+      // Plan #347: the menu message becomes the project's first message in
+      // the channel, and the setup goes on in the thread under it.
+      await projectSetup.open(where, card);
+      await show(projectLine({ starter: me, step: 1, what: "connections", waiting: false }));
+      await checkSetupConnections(ctx, { asker: me, threadTs: card, cardTs: null });
+      return;
     }
     const may = await mayAct(where, settingsPermission(step.kind));
     if (!may.allowed) {
@@ -655,6 +907,8 @@ export default slackChannel({
     if (access) return handleAccess(access, action, ctx);
     const settings = settingsAction(action);
     if (settings) return handleSettings(settings, action, ctx);
+    const setup = setupAction(action);
+    if (setup) return handleSetup(setup, action, ctx);
     return gate.onInteraction(action, ctx);
   },
   async onDirectMessage() {
@@ -782,6 +1036,41 @@ export default slackChannel({
       });
       return null;
     };
+    // Plan #347: a reply in the thread of a project that is being set up.
+    // Only the person who started it is heard, and only where a step asks
+    // for a reply (the terms of reference). Nobody starts an agent from here.
+    if (policy && !isTopLevel && !projectId) {
+      const place = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId };
+      const setup = await projectSetup.view(place, threadTs).catch(() => null);
+      if (setup?.setup?.status === "open") {
+        const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+        const author = message.author.userId ?? "";
+        trace({ ...where, step: "routed", to: `setup:${setup.setup.step}` });
+        if (author !== setup.starter) {
+          await whisper(request, { channelId: ctx.slack.channelId, threadTs }, author, `This setup is waiting for <@${setup.starter}>, who started it. Your message was not used. Once the project exists, replies from its team count in this thread.`).catch(() => undefined);
+          return null;
+        }
+        if (setup.setup.step === "tor" && setup.setup.card_ts) {
+          const tor = await torOf({ slack: ctx.slack }, setup, threadTs);
+          await reviseRecord(request, { channelId: ctx.slack.channelId }, setup.setup.card_ts, torStepCard({ asker: author, key: threadTs, received: tor.received })).catch(() => undefined);
+          return null;
+        }
+        if (setup.setup.step !== "own-card") {
+          await whisper(request, { channelId: ctx.slack.channelId, threadTs }, author, "This step is answered with the buttons on the card above. Your message was not used.").catch(() => undefined);
+          return null;
+        }
+      }
+    }
+    // Plan #347: a mention with nothing else inside a project's thread asks
+    // for that project's menu.
+    if (policy && !isTopLevel && projectId && ctx.isBotMentioned() && isBareMention(message.text) && (message.attachments ?? []).length === 0) {
+      trace({ ...where, step: "routed", to: "project-menu" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
+      if (menu) await postInThread(menu);
+      else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
+      return null;
+    }
     // CD-037: a debug run, started by the approver with a top-level message
     // ("debug implementation from <project id>"). It names its source
     // project, so it is recognised before the message is routed to that project.
