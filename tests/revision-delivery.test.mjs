@@ -147,4 +147,12 @@ test("the phase watch re-sends a recorded revision that never reached its agent,
   assert.match(deliveries[0].attempt, /^\d+$/, "a re-send is a new run, so the thread's duplicate check does not skip it");
   const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
   assert.match(watch, /redeliver: revisionRedeliverer\(/);
+  // Owner, 2026-12-06: a revision sent late, and the card after an automatic
+  // send-back, get the thread's draft document like any other card.
+  assert.match(watch, /redeliver: revisionRedeliverer\(\{ createClient: createGateGithubClient, documentsFor,/);
+  assert.match(watch, /readinessWatch: readinessWatcher\(\{ createClient: createGateGithubClient, documentsFor,/);
+  const attacher = async () => null;
+  const withDraft = [];
+  await revisionRedeliverer({ createClient: async () => fresh.client, documentsFor: () => attacher, deliver: async (input) => (withDraft.push(input), { status: "sent" }) })({ slack: async () => ({ ok: true }), channelId: "C1", threadTs: "1.1", messages: thread, now: decidedAt + REDELIVERY_GRACE_MS + 60_000 });
+  assert.equal(withDraft[0].attachDocument, attacher);
 });
