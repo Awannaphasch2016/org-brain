@@ -10,6 +10,8 @@ export function postRecord(slack: SlackCaller, where: Where, payload: MessagePay
 export function pinRecord(slack: SlackCaller, where: { channelId: string }, ts: string): Promise<any>;
 export function reviseRecord(slack: SlackCaller, where: { channelId: string }, ts: string, payload: { text?: string; blocks?: readonly Record<string, unknown>[] }): Promise<any>;
 export function whisper(slack: SlackCaller, where: Where, userId: string, text: string): Promise<any>;
+export function tellOnePerson(slack: SlackCaller, where: Where & { replyTs?: string | null }, userId: string, text: string): Promise<"whispered" | "posted" | "failed">;
+export function notMemberNotice(input?: { organization?: string | null; reason?: string | null }): string;
 
 export function visibleText(text: string | null | undefined): string;
 export function quietBlocks(text: string): Record<string, unknown>[];
