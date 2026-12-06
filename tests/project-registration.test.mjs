@@ -142,6 +142,11 @@ test("a new project gets its own repository in its organisation's GitHub organis
   assert.equal(recorded.repository, `${account}/demo`);
   const trail = await store.auditTrail(client.id);
   assert.ok(trail.some((event) => event.action === "project.create" && event.target === "demo" && event.actor_user_id === anak.id));
+  // CD-045: the starter is the project's first member and decides its setup
+  // card. No other phase has an approver yet.
+  assert.equal(recorded.created_by, anak.id);
+  assert.deepEqual((await store.projectMembers({ orgId: client.id, projectId: recorded.id, tenant: "T0CFZ4ZT20Z" })).map((member) => member.user_id), [anak.id]);
+  assert.deepEqual((await store.phaseApprovers({ projectId: recorded.id })).map((entry) => `${entry.phase}:${entry.user_id === anak.id}`), ["setup:true"]);
   const found = await projectClient(origin, { projectId: "demo" }, { registry: store, env: ENV, mint });
   assert.equal(`${found.owner}/${found.repo}`, `${account}/demo`);
   assert.equal(inProjectRepository(found), true);

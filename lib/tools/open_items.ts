@@ -1,8 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem } from "../open-items.mjs";
-import { factoryConfig } from "../../generated/config.js";
 import { slackUserIdFromAuth } from "../authz.mjs";
+import { workersOf } from "../actors.js";
 
 // The project's open-items register (projects/<id>/open-items.md). Every phase
 // agent re-exports this file from its tools/open_items.ts (tests/open-items.test.mjs).
@@ -58,7 +58,8 @@ export default defineTool({
       await sandbox.writeTextFile({ path, content: added.text });
       return { path, item: added.item };
     }
-    if (!input.decidedBy || !factoryConfig.allowedUserIds.includes(input.decidedBy)) {
+    // CD-045: an allowed person is someone who may work in this project.
+    if (!input.decidedBy || !(await workersOf(ctx, input.projectId)).includes(input.decidedBy)) {
       throw new Error("an item is resolved only by an allowed person: decidedBy must be the Slack user id ask_question returned as responder");
     }
     // CD-031: the decider is the person whose logged decision started this

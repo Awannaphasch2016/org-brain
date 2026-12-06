@@ -5,8 +5,8 @@ import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-
 import { parseScopeIds } from "../../../../lib/scope-ids.mjs";
 import { parseTestCases } from "../../../../lib/testing.mjs";
 import { acceptanceCriteria } from "../../../../lib/uat.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -19,7 +19,7 @@ export default defineTool({
       projectId,
       block: "testing",
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) return { stop: true, reason: loaded.reason };
     const sandbox = await ctx.getSandbox();

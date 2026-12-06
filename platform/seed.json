@@ -37,11 +37,11 @@
         { "kind": "google_drive", "address": "1EId1eiS61D2aXgXxtFseYZZrwQUEoaD0", "title": "wewebplus-knowledge-base", "credentialRef": "GOOGLE_SERVICE_ACCOUNT_KEY" }
       ],
       "projects": [
-        { "key": "task-tracker-lite", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
-        { "key": "task-tracker-lite-3", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
-        { "key": "task-tracker-lite-1506", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
-        { "key": "task-tracker-lite-1675", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" },
-        { "key": "task-tracker-lite-7655", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain" }
+        { "key": "task-tracker-lite", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain", "createdBy": "anak", "members": ["anak"], "approvers": { "everyPhase": ["anak"], "rule": "any" } },
+        { "key": "task-tracker-lite-3", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain", "createdBy": "anak", "members": ["anak"], "approvers": { "everyPhase": ["anak"], "rule": "any" } },
+        { "key": "task-tracker-lite-1506", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain", "createdBy": "anak", "members": ["anak"], "approvers": { "everyPhase": ["anak"], "rule": "any" } },
+        { "key": "task-tracker-lite-1675", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain", "createdBy": "anak", "members": ["anak"], "approvers": { "everyPhase": ["anak"], "rule": "any" } },
+        { "key": "task-tracker-lite-7655", "workflowDefinition": "iso", "repository": "Awannaphasch2016/org-brain", "createdBy": "anak", "members": ["anak"], "approvers": { "everyPhase": ["anak"], "rule": "any" } }
       ]
     }
   ]

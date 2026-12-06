@@ -1,8 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { recordApprovedBaseline } from "../../../../lib/github.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { decidersOf } from "../../../../lib/actors.js";
 
 // Live review 2026-11-29: this tool took approvedBy as an input and wrote no
 // approvedAt, hash, or sourceArchCommit. It now records like every other
@@ -24,7 +24,7 @@ export default defineTool({
       block: "planning",
       pullNumber,
       stamp,
-      allowedUserIds: gateApproverIds(),
+      allowedUserIds: await decidersOf(ctx, projectId, "planning"),
       signingSecret: process.env.SLACK_SIGNING_SECRET,
     });
   },

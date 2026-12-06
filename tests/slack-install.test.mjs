@@ -259,8 +259,13 @@ test("an organisation admin adds and removes people in their own workspace; the 
   const run = (text, externalId = "U0CFRUV378D") => runAdminCommand(parseAdminCommand(text), { store, authorize, place, identity: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId }, checks: {} });
   const can = async (externalId, action) => (await authorize({ place, identity: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId }, action })).allowed;
 
-  assert.equal(await can("U0NEW", "project.create"), false);
+  const member = async (externalId) => (await authorize.member({ place, identity: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId } })).allowed;
+  assert.equal(await member("U0NEW"), false);
   assert.match(await run("add member <@U0NEW>"), new RegExp(`<@U0NEW> is now a member of ${client.name}`));
+  assert.equal(await member("U0NEW"), true);
+  // CD-045: a member starts no project; a project manager does.
+  assert.equal(await can("U0NEW", "project.create"), false);
+  assert.match(await run("add pm <@U0NEW>"), new RegExp(`<@U0NEW> is now a project manager of ${client.name}`));
   assert.equal(await can("U0NEW", "project.create"), true);
   assert.equal(await can("U0NEW", "org.manage_members"), false);
   // A member cannot add anyone; an admin can make another admin.
@@ -275,7 +280,7 @@ test("an organisation admin adds and removes people in their own workspace; the 
   assert.match(await run("remove member <@U0CFRUV378D>"), new RegExp(`the only admin of ${client.name}`));
   assert.equal(await can("U0CFRUV378D", "org.manage_members"), true);
   const trail = await store.auditTrail(client.id);
-  assert.deepEqual(trail.filter((event) => event.action.startsWith("member.")).map((event) => `${event.action} ${event.target}`).sort(), ["member.add U0NEW", "member.add U0NEW", "member.remove U0NEW"]);
+  assert.deepEqual(trail.filter((event) => event.action.startsWith("member.")).map((event) => `${event.action} ${event.target}`).sort(), ["member.add U0NEW", "member.add U0NEW", "member.add U0NEW", "member.remove U0NEW"]);
 });
 
 test("the connection check reports each of the organisation's connections, working or not", async () => {
@@ -301,6 +306,7 @@ test("only a whole message is a command", () => {
   assert.deepEqual(parseAdminCommand("<@U0BOT>  approve workspace t0abc for Some-Org "), { kind: "approve-workspace", workspaceId: "T0ABC", organizationKey: "some-org" });
   assert.deepEqual(parseAdminCommand("<@U0BOT> add admin <@U123|sam>"), { kind: "add-member", role: "org_admin", slackUserId: "U123" });
   assert.deepEqual(parseAdminCommand("add member <@W9>"), { kind: "add-member", role: "org_member", slackUserId: "W9" });
+  assert.deepEqual(parseAdminCommand("<@U0BOT> add project manager <@U5>"), { kind: "add-member", role: "org_pm", slackUserId: "U5" });
   assert.deepEqual(parseAdminCommand("Check connections"), { kind: "check-connections" });
   assert.equal(parseAdminCommand("please approve workspace T0ABC for org"), null);
   assert.equal(parseAdminCommand("<@U0BOT> New project: we should add member <@U1> later"), null);

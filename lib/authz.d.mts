@@ -28,3 +28,5 @@ export function planLoadProject(input: {
   allowedUserIds: readonly string[] | null | undefined;
   projectAllowedUserIds: readonly string[] | null | undefined;
 }): { denied: boolean; fetch: boolean; reason?: string };
+export function platformActors(ids: readonly string[] | null | undefined): readonly string[];
+export function fromPlatform(list: unknown): boolean;

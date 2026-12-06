@@ -3,7 +3,7 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { assessPhase3Gate } from "../../../../lib/srs-validate.mjs";
-import { specificationConfig } from "../../../../generated/config.js";
+import { workersOf } from "../../../../lib/actors.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 export default defineTool({
@@ -14,10 +14,12 @@ export default defineTool({
   }),
   async execute({ projectId }, ctx) {
     const client = await githubClientFromContext(ctx, projectId);
+    // CD-045: who may work in this project.
+    const workers = await workersOf(ctx, projectId);
     const loaded = await loadApprovedTor(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: specificationConfig.allowedUserIds,
+      allowedUserIds: workers,
     });
     if (loaded.denied || loaded.stop) {
       return {
@@ -31,7 +33,7 @@ export default defineTool({
     const plan = await loadApprovedPlan(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: specificationConfig.allowedUserIds,
+      allowedUserIds: workers,
     });
     const phase = assessPhase3Gate({
       project: loaded.project,

@@ -3,8 +3,8 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedArchitecture, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { resolveStageInput } from "../../../../lib/stage-gate.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -22,7 +22,7 @@ export default defineTool({
     const loaded = await loadApprovedArchitecture(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) {
       return { denied: Boolean(loaded.denied), fetch: false, stop: true, fixture: false, recordBaseline: false, reason: loaded.reason };

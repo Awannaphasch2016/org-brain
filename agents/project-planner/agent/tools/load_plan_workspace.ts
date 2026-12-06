@@ -3,8 +3,8 @@ import { z } from "zod";
 import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor } from "../../../../lib/project-files.mjs";
 import { renderHashMismatchAlert } from "../../../../lib/slack-gate.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -19,7 +19,7 @@ export default defineTool({
       projectId,
       headRef: ref,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     };
     const tor = await loadApprovedTor(client, actor);
     if (tor.reason === "tor-hash-mismatch") {

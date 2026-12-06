@@ -4,8 +4,8 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { closureInputs } from "../../../../lib/closure.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { checkBaselines } from "../../../../lib/release.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -18,7 +18,7 @@ export default defineTool({
       projectId,
       block: "release",
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) return { stop: true, reason: loaded.reason };
     const sandbox = await ctx.getSandbox();

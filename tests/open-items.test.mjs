@@ -128,7 +128,8 @@ test("every phase agent has the same open_items tool and is told to use it", asy
   }
   assert.match(first, /^export \{ default \} from "\.\.\/\.\.\/\.\.\/\.\.\/lib\/tools\/open_items\.js";$/m);
   const shared = await readFile("lib/tools/open_items.ts", "utf8");
-  assert.match(shared, /factoryConfig\.allowedUserIds\.includes\(input\.decidedBy\)/);
+  // CD-045: an item is resolved only by someone who may work in the project.
+  assert.match(shared, /\(await workersOf\(ctx, input\.projectId\)\)\.includes\(input\.decidedBy\)/);
 });
 
 test("the Specification agent reads the register; only the SRS Writer changes it", async () => {

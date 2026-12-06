@@ -4,8 +4,8 @@ import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
 import { REGISTER_FILE } from "../../../../lib/open-items.mjs";
 import { loadApprovedSrs } from "../../../../lib/project-files.mjs";
 import { resolveStageInput } from "../../../../lib/stage-gate.mjs";
-import { factoryConfig } from "../../../../generated/config.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { workersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -29,7 +29,7 @@ export default defineTool({
     const loaded = await loadApprovedSrs(client, {
       projectId,
       userId: slackUserIdFromAuth(ctx.session.auth.current),
-      allowedUserIds: factoryConfig.allowedUserIds,
+      allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop || !loaded.projectYaml || !loaded.documentText || !loaded.documentPath) {
       return {

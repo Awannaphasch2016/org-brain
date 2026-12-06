@@ -1,8 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { recordApprovedBaseline } from "../../../../lib/github.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { decidersOf } from "../../../../lib/actors.js";
 
 export default defineTool({
   description:
@@ -19,7 +19,7 @@ export default defineTool({
       block: "testing",
       pullNumber,
       stamp,
-      allowedUserIds: gateApproverIds(),
+      allowedUserIds: await decidersOf(ctx, projectId, "testing"),
       signingSecret: process.env.SLACK_SIGNING_SECRET,
     });
   },
