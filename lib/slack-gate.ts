@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers } from "./slack-gate.mjs";
+import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
@@ -13,6 +13,9 @@ import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
 import { clientFor } from "./thread-target.mjs";
+import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.mjs";
+import { gateCardTarget } from "./gate-card-target.mjs";
+import { notifyDevelopers } from "./developer-notice.mjs";
 import type { SlackPolicy } from "./authorize.mjs";
 
 // CD-036: a client is made for a project and, for a card or a decision, the
@@ -75,7 +78,11 @@ function slackOf(ctx: SlackInteractionContext | SlackInboundMessageContext) {
 }
 
 async function post(ctx: SlackInteractionContext | SlackInboundMessageContext, payload: GatePost) {
-  await postRecord(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload);
+  const send = (given: GatePost) => postRecord(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, given);
+  // L-111: a gate card posted from here (the card that replaces an outdated
+  // one) is checked and its answer read, like a turn's card.
+  if (gateCardTarget(payload)) return sendGateCard({ post: send, card: payload, slack: { channel: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null } });
+  return send(payload);
 }
 
 // A recorded revision goes to the thread's bound phase session
@@ -153,6 +160,16 @@ async function readCard(ctx: SlackInteractionContext, messageTs: string) {
   return found?.messages?.find((message) => message.ts === messageTs) ?? null;
 }
 
+// L-112: a decided card says what was decided, by whom and why, in place of
+// its buttons, so an old card is never mistaken for one still waiting.
+async function closeDecidedCard(ctx: SlackInteractionContext, messageTs: string | undefined, status: string, decision: { reason?: unknown } | undefined, userId: string) {
+  if (!messageTs || !ctx.slack.threadTs) return;
+  const card = await readCard(ctx, messageTs);
+  if (!card?.blocks) return;
+  const closed = closedCard({ text: card.text ?? "", blocks: card.blocks }, { status, userId, reason: typeof decision?.reason === "string" ? decision.reason : null });
+  await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, messageTs, { text: closed.text ?? "", blocks: closed.blocks as Record<string, unknown>[] });
+}
+
 async function swapCardControls(ctx: SlackInteractionContext, messageTs: string | undefined, controls: (button: Record<string, any>, blocks: Record<string, unknown>[]) => Record<string, unknown>[], encodedButton: string | undefined) {
   if (!messageTs || !ctx.slack.threadTs) return;
   let button: Record<string, any>;
@@ -214,6 +231,27 @@ export function createSlackGate(options: SlackGateOptions) {
       if (action.actionId === "gate:cancel-reason") {
         // The buttons come back as the card last showed them (CD-034).
         await swapCardControls(ctx, action.messageTs, (button, blocks) => withReadinessControls(gateDecisionBlocks({ projectId: button.projectId, stage: button.stage, repo: button.repo, pr: button.pr, headSha: button.headSha }), readinessFromBlocks(blocks)), action.value);
+        return;
+      }
+      // L-111: the button under "the approval card could not be delivered".
+      if (action.actionId === NOTIFY_ACTION) {
+        try {
+          const button = JSON.parse(String(action.value ?? "")) as { projectId?: string; stage?: string; pr?: number; headSha?: string; repo?: string | null };
+          if (!button.projectId || !button.stage || !button.pr || !button.headSha) return;
+          await reportFailedCard({
+            createClient: options.createClient,
+            notify: notifyDevelopers,
+            slack: slackOf(ctx),
+            channelId: ctx.slack.channelId,
+            threadTs: ctx.slack.threadTs ?? null,
+            messageTs: action.messageTs ?? null,
+            target: { projectId: button.projectId, stage: button.stage, pr: Number(button.pr), headSha: button.headSha, repo: button.repo ?? null },
+            userId: action.user.id,
+          });
+        } catch (error) {
+          console.error(`[slack-gate] agent=${options.agent} notify ${scrub(error)}`);
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, "The report could not be saved. Click Notify developers again in a minute.");
+        }
         return;
       }
       if (action.actionId === NOT_READY_ACTION) {
@@ -292,6 +330,7 @@ export function createSlackGate(options: SlackGateOptions) {
         if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, await approvalOutlook(options, result)));
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
+          await closeDecidedCard(ctx, action.messageTs, result.status, result.decision as { reason?: unknown } | undefined, action.user.id).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
