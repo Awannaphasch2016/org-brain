@@ -8,7 +8,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { failuresFromAnnotations, readCheckFailures, trustedApp } from "../lib/check-failures.mjs";
 import { appendCommitOnBranch, openPullRequestForBranch } from "../lib/github.mjs";
-import { CHECK_EVENT, checksNeedRequest, inProjectRepository, requestProjectChecks, STALE_MS, UNSEEN_MS } from "../lib/project-checks.mjs";
+import { CHECK_EVENT, checksNeedRequest, checksStalledNote, inProjectRepository, requestProjectChecks, STALE_MS, UNSEEN_MS } from "../lib/project-checks.mjs";
 import { readiness } from "../lib/readiness.mjs";
 import { checkRunBody, layoutProblems, readTarget } from "../scripts/project-repo-check.mjs";
 
@@ -145,4 +145,20 @@ test("the workflow reports each check as soon as its own job ends, and keeps the
   for (const reporter of ["report-project", "report-verify"]) assert.match(workflow, new RegExp(`\\n  ${reporter}:\\n\\s+needs: \\[target, `));
   // Nothing from the request is put into a shell command.
   assert.equal(/run:.*client_payload/.test(workflow), false);
+});
+
+// Issue #360: a card whose checks never report says so, and stops saying so once they do.
+test("checks that do not report for too long put a warning on the card", () => {
+  const now = Date.parse("2026-12-04T12:00:00Z");
+  const none = readiness({ stage: "implementation", projectId: "demo", checkRuns: [] }).items;
+  assert.equal(checksStalledNote(none, { cardAgeMs: UNSEEN_MS - 1, now }), null);
+  const unseen = checksStalledNote(none, { cardAgeMs: UNSEEN_MS, now });
+  assert.match(unseen, /have not started after 10 minutes/);
+  assert.match(unseen, /Project repository checks/);
+  assert.equal(checksStalledNote(none, { cardAgeMs: 3 * UNSEEN_MS, now }), unseen, "the same text, so the card is edited once");
+  const running = (startedAt) => readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "in_progress", conclusion: null, startedAt, app: "org-brain-bot" })) }).items;
+  assert.equal(checksStalledNote(running(new Date(now - 20 * 60_000).toISOString()), { cardAgeMs: 60 * 60_000, now }), null);
+  assert.match(checksStalledNote(running(new Date(now - STALE_MS).toISOString()), { cardAgeMs: 2 * STALE_MS, now }), /running for over 75 minutes/);
+  const done = readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "completed", conclusion: "success", startedAt: new Date(now - 2 * STALE_MS).toISOString() })) }).items;
+  assert.equal(checksStalledNote(done, { cardAgeMs: 2 * STALE_MS, now }), null);
 });
