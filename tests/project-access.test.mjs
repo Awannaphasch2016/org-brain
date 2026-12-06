@@ -20,18 +20,20 @@ const place = { kind: "slack", workspaceId: WORKSPACE, channelId: "C0CG6SG8PNW" 
 async function world() {
   const fixture = await platformFixture();
   const { store, client } = fixture;
-  const person = async (name, externalId, member = true) => {
+  // Plan #347: every member has one role. Sam is a Dev, Lee a PM.
+  const person = async (name, externalId, jobRole = null, member = true) => {
     const user = await store.createUser({ displayName: name });
     await store.linkIdentity({ userId: user.id, provider: "slack", tenant: WORKSPACE, externalId });
     if (member) {
       await store.addMember({ orgId: client.id, userId: user.id });
       await store.assignRole({ userId: user.id, role: "org_member", orgId: client.id });
+      if (jobRole) await store.setJobRole({ orgId: client.id, userId: user.id, role: jobRole });
     }
     return user;
   };
-  const sam = await person("Sam Dev", "U0SAM");
-  const lee = await person("Lee Lead", "U0LEE");
-  await person("Kim Guest", "U0KIM", false);
+  const sam = await person("Sam Dev", "U0SAM", "dev");
+  const lee = await person("Lee Lead", "U0LEE", "pm");
+  await person("Kim Guest", "U0KIM", null, false);
   return { ...fixture, sam, lee, on: { place, projectKey: PROJECT } };
 }
 
@@ -50,12 +52,12 @@ test("the access card shows a project's members and the approvers of every phase
 
   const managed = accessCard(view, { manage: true });
   assert.match(text(managed), new RegExp(`Access to ${PROJECT}\\* · ${client.name}`));
-  assert.match(text(managed), /<@U0CFRUV378D> \(started it\)/);
+  assert.match(text(managed), /<@U0CFRUV378D> · PM \(started it\)/);
   assert.deepEqual(elements(managed, "access_home").map((element) => element.text.text), ["Add member", "Remove member", "Set approvers", "Done"]);
   // Someone who may not change it sees the same facts and no buttons.
   const readOnly = accessCard(view, { manage: false });
   assert.equal(elements(readOnly, "access_home").length, 0);
-  assert.match(text(readOnly), /Only an organisation admin, or the project manager who started this project, can change this/);
+  assert.match(text(readOnly), /Only a member of this project whose role includes editing approvals, or an organization admin, can change this/);
   await assert.rejects(() => accessView(store, { place, projectKey: "no-such-project" }), /is not recorded/);
 });
 
@@ -111,7 +113,7 @@ test("a member who is the only approver of a phase cannot be removed; one of sev
   assert.equal((await accessView(store, on)).members.length, 3);
   const view = await removeProjectMember(store, { ...on, slackId: "U0SAM" });
   assert.deepEqual(view.members.map((member) => member.slackId).sort(), [OWNER, "U0LEE"].sort());
-  assert.deepEqual(view.stages.find((stage) => stage.stage === "uat"), { stage: "uat", title: "User acceptance (UAT)", approvers: ["U0LEE"], userIds: view.stages.find((stage) => stage.stage === "uat").userIds, rule: "any" });
+  assert.deepEqual(view.stages.find((stage) => stage.stage === "uat"), { stage: "uat", title: "User acceptance (UAT)", approvers: ["U0LEE"], userIds: view.stages.find((stage) => stage.stage === "uat").userIds, rule: "any", stopped: [] });
   await assert.rejects(() => removeProjectMember(store, { ...on, slackId: "U0SAM" }), /is not a member of/);
 });
 
@@ -154,11 +156,11 @@ test("the approver cards: pick the phase, tick people, choose all or any, and Sa
   const names = { U0SAM: "Sam Dev", U0LEE: "Lee Lead", [OWNER]: "Anak" };
   const first = approversCard(view, { stage: "uat", names });
   const people = (card) => card.blocks.filter((block) => String(block.block_id).startsWith("access_people_")).flatMap((block) => block.elements);
-  assert.deepEqual(people(first).map((element) => element.text.text).sort(), ["☐ Lee Lead", "☐ Sam Dev", "☑ Anak"].sort());
+  assert.deepEqual(people(first).map((element) => element.text.text).sort(), ["☐ Lee Lead · PM", "☐ Sam Dev · Dev", "☑ Anak · PM"].sort());
   assert.deepEqual(approverState(first.blocks), { projectId: PROJECT, stage: "uat", rule: "any", picked: [OWNER] });
-  const tickSam = accessAction(click(people(first).find((element) => element.text.text.endsWith("Sam Dev"))));
+  const tickSam = accessAction(click(people(first).find((element) => element.text.text.includes("Sam Dev"))));
   assert.deepEqual({ kind: tickSam.kind, stage: tickSam.stage, picked: tickSam.picked }, { kind: ACCESS.toggle, stage: "uat", picked: [OWNER, "U0SAM"] });
-  const untick = accessAction(click(people(first).find((element) => element.text.text.endsWith("Anak"))));
+  const untick = accessAction(click(people(first).find((element) => element.text.text.includes("Anak"))));
   assert.deepEqual(untick.picked, []);
 
   // One person: no rule to choose. Two: the rule appears, and its choice is kept.

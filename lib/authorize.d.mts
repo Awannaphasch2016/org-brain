@@ -1,5 +1,6 @@
 import type { PlatformStore } from "./platform-store.mjs";
-export interface Decision { allowed: boolean; reason?: string; user?: any; org?: any; project?: any; roles?: string[]; unregistered?: boolean }
+export interface Decision { allowed: boolean; reason?: string; user?: any; org?: any; project?: any; roles?: string[]; unregistered?: boolean; jobRole?: string | null; code?: string; stage?: string; approvers?: string[]; pms?: string[]; say?: string }
+export function refusalWords(decided: Decision, input?: { action?: string; projectId?: string | null }): string | null;
 export type Authorize = ((input: { place?: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string }; action: string; projectKey?: string | null; phase?: string | null }) => Promise<Decision>) & { member: (input: { place: { kind: string; workspaceId?: string; channelId?: string } | null; identity: { provider: string; tenant?: string; externalId: string } }) => Promise<Decision> };
 export function authorizer(store: PlatformStore): Authorize;
 export type SlackPolicy = (input: { teamId?: string | null; channelId?: string | null; userId?: string | null; action: string; projectId?: string | null; stage?: string | null }) => Promise<Decision>;

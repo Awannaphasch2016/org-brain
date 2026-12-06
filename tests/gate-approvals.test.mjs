@@ -142,7 +142,7 @@ test("the card says who decides: the approvers and their rule, who approved and 
   assert.match(approversText({ plan: ALL }), /^\*Approvals: 0 of 2\* · all must approve\n:hourglass_flowing_sand: waiting for <@U0SAM>\n:hourglass_flowing_sand: waiting for <@U0LEE>$/);
   const done = approversText({ plan: ALL, approvals: [...approvals, { userId: LEE, at: "2026-12-05T11:15:00.000Z" }], approved: true });
   assert.match(done, /^\*Approved: 2 of 2\*\n:white_check_mark: <@U0SAM>[^\n]+\n:white_check_mark: <@U0LEE>[^\n]+$/);
-  assert.match(approversText({ plan: { mode: "named", rule: "any", approvers: [] }, stage: "implementation" }), /\*Blocked:\* nobody is named to approve Build\./);
+  assert.match(approversText({ plan: { mode: "named", rule: "any", approvers: [] }, stage: "implementation" }), /\*Blocked:\* nobody is allowed to approve Build on this project\. A PM on the project, or an organization admin, can allow someone whose role is eligible\./);
   assert.match(approversText({ plan: { mode: "off", rule: "any", approvers: [] } }), /Approval rules are off:\* any organisation admin can decide/);
   // Someone who is no longer named is not shown as having approved.
   assert.match(approversText({ plan: ALL, approvals: [{ userId: MIA, at: "2026-12-05T09:00:00.000Z" }] }), /^\*Approvals: 0 of 2\*/);

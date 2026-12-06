@@ -19,7 +19,9 @@ export function removeMember(store: any, input: { organization: { id: string; na
 export type AdminCommand =
   | { kind: "approve-workspace"; workspaceId: string; organizationKey: string }
   | { kind: "pending-workspaces" }
-  | { kind: "add-member"; role: string; slackUserId: string }
+  | { kind: "add-member"; role: string; slackUserId: string; jobRole?: string }
+  | { kind: "set-role"; slackUserId: string; jobRole: string }
+  | { kind: "roles" }
   | { kind: "remove-member"; slackUserId: string }
   | { kind: "check-connections" };
 export function parseAdminCommand(text: string | null | undefined): AdminCommand | null;
