@@ -38,7 +38,7 @@ export const NOTE_LIMIT: number;
 export type LivenessState = "starting" | "not-started" | "active" | "quiet" | "disconnected" | "over-time";
 export function livenessOf(run: Record<string, any> | null | undefined, now?: number, limits?: typeof LIVENESS): { state: LivenessState; started: number; last: number };
 export function designStatusText(run: Record<string, any>, liveness: { state: LivenessState; started: number; last: number }, limits?: typeof LIVENESS): string | null;
-export function stoppedRunNotice(run: Record<string, any>, reason: string): { text: string; blocks: Record<string, unknown>[] };
+export function stoppedRunNotice(run: Record<string, any>, reason: string, options?: { started?: boolean }): { text: string; blocks: Record<string, unknown>[] };
 export function receiveProgress(input: { store: any; runId: string; key: string | null; body: unknown }): Promise<{ status: number; body: Record<string, any> }>;
 export function watchDesignRuns(input: { store: any; post: (run: Record<string, any>, payload: Record<string, any>) => Promise<any> | any; edit: (run: Record<string, any>, ts: string, payload: Record<string, any>) => Promise<unknown> | unknown; restart?: ((run: Record<string, any>) => Promise<Record<string, any>>) | null; figmaToken?: string | null; fetchImpl?: typeof fetch; now?: number; limits?: typeof LIVENESS }): Promise<{ run: string; state: string }[]>;
 export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; auto?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;

@@ -42,6 +42,10 @@ test("the designer is set up from Karant's environment, and nothing starts witho
   assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "not-a-task", KARANT_DESIGNER_TOKEN: "x" }), null);
   assert.deepEqual(designerSettings({ KARANT_DESIGNER_TASK: "trig_0123abc", KARANT_DESIGNER_TOKEN: " key ", FIGMA_TOKEN: "f" }), { task: "trig_0123abc", token: "key", base: new URL(PHASE_REQUEST_URL).origin, figmaToken: "f" });
   assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "trig_1", KARANT_DESIGNER_TOKEN: "k", KARANT_PUBLIC_URL: "https://preview.example/" }).base, "https://preview.example");
+  // A key pasted with quotes around it or "Bearer " in front still works.
+  for (const pasted of ['"sk-ant-oat01-abc"', "'sk-ant-oat01-abc'", "Bearer sk-ant-oat01-abc", " bearer sk-ant-oat01-abc\n"]) {
+    assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "trig_1", KARANT_DESIGNER_TOKEN: pasted }).token, "sk-ant-oat01-abc", pasted);
+  }
   assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "trig_1", KARANT_DESIGNER_TOKEN: "k" }).figmaToken, null);
 });
 
@@ -72,14 +76,19 @@ test("starting a run records it and starts the designer once, with Claude Code's
   assert.deepEqual({ status: run.status, kind: run.kind, project: run.project_key, session: run.session_url, thread: run.thread_ts }, { status: "started", kind: "first", project: "booking-page", session: "https://claude.ai/code/session_1", thread: "1.0" });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api.anthropic.com/v1/claude_code/routines/trig_0123abc/fire");
-  assert.deepEqual({ auth: calls[0].init.headers.authorization, beta: calls[0].init.headers["anthropic-beta"] }, { auth: "Bearer start-key", beta: "experimental-cc-routine-2026-04-01" });
+  assert.deepEqual(
+    { auth: calls[0].init.headers.authorization, beta: calls[0].init.headers["anthropic-beta"], version: calls[0].init.headers["anthropic-version"] },
+    { auth: "Bearer start-key", beta: "experimental-cc-routine-2026-04-01", version: "2023-06-01" },
+  );
   const sent = JSON.parse(calls[0].init.body).text;
   assert.match(sent, new RegExp(`^Karant design run ${run.id} for project booking-page \\(first\\)\\.`));
   assert.equal(keyMatches(sent.match(/: (\S+)$/)[1], run.key_hash), true, "the key sent matches the one stored");
   assert.equal(run.key_hash.length, 64);
   // A start Claude Code refuses is recorded as failed, and said.
   const refused = services({ fire: 401 });
-  await assert.rejects(() => startDesignRun({ store, settings, projectKey: "booking-page", fetchImpl: refused.fetchImpl }), /the designer could not be started \(401\)/);
+  await assert.rejects(() => startDesignRun({ store, settings, projectKey: "booking-page", fetchImpl: refused.fetchImpl }), /the designer could not be started \(401\)\. Claude Code refused the start key: generate a new token on the Karant designer task \(Edit, API, Regenerate\) and set it as KARANT_DESIGNER_TOKEN on Vercel, with nothing around it\./);
+  // What Claude Code said is kept in the message.
+  await assert.rejects(() => fireDesigner({ settings, text: "t", fetchImpl: async () => ({ ok: false, status: 400, json: async () => ({ error: { message: "anthropic-version: header is required" } }) }) }), /\(400: anthropic-version: header is required\)\.$/);
   assert.equal((await store.latestDesignRun("booking-page")).status, "failed");
   await assert.rejects(() => startDesignRun({ store, settings: null, projectKey: "x" }), /the designer is not set up/);
   await assert.rejects(() => startDesignRun({ store, settings, projectKey: "x", kind: "revision", fetchImpl }), /a revision needs the project's Figma file/);
@@ -423,6 +432,10 @@ test("the watch keeps one status message per run, restarts a run that never star
   assert.equal(restartAction({ actionId: "other", value: "{}" }), null);
   assert.equal(restartAction({ actionId: DESIGN_RESTART, value: "{" }), null);
   assert.equal(stoppedRunNotice(again, "over-time").text.includes("worked for 60 minutes without finishing"), true);
+  // A start that failed: nothing can arrive late, and the button starts it once the cause is fixed.
+  const notice = stoppedRunNotice(again, "the designer could not be started (401). Claude Code refused the start key: fix it.", { started: false });
+  assert.equal(notice.text, "UI/UX design for `booking-page` did not start: the designer could not be started (401). Claude Code refused the start key: fix it. The project exists. Once the cause is fixed, press Start the design again.");
+  assert.equal(notice.blocks[1].elements[0].action_id, DESIGN_RESTART);
 });
 
 test("an edit in Figma is a sign of life karant.ai sees itself; the first look is only a starting point", async () => {
@@ -461,6 +474,7 @@ test("in Slack and in the schedule, the silent-run check and the restart button 
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = slack.slice(slack.indexOf("async function handleDesignRestart"), slack.indexOf("// A message that is only a mention of the app"));
   assert.ok(handler.indexOf('"thread.reply", restart.project)') < handler.indexOf("restartDesignRun("), "the permission is asked first");
+  assert.match(slack, /if \(failed\?\.status === "failed"\) await post\(stoppedRunNotice\(failed, reason, \{ started: false \}\)\);/, "a failed start offers Start again");
   assert.match(slack, /const restart = restartAction\(action\);\n\s+if \(restart\) return handleDesignRestart\(restart, action, ctx\);/);
   const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
   assert.match(watch, /if \(designer && databaseConfigured\(\)\) \{[\s\S]{0,400}watchDesignRuns\(/);
