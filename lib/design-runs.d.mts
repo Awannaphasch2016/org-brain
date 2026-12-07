@@ -31,3 +31,8 @@ export function handOverDesign(input: { run: Record<string, any>; result: unknow
 export function reviseDesignRun(input: { store: any; settings: DesignerSettings | null; decision: Record<string, any>; channelId?: string; threadTs?: string | null; post: (payload: Record<string, any>) => Promise<unknown>; startRun?: typeof startDesignRun; now?: () => number }): Promise<{ status: "no-designer" | "no-design" | "running" | "failed" | "sent"; run?: Record<string, any> }>;
 export interface FigmaAtDelivery { fileKey: string; url: string; approvedVersion: string; currentVersion: string; lastModified: string; readAt: string; pages: { id: string; name: string; sha256: string }[]; changed: { id: string; name: string; change: "removed" | "edited" | "added" }[] }
 export function figmaAtDelivery(input: { projectId: string; files: Record<string, string>; token: string | null; fetchImpl?: typeof fetch; now?: () => Date }): Promise<FigmaAtDelivery | { error: string }>;
+export const DESIGN_RESTART: string;
+export function silentRunNotice(run: Record<string, any>): { text: string; blocks: Record<string, unknown>[] };
+export function noticeSilentRuns(input: { store: any; post: (run: Record<string, any>, payload: { text: string; blocks: Record<string, unknown>[] }) => unknown; now?: number }): Promise<Record<string, any>[]>;
+export function restartAction(action: { actionId?: string; value?: string } | null | undefined): { run: string; project: string } | null;
+export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;

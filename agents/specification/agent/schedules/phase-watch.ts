@@ -17,6 +17,9 @@ import { revisionRedeliverer } from "../../../../lib/revision-delivery.mjs";
 import { readinessWatcher } from "../../../../lib/readiness-watch.mjs";
 import { setupStarter, watchActors } from "../../../../lib/access.js";
 import { cardRetrier } from "../../../../lib/card-delivery.mjs";
+import { designerSettings, noticeSilentRuns } from "../../../../lib/design-runs.mjs";
+import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { postRecord } from "../../../../lib/thread-messages.mjs";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -83,6 +86,20 @@ export default defineSchedule({
             redeliver: revisionRedeliverer({ createClient: createGateGithubClient, documentsFor, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
           });
           console.log(`[phase-watch] threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
+          // Plan #347: a UI/UX design run that sent nothing back in 30 minutes
+          // is said in its thread once, with a way to start it again.
+          if (designerSettings() && databaseConfigured()) {
+            try {
+              const silent = await noticeSilentRuns({
+                store: await platform(),
+                post: (run: Record<string, any>, payload: { text: string; blocks: Record<string, unknown>[] }) =>
+                  postRecord(slackWebApi(fetch, run.workspace_id || null), { channelId: run.channel_id, threadTs: run.thread_ts }, payload),
+              });
+              if (silent.length) console.log(`[phase-watch] design runs silent: ${silent.map((run) => run.id).join(" ")}`);
+            } catch (error) {
+              console.error(`[phase-watch] design runs: ${error instanceof Error ? error.message : String(error)}`);
+            }
+          }
         } catch (error) {
           console.error(`[phase-watch] failed: ${error instanceof Error ? error.message : String(error)}`);
         }
