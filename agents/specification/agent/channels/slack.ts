@@ -2,7 +2,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
@@ -17,14 +17,15 @@ import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, a
 import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
-import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
+import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
+import { isHelpRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
 import { PHASES } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { RUN_CHECK, adoptRunStatus, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
+import { RUN_CHECK, adoptRunStatus, pendingResume, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
@@ -724,6 +725,71 @@ async function handleRunCheck(action: { messageTs?: string; user: { id: string }
   }
 }
 
+// Owner, 2026-12-07 (plan #347): "@karant.ai /help". The answer is fixed
+// text chosen by where the message was written (lib/help.mjs), told to the
+// person who asked and nobody else. No agent runs and nothing is changed.
+type HelpMessage = { ts: string; text?: string | null; channelId: string; threadTs?: string | null; author?: { userId?: string | null } };
+async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<unknown>; recentMessages?: readonly Record<string, any>[] } }, message: HelpMessage) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = message.author?.userId ?? "";
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: me };
+  const isTopLevel = !message.threadTs || message.threadTs === message.ts;
+  const threadTs = isTopLevel ? null : (ctx.slack.threadTs ?? message.threadTs ?? null);
+  let text: string;
+  if (isTopLevel) {
+    const overview = await orgSettings.overview(where);
+    const mine = overview.members.find((member: { slackId: string }) => member.slackId === me) ?? null;
+    const admin = (await mayAct(where, "org.manage_members")).allowed;
+    text = topLevelHelp({
+      organization: overview.organization.name,
+      role: mine?.role ?? null,
+      admin,
+      canStart: (await mayAct(where, "project.create")).allowed,
+      workflows: definitionsFor({ admin: (await mayAct(where, "debug.start")).allowed }).filter((definition) => definition.available).map((definition) => ({ title: definition.title, summary: definition.summary })),
+    });
+  } else {
+    let messages: readonly Record<string, any>[] = [];
+    try {
+      await ctx.thread.refresh();
+      messages = ctx.thread.recentMessages ?? [];
+    } catch {
+      messages = [];
+    }
+    const projectId = projectIdFromThread(messages);
+    if (!projectId) {
+      const setup = await projectSetup.view(where, threadTs ?? "").catch(() => null);
+      text = setup?.setup
+        ? setupHelp({ step: setup.setup.step, status: setup.setup.status, starter: setup.starter, asker: me })
+        : "*karant.ai help*\nThis thread is not a project's. Mention me at the top level of the channel to start a project, or write `@karant.ai /help` there.";
+    } else {
+      const project = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
+      const definition = project ? definitionOf(project) : null;
+      const agent = project ? routeFor(project)?.agent ?? null : null;
+      const stage = agent ? PHASES.find((phase) => phase.agent === agent)?.stage ?? null : null;
+      let waiting = null;
+      try {
+        waiting = await pendingGate(await createGateGithubClient(threadTarget(messages)), messages);
+      } catch {
+        waiting = null;
+      }
+      const bound = phaseSessionFromThread(messages);
+      const run = bound?.sessionId ? pendingResume(messages, bound.sessionId) : null;
+      const plan = stage ? await approvalPlanFor({ projectId, stage, teamId: ctx.slack.teamId ?? null, channelId: message.channelId }) : null;
+      text = projectHelp({
+        projectId,
+        workflow: definition?.title ?? null,
+        steps: (definition?.phases ?? []).map((phase) => phase.stage),
+        stage,
+        state: waiting ? "decision" : run ? (run.stalled ? "stalled" : "running") : "idle",
+        approvers: plan?.approvers ?? [],
+        rulesOff: plan?.mode === "off",
+        asker: me,
+      });
+    }
+  }
+  await tellOnePerson(request, { channelId: ctx.slack.channelId, threadTs, replyTs: message.ts }, me, text);
+}
+
 // A message that is only a mention of the app, with nothing after it.
 function isBareMention(text: string | null | undefined) {
   return withoutMentions(String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ")) === "";
@@ -1095,6 +1161,19 @@ export default slackChannel({
       if (policy && ctx.isBotMentioned() && member.reason) {
         const told = await tellOnePerson((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null, replyTs: message.ts }, message.author.userId ?? "", notMemberNotice({ organization: member.organization, reason: member.reason }));
         trace({ ...seen, step: "told-not-member", result: told });
+      }
+      return null;
+    }
+    // Plan #347: "@karant.ai /help" is answered from where it was written,
+    // before anything else reads the message: it starts no project, reaches
+    // no agent, and is never taken as an answer or a reason.
+    if (policy && isHelpRequest(message.text, { mentioned: ctx.isBotMentioned() })) {
+      trace({ ...seen, step: "routed", to: "help" });
+      try {
+        await answerHelp(ctx, message);
+      } catch (error) {
+        console.error(`[help] ${error instanceof Error ? error.message : "failed"}`);
+        await tellOnePerson((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null, replyTs: message.ts }, message.author.userId ?? "", "Help could not be shown just now. Try again in a minute.").catch(() => undefined);
       }
       return null;
     }
