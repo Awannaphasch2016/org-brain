@@ -1,7 +1,7 @@
 import type { ThreadFile } from "./onboarding.mjs";
 export const ACTIONS: Readonly<{ pick: string; proceed: string; source: string; start: string }>;
 export interface Card { text: string; blocks: Record<string, unknown>[] }
-export function choiceCard(input: { chosen?: string | null; reason?: string | null; admin?: boolean; head?: string | null }): Card;
+export function choiceCard(input: { chosen?: string | null; reason?: string | null; admin?: boolean; head?: string | null; asker?: string | null }): Card;
 export function stepCard(input: { definition: string; sources?: readonly { key: string }[]; source?: string | null }): Card;
 export function chosenRecord(input: { definition: string; userId: string }): Card;
 export function startedRecord(input: { definition: string; userId: string; source?: string | null }): Card;

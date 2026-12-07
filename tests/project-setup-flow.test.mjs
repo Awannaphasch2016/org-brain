@@ -439,10 +439,10 @@ test("a project asked for in a channel message is set up under the app's own mes
 test("in Slack, a setup answers only its starter, and the permission is asked at every click", async () => {
   const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = source.slice(source.indexOf("async function handleSetup"), source.indexOf("// A message that is only a mention of the app"));
-  assert.ok(handler.indexOf("if (asker !== me) return void (await tell(notYours(asker)));") > 0);
-  assert.ok(handler.indexOf("notYours(asker)") < handler.indexOf('mayAct(where, "project.manage_access", key)'));
+  assert.ok(handler.indexOf('if (asker !== me) return void (await tell(notYours(asker, { setup: mode !== "project" })));') > 0);
+  assert.ok(handler.indexOf("notYours(asker,") < handler.indexOf('mayAct(where, "project.manage_access", key)'));
   assert.ok(handler.indexOf('mayAct(where, "project.manage_access", key)') < handler.indexOf("projectSetup.team(where, key)"), "nothing is read before the permission is asked");
-  assert.match(handler, /if \(view\.starter !== me\) return void \(await tell\(notYours\(view\.starter \?\? asker\)\)\);/);
+  assert.match(handler, /if \(view\.starter !== me\) return void \(await tell\(notYours\(view\.starter \?\? asker, \{ setup: true \}\)\)\);/);
   assert.match(handler, /const may = await mayAct\(where, "project\.create"\);/);
   // Create project marks the setup first, so the project that is made takes its team over,
   // and the first step is started only after the project exists and the thread is tied to it.
@@ -470,4 +470,22 @@ test("in Slack, a setup answers only its starter, and the permission is asked at
   assert.match(replies, /if \(author !== setup\.starter\) \{/);
   assert.equal((replies.match(/return null;/g) ?? []).length, 3);
   assert.equal(/inBackground|runPhaseWork|startFirstStep|setupProject/.test(replies), false);
+});
+
+test("issue #373: a setup's cards say up front that only its starter can use them, and a refused click says what to do instead", async () => {
+  const { notYours } = await import("../lib/org-settings-slack.mjs");
+  const only = "Only <@U1>, who started this setup, can use its buttons.";
+  const card = choiceCard({ chosen: "uiux", reason: "your message asks for screens or flows", head: stepHead(2, "Workflow"), asker: "U1" });
+  assert.equal(card.blocks.at(-1).elements[0].text, `Waiting for <@U1>. ${only}`);
+  assert.equal(choiceCard({ chosen: "uiux" }).blocks.some((block) => JSON.stringify(block).includes("who started this setup")), false, "a card outside a setup says nothing about a starter");
+  const text = (built) => JSON.stringify(built.blocks);
+  const view = { workflow: "uiux", setup: { project_title: "Booking", project_name: "" }, team: [], candidates: [] };
+  assert.ok(text(createCard(view, { asker: "U1", plan: { name: "booking", workflow: "UI/UX", input: startingInput("uiux"), first: "UI/UX design" } })).includes(only));
+  assert.ok(text(renameCard(view, { asker: "U1", current: "booking" })).includes(only));
+  assert.ok(text(teamCard({ ...view, steps: [] }, { asker: "U1" })).includes(only));
+  assert.equal(
+    notYours("U1", { setup: true }),
+    "Only <@U1> can answer this card: <@U1> started this project's setup, and a setup is answered by the person who started it. Nothing was changed. To start a project of your own, mention the app in a new message in the channel; that starts a separate setup.",
+  );
+  assert.match(notYours("U1"), /because <@U1> asked for it\. Nothing was changed\. To do something yourself, mention the app\.$/, "other cards keep their wording");
 });
