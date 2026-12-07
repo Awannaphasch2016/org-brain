@@ -24,7 +24,8 @@ import { PHASES } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { adoptRunStatus, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
+import { RUN_CHECK, adoptRunStatus, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
+import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
@@ -688,6 +689,41 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
   }
 }
 
+// Plan #347: Check now, on the status of a run that may have stopped. It is
+// the check the scheduled watch makes every two minutes, made at once: what
+// the agent finished is delivered, and the status is brought up to date.
+// Whoever presses it is told privately what the check found.
+async function handleRunCheck(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  if (!threadTs) return;
+  try {
+    const found = (await request("conversations.replies", { channel: ctx.slack.channelId, ts: threadTs, limit: 200 })) as { messages?: { text?: string }[] } | null;
+    const projectId = projectIdFromThread((found?.messages ?? []).map((message) => ({ text: message.text ?? "" })));
+    const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", projectId);
+    if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    trace({ thread: threadTs, project: projectId, step: "run-check" });
+    const result = await watchThread({
+      slack: request,
+      channelId: ctx.slack.channelId,
+      teamId: ctx.slack.teamId ?? null,
+      threadTs,
+      // What the check delivers continues in the name of the person who asked for it.
+      rootUser: me,
+      allowedUserIds: [me],
+      readRegister: registerReader(createGateGithubClient),
+      recordNotes: notesRecorder(createGateGithubClient),
+      documentsFor: (where: { channelId: string; threadTs: string | null }) => documentsIn({ teamId: ctx.slack.teamId, channelId: where.channelId, threadTs: where.threadTs }),
+      findPreview,
+    });
+    await tell(checkedWords(result));
+  } catch (error) {
+    await tell(`The check did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread to try again.`);
+  }
+}
+
 // A message that is only a mention of the app, with nothing after it.
 function isBareMention(text: string | null | undefined) {
   return withoutMentions(String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ")) === "";
@@ -1032,6 +1068,7 @@ export default slackChannel({
         },
       }).then(() => undefined);
     }
+    if (action.actionId === RUN_CHECK) return handleRunCheck(action, ctx);
     const onboarding = onboardingAction(action);
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
     const access = accessAction(action);
