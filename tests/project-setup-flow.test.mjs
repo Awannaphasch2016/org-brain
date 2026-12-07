@@ -10,7 +10,8 @@ import { authorizer } from "../lib/authorize.mjs";
 import { setupRequestFrom } from "../lib/onboarding.mjs";
 import { choiceCard } from "../lib/onboarding-slack.mjs";
 import { projectHome } from "../lib/project-registration.mjs";
-import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, memberCard, projectLine, projectMenuCard, projectNamedLine, setupAction, setupState, stepHead, stepRecord, teamBlockText, teamCard, teamSummary, torStepCard, withTeamBlock } from "../lib/project-setup-slack.mjs";
+import { SETUP, SETUP_STEPS, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, setupAction, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../lib/project-setup-slack.mjs";
+import { startingInput } from "../lib/project-start.mjs";
 import { memberSteps, openSetup, projectTeamView, removeSetupMember, setMemberApprovals, setSetupMember, setupBlocker, setupView, workflowSteps } from "../lib/project-team.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -45,7 +46,7 @@ async function world() {
 async function teamOfThree(store) {
   let view = await openSetup(store, { ...at, slackId: OWNER });
   await store.updateSetup(view.setup.id, { workflow: "iso", step: "team" });
-  await setSetupMember(store, { ...at, slackId: OWNER, stages: ["setup", "tor", "project-plan", "srs", "architecture", "release", "closure"] });
+  await setSetupMember(store, { ...at, slackId: OWNER, stages: ["tor", "project-plan", "srs", "architecture", "release", "closure"] });
   await setSetupMember(store, { ...at, slackId: "U0DEV", stages: ["planning", "implementation", "testing"] });
   view = await setSetupMember(store, { ...at, slackId: "U0AE", stages: ["uat"] });
   return view;
@@ -54,31 +55,35 @@ async function teamOfThree(store) {
 test("the project's message in the channel says the step and who it waits for", () => {
   const line = projectLine({ starter: "U1", step: 3, what: "terms of reference" });
   assert.match(text(line), /:file_folder: \*New project\* · started by <@U1> · being set up/);
-  assert.match(text(line), /Setup step 3 of 6: terms of reference\. Waiting for <@U1>, in the thread under this message\./);
+  assert.match(text(line), /Setup step 3 of 5: terms of reference\. Waiting for <@U1>, in the thread under this message\./);
   assert.match(text(projectLine({ starter: "U1", step: 5, what: "the project is being created", waiting: false })), /Nobody needs to act; progress is in the thread under this message\./);
   assert.match(text(projectNamedLine({ starter: "U1", projectId: "example-project", workflow: "ISO" })), /:file_folder: \*example-project\* · ISO · started by <@U1>/);
   assert.match(text(cancelledLine({ by: "U1" })), /A project setup was cancelled by <@U1>\. Nothing was created\./);
-  assert.equal(stepHead(4, "Team and approvals"), "*Setup · step 4 of 6 · Team and approvals*");
+  assert.equal(stepHead(4, "Team and approvals"), "*Setup · step 4 of 5 · Team and approvals*");
   assert.match(text(stepRecord(2, "Workflow: *ISO*.")), /:white_check_mark: Step 2 · Workflow: \*ISO\*\./);
   // The workflow card of a setup carries its step heading.
-  assert.match(JSON.stringify(choiceCard({ chosen: "iso", head: stepHead(2, "Workflow") }).blocks), /\*Setup · step 2 of 6 · Workflow\*\\n\*Which workflow should this follow\?\*/);
+  assert.match(JSON.stringify(choiceCard({ chosen: "iso", head: stepHead(2, "Workflow") }).blocks), /\*Setup · step 2 of 5 · Workflow\*\\n\*Which workflow should this follow\?\*/);
 });
 
-test("step 1: a failed connection is named with how to fix it; Slack and GitHub stop the setup, knowledge does not", () => {
+test("step 1: a failed connection is named with how to fix it, and Slack, GitHub and the knowledge base must all work", () => {
+  assert.equal(SETUP_STEPS, 5);
   const ok = [{ label: "Slack", ok: true, detail: "answers" }, { label: "GitHub (example-org)", ok: true, detail: "works" }];
   const knowledge = { label: "Knowledge (example-knowledge)", ok: false, detail: "Google Drive GET /files failed (403)", advice: "Google Drive refused the request." };
-  assert.deepEqual(connectionProblems([...ok, knowledge]), { blocked: [], optional: [knowledge] });
-  const optional = connectionsStepCard({ asker: "U1", key: THREAD, organization: { name: "Example Org" }, lines: [...ok, knowledge] });
-  assert.match(text(optional), /\*Setup · step 1 of 6 · Connections\*\\n:white_check_mark: Slack: answers/);
-  assert.match(text(optional), /\*Needs attention: Knowledge \(example-knowledge\)\.\* Google Drive refused the request\./);
-  assert.deepEqual(labels(optional, "setup_connections"), ["Check again", "Continue without it", "Cancel setup"]);
-  assert.match(text(optional), /The project can be created without Knowledge \(example-knowledge\); until it works, what it holds cannot be read\. Waiting for <@U1>\./);
-  // GitHub: nothing can be created, so there is no way on.
+  // Owner, 2026-12-06: a project is not created while its knowledge base cannot be read.
+  assert.deepEqual(connectionProblems([...ok, knowledge]), { blocked: [knowledge], optional: [] });
+  assert.deepEqual(connectionProblems([...ok, { label: "Knowledge", ok: false, detail: "no knowledge source is registered" }]).blocked.length, 1, "no knowledge base at all stops it too");
+  assert.deepEqual(connectionProblems([...ok, { ...knowledge, ok: true }]), { blocked: [], optional: [] });
+  const stopped = connectionsStepCard({ asker: "U1", key: THREAD, organization: { name: "Example Org" }, lines: [...ok, knowledge] });
+  assert.match(text(stopped), /\*Setup · step 1 of 5 · Connections\*\\n:white_check_mark: Slack: answers/);
+  assert.match(text(stopped), /\*Needs attention: Knowledge \(example-knowledge\)\.\* Google Drive refused the request\./);
+  assert.deepEqual(labels(stopped, "setup_connections"), ["Check again", "Cancel setup"], "there is no way on without it");
+  assert.match(text(stopped), /A project cannot be created until Knowledge \(example-knowledge\) works\. Waiting for an organization admin of Example Org\./);
+  assert.match(stopped.text, /^Setup step 1 of 5: 1 connection needs attention\.$/);
   const github = { label: "GitHub (example-org)", ok: false, detail: "401", advice: null };
-  assert.deepEqual(connectionProblems([ok[0], github, knowledge]).blocked, [github]);
+  assert.deepEqual(connectionProblems([ok[0], github, knowledge]).blocked, [github, knowledge]);
   const blocked = connectionsStepCard({ asker: "U1", key: THREAD, organization: { name: "Example Org" }, lines: [ok[0], github, knowledge] });
   assert.deepEqual(labels(blocked, "setup_connections"), ["Check again", "Cancel setup"]);
-  assert.match(text(blocked), /A project cannot be created until GitHub \(example-org\) works\. Waiting for an organization admin of Example Org\./);
+  assert.match(text(blocked), /A project cannot be created until GitHub \(example-org\) and Knowledge \(example-knowledge\) work\. Waiting for an organization admin of Example Org\./);
   assert.match(text(blocked), /\*Needs attention: GitHub \(example-org\)\.\* An organization admin checks this connection, then presses Check again\./);
   for (const element of elements(blocked, "setup_connections")) assert.deepEqual([setupAction(click(element)).asker, setupAction(click(element)).key, setupAction(click(element)).mode], ["U1", THREAD, "setup"]);
 });
@@ -94,19 +99,34 @@ test("step 3: only what the starter sent counts, the card shows it, and it can b
   // After "Clear what I received" at 3.0, only what came later is used.
   assert.deepEqual(setupRequestFrom(messages, { user: "U1", after: "3.0" }), { text: "", files: [{ id: "F1", name: "tor.md" }], firstTs: "4.0", count: 0 });
   assert.deepEqual(setupRequestFrom(messages, { user: "U9" }), { text: "", files: [], firstTs: null, count: 0 });
+  // Pasted terms of reference keep their lines: they are saved as they were written.
+  const pasted = "<@U0APP> # Task Tracker Lite\n\n## 1. Purpose\n- Record tasks.  \n- Track progress.\n";
+  assert.equal(setupRequestFrom([{ ts: "5.0", user: "U1", text: pasted, isBot: false, files: [] }], { user: "U1" }).text, "# Task Tracker Lite\n\n## 1. Purpose\n- Record tasks.\n- Track progress.");
 
-  const waiting = torStepCard({ asker: "U1", key: THREAD });
-  assert.match(text(waiting), /Reply in this thread with the terms of reference \(TOR\), as a \.md or \.txt file or as text\./);
+  const tor = startingInput("iso");
+  const waiting = inputStepCard({ asker: "U1", key: THREAD, input: tor });
+  assert.match(text(waiting), /\*Setup · step 3 of 5 · Terms of reference\*\\nReply in this thread with the terms of reference \(TOR\), as a \.md or \.txt file or as text\./);
   assert.match(text(waiting), /Waiting for <@U1>: reply in this thread\. Only <@U1>'s replies are used\./);
   assert.deepEqual(labels(waiting, "setup_tor"), ["Cancel setup"]);
-  const file = torStepCard({ asker: "U1", key: THREAD, received: { file: "tor.md", messages: 0 } });
+  const file = inputStepCard({ asker: "U1", key: THREAD, input: tor, received: { file: "tor.md", messages: 0 } });
   assert.match(text(file), /Received from <@U1>: 1 file, \*tor\.md\*\./);
   assert.deepEqual(labels(file, "setup_tor"), ["Use this file", "Clear what I received", "Cancel setup"]);
-  const words = torStepCard({ asker: "U1", key: THREAD, received: { file: null, messages: 1, preview: "back in ten minutes" } });
-  assert.match(text(words), /Received from <@U1>: 1 message of text \(“back in ten minutes”\)\. If that is not the terms of reference, press Clear what I received and send the right text or file\./);
+  // A request that came with a file and some words: the file is the terms of reference.
+  const both = inputStepCard({ asker: "U1", key: THREAD, input: tor, received: { file: "tor.md", messages: 1 } });
+  assert.match(text(both), /1 file, \*tor\.md\*, and 1 message of text\. The file is saved as the terms of reference; the text beside it is not part of them\./);
+  const words = inputStepCard({ asker: "U1", key: THREAD, input: tor, received: { file: null, messages: 1, preview: "back in ten minutes" } });
+  assert.match(text(words), /Received from <@U1>: 1 message of text \(“back in ten minutes”\)\. If those are not the terms of reference, press Clear what I received and send the right text or file\./);
   assert.deepEqual(labels(words, "setup_tor"), ["Use this text", "Clear what I received", "Cancel setup"]);
-  const refused = torStepCard({ asker: "U1", key: THREAD, received: { file: null, messages: 0, problem: "Attach one TOR file per new project." } });
+  const refused = inputStepCard({ asker: "U1", key: THREAD, input: tor, received: { file: null, messages: 0, problem: "Attach one TOR file per new project." } });
   assert.deepEqual(labels(refused, "setup_tor"), ["Clear what I received", "Cancel setup"], "a file that cannot be used has no Use button");
+  // The UI/UX workflow asks for a brief in the same step.
+  const brief = startingInput("uiux");
+  const asks = inputStepCard({ asker: "U1", key: THREAD, input: brief });
+  assert.match(text(asks), /\*Setup · step 3 of 5 · Brief\*\\nReply in this thread with the brief: what the screens and flows are for, as a \.md or \.txt file or as text\./);
+  assert.equal(asks.text, "Setup step 3 of 5: reply in this thread with the brief.");
+  const briefBoth = inputStepCard({ asker: "U1", key: THREAD, input: brief, received: { file: "brief.md", messages: 2, preview: "x" } });
+  assert.match(text(briefBoth), /1 file, \*brief\.md\*, and 2 messages of text\. The text is kept above the file's\./);
+  assert.match(text(inputStepCard({ asker: "U1", key: THREAD, input: brief, received: { file: null, messages: 1, preview: "a page" } })), /If that is not the brief, press Clear what I received/);
 });
 
 test("a setup starts with its starter allowed nothing, and a person is allowed only what their role reaches", async () => {
@@ -121,9 +141,11 @@ test("a setup starts with its starter allowed nothing, and a person is allowed o
 
   await store.updateSetup(view.setup.id, { workflow: "iso", step: "team" });
   view = await setupView(store, at);
-  assert.equal(view.steps.length, 11);
-  assert.deepEqual(view.steps.slice(0, 2), [{ stage: "setup", title: "Project setup", group: "Initiation" }, { stage: "tor", title: "TOR", group: "Initiation" }]);
-  assert.match(setupBlocker(view), /^Nobody is allowed to approve Project setup\./);
+  // Setup is not a step to approve: the workflow's own steps are, from the first.
+  assert.equal(view.steps.length, 10);
+  assert.deepEqual(view.steps.slice(0, 2), [{ stage: "tor", title: "TOR", group: "Initiation" }, { stage: "project-plan", title: "Project plan", group: "Initiation" }]);
+  assert.equal(setupBlocker(view), "Nobody is allowed to approve TOR, the first step. Allow it for someone on the team first: without it the project stops at its first approval.");
+  assert.deepEqual((await setSetupMember(store, { ...at, slackId: OWNER, stages: ["setup"] })).team[0].stages, [], "Setup cannot be ticked: it is not a step");
 
   // The role is the limit, for the PM too: nothing is allowed until ticked.
   await assert.rejects(() => setSetupMember(store, { ...at, slackId: "U0DEV", stages: ["srs"] }), /<@U0DEV> is Dev, and that role is not eligible to approve Requirements \(SRS\)/);
@@ -132,7 +154,7 @@ test("a setup starts with its starter allowed nothing, and a person is allowed o
   await assert.rejects(() => setSetupMember(store, { ...at, slackId: "U0STRANGER", stages: [] }), /is not a member of/);
   view = await teamOfThree(store);
   assert.deepEqual(view.team.map((member) => [member.slackId, member.stages]), [
-    [OWNER, ["setup", "tor", "project-plan", "srs", "architecture", "release", "closure"]],
+    [OWNER, ["tor", "project-plan", "srs", "architecture", "release", "closure"]],
     ["U0DEV", ["planning", "implementation", "testing"]],
     ["U0AE", ["uat"]],
   ]);
@@ -145,7 +167,7 @@ test("a setup starts with its starter allowed nothing, and a person is allowed o
   await assert.rejects(() => removeSetupMember(store, { ...at, slackId: OWNER }), /started this project and stays on its team/);
   view = await removeSetupMember(store, { ...at, slackId: "U0AE" });
   assert.deepEqual(view.uncovered, ["User acceptance (UAT)"]);
-  assert.equal(teamSummary(view), "Team: 3 people. 10 of 11 steps have an approver; no approver yet for User acceptance (UAT).");
+  assert.equal(teamSummary(view), "Team: 3 people. 9 of 10 steps have an approver; no approver yet for User acceptance (UAT).");
   // A role that changed since: what it no longer reaches is not shown as allowed.
   await store.setJobRole({ orgId: client.id, userId: (await store.userByIdentity({ provider: "slack", tenant: WORKSPACE, externalId: "U0DEV" })).id, role: "ae" });
   assert.deepEqual((await setupView(store, at)).team.find((member) => member.slackId === "U0DEV").stages, []);
@@ -158,20 +180,20 @@ test("the member card lists every step under its phase, with a tick or a lock in
   const view = await teamOfThree(store);
   const stepsOf = (card) => card.blocks.filter((block) => String(block.block_id).startsWith("setup_step_"));
   const shown = (card) => Object.fromEntries(stepsOf(card).map((block) => [block.block_id.replace("setup_step_", ""), block.accessory?.text.text ?? block.fields[1].text]));
-  const order = ["setup", "tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"];
+  const order = ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"];
   const dev = view.team.find((member) => member.slackId === "U0DEV");
   const card = memberCard(view, { asker: OWNER, member: dev });
-  assert.match(text(card), /\*Setup · step 4 of 6 · Team and approvals\*\\n\*<@U0DEV> · Dev\* on this project/);
+  assert.match(text(card), /\*Setup · step 4 of 5 · Team and approvals\*\\n\*<@U0DEV> · Dev\* on this project/);
   assert.deepEqual(stepsOf(card).map((block) => block.block_id.replace("setup_step_", "")), order, "the same steps, in the same order, for every role");
   assert.deepEqual(shown(card), {
-    setup: ":lock: Not eligible for this role", tor: ":lock: Not eligible for this role", "project-plan": ":lock: Not eligible for this role", srs: ":lock: Not eligible for this role", architecture: ":lock: Not eligible for this role",
+    tor: ":lock: Not eligible for this role", "project-plan": ":lock: Not eligible for this role", srs: ":lock: Not eligible for this role", architecture: ":lock: Not eligible for this role",
     planning: "☑ Allow approval", implementation: "☑ Allow approval", testing: "☑ Allow approval", uat: "☐ Allow approval", release: "☐ Allow approval", closure: ":lock: PM only",
   });
   assert.deepEqual(card.blocks.filter((block) => block.type === "context").map((block) => block.elements[0].text).filter((line) => /^\*[A-Z]+\*$/.test(line)), ["*INITIATION*", "*REQUIREMENTS*", "*DESIGN*", "*IMPLEMENTATION*", "*TESTING*", "*ACCEPTANCE*", "*RELEASE*", "*CLOSURE*"]);
   assert.ok(card.blocks.length <= 50);
   // The PM's card has a tick everywhere and nothing ticked that was not chosen; the AE's is locked where the Dev's is open.
   const pm = shown(memberCard(view, { asker: OWNER, member: view.team[0] }));
-  assert.deepEqual([pm.setup, pm.uat, pm.closure, pm.implementation], ["☑ Allow approval", "☐ Allow approval", "☑ Allow approval", "☐ Allow approval"]);
+  assert.deepEqual([pm.tor, pm.uat, pm.closure, pm.implementation], ["☑ Allow approval", "☐ Allow approval", "☑ Allow approval", "☐ Allow approval"]);
   const ae = shown(memberCard(view, { asker: OWNER, member: view.team.find((member) => member.slackId === "U0AE") }));
   assert.deepEqual([ae.architecture, ae.implementation, ae.uat, ae.release, ae.closure], [":lock: Not eligible for this role", ":lock: Not eligible for this role", "☑ Allow approval", "☐ Allow approval", ":lock: PM only"]);
   // Someone without a role: every step is locked.
@@ -196,7 +218,7 @@ test("the team card lists everyone with what they approve, what nobody approves,
   let view = await teamOfThree(store);
   const names = { [OWNER]: "Anak", U0DEV: "Krit", U0AE: "Ploy", U0SA: "Fah", U0NONE: "New" };
   let card = teamCard(view, { asker: OWNER, names });
-  assert.match(text(card), new RegExp(`• <@${OWNER}> · PM · started it · approves Project setup, TOR, Project plan, Requirements \\(SRS\\), Architecture, Release, Closure`));
+  assert.match(text(card), new RegExp(`• <@${OWNER}> · PM · started it · approves TOR, Project plan, Requirements \\(SRS\\), Architecture, Release, Closure`));
   assert.match(text(card), /• <@U0DEV> · Dev · approves Feature-issue plan, Build, Testing\\n• <@U0AE> · AE · approves User acceptance \(UAT\)/);
   assert.match(text(card), /:white_check_mark: Every step has an approver\./);
   const [select, done, cancel] = elements(card, "setup_team");
@@ -209,9 +231,83 @@ test("the team card lists everyone with what they approve, what nobody approves,
   view = await removeSetupMember(store, { ...at, slackId: "U0DEV" });
   card = teamCard(view, { asker: OWNER, names });
   assert.match(text(card), /:warning: \*No approver yet:\* Feature-issue plan, Build, Testing\. They can be allowed later; until then those steps cannot be approved\./);
-  const create = createCard(view, { asker: OWNER });
-  assert.deepEqual(labels(create, "setup_create"), ["Create project", "Back to the team", "Cancel setup"]);
-  assert.match(text(create), /\*Create project\* makes the project's repository and opens its setup for approval\. Nothing exists until then\./);
+});
+
+test("step 5 shows the project's name, lets it be changed, and says what Create project does", async () => {
+  const { store } = await world();
+  const view = await teamOfThree(store);
+  const tor = startingInput("iso");
+  const plan = { name: "task-tracker-lite", wanted: "task-tracker-lite", taken: false, title: "Task Tracker Lite", owner: "example-org", workflow: "ISO", input: tor, first: "TOR" };
+  const create = createCard(view, { asker: OWNER, plan });
+  assert.deepEqual(labels(create, "setup_create"), ["Create project", "Change name", "Back to the team", "Cancel setup"]);
+  assert.match(text(create), /\*Setup · step 5 of 5 · Create the project\*\\n\*Name:\* `task-tracker-lite` · from “Task Tracker Lite”/);
+  assert.match(text(create), /\*Create project\* makes the repository `example-org\/task-tracker-lite` and saves the terms of reference in it, unchanged\. That ends Setup: nobody approves it\./);
+  assert.match(text(create), /Then the first step of the ISO workflow, \*TOR\*, starts at once\.\\nNothing exists until you press it\./);
+  assert.doesNotMatch(text(create), /already taken/);
+  // Create project and Change name carry the name the card shows.
+  const [press, change, back] = elements(create, "setup_create").map((element) => setupAction(click(element)));
+  assert.deepEqual({ kind: press.kind, name: press.name, key: press.key, asker: press.asker }, { kind: SETUP.create, name: "task-tracker-lite", key: THREAD, asker: OWNER });
+  assert.deepEqual({ kind: change.kind, name: change.name }, { kind: SETUP.rename, name: "task-tracker-lite" });
+  assert.deepEqual({ kind: back.kind, name: back.name }, { kind: SETUP.team, name: null });
+  // A taken name: the number is already added, and the card says why.
+  const taken = createCard(view, { asker: OWNER, plan: { ...plan, name: "task-tracker-lite-4821", taken: true } });
+  assert.match(text(taken), /\*Name:\* `task-tracker-lite-4821` · from “Task Tracker Lite”\\n:information_source: `task-tracker-lite` is already taken, so a number was added\. Press Create project to use `task-tracker-lite-4821`, or Change name\./);
+  assert.equal(setupAction(click(elements(taken, "setup_create")[0])).name, "task-tracker-lite-4821");
+  // A workflow whose first step is not built yet says that nothing starts.
+  const uiux = createCard(view, { asker: OWNER, plan: { ...plan, workflow: "UI/UX", input: startingInput("uiux"), first: null } });
+  assert.match(text(uiux), /saves the brief in it, unchanged\./);
+  assert.match(text(uiux), /Nothing starts after that yet: how the UI\/UX workflow goes on from a brief is not built\./);
+
+  // Change name: a field that is sent with Enter, and Back to the card.
+  const rename = renameCard(view, { asker: OWNER, current: "task-tracker-lite" });
+  const field = rename.blocks.find((block) => block.type === "input");
+  assert.deepEqual({ dispatch: field.dispatch_action, id: field.element.action_id, type: field.element.type, placeholder: field.element.placeholder.text }, { dispatch: true, id: SETUP.name, type: "plain_text_input", placeholder: "task-tracker-lite" });
+  assert.deepEqual(labels(rename, "setup_rename"), ["Back"]);
+  assert.equal(setupAction(click(elements(rename, "setup_rename")[0])).kind, SETUP.review);
+  assert.match(text(rename), /If it is taken, a number is added for you\./);
+  // What was typed arrives as the field's value; who asked and where is on the card.
+  assert.deepEqual(setupAction({ actionId: SETUP.name, value: "Booking Page 2" }), { kind: SETUP.name, typed: "Booking Page 2", fromCard: true });
+  assert.deepEqual(setupState(rename.blocks), { asker: OWNER, mode: "setup", key: THREAD });
+  assert.match(text(renameCard(view, { asker: OWNER, current: "x", problem: "That cannot be a name." })), /:warning: That cannot be a name\./);
+
+  // A creation that did not finish can be tried again under the same name.
+  const failed = createFailedCard(view, { asker: OWNER, name: "task-tracker-lite", reason: "GitHub did not answer." });
+  assert.match(text(failed), /:warning: \*The project `task-tracker-lite` was not created\.\* GitHub did not answer\.\\nNothing has started\. Try again finishes what was begun, under the same name\./);
+  assert.deepEqual(labels(failed, "setup_create"), ["Try again"]);
+  assert.deepEqual({ kind: setupAction(click(elements(failed, "setup_create")[0])).kind, name: setupAction(click(elements(failed, "setup_create")[0])).name }, { kind: SETUP.create, name: "task-tracker-lite" });
+
+  // What the thread says once the project exists: Setup is complete, and the first step starts.
+  const made = projectCreatedRecord({ projectId: "task-tracker-lite", title: "Task Tracker Lite", workflow: "ISO", repo: "example-org/task-tracker-lite", url: "https://github.com/example-org/task-tracker-lite", userId: OWNER, input: { ...tor, path: "projects/task-tracker-lite/intake/tor-source.md" }, first: "TOR" });
+  assert.match(text(made), new RegExp(`:white_check_mark: \\*Task Tracker Lite\\* · \`task-tracker-lite\` · ISO workflow · created by <@${OWNER}>\\.`));
+  assert.match(text(made), /The terms of reference are saved there, unchanged, as `projects\/task-tracker-lite\/intake\/tor-source\.md`\./);
+  assert.match(text(made), /Setup is complete\. The first step, \*TOR\*, starts now\./);
+
+  // The setup keeps the title read from the starting input and the name the person typed.
+  assert.deepEqual([view.setup.project_title, view.setup.project_name], ["", ""]);
+  await store.updateSetup(view.setup.id, { projectTitle: "Task Tracker Lite", projectName: "ttl-2" });
+  const kept = (await setupView(store, at)).setup;
+  assert.deepEqual([kept.project_title, kept.project_name, kept.workflow, kept.step], ["Task Tracker Lite", "ttl-2", "iso", "team"], "and nothing else is changed by it");
+
+  // Create project moves the setup on once: a second click on the same button gets nothing to act on.
+  await store.updateSetup(view.setup.id, { step: "create" });
+  const firstClick = await store.moveSetup(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: "task-tracker-lite" });
+  assert.deepEqual([firstClick.step, firstClick.status, firstClick.project_name], ["creating", "creating", "task-tracker-lite"]);
+  assert.equal(await store.moveSetup(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: "other" }), null);
+  assert.equal((await setupView(store, at)).setup.project_name, "task-tracker-lite", "the second click changed nothing");
+  // A creation that failed can be tried again once, from its own card.
+  assert.equal(await store.moveSetup(view.setup.id, { from: "failed", to: "creating" }), null, "not while it is being created");
+  await store.updateSetup(view.setup.id, { step: "failed" });
+  assert.equal((await store.moveSetup(view.setup.id, { from: "failed", to: "creating" })).step, "creating");
+  assert.equal(await store.moveSetup(view.setup.id, { from: "failed", to: "creating" }), null);
+  await store.updateSetup(view.setup.id, { status: "open", step: "team" });
+
+  // A workflow with no approval step yet: the team step says so instead of counting steps.
+  await store.updateSetup(view.setup.id, { workflow: "uiux" });
+  const none = await setupView(store, at);
+  assert.deepEqual(none.steps, []);
+  assert.equal(setupBlocker(none), null);
+  assert.equal(teamSummary(none), "Team: 3 people. This workflow has no approval step yet.");
+  assert.match(text(teamCard(none, { asker: OWNER })), /This workflow has no approval step yet, so there is nothing to allow\./);
 });
 
 test("when the project is made it takes the team over, and nothing is allowed that was not ticked", async () => {
@@ -229,7 +325,7 @@ test("when the project is made it takes the team over, and nothing is allowed th
   const team = await projectTeamView(store, { place, projectKey: "guided-project" });
   assert.deepEqual({ mode: team.mode, key: team.key, starter: team.starter }, { mode: "project", key: "guided-project", starter: OWNER });
   assert.deepEqual(team.team.map((member) => [member.slackId, member.stages]).sort(), [
-    [OWNER, ["setup", "tor", "project-plan", "srs", "architecture", "release", "closure"]],
+    [OWNER, ["tor", "project-plan", "srs", "architecture", "release", "closure"]],
     ["U0AE", ["uat"]],
     ["U0DEV", ["planning", "implementation", "testing"]],
     ["U0SA", []],
@@ -240,17 +336,21 @@ test("when the project is made it takes the team over, and nothing is allowed th
   // The click is decided by the same rows.
   const authorize = authorizer(store);
   const approve = async (externalId, phase) => (await authorize({ place, identity: { provider: "slack", tenant: WORKSPACE, externalId }, action: "phase.approve", projectKey: "guided-project", phase })).allowed;
-  assert.deepEqual([await approve(OWNER, "setup"), await approve(OWNER, "uat"), await approve("U0AE", "uat"), await approve("U0DEV", "implementation"), await approve("U0SA", "architecture")], [true, false, true, true, false]);
+  assert.deepEqual([await approve(OWNER, "tor"), await approve(OWNER, "uat"), await approve("U0AE", "uat"), await approve("U0DEV", "implementation"), await approve("U0SA", "architecture")], [true, false, true, true, false]);
+  assert.equal(await approve(OWNER, "setup"), false, "Setup has no approver: nobody approves it");
+  // A setup card from before Setup stopped needing approval is still decided by whoever was named for it then.
+  await store.setPhaseApprovers({ orgId: client.id, projectId: project.id, phase: "setup", userIds: [anak.id, (await store.userByIdentity({ provider: "slack", tenant: WORKSPACE, externalId: "U0DEV" })).id], rule: "any" });
+  assert.deepEqual([await approve(OWNER, "setup"), await approve("U0DEV", "setup")], [true, false], "and the role must reach the first step");
   // A tool that was not told the channel still finds the setup, by its workspace.
   const second = await openSetup(store, { place, threadTs: "1796500001.000200", slackId: OWNER });
   await store.updateSetup(second.setup.id, { workflow: "iso", status: "creating" });
   const claimed = await store.claimSetup({ orgId: client.id, workspaceId: WORKSPACE, channelId: "", userId: anak.id, projectId: project.id });
   assert.equal(claimed.id, second.setup.id);
   assert.equal(await store.claimSetup({ orgId: client.id, workspaceId: WORKSPACE, channelId: CHANNEL, userId: anak.id, projectId: project.id }), null, "nothing is left to claim");
-  // Without a setup, the earlier rule: the starter is the member and decides the setup card.
+  // Without a setup, the earlier rule: the starter is the member, allowed nothing yet.
   const early = await projectTeamView(store, { place, projectKey: "made-too-early" });
-  assert.deepEqual(early.team.map((member) => [member.slackId, member.stages]), [[OWNER, ["setup"]]]);
-  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.setup" && event.target === "guided-project" && event.detail === "team of 4; 11 of 11 steps have an approver"));
+  assert.deepEqual(early.team.map((member) => [member.slackId, member.stages]), [[OWNER, []]]);
+  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.setup" && event.target === "guided-project" && event.detail === "team of 4; 10 of 10 steps have an approver"));
 });
 
 test("on a project that exists, one person's steps are changed and everyone else's are left alone", async () => {
@@ -260,7 +360,7 @@ test("on a project that exists, one person's steps are changed and everyone else
   assert.deepEqual({ added: done.added, removed: done.removed, joined: done.joined }, { added: ["Build", "Testing"], removed: [], joined: true });
   let team = done.view;
   assert.deepEqual(team.team.find((member) => member.slackId === "U0DEV").stages, ["implementation", "testing"]);
-  assert.equal(team.team.find((member) => member.slackId === OWNER).stages.length, 11, "the owner keeps every step");
+  assert.equal(team.team.find((member) => member.slackId === OWNER).stages.length, 10, "the owner keeps every step");
   // Unticking one step takes only that step away.
   done = await setMemberApprovals(store, { place, projectKey: key, slackId: "U0DEV", stages: ["implementation"], actorUserId: anak.id });
   assert.deepEqual({ added: done.added, removed: done.removed, joined: done.joined }, { added: [], removed: ["Testing"], joined: false });
@@ -290,13 +390,6 @@ test("on a project that exists, one person's steps are changed and everyone else
   assert.deepEqual(labels(menu, "setup_project_menu"), ["Project approvals", "Cancel"]);
   assert.match(text(menu), new RegExp(`You are in the thread of \\*${key}\\*, so this applies to this project only\\. Only <@${OWNER}> can choose\\.`));
   assert.equal(projectMenuCard({ asker: OWNER, projectId: key }), null);
-  // The setup card of a project shows its team above its buttons, once.
-  const gate = { text: "x", blocks: [{ type: "header" }, { type: "actions", elements: [] }] };
-  const withTeam = withTeamBlock(gate, view);
-  assert.deepEqual(withTeam.blocks.map((block) => block.block_id ?? block.type), ["header", "setup_team_summary", "actions"]);
-  assert.equal(withTeamBlock(withTeam, view).blocks.length, 3);
-  assert.match(teamBlockText(view), /\*Team \(2\), all can reply in this thread:\*/);
-  assert.match(teamBlockText(view), /:warning: \*No approver yet:\* User acceptance \(UAT\)/);
   assert.equal(workflowSteps("debug").length, 1);
 });
 
@@ -308,13 +401,26 @@ test("in Slack, a setup answers only its starter, and the permission is asked at
   assert.ok(handler.indexOf('mayAct(where, "project.manage_access", key)') < handler.indexOf("projectSetup.team(where, key)"), "nothing is read before the permission is asked");
   assert.match(handler, /if \(view\.starter !== me\) return void \(await tell\(notYours\(view\.starter \?\? asker\)\)\);/);
   assert.match(handler, /const may = await mayAct\(where, "project\.create"\);/);
-  // Create project marks the setup first, so the project that is made takes its team over.
-  assert.ok(handler.indexOf('status: "creating"') < handler.indexOf("await launchSetup("));
+  // Create project marks the setup first, so the project that is made takes its team over,
+  // and the first step is started only after the project exists and the thread is tied to it.
+  const create = source.slice(source.indexOf("async function createFromSetup"), source.indexOf("// Plan #347: a click on a setup card"));
+  assert.ok(create.indexOf('projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name })') < create.indexOf("await setupProject("));
+  assert.ok(create.indexOf("if (!moved) return") < create.indexOf("await setupProject("), "a second click stops before anything is made");
+  assert.ok(create.indexOf("await setupProject(") < create.indexOf("projectCreatedRecord("));
+  assert.ok(create.indexOf("projectCreatedRecord(") < create.indexOf("await startFirstStep("));
+  assert.ok(create.indexOf("createFailedCard(") < create.indexOf("projectCreatedRecord("), "a creation that failed stops before anything is said to exist");
+  // A retry is only taken from the card of the creation that did not finish, under the same name.
+  assert.match(handler, /step\.kind === SETUP\.create && view\.setup\.status !== "open" && view\.setup\.status !== "cancelled" && step\.name && step\.name === view\.setup\.project_name/);
+  // Mentioning the app with a request leads into the same setup, and creates nothing.
+  const request = source.slice(source.indexOf("if (isNewProjectRequest("), source.indexOf("const boundSetup = phaseSessionFromThread(threadMessages);"));
+  assert.match(request, /await projectSetup\.open\(asker, threadTs\);/);
+  assert.match(request, /await checkSetupConnections\(\{ slack: ctx\.slack \}, \{ asker: asker\.userId, threadTs, cardTs: null, reason: proposal\.reason \}\);/);
+  assert.equal(/setupProject\(|startPhaseAgent\(|runPhaseWork\(/.test(request), false);
   // The menu's Start a project opens the setup under the menu message itself.
   assert.match(source, /await projectSetup\.open\(where, card\);\s+await show\(projectLine\(\{ starter: me, step: 1, what: "connections", waiting: false \}\)\);/);
   // A reply in a setup thread starts no agent, and someone who did not start it is told so.
   const replies = source.slice(source.indexOf("// Plan #347: a reply in the thread of a project that is being set up."), source.indexOf("// Plan #347: a mention with nothing else inside a project's thread"));
   assert.match(replies, /if \(author !== setup\.starter\) \{/);
   assert.equal((replies.match(/return null;/g) ?? []).length, 3);
-  assert.equal(/inBackground|runPhaseWork|launchSetup/.test(replies), false);
+  assert.equal(/inBackground|runPhaseWork|startFirstStep|setupProject/.test(replies), false);
 });

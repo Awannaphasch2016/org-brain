@@ -8,12 +8,11 @@ import { GithubClient } from "../lib/github.mjs";
 import { inProjectRepository } from "../lib/project-checks.mjs";
 import { forgetProjectHomes, projectClient, projectLocationFor } from "../lib/project-home.mjs";
 import { organisationAt, projectHome } from "../lib/project-registration.mjs";
-import { createProjectSetup } from "../lib/project-setup.mjs";
+import { setupProject, suggestProjectId } from "../lib/project-start.mjs";
 import { IDENTITY } from "./gate-harness.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const USER = "U0CFRUV378D";
-const STAMP = "20261205T090000Z";
 const ENV = { GITHUB_APP_ID: "1", GITHUB_APP_PRIVATE_KEY: "key" };
 
 function http(body, status = 200) {
@@ -76,19 +75,16 @@ function minter() {
   return { asked, mint: async ({ installationId }) => (asked.push(installationId), { token: `token-${installationId}`, botLogin: IDENTITY.botLogin }) };
 }
 
-function setupInput(overrides = {}) {
+// What Setup is given for a project made from terms of reference.
+function setupInput(origin, home, overrides = {}) {
   return {
+    origin,
+    home,
+    definition: "iso",
     projectId: "demo",
     title: "Demo",
-    filename: "tor.md",
-    mediaType: "text/markdown",
-    bytes: Buffer.from("# TOR\n\nIn scope.\n"),
-    slackFileId: "F123",
-    uploadedBy: `slack:T0CFZ4ZT20Z:${USER}`,
-    uploadedAt: "2026-12-05T09:00:00.000Z",
-    userId: USER,
-    allowedUserIds: [USER],
-    stamp: STAMP,
+    input: { text: "# TOR\n\nIn scope.\n", source: "tor.md", ref: "file:F123", mediaType: "text/markdown" },
+    by: `slack:T0CFZ4ZT20Z:${USER}`,
     ...overrides,
   };
 }
@@ -109,10 +105,9 @@ test("a new project gets its own repository in its organisation's GitHub organis
   const home = await projectHome(origin, store, { place: await clientPlace(store, client), definition: "iso", actorUserId: anak.id, env: ENV, mint, sleep: async () => undefined });
   assert.equal(home.organization.id, client.id);
 
-  const setup = await createProjectSetup(origin, setupInput({ home }));
+  const setup = await setupProject(setupInput(origin, home));
   assert.equal(setup.projectId, "demo");
-  assert.equal(setup.renamed, false);
-  assert.deepEqual(setup.repository, { repo: `${account}/demo`, url: `https://github.com/${account}/demo`, created: true });
+  assert.deepEqual({ repo: setup.repo, url: setup.url, created: setup.created, written: setup.written }, { repo: `${account}/demo`, url: `https://github.com/${account}/demo`, created: true, written: true });
 
   // The repository: private, with GitHub's first commit, made through the
   // organisation's own installation of the platform's GitHub App.
@@ -122,18 +117,14 @@ test("a new project gets its own repository in its organisation's GitHub organis
   assert.deepEqual(asked, [installation]);
   assert.equal(calls.find((call) => call.line === `POST /orgs/${account}/repos`).token, `token-${installation}`);
 
-  // The setup pull request is in the project's repository, with the three setup files.
-  assert.equal(made.pulls.length, 1);
-  assert.equal(made.pulls[0].head, `setup/demo/${STAMP}`);
-  assert.equal(made.pulls[0].base, "main");
+  // Setup's three files are one commit on the repository's branch. There is
+  // no setup pull request: nobody approves Setup.
+  assert.equal(made.pulls.length, 0);
   assert.deepEqual(made.trees[0].tree.map((entry) => entry.path).sort(), ["projects/demo/intake/tor-source.md", "projects/demo/open-items.md", "projects/demo/project.yaml"]);
-  assert.match(setup.projectYaml, /^workflowDefinition: iso$/m);
-  assert.match(JSON.stringify(setup.card), new RegExp(`${account}/demo`));
+  assert.ok(wrote(`${account}/demo`).includes(`PATCH /repos/${account}/demo/git/refs/heads/main`));
 
-  // The platform's repository: only the request for the pull request's checks.
-  assert.deepEqual(wrote("o/r"), ["POST /repos/o/r/dispatches"]);
-  const asks = calls.filter((call) => call.line === "POST /repos/o/r/dispatches");
-  assert.deepEqual(asks[0].body.client_payload, { owner: account, repo: "demo", projectId: "demo", sha: "d".repeat(40), branch: `setup/demo/${STAMP}` });
+  // Nothing is written to the platform's repository.
+  assert.deepEqual(wrote("o/r"), []);
 
   // The registry records it, and every later lookup finds the repository there.
   const [recorded] = await store.projectsByKey("demo");
@@ -142,11 +133,11 @@ test("a new project gets its own repository in its organisation's GitHub organis
   assert.equal(recorded.repository, `${account}/demo`);
   const trail = await store.auditTrail(client.id);
   assert.ok(trail.some((event) => event.action === "project.create" && event.target === "demo" && event.actor_user_id === anak.id));
-  // CD-045: the starter is the project's first member and decides its setup
-  // card. No other phase has an approver yet.
+  // CD-045: the starter is the project's first member. No step has an
+  // approver until someone is named, and Setup is not a step to approve.
   assert.equal(recorded.created_by, anak.id);
   assert.deepEqual((await store.projectMembers({ orgId: client.id, projectId: recorded.id, tenant: "T0CFZ4ZT20Z" })).map((member) => member.user_id), [anak.id]);
-  assert.deepEqual((await store.phaseApprovers({ projectId: recorded.id })).map((entry) => `${entry.phase}:${entry.user_id === anak.id}`), ["setup:true"]);
+  assert.deepEqual(await store.phaseApprovers({ projectId: recorded.id }), []);
   const found = await projectClient(origin, { projectId: "demo" }, { registry: store, env: ENV, mint });
   assert.equal(`${found.owner}/${found.repo}`, `${account}/demo`);
   assert.equal(inProjectRepository(found), true);
@@ -167,8 +158,8 @@ test("two organisations' projects go to two GitHub organisations, each through i
   const theirs = await projectHome(origin, store, { place: await clientPlace(store, client), definition: "iso", ...io });
   const ours = await projectHome(origin, store, { place: { kind: "slack", workspaceId: "T0INTERNAL", channelId: "C0ANY" }, definition: "iso", ...io });
   assert.notEqual(theirs.github.account, ours.github.account);
-  await createProjectSetup(origin, setupInput({ projectId: "alpha", home: theirs }));
-  await createProjectSetup(origin, setupInput({ projectId: "beta", home: ours, bytes: Buffer.from("# Another TOR\n") }));
+  await setupProject(setupInput(origin, theirs, { projectId: "alpha" }));
+  await setupProject(setupInput(origin, ours, { projectId: "beta" }));
   assert.deepEqual([...homes.keys()].sort(), [`${theirs.github.account}/alpha`.toLowerCase(), `${ours.github.account}/beta`.toLowerCase()].sort());
   assert.deepEqual(asked, [theirs.github.installation_ref, ours.github.installation_ref]);
   assert.deepEqual((await store.projectsOf(internal.id)).map((project) => project.key), ["beta"]);
@@ -185,13 +176,13 @@ test("a project id that any organisation has, or a repository name that is taken
   assert.deepEqual(await home.available("demo"), { ok: false, reason: "project id already exists" });
   assert.match((await home.available("demo-5500")).reason, /already has a repository named demo-5500/);
   const rolls = [0.5, 0.25];
-  const setup = await createProjectSetup(origin, setupInput({ home, random: () => rolls.shift() }));
+  const name = await suggestProjectId({ origin, home, wanted: "demo", random: () => rolls.shift() });
+  assert.deepEqual(name, { projectId: "demo-3250", wanted: "demo", taken: true, reason: "project id already exists" });
+  const setup = await setupProject(setupInput(origin, home, { projectId: name.projectId }));
   assert.equal(setup.projectId, "demo-3250");
-  assert.equal(setup.renamed, true);
-  assert.equal(setup.renameReason, "project id already exists");
   assert.ok(homes.has(`${account}/demo-3250`.toLowerCase()));
   // The repository that was already there was not written to.
-  assert.equal(homes.get(`${account}/demo-5500`.toLowerCase()).pulls.length, 0);
+  assert.equal(homes.get(`${account}/demo-5500`.toLowerCase()).trees.length, 0);
 });
 
 test("a place with no organisation, or an organisation with no GitHub connection, makes nothing", async () => {

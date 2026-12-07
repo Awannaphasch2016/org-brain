@@ -15,7 +15,7 @@ test("the schema is created on first use and applying it again changes nothing",
   assert.equal(first.seeded, true);
   const again = await prepareDatabase(db, { seed: await seedData() });
   assert.deepEqual(again, { migrations: [], seeded: false });
-  for (const [table, count] of [["users", 1], ["organizations", 2], ["memberships", 2], ["role_assignments", 8], ["projects", 5], ["phase_approvers", 55]]) {
+  for (const [table, count] of [["users", 1], ["organizations", 2], ["memberships", 2], ["role_assignments", 8], ["projects", 5], ["phase_approvers", 50]]) {
     assert.equal(Number((await db.query(`select count(*) as n from ${table}`, [])).rows[0].n), count, table);
   }
 });

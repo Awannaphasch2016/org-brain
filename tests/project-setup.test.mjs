@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { assessProjectFormat } from "../lib/baseline.mjs";
 import { buildDecision, renderDecisionComment } from "../lib/gate-decision.mjs";
@@ -11,14 +9,9 @@ import { recordingYamlIssue } from "../lib/recording-pr.mjs";
 import {
   assessTorUpload,
   closeSetupProject,
-  createProjectSetup,
-  findDuplicateSetup,
-  loadSlackUpload,
   openRejectedStatusPullRequest,
   renderStarterProjectYaml,
-  resolveSlackAttachmentPath,
   starterYamlAcceptsWrites,
-  torFingerprint,
 } from "../lib/project-setup.mjs";
 import { assessWrite } from "../lib/write-policy.mjs";
 import { IDENTITY, pullFixture } from "./gate-harness.mjs";
@@ -28,56 +21,6 @@ const SECRET = "test-signing-secret";
 const STAMP = "20261114T090000Z";
 const HEAD = "a".repeat(40);
 const UPLOADER = `slack:T0TEAM:${ANAK}`;
-
-test("a taken project id gets a free random numeric suffix instead of blocking setup", async () => {
-  // Owner's request, 2026-11-29: a name conflict must not block a new project.
-  const onMain = setupClient({ directory: true });
-  const renamed = await createProjectSetup(onMain.client, setupInput({ random: () => 0.5 }));
-  assert.equal(renamed.renamed, true);
-  assert.equal(renamed.requestedProjectId, "demo");
-  assert.equal(renamed.projectId, "demo-5500");
-  assert.match(renamed.projectYaml, /^id: demo-5500$/m);
-  assert.equal(renamed.branch, `setup/demo-5500/${STAMP}`);
-  assert.match(JSON.stringify(renamed.card), /demo-5500/);
-
-  const openPull = setupClient({ openPulls: [{ number: 76, head: { ref: "setup/demo/20261129T082304Z" } }] });
-  const again = await createProjectSetup(openPull.client, setupInput({ random: () => 0 }));
-  assert.equal(again.projectId, "demo-1000");
-  assert.match(again.renameReason, /open setup or TOR pull request \(#76\)/);
-
-  // A leftover branch from a closed attempt does not take the id.
-  const leftover = setupClient({ refs: [{ ref: "refs/heads/setup/demo/old" }] });
-  const kept = await createProjectSetup(leftover.client, setupInput());
-  assert.equal(kept.projectId, "demo");
-  assert.equal(kept.renamed, false);
-});
-
-test("a generated suffix that is also taken is never used", async () => {
-  const { chooseProjectId } = await import("../lib/project-setup.mjs");
-  const taken = new Set(["demo", "demo-1000"]);
-  const json = (body, status = 200) => ({ ok: status < 400, status, headers: new Headers(), json: async () => body, text: async () => JSON.stringify(body) });
-  const client = new GithubClient({
-    token: "t",
-    owner: "o",
-    repo: "r",
-    fetchImpl: async (url) => {
-      const { pathname } = new URL(url);
-      if (pathname === "/repos/o/r") return json({ default_branch: "main" });
-      if (pathname === "/repos/o/r/pulls") return json([]);
-      const id = decodeURIComponent(pathname.split("/contents/projects/")[1] ?? "");
-      return taken.has(id) ? json([{ type: "file", name: "project.yaml" }]) : json({ message: "Not Found" }, 404);
-    },
-  });
-  const rolls = [0, 0, 0.25];
-  const chosen = await chooseProjectId(client, "demo", { random: () => rolls.shift() });
-  assert.equal(chosen.projectId, "demo-3250");
-  await assert.rejects(() => chooseProjectId(client, "demo", { random: () => 0, attempts: 3 }), /no free project id near demo/);
-  const long = "a".repeat(48);
-  taken.add(long);
-  const trimmed = await chooseProjectId(client, long, { random: () => 0.5 });
-  assert.equal(trimmed.projectId, `${"a".repeat(43)}-5500`);
-  assert.equal(trimmed.projectId.length, 48, "the suffix keeps the id within the length limit");
-});
 
 test("binary/oversize/wrong-type file refused", () => {
   assert.equal(assessTorUpload({ filename: "tor.pdf", mediaType: "application/pdf", bytes: Buffer.from("hello") }).reason, "wrong file type");
@@ -290,80 +233,13 @@ test("starter contains every document block in the empty state", () => {
   assert.equal(parseSimpleYaml(flagged.yaml).srs.review.newPlanCommit, "a".repeat(40));
 });
 
-test("setup reads Slack attachment bytes and refuses a path outside the attachment store", () => {
-  const bytes = Buffer.from("# TOR\n\nIn scope.\n");
-  const loaded = loadSlackUpload({
-    attachmentPath: "/workspace/.eve/attachments/abc123/tor.md",
-    bytes,
-  });
-  assert.equal(loaded.ok, true);
-  assert.equal(loaded.slackFileId, "attachment:abc123");
-  assert.equal(loaded.mediaType, "text/markdown");
-  assert.equal(loaded.text, bytes.toString("utf8"));
-  assert.equal(resolveSlackAttachmentPath("/workspace/.eve/attachments/abc123/../../etc/passwd").ok, false);
-  assert.equal(resolveSlackAttachmentPath("projects/demo/docs/tor.md").ok, false);
-  assert.equal(resolveSlackAttachmentPath("/workspace/.eve/attachments/abc123/tor.pdf").ok, true);
-  assert.equal(
-    loadSlackUpload({ attachmentPath: "/workspace/.eve/attachments/abc123/tor.pdf", bytes }).reason,
-    "wrong file type",
-  );
-  const source = readFileSync(new URL("../agents/tor/agent/tools/create_project.ts", import.meta.url), "utf8");
-  assert.equal(source.includes("contentBase64"), false);
-  assert.match(source, /readBinaryFile/);
-  assert.match(source, /loadSlackUpload/);
-});
-
-test("uploader not in allowlist refused", async () => {
-  let fetched = false;
-  const client = {
-    owner: "o",
-    repo: "r",
-    async request() {
-      fetched = true;
-      throw new Error("fetched");
-    },
-  };
-  await assert.rejects(
-    () => createProjectSetup(client, setupInput({ userId: "UOTHER" })),
-    /allowlist/,
-  );
-  assert.equal(fetched, false);
-});
-
-test("task-tracker-lite can be created", async () => {
+test("a setup pull request from before Setup stopped needing approval can be closed, never merged", async () => {
   const harness = setupClient();
-  const opened = await createProjectSetup(harness.client, setupInput({ projectId: "task-tracker-lite" }));
-  assert.equal(opened.branch, `setup/task-tracker-lite/${STAMP}`);
-  assert.equal(opened.merged, false);
-  const tree = harness.state.trees[0].tree.map((entry) => entry.path).sort();
-  assert.deepEqual(tree, [
-    "projects/task-tracker-lite/intake/tor-source.md",
-    "projects/task-tracker-lite/open-items.md",
-    "projects/task-tracker-lite/project.yaml",
-  ]);
-  assert.match(harness.state.pulls[0].body, /project\.yaml/);
-  assert.match(harness.state.pulls[0].body, /intake\/tor-source\.md/);
-  assert.match(harness.state.pulls[0].body, /Nothing is merged by the agent/);
-  const actions = opened.card.blocks.find((block) => block.type === "actions").elements.map((element) => element.action_id);
-  assert.deepEqual(actions, ["gate:approve", "gate:reject"]);
-  assert.match(opened.card.blocks[0].text.text, /^Project setup: ready for your decision/);
-});
-
-test("setup PR contains project.yaml, the TOR source, and the open-items register", async () => {
-  const harness = setupClient();
-  const opened = await createProjectSetup(harness.client, setupInput());
-  assert.equal(opened.branch, `setup/demo/${STAMP}`);
-  assert.equal(opened.merged, false);
-  const tree = harness.state.trees[0].tree.map((entry) => entry.path).sort();
-  assert.deepEqual(tree, [
-    "projects/demo/intake/tor-source.md",
-    "projects/demo/open-items.md",
-    "projects/demo/project.yaml",
-  ]);
-  const actions = opened.card.blocks.find((block) => block.type === "actions").elements.map((element) => element.action_id);
-  assert.deepEqual(actions, ["gate:approve", "gate:reject"]);
-  await closeSetupProject(harness.client, { projectId: "demo", pullNumber: opened.number });
+  const closed = await closeSetupProject(harness.client, { projectId: "demo", pullNumber: 4 });
+  assert.deepEqual(closed, { closed: true, merged: false, pullNumber: 4 });
   assert.equal(harness.state.merges.length, 0);
+  assert.equal(harness.state.closes, 1);
+  await assert.rejects(() => closeSetupProject(harness.client, { projectId: "other", pullNumber: 4 }), /not this project's setup/);
   assert.equal(harness.state.closes, 1);
 });
 
@@ -412,72 +288,6 @@ test("reject marks status: rejected via gate only", async () => {
   assert.equal(rejected.state.trees[0].tree.length, 1);
   assert.equal(rejected.state.trees[0].tree[0].path, "projects/demo/project.yaml");
 });
-
-test("pasted Slack text is stored byte for byte", async () => {
-  const text = "A small app to track team tasks";
-  const harness = setupClient();
-  const opened = await createProjectSetup(harness.client, setupInput({
-    source: "slack-message",
-    text,
-    slackChannelId: "C0CG6SG8PNW",
-    slackMessageTs: "1700000000.000100",
-    filename: undefined,
-    mediaType: undefined,
-    bytes: undefined,
-    slackFileId: undefined,
-  }));
-  assert.equal(opened.branch, `setup/demo/${STAMP}`);
-  const source = harness.state.blobs.find((blob) => blob.content === text);
-  assert.ok(source);
-  assert.equal(createHash("sha256").update(source.content).digest("hex"), createHash("sha256").update(text).digest("hex"));
-  const yaml = parseSimpleYaml(harness.state.blobs.find((blob) => String(blob.content).startsWith("id:")).content);
-  assert.equal(yaml.intake.source.mediaType, "text/markdown");
-  assert.equal(yaml.intake.source.slackFileId, "msg:C0CG6SG8PNW:1700000000.000100");
-  assert.equal(yaml.intake.source.uploadedBy, UPLOADER);
-  assert.equal(yaml.intake.source.sha256, createHash("sha256").update(text).digest("hex"));
-});
-
-test("pasted text uses the same upload guards", async () => {
-  const harness = setupClient();
-  const pasted = (text, extra = {}) => createProjectSetup(harness.client, setupInput({
-    source: "slack-message",
-    text,
-    slackChannelId: "C0CG6SG8PNW",
-    slackMessageTs: "1700000000.000100",
-    filename: undefined,
-    mediaType: undefined,
-    bytes: undefined,
-    slackFileId: undefined,
-    ...extra,
-  }));
-  await assert.rejects(() => pasted(""), /empty file/);
-  await assert.rejects(() => pasted(" \n\t "), /empty file/);
-  await assert.rejects(() => pasted(`hello\0`), /binary file/);
-  await assert.rejects(() => pasted("a".repeat(1_000_001)), /file is larger than 1 MB/);
-  await assert.rejects(() => pasted("hello", { userId: "UOTHER" }), /allowlist/);
-  await assert.rejects(
-    () => pasted("hello", { uploadedBy: "slack:T0TEAM:UOTHER" }),
-    /uploader is not the signed-in Slack user/,
-  );
-  assert.equal(harness.state.blobs.length, 0);
-});
-
-function setupInput(overrides = {}) {
-  return {
-    projectId: "demo",
-    title: "Demo",
-    filename: "tor.md",
-    mediaType: "text/markdown",
-    bytes: Buffer.from("# TOR\n\nIn scope.\n"),
-    slackFileId: "F123",
-    uploadedBy: UPLOADER,
-    uploadedAt: "2026-11-14T09:00:00.000Z",
-    userId: ANAK,
-    allowedUserIds: [ANAK],
-    stamp: STAMP,
-    ...overrides,
-  };
-}
 
 function rejectInput(overrides = {}) {
   return {
@@ -642,72 +452,3 @@ function http(body, status = 200) {
     },
   };
 }
-
-// A fake repo for duplicate checks: projects on main and open setup PRs.
-function duplicateClient({ projects = {}, setupPulls = [] } = {}) {
-  const b64 = (text) => Buffer.from(text, "utf8").toString("base64");
-  const fetchImpl = async (url) => {
-    const { pathname, searchParams } = new URL(url);
-    const ref = searchParams.get("ref");
-    if (pathname === "/repos/o/r/contents/projects") {
-      return http(Object.keys(projects).map((name) => ({ type: "dir", name })));
-    }
-    if (pathname === "/repos/o/r/pulls") return http(setupPulls.map((pull) => ({ number: pull.number, head: { ref: pull.ref } })));
-    const filePath = decodeURIComponent(pathname.split("/contents/")[1] ?? "");
-    const [, id, rest] = filePath.match(/^projects\/([^/]+)\/(.+)$/) ?? [];
-    const fromPull = setupPulls.find((pull) => pull.ref === ref);
-    const project = fromPull && fromPull.id === id ? fromPull : ref === "main" ? projects[id] : null;
-    if (!project) return http({ message: "Not Found" }, 404);
-    const text = rest === "project.yaml" ? `id: ${id}\nstatus: ${project.status ?? "active"}\n` : rest === "intake/tor-source.md" ? project.tor : null;
-    if (text == null) return http({ message: "Not Found" }, 404);
-    return http({ type: "file", encoding: "base64", content: b64(text) });
-  };
-  return new GithubClient({ fetchImpl, token: "test-token", owner: "o", repo: "r" });
-}
-
-test("the same TOR pasted again is found as a duplicate setup", async () => {
-  // The 2026-11-29 run found duplicate setups of the same TOR.
-  const tor = "# Task Tracker Lite\n\n1.1 Document Identification\nTeam tasks.\n";
-  const respaced = "  # Task Tracker Lite\r\n\r\n1.1  Document Identification \nTeam tasks.";
-  assert.equal(torFingerprint(tor), torFingerprint(respaced));
-  assert.notEqual(torFingerprint(tor), torFingerprint(`${tor}Another scope item.`));
-
-  const onMain = await findDuplicateSetup(duplicateClient({ projects: { "task-tracker-lite-3": { tor } } }), { text: respaced, base: "main" });
-  assert.deepEqual(onMain, { projectId: "task-tracker-lite-3", where: "default branch", pullNumber: null });
-
-  const rejected = await findDuplicateSetup(duplicateClient({ projects: { old: { tor, status: "rejected" } } }), { text: tor, base: "main" });
-  assert.equal(rejected, null, "a rejected project may be set up again");
-
-  const inSetup = await findDuplicateSetup(
-    duplicateClient({ setupPulls: [{ number: 77, ref: "setup/task-tracker-lite-4/20261129T000000Z", id: "task-tracker-lite-4", tor }] }),
-    { text: tor, base: "main" },
-  );
-  assert.deepEqual(inSetup, { projectId: "task-tracker-lite-4", where: "open setup pull request", pullNumber: 77 });
-
-  assert.equal(await findDuplicateSetup(duplicateClient({ projects: { other: { tor: "# Other\n" } } }), { text: tor, base: "main" }), null);
-});
-
-test("a TOR file handed over as text is set up only when its hash matches", async () => {
-  const text = "# TOR\n\nIn scope.\n";
-  const sha = createHash("sha256").update(text).digest("hex");
-  const fileInput = (overrides = {}) => setupInput({
-    source: "slack-file",
-    text,
-    filename: "tor.md",
-    slackFileId: "F0TOR1",
-    fileSha256: sha,
-    bytes: undefined,
-    mediaType: undefined,
-    ...overrides,
-  });
-  await assert.rejects(
-    () => createProjectSetup(setupClient().client, fileInput({ text: `${text}Edited by the model.\n` })),
-    /does not match the Slack file/,
-  );
-  await assert.rejects(() => createProjectSetup(setupClient().client, fileInput({ filename: "tor.pdf" })), /wrong file type/);
-  const harness = setupClient();
-  const opened = await createProjectSetup(harness.client, fileInput());
-  assert.equal(opened.merged, false);
-  assert.match(opened.projectYaml, /slackFileId: file:F0TOR1/);
-  assert.match(opened.projectYaml, new RegExp(`sha256: ${sha}`));
-});
