@@ -1,12 +1,12 @@
 import { defineChannel, GET, POST } from "eve/channels";
-import { bearerKey, DESIGN_PATH, designerSettings, handOverDesign, receiveReport, runInputs } from "../../../../lib/design-runs.mjs";
+import { bearerKey, DESIGN_PATH, designerSettings, handOverDesign, receiveProgress, receiveReport, runInputs } from "../../../../lib/design-runs.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { deliverPhaseOutput, notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
-import { postRecord } from "../../../../lib/thread-messages.mjs";
+import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
 
 // Plan #347 (owner, 2026-12-08): the two addresses the designer, a Claude
 // Code task that draws in Figma, uses during a design run. Each answers only
@@ -20,11 +20,16 @@ async function readBrief(projectKey: string) {
   return readRepoTextFile(client, `projects/${projectKey}/docs/brief.md`, repository.default_branch ?? "main");
 }
 
-type DesignRun = { id: string; project_key: string; thread_ts: string; channel_id: string; workspace_id: string; kind: string; note: string; started_by: string };
+type DesignRun = { id: string; project_key: string; thread_ts: string; channel_id: string; workspace_id: string; kind: string; note: string; started_by: string; status_ts?: string };
 
 async function handOver(run: DesignRun, result: unknown) {
   const slack = slackWebApi(fetch, run.workspace_id || null);
   const post = (payload: Record<string, any>) => postRecord(slack, { channelId: run.channel_id, threadTs: run.thread_ts }, payload as { text: string });
+  // The run's status message says it finished; the card follows it.
+  if (run.status_ts) {
+    const text = ":white_check_mark: UI/UX design: the designer finished. karant.ai is putting the design in the project's repository; the approval card follows.";
+    await reviseRecord(slack, { channelId: run.channel_id }, run.status_ts, { text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] }).catch(() => undefined);
+  }
   try {
     await handOverDesign({
       run,
@@ -51,6 +56,19 @@ export default defineChannel({
     GET(`${DESIGN_PATH}/:runId/inputs`, async (request, { params }) => {
       if (!databaseConfigured()) return json(503, { error: "the platform's database is not connected" });
       const answer = await runInputs({ store: await platform(), runId: params.runId, key: bearerKey(request), readBrief });
+      return json(answer.status, answer.body);
+    }),
+    // Plan #347 (owner, 2026-12-07): the designer checks in while it works,
+    // so karant.ai can tell an active designer from a stopped one.
+    POST(`${DESIGN_PATH}/:runId/progress`, async (request, { params }) => {
+      if (!databaseConfigured()) return json(503, { error: "the platform's database is not connected" });
+      let body: unknown = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(400, { error: "the check-in is not JSON" });
+      }
+      const answer = await receiveProgress({ store: await platform(), runId: params.runId, key: bearerKey(request), body });
       return json(answer.status, answer.body);
     }),
     POST(`${DESIGN_PATH}/:runId/report`, async (request, { params, waitUntil }) => {

@@ -11,7 +11,7 @@ export function keyMatches(given: string | null | undefined, hash: string | null
 export function bearerKey(request: { headers?: { get?: (name: string) => string | null } } | null | undefined): string | null;
 export function startText(input: { runId: string; key: string; base: string; projectKey: string; kind: string }): string;
 export function fireDesigner(input: { settings: DesignerSettings; text: string; fetchImpl?: typeof fetch }): Promise<{ sessionUrl: string }>;
-export function startDesignRun(input: { store: any; settings: DesignerSettings | null; projectKey: string; kind?: "first" | "revision"; note?: string; figmaFileKey?: string; threadTs?: string; channelId?: string; workspaceId?: string; startedBy?: string; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
+export function startDesignRun(input: { store: any; settings: DesignerSettings | null; projectKey: string; kind?: "first" | "revision"; note?: string; figmaFileKey?: string; threadTs?: string; channelId?: string; workspaceId?: string; startedBy?: string; autoRestart?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
 export function runInputs(input: { store: any; runId: string; key: string | null; readBrief: (projectKey: string) => Promise<string | null>; figma?: { planKey?: string | null; projectId?: string | null } }): Promise<{ status: number; body: Record<string, any> }>;
 export function checkReport(body: unknown): { ok: true; report: { fileKey: string; fileUrl: string; document: string; scripts: { description: string; code: string; ranAt: string | null }[] } } | { ok: false; error: string };
 export function nodeFingerprint(node: unknown): string;
@@ -32,7 +32,13 @@ export function reviseDesignRun(input: { store: any; settings: DesignerSettings 
 export interface FigmaAtDelivery { fileKey: string; url: string; approvedVersion: string; currentVersion: string; lastModified: string; readAt: string; pages: { id: string; name: string; sha256: string }[]; changed: { id: string; name: string; change: "removed" | "edited" | "added" }[] }
 export function figmaAtDelivery(input: { projectId: string; files: Record<string, string>; token: string | null; fetchImpl?: typeof fetch; now?: () => Date }): Promise<FigmaAtDelivery | { error: string }>;
 export const DESIGN_RESTART: string;
-export function silentRunNotice(run: Record<string, any>): { text: string; blocks: Record<string, unknown>[] };
-export function noticeSilentRuns(input: { store: any; post: (run: Record<string, any>, payload: { text: string; blocks: Record<string, unknown>[] }) => unknown; now?: number }): Promise<Record<string, any>[]>;
 export function restartAction(action: { actionId?: string; value?: string } | null | undefined): { run: string; project: string } | null;
-export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
+export const LIVENESS: Readonly<{ notStartedMs: number; quietMs: number; disconnectedMs: number; maxMs: number }>;
+export const NOTE_LIMIT: number;
+export type LivenessState = "starting" | "not-started" | "active" | "quiet" | "disconnected" | "over-time";
+export function livenessOf(run: Record<string, any> | null | undefined, now?: number, limits?: typeof LIVENESS): { state: LivenessState; started: number; last: number };
+export function designStatusText(run: Record<string, any>, liveness: { state: LivenessState; started: number; last: number }, limits?: typeof LIVENESS): string | null;
+export function stoppedRunNotice(run: Record<string, any>, reason: string): { text: string; blocks: Record<string, unknown>[] };
+export function receiveProgress(input: { store: any; runId: string; key: string | null; body: unknown }): Promise<{ status: number; body: Record<string, any> }>;
+export function watchDesignRuns(input: { store: any; post: (run: Record<string, any>, payload: Record<string, any>) => Promise<any> | any; edit: (run: Record<string, any>, ts: string, payload: Record<string, any>) => Promise<unknown> | unknown; restart?: ((run: Record<string, any>) => Promise<Record<string, any>>) | null; figmaToken?: string | null; fetchImpl?: typeof fetch; now?: number; limits?: typeof LIVENESS }): Promise<{ run: string; state: string }[]>;
+export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; auto?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;

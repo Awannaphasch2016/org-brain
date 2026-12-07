@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
-  DESIGN_RESTART, noticeSilentRuns, restartAction, restartDesignRun, silentRunNotice,
+  DESIGN_RESTART, restartAction, restartDesignRun, stoppedRunNotice, livenessOf, designStatusText, receiveProgress, watchDesignRuns, LIVENESS,
   bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, fireDesigner, keyMatches, newRunKey,
   nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
   designCommitMessage, designStamp, FIGMA_LINK_LABEL, handOverDesign, openDesignPullRequest, reviseDesignRun,
@@ -59,8 +59,9 @@ test("a run key works for its run only, and only its fingerprint is stored", () 
   assert.equal(text, [
     "Karant design run r1 for project booking-page (first).",
     `Inputs: GET https://karant.example${DESIGN_PATH}/r1/inputs`,
+    `Progress: POST https://karant.example${DESIGN_PATH}/r1/progress`,
     `Report: POST https://karant.example${DESIGN_PATH}/r1/report`,
-    `Run key (send as "Authorization: Bearer <key>" on both): ${key}`,
+    `Run key (send as "Authorization: Bearer <key>" on all three): ${key}`,
   ].join("\n"));
 });
 
@@ -170,19 +171,30 @@ test("a report is stored once, with Karant's reading of Figma, and becomes the f
   assert.equal(provenanceRecord({ projectKey: "booking-page", run: saved, result: stored.result }).scripts[0].sha256.length, 64);
 });
 
-test("a run that stays silent for 30 minutes is noticed", () => {
+test("a run is starting, active, quiet, never started, disconnected, or over time, by its signs of life", () => {
   const at = Date.parse("2026-12-08T03:00:00Z");
-  assert.equal(runTimedOut({ status: "started", started_at: "2026-12-08T03:00:00Z" }, at + 29 * 60_000), false);
-  assert.equal(runTimedOut({ status: "inputs-read", started_at: "2026-12-08T03:00:00Z" }, at + 31 * 60_000), true);
-  assert.equal(runTimedOut({ status: "reported", started_at: "2026-12-08T03:00:00Z" }, at + 99 * 60_000), false);
-  assert.equal(runTimedOut(null), false);
+  const min = 60_000;
+  const run = (fields) => ({ started_at: "2026-12-08T03:00:00Z", status: "inputs-read", ...fields });
+  assert.deepEqual(LIVENESS, { notStartedMs: 5 * min, quietMs: 5 * min, disconnectedMs: 15 * min, maxMs: 60 * min });
+  assert.equal(livenessOf(run({ status: "started" }), at + 4 * min).state, "starting");
+  assert.equal(livenessOf(run({ status: "started" }), at + 6 * min).state, "not-started");
+  assert.equal(livenessOf(run({ last_signal_at: "2026-12-08T03:20:00Z" }), at + 24 * min).state, "active");
+  assert.equal(livenessOf(run({ last_signal_at: "2026-12-08T03:20:00Z" }), at + 26 * min).state, "quiet");
+  assert.equal(livenessOf(run({ last_signal_at: "2026-12-08T03:20:00Z" }), at + 36 * min).state, "disconnected");
+  assert.equal(livenessOf(run({ last_signal_at: "2026-12-08T03:59:00Z" }), at + 61 * min).state, "over-time", "60 minutes is the most, even while it checks in");
+  // The status message says what the designer said last and when.
+  const active = designStatusText(run({ progress_note: "drew screen 2 of 5", last_signal_kind: "check-in" }), { state: "active", started: at, last: at + 20 * min });
+  assert.match(active, /^:art: UI\/UX design: the designer is working\. Latest: drew screen 2 of 5\. Last sign of life <!date\^\d+\^\{time\}\|03:20 UTC> \(check-in\)\.$/);
+  const quiet = designStatusText(run({ kind: "revision", last_signal_kind: "Figma edited" }), { state: "quiet", started: at, last: at + 20 * min });
+  assert.match(quiet, /^:hourglass: UI\/UX design revision: no news from the designer since <[^>]+03:20 UTC> \(Figma edited\)\. Still waiting; with no sign of life by <[^>]+03:35 UTC>, karant\.ai calls it stopped\.$/);
+  assert.match(designStatusText(run({ status: "started" }), { state: "starting", started: at, last: at }), /waiting for the designer to start \(asked at <[^>]+03:00 UTC>\)/);
 });
 
 test("the two addresses answer only to a run's key and tell the project's thread when the design arrives", async () => {
   const source = await readFile(new URL("../agents/specification/agent/channels/design.ts", import.meta.url), "utf8");
   assert.match(source, /GET\(`\$\{DESIGN_PATH\}\/:runId\/inputs`/);
   assert.match(source, /POST\(`\$\{DESIGN_PATH\}\/:runId\/report`/);
-  assert.equal((source.match(/key: bearerKey\(request\)/g) ?? []).length, 2);
+  assert.equal((source.match(/key: bearerKey\(request\)/g) ?? []).length, 3);
   assert.match(source, /answer\.status === 202 && run\?\.thread_ts/);
   assert.match(source, /waitUntil\(handOver\(run, result\)\)/, "the designer is answered before the hand-over");
 });
@@ -325,42 +337,124 @@ test("a recorded design revision is delivered to the designer and its delivery i
   assert.ok(recorded.body.includes('"idempotencyKey": "k1"') || recorded.body.includes('"idempotencyKey":"k1"'));
 });
 
-test("a run that sends nothing back is said once in its thread, can be started again once, and may still report", async () => {
+test("the watch keeps one status message per run, restarts a run that never started once, and says when a run stopped", async () => {
   const { store } = await platformFixture();
   const { fetchImpl, calls } = services();
-  const started = await startDesignRun({ store, settings, projectKey: "booking-page", kind: "revision", note: "Bigger times.", figmaFileKey: FILE, threadTs: "1.0", channelId: "C1", workspaceId: "T1", fetchImpl });
-  const at = new Date(started.started_at).getTime();
-  const posted = [];
-  const post = (run, payload) => posted.push({ thread: run.thread_ts, payload });
-  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 29 * 60_000 }), [], "not yet");
-  const noticed = await noticeSilentRuns({ store, post, now: at + 31 * 60_000 });
-  assert.deepEqual(noticed.map((run) => [run.id, run.status]), [[started.id, "timed-out"]]);
-  assert.equal(posted.length, 1);
-  assert.match(posted[0].payload.text, /may have stopped: the designer sent nothing back in 30 minutes\. A result that still arrives is used\./);
-  const button = posted[0].payload.blocks[1].elements[0];
-  assert.equal(button.action_id, DESIGN_RESTART);
-  assert.deepEqual(restartAction({ actionId: button.action_id, value: button.value }), { run: started.id, project: "booking-page" });
-  assert.equal(restartAction({ actionId: "other", value: button.value }), null);
-  assert.equal(restartAction({ actionId: DESIGN_RESTART, value: "{" }), null);
-  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 60 * 60_000 }), [], "said once");
-  assert.equal(silentRunNotice(started).blocks.length, 2);
+  const min = 60_000;
+  const messages = [];
+  let next = 1;
+  const post = (run, payload) => {
+    const ts = `9.${next++}`;
+    messages.push({ ts, thread: run.thread_ts, text: payload.text, blocks: payload.blocks });
+    return { ts };
+  };
+  const edit = (run, ts, payload) => {
+    const found = messages.find((message) => message.ts === ts);
+    found.text = payload.text;
+    found.edits = (found.edits ?? 0) + 1;
+  };
+  const restart = (run) => restartDesignRun({ store, settings, runId: run.id, auto: true, fetchImpl });
+  const watch = (now) => watchDesignRuns({ store, post, edit, restart, now, fetchImpl });
 
-  // A late report is still used.
-  const late = await store.createDesignRun({ projectKey: "late-project", kind: "first", keyHash: newRunKey().hash });
-  await store.moveDesignRun(late.id, { from: ["started"], to: "timed-out" });
-  const lateKey = newRunKey();
-  const lateRun = await store.createDesignRun({ projectKey: "late-project-2", kind: "first", keyHash: lateKey.hash });
-  await store.moveDesignRun(lateRun.id, { from: ["started"], to: "timed-out" });
-  assert.equal((await receiveReport({ store, runId: lateRun.id, key: lateKey.key, body: report(), figmaToken: "t", fetchImpl })).status, 202);
+  // A first run: its start message becomes its status.
+  const first = await startDesignRun({ store, settings, projectKey: "booking-page", threadTs: "1.0", channelId: "C1", workspaceId: "T1", startedBy: "U1", fetchImpl });
+  await store.setDesignStatus(first.id, { ts: post(first, { text: "UI/UX design started" }).ts });
+  const at = new Date(first.started_at).getTime();
+  assert.deepEqual(await watch(at + 2 * min), [{ run: first.id, state: "starting" }]);
+  assert.match(messages[0].text, /waiting for the designer to start/);
+  assert.deepEqual(await watch(at + 3 * min), [], "nothing changed, nothing edited");
+  assert.equal(messages[0].edits, 1);
 
-  // Starting again: the same kind, note and file, once.
-  const again = await restartDesignRun({ store, settings, runId: started.id, startedBy: "U2", fetchImpl });
-  assert.deepEqual({ kind: again.kind, note: again.note, file: again.figma_file_key, thread: again.thread_ts, by: again.started_by, status: again.status }, { kind: "revision", note: "Bigger times.", file: FILE, thread: "1.0", by: "U2", status: "started" });
-  assert.notEqual(again.id, started.id);
+  // Never started: karant.ai starts it once more by itself.
+  const changes = await watch(at + 6 * min);
+  assert.deepEqual(changes, [{ run: first.id, state: "not-started" }]);
+  assert.equal((await store.designRun(first.id)).status, "failed");
+  const retry = await store.latestDesignRun("booking-page");
+  assert.notEqual(retry.id, first.id);
+  assert.equal(retry.auto_restart, true);
+  assert.match(messages.at(-1).text, /^:arrows_counterclockwise: the designer never started: nothing was read 5 minutes after the request\. karant\.ai started it once more\.$/);
+  assert.equal((await store.designRun(retry.id)).status_ts, messages.at(-1).ts, "the notice is the new run's status");
   assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2);
-  await assert.rejects(() => restartDesignRun({ store, settings, runId: started.id, fetchImpl }), /a newer design run has started since/);
+
+  // Never started twice: a person decides, with the likely cause.
+  const retryAt = new Date(retry.started_at).getTime();
+  await watch(retryAt + 6 * min);
+  assert.equal((await store.designRun(retry.id)).status, "not-started");
+  assert.match(messages.at(-1).text, /stopped: the designer never started, twice\. Check the Karant designer task: its Figma connector and its API start key\./);
+  assert.equal(messages.at(-1).blocks[1].elements[0].action_id, DESIGN_RESTART);
+  assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2, "no third start by itself");
+
+  // A revision that reads its inputs and checks in is active, then quiet, then disconnected.
+  const key = newRunKey();
+  const revision = await store.createDesignRun({ projectKey: "shop-page", kind: "revision", figmaFileKey: FILE, keyHash: key.hash, threadTs: "2.0", channelId: "C1", workspaceId: "T1" });
+  await runInputs({ store, runId: revision.id, key: key.key, readBrief: async () => "brief" });
+  assert.equal((await receiveProgress({ store, runId: revision.id, key: key.key, body: { note: "drew screen 2 of 5" } })).status, 202);
+  const revAt = new Date((await store.designRun(revision.id)).last_signal_at).getTime();
+  await watch(revAt + 1 * min);
+  const status = messages.at(-1);
+  assert.match(status.text, /^:art: UI\/UX design revision: the designer is working\. Latest: drew screen 2 of 5\. Last sign of life .+ \(check-in\)\.$/);
+  await watch(revAt + 7 * min);
+  assert.match(status.text, /^:hourglass: UI\/UX design revision: no news from the designer since/);
+  assert.equal(messages.at(-1), status, "quiet edits the same message");
+  await watch(revAt + 16 * min);
+  assert.equal((await store.designRun(revision.id)).status, "disconnected");
+  assert.match(status.text, /UI\/UX design stopped \(disconnected\)/);
+  assert.match(messages.at(-1).text, /stopped: the designer stopped responding: no sign of life for 15 minutes\. A design that still arrives is used\./);
+
+  // A check-in after that brings it back; a report from it is still used.
+  assert.equal((await receiveProgress({ store, runId: revision.id, key: key.key, body: { note: "still drawing" } })).status, 202);
+  assert.equal((await store.designRun(revision.id)).status, "inputs-read");
+  assert.equal((await receiveReport({ store, runId: revision.id, key: key.key, body: report(), figmaToken: "t", fetchImpl })).status, 202);
+
+  // A run started again tells the old designer to stop.
+  const oldKey = newRunKey();
+  const old = await store.createDesignRun({ projectKey: "old-page", kind: "first", keyHash: oldKey.hash });
+  await store.moveDesignRun(old.id, { from: ["started"], to: "failed", error: "started again" });
+  assert.deepEqual(await receiveProgress({ store, runId: old.id, key: oldKey.key, body: { note: "x" } }), { status: 409, body: { error: "a newer run replaced this one: stop now" } });
+  assert.equal((await receiveProgress({ store, runId: old.id, key: "wrong", body: {} })).status, 404);
+
+  // Starting again by a person: the same kind, note and file, once.
+  const again = await restartDesignRun({ store, settings, runId: retry.id, startedBy: "U2", fetchImpl });
+  assert.deepEqual({ kind: again.kind, by: again.started_by, status: again.status, auto: again.auto_restart }, { kind: "first", by: "U2", status: "started", auto: false });
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: retry.id, fetchImpl }), /a newer design run has started since/);
   await assert.rejects(() => restartDesignRun({ store, settings, runId: again.id, fetchImpl }), /this design run is started, so it is not started again/);
   await assert.rejects(() => restartDesignRun({ store, settings, runId: "00000000-0000-4000-8000-000000000000", fetchImpl }), /not known/);
+  assert.deepEqual(restartAction({ actionId: DESIGN_RESTART, value: JSON.stringify({ run: again.id, project: "booking-page" }) }), { run: again.id, project: "booking-page" });
+  assert.equal(restartAction({ actionId: "other", value: "{}" }), null);
+  assert.equal(restartAction({ actionId: DESIGN_RESTART, value: "{" }), null);
+  assert.equal(stoppedRunNotice(again, "over-time").text.includes("worked for 60 minutes without finishing"), true);
+});
+
+test("an edit in Figma is a sign of life karant.ai sees itself; the first look is only a starting point", async () => {
+  const { store } = await platformFixture();
+  const key = newRunKey();
+  const run = await store.createDesignRun({ projectKey: "shop-page", kind: "revision", figmaFileKey: FILE, keyHash: key.hash, threadTs: "2.0", channelId: "C1" });
+  await runInputs({ store, runId: run.id, key: key.key, readBrief: async () => "brief" });
+  let lastModified = "2026-12-08T03:00:00Z";
+  const figmaCalls = [];
+  const fetchImpl = async (url) => {
+    figmaCalls.push(String(url));
+    return { ok: true, status: 200, json: async () => ({ lastModified }) };
+  };
+  const at = new Date((await store.designRun(run.id)).last_signal_at).getTime();
+  const quiet = { post: () => ({ ts: "9.1" }), edit: () => undefined, figmaToken: "t", fetchImpl };
+  await watchDesignRuns({ store, ...quiet, now: at + 6 * 60_000 });
+  let saved = await store.designRun(run.id);
+  assert.equal(saved.figma_last_modified, "2026-12-08T03:00:00Z");
+  assert.equal(saved.last_signal_kind, "inputs read", "the first look is not a sign of life");
+  assert.equal(figmaCalls[0], `https://api.figma.com/v1/files/${FILE}?depth=1`);
+  lastModified = "2026-12-08T03:09:00Z";
+  await watchDesignRuns({ store, ...quiet, now: at + 8 * 60_000 });
+  saved = await store.designRun(run.id);
+  assert.equal(saved.last_signal_kind, "Figma edited");
+  assert.equal(saved.figma_last_modified, "2026-12-08T03:09:00Z");
+  // A check-in may name the file of a first run; another file is refused.
+  const firstKey = newRunKey();
+  const first = await store.createDesignRun({ projectKey: "new-page", kind: "first", keyHash: firstKey.hash });
+  assert.equal((await receiveProgress({ store, runId: first.id, key: firstKey.key, body: { note: "file made", fileKey: FILE } })).status, 202);
+  assert.equal((await store.designRun(first.id)).figma_file_key, FILE);
+  assert.deepEqual(await receiveProgress({ store, runId: first.id, key: firstKey.key, body: { fileKey: "OtherFileKeyOtherFileKey1" } }), { status: 400, body: { error: "this run draws in another Figma file" } });
+  assert.deepEqual(await receiveProgress({ store, runId: first.id, key: firstKey.key, body: { fileKey: "bad key" } }), { status: 400, body: { error: "fileKey is not a Figma file key" } });
 });
 
 test("in Slack and in the schedule, the silent-run check and the restart button are wired", async () => {
@@ -369,5 +463,9 @@ test("in Slack and in the schedule, the silent-run check and the restart button 
   assert.ok(handler.indexOf('"thread.reply", restart.project)') < handler.indexOf("restartDesignRun("), "the permission is asked first");
   assert.match(slack, /const restart = restartAction\(action\);\n\s+if \(restart\) return handleDesignRestart\(restart, action, ctx\);/);
   const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
-  assert.match(watch, /if \(designerSettings\(\) && databaseConfigured\(\)\) \{[\s\S]{0,200}noticeSilentRuns\(/);
+  assert.match(watch, /if \(designer && databaseConfigured\(\)\) \{[\s\S]{0,400}watchDesignRuns\(/);
+  assert.match(watch, /restart: \(run: Record<string, any>\) => restartDesignRun\(\{ store, settings: designer, runId: run\.id, auto: true \}\)/);
+  const design = await readFile(new URL("../agents/specification/agent/channels/design.ts", import.meta.url), "utf8");
+  assert.match(design, /POST\(`\$\{DESIGN_PATH\}\/:runId\/progress`/);
+  assert.equal((design.match(/key: bearerKey\(request\)/g) ?? []).length, 3, "every address answers only to the run's key");
 });
