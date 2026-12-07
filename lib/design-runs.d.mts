@@ -29,3 +29,8 @@ export function openDesignPullRequest(client: any, input: { projectKey: string; 
 export function designStamp(date: Date): string;
 export function handOverDesign(input: { run: Record<string, any>; result: unknown; createClient: (projectKey: string) => Promise<any>; post: (payload: Record<string, any>) => Promise<unknown>; deliver: (input: Record<string, any>) => Promise<unknown>; now?: () => Date; open?: (client: any, input: Record<string, any>) => Promise<Record<string, any>> }): Promise<Record<string, any>>;
 export function reviseDesignRun(input: { store: any; settings: DesignerSettings | null; decision: Record<string, any>; channelId?: string; threadTs?: string | null; post: (payload: Record<string, any>) => Promise<unknown>; startRun?: typeof startDesignRun; now?: () => number }): Promise<{ status: "no-designer" | "no-design" | "running" | "failed" | "sent"; run?: Record<string, any> }>;
+export const DESIGN_RESTART: string;
+export function silentRunNotice(run: Record<string, any>): { text: string; blocks: Record<string, unknown>[] };
+export function noticeSilentRuns(input: { store: any; post: (run: Record<string, any>, payload: { text: string; blocks: Record<string, unknown>[] }) => unknown; now?: number }): Promise<Record<string, any>[]>;
+export function restartAction(action: { actionId?: string; value?: string } | null | undefined): { run: string; project: string } | null;
+export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
