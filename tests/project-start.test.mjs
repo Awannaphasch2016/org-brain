@@ -123,6 +123,12 @@ test("the project's title is read from its starting input, without the words tha
   assert.equal(inputTitle("Tor browser clone"), "Tor browser clone", "a title that only begins with such a word is kept");
   assert.equal(inputTitle("Briefly: a thing"), "Briefly: a thing");
   assert.equal(inputTitle("# Terms of Reference\n\nNo name anywhere."), "");
+  // A request written in the channel: the words that ask for a project are not its name,
+  // and a one-paragraph request is named by its first sentence.
+  assert.equal(inputTitle("New UI/UX project. Brief: Booking page for a barber. Customers pick a service and a time. Mobile first."), "Booking page for a barber");
+  assert.equal(inputTitle("New project. Terms of reference:\n# Reading List Lite\nPurpose: a small web app."), "Reading List Lite");
+  assert.equal(inputTitle("Please create a new ISO project: Clinic queue board"), "Clinic queue board");
+  assert.equal(inputTitle("# New project board. It tracks work."), "New project board. It tracks work.", "a heading is kept whole");
   assert.equal(inputTitle(""), "");
 });
 

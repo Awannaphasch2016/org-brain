@@ -143,8 +143,12 @@ export const projectSetup = {
   async view(where: { teamId: string; channelId: string }, threadTs: string) {
     return setupView(await platform(), { place: { kind: "slack", workspaceId: where.teamId, channelId: where.channelId }, threadTs });
   },
-  async update(setupId: string, fields: { workflow?: string; step?: string; status?: string; torAfter?: string; cardTs?: string; projectTitle?: string; projectName?: string }) {
+  async update(setupId: string, fields: { workflow?: string; step?: string; status?: string; torAfter?: string; cardTs?: string; projectTitle?: string; projectName?: string; requestTs?: string }) {
     return (await platform()).updateSetup(setupId, fields);
+  },
+  // The setup a channel message already started, or null.
+  async byRequest(where: { teamId: string; channelId: string }, requestTs: string) {
+    return (await platform()).setupByRequest({ workspaceId: where.teamId, channelId: where.channelId, requestTs });
   },
   // Moves a setup on only if it is at the step named; null when it is not.
   async move(setupId: string, change: { from: string; to: string; status?: string; projectName?: string }) {
