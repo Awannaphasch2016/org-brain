@@ -8,9 +8,9 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { authorizer } from "../lib/authorize.mjs";
 import { setupRequestFrom } from "../lib/onboarding.mjs";
-import { choiceCard } from "../lib/onboarding-slack.mjs";
+import { choiceCard, readMessage } from "../lib/onboarding-slack.mjs";
 import { projectHome } from "../lib/project-registration.mjs";
-import { SETUP, SETUP_STEPS, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, setupAction, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../lib/project-setup-slack.mjs";
+import { SETUP, SETUP_STEPS, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../lib/project-setup-slack.mjs";
 import { startingInput } from "../lib/project-start.mjs";
 import { memberSteps, openSetup, projectTeamView, removeSetupMember, setMemberApprovals, setSetupMember, setupBlocker, setupView, workflowSteps } from "../lib/project-team.mjs";
 import { platformFixture } from "./platform-harness.mjs";
@@ -393,6 +393,46 @@ test("on a project that exists, one person's steps are changed and everyone else
   assert.equal(workflowSteps("debug").length, 1);
 });
 
+test("a project asked for in a channel message is set up under the app's own message, and the message is its starting input", async () => {
+  const { store, client } = await world();
+  const ROOT = "1796600000.000900";
+  const ASKED = "1796599990.000100";
+  const view = await openSetup(store, { place, threadTs: ROOT, slackId: OWNER });
+  assert.equal(view.setup.request_ts, "", "a setup from the menu has no request");
+  assert.equal(await store.setupByRequest({ workspaceId: WORKSPACE, channelId: CHANNEL, requestTs: ASKED }), null);
+  await store.updateSetup(view.setup.id, { requestTs: ASKED, workflow: "uiux" });
+  // The same message arriving again finds the setup it already started.
+  assert.equal((await store.setupByRequest({ workspaceId: WORKSPACE, channelId: CHANNEL, requestTs: ASKED })).id, view.setup.id);
+  assert.equal(await store.setupByRequest({ workspaceId: WORKSPACE, channelId: "C0OTHER", requestTs: ASKED }), null);
+  assert.equal(await store.setupByRequest({ workspaceId: WORKSPACE, channelId: CHANNEL, requestTs: "" }), null);
+  assert.equal(client.id, view.organization.id);
+
+  // The message that asked is read by itself: it is not in the setup's thread.
+  const calls = [];
+  const slack = async (method, body) => {
+    calls.push({ method, body });
+    return { ok: true, messages: [{ ts: ASKED, user: OWNER, text: "<@U0APP> New UI/UX project. Brief: Booking page for a barber.", files: [{ id: "F1", name: "brief.md", size: 10, url_private_download: "https://files.slack.com/x" }] }, { ts: "1796599995.000000", user: "U2", text: "a reply" }] };
+  };
+  const asked = await readMessage(slack, { channelId: CHANNEL, ts: ASKED });
+  assert.deepEqual(asked, { ts: ASKED, user: OWNER, text: "<@U0APP> New UI/UX project. Brief: Booking page for a barber.", isBot: false, files: [{ id: "F1", name: "brief.md", size: 10, url: "https://files.slack.com/x" }] });
+  assert.deepEqual(calls[0], { method: "conversations.replies", body: { channel: CHANNEL, ts: ASKED, limit: 1, inclusive: true } });
+  assert.equal(await readMessage(slack, { channelId: CHANNEL, ts: "" }), null);
+  assert.equal(await readMessage(async () => ({ ok: false }), { channelId: CHANNEL, ts: ASKED }), null);
+  assert.equal(await readMessage(async () => { throw new Error("down"); }, { channelId: CHANNEL, ts: ASKED }), null);
+  // It counts as the first thing the starter sent, until it is cleared.
+  const thread = [{ ts: ROOT, user: "U0APP", text: "the project line", isBot: true, files: [] }];
+  assert.deepEqual(setupRequestFrom([asked, ...thread], { user: OWNER }), { text: "New UI/UX project. Brief: Booking page for a barber.", files: asked.files, firstTs: ASKED, count: 1 });
+  assert.equal(setupRequestFrom([asked, ...thread], { user: OWNER, after: ROOT }).count, 0, "Clear what I received drops it, because it is older than the thread");
+
+  // The step's card says where the brief came from, and the person's message says where the setup went.
+  const brief = startingInput("uiux");
+  const card = inputStepCard({ asker: OWNER, key: ROOT, input: brief, received: { file: null, messages: 1, preview: "New UI/UX project. Brief: Booking page…", fromRequest: true } });
+  assert.match(text(card), new RegExp(`Received from <@${OWNER}>: the message that started this project \\(“New UI/UX project\\. Brief: Booking page…”\\)\\.`));
+  assert.match(text(inputStepCard({ asker: OWNER, key: ROOT, input: brief, received: { file: null, messages: 2, preview: "x", fromRequest: true } })), /2 messages of text/);
+  assert.equal(requestPointer({ link: "https://example.slack.com/archives/C1/p1" }).text, "This request became a project. Its setup continues under <https://example.slack.com/archives/C1/p1|the project message>. Nothing is created yet.");
+  assert.equal(requestPointer({}).text, "This request became a project. Its setup continues under the project message below. Nothing is created yet.");
+});
+
 test("in Slack, a setup answers only its starter, and the permission is asked at every click", async () => {
   const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = source.slice(source.indexOf("async function handleSetup"), source.indexOf("// A message that is only a mention of the app"));
@@ -413,8 +453,12 @@ test("in Slack, a setup answers only its starter, and the permission is asked at
   assert.match(handler, /step\.kind === SETUP\.create && view\.setup\.status !== "open" && view\.setup\.status !== "cancelled" && step\.name && step\.name === view\.setup\.project_name/);
   // Mentioning the app with a request leads into the same setup, and creates nothing.
   const request = source.slice(source.indexOf("if (isNewProjectRequest("), source.indexOf("const boundSetup = phaseSessionFromThread(threadMessages);"));
-  assert.match(request, /await projectSetup\.open\(asker, threadTs\);/);
-  assert.match(request, /await checkSetupConnections\(\{ slack: ctx\.slack \}, \{ asker: asker\.userId, threadTs, cardTs: null, reason: proposal\.reason \}\);/);
+  // The app posts the project's own message first, and the setup runs under that one (owner, 2026-12-07).
+  assert.ok(request.indexOf("projectSetup.byRequest(asker, message.ts)") < request.indexOf("postRecord(request, { channelId: ctx.slack.channelId, threadTs: null }, projectLine("), "a message delivered twice starts one setup");
+  assert.ok(request.indexOf("threadTs: null }, projectLine(") < request.indexOf("await projectSetup.open(asker, posted.ts);"));
+  assert.match(request, /requestTs: message\.ts/);
+  assert.match(request, /await postInThread\(requestPointer\(/);
+  assert.match(request, /await checkSetupConnections\(\{ slack: ctx\.slack \}, \{ asker: asker\.userId, threadTs: posted\.ts, cardTs: null, reason: proposal\.reason \}\);/);
   assert.equal(/setupProject\(|startPhaseAgent\(|runPhaseWork\(/.test(request), false);
   // The menu's Start a project opens the setup under the menu message itself.
   assert.match(source, /await projectSetup\.open\(where, card\);\s+await show\(projectLine\(\{ starter: me, step: 1, what: "connections", waiting: false \}\)\);/);

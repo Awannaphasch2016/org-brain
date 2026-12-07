@@ -8,7 +8,7 @@ import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
-import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
+import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
@@ -18,7 +18,7 @@ import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
-import { choiceCard, chosenRecord, onboardingAction, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
+import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
 import { PHASES } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
@@ -420,9 +420,13 @@ async function beginWorkflowStep(ctx: CardContext, at: { asker: string; threadTs
 
 // What the person who started a setup has sent as its starting input (the
 // terms of reference, or a brief), as the step's card shows it.
-async function inputOf(ctx: CardContext, view: { starter: string | null; setup?: { tor_after: string } }, threadTs: string, about: StartingInput) {
+async function inputOf(ctx: CardContext, view: { starter: string | null; setup?: { tor_after: string; request_ts?: string } }, threadTs: string, about: StartingInput) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
-  const sent = setupRequestFrom(await readThread(request, { channelId: ctx.slack.channelId, threadTs }), { user: view.starter, after: view.setup?.tor_after ?? "" });
+  // A project started by a message in the channel: that message counts as
+  // the first thing its starter sent, though it is not part of this thread.
+  const asked = view.setup?.request_ts ? await readMessage(request, { channelId: ctx.slack.channelId, ts: view.setup.request_ts }) : null;
+  const thread = await readThread(request, { channelId: ctx.slack.channelId, threadTs });
+  const sent = setupRequestFrom(asked ? [asked, ...thread] : thread, { user: view.starter, after: view.setup?.tor_after ?? "" });
   const picked = pickTorFile(sent.files);
   const flat = sent.text.replace(/\s+/g, " ");
   const received = {
@@ -430,6 +434,7 @@ async function inputOf(ctx: CardContext, view: { starter: string | null; setup?:
     messages: sent.count,
     preview: flat ? `${flat.slice(0, 60)}${flat.length > 60 ? "…" : ""}` : null,
     problem: picked.status === "refused" ? worded(picked.reason, about) : null,
+    fromRequest: Boolean(asked && sent.firstTs === asked.ts),
   };
   return { sent, picked, received };
 }
@@ -440,7 +445,7 @@ const worded = (text: string, about: StartingInput) => (about.kind === "brief" ?
 // The starting input itself, as Setup saves it. A file is downloaded here.
 // The terms of reference are the file alone, so its text matches the file;
 // a brief keeps what was typed beside its file above the file's text.
-async function loadInput(ctx: CardContext, view: { starter: string | null; setup?: { tor_after: string } }, threadTs: string, about: StartingInput): Promise<{ ok: true; text: string; source: string; ref: string; mediaType: string } | { ok: false; reason: string }> {
+async function loadInput(ctx: CardContext, view: { starter: string | null; setup?: { tor_after: string; request_ts?: string } }, threadTs: string, about: StartingInput): Promise<{ ok: true; text: string; source: string; ref: string; mediaType: string } | { ok: false; reason: string }> {
   const found = await inputOf(ctx, view, threadTs, about);
   if (found.picked.status === "refused") return { ok: false, reason: worded(found.picked.reason, about) };
   if (found.picked.status === "file") {
@@ -1336,16 +1341,25 @@ export default slackChannel({
         await postInThread(choiceCard({ chosen: proposal.key, reason: proposal.reason, admin }));
         return null;
       }
-      // Owner, 2026-12-06: mentioning the app with a request leads into the
-      // same Setup as the menu, in the thread under the request. What the
-      // request holds (terms of reference, a brief) is already there when
+      // Owner, 2026-12-06 and 2026-12-07: a request written in the channel
+      // leads into the same Setup as the menu. The app cannot edit a
+      // person's message, so it posts the project's own message in the
+      // channel and the setup runs in the thread under that one. What the
+      // request holds (a brief, terms of reference) is already there when
       // the setup asks for it.
       trace({ ...where, step: "routed", to: "setup", proposed: proposal.key });
       const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
       try {
-        const opened = await projectSetup.open(asker, threadTs);
-        if (opened?.setup && proposal.key) await projectSetup.update(opened.setup.id, { workflow: proposal.key });
-        await checkSetupConnections({ slack: ctx.slack }, { asker: asker.userId, threadTs, cardTs: null, reason: proposal.reason });
+        // The same message delivered twice starts one setup.
+        if (await projectSetup.byRequest(asker, message.ts)) return null;
+        const posted = (await postRecord(request, { channelId: ctx.slack.channelId, threadTs: null }, projectLine({ starter: asker.userId, step: 1, what: "connections", waiting: false }))) as { ts?: string } | null;
+        if (!posted?.ts) throw new Error("Slack did not accept the project's message");
+        const opened = await projectSetup.open(asker, posted.ts);
+        if (opened?.setup) await projectSetup.update(opened.setup.id, { requestTs: message.ts, ...(proposal.key ? { workflow: proposal.key } : {}) });
+        const link = (await Promise.resolve(request("chat.getPermalink", { channel: ctx.slack.channelId, message_ts: posted.ts })).catch(() => null)) as { ok?: boolean; permalink?: string } | null;
+        await postInThread(requestPointer({ link: link?.ok ? link.permalink ?? null : null }));
+        await checkSetupConnections({ slack: ctx.slack }, { asker: asker.userId, threadTs: posted.ts, cardTs: null, reason: proposal.reason });
       } catch (error) {
         await postInThread({ text: `The setup could not be started: ${error instanceof Error ? error.message : "it failed"}. Nothing was created.` });
       }

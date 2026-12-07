@@ -10,9 +10,10 @@ export function projectNamedLine(input: { starter: string; projectId: string; wo
 export function cancelledLine(input: { by: string }): Card;
 export function stepRecord(step: number, text: string): Card;
 export function setupRecord(text: string, note?: string | null): Card;
+export function requestPointer(input: { link?: string | null }): Card;
 export function connectionProblems(lines: readonly ConnectionLine[]): { blocked: ConnectionLine[]; optional: ConnectionLine[] };
 export function connectionsStepCard(input: { asker: string; key: string; organization: { name: string }; lines: readonly ConnectionLine[] }): Card;
-export interface InputReceived { file: string | null; messages: number; preview?: string | null; problem?: string | null }
+export interface InputReceived { file: string | null; messages: number; preview?: string | null; problem?: string | null; fromRequest?: boolean }
 export interface SetupInput { kind: "tor" | "brief"; label: string; title: string }
 export function inputStepCard(input: { asker: string; key: string; input?: SetupInput; received?: InputReceived | null }): Card;
 export function teamCard(view: TeamView, input: { asker: string; names?: Record<string, string> }): Card;
