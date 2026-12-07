@@ -104,3 +104,24 @@ test("guidelines are read from the agent sandbox first, then from the repository
 
   await assert.rejects(() => readGuidelineText("../secrets.md", sandbox), /invalid guideline name/);
 });
+
+// #364: since Setup makes every project its own repository (CD-047), the
+// grant is checked there. The guard names the project to createClient, and
+// every agent's write_file and edit_file must pass it on to the client.
+test("the draft guard asks for the client of the project it writes to", async () => {
+  for (const [agent, path] of [["tor", "projects/demo/docs/tor.md"], ["project-planner", "projects/demo/docs/project-plan.md"]]) {
+    const asked = [];
+    const { value } = options(agent);
+    await assessAgentDraftWrite(path, { ...value, createClient: async (target) => (asked.push(target), client) });
+    assert.deepEqual(asked, [{ projectId: "demo", repo: null }], agent);
+  }
+});
+
+test("each agent's write_file and edit_file pass the project to the GitHub client", async () => {
+  for (const agent of ["tor", "project-planner"]) {
+    for (const tool of ["write_file", "edit_file"]) {
+      const source = await readFile(new URL(`../agents/${agent}/agent/tools/${tool}.ts`, import.meta.url), "utf8");
+      assert.match(source, /createClient: \(target\) => githubClientFromContext\(ctx, target\)/, `${agent} ${tool}`);
+    }
+  }
+});
