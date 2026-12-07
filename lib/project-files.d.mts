@@ -48,7 +48,7 @@ export function loadApprovedDocument(
   client: GithubClient,
   input: {
     projectId: string;
-    block: string;
+    block: string | ((project: any) => string);
     userId: string | null;
     allowedUserIds: readonly string[];
     headRef?: string;
