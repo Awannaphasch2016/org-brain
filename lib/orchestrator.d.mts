@@ -133,3 +133,4 @@ export function isNewProjectRequest(input: {
 
 export function renderThreadProjectBinding(input: { projectId: string | null; threadTs?: string | null; agent?: string | null; sessionId?: string | null; idempotencyKey?: string | null; pr?: number | null; repo?: string | null }): string;
 export function readBoundTurn(readReply: ((invoked: any) => Promise<any>) | null | undefined, invoked: any): Promise<{ reply: string | null; question: any; cards: any[]; ended: boolean; nextIndex?: number | null; activity?: any; failed?: any; work?: number }>;
+export function routeFor(projectState: Record<string, any> | null | undefined): { phase: string; step: string; agent: string } | null;
