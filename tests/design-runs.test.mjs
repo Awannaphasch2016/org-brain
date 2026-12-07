@@ -1,0 +1,183 @@
+// Plan #347 (owner, 2026-12-08): the UI/UX design is drawn by a Claude Code
+// task, the designer. Karant records each run, starts the designer with a
+// one-time key, hands it the brief, stores its report once, and reads the
+// Figma file itself for the provenance record.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import {
+  bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, fireDesigner, keyMatches, newRunKey,
+  nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
+} from "../lib/design-runs.mjs";
+import { PHASE_REQUEST_URL } from "../lib/orchestrator.mjs";
+import { platformFixture } from "./platform-harness.mjs";
+
+const FILE = "KWpHnNk3aSqidbvzvc61M3";
+const settings = { task: "trig_0123abc", token: "start-key", base: "https://karant.example", figmaToken: "figma-token" };
+const fixedRandom = (size) => Buffer.alloc(size, 7);
+
+// Claude Code's start address and Figma's interface, in memory.
+function services({ fire = 200, figmaStatus = 200, page = { id: "0:1", name: "Screens", children: [{ id: "6:8", name: "Booking" }] } } = {}) {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    const respond = (status, body) => ({ ok: status < 400, status, json: async () => body });
+    if (String(url).startsWith("https://api.anthropic.com/")) return respond(fire, fire < 400 ? { claude_code_session_id: "cse_1", claude_code_session_url: "https://claude.ai/code/session_1" } : { error: "no" });
+    if (figmaStatus >= 400) return respond(figmaStatus, { err: "no" });
+    if (/\/v1\/files\/[^/]+\?depth=1$/.test(url)) return respond(200, { name: "booking-page", version: "2430352402300183754", lastModified: "2026-12-07T20:04:19Z", document: { children: [{ id: page.id, name: page.name }] } });
+    if (/\/v1\/files\/[^/]+\/nodes\?ids=/.test(url)) return respond(200, { nodes: { [page.id]: { document: page } } });
+    return respond(404, {});
+  };
+  return { calls, fetchImpl };
+}
+
+const report = (extra = {}) => ({ fileKey: FILE, designDocument: "# Booking page\n\nScreens: Pick a time, The day's list.", scripts: [{ description: "Draw the booking screen", code: "const f = figma.createFrame();\nreturn { id: f.id };", ranAt: "2026-12-08T03:00:00Z" }], ...extra });
+
+test("the designer is set up from Karant's environment, and nothing starts without it", () => {
+  assert.equal(designerSettings({}), null);
+  assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "not-a-task", KARANT_DESIGNER_TOKEN: "x" }), null);
+  assert.deepEqual(designerSettings({ KARANT_DESIGNER_TASK: "trig_0123abc", KARANT_DESIGNER_TOKEN: " key ", FIGMA_TOKEN: "f" }), { task: "trig_0123abc", token: "key", base: new URL(PHASE_REQUEST_URL).origin, figmaToken: "f" });
+  assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "trig_1", KARANT_DESIGNER_TOKEN: "k", KARANT_PUBLIC_URL: "https://preview.example/" }).base, "https://preview.example");
+  assert.equal(designerSettings({ KARANT_DESIGNER_TASK: "trig_1", KARANT_DESIGNER_TOKEN: "k" }).figmaToken, null);
+});
+
+test("a run key works for its run only, and only its fingerprint is stored", () => {
+  const { key, hash } = newRunKey(fixedRandom);
+  assert.equal(key.length, 43);
+  assert.notEqual(hash, key);
+  assert.equal(keyMatches(key, hash), true);
+  assert.equal(keyMatches(`${key}x`, hash), false);
+  assert.equal(keyMatches(null, hash), false);
+  assert.equal(bearerKey({ headers: new Headers({ authorization: `Bearer ${key}` }) }), key);
+  assert.equal(bearerKey({ headers: new Headers({ authorization: key }) }), null);
+  assert.equal(bearerKey({ headers: new Headers() }), null);
+  const text = startText({ runId: "r1", key, base: "https://karant.example", projectKey: "booking-page", kind: "first" });
+  assert.equal(text, [
+    "Karant design run r1 for project booking-page (first).",
+    `Inputs: GET https://karant.example${DESIGN_PATH}/r1/inputs`,
+    `Report: POST https://karant.example${DESIGN_PATH}/r1/report`,
+    `Run key (send as "Authorization: Bearer <key>" on both): ${key}`,
+  ].join("\n"));
+});
+
+test("starting a run records it and starts the designer once, with Claude Code's start request", async () => {
+  const { store } = await platformFixture();
+  const { calls, fetchImpl } = services();
+  const run = await startDesignRun({ store, settings, projectKey: "booking-page", threadTs: "1.0", channelId: "C1", workspaceId: "T1", startedBy: "U1", fetchImpl, random: fixedRandom });
+  assert.deepEqual({ status: run.status, kind: run.kind, project: run.project_key, session: run.session_url, thread: run.thread_ts }, { status: "started", kind: "first", project: "booking-page", session: "https://claude.ai/code/session_1", thread: "1.0" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.anthropic.com/v1/claude_code/routines/trig_0123abc/fire");
+  assert.deepEqual({ auth: calls[0].init.headers.authorization, beta: calls[0].init.headers["anthropic-beta"] }, { auth: "Bearer start-key", beta: "experimental-cc-routine-2026-04-01" });
+  const sent = JSON.parse(calls[0].init.body).text;
+  assert.match(sent, new RegExp(`^Karant design run ${run.id} for project booking-page \\(first\\)\\.`));
+  assert.equal(keyMatches(sent.match(/: (\S+)$/)[1], run.key_hash), true, "the key sent matches the one stored");
+  assert.equal(run.key_hash.length, 64);
+  // A start Claude Code refuses is recorded as failed, and said.
+  const refused = services({ fire: 401 });
+  await assert.rejects(() => startDesignRun({ store, settings, projectKey: "booking-page", fetchImpl: refused.fetchImpl }), /the designer could not be started \(401\)/);
+  assert.equal((await store.latestDesignRun("booking-page")).status, "failed");
+  await assert.rejects(() => startDesignRun({ store, settings: null, projectKey: "x" }), /the designer is not set up/);
+  await assert.rejects(() => startDesignRun({ store, settings, projectKey: "x", kind: "revision", fetchImpl }), /a revision needs the project's Figma file/);
+  await assert.rejects(() => fireDesigner({ settings, text: "t", fetchImpl: async () => ({ ok: false, status: 500, json: async () => { throw new Error("x"); } }) }), /\(500\)/);
+});
+
+test("the designer reads the brief and the reviewer's note with its key, and nobody else can", async () => {
+  const { store } = await platformFixture();
+  const { key, hash } = newRunKey();
+  const run = await store.createDesignRun({ projectKey: "booking-page", kind: "revision", note: "Make the times bigger.", figmaFileKey: FILE, keyHash: hash });
+  const readBrief = async (project) => (project === "booking-page" ? "# Booking page\n\nCustomers pick a time." : null);
+  assert.deepEqual(await runInputs({ store, runId: run.id, key: "wrong", readBrief }), { status: 404, body: { error: "no such run" } });
+  assert.deepEqual(await runInputs({ store, runId: "not-an-id", key, readBrief }), { status: 404, body: { error: "no such run" } });
+  const read = await runInputs({ store, runId: run.id, key, readBrief, figma: { planKey: "team::1" } });
+  assert.equal(read.status, 200);
+  assert.deepEqual(read.body, { run: run.id, project: "booking-page", kind: "revision", brief: "# Booking page\n\nCustomers pick a time.", note: "Make the times bigger.", figma: { fileKey: FILE, fileName: "booking-page", planKey: "team::1", projectId: null } });
+  assert.equal((await store.designRun(run.id)).status, "inputs-read");
+  // Reading again is allowed until it reports; a missing brief is said.
+  assert.equal((await runInputs({ store, runId: run.id, key, readBrief })).status, 200);
+  assert.deepEqual(await runInputs({ store, runId: run.id, key, readBrief: async () => null }), { status: 409, body: { error: "the project's brief could not be read" } });
+});
+
+test("a report is checked before anything is stored", () => {
+  assert.equal(checkReport(report()).ok, true);
+  assert.deepEqual(checkReport(report()).report.fileUrl, `https://www.figma.com/design/${FILE}`);
+  assert.match(checkReport(null).error, /not a JSON object/);
+  assert.match(checkReport(report({ fileKey: "short" })).error, /fileKey/);
+  assert.match(checkReport(report({ designDocument: "  " })).error, /designDocument is empty/);
+  assert.match(checkReport(report({ scripts: [] })).error, /send every script that was run in Figma/);
+  assert.match(checkReport(report({ scripts: [{ code: "" }] })).error, /script 1 has no code/);
+  assert.match(checkReport(report({ scripts: Array.from({ length: 51 }, () => ({ code: "x" })) })).error, /at most 50 scripts/);
+  assert.match(checkReport(report({ designDocument: "x".repeat(200_001) })).error, /too long/);
+});
+
+test("Karant reads the Figma file itself: version, last edit, and one fingerprint per page", async () => {
+  const { calls, fetchImpl } = services();
+  const state = await readFigmaState({ fileKey: FILE, token: "figma-token", fetchImpl });
+  assert.deepEqual({ ...state, pages: state.pages.map(({ id, name }) => ({ id, name })) }, { fileKey: FILE, name: "booking-page", version: "2430352402300183754", lastModified: "2026-12-07T20:04:19Z", pages: [{ id: "0:1", name: "Screens" }] });
+  assert.equal(state.pages[0].sha256.length, 64);
+  assert.equal(calls[0].init.headers["x-figma-token"], "figma-token");
+  assert.equal(calls[1].url, `https://api.figma.com/v1/files/${FILE}/nodes?ids=0%3A1`);
+  await assert.rejects(() => readFigmaState({ fileKey: FILE, token: null }), /FIGMA_TOKEN is not set/);
+  await assert.rejects(() => readFigmaState({ fileKey: FILE, token: "t", fetchImpl: services({ figmaStatus: 403 }).fetchImpl }), /Figma GET \/v1\/files\/KWpHnNk3aSqidbvzvc61M3 failed \(403\)/);
+  // The same content gives the same fingerprint, whatever the key order; any edit changes it.
+  assert.equal(nodeFingerprint({ a: 1, b: [{ c: 2, d: 3 }] }), nodeFingerprint({ b: [{ d: 3, c: 2 }], a: 1 }));
+  assert.notEqual(nodeFingerprint({ a: 1 }), nodeFingerprint({ a: 2 }));
+  // Release compares two readings and names what changed.
+  const before = { pages: [{ id: "0:1", name: "Screens", sha256: "a" }, { id: "0:2", name: "Flows", sha256: "b" }] };
+  const after = { pages: [{ id: "0:1", name: "Screens", sha256: "z" }, { id: "0:3", name: "Notes", sha256: "c" }] };
+  assert.deepEqual(changedPages(before, after), [{ id: "0:1", name: "Screens", change: "edited" }, { id: "0:2", name: "Flows", change: "removed" }, { id: "0:3", name: "Notes", change: "added" }]);
+  assert.deepEqual(changedPages(before, before), []);
+});
+
+test("a report is stored once, with Karant's reading of Figma, and becomes the files of the design", async () => {
+  const { store } = await platformFixture();
+  const { key, hash } = newRunKey();
+  const run = await store.createDesignRun({ projectKey: "booking-page", kind: "first", keyHash: hash, threadTs: "1.0", channelId: "C1" });
+  const { fetchImpl } = services();
+  const now = () => new Date("2026-12-08T03:05:00Z");
+  assert.equal((await receiveReport({ store, runId: run.id, key: "wrong", body: report(), figmaToken: "t", fetchImpl })).status, 404);
+  assert.deepEqual(await receiveReport({ store, runId: run.id, key, body: report({ scripts: [] }), figmaToken: "t", fetchImpl }), { status: 400, body: { error: "scripts is empty: send every script that was run in Figma" } });
+  // Figma cannot be read: nothing is stored, and the designer is told to send it again.
+  const blocked = await receiveReport({ store, runId: run.id, key, body: report(), figmaToken: "t", fetchImpl: services({ figmaStatus: 500 }).fetchImpl });
+  assert.equal(blocked.status, 502);
+  assert.match(blocked.body.error, /Send it again\.$/);
+  assert.equal((await store.designRun(run.id)).status, "started");
+  const stored = await receiveReport({ store, runId: run.id, key, body: report(), figmaToken: "t", fetchImpl, now });
+  assert.equal(stored.status, 202);
+  assert.deepEqual(stored.body, { stored: true, version: "2430352402300183754", pages: 1 });
+  const saved = await store.designRun(run.id);
+  assert.deepEqual({ status: saved.status, file: saved.figma_file_key }, { status: "reported", file: FILE });
+  assert.ok(saved.reported_at);
+  assert.equal(JSON.parse(saved.result).figma.version, "2430352402300183754");
+  // A second report of the same run is refused.
+  assert.deepEqual(await receiveReport({ store, runId: run.id, key, body: report(), figmaToken: "t", fetchImpl }), { status: 409, body: { error: "this run has already reported" } });
+  assert.equal((await runInputs({ store, runId: run.id, key, readBrief: async () => "b" })).status, 409, "and its key reads nothing more");
+  // A revision must edit the project's own file.
+  const second = newRunKey();
+  const revision = await store.createDesignRun({ projectKey: "booking-page", kind: "revision", figmaFileKey: FILE, keyHash: second.hash });
+  assert.match((await receiveReport({ store, runId: revision.id, key: second.key, body: report({ fileKey: "OtherFileKeyOtherFileKey1" }), figmaToken: "t", fetchImpl })).body.error, /must edit the project's existing Figma file/);
+
+  // The files that go into the project's repository with the design.
+  const files = designFiles({ projectKey: "booking-page", run: saved, result: stored.result });
+  assert.deepEqual(files.map((file) => file.path), ["docs/uiux-design.md", "docs/figma/provenance.json", "docs/figma/scripts/01.js"]);
+  assert.equal(files[2].content, "const f = figma.createFrame();\nreturn { id: f.id };\n", "the script exactly as it ran");
+  const record = JSON.parse(files[1].content);
+  assert.deepEqual({ project: record.project, run: record.designRun, url: record.figma.url, version: record.figma.version, lastModified: record.figma.lastModified, readAt: record.figma.readAt, pages: record.figma.pages.length }, { project: "booking-page", run: run.id, url: `https://www.figma.com/design/${FILE}`, version: "2430352402300183754", lastModified: "2026-12-07T20:04:19Z", readAt: "2026-12-08T03:05:00.000Z", pages: 1 });
+  assert.deepEqual(record.scripts[0], { file: "docs/figma/scripts/01.js", description: "Draw the booking screen", ranAt: "2026-12-08T03:00:00Z", sha256: record.scripts[0].sha256 });
+  assert.equal(provenanceRecord({ projectKey: "booking-page", run: saved, result: stored.result }).scripts[0].sha256.length, 64);
+});
+
+test("a run that stays silent for 30 minutes is noticed", () => {
+  const at = Date.parse("2026-12-08T03:00:00Z");
+  assert.equal(runTimedOut({ status: "started", started_at: "2026-12-08T03:00:00Z" }, at + 29 * 60_000), false);
+  assert.equal(runTimedOut({ status: "inputs-read", started_at: "2026-12-08T03:00:00Z" }, at + 31 * 60_000), true);
+  assert.equal(runTimedOut({ status: "reported", started_at: "2026-12-08T03:00:00Z" }, at + 99 * 60_000), false);
+  assert.equal(runTimedOut(null), false);
+});
+
+test("the two addresses answer only to a run's key and tell the project's thread when the design arrives", async () => {
+  const source = await readFile(new URL("../agents/specification/agent/channels/design.ts", import.meta.url), "utf8");
+  assert.match(source, /GET\(`\$\{DESIGN_PATH\}\/:runId\/inputs`/);
+  assert.match(source, /POST\(`\$\{DESIGN_PATH\}\/:runId\/report`/);
+  assert.equal((source.match(/key: bearerKey\(request\)/g) ?? []).length, 2);
+  assert.match(source, /answer\.status === 202 && run\?\.thread_ts/);
+});
