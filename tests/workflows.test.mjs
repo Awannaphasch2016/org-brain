@@ -7,7 +7,7 @@ import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { completionText } from "../lib/gate-chain.mjs";
 import { routeFor } from "../lib/orchestrator.mjs";
-import { emptyProjectState, nextAgentAfter, PHASES } from "../lib/phases.mjs";
+import { ALL_STEPS, emptyProjectState, nextAgentAfter, PHASES } from "../lib/phases.mjs";
 import { renderStarterProjectYaml } from "../lib/project-setup.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
 import { decisionNotice } from "../lib/slack-gate.mjs";
@@ -33,7 +33,7 @@ test("a phase is defined once, and each workflow definition references it by id 
   // Every reference is to a phase that exists, and a key is its own name.
   for (const [key, definition] of Object.entries(WORKFLOW_DEFINITIONS)) {
     assert.equal(definition.key, key);
-    for (const id of definition.phases) assert.ok(PHASES.some((phase) => phase.id === id), `${key}: ${id}`);
+    for (const id of definition.phases) assert.ok(ALL_STEPS.some((phase) => phase.id === id), `${key}: ${id}`);
   }
 });
 

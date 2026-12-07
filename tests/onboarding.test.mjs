@@ -78,9 +78,9 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
 });
 
-test("the UI/UX and Prototype workflows start from a brief, and their card says that nothing is built from it yet", () => {
-  // Owner, 2026-12-06: the brief is the starting input; how the workflow
-  // goes on from it is decided later.
+test("the UI/UX and Prototype workflows start from a brief; UI/UX says the designer draws from it, Prototype that nothing is built yet", () => {
+  // Owner, 2026-12-06: the brief is the starting input. Plan #347: a UI/UX
+  // project's design is drawn in Figma by the designer.
   for (const definition of ["uiux", "prototype"]) {
     assert.equal(isDefinitionAvailable(definition), true);
     assert.doesNotMatch(definitionsFor().find((entry) => entry.key === definition).title, /not available/);
@@ -89,7 +89,12 @@ test("the UI/UX and Prototype workflows start from a brief, and their card says 
     assert.equal(start.text.text, "Start");
     assert.deepEqual(onboardingAction(click(start)), { kind: "start", definition, source: null });
     assert.match(card.blocks[0].text.text, /A brief: .+ as text in this thread or as a \.md or \.txt file\./);
-    assert.match(card.blocks[0].text.text, /Start creates the project's repository and saves the brief in it\. Nothing is (built|designed) yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./);
+    assert.match(
+      card.blocks[0].text.text,
+      definition === "uiux"
+        ? /Start creates the project's repository, saves the brief in it, and starts the designer, who draws the screens in Figma and sends the design to this thread for your approval\. Nothing exists until then\./
+        : /Start creates the project's repository and saves the brief in it\. Nothing is built yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./,
+    );
     assert.equal(pendingOnboarding([card]), true);
   }
   assert.equal(isDefinitionAvailable("iso"), true);

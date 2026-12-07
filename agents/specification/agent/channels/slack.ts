@@ -11,7 +11,7 @@ import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, pro
 import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
-import { designerSettings, startDesignRun } from "../../../../lib/design-runs.mjs";
+import { designerSettings, restartAction, restartDesignRun, startDesignRun } from "../../../../lib/design-runs.mjs";
 import { platform } from "../../../../lib/platform-db.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
@@ -534,7 +534,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     try {
       const run = await startDesignRun({ store: await platform(), settings: designer, projectKey: made.projectId, threadTs: at.key, channelId: ctx.slack.channelId, workspaceId: ctx.slack.teamId ?? "", startedBy: at.me });
       trace({ thread: at.key, project: made.projectId, step: "design-run", result: "started", run: run.id });
-      await post({ text: "UI/UX design started: the designer is drawing the screens in Figma from the brief. Its result is posted in this thread, usually within 15 minutes." });
+      await post({ text: "UI/UX design started: the designer is drawing the screens in Figma from the brief. When it finishes, its approval card is posted in this thread, usually within 15 minutes." });
     } catch (error) {
       await post({ text: `UI/UX design did not start: ${error instanceof Error ? error.message : "it failed"}. The project exists; nothing else changed.` });
     }
@@ -785,8 +785,8 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
     } else {
       const project = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
       const definition = project ? definitionOf(project) : null;
-      const agent = project ? routeFor(project)?.agent ?? null : null;
-      const stage = agent ? PHASES.find((phase) => phase.agent === agent)?.stage ?? null : null;
+      // The step the project is at, also one no agent runs (UI/UX design).
+      const stage = project ? routeFor(project)?.stage ?? null : null;
       let waiting = null;
       try {
         waiting = await pendingGate(await createGateGithubClient(threadTarget(messages)), messages);
@@ -809,6 +809,24 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
     }
   }
   await tellOnePerson(request, { channelId: ctx.slack.channelId, threadTs, replyTs: message.ts }, me, text);
+}
+
+// Plan #347: Start the design again, under a UI/UX design run that sent
+// nothing back. Anyone who may reply in the project's thread may press it.
+async function handleDesignRestart(restart: { run: string; project: string }, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? null;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", restart.project);
+  if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+  try {
+    await restartDesignRun({ store: await platform(), settings: designerSettings(), runId: restart.run, startedBy: me });
+    trace({ thread: threadTs, project: restart.project, step: "design-run", result: "restarted" });
+    if (action.messageTs) await reviseRecord(request, { channelId: ctx.slack.channelId }, action.messageTs, { text: `UI/UX design started again by <@${me}>.`, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text: `UI/UX design started again by <@${me}>. Its result is posted in this thread.` }] }] });
+  } catch (error) {
+    await tell(`The design was not started again: ${error instanceof Error ? error.message : "it failed"}.`);
+  }
 }
 
 // A message that is only a mention of the app, with nothing after it.
@@ -1156,6 +1174,8 @@ export default slackChannel({
       }).then(() => undefined);
     }
     if (action.actionId === RUN_CHECK) return handleRunCheck(action, ctx);
+    const restart = restartAction(action);
+    if (restart) return handleDesignRestart(restart, action, ctx);
     const onboarding = onboardingAction(action);
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
     const access = accessAction(action);

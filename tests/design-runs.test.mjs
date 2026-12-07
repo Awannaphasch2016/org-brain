@@ -6,9 +6,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  DESIGN_RESTART, noticeSilentRuns, restartAction, restartDesignRun, silentRunNotice,
   bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, fireDesigner, keyMatches, newRunKey,
   nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
+  designCommitMessage, designStamp, FIGMA_LINK_LABEL, handOverDesign, openDesignPullRequest, reviseDesignRun,
 } from "../lib/design-runs.mjs";
+import { deliverRecordedRevision, REVISION_DELIVERED_KIND } from "../lib/revision-delivery.mjs";
+import { actionsForStage } from "../lib/gate-actions.mjs";
 import { PHASE_REQUEST_URL } from "../lib/orchestrator.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -180,4 +184,190 @@ test("the two addresses answer only to a run's key and tell the project's thread
   assert.match(source, /POST\(`\$\{DESIGN_PATH\}\/:runId\/report`/);
   assert.equal((source.match(/key: bearerKey\(request\)/g) ?? []).length, 2);
   assert.match(source, /answer\.status === 202 && run\?\.thread_ts/);
+  assert.match(source, /waitUntil\(handOver\(run, result\)\)/, "the designer is answered before the hand-over");
+});
+
+// A stored report, as receiveReport keeps it.
+const storedResult = {
+  fileKey: FILE,
+  fileUrl: `https://www.figma.com/design/${FILE}`,
+  document: "# Booking page\n",
+  scripts: [{ description: "Draw the booking screen", code: "figma.createFrame();", ranAt: "2026-12-08T03:00:00Z" }, { description: "Add the day's list", code: "figma.createText();", ranAt: null }],
+  figma: { fileKey: FILE, name: "booking-page", version: "2430352402300183754", lastModified: "2026-12-07T20:04:19Z", pages: [{ id: "0:1", name: "Screens", sha256: "a".repeat(64) }, { id: "0:2", name: "Flows", sha256: "b".repeat(64) }] },
+  readAt: "2026-12-08T03:05:00.000Z",
+};
+const firstRun = { id: "run-1", project_key: "booking-page", kind: "first", note: "", thread_ts: "1.0", channel_id: "C1", workspace_id: "T1", started_by: "U1" };
+
+test("the commit of a design names the Figma file, its version, each page's fingerprint and the scripts that drew it", () => {
+  const message = designCommitMessage({ projectKey: "booking-page", run: firstRun, result: storedResult });
+  const lines = message.split("\n");
+  assert.equal(lines[0], "UI/UX design of booking-page from Figma version 2430352402300183754");
+  assert.ok(lines.includes(`Figma file: https://www.figma.com/design/${FILE} (booking-page)`));
+  assert.ok(lines.includes("Figma version: 2430352402300183754, last edited 2026-12-07T20:04:19Z, read by Karant at 2026-12-08T03:05:00.000Z"));
+  assert.ok(lines.includes(`- Screens (0:1) ${"a".repeat(64)}`));
+  assert.ok(lines.includes(`- Flows (0:2) ${"b".repeat(64)}`));
+  assert.ok(lines.includes("- projects/booking-page/docs/figma/scripts/01.js: Draw the booking screen"));
+  assert.ok(lines.includes("- projects/booking-page/docs/figma/scripts/02.js: Add the day's list"));
+  assert.ok(lines.includes("Provenance record: projects/booking-page/docs/figma/provenance.json"));
+  const revised = designCommitMessage({ projectKey: "booking-page", run: { ...firstRun, id: "run-2", kind: "revision", note: "Bigger buttons" }, result: storedResult });
+  assert.match(revised, /^Revision drawn by design run run-2 for: Bigger buttons\.$/m);
+});
+
+test("a reported design opens one pull request in the project's repository, with an approval card that links to Figma", async () => {
+  const commits = [];
+  const commit = async (client, input) => {
+    commits.push(input);
+    return { url: "https://github.com/acme/booking-page/pull/4", number: 4, branch: input.branch, headSha: "c".repeat(40), reused: false };
+  };
+  const client = { owner: "acme", repo: "booking-page" };
+  const opened = await openDesignPullRequest(client, { projectKey: "booking-page", baseBranch: "main", stamp: "20261208T030500Z", run: firstRun, result: storedResult, commit });
+  const [input] = commits;
+  assert.deepEqual({ prefix: input.branchPrefix, branch: input.branch, base: input.baseBranch }, { prefix: "uiux/booking-page/", branch: "uiux/booking-page/20261208T030500Z", base: "main" });
+  assert.deepEqual(input.files.map((file) => file.path), ["projects/booking-page/docs/uiux-design.md", "projects/booking-page/docs/figma/provenance.json", "projects/booking-page/docs/figma/scripts/01.js", "projects/booking-page/docs/figma/scripts/02.js"]);
+  assert.equal(input.message, designCommitMessage({ projectKey: "booking-page", run: firstRun, result: storedResult }));
+  assert.match(input.body, /does not merge itself/);
+  // The card: the UI/UX step, its three decisions, the Figma link, and the facts.
+  const text = JSON.stringify(opened.card.blocks);
+  assert.match(opened.card.text, /^UI\/UX design: ready for your decision/);
+  assert.ok(text.includes(`<https://www.figma.com/design/${FILE}|${FIGMA_LINK_LABEL}>`));
+  assert.ok(text.includes("https://github.com/acme/booking-page/blob/" + "c".repeat(40) + "/projects/booking-page/docs/uiux-design.md"));
+  assert.match(text, /Figma version 2430352402300183754/);
+  assert.match(text, /2 pages: Screens, Flows/);
+  assert.match(text, /Release checks that these pages have not changed since/);
+  assert.deepEqual(actionsForStage("uiux", "open"), ["approve", "reject", "revise"]);
+  for (const action of ["approve", "reject", "revise"]) assert.ok(text.includes(`"action_id":"gate:${action}"`), action);
+});
+
+test("after a report, the design is handed over: the pull request is opened and its card goes to the project's thread", async () => {
+  const requests = [];
+  const client = {
+    owner: "acme",
+    repo: "booking-page",
+    async request(method, path, options) {
+      requests.push({ method, path, options });
+      if (method === "GET" && path === "/repos/acme/booking-page") return { default_branch: "trunk" };
+      throw new Error(`unexpected ${method} ${path}`);
+    },
+  };
+  const delivered = [];
+  const opened = await handOverDesign({
+    run: firstRun,
+    result: storedResult,
+    createClient: async (key) => (key === "booking-page" ? client : null),
+    post: async () => ({}),
+    deliver: async (input) => delivered.push(input),
+    now: () => new Date("2026-12-08T03:05:00Z"),
+    open: async (given, input) => ({ number: 4, headSha: "c".repeat(40), card: { text: "card", blocks: [] }, input, given }),
+  });
+  assert.deepEqual({ base: opened.input.baseBranch, stamp: opened.input.stamp, project: opened.input.projectKey }, { base: "trunk", stamp: "20261208T030500Z", project: "booking-page" });
+  assert.equal(delivered.length, 1);
+  assert.deepEqual(delivered[0], { cards: [{ text: "card", blocks: [] }], threadTs: "1.0", post: delivered[0].post, actor: { userId: "U1", teamId: "T1", channelId: "C1", threadTs: "1.0" } });
+  assert.equal(designStamp(new Date("2026-12-08T03:05:00.123Z")), "20261208T030500Z");
+});
+
+test("Request revision on a design starts the designer again on the same Figma file, with the reviewer's note", async () => {
+  const { store } = await platformFixture();
+  const posts = [];
+  const post = async (payload) => posts.push(payload.text);
+  const decision = { projectId: "booking-page", stage: "uiux", pr: 4, reason: "Bigger buttons", decidedBy: "slack:T1:U9", idempotencyKey: "k1" };
+  // Without the designer, or without a design to edit, nobody is started.
+  assert.equal((await reviseDesignRun({ store, settings: null, decision, post })).status, "no-designer");
+  assert.equal((await reviseDesignRun({ store, settings, decision, post })).status, "no-design");
+  const first = await store.createDesignRun({ projectKey: "booking-page", kind: "first", keyHash: "h", threadTs: "1.0", channelId: "C1", workspaceId: "T1", startedBy: "U1" });
+  await store.moveDesignRun(first.id, { from: ["started"], to: "reported", figmaFileKey: FILE, result: "{}" });
+  const started = [];
+  const startRun = async (input) => {
+    started.push(input);
+    return { id: "run-2", status: "started" };
+  };
+  const sent = await reviseDesignRun({ store, settings, decision, post, startRun });
+  assert.equal(sent.status, "sent");
+  assert.deepEqual(
+    { kind: started[0].kind, note: started[0].note, file: started[0].figmaFileKey, thread: started[0].threadTs, channel: started[0].channelId, workspace: started[0].workspaceId, by: started[0].startedBy },
+    { kind: "revision", note: "Bigger buttons", file: FILE, thread: "1.0", channel: "C1", workspace: "T1", by: "U9" },
+  );
+  assert.match(posts.at(-1), /went to the designer, who edits the same <https:\/\/www\.figma\.com\/design\/KWpHnNk3aSqidbvzvc61M3\|Figma file>/);
+  // A designer that cannot be started is said, and the phase watch tries again.
+  const failed = await reviseDesignRun({ store, settings, decision, post, startRun: async () => { throw new Error("Claude Code refused the start (401)"); } });
+  assert.equal(failed.status, "failed");
+  assert.match(posts.at(-1), /could not be started: Claude Code refused the start \(401\)\. karant\.ai tries again/);
+  // A run already drawing is not started twice.
+  await store.createDesignRun({ projectKey: "booking-page", kind: "revision", figmaFileKey: FILE, keyHash: "h2" });
+  assert.equal((await reviseDesignRun({ store, settings, decision, post, startRun })).status, "running");
+  assert.equal(started.length, 1);
+});
+
+test("a recorded design revision is delivered to the designer and its delivery is recorded on the pull request", async () => {
+  const comments = [];
+  const client = { owner: "acme", repo: "booking-page", identity: { botLogin: "karant[bot]" }, async request(method, path, options) {
+    comments.push({ method, path, body: options?.body?.body ?? "" });
+    return { id: 1 };
+  } };
+  const slackCalls = [];
+  const outcome = await deliverRecordedRevision({
+    slack: async (method, body) => { slackCalls.push({ method, body }); return { ok: true, ts: "2.0" }; },
+    channelId: "C1",
+    threadTs: "1.0",
+    threadMessages: [],
+    decision: { projectId: "booking-page", stage: "uiux", pr: 4, reason: "Bigger buttons", idempotencyKey: "k1", repo: "acme/booking-page" },
+    createClient: async () => client,
+    reviseDesign: async ({ decision, post }) => {
+      await post({ text: `designer started for ${decision.reason}` });
+      return { status: "sent", run: { id: "run-2" } };
+    },
+    now: () => "2026-12-08T04:00:00Z",
+  });
+  assert.equal(outcome.status, "sent");
+  assert.equal(slackCalls[0].body.text, "designer started for Bigger buttons");
+  const recorded = comments.find((entry) => entry.path.endsWith("/issues/4/comments"));
+  assert.ok(recorded, "the delivery is recorded on the pull request");
+  assert.ok(recorded.body.includes(REVISION_DELIVERED_KIND));
+  assert.ok(recorded.body.includes('"idempotencyKey": "k1"') || recorded.body.includes('"idempotencyKey":"k1"'));
+});
+
+test("a run that sends nothing back is said once in its thread, can be started again once, and may still report", async () => {
+  const { store } = await platformFixture();
+  const { fetchImpl, calls } = services();
+  const started = await startDesignRun({ store, settings, projectKey: "booking-page", kind: "revision", note: "Bigger times.", figmaFileKey: FILE, threadTs: "1.0", channelId: "C1", workspaceId: "T1", fetchImpl });
+  const at = new Date(started.started_at).getTime();
+  const posted = [];
+  const post = (run, payload) => posted.push({ thread: run.thread_ts, payload });
+  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 29 * 60_000 }), [], "not yet");
+  const noticed = await noticeSilentRuns({ store, post, now: at + 31 * 60_000 });
+  assert.deepEqual(noticed.map((run) => [run.id, run.status]), [[started.id, "timed-out"]]);
+  assert.equal(posted.length, 1);
+  assert.match(posted[0].payload.text, /may have stopped: the designer sent nothing back in 30 minutes\. A result that still arrives is used\./);
+  const button = posted[0].payload.blocks[1].elements[0];
+  assert.equal(button.action_id, DESIGN_RESTART);
+  assert.deepEqual(restartAction({ actionId: button.action_id, value: button.value }), { run: started.id, project: "booking-page" });
+  assert.equal(restartAction({ actionId: "other", value: button.value }), null);
+  assert.equal(restartAction({ actionId: DESIGN_RESTART, value: "{" }), null);
+  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 60 * 60_000 }), [], "said once");
+  assert.equal(silentRunNotice(started).blocks.length, 2);
+
+  // A late report is still used.
+  const late = await store.createDesignRun({ projectKey: "late-project", kind: "first", keyHash: newRunKey().hash });
+  await store.moveDesignRun(late.id, { from: ["started"], to: "timed-out" });
+  const lateKey = newRunKey();
+  const lateRun = await store.createDesignRun({ projectKey: "late-project-2", kind: "first", keyHash: lateKey.hash });
+  await store.moveDesignRun(lateRun.id, { from: ["started"], to: "timed-out" });
+  assert.equal((await receiveReport({ store, runId: lateRun.id, key: lateKey.key, body: report(), figmaToken: "t", fetchImpl })).status, 202);
+
+  // Starting again: the same kind, note and file, once.
+  const again = await restartDesignRun({ store, settings, runId: started.id, startedBy: "U2", fetchImpl });
+  assert.deepEqual({ kind: again.kind, note: again.note, file: again.figma_file_key, thread: again.thread_ts, by: again.started_by, status: again.status }, { kind: "revision", note: "Bigger times.", file: FILE, thread: "1.0", by: "U2", status: "started" });
+  assert.notEqual(again.id, started.id);
+  assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: started.id, fetchImpl }), /a newer design run has started since/);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: again.id, fetchImpl }), /this design run is started, so it is not started again/);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: "00000000-0000-4000-8000-000000000000", fetchImpl }), /not known/);
+});
+
+test("in Slack and in the schedule, the silent-run check and the restart button are wired", async () => {
+  const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  const handler = slack.slice(slack.indexOf("async function handleDesignRestart"), slack.indexOf("// A message that is only a mention of the app"));
+  assert.ok(handler.indexOf('"thread.reply", restart.project)') < handler.indexOf("restartDesignRun("), "the permission is asked first");
+  assert.match(slack, /const restart = restartAction\(action\);\n\s+if \(restart\) return handleDesignRestart\(restart, action, ctx\);/);
+  const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
+  assert.match(watch, /if \(designerSettings\(\) && databaseConfigured\(\)\) \{[\s\S]{0,200}noticeSilentRuns\(/);
 });

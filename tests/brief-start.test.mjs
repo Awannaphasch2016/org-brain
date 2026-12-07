@@ -35,14 +35,19 @@ test("no agent is started for a project that starts from a brief", () => {
   for (const definition of ["uiux", "prototype"]) {
     const project = parseSimpleYaml(briefProjectYaml({ projectId: "demo", title: "Demo", definition, brief: { sha256: "a".repeat(64), receivedAt: "2026-12-06T10:00:00.000Z", receivedFrom: "slack:T:U", source: "Slack message" } }));
     assert.equal(definitionOf(project).key, definition);
-    assert.equal(routeFor(project), null, definition);
+    assert.equal(routeFor(project)?.agent ?? null, null, definition);
     assert.deepEqual({ agent: dispatchSpecificationInbound({ projectState: project, text: "go" }).agent, prompt: dispatchSpecificationInbound({ projectState: project, text: "go" }).prompt }, { agent: null, prompt: null });
   }
+  // A UI/UX project waits at its first step, UI/UX design, which no agent runs:
+  // the designer draws it (lib/design-runs.mjs). Prototype's build does not start from a brief yet.
+  const uiux = parseSimpleYaml(briefProjectYaml({ projectId: "demo", title: "Demo", definition: "uiux", brief: { sha256: "a".repeat(64), receivedAt: "2026-12-06T10:00:00.000Z", receivedFrom: "slack:T:U", source: "Slack message" } }));
+  assert.deepEqual(routeFor(uiux), { phase: "setup", step: "uiux", agent: null, stage: "uiux" });
+  assert.equal(routeFor({ ...uiux, uiux: { status: "approved" } }).agent, "release", "after the design is approved, Release starts");
   // Without the marker, a Prototype project would be sent to its first step.
   assert.equal(routeFor(parseSimpleYaml("id: demo\nworkflowDefinition: prototype\n")).agent, "implementation");
-  // The UI/UX workflow has no step until the UI/UX design step exists.
-  assert.deepEqual(WORKFLOW_DEFINITIONS.uiux.phases, []);
-  assert.deepEqual(approvableStages("uiux"), []);
+  // The UI/UX workflow: design, hand-over, closure.
+  assert.deepEqual(WORKFLOW_DEFINITIONS.uiux.phases, ["uiux", "release", "closure"]);
+  assert.deepEqual(approvableStages("uiux"), ["uiux", "release", "closure"]);
   assert.deepEqual(approvableStages("prototype"), ["implementation", "testing"]);
 });
 
