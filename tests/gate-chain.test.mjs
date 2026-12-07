@@ -590,7 +590,6 @@ test("Phase 1-3 tools no longer prompt and the later phases still do", async () 
     "agents/project-planner/agent/tools/record_project_plan_baseline.ts": "verified decision",
     "agents/specification/agent/tools/create_srs_pull_request.ts": "Gate 3 card",
     "agents/specification/agent/tools/record_srs_baseline.ts": "verified decision",
-    "agents/tor/agent/tools/create_project.ts": "setup card",
     "agents/tor/agent/tools/reject_project.ts": "recorded reject decision",
   };
   const keep = [];

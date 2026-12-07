@@ -4,7 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { GithubClient } from "../lib/github.mjs";
 import { PHASES } from "../lib/phases.mjs";
-import { assertNoDeployRequest, assertReleasePath, openReleasePullRequest, packageManifest, renderDeliveryRecord, validateDelivery } from "../lib/release.mjs";
+import { assertNoDeployRequest, assertReleasePath, checkBaselines, openReleasePullRequest, packageManifest, renderDeliveryRecord, validateDelivery } from "../lib/release.mjs";
 
 const hash = (text) => createHash("sha256").update(Buffer.from(text)).digest("hex");
 const COMMIT = "a".repeat(40);
@@ -136,4 +136,25 @@ test("the delivery pull request carries a release gate card, and refuses a chang
   assert.match(card, /Known limitations: IS-002 \(partly met\), D-001 \(minor, open\)/);
   await assert.rejects(() => openReleasePullRequest(client, { ...input, notes: `${NOTES}- D-001\n`, files: { ...files, "projects/demo/docs/tor.md": "# changed\n" } }), /does not match its approved tor baseline/);
   assert.equal(pulls.length, 1);
+});
+
+test("only the steps of the project's own workflow are asked for", () => {
+  // Plan #347: a step the project's workflow does not have is never required,
+  // so a step added to the platform later cannot hold back a project that
+  // began without it.
+  const { project, files } = fixture();
+  const all = checkBaselines(project, files, "demo").map((row) => row.block);
+  // A workflow with two steps: only those two, in its order.
+  const two = checkBaselines({ ...project, workflowDefinition: "prototype" }, files, "demo");
+  assert.deepEqual(two.map((row) => row.block), ["implementation", "testing"]);
+  assert.ok(two.every((row) => row.approved && row.matches));
+  // The ISO workflow: every step before Release, as before.
+  assert.deepEqual(checkBaselines({ ...project, workflowDefinition: "iso" }, files, "demo").map((row) => row.block), all);
+  assert.equal(all.length, 8);
+  // A project that names no valid workflow is checked against every step.
+  assert.deepEqual(checkBaselines({ ...project, workflowDefinition: "no-such-workflow" }, files, "demo").map((row) => row.block), all);
+  // Closure asks for Release as well, and still only for the workflow's own steps.
+  assert.deepEqual(checkBaselines({ ...project, workflowDefinition: "iso" }, files, "demo", "closure").map((row) => row.block), [...all, "release"]);
+  const errors = validateDelivery({ projectId: "demo", project: { ...project, workflowDefinition: "prototype", srs: { status: "none" } }, files, notes: NOTES, run: RUN }).errors;
+  assert.equal(errors.some((error) => /srs is not approved/.test(error)), false, "a step outside the workflow is not required");
 });

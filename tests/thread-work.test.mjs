@@ -130,7 +130,7 @@ test("an unfinished read names where it stopped, and continue reads the rest of 
     { text: "Continue" },
     { text: "Working on it. This can take a few minutes. (ref m:1.2)", isMe: true },
   ];
-  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null, lastActivity: pendingResume(thread, "s").lastActivity, activity: null, carry: null, stage: null, work: null });
+  assert.deepEqual(pendingResume(thread, "s"), { agent: "specification", sessionId: "s", startIndex: 41, messageTs: null, changedTs: null, stalled: false, ref: null, lastActivity: pendingResume(thread, "s").lastActivity, activity: null, carry: null, stage: null, work: null, resumedAt: null });
   assert.equal(pendingResume(thread, "other"), null);
   // A status written before option A is passed by once a reply follows it;
   // a (v 2) status keeps its run's position until the run ends.
@@ -262,5 +262,5 @@ test("a replayed gate decision is not announced a second time", async () => {
   const source = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   const posts = source.match(/await post\(ctx, decisionNotice\(result\.status/g) ?? [];
   assert.equal(posts.length, 2);
-  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+await post\(ctx, decisionNotice\(/g) ?? []).length, 2);
+  assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+const outlook = await approvalOutlook\(options, result\);\n\s+await post\(ctx, decisionNotice\(/g) ?? []).length, 2);
 });

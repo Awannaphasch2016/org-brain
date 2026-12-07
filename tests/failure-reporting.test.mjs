@@ -167,7 +167,7 @@ test("an approved test report says what runs next from its open defects", async 
   // CD-037: without knowing the project's workflow definition, the notice assumes no order.
   assert.equal(decisionNotice("approved", { stage: "implementation", pr: 309 }).text, "Approved: Build (pull request #309). Recording it as the new baseline.");
   const gate = await read("lib/slack-gate.ts");
-  assert.equal((gate.match(/decisionNotice\(result\.status, result\.decision as \{ stage\?: string; pr\?: number \} \| undefined, await approvalOutlook\(options, result\)\)/g) ?? []).length, 2);
+  assert.equal((gate.match(/const outlook = await approvalOutlook\(options, result\);\n\s+await post\(ctx, decisionNotice\(result\.status, result\.decision as \{ stage\?: string; pr\?: number \} \| undefined, outlook\)\);/g) ?? []).length, 2);
   const tester = await read("agents/tester/agent/instructions.md");
   assert.match(tester, /never say that Approve moves to UAT while major defects are open: say that Approve sends them to the build to be fixed/);
 });

@@ -96,10 +96,9 @@ export async function createGateGithubClient(project: ProjectTarget = null) {
 
 // CD-041: what makes a new project in its own repository, for the
 // organisation of the Slack place the request came from. null when the
-// platform has no database: the project then starts in the platform's
-// repository, as before.
-// userId: the Slack user who starts the project. They become its first
-// member and the approver of its setup card (CD-045).
+// platform has no database: no project can be made then (CD-047).
+// userId: the Slack user who starts the project. The project takes the team
+// of their setup over; without one they become its first member (CD-045).
 export async function projectHomeFor(origin: GithubClient, input: { teamId?: string | null; channelId?: string | null; userId?: string | null; definition: string }): Promise<ProjectHome | null> {
   if (!databaseConfigured()) return null;
   const store = await platform();

@@ -9,14 +9,6 @@ export function phaseTaskMessage(input: {
   threadTs?: string;
 }): string;
 
-export function projectSetupTaskMessage(input: {
-  text?: string;
-  channelId?: string | null;
-  messageTs?: string | null;
-  threadTs?: string | null;
-  torFile?: { text: string; filename: string; fileId: string; sha256: string } | null;
-}): string;
-
 export function gateCardFromOutput(output: unknown): { text: string; blocks: Record<string, any>[] } | null;
 
 export function phaseSessionContinueUrl(agent: string, sessionId: string, env?: Record<string, string | undefined>): string;

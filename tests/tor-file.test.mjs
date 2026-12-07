@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { projectSetupTaskMessage } from "../lib/phase-hop.mjs";
 import { downloadTorFile, pickTorFile, torFileSha256 } from "../lib/tor-file.mjs";
 
 const TOR = "# Task Tracker Lite\n\n1.1 Document Identification\n";
@@ -50,25 +49,15 @@ test("the bot token is never sent outside Slack's file hosts, and bad files are 
   assert.match(big.reason, /larger than 1 MB/);
 });
 
-test("the setup handoff carries the file text with its id, name, and hash", () => {
-  const message = projectSetupTaskMessage({
-    text: "<@U0BOT> New project, TOR attached",
-    channelId: "C0CG6SG8PNW",
-    messageTs: "1.2",
-    threadTs: "1.2",
-    torFile: { text: TOR, filename: "tor.md", fileId: "F0TOR1", sha256: torFileSha256(TOR) },
-  });
-  // CD-041: the channel goes to create_project, so the project is made for that channel's organisation.
-  assert.match(message, /slackFileId F0TOR1, filename tor\.md, slackChannelId C0CG6SG8PNW, and fileSha256 [a-f0-9]{64}/);
-  assert.ok(message.includes(`--- TOR FILE START ---\n${TOR}\n--- TOR FILE END ---`));
-});
-
-test("create_project refuses file text that differs from the downloaded file", async () => {
-  const source = await readFile(new URL("../lib/project-setup.mjs", import.meta.url), "utf8");
-  assert.match(source, /source === "slack-file"/);
-  assert.match(source, /file text does not match the Slack file/);
+test("Setup saves the downloaded file's text, unchanged, under the file's Slack id", async () => {
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
-  // CD-043: the TOR file is taken from the thread when Start is pressed.
-  assert.match(slack, /pickTorFile\(asked\.files\)/);
-  assert.match(slack, /downloadTorFile\(/);
+  const load = slack.slice(slack.indexOf("async function loadInput("), slack.indexOf("// Setup step 5: what Create project will do."));
+  // The file is taken from what the person who started the setup sent in its thread.
+  assert.match(slack, /pickTorFile\(sent\.files\)/);
+  assert.match(load, /downloadTorFile\(\{ file: found\.picked\.file, token: await slackBotToken\(/);
+  // The terms of reference are the file alone, so the saved text matches the file.
+  assert.match(load, /about\.kind === "brief" && found\.sent\.text \? `\$\{found\.sent\.text\}\\n\\n\$\{downloaded\.text\}` : downloaded\.text/);
+  assert.match(load, /ref: `file:\$\{downloaded\.fileId\}`/);
+  assert.match(load, /ref: `msg:\$\{ctx\.slack\.channelId\}:\$\{found\.sent\.firstTs \?\? threadTs\}`/);
+  assert.equal(torFileSha256(TOR).length, 64);
 });

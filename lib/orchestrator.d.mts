@@ -131,28 +131,5 @@ export function isNewProjectRequest(input: {
   isTopLevel: boolean;
 }): boolean;
 
-export type TorFileHandoff = { text: string; filename: string; fileId: string; sha256: string };
-export function startProjectSetup(input: {
-  text?: string;
-  torFile?: TorFileHandoff | null;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
-  channelId?: string | null;
-  messageTs?: string | null;
-  threadTs?: string | null;
-  startAgent?: (input: { agent: string; message: string; actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null }) => Promise<{ agent: string; sessionId: string; tool?: string }>;
-  readReply?: (invoked: { agent: string; sessionId: string }) => Promise<string | { reply?: string | null; question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null; cards?: readonly GateCard[] }>;
-}): Promise<{
-  agent: "tor";
-  invoked: { agent: string; sessionId: string; tool?: string } | null;
-  projectId: string | null;
-  reply: string | null;
-  question: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null;
-  cards: readonly GateCard[];
-  ended: boolean;
-  nextIndex?: number | null;
-  failed?: TurnFailure | null;
-  activity?: TurnActivity | null;
-  binding: string | null;
-}>;
 export function renderThreadProjectBinding(input: { projectId: string | null; threadTs?: string | null; agent?: string | null; sessionId?: string | null; idempotencyKey?: string | null; pr?: number | null; repo?: string | null }): string;
 export function readBoundTurn(readReply: ((invoked: any) => Promise<any>) | null | undefined, invoked: any): Promise<{ reply: string | null; question: any; cards: any[]; ended: boolean; nextIndex?: number | null; activity?: any; failed?: any; work?: number }>;

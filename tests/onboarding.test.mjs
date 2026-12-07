@@ -153,13 +153,18 @@ test("the request is what people wrote in the thread before Start, without the a
 test("the Slack entry point creates nothing before Start", async () => {
   const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const message = source.slice(source.indexOf("async onMessage("), source.indexOf("onMessageEdited()"));
-  // A new request only posts a card; the setup starts from a click.
-  assert.ok(!message.includes("startProjectSetup("), "a message does not start a project's setup");
+  // A new request only opens the setup's cards; the project is made by a click on Create project.
+  assert.ok(!message.includes("setupProject("), "a message does not create a project");
+  assert.ok(!message.includes("startPhaseAgent("), "a message for a new project starts no agent");
+  assert.match(message, /projectSetup\.open\(/);
   assert.match(message, /choiceCard\(/);
   assert.match(message, /stepCard\(/);
   const clicks = source.slice(source.indexOf("async function handleOnboarding("), source.indexOf("// The bot token is resolved only"));
   // The person's permission is asked before anything, and each launch follows the card's replacement.
   assert.ok(clicks.indexOf('mayAct(where, "project.create")') < clicks.indexOf("reviseRecord("));
-  assert.ok(clicks.indexOf('startedRecord({ definition: "iso"') < clicks.indexOf("launchSetup(at"));
+  // The project is made only by createFromSetup, which Create project calls after the name is checked again.
+  const create = source.slice(source.indexOf("case SETUP.create: {"), source.indexOf("default:", source.indexOf("case SETUP.create: {")));
+  assert.ok(create.indexOf("setupBlocker(view)") < create.indexOf("createFromSetup("));
+  assert.ok(create.indexOf("createPlan(ctx, view, me, step.name)") < create.indexOf("createFromSetup("));
   assert.ok(clicks.indexOf('startedRecord({ definition: "debug"') < clicks.indexOf("launchDebug(at"));
 });
