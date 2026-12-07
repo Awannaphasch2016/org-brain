@@ -22,3 +22,8 @@ export function provenanceRecord(input: { projectKey: string; run: Record<string
 export function scriptPath(index: number): string;
 export function designFiles(input: { projectKey: string; run: Record<string, any>; result: Record<string, any> }): { path: string; content: string }[];
 export function runTimedOut(run: Record<string, any> | null | undefined, now?: number): boolean;
+export const DESIGN_RESTART: string;
+export function silentRunNotice(run: Record<string, any>): { text: string; blocks: Record<string, unknown>[] };
+export function noticeSilentRuns(input: { store: any; post: (run: Record<string, any>, payload: { text: string; blocks: Record<string, unknown>[] }) => unknown; now?: number }): Promise<Record<string, any>[]>;
+export function restartAction(action: { actionId?: string; value?: string } | null | undefined): { run: string; project: string } | null;
+export function restartDesignRun(input: { store: any; settings: DesignerSettings | null; runId: string; startedBy?: string; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;

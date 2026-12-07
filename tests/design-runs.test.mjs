@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  DESIGN_RESTART, noticeSilentRuns, restartAction, restartDesignRun, silentRunNotice,
   bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, fireDesigner, keyMatches, newRunKey,
   nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
 } from "../lib/design-runs.mjs";
@@ -180,4 +181,51 @@ test("the two addresses answer only to a run's key and tell the project's thread
   assert.match(source, /POST\(`\$\{DESIGN_PATH\}\/:runId\/report`/);
   assert.equal((source.match(/key: bearerKey\(request\)/g) ?? []).length, 2);
   assert.match(source, /answer\.status === 202 && run\?\.thread_ts/);
+});
+
+test("a run that sends nothing back is said once in its thread, can be started again once, and may still report", async () => {
+  const { store } = await platformFixture();
+  const { fetchImpl, calls } = services();
+  const started = await startDesignRun({ store, settings, projectKey: "booking-page", kind: "revision", note: "Bigger times.", figmaFileKey: FILE, threadTs: "1.0", channelId: "C1", workspaceId: "T1", fetchImpl });
+  const at = new Date(started.started_at).getTime();
+  const posted = [];
+  const post = (run, payload) => posted.push({ thread: run.thread_ts, payload });
+  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 29 * 60_000 }), [], "not yet");
+  const noticed = await noticeSilentRuns({ store, post, now: at + 31 * 60_000 });
+  assert.deepEqual(noticed.map((run) => [run.id, run.status]), [[started.id, "timed-out"]]);
+  assert.equal(posted.length, 1);
+  assert.match(posted[0].payload.text, /may have stopped: the designer sent nothing back in 30 minutes\. A result that still arrives is used\./);
+  const button = posted[0].payload.blocks[1].elements[0];
+  assert.equal(button.action_id, DESIGN_RESTART);
+  assert.deepEqual(restartAction({ actionId: button.action_id, value: button.value }), { run: started.id, project: "booking-page" });
+  assert.equal(restartAction({ actionId: "other", value: button.value }), null);
+  assert.equal(restartAction({ actionId: DESIGN_RESTART, value: "{" }), null);
+  assert.deepEqual(await noticeSilentRuns({ store, post, now: at + 60 * 60_000 }), [], "said once");
+  assert.equal(silentRunNotice(started).blocks.length, 2);
+
+  // A late report is still used.
+  const late = await store.createDesignRun({ projectKey: "late-project", kind: "first", keyHash: newRunKey().hash });
+  await store.moveDesignRun(late.id, { from: ["started"], to: "timed-out" });
+  const lateKey = newRunKey();
+  const lateRun = await store.createDesignRun({ projectKey: "late-project-2", kind: "first", keyHash: lateKey.hash });
+  await store.moveDesignRun(lateRun.id, { from: ["started"], to: "timed-out" });
+  assert.equal((await receiveReport({ store, runId: lateRun.id, key: lateKey.key, body: report(), figmaToken: "t", fetchImpl })).status, 202);
+
+  // Starting again: the same kind, note and file, once.
+  const again = await restartDesignRun({ store, settings, runId: started.id, startedBy: "U2", fetchImpl });
+  assert.deepEqual({ kind: again.kind, note: again.note, file: again.figma_file_key, thread: again.thread_ts, by: again.started_by, status: again.status }, { kind: "revision", note: "Bigger times.", file: FILE, thread: "1.0", by: "U2", status: "started" });
+  assert.notEqual(again.id, started.id);
+  assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: started.id, fetchImpl }), /a newer design run has started since/);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: again.id, fetchImpl }), /this design run is started, so it is not started again/);
+  await assert.rejects(() => restartDesignRun({ store, settings, runId: "00000000-0000-4000-8000-000000000000", fetchImpl }), /not known/);
+});
+
+test("in Slack and in the schedule, the silent-run check and the restart button are wired", async () => {
+  const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  const handler = slack.slice(slack.indexOf("async function handleDesignRestart"), slack.indexOf("// A message that is only a mention of the app"));
+  assert.ok(handler.indexOf('"thread.reply", restart.project)') < handler.indexOf("restartDesignRun("), "the permission is asked first");
+  assert.match(slack, /const restart = restartAction\(action\);\n\s+if \(restart\) return handleDesignRestart\(restart, action, ctx\);/);
+  const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
+  assert.match(watch, /if \(designerSettings\(\) && databaseConfigured\(\)\) \{[\s\S]{0,200}noticeSilentRuns\(/);
 });

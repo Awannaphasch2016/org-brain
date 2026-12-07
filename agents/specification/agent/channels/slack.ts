@@ -11,7 +11,7 @@ import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, pro
 import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
-import { designerSettings, startDesignRun } from "../../../../lib/design-runs.mjs";
+import { designerSettings, restartAction, restartDesignRun, startDesignRun } from "../../../../lib/design-runs.mjs";
 import { platform } from "../../../../lib/platform-db.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
@@ -811,6 +811,24 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
   await tellOnePerson(request, { channelId: ctx.slack.channelId, threadTs, replyTs: message.ts }, me, text);
 }
 
+// Plan #347: Start the design again, under a UI/UX design run that sent
+// nothing back. Anyone who may reply in the project's thread may press it.
+async function handleDesignRestart(restart: { run: string; project: string }, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? null;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", restart.project);
+  if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+  try {
+    await restartDesignRun({ store: await platform(), settings: designerSettings(), runId: restart.run, startedBy: me });
+    trace({ thread: threadTs, project: restart.project, step: "design-run", result: "restarted" });
+    if (action.messageTs) await reviseRecord(request, { channelId: ctx.slack.channelId }, action.messageTs, { text: `UI/UX design started again by <@${me}>.`, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text: `UI/UX design started again by <@${me}>. Its result is posted in this thread.` }] }] });
+  } catch (error) {
+    await tell(`The design was not started again: ${error instanceof Error ? error.message : "it failed"}.`);
+  }
+}
+
 // A message that is only a mention of the app, with nothing after it.
 function isBareMention(text: string | null | undefined) {
   return withoutMentions(String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ")) === "";
@@ -1156,6 +1174,8 @@ export default slackChannel({
       }).then(() => undefined);
     }
     if (action.actionId === RUN_CHECK) return handleRunCheck(action, ctx);
+    const restart = restartAction(action);
+    if (restart) return handleDesignRestart(restart, action, ctx);
     const onboarding = onboardingAction(action);
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
     const access = accessAction(action);
