@@ -534,7 +534,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     try {
       const run = await startDesignRun({ store: await platform(), settings: designer, projectKey: made.projectId, threadTs: at.key, channelId: ctx.slack.channelId, workspaceId: ctx.slack.teamId ?? "", startedBy: at.me });
       trace({ thread: at.key, project: made.projectId, step: "design-run", result: "started", run: run.id });
-      await post({ text: "UI/UX design started: the designer is drawing the screens in Figma from the brief. Its result is posted in this thread, usually within 15 minutes." });
+      await post({ text: "UI/UX design started: the designer is drawing the screens in Figma from the brief. When it finishes, its approval card is posted in this thread, usually within 15 minutes." });
     } catch (error) {
       await post({ text: `UI/UX design did not start: ${error instanceof Error ? error.message : "it failed"}. The project exists; nothing else changed.` });
     }
@@ -785,8 +785,8 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
     } else {
       const project = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
       const definition = project ? definitionOf(project) : null;
-      const agent = project ? routeFor(project)?.agent ?? null : null;
-      const stage = agent ? PHASES.find((phase) => phase.agent === agent)?.stage ?? null : null;
+      // The step the project is at, also one no agent runs (UI/UX design).
+      const stage = project ? routeFor(project)?.stage ?? null : null;
       let waiting = null;
       try {
         waiting = await pendingGate(await createGateGithubClient(threadTarget(messages)), messages);

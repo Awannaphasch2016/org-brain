@@ -97,7 +97,7 @@ test("a role definition lists every step under its phase, with a tick or a lock 
   const dev = startingDefinition("dev");
   const card = definitionCard({ asker: "U1", organization, ...dev });
   const steps = card.blocks.filter((block) => String(block.block_id).startsWith("settings_step_"));
-  assert.deepEqual(steps.map((block) => block.block_id.replace("settings_step_", "")), ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
+  assert.deepEqual(steps.map((block) => block.block_id.replace("settings_step_", "")), ["tor", "project-plan", "srs", "uiux", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]);
   const shown = Object.fromEntries(steps.map((block) => [block.block_id.replace("settings_step_", ""), block.accessory?.text.text ?? block.fields[1].text]));
   assert.equal(shown.implementation, "☑ Eligible");
   assert.equal(shown.srs, "☐ Eligible");
@@ -119,7 +119,7 @@ test("a role definition lists every step under its phase, with a tick or a lock 
   // The PM's card has a tick for Closure too.
   const pm = definitionCard({ asker: "U1", organization, ...startingDefinition("pm") });
   assert.equal(pm.blocks.find((block) => block.block_id === "settings_step_closure").accessory.text.text, "☑ Eligible");
-  assert.equal(definitionWords(dev), "Can be allowed: Feature-issue plan, Build, Testing, User acceptance (UAT), Release.");
+  assert.equal(definitionWords(dev), "Can be allowed: UI/UX design, Feature-issue plan, Build, Testing, User acceptance (UAT), Release.");
   assert.equal(definitionWords({ stages: [], actions: ["project.create"] }), "Can be allowed: nothing. Can also: Start a project.");
 });
 

@@ -301,10 +301,13 @@ test("step 5 shows the project's name, lets it be changed, and says what Create 
   assert.equal(await store.moveSetup(view.setup.id, { from: "failed", to: "creating" }), null);
   await store.updateSetup(view.setup.id, { status: "open", step: "team" });
 
-  // A workflow with no approval step yet: the team step says so instead of counting steps.
+  // The UI/UX workflow has three approval steps; its first must have an approver.
   await store.updateSetup(view.setup.id, { workflow: "uiux" });
-  const none = await setupView(store, at);
-  assert.deepEqual(none.steps, []);
+  const uiuxView = await setupView(store, at);
+  assert.deepEqual(uiuxView.steps.map((step) => step.stage), ["uiux", "release", "closure"]);
+  assert.match(setupBlocker(uiuxView), /^Nobody is allowed to approve UI\/UX design, the first step\./);
+  // A workflow with no approval step at all: the team step says so instead of counting steps.
+  const none = { ...uiuxView, steps: [], uncovered: [] };
   assert.equal(setupBlocker(none), null);
   assert.equal(teamSummary(none), "Team: 3 people. This workflow has no approval step yet.");
   assert.match(text(teamCard(none, { asker: OWNER })), /This workflow has no approval step yet, so there is nothing to allow\./);
