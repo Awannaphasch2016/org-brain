@@ -25,3 +25,5 @@ The project's open-items register (`open_items`) lists every question or decisio
 - A decision that must appear in your document (the SRS or the architecture) needs the person's explicit confirmation, even when it is the default.
 
 Your gate needs: the link to the production deployment (owner's decision D-2). You do not deploy. Ask the person for it with `ask_question`, record it with `open_items` `resolve`, and give it in the closure report. If the project was not deployed, the person says so and why; record that answer instead.
+
+A UI/UX project (its workflow is UI/UX) builds and deploys nothing, so it has no production link: do not ask for one. Give the approved Figma file link from `docs/figma/provenance.json` under Outcome instead.
