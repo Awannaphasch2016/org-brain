@@ -1,6 +1,8 @@
 name: Grokbot wake
 
-# Wakes the Claude Code scheduled task "Grokbot issue sweep" as soon as an
+# Wakes the Claude Code scheduled task "Grokbot issues → this session" (owner,
+# 2026-12-07: it answers in the Claude session that built karant.ai's UI/UX
+# workflow; it replaces the "Grokbot issue sweep" task) as soon as an
 # issue gets the Grokbot label, or someone comments on an issue that has it.
 # GitHub cannot limit a webhook to one label, so the label is checked here.
 #
@@ -33,10 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Fire the Grokbot issue sweep
+      - name: Fire the Grokbot issue task
         env:
           TOKEN: ${{ secrets.CLAUDE_ROUTINE_TOKEN }}
-          FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_015oSujYpVSUmE3V9g3pXKD5/fire
+          FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01S7x848kjvbQabvx5RXha3j/fire
           EVENT: ${{ github.event_name }}.${{ github.event.action }}
           ISSUE: ${{ github.event.issue.number }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
@@ -54,6 +56,7 @@ jobs:
             -X POST "$FIRE_URL" \
             -H "Authorization: Bearer ${TOKEN}" \
             -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "anthropic-version: 2023-06-01" \
             -H "Content-Type: application/json" \
             --data @body.json \
             | jq '{claude_code_session_id, claude_code_session_url}'
