@@ -40,7 +40,7 @@ import { createGateGithubClient, projectHomeFor, projectLocation } from "../../.
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { threadTarget } from "../../../../lib/thread-target.mjs";
 import { trace } from "../../../../lib/trace.mjs";
-import { gateLockNotice, pendingGate } from "../../../../lib/gate-lock.mjs";
+import { gateLockNotice, latestGateCard, pendingGate } from "../../../../lib/gate-lock.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -1264,11 +1264,18 @@ export default slackChannel({
         lockMessages = [];
       }
       let pending: { pr: number; headSha: string } | null = null;
+      // Live 2026-12-08 (#386): a message passed while a card waited, so what
+      // this check saw is kept (lib/interaction-log.mjs).
+      const lockTarget = threadTarget(lockMessages);
+      const lockCard = latestGateCard(lockMessages);
+      let lockError: string | null = null;
       try {
-        pending = await pendingGate(await createGateGithubClient(threadTarget(lockMessages)), lockMessages);
-      } catch {
+        pending = await pendingGate(await createGateGithubClient(lockTarget), lockMessages);
+      } catch (error) {
         pending = null;
+        lockError = error instanceof Error ? `${error.name} ${error.message.match(/\((\d{3})\)/)?.[1] ?? ""}`.trim() : "failed";
       }
+      await recordInteraction(INTERACTION.lockCheck, lockTarget?.projectId ?? null, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: ctx.slack.threadTs ?? null, message: message.ts, messages: lockMessages.length, card: lockCard?.pr ?? null, repo: lockTarget?.repo ?? null, pending: pending?.pr ?? null, error: lockError });
       if (pending) {
         const lockedProject = projectIdFromThread(lockMessages);
         trace({ ...seen, project: lockedProject, pr: pending.pr, step: "dropped", reason: "gate-pending" });

@@ -1,4 +1,4 @@
-export declare const INTERACTION: Readonly<{ press: "slack.press"; result: "slack.press-result"; dropped: "slack.message-dropped" }>;
+export declare const INTERACTION: Readonly<{ press: "slack.press"; result: "slack.press-result"; dropped: "slack.message-dropped"; lockCheck: "slack.lock-check" }>;
 type Safe = string | number | boolean | null;
 export declare function pressTarget(action: { value?: string; blockId?: string } | null | undefined): { projectId: Safe; stage: Safe; pr: Safe; head: Safe; button: Safe; typed: boolean };
 export declare function interactionDetail(fields: Record<string, unknown>): string;
