@@ -13,6 +13,7 @@ import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/proj
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
 import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
@@ -1132,6 +1133,10 @@ async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, 
 export default slackChannel({
   credentials: slackCredentials,
   onInteraction: async (action, ctx) => {
+    // Owner, 2026-12-08: every press is kept, so a test in Slack can be
+    // checked from the database (lib/interaction-log.mjs).
+    const pressed = pressFields(action, ctx.slack);
+    await recordInteraction(INTERACTION.press, pressed.target, pressed.fields);
     const answer = phaseAnswerFromAction(action);
     if (answer) {
       if (!(await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: action.user.id }, "member")).allowed) return;
@@ -1524,6 +1529,7 @@ export default slackChannel({
         // brief saved and nothing else. No agent takes a message for it yet.
         if (projectState?.startsFrom === "brief" && projectId) {
           trace({ ...where, step: "route", result: "starts-from-brief" });
+          await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "starts-from-brief" });
           if (ctx.isBotMentioned()) await postInThread({ text: `\`${projectId}\` was started from a brief, which is saved in its repository. How the ${definitionOf(projectState)?.title ?? "project's"} workflow goes on from a brief is still to be decided, so nothing starts from a message here yet.` });
           return null;
         }

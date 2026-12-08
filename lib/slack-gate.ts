@@ -13,6 +13,7 @@ import { actorFromDecision } from "./phase-actor.mjs";
 import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttacher, type PreviewFinder } from "./orchestrator.mjs";
 import { readPhaseReply } from "./phase-hop.mjs";
 import { clientFor } from "./thread-target.mjs";
+import { INTERACTION, pressTarget, recordInteraction } from "./interaction-log.mjs";
 import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.mjs";
 import { gateCardTarget } from "./gate-card-target.mjs";
 import { notifyDevelopers } from "./developer-notice.mjs";
@@ -31,6 +32,24 @@ async function decidersOf(options: { deciders?: SlackGateOptions["deciders"]; al
   const action = GATE_ACTION[String(target?.action ?? "")];
   if (!action || !target?.projectId) return [];
   return options.deciders({ teamId: where.teamId ?? null, channelId: where.channelId ?? null, action, projectId: String(target.projectId), stage: target.stage ? String(target.stage) : null });
+}
+
+// What became of a press on an approval card, kept with the press itself.
+async function recordResult(action: SlackInteractionAction, ctx: SlackInteractionContext, outcome: { status: string; reason: unknown; told: boolean }) {
+  const target = pressTarget(action);
+  await recordInteraction(INTERACTION.result, target.projectId, {
+    user: action.user.id,
+    channel: ctx.slack.channelId,
+    thread: ctx.slack.threadTs ?? null,
+    message: action.messageTs ?? null,
+    control: action.actionId,
+    stage: target.stage,
+    pr: target.pr,
+    typed: target.typed,
+    status: outcome.status,
+    reason: typeof outcome.reason === "string" ? outcome.reason : null,
+    told: outcome.told,
+  });
 }
 
 function buttonTarget(value: string | undefined) {
@@ -303,8 +322,12 @@ export function createSlackGate(options: SlackGateOptions) {
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
         });
+        // Owner, 2026-12-08: what became of the press, including a refusal the
+        // person is not shown (lib/interaction-log.mjs).
+        const whispered = result.status === "ignored" && Boolean(options.policy && result.reason && !/^(bot click|button |action id|GitHub identity|slack team)/.test(String(result.reason)));
+        await recordResult(action, ctx, { status: result.status, reason: (result as { reason?: unknown }).reason ?? null, told: result.status !== "ignored" || whispered });
         // CD-039: someone who may not decide this gate is told so, privately.
-        if (result.status === "ignored" && options.policy && result.reason && !/^(bot click|button |action id|GitHub identity|slack team)/.test(String(result.reason))) {
+        if (whispered) {
           await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, typeof (result as { say?: unknown }).say === "string" ? String((result as { say?: unknown }).say) : `Your click was not recorded: ${String(result.reason)}.`).catch(() => undefined);
           return;
         }
@@ -436,6 +459,7 @@ export function createSlackGate(options: SlackGateOptions) {
         }
       } catch (error) {
         console.error(`[slack-gate] agent=${options.agent} ${scrub(error)}`);
+        await recordResult(action, ctx, { status: "error", reason: scrub(error).slice(0, 120), told: true });
         try {
           await post(ctx, { text: gateFailureText(scrub(error)) });
         } catch {
