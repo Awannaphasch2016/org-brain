@@ -72,5 +72,11 @@ test("in Slack, Start for these workflows saves the brief and starts no agent, a
   // Who may start is asked before, as for every onboarding click.
   const handler = source.slice(source.indexOf("async function handleOnboarding"), source.indexOf("if (startsFromBrief(step.definition) && about) {"));
   assert.match(handler, /const mayCreate = await mayAct\(where, "project\.create"\);/);
-  assert.match(source, /if \(projectState\?\.startsFrom === "brief" && projectId\) \{[\s\S]{0,700}return null;/);
+  // Owner, 2026-12-08 (D-01): a typed message goes on to Release or Closure
+  // when one runs; on the design step it gets the project's help instead of
+  // "still to be decided".
+  const branch = source.slice(source.indexOf('if (projectState?.startsFrom === "brief" && projectId && !routeFor(projectState)?.agent) {'));
+  assert.ok(branch.length > 0, "the brief branch stops only where no agent runs");
+  assert.match(branch, /^[^]{0,900}await answerHelp\(ctx, message\);[^]{0,600}return null;/);
+  assert.doesNotMatch(source, /is still to be decided, so nothing starts from a message here yet/);
 });

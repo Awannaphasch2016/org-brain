@@ -1527,12 +1527,22 @@ export default slackChannel({
           await postInThread({ text: unassignedText(projectId) });
           return null;
         }
-        // Owner, 2026-12-06: a project that started from a brief has its
-        // brief saved and nothing else. No agent takes a message for it yet.
-        if (projectState?.startsFrom === "brief" && projectId) {
+        // Owner, 2026-12-08 (D-01): in a project that started from a brief, a
+        // typed message goes on to the step that is running (Release,
+        // Closure) like any other project's. On a step no agent runs (UI/UX
+        // design), or once nothing is left to run, the person is told
+        // privately where the project is and who acts next, as /help does.
+        if (projectState?.startsFrom === "brief" && projectId && !routeFor(projectState)?.agent) {
           trace({ ...where, step: "route", result: "starts-from-brief" });
-          await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "starts-from-brief" });
-          if (ctx.isBotMentioned()) await postInThread({ text: `\`${projectId}\` was started from a brief, which is saved in its repository. How the ${definitionOf(projectState)?.title ?? "project's"} workflow goes on from a brief is still to be decided, so nothing starts from a message here yet.` });
+          await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "no-agent-step" });
+          if (ctx.isBotMentioned()) {
+            try {
+              await answerHelp(ctx, message);
+            } catch (error) {
+              console.error(`[help] ${error instanceof Error ? error.message : "failed"}`);
+              await postInThread({ text: `Nothing in \`${projectId}\` takes a message right now. Use the buttons on the newest card or notice above, or write \`@karant.ai /help\` to see where the project is and who acts next.` });
+            }
+          }
           return null;
         }
         // During setup the project is not on the default branch yet, so only the
