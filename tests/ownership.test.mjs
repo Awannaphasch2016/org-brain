@@ -64,7 +64,10 @@ test("Phase 1-3 instructions and skills match the landed groups", async () => {
   const banned = [/analyze-tor/, /1\.2 References/, /require a person's approval/, /user-approval/, /approval: always/, /runs only after/, /after the merge/];
   for (const folder of Object.values(AGENTS)) {
     const base = filePath(`agents/${folder}/agent`);
-    const files = [join(base, "instructions.md"), ...(await markdownFiles(join(base, "skills")))];
+    // The agent's core instructions and the skills its harness binds (harness/resolved.json).
+    const resolved = JSON.parse(await readFile(filePath("harness/resolved.json"), "utf8")).steps[folder];
+    const skills = [...new Set(resolved.variants.flatMap((variant) => variant.skills))].map((name) => filePath(`harness/skills/${name}/SKILL.md`));
+    const files = [join(base, "core.md"), ...skills];
     for (const file of files) {
       const text = await readFile(file, "utf8");
       for (const pattern of banned) assert.equal(pattern.test(text), false, `${file} ${pattern}`);

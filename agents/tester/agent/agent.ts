@@ -1,4 +1,6 @@
 import { defineAgent } from "eve";
+import { harnessModel } from "../../../lib/harness-runtime.js";
+import { HARNESS } from "../../../generated/harness/tester.js";
 
 const model =
   process.env.TESTER_AGENT_MODEL ??
@@ -8,5 +10,7 @@ const model =
 // Phase 6 runs in the karant.ai thread: the gate card on the test pull
 // request is the human approval.
 export default defineAgent({
-  model,
+  // The step's harness may set the model and reasoning effort for the project's
+  // workflow (harness/bindings.mjs); otherwise this agent's default applies.
+  model: harnessModel(HARNESS, model),
 });

@@ -122,7 +122,7 @@ test("an Approve is refused, and nothing recorded, while an item due by the gate
 test("every phase agent has the same open_items tool and is told to use it", async () => {
   const first = await readFile(`agents/${AGENTS[0]}/agent/tools/open_items.ts`, "utf8");
   for (const agent of AGENTS) {
-    assert.match(await readFile(`agents/${agent}/agent/instructions.md`, "utf8"), /## Open items/, agent);
+    assert.match(await readFile(`agents/${agent}/agent/core.md`, "utf8"), /## Open items/, agent);
     if (agent === "specification") continue;
     assert.equal(await readFile(`agents/${agent}/agent/tools/open_items.ts`, "utf8"), first, agent);
   }

@@ -41,7 +41,7 @@ test("no other file posts or edits a Slack message: every message goes through t
   const allowed = new Set(["lib/thread-messages.mjs", "lib/slack-web.mjs"]);
   const direct = /chat\.(postMessage|update|postEphemeral)|\.postEphemeral\(|pins\.(add|remove)/;
   const offenders = [];
-  for (const path of [...(await sources("lib/")), ...(await sources("agents/")), ...(await sources("packages/"))]) {
+  for (const path of [...(await sources("lib/")), ...(await sources("agents/")), ...(await sources("generated/"))]) {
     if (allowed.has(path)) continue;
     if (direct.test(await readFile(new URL(path, root), "utf8"))) offenders.push(path);
   }

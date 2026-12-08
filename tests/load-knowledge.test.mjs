@@ -20,7 +20,7 @@ test("every agent with a sandbox builds the shared load-knowledge skill for a kn
       assert.ok(existsSync(`${root}knowledge/guidelines/${guideline}`), `${agent}: ${guideline}`);
     }
     // Each phase agent's instructions load it first.
-    assert.match(await readFile(`${root}agents/${agent}/agent/instructions.md`, "utf8"), /load-knowledge/);
+    assert.match(await readFile(`${root}agents/${agent}/agent/core.md`, "utf8"), /load-knowledge/);
   }
 });
 

@@ -278,7 +278,7 @@ test("the old ways of making a project are gone: no setup pull request, no setup
   assert.equal("startProjectSetup" in orchestrator, false);
   assert.equal("projectSetupTaskMessage" in (await import("../lib/phase-hop.mjs")), false);
   await assert.rejects(() => readFile(new URL("../agents/tor/agent/tools/create_project.ts", import.meta.url)), /ENOENT/);
-  const instructions = await readFile(new URL("../agents/tor/agent/instructions.md", import.meta.url), "utf8");
+  const instructions = await readFile(new URL("../agents/tor/agent/core.md", import.meta.url), "utf8");
   assert.doesNotMatch(instructions, /create_project\b/);
   assert.match(instructions, /Setup made the project before you were started/);
   assert.match(instructions, /Call `load_tor_workspace` first\./);
