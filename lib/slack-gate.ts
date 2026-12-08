@@ -1,6 +1,6 @@
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
+import { actorFromUsersInfo, cardTarget, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { followProjectLine, postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
@@ -52,13 +52,11 @@ async function recordResult(action: SlackInteractionAction, ctx: SlackInteractio
   });
 }
 
-function buttonTarget(value: string | undefined) {
-  try {
-    const button = JSON.parse(String(value ?? "")) as { projectId?: unknown; repo?: unknown };
-    return { projectId: typeof button.projectId === "string" ? button.projectId : null, repo: typeof button.repo === "string" ? button.repo : null };
-  } catch {
-    return null;
-  }
+// Where the card a press is about lives: from its button, or from the field
+// a reason was typed in (lib/slack-gate.mjs cardTarget).
+function pressedCard(action: SlackInteractionAction) {
+  const card = cardTarget({ value: action.value, blockId: action.blockId });
+  return card ? { target: { projectId: String(card.projectId), repo: typeof card.repo === "string" ? card.repo : null }, card: card as Record<string, unknown> } : { target: null, card: null };
 }
 
 export type SlackGateOptions = {
@@ -297,13 +295,9 @@ export function createSlackGate(options: SlackGateOptions) {
           await post(ctx, { text: "Gate could not confirm the Slack user, so the click was ignored." });
           return;
         }
-        const client = await clientFor(options.createClient, buttonTarget(action.value));
-        let clicked: Record<string, unknown> | null = null;
-        try {
-          clicked = JSON.parse(String(action.value ?? "")) as Record<string, unknown>;
-        } catch {
-          clicked = null;
-        }
+        const pressed = pressedCard(action);
+        const client = await clientFor(options.createClient, pressed.target);
+        const clicked: Record<string, unknown> | null = pressed.card;
         const here = { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId };
         const result = await handleGateClick({
           actionId: action.actionId,
@@ -324,11 +318,13 @@ export function createSlackGate(options: SlackGateOptions) {
         });
         // Owner, 2026-12-08: what became of the press, including a refusal the
         // person is not shown (lib/interaction-log.mjs).
-        const whispered = result.status === "ignored" && Boolean(options.policy && result.reason && !/^(bot click|button |action id|GitHub identity|slack team)/.test(String(result.reason)));
+        // Owner, 2026-12-08: a person whose press is not recorded is told, whatever
+        // the reason; only a bot's click is ignored without a word.
+        const whispered = result.status === "ignored" && Boolean(result.reason) && !/^bot click/.test(String(result.reason));
         await recordResult(action, ctx, { status: result.status, reason: (result as { reason?: unknown }).reason ?? null, told: result.status !== "ignored" || whispered });
         // CD-039: someone who may not decide this gate is told so, privately.
         if (whispered) {
-          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, typeof (result as { say?: unknown }).say === "string" ? String((result as { say?: unknown }).say) : `Your click was not recorded: ${String(result.reason)}.`).catch(() => undefined);
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, typeof (result as { say?: unknown }).say === "string" ? String((result as { say?: unknown }).say) : `Your click was not recorded: ${String(result.reason)}. Nothing was changed. Try again on the newest card in this thread; if it happens again, tell the platform team.`).catch(() => undefined);
           return;
         }
         if (result.status === "needs-reason" && (result as { capture?: string }).capture === "card") {
