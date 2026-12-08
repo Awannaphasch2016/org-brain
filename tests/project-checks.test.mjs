@@ -80,6 +80,11 @@ test("a lost request or a run that died is asked for again; a run in progress is
   const none = readiness({ stage: "implementation", projectId: "demo", checkRuns: [] }).items;
   assert.equal(checksNeedRequest(none, { cardAgeMs: UNSEEN_MS - 1, now }), false, "the request may still be on its way");
   assert.equal(checksNeedRequest(none, { cardAgeMs: UNSEEN_MS, now }), true);
+  // Issue #380: asked again once every 10 minutes for an hour, then once an hour, not on every watch run.
+  const min = 60_000;
+  const asked = [];
+  for (let age = 0; age <= 4 * 60 * min; age += 2 * min) if (checksNeedRequest(none, { cardAgeMs: age, now })) asked.push(age / min);
+  assert.deepEqual(asked, [10, 20, 30, 40, 50, 60, 70, 130, 190]);
   const running = (startedAt) => readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "in_progress", conclusion: null, startedAt, app: "org-brain-bot" })) }).items;
   assert.equal(checksNeedRequest(running(new Date(now - 20 * 60_000).toISOString()), { cardAgeMs: 60 * 60_000, now }), false, "asking again would cancel the run");
   assert.equal(checksNeedRequest(running(new Date(now - STALE_MS).toISOString()), { cardAgeMs: 2 * STALE_MS, now }), true);

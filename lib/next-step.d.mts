@@ -1,4 +1,4 @@
-export function nextStepLine(input: { cards?: readonly { text?: string; blocks?: readonly Record<string, any>[] }[]; question?: unknown; ended?: boolean; failed?: unknown; pending?: { pr: number; step?: string | null; url?: string | null } | null }): string | null;
+export function nextStepLine(input: { cards?: readonly { text?: string; blocks?: readonly Record<string, any>[] }[]; question?: unknown; ended?: boolean; failed?: unknown; pending?: { pr: number; step?: string | null; url?: string | null } | null; deciders?: readonly string[] }): string | null;
 export function nextStepMessage(line: string): { text: string; blocks: Record<string, any>[] };
 export function pendingDecisionReader(createClient: ((target?: any) => Promise<any> | any) | null | undefined): ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string }| null>) | null;
 export function nextStepMessageFor(messages: readonly Record<string, any>[] | null | undefined, cardTs: string): Record<string, any> | null;
