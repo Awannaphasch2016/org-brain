@@ -360,6 +360,7 @@ test("the watch keeps one status message per run, restarts a run that never star
   const edit = (run, ts, payload) => {
     const found = messages.find((message) => message.ts === ts);
     found.text = payload.text;
+    found.blocks = payload.blocks;
     found.edits = (found.edits ?? 0) + 1;
   };
   const restart = (run) => restartDesignRun({ store, settings, runId: run.id, auto: true, fetchImpl });
@@ -381,16 +382,21 @@ test("the watch keeps one status message per run, restarts a run that never star
   const retry = await store.latestDesignRun("booking-page");
   assert.notEqual(retry.id, first.id);
   assert.equal(retry.auto_restart, true);
-  assert.match(messages.at(-1).text, /^:arrows_counterclockwise: the designer never started: nothing was read 5 minutes after the request\. karant\.ai started it once more\.$/);
-  assert.equal((await store.designRun(retry.id)).status_ts, messages.at(-1).ts, "the notice is the new run's status");
+  // Issue #376: the same status message says so; nothing new is posted.
+  assert.equal(messages.length, 1, "one message for the whole design");
+  assert.match(messages[0].text, /^:hourglass_flowing_sand: UI\/UX design: the designer did not start the first time, so karant\.ai asked it once more at <[^>]+>\. Waiting for it to start\.$/);
+  assert.equal((await store.designRun(retry.id)).status_ts, messages[0].ts, "the same message is the new run's status");
+  assert.deepEqual(await watch(new Date(retry.started_at).getTime() + 1 * min), [], "and it is not edited again while nothing changes");
+  assert.equal(messages[0].edits, 2);
   assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2);
 
   // Never started twice: a person decides, with the likely cause.
   const retryAt = new Date(retry.started_at).getTime();
   await watch(retryAt + 6 * min);
   assert.equal((await store.designRun(retry.id)).status, "not-started");
-  assert.match(messages.at(-1).text, /stopped: the designer never started, twice\. Check the Karant designer task: its Figma connector and its API start key\./);
-  assert.equal(messages.at(-1).blocks[1].elements[0].action_id, DESIGN_RESTART);
+  assert.equal(messages.length, 1, "the stop is the same message too");
+  assert.match(messages[0].text, /stopped: the designer never started, twice\. An admin has to check the Karant designer task first \(its Figma connector and its API start key\): starting it again before that fails the same way\. A design that still arrives is used\. Anyone on the project can press Start the design again\.$/);
+  assert.equal(messages[0].blocks[1].elements[0].action_id, DESIGN_RESTART);
   assert.equal(calls.filter((call) => call.url.includes("/routines/")).length, 2, "no third start by itself");
 
   // A revision that reads its inputs and checks in is active, then quiet, then disconnected.
@@ -407,8 +413,9 @@ test("the watch keeps one status message per run, restarts a run that never star
   assert.equal(messages.at(-1), status, "quiet edits the same message");
   await watch(revAt + 16 * min);
   assert.equal((await store.designRun(revision.id)).status, "disconnected");
-  assert.match(status.text, /UI\/UX design stopped \(disconnected\)/);
-  assert.match(messages.at(-1).text, /stopped: the designer stopped responding: no sign of life for 15 minutes\. A design that still arrives is used\./);
+  assert.equal(messages.at(-1), status, "the stop notice is the status message, with its button");
+  assert.match(status.text, /stopped: the designer stopped responding: no sign of life for 15 minutes\. A design that still arrives is used\./);
+  assert.equal(status.blocks[1].elements[0].action_id, DESIGN_RESTART);
 
   // A check-in after that brings it back; a report from it is still used.
   assert.equal((await receiveProgress({ store, runId: revision.id, key: key.key, body: { note: "still drawing" } })).status, 202);
