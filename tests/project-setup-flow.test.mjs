@@ -497,3 +497,35 @@ test("issues #373 and #379: a setup's cards say up front who may continue them",
   );
   assert.match(notYours("U1"), /because <@U1> asked for it\. Nothing was changed\. To do something yourself, mention the app\.$/, "other cards keep their wording");
 });
+
+// Since #383 anyone allowed to start a project may press Create project. The
+// setup is found by its thread, so its team is applied whoever pressed it
+// (before: only a setup the presser had started was found, and a project
+// created by someone else got no approvers at all).
+test("Create project pressed by someone other than the starter takes the setup's team over", async () => {
+  const { store, client, people } = await world();
+  const view = await teamOfThree(store);
+  await store.updateSetup(view.setup.id, { status: "creating" });
+  // Another setup by the same starter, also being created, in another thread: not this one.
+  const other = await openSetup(store, { place, threadTs: "1796500002.000300", slackId: OWNER });
+  await store.updateSetup(other.setup.id, { workflow: "iso", status: "creating" });
+  const dev = people.dev;
+  const home = await projectHome({}, store, { place: { ...place, threadTs: THREAD }, definition: "iso", actorUserId: dev.id, create: async (_origin, { projectId }) => ({ client: {}, repo: `example-org/${projectId}`, url: "", branch: "main", created: true }), state: async () => "none" });
+  await home.create("made-by-another");
+  const project = await store.projectByKey(client.id, "made-by-another");
+  const setup = await store.setupOfProject(project.id);
+  assert.deepEqual({ id: setup.id, status: setup.status }, { id: view.setup.id, status: "done" }, "the setup of this thread, and only it");
+  assert.equal((await setupView(store, { place, threadTs: "1796500002.000300" })).setup.status, "creating", "the starter's other setup is untouched");
+  const team = await projectTeamView(store, { place, projectKey: "made-by-another" });
+  assert.deepEqual(team.team.map((member) => [member.slackId, member.stages]).sort(), [
+    [OWNER, ["tor", "project-plan", "srs", "architecture", "release", "closure"]],
+    ["U0AE", ["uat"]],
+    ["U0DEV", ["planning", "implementation", "testing"]],
+  ].sort());
+  assert.deepEqual(team.uncovered, []);
+  // The Create handler finds the setup by its thread and keeps naming its starter.
+  const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(source, /projectHomeFor\(origin, \{ teamId: ctx\.slack\.teamId, channelId: ctx\.slack\.channelId, userId: at\.me, definition, threadTs: at\.key \}\)/);
+  assert.match(source, /const starter = view\.starter \?\? at\.me;/);
+  assert.doesNotMatch(source, /projectNamedLine\(\{ starter: at\.me,/);
+});

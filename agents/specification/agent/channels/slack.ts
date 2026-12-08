@@ -524,13 +524,15 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
   await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "started"} by <@${at.me}>.`));
-  await root(projectLine({ starter: at.me, step: 5, what: "the project is being created", waiting: false }));
+  // The project's message keeps naming who started it, whoever presses Create.
+  const starter = view.starter ?? at.me;
+  await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
   let made;
   try {
     const input = await loadInput(ctx, view, at.key, about);
     if (!input.ok) throw new Error(input.reason);
     const origin = await createGateGithubClient(null);
-    const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition });
+    const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition, threadTs: at.key });
     made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by: `slack:${ctx.slack.teamId ?? ""}:${at.me}` });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "it failed";
@@ -538,7 +540,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     // Only this card can try again.
     await projectSetup.update(view.setup.id, { step: "failed" });
     await post(createFailedCard(view, { asker: at.me, name: at.name, reason: /[.!?]$/.test(reason) ? reason : `${reason}.` }));
-    await root(projectLine({ starter: at.me, step: 5, what: "creating the project did not finish" }));
+    await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
   }
   // A project that starts from a brief starts its first step only when that
@@ -547,7 +549,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
   const step = stepById(made.first ?? "");
   const first = step?.agent && (about.kind !== "brief" || WORKFLOW_DEFINITIONS[definition].briefFirst === true) ? step : null;
   await post(projectCreatedRecord({ projectId: made.projectId, title: made.title, workflow, repo: made.repo, url: made.url, userId: at.me, input: made.input, first: first?.title ?? null, binding: renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.key, agent: null, sessionId: null }) }));
-  await root(projectNamedLine({ starter: at.me, projectId: made.projectId, workflow }));
+  await root(projectNamedLine({ starter, projectId: made.projectId, workflow }));
   await startFirstStep(
     { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
     { projectId: made.projectId, first: first?.id ?? null, workflow: definition },
@@ -1518,15 +1520,23 @@ export default slackChannel({
           await postInThread({ text: unassignedText(projectId) });
           return null;
         }
-        // Owner, 2026-12-06: a project that started from a brief has its
-        // brief saved and nothing else. No agent takes a message for it yet,
-        // unless its workflow's first step starts from the brief (the UI/UX
-        // workflow's SRS, lib/workflows.mjs briefFirst): then its steps take
-        // messages like any project's.
-        if (projectState?.startsFrom === "brief" && projectId && !definitionOf(projectState)?.briefFirst) {
+        // Owner, 2026-12-08 (D-01): in a project that started from a brief, a
+        // typed message goes on to the step that is running (on the UI/UX
+        // workflow: SRS, UI/UX design, Release, Closure) like any other
+        // project's. On a step no agent runs (UI/UX design on the workflow's
+        // first revision), or once nothing is left to run, the person is told
+        // privately where the project is and who acts next, as /help does.
+        if (projectState?.startsFrom === "brief" && projectId && !routeFor(projectState)?.agent) {
           trace({ ...where, step: "route", result: "starts-from-brief" });
-          await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "starts-from-brief" });
-          if (ctx.isBotMentioned()) await postInThread({ text: `\`${projectId}\` was started from a brief, which is saved in its repository. How the ${definitionOf(projectState)?.title ?? "project's"} workflow goes on from a brief is still to be decided, so nothing starts from a message here yet.` });
+          await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "no-agent-step" });
+          if (ctx.isBotMentioned()) {
+            try {
+              await answerHelp(ctx, message);
+            } catch (error) {
+              console.error(`[help] ${error instanceof Error ? error.message : "failed"}`);
+              await postInThread({ text: `Nothing in \`${projectId}\` takes a message right now. Use the buttons on the newest card or notice above, or write \`@karant.ai /help\` to see where the project is and who acts next.` });
+            }
+          }
           return null;
         }
         // During setup the project is not on the default branch yet, so only the

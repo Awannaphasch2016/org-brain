@@ -63,6 +63,7 @@ export function documentLead(input: { stage: string; summary?: string | null }):
 export function withCardNote<T extends { blocks?: readonly Record<string, any>[] }>(card: T, note: string | null | undefined): T;
 export function gateDecisionBlocks(input: { projectId: string; stage: string; repo: string; pr: number; headSha: string; actions?: readonly string[] }): Record<string, unknown>[];
 export function reasonEntryBlocks(button: Record<string, any>): Record<string, unknown>[];
+export function cardTarget(input: { value?: string | null; blockId?: string | null }): Record<string, any> | null;
 export function swapDecisionBlocks(blocks: readonly Record<string, unknown>[] | null | undefined, replacement: readonly Record<string, unknown>[]): Record<string, unknown>[];
 export const GATE_APPROVERS_BLOCK: string;
 export const ACCESS_OPEN_ACTION: string;

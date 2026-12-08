@@ -800,3 +800,25 @@ test("CD-032: Request revision opens a field on the card instead of asking in th
   // A revision from the card's field reaches the agent at once.
   assert.match(gate, /\} else if \(result\.status === "revise" && result\.decision && !\(result as \{ replay\?: boolean \}\)\.replay\) \{[\s\S]{0,300}await ctx\.thread\.refresh\(\);\n\s+await deliverRevision\(ctx, /);
 });
+
+// Live 2026-12-08 (#385, #386): a revision typed in the card's field of a
+// project in its own repository was dropped: the typed text was read as the
+// card's target, the platform's repository was used, and nobody was told.
+test("a reason typed in the card's field is judged against the card's own repository, and a press that is not recorded is said", async () => {
+  const { cardTarget, reasonEntryBlocks } = await import("../lib/slack-gate.mjs");
+  const card = { projectId: "clinic-booking-uiux", stage: "uiux", pr: 1, headSha: HEAD, action: "revise", repo: "example-org/clinic-booking-uiux" };
+  const field = reasonEntryBlocks(card)[0];
+  // The button's own value, and the field's text with the card in its block id.
+  assert.deepEqual(cardTarget({ value: JSON.stringify(card) }), card);
+  assert.deepEqual(cardTarget({ value: "Make the time slot buttons larger.", blockId: field.block_id }), card);
+  assert.equal(cardTarget({ value: "Make the time slot buttons larger." }), null);
+  assert.equal(cardTarget({ value: "{\"not\":\"a card\"}" }), null);
+
+  const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  // The client and the deciders both come from the card, whichever way it was pressed.
+  assert.match(gate, /const card = cardTarget\(\{ value: action\.value, blockId: action\.blockId \}\);/);
+  assert.match(gate, /const pressed = pressedCard\(action\);\n\s+const client = await clientFor\(options\.createClient, pressed\.target\);\n\s+const clicked: Record<string, unknown> \| null = pressed\.card;/);
+  assert.doesNotMatch(gate, /buttonTarget\(action\.value\)/);
+  // Only a bot's click goes unanswered.
+  assert.match(gate, /const whispered = result\.status === "ignored" && Boolean\(result\.reason\) && !\/\^bot click\/\.test\(String\(result\.reason\)\);/);
+});
