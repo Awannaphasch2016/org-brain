@@ -1,12 +1,13 @@
 # org-brain
 
-Ten Eve agents, one per karant.ai step plus a build reviewer. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
+Thirteen Eve agents: one per karant.ai step, plus a build reviewer and change control. Each opens a GitHub pull request. The model tools never merge. A merge happens only in the Slack gate, and only when a recorded human approval matches that pull request and commit.
 
 | Phase | Agent | Role | In the Slack router |
 | --- | --- | --- | --- |
 | 1 | TOR | Sets up the project from a TOR pasted in Slack, interviews for missing fields, and freezes the approved TOR. | yes |
 | 2 | Project Planner | Drafts the project plan from the approved TOR, with final person-days from the gate approver. | yes |
-| 3 | Specification | Turns the approved TOR and plan into an elicited, validated Software Requirements Specification. | yes |
+| 3 | Specification | Turns the approved TOR and plan into an elicited, validated Software Requirements Specification. In the UI/UX workflow it writes a web design specification from the brief instead, graded by three independent graders. | yes |
+| — | UI/UX | UI/UX workflow only: builds the screens as a static web app from the approved web design specification, graded by three independent code graders, in one run. | after the SRS card |
 | 4 | Architecture | Drafts an architecture from an approved SRS baseline. | yes |
 | 4 | Planning | Turns that architecture into a feature-issue plan. | yes |
 | 5 | Implementation | Builds the feature issues as one commit each, in dependency order, and opens one build pull request after the tests pass. | yes |
@@ -16,6 +17,8 @@ Ten Eve agents, one per karant.ai step plus a build reviewer. Each opens a GitHu
 | 7 | Acceptance Evaluator | Gives every in-scope TOR item and SRS acceptance criterion a result (met, partly met, not met) backed by approved test cases, records client feedback as input, and opens a UAT pull request. Acceptance is the owner's Approve. | yes |
 | 8 | Release | Hands over the accepted build as source and docs only. Writes release notes with every limitation from UAT; the tool checks every approved baseline against the delivered files and writes the delivery record with a file manifest. It never deploys. | yes |
 | 9 | Closure | Closes the project after delivery: the outcome, every open item handed over with an owner, and every finding cited as a lesson learned. The tool checks the report against the record and adds the baselines; the owner's Approve closes the project. | yes |
+
+Each step agent's instructions, skills, subagents, model and reasoning effort come from the harness registry (`harness/README.md`). The UI/UX workflow (Setup, SRS, UI/UX design, Release, Closure) is described for its users in `docs/uiux-workflow-manual.md`.
 
 The workspace layout is one Eve agent per stage under `agents/`. `agents/factory/` is reserved and is not implemented. Routes, permissions, and stage notes are in `docs/prototypes/README.md`.
 

@@ -270,11 +270,59 @@
             "platform: all",
             "platform: steps.srs"
           ]
+        },
+        {
+          "core": "web-design-spec-lead",
+          "instructions": [
+            "slack-writing",
+            "team-lead",
+            "karant-team"
+          ],
+          "skills": [
+            "self-contained-message",
+            "grade-refine-loop",
+            "web-design-spec"
+          ],
+          "subagents": [
+            "haiku-coder",
+            "sonnet-coder",
+            "web-design-spec-grader"
+          ],
+          "model": {
+            "id": "anthropic/claude-opus-5.5",
+            "reasoning": "high"
+          },
+          "subagentModels": {
+            "haiku-coder": {
+              "id": "anthropic/claude-haiku-5.5",
+              "reasoning": null
+            },
+            "sonnet-coder": {
+              "id": "anthropic/claude-sonnet-5.5",
+              "reasoning": null
+            },
+            "web-design-spec-grader": {
+              "id": "anthropic/claude-opus-5.5",
+              "reasoning": "high"
+            }
+          },
+          "loop": {
+            "graders": 3,
+            "threshold": 8,
+            "maxRounds": 3,
+            "grader": "web-design-spec-grader"
+          },
+          "layers": [
+            "platform: all",
+            "platform: steps.srs",
+            "platform: workflowSteps[\"uiux/srs\"]"
+          ]
         }
       ],
       "table": {
         "*": {
-          "*": 0
+          "*": 0,
+          "uiux": 1
         }
       }
     },
@@ -329,6 +377,61 @@
           "layers": [
             "platform: all",
             "platform: steps.tor"
+          ]
+        }
+      ],
+      "table": {
+        "*": {
+          "*": 0
+        }
+      }
+    },
+    "uiux": {
+      "step": "uiux",
+      "variants": [
+        {
+          "core": "@step",
+          "instructions": [
+            "slack-writing",
+            "team-lead",
+            "karant-team"
+          ],
+          "skills": [
+            "self-contained-message",
+            "grade-refine-loop"
+          ],
+          "subagents": [
+            "haiku-coder",
+            "sonnet-coder",
+            "code-grader"
+          ],
+          "model": {
+            "id": "anthropic/claude-opus-5.5",
+            "reasoning": "high"
+          },
+          "subagentModels": {
+            "haiku-coder": {
+              "id": "anthropic/claude-haiku-5.5",
+              "reasoning": null
+            },
+            "sonnet-coder": {
+              "id": "anthropic/claude-sonnet-5.5",
+              "reasoning": null
+            },
+            "code-grader": {
+              "id": "anthropic/claude-opus-5.5",
+              "reasoning": "high"
+            }
+          },
+          "loop": {
+            "graders": 3,
+            "threshold": 8,
+            "maxRounds": 3,
+            "grader": "code-grader"
+          },
+          "layers": [
+            "platform: all",
+            "platform: steps.uiux"
           ]
         }
       ],

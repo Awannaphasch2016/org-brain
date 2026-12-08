@@ -5,10 +5,12 @@ import { loadApprovedPlan, loadApprovedTor, writeLoadedFiles } from "../../../..
 import { assessPhase3Gate } from "../../../../lib/srs-validate.mjs";
 import { workersOf } from "../../../../lib/actors.js";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { loadBriefWorkspace } from "../lib/brief-workspace.js";
 
 export default defineTool({
   description:
-    "Authorize the current Slack user, then load one project's files from the approved TOR baseline. Stops when the project uses the retired TOR format or docs/tor.md does not match tor.baseline.sha256.",
+    "Authorize the current Slack user, then load one project's files from the approved TOR baseline. Stops when the project uses the retired TOR format or docs/tor.md does not match tor.baseline.sha256. " +
+    "A UI/UX project starts from a brief instead: then it loads the brief, checked against the fingerprint recorded when it was given, and returns where the web design specification goes.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   }),
@@ -21,6 +23,24 @@ export default defineTool({
       userId: slackUserIdFromAuth(ctx.session.auth.current),
       allowedUserIds: workers,
     });
+    // Plan #347: a project that starts from a brief has no TOR. Its SRS (the
+    // UI/UX workflow's web design specification) starts from the brief.
+    if (!loaded.denied && loaded.stop && loaded.project?.startsFrom === "brief") {
+      const workspace = await loadBriefWorkspace(ctx, projectId);
+      if (workspace.stop) return { denied: workspace.denied, fetch: false, stop: true, projectId, reason: workspace.reason };
+      return {
+        denied: false,
+        fetch: true,
+        stop: false,
+        projectId,
+        conflict: workspace.conflict,
+        startsFrom: "brief",
+        workflow: workspace.workflow,
+        brief: workspace.brief,
+        specification: `projects/${projectId}/docs/srs.md`,
+        gradingRecord: `projects/${projectId}/docs/srs-grading.md`,
+      };
+    }
     if (loaded.denied || loaded.stop) {
       return {
         denied: loaded.denied,

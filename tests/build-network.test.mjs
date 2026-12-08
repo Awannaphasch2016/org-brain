@@ -34,6 +34,14 @@ test("every sandbox opens with no network", async () => {
   for (const path of files) {
     const text = await readFile(join(root, path), "utf8");
     assert.doesNotMatch(text, /allow-all|allow:|subnets|NPM_REGISTRY/, path);
+    // A harness subagent works in its lead's sandbox (harness/README.md),
+    // so it has the network its lead's sandbox has.
+    if (/defineParentSandbox\(\)/.test(text)) {
+      const lead = path.replace(/\/subagents\/[^/]+\/sandbox\/sandbox\.ts$/, "/sandbox/sandbox.ts");
+      assert.notEqual(lead, path, path);
+      assert.ok(files.includes(lead), `${path}: its lead's sandbox ${lead} exists`);
+      continue;
+    }
     assert.match(text, PROJECT_CODE_SANDBOXES.includes(path) ? /networkPolicy: CLOSED_NETWORK/ : /networkPolicy: "deny-all"/, path);
   }
 });

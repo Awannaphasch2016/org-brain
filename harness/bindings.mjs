@@ -31,11 +31,38 @@ export default {
     implementation: { skills: ["implement-issue"] },
     testing: { skills: ["write-system-tests"] },
     uat: { skills: ["evaluate-acceptance"] },
+    // UI/UX design (UI/UX workflow): an Opus lead at high reasoning effort
+    // builds the screens with the Haiku and Sonnet coders (web-team), and
+    // its run grades them with three code graders (run_uiux_build).
+    uiux: {
+      profiles: ["web-team"],
+      subagents: ["code-grader"],
+      model: { id: "opus", reasoning: "high" },
+      subagentModels: { "code-grader": { id: "opus", reasoning: "high" } },
+      loop: { grader: "code-grader" },
+    },
     release: { skills: ["prepare-delivery"] },
     closure: { skills: ["write-closure-report"] },
     // Not phases: they never write to the Slack thread as a phase does.
     reviewer: { remove: { profiles: ["phase-agent"] } },
     "change-control": { skills: ["review-change"], remove: { profiles: ["phase-agent"] } },
   },
-  workflowSteps: {},
+  workflowSteps: {
+    // The SRS of the UI/UX workflow is a web design specification written
+    // from the brief, not an ISO SRS from a TOR: its own core replaces the
+    // agent's, the ISO SRS skills go, and an Opus lead at high reasoning
+    // effort writes it with the Haiku and Sonnet coders (web-team). Its run
+    // grades it with three web design specification graders
+    // (run_web_design_spec_loop).
+    "uiux/srs": {
+      core: "web-design-spec-lead",
+      profiles: ["web-team"],
+      skills: ["web-design-spec"],
+      subagents: ["web-design-spec-grader"],
+      model: { id: "opus", reasoning: "high" },
+      subagentModels: { "web-design-spec-grader": { id: "opus", reasoning: "high" } },
+      loop: { grader: "web-design-spec-grader" },
+      remove: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"] },
+    },
+  },
 };

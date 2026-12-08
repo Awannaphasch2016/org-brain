@@ -4,7 +4,7 @@ title: The company design system
 class: design-system
 status: approved
 audience: delivery
-phases: [architecture, implementation, testing, uat]
+phases: [srs, architecture, implementation, testing, uat]
 sources: [CD-016]
 files: [design-system.json]
 ---
@@ -15,4 +15,4 @@ The default design system for every project with a user interface (CD-016). The 
 - **Type**: Geist for text and Geist Mono for code, in 11 text styles from `Heading/Page` (24/32) to `Micro` (11/14).
 - **Components**: Button, Status Badge, Pill, Avatar, Stage Step, Reference Chip, Option Row, Tree Row, Workspace Tab, Verification Row, Deliverable Row, Top Bar, Sidebar Project Item, Project Sidebar, AI Message, Status Line, User Instruction, each with the variants listed in the export, and 38 icons.
 
-The architecture records the design system a project uses (open item `design-system`). A project that chooses another, or none because it has no interface, says so there. Build the interface from these tokens, styles, and components, and follow `DS-ux-baseline`.
+The architecture records the design system a project uses (open item `design-system`). A project that chooses another, or none because it has no interface, says so there. The UI/UX workflow has no architecture step: there the web design specification, the workflow's SRS, records it. Build the interface from these tokens, styles, and components, and follow `DS-ux-baseline`.

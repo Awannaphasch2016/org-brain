@@ -109,6 +109,40 @@ Names are lowercase letters, digits and hyphens. Run `pnpm prepare:harness` afte
 
 Edit the file in place: every step that uses it gets the new text at the next build. To stop a step using it, remove it from that step's layer (or add it to a later layer's `remove`). Delete the file only when no layer or profile names it; `pnpm prepare:harness` says which do.
 
+## Configure a step: a checklist
+
+1. Find the step's id (`lib/phases.mjs`) and decide where the change belongs: every workflow (`steps`), one workflow (`workflowSteps["<workflow>/<step>"]`), or one organisation (`harness/organizations/<org>.mjs`).
+2. Pick or register the components (below). Prefer a profile when several steps need the same set.
+3. Set the model and reasoning effort for the step's agent (`model`) and, where a subagent needs another, `subagentModels`.
+4. If the step's work is graded, set `loop: { grader }`, and make sure the step's run calls the loop (next section).
+5. Run `pnpm prepare:harness`, read the step's variant in `harness/resolved.json`, and run `pnpm test`.
+
+## The grade-refine loop in a step's run
+
+`loop` says which grader scores the step and how; the step's own workflow tool runs the loop. Every graded step uses the same code:
+
+- `lib/grade-refine-loop.mjs`: the rules no agent may bend. Each round, the configured number of graders score the same version in parallel and never see each other; a metric's score is the median; two not-applicable marks leave a metric out; a round needs two usable verdicts; the loop stops when every median reaches the threshold or the round cap is reached; the version with the highest total is kept (the earliest on a tie). It writes the report with every round's scores (`progressTable`, `roundLines`).
+- `lib/graded-run.ts`: the durable run steps around it. Start the run on the step's branch (or its open pull request for a revision), commit the version each round grades, put the approved inputs back before grading, keep the best version, and open the pull request with the grading record and the gate card.
+- `lib/graded-step.mjs`: which files each graded step commits (`GRADED_STEPS`), its inputs, its branch prefix, and its grading record.
+
+The two graded steps today:
+
+| Step (workflow) | Tool | Author | Grader (metrics) | Inputs kept as approved |
+|---|---|---|---|---|
+| SRS (`uiux`) | `run_web_design_spec_loop` (specification agent) | a copy of the step's agent | `web-design-spec-grader` (10) | `docs/brief.md` |
+| UI/UX design (`uiux`) | `run_uiux_build` (uiux agent) | a copy of the step's agent | `code-grader` (8) | `docs/brief.md`, `docs/srs.md` |
+
+The author is a copy of the step's agent (`ctx.agent("agent")`), so it runs with the same harness: the same instructions, skills, coders, model and effort. The grader is a subagent the model cannot call (`tool: false`): only the loop calls it, so its rules always hold. The run's tool is hidden from copies and subagents and refuses to start inside one.
+
+A new graded step needs: a grader in `harness/subagents/` with a `METRICS` section; an entry in `GRADED_STEPS`; a workflow tool that calls `runGradeRefineLoop` with the `lib/graded-run.ts` steps (copy one of the two tools above); and `loop: { grader }` in its binding.
+
+## Check that an agent loads its configuration
+
+- `harness/resolved.json` lists every step's variants and which workflow and organisation get which.
+- `tests/harness.test.mjs` checks the registry, the generated files, and that every agent loads its core, instructions, skills and model through the harness.
+- `tests/uiux-workflow-steps.test.mjs` checks the UI/UX workflow's two steps: their variants, that both reuse the same team components and loop, that the lead can call the coders and only the loop calls the grader, and the loop's stop rules.
+- At run time, the step's first message names the project and the workflow (`Project <id>. Workflow <key>.`, `lib/phase-hop.mjs`); the hook in `agents/<agent>/agent/hooks/harness.ts` picks the variant from it.
+
 ## What is registered
 
 | Component | Kind | From |
@@ -116,9 +150,21 @@ Edit the file in place: every step that uses it gets the new text at the next bu
 | `slack-writing` | instructions | karant.ai, moved from `packages/iso-agent-shared` |
 | `team-lead` | instructions | `uiux-workflow-experiments` `CLAUDE.md`, unchanged (Opus lead, Haiku and Sonnet coders) |
 | `karant-team` | instructions | karant.ai: how the imported team setup runs inside a step |
+| `web-design-spec-lead` | instructions (a core) | karant.ai: the Specification agent's core in the UI/UX workflow |
 | `self-contained-message` | skill | karant.ai, moved from `packages/iso-agent-shared` |
 | `grade-refine-loop`, `web-app-grader` | skills | `uiux-workflow-experiments`, unchanged |
+| `web-design-spec` | skill | karant.ai: the web design specification's structure and rules |
 | step skills (`generate-srs`, `draft-tor`, ...) | skills | karant.ai, moved from each agent's `skills/` |
 | `haiku-coder`, `sonnet-coder`, `code-grader`, `srs-grader` | subagents | `uiux-workflow-experiments`, unchanged |
+| `web-design-spec-grader` | subagent | karant.ai, in the `web-app-grader` grader format: ten metrics for a web design specification |
+| `phase-agent`, `web-team` | profiles | `harness/profiles.mjs` |
+
+Who gets what:
+
+| Step | Every workflow | UI/UX workflow |
+|---|---|---|
+| Every phase agent | `phase-agent` (Slack writing rules, self-contained message) | the same |
+| SRS (specification) | its own core and the ISO SRS skills | core `web-design-spec-lead`, `web-team`, `web-design-spec`, `web-design-spec-grader`; Opus at high effort |
+| UI/UX design (uiux) | `web-team`, `code-grader`; Opus at high effort | the same (the step exists only in this workflow) |
 
 The files imported from `uiux-workflow-experiments` match its commit `34cea9e`. To take a newer version, copy the file over and run `pnpm prepare:harness`; karant.ai-specific differences belong in `karant-team`, not in the imported files.

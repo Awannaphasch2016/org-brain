@@ -204,7 +204,7 @@ export function openStepRunPullRequest(
 ): Promise<{ url: string; number: number; branch: string; headSha: string; reused: boolean }>;
 export function appendCommitOnBranch(
   client: GithubClient,
-  input: { baseBranch: string; branch: string; message: string; files: readonly { path: string; content: string }[] },
+  input: { baseBranch: string; branch: string; message: string; files: readonly { path: string; content: string }[]; remove?: readonly string[] },
 ): Promise<string>;
 export function branchCommitMessages(client: GithubClient, input: { baseBranch: string; branch: string }): Promise<string[]>;
 export function openPullRequestForBranch(

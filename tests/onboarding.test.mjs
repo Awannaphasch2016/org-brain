@@ -78,9 +78,9 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
 });
 
-test("the UI/UX and Prototype workflows start from a brief; UI/UX says the designer draws from it, Prototype that nothing is built yet", () => {
-  // Owner, 2026-12-06: the brief is the starting input. Plan #347: a UI/UX
-  // project's design is drawn in Figma by the designer.
+test("the UI/UX and Prototype workflows start from a brief; UI/UX says its SRS starts from it, Prototype that nothing is built yet", () => {
+  // Owner, 2026-12-06: the brief is the starting input. Owner, 2026-12-08:
+  // a UI/UX project starts with its SRS, the web design specification.
   for (const definition of ["uiux", "prototype"]) {
     assert.equal(isDefinitionAvailable(definition), true);
     assert.doesNotMatch(definitionsFor().find((entry) => entry.key === definition).title, /not available/);
@@ -92,7 +92,7 @@ test("the UI/UX and Prototype workflows start from a brief; UI/UX says the desig
     assert.match(
       card.blocks[0].text.text,
       definition === "uiux"
-        ? /Start creates the project's repository, saves the brief in it, and starts the designer, who draws the screens in Figma and sends the design to this thread for your approval\. Nothing exists until then\./
+        ? /Start creates the project's repository, saves the brief in it, and starts the SRS: the agent writes the web design specification from the brief, has independent graders score it, and sends it to this thread for your approval\. Once you approve it, the screens are built and graded the same way\. Nothing exists until then\./
         : /Start creates the project's repository and saves the brief in it\. Nothing is built yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./,
     );
     assert.equal(pendingOnboarding([card]), true);

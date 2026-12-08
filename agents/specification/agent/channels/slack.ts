@@ -11,7 +11,7 @@ import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, pro
 import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
-import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
+import { designerSettings, restartAction, restartDesignRun } from "../../../../lib/design-runs.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
@@ -24,7 +24,7 @@ import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition
 import { isHelpRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
-import { PHASES } from "../../../../lib/phases.mjs";
+import { stepById } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
@@ -223,9 +223,10 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
 // Owner, 2026-12-06 (plan #347): Setup made the project, and nobody approves
 // that. The workflow's first step starts at once: its agent is started on
 // the project, as the gate chain starts the next step after an approval.
-async function startFirstStep(at: Launch, made: { projectId: string; first: string | null }) {
-  const first = PHASES.find((phase) => phase.id === made.first);
-  if (!first) return;
+async function startFirstStep(at: Launch, made: { projectId: string; first: string | null; workflow: string }) {
+  const first = stepById(made.first ?? "");
+  if (!first?.agent) return;
+  const agent = first.agent;
   return runPhaseWork({
     slack: at.slack,
     channelId: at.channelId,
@@ -236,7 +237,7 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
     work: async (status) => {
       let invoked;
       try {
-        invoked = await startPhaseAgent({ agent: first.agent, message: phaseTaskMessage({ agent: first.agent, projectId: made.projectId, threadTs: at.threadTs }), actor: at.actor });
+        invoked = await startPhaseAgent({ agent, message: phaseTaskMessage({ agent, projectId: made.projectId, threadTs: at.threadTs, workflow: made.workflow }), actor: at.actor });
       } catch (error) {
         // The project exists; a reply in its thread starts the step.
         await at.post({ text: `The project was created, but its first step (${first.title}) did not start: ${error instanceof Error ? error.message : "it failed"}. Mention the app in this thread to start it.` });
@@ -244,7 +245,7 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
       }
       const turn = await readBoundTurn(readPhaseReply, invoked);
       await deliverPhaseOutput({
-        binding: invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent: first.agent, sessionId: invoked.sessionId }) : null,
+        binding: invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent, sessionId: invoked.sessionId }) : null,
         reply: turn.reply,
         question: turn.question,
         cards: turn.cards,
@@ -253,7 +254,7 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
         failed: turn.failed ?? null,
         activity: turn.activity ?? null,
         status,
-        agent: first.agent,
+        agent,
         sessionId: invoked?.sessionId,
         ...deliveryFor(at),
       });
@@ -371,12 +372,21 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
       const done = await setupProject({ origin, home, definition: step.definition, projectId: name.projectId, title, input: { text, source, ref }, by: `slack:${ctx.slack.teamId ?? ""}:${action.user.id}` });
       await reviseRecord(request, { channelId: ctx.slack.channelId }, card, startedRecord({ definition: step.definition, userId: action.user.id }));
       const workflow = WORKFLOW_DEFINITIONS[step.definition].title;
-      // No agent is started for a project that starts from a brief (lib/orchestrator.mjs routeFor).
-      await post(projectCreatedRecord({ projectId: done.projectId, title: done.title, workflow, repo: done.repo, url: done.url, userId: action.user.id, input: done.input, first: null, binding: renderThreadProjectBinding({ projectId: done.projectId, threadTs, agent: null, sessionId: null }) }));
+      // Its first step starts only when it reads the brief (lib/workflows.mjs
+      // briefFirst); otherwise no agent is started (lib/orchestrator.mjs routeFor).
+      const firstStep = WORKFLOW_DEFINITIONS[step.definition].briefFirst === true ? stepById(done.first ?? "") : null;
+      const first = firstStep?.agent ? firstStep : null;
+      await post(projectCreatedRecord({ projectId: done.projectId, title: done.title, workflow, repo: done.repo, url: done.url, userId: action.user.id, input: done.input, first: first?.title ?? null, binding: renderThreadProjectBinding({ projectId: done.projectId, threadTs, agent: null, sessionId: null }) }));
       // A project started from the menu gets its name on its message in the channel.
       if (inSetup) {
         await projectSetup.update(inSetup.setup!.id, { status: "done" });
         await reviseRecord(request, { channelId: ctx.slack.channelId }, threadTs, projectNamedLine({ starter: action.user.id, projectId: done.projectId, workflow })).catch(() => undefined);
+      }
+      if (first) {
+        await startFirstStep(
+          { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs, ref: workRef("s", card), post, actor: { userId: action.user.id, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs } },
+          { projectId: done.projectId, first: first.id, workflow: step.definition },
+        );
       }
     } catch (error) {
       await tell(`The project was not started: ${error instanceof Error ? error.message : "it failed"}. Nothing else was changed. Press Start to try again.`);
@@ -531,33 +541,16 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     await root(projectLine({ starter: at.me, step: 5, what: "creating the project did not finish" }));
     return;
   }
-  // No agent is started for a project that starts from a brief (lib/orchestrator.mjs routeFor).
-  const first = about.kind === "brief" ? null : PHASES.find((phase) => phase.id === made.first) ?? null;
-  // Owner, 2026-12-08 (plan #347): a UI/UX project's design is drawn by the
-  // designer, a Claude Code task with the Figma connector. It starts here,
-  // when the platform is set up for it.
-  const designer = definition === "uiux" ? designerSettings() : null;
-  await post(projectCreatedRecord({ projectId: made.projectId, title: made.title, workflow, repo: made.repo, url: made.url, userId: at.me, input: made.input, first: first?.title ?? (designer ? "UI/UX design" : null), binding: renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.key, agent: null, sessionId: null }) }));
+  // A project that starts from a brief starts its first step only when that
+  // step reads the brief (lib/workflows.mjs briefFirst): the UI/UX
+  // workflow's SRS does; Prototype's build does not yet (lib/orchestrator.mjs routeFor).
+  const step = stepById(made.first ?? "");
+  const first = step?.agent && (about.kind !== "brief" || WORKFLOW_DEFINITIONS[definition].briefFirst === true) ? step : null;
+  await post(projectCreatedRecord({ projectId: made.projectId, title: made.title, workflow, repo: made.repo, url: made.url, userId: at.me, input: made.input, first: first?.title ?? null, binding: renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.key, agent: null, sessionId: null }) }));
   await root(projectNamedLine({ starter: at.me, projectId: made.projectId, workflow }));
-  if (designer) {
-    try {
-      const run = await startDesignRun({ store: await platform(), settings: designer, projectKey: made.projectId, threadTs: at.key, channelId: ctx.slack.channelId, workspaceId: ctx.slack.teamId ?? "", startedBy: at.me });
-      trace({ thread: at.key, project: made.projectId, step: "design-run", result: "started", run: run.id });
-      const sent = (await post({ text: "UI/UX design: starting the designer, which draws the screens in Figma from the brief. This message shows how it goes; the approval card is posted in this thread when the design is ready, usually within 15 minutes." })) as { ts?: string } | null;
-      // Plan #347: this message is the run's status, edited as the designer works.
-      if (sent?.ts) await (await platform()).setDesignStatus(run.id, { ts: sent.ts });
-    } catch (error) {
-      // The failed run can be started again from here once its cause is fixed.
-      const failed = await (await platform()).latestDesignRun(made.projectId).catch(() => null);
-      const reason = error instanceof Error ? error.message : "it failed";
-      if (failed?.status === "failed") await post(stoppedRunNotice(failed, reason, { started: false }));
-      else await post({ text: `UI/UX design did not start: ${reason}. The project exists; nothing else changed.` });
-    }
-    return;
-  }
   await startFirstStep(
     { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
-    { projectId: made.projectId, first: first?.id ?? null },
+    { projectId: made.projectId, first: first?.id ?? null, workflow: definition },
   );
 }
 
@@ -1526,8 +1519,11 @@ export default slackChannel({
           return null;
         }
         // Owner, 2026-12-06: a project that started from a brief has its
-        // brief saved and nothing else. No agent takes a message for it yet.
-        if (projectState?.startsFrom === "brief" && projectId) {
+        // brief saved and nothing else. No agent takes a message for it yet,
+        // unless its workflow's first step starts from the brief (the UI/UX
+        // workflow's SRS, lib/workflows.mjs briefFirst): then its steps take
+        // messages like any project's.
+        if (projectState?.startsFrom === "brief" && projectId && !definitionOf(projectState)?.briefFirst) {
           trace({ ...where, step: "route", result: "starts-from-brief" });
           await recordInteraction(INTERACTION.dropped, projectId, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: threadTs, message: message.ts, mentioned: ctx.isBotMentioned(), why: "starts-from-brief" });
           if (ctx.isBotMentioned()) await postInThread({ text: `\`${projectId}\` was started from a brief, which is saved in its repository. How the ${definitionOf(projectState)?.title ?? "project's"} workflow goes on from a brief is still to be decided, so nothing starts from a message here yet.` });

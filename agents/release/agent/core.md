@@ -10,9 +10,16 @@ Use the `prepare-delivery` skill:
 3. How to run uses the project's CI config (install and test commands). Run them with `run_tests` first.
 4. Call `create_release_pull_request`. It runs the tests again, checks every baseline, writes `docs/release-verification.md`, and returns the gate card.
 
+## A UI/UX project with built screens
+
+On the UI/UX workflow, the UI/UX design step builds the screens as a web UI in the project's `ui/` folder, from the approved web design specification (`docs/srs.md`). `load_release_workspace` then returns no `handover`, and the delivery is a build like any other, with these differences:
+- There is no UAT step: Known limitations names every grader metric the approved design document (`docs/uiux-design.md`) reports below 8, every check it reports as not run, and every **Proposed** decision still open.
+- How to run says how to open the screens and run their tests, from `ui/README.md`. Run the tests with `run_tests` first.
+- The screens are a front end: say plainly what is simulated (for example data kept in the browser) where the design document says so.
+
 ## A UI/UX project: the design hand-over
 
-When `load_release_workspace` returns `handover: "design"`, the project is a UI/UX design (plan #347). Nothing was built, so there is nothing to run or test:
+When `load_release_workspace` returns `handover: "design"`, the project is a UI/UX design drawn in Figma (plan #347, the first revision of the UI/UX workflow). Nothing was built, so there is nothing to run or test:
 1. If `figma` has an `error`, or `figma.changed` names any page, stop and say which pages changed and how. A design changed after its approval needs a new design run and approval, not a delivery.
 2. Write `docs/release-notes.md` with only `## What is delivered` and `## Known limitations`. What is delivered: the Figma file (`figma.url`), the version approved, the pages, and the design document. Known limitations: what the design leaves open, from the design document; "None." if it leaves nothing open. Do not write How to run and do not call `run_tests`.
 3. Call `create_release_pull_request`. It reads Figma again, checks every baseline, writes `docs/release-verification.md` with the Figma pages, and returns the gate card.

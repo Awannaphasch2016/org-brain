@@ -1,0 +1,52 @@
+export type LoopSettings = { graders: number; threshold: number; maxRounds: number };
+export type Metric = { number: number; name: string };
+export type Grade = { ok: true; data: GraderVerdict } | { ok: false; reason: string };
+export type GraderVerdict = {
+  verdict: "PASS" | "REVISE" | "BLOCKED";
+  limits: string;
+  scores: { metric: number; score: number; applicable: boolean; evidence: string }[];
+  revisions: { metric: number; gap: string; fix: string; ownerDecision: boolean }[];
+  nextLevel: { metric: number; need: string }[];
+};
+export type MetricMedian = Metric & { median: number | null; scores: (number | null)[]; notApplicable: boolean };
+export type RoundResult = { judged: boolean; reason?: string; verdicts: Record<string, number>; medians: MetricMedian[]; total: number; max: number; passed: boolean };
+export type LoopRound = { round: number; snapshot: string | null; result: RoundResult; grades: unknown[] };
+export type LoopOutcome = {
+  status: "passed" | "below-threshold" | "failed";
+  settings: LoopSettings;
+  rounds: LoopRound[];
+  revisions: { number: number; summary: string[]; proposed: string[] }[];
+  selected: LoopRound | null;
+  stop: string;
+  proposed: string[];
+  report: (options?: { location?: string | null; proposed?: readonly string[] | null }) => string;
+};
+type AgentSession = { send(message: string, options?: { outputSchema?: unknown; signal?: AbortSignal }): Promise<{ result(): Promise<{ status: string; reply?: string; data?: unknown; error?: { message: string } }> }> };
+export const LOOP_POLICY: Readonly<LoopSettings>;
+// JSON Schema objects, as send()'s outputSchema takes them.
+export const GRADE_SCHEMA: { [key: string]: any };
+export const AUTHOR_SCHEMA: { [key: string]: any };
+export function loopSettings(loop: Partial<LoopSettings> | null | undefined): LoopSettings;
+export function metricsOf(definition: string): Metric[];
+export function median(values: readonly number[]): number | null;
+export function roundResult(metrics: readonly Metric[], grades: readonly Grade[], threshold?: number): RoundResult;
+export function mergedFindings(metrics: readonly Metric[], grades: readonly Grade[], result: RoundResult, threshold?: number): string;
+export function selectBest(rounds: readonly LoopRound[]): LoopRound | null;
+export function formatScore(value: number | null | undefined): string;
+export function progressTable(metrics: readonly Metric[], rounds: readonly LoopRound[]): string;
+export function loopReport(input: Record<string, unknown>): string;
+export function gradeOnce(session: AgentSession, message: string, signal?: AbortSignal): Promise<Grade>;
+export function runGradeRefineLoop(input: {
+  grader: string;
+  settings: Partial<LoopSettings> | null | undefined;
+  metrics: readonly Metric[];
+  openGrader: () => AgentSession;
+  gradeMessage: (round: number, grader: number, snapshot: string | null) => string;
+  revise: (input: { round: number; findings: string; result: RoundResult }) => Promise<{ summary: string[]; proposed: string[] } | null>;
+  snapshot: (round: number) => Promise<string | null>;
+  restore: (round: LoopRound) => Promise<unknown>;
+  firstProposed?: readonly string[];
+  signal?: AbortSignal;
+}): Promise<LoopOutcome>;
+export function scoreLines(outcome: LoopOutcome): string[];
+export function roundLines(outcome: LoopOutcome): string[];

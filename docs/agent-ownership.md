@@ -27,7 +27,7 @@ Phase 4 and later agents are not covered.
 
 | Paths | Gate stages | Tools | Slack access |
 | --- | --- | --- | --- |
-| projects/<id>/docs/srs.md | srs | agent, ask_question, create_srs_pull_request, edit_file, get_pr_status, glob, grep, load_project, no_reply, open_items, knowledge, record_srs_baseline, run_srs_unit, validate_srs, web_fetch, web_search, write_file | allowedUserIds and allowedChannelIds in generated/config.ts; gate approver is pinned to U0CFRUV378D; FACTORY_GATE_APPROVER_IDS cannot widen it |
+| projects/<id>/docs/srs.md | srs | agent, ask_question, create_srs_pull_request, edit_file, get_pr_status, glob, grep, load_project, no_reply, open_items, knowledge, record_srs_baseline, run_srs_unit, run_web_design_spec_loop, validate_srs, web_fetch, web_search, write_file | allowedUserIds and allowedChannelIds in generated/config.ts; gate approver is pinned to U0CFRUV378D; FACTORY_GATE_APPROVER_IDS cannot widen it |
 | projects/<id>/docs/traceability.md | | | |
 | projects/<id>/docs/elicitation-log.md | | | |
 | projects/<id>/docs/validation-report.md | | | |

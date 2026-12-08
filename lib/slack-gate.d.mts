@@ -1,4 +1,5 @@
-export function revisionInstruction(decision: Record<string, unknown> | null | undefined): string | null;
+export function revisionInstruction(decision: Record<string, unknown> | null | undefined, options?: { workflow?: string | null }): string | null;
+export function revisionToolVaries(stage: string): boolean;
 
 export function gateFailureText(message: string): string;
 
