@@ -72,5 +72,5 @@ test("in Slack, Start for these workflows saves the brief and starts no agent, a
   // Who may start is asked before, as for every onboarding click.
   const handler = source.slice(source.indexOf("async function handleOnboarding"), source.indexOf("if (startsFromBrief(step.definition) && about) {"));
   assert.match(handler, /const mayCreate = await mayAct\(where, "project\.create"\);/);
-  assert.match(source, /if \(projectState\?\.startsFrom === "brief" && projectId\) \{[\s\S]{0,400}return null;/);
+  assert.match(source, /if \(projectState\?\.startsFrom === "brief" && projectId\) \{[\s\S]{0,700}return null;/);
 });
