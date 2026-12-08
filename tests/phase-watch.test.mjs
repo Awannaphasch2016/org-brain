@@ -192,6 +192,20 @@ test("a thread whose first message is older than six hours is still watched", as
   assert.equal(asked[0].oldest, undefined);
 });
 
+test("issue #380: a project's own thread stays watched for three days, so a card waiting overnight is still redrawn", async () => {
+  const now = Date.now();
+  const hours = (n) => String((now - n * 3600_000) / 1000);
+  const slack = async () => ({
+    ok: true,
+    messages: [
+      { thread_ts: "1.0", ts: "1.0", reply_count: 9, latest_reply: hours(14), user: "U0APP", bot_id: "B1" },
+      { thread_ts: "2.0", ts: "2.0", reply_count: 9, latest_reply: hours(14), user: "U0PERSON" },
+      { thread_ts: "3.0", ts: "3.0", reply_count: 9, latest_reply: hours(80), user: "U0APP", bot_id: "B1" },
+    ],
+  });
+  assert.deepEqual(await recentThreads(slack, "C1", now), [{ threadTs: "1.0", rootUser: "U0APP", rootIsApp: true }]);
+});
+
 // Live 2026-12-06: in a thread longer than one page, the watch took the
 // thread's first gate card for its newest, so the newest card was never read.
 test("a long thread's pages are put in time order, and its first message is kept once", async () => {
