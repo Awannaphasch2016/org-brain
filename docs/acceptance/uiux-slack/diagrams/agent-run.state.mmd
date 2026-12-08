@@ -1,0 +1,25 @@
+stateDiagram-v2
+  direction LR
+  state "AR-01 Agent starting" as AR_01
+  state "AR-02 Agent running" as AR_02
+  state "AR-03 Agent asked a question" as AR_03
+  state "AR-04 Agent may have stopped" as AR_04
+  state "AR-05 Agent failed" as AR_05
+  state "AR-06 Agent replied, no card" as AR_06
+  state "AR-07 Agent posted its card" as AR_07
+  AR_01 --> AR_02 : TR-AR-01
+  AR_02 --> AR_03 : TR-AR-02
+  AR_03 --> AR_02 : TR-AR-03
+  AR_03 --> AR_02 : TR-AR-04
+  AR_02 --> AR_04 : TR-AR-05
+  AR_04 --> AR_02 : TR-AR-06
+  AR_02 --> AR_05 : TR-AR-07
+  AR_05 --> AR_02 : TR-AR-08
+  AR_02 --> AR_06 : TR-AR-09
+  AR_02 --> AR_07 : TR-AR-10
+  AR_06 --> AR_02 : TR-AR-11
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class AR_01,AR_02,AR_03,AR_04,AR_05,AR_06,AR_07 gray

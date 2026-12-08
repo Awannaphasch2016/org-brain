@@ -1,0 +1,21 @@
+stateDiagram-v2
+  direction LR
+  state "CL-01 Closure agent running" as CL_01
+  state "CL-03 Closure card" as CL_03
+  state "CL-02 Closure refused" as CL_02
+  state "CL-04 Closure revision requested" as CL_04
+  state "CL-05 Closure approved, recording" as CL_05
+  state "PH-5 Complete" as PH_5
+  state "CL-06 Closure rejected" as CL_06
+  CL_01 --> CL_03 : TR-CL-01
+  CL_01 --> CL_02 : TR-CL-02
+  CL_03 --> CL_04 : TR-CL-05
+  CL_04 --> CL_03 : TR-CL-06
+  CL_03 --> CL_05 : TR-CL-08
+  CL_05 --> PH_5 : TR-CL-09
+  CL_03 --> CL_06 : TR-CL-11
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class CL_01,CL_03,CL_02,CL_04,CL_05,PH_5,CL_06 gray

@@ -1,0 +1,41 @@
+flowchart LR
+  AR_01["AR-01 Agent starting"]
+  AR_02["AR-02 Agent running"]
+  AR_03["AR-03 Agent asked a question"]
+  AR_04["AR-04 Agent may have stopped"]
+  AR_05["AR-05 Agent failed"]
+  AR_06["AR-06 Agent replied, no card"]
+  AR_07["AR-07 Agent posted its card"]
+  AR_01 -->|TR-AR-01| AR_02
+  AR_02 -->|TR-AR-02| AR_03
+  AR_03 -->|TR-AR-03| AR_02
+  AR_03 -->|TR-AR-04| AR_02
+  AR_02 -.->|TR-AR-05| AR_04
+  AR_04 -->|TR-AR-06| AR_02
+  AR_02 -.->|TR-AR-07| AR_05
+  AR_05 -->|TR-AR-08| AR_02
+  AR_02 -->|TR-AR-09| AR_06
+  AR_02 -->|TR-AR-10| AR_07
+  AR_06 -->|TR-AR-11| AR_02
+  linkStyle 0 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 1 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 2 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 3 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 4 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 5 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 6 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 7 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 8 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 9 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 10 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class AR_01,AR_02,AR_03,AR_04,AR_05,AR_06,AR_07 gray
+  click AR_01 href "#AR-01"
+  click AR_02 href "#AR-02"
+  click AR_03 href "#AR-03"
+  click AR_04 href "#AR-04"
+  click AR_05 href "#AR-05"
+  click AR_06 href "#AR-06"

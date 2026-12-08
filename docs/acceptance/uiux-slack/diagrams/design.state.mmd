@@ -1,0 +1,66 @@
+stateDiagram-v2
+  direction LR
+  state "SU-13 Project created" as SU_13
+  state "DS-01 Design start requested" as DS_01
+  state "DS-03 Waiting for the designer" as DS_03
+  state "DS-02 Designer start refused" as DS_02
+  state "DS-06 Designer working" as DS_06
+  state "DS-04 Retried automatically" as DS_04
+  state "DS-05 Never started, twice" as DS_05
+  state "DS-07 Quiet" as DS_07
+  state "DS-08 Designer disconnected" as DS_08
+  state "DS-09 Designer over time" as DS_09
+  state "DS-10 Design reported" as DS_10
+  state "DS-12 Design card checks running" as DS_12
+  state "DS-11 Hand-over failed" as DS_11
+  state "DS-15 Design card ready to decide" as DS_15
+  state "DS-13 Design card checks late" as DS_13
+  state "DS-14 Design card checks failed" as DS_14
+  state "DS-18 Revision requested" as DS_18
+  state "DS-16 Design card writing a reason" as DS_16
+  state "DS-21 Design rejected" as DS_21
+  state "DS-17 Design card approvals partial" as DS_17
+  state "DS-19 Design approved, recording" as DS_19
+  state "RL-01 Release agent running" as RL_01
+  state "DS-20 Recording blocked" as DS_20
+  SU_13 --> DS_01 : TR-DS-01
+  DS_01 --> DS_03 : TR-DS-02
+  DS_01 --> DS_02 : TR-DS-03
+  DS_03 --> DS_06 : TR-DS-04
+  DS_03 --> DS_04 : TR-DS-05
+  DS_04 --> DS_06 : TR-DS-06
+  DS_04 --> DS_05 : TR-DS-07
+  DS_06 --> DS_06 : TR-DS-08
+  DS_06 --> DS_07 : TR-DS-09
+  DS_07 --> DS_06 : TR-DS-10
+  DS_07 --> DS_08 : TR-DS-11
+  DS_08 --> DS_06 : TR-DS-12
+  DS_06 --> DS_09 : TR-DS-13
+  DS_05 --> DS_01 : TR-DS-14
+  DS_06 --> DS_10 : TR-DS-15
+  DS_06 --> DS_06 : TR-DS-16
+  DS_08 --> DS_10 : TR-DS-17
+  DS_10 --> DS_12 : TR-DS-18
+  DS_10 --> DS_11 : TR-DS-19
+  DS_12 --> DS_15 : TR-DS-20
+  DS_12 --> DS_13 : TR-DS-21
+  DS_13 --> DS_15 : TR-DS-22
+  DS_12 --> DS_14 : TR-DS-23
+  DS_14 --> DS_18 : TR-DS-24
+  DS_15 --> DS_16 : TR-DS-25
+  DS_16 --> DS_15 : TR-DS-26
+  DS_16 --> DS_18 : TR-DS-27
+  DS_18 --> DS_01 : TR-DS-28
+  DS_16 --> DS_21 : TR-DS-29
+  DS_15 --> DS_17 : TR-DS-30
+  DS_15 --> DS_19 : TR-DS-31
+  DS_19 --> RL_01 : TR-DS-32
+  DS_19 --> DS_20 : TR-DS-33
+  DS_10 --> DS_12 : TR-DS-34
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class DS_06,DS_10,DS_12,DS_15,DS_13 green
+  class SU_13,DS_01,DS_03,DS_02,DS_04,DS_05 orange
+  class DS_07,DS_08,DS_09,DS_11,DS_14,DS_18,DS_16,DS_21,DS_17,DS_19,RL_01,DS_20 gray

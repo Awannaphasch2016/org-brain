@@ -1,0 +1,30 @@
+flowchart LR
+  PH_0["PH-0 No project"]
+  SU_03["SU-03 Choosing the workflow"]
+  DS_12["DS-12 Design card checks running"]
+  RL_01["RL-01 Release agent running"]
+  PH_5["PH-5 Complete"]
+  PH_0 -->|TR-HP-01| PH_0
+  SU_03 -->|TR-HP-02| SU_03
+  DS_12 -->|TR-HP-03| DS_12
+  RL_01 -->|TR-HP-04| RL_01
+  PH_5 -->|TR-HP-05| PH_5
+  DS_12 -->|TR-TM-01| DS_12
+  linkStyle 0 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 1 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 2 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 3 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 4 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 5 stroke:#cf222e,stroke-width:2px,color:#cf222e
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class PH_0,DS_12 green
+  class SU_03 orange
+  class RL_01,PH_5 gray
+  click PH_0 href "#PH-0"
+  click SU_03 href "#SU-03"
+  click DS_12 href "#DS-12"
+  click RL_01 href "#RL-01"
+  click PH_5 href "#PH-5"

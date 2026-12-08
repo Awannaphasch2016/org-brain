@@ -1,0 +1,26 @@
+stateDiagram-v2
+  direction LR
+  state "GT-01 Card checks running" as GT_01
+  state "GT-02 Card ready" as GT_02
+  state "GT-03 Card checks failed" as GT_03
+  state "GT-04 Card writing a reason" as GT_04
+  state "GT-06 Card approved" as GT_06
+  state "GT-05 Card approvals partial" as GT_05
+  state "GT-07 Card revision requested" as GT_07
+  state "GT-08 Card rejected" as GT_08
+  state "GT-09 Card replaced stale" as GT_09
+  GT_01 --> GT_02 : TR-GT-01
+  GT_01 --> GT_03 : TR-GT-02
+  GT_02 --> GT_04 : TR-GT-03
+  GT_04 --> GT_02 : TR-GT-04
+  GT_02 --> GT_06 : TR-GT-05
+  GT_02 --> GT_05 : TR-GT-06
+  GT_04 --> GT_07 : TR-GT-07
+  GT_04 --> GT_08 : TR-GT-08
+  GT_02 --> GT_09 : TR-GT-09
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class GT_01,GT_02 green
+  class GT_03,GT_04,GT_06,GT_05,GT_07,GT_08,GT_09 gray

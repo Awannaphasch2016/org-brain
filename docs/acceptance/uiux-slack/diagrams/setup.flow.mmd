@@ -1,0 +1,91 @@
+flowchart LR
+  PH_0["PH-0 No project"]
+  SU_01["SU-01 Checking connections"]
+  SU_00["SU-00 Menu shown"]
+  SU_03["SU-03 Choosing the workflow"]
+  SU_02["SU-02 Connections blocked"]
+  SU_05["SU-05 Brief received"]
+  SU_04["SU-04 Waiting for the brief"]
+  SU_06["SU-06 Brief refused"]
+  SU_07["SU-07 Team and approvals"]
+  SU_08["SU-08 One member's approvals"]
+  SU_09["SU-09 Ready to create"]
+  SU_10["SU-10 Changing the name"]
+  SU_11["SU-11 Creating the project"]
+  SU_13["SU-13 Project created"]
+  SU_12["SU-12 Creation failed"]
+  PH_X["PH-X Setup cancelled"]
+  PH_0 -->|TR-SU-01| SU_01
+  PH_0 -->|TR-SU-02| SU_00
+  SU_00 -->|TR-SU-03| SU_01
+  SU_01 -->|TR-SU-04| SU_03
+  SU_01 -.->|TR-SU-05| SU_02
+  SU_02 -->|TR-SU-06| SU_01
+  SU_03 -->|TR-SU-07| SU_03
+  SU_03 -->|TR-SU-08| SU_05
+  SU_04 -->|TR-SU-09| SU_05
+  SU_04 -.->|TR-SU-10| SU_06
+  SU_05 -->|TR-SU-11| SU_04
+  SU_05 -->|TR-SU-12| SU_07
+  SU_07 -->|TR-SU-13| SU_08
+  SU_08 -->|TR-SU-14| SU_08
+  SU_08 -->|TR-SU-15| SU_07
+  SU_08 -->|TR-SU-16| SU_07
+  SU_07 -->|TR-SU-17| SU_09
+  SU_09 -->|TR-SU-18| SU_10
+  SU_10 -->|TR-SU-19| SU_09
+  SU_10 -.->|TR-SU-20| SU_10
+  SU_09 -->|TR-SU-21| SU_11
+  SU_11 -->|TR-SU-22| SU_13
+  SU_11 -.->|TR-SU-23| SU_12
+  SU_12 -->|TR-SU-24| SU_11
+  SU_02 -->|TR-SU-25| PH_X
+  SU_09 -.->|TR-SU-26| SU_09
+  SU_11 -->|TR-SU-27| SU_13
+  linkStyle 0 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 1 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 2 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 3 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 4 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 5 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 6 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 7 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 8 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 9 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 10 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 11 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 12 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 13 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 14 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 15 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 16 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 17 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 18 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 19 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 20 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 21 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 22 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 23 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 24 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 25 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 26 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class PH_0 green
+  class SU_01,SU_03,SU_05,SU_07,SU_08,SU_09,SU_11,SU_13 orange
+  class SU_00,SU_02,SU_04,SU_06,SU_10,SU_12,PH_X gray
+  click PH_0 href "#PH-0"
+  click SU_00 href "#SU-00"
+  click SU_01 href "#SU-01"
+  click SU_02 href "#SU-02"
+  click SU_03 href "#SU-03"
+  click SU_04 href "#SU-04"
+  click SU_05 href "#SU-05"
+  click SU_07 href "#SU-07"
+  click SU_08 href "#SU-08"
+  click SU_09 href "#SU-09"
+  click SU_10 href "#SU-10"
+  click SU_11 href "#SU-11"
+  click SU_12 href "#SU-12"

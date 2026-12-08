@@ -1,0 +1,62 @@
+flowchart LR
+  SU_03["SU-03 Choosing the workflow"]
+  SU_00["SU-00 Menu shown"]
+  SU_11["SU-11 Creating the project"]
+  SU_07["SU-07 Team and approvals"]
+  SU_08["SU-08 One member's approvals"]
+  DS_12["DS-12 Design card checks running"]
+  DS_15["DS-15 Design card ready to decide"]
+  DS_06["DS-06 Designer working"]
+  DS_05["DS-05 Never started, twice"]
+  DS_18["DS-18 Revision requested"]
+  CL_03["CL-03 Closure card"]
+  RL_01["RL-01 Release agent running"]
+  SU_03 -.->|TR-X-01| SU_03
+  SU_00 -.->|TR-X-02| SU_00
+  SU_11 -.->|TR-X-03| SU_11
+  SU_07 -.->|TR-X-04| SU_07
+  SU_08 -.->|TR-X-05| SU_08
+  DS_12 -.->|TR-X-06| DS_12
+  DS_15 -.->|TR-X-07| DS_15
+  DS_15 -.->|TR-X-08| DS_15
+  DS_06 -.->|TR-X-09| DS_06
+  DS_06 -.->|TR-X-10| DS_06
+  DS_05 -.->|TR-X-11| DS_05
+  DS_18 -.->|TR-X-12| DS_18
+  DS_12 -.->|TR-X-13| DS_12
+  CL_03 -.->|TR-X-14| CL_03
+  RL_01 -.->|TR-X-15| RL_01
+  linkStyle 0 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 1 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 2 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 3 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 4 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 5 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 6 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 7 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 8 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 9 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 10 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 11 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 12 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 13 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 14 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class DS_12,DS_15,DS_06 green
+  class SU_03,SU_11,SU_07,SU_08,DS_05 orange
+  class SU_00,DS_18,CL_03,RL_01 gray
+  click SU_03 href "#SU-03"
+  click SU_00 href "#SU-00"
+  click SU_11 href "#SU-11"
+  click SU_07 href "#SU-07"
+  click SU_08 href "#SU-08"
+  click DS_12 href "#DS-12"
+  click DS_15 href "#DS-15"
+  click DS_06 href "#DS-06"
+  click DS_05 href "#DS-05"
+  click DS_18 href "#DS-18"
+  click CL_03 href "#CL-03"
+  click RL_01 href "#RL-01"

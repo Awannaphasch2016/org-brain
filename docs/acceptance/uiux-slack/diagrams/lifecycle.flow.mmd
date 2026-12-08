@@ -1,0 +1,39 @@
+flowchart LR
+  PH_0["PH-0 No project"]
+  PH_1["PH-1 Setup"]
+  PH_2["PH-2 UI/UX design"]
+  PH_3["PH-3 Release"]
+  PH_4["PH-4 Closure"]
+  PH_5["PH-5 Complete"]
+  PH_X["PH-X Setup cancelled"]
+  PH_R["PH-R Rejected at a gate"]
+  PH_0 -->|TR-L0-01| PH_1
+  PH_1 -->|TR-L0-02| PH_2
+  PH_2 -->|TR-L0-03| PH_3
+  PH_3 -->|TR-L0-04| PH_4
+  PH_4 -->|TR-L0-05| PH_5
+  PH_1 -->|TR-L0-06| PH_X
+  PH_2 -->|TR-L0-07| PH_R
+  PH_3 -->|TR-L0-08| PH_R
+  PH_4 -->|TR-L0-09| PH_R
+  linkStyle 0 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 1 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 2 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 3 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 4 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 5 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 6 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 7 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 8 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class PH_0 green
+  class PH_1,PH_2 orange
+  class PH_3,PH_4,PH_5,PH_X,PH_R gray
+  click PH_0 href "#PH-0"
+  click PH_1 href "#PH-1"
+  click PH_2 href "#PH-2"
+  click PH_3 href "#PH-3"
+  click PH_4 href "#PH-4"

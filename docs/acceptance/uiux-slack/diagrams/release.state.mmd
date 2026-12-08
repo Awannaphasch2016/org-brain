@@ -1,0 +1,23 @@
+stateDiagram-v2
+  direction LR
+  state "RL-01 Release agent running" as RL_01
+  state "RL-03 Release card" as RL_03
+  state "RL-02 Release refused design changed" as RL_02
+  state "RL-04 Release revision requested" as RL_04
+  state "RL-05 Release approved, recording" as RL_05
+  state "CL-01 Closure agent running" as CL_01
+  state "RL-06 Release rejected" as RL_06
+  RL_01 --> RL_03 : TR-RL-01
+  RL_01 --> RL_02 : TR-RL-02
+  RL_01 --> RL_02 : TR-RL-03
+  RL_03 --> RL_03 : TR-RL-04
+  RL_03 --> RL_04 : TR-RL-05
+  RL_04 --> RL_03 : TR-RL-06
+  RL_03 --> RL_05 : TR-RL-08
+  RL_05 --> CL_01 : TR-RL-09
+  RL_03 --> RL_06 : TR-RL-11
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class RL_01,RL_03,RL_02,RL_04,RL_05,CL_01,RL_06 gray

@@ -1,0 +1,53 @@
+stateDiagram-v2
+  direction LR
+  state "PH-0 No project" as PH_0
+  state "SU-01 Checking connections" as SU_01
+  state "SU-00 Menu shown" as SU_00
+  state "SU-03 Choosing the workflow" as SU_03
+  state "SU-02 Connections blocked" as SU_02
+  state "SU-05 Brief received" as SU_05
+  state "SU-04 Waiting for the brief" as SU_04
+  state "SU-06 Brief refused" as SU_06
+  state "SU-07 Team and approvals" as SU_07
+  state "SU-08 One member's approvals" as SU_08
+  state "SU-09 Ready to create" as SU_09
+  state "SU-10 Changing the name" as SU_10
+  state "SU-11 Creating the project" as SU_11
+  state "SU-13 Project created" as SU_13
+  state "SU-12 Creation failed" as SU_12
+  state "PH-X Setup cancelled" as PH_X
+  [*] --> PH_0
+  PH_0 --> SU_01 : TR-SU-01
+  PH_0 --> SU_00 : TR-SU-02
+  SU_00 --> SU_01 : TR-SU-03
+  SU_01 --> SU_03 : TR-SU-04
+  SU_01 --> SU_02 : TR-SU-05
+  SU_02 --> SU_01 : TR-SU-06
+  SU_03 --> SU_03 : TR-SU-07
+  SU_03 --> SU_05 : TR-SU-08
+  SU_04 --> SU_05 : TR-SU-09
+  SU_04 --> SU_06 : TR-SU-10
+  SU_05 --> SU_04 : TR-SU-11
+  SU_05 --> SU_07 : TR-SU-12
+  SU_07 --> SU_08 : TR-SU-13
+  SU_08 --> SU_08 : TR-SU-14
+  SU_08 --> SU_07 : TR-SU-15
+  SU_08 --> SU_07 : TR-SU-16
+  SU_07 --> SU_09 : TR-SU-17
+  SU_09 --> SU_10 : TR-SU-18
+  SU_10 --> SU_09 : TR-SU-19
+  SU_10 --> SU_10 : TR-SU-20
+  SU_09 --> SU_11 : TR-SU-21
+  SU_11 --> SU_13 : TR-SU-22
+  SU_11 --> SU_12 : TR-SU-23
+  SU_12 --> SU_11 : TR-SU-24
+  SU_02 --> PH_X : TR-SU-25
+  SU_09 --> SU_09 : TR-SU-26
+  SU_11 --> SU_13 : TR-SU-27
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class PH_0 green
+  class SU_01,SU_03,SU_05,SU_07,SU_08,SU_09,SU_11,SU_13 orange
+  class SU_00,SU_02,SU_04,SU_06,SU_10,SU_12,PH_X gray

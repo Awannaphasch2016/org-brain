@@ -1,0 +1,115 @@
+flowchart LR
+  SU_13["SU-13 Project created"]
+  DS_01["DS-01 Design start requested"]
+  DS_03["DS-03 Waiting for the designer"]
+  DS_02["DS-02 Designer start refused"]
+  DS_06["DS-06 Designer working"]
+  DS_04["DS-04 Retried automatically"]
+  DS_05["DS-05 Never started, twice"]
+  DS_07["DS-07 Quiet"]
+  DS_08["DS-08 Designer disconnected"]
+  DS_09["DS-09 Designer over time"]
+  DS_10["DS-10 Design reported"]
+  DS_12["DS-12 Design card checks running"]
+  DS_11["DS-11 Hand-over failed"]
+  DS_15["DS-15 Design card ready to decide"]
+  DS_13["DS-13 Design card checks late"]
+  DS_14["DS-14 Design card checks failed"]
+  DS_18["DS-18 Revision requested"]
+  DS_16["DS-16 Design card writing a reason"]
+  DS_21["DS-21 Design rejected"]
+  DS_17["DS-17 Design card approvals partial"]
+  DS_19["DS-19 Design approved, recording"]
+  RL_01["RL-01 Release agent running"]
+  DS_20["DS-20 Recording blocked"]
+  SU_13 -->|TR-DS-01| DS_01
+  DS_01 -->|TR-DS-02| DS_03
+  DS_01 -.->|TR-DS-03| DS_02
+  DS_03 -->|TR-DS-04| DS_06
+  DS_03 -.->|TR-DS-05| DS_04
+  DS_04 -->|TR-DS-06| DS_06
+  DS_04 -.->|TR-DS-07| DS_05
+  DS_06 -->|TR-DS-08| DS_06
+  DS_06 -->|TR-DS-09| DS_07
+  DS_07 -->|TR-DS-10| DS_06
+  DS_07 -.->|TR-DS-11| DS_08
+  DS_08 -->|TR-DS-12| DS_06
+  DS_06 -.->|TR-DS-13| DS_09
+  DS_05 -->|TR-DS-14| DS_01
+  DS_06 -->|TR-DS-15| DS_10
+  DS_06 -.->|TR-DS-16| DS_06
+  DS_08 -->|TR-DS-17| DS_10
+  DS_10 -->|TR-DS-18| DS_12
+  DS_10 -.->|TR-DS-19| DS_11
+  DS_12 -->|TR-DS-20| DS_15
+  DS_12 -.->|TR-DS-21| DS_13
+  DS_13 -->|TR-DS-22| DS_15
+  DS_12 -.->|TR-DS-23| DS_14
+  DS_14 -->|TR-DS-24| DS_18
+  DS_15 -->|TR-DS-25| DS_16
+  DS_16 -->|TR-DS-26| DS_15
+  DS_16 -->|TR-DS-27| DS_18
+  DS_18 -->|TR-DS-28| DS_01
+  DS_16 -->|TR-DS-29| DS_21
+  DS_15 -->|TR-DS-30| DS_17
+  DS_15 -->|TR-DS-31| DS_19
+  DS_19 -->|TR-DS-32| RL_01
+  DS_19 -.->|TR-DS-33| DS_20
+  DS_10 -->|TR-DS-34| DS_12
+  linkStyle 0 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 1 stroke:#1a7f37,stroke-width:3px,color:#1a7f37
+  linkStyle 2 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 3 stroke:#1a7f37,stroke-width:3px,color:#1a7f37
+  linkStyle 4 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 5 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 6 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 7 stroke:#1a7f37,stroke-width:2px,color:#1a7f37
+  linkStyle 8 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 9 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 10 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 11 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 12 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 13 stroke:#bc4c00,stroke-width:3px,color:#bc4c00
+  linkStyle 14 stroke:#1a7f37,stroke-width:3px,color:#1a7f37
+  linkStyle 15 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 16 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 17 stroke:#1a7f37,stroke-width:3px,color:#1a7f37
+  linkStyle 18 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 19 stroke:#1a7f37,stroke-width:3px,color:#1a7f37
+  linkStyle 20 stroke:#bc4c00,stroke-width:2px,color:#bc4c00
+  linkStyle 21 stroke:#1a7f37,stroke-width:2px,color:#1a7f37
+  linkStyle 22 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 23 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 24 stroke:#cf222e,stroke-width:3px,color:#cf222e
+  linkStyle 25 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 26 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 27 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 28 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 29 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 30 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 31 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  linkStyle 32 stroke:#6e7781,stroke-width:2px,color:#6e7781
+  linkStyle 33 stroke:#6e7781,stroke-width:3px,color:#6e7781
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef red fill:#ffebe9,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f,stroke-width:2px
+  class DS_06,DS_10,DS_12,DS_15,DS_13 green
+  class SU_13,DS_01,DS_03,DS_02,DS_04,DS_05 orange
+  class DS_07,DS_08,DS_09,DS_11,DS_14,DS_18,DS_16,DS_21,DS_17,DS_19,RL_01,DS_20 gray
+  click SU_13 href "#SU-13"
+  click DS_01 href "#DS-01"
+  click DS_03 href "#DS-03"
+  click DS_04 href "#DS-04"
+  click DS_06 href "#DS-06"
+  click DS_07 href "#DS-07"
+  click DS_08 href "#DS-08"
+  click DS_05 href "#DS-05"
+  click DS_10 href "#DS-10"
+  click DS_12 href "#DS-12"
+  click DS_13 href "#DS-13"
+  click DS_14 href "#DS-14"
+  click DS_15 href "#DS-15"
+  click DS_16 href "#DS-16"
+  click DS_18 href "#DS-18"
+  click DS_19 href "#DS-19"
