@@ -514,13 +514,15 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
   await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "started"} by <@${at.me}>.`));
-  await root(projectLine({ starter: at.me, step: 5, what: "the project is being created", waiting: false }));
+  // The project's message keeps naming who started it, whoever presses Create.
+  const starter = view.starter ?? at.me;
+  await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
   let made;
   try {
     const input = await loadInput(ctx, view, at.key, about);
     if (!input.ok) throw new Error(input.reason);
     const origin = await createGateGithubClient(null);
-    const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition });
+    const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition, threadTs: at.key });
     made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by: `slack:${ctx.slack.teamId ?? ""}:${at.me}` });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "it failed";
@@ -528,7 +530,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     // Only this card can try again.
     await projectSetup.update(view.setup.id, { step: "failed" });
     await post(createFailedCard(view, { asker: at.me, name: at.name, reason: /[.!?]$/.test(reason) ? reason : `${reason}.` }));
-    await root(projectLine({ starter: at.me, step: 5, what: "creating the project did not finish" }));
+    await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
   }
   // No agent is started for a project that starts from a brief (lib/orchestrator.mjs routeFor).
@@ -538,7 +540,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
   // when the platform is set up for it.
   const designer = definition === "uiux" ? designerSettings() : null;
   await post(projectCreatedRecord({ projectId: made.projectId, title: made.title, workflow, repo: made.repo, url: made.url, userId: at.me, input: made.input, first: first?.title ?? (designer ? "UI/UX design" : null), binding: renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.key, agent: null, sessionId: null }) }));
-  await root(projectNamedLine({ starter: at.me, projectId: made.projectId, workflow }));
+  await root(projectNamedLine({ starter, projectId: made.projectId, workflow }));
   if (designer) {
     try {
       const run = await startDesignRun({ store: await platform(), settings: designer, projectKey: made.projectId, threadTs: at.key, channelId: ctx.slack.channelId, workspaceId: ctx.slack.teamId ?? "", startedBy: at.me });
