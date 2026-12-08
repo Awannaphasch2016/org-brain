@@ -1,4 +1,5 @@
 export const DESIGN_PATH: string;
+export const DESIGN_PUBLIC_PATH: string;
 export const DESIGN_TIMEOUT_MS: number;
 export const REPORT_LIMITS: Readonly<{ bytes: number; scripts: number; scriptBytes: number; documentBytes: number }>;
 export const DESIGN_DOCUMENT: string;
