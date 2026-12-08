@@ -86,3 +86,11 @@ test("every phase agent is told to say how each option is chosen, and to ask que
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.equal((slack.match(/\n\s+threadMessages,\n/g) ?? []).length >= 2, true);
 });
+
+test("issue #380: when the card's deciders are known, the next-step line names them instead of telling every reader 'you'", () => {
+  const one = nextStepLine({ cards: [card("uiux", 1)], deciders: ["U0CFRUV378D"] });
+  assert.match(one, /^\*Next step:\* <@U0CFRUV378D> decides on the UI\/UX design card above \(pull request #1\): Approve, Reject, or Request revision\./);
+  const two = nextStepLine({ cards: [card("release", 3)], deciders: ["U1", "U2", "U1"] });
+  assert.match(two, /^\*Next step:\* <@U1> and <@U2> decide on the Release card above \(pull request #3\)/);
+  assert.match(nextStepLine({ cards: [card("uiux", 1)] }), /^\*Next step for you:\* decide on the UI\/UX design card above/, "without named deciders it reads as before");
+});
