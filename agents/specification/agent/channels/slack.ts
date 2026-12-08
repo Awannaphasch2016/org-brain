@@ -277,9 +277,9 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   // the person who started it answers its cards.
   const guided = policy ? await projectSetup.view(place, threadTs).catch(() => null) : null;
   const inSetup = guided?.setup?.status === "open" ? guided : null;
-  if (inSetup && inSetup.starter !== action.user.id) return void (await tell(notYours(inSetup.starter ?? "")));
+  if (inSetup && inSetup.starter !== action.user.id) return void (await tell(notYours(inSetup.starter ?? "", { setup: true })));
   if (step.kind === "pick") {
-    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup?.starter ?? null }));
     return;
   }
   if (step.kind === "continue") {
@@ -417,7 +417,7 @@ async function beginWorkflowStep(ctx: CardContext, at: { asker: string; threadTs
   await projectSetup.update(at.setupId, { step: "workflow" });
   const admin = (await mayAct(where, "debug.start")).allowed;
   const proposed = at.proposed && isDefinitionOffered(at.proposed, { admin }) ? at.proposed : "iso";
-  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow") }));
+  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow"), asker: at.asker }));
   await reviseRecord(request, { channelId: ctx.slack.channelId }, at.threadTs, projectLine({ starter: at.asker, step: 2, what: "workflow" })).catch(() => undefined);
 }
 
@@ -570,7 +570,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
   const mode = (step.fromCard ? open?.mode : step.mode) ?? "setup";
   const key = (step.fromCard ? open?.key : step.key) ?? null;
   if (!asker || !key) return;
-  if (asker !== me) return void (await tell(notYours(asker)));
+  if (asker !== me) return void (await tell(notYours(asker, { setup: mode !== "project" })));
   trace({ thread: threadTs, step: "setup", kind: step.kind, mode });
   try {
     // --- a project that exists: Project approvals --------------------------------
@@ -613,7 +613,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
     // --- a project that is being set up ---------------------------------------------
     const view = await projectSetup.view(where, key);
     if (!view?.setup) return void (await tell("This setup is not known any more. Mention the app in the channel to start again."));
-    if (view.starter !== me) return void (await tell(notYours(view.starter ?? asker)));
+    if (view.starter !== me) return void (await tell(notYours(view.starter ?? asker, { setup: true })));
     if (step.kind === SETUP.cancel) {
       if (view.setup.status !== "open") return void (await tell("This setup can no longer be cancelled: the project is being created or exists."));
       await projectSetup.update(view.setup.id, { status: "cancelled" });

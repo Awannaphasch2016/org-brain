@@ -5,7 +5,7 @@ export const MENU: Readonly<Record<"start" | "settings" | "cancel", string>>;
 export const SETTINGS: Readonly<Record<"home" | "close" | "members" | "pickMember" | "pickRole" | "saveRole" | "admin" | "remove" | "removeYes" | "add" | "pickPerson" | "pickNewRole" | "saveAdd" | "definitions" | "pickDefinition" | "toggleStage" | "toggleAction" | "saveDefinition" | "connections" | "rules", string>>;
 export const NOTHING_TO_START: string;
 export function menuCard(input: { asker: string; organization: SettingsOrganization; canStart?: boolean; canSettings?: boolean }): Card | null;
-export function notYours(asker: string): string;
+export function notYours(asker: string, options?: { setup?: boolean }): string;
 export function settingsRecord(text: string, note?: string | null): Card;
 export function settingsCard(input: { asker: string; organization: SettingsOrganization }): Card;
 export function membersCard(input: { asker: string; organization: SettingsOrganization; members: readonly SettingsMember[]; names?: Record<string, string> }): Card;
