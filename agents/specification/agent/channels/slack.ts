@@ -12,7 +12,7 @@ import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsS
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
-import { platform } from "../../../../lib/platform-db.mjs";
+import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
 import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
@@ -534,7 +534,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     try {
       const run = await startDesignRun({ store: await platform(), settings: designer, projectKey: made.projectId, threadTs: at.key, channelId: ctx.slack.channelId, workspaceId: ctx.slack.teamId ?? "", startedBy: at.me });
       trace({ thread: at.key, project: made.projectId, step: "design-run", result: "started", run: run.id });
-      const sent = (await post({ text: "UI/UX design started: the designer is drawing the screens in Figma from the brief. This message shows how it is going; when it finishes, its approval card is posted in this thread, usually within 15 minutes." })) as { ts?: string } | null;
+      const sent = (await post({ text: "UI/UX design: starting the designer, which draws the screens in Figma from the brief. This message shows how it goes; the approval card is posted in this thread when the design is ready, usually within 15 minutes." })) as { ts?: string } | null;
       // Plan #347: this message is the run's status, edited as the designer works.
       if (sent?.ts) await (await platform()).setDesignStatus(run.id, { ts: sent.ts });
     } catch (error) {
@@ -802,12 +802,16 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
       const bound = phaseSessionFromThread(messages);
       const run = bound?.sessionId ? pendingResume(messages, bound.sessionId) : null;
       const plan = stage ? await approvalPlanFor({ projectId, stage, teamId: ctx.slack.teamId ?? null, channelId: message.channelId }) : null;
+      // Issue #376: on the UI/UX step, help says whether the designer is
+      // drawing or stopped, from its latest run.
+      const design = stage === "uiux" && !waiting && databaseConfigured() ? await (await platform()).latestDesignRun(projectId).catch(() => null) : null;
+      const designState = !design ? null : ["started", "inputs-read"].includes(design.status) ? "designing" : ["not-started", "disconnected", "timed-out"].includes(design.status) || (design.status === "failed" && design.error !== "started again") ? "design-stopped" : null;
       text = projectHelp({
         projectId,
         workflow: definition?.title ?? null,
         steps: (definition?.phases ?? []).map((phase) => phase.stage),
         stage,
-        state: waiting ? "decision" : run ? (run.stalled ? "stalled" : "running") : "idle",
+        state: waiting ? "decision" : designState ?? (run ? (run.stalled ? "stalled" : "running") : "idle"),
         approvers: plan?.approvers ?? [],
         rulesOff: plan?.mode === "off",
         asker: me,

@@ -93,3 +93,15 @@ test("in Slack, help is answered before anything else reads the message, and onl
   assert.match(answer, /await tellOnePerson\(request, \{ channelId: ctx\.slack\.channelId, threadTs, replyTs: message\.ts \}, me, text\);/);
   assert.equal(/startPhaseAgent|runPhaseWork|postRecord\(|setupProject\(/.test(answer), false, "no agent runs and nothing is posted for everyone");
 });
+
+test("issue #376: on the UI/UX step, help says whether the designer is drawing or stopped, and what to do", async () => {
+  const base = { projectId: "clinic-booking-uiux", workflow: "UI/UX", steps: ["uiux", "release", "closure"], stage: "uiux", approvers: ["U1"], asker: "U2" };
+  const drawing = projectHelp({ ...base, state: "designing" });
+  assert.match(drawing, /step 1 of 3: UI\/UX design · the designer is drawing in Figma\./);
+  assert.match(drawing, /Nothing to do yet\.\* The design's status message above shows how it is going/);
+  const stopped = projectHelp({ ...base, state: "design-stopped" });
+  assert.match(stopped, /UI\/UX design · the design stopped\./);
+  assert.match(stopped, /Press Start the design again\* on the design's notice above; it says why it stopped\. If it says the designer never started twice, an admin has to fix the Karant designer task first, or it fails the same way\./);
+  const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(slack, /state: waiting \? "decision" : designState \?\? \(run \?/);
+});
