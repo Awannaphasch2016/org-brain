@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   DESIGN_RESTART, restartAction, restartDesignRun, stoppedRunNotice, livenessOf, designStatusText, receiveProgress, watchDesignRuns, LIVENESS,
-  bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, fireDesigner, keyMatches, newRunKey,
+  bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, DESIGN_PUBLIC_PATH, fireDesigner, keyMatches, newRunKey,
   nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
   designCommitMessage, designStamp, FIGMA_LINK_LABEL, handOverDesign, openDesignPullRequest, reviseDesignRun,
 } from "../lib/design-runs.mjs";
@@ -62,9 +62,9 @@ test("a run key works for its run only, and only its fingerprint is stored", () 
   const text = startText({ runId: "r1", key, base: "https://karant.example", projectKey: "booking-page", kind: "first" });
   assert.equal(text, [
     "Karant design run r1 for project booking-page (first).",
-    `Inputs: GET https://karant.example${DESIGN_PATH}/r1/inputs`,
-    `Progress: POST https://karant.example${DESIGN_PATH}/r1/progress`,
-    `Report: POST https://karant.example${DESIGN_PATH}/r1/report`,
+    `Inputs: GET https://karant.example/eve/specification/v1/design/runs/r1/inputs`,
+    `Progress: POST https://karant.example/eve/specification/v1/design/runs/r1/progress`,
+    `Report: POST https://karant.example/eve/specification/v1/design/runs/r1/report`,
     `Run key (send as "Authorization: Bearer <key>" on all three): ${key}`,
   ].join("\n"));
 });
@@ -482,4 +482,13 @@ test("in Slack and in the schedule, the silent-run check and the restart button 
   const design = await readFile(new URL("../agents/specification/agent/channels/design.ts", import.meta.url), "utf8");
   assert.match(design, /POST\(`\$\{DESIGN_PATH\}\/:runId\/progress`/);
   assert.equal((design.match(/key: bearerKey\(request\)/g) ?? []).length, 3, "every address answers only to the run's key");
+});
+
+test("issue #376: the designer is given the addresses production serves, under the specification agent's prefix", () => {
+  // Vercel sends only /eve/<agent>/v1/... to an agent; the Slack events
+  // address shows the specification agent's prefix.
+  const prefix = new URL(PHASE_REQUEST_URL).pathname.replace(/\/slack$/, "");
+  assert.equal(prefix, "/eve/specification/v1");
+  assert.equal(DESIGN_PUBLIC_PATH, `${prefix}/design/runs`);
+  assert.equal(DESIGN_PATH, "/eve/v1/design/runs", "the route itself is declared inside the agent");
 });
