@@ -58,6 +58,9 @@ function allowChannel(channelId: string | undefined) {
   return allow.length > 0 && Boolean(channelId && allow.includes(channelId));
 }
 
+// Owner, 2026-12-08 (#379): who may continue a project setup.
+const SETUP_REFUSED = "Only a member whose role includes starting a project can continue this setup. Ask an organization admin for that role. Nothing was changed.";
+
 // CD-039: who may act. With the platform's permission check, the place's
 // organisation, the person's membership and roles decide. Without it (no
 // database connected) the earlier allow-lists apply: one user, one channel.
@@ -273,13 +276,13 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   const place = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId };
   trace({ thread: threadTs, step: "onboarding", kind: step.kind });
 
-  // Plan #347: a project that is set up in this thread, step by step. Only
-  // the person who started it answers its cards.
+  // Plan #347: a project that is set up in this thread, step by step.
+  // Owner, 2026-12-08 (#379): anyone whose role allows starting a project
+  // may continue it (checked above), not only the person who started it.
   const guided = policy ? await projectSetup.view(place, threadTs).catch(() => null) : null;
   const inSetup = guided?.setup?.status === "open" ? guided : null;
-  if (inSetup && inSetup.starter !== action.user.id) return void (await tell(notYours(inSetup.starter ?? "", { setup: true })));
   if (step.kind === "pick") {
-    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup?.starter ?? null }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup ? action.user.id : null }));
     return;
   }
   if (step.kind === "continue") {
@@ -429,7 +432,12 @@ async function inputOf(ctx: CardContext, view: { starter: string | null; setup?:
   // the first thing its starter sent, though it is not part of this thread.
   const asked = view.setup?.request_ts ? await readMessage(request, { channelId: ctx.slack.channelId, ts: view.setup.request_ts }) : null;
   const thread = await readThread(request, { channelId: ctx.slack.channelId, threadTs });
-  const sent = setupRequestFrom(asked ? [asked, ...thread] : thread, { user: view.starter, after: view.setup?.tor_after ?? "" });
+  // The starter's messages count, and those of anyone else whose role allows
+  // starting a project (#379), so a teammate who continues can post it.
+  const others = [...new Set(thread.filter((entry) => entry && entry.isBot !== true && entry.user && entry.user !== view.starter).map((entry) => String(entry.user)))];
+  const allowed = [];
+  for (const userId of others) if ((await mayAct({ teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId }, "project.create")).allowed) allowed.push(userId);
+  const sent = setupRequestFrom(asked ? [asked, ...thread] : thread, { user: [view.starter, ...allowed].filter(Boolean), after: view.setup?.tor_after ?? "" });
   const picked = pickTorFile(sent.files);
   const flat = sent.text.replace(/\s+/g, " ");
   const received = {
@@ -570,7 +578,9 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
   const mode = (step.fromCard ? open?.mode : step.mode) ?? "setup";
   const key = (step.fromCard ? open?.key : step.key) ?? null;
   if (!asker || !key) return;
-  if (asker !== me) return void (await tell(notYours(asker, { setup: mode !== "project" })));
+  // A project's own cards (Project approvals) answer only who asked; a
+  // setup's cards anyone who may start a project (#379, checked below).
+  if (mode === "project" && asker !== me) return void (await tell(notYours(asker)));
   trace({ thread: threadTs, step: "setup", kind: step.kind, mode });
   try {
     // --- a project that exists: Project approvals --------------------------------
@@ -613,7 +623,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
     // --- a project that is being set up ---------------------------------------------
     const view = await projectSetup.view(where, key);
     if (!view?.setup) return void (await tell("This setup is not known any more. Mention the app in the channel to start again."));
-    if (view.starter !== me) return void (await tell(notYours(view.starter ?? asker, { setup: true })));
+    if (view.starter !== me && !(await mayAct(where, "project.create")).allowed) return void (await tell(SETUP_REFUSED));
     if (step.kind === SETUP.cancel) {
       if (view.setup.status !== "open") return void (await tell("This setup can no longer be cancelled: the project is being created or exists."));
       await projectSetup.update(view.setup.id, { status: "cancelled" });
@@ -1340,8 +1350,9 @@ export default slackChannel({
       return null;
     };
     // Plan #347: a reply in the thread of a project that is being set up.
-    // Only the person who started it is heard, and only where a step asks
-    // for a reply (the starting input). Nobody starts an agent from here.
+    // Its starter, or anyone whose role allows starting a project (#379), is
+    // heard, and only where a step asks for a reply (the starting input).
+    // Nobody starts an agent from here.
     if (policy && !isTopLevel && !projectId) {
       const place = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId };
       const setup = await projectSetup.view(place, threadTs).catch(() => null);
@@ -1349,8 +1360,8 @@ export default slackChannel({
         const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
         const author = message.author.userId ?? "";
         trace({ ...where, step: "routed", to: `setup:${setup.setup.step}` });
-        if (author !== setup.starter) {
-          await whisper(request, { channelId: ctx.slack.channelId, threadTs }, author, `This setup is waiting for <@${setup.starter}>, who started it. Your message was not used. Once the project exists, replies from its team count in this thread.`).catch(() => undefined);
+        if (author !== setup.starter && !(await mayAct({ ...place, userId: author }, "project.create")).allowed) {
+          await whisper(request, { channelId: ctx.slack.channelId, threadTs }, author, `Only members whose role includes starting a project can continue this setup, and yours does not. Your message was not used. Once the project exists, replies from its team count in this thread.`).catch(() => undefined);
           return null;
         }
         const about = startingInput(setup.workflow);

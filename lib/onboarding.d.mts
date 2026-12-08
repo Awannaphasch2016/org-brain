@@ -6,4 +6,4 @@ export function isDefinitionOffered(key: string | null | undefined, input?: { ad
 export interface ThreadFile { id: string; name?: string; size?: number; url?: string }
 export function requestFrom(messages: readonly { text?: string | null; isBot?: boolean; files?: readonly ThreadFile[] }[] | null | undefined): { text: string; files: ThreadFile[] };
 export function isDefinitionAvailable(key: string | null | undefined): boolean;
-export function setupRequestFrom(messages: readonly { ts?: string; user?: string | null; text?: string; isBot?: boolean; files?: any[] }[] | null | undefined, input?: { user?: string | null; after?: string }): { text: string; files: any[]; firstTs: string | null; count: number };
+export function setupRequestFrom(messages: readonly { ts?: string; user?: string | null; text?: string; isBot?: boolean; files?: any[] }[] | null | undefined, input?: { user?: string | null | readonly (string | null)[]; after?: string }): { text: string; files: any[]; firstTs: string | null; count: number };

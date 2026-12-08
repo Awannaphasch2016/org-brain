@@ -5,7 +5,7 @@ export const SETUP: Readonly<Record<"check" | "cancel" | "useTor" | "clearTor" |
 export const SETUP_STEPS: number;
 export const REQUIRED_CONNECTIONS: readonly string[];
 export function stepHead(step: number, title: string): string;
-export function starterOnly(asker: string): string;
+export function starterOnly(asker?: string): string;
 export function projectLine(input: { starter: string; step?: number | null; what?: string | null; waiting?: boolean }): Card;
 export function projectNamedLine(input: { starter: string; projectId: string; workflow: string }): Card;
 export function cancelledLine(input: { by: string }): Card;
