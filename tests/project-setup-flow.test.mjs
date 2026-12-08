@@ -99,6 +99,8 @@ test("step 3: only what the starter sent counts, the card shows it, and it can b
   // After "Clear what I received" at 3.0, only what came later is used.
   assert.deepEqual(setupRequestFrom(messages, { user: "U1", after: "3.0" }), { text: "", files: [{ id: "F1", name: "tor.md" }], firstTs: "4.0", count: 0 });
   assert.deepEqual(setupRequestFrom(messages, { user: "U9" }), { text: "", files: [], firstTs: null, count: 0 });
+  // #379: the messages of everyone allowed to continue the setup count, in thread order.
+  assert.deepEqual(setupRequestFrom(messages, { user: ["U1", "U2"] }).text, "Use the scope we agreed.\n\nback in ten minutes");
   // Pasted terms of reference keep their lines: they are saved as they were written.
   const pasted = "<@U0APP> # Task Tracker Lite\n\n## 1. Purpose\n- Record tasks.  \n- Track progress.\n";
   assert.equal(setupRequestFrom([{ ts: "5.0", user: "U1", text: pasted, isBot: false, files: [] }], { user: "U1" }).text, "# Task Tracker Lite\n\n## 1. Purpose\n- Record tasks.\n- Track progress.");
@@ -106,7 +108,7 @@ test("step 3: only what the starter sent counts, the card shows it, and it can b
   const tor = startingInput("iso");
   const waiting = inputStepCard({ asker: "U1", key: THREAD, input: tor });
   assert.match(text(waiting), /\*Setup · step 3 of 5 · Terms of reference\*\\nReply in this thread with the terms of reference \(TOR\), as a \.md or \.txt file or as text\./);
-  assert.match(text(waiting), /Waiting for <@U1>: reply in this thread\. Only <@U1>'s replies are used\./);
+  assert.match(text(waiting), /Waiting for <@U1>: reply in this thread\. Replies from anyone here whose role allows starting a project count\./);
   assert.deepEqual(labels(waiting, "setup_tor"), ["Cancel setup"]);
   const file = inputStepCard({ asker: "U1", key: THREAD, input: tor, received: { file: "tor.md", messages: 0 } });
   assert.match(text(file), /Received from <@U1>: 1 file, \*tor\.md\*\./);
@@ -436,13 +438,16 @@ test("a project asked for in a channel message is set up under the app's own mes
   assert.equal(requestPointer({}).text, "This request became a project. Its setup continues under the project message below. Nothing is created yet.");
 });
 
-test("in Slack, a setup answers only its starter, and the permission is asked at every click", async () => {
+test("in Slack, anyone whose role allows starting a project can continue a setup (#379), and the permission is asked at every click", async () => {
   const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = source.slice(source.indexOf("async function handleSetup"), source.indexOf("// A message that is only a mention of the app"));
-  assert.ok(handler.indexOf('if (asker !== me) return void (await tell(notYours(asker, { setup: mode !== "project" })));') > 0);
-  assert.ok(handler.indexOf("notYours(asker,") < handler.indexOf('mayAct(where, "project.manage_access", key)'));
+  assert.ok(handler.indexOf('if (mode === "project" && asker !== me) return void (await tell(notYours(asker)));') > 0, "a project's own cards still answer only who asked");
+  assert.ok(handler.indexOf("notYours(asker)") < handler.indexOf('mayAct(where, "project.manage_access", key)'));
   assert.ok(handler.indexOf('mayAct(where, "project.manage_access", key)') < handler.indexOf("projectSetup.team(where, key)"), "nothing is read before the permission is asked");
-  assert.match(handler, /if \(view\.starter !== me\) return void \(await tell\(notYours\(view\.starter \?\? asker, \{ setup: true \}\)\)\);/);
+  assert.match(handler, /if \(view\.starter !== me && !\(await mayAct\(where, "project\.create"\)\)\.allowed\) return void \(await tell\(SETUP_REFUSED\)\);/);
+  // Replies in the thread, and the starting input, count from anyone allowed to continue.
+  assert.match(source, /if \(author !== setup\.starter && !\(await mayAct\(\{ \.\.\.place, userId: author \}, "project\.create"\)\)\.allowed\) \{/);
+  assert.match(source, /user: \[view\.starter, \.\.\.allowed\]\.filter\(Boolean\)/);
   assert.match(handler, /const may = await mayAct\(where, "project\.create"\);/);
   // Create project marks the setup first, so the project that is made takes its team over,
   // and the first step is started only after the project exists and the thread is tied to it.
@@ -467,14 +472,14 @@ test("in Slack, a setup answers only its starter, and the permission is asked at
   assert.match(source, /await projectSetup\.open\(where, card\);\s+await show\(projectLine\(\{ starter: me, step: 1, what: "connections", waiting: false \}\)\);/);
   // A reply in a setup thread starts no agent, and someone who did not start it is told so.
   const replies = source.slice(source.indexOf("// Plan #347: a reply in the thread of a project that is being set up."), source.indexOf("// Plan #347: a mention with nothing else inside a project's thread"));
-  assert.match(replies, /if \(author !== setup\.starter\) \{/);
+  assert.match(replies, /if \(author !== setup\.starter && !\(await mayAct\(\{ \.\.\.place, userId: author \}, "project\.create"\)\)\.allowed\) \{/);
   assert.equal((replies.match(/return null;/g) ?? []).length, 3);
   assert.equal(/inBackground|runPhaseWork|startFirstStep|setupProject/.test(replies), false);
 });
 
-test("issue #373: a setup's cards say up front that only its starter can use them, and a refused click says what to do instead", async () => {
+test("issues #373 and #379: a setup's cards say up front who may continue them", async () => {
   const { notYours } = await import("../lib/org-settings-slack.mjs");
-  const only = "Only <@U1>, who started this setup, can use its buttons.";
+  const only = "Anyone here whose role allows starting a project can continue this setup.";
   const card = choiceCard({ chosen: "uiux", reason: "your message asks for screens or flows", head: stepHead(2, "Workflow"), asker: "U1" });
   assert.equal(card.blocks.at(-1).elements[0].text, `Waiting for <@U1>. ${only}`);
   assert.equal(choiceCard({ chosen: "uiux" }).blocks.some((block) => JSON.stringify(block).includes("who started this setup")), false, "a card outside a setup says nothing about a starter");
