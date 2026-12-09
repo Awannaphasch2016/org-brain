@@ -63,3 +63,17 @@ test("the gate-lock check keeps what it saw", async () => {
   // Owner, 2026-12-09: the check reads the card registry, and says so.
   assert.match(source, /await recordInteraction\(INTERACTION\.lockCheck, pending\?\.projectId \?\? null, \{[^}]*from: "registry", pending: pending\?\.pr \?\? null, stage: pending\?\.stage \?\? null, error: lockError \}\);/);
 });
+
+test("a run that stopped with an error offers Try again, which the app handles (owner, 9 Dec, #364)", async () => {
+  const { finalNotice, RUN_RETRY } = await import("../lib/thread-messages.mjs");
+  const failed = finalNotice({ agent: "tor", state: "failed", failed: { outcome: "error", message: "the tool failed" } });
+  const button = failed.blocks.flatMap((block) => block.elements ?? []).find((element) => element.action_id === RUN_RETRY);
+  assert.equal(button?.text?.text, "Try again");
+  assert.match(failed.text, /Press Try again, or reply "continue" in this thread/);
+  const done = finalNotice({ agent: "tor", state: "done" });
+  assert.equal(done.blocks.some((block) => block.type === "actions"), false, "only a failed run offers it");
+  const { readFileSync } = await import("node:fs");
+  const slack = readFileSync(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(slack, /if \(action\.actionId === RUN_RETRY\) return handleRunRetry\(action, ctx\);/);
+  assert.match(slack, /phaseHop\(\{ ctx, projectState, text: "continue"/);
+});

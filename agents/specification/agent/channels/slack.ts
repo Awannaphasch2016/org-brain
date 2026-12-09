@@ -28,7 +28,7 @@ import { PHASES } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
-import { RUN_CHECK, adoptRunStatus, pendingResume, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
+import { RUN_CHECK, RUN_RETRY, adoptRunStatus, pendingResume, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
@@ -766,6 +766,113 @@ async function handleRunCheck(action: { messageTs?: string; user: { id: string }
   }
 }
 
+// Owner, 2026-12-09 (#364): Try again on a run that stopped with an error
+// does what replying "continue" in the thread does, in the name of the person
+// who pressed it: the same permission check, acknowledgement and log.
+async function handleRunRetry(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  if (!threadTs) return;
+  try {
+    const whole = await readWholeThread({ request, channelId: ctx.slack.channelId, threadTs });
+    let threadMessages: readonly ThreadMessage[] = whole.map((entry) => threadMessage(entry, threadTs));
+    const projectId = projectIdFromThread([...threadMessages]);
+    const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", projectId);
+    if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null) : null;
+    if (!projectState && !phaseSessionFromThread(threadMessages)?.sessionId) return void (await tell("There is nothing to try again in this thread. Write `@karant.ai /help` here to see where it is."));
+    const postInThread = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => postRecord(request, { channelId: ctx.slack.channelId, threadTs }, payload);
+    if (projectState) {
+      const definition = definitionOf(projectState);
+      threadMessages = (await limitThread({ all: whole, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
+    }
+    const actor = { userId: me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs };
+    const pressedAt = Date.now();
+    trace({ thread: threadTs, project: projectId, step: "run-retry" });
+    let record: DecisionRecord | null = null;
+    try {
+      record = decisionRecord({ projectId, step: null, answer: "continue (Try again)", userId: me, teamId: ctx.slack.teamId ?? null, at: new Date(pressedAt), source: "reply", ref: `${action.messageTs ?? ""}-${pressedAt}` });
+    } catch {
+      record = null;
+    }
+    const hop = phaseHop({ ctx, projectState, text: "continue", threadMessages, actor, threadTs, postInThread });
+    await runPhaseWork({
+      slack: ctx.slack,
+      channelId: ctx.slack.channelId,
+      threadTs,
+      ref: workRef("r", `${action.messageTs ?? ""}-${pressedAt}`),
+      post: postInThread,
+      ack: record ? decisionLine(record) : null,
+      work: async (status: StatusHandle | null) => {
+        if (record) await logInBackground(record, projectId ? decisionLogFromMessages(threadMessages, projectId) : null, postInThread);
+        return hop(status);
+      },
+    });
+  } catch (error) {
+    await tell(`Try again did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread instead.`);
+  }
+}
+
+// The work a reply in a project's thread starts: it continues or starts the
+// step's agent session and posts what comes back. A typed reply and Try again
+// on a failed run (owner, 2026-12-09, #364) both use it.
+type HopInput = Parameters<typeof handleSpecificationInbound>[0];
+function phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, postInThread }: { ctx: CardContext; projectState: HopInput["projectState"]; text: string; threadMessages: HopInput["threadMessages"]; actor: HopInput["actor"]; threadTs: string; postInThread: (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => Promise<unknown> }) {
+  return async (status: StatusHandle | null) => {
+    const outcome = await handleSpecificationInbound({
+      projectState,
+      text,
+      threadMessages,
+      actor,
+      startAgent: startPhaseAgent,
+      continueAgent: continuePhaseSession,
+      readReply: readPhaseReply,
+      recordSession: async (record: { pr?: number; projectId?: string | null; repo?: string | null }) => rememberPhaseSession(await createGateGithubClient({ projectId: record.projectId ?? null, repo: record.repo ?? null }), Number(record.pr), record),
+    });
+    // Owner, 2026-12-04 (option A): a "continue" reads on from the
+    // run's own status, which then takes over from this message's
+    // working notice. If another check moved the run on meanwhile,
+    // nothing is posted.
+    let runStatus = status;
+    const resume = (outcome as { resume?: Record<string, any> | null }).resume ?? null;
+    if (resume?.messageTs && outcome.invoked?.sessionId) {
+      runStatus = await adoptRunStatus({
+        slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
+        channelId: ctx.slack.channelId,
+        threadTs,
+        sessionId: outcome.invoked.sessionId,
+        resume,
+        ack: status,
+      });
+      if (!runStatus) return;
+    }
+    await deliverPhaseOutput({
+      binding: outcome.binding,
+      reply: outcome.reply,
+      question: outcome.question,
+      cards: outcome.cards,
+      ended: outcome.ended,
+      nextIndex: outcome.nextIndex,
+      failed: outcome.failed ?? null,
+      activity: outcome.activity ?? null,
+      status: runStatus,
+      work: (outcome as { work?: number }).work ?? 0,
+      actor,
+      agent: outcome.invoked?.agent,
+      sessionId: outcome.invoked?.sessionId,
+      threadTs,
+      post: postInThread,
+      readRegister: registerReader(createGateGithubClient),
+      recordNotes: notesRecorder(createGateGithubClient),
+      attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
+      findPreview,
+      threadMessages,
+    });
+  };
+}
+
 // Owner, 2026-12-07 (plan #347): "@karant.ai /help". The answer is fixed
 // text chosen by where the message was written (lib/help.mjs), told to the
 // person who asked and nobody else. No agent runs and nothing is changed.
@@ -1205,6 +1312,7 @@ export default slackChannel({
       }).then(() => undefined);
     }
     if (action.actionId === RUN_CHECK) return handleRunCheck(action, ctx);
+    if (action.actionId === RUN_RETRY) return handleRunRetry(action, ctx);
     const restart = restartAction(action);
     if (restart) return handleDesignRestart(restart, action, ctx);
     const onboarding = onboardingAction(action);
@@ -1582,57 +1690,7 @@ export default slackChannel({
             trace({ ...where, step: "routed", to: "phase-hop" });
             // Every case that reaches here continues or starts a phase session
             // and posts its output, so the whole hop can run in the background.
-            return inBackground(async (status) => {
-              const outcome = await handleSpecificationInbound({
-                projectState,
-                text: message.text,
-                threadMessages,
-                actor,
-                startAgent: startPhaseAgent,
-                continueAgent: continuePhaseSession,
-                readReply: readPhaseReply,
-                recordSession: async (record: { pr?: number; projectId?: string | null; repo?: string | null }) => rememberPhaseSession(await createGateGithubClient({ projectId: record.projectId ?? null, repo: record.repo ?? null }), Number(record.pr), record),
-              });
-              // Owner, 2026-12-04 (option A): a "continue" reads on from the
-              // run's own status, which then takes over from this message's
-              // working notice. If another check moved the run on meanwhile,
-              // nothing is posted.
-              let runStatus = status;
-              const resume = (outcome as { resume?: Record<string, any> | null }).resume ?? null;
-              if (resume?.messageTs && outcome.invoked?.sessionId) {
-                runStatus = await adoptRunStatus({
-                  slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
-                  channelId: ctx.slack.channelId,
-                  threadTs,
-                  sessionId: outcome.invoked.sessionId,
-                  resume,
-                  ack: status,
-                });
-                if (!runStatus) return;
-              }
-              await deliverPhaseOutput({
-                binding: outcome.binding,
-                reply: outcome.reply,
-                question: outcome.question,
-                cards: outcome.cards,
-                ended: outcome.ended,
-                nextIndex: outcome.nextIndex,
-                failed: outcome.failed ?? null,
-                activity: outcome.activity ?? null,
-                status: runStatus,
-                work: (outcome as { work?: number }).work ?? 0,
-                actor,
-                agent: outcome.invoked?.agent,
-                sessionId: outcome.invoked?.sessionId,
-                threadTs,
-                post: postInThread,
-          readRegister: registerReader(createGateGithubClient),
-          recordNotes: notesRecorder(createGateGithubClient),
-          attachDocument: documentsIn({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs }),
-          findPreview,
-          threadMessages,
-              });
-            });
+            return inBackground(phaseHop({ ctx, projectState, text: message.text ?? "", threadMessages, actor, threadTs, postInThread }));
           }
         }
       } catch (error) {
