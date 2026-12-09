@@ -14,6 +14,7 @@ import { deliverPhaseOutput, registerReader, notesRecorder, type DocumentAttache
 import { readPhaseReply } from "./phase-hop.mjs";
 import { clientFor } from "./thread-target.mjs";
 import { INTERACTION, pressTarget, recordInteraction } from "./interaction-log.mjs";
+import { CARD_CLOSED, NO_CARD_RECORD, cardRegistry, type CardRegistry } from "./gate-cards.mjs";
 import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.mjs";
 import { gateCardTarget } from "./gate-card-target.mjs";
 import { notifyDevelopers } from "./developer-notice.mjs";
@@ -80,7 +81,13 @@ export type SlackGateOptions = {
   findPreview?: PreviewFinder | null;
   // CD-031: log gate decisions in the project's decision log. Off when null.
   logDecisions?: boolean;
+  // Owner, 2026-12-09: registered gate cards (lib/gate-cards.mjs). Defaults to
+  // the platform database.
+  cards?: CardRegistry | null;
 };
+
+// The presses that decide a card: its buttons, and a reason typed in its field.
+const DECISION_ACTION = /^gate:(approve|reject|revise|reject-draft)$/;
 
 type GatePost = { text: string; blocks?: readonly Record<string, unknown>[] };
 
@@ -288,6 +295,17 @@ export function createSlackGate(options: SlackGateOptions) {
         }
         return;
       }
+      // Owner, 2026-12-09: a decision is taken only on a card karant.ai
+      // registered and that is still open; anything else is refused and said.
+      const cards = options.cards === undefined ? cardRegistry() : options.cards;
+      if (cards?.available() && DECISION_ACTION.test(action.actionId)) {
+        const row = await cards.byMessage({ channelId: ctx.slack.channelId, messageTs: action.messageTs ?? null });
+        if (row === null || (row && row.state !== "open")) {
+          await recordResult(action, ctx, { status: "ignored", reason: row ? `card ${row.state}` : "no card record", told: true });
+          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, row ? CARD_CLOSED : NO_CARD_RECORD).catch(() => undefined);
+          return;
+        }
+      }
       try {
         const info = await ctx.slack.request("users.info", { user: action.user.id });
         const actorResult = actorFromUsersInfo(action.user.id, info as { ok?: boolean; user?: { is_bot?: boolean; is_app_user?: boolean; bot_id?: string } });
@@ -361,6 +379,8 @@ export function createSlackGate(options: SlackGateOptions) {
           await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
           await closeDecidedCard(ctx, action.messageTs, result.status, result.decision as { reason?: unknown } | undefined, action.user.id).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
+          // The card is no longer open (lib/gate-cards.mjs).
+          await cards?.decide({ channelId: ctx.slack.channelId, messageTs: action.messageTs ?? null, decision: result.status });
         }
         if (result.status === "approved" && result.decision) {
           const decision = result.decision;
