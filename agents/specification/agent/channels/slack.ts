@@ -21,7 +21,7 @@ import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
-import { isHelpRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
+import { isHelpRequest, isProjectRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
 import { PHASES } from "../../../../lib/phases.mjs";
@@ -1480,6 +1480,17 @@ export default slackChannel({
       return null;
     };
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
+      // Owner, 2026-12-09 (#362): only a request for a project starts a
+      // setup. Anything else is answered with the top-level help, privately.
+      if (policy && !isProjectRequest(message.text, { hasFile: (message.attachments ?? []).length > 0, named: Boolean(namedDefinition(message.text)) })) {
+        trace({ ...where, step: "routed", to: "help", reason: "not-a-project-request" });
+        try {
+          await answerHelp(ctx, message);
+        } catch (error) {
+          console.error(`[help] ${error instanceof Error ? error.message : "failed"}`);
+        }
+        return null;
+      }
       const mayCreate = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "project.create");
       if (!mayCreate.allowed) return refuse(mayCreate.reason);
       // CD-043: a request becomes a project through Setup, which ends at
