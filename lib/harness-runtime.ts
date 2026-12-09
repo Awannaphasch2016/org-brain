@@ -58,10 +58,14 @@ export function currentVariant(harness: AgentHarness): HarnessVariant {
 }
 
 // The agent's system instructions: the core (its own, or the fragment a
-// binding put in its place), then each fragment in binding order.
+// binding put in its place), then each fragment in binding order, then the
+// requirements of the company's standard it answers for, when the variant
+// tells its agent them (lib/standards.mjs; only once the standard is
+// approved).
 export function instructionText(harness: AgentHarness, variant: HarnessVariant): string {
   const core = variant.core === STEP_CORE ? harness.core : harness.instructions[variant.core];
-  return [core, ...variant.instructions.map((name) => harness.instructions[name])]
+  const told = variant.requirements?.to.includes("agent") ? variant.requirements.agent : null;
+  return [core, ...variant.instructions.map((name) => harness.instructions[name]), told]
     .map((text) => splitFrontMatter(text ?? "").body.trim())
     .filter(Boolean)
     .join("\n\n");

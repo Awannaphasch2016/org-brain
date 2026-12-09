@@ -2,7 +2,7 @@
 
 # Standards and output formats, as each step sees them
 
-Generated from `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`, `harness/work-products.mjs`, `harness/responsibilities.mjs`, `harness/domains.mjs`, and the `responsibilities`, `domain` and `formats` of each step in `harness/bindings.mjs` (see `harness/README.md`, "Standards and output formats"). No agent's instructions use this yet.
+Generated from `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`, `harness/work-products.mjs`, `harness/responsibilities.mjs`, `harness/domains.mjs`, and the `responsibilities`, `domain`, `formats` and `requirementsTo` of each step in `harness/bindings.mjs` (see `harness/README.md`, "Standards and output formats"). The baseline standard is a draft, so no agent is told any of this yet. Once its status is `approved`, the steps whose `requirementsTo` names someone are told what "What each step is told" shows.
 
 **Baseline standard:** ISO/IEC 29110 Basic profile, software engineering (`iso-29110-basic`), status **draft**.
 
@@ -25,54 +25,54 @@ Generated from `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`,
 
 ### ISO, `iso`
 
-| Step | Responsibilities | Domain | Formats | Answers for |
-|---|---|---|---|---|
-| tor | verification, statement-of-work | none | none | 3 requirements: 29110B-PM1-01, 29110B-PMO7-01, 29110B-SIO7-01 |
-| project-plan | verification, project-planning, project-monitoring | none | none | 17 requirements: 29110B-PM1-02, 29110B-PM1-03, 29110B-PM1-04, 29110B-PM1-05, 29110B-PM1-06, 29110B-PM1-07, 29110B-PM1-08, 29110B-PM2-01, 29110B-PM2-03, 29110B-PM2-04, 29110B-PM3-01, 29110B-PM3-03, 29110B-PM4-02, 29110B-PMO7-01, 29110B-SI1-01, 29110B-SI1-02, 29110B-SIO7-01 |
-| srs | verification, requirements-specification | none | Requirements specification: `iso-srs`; Traceability record: `iso-srs` | 8 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01 |
-| architecture | verification, software-design | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-01, 29110B-SI3-02, 29110B-SI3-03, 29110B-SI3-04, 29110B-SIO7-01 |
-| planning | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 |
-| testing | verification, integration-and-tests | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-05, 29110B-SI5-01, 29110B-SI5-02, 29110B-SI5-03, 29110B-SIO7-01 |
-| uat | verification, acceptance | none | none | 3 requirements: 29110B-PMO7-01, 29110B-SIO7-01, 29110B-SIO7-02 |
-| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 |
-| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 |
-| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 |
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| tor | verification, statement-of-work | none | none | 3 requirements: 29110B-PM1-01, 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| project-plan | verification, project-planning, project-monitoring | none | none | 17 requirements: 29110B-PM1-02, 29110B-PM1-03, 29110B-PM1-04, 29110B-PM1-05, 29110B-PM1-06, 29110B-PM1-07, 29110B-PM1-08, 29110B-PM2-01, 29110B-PM2-03, 29110B-PM2-04, 29110B-PM3-01, 29110B-PM3-03, 29110B-PM4-02, 29110B-PMO7-01, 29110B-SI1-01, 29110B-SI1-02, 29110B-SIO7-01 | no one |
+| srs | verification, requirements-specification | none | Requirements specification: `iso-srs`; Traceability record: `iso-srs` | 8 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01 | agent, grader |
+| architecture | verification, software-design | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-01, 29110B-SI3-02, 29110B-SI3-03, 29110B-SI3-04, 29110B-SIO7-01 | no one |
+| planning | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 | no one |
+| testing | verification, integration-and-tests | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-05, 29110B-SI5-01, 29110B-SI5-02, 29110B-SI5-03, 29110B-SIO7-01 | no one |
+| uat | verification, acceptance | none | none | 3 requirements: 29110B-PMO7-01, 29110B-SIO7-01, 29110B-SIO7-02 | no one |
+| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 | no one |
+| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 | no one |
 
 ### UI/UX v1 (Claude routine), `uiux-v1`
 
-| Step | Responsibilities | Domain | Formats | Answers for |
-|---|---|---|---|---|
-| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 |
-| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 |
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 | no one |
+| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 | no one |
 
 ### UI/UX v2 (Eve), `uiux`
 
-| Step | Responsibilities | Domain | Formats | Answers for |
-|---|---|---|---|---|
-| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 |
-| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 |
-| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 |
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 | agent, grader |
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| release | verification, product-delivery | none | none | 7 requirements: 29110B-PMO7-01, 29110B-SI5-04, 29110B-SI5-05, 29110B-SI6-01, 29110B-SI6-02, 29110B-SI6-03, 29110B-SIO7-01 | no one |
+| closure | verification, project-closure | none | none | 3 requirements: 29110B-PM4-01, 29110B-PMO7-01, 29110B-SIO7-01 | no one |
 
 ### Prototype, `prototype`
 
-| Step | Responsibilities | Domain | Formats | Answers for |
-|---|---|---|---|---|
-| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 |
-| testing | verification, integration-and-tests | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-05, 29110B-SI5-01, 29110B-SI5-02, 29110B-SI5-03, 29110B-SIO7-01 |
-| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 |
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 | no one |
+| testing | verification, integration-and-tests | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-05, 29110B-SI5-01, 29110B-SI5-02, 29110B-SI5-03, 29110B-SIO7-01 | no one |
+| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 | no one |
 
 ### Debug, `debug`
 
-| Step | Responsibilities | Domain | Formats | Answers for |
-|---|---|---|---|---|
-| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 |
-| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 |
-| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 |
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| implementation | verification, construction | none | none | 5 requirements: 29110B-PMO7-01, 29110B-SI4-01, 29110B-SI4-02, 29110B-SI4-03, 29110B-SIO7-01 | no one |
+| reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+| change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 | no one |
 
 ## Requirements of the baseline standard
 
@@ -239,11 +239,15 @@ Lays out Requirements specification and Traceability record, in `docs/srs.md`. T
 | Verification results | `verification-results` | grading records, verifier results and review findings | Verification Results |
 | Validation results | `validation-results` | the gate approvals, and docs/uat-report.md | Validation Results |
 
-## What a step's agent will be told
+## What each step is told
 
-The text `stepBrief` writes for each step named here. It is not in any agent's instructions yet.
+Each step whose `requirementsTo` names someone, and the texts it will be told once the baseline standard's status is `approved`. No agent is told them while it is a draft.
 
 ### srs, in ISO, `iso`
+
+Told to its agent and its grader, once the standard is approved.
+
+For its agent's instructions:
 
 ```markdown
 ## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
@@ -265,7 +269,23 @@ What you deliver, and where your document meets it:
 - 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
 ```
 
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (ISO 29148 requirements specification, sections 8, 10, 11, 14)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (ISO 29148 requirements specification, sections 10, 11, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (ISO 29148 requirements specification, section 16)
+```
+
 ### srs, in UI/UX v2 (Eve), `uiux`
+
+Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
+
+For its agent's instructions:
 
 ```markdown
 ## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
@@ -285,6 +305,16 @@ What you deliver, and where your document meets it:
 - 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
 - 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
 - 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
-- WEB-01: The specification sets WCAG 2.2 AA as the accessibility target and says how the screens meet it. (Web design specification, section 9)
-- WEB-02: The specification says how each screen lays out at 390 px and at 1280 px wide. (Web design specification, section 8)
+```
+
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
 ```

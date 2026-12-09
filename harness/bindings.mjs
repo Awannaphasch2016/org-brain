@@ -23,6 +23,10 @@
 //   domain          its context, from harness/domains.mjs: requirements it adds
 //   formats         the output formats it writes its documents in, from
 //                   harness/formats/: each lays out the work products it covers
+//   requirementsTo  who is told the requirements it answers for, once the
+//                   baseline standard is approved: "agent" (the step's agent,
+//                   in its instructions, and a writer its run starts) and
+//                   "grader" (the graders of its documents); null: no one
 //   remove          { profiles, instructions, skills, subagents, responsibilities }
 //                   inherited from earlier layers
 // Steps are the phase ids in lib/phases.mjs; an agent that is not a phase
@@ -32,8 +36,10 @@
 // responsibilities, domain and formats leave the step's team as it is: they
 // say which requirements of the standard in harness/baseline.mjs the step
 // answers for, and where its documents meet them (harness/standards-resolved.md).
-// The mapping of the ISO workflow onto ISO/IEC 29110 is a starting point
-// (owner, 2026-12-09), to be checked with the catalogue.
+// requirementsTo tells them to the step's agent and graders, but only once
+// the standard's status is "approved": while it is a draft, no agent is told
+// any of it. The mapping of the ISO workflow onto ISO/IEC 29110 is a starting
+// point (owner, 2026-12-09), to be checked with the catalogue.
 export default {
   all: {
     profiles: ["phase-agent"],
@@ -50,7 +56,10 @@ export default {
     // planning step answers for them until one does, as the project
     // manager's role would in ISO/IEC 29110.
     "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"] },
-    srs: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"], responsibilities: ["requirements-specification"], formats: ["iso-srs"] },
+    // The pilot (owner, 2026-12-09): once the standard is approved, the SRS
+    // agent and its graders are told the requirements it answers for, in
+    // every workflow with an SRS step. Other steps follow one by one.
+    srs: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"], responsibilities: ["requirements-specification"], formats: ["iso-srs"], requirementsTo: ["agent", "grader"] },
     architecture: { skills: ["draft-architecture"], responsibilities: ["software-design"] },
     // The feature-issue plan is the company's own work product: no standard
     // asks for it.

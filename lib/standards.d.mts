@@ -12,7 +12,10 @@ export type Requirement = {
   activity?: string | null;
   objectives?: string[];
 };
-export type StandardScope = { responsibilities: string[]; domain: string | null; formats: Record<string, string>; produces: string[] };
+export type Recipient = "agent" | "grader";
+export type StandardScope = { responsibilities: string[]; domain: string | null; formats: Record<string, string>; produces: string[]; requirementsTo?: Recipient[] };
+export type ToldRequirements = { to: Recipient[]; agent: string | null; document: string | null };
+export type PlannedRequirements = ToldRequirements & { leftOut: { domain: string; ids: string[] } | null };
 export type PlacedRequirement = Requirement & { source: RequirementSource; format: string | null; sections: string[] };
 export type StepRequirements = { process: (Requirement & { source: RequirementSource })[]; output: PlacedRequirement[] };
 export type WorkflowCoverage = {
@@ -33,6 +36,8 @@ export const REQUIREMENT_KINDS: readonly RequirementKind[];
 export const CHECKED_BY: readonly CheckedBy[];
 export const STATUSES: readonly SourceStatus[];
 export const SERVING_STEPS: Readonly<Record<string, string>>;
+export const RECIPIENTS: readonly Recipient[];
+export const RECIPIENT_STEPS: Readonly<Record<Recipient, readonly string[] | null>>;
 export function workflowStepIds(phases: readonly string[]): string[];
 export function allRequirements(config: any): (Requirement & { source: RequirementSource })[];
 export function validateStandards(registry: any, known?: { workflows?: string[]; steps?: string[]; decisions?: string[] }): string[];
@@ -41,4 +46,8 @@ export function stepRequirements(registry: any, scope: StandardScope, standardId
 export function workflowCoverage(registry: any, options: { workflow: string; steps: string[]; organization?: string | null }): WorkflowCoverage;
 export function coverageErrors(coverage: WorkflowCoverage): string[];
 export function stepBrief(registry: any, scope: StandardScope, standardId?: string): string;
-export function standardsReport(registry: any, options: { workflows: { key: string; title: string; steps: string[] }[]; briefSteps?: string[]; headerLine: string }): string;
+export function documentRequirements(registry: any, scope: StandardScope, standardId?: string): PlacedRequirement[];
+export function documentBrief(registry: any, scope: StandardScope, standardId?: string): string;
+export function plannedRequirements(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): PlannedRequirements | null;
+export function requirementsFor(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): ToldRequirements | null;
+export function standardsReport(registry: any, options: { workflows: { key: string; title: string; steps: string[] }[]; headerLine: string }): string;

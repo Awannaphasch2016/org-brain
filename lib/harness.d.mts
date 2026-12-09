@@ -15,17 +15,23 @@ export type HarnessVariant = {
   layers: string[];
   // Set by pnpm prepare:harness: "sha256:" and 16 hex digits.
   fingerprint?: string;
+  // Set by pnpm prepare:harness once the baseline standard is approved, for a
+  // step whose requirementsTo names someone (lib/standards.mjs requirementsFor).
+  requirements?: ToldRequirements;
 };
+export type Recipient = "agent" | "grader";
+export type ToldRequirements = { to: Recipient[]; agent: string | null; document: string | null };
 export type HarnessTable = Record<string, Record<string, number>>;
 export type Subagent = { name: string; description: string; model: string; reasoning: string | null; tools: string[]; skills: string[]; body: string };
 export const STEP_CORE: "@step";
-export const STANDARD_LAYER_KEYS: readonly ("responsibilities" | "domain" | "formats")[];
+export const STANDARD_LAYER_KEYS: readonly ("responsibilities" | "domain" | "formats" | "requirementsTo")[];
 export const REASONING_LEVELS: readonly Reasoning[];
 export const LOOP_DEFAULTS: { graders: number; threshold: number; maxRounds: number };
 export const MECHANISMS: readonly Mechanism[];
 export const EXECUTION_DEFAULTS: Readonly<ExecutionSettings>;
 export const MECHANISM_STEPS: Readonly<Record<Mechanism, readonly string[] | null>>;
 export function fingerprintInput(variant: HarnessVariant, texts: Record<string, string>): string;
+export function toldDocument(variant: HarnessVariant | null | undefined, recipient: Recipient): string | null;
 export const HARNESS_HEADER: string;
 export const CLAUDE_TOOLS: Record<string, string>;
 export const EVE_DEFAULT_TOOLS: readonly string[];

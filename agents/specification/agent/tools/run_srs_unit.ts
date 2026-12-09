@@ -2,16 +2,24 @@ import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?raw";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
-import { draftForGate, srsUnit } from "../../../../lib/srs-unit-core.mjs";
+import { draftForGate, srsUnit, srsUnitInput, srsVerifierMaterial } from "../../../../lib/srs-unit-core.mjs";
 import { openVerifiedSrsPullRequest, readSrsDraft, srsStepRun } from "../../../../lib/srs-unit.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
+import { toldDocument } from "../../../../lib/harness.mjs";
+import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { definitionOf } from "../../../../lib/workflows.mjs";
+import { HARNESS } from "../../../../generated/harness/specification.js";
+
+type Told = { writer: string | null; grader: string | null };
 
 // The SRS unit (docs/agent-architecture/srs.md): the writer subagent drafts,
 // the validator checks, the independent verifier subagent scores the rubric,
 // and findings go back to the writer for up to three rounds. The result then
-// goes to the approver's gate with the scores as decision support.
+// goes to the approver's gate with the scores as decision support. Once the
+// company's standard is approved, the writer and the verifier also get its
+// requirements for the SRS, as the step's harness says (lib/standards.mjs).
 export default defineWorkflowTool({
   description:
     "Produce the project's SRS with the SRS unit: the SRS Writer drafts and asks the person what is open, validate_srs checks each draft, and the independent SRS Verifier scores it against the rubric. The unit makes up to three rounds to bring every criterion to 8 of 10. " +
@@ -34,16 +42,9 @@ export default defineWorkflowTool({
     const unit = srsUnit(rubric);
     const result = await runUnit({
       unit,
-      input: [
-        `Project id: ${projectId}.`,
-        `Draft branch for submit_srs_draft: ${branch}.`,
-        revisionReason ? `The approver requested a revision of the SRS: ${revisionReason}` : "",
-        start.pullNumber ? `Start from the draft the approver reviewed: call load_previous_draft with pull request ${start.pullNumber}, then read docs/srs-verification.md for the findings that were still open.` : "",
-      ]
-        .filter(Boolean)
-        .join("\n"),
+      input: srsUnitInput({ projectId, branch, revisionReason, pullNumber: start.pullNumber, requirements: start.told.writer }),
       openAgent: (name) => ctx.agent(name),
-      check: (work) => checkDraft(ctx, projectId, work),
+      check: (work) => checkDraft(ctx, projectId, work, start.told),
       signal: ctx.abortSignal,
     });
     const summary = unitSummary(result);
@@ -66,19 +67,36 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   // The UI/UX workflow's SRS is written from the brief by another tool.
   const yaml = await readRepoTextFile(client, `projects/${projectId}/project.yaml`, String(repository.default_branch));
-  if (yaml && parseSimpleYaml(yaml)?.startsFrom === "brief") return { brief: true as const };
+  const project = yaml ? parseSimpleYaml(yaml) : null;
+  if (project?.startsFrom === "brief") return { brief: true as const };
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await srsStepRun(client, { projectId, stamp });
-  return { brief: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber };
+  // What the step's harness tells the writer and the verifier, for the
+  // project's workflow and organisation: nothing until the company's standard
+  // is approved (lib/standards.mjs requirementsFor). The same scope the
+  // agent's own instructions are chosen by (lib/harness-runtime.ts
+  // harnessHook): the platform's record of the project wins, then the
+  // project's own workflow. Kept in this step: the harness runtime uses
+  // Node.js, which the workflow body may not import.
+  let record: { workflow: string | null; organization: string | null } | null = null;
+  try {
+    record = await projectScope(projectId);
+  } catch {
+    record = null;
+  }
+  const workflow = record?.workflow ?? definitionOf({ ...(project ?? {}), id: project?.id ?? projectId })?.key ?? null;
+  const variant = variantFor(HARNESS, { workflow, organization: record?.organization ?? null });
+  const told: Told = { writer: toldDocument(variant, "agent"), grader: toldDocument(variant, "grader") };
+  return { brief: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, told };
 }
 
-async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {
+async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string, told: Told) {
   "use step";
   if (!/^[0-9a-f]{40}$/.test(work.trim())) {
     return { ok: false, errors: [`the writer must return the commit that submit_srs_draft gave it; it returned: ${work.slice(0, 200)}`] };
   }
   const draft = await readSrsDraft(await githubClientFromContext(ctx, projectId), { projectId, ref: work.trim() });
-  return { ok: draft.ok, errors: draft.errors, material: draft.material, blocking: draft.blocking ?? [] };
+  return { ok: draft.ok, errors: draft.errors, material: srsVerifierMaterial(draft.material, told), blocking: draft.blocking ?? [] };
 }
 
 async function openPullRequest(
