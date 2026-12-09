@@ -78,7 +78,7 @@ test("in a project's thread, help names the step, its state, and what this perso
   assert.doesNotMatch(projectHelp({ ...base, state: "running", asker: "U1" }), /After Approve/);
   // The last step, and a project with nothing left.
   assert.match(projectHelp({ ...base, stage: "closure", state: "decision", approvers: ["U1"], asker: "U1" }), /step 10 of 10: Closure[\s\S]*• \*After Approve:\* the project's last step is done\./);
-  assert.match(projectHelp({ projectId: "example-project", workflow: "ISO", steps, stage: null, asker: "U1" }), /Every step of this project is approved, or it has no step to run\. Nothing waits for anyone\./);
+  assert.match(projectHelp({ projectId: "example-project", workflow: "ISO", steps, stage: null, asker: "U1" }), /Every step is approved; the project is complete\. Nothing waits for anyone\./);
   // Every step has its one line.
   for (const phase of PHASES) assert.ok(STEP_HELP[phase.stage], phase.stage);
 });
@@ -106,4 +106,18 @@ test("issue #376: on the UI/UX step, help says whether the designer is drawing o
   assert.match(stopped, /Press Start the design again\* on the design's notice above; it says why it stopped\. If it says the designer never started twice, an admin has to fix the Karant designer task first, or it fails the same way\./);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.match(slack, /state: waiting \? "decision" : designState \?\? \(run \?/);
+});
+
+test("the step-2 workflow card of a setup can be cancelled (live 9 Dec, #381 W1)", async () => {
+  const { choiceCard } = await import("../lib/onboarding-slack.mjs");
+  const { cancelSetupButton, setupAction, SETUP } = await import("../lib/project-setup-slack.mjs");
+  const card = choiceCard({ chosen: "iso", head: "*Setup · step 2 of 5 · Workflow*", asker: "U1", cancel: cancelSetupButton({ asker: "U1", key: "10.1" }) });
+  const button = card.blocks.find((block) => block.type === "actions").elements.find((element) => element.action_id === SETUP.cancel);
+  assert.equal(button.text.text, "Cancel setup");
+  const step = setupAction({ actionId: button.action_id, value: button.value });
+  assert.equal(step.kind, SETUP.cancel);
+  assert.equal(step.key, "10.1");
+  assert.equal(step.mode, "setup");
+  // Outside a setup the card has no Cancel.
+  assert.equal(choiceCard({ chosen: "iso" }).blocks.find((block) => block.type === "actions").elements.length, 2);
 });

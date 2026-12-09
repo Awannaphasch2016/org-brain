@@ -8,7 +8,7 @@ import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
-import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
+import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
@@ -284,7 +284,7 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   const guided = policy ? await projectSetup.view(place, threadTs).catch(() => null) : null;
   const inSetup = guided?.setup?.status === "open" ? guided : null;
   if (step.kind === "pick") {
-    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup ? action.user.id : null }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup ? action.user.id : null, cancel: inSetup ? cancelSetupButton({ asker: action.user.id, key: threadTs }) : null }));
     return;
   }
   if (step.kind === "continue") {
@@ -422,7 +422,7 @@ async function beginWorkflowStep(ctx: CardContext, at: { asker: string; threadTs
   await projectSetup.update(at.setupId, { step: "workflow" });
   const admin = (await mayAct(where, "debug.start")).allowed;
   const proposed = at.proposed && isDefinitionOffered(at.proposed, { admin }) ? at.proposed : "iso";
-  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow"), asker: at.asker }));
+  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow"), asker: at.asker, cancel: cancelSetupButton({ asker: at.asker, key: at.threadTs }) }));
   await reviseRecord(request, { channelId: ctx.slack.channelId }, at.threadTs, projectLine({ starter: at.asker, step: 2, what: "workflow" })).catch(() => undefined);
 }
 
@@ -514,7 +514,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     ? await projectSetup.move(view.setup.id, { from: "failed", to: "creating" })
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
-  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "started"} by <@${at.me}>.`));
+  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>.`));
   // The project's message keeps naming who started it, whoever presses Create.
   const starter = view.starter ?? at.me;
   await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
