@@ -38,9 +38,9 @@ import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient, projectHomeFor, projectLocation } from "../../../../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
-import { threadTarget } from "../../../../lib/thread-target.mjs";
 import { trace } from "../../../../lib/trace.mjs";
-import { gateLockNotice, latestGateCard, pendingGate } from "../../../../lib/gate-lock.mjs";
+import { gateLockNotice, waitingCard } from "../../../../lib/gate-lock.mjs";
+import { cardRegistry } from "../../../../lib/gate-cards.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -808,7 +808,7 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
       const stage = project ? routeFor(project)?.stage ?? null : null;
       let waiting = null;
       try {
-        waiting = await pendingGate(await createGateGithubClient(threadTarget(messages)), messages);
+        waiting = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: message.channelId, threadTs });
       } catch {
         waiting = null;
       }
@@ -1256,28 +1256,27 @@ export default slackChannel({
     // agent and changes nothing. Only its sender is told how to use the card;
     // the message is logged as refused.
     if (message.threadTs && message.threadTs !== message.ts) {
-      let lockMessages: readonly { text?: string; isMe?: boolean; botId?: string; ts?: string }[] = [];
-      try {
-        await ctx.thread.refresh();
-        lockMessages = ctx.thread.recentMessages ?? [];
-      } catch {
-        lockMessages = [];
-      }
-      let pending: { pr: number; headSha: string } | null = null;
-      // Live 2026-12-08 (#386): a message passed while a card waited, so what
-      // this check saw is kept (lib/interaction-log.mjs).
-      const lockTarget = threadTarget(lockMessages);
-      const lockCard = latestGateCard(lockMessages);
+      // Owner, 2026-12-09: the waiting card is found in the card registry
+      // (lib/gate-cards.mjs), never in the thread's text, and what the check
+      // found is kept (lib/interaction-log.mjs).
+      let pending: { pr: number; headSha: string; projectId: string; stage: string } | null = null;
       let lockError: string | null = null;
       try {
-        pending = await pendingGate(await createGateGithubClient(lockTarget), lockMessages);
+        pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: ctx.slack.channelId, threadTs: message.threadTs });
       } catch (error) {
         pending = null;
         lockError = error instanceof Error ? `${error.name} ${error.message.match(/\((\d{3})\)/)?.[1] ?? ""}`.trim() : "failed";
       }
-      await recordInteraction(INTERACTION.lockCheck, lockTarget?.projectId ?? null, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: ctx.slack.threadTs ?? null, message: message.ts, messages: lockMessages.length, card: lockCard?.pr ?? null, repo: lockTarget?.repo ?? null, pending: pending?.pr ?? null, error: lockError });
+      await recordInteraction(INTERACTION.lockCheck, pending?.projectId ?? null, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: message.threadTs, message: message.ts, from: "registry", pending: pending?.pr ?? null, stage: pending?.stage ?? null, error: lockError });
       if (pending) {
-        const lockedProject = projectIdFromThread(lockMessages);
+        const lockedProject = pending.projectId;
+        let lockMessages: readonly { text?: string; isMe?: boolean; botId?: string; ts?: string }[] = [];
+        try {
+          await ctx.thread.refresh();
+          lockMessages = ctx.thread.recentMessages ?? [];
+        } catch {
+          lockMessages = [];
+        }
         trace({ ...seen, project: lockedProject, pr: pending.pr, step: "dropped", reason: "gate-pending" });
         await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, message.author.userId, gateLockNotice(pending)).catch(() => undefined);
         try {

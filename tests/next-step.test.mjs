@@ -28,12 +28,9 @@ test("a reply with no card points to the card still waiting earlier in the threa
   assert.match(nextStepLine({}), /nothing is waiting for you\. karant.ai posts here when something needs you\. To give the agent an instruction, reply in this thread\.$/);
 });
 
-test("the waiting card is found from the thread and its pull request", async () => {
-  const thread = [
-    { ts: "1.0", user: "U1", text: "root" },
-    { ts: "5.0", isMe: true, text: card().text },
-    { ts: "6.0", user: "U1", text: "OI-015 is done" },
-  ];
+test("the waiting card is found in the card registry and its pull request, never in the thread's text", async () => {
+  // Owner, 2026-12-09 (#386): the thread's text is not read at all.
+  const thread = [{ ts: "5.0", isMe: true, text: card().text }];
   const client = {
     owner: "o",
     repo: "r",
@@ -44,9 +41,14 @@ test("the waiting card is found from the thread and its pull request", async () 
       throw new Error(`unexpected ${method} ${path}`);
     },
   };
-  const read = pendingDecisionReader(async () => client);
-  assert.deepEqual(await read(thread), { pr: 302, step: "Testing", url: "https://github.com/o/r/pull/302" });
-  assert.equal(await read([]), null);
+  const row = { project_key: "demo", stage: "testing", pr: 302, head_sha: HEAD, repo: "o/r", message_ts: "5.0", state: "open" };
+  const asked = [];
+  const registry = { open: async (where) => { asked.push(where); return where.threadTs === "1.0" ? row : null; } };
+  const read = pendingDecisionReader(async () => client, { registry });
+  assert.deepEqual(await read(thread, { channelId: "C1", threadTs: "1.0" }), { pr: 302, step: "Testing", url: "https://github.com/o/r/pull/302", projectId: "demo", stage: "testing" });
+  assert.deepEqual(asked, [{ channelId: "C1", threadTs: "1.0" }]);
+  assert.equal(await read(thread, { channelId: "C1", threadTs: "2.0" }), null, "a thread with no registered card has none waiting, whatever its text says");
+  assert.equal(await read(thread), null, "without its thread, nothing is guessed");
   assert.equal(pendingDecisionReader(null), null);
 });
 
@@ -69,6 +71,27 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
   assert.equal(posts.at(-1).text, "Next step for you: the Testing card for pull request #302, earlier in this thread, is waiting for your decision: Approve, Reject, or Request revision. Nothing else is needed from you before that.");
   assert.equal(posts.at(-1).blocks[0].type, "context");
   assert.match(updates[0].text, /^Testing: done\. The reply is below\./);
+  assert.equal(updates[0].line.state, "done", "a pending card without its step keeps the plain line");
+
+  // Owner, 2026-12-09 (#386): with the waiting card known, the project's
+  // message in the channel says it waits for a decision and names who decides.
+  const asked = [];
+  const pendingUpdates = [];
+  await deliverPhaseOutput({
+    reply: "The hand-over is waiting for your decision.",
+    ended: true,
+    agent: "release",
+    sessionId: "s",
+    threadTs: "1796687223.788509",
+    actor: { userId: "U9", teamId: "T1", channelId: "C1", threadTs: "1796687223.788509" },
+    pendingDecision: async (messages, where) => { asked.push(where); return { pr: 4, step: "Release", url: null, projectId: "clinic-booking-uiux", stage: "release" }; },
+    approvalFor: async ({ projectId, stage }) => (projectId === "clinic-booking-uiux" && stage === "release" ? { mode: "named", rule: "any", approvers: ["U0CFRUV378D"] } : null),
+    post: async () => {},
+    status: { update: async (payload) => pendingUpdates.push(payload) },
+    review: null,
+  });
+  assert.deepEqual(asked, [{ channelId: "C1", threadTs: "1796687223.788509" }]);
+  assert.deepEqual(pendingUpdates[0].line, { stage: "release", state: "decision", waitingFor: ["U0CFRUV378D"] });
 
   const withCard = [];
   const cardUpdates = [];

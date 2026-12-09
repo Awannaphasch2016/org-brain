@@ -60,6 +60,6 @@ test("the events are kept in the platform database and can be read back", async 
 test("the gate-lock check keeps what it saw", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
-  assert.match(source, /const lockCard = latestGateCard\(lockMessages\);/);
-  assert.match(source, /await recordInteraction\(INTERACTION\.lockCheck, lockTarget\?\.projectId \?\? null, \{[^}]*card: lockCard\?\.pr \?\? null, repo: lockTarget\?\.repo \?\? null, pending: pending\?\.pr \?\? null, error: lockError \}\);/);
+  // Owner, 2026-12-09: the check reads the card registry, and says so.
+  assert.match(source, /await recordInteraction\(INTERACTION\.lockCheck, pending\?\.projectId \?\? null, \{[^}]*from: "registry", pending: pending\?\.pr \?\? null, stage: pending\?\.stage \?\? null, error: lockError \}\);/);
 });
