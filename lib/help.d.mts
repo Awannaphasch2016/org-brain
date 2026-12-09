@@ -1,4 +1,5 @@
 export function isHelpRequest(text: string | null | undefined, options?: { mentioned?: boolean }): boolean;
+export function isProjectRequest(text: string | null | undefined, options?: { hasFile?: boolean; named?: boolean }): boolean;
 export const STEP_HELP: Readonly<Record<string, string>>;
 export function topLevelHelp(input: { organization: string; role?: string | null; admin?: boolean; canStart?: boolean; workflows?: readonly { title: string; summary: string }[] }): string;
 export function setupHelp(input: { step: string; status?: string; starter?: string | null; asker?: string | null }): string;

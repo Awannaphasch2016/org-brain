@@ -28,7 +28,7 @@ test("at the top level, help says what this person can do here", () => {
   const workflows = [{ title: "ISO", summary: "Every phase, each with your approval." }, { title: "UI/UX", summary: "Only the UI/UX design, from a brief." }];
   const pm = topLevelHelp({ organization: "Example Org", role: "pm", admin: true, canStart: true, workflows });
   assert.match(pm, /^\*karant\.ai help · top level of this channel\*\nYou are PM and organization admin of Example Org\./);
-  assert.match(pm, /• \*Start a project:\* write what you want built and mention me, or mention me alone for the menu\./);
+  assert.match(pm, /• \*Start a project:\* mention me with what you want built, .*Mention me alone for the menu\. A question starts nothing\./);
   assert.match(pm, /• \*Workflows:\* ISO: Every phase, each with your approval\. UI\/UX: Only the UI\/UX design, from a brief\./);
   assert.match(pm, /Organization settings/);
   assert.match(pm, /• \*Inside a project's thread,\* `@karant\.ai \/help` explains that project's current step\.$/);
@@ -120,4 +120,12 @@ test("the step-2 workflow card of a setup can be cancelled (live 9 Dec, #381 W1)
   assert.equal(step.mode, "setup");
   // Outside a setup the card has no Cancel.
   assert.equal(choiceCard({ chosen: "iso" }).blocks.find((block) => block.type === "actions").elements.length, 2);
+});
+
+test("only a request for a project starts a setup; a question gets help (owner, 9 Dec, #362)", async () => {
+  const { isProjectRequest } = await import("../lib/help.mjs");
+  for (const text of ["<@U0BOT> what can you do?", "@karant.ai what can you do?", "<@U0BOT> hello", "<@U0BOT> status", "<@U0BOT> help", "<@U0BOT> can you build a booking page?", "<@U0BOT>"]) assert.equal(isProjectRequest(text), false, text);
+  for (const text of ["<@U0BOT> a page that lists today's clinic appointments", "<@U0BOT> new project: a booking page for a salon", "<@U0BOT> Brief: salon booking", "<@U0BOT> build me a dashboard for sales", "<@U0BOT> I want a tool that tracks orders"]) assert.equal(isProjectRequest(text), true, text);
+  assert.equal(isProjectRequest("<@U0BOT> see attached", { hasFile: true }), true);
+  assert.equal(isProjectRequest("<@U0BOT> UI/UX please", { named: true }), true);
 });
