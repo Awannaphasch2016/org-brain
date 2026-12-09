@@ -29,6 +29,7 @@ export function pendingResume(messages: readonly Record<string, any>[] | null | 
 export function statusHandle(input: { slack: unknown; channelId: string | null | undefined; ts: string | null | undefined; ref?: string | null; startedAt?: number | null; carry?: string | null; pinned?: boolean; stage?: number | null; work?: Work | null; threadTs?: string | null; resumedAt?: number | null; stalledFrom?: number | null }): StatusHandle | null;
 export function startRunStatus(slack: SlackCaller, where: Where, payload: { text: string; blocks?: readonly Record<string, unknown>[] }, options?: { ref?: string | null; carry?: string | null }): Promise<StatusHandle | null>;
 export const RUN_CHECK: string;
+export const RUN_RETRY: string;
 export function followProjectLine(slack: unknown, where: { channelId: string | null | undefined; threadTs: string | null | undefined }, state: { agent?: string | null; stage?: string | null; state: string; waitingFor?: readonly (string | null | undefined)[] } | null | undefined): Promise<boolean | null>;
 export const STALL_MS: number;
 export const LONG_STALL_MS: number;
