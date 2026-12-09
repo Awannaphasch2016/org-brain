@@ -38,7 +38,6 @@ import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient, projectHomeFor, projectLocation } from "../../../../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
-import { threadTarget } from "../../../../lib/thread-target.mjs";
 import { trace } from "../../../../lib/trace.mjs";
 import { gateLockNotice, waitingCard } from "../../../../lib/gate-lock.mjs";
 import { cardRegistry } from "../../../../lib/gate-cards.mjs";
