@@ -15,6 +15,7 @@ import { readPhaseReply } from "./phase-hop.mjs";
 import { clientFor } from "./thread-target.mjs";
 import { INTERACTION, pressTarget, recordInteraction } from "./interaction-log.mjs";
 import { CARD_CLOSED, NO_CARD_RECORD, cardRegistry, type CardRegistry } from "./gate-cards.mjs";
+import { readThread, type ThreadMessage } from "./thread-reader.mjs";
 import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.mjs";
 import { gateCardTarget } from "./gate-card-target.mjs";
 import { notifyDevelopers } from "./developer-notice.mjs";
@@ -33,6 +34,18 @@ async function decidersOf(options: { deciders?: SlackGateOptions["deciders"]; al
   const action = GATE_ACTION[String(target?.action ?? "")];
   if (!action || !target?.projectId) return [];
   return options.deciders({ teamId: where.teamId ?? null, channelId: where.channelId ?? null, action, projectId: String(target.projectId), stage: target.stage ? String(target.stage) : null });
+}
+
+// Owner, 2026-12-09: the thread as Slack holds it, every page of it, with each
+// message's own text (lib/thread-reader.mjs). Empty when it cannot be read.
+async function threadOf(ctx: SlackInteractionContext | SlackInboundMessageContext): Promise<readonly ThreadMessage[]> {
+  const threadTs = ctx.slack.threadTs ?? null;
+  if (!threadTs) return [];
+  try {
+    return (await readThread({ request: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, threadTs })).messages;
+  } catch {
+    return [];
+  }
 }
 
 // What became of a press on an approval card, kept with the press itself.
@@ -126,7 +139,7 @@ async function deliverRevision(
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
-    threadMessages: ctx.thread.recentMessages.map((entry) => ({ text: entry.text, isMe: entry.isMe, botId: entry.botId })),
+    threadMessages: (await threadOf(ctx)).map((entry) => ({ text: entry.text, botId: entry.botId })),
     decision,
     createClient,
     attachDocument,
@@ -170,13 +183,7 @@ async function logGateDecision(options: SlackGateOptions, decision: Record<strin
     const client = await clientFor(options.createClient, decision as { projectId?: string | null; repo?: string | null });
     const record = gateDecisionRecord(decision, { repo: `${(client as { owner?: string }).owner}/${(client as { repo?: string }).repo}` });
     if (!record) return;
-    let messages: readonly { text?: string }[] = [];
-    try {
-      await ctx.thread.refresh();
-      messages = ctx.thread.recentMessages ?? [];
-    } catch {
-      messages = [];
-    }
+    const messages: readonly { text?: string }[] = await threadOf(ctx);
     const knownIssue = record.projectId ? decisionLogFromMessages(messages, record.projectId) : null;
     const logged = await logDecision(client, record, { knownIssue });
     if (logged?.created && record.projectId) await post(ctx, decisionLogRecord(record.projectId, logged.issue));
@@ -234,8 +241,7 @@ async function explainNotReady(ctx: SlackInteractionContext, action: SlackIntera
       await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, action.messageTs, updated);
       // The next-step line under the card follows it (owner, 2026-12-04).
       try {
-        await ctx.thread.refresh();
-        const messages = ctx.thread.recentMessages.map((entry) => ({ ts: entry.ts, text: entry.text, isMe: entry.isMe, botId: entry.botId }));
+        const messages = (await threadOf(ctx)).map((entry) => ({ ts: entry.ts, text: entry.text, botId: entry.botId }));
         await refreshNextStep({ slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, messages, cardTs: action.messageTs, card: updated });
       } catch {
         // The card itself is up to date.
@@ -470,7 +476,6 @@ export function createSlackGate(options: SlackGateOptions) {
         } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
           // CD-032: a revision typed in the card's field goes to the agent now,
           // the same way as one sent in the thread, not at the next phase watch.
-          await ctx.thread.refresh();
           await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
       } catch (error) {
@@ -485,16 +490,14 @@ export function createSlackGate(options: SlackGateOptions) {
     },
     async consumeReasonReply(ctx: SlackInboundMessageContext, message: SlackMessage) {
       try {
-        await ctx.thread.refresh();
-        const hasPending = ctx.thread.recentMessages.some(
-          (entry) => (entry.isMe || Boolean(entry.botId)) && entry.text.includes("factory-gate-pending"),
-        );
+        const thread = await threadOf(ctx);
+        const hasPending = thread.some((entry) => Boolean(entry.botId) && entry.text.includes("factory-gate-pending"));
         const where = { thread: ctx.slack.threadTs ?? null, msg: message.ts };
         if (!hasPending) {
           trace({ ...where, step: "gate-reason", pending: false });
           return false;
         }
-        const pendingRecord = pendingFromThread(ctx.thread.recentMessages.map((entry) => ({ text: entry.text, isBot: entry.isMe || Boolean(entry.botId) })));
+        const pendingRecord = pendingFromThread(thread.map((entry) => ({ text: entry.text, isBot: Boolean(entry.botId) })));
         const traced = { project: pendingRecord?.projectId ?? null, ...where, pr: Number(pendingRecord?.pr) || null, stage: pendingRecord?.stage ?? null };
         const client = await clientFor(options.createClient, pendingRecord ? { projectId: pendingRecord.projectId ?? null, repo: pendingRecord.repo ?? null } : null);
         const result = await handleReasonReply({
@@ -507,10 +510,10 @@ export function createSlackGate(options: SlackGateOptions) {
           channelId: message.channelId,
           messageTs: message.ts,
           threadTs: message.threadTs,
-          threadMessages: ctx.thread.recentMessages.map((entry) => ({
+          threadMessages: thread.map((entry) => ({
             text: entry.text,
             ts: entry.ts,
-            isBot: entry.isMe || Boolean(entry.botId),
+            isBot: Boolean(entry.botId),
           })),
           trustedWebhook: "eve",
           env: process.env,
