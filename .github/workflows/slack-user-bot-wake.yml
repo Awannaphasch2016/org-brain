@@ -1,6 +1,9 @@
-name: Grokbot wake
+name: slack-user-bot-wake
 
-# Wakes the Claude Code scheduled task "Grokbot issues → this session" (owner,
+# Owner, 2026-12-09: named slack-user-bot-wake, like the scheduled task it
+# wakes (it was "Grokbot wake"); the Grokbot label still wakes it.
+#
+# Wakes the Claude Code scheduled task "slack-user-bot-wake", earlier "Grokbot issues → this session" (owner,
 # 2026-12-07: it answers in the Claude session that built karant.ai's UI/UX
 # workflow; it replaces the "Grokbot issue sweep" task) as soon as an
 # issue gets the Grokbot label, or someone comments on an issue that has it.
@@ -24,7 +27,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: grokbot-wake-${{ github.event.issue.number }}
+  group: slack-user-bot-wake-${{ github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
@@ -42,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Fire the Grokbot issue task
+      - name: Fire the slack-user-bot-wake task
         env:
           TOKEN: ${{ secrets.CLAUDE_ROUTINE_TOKEN }}
           FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01S7x848kjvbQabvx5RXha3j/fire
