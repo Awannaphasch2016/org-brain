@@ -196,6 +196,28 @@ function fakeLoop(rounds, { settings = {} } = {}) {
   return { input, log };
 }
 
+test("the specification applies the company's completeness checks and traceability rules within its own layout (owner, 2026-12-09)", () => {
+  const lead = read("harness/instructions/web-design-spec-lead.md");
+  assert.match(lead, /`requirement-quality\.md`, `precedence-and-conflicts\.md`, `srs-completeness\.md` and `traceability\.md` apply to everything you write here/);
+  assert.match(lead, /only `srs-structure\.md`, the ISO workflow's layout, gives way to the skill's structure/);
+  assert.match(lead, /Work through the implied-capability checks of `srs-completeness\.md` against the brief/);
+  assert.doesNotMatch(lead, /take their place/);
+  const skill = read("harness/skills/web-design-spec/SKILL.md");
+  assert.match(skill, /^## Completeness and traceability$/m);
+  for (const rule of ["`### FR-001`", "`### NFR-001`", "`### AC-001`", "`Source:` line", "`Verifies:` line", "**Later phase**", "permission matrix", "reference scenario"]) {
+    assert.ok(skill.includes(rule), rule);
+  }
+  const grader = read("harness/subagents/web-design-spec-grader.md");
+  assert.match(grader, /`\/workspace\/knowledge\/guidelines\/srs-completeness\.md`/);
+  assert.match(grader, /`\/workspace\/knowledge\/guidelines\/traceability\.md`/);
+  assert.equal(metricsOf(grader).length, 10, "the metrics stay the same ten");
+  const message = specGraderMessage({ projectId: "demo", round: 1, commit: "a".repeat(40) });
+  assert.match(message, /\/workspace\/knowledge\/guidelines\/srs-completeness\.md and \/workspace\/knowledge\/guidelines\/traceability\.md/);
+  // The guidelines the graders read are the company's own, packaged into the agent's workspace.
+  assert.match(read("knowledge/guidelines/srs-completeness.md"), /## Implied capabilities/);
+  assert.match(read("knowledge/guidelines/traceability.md"), /## Required links/);
+});
+
 test("the loop stops as soon as every metric's median is at 8 or more", async () => {
   const { input, log } = fakeLoop([[verdict([9, 8], { verdict: "PASS" }), verdict([8, 8], { verdict: "PASS" }), verdict([7, 9])]]);
   const outcome = await runGradeRefineLoop(input);

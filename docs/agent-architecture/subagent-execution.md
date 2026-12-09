@@ -210,11 +210,13 @@ Both spikes ran in this container with a throwaway Eve app (`1.0.0-rc.7`): a lea
 
 Pilot step (recommended): the web design specification, the SRS step of the UI/UX workflow. Both arms can be built without new outside access, and its artifact is one file in git. The Figma design step follows once S4 shows that an Eve author can draw in Figma.
 
-## 10. Decisions still open
+## 10. Decisions
 
-| Decision | Options | Recommendation |
+The owner accepted each recommendation on 2026-12-09 ("accept all").
+
+| Decision | Options | Decided |
 |---|---|---|
 | Helpers' sandbox | **Shared** with the author: closest to Claude Code's default, and works today. **Own**: needs a hand-back of their code. | Shared for helpers, own for graders |
 | Pilot step | **Web design specification**: both arms can be built now. **Figma design**: its Eve arm waits for S4. | Specification first |
 | Experiment design | **Paired**: fair with few projects, but two runs per task. **Split** by project: cheaper, but needs many projects. | Paired for the pilot |
-| Routine for other steps | A new generic **"Karant step runner"**, or a wider designer prompt. | New routine |
+| Routine for other steps | A new generic **"Karant step runner"**, or a wider designer prompt. | New routine, which the owner creates and approves |

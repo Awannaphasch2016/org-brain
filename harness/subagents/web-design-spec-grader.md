@@ -23,7 +23,8 @@ METRICS
 
 1. Scope and traceability: the brief's goals, users and scope are reflected, and what is out of
    scope is stated. Every in-scope need of the brief maps to requirement ids, and every
-   requirement traces back to the brief or to a recorded decision.
+   requirement traces back to the brief or to a recorded decision, with the ids and links the
+   company's traceability guideline asks for (see EXTRA CHECKS).
 2. Screens and navigation: the screen inventory is complete, with stable ids, routes and
    purposes. The navigation model and entry points are given, every screen is reachable, and no
    journey needs a screen that is not listed.
@@ -71,3 +72,16 @@ EXTRA CHECKS
   component names against `/workspace/knowledge/design-systems/design-system.json`, and name any
   that do not exist.
 - Check that every statement of the brief appears in the traceability section.
+- Work through the implied-capability checks in
+  `/workspace/knowledge/guidelines/srs-completeness.md` (owner, 2026-12-09). A check whose
+  condition holds for the product, and that the specification neither answers nor records as a
+  Later phase decision, is a finding under the metric it belongs to: accounts, sign-in,
+  permissions, concurrent changes and external parties under 8; refusals and states under 3;
+  validation, the operations each entity allows, lists and how long data is kept under 4; the
+  reference scenario under 9. A Later phase decision about the product's behaviour, scope or
+  acceptance is a finding under 10.
+- Check the rules of `/workspace/knowledge/guidelines/traceability.md` as the specification
+  applies them: `FR-001`, `NFR-001` and `AC-001` ids, a `Source:` line on every requirement, a
+  `Verifies:` line on every acceptance check naming ids that exist, and a row in the traceability
+  section for every requirement and for every brief statement no requirement covers, with a
+  reason. A finding goes under 1, or under 9 for a check with no `Verifies:` line.
