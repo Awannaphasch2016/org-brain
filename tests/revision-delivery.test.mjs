@@ -61,7 +61,7 @@ test("a revision is always sent, even when an old 'still working' notice is in t
   await handleSpecificationInbound({ ...common, threadMessages: messages.map((message) => ({ text: message.text })) });
   assert.equal(sent.length, 0);
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  assert.match(gate, /threadMessages: ctx\.thread\.recentMessages\.map\(\(entry\) => \(\{ text: entry\.text, isMe: entry\.isMe, botId: entry\.botId \}\)\)/);
+  assert.match(gate, /threadMessages: \(await threadOf\(ctx\)\)\.map\(\(entry\) => \(\{ text: entry\.text, botId: entry\.botId \}\)\)/);
   assert.match(gate, /await deliverRecordedRevision\(\{/);
 });
 

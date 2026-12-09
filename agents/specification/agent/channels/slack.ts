@@ -41,6 +41,7 @@ import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
 import { trace } from "../../../../lib/trace.mjs";
 import { gateLockNotice, waitingCard } from "../../../../lib/gate-lock.mjs";
 import { cardRegistry } from "../../../../lib/gate-cards.mjs";
+import { limitThread, readThread as readWholeThreadWithin, readWholeThread, threadMessage, type ThreadMessage } from "../../../../lib/thread-reader.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -788,10 +789,10 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
       workflows: definitionsFor({ admin: (await mayAct(where, "debug.start")).allowed }).filter((definition) => definition.available).map((definition) => ({ title: definition.title, summary: definition.summary })),
     });
   } else {
+    // Owner, 2026-12-09: the whole thread, with each message's own text.
     let messages: readonly Record<string, any>[] = [];
     try {
-      await ctx.thread.refresh();
-      messages = ctx.thread.recentMessages ?? [];
+      messages = threadTs ? (await readWholeThreadWithin({ request, channelId: message.channelId, threadTs })).messages : [];
     } catch {
       messages = [];
     }
@@ -1270,10 +1271,9 @@ export default slackChannel({
       await recordInteraction(INTERACTION.lockCheck, pending?.projectId ?? null, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: message.threadTs, message: message.ts, from: "registry", pending: pending?.pr ?? null, stage: pending?.stage ?? null, error: lockError });
       if (pending) {
         const lockedProject = pending.projectId;
-        let lockMessages: readonly { text?: string; isMe?: boolean; botId?: string; ts?: string }[] = [];
+        let lockMessages: readonly ThreadMessage[] = [];
         try {
-          await ctx.thread.refresh();
-          lockMessages = ctx.thread.recentMessages ?? [];
+          lockMessages = (await readWholeThreadWithin({ request: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, threadTs: message.threadTs })).messages;
         } catch {
           lockMessages = [];
         }
@@ -1306,12 +1306,19 @@ export default slackChannel({
       trace({ ...seen, step: "dropped", reason: "no-auth" });
       return null;
     }
-    let threadMessages: readonly { text?: string }[] = [];
-    try {
-      await ctx.thread.refresh();
-      threadMessages = ctx.thread.recentMessages ?? [];
-    } catch {
-      threadMessages = [];
+    // Owner, 2026-12-09: the whole thread, every page, with each message's own
+    // text (lib/thread-reader.mjs). Once the project's workflow is known, it
+    // is kept within that workflow's limit, and a longer thread is told so.
+    let wholeThread: readonly Record<string, any>[] = [];
+    let threadMessages: readonly ThreadMessage[] = [];
+    if (message.threadTs && message.threadTs !== message.ts) {
+      try {
+        wholeThread = await readWholeThread({ request: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, threadTs: message.threadTs });
+        threadMessages = wholeThread.map((entry) => threadMessage(entry, message.threadTs ?? null));
+      } catch (error) {
+        trace({ ...seen, step: "thread-read", result: "failed", reason: error instanceof Error ? error.name : "failed" });
+        threadMessages = [];
+      }
     }
     const projectId = projectIdFromThread(threadMessages) ?? projectIdFromSlackText(message.text);
     const threadTs = ctx.slack.threadTs ?? message.ts;
@@ -1532,6 +1539,10 @@ export default slackChannel({
           trace({ ...where, step: "route", result: "no-workflow-definition" });
           await postInThread({ text: unassignedText(projectId) });
           return null;
+        }
+        if (projectState && wholeThread.length) {
+          const definition = definitionOf(projectState);
+          threadMessages = (await limitThread({ all: wholeThread, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
         }
         // Owner, 2026-12-08 (D-01): in a project that started from a brief, a
         // typed message goes on to the step that is running (Release,
