@@ -11,6 +11,7 @@ Each workflow step is run by one Eve agent. Its **harness** is everything that a
 | Model and reasoning effort | Which model the step's agent and each subagent run on, and how hard they think | `harness/bindings.mjs`, `harness/models.mjs` |
 | Grade-refine loop | Which grader scores the step's work, how many graders per round, the pass mark, the round budget | `harness/bindings.mjs` |
 | Execution mechanism | How the step's team runs: as Eve agents, or in a Claude Code routine | `harness/bindings.mjs`, `harness/routines.mjs` |
+| Standard and output formats | Which requirements of the company's standard the step answers for, and the content structure of the documents it writes | `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`; see [Standards and output formats](#standards-and-output-formats) |
 
 Each component is written once and reused by name. Which step gets which component is decided in one place, `harness/bindings.mjs`, so a step's harness changes without touching any other step.
 
@@ -23,11 +24,18 @@ harness/
   profiles.mjs              named bundles of components
   models.mjs                model aliases: opus, sonnet, haiku
   routines.mjs              Claude Code routines a step's team can run in (claude-harness)
+  baseline.mjs              the company's standard, and the workflows that claim it
+  standards/<id>.mjs        a standard, as data: processes, activities, objectives, requirements
+  work-products.mjs         the company's names for what a project produces
+  responsibilities.mjs      what a step can answer for: the work products it produces
+  domains.mjs               a step's context: the requirements it adds
+  formats/<id>.mjs          an output format: a document's sections, and where each requirement is met
   organizations/<org>.mjs   an organisation's own layers (optional)
   instructions/<name>.md    CLAUDE.md fragments
   skills/<name>/SKILL.md    skills, with any supporting files beside SKILL.md
   subagents/<name>.md       subagents, in Claude Code's agent format
   resolved.json             generated: every step's harness, for review
+  standards-resolved.md     generated: the standard and output formats as each step sees them
 generated/harness/<agent>.ts                generated: what the agent loads
 agents/<agent>/agent/core.md                the step's own core instructions
 agents/<agent>/agent/{instructions,skills,hooks}/harness.ts   generated loaders
@@ -161,11 +169,55 @@ all: { profiles: ["phase-agent"], execution: { mechanism: "eve-agent" } },
 - Each variant in `resolved.json` has a **fingerprint**: a hash of its team (core, instructions, skills, subagents, models, loop) and the text of every file it loads, including its subagents' skills. It leaves out `execution`, so both arms of an A/B comparison have the same fingerprint when they ran the same team.
 - `routines.mjs` names a routine and the prefix of its settings (`<env>_TASK`, `<env>_TOKEN`), never their values. The owner sets the values in Vercel.
 
+## Standards and output formats
+
+The owner's rule (2026-12-09): the standard the company works to, and the content structure of each document, are configuration. No agent names a standard or restates its requirements.
+
+| Part | What it is | Kept in |
+|---|---|---|
+| Standard | Written once: processes, activities, objectives and numbered requirements. Each requirement is a **process** requirement (how the work is done) or an **output** requirement (what a work product contains), governs one company work product, and cites where it comes from, in the company's own words | `harness/standards/<id>.mjs` |
+| Baseline | The standard the company works to, and the workflows that claim it | `harness/baseline.mjs` |
+| Work product | The company's names for what a project produces. A standard maps its own work products onto them | `harness/work-products.mjs` |
+| Responsibility | What a step can answer for: the work products it produces | `harness/responsibilities.mjs` |
+| Domain | A step's context, with the requirements it adds | `harness/domains.mjs` |
+| Output format | A document's content structure: its sections, and the sections that meet each output requirement | `harness/formats/<id>.mjs` |
+
+A step gets them through three more keys in `bindings.mjs`, layered like the others:
+
+```js
+steps: {
+  srs: { responsibilities: ["requirements-specification"], formats: ["iso-srs"] },
+},
+workflowSteps: {
+  "uiux/srs": { domain: "web-app", formats: ["web-design-spec"] },
+},
+```
+
+- `responsibilities` add up across layers; `remove: { responsibilities }` takes one away.
+- `domain` replaces the one before it; `null` clears it.
+- `formats` lay out the work products each one covers, over what an earlier layer set for those work products; `null` clears them all.
+
+The step then answers for every requirement of the baseline standard, and of its domain, that governs a work product it produces. `pnpm prepare:harness` writes `harness/standards-resolved.md`: the coverage of each workflow, what each step answers for, every requirement, each format with the requirements its sections meet, and the text the SRS step's agent will be told. The three keys leave the step's team as it is.
+
+`pnpm prepare:harness`, and so `pnpm check`, fails when:
+
+- a name is unknown, a requirement is malformed, or a format places a requirement in a section it does not have;
+- a workflow that claims the baseline has a requirement that no step answers for, or an output requirement that its step's format has no section for. Only an owner decision takes a requirement out: `claims.<workflow>.tailoring["<id>"] = { decision: "CD-nnn", reason }`, with the decision in `knowledge/decisions/`.
+
+Only the ISO workflow claims the baseline. The other workflows are reported, not enforced (owner, 2026-12-09).
+
+**Replace the standard.** Add its file to `harness/standards/`, change `standard` in `baseline.mjs`, run `pnpm prepare:harness`, and close each gap it lists: give the work product to a step, add the requirement's sections to a format's `meets`, or tailor it out by decision.
+
+**Change a document's content structure.** Edit its format's `sections` and `meets`, or add a format and name it in the step's `formats`. The format's `source` is the file that teaches the agent the layout; keep the two in step (`tests/standards.test.mjs` checks both formats here against theirs).
+
+**Status.** The ISO/IEC 29110 Basic profile in `harness/standards/iso-29110-basic.mjs` is a starting structure built from public summaries, marked `draft`, and every clause it cites is still to be checked. Nothing here reaches an agent's instructions yet. Next: bind each step's brief into its instructions and its grader, starting with the SRS step, once the owner has checked the catalogue.
+
 ## Check that an agent loads its configuration
 
 - `harness/resolved.json` lists every step's variants and which workflow and organisation get which.
 - `tests/harness.test.mjs` checks the registry, the generated files, and that every agent loads its core, instructions, skills and model through the harness.
 - `tests/uiux-workflow-steps.test.mjs` checks the UI/UX workflow's two steps: their variants, that both reuse the same team components and loop, that the lead can call the coders and only the loop calls the grader, and the loop's stop rules.
+- `tests/standards.test.mjs` checks the standards configuration: the ISO/IEC 29110 structure, the ISO workflow's coverage, that replacing the standard or a document's format is configuration only, the layering, tailoring by decision, that each format matches the layout its agent learns, and that no step's team changes.
 - `tests/step-execution.test.mjs` checks the run request, that a mechanism a step's run is not built for never starts, the shared failure codes, the run record, and that both graded steps run their loop through `runStep`.
 - At run time, the step's first message names the project and the workflow (`Project <id>. Workflow <key>.`, `lib/phase-hop.mjs`); the hook in `agents/<agent>/agent/hooks/harness.ts` picks the variant from it.
 
