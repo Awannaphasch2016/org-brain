@@ -53,6 +53,7 @@ export function deliverPhaseOutput(input: {
   startStatus?: ((payload: { text: string; blocks?: readonly Record<string, unknown>[] }, options: { carry?: string | null }) => Promise<any> | any) | null;
   threadMessages?: readonly Record<string, any>[] | null;
   pendingDecision?: ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string | null } | null>) | null;
+  followLine?: ((line: { agent?: string | null; stage?: string | null; state: string; waitingFor?: readonly (string | null | undefined)[] }) => Promise<unknown> | unknown) | null;
 }): Promise<void>;
 
 export type ReadinessFor = (target: { projectId: string; stage: string; pr: number; headSha: string; repo?: string | null }) => Promise<import("./readiness.mjs").Readiness & { items: import("./readiness.mjs").ReadinessItem[] }>;

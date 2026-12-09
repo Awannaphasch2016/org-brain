@@ -8,7 +8,7 @@ import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
-import { SETUP, approvalsRecord, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
+import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun } from "../../../../lib/design-runs.mjs";
@@ -38,9 +38,10 @@ import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient, projectHomeFor, projectLocation } from "../../../../lib/github-token.js";
 import { deploymentOnApproval } from "../../../../lib/deployment.mjs";
-import { threadTarget } from "../../../../lib/thread-target.mjs";
 import { trace } from "../../../../lib/trace.mjs";
-import { gateLockNotice, pendingGate } from "../../../../lib/gate-lock.mjs";
+import { gateLockNotice, waitingCard } from "../../../../lib/gate-lock.mjs";
+import { cardRegistry } from "../../../../lib/gate-cards.mjs";
+import { limitThread, readThread as readWholeThreadWithin, readWholeThread, threadMessage, type ThreadMessage } from "../../../../lib/thread-reader.mjs";
 import { answeredCard, decisionLine, decisionLogFromMessages, decisionLogRecord, decisionRecord, logDecision, threadDecisionContext, type DecisionRecord } from "../../../../lib/decision-log.mjs";
 
 export { postSrsGateCard } from "../../../../lib/srs-gate.mjs";
@@ -284,7 +285,7 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   const guided = policy ? await projectSetup.view(place, threadTs).catch(() => null) : null;
   const inSetup = guided?.setup?.status === "open" ? guided : null;
   if (step.kind === "pick") {
-    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup ? action.user.id : null }));
+    await reviseRecord(request, { channelId: ctx.slack.channelId }, card, choiceCard({ chosen: step.definition, reason: null, admin, head: inSetup ? stepHead(2, "Workflow") : null, asker: inSetup ? action.user.id : null, cancel: inSetup ? cancelSetupButton({ asker: action.user.id, key: threadTs }) : null }));
     return;
   }
   if (step.kind === "continue") {
@@ -431,7 +432,7 @@ async function beginWorkflowStep(ctx: CardContext, at: { asker: string; threadTs
   await projectSetup.update(at.setupId, { step: "workflow" });
   const admin = (await mayAct(where, "debug.start")).allowed;
   const proposed = at.proposed && isDefinitionOffered(at.proposed, { admin }) ? at.proposed : "iso";
-  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow"), asker: at.asker }));
+  await postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, choiceCard({ chosen: proposed, reason: proposed === at.proposed ? at.reason ?? null : null, admin, head: stepHead(2, "Workflow"), asker: at.asker, cancel: cancelSetupButton({ asker: at.asker, key: at.threadTs }) }));
   await reviseRecord(request, { channelId: ctx.slack.channelId }, at.threadTs, projectLine({ starter: at.asker, step: 2, what: "workflow" })).catch(() => undefined);
 }
 
@@ -523,7 +524,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     ? await projectSetup.move(view.setup.id, { from: "failed", to: "creating" })
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
-  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "started"} by <@${at.me}>.`));
+  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>.`));
   // The project's message keeps naming who started it, whoever presses Create.
   const starter = view.starter ?? at.me;
   await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
@@ -781,10 +782,10 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
       workflows: definitionsFor({ admin: (await mayAct(where, "debug.start")).allowed }).filter((definition) => definition.available).map((definition) => ({ title: definition.title, summary: definition.summary })),
     });
   } else {
+    // Owner, 2026-12-09: the whole thread, with each message's own text.
     let messages: readonly Record<string, any>[] = [];
     try {
-      await ctx.thread.refresh();
-      messages = ctx.thread.recentMessages ?? [];
+      messages = threadTs ? (await readWholeThreadWithin({ request, channelId: message.channelId, threadTs })).messages : [];
     } catch {
       messages = [];
     }
@@ -801,7 +802,7 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
       const stage = project ? routeFor(project)?.stage ?? null : null;
       let waiting = null;
       try {
-        waiting = await pendingGate(await createGateGithubClient(threadTarget(messages)), messages);
+        waiting = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: message.channelId, threadTs });
       } catch {
         waiting = null;
       }
@@ -1249,21 +1250,26 @@ export default slackChannel({
     // agent and changes nothing. Only its sender is told how to use the card;
     // the message is logged as refused.
     if (message.threadTs && message.threadTs !== message.ts) {
-      let lockMessages: readonly { text?: string; isMe?: boolean; botId?: string; ts?: string }[] = [];
+      // Owner, 2026-12-09: the waiting card is found in the card registry
+      // (lib/gate-cards.mjs), never in the thread's text, and what the check
+      // found is kept (lib/interaction-log.mjs).
+      let pending: { pr: number; headSha: string; projectId: string; stage: string } | null = null;
+      let lockError: string | null = null;
       try {
-        await ctx.thread.refresh();
-        lockMessages = ctx.thread.recentMessages ?? [];
-      } catch {
-        lockMessages = [];
-      }
-      let pending: { pr: number; headSha: string } | null = null;
-      try {
-        pending = await pendingGate(await createGateGithubClient(threadTarget(lockMessages)), lockMessages);
-      } catch {
+        pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: ctx.slack.channelId, threadTs: message.threadTs });
+      } catch (error) {
         pending = null;
+        lockError = error instanceof Error ? `${error.name} ${error.message.match(/\((\d{3})\)/)?.[1] ?? ""}`.trim() : "failed";
       }
+      await recordInteraction(INTERACTION.lockCheck, pending?.projectId ?? null, { user: message.author?.userId ?? null, channel: ctx.slack.channelId, thread: message.threadTs, message: message.ts, from: "registry", pending: pending?.pr ?? null, stage: pending?.stage ?? null, error: lockError });
       if (pending) {
-        const lockedProject = projectIdFromThread(lockMessages);
+        const lockedProject = pending.projectId;
+        let lockMessages: readonly ThreadMessage[] = [];
+        try {
+          lockMessages = (await readWholeThreadWithin({ request: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, threadTs: message.threadTs })).messages;
+        } catch {
+          lockMessages = [];
+        }
         trace({ ...seen, project: lockedProject, pr: pending.pr, step: "dropped", reason: "gate-pending" });
         await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, message.author.userId, gateLockNotice(pending)).catch(() => undefined);
         try {
@@ -1293,12 +1299,19 @@ export default slackChannel({
       trace({ ...seen, step: "dropped", reason: "no-auth" });
       return null;
     }
-    let threadMessages: readonly { text?: string }[] = [];
-    try {
-      await ctx.thread.refresh();
-      threadMessages = ctx.thread.recentMessages ?? [];
-    } catch {
-      threadMessages = [];
+    // Owner, 2026-12-09: the whole thread, every page, with each message's own
+    // text (lib/thread-reader.mjs). Once the project's workflow is known, it
+    // is kept within that workflow's limit, and a longer thread is told so.
+    let wholeThread: readonly Record<string, any>[] = [];
+    let threadMessages: readonly ThreadMessage[] = [];
+    if (message.threadTs && message.threadTs !== message.ts) {
+      try {
+        wholeThread = await readWholeThread({ request: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), channelId: ctx.slack.channelId, threadTs: message.threadTs });
+        threadMessages = wholeThread.map((entry) => threadMessage(entry, message.threadTs ?? null));
+      } catch (error) {
+        trace({ ...seen, step: "thread-read", result: "failed", reason: error instanceof Error ? error.name : "failed" });
+        threadMessages = [];
+      }
     }
     const projectId = projectIdFromThread(threadMessages) ?? projectIdFromSlackText(message.text);
     const threadTs = ctx.slack.threadTs ?? message.ts;
@@ -1519,6 +1532,10 @@ export default slackChannel({
           trace({ ...where, step: "route", result: "no-workflow-definition" });
           await postInThread({ text: unassignedText(projectId) });
           return null;
+        }
+        if (projectState && wholeThread.length) {
+          const definition = definitionOf(projectState);
+          threadMessages = (await limitThread({ all: wholeThread, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
         }
         // Owner, 2026-12-08 (D-01): in a project that started from a brief, a
         // typed message goes on to the step that is running (on the UI/UX
