@@ -24,6 +24,9 @@ test("the brief's title names the project, and the id is made from it", () => {
   assert.equal(projectIdFrom("  Café & Bar: v2!  "), "cafe-bar-v2");
   assert.equal(projectIdFrom("ระบบจองคิว"), "project", "a title with nothing usable still gives an id");
   assert.equal(projectIdFrom(""), "project");
+  // Cut between words, not inside one (live 9 Dec, #381 W5).
+  assert.equal(projectIdFrom("a page that lists today's clinic appointments"), "a-page-that-lists-today-s-clinic");
+  assert.ok(projectIdFrom("x".repeat(60)).length === 40, "one long word is still cut at 40");
   assert.ok(/^[a-z0-9][a-z0-9-]*$/.test(projectIdFrom("-- 9 lives --")));
   assert.ok(projectIdFrom("a very long title ".repeat(10)).length <= 40);
   assert.doesNotMatch(projectIdFrom("a very long title ".repeat(10)), /-$/);

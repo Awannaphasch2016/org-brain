@@ -93,7 +93,7 @@ test("an import is started like any design run, only with its commit, and says w
   await assert.rejects(() => startDesignRun({ store, settings, projectKey: "booking-page", kind: "import", note: "", fetchImpl }), /an import needs the commit its screens are read from/);
   await assert.rejects(() => startDesignRun({ store, settings, projectKey: "booking-page", kind: "draw", fetchImpl }), /unknown design run kind: draw/);
   const run = await startDesignRun({ store, settings, projectKey: "booking-page", kind: "import", note: importNote({ ref: REF }), threadTs: "1.0", channelId: "C1", workspaceId: "T1", startedBy: "U1", fetchImpl });
-  assert.deepEqual({ kind: run.kind, status: run.status, thread: run.thread_ts }, { kind: "import", status: "started", thread: "1.0" }, "the database takes the new kind (migration 009)");
+  assert.deepEqual({ kind: run.kind, status: run.status, thread: run.thread_ts }, { kind: "import", status: "started", thread: "1.0" }, "the database takes the new kind (migration 010)");
   assert.match(JSON.parse(calls[0].init.body).text, new RegExp(`^Karant design run ${run.id} for project booking-page \\(import\\)\\.`));
   const at = Date.parse("2026-12-09T10:00:00Z");
   assert.match(designStatusText({ ...run, kind: "import", progress_note: "imported 1 of 2" }, { state: "active", started: at, last: at }), /^:art: UI\/UX design import into Figma: the designer is working\. Latest: imported 1 of 2\./);
