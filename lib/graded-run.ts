@@ -21,6 +21,7 @@ import {
   writeStepFiles,
 } from "./graded-step.mjs";
 import { githubClientFromContext } from "./github-token.js";
+import { endRecord, type StepRunRecord } from "./step-execution.mjs";
 
 // The loop a step's harness sets: its grader, the settings, and the grader's
 // metrics. null when the harness names no grader the step has.
@@ -33,10 +34,15 @@ export function stepLoop(harness: { subagents: Record<string, string> }, variant
 
 // CD-029: the workflow chooses the run's branch. A revision continues on the
 // step's open pull request, starting from the version the approver saw.
+// Also returns when the run started and what the step writes and reads
+// (lib/graded-step.mjs), for its run request (lib/step-execution.mjs).
 export async function startStepRun(ctx: WorkflowStepToolContext, input: { projectId: string; step: string }) {
   "use step";
   const client = await githubClientFromContext(ctx, input.projectId);
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const now = new Date();
+  const config = gradedStep(input.step);
+  const artifact = { files: [...config.files], folders: [...config.folders], document: config.document };
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await gradedStepRun(client, { projectId: input.projectId, step: input.step, stamp });
   let previous: string[] = [];
   if (run.pullNumber) {
@@ -51,7 +57,17 @@ export async function startStepRun(ctx: WorkflowStepToolContext, input: { projec
     await writeStepFiles(sandbox, { projectId: input.projectId, step: input.step, files, current });
     previous = files.map((file) => file.path);
   }
-  return { baseBranch: run.baseBranch, branch: run.branch, pullNumber: run.pullNumber, previous };
+  return { baseBranch: run.baseBranch, branch: run.branch, pullNumber: run.pullNumber, previous, startedAt: now.toISOString(), artifact, inputs: [...config.inputs] };
+}
+
+// The run's record (lib/step-execution.mjs), stamped with when the team's
+// run ended and written to the log as one JSON line: the same fields
+// whichever mechanism ran the step, so runs can be compared.
+export async function recordStepRun(input: { record: StepRunRecord }) {
+  "use step";
+  const record = endRecord(input.record, new Date().toISOString());
+  console.log(JSON.stringify(record));
+  return record;
 }
 
 // The files the author must leave before the first round, relative to the

@@ -9,10 +9,11 @@
 //
 // node scripts/prepare-harness.mjs          write
 // node scripts/prepare-harness.mjs --check  fail if anything written is out of date
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { HARNESS_HEADER, parseSubagent, resolveHarness, skillDescription, subagentTools, validateRegistry } from "../lib/harness.mjs";
+import { fingerprintInput, HARNESS_HEADER, parseSubagent, resolveHarness, skillDescription, STEP_CORE, subagentTools, validateRegistry } from "../lib/harness.mjs";
 import { ALL_STEPS } from "../lib/phases.mjs";
 import { WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
 
@@ -63,8 +64,34 @@ export async function loadRegistry(root = ROOT) {
     profiles: await importDefault(join(base, "profiles.mjs")),
     bindings: await importDefault(join(base, "bindings.mjs")),
     models: await importDefault(join(base, "models.mjs")),
+    routines: existsSync(join(base, "routines.mjs")) ? await importDefault(join(base, "routines.mjs")) : {},
     organizations,
   };
+}
+
+// The text of every component a variant uses, by a stable key: the core,
+// each instruction fragment, each subagent definition, and every file of
+// every skill the step or one of its subagents loads.
+export function variantTexts(root, agent, variant, registry) {
+  const read = (path) => readFileSync(join(root, path), "utf8");
+  const texts = { core: variant.core === STEP_CORE ? read(join("agents", agent, "agent", "core.md")) : read(registry.instructions[variant.core].path) };
+  for (const name of variant.instructions) texts[`instructions/${name}`] = read(registry.instructions[name].path);
+  const skills = new Set(variant.skills);
+  for (const name of variant.subagents) {
+    texts[`subagents/${name}`] = read(registry.subagents[name].path);
+    for (const skill of registry.subagents[name].skills) skills.add(skill);
+  }
+  for (const name of skills) {
+    texts[`skills/${name}/SKILL.md`] = read(registry.skills[name].path);
+    for (const file of registry.skills[name].files) texts[`skills/${name}/${file}`] = read(join("harness", "skills", name, file));
+  }
+  return texts;
+}
+
+// The variant's fingerprint (lib/harness.mjs fingerprintInput): equal for
+// two runs exactly when they ran the same team with the same texts.
+export function variantFingerprint(root, agent, variant, registry) {
+  return `sha256:${createHash("sha256").update(fingerprintInput(variant, variantTexts(root, agent, variant, registry))).digest("hex").slice(0, 16)}`;
 }
 
 // Every agent folder and the step it serves: the phase whose agent it is,
@@ -200,9 +227,10 @@ export async function planHarness(root = ROOT) {
       return index;
     };
     const table = {};
+    const fingerprinted = (variant) => ({ ...variant, fingerprint: variantFingerprint(root, agent, variant, registry) });
     for (const organization of organizations) {
       const row = {};
-      for (const workflow of workflows) row[workflow ?? "*"] = indexOf(resolveHarness(registry, { step, workflow, organization }));
+      for (const workflow of workflows) row[workflow ?? "*"] = indexOf(fingerprinted(resolveHarness(registry, { step, workflow, organization })));
       const compact = { "*": row["*"] };
       for (const [workflow, index] of Object.entries(row)) if (workflow !== "*" && index !== row["*"]) compact[workflow] = index;
       const platformRow = table["*"];

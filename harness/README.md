@@ -10,6 +10,7 @@ Each workflow step is run by one Eve agent. Its **harness** is everything that a
 | Subagents | Specialists the agent (or its grade-refine loop) delegates to | `harness/subagents/<name>.md` |
 | Model and reasoning effort | Which model the step's agent and each subagent run on, and how hard they think | `harness/bindings.mjs`, `harness/models.mjs` |
 | Grade-refine loop | Which grader scores the step's work, how many graders per round, the pass mark, the round budget | `harness/bindings.mjs` |
+| Execution mechanism | How the step's team runs: as Eve agents, or in a Claude Code routine | `harness/bindings.mjs`, `harness/routines.mjs` |
 
 Each component is written once and reused by name. Which step gets which component is decided in one place, `harness/bindings.mjs`, so a step's harness changes without touching any other step.
 
@@ -21,6 +22,7 @@ harness/
   bindings.mjs              which step gets what (platform layers)
   profiles.mjs              named bundles of components
   models.mjs                model aliases: opus, sonnet, haiku
+  routines.mjs              Claude Code routines a step's team can run in (claude-harness)
   organizations/<org>.mjs   an organisation's own layers (optional)
   instructions/<name>.md    CLAUDE.md fragments
   skills/<name>/SKILL.md    skills, with any supporting files beside SKILL.md
@@ -60,6 +62,7 @@ A layer can set:
 | `model` | `{ id, reasoning }` for the step's agent. `id` is an alias from `models.mjs` or a gateway id; `reasoning` is `provider-default`, `none`, `minimal`, `low`, `medium`, `high` or `xhigh`. |
 | `subagentModels` | `{ "<subagent>": { id, reasoning } }`, overriding the subagent's own `model`. |
 | `loop` | `{ grader, graders, threshold, maxRounds }`. Unset fields default to 3 graders, threshold 8 and 3 rounds: karant.ai's iteration policy (`lib/intelligent-unit.mjs`). |
+| `execution` | `{ mechanism, claudeHarness: { routine } }`: how the step's team runs. `mechanism` is `eve-agent` (the default) or `claude-harness`; `routine` names an entry in `routines.mjs`. Each key replaces the earlier value; `null` puts back the default. See [How a step's team runs](#how-a-steps-team-runs). |
 | `remove` | `{ profiles, instructions, skills, subagents }` to take away what an earlier layer added. Removing a profile removes everything it added. |
 
 The agent's prompt is its core, then each instruction fragment in the order bound.
@@ -134,13 +137,34 @@ The two graded steps today:
 
 The author is a copy of the step's agent (`ctx.agent("agent")`), so it runs with the same harness: the same instructions, skills, coders, model and effort. The grader is a subagent the model cannot call (`tool: false`): only the loop calls it, so its rules always hold. The run's tool is hidden from copies and subagents and refuses to start inside one.
 
-A new graded step needs: a grader in `harness/subagents/` with a `METRICS` section; an entry in `GRADED_STEPS`; a workflow tool that calls `runGradeRefineLoop` with the `lib/graded-run.ts` steps (copy one of the two tools above); and `loop: { grader }` in its binding.
+A new graded step needs: a grader in `harness/subagents/` with a `METRICS` section; an entry in `GRADED_STEPS`; a workflow tool that runs the loop through `runStep` with the `lib/graded-run.ts` steps (copy one of the two tools above); and `loop: { grader }` in its binding.
+
+## How a step's team runs
+
+The harness says **what** the team is: its instructions, skills, subagents, models and loop. `execution` says **how** it runs (owner, 2026-12-09; the design is in `docs/agent-architecture/subagent-execution.md`):
+
+| Mechanism | Who runs the loop | Each subagent | Built for |
+|---|---|---|---|
+| `eve-agent` (default) | the step's Eve workflow tool (`lib/grade-refine-loop.mjs`) | an Eve agent in a session of its own | every step |
+| `claude-harness` | a Claude Code routine from `routines.mjs`, with Karant checking its report | a Claude Code subagent, from the same `harness/` files | no step yet |
+
+```js
+// harness/bindings.mjs: every step runs as Eve agents unless a later layer says otherwise.
+all: { profiles: ["phase-agent"], execution: { mechanism: "eve-agent" } },
+```
+
+- Both mechanisms take the same **run request** and return the same loop outcome (`lib/step-execution.mjs`). The step's code before and after the loop does not change with the mechanism: branch, commits, grading record, pull request, gate card.
+- `pnpm prepare:harness` fails when a step names a mechanism its run is not built for (`MECHANISM_STEPS` in `lib/harness.mjs`), when `claude-harness` names no routine, or when the routine is not in `routines.mjs`. The step's run also stops before it starts if it reaches one (`mechanismUnavailable`).
+- Each run writes one **run record** to the log, a JSON line with `"event": "karant.step-run"`: the mechanism, the harness fingerprint, each round's total, the kept round, why it stopped, failures in shared codes, start and end times. The fields are the same for every mechanism, so runs can be compared.
+- Each variant in `resolved.json` has a **fingerprint**: a hash of its team (core, instructions, skills, subagents, models, loop) and the text of every file it loads, including its subagents' skills. It leaves out `execution`, so both arms of an A/B comparison have the same fingerprint when they ran the same team.
+- `routines.mjs` names a routine and the prefix of its settings (`<env>_TASK`, `<env>_TOKEN`), never their values. The owner sets the values in Vercel.
 
 ## Check that an agent loads its configuration
 
 - `harness/resolved.json` lists every step's variants and which workflow and organisation get which.
 - `tests/harness.test.mjs` checks the registry, the generated files, and that every agent loads its core, instructions, skills and model through the harness.
 - `tests/uiux-workflow-steps.test.mjs` checks the UI/UX workflow's two steps: their variants, that both reuse the same team components and loop, that the lead can call the coders and only the loop calls the grader, and the loop's stop rules.
+- `tests/step-execution.test.mjs` checks the run request, that a mechanism a step's run is not built for never starts, the shared failure codes, the run record, and that both graded steps run their loop through `runStep`.
 - At run time, the step's first message names the project and the workflow (`Project <id>. Workflow <key>.`, `lib/phase-hop.mjs`); the hook in `agents/<agent>/agent/hooks/harness.ts` picks the variant from it.
 
 ## What is registered

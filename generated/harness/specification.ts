@@ -54,10 +54,15 @@ export const HARNESS: AgentHarness = {
       "model": null,
       "subagentModels": {},
       "loop": null,
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
       "layers": [
         "platform: all",
         "platform: steps.srs"
-      ]
+      ],
+      "fingerprint": "sha256:9b0dd792dbe58f44"
     },
     {
       "core": "web-design-spec-lead",
@@ -100,11 +105,16 @@ export const HARNESS: AgentHarness = {
         "maxRounds": 3,
         "grader": "web-design-spec-grader"
       },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
       "layers": [
         "platform: all",
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux/srs\"]"
-      ]
+      ],
+      "fingerprint": "sha256:0ddc277b738423e3"
     }
   ],
   table: {

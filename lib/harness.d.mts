@@ -1,6 +1,8 @@
 export type Reasoning = "provider-default" | "none" | "minimal" | "low" | "medium" | "high" | "xhigh";
 export type ModelSettings = { id: string | null; reasoning: Reasoning | null };
 export type LoopSettings = { grader: string; graders: number; threshold: number; maxRounds: number };
+export type Mechanism = "eve-agent" | "claude-harness";
+export type ExecutionSettings = { mechanism: Mechanism; claudeHarness: { routine: string } | null };
 export type HarnessVariant = {
   core: string;
   instructions: string[];
@@ -9,13 +11,20 @@ export type HarnessVariant = {
   model: ModelSettings | null;
   subagentModels: Record<string, ModelSettings>;
   loop: LoopSettings | null;
+  execution: ExecutionSettings;
   layers: string[];
+  // Set by pnpm prepare:harness: "sha256:" and 16 hex digits.
+  fingerprint?: string;
 };
 export type HarnessTable = Record<string, Record<string, number>>;
 export type Subagent = { name: string; description: string; model: string; reasoning: string | null; tools: string[]; skills: string[]; body: string };
 export const STEP_CORE: "@step";
 export const REASONING_LEVELS: readonly Reasoning[];
 export const LOOP_DEFAULTS: { graders: number; threshold: number; maxRounds: number };
+export const MECHANISMS: readonly Mechanism[];
+export const EXECUTION_DEFAULTS: Readonly<ExecutionSettings>;
+export const MECHANISM_STEPS: Readonly<Record<Mechanism, readonly string[] | null>>;
+export function fingerprintInput(variant: HarnessVariant, texts: Record<string, string>): string;
 export const HARNESS_HEADER: string;
 export const CLAUDE_TOOLS: Record<string, string>;
 export const EVE_DEFAULT_TOOLS: readonly string[];
