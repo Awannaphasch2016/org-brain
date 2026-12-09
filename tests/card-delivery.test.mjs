@@ -412,6 +412,17 @@ test("a turn whose card arrives is delivered as before", async () => {
   assert.match(slack.sent.at(-1).text, /^Next step for you: decide on the User acceptance \(UAT\) card above/);
 });
 
+test("a card posted with no run status (the designer's hand-over) still moves the project's message to waiting for approval", async () => {
+  const slack = slackWith();
+  const lines = [];
+  await deliverPhaseOutput({ reply: null, cards: [gateCard()], threadTs: "10.1", post: slack.post, followLine: async (line) => lines.push(line) });
+  assert.equal(slack.cards().length, 1);
+  const stage = gateCardTarget(gateCard()).stage;
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].stage, stage);
+  assert.equal(lines[0].state, "decision");
+});
+
 test("whoever records a turn's notes can keep a card's delivery record", async () => {
   const hub = github();
   const recorder = notesRecorder(hub.createClient);
