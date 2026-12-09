@@ -364,3 +364,36 @@ export const JOURNEYS = [
   { id: "J-06", name: "Cancel during setup", critical: false, steps: [["TR-SU-25", "Cancel setup on any card that offers it; nothing is created."]] },
   { id: "J-07", name: "An agent run fails in Release, and is resumed", critical: false, steps: [["TR-AR-07", "The Release run fails; the status says to reply continue."], ["TR-AR-08", "A person replies continue; the run resumes (dropped today: T-BR-02)."]] },
 ];
+
+// Progress since the report was written (owner, 9 Dec: keep the report on its
+// branch and bring it up to date). state: "verified" (fixed and seen working
+// live) | "fixed" (merged; not yet seen live) | open when absent. The
+// transition matrix is not re-scored here: it stays as of 8 Dec.
+export const PROGRESS_AS_OF = "9 Dec 2026, 15:00 UTC";
+const P = (state, fix, evidence) => ({ state, fix, evidence });
+export const PROGRESS = Object.freeze({
+  "T-BR-01": P("verified", "#390", "#373 retest, 9 Dec 12:50 UTC: Create pressed by a second person; the setup's own approvers were applied (database checked)."),
+  "T-ST-02": P("verified", "#390", "The setup is claimed by its thread; same retest as T-BR-01."),
+  "T-BR-02": P("verified", "#391", "A typed message in a UI/UX project's thread reaches the running step, or gets the private help answer when no agent runs (9 Dec)."),
+  "T-BR-03": P("verified", "#389", "#386 Part F step 4, 9 Dec 11:59 UTC: a typed revision note on a project with its own repository was recorded and sent to the designer."),
+  "T-BR-10": P("verified", "#389, #394", "#386 Part F step 4 and its retest at 13:46 UTC: Request revision opened the note field; the note went to the designer; a new card followed in about 2–3 minutes."),
+  "T-BR-11": P("fixed", "#396", "The whole thread is read (up to 200 messages per workflow, with a notice above that). Not yet seen live in a thread over 50 messages."),
+  "T-BR-12": P("verified", "#394, #395", "#386 Part F step 2, 9 Dec 11:57 UTC: a message typed while the design card waited was held privately, and no agent replied."),
+  "T-UX-06": P("verified", "#402", "#381 retest, 9 Dec 13:35 UTC: Cancel setup on the step-2 workflow card."),
+  "T-MO-01": P("verified", "#401", "#386 retest, 9 Dec 13:45–13:50 UTC: the channel message said 'UI/UX design · waiting for approval' for the design card, 'sent back for revision' during a revision, and waiting again for the new card."),
+  "T-VE-01": P("verified", "", "#381 W5, 9 Dec 11:05–11:08 UTC, and Create at 11:38 UTC."),
+  "T-VE-02": P("verified", "#390", "#373, 9 Dec 12:50 UTC."),
+  "T-VE-03": P("verified", "#389, #394", "#386 Part F step 4, 9 Dec 11:59 UTC."),
+  "T-VE-04": P("verified", "", "clinic-booking-uiux, decided by the owner on 9 Dec: the design was approved and Release started."),
+  "T-VE-05": P("verified", "", "clinic-booking-uiux, 9 Dec: Release card arrived and was approved by the owner. The ISO wording in the Release skill (T-BR-06) was not checked."),
+  "T-VE-06": P("verified", "", "clinic-booking-uiux, 9 Dec 07:17 UTC: Closure approved by the owner; the project is complete. What the thread says at completion (T-ER-06) was not checked."),
+  "T-VE-13": P("verified", "", "The owner's typed revision on a card was recorded (9 Dec)."),
+});
+// Found and fixed on 9 Dec, beyond the gaps above.
+export const ALSO_FIXED = Object.freeze([
+  "#401: help names the approver; a closed card no longer shows '.\".' after a note that ends its own sentence.",
+  "#402: suggested project names end on a whole word; the closed Create line says 'created by'; help for a finished project says it is complete.",
+  "#405: a project title keeps its end ('…by doctor', not '…by docto').",
+  "#407 (owner's decision on #362): only a request for a project starts a setup; a question gets the help answer.",
+  "#408 (open): Try again on a run that stopped with an error (#364).",
+]);

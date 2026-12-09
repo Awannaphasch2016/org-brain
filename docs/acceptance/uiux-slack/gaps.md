@@ -8,6 +8,8 @@ Generated (8 December 2026, 16:00 UTC, main at a8e759d). Confidence: **observed*
 
 **Create project pressed by someone other than the starter: no team or approvers applied, setup stuck** · P0 · blocks release · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#390). #373 retest, 9 Dec 12:50 UTC: Create pressed by a second person; the setup's own approvers were applied (database checked).
+
 Since #383 anyone whose role allows starting a project may press Create project. The creation then looks for the setup with started_by = the person who pressed it (platform-store claimSetup) and applies the team only when project.created_by is that person (project-registration record). For anyone else no setup is found: the project is created with no project members and no approvers for any step, and the setup stays at "creating".
 
 **Impact:** Nobody can approve the UI/UX design (the card has no approver), and the setup row never closes. A regression from #383, in production now.
@@ -21,6 +23,8 @@ Since #383 anyone whose role allows starting a project may press Create project.
 ### T-BR-02
 
 **Typed messages in a UI/UX project's thread are dropped** · P0 · blocks release · confidence: observed · effort M
+
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#391). A typed message in a UI/UX project's thread reaches the running step, or gets the private help answer when no agent runs (9 Dec).
 
 In the thread of any project started from a brief, every typed mention is answered "How the UI/UX workflow goes on from a brief is still to be decided, so nothing starts from a message here yet" (agents/specification/agent/channels/slack.ts, around line 1527). The Release and Closure messages tell people to "reply continue", answer a question, or "give the agent an instruction": all of those are dropped.
 
@@ -38,6 +42,8 @@ In the thread of any project started from a brief, every typed mention is answer
 
 **A typed Reject or Request revision reason is ignored, silently, on projects with their own repository** · P0 · blocks release · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#389). #386 Part F step 4, 9 Dec 11:59 UTC: a typed revision note on a project with its own repository was recorded and sent to the designer.
+
 After Request revision or Reject the card shows a text field. When Enter is pressed, Slack sends the typed text as the action's value; the card's target (project, repository) is only in the block id. lib/slack-gate.ts (line 281) reads the repository from action.value, finds none, and uses the platform repository; handleGateClick then refuses "button repo does not match", and that reason is in the list of reasons not shown to the person (line 307). The person sees nothing happen.
 
 **Impact:** No revision and no rejection can be made on a UI/UX project (each has its own repository). Grokbot's scenario S9 will hit it.
@@ -51,6 +57,8 @@ After Request revision or Reject the card shows a text field. When Enter is pres
 ### T-BR-04
 
 **The brief is read again at Create project, not frozen when Use this text was pressed** · P2 · should fix · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 Messages sent in the thread after Use this text (by anyone allowed to continue the setup since #383) are part of the brief that Create project saves. The card said a different text was used.
 
@@ -66,6 +74,8 @@ Messages sent in the thread after Use this text (by anyone allowed to continue t
 
 **Two people editing the team at once overwrite each other** · P2 · should fix · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 The team is one JSON value written whole on each Save; since #383 several people may edit it. The later Save drops the earlier change without saying so.
 
 **Task:** Write one member at a time (a row per member, or a JSON update of one key) and redraw the team card from what is stored.
@@ -77,6 +87,8 @@ The team is one JSON value written whole on each Save; since #383 several people
 ### T-BR-06
 
 **The Release and Closure skills are written for ISO projects** · P1 · before wider use · confidence: inference · effort M
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 prepare-delivery and write-closure-report describe ISO documents (TOR, SRS, test results, deployment). The UI/UX tools were added in #370 but the agents' instructions still lead with ISO wording; a closure report may be refused for missing ISO sections or the agent may ask for things a UI/UX project does not have.
 
@@ -90,6 +102,8 @@ prepare-delivery and write-closure-report describe ISO documents (TOR, SRS, test
 
 **Two design runs can be live at the same time** · P1 · before wider use · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 Start the design again replaces only the newest run, and a revision is started while an older run of the same project may still be drawing (for example one marked disconnected that is still working). Both edit the same Figma file.
 
 **Task:** Allow one open run per project: refuse or queue a start while another run is open, and stop the replaced run's designer before starting.
@@ -102,6 +116,8 @@ Start the design again replaces only the newest run, and a revision is started w
 
 **A revision asked for while the designer is drawing loses the reviewer's note** · P1 · before wider use · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 reviseDesignRun returns "running" when a run is open, without keeping the note or telling the person. The card is already closed as "Revision requested".
 
 **Task:** Keep the note and start the revision when the open run ends, or refuse the revision on the card before it is closed.
@@ -113,6 +129,8 @@ reviseDesignRun returns "running" when a run is open, without keeping the note o
 ### T-BR-10
 
 **Request revision on the design card did nothing when tested live** · P0 · blocks release · confidence: observed · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#389, #394). #386 Part F step 4 and its retest at 13:46 UTC: Request revision opened the note field; the note went to the designer; a new card followed in about 2–3 minutes.
 
 Pressed twice on the clinic-booking-uiux card (#385): no note box, no message, card unchanged, and the app's logs show no Slack request at that time. Either the press never reached Slack's interactivity (a test-harness problem) or Slack did not deliver it to the app. Not known which.
 
@@ -128,6 +146,8 @@ Pressed twice on the clinic-booking-uiux card (#385): no note box, no message, c
 
 **Thread history is read from the start: in a thread over 50 messages, the newest cards are not seen** · P1 · before wider use · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed, not yet seen live (#396). The whole thread is read (up to 200 messages per workflow, with a notice above that). Not yet seen live in a thread over 50 messages.
+
 eve's thread refresh asks Slack for 50 replies with no cursor, which returns the oldest 50. The gate lock, the next-step line, help and the thread's project all read that list, so a card posted after the 50th message is invisible. Logged live 9 Dec 07:06 UTC: 51 messages read, no card found, while the Closure card waited.
 
 **Task:** Read the newest messages of a long thread (page conversations.replies to the end) wherever a check looks for the open card.
@@ -139,6 +159,8 @@ eve's thread refresh asks Slack for 50 replies with no cursor, which returns the
 ### T-BR-12
 
 **A decision card is not recognised in thread history, so a waiting card never holds messages** · P0 · blocks release · confidence: code · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#394, #395). #386 Part F step 2, 9 Dec 11:57 UTC: a message typed while the design card waited was held privately, and no agent replied.
 
 A card is found by its text ending in 'ready for your decision (pull request #N)'. eve replaces a message's text with text built from its blocks when those are much longer, which is every card, so the ending is gone. Typed messages then reach the agent while a card waits, and the next-step line says nothing is waiting. Seen live on the Release card (8 Dec 18:59) and the Closure card (9 Dec 07:06).
 
@@ -154,6 +176,8 @@ A card is found by its text ending in 'ready for your decision (pull request #N)
 
 **A revision entered on the card says karant.ai "tries again in a few minutes", with no retry behind it** · P2 · should fix · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 When the revision cannot be delivered, the message promises another try; nothing schedules one for design revisions.
 
 **Task:** Either retry from the phase watch or say plainly that it was not delivered and what to do.
@@ -165,6 +189,8 @@ When the revision cannot be delivered, the message promises another try; nothing
 ### T-ER-02
 
 **A designer start that Claude Code refuses offers a button that fails the same way** · P1 · before wider use · confidence: observed · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 After a 401/403 the notice offers Start the design again. Until an admin fixes the Karant designer token, every press fails again, and the notice does not say who must fix what.
 
@@ -178,6 +204,8 @@ After a 401/403 the notice offers Start the design again. Until an admin fixes t
 
 **A creation that failed cannot be cancelled; an over-size brief is refused only at Create** · P2 · should fix · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 The failed card has only Try again. A brief over 1 MB is accepted at Use this text and refused when the repository is written.
 
 **Task:** Add Cancel setup to the failed card; check the brief's size at Use this text.
@@ -189,6 +217,8 @@ The failed card has only Try again. A brief over 1 MB is accepted at Use this te
 ### T-ER-04
 
 **A design the designer finished but karant.ai could not hand over has no recovery** · P1 · before wider use · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 The thread is told to "tell the platform team". There is no button, no retry, and the report stays stored with no pull request.
 
@@ -202,6 +232,8 @@ The thread is told to "tell the platform team". There is no button, no retry, an
 
 **When the recording pull request's check does not pass, the chain stops with no way on** · P1 · before wider use · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 After Approve, the baseline is recorded through a second pull request. If its check does not pass within 5 minutes the thread says "recording PR #N not merged" and Release never starts; nothing retries.
 
 **Task:** Let the phase watch finish the recording when the check passes later, and say in plain words what happened and who acts.
@@ -213,6 +245,8 @@ After Approve, the baseline is recorded through a second pull request. If its ch
 ### T-ER-06
 
 **Completion is not said or recorded** · P1 · before wider use · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 After Closure is approved the thread shows "Approved: Closure… Recording it as the new baseline." and nothing else. No message says the UI/UX workflow is complete, the channel line does not change, and nothing marks the project complete.
 
@@ -230,6 +264,8 @@ After Closure is approved the thread shows "Approved: Closure… Recording it as
 
 **UI/UX cards and notices say "the agent" where the designer is meant** · P2 · should fix · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 "What should the agent change?", "A new card follows when the agent has revised it", "Revision requested: UI/UX design… The agent is revising it."
 
 **Task:** Use "the designer" on UI/UX design cards.
@@ -241,6 +277,8 @@ After Closure is approved the thread shows "Approved: Closure… Recording it as
 ### T-UX-02
 
 **Setup help says only the starter can answer the cards (contradicts #383)** · P2 · should fix · confidence: code · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 /help in a setup thread says "Only @X can answer its cards. Your messages here are not used until the project exists." Since #383 anyone whose role allows starting a project can continue; tests enforce the old text.
 
@@ -254,6 +292,8 @@ After Closure is approved the thread shows "Approved: Closure… Recording it as
 
 **A request that comes with a file is proposed as ISO** · P3 · polish · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 The workflow suggestion treats an attached file as terms of reference, even when the words ask for UI/UX.
 
 **Task:** Let the request's words win over the attachment when they name a workflow.
@@ -265,6 +305,8 @@ The workflow suggestion treats an attached file as terms of reference, even when
 ### T-UX-05
 
 **The Create card promises the design starts even when the designer is not configured** · P2 · should fix · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 "The first step, UI/UX design, starts at once" is shown whether or not the Karant designer task is set up.
 
@@ -278,6 +320,8 @@ The workflow suggestion treats an attached file as terms of reference, even when
 
 **The workflow card (step 2) has no Cancel setup** · P3 · polish · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#402). #381 retest, 9 Dec 13:35 UTC: Cancel setup on the step-2 workflow card.
+
 Every other open setup card offers Cancel setup; step 2 does not. Two setups have been left open at that step since 7 Dec (E-15).
 
 **Task:** Add Cancel setup to the workflow card.
@@ -289,6 +333,8 @@ Every other open setup card offers Cancel setup; step 2 does not. Two setups hav
 ### T-UX-07
 
 **"Waiting for an organization admin" tells no admin** · P3 · polish · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 When a connection fails, the card waits for an admin, but no admin is named or mentioned.
 
@@ -302,6 +348,8 @@ When a connection fails, the card waits for an admin, but no admin is named or m
 
 **Release and Closure may ask a UI/UX project for tests, How to run, or a production link** · P1 · before wider use · confidence: inference · effort M
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 The agents' general instructions and the skills they load are ISO-first (T-BR-06). Untested on a UI/UX project.
 
 **Task:** Covered by T-BR-06; verify with T-VE-06 and T-VE-07.
@@ -314,6 +362,8 @@ The agents' general instructions and the skills they load are ISO-first (T-BR-06
 
 **"A design that still arrives is used" is not true after a restart** · P2 · should fix · confidence: code · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 The stopped notice says a late design is used. Once someone presses Start the design again, the replaced run's report is refused (409).
 
 **Task:** Say that a late design is used only until the design is started again.
@@ -325,6 +375,8 @@ The stopped notice says a late design is used. Once someone presses Start the de
 ### T-UX-11
 
 **A card rebuilt by the gate loses the Open in Figma link; a lost design card is not posted again** · P2 · should fix · confidence: code · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 When the pull request's head moves, the gate rebuilds the card from the button alone (lib/slack-gate.mjs, around line 739): the Open in Figma link and the design facts are gone. Likely also: the missing-card repair (lib/card-delivery.mjs missingCard) does not cover design cards, so a design card that failed to post is not posted again.
 
@@ -340,6 +392,8 @@ When the pull request's head moves, the gate rebuilds the card from the button a
 
 **The organization's knowledge base is not used as the design's style source** · P2 · should fix · confidence: inference · effort M
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 Plan #347 decision 4: the designer follows the organization's style from its knowledge base. The designer's inputs carry the brief only.
 
 **Task:** Add the knowledge base's style pages to the design run's inputs once D-03 is confirmed.
@@ -353,6 +407,8 @@ Plan #347 decision 4: the designer follows the organization's style from its kno
 ### T-MF-02
 
 **No way back to the design step when the design changed after approval** · P1 · before wider use · confidence: inference · effort M
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 Release refuses when Figma pages or the design document changed since approval. Nothing then lets anyone re-open the design step: typed messages are dropped (T-BR-02) and no button exists.
 
@@ -368,6 +424,8 @@ Release refuses when Figma pages or the design document changed since approval. 
 
 **No way on after Reject** · P1 · before wider use · confidence: inference · effort M
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 A rejected step closes its pull request and the project waits forever: nothing starts the step again, and typed messages are dropped.
 
 **Task:** Decide what Reject means for a UI/UX project (D-05): end the project, or let a person start the step again. Then build that one path.
@@ -381,6 +439,8 @@ A rejected step closes its pull request and the project waits forever: nothing s
 ### T-MF-04
 
 **The Figma file is made in the owner's account, not in the organization's Figma** · P2 · should fix · confidence: inference · effort M
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 Plan #347 decision 5: the file lives in the organization's Figma, connected in Organization settings. Today the Karant designer task uses the Figma connector of the account that owns the task.
 
@@ -398,6 +458,8 @@ Plan #347 decision 5: the file lives in the organization's Figma, connected in O
 
 **"Started by" changes to whoever acted last** · P2 · should fix · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 Since #383 several people may act on a setup; some handlers write the acting person as the starter, so the channel line and the created record may name the wrong person.
 
 **Task:** Keep started_by fixed at the first person; record the last actor separately if needed.
@@ -409,6 +471,8 @@ Since #383 several people may act on a setup; some handlers write the acting per
 ### T-ST-02
 
 **Claiming a setup is not tied to its thread** · P2 · should fix · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#390). The setup is claimed by its thread; same retest as T-BR-01.
 
 claimSetup picks the setup by who started it; with two setups by the same person in the creating state, the wrong one could be claimed.
 
@@ -422,6 +486,8 @@ claimSetup picks the setup by who started it; with two setups by the same person
 
 **An old card can move a setup back a step** · P2 · should fix · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 Handlers set the step without checking the step the setup is at, so a click on a stale or duplicate card (for example after a double post) moves the setup backwards.
 
 **Task:** Move steps only from the expected step (as Create project already does).
@@ -433,6 +499,8 @@ Handlers set the step without checking the step the setup is at, so a click on a
 ### T-ST-04
 
 **Setups left open never expire** · P3 · polish · confidence: observed · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 Two setups have been open at step 2 since 7 Dec (E-15). A setup that could not be started can leave a row behind.
 
@@ -448,6 +516,8 @@ Two setups have been open at step 2 since 7 Dec (E-15). A setup that could not b
 
 **The older UI/UX Start branch is still reachable** · P3 · polish · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
+
 A pre-#369 path that starts the UI/UX step directly from a button is still wired.
 
 **Task:** Remove it, or route it to the setup flow.
@@ -457,6 +527,8 @@ A pre-#369 path that starts the UI/UX step directly from a button is still wired
 ### T-ST-07
 
 **The design's provenance record is not part of the recorded baseline** · P2 · should fix · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 The baseline records the hash of docs/uiux-design.md only. Release compares Figma with docs/figma/provenance.json, which could be edited after approval without being noticed.
 
@@ -472,6 +544,8 @@ The baseline records the hash of docs/uiux-design.md only. Release compares Figm
 
 **The project's channel line does not follow the design step** · P3 · polish · confidence: inference · effort S
 
+**Status, 9 Dec 2026, 15:00 UTC:** Fixed and verified live (#401). #386 retest, 9 Dec 13:45–13:50 UTC: the channel message said 'UI/UX design · waiting for approval' for the design card, 'sent back for revision' during a revision, and waiting again for the new card.
+
 While the designer works and when the card is posted, the channel line still says the project was created.
 
 **Task:** Update the channel line on design start, stop and card.
@@ -483,6 +557,8 @@ While the designer works and when the card is posted, the channel line still say
 ### T-MO-02
 
 **A gate-chain step that failed is shown as done** · P1 · before wider use · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 If starting the next agent fails after the recording, the status reads as finished; nobody is told Release did not start.
 
@@ -497,6 +573,8 @@ If starting the next agent fails after the recording, the status reads as finish
 ### T-DC-03
 
 **Automatic send-back after a failed check is not suited to design cards** · P2 · should fix · confidence: inference · effort S
+
+**Status, 9 Dec 2026, 15:00 UTC:** Open.
 
 When a mandatory check fails, the card is sent back automatically (twice). For a design the only check is the repository layout, which the designer cannot fix.
 

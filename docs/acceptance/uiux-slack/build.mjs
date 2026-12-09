@@ -9,7 +9,10 @@ import { fileURLToPath } from "node:url";
 import { ALL_STATES, PHASES } from "./model/states.mjs";
 import { TRANSITIONS } from "./model/transitions.mjs";
 import { BUILDS, EVIDENCE } from "./model/evidence.mjs";
-import { CATEGORIES, DECISIONS, EXPECTED, ISSUES, JOURNEYS } from "./model/gaps.mjs";
+import { ALSO_FIXED, CATEGORIES, DECISIONS, EXPECTED, ISSUES, JOURNEYS, PROGRESS, PROGRESS_AS_OF } from "./model/gaps.mjs";
+
+const progressOf = (id) => PROGRESS[id] ?? null;
+const progressWords = (p) => (p ? `${p.state === "verified" ? "Fixed and verified live" : "Fixed, not yet seen live"}${p.fix ? ` (${p.fix})` : ""}. ${p.evidence}` : "Open.");
 import { FLOWS, SEQUENCES } from "./model/sequences.mjs";
 import { CHECKS, STATUS, STATUS_RULES } from "./tools/statuses.mjs";
 import { SLACK_CSS, messageHtml, mrkdwn } from "./tools/slack-preview.mjs";
@@ -252,7 +255,7 @@ function gapsMd() {
     if (!list.length || cat === "VE") continue;
     parts.push(`## ${name}`, "");
     for (const i of list) {
-      parts.push(`### ${i.id}`, "", `**${i.title}** · ${PRIORITY[i.priority]} · confidence: ${i.confidence} · effort ${i.effort}`, "", i.what ?? "", "");
+      parts.push(`### ${i.id}`, "", `**${i.title}** · ${PRIORITY[i.priority]} · confidence: ${i.confidence} · effort ${i.effort}`, "", `**Status, ${PROGRESS_AS_OF}:** ${progressWords(progressOf(i.id))}`, "", i.what ?? "", "");
       if (i.impact) parts.push(`**Impact:** ${i.impact}`, "");
       parts.push(`**Task:** ${i.task}`, "");
       if (i.decision) parts.push(`**Waits on:** ${link(i.decision)} ${DECISIONS.find((d) => d.id === i.decision).title}`, "");
@@ -301,9 +304,16 @@ function evidenceMd() {
 function readiness(m) {
   const p0 = ISSUES.filter((i) => i.priority === "P0" && i.category !== "VE");
   const crit = m.critical;
+  const open = (list) => list.filter((i) => !progressOf(i.id));
+  const p0Open = open(ISSUES.filter((i) => i.priority === "P0"));
+  const p1Open = open(ISSUES.filter((i) => i.priority === "P1"));
+  const done = ISSUES.filter((i) => progressOf(i.id));
   return {
-    verdict: "Not ready",
+    verdict: p0Open.length ? "Not ready" : "No release blockers open",
     lines: [
+      `**Update, ${PROGRESS_AS_OF}.** ${done.filter((i) => progressOf(i.id).state === "verified").length} gaps and verifications are now fixed and verified live, ${done.filter((i) => progressOf(i.id).state === "fixed").length} fixed and not yet seen live. **Release blockers (P0) still open: ${p0Open.length ? p0Open.map((i) => `${i.id} ${i.title}`).join("; ") : "none"}.** P1 gaps still open: ${p1Open.length} (${p1Open.map((i) => i.id).join(", ")}). The UI/UX workflow ran from Setup to Closure on clinic-booking-uiux on 9 Dec, and Slack User retested setup, help, revision and the channel message the same day. The coverage figures and the transition matrix below are still as of 8 Dec.`,
+      `**Also fixed on 9 Dec:** ${ALSO_FIXED.join(" ")}`,
+      "**As written on 8 Dec:**",
       `**Verdict: not ready for release.** ${crit.green} of ${m.criticalTotal} critical-path transitions are verified; the journey has never run past the design card's Approve button.`,
       `**Works today, verified live:** the designer starts, reads the brief, checks in, reports; karant.ai reads Figma itself, opens the pull request and the approval card, and the card becomes approvable when the check passes (8 Dec, 15:31 UTC).`,
       `**Release blockers (${p0.length}).** Failed live: ${p0.filter((i) => i.confidence === "observed").map((i) => `${i.id} ${i.title}`).join("; ")}. Confirmed by reading the code, untested: ${p0.filter((i) => i.confidence === "code").map((i) => `${i.id} ${i.title}`).join("; ")}.`,
@@ -420,7 +430,7 @@ function tallyBar(c, total) {
 
 function gapHtml(i) {
   const head = `<h4><span class="pill ${i.priority.toLowerCase()}">${i.priority}</span>${i.id} ${esc(i.title)}</h4>`;
-  const meta = `<p class="muted">Confidence: ${i.confidence} · effort ${i.effort}${i.decision ? ` · waits on <a href="#${i.decision}">${i.decision}</a>` : ""}</p>`;
+  const meta = `<p class="muted">Confidence: ${i.confidence} · effort ${i.effort}${i.decision ? ` · waits on <a href="#${i.decision}">${i.decision}</a>` : ""}</p><p><b>Status, ${PROGRESS_AS_OF}.</b> ${esc(progressWords(progressOf(i.id)))}</p>`;
   const impact = i.impact ? `<p><b>Impact.</b> ${esc(i.impact)}</p>` : "";
   const refs = i.transitions.map((t) => `<a href="#${t}">${t}</a>`).join(" ") + (i.files.length ? ` · ${esc(i.files.join("; "))}` : "");
   return `<div class="gap" id="${i.id}">${head}${meta}<p>${esc(i.what ?? "")}</p>${impact}<p><b>Task.</b> ${esc(i.task)}</p><p class="muted">${refs}</p></div>`;
@@ -532,7 +542,7 @@ ${SLACK_CSS}
 <nav class="top band" aria-label="Sections">${nav.map(([id, name]) => `<a href="#${id}">${name}</a>`).join("")}<input id="find" type="search" placeholder="Go to an ID, e.g. TR-DS-27" aria-label="Go to an ID"></nav>
 
 <header class="band" id="readiness"><div class="wrap">
-  <span class="verdict">${ready.verdict} for release</span>
+  <span class="verdict">${ready.verdict}${ready.verdict === "Not ready" ? " for release" : ""}</span>
   <h1>The UI/UX workflow in Slack works up to the design card, and stops there</h1>
   <div class="head">
     <div>
