@@ -82,6 +82,19 @@ export const ISSUES = [
     files: ["lib/slack-gate.ts", "Slack app settings: Interactivity request URL"],
   }),
 
+  I("T-BR-11", "P1", "Thread history is read from the start: in a thread over 50 messages, the newest cards are not seen", {
+    confidence: "code", transitions: ["TR-TM-01", "TR-AR-11"], states: ["CL-03", "RL-03"],
+    what: "eve's thread refresh asks Slack for 50 replies with no cursor, which returns the oldest 50. The gate lock, the next-step line, help and the thread's project all read that list, so a card posted after the 50th message is invisible. Logged live 9 Dec 07:06 UTC: 51 messages read, no card found, while the Closure card waited.",
+    task: "Read the newest messages of a long thread (page conversations.replies to the end) wherever a check looks for the open card.",
+    files: ["lib/gate-lock.mjs", "lib/next-step.mjs", "agents/specification/agent/channels/slack.ts"],
+  }),
+  I("T-BR-12", "P0", "A decision card is not recognised in thread history, so a waiting card never holds messages", {
+    confidence: "code", transitions: ["TR-TM-01", "TR-AR-11"], states: ["DS-15", "RL-03", "CL-03"],
+    what: "A card is found by its text ending in 'ready for your decision (pull request #N)'. eve replaces a message's text with text built from its blocks when those are much longer, which is every card, so the ending is gone. Typed messages then reach the agent while a card waits, and the next-step line says nothing is waiting. Seen live on the Release card (8 Dec 18:59) and the Closure card (9 Dec 07:06).",
+    task: "Recognise a card from the raw Slack message (raw.text, or the card's block ids) instead of eve's rewritten text.",
+    files: ["lib/gate-lock.mjs latestGateCard", "lib/thread-target.mjs"],
+  }),
+
   // ===== Error handling and recovery ==========================================
   I("T-ER-01", "P2", "A revision entered on the card says karant.ai \"tries again in a few minutes\", with no retry behind it", {
     transitions: ["TR-DS-27"], states: ["DS-18"],

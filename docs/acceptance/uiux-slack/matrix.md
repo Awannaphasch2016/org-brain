@@ -203,7 +203,7 @@ Generated (8 December 2026, 16:00 UTC, main at a8e759d). Also as [matrix.csv](ma
 | DS-12 | PH-2 | Design card: checks running | 🟢 PASS | E-07 E-12 | [T-MO-01](gaps.md#t-mo-01) |
 | DS-13 | PH-2 | Design card: checks late | 🟢 PASS | E-07 |  |
 | DS-14 | PH-2 | Design card: checks failed | ⚪ UNTESTED |  | [T-DC-03](gaps.md#t-dc-03) |
-| DS-15 | PH-2 | Design card: ready to decide | 🟢 PASS | E-06 | [T-BR-10](gaps.md#t-br-10) |
+| DS-15 | PH-2 | Design card: ready to decide | 🟢 PASS | E-06 | [T-BR-10](gaps.md#t-br-10) [T-BR-12](gaps.md#t-br-12) |
 | DS-16 | PH-2 | Design card: writing a reason | ⚪ UNTESTED |  | [T-BR-03](gaps.md#t-br-03) [T-BR-10](gaps.md#t-br-10) [T-UX-01](gaps.md#t-ux-01) |
 | DS-17 | PH-2 | Design card: approvals partial | ⚪ UNTESTED |  |  |
 | DS-18 | PH-2 | Revision requested | ⚪ UNTESTED |  | [T-BR-08](gaps.md#t-br-08) [T-BR-09](gaps.md#t-br-09) [T-ER-01](gaps.md#t-er-01) [T-UX-01](gaps.md#t-ux-01) |
@@ -212,13 +212,13 @@ Generated (8 December 2026, 16:00 UTC, main at a8e759d). Also as [matrix.csv](ma
 | DS-21 | PH-2 | Design rejected | ⚪ UNTESTED |  | [T-MF-03](gaps.md#t-mf-03) |
 | RL-01 | PH-3 | Release agent running | ⚪ UNTESTED |  | [T-UX-09](gaps.md#t-ux-09) |
 | RL-02 | PH-3 | Release refused: design changed | ⚪ UNTESTED |  | [T-BR-02](gaps.md#t-br-02) [T-BR-06](gaps.md#t-br-06) [T-MF-02](gaps.md#t-mf-02) |
-| RL-03 | PH-3 | Release card | ⚪ UNTESTED |  |  |
+| RL-03 | PH-3 | Release card | ⚪ UNTESTED |  | [T-BR-11](gaps.md#t-br-11) [T-BR-12](gaps.md#t-br-12) |
 | RL-04 | PH-3 | Release revision requested | ⚪ UNTESTED |  |  |
 | RL-05 | PH-3 | Release approved, recording | ⚪ UNTESTED |  |  |
 | RL-06 | PH-3 | Release rejected | ⚪ UNTESTED |  | [T-MF-03](gaps.md#t-mf-03) |
 | CL-01 | PH-4 | Closure agent running | ⚪ UNTESTED |  | [T-UX-09](gaps.md#t-ux-09) |
 | CL-02 | PH-4 | Closure refused | ⚪ UNTESTED |  | [T-BR-02](gaps.md#t-br-02) [T-BR-06](gaps.md#t-br-06) |
-| CL-03 | PH-4 | Closure card | ⚪ UNTESTED |  |  |
+| CL-03 | PH-4 | Closure card | ⚪ UNTESTED |  | [T-BR-11](gaps.md#t-br-11) [T-BR-12](gaps.md#t-br-12) |
 | CL-04 | PH-4 | Closure revision requested | ⚪ UNTESTED |  |  |
 | CL-05 | PH-4 | Closure approved, recording | ⚪ UNTESTED |  | [T-ER-06](gaps.md#t-er-06) |
 | CL-06 | PH-4 | Closure rejected | ⚪ UNTESTED |  |  |

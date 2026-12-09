@@ -124,6 +124,30 @@ Pressed twice on the clinic-booking-uiux card (#385): no note box, no message, c
 
 **Code:** `lib/slack-gate.ts`, `Slack app settings: Interactivity request URL`
 
+### T-BR-11
+
+**Thread history is read from the start: in a thread over 50 messages, the newest cards are not seen** · P1 · before wider use · confidence: code · effort S
+
+eve's thread refresh asks Slack for 50 replies with no cursor, which returns the oldest 50. The gate lock, the next-step line, help and the thread's project all read that list, so a card posted after the 50th message is invisible. Logged live 9 Dec 07:06 UTC: 51 messages read, no card found, while the Closure card waited.
+
+**Task:** Read the newest messages of a long thread (page conversations.replies to the end) wherever a check looks for the open card.
+
+**Transitions:** [TR-TM-01](checklists/help.md#tr-tm-01), [TR-AR-11](checklists/agent-run.md#tr-ar-11)
+
+**Code:** `lib/gate-lock.mjs`, `lib/next-step.mjs`, `agents/specification/agent/channels/slack.ts`
+
+### T-BR-12
+
+**A decision card is not recognised in thread history, so a waiting card never holds messages** · P0 · blocks release · confidence: code · effort S
+
+A card is found by its text ending in 'ready for your decision (pull request #N)'. eve replaces a message's text with text built from its blocks when those are much longer, which is every card, so the ending is gone. Typed messages then reach the agent while a card waits, and the next-step line says nothing is waiting. Seen live on the Release card (8 Dec 18:59) and the Closure card (9 Dec 07:06).
+
+**Task:** Recognise a card from the raw Slack message (raw.text, or the card's block ids) instead of eve's rewritten text.
+
+**Transitions:** [TR-TM-01](checklists/help.md#tr-tm-01), [TR-AR-11](checklists/agent-run.md#tr-ar-11)
+
+**Code:** `lib/gate-lock.mjs latestGateCard`, `lib/thread-target.mjs`
+
 ## Error handling and recovery
 
 ### T-ER-01

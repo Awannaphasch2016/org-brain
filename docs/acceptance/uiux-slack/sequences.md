@@ -213,3 +213,79 @@ sequenceDiagram
   Note over P,F: Goal reached when this Release card is approved
   end
 ```
+
+## SQ-05 A typed message while a decision card waits: why it is not held
+
+Any step with an open card. Seen live 9 Dec 07:06 UTC on the Closure card, pull request 6. Gaps: [T-BR-11](gaps.md#t-br-11), [T-BR-12](gaps.md#t-br-12)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor P as Anak in Slack
+  participant S as Slack
+  participant K as karant.ai on Vercel
+  participant E as eve thread reader
+  participant D as Platform database Neon
+  participant G as GitHub project repository
+  participant A as Closure agent
+  Note over P,A: Closure card for pull request 6 is waiting for a decision
+  P->>S: @karant.ai status?
+  S->>K: message event in the project thread
+  K->>E: thread refresh
+  E->>S: conversations.replies with limit 50 and no cursor
+  S-->>E: the oldest 50 replies and the root
+  rect rgb(255, 214, 210)
+  Note over E,S: GAP T-BR-11 - a thread longer than 50 messages loses its newest ones, the open card among them
+  end
+  E->>E: for each message, text built from its blocks replaces the text when the blocks are much longer
+  rect rgb(255, 214, 210)
+  Note over K,E: GAP T-BR-12 - a card's text no longer ends with ready for your decision, pull request 6
+  end
+  K->>K: look for the newest card by its text, none found
+  K->>D: slack.lock-check row, messages 51, no card, nothing pending
+  rect rgb(255, 214, 210)
+  K->>A: the message is passed to the Closure agent
+  A->>S: asks the owner question again
+  K->>S: next-step line says nothing is waiting for you
+  end
+  rect rgb(234, 238, 242)
+  Note right of P: Intended, after the fix
+  K->>S: read the newest messages of the thread
+  K->>K: find the card by the raw Slack text
+  K->>G: pull request 6 open, no decision for its head commit
+  K-->>P: private note, use the card's buttons
+  K->>D: message logged as refused
+  end
+```
+
+## FC-01 The gate-lock check on a typed message
+
+Flowchart. Gaps: [T-BR-11](gaps.md#t-br-11), [T-BR-12](gaps.md#t-br-12)
+
+```mermaid
+flowchart TD
+  M["Typed message in a project's thread"] --> R["karant.ai asks eve to read the thread"]
+  R --> W{"Thread longer than 50 messages?"}
+  W -->|yes| X1["T-BR-11: only the oldest 50 are read, the newest card is missing"]
+  W -->|no| T["Each app message and its text"]
+  X1 --> T
+  T --> B{"Blocks much longer than the text? Every card"}
+  B -->|yes| X2["T-BR-12: eve swaps the text for text built from the blocks"]
+  B -->|no| C
+  X2 --> C{"Text ends with ready for your decision, pull request N?"}
+  C -->|no| N["No card waiting"]
+  C -->|yes| PR{"Pull request open, no decision for its head?"}
+  PR -->|yes| L["Hold the message, tell the sender privately, log it as refused"]
+  PR -->|no| N
+  N --> F["Message goes to the running agent; next-step line says nothing is waiting"]
+  FIX["Fix: read the newest messages and the raw Slack text"] -.-> W
+  FIX -.-> C
+  classDef red fill:#ffd6d2,stroke:#cf222e,color:#5c0a10,stroke-width:2px
+  classDef orange fill:#fff1e5,stroke:#bc4c00,color:#4d1f00,stroke-width:2px
+  classDef green fill:#dafbe1,stroke:#1a7f37,color:#0b3d1a,stroke-width:2px
+  classDef gray fill:#eaeef2,stroke:#6e7781,color:#24292f
+  class X1,X2 red
+  class N,F orange
+  class L green
+  class FIX gray
+```

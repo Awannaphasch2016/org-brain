@@ -6,7 +6,7 @@ Scope: the UI/UX workflow through the karant.ai Slack app only, from Setup to Cl
 
 - **Verdict: not ready for release.** 5 of 34 critical-path transitions are verified; the journey has never run past the design card's Approve button.
 - **Works today, verified live:** the designer starts, reads the brief, checks in, reports; karant.ai reads Figma itself, opens the pull request and the approval card, and the card becomes approvable when the check passes (8 Dec, 15:31 UTC).
-- **Release blockers (4).** Failed live: T-BR-02 Typed messages in a UI/UX project's thread are dropped; T-BR-10 Request revision on the design card did nothing when tested live. Confirmed by reading the code, untested: T-BR-01 Create project pressed by someone other than the starter: no team or approvers applied, setup stuck; T-BR-03 A typed Reject or Request revision reason is ignored, silently, on projects with their own repository.
+- **Release blockers (5).** Failed live: T-BR-02 Typed messages in a UI/UX project's thread are dropped; T-BR-10 Request revision on the design card did nothing when tested live. Confirmed by reading the code, untested: T-BR-01 Create project pressed by someone other than the starter: no team or approvers applied, setup stuck; T-BR-03 A typed Reject or Request revision reason is ignored, silently, on projects with their own repository; T-BR-12 A decision card is not recognised in thread history, so a waiting card never holds messages.
 - **Never run:** Approve → Release → Closure → completion, every Reject, a complete revision, and the agent-run states on a UI/UX project.
 - **Setup** was seen working end to end on 7 Dec, before #383 changed who may act; it needs one more run on the current build (T-VE-01).
 
@@ -16,7 +16,7 @@ Scope: the UI/UX workflow through the karant.ai Slack app only, from Setup to Cl
 - Critical path: 🟢 5 · 🔴 1 · 🟠 13 · ⚪ 15 of 34
 - States: 🟢 8 · 🔴 0 · 🟠 15 · ⚪ 48 of 71
 - Underlying operations verified: 38 of 175; checklist items verified: 169 of 1497
-- Gaps: 37 (P0 4, P1 11, P2 16, P3 6); verifications to run: 13; owner decisions: 12
+- Gaps: 39 (P0 5, P1 12, P2 16, P3 6); verifications to run: 13; owner decisions: 12
 
 ## Contents
 

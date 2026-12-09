@@ -10,7 +10,7 @@ import { ALL_STATES, PHASES } from "./model/states.mjs";
 import { TRANSITIONS } from "./model/transitions.mjs";
 import { BUILDS, EVIDENCE } from "./model/evidence.mjs";
 import { CATEGORIES, DECISIONS, EXPECTED, ISSUES, JOURNEYS } from "./model/gaps.mjs";
-import { SEQUENCES } from "./model/sequences.mjs";
+import { FLOWS, SEQUENCES } from "./model/sequences.mjs";
 import { CHECKS, STATUS, STATUS_RULES } from "./tools/statuses.mjs";
 import { SLACK_CSS, messageHtml, mrkdwn } from "./tools/slack-preview.mjs";
 import { NAMES, asBuilt } from "./tools/visuals.mjs";
@@ -202,7 +202,7 @@ function diagramsMd(list) {
 
 function sequencesMd() {
   const parts = ["# Sequence diagrams of the gaps, Setup to Release", "", `Generated (${AS_OF}). Shaded blocks: green verified live, orange partly verified, grey untested, red a gap (its ID links to [gaps.md](gaps.md)).`, ""];
-  for (const q of SEQUENCES) parts.push(`## ${q.id} ${q.title}`, "", `${q.step}. Gaps: ${q.gaps.map((id) => link(id)).join(", ")}`, "", "```mermaid", q.mermaid, "```", "");
+  for (const q of [...SEQUENCES, ...FLOWS]) parts.push(`## ${q.id} ${q.title}`, "", `${q.step ?? "Flowchart"}. Gaps: ${q.gaps.map((id) => link(id)).join(", ")}`, "", "```mermaid", q.mermaid, "```", "");
   return parts.join("\n");
 }
 
@@ -559,7 +559,7 @@ ${SLACK_CSS}
 <section class="band" id="sequences"><div class="wrap">
   <h2>Where the gaps sit: Slack, karant.ai on Vercel, GitHub, the designer and the Release agent</h2>
   <p>Setup to Release, one diagram per stage. Shaded blocks: <span class="pill green">verified live</span> <span class="pill orange">partly verified</span> <span class="pill gray">untested</span> <span class="pill red">gap</span>. A crossed arrow is a message that is lost.</p>
-  ${SEQUENCES.map((q) => `<h3 id="${q.id}">${q.id} · ${esc(q.title)}</h3><p class="muted">${esc(q.step)} · gaps ${q.gaps.map((id) => `<a href="#${id}">${id}</a>`).join(" ")}</p><pre class="mermaid">${esc(q.mermaid)}</pre>`).join("\n")}
+  ${[...SEQUENCES, ...FLOWS].map((q) => `<h3 id="${q.id}">${q.id} · ${esc(q.title)}</h3><p class="muted">${esc(q.step ?? "Flowchart")} · gaps ${q.gaps.map((id) => `<a href="#${id}">${id}</a>`).join(" ")}</p><pre class="mermaid">${esc(q.mermaid)}</pre>`).join("\n")}
 </div></section>
 
 <section class="band plane" id="diagrams"><div class="wrap">
