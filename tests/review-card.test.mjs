@@ -231,12 +231,14 @@ test("a decided card shows its outcome in place of its buttons", () => {
   const revised = closedCard(card, { status: "revise", userId: ANAK, reason: "AC-038 is recorded as met,\nbut verification failed it." });
   assert.equal(gateCardTarget(revised), null, "no buttons are left to click");
   const line = revised.blocks.find((block) => block.block_id === "gate-closed").elements[0].text;
-  assert.equal(line, ":leftwards_arrow_with_hook: *Closed. Revision requested* by <@U0CFRUV378D>: “AC-038 is recorded as met, but verification failed it.”. A new card follows when the agent has revised it.");
+  assert.equal(line, ":leftwards_arrow_with_hook: *Closed. Revision requested* by <@U0CFRUV378D>: “AC-038 is recorded as met, but verification failed it.” A new card follows when the agent has revised it.");
   // The rest of the card stays: its summary, its links, its footer.
   assert.deepEqual(labels(revised), labels(card));
   assert.equal(revised.blocks.at(-1).type, "context");
   assert.match(closedCard(card, { status: "rejected", userId: ANAK, reason: "Wrong build" }).blocks.find((block) => block.block_id === "gate-closed").elements[0].text, /\*Closed\. Rejected\* by <@U0CFRUV378D>: “Wrong build”\. Nothing was merged\./);
   assert.match(closedCard(card, { status: "approved", userId: ANAK }).blocks.find((block) => block.block_id === "gate-closed").elements[0].text, /^:white_check_mark: \*Approved\* by <@U0CFRUV378D>\.$/);
+  // A reason that ends its own sentence takes no second full stop (live 9 Dec, #386).
+  assert.match(closedCard(card, { status: "revise", userId: ANAK, reason: "Make the time slots larger." }).blocks.find((block) => block.block_id === "gate-closed").elements[0].text, /: “Make the time slots larger\.” A new card follows/);
 });
 
 test("the browser verification of a commit is found by its comment on the pull request", async () => {
