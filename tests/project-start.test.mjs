@@ -286,3 +286,10 @@ test("the old ways of making a project are gone: no setup pull request, no setup
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.doesNotMatch(slack, /launchSetup|startProjectSetup|withTeamBlock/);
 });
+
+test("a long request keeps the end of its title, cut between words (live 9 Dec, #381)", () => {
+  assert.equal(inputTitle("New UI/UX project. Brief: a page that lists today's clinic appointments by doctor"), "a page that lists today's clinic appointments by doctor");
+  const long = inputTitle(`Brief: ${"booking ".repeat(15)}page`);
+  assert.ok(long.length <= 80);
+  assert.match(long, /booking$/, "never ends inside a word");
+});
