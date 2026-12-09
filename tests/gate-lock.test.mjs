@@ -49,11 +49,26 @@ test("a message at a pending gate is refused privately, logged as refused, and n
   assert.match(decisionLine(refused), /^Not accepted while the step waits for a decision/);
   const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const gateAt = channel.indexOf("await gate.consumeReasonReply(ctx, message)");
-  const lockAt = channel.indexOf("pending = await pendingGate(");
+  const lockAt = channel.indexOf("pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: ctx.slack.channelId, threadTs: message.threadTs });");
   const routeAt = channel.indexOf("const projectId = projectIdFromThread(threadMessages)");
   assert.ok(gateAt > 0 && lockAt > gateAt && routeAt > lockAt, "the lock runs after the gate's own reason check and before any routing to an agent");
   const block = channel.slice(lockAt, routeAt);
   assert.match(block, /await whisper\(.*, message\.author\.userId, gateLockNotice\(pending\)\)/);
   assert.match(block, /source: "refused"/);
   assert.match(block, /return null;/);
+});
+
+// Owner, 2026-12-09 (#386): the card waiting in a thread is the registry's
+// open card whose pull request is open with no decision for its head.
+test("the waiting card comes from the card registry, and GitHub says whether it still waits", async () => {
+  const { waitingCard } = await import("../lib/gate-lock.mjs");
+  const row = { project_key: "demo", stage: "testing", pr: 295, head_sha: HEAD, repo: "o/r", message_ts: "295.0", state: "open" };
+  const registry = (found) => ({ open: async () => found });
+  const createClient = async () => github();
+  assert.deepEqual(await waitingCard({ registry: registry(row), createClient, channelId: "C1", threadTs: "1.0" }), { pr: 295, headSha: HEAD, cardTs: "295.0", projectId: "demo", stage: "testing", repo: "o/r" });
+  assert.equal(await waitingCard({ registry: registry(null), createClient, channelId: "C1", threadTs: "1.0" }), null, "no open card registered: nothing waits");
+  assert.equal(await waitingCard({ registry: registry(undefined), createClient, channelId: "C1", threadTs: "1.0" }), null, "no database: nothing is guessed");
+  assert.equal(await waitingCard({ registry: registry(row), createClient: async () => github({ decidedHead: HEAD }), channelId: "C1", threadTs: "1.0" }), null, "decided on GitHub: no longer waiting");
+  const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(channel, /pendingGate\(|latestGateCard\(/, "the Slack channel never finds a card by its text");
 });
