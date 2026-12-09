@@ -23,6 +23,7 @@ export const EVE_OPT_IN_TOOLS: readonly string[];
 export function splitFrontMatter(text: string): { data: Record<string, string | string[]>; body: string };
 export function parseSubagent(name: string, text: string): Subagent;
 export function skillDescription(text: string): string;
+export function withSkillTexts(body: string, skills: Record<string, string>): string;
 export function subagentTools(subagent: Subagent): { enabled: string[]; disabled: string[]; optIn: string[]; ignored: string[] };
 export function modelId(value: string | null | undefined, models: { aliases?: Record<string, string> } | undefined): string | null;
 export function layersFor(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): { label: string; layer: any }[];

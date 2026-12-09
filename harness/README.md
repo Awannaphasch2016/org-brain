@@ -36,7 +36,7 @@ The component formats are Claude Code's, so a CLAUDE.md, a skill folder or an ag
 
 - **Instructions** are Markdown. Optional front matter (`description:`, `source:`) is for people; the agent gets the body.
 - **Skills** are Agent Skills: `SKILL.md` with `description:` front matter, plus any supporting files.
-- **Subagents** are Claude Code agent files: front matter `name`, `description`, `model` (`opus`, `sonnet`, `haiku`, `inherit`, or a gateway id), `tools` (Claude Code tool names: `Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch`), and `skills` (a list of skill names). The body is the subagent's instructions. A subagent gets exactly the tools it lists; every other file tool is switched off. It works in its lead's workspace, so files one writes the other reads. Tools that do not exist in a karant.ai sandbox (Figma, for example) are ignored.
+- **Subagents** are Claude Code agent files: front matter `name`, `description`, `model` (`opus`, `sonnet`, `haiku`, `inherit`, or a gateway id), `tools` (Claude Code tool names: `Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch`), and `skills` (a list of skill names). The body is the subagent's instructions. A subagent gets exactly the tools it lists; every other file tool is switched off. It works in its lead's workspace, so files one writes the other reads. Tools that do not exist in a karant.ai sandbox (Figma, for example) are ignored. The skills a subagent lists reach it as text at the end of its instructions (each skill's `SKILL.md`, not its other files): Eve refuses a skill on a subagent that shares its lead's sandbox, and the deployment fails if one has any.
 
 ## How a step's harness is resolved
 

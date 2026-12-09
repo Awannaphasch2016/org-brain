@@ -149,17 +149,26 @@ function subagentFolder(root, agent, name, registry) {
     path: at("agent.ts"),
     content: [HARNESS_HEADER, `// ${name}: offered only while the step's harness lists it (harness/subagents/${name}.md).`, `import { harnessSubagent } from "${up(at("agent.ts"), join(root, "lib", "harness-runtime.js"))}";`, `import { HARNESS } from "${up(at("agent.ts"), join(root, "generated", "harness", `${agent}.js`))}";`, "", `export default harnessSubagent(HARNESS, ${JSON.stringify(name)});`, ""].join("\n"),
   });
+  // No skills/ folder: Eve refuses a subagent on its lead's sandbox that has
+  // one, so the skills it lists are appended to its instructions (withSkillTexts).
+  const instructionsPath = at("instructions.ts");
+  const skillImports = subagent.skills.map((skill) => `import ${ident("skill", skill)} from "${up(instructionsPath, join(root, registry.skills[skill].path))}?raw";`);
+  const skillTexts = subagent.skills.map((skill) => `${JSON.stringify(skill)}: ${ident("skill", skill)}`).join(", ");
   files.push({
-    path: at("instructions.ts"),
-    content: [HARNESS_HEADER, `import { defineInstructions } from "eve/instructions";`, `import { splitFrontMatter } from "${up(at("instructions.ts"), join(root, "lib", "harness.mjs"))}";`, `import source from "${up(at("instructions.ts"), join(root, subagent.path))}?raw";`, "", "export default defineInstructions({ content: splitFrontMatter(source).body });", ""].join("\n"),
+    path: instructionsPath,
+    content: [
+      HARNESS_HEADER,
+      `import { defineInstructions } from "eve/instructions";`,
+      `import { ${subagent.skills.length ? "splitFrontMatter, withSkillTexts" : "splitFrontMatter"} } from "${up(instructionsPath, join(root, "lib", "harness.mjs"))}";`,
+      `import source from "${up(instructionsPath, join(root, subagent.path))}?raw";`,
+      ...skillImports,
+      "",
+      subagent.skills.length
+        ? `// The skills ${name} lists come as text in its instructions: Eve refuses skills on a subagent that shares its lead's sandbox.\nexport default defineInstructions({ content: withSkillTexts(splitFrontMatter(source).body, { ${skillTexts} }) });`
+        : "export default defineInstructions({ content: splitFrontMatter(source).body });",
+      "",
+    ].join("\n"),
   });
-  for (const skill of subagent.skills) {
-    const path = at(`skills/${skill}.ts`);
-    files.push({
-      path,
-      content: [HARNESS_HEADER, `import { defineSkill } from "eve/skills";`, `import { skillDescription, splitFrontMatter } from "${up(path, join(root, "lib", "harness.mjs"))}";`, `import source from "${up(path, join(root, registry.skills[skill].path))}?raw";`, "", "// A subagent that shares its parent's sandbox takes a skill's text only, never its files.", "export default defineSkill({ description: skillDescription(source), content: splitFrontMatter(source).body });", ""].join("\n"),
-    });
-  }
   const tools = subagentTools(subagent);
   for (const tool of tools.disabled) files.push({ path: at(`tools/${tool}.ts`), content: [HARNESS_HEADER, `// Not in ${name}'s tools: ${subagent.tools.join(", ") || "none"}.`, `import { disableTool } from "eve/tools";`, "", "export default disableTool();", ""].join("\n") });
   for (const tool of tools.optIn) files.push({ path: at(`tools/${tool}.ts`), content: [HARNESS_HEADER, `export { default } from "eve/tools/${tool}";`, ""].join("\n") });
