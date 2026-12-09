@@ -48,7 +48,7 @@ test("the planner uses the shared ask_question and its skill reads responder", a
   const tool = await readFile(new URL("../lib/tools/ask_question.ts", import.meta.url), "utf8");
   assert.match(tool, /"use workflow"/);
   assert.match(tool, /toAnswerWithResponder/);
-  const skill = await readFile(new URL("../agents/project-planner/agent/skills/ask-estimates/SKILL.md", import.meta.url), "utf8");
+  const skill = await readFile(new URL("../harness/skills/ask-estimates/SKILL.md", import.meta.url), "utf8");
   assert.match(skill, /`responder`/);
 });
 
@@ -64,9 +64,9 @@ test("every Phase 1–3 agent asks through the same responder-aware ask_question
   assert.equal(await read("planning"), planner);
   const shared = await readFile(new URL("../lib/tools/ask_question.ts", import.meta.url), "utf8");
   assert.doesNotMatch(shared, /eve\/tools\/ask_question/);
-  const torSkill = await readFile(new URL("../agents/tor/agent/skills/interview-tor/SKILL.md", import.meta.url), "utf8");
+  const torSkill = await readFile(new URL("../harness/skills/interview-tor/SKILL.md", import.meta.url), "utf8");
   assert.match(torSkill, /`responder`/);
   assert.match(torSkill, /`answeredAt`/);
-  const specSkill = await readFile(new URL("../agents/specification/agent/skills/elicit-requirements/SKILL.md", import.meta.url), "utf8");
+  const specSkill = await readFile(new URL("../harness/skills/elicit-requirements/SKILL.md", import.meta.url), "utf8");
   assert.match(specSkill, /`responderPrincipal`/);
 });

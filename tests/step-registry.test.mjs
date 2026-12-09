@@ -34,10 +34,13 @@ test("a complete run produced every step's deliverable where the registry says",
 });
 
 test("every step's agent opens its final reply with the card's summary", () => {
-  // The rule is kept once in the shared extension that every step's agent mounts.
-  const shared = readFileSync(new URL("packages/iso-agent-shared/extension/instructions.md", root), "utf8");
+  // The rule is kept once in the harness registry, and the "phase-agent"
+  // profile gives it to every step's agent (harness/bindings.mjs).
+  const shared = readFileSync(new URL("harness/instructions/slack-writing.md", root), "utf8");
   assert.match(shared, /## Your reply when the gate card is ready/);
+  const resolved = JSON.parse(readFileSync(new URL("harness/resolved.json", root), "utf8")).steps;
   for (const phase of PHASES) {
-    assert.ok(existsSync(new URL(`agents/${phase.agent}/agent/extensions/shared.ts`, root)), phase.agent);
+    const entry = resolved[phase.agent];
+    assert.ok(entry.variants.every((variant) => variant.instructions.includes("slack-writing")), phase.agent);
   }
 });

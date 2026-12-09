@@ -7,6 +7,7 @@ export function phaseTaskMessage(input: {
   projectId?: string;
   text?: string;
   threadTs?: string;
+  workflow?: string | null;
 }): string;
 
 export function gateCardFromOutput(output: unknown): { text: string; blocks: Record<string, any>[] } | null;

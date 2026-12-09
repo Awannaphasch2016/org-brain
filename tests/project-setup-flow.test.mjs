@@ -303,11 +303,14 @@ test("step 5 shows the project's name, lets it be changed, and says what Create 
   assert.equal(await store.moveSetup(view.setup.id, { from: "failed", to: "creating" }), null);
   await store.updateSetup(view.setup.id, { status: "open", step: "team" });
 
-  // The UI/UX workflow has three approval steps; its first must have an approver.
+  // The UI/UX workflow has four approval steps (owner, 2026-12-08); its first,
+  // the SRS, must have an approver. The approvals ticked above include it.
   await store.updateSetup(view.setup.id, { workflow: "uiux" });
   const uiuxView = await setupView(store, at);
-  assert.deepEqual(uiuxView.steps.map((step) => step.stage), ["uiux", "release", "closure"]);
-  assert.match(setupBlocker(uiuxView), /^Nobody is allowed to approve UI\/UX design, the first step\./);
+  assert.deepEqual(uiuxView.steps.map((step) => step.stage), ["srs", "uiux", "release", "closure"]);
+  assert.equal(setupBlocker(uiuxView), null);
+  const noSrs = { ...uiuxView, team: uiuxView.team.map((member) => ({ ...member, stages: member.stages.filter((stage) => stage !== "srs") })) };
+  assert.match(setupBlocker(noSrs), /^Nobody is allowed to approve Requirements \(SRS\), the first step\./);
   // A workflow with no approval step at all: the team step says so instead of counting steps.
   const none = { ...uiuxView, steps: [], uncovered: [] };
   assert.equal(setupBlocker(none), null);

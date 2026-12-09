@@ -102,9 +102,9 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
 });
 
 test("every phase agent is told to say how each option is chosen, and to ask questions with ask_question", async () => {
-  // Kept once in the shared extension (tests/shared-agent-context.test.mjs
-  // checks that every phase agent mounts it).
-  const shared = await readFile(new URL("../packages/iso-agent-shared/extension/instructions.md", import.meta.url), "utf8");
+  // Kept once in the harness registry (tests/shared-agent-context.test.mjs
+  // checks that every phase agent is given it).
+  const shared = await readFile(new URL("../harness/instructions/slack-writing.md", import.meta.url), "utf8");
   assert.match(shared, /## When you offer the person a choice\n\nOwner, 2026-12-04: karant.ai ends every turn with the person's next step/);
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.equal((slack.match(/\n\s+threadMessages,\n/g) ?? []).length >= 2, true);

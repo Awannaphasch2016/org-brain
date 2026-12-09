@@ -10,7 +10,7 @@ import {
 } from "../lib/gate-decision.mjs";
 import { signSlackRequest, verifySlackRequestSignature } from "../lib/slack-signature.mjs";
 import { renderSrsGateCard } from "../lib/srs-gate.mjs";
-import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard, replayPassesOn, REPLAY_PASSED_ON_TEXT, revisionInstruction } from "../lib/slack-gate.mjs";
+import { actorFromUsersInfo, gateFailureText, handleGateClick, handleReasonReply, renderGateCard, replayPassesOn, REPLAY_PASSED_ON_TEXT, revisionInstruction, revisionToolVaries } from "../lib/slack-gate.mjs";
 import { maybeStartTorAfterGate } from "../lib/tor-interview.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -747,6 +747,20 @@ test("revisionInstruction names each stage's pull request tool", () => {
   }
   assert.match(revisionInstruction({ ...base, stage: "tor" }), /Reason: Tighten scope\./);
   assert.equal(revisionInstruction({ ...base, stage: "setup" }), null);
+});
+
+// Owner, 2026-12-08: the UI/UX workflow's SRS is the web design
+// specification, and its UI/UX design is built in one run. A revision runs
+// the step's own tool again, never the ISO SRS unit.
+test("revisionInstruction names the workflow's own tool for the UI/UX workflow", () => {
+  const base = { projectId: "demo", pr: 7, reason: "Use a darker header." };
+  assert.match(revisionInstruction({ ...base, stage: "srs" }, { workflow: "uiux" }), /Call run_web_design_spec_loop again with projectId demo and that reason as revisionReason\./);
+  assert.doesNotMatch(revisionInstruction({ ...base, stage: "srs" }, { workflow: "uiux" }), /run_srs_unit/);
+  assert.match(revisionInstruction({ ...base, stage: "srs" }, { workflow: "iso" }), /Call run_srs_unit again/);
+  assert.match(revisionInstruction({ ...base, stage: "uiux" }, { workflow: "uiux" }), /Call run_uiux_build again with projectId demo and that reason as revisionReason\. The new commits go into the same pull request #7;/);
+  assert.equal(revisionToolVaries("srs"), true);
+  assert.equal(revisionToolVaries("uiux"), false);
+  assert.equal(revisionToolVaries("tor"), false);
 });
 
 test("CD-032: Request revision opens a field on the card instead of asking in the thread", async () => {

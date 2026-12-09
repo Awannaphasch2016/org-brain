@@ -5,6 +5,8 @@ import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intellige
 import { draftForGate, srsUnit } from "../../../../lib/srs-unit-core.mjs";
 import { openVerifiedSrsPullRequest, readSrsDraft, srsStepRun } from "../../../../lib/srs-unit.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { readRepoTextFile } from "../../../../lib/github.mjs";
+import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 
 // The SRS unit (docs/agent-architecture/srs.md): the writer subagent drafts,
 // the validator checks, the independent verifier subagent scores the rubric,
@@ -22,6 +24,12 @@ export default defineWorkflowTool({
   async execute({ projectId, revisionReason }, ctx) {
     "use workflow";
     const start = await prepare(ctx, projectId);
+    if (start.brief) {
+      return {
+        status: "refused",
+        reason: `Project ${projectId} starts from a brief (UI/UX workflow): its SRS is the web design specification. Write projects/${projectId}/docs/srs.md with the web-design-spec skill and call run_web_design_spec_loop instead.`,
+      };
+    }
     const branch = start.branch;
     const unit = srsUnit(rubric);
     const result = await runUnit({
@@ -56,9 +64,12 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   "use step";
   const client = await githubClientFromContext(ctx, projectId);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
+  // The UI/UX workflow's SRS is written from the brief by another tool.
+  const yaml = await readRepoTextFile(client, `projects/${projectId}/project.yaml`, String(repository.default_branch));
+  if (yaml && parseSimpleYaml(yaml)?.startsFrom === "brief") return { brief: true as const };
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await srsStepRun(client, { projectId, stamp });
-  return { baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber };
+  return { brief: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {

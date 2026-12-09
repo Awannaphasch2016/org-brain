@@ -37,7 +37,7 @@ One Eve agent per unit. karant.ai starts that agent and reads its result; it doe
 agents/<unit>/agent/
   unit.ts            the unit's definition: writer, verifier, task, rubric, threshold, round budget
   agent.ts           the unit root: the interface to karant.ai (thread, gate card)
-  instructions.md
+  core.md            the root's core instructions; the rest of its harness comes from harness/ (harness/README.md)
   tools/run_unit.ts  calls the shared loop with unit.ts
   subagents/
     writer/          agent.ts, instructions.md, tools/, skills/

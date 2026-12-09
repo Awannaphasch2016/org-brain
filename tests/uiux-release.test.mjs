@@ -103,10 +103,10 @@ test("the Release tools start from the project's own previous step and run no te
   assert.match(loader, /handover: "design"/);
   const tool = await readFile(new URL("../agents/release/agent/tools/create_release_pull_request.ts", import.meta.url), "utf8");
   assert.match(tool, /const run = handover \? null : await runAllTests\(sandbox, projectId\);/);
-  const instructions = await readFile(new URL("../agents/release/agent/instructions.md", import.meta.url), "utf8");
+  const instructions = await readFile(new URL("../agents/release/agent/core.md", import.meta.url), "utf8");
   assert.match(instructions, /## A UI\/UX project: the design hand-over/);
   assert.match(instructions, /Do not write How to run and do not call `run_tests`/);
-  const closure = await readFile(new URL("../agents/closure/agent/instructions.md", import.meta.url), "utf8");
+  const closure = await readFile(new URL("../agents/closure/agent/core.md", import.meta.url), "utf8");
   assert.match(closure, /A UI\/UX project .* has no production link: do not ask for one\./);
 });
 

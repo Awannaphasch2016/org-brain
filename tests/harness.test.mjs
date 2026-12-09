@@ -1,0 +1,221 @@
+// The agent harness registry (harness/README.md; owner, 2026-12-08): each
+// workflow step's instructions, skills, subagents, model and reasoning
+// effort are configured in harness/, kept once, reused by name, and loaded
+// by the step's agent for the project's workflow and organisation.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import { harnessScopeFromText, LOOP_DEFAULTS, modelId, parseSubagent, resolveHarness, splitFrontMatter, subagentTools, validateRegistry, variantIndex, withSkillTexts } from "../lib/harness.mjs";
+import { instructionText, skillDefinitions, variantFor } from "../lib/harness-runtime.ts";
+import { PHASES } from "../lib/phases.mjs";
+import { agentSteps, harnessDrift, loadRegistry, planHarness } from "../scripts/prepare-harness.mjs";
+
+const root = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+
+// A small registry: two steps, two workflows, one organisation.
+function fixture(overrides = {}) {
+  return {
+    instructions: { base: {}, extra: {}, "web-core": {}, house: {} },
+    skills: { a: {}, b: {}, c: {}, method: {} },
+    subagents: {
+      coder: { description: "Codes.", model: "haiku", reasoning: null, tools: ["Read", "Write"], skills: [] },
+      grader: { description: "Grades.", model: "opus", reasoning: null, tools: ["Read"], skills: ["method"] },
+    },
+    profiles: { team: { instructions: ["extra"], skills: ["c"], subagents: ["coder"] } },
+    models: { aliases: { opus: "anthropic/claude-opus-5.5", haiku: "anthropic/claude-haiku-5.5" } },
+    bindings: {
+      all: { instructions: ["base"] },
+      workflows: { web: { skills: ["b"] } },
+      steps: { srs: { skills: ["a"] }, build: {} },
+      workflowSteps: {
+        "web/srs": { core: "web-core", profiles: ["team"], subagents: ["grader"], model: { id: "opus", reasoning: "high" }, subagentModels: { grader: { reasoning: "high" } }, loop: { grader: "grader" }, remove: { skills: ["a"] } },
+      },
+    },
+    organizations: {
+      acme: { steps: { srs: { instructions: ["house"], remove: { profiles: ["team"] }, subagents: ["coder"] } } },
+    },
+    ...overrides,
+  };
+}
+
+test("a step without workflow layers keeps its own core and gets the layers that apply to every workflow", () => {
+  const config = resolveHarness(fixture(), { step: "srs" });
+  assert.equal(config.core, "@step");
+  assert.deepEqual(config.instructions, ["base"]);
+  assert.deepEqual(config.skills, ["a"]);
+  assert.deepEqual(config.subagents, []);
+  assert.equal(config.model, null);
+  assert.equal(config.loop, null);
+  assert.deepEqual(config.layers, ["platform: all", "platform: steps.srs"]);
+});
+
+test("a workflow step can replace the core, add a profile, remove an inherited skill, and set model, reasoning and loop", () => {
+  const config = resolveHarness(fixture(), { step: "srs", workflow: "web" });
+  assert.equal(config.core, "web-core");
+  assert.deepEqual(config.instructions, ["base", "extra"]);
+  assert.deepEqual(config.skills, ["b", "c"], "a was removed; b from the workflow, c from the profile");
+  assert.deepEqual(config.subagents, ["coder", "grader"]);
+  assert.deepEqual(config.model, { id: "anthropic/claude-opus-5.5", reasoning: "high" });
+  assert.deepEqual(config.subagentModels, { coder: { id: "anthropic/claude-haiku-5.5", reasoning: null }, grader: { id: "anthropic/claude-opus-5.5", reasoning: "high" } });
+  assert.deepEqual(config.loop, { ...LOOP_DEFAULTS, grader: "grader" });
+  assert.deepEqual(LOOP_DEFAULTS, { graders: 3, threshold: 8, maxRounds: 3 }, "karant.ai's iteration policy: threshold 8, three rounds");
+  assert.deepEqual(config.layers, ["platform: all", "platform: workflows.web", "platform: steps.srs", 'platform: workflowSteps["web/srs"]']);
+});
+
+test("the same component is reused by name, never copied, and another step is not affected", () => {
+  const build = resolveHarness(fixture(), { step: "build", workflow: "web" });
+  assert.equal(build.core, "@step");
+  assert.deepEqual(build.skills, ["b"]);
+  assert.deepEqual(build.subagents, []);
+});
+
+test("an organisation's layers come after the platform's: here it drops the team profile but keeps one of its subagents", () => {
+  const config = resolveHarness(fixture(), { step: "srs", workflow: "web", organization: "acme" });
+  assert.deepEqual(config.instructions, ["base", "house"]);
+  assert.deepEqual(config.skills, ["b"]);
+  assert.deepEqual(config.subagents, ["grader", "coder"]);
+  assert.equal(config.layers.at(-1), "organization acme: steps.srs");
+  assert.deepEqual(resolveHarness(fixture(), { step: "srs", workflow: "web", organization: "other" }).subagents, ["coder", "grader"], "an organisation without a file gets the platform's harness");
+});
+
+test("mistakes fail loudly: unknown names, a loop grader that is not a subagent, an even grader panel, a bad reasoning level", () => {
+  const broken = (layer) => fixture({ bindings: { steps: { srs: layer } } });
+  assert.throws(() => resolveHarness(broken({ skills: ["missing"] }), { step: "srs" }), /no skill "missing"/);
+  assert.throws(() => resolveHarness(broken({ profiles: ["missing"] }), { step: "srs" }), /no profile "missing"/);
+  assert.throws(() => resolveHarness(broken({ core: "missing" }), { step: "srs" }), /core "missing"/);
+  assert.throws(() => resolveHarness(broken({ subagents: ["coder"], loop: { grader: "grader" } }), { step: "srs" }), /loop's grader "grader" is not one of the step's subagents/);
+  assert.throws(() => resolveHarness(broken({ subagents: ["grader"], loop: { grader: "grader", graders: 2 } }), { step: "srs" }), /odd whole number/);
+  assert.throws(() => resolveHarness(broken({ model: { id: "opus", reasoning: "max" } }), { step: "srs" }), /reasoning "max"/);
+  assert.throws(() => resolveHarness(broken({ model: { id: "gpt" } }), { step: "srs" }), /unknown model "gpt"/);
+  const errors = validateRegistry(fixture({ bindings: { steps: { srs: { skill: ["a"] }, nope: {} }, workflowSteps: { "web/srs/x": {} } } }), { steps: ["srs", "build"], workflows: ["web"] });
+  assert.ok(errors.some((error) => /unknown key "skill"/.test(error)), errors.join("\n"));
+  assert.ok(errors.some((error) => /unknown step "nope"/.test(error)), errors.join("\n"));
+  assert.ok(errors.some((error) => /"web\/srs\/x" must be/.test(error)), errors.join("\n"));
+});
+
+test("model aliases and Claude Code subagent definitions are read as Claude Code writes them", () => {
+  assert.equal(modelId("opus", { aliases: { opus: "anthropic/claude-opus-5.5" } }), "anthropic/claude-opus-5.5");
+  assert.equal(modelId("anthropic/claude-sonnet-5.5", {}), "anthropic/claude-sonnet-5.5");
+  assert.equal(modelId("inherit", {}), null);
+  const grader = parseSubagent("code-grader", read("harness/subagents/code-grader.md"));
+  assert.equal(grader.model, "opus");
+  assert.deepEqual(grader.tools, ["Read", "Glob", "Grep", "Bash"]);
+  assert.deepEqual(grader.skills, ["web-app-grader"]);
+  assert.match(grader.body, /^You are the \*\*code-grader\*\*/);
+  assert.deepEqual(subagentTools(grader), { enabled: ["bash", "read_file", "glob", "grep"], disabled: ["write_file", "edit_file", "web_fetch", "web_search"], optIn: ["glob", "grep"], ignored: [] });
+  const sonnet = parseSubagent("sonnet-coder", read("harness/subagents/sonnet-coder.md"));
+  assert.ok(subagentTools(sonnet).ignored.every((tool) => tool.startsWith("mcp__Figma__")), "Figma is not reachable from a sandbox");
+  assert.deepEqual(splitFrontMatter("---\na: 1\nlist:\n  - x\n  - y\n---\nbody").data, { a: "1", list: ["x", "y"] });
+});
+
+test("a phase task message names the project and the workflow; the variant table falls back to \"*\"", () => {
+  assert.deepEqual(harnessScopeFromText("Project shop-1. Workflow uiux. Slack thread 1.2. Call load_project first."), { project: "shop-1", workflow: "uiux" });
+  assert.deepEqual(harnessScopeFromText("hello"), { project: null, workflow: null });
+  const table = { "*": { "*": 0, uiux: 1 }, acme: { "*": 2 } };
+  assert.equal(variantIndex(table, {}), 0);
+  assert.equal(variantIndex(table, { workflow: "uiux" }), 1);
+  assert.equal(variantIndex(table, { workflow: "iso" }), 0);
+  assert.equal(variantIndex(table, { workflow: "uiux", organization: "acme" }), 2);
+  assert.equal(variantIndex(table, { workflow: "uiux", organization: "other" }), 1);
+});
+
+test("a subagent works in its lead's sandbox, so its skills come as text in its instructions, never as a skills/ folder", () => {
+  // Eve writes every skill into a subagent's workspace, and its sandbox check
+  // refuses a workspace on a shared sandbox. On 2026-12-08 that check failed
+  // the Vercel build of pull request #392 (scripts/build-agents.mjs now runs it).
+  const generated = [];
+  for (const agent of readdirSync(new URL("agents/", root))) {
+    const dir = new URL(`agents/${agent}/agent/subagents/`, root);
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      const base = `agents/${agent}/agent/subagents/${name}/`;
+      if (!existsSync(new URL(`${base}agent.ts`, root)) || !read(`${base}agent.ts`).startsWith("// Generated by `pnpm prepare:harness`")) continue;
+      generated.push(`${agent}/${name}`);
+      assert.match(read(`${base}sandbox/sandbox.ts`), /defineParentSandbox\(\)/, `${agent}/${name} shares its lead's sandbox`);
+      assert.equal(existsSync(new URL(`${base}skills/`, root)), false, `${agent}/${name} has a skills/ folder, which Eve refuses on a shared sandbox`);
+    }
+  }
+  assert.ok(generated.includes("specification/web-design-spec-grader"), generated.join(", "));
+  const grader = read("agents/specification/agent/subagents/web-design-spec-grader/instructions.ts");
+  assert.match(grader, /harness\/skills\/web-app-grader\/SKILL\.md\?raw/);
+  assert.match(grader, /withSkillTexts\(splitFrontMatter\(source\)\.body, \{ "web-app-grader": skill_web_app_grader \}\)/);
+  const text = withSkillTexts("Grade the work.\n", { method: "---\ndescription: The method.\n---\n# Method\n\nScore 0 to 10.\n" });
+  assert.match(text, /^Grade the work\.\n\n## The `method` skill\n\nThis is the full text of the `method` skill \(its SKILL\.md\), preloaded here\.\n\n# Method\n\nScore 0 to 10\.\n$/);
+  assert.doesNotMatch(text, /description:/, "the skill's front matter is left out");
+  assert.equal(withSkillTexts("Code.", {}), "Code.");
+});
+
+test("harness/ is valid and every file prepare:harness writes is up to date", async () => {
+  assert.deepEqual(await harnessDrift(), [], "run pnpm prepare:harness and commit the result");
+});
+
+test("every agent loads its harness: core, instructions, skills, hook, and model through the harness", async () => {
+  for (const { agent } of agentSteps()) {
+    const base = `agents/${agent}/agent/`;
+    assert.ok(existsSync(new URL(`${base}core.md`, root)), `${agent} keeps its core instructions in core.md`);
+    assert.equal(existsSync(new URL(`${base}instructions.md`, root)), false, `${agent}: instructions.md would be loaded beside the harness`);
+    assert.deepEqual(readdirSync(new URL(`${base}instructions/`, root)), ["harness.ts"], agent);
+    assert.ok(existsSync(new URL(`${base}hooks/harness.ts`, root)), agent);
+    assert.ok(existsSync(new URL(`${base}skills/harness.ts`, root)), agent);
+    const definition = read(`${base}agent.ts`);
+    assert.match(definition, new RegExp(`import \\{ HARNESS \\} from "\\.\\./\\.\\./\\.\\./generated/harness/${agent}\\.js";`), agent);
+    assert.match(definition, /model: harnessModel\(HARNESS, model\)/, agent);
+    for (const entry of readdirSync(new URL(`${base}skills/`, root))) assert.ok(["harness.ts", "load-knowledge.ts"].includes(entry), `${agent} has its own skill ${entry}: register it in harness/skills/ and bind it`);
+  }
+});
+
+test("the platform's harness keeps what every agent had before: the phase agents' shared writing rules and each step's own skills", async () => {
+  const { summary } = await planHarness();
+  const registry = await loadRegistry();
+  for (const phase of PHASES) {
+    const variant = summary[phase.agent].variants[summary[phase.agent].table["*"]["*"]];
+    assert.equal(variant.core, "@step", phase.agent);
+    assert.deepEqual(variant.instructions, ["slack-writing"], phase.agent);
+    assert.ok(variant.skills.includes("self-contained-message"), phase.agent);
+    assert.equal(variant.model, null, `${phase.agent} keeps its own default model`);
+  }
+  for (const helper of ["reviewer", "change-control"]) {
+    const variant = summary[helper].variants[summary[helper].table["*"]["*"]];
+    assert.deepEqual(variant.instructions, [], `${helper} is not a phase agent`);
+    assert.equal(variant.skills.includes("self-contained-message"), false, helper);
+  }
+  // Every registered skill that was a step's own is still bound to that step.
+  const bound = new Set(Object.values(summary).flatMap((entry) => entry.variants.flatMap((variant) => variant.skills)));
+  for (const name of ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor", "ask-estimates", "draft-plan", "record-client-feedback", "revise-plan", "elicit-requirements", "generate-srs", "map-tor-analysis", "draft-architecture", "draft-issues", "implement-issue", "write-system-tests", "evaluate-acceptance", "prepare-delivery", "write-closure-report", "review-change"]) {
+    assert.ok(registry.skills[name], `${name} is in harness/skills/`);
+    assert.ok(bound.has(name), `${name} is bound to its step`);
+  }
+});
+
+test("the shared writing rules are kept once, in the registry, and name the registry's skill", () => {
+  const slack = read("harness/instructions/slack-writing.md");
+  assert.match(slack, /## Your reply when the gate card is ready/);
+  assert.match(slack, /load the `self-contained-message` skill and revise your reply with it/);
+  assert.equal(existsSync(new URL("packages/iso-agent-shared", root)), false);
+  for (const { agent } of agentSteps()) {
+    const own = read(`agents/${agent}/agent/core.md`);
+    for (const heading of [...slack.matchAll(/^## (.+)$/gm)].map((match) => match[1])) assert.equal(own.includes(`## ${heading}\n`), false, `${agent} repeats "${heading}"`);
+  }
+});
+
+test("the runtime builds the agent's prompt and skills from the variant for the session's workflow", () => {
+  const harness = {
+    agent: "specification",
+    step: "srs",
+    core: "You are the Specification Agent.",
+    instructions: { "slack-writing": "---\ndescription: x\n---\n# Writing\nRules.", "web-core": "---\ndescription: y\n---\nYou write web design specifications." },
+    skills: { a: { source: "---\ndescription: Skill A.\n---\nDo A.", files: {} } },
+    subagents: {},
+    variants: [
+      { core: "@step", instructions: ["slack-writing"], skills: ["a"], subagents: [], model: null, subagentModels: {}, loop: null, layers: [] },
+      { core: "web-core", instructions: ["slack-writing"], skills: [], subagents: [], model: { id: "anthropic/claude-opus-5.5", reasoning: "high" }, subagentModels: {}, loop: null, layers: [] },
+    ],
+    table: { "*": { "*": 0, uiux: 1 } },
+  };
+  assert.equal(instructionText(harness, variantFor(harness, null)), "You are the Specification Agent.\n\n# Writing\nRules.");
+  assert.equal(instructionText(harness, variantFor(harness, { workflow: "uiux" })), "You write web design specifications.\n\n# Writing\nRules.");
+  const skills = skillDefinitions(harness, variantFor(harness, { workflow: "iso" }));
+  assert.deepEqual(Object.keys(skills), ["a"]);
+  assert.equal(Object.keys(skillDefinitions(harness, variantFor(harness, { workflow: "uiux" }))).length, 0);
+});

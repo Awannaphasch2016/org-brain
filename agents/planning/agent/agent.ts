@@ -1,4 +1,6 @@
 import { defineAgent } from "eve";
+import { harnessModel } from "../../../lib/harness-runtime.js";
+import { HARNESS } from "../../../generated/harness/planning.js";
 
 const model =
   process.env.PLANNING_AGENT_MODEL ??
@@ -9,6 +11,8 @@ const model =
 // request is the human approval. Creating GitHub issues is a separate write
 // outside the repository, so it still asks.
 export default defineAgent({
-  model,
+  // The step's harness may set the model and reasoning effort for the project's
+  // workflow (harness/bindings.mjs); otherwise this agent's default applies.
+  model: harnessModel(HARNESS, model),
   approval: ({ toolName }) => (toolName === "create_github_issues" ? "user-approval" : undefined),
 });

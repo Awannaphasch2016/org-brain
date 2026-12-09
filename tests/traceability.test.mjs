@@ -106,7 +106,7 @@ test("the mapping skill replaces analyze-tor and the guideline states the row fo
     const text = await readFile(file, "utf8");
     assert.equal(text.includes("analyze-tor"), false, file.pathname);
   }
-  const instructions = await readFile(new URL("../agents/specification/agent/instructions.md", import.meta.url), "utf8");
+  const instructions = await readFile(new URL("../agents/specification/agent/core.md", import.meta.url), "utf8");
   assert.match(instructions, /map-tor-analysis/);
   const guideline = await readFile(new URL("../knowledge/guidelines/traceability.md", import.meta.url), "utf8");
   const links = guideline.split("## Required links")[1].split("## Statement shape")[0];

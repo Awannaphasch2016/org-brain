@@ -77,13 +77,18 @@ function fakeSlack() {
   return { slack, calls };
 }
 
-function fakeGithub({ comments = [], state = "open" } = {}) {
+function fakeGithub({ comments = [], state = "open", files = {} } = {}) {
   const posted = [];
   const client = {
     owner: "o",
     repo: "r",
     identity: { botLogin: BOT },
     async request(method, path, options = {}) {
+      const file = method === "GET" && path.match(/^\/repos\/o\/r\/contents\/([^?]+)\?ref=(.+)$/);
+      if (file) {
+        const text = files[`${decodeURIComponent(file[2])}:${file[1]}`];
+        return text == null ? null : { encoding: "base64", content: Buffer.from(text, "utf8").toString("base64") };
+      }
       if (method === "GET" && path === "/repos/o/r/issues/12/comments") return [...comments, ...posted].map((body) => ({ body, user: { login: BOT } }));
       if (method === "POST" && path === "/repos/o/r/issues/12/comments") return (posted.push(options.body.body), {});
       if (method === "GET" && path === "/repos/o/r/pulls/12") return { number: 12, state, head: { sha: HEAD } };
@@ -118,6 +123,42 @@ test("a delivered revision is followed with a working notice, and its delivery i
   assert.ok(postsAndEdits.some((call) => /\(resume tester sess-test 70\)/.test(call.body.text ?? "")), "the notice carries the resume marker the phase watch follows");
   assert.equal(posted.length, 1);
   assert.ok(deliveredKeys(posted.map((body) => ({ body }))).has(KEY));
+});
+
+// Owner, 2026-12-08: the SRS of a UI/UX project is the web design
+// specification. Its revision names that step's tool, read from the project
+// file at the pull request's head; the ISO SRS unit is never named for it.
+test("an SRS revision of a UI/UX project asks for the web design specification loop", async () => {
+  const specBinding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "specification", sessionId: "sess-spec" });
+  const run = async (files) => {
+    const { slack } = fakeSlack();
+    const { client } = fakeGithub({ files });
+    const sent = [];
+    await deliverRecordedRevision({
+      slack,
+      channelId: "C1",
+      threadTs: "1.1",
+      threadMessages: [{ text: specBinding, bot_id: "B1" }],
+      decision: decision({ stage: "srs", reason: "Add a dark theme." }),
+      createClient: async () => client,
+      continueAgent: async (input) => (sent.push(input), { agent: "specification", sessionId: "sess-spec", tool: "load_project" }),
+      readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+      readTail: async () => 60,
+      now: () => "2026-12-08T10:00:00.000Z",
+    });
+    return sent[0]?.message ?? "";
+  };
+  const uiux = await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: uiux\nworkflowRevision: 2\nstartsFrom: brief\n" });
+  assert.match(uiux, /Call run_web_design_spec_loop again with projectId demo and that reason as revisionReason\./);
+  assert.doesNotMatch(uiux, /run_srs_unit/);
+  const iso = await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: iso\n" });
+  assert.match(iso, /Call run_srs_unit again/);
+  // The project file cannot be read: the ISO tool is named, and it refuses a
+  // project that starts from a brief.
+  assert.match(await run({}), /Call run_srs_unit again/);
+  const unit = await readFile(new URL("../agents/specification/agent/tools/run_srs_unit.ts", import.meta.url), "utf8");
+  assert.match(unit, /startsFrom === "brief"\) return \{ brief: true as const \}/);
+  assert.match(unit, /call run_web_design_spec_loop instead/);
 });
 
 test("the phase watch re-sends a recorded revision that never reached its agent, once", async () => {

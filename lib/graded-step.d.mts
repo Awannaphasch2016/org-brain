@@ -1,0 +1,23 @@
+type GithubClient = any;
+type StepFile = { path: string; content: string };
+type Sandbox = {
+  run: (input: { command: string; workingDirectory?: string }) => PromiseLike<{ exitCode: number; stdout: string; stderr: string }>;
+  readTextFile: (input: { path: string }) => PromiseLike<string | null>;
+  writeTextFile: (input: { path: string; content: string }) => PromiseLike<unknown>;
+};
+export type GradedStepName = "srs" | "uiux";
+export const GRADED_STEPS: Readonly<Record<GradedStepName, { stage: string; prefix: string; files: readonly string[]; folders: readonly string[]; document: string; report: string; title: string; inputs: readonly string[] }>>;
+export const BUILD_LIMITS: Readonly<{ files: number; bytes: number }>;
+export function gradedStep(step: string): (typeof GRADED_STEPS)[GradedStepName];
+export function branchPrefixFor(step: string, projectId: string): string;
+export function isStepPath(step: string, projectId: string, path: string): boolean;
+export function gradedStepRun(client: GithubClient, input: { projectId: string; step: string; stamp: string }): Promise<{ baseBranch: string; branch: string; pullNumber: number | null }>;
+export function readStepFiles(sandbox: Sandbox, input: { projectId: string; step: string }): Promise<{ files: StepFile[]; skipped: string[] }>;
+export function readStepFilesAt(client: GithubClient, input: { projectId: string; step: string; ref: string }): Promise<StepFile[]>;
+export function writeStepFiles(sandbox: Sandbox, input: { projectId: string; step: string; files: readonly StepFile[]; current?: readonly string[] }): Promise<string[]>;
+export function restoreInputs(client: GithubClient, sandbox: Sandbox, input: { projectId: string; step: string; ref: string }): Promise<string[]>;
+export function gitBlobSha(content: string): string;
+export function commitStepVersion(client: GithubClient, input: { projectId: string; step: string; baseBranch: string; branch: string; files: readonly StepFile[]; previous?: readonly string[]; message: string }): Promise<string>;
+export function openGradedPullRequest(client: GithubClient, input: { projectId: string; step: string; baseBranch: string; branch: string; title: string; body: string; note: string; summary?: string }): Promise<{ url: string; number: number; branch: string; headSha: string; reused: boolean; card: { text: string; blocks: Record<string, unknown>[] } }>;
+export function proposedDecisions(markdown: string): string[];
+export function gradingRecord(input: { projectId: string; step: string; branch: string; report: string; at: string }): string;

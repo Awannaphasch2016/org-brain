@@ -2,7 +2,7 @@ export type Deliverable = { readonly path: string; readonly code: string; readon
 export type Phase = { readonly id: string; readonly group: string; readonly title: string; readonly deliverable: Deliverable; readonly agent: string; readonly block: string; readonly stage: string; readonly loader: string };
 export type Step = Omit<Phase, "agent" | "loader"> & { readonly agent: string | null; readonly loader: string | null };
 export const PHASES: readonly Phase[];
-export const EXTERNAL_STEPS: readonly Step[];
+export const EXTRA_STEPS: readonly Step[];
 export const ALL_STEPS: readonly Step[];
 export function stepById(id: string | null | undefined): Step | null;
 export const SETUP_STAGE: "setup";

@@ -224,19 +224,19 @@ test("pasted terms of reference are saved as a Slack message, and a text file ke
   assert.equal(parseSimpleYaml(second.repo.written.files["projects/plain/project.yaml"]).intake.source.mediaType, "text/plain");
 });
 
-test("Setup of a project that starts from a brief saves the brief unchanged, and its first step is UI/UX design", async () => {
+test("Setup of a project that starts from a brief saves the brief unchanged, and its first step is the SRS", async () => {
   const { store, client, home, made, repo, origin, anak } = await world();
   const done = await setupProject({ origin, home: await home("uiux"), definition: "uiux", projectId: "booking-page-for-a-barber", title: "Booking page for a barber", input: { text: BRIEF, source: "brief.md", ref: "file:F1" }, by: BY, now: () => new Date("2026-12-06T10:00:00Z") });
   const sha256 = createHash("sha256").update(BRIEF, "utf8").digest("hex");
-  assert.deepEqual({ projectId: done.projectId, definition: done.definition, written: done.written, input: done.input, first: done.first }, { projectId: "booking-page-for-a-barber", definition: "uiux", written: true, input: { kind: "brief", label: "brief", path: "projects/booking-page-for-a-barber/docs/brief.md", sha256 }, first: "uiux" });
+  assert.deepEqual({ projectId: done.projectId, definition: done.definition, written: done.written, input: done.input, first: done.first }, { projectId: "booking-page-for-a-barber", definition: "uiux", written: true, input: { kind: "brief", label: "brief", path: "projects/booking-page-for-a-barber/docs/brief.md", sha256 }, first: "srs" });
   assert.deepEqual(made, ["booking-page-for-a-barber"]);
   assert.deepEqual(Object.keys(repo.written.files).sort(), ["projects/booking-page-for-a-barber/docs/brief.md", "projects/booking-page-for-a-barber/project.yaml"]);
   assert.equal(repo.written.files["projects/booking-page-for-a-barber/docs/brief.md"], BRIEF, "byte for byte");
   assert.match(repo.written.commit.message, /^Set up booking-page-for-a-barber\n\nUI\/UX workflow\. The brief is saved unchanged in docs\/brief\.md\./);
   const project = parseSimpleYaml(repo.written.files["projects/booking-page-for-a-barber/project.yaml"]);
-  assert.deepEqual({ id: project.id, title: project.title, status: project.status, workflowDefinition: project.workflowDefinition, startsFrom: project.startsFrom }, { id: "booking-page-for-a-barber", title: "Booking page for a barber", status: "active", workflowDefinition: "uiux", startsFrom: "brief" });
+  assert.deepEqual({ id: project.id, title: project.title, status: project.status, workflowDefinition: project.workflowDefinition, workflowRevision: project.workflowRevision, startsFrom: project.startsFrom }, { id: "booking-page-for-a-barber", title: "Booking page for a barber", status: "active", workflowDefinition: "uiux", workflowRevision: 2, startsFrom: "brief" });
   assert.deepEqual(project.brief, { path: "docs/brief.md", sha256, receivedAt: "2026-12-06T10:00:00.000Z", receivedFrom: BY, source: "brief.md" });
-  assert.deepEqual(routeFor(project), { phase: "setup", step: "uiux", agent: null, stage: "uiux" }, "it waits at UI/UX design, which no agent runs");
+  assert.deepEqual(routeFor(project), { phase: "setup", step: "specification", agent: "specification", stage: "srs" }, "its SRS starts from the brief");
   const recorded = await store.projectByKey(client.id, "booking-page-for-a-barber");
   assert.deepEqual({ workflow: recorded.workflow_definition, by: recorded.created_by }, { workflow: "uiux", by: anak.id });
   // The Prototype workflow starts from a brief too, and its first step is named.
@@ -278,7 +278,7 @@ test("the old ways of making a project are gone: no setup pull request, no setup
   assert.equal("startProjectSetup" in orchestrator, false);
   assert.equal("projectSetupTaskMessage" in (await import("../lib/phase-hop.mjs")), false);
   await assert.rejects(() => readFile(new URL("../agents/tor/agent/tools/create_project.ts", import.meta.url)), /ENOENT/);
-  const instructions = await readFile(new URL("../agents/tor/agent/instructions.md", import.meta.url), "utf8");
+  const instructions = await readFile(new URL("../agents/tor/agent/core.md", import.meta.url), "utf8");
   assert.doesNotMatch(instructions, /create_project\b/);
   assert.match(instructions, /Setup made the project before you were started/);
   assert.match(instructions, /Call `load_tor_workspace` first\./);

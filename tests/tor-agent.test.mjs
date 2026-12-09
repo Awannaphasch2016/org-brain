@@ -163,7 +163,7 @@ test("hash mismatch stops spec and architecture loaders and renders an alert", a
 });
 
 test("the interview skill maps one question to each required field", async () => {
-  const skill = await read("agents/tor/agent/skills/interview-tor/SKILL.md");
+  const skill = await read("harness/skills/interview-tor/SKILL.md");
   const structure = await read("knowledge/guidelines/tor-structure.md");
   const fields = [...skill.matchAll(/^-\s+field:\s+(.+?)\s+\|/gm)].map((match) => match[1]);
   const sections = [...skill.matchAll(/^-\s+section:\s+(\S+)\s+\|/gm)].map((match) => match[1]);
@@ -185,7 +185,7 @@ test("the interview skill maps one question to each required field", async () =>
 });
 
 test("instructions interview before validation and the pull request", async () => {
-  const text = await read("agents/tor/agent/instructions.md");
+  const text = await read("agents/tor/agent/core.md");
   const interview = text.indexOf("interview-tor");
   const validate = text.indexOf("`validate_intake`");
   const pull = text.indexOf("`create_tor_pull_request`");

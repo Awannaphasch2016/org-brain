@@ -17,7 +17,7 @@
     "build": "pnpm prepare:knowledge && eve build --skip-sandbox-prewarm",
     "build:agents": "node scripts/build-agents.mjs",
     "build:release": "pnpm prepare:knowledge && eve build",
-    "check": "pnpm verify:knowledge && pnpm prepare:knowledge && pnpm test && pnpm typecheck && pnpm build && pnpm build:agents",
+    "check": "pnpm verify:knowledge && node scripts/prepare-harness.mjs --check && pnpm prepare:knowledge && pnpm test && pnpm typecheck && pnpm build && pnpm build:agents",
     "dev": "pnpm prepare:knowledge && eve dev",
     "info": "pnpm prepare:knowledge && eve info --agent specification",
     "prepare:knowledge": "node scripts/prepare-knowledge.mjs",
@@ -26,10 +26,10 @@
     "typecheck": "tsc --noEmit",
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
     "verify:source-immutability": "node scripts/verify-source-immutability.mjs",
-    "knowledge:report": "node scripts/knowledge-report.mjs"
+    "knowledge:report": "node scripts/knowledge-report.mjs",
+    "prepare:harness": "node scripts/prepare-harness.mjs"
   },
   "dependencies": {
-    "@iso-workflows/agent-shared": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/connect": "2.9.1",
     "@vercel/sandbox": "3.9.1",
