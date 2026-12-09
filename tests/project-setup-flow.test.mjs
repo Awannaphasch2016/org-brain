@@ -526,3 +526,10 @@ test("Create project pressed by someone other than the starter takes the setup's
   assert.match(source, /const starter = view\.starter \?\? at\.me;/);
   assert.doesNotMatch(source, /projectNamedLine\(\{ starter: at\.me,/);
 });
+
+test("the team summary agrees in number: 1 of 3 steps has an approver (live 9 Dec, #381)", async () => {
+  const { teamSummary } = await import("../lib/project-setup-slack.mjs");
+  const steps = [{ title: "UI/UX design" }, { title: "Release" }, { title: "Closure" }];
+  assert.match(teamSummary({ team: [{}], steps, uncovered: ["Release", "Closure"] }), /1 of 3 steps has an approver; no approver yet for Release, Closure\./);
+  assert.match(teamSummary({ team: [{}], steps, uncovered: ["Closure"] }), /2 of 3 steps have an approver/);
+});
