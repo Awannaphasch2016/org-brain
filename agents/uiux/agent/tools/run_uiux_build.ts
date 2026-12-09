@@ -2,8 +2,12 @@ import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import { AUTHOR_SCHEMA, formatScore, roundLines, runGradeRefineLoop, scoreLines, type LoopOutcome, type Metric } from "../../../../lib/grade-refine-loop.mjs";
 import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordStepRun, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
+import { readStepFiles } from "../../../../lib/graded-step.mjs";
+import { designerSettings, importNote, startDesignRun } from "../../../../lib/design-runs.mjs";
+import { slackPlaceFromAuth } from "../../../../lib/phase-actor.mjs";
+import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
-import { builderMessage, builderRevisionMessage, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
+import { builderMessage, builderRevisionMessage, isScreensPath, MAIN_SCREENS, screensFixMessage, screensFolderProblems, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../../generated/harness/uiux.js";
 import { ensureBrowser } from "../lib/browser.js";
@@ -15,22 +19,34 @@ const STEP = "uiux";
 const MECHANISMS_BUILT = ["eve-agent"];
 type Authored = { summary: string[]; proposed: string[] };
 type Browser = { ready: boolean; reason: string | null };
+type Place = { userId: string; teamId: string; channelId: string; threadTs: string };
+// How often the builder is asked to fix screens that Figma cannot import as
+// they are, before the run stops.
+const SCREENS_FIXES = 2;
 
 // The UI/UX design in one run (owner, 2026-12-08): a builder (a copy of this
 // agent, with the step's harness: the team lead's routing to haiku-coder and
-// sonnet-coder) builds the screens from the approved web design
-// specification; three independent code graders score each version on their
-// eight metrics; the builder revises from the merged findings until every
-// metric's median is at 8 or more or the round cap is reached
+// sonnet-coder) designs the screens from the approved web design
+// specification; three independent design graders score each version on
+// their eight metrics; the builder revises from the merged findings until
+// every metric's median is at 8 or more or the round cap is reached
 // (lib/grade-refine-loop.mjs, the same loop as the web design
 // specification's). The best version goes to the person's gate, whatever its
 // scores: they are decision support, and Request revision runs this again on
 // the same pull request (CD-029).
+//
+// Owner, 2026-12-09 (UI/UX v2): the screens are a Figma design. The builder
+// writes them as self-contained HTML documents in design/ (lib/uiux-step.mjs
+// says the rules), and after the pull request is opened the designer imports
+// the kept version into a new Figma file unchanged (lib/design-runs.mjs, kind
+// "import"). Its report adds the provenance record to the same pull request
+// and posts the approval card with the Figma link. When the import cannot
+// start, the card is returned here without it.
 export default defineWorkflowTool({
   availableInSubagents: false,
   description:
-    "Build the project's screens from its approved web design specification in one run: a builder writes the web UI in projects/<id>/ui/ and the design document, three independent code graders score every version on eight metrics, and the builder revises until every metric is at 8 of 10 or the round cap is reached. " +
-    "The best version is committed to the UI/UX pull request, with the grading record, and the gate card is returned whether or not every metric was met: the scores are decision support for the approver. " +
+    "Design the project's screens from its approved web design specification in one run: a builder writes the screens as HTML documents in projects/<id>/design/ and the design document, three independent design graders score every version on eight metrics, and the builder revises until every metric is at 8 of 10 or the round cap is reached. " +
+    "The best version is committed to the UI/UX pull request, with the grading record, and imported into a new Figma file unchanged by the designer; the gate card, with the Figma link, follows in the thread when the import is done, whether or not every metric was met: the scores are decision support for the approver. " +
     "For a revision the approver requested, pass the reason: the run continues on the step's open pull request. Takes up to an hour. Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
@@ -41,6 +57,8 @@ export default defineWorkflowTool({
     // Only the step's own session runs the loop: the builder and the graders
     // never start another one.
     if (ctx.session.parent) return { status: "refused", reason: "run_uiux_build runs only in the UI/UX step's own session." };
+    // The project's thread, where the import's approval card goes.
+    const place = slackPlaceFromAuth(ctx.session.auth.current);
     const start = await prepare(ctx, projectId);
     if (start.stop) return { status: "stopped", reason: start.reason };
     const run = await startStepRun(ctx, { projectId, step: STEP });
@@ -50,8 +68,16 @@ export default defineWorkflowTool({
       await builder.send(builderMessage({ projectId, browser: browser.ready, revisionReason }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
     ).result();
     if (first.status !== "completed") return { status: "failed", reason: `the builder did not finish: ${first.error?.message ?? first.status}`, branch: run.branch, pullRequest: null };
-    const built = await checkStepFiles(ctx, { projectId, step: STEP, required: ["ui/index.html", "docs/uiux-design.md"] });
+    const built = await checkStepFiles(ctx, { projectId, step: STEP, required: [MAIN_SCREENS, "docs/uiux-design.md"] });
     if (!built.ok) return { status: "failed", reason: `the builder's work is incomplete: ${built.reason}`, branch: run.branch, pullRequest: null };
+    // Screens Figma cannot import as they are go back to the builder first.
+    let problems = await checkScreens(ctx, projectId);
+    for (let fix = 1; problems.length && fix <= SCREENS_FIXES; fix += 1) {
+      const fixed = await (await builder.send(screensFixMessage({ projectId, problems }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })).result();
+      if (fixed.status !== "completed") break;
+      problems = await checkScreens(ctx, projectId);
+    }
+    if (problems.length) return { status: "failed", reason: `the screens cannot be imported into Figma as they are: ${problems.slice(0, 5).join("; ")}`, branch: run.branch, pullRequest: null };
 
     let previous = run.previous;
     const restored: string[] = [];
@@ -101,6 +127,9 @@ export default defineWorkflowTool({
     if (outcome.status === "failed") {
       return { status: "failed", reason: outcome.stop, rounds: outcome.rounds.length, perRound: roundLines(outcome), branch: run.branch, pullRequest: null, report };
     }
+    // The kept version is the one imported: it must keep the screens rules too.
+    const keptProblems = await checkScreens(ctx, projectId);
+    const facts = gateFacts(outcome, { browser, restored, decisions });
     const opened = await finishStepRun(ctx, {
       projectId,
       step: STEP,
@@ -109,9 +138,15 @@ export default defineWorkflowTool({
       report,
       title: `UI/UX design: ${projectId}`,
       body: pullRequestBody({ projectId, outcome, report, browser, restored }),
-      note: gateFacts(outcome, { browser, restored, decisions }).join("\n"),
-      summary: "The screens are built from the approved specification and graded. Open the design document, and the screens as ui/README.md says, then decide below.",
+      note: [...facts, ...(keptProblems.length ? [`Not imported into Figma: ${keptProblems.slice(0, 3).join("; ")}`] : [])].join("\n"),
+      summary: `The screens are designed from the approved specification and graded. Open the design document and ${MAIN_SCREENS} in the pull request, then decide below.`,
     });
+    // Owner, 2026-12-09: the kept screens go into Figma unchanged; the
+    // approval card follows the import, with the Figma link.
+    const figma = keptProblems.length
+      ? { import: "not-started", reason: `the kept screens cannot be imported into Figma as they are: ${keptProblems.slice(0, 3).join("; ")}` }
+      : await startImport({ projectId, headSha: opened.headSha, revised: Boolean(revisionReason) || Boolean(run.pullNumber), facts, place });
+    const { card, ...pull } = opened;
     return {
       status: outcome.status === "passed" ? "all-metrics-met" : "metrics-below-threshold",
       rounds: outcome.rounds.length,
@@ -123,10 +158,54 @@ export default defineWorkflowTool({
       proposed: decisions,
       browser,
       report,
-      ...opened,
+      figma,
+      ...pull,
+      // The card is posted from here only when the import did not start;
+      // otherwise the import posts it, with the Figma link.
+      ...(figma.import === "started" ? {} : { card }),
     };
   },
 });
+
+// The screens documents as they are in the workspace, checked against the
+// rules for an import into Figma (lib/uiux-step.mjs).
+async function checkScreens(ctx: WorkflowStepToolContext, projectId: string) {
+  "use step";
+  try {
+    const { files } = await readStepFiles(await ctx.getSandbox(), { projectId, step: STEP });
+    const root = `projects/${projectId}/`;
+    const documents = Object.fromEntries(files.map((file) => [file.path.slice(root.length), file.content] as const).filter(([path]) => isScreensPath(path)));
+    return screensFolderProblems(documents);
+  } catch (error) {
+    return [`the screens could not be read: ${error instanceof Error ? error.message.slice(0, 200) : "it failed"}`];
+  }
+}
+
+// Starts the designer on the import of the screens at the pull request's
+// head. Its report goes to the project's thread: the run's own place.
+async function startImport(input: { projectId: string; headSha: string; revised: boolean; facts: string[]; place: Place | null }) {
+  "use step";
+  if (!input.place) return { import: "not-started" as const, reason: "this run was not started from a Slack thread, so the import's approval card would have nowhere to go" };
+  const settings = designerSettings();
+  if (!settings) return { import: "not-started" as const, reason: "the designer is not set up on this platform (KARANT_DESIGNER_TASK and KARANT_DESIGNER_TOKEN)" };
+  if (!databaseConfigured()) return { import: "not-started" as const, reason: "the platform's database is not connected" };
+  try {
+    const run = await startDesignRun({
+      store: await platform(),
+      settings,
+      projectKey: input.projectId,
+      kind: "import",
+      note: importNote({ ref: input.headSha, revised: input.revised, facts: input.facts }),
+      threadTs: input.place.threadTs,
+      channelId: input.place.channelId,
+      workspaceId: input.place.teamId,
+      startedBy: input.place.userId,
+    });
+    return { import: "started" as const, run: String(run.id), reason: null };
+  } catch (error) {
+    return { import: "not-started" as const, reason: error instanceof Error ? error.message.slice(0, 300) : "the designer could not be started" };
+  }
+}
 
 function authored(data: unknown): Authored {
   const value = (data ?? {}) as Partial<Authored>;
@@ -142,7 +221,7 @@ function gateFacts(outcome: LoopOutcome, { browser, restored, decisions }: { bro
   return [
     ...scoreLines(outcome),
     `Stopped: ${outcome.stop}`,
-    browser.ready ? "Browser checks ran in Chromium at phone and desktop widths." : `Browser checks did not run: ${browser.reason ?? "no browser"}. Their metric is at most 7.`,
+    browser.ready ? "The graders rendered every screen in Chromium at its width (390 or 1280 px)." : `The screens could not be rendered: ${browser.reason ?? "no browser"}. The metrics that need it are at most 7.`,
     decisions.length
       ? `${decisions.length} decision${decisions.length === 1 ? "" : "s"} marked Proposed in the design document: Approve accepts them; Request revision to change one.`
       : "No decision is marked Proposed in the design document.",
@@ -154,10 +233,10 @@ function pullRequestBody({ projectId, outcome, report, browser, restored }: { pr
   return [
     `## UI/UX design: ${projectId}`,
     "",
-    `Built in one run from the approved web design specification (\`projects/${projectId}/docs/srs.md\`, approved at the SRS gate). A builder agent built the screens in \`projects/${projectId}/ui/\` and wrote \`projects/${projectId}/docs/uiux-design.md\`. ${outcome.settings.graders} independent code graders scored each version; their scores are decision support for the approver, not the approval.`,
+    `Designed in one run from the approved web design specification (\`projects/${projectId}/docs/srs.md\`, approved at the SRS gate). A builder agent designed the screens in \`projects/${projectId}/design/\` and wrote \`projects/${projectId}/docs/uiux-design.md\`. ${outcome.settings.graders} independent design graders scored each version; their scores are decision support for the approver, not the approval.`,
     "",
-    `- How to open the screens: \`projects/${projectId}/ui/README.md\`.`,
-    `- Browser checks: ${browser.ready ? "run in Chromium." : `not run (${browser.reason ?? "no browser"}).`}`,
+    `- The screens: \`projects/${projectId}/${MAIN_SCREENS}\` and any other document in \`design/\`, one \`<section class="screen">\` per screen. The kept version is imported into a new Figma file unchanged; the approval card links to it.`,
+    `- Rendering: ${browser.ready ? "the graders rendered every screen in Chromium." : `not run (${browser.reason ?? "no browser"}).`}`,
     `- Grading record: \`projects/${projectId}/docs/uiux-grading.md\`.`,
     ...(restored.length ? [`- The builder changed ${restored.join(", ")} in its workspace; the approved text was put back before grading, and only the screens and the design document are committed.`] : []),
     "",

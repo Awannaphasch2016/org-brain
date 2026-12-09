@@ -232,13 +232,22 @@ test("Setup of a project that starts from a brief saves the brief unchanged, and
   assert.deepEqual(made, ["booking-page-for-a-barber"]);
   assert.deepEqual(Object.keys(repo.written.files).sort(), ["projects/booking-page-for-a-barber/docs/brief.md", "projects/booking-page-for-a-barber/project.yaml"]);
   assert.equal(repo.written.files["projects/booking-page-for-a-barber/docs/brief.md"], BRIEF, "byte for byte");
-  assert.match(repo.written.commit.message, /^Set up booking-page-for-a-barber\n\nUI\/UX workflow\. The brief is saved unchanged in docs\/brief\.md\./);
+  assert.match(repo.written.commit.message, /^Set up booking-page-for-a-barber\n\nUI\/UX v2 \(Eve\) workflow\. The brief is saved unchanged in docs\/brief\.md\./);
   const project = parseSimpleYaml(repo.written.files["projects/booking-page-for-a-barber/project.yaml"]);
   assert.deepEqual({ id: project.id, title: project.title, status: project.status, workflowDefinition: project.workflowDefinition, workflowRevision: project.workflowRevision, startsFrom: project.startsFrom }, { id: "booking-page-for-a-barber", title: "Booking page for a barber", status: "active", workflowDefinition: "uiux", workflowRevision: 2, startsFrom: "brief" });
   assert.deepEqual(project.brief, { path: "docs/brief.md", sha256, receivedAt: "2026-12-06T10:00:00.000Z", receivedFrom: BY, source: "brief.md" });
   assert.deepEqual(routeFor(project), { phase: "setup", step: "specification", agent: "specification", stage: "srs" }, "its SRS starts from the brief");
   const recorded = await store.projectByKey(client.id, "booking-page-for-a-barber");
   assert.deepEqual({ workflow: recorded.workflow_definition, by: recorded.created_by }, { workflow: "uiux", by: anak.id });
+  // Owner, 2026-12-09: UI/UX v1 starts from the same brief; its first step
+  // is the design, drawn by the designer, and its project records no revision.
+  const v1 = await world();
+  const drawn = await setupProject({ origin: v1.origin, home: await v1.home("uiux-v1"), definition: "uiux-v1", projectId: "booking-page-v1", title: "Booking page v1", input: { text: BRIEF, source: "brief.md", ref: "file:F1" }, by: BY });
+  assert.deepEqual({ definition: drawn.definition, first: drawn.first }, { definition: "uiux-v1", first: "uiux" });
+  assert.match(v1.repo.written.commit.message, /^Set up booking-page-v1\n\nUI\/UX v1 \(Claude routine\) workflow\. The brief is saved unchanged in docs\/brief\.md\./);
+  const v1Project = parseSimpleYaml(v1.repo.written.files["projects/booking-page-v1/project.yaml"]);
+  assert.deepEqual({ workflowDefinition: v1Project.workflowDefinition, workflowRevision: v1Project.workflowRevision ?? null, startsFrom: v1Project.startsFrom }, { workflowDefinition: "uiux-v1", workflowRevision: null, startsFrom: "brief" });
+  assert.deepEqual(routeFor(v1Project), { phase: "setup", step: "uiux", agent: null, stage: "uiux" }, "no agent: the designer draws it");
   // The Prototype workflow starts from a brief too, and its first step is named.
   const third = await world();
   assert.equal((await setupProject({ origin: third.origin, home: await third.home("prototype"), definition: "prototype", projectId: "quick-try", title: "Quick try", input: { text: BRIEF }, by: BY })).first, "implementation");

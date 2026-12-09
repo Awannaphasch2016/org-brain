@@ -14,7 +14,7 @@ import { metricsOf, roundLines, roundResult, runGradeRefineLoop, scoreLines } fr
 import { commitStepVersion, gitBlobSha, isStepPath, proposedDecisions, restoreInputs } from "../lib/graded-step.mjs";
 import { harnessScopeFromText } from "../lib/harness.mjs";
 import { harnessSubagent } from "../lib/harness-runtime.ts";
-import { builderMessage, builderRevisionMessage, uiGraderMessage } from "../lib/uiux-step.mjs";
+import { builderMessage, builderRevisionMessage, screensFixMessage, uiGraderMessage } from "../lib/uiux-step.mjs";
 import { authorRequestMessage, authorRevisionMessage, specGraderMessage } from "../lib/web-spec-step.mjs";
 import { planHarness } from "../scripts/prepare-harness.mjs";
 
@@ -48,14 +48,15 @@ test("the UI/UX workflow's SRS writes a web design specification: its own core, 
   assert.equal(iso.model, null);
 });
 
-test("the UI/UX design step builds with the same web team and grades with the code grader, Opus at high effort", async () => {
+test("the UI/UX design step designs with the same web team and grades with the Figma design grader, Opus at high effort", async () => {
+  // Owner, 2026-12-09: the screens are a Figma design, graded as a design.
   const { uiux } = await variants("uiux");
   assert.equal(uiux.core, "@step");
   assert.deepEqual(uiux.instructions, ["slack-writing", "team-lead", "karant-team"]);
-  assert.deepEqual(uiux.subagents, ["haiku-coder", "sonnet-coder", "code-grader"]);
+  assert.deepEqual(uiux.subagents, ["haiku-coder", "sonnet-coder", "figma-design-grader"]);
   assert.deepEqual(uiux.model, OPUS_HIGH);
-  assert.deepEqual(uiux.subagentModels["code-grader"], OPUS_HIGH);
-  assert.deepEqual(uiux.loop, { graders: 3, threshold: 8, maxRounds: 3, grader: "code-grader" });
+  assert.deepEqual(uiux.subagentModels["figma-design-grader"], OPUS_HIGH);
+  assert.deepEqual(uiux.loop, { graders: 3, threshold: 8, maxRounds: 3, grader: "figma-design-grader" });
 });
 
 test("both steps reuse one copy of each shared component and one loop, never a duplicate", () => {
@@ -83,8 +84,8 @@ function harnessFor(agent, variant, texts) {
 const resolveDynamic = (definition) => definition[Object.getOwnPropertySymbols(definition)[0]]({ model: { id: "anthropic/claude-opus-5.5" } });
 
 test("delegation: the lead can call the Haiku and Sonnet coders; only the loop calls the grader; the ISO SRS offers none", async () => {
-  const texts = Object.fromEntries(["haiku-coder", "sonnet-coder", "web-design-spec-grader", "code-grader"].map((name) => [name, read(`harness/subagents/${name}.md`)]));
-  for (const [agent, grader] of [["specification", "web-design-spec-grader"], ["uiux", "code-grader"]]) {
+  const texts = Object.fromEntries(["haiku-coder", "sonnet-coder", "web-design-spec-grader", "figma-design-grader"].map((name) => [name, read(`harness/subagents/${name}.md`)]));
+  for (const [agent, grader] of [["specification", "web-design-spec-grader"], ["uiux", "figma-design-grader"]]) {
     const { uiux } = await variants(agent);
     const harness = harnessFor(agent, uiux, texts);
     const haiku = resolveDynamic(harnessSubagent(harness, "haiku-coder"));
@@ -106,12 +107,13 @@ test("delegation: the lead can call the Haiku and Sonnet coders; only the loop c
   assert.match(read("agents/uiux/agent/core.md"), /haiku-coder/);
 });
 
-test("the graders are read-only, and the code grader may run the build's tests", () => {
+test("the graders are read-only, and the Figma design grader may render the screens", () => {
   for (const name of ["write_file", "edit_file", "bash"]) {
     assert.match(read(`agents/specification/agent/subagents/web-design-spec-grader/tools/${name}.ts`), /disableTool\(\)/, `web-design-spec-grader: ${name}`);
   }
-  for (const name of ["write_file", "edit_file"]) assert.match(read(`agents/uiux/agent/subagents/code-grader/tools/${name}.ts`), /disableTool\(\)/, `code-grader: ${name}`);
-  assert.throws(() => read("agents/uiux/agent/subagents/code-grader/tools/bash.ts"), /ENOENT/, "the code grader keeps bash to run tests and browser checks");
+  for (const name of ["write_file", "edit_file"]) assert.match(read(`agents/uiux/agent/subagents/figma-design-grader/tools/${name}.ts`), /disableTool\(\)/, `figma-design-grader: ${name}`);
+  assert.throws(() => read("agents/uiux/agent/subagents/figma-design-grader/tools/bash.ts"), /ENOENT/, "the Figma design grader keeps bash to render the screens in Chromium");
+  assert.throws(() => read("agents/uiux/agent/subagents/code-grader/agent.ts"), /ENOENT/, "the UI/UX step no longer offers the code grader");
 });
 
 test("the graders' metrics are read from their definitions: ten for the specification, eight for the build", () => {
@@ -129,6 +131,16 @@ test("the graders' metrics are read from their definitions: ten for the specific
     "Build readiness and consistency",
   ]);
   assert.equal(metricsOf(read("harness/subagents/code-grader.md")).length, 8);
+  assert.deepEqual(metricsOf(read("harness/subagents/figma-design-grader.md")).map((metric) => metric.name), [
+    "Specification coverage",
+    "Flows",
+    "Content and data",
+    "Layout and hierarchy",
+    "Design system use",
+    "Accessibility as designed",
+    "Responsive frames",
+    "Figma readiness",
+  ]);
 });
 
 // --- The loop's completion conditions ----------------------------------------
@@ -273,9 +285,11 @@ test("a metric two graders mark not applicable is left out of the bar and the to
 test("each step commits only its own files; the inputs are put back as approved before grading", async () => {
   assert.equal(isStepPath("srs", "demo", "projects/demo/docs/srs.md"), true);
   assert.equal(isStepPath("srs", "demo", "projects/demo/docs/brief.md"), false, "the brief is never committed by the SRS run");
-  assert.equal(isStepPath("uiux", "demo", "projects/demo/ui/index.html"), true);
-  assert.equal(isStepPath("uiux", "demo", "projects/demo/ui/node_modules/x/index.js"), false);
-  assert.equal(isStepPath("uiux", "demo", "projects/demo/ui/shot.png"), false);
+  // Owner, 2026-12-09: the UI/UX v2 screens are HTML documents in design/.
+  assert.equal(isStepPath("uiux", "demo", "projects/demo/design/screens.html"), true);
+  assert.equal(isStepPath("uiux", "demo", "projects/demo/design/node_modules/x/index.js"), false);
+  assert.equal(isStepPath("uiux", "demo", "projects/demo/design/shot.png"), false);
+  assert.equal(isStepPath("uiux", "demo", "projects/demo/ui/index.html"), false, "the working web UI is gone");
   assert.equal(isStepPath("uiux", "demo", "projects/demo/docs/srs.md"), false, "the approved specification is never committed by the UI/UX run");
 
   const approved = { "projects/demo/docs/brief.md": "# Brief\n", "projects/demo/docs/srs.md": "# Spec\n" };
@@ -353,13 +367,16 @@ test("every message of the two runs names the project and the workflow, so each 
   for (const message of messages) assert.deepEqual(harnessScopeFromText(message), { project: "shop-1", workflow: "uiux" }, message.slice(0, 80));
   assert.doesNotMatch(authorRevisionMessage({ projectId: "shop-1", round: 2, findings: "x" }), /^Project/, "later revisions go to the same author");
   assert.match(builderRevisionMessage({ projectId: "shop-1", round: 1, findings: "x" }), /x/);
+  assert.match(screensFixMessage({ projectId: "shop-1", problems: ["design/screens.html has no <title>"] }), /^Project shop-1\. Your screens cannot be imported into Figma as they are\.[^]*- design\/screens\.html has no <title>/);
   assert.match(specGraderMessage({ projectId: "shop-1", round: 2, commit: "abc" }), /Read only: change no file\./);
-  // Graders of one UI/UX round run at the same time, so each has its own port and scratch folder.
+  // Graders of one UI/UX round run at the same time, so each has its own scratch folder.
   const first = uiGraderMessage({ projectId: "shop-1", round: 1, grader: 1, commit: "abc", browser: true });
   const second = uiGraderMessage({ projectId: "shop-1", round: 1, grader: 2, commit: "abc", browser: true });
   assert.notEqual(first, second);
-  assert.match(first, /4101/);
-  assert.match(second, /4102/);
+  assert.match(first, /\/tmp\/grader-r1-g1/);
+  assert.match(second, /\/tmp\/grader-r1-g2/);
+  assert.match(first, /each <section class="screen"> becomes one frame, named after its aria-label, at its data-width \(390 or 1280 px\)/);
+  assert.match(builderMessage({ projectId: "shop-1", browser: false }), /Write the screens in projects\/shop-1\/design\/screens\.html/);
   assert.throws(() => specGraderMessage({ projectId: "../x", round: 1, commit: null }), /invalid project id/);
 });
 

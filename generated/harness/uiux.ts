@@ -6,7 +6,7 @@ import instruction_slack_writing from "../../harness/instructions/slack-writing.
 import instruction_team_lead from "../../harness/instructions/team-lead.md?raw";
 import skill_grade_refine_loop from "../../harness/skills/grade-refine-loop/SKILL.md?raw";
 import skill_self_contained_message from "../../harness/skills/self-contained-message/SKILL.md?raw";
-import subagent_code_grader from "../../harness/subagents/code-grader.md?raw";
+import subagent_figma_design_grader from "../../harness/subagents/figma-design-grader.md?raw";
 import subagent_haiku_coder from "../../harness/subagents/haiku-coder.md?raw";
 import subagent_sonnet_coder from "../../harness/subagents/sonnet-coder.md?raw";
 
@@ -24,7 +24,7 @@ export const HARNESS: AgentHarness = {
     "self-contained-message": { source: skill_self_contained_message, files: {} },
   },
   subagents: {
-    "code-grader": subagent_code_grader,
+    "figma-design-grader": subagent_figma_design_grader,
     "haiku-coder": subagent_haiku_coder,
     "sonnet-coder": subagent_sonnet_coder,
   },
@@ -43,7 +43,7 @@ export const HARNESS: AgentHarness = {
       "subagents": [
         "haiku-coder",
         "sonnet-coder",
-        "code-grader"
+        "figma-design-grader"
       ],
       "model": {
         "id": "anthropic/claude-opus-5.5",
@@ -58,7 +58,7 @@ export const HARNESS: AgentHarness = {
           "id": "anthropic/claude-sonnet-5.5",
           "reasoning": null
         },
-        "code-grader": {
+        "figma-design-grader": {
           "id": "anthropic/claude-opus-5.5",
           "reasoning": "high"
         }
@@ -67,7 +67,7 @@ export const HARNESS: AgentHarness = {
         "graders": 3,
         "threshold": 8,
         "maxRounds": 3,
-        "grader": "code-grader"
+        "grader": "figma-design-grader"
       },
       "execution": {
         "mechanism": "eve-agent",
@@ -77,7 +77,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.uiux"
       ],
-      "fingerprint": "sha256:4b0acca987d86ed2"
+      "fingerprint": "sha256:63ebd4eb729acf1a"
     }
   ],
   table: {

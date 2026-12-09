@@ -1,5 +1,5 @@
 import { defineChannel, GET, POST } from "eve/channels";
-import { bearerKey, DESIGN_PATH, designerSettings, handOverDesign, receiveProgress, receiveReport, runInputs } from "../../../../lib/design-runs.mjs";
+import { bearerKey, DESIGN_PATH, designerSettings, handOverDesign, readScreens, receiveProgress, receiveReport, runInputs } from "../../../../lib/design-runs.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { deliverPhaseOutput, notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
@@ -20,6 +20,12 @@ async function readBrief(projectKey: string) {
   return readRepoTextFile(client, `projects/${projectKey}/docs/brief.md`, repository.default_branch ?? "main");
 }
 
+// Owner, 2026-12-09 (UI/UX v2): the screens an import brings into Figma,
+// read from the project's repository at the commit the import names.
+async function readImport(projectKey: string, ref: string) {
+  return readScreens(await createGateGithubClient(projectKey), { projectKey, ref });
+}
+
 type DesignRun = { id: string; project_key: string; thread_ts: string; channel_id: string; workspace_id: string; kind: string; note: string; started_by: string; status_ts?: string };
 
 async function handOver(run: DesignRun, result: unknown) {
@@ -27,7 +33,9 @@ async function handOver(run: DesignRun, result: unknown) {
   const post = (payload: Record<string, any>) => postRecord(slack, { channelId: run.channel_id, threadTs: run.thread_ts }, payload as { text: string });
   // The run's status message says it finished; the card follows it.
   if (run.status_ts) {
-    const text = ":white_check_mark: UI/UX design: the designer finished. karant.ai is putting the design in the project's repository; the approval card follows.";
+    const text = run.kind === "import"
+      ? ":white_check_mark: UI/UX design: the designer imported the screens into Figma. karant.ai is recording the import in the project's repository; the approval card follows."
+      : ":white_check_mark: UI/UX design: the designer finished. karant.ai is putting the design in the project's repository; the approval card follows.";
     await reviseRecord(slack, { channelId: run.channel_id }, run.status_ts, { text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] }).catch(() => undefined);
   }
   try {
@@ -57,7 +65,7 @@ export default defineChannel({
   routes: [
     GET(`${DESIGN_PATH}/:runId/inputs`, async (request, { params }) => {
       if (!databaseConfigured()) return json(503, { error: "the platform's database is not connected" });
-      const answer = await runInputs({ store: await platform(), runId: params.runId, key: bearerKey(request), readBrief });
+      const answer = await runInputs({ store: await platform(), runId: params.runId, key: bearerKey(request), readBrief, readImport });
       return json(answer.status, answer.body);
     }),
     // Plan #347 (owner, 2026-12-07): the designer checks in while it works,
@@ -82,7 +90,7 @@ export default defineChannel({
         return json(400, { error: "the report is not JSON" });
       }
       const store = await platform();
-      const answer = await receiveReport({ store, runId: params.runId, key: bearerKey(request), body, figmaToken: designerSettings()?.figmaToken ?? process.env.FIGMA_TOKEN ?? null });
+      const answer = await receiveReport({ store, runId: params.runId, key: bearerKey(request), body, figmaToken: designerSettings()?.figmaToken ?? process.env.FIGMA_TOKEN ?? null, readImport });
       // The designer is answered at once; the design goes into the project's
       // repository and its approval card into the thread after that.
       const run = (answer as { run?: DesignRun }).run;

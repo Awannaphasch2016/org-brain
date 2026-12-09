@@ -114,7 +114,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux/srs\"]"
       ],
-      "fingerprint": "sha256:0ddc277b738423e3"
+      "fingerprint": "sha256:5a710e77979ac8a0"
     }
   ],
   table: {

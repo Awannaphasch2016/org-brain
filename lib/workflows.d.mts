@@ -1,4 +1,4 @@
-export interface WorkflowDefinition { key: string; title: string; phases: readonly string[]; revision?: number; briefFirst?: boolean; threadMessageLimit?: number }
+export interface WorkflowDefinition { key: string; title: string; phases: readonly string[]; revision?: number; briefFirst?: boolean; steps?: Readonly<Record<string, Record<string, unknown>>>; threadMessageLimit?: number }
 export const EARLIER_REVISIONS: Readonly<Record<string, Readonly<Record<number, { briefFirst?: boolean; phases: readonly string[]; steps?: Readonly<Record<string, Record<string, unknown>>> }>>>>;
 export function revisionOf(project: unknown): number;
 export const WORKFLOW_DEFINITIONS: Readonly<Record<string, WorkflowDefinition>>;
@@ -7,6 +7,7 @@ export function isDefinitionKey(key: unknown): boolean;
 export function definitionOf(project: unknown): { key: string; title: string; revision: number; briefFirst: boolean; phases: any[]; threadMessageLimit: number } | null;
 export const DEFAULT_THREAD_MESSAGE_LIMIT: number;
 export function threadMessageLimitOf(definition: string | { threadMessageLimit?: number } | null | undefined): number;
+export function startsWithDesigner(key: string | null | undefined): boolean;
 export function nextAgentIn(project: unknown, stage: string): string | null | undefined;
 export function isLastStageIn(project: unknown, stage: string): boolean;
 export function unassignedText(projectId: string): string;

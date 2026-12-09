@@ -94,7 +94,7 @@ workflowSteps: {
 // Every step of every workflow: one more rule.
 all: { profiles: ["phase-agent"], instructions: ["house-style"] },
 
-// One organisation: Sonnet for its UI/UX builds, and no Haiku coder.
+// One organisation: Sonnet for its UI/UX designs, and no Haiku coder.
 // harness/organizations/acme.mjs
 export default { workflowSteps: { "uiux/uiux": { model: { id: "sonnet" }, remove: { subagents: ["haiku-coder"] } } } };
 ```
@@ -133,7 +133,9 @@ The two graded steps today:
 | Step (workflow) | Tool | Author | Grader (metrics) | Inputs kept as approved |
 |---|---|---|---|---|
 | SRS (`uiux`) | `run_web_design_spec_loop` (specification agent) | a copy of the step's agent | `web-design-spec-grader` (10) | `docs/brief.md` |
-| UI/UX design (`uiux`) | `run_uiux_build` (uiux agent) | a copy of the step's agent | `code-grader` (8) | `docs/brief.md`, `docs/srs.md` |
+| UI/UX design (`uiux`) | `run_uiux_build` (uiux agent) | a copy of the step's agent | `figma-design-grader` (8) | `docs/brief.md`, `docs/srs.md` |
+
+`uiux` is UI/UX v2 (Eve). UI/UX v1 (`uiux-v1`) has no graded step: the designer routine draws the screens in Figma from the brief (`lib/design-runs.mjs`). In v2, once the screens are kept, the same routine imports them into Figma unchanged (a design run of kind `import`), and the approval card carries the Figma link.
 
 The author is a copy of the step's agent (`ctx.agent("agent")`), so it runs with the same harness: the same instructions, skills, coders, model and effort. The grader is a subagent the model cannot call (`tool: false`): only the loop calls it, so its rules always hold. The run's tool is hidden from copies and subagents and refuses to start inside one.
 
@@ -181,14 +183,15 @@ all: { profiles: ["phase-agent"], execution: { mechanism: "eve-agent" } },
 | step skills (`generate-srs`, `draft-tor`, ...) | skills | karant.ai, moved from each agent's `skills/` |
 | `haiku-coder`, `sonnet-coder`, `code-grader`, `srs-grader` | subagents | `uiux-workflow-experiments`, unchanged |
 | `web-design-spec-grader` | subagent | karant.ai, in the `web-app-grader` grader format: ten metrics for a web design specification |
+| `figma-design-grader` | subagent | karant.ai, in the `web-app-grader` grader format: eight metrics for screens designed to be imported into Figma |
 | `phase-agent`, `web-team` | profiles | `harness/profiles.mjs` |
 
 Who gets what:
 
-| Step | Every workflow | UI/UX workflow |
+| Step | Every workflow | UI/UX v2 (`uiux`) |
 |---|---|---|
 | Every phase agent | `phase-agent` (Slack writing rules, self-contained message) | the same |
 | SRS (specification) | its own core and the ISO SRS skills | core `web-design-spec-lead`, `web-team`, `web-design-spec`, `web-design-spec-grader`; Opus at high effort |
-| UI/UX design (uiux) | `web-team`, `code-grader`; Opus at high effort | the same (the step exists only in this workflow) |
+| UI/UX design (uiux) | `web-team`, `figma-design-grader`; Opus at high effort | the same (the step exists only in this workflow; UI/UX v1 runs no Eve agent for it: the designer routine draws in Figma) |
 
 The files imported from `uiux-workflow-experiments` match its commit `34cea9e`. To take a newer version, copy the file over and run `pnpm prepare:harness`; karant.ai-specific differences belong in `karant-team`, not in the imported files.

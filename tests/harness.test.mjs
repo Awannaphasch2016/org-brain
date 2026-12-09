@@ -181,13 +181,13 @@ test("a variant's fingerprint covers its team and every text it loads, never how
   assert.notEqual(fingerprintInput(variant, { ...texts, core: "You write specs.\n" }), input, "a changed text changes it");
   assert.notEqual(fingerprintInput({ ...variant, loop: { ...variant.loop, maxRounds: 4 } }, texts), input, "a changed loop changes it");
   assert.notEqual(fingerprintInput({ ...variant, model: { id: "anthropic/claude-haiku-5.5", reasoning: null } }, texts), input, "a changed model changes it");
-  // The UI/UX build's fingerprint covers its grader's definition and the
-  // grader's skill, which the build loads through the grader.
+  // The UI/UX design's fingerprint covers its grader's definition and the
+  // grader's skill, which the design loads through the grader.
   const registry = await loadRegistry();
   const { summary } = await planHarness();
-  const build = summary.uiux.variants.find((entry) => entry.loop?.grader === "code-grader");
+  const build = summary.uiux.variants.find((entry) => entry.loop?.grader === "figma-design-grader");
   const used = variantTexts(fileURLToPath(root), "uiux", build, registry);
-  assert.ok(used["subagents/code-grader"], Object.keys(used).join(", "));
+  assert.ok(used["subagents/figma-design-grader"], Object.keys(used).join(", "));
   assert.ok(used["skills/web-app-grader/SKILL.md"], Object.keys(used).join(", "));
   assert.equal(build.fingerprint, variantFingerprint(fileURLToPath(root), "uiux", build, registry));
 });

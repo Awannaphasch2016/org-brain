@@ -121,7 +121,7 @@
             "platform: all",
             "platform: steps.closure"
           ],
-          "fingerprint": "sha256:80e51f82e0ce1fb0"
+          "fingerprint": "sha256:8daa7c0a445b6524"
         }
       ],
       "table": {
@@ -256,7 +256,7 @@
             "platform: all",
             "platform: steps.release"
           ],
-          "fingerprint": "sha256:7f4d128613b1806d"
+          "fingerprint": "sha256:b251682177c24723"
         }
       ],
       "table": {
@@ -371,7 +371,7 @@
             "platform: steps.srs",
             "platform: workflowSteps[\"uiux/srs\"]"
           ],
-          "fingerprint": "sha256:0ddc277b738423e3"
+          "fingerprint": "sha256:5a710e77979ac8a0"
         }
       ],
       "table": {
@@ -468,7 +468,7 @@
           "subagents": [
             "haiku-coder",
             "sonnet-coder",
-            "code-grader"
+            "figma-design-grader"
           ],
           "model": {
             "id": "anthropic/claude-opus-5.5",
@@ -483,7 +483,7 @@
               "id": "anthropic/claude-sonnet-5.5",
               "reasoning": null
             },
-            "code-grader": {
+            "figma-design-grader": {
               "id": "anthropic/claude-opus-5.5",
               "reasoning": "high"
             }
@@ -492,7 +492,7 @@
             "graders": 3,
             "threshold": 8,
             "maxRounds": 3,
-            "grader": "code-grader"
+            "grader": "figma-design-grader"
           },
           "execution": {
             "mechanism": "eve-agent",
@@ -502,7 +502,7 @@
             "platform: all",
             "platform: steps.uiux"
           ],
-          "fingerprint": "sha256:4b0acca987d86ed2"
+          "fingerprint": "sha256:63ebd4eb729acf1a"
         }
       ],
       "table": {

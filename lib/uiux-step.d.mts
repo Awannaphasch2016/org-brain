@@ -1,5 +1,15 @@
 export const BROWSER_DIR: string;
+export const SCREENS_FOLDER: string;
+export const MAIN_SCREENS: string;
+export const SCREEN_SELECTOR: string;
+export const SCREEN_WIDTHS: readonly number[];
+export const SCREENS_LIMITS: Readonly<{ documents: number; screens: number; bytes: number }>;
+export function isScreensPath(inside: string): boolean;
 export function assertUiuxPath(path: string): string;
+export function screensProblems(html: string, options?: { path?: string }): string[];
+export function screensFolderProblems(documents: Record<string, string>): string[];
+export function screensOrder(paths: readonly string[]): string[];
 export function builderMessage(input: { projectId: string; browser: boolean; revisionReason?: string; proposedBefore?: readonly string[] }): string;
+export function screensFixMessage(input: { projectId: string; problems: readonly string[] }): string;
 export function uiGraderMessage(input: { projectId: string; round: number; grader: number; commit: string | null; browser: boolean }): string;
 export function builderRevisionMessage(input: { projectId: string; round: number; findings: string }): string;

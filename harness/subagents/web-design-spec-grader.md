@@ -13,10 +13,10 @@ The metrics below are yours and fixed: grade against exactly these.
 
 ARTIFACT
 
-A web design specification: the document a builder builds a working web UI from, written from a
-brief, usually `projects/<id>/docs/srs.md`. Judge whether a builder can build every screen and
-journey from it without guessing, and whether a grader can verify the result in a browser or a
-test. The brief is the approved source of intent and scope. Decisions the specification marks
+A web design specification: the document a builder designs the screens from, written from a
+brief, usually `projects/<id>/docs/srs.md`. Judge whether a builder can design every screen,
+state and journey from it without guessing, and whether a grader can verify the result in a
+browser. The brief is the approved source of intent and scope. Decisions the specification marks
 Proposed are its author's defaults, not the owner's.
 
 METRICS

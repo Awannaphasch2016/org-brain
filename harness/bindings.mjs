@@ -39,15 +39,17 @@ export default {
     implementation: { skills: ["implement-issue"] },
     testing: { skills: ["write-system-tests"] },
     uat: { skills: ["evaluate-acceptance"] },
-    // UI/UX design (UI/UX workflow): an Opus lead at high reasoning effort
-    // builds the screens with the Haiku and Sonnet coders (web-team), and
-    // its run grades them with three code graders (run_uiux_build).
+    // UI/UX design (UI/UX v2 workflow): an Opus lead at high reasoning
+    // effort designs the screens with the Haiku and Sonnet coders
+    // (web-team), and its run grades them with three Figma design graders
+    // (run_uiux_build). Owner, 2026-12-09: the screens are a Figma design,
+    // so they are graded as a design, not as a working app.
     uiux: {
       profiles: ["web-team"],
-      subagents: ["code-grader"],
+      subagents: ["figma-design-grader"],
       model: { id: "opus", reasoning: "high" },
-      subagentModels: { "code-grader": { id: "opus", reasoning: "high" } },
-      loop: { grader: "code-grader" },
+      subagentModels: { "figma-design-grader": { id: "opus", reasoning: "high" } },
+      loop: { grader: "figma-design-grader" },
     },
     release: { skills: ["prepare-delivery"] },
     closure: { skills: ["write-closure-report"] },
