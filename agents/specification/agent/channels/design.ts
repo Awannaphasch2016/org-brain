@@ -6,7 +6,7 @@ import { deliverPhaseOutput, notesRecorder, registerReader } from "../../../../l
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
-import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
+import { followProjectLine, postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
 
 // Plan #347 (owner, 2026-12-08): the two addresses the designer, a Claude
 // Code task that draws in Figma, uses during a design run. Each answers only
@@ -42,6 +42,8 @@ async function handOver(run: DesignRun, result: unknown) {
           readRegister: registerReader(createGateGithubClient),
           recordNotes: notesRecorder(createGateGithubClient),
           attachDocument: documentAttacher({ createClient: createGateGithubClient, slack, channelId: run.channel_id, threadTs: run.thread_ts }),
+          // No run status here: the project's message follows the card itself.
+          followLine: (line: Parameters<typeof followProjectLine>[2]) => followProjectLine(slack, { channelId: run.channel_id, threadTs: run.thread_ts }, line),
         } as Parameters<typeof deliverPhaseOutput>[0]),
     });
   } catch (error) {

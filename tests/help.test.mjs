@@ -66,6 +66,8 @@ test("in a project's thread, help names the step, its state, and what this perso
   const other = projectHelp({ ...base, state: "decision", approvers: ["U1"], asker: "U9" });
   assert.match(other, /• \*You cannot approve this step\.\* Who can: <@U1>\. A PM on the project changes that: mention me alone in this thread, then Project approvals\./);
   assert.doesNotMatch(other, /You can:/);
+  // Live 9 Dec (#386 Part F): help names the approver, not only "You can".
+  assert.match(approver, /You are an approver of this step \(<@U[A-Z0-9]+>\)\./);
   assert.match(projectHelp({ ...base, state: "decision", approvers: [], asker: "U9" }), /Nobody is allowed yet\./);
   // With the organization's approval rules off, anyone on the project decides.
   assert.match(projectHelp({ ...base, state: "decision", approvers: [], rulesOff: true, asker: "U9" }), /• \*You can:\*/);
