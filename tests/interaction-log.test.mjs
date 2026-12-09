@@ -51,5 +51,15 @@ test("the events are kept in the platform database and can be read back", async 
   await recordInteraction(INTERACTION.dropped, "clinic-booking-uiux", { user: "U0CPTB230RZ", why: "starts-from-brief", mentioned: true }, { store, log: () => {} });
   const trail = await store.auditTrail(null, { limit: 10 });
   assert.deepEqual(trail.map((row) => row.action).sort(), ["slack.message-dropped", "slack.press"]);
+  assert.equal(INTERACTION.lockCheck, "slack.lock-check");
   assert.deepEqual(JSON.parse(trail.find((row) => row.action === "slack.press").detail), { user: "U0CPTB230RZ", control: "gate:revise", typed: false });
+});
+
+// Live 2026-12-08 (#386): a message passed while a card waited. What the
+// gate-lock check saw is kept, so the next test shows where it failed.
+test("the gate-lock check keeps what it saw", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  // Owner, 2026-12-09: the check reads the card registry, and says so.
+  assert.match(source, /await recordInteraction\(INTERACTION\.lockCheck, pending\?\.projectId \?\? null, \{[^}]*from: "registry", pending: pending\?\.pr \?\? null, stage: pending\?\.stage \?\? null, error: lockError \}\);/);
 });
