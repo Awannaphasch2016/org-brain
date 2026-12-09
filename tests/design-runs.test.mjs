@@ -481,10 +481,15 @@ test("in Slack and in the schedule, the silent-run check and the restart button 
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const handler = slack.slice(slack.indexOf("async function handleDesignRestart"), slack.indexOf("// A message that is only a mention of the app"));
   assert.ok(handler.indexOf('"thread.reply", restart.project)') < handler.indexOf("restartDesignRun("), "the permission is asked first");
-  // Owner, 2026-12-08: a new UI/UX project starts its SRS, not the designer.
-  // The designer still serves projects on the first revision of the UI/UX
-  // workflow: their runs are watched, revised and restarted.
-  assert.doesNotMatch(slack, /\bstartDesignRun\(/, "creating a project never starts the designer");
+  // Owner, 2026-12-08: a new UI/UX v2 project starts its SRS, not the
+  // designer. Owner, 2026-12-09: a new UI/UX v1 project starts the designer,
+  // as the first revision of the UI/UX workflow did; that is the only start.
+  assert.equal((slack.match(/\bstartDesignRun\(/g) ?? []).length, 1, "the designer is started in one place");
+  const starter = slack.slice(slack.indexOf("async function startDesigner("), slack.indexOf("async function startFirstStep("));
+  assert.match(starter, /startDesignRun\(\{ store, settings: designerSettings\(\), projectKey: projectId, threadTs: at\.threadTs, channelId: at\.channelId, workspaceId: at\.teamId \?\? "", startedBy: at\.userId \}\)/);
+  assert.match(starter, /if \(failed\?\.status === "failed"\) await at\.post\(stoppedRunNotice\(failed, reason, \{ started: false \}\)\);/, "a failed start offers Start again");
+  assert.equal((slack.match(/startsWithDesigner\((?:definition|step\.definition)\)/g) ?? []).length, 2, "both ways of creating a project ask the workflow");
+  assert.equal((slack.match(/await startDesigner\(/g) ?? []).length, 2);
   assert.match(slack, /const restart = restartAction\(action\);\n\s+if \(restart\) return handleDesignRestart\(restart, action, ctx\);/);
   const watch = await readFile(new URL("../agents/specification/agent/schedules/phase-watch.ts", import.meta.url), "utf8");
   assert.match(watch, /if \(designer && databaseConfigured\(\)\) \{[\s\S]{0,400}watchDesignRuns\(/);

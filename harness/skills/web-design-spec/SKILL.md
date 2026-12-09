@@ -1,13 +1,13 @@
 ---
 name: web-design-spec
-description: Write a web design specification from a brief - the document a builder builds a working web UI from and graders verify it against - with screens, journeys, data, visual design, responsive behaviour, accessibility, acceptance checks and a decision register. Use when writing or revising the SRS of the UI/UX workflow (docs/srs.md), before the web-design-spec-grader scores it.
+description: Write a web design specification from a brief - the document the screens are designed from and graders verify them against - with screens, journeys, data, visual design, responsive behaviour, accessibility, acceptance checks and a decision register. Use when writing or revising the SRS of the UI/UX workflow (docs/srs.md), before the web-design-spec-grader scores it.
 ---
 
 # Web design specification
 
-The specification is the only description of the product that the UI/UX step builds from, and the
-code graders check the build against it. Write it so that a builder can build every screen without
-guessing, and a grader can check every requirement in a browser or a test.
+The specification is the only description of the product that the UI/UX step designs from, and the
+design graders check the screens against it. Write it so that a builder can design every screen
+without guessing, and a grader can check every requirement on the screens in a browser.
 
 Work from the brief only. Where the brief is silent, choose a sensible default, record it in the
 decision register as **Proposed**, and build on it. Never write that the person decided anything
@@ -54,8 +54,8 @@ and keep ids unique across the document.
     Chrome, Firefox, Safari and Edge), load and response targets in numbers, and what happens
     offline or after a failed save.
 11. `## 11. Integrations, simulation and failures`: every external service, or the explicit
-    statement "There are no external integrations."; what the UI/UX build simulates (stored data
-    in the browser, roles switched in the interface) and that it is simulated; for each failure,
+    statement "There are no external integrations."; what the product simulates (stored data in
+    the browser, roles switched in the interface) and that it is simulated; for each failure,
     what the person sees and what happens to their data.
 12. `## 12. Acceptance checks`: the checks (`AC-n`), each with the requirement ids it verifies,
     the starting state, the exact steps and inputs, and the expected result, observable in a

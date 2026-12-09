@@ -9,7 +9,7 @@ import { BRIEF_WORKFLOWS, briefProjectYaml, briefTitle, projectIdFrom, startsFro
 import { dispatchSpecificationInbound, projectIdFromThread, renderThreadProjectBinding, routeFor } from "../lib/orchestrator.mjs";
 import { projectCreatedRecord } from "../lib/project-setup-slack.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
-import { approvableStages, definitionOf, WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
+import { approvableStages, definitionOf, startsWithDesigner, WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
 
 const OWNER = "U0CFRUV378D";
 const BRIEF = "# Booking page for a barber\n\nCustomers pick a time. The barber sees the day's list.\n";
@@ -27,8 +27,8 @@ test("the brief's title names the project, and the id is made from it", () => {
   assert.ok(/^[a-z0-9][a-z0-9-]*$/.test(projectIdFrom("-- 9 lives --")));
   assert.ok(projectIdFrom("a very long title ".repeat(10)).length <= 40);
   assert.doesNotMatch(projectIdFrom("a very long title ".repeat(10)), /-$/);
-  assert.deepEqual([...BRIEF_WORKFLOWS], ["uiux", "prototype"]);
-  assert.deepEqual([startsFromBrief("uiux"), startsFromBrief("prototype"), startsFromBrief("iso"), startsFromBrief("debug")], [true, true, false, false]);
+  assert.deepEqual([...BRIEF_WORKFLOWS], ["uiux-v1", "uiux", "prototype"]);
+  assert.deepEqual([startsFromBrief("uiux-v1"), startsFromBrief("uiux"), startsFromBrief("prototype"), startsFromBrief("iso"), startsFromBrief("debug")], [true, true, true, false, false]);
 });
 
 const BRIEF_RECORD = { sha256: "a".repeat(64), receivedAt: "2026-12-06T10:00:00.000Z", receivedFrom: "slack:T:U", source: "Slack message" };
@@ -69,6 +69,20 @@ test("a project that starts from a brief starts its first step only when that st
   assert.deepEqual(routeFor(earlier), { phase: "setup", step: "uiux", agent: null, stage: "uiux" });
   assert.equal(dispatchSpecificationInbound({ projectState: earlier, text: "go" }).agent, null);
   assert.equal(routeFor({ ...earlier, uiux: { status: "approved" } }).agent, "release", "after the design is approved, Release starts");
+
+  // Owner, 2026-12-09: UI/UX v1 is that first revision, offered beside v2 as
+  // a workflow of its own. Its project records no revision, and Setup starts
+  // the designer instead of an agent (lib/workflows.mjs startsWithDesigner).
+  const v1Yaml = briefProjectYaml({ projectId: "demo", title: "Demo", definition: "uiux-v1", brief: BRIEF_RECORD });
+  assert.match(v1Yaml, /^workflowDefinition: uiux-v1\nstartsFrom: brief$/m);
+  const v1 = parseSimpleYaml(v1Yaml);
+  assert.deepEqual({ key: definitionOf(v1).key, title: definitionOf(v1).title, revision: definitionOf(v1).revision, briefFirst: definitionOf(v1).briefFirst }, { key: "uiux-v1", title: "UI/UX v1 (Claude routine)", revision: 1, briefFirst: false });
+  assert.deepEqual(definitionOf(v1).phases.map((phase) => [phase.id, phase.agent]), [["uiux", null], ["release", "release"], ["closure", "closure"]]);
+  assert.deepEqual(routeFor(v1), { phase: "setup", step: "uiux", agent: null, stage: "uiux" });
+  assert.equal(dispatchSpecificationInbound({ projectState: v1, text: "go" }).agent, null, "the designer, not an agent, works on it");
+  assert.equal(routeFor({ ...v1, uiux: { status: "approved" } }).agent, "release");
+  assert.deepEqual(approvableStages("uiux-v1"), ["uiux", "release", "closure"]);
+  assert.deepEqual(["uiux-v1", "uiux", "prototype", "iso", "debug", "nothing"].map(startsWithDesigner), [true, false, false, false, false, false]);
 });
 
 test("the thread says what was made and that nothing else started, and stays tied to the project", () => {
@@ -87,7 +101,10 @@ test("in Slack, Start for these workflows saves the brief and starts the first s
   const start = source.slice(source.indexOf("if (startsFromBrief(step.definition) && about) {"), source.indexOf("// A definition with no Start yet never gets here"));
   assert.match(start, /await setupProject\(\{ origin, home, definition: step\.definition, projectId: name\.projectId, title, input: \{ text, source, ref \}, by:/);
   assert.match(start, /await suggestProjectId\(\{ origin, home, wanted: projectIdFrom\(title\) \}\)/, "a taken name gets a number added");
-  assert.match(start, /const firstStep = WORKFLOW_DEFINITIONS\[step\.definition\]\.briefFirst === true \? stepById\(done\.first \?\? ""\) : null;/, "only a first step that reads the brief is started");
+  assert.match(start, /const designFirst = startsWithDesigner\(step\.definition\);/);
+  assert.match(start, /const firstStep = !designFirst && WORKFLOW_DEFINITIONS\[step\.definition\]\.briefFirst === true \? stepById\(done\.first \?\? ""\) : null;/, "only a first step that reads the brief is started");
+  // Owner, 2026-12-09: UI/UX v1 starts the designer instead of a first step.
+  assert.match(start, /if \(designFirst\) await startDesigner\(\{ teamId: ctx\.slack\.teamId, channelId: ctx\.slack\.channelId, threadTs, userId: action\.user\.id, post \}, done\.projectId\);/);
   assert.match(start, /if \(first\) \{\s*await startFirstStep\(/);
   assert.equal(/launchDebug|startPhaseAgent|startDesignRun/.test(start), false, "nothing else is started");
   assert.match(start, /Press Start to try again\./);

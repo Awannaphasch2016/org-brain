@@ -43,6 +43,11 @@ test("Release starts from the step before it in the project's workflow", () => {
   assert.equal(releaseSourceBlock({}), "uat", "a project with no workflow is ISO, as before");
   assert.equal(isDesignHandover(uiuxProject), true);
   assert.equal(isDesignHandover(isoProject), false);
+  // Owner, 2026-12-09: both UI/UX versions end with the design in Figma.
+  assert.equal(isDesignHandover({ id: "a", workflowDefinition: "uiux-v1" }), true, "v1: the designer drew it");
+  assert.equal(isDesignHandover({ id: "b", workflowDefinition: "uiux", workflowRevision: 2 }), true, "v2: Eve designed it and it was imported");
+  assert.equal(releaseSourceBlock({ workflowDefinition: "uiux", workflowRevision: 2 }), "uiux");
+  assert.equal(isDesignHandover({ id: "c", workflowDefinition: "prototype" }), false);
   assert.deepEqual(noteSectionsFor(uiuxProject), ["What is delivered", "Known limitations"]);
   assert.deepEqual(noteSectionsFor(isoProject), ["What is delivered", "How to run", "Known limitations"]);
 });

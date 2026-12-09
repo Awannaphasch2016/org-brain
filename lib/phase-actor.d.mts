@@ -5,6 +5,8 @@ export function forwardedSlackPrincipal(actor: {
   threadTs?: string | null;
 }): { current: Record<string, any> };
 
+export function slackPlaceFromAuth(auth: { principalId?: string; attributes?: Record<string, unknown> } | null | undefined): { userId: string; teamId: string; channelId: string; threadTs: string } | null;
+
 export function actorFromDecision(
   decision: { decidedBy?: string; slack?: { channel?: string } } | null | undefined,
   context?: { channelId?: string | null; threadTs?: string | null },

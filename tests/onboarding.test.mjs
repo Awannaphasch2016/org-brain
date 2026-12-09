@@ -17,8 +17,10 @@ function click(element, extra = {}) {
 
 test("every workflow definition has an onboarding, and Debug is offered to admins only", () => {
   assert.deepEqual(Object.keys(ONBOARDING).sort(), Object.keys(WORKFLOW_DEFINITIONS).sort());
-  assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "uiux", "prototype"]);
-  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "uiux", "prototype", "debug"]);
+  // Owner, 2026-12-09: both UI/UX workflows are offered, v1 first.
+  assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "uiux-v1", "uiux", "prototype"]);
+  assert.deepEqual(definitionsFor().map((definition) => definition.title), ["ISO", "UI/UX v1 (Claude routine)", "UI/UX v2 (Eve)", "Prototype"]);
+  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "uiux-v1", "uiux", "prototype", "debug"]);
   assert.equal(isDefinitionOffered("debug"), false);
   assert.equal(isDefinitionOffered("debug", { admin: true }), true);
   assert.equal(isDefinitionOffered("nothing", { admin: true }), false);
@@ -31,6 +33,9 @@ test("naming the workflow in the message skips the proposal; a passing mention o
   assert.equal(namedDefinition("<@U0BOT> please use the prototype workflow for this"), "prototype");
   assert.equal(namedDefinition("<@U0BOT> new project, workflow: iso"), "iso");
   assert.equal(namedDefinition("<@U0BOT> debug workflow"), "debug");
+  assert.equal(namedDefinition("<@U0BOT> uiux-v1: a booking page for a barber"), "uiux-v1", "the longer key is matched first");
+  assert.equal(namedDefinition("<@U0BOT> new project, workflow: uiux-v1"), "uiux-v1");
+  assert.equal(namedDefinition("<@U0BOT> use the uiux workflow"), "uiux");
   assert.equal(namedDefinition("<@U0BOT> build a prototype of a booking page"), null);
   assert.equal(namedDefinition("<@U0BOT> our ISO certificate needs a tracker"), null);
   assert.equal(namedDefinition("<@U0BOT> new project"), null);
@@ -42,8 +47,12 @@ test("the proposal follows what the message carries, says why, and is empty when
   assert.equal(proposeDefinition({ text: "New project. The TOR is below." }).key, "iso");
   // Owner, 2026-12-06: Prototype and UI/UX start from a brief, so both are proposed.
   assert.deepEqual(proposeDefinition({ text: "a quick demo of a booking page" }), { key: "prototype", reason: "your message asks for something quick to try" });
-  assert.deepEqual(proposeDefinition({ text: "we need UI/UX for the booking flow" }), { key: "uiux", reason: "your message asks for screens or flows" });
-  assert.equal(proposeDefinition({ text: "wireframes for a prototype" }).key, "uiux");
+  // Owner, 2026-12-09: screens are offered UI/UX v1, unless the message names
+  // Eve or v2; the person may choose the other in the dropdown.
+  assert.deepEqual(proposeDefinition({ text: "we need UI/UX for the booking flow" }), { key: "uiux-v1", reason: "your message asks for screens or flows" });
+  assert.equal(proposeDefinition({ text: "wireframes for a prototype" }).key, "uiux-v1");
+  assert.deepEqual(proposeDefinition({ text: "UI/UX v2 for the booking flow" }), { key: "uiux", reason: "your message asks for screens or flows, designed by Eve agents" });
+  assert.equal(proposeDefinition({ text: "screen designs by Eve, please" }).key, "uiux");
   // Debug is proposed to an admin only; anyone else gets the next best match or nothing.
   assert.equal(proposeDefinition({ text: "debug the build", admin: true }).key, "debug");
   assert.deepEqual(proposeDefinition({ text: "debug the build" }), { key: null, reason: null });
@@ -54,7 +63,7 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   const proposed = choiceCard({ chosen: "iso", reason: "your message mentions terms of reference", admin: false });
   const [select, proceed] = elements(proposed, "onboard_choice");
   assert.equal(select.type, "static_select", "Slack filters a static select as the person types");
-  assert.deepEqual(select.options.map((option) => option.value), ["iso", "uiux", "prototype"]);
+  assert.deepEqual(select.options.map((option) => option.value), ["iso", "uiux-v1", "uiux", "prototype"]);
   assert.equal(select.initial_option.value, "iso");
   assert.equal(proceed.text.text, "Continue");
   assert.deepEqual(onboardingAction(click(proceed)), { kind: "continue", definition: "iso" });
@@ -64,7 +73,7 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   const open = choiceCard({ admin: true });
   const [openSelect, openProceed] = elements(open, "onboard_choice");
   assert.equal(openSelect.initial_option, undefined);
-  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "uiux", "prototype", "debug"]);
+  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "uiux-v1", "uiux", "prototype", "debug"]);
   assert.deepEqual(onboardingAction(click(openProceed)), { kind: "continue", definition: null });
 
   // Picking an option rewrites the card, so Continue then carries it.
@@ -78,10 +87,16 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   for (const about of Object.values(ONBOARDING)) assert.ok(about.short.length <= 75);
 });
 
-test("the UI/UX and Prototype workflows start from a brief; UI/UX says its SRS starts from it, Prototype that nothing is built yet", () => {
+test("the UI/UX and Prototype workflows start from a brief; each UI/UX version says how it starts, Prototype that nothing is built yet", () => {
   // Owner, 2026-12-06: the brief is the starting input. Owner, 2026-12-08:
   // a UI/UX project starts with its SRS, the web design specification.
-  for (const definition of ["uiux", "prototype"]) {
+  // Owner, 2026-12-09: UI/UX v1 starts the designer instead.
+  const starts = {
+    "uiux-v1": /Start creates the project's repository, saves the brief in it, and starts the designer, which draws the screens in Figma from the brief\. The approval card, with the Figma link, is posted in this thread when the design is ready\. Nothing exists until then\./,
+    uiux: /Start creates the project's repository, saves the brief in it, and starts the SRS: the agent writes the web design specification from the brief, has independent graders score it, and sends it to this thread for your approval\. Once you approve it, the screens are designed and graded the same way, then imported into Figma, and their approval card comes with the Figma link\. Nothing exists until then\./,
+    prototype: /Start creates the project's repository and saves the brief in it\. Nothing is built yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./,
+  };
+  for (const definition of ["uiux-v1", "uiux", "prototype"]) {
     assert.equal(isDefinitionAvailable(definition), true);
     assert.doesNotMatch(definitionsFor().find((entry) => entry.key === definition).title, /not available/);
     const card = stepCard({ definition });
@@ -89,12 +104,7 @@ test("the UI/UX and Prototype workflows start from a brief; UI/UX says its SRS s
     assert.equal(start.text.text, "Start");
     assert.deepEqual(onboardingAction(click(start)), { kind: "start", definition, source: null });
     assert.match(card.blocks[0].text.text, /A brief: .+ as text in this thread or as a \.md or \.txt file\./);
-    assert.match(
-      card.blocks[0].text.text,
-      definition === "uiux"
-        ? /Start creates the project's repository, saves the brief in it, and starts the SRS: the agent writes the web design specification from the brief, has independent graders score it, and sends it to this thread for your approval\. Once you approve it, the screens are built and graded the same way\. Nothing exists until then\./
-        : /Start creates the project's repository and saves the brief in it\. Nothing is built yet: how this workflow goes on from a brief is still to be decided\. Nothing exists until then\./,
-    );
+    assert.match(card.blocks[0].text.text, starts[definition]);
     assert.equal(pendingOnboarding([card]), true);
   }
   assert.equal(isDefinitionAvailable("iso"), true);
