@@ -1,7 +1,8 @@
 import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import { AUTHOR_SCHEMA, formatScore, roundLines, runGradeRefineLoop, scoreLines, type LoopOutcome, type Metric } from "../../../../lib/grade-refine-loop.mjs";
-import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
+import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordStepRun, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
+import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { builderMessage, builderRevisionMessage, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../../generated/harness/uiux.js";
@@ -10,6 +11,8 @@ import { loadUiuxWorkspace } from "../lib/workspace.js";
 import { environment } from "../sandbox/sandbox.js";
 
 const STEP = "uiux";
+// The mechanisms this run has an executor for (lib/step-execution.mjs).
+const MECHANISMS_BUILT = ["eve-agent"];
 type Authored = { summary: string[]; proposed: string[] };
 type Browser = { ready: boolean; reason: string | null };
 
@@ -52,32 +55,46 @@ export default defineWorkflowTool({
 
     let previous = run.previous;
     const restored: string[] = [];
-    const outcome = await runGradeRefineLoop({
-      grader: start.loop.grader,
-      settings: start.loop.settings,
-      metrics: start.loop.metrics,
-      openGrader: () => ctx.agent(start.loop.grader),
-      gradeMessage: (round, grader, commit) => uiGraderMessage({ projectId, round, grader, commit, browser: browser.ready }),
-      revise: async ({ round, findings }) => {
-        const revised = await (
-          await builder.send(builderRevisionMessage({ projectId, round, findings }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
-        ).result();
-        if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
-        return authored(revised.data);
+    // The team's grade-refine loop runs with the mechanism the step's
+    // harness names; everything before and after it is the same for each.
+    const request = stepRunRequest({ projectId, workflow: start.workflow, organization: start.organization, step: STEP, revisionReason, variant: start.variant, artifact: run.artifact, inputs: run.inputs, ref: start.ref, branch: { base: run.baseBranch, run: run.branch } });
+    const ran = await runStep({
+      request,
+      executors: {
+        // This workflow runs the loop: the builder is a copy of this agent,
+        // and each grader a hidden Eve subagent in a session of its own.
+        "eve-agent": () =>
+          runGradeRefineLoop({
+            grader: start.loop.grader,
+            settings: start.loop.settings,
+            metrics: start.loop.metrics,
+            openGrader: () => ctx.agent(start.loop.grader),
+            gradeMessage: (round, grader, commit) => uiGraderMessage({ projectId, round, grader, commit, browser: browser.ready }),
+            revise: async ({ round, findings }) => {
+              const revised = await (
+                await builder.send(builderRevisionMessage({ projectId, round, findings }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
+              ).result();
+              if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
+              return authored(revised.data);
+            },
+            snapshot: async (round) => {
+              const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `UI/UX design ${projectId}: the version graded in round ${round}` });
+              previous = saved.paths;
+              for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
+              return saved.commit;
+            },
+            restore: async (kept) => {
+              const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
+              previous = saved.paths;
+            },
+            firstProposed: authored(first.data).proposed,
+            signal: ctx.abortSignal,
+          }),
       },
-      snapshot: async (round) => {
-        const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `UI/UX design ${projectId}: the version graded in round ${round}` });
-        previous = saved.paths;
-        for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
-        return saved.commit;
-      },
-      restore: async (kept) => {
-        const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
-        previous = saved.paths;
-      },
-      firstProposed: authored(first.data).proposed,
-      signal: ctx.abortSignal,
     });
+    await recordStepRun({ record: stepRunRecord({ request, ran, startedAt: run.startedAt }) });
+    const outcome = ran.outcome;
+    if (!outcome) return { status: "failed", reason: ran.failures[0]?.detail ?? "the step's team did not run", branch: run.branch, pullRequest: null };
 
     const decisions = await keptDecisions(ctx, { projectId, step: STEP });
     const report = outcome.report({ location: `on branch ${run.branch}`, proposed: decisions });
@@ -160,9 +177,13 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   } catch {
     scope = null;
   }
-  const loop = stepLoop(HARNESS, variantFor(HARNESS, scope ?? { workflow: "uiux", organization: null }));
+  const where = scope ?? { workflow: "uiux", organization: null };
+  const variant = variantFor(HARNESS, where);
+  const loop = stepLoop(HARNESS, variant);
   if (!loop) return { stop: true as const, reason: "the UI/UX step's harness names no grader for its loop (harness/bindings.mjs)" };
-  return { stop: false as const, ref: workspace.ref, loop };
+  const unavailable = mechanismUnavailable(variant, { step: STEP, built: MECHANISMS_BUILT });
+  if (unavailable) return { stop: true as const, reason: unavailable };
+  return { stop: false as const, ref: workspace.ref, loop, variant, workflow: where.workflow ?? null, organization: where.organization ?? null };
 }
 
 async function installBrowser(ctx: WorkflowStepToolContext): Promise<Browser> {

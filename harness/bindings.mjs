@@ -13,6 +13,11 @@
 //   model           { id: alias or gateway id, reasoning } for the step's agent
 //   subagentModels  { <subagent>: { id, reasoning } }
 //   loop            { grader, graders, threshold, maxRounds } for the grade-refine loop
+//   execution       { mechanism, claudeHarness: { routine } }: how the step's team runs,
+//                   "eve-agent" (Karant's Eve workflow, each subagent an Eve agent)
+//                   or "claude-harness" (a routine from harness/routines.mjs runs the
+//                   lead and its subagents in Claude Code). A mechanism a step's run is
+//                   not built for fails the build (docs/agent-architecture/subagent-execution.md)
 //   remove          { profiles, instructions, skills, subagents } inherited from earlier layers
 // Steps are the phase ids in lib/phases.mjs; an agent that is not a phase
 // (reviewer, change-control) is a step named after its agent. After a change,
@@ -20,6 +25,9 @@
 export default {
   all: {
     profiles: ["phase-agent"],
+    // Every step's team runs as Eve agents unless a later layer says
+    // otherwise.
+    execution: { mechanism: "eve-agent" },
   },
   workflows: {},
   steps: {

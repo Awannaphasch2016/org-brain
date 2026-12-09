@@ -17,10 +17,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.uat"
-          ]
+          ],
+          "fingerprint": "sha256:d5e8993e4b5f84e6"
         }
       ],
       "table": {
@@ -45,10 +50,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.architecture"
-          ]
+          ],
+          "fingerprint": "sha256:0e63f9a7ed4e630f"
         }
       ],
       "table": {
@@ -70,10 +80,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.change-control"
-          ]
+          ],
+          "fingerprint": "sha256:ec3dbcdd4d6efc32"
         }
       ],
       "table": {
@@ -98,10 +113,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.closure"
-          ]
+          ],
+          "fingerprint": "sha256:80e51f82e0ce1fb0"
         }
       ],
       "table": {
@@ -126,10 +146,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.implementation"
-          ]
+          ],
+          "fingerprint": "sha256:7b1cc24eb9d96448"
         }
       ],
       "table": {
@@ -154,10 +179,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.planning"
-          ]
+          ],
+          "fingerprint": "sha256:e9951123a8a4d935"
         }
       ],
       "table": {
@@ -185,10 +215,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.project-plan"
-          ]
+          ],
+          "fingerprint": "sha256:fe1cf108d3d8cb79"
         }
       ],
       "table": {
@@ -213,10 +248,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.release"
-          ]
+          ],
+          "fingerprint": "sha256:7f4d128613b1806d"
         }
       ],
       "table": {
@@ -236,10 +276,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.reviewer"
-          ]
+          ],
+          "fingerprint": "sha256:ed126440a47e5207"
         }
       ],
       "table": {
@@ -266,10 +311,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.srs"
-          ]
+          ],
+          "fingerprint": "sha256:9b0dd792dbe58f44"
         },
         {
           "core": "web-design-spec-lead",
@@ -312,11 +362,16 @@
             "maxRounds": 3,
             "grader": "web-design-spec-grader"
           },
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.srs",
             "platform: workflowSteps[\"uiux/srs\"]"
-          ]
+          ],
+          "fingerprint": "sha256:0ddc277b738423e3"
         }
       ],
       "table": {
@@ -342,10 +397,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.testing"
-          ]
+          ],
+          "fingerprint": "sha256:35506e9b69066c51"
         }
       ],
       "table": {
@@ -374,10 +434,15 @@
           "model": null,
           "subagentModels": {},
           "loop": null,
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.tor"
-          ]
+          ],
+          "fingerprint": "sha256:b8f5ce31672c4220"
         }
       ],
       "table": {
@@ -429,10 +494,15 @@
             "maxRounds": 3,
             "grader": "code-grader"
           },
+          "execution": {
+            "mechanism": "eve-agent",
+            "claudeHarness": null
+          },
           "layers": [
             "platform: all",
             "platform: steps.uiux"
-          ]
+          ],
+          "fingerprint": "sha256:4b0acca987d86ed2"
         }
       ],
       "table": {

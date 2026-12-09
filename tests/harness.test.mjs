@@ -5,10 +5,26 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
-import { harnessScopeFromText, LOOP_DEFAULTS, modelId, parseSubagent, resolveHarness, splitFrontMatter, subagentTools, validateRegistry, variantIndex, withSkillTexts } from "../lib/harness.mjs";
+import { fileURLToPath } from "node:url";
+import {
+  EXECUTION_DEFAULTS,
+  fingerprintInput,
+  harnessScopeFromText,
+  LOOP_DEFAULTS,
+  MECHANISM_STEPS,
+  MECHANISMS,
+  modelId,
+  parseSubagent,
+  resolveHarness,
+  splitFrontMatter,
+  subagentTools,
+  validateRegistry,
+  variantIndex,
+  withSkillTexts,
+} from "../lib/harness.mjs";
 import { instructionText, skillDefinitions, variantFor } from "../lib/harness-runtime.ts";
 import { PHASES } from "../lib/phases.mjs";
-import { agentSteps, harnessDrift, loadRegistry, planHarness } from "../scripts/prepare-harness.mjs";
+import { agentSteps, harnessDrift, loadRegistry, planHarness, variantFingerprint, variantTexts } from "../scripts/prepare-harness.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -92,6 +108,88 @@ test("mistakes fail loudly: unknown names, a loop grader that is not a subagent,
   assert.ok(errors.some((error) => /unknown key "skill"/.test(error)), errors.join("\n"));
   assert.ok(errors.some((error) => /unknown step "nope"/.test(error)), errors.join("\n"));
   assert.ok(errors.some((error) => /"web\/srs\/x" must be/.test(error)), errors.join("\n"));
+});
+
+// --- How a step's team runs (docs/agent-architecture/subagent-execution.md) ---
+
+const ROUTINES = { designer: { description: "Draws the design in Figma.", env: "KARANT_DESIGNER", connectors: ["figma"] } };
+
+test("a step's team runs as Eve agents unless its harness says otherwise, and a later layer changes only what it sets", () => {
+  assert.deepEqual(MECHANISMS, ["eve-agent", "claude-harness"]);
+  assert.deepEqual(EXECUTION_DEFAULTS, { mechanism: "eve-agent", claudeHarness: null });
+  assert.deepEqual(resolveHarness(fixture(), { step: "srs" }).execution, EXECUTION_DEFAULTS, "a harness that says nothing runs as before");
+  const base = fixture();
+  const registry = fixture({
+    routines: ROUTINES,
+    bindings: { ...base.bindings, workflows: { web: { skills: ["b"], execution: { claudeHarness: { routine: "designer" } } } } },
+    organizations: { acme: { steps: { srs: { execution: null } } } },
+  });
+  assert.deepEqual(resolveHarness(registry, { step: "srs", workflow: "web" }).execution, { mechanism: "eve-agent", claudeHarness: { routine: "designer" } }, "the workflow names a routine; the mechanism stays the one set before it");
+  assert.deepEqual(resolveHarness(registry, { step: "srs", workflow: "web", organization: "acme" }).execution, EXECUTION_DEFAULTS, "null puts back the defaults");
+});
+
+test("claude-harness needs a routine from harness/routines.mjs, and fails the build while no step's run is built for it", () => {
+  assert.deepEqual(MECHANISM_STEPS["claude-harness"], [], "phase 1: no step has a claude-harness executor yet");
+  assert.equal(MECHANISM_STEPS["eve-agent"], null, "every step runs as Eve agents");
+  const at = (execution) => fixture({ routines: ROUTINES, bindings: { steps: { srs: { execution } } } });
+  assert.throws(() => resolveHarness(at({ mechanism: "codex" }), { step: "srs" }), /execution\.mechanism "codex" is not one of eve-agent, claude-harness/);
+  assert.throws(() => resolveHarness(at({ mechanism: "claude-harness" }), { step: "srs" }), /needs execution\.claudeHarness\.routine/);
+  assert.throws(() => resolveHarness(at({ mechanism: "claude-harness", claudeHarness: { routine: "painter" } }), { step: "srs" }), /no routine "painter" in harness\/routines\.mjs/);
+  assert.throws(() => resolveHarness(at({ claudeHarness: { routine: "painter" } }), { step: "srs" }), /no routine "painter"/, "a routine is checked even while Eve runs the team");
+  assert.throws(() => resolveHarness(at({ mechanism: "claude-harness", claudeHarness: { routine: "designer" } }), { step: "srs" }), /"claude-harness" is not built for this step's run yet/);
+});
+
+test("typos in an execution setting or a routine fail the check", () => {
+  const registry = fixture({
+    routines: { ...ROUTINES, Bad_Name: { description: " ", env: "lower", connectors: "figma", token: "x" } },
+    bindings: { steps: { srs: { execution: { mechanism: "codex", sandbox: "own" } }, build: { execution: { claudeHarness: { routine: "painter", prompt: "x" } } } } },
+  });
+  const errors = validateRegistry(registry, { steps: ["srs", "build"], workflows: ["web"] });
+  const has = (pattern) => assert.ok(errors.some((error) => pattern.test(error)), `${pattern}\n${errors.join("\n")}`);
+  has(/execution has unknown key "sandbox"/);
+  has(/execution\.mechanism "codex" is not one of/);
+  has(/execution\.claudeHarness has unknown key "prompt"/);
+  has(/execution\.claudeHarness\.routine "painter" is not in harness\/routines\.mjs/);
+  has(/routine name "Bad_Name"/);
+  has(/Bad_Name: unknown key "token"/);
+  has(/Bad_Name: a description is required/);
+  has(/Bad_Name: env must be the prefix/);
+  has(/Bad_Name: connectors must be a list/);
+  assert.equal(errors.some((error) => /\bdesigner\b/.test(error)), false, "a well-formed routine passes");
+});
+
+test("the platform's harness runs every step's team as Eve agents, and its routine names only where its settings are kept", async () => {
+  const registry = await loadRegistry();
+  assert.equal(registry.routines.designer?.env, "KARANT_DESIGNER", "the designer routine's id and token are read from KARANT_DESIGNER_TASK and KARANT_DESIGNER_TOKEN");
+  assert.doesNotMatch(read("harness/routines.mjs"), /trig_[A-Za-z0-9]|sk-ant-|Bearer /, "no routine id or token is kept in the repository");
+  // Phase 1 changes no step's run: every variant runs as Eve agents.
+  const { summary } = await planHarness();
+  for (const [agent, entry] of Object.entries(summary)) {
+    for (const variant of entry.variants) {
+      assert.deepEqual(variant.execution, EXECUTION_DEFAULTS, agent);
+      assert.match(variant.fingerprint, /^sha256:[0-9a-f]{16}$/, agent);
+    }
+  }
+});
+
+test("a variant's fingerprint covers its team and every text it loads, never how the team runs or where a setting was made", async () => {
+  const variant = resolveHarness(fixture(), { step: "srs", workflow: "web" });
+  const texts = { core: "You write specifications.\n", "skills/b/SKILL.md": "B" };
+  const input = fingerprintInput(variant, texts);
+  assert.equal(fingerprintInput({ ...variant, execution: { mechanism: "claude-harness", claudeHarness: { routine: "designer" } }, layers: [] }, texts), input, "both arms of an A/B comparison share one fingerprint");
+  assert.equal(fingerprintInput(variant, { "skills/b/SKILL.md": "B", core: "You write specifications.\r\n" }), input, "key order and line endings do not change it");
+  assert.notEqual(fingerprintInput(variant, { ...texts, core: "You write specs.\n" }), input, "a changed text changes it");
+  assert.notEqual(fingerprintInput({ ...variant, loop: { ...variant.loop, maxRounds: 4 } }, texts), input, "a changed loop changes it");
+  assert.notEqual(fingerprintInput({ ...variant, model: { id: "anthropic/claude-haiku-5.5", reasoning: null } }, texts), input, "a changed model changes it");
+  // The UI/UX build's fingerprint covers its grader's definition and the
+  // grader's skill, which the build loads through the grader.
+  const registry = await loadRegistry();
+  const { summary } = await planHarness();
+  const build = summary.uiux.variants.find((entry) => entry.loop?.grader === "code-grader");
+  const used = variantTexts(fileURLToPath(root), "uiux", build, registry);
+  assert.ok(used["subagents/code-grader"], Object.keys(used).join(", "));
+  assert.ok(used["skills/web-app-grader/SKILL.md"], Object.keys(used).join(", "));
+  assert.equal(build.fingerprint, variantFingerprint(fileURLToPath(root), "uiux", build, registry));
 });
 
 test("model aliases and Claude Code subagent definitions are read as Claude Code writes them", () => {

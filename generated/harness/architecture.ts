@@ -31,10 +31,15 @@ export const HARNESS: AgentHarness = {
       "model": null,
       "subagentModels": {},
       "loop": null,
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
       "layers": [
         "platform: all",
         "platform: steps.architecture"
-      ]
+      ],
+      "fingerprint": "sha256:0e63f9a7ed4e630f"
     }
   ],
   table: {

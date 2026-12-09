@@ -69,10 +69,15 @@ export const HARNESS: AgentHarness = {
         "maxRounds": 3,
         "grader": "code-grader"
       },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
       "layers": [
         "platform: all",
         "platform: steps.uiux"
-      ]
+      ],
+      "fingerprint": "sha256:4b0acca987d86ed2"
     }
   ],
   table: {
