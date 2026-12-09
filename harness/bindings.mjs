@@ -18,27 +18,46 @@
 //                   or "claude-harness" (a routine from harness/routines.mjs runs the
 //                   lead and its subagents in Claude Code). A mechanism a step's run is
 //                   not built for fails the build (docs/agent-architecture/subagent-execution.md)
-//   remove          { profiles, instructions, skills, subagents } inherited from earlier layers
+//   responsibilities  what the step answers for under the company's standard:
+//                   names from harness/responsibilities.mjs (lib/standards.mjs)
+//   domain          its context, from harness/domains.mjs: requirements it adds
+//   formats         the output formats it writes its documents in, from
+//                   harness/formats/: each lays out the work products it covers
+//   remove          { profiles, instructions, skills, subagents, responsibilities }
+//                   inherited from earlier layers
 // Steps are the phase ids in lib/phases.mjs; an agent that is not a phase
 // (reviewer, change-control) is a step named after its agent. After a change,
 // run `pnpm prepare:harness` and commit what it writes.
+//
+// responsibilities, domain and formats leave the step's team as it is: they
+// say which requirements of the standard in harness/baseline.mjs the step
+// answers for, and where its documents meet them (harness/standards-resolved.md).
+// The mapping of the ISO workflow onto ISO/IEC 29110 is a starting point
+// (owner, 2026-12-09), to be checked with the catalogue.
 export default {
   all: {
     profiles: ["phase-agent"],
     // Every step's team runs as Eve agents unless a later layer says
     // otherwise.
     execution: { mechanism: "eve-agent" },
+    // Every step checks its own work and records the results.
+    responsibilities: ["verification"],
   },
   workflows: {},
   steps: {
-    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"] },
-    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"] },
-    srs: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"] },
-    architecture: { skills: ["draft-architecture"] },
+    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"] },
+    // No agent keeps progress records, meeting records or backups yet: the
+    // planning step answers for them until one does, as the project
+    // manager's role would in ISO/IEC 29110.
+    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"] },
+    srs: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"], responsibilities: ["requirements-specification"], formats: ["iso-srs"] },
+    architecture: { skills: ["draft-architecture"], responsibilities: ["software-design"] },
+    // The feature-issue plan is the company's own work product: no standard
+    // asks for it.
     planning: { skills: ["draft-issues"] },
-    implementation: { skills: ["implement-issue"] },
-    testing: { skills: ["write-system-tests"] },
-    uat: { skills: ["evaluate-acceptance"] },
+    implementation: { skills: ["implement-issue"], responsibilities: ["construction"] },
+    testing: { skills: ["write-system-tests"], responsibilities: ["integration-and-tests"] },
+    uat: { skills: ["evaluate-acceptance"], responsibilities: ["acceptance"] },
     // UI/UX design (UI/UX v2 workflow): an Opus lead at high reasoning
     // effort designs the screens with the Haiku and Sonnet coders
     // (web-team), and its run grades them with three Figma design graders
@@ -51,11 +70,11 @@ export default {
       subagentModels: { "figma-design-grader": { id: "opus", reasoning: "high" } },
       loop: { grader: "figma-design-grader" },
     },
-    release: { skills: ["prepare-delivery"] },
-    closure: { skills: ["write-closure-report"] },
+    release: { skills: ["prepare-delivery"], responsibilities: ["product-delivery"] },
+    closure: { skills: ["write-closure-report"], responsibilities: ["project-closure"] },
     // Not phases: they never write to the Slack thread as a phase does.
     reviewer: { remove: { profiles: ["phase-agent"] } },
-    "change-control": { skills: ["review-change"], remove: { profiles: ["phase-agent"] } },
+    "change-control": { skills: ["review-change"], responsibilities: ["change-control"], remove: { profiles: ["phase-agent"] } },
   },
   workflowSteps: {
     // The SRS of the UI/UX workflow is a web design specification written
@@ -63,7 +82,8 @@ export default {
     // agent's, the ISO SRS skills go, and an Opus lead at high reasoning
     // effort writes it with the Haiku and Sonnet coders (web-team). Its run
     // grades it with three web design specification graders
-    // (run_web_design_spec_loop).
+    // (run_web_design_spec_loop). It writes the web design specification
+    // format, for a web app.
     "uiux/srs": {
       core: "web-design-spec-lead",
       profiles: ["web-team"],
@@ -72,6 +92,8 @@ export default {
       model: { id: "opus", reasoning: "high" },
       subagentModels: { "web-design-spec-grader": { id: "opus", reasoning: "high" } },
       loop: { grader: "web-design-spec-grader" },
+      domain: "web-app",
+      formats: ["web-design-spec"],
       remove: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"] },
     },
   },

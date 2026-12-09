@@ -19,6 +19,7 @@ export type HarnessVariant = {
 export type HarnessTable = Record<string, Record<string, number>>;
 export type Subagent = { name: string; description: string; model: string; reasoning: string | null; tools: string[]; skills: string[]; body: string };
 export const STEP_CORE: "@step";
+export const STANDARD_LAYER_KEYS: readonly ("responsibilities" | "domain" | "formats")[];
 export const REASONING_LEVELS: readonly Reasoning[];
 export const LOOP_DEFAULTS: { graders: number; threshold: number; maxRounds: number };
 export const MECHANISMS: readonly Mechanism[];
