@@ -1,0 +1,12 @@
+import type { ModelTestArm } from "./model-test.mjs";
+export const EXPERIMENT: string;
+export const CAP_USD: number;
+export const MAX_RETRIES: number;
+export const TEST_MODEL_PREFIX: string;
+export const ARMS: readonly ModelTestArm[];
+export const TEST_WORKFLOWS: readonly string[];
+export function testModelId(arm: ModelTestArm): string;
+export function isTestModelId(id: unknown): id is string;
+export function armOfModelId(id: unknown): ModelTestArm | null;
+export function armOfWorkflow(workflow: unknown): ModelTestArm | null;
+export function isTestWorkflow(workflow: unknown): boolean;

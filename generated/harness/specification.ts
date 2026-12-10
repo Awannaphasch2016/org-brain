@@ -115,12 +115,224 @@ export const HARNESS: AgentHarness = {
         "platform: workflowSteps[\"uiux/srs\"]"
       ],
       "fingerprint": "sha256:592b4fba3fe0803f"
+    },
+    {
+      "core": "web-design-spec-lead",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop",
+        "web-design-spec"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "web-design-spec-grader"
+      ],
+      "model": {
+        "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        },
+        "web-design-spec-grader": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "web-design-spec-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.srs",
+        "platform: workflowSteps[\"uiux-test-deepseek/srs\"]"
+      ],
+      "fingerprint": "sha256:c6f51bc172c3206f"
+    },
+    {
+      "core": "web-design-spec-lead",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop",
+        "web-design-spec"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "web-design-spec-grader"
+      ],
+      "model": {
+        "id": "openrouter:meta/muse-spark-1.3-contributor",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        },
+        "web-design-spec-grader": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "web-design-spec-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.srs",
+        "platform: workflowSteps[\"uiux-test-muse-spark/srs\"]"
+      ],
+      "fingerprint": "sha256:2e05aa4d366eb9c9"
+    },
+    {
+      "core": "web-design-spec-lead",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop",
+        "web-design-spec"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "web-design-spec-grader"
+      ],
+      "model": {
+        "id": "openrouter:meta/muse-ember",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        },
+        "web-design-spec-grader": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "web-design-spec-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.srs",
+        "platform: workflowSteps[\"uiux-test-muse-ember/srs\"]"
+      ],
+      "fingerprint": "sha256:5e04cf5e394327a6"
+    },
+    {
+      "core": "web-design-spec-lead",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop",
+        "web-design-spec"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "web-design-spec-grader"
+      ],
+      "model": {
+        "id": "openrouter:anthropic/claude-haiku-5.5",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        },
+        "web-design-spec-grader": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "web-design-spec-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.srs",
+        "platform: workflowSteps[\"uiux-test-haiku/srs\"]"
+      ],
+      "fingerprint": "sha256:c8ce911af67bc679"
     }
   ],
   table: {
     "*": {
       "*": 0,
-      "uiux": 1
+      "uiux": 1,
+      "uiux-test-deepseek": 2,
+      "uiux-test-muse-spark": 3,
+      "uiux-test-muse-ember": 4,
+      "uiux-test-haiku": 5
     }
   },
 };

@@ -16,6 +16,7 @@ import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
 import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
+import { createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
@@ -135,7 +136,18 @@ export function harnessSkills(harness: AgentHarness) {
 // the process that makes the subagent's calls. eve uses a static model id
 // without loading any of karant.ai's files.
 export function routedModel(id: string) {
-  return defineDynamicModel(() => id);
+  return defineDynamicModel(() => resolvedModel(id));
+}
+
+// A model id as the AI SDK takes it: an id of the UI/UX model test
+// ("openrouter:...", lib/model-test.mjs) becomes its OpenRouter model, which
+// keeps the test's spending cap, whatever KARANT_MODEL_ROUTE says; any other
+// id stays a string, served by the route (lib/model-route.mjs).
+export function resolvedModel(id: string) {
+  if (!isTestModelId(id)) return id;
+  const model = createTestModel(id, { projectKey: scopeNow()?.project ?? "", ledger: platformLedger({ platform, databaseConfigured }) });
+  if (!model) throw new Error(`Model "${id}" is not one of the UI/UX model test's models (lib/model-test.mjs), so no call is sent.`);
+  return model;
 }
 
 // The step's model and reasoning effort, or the agent's own default when no
@@ -144,7 +156,8 @@ export function harnessModel(harness: AgentHarness, fallback: string) {
   return defineDynamicModel(() => {
     const model = currentVariant(harness)?.model;
     if (!model) return fallback;
-    return model.reasoning ? { model: model.id ?? fallback, reasoning: model.reasoning } : model.id ?? fallback;
+    const chosen = resolvedModel(model.id ?? fallback);
+    return model.reasoning ? { model: chosen, reasoning: model.reasoning } : chosen;
   });
 }
 
@@ -166,9 +179,12 @@ export function harnessSubagent(harness: AgentHarness, name: string) {
     const variant = currentVariant(harness);
     if (!variant?.subagents.includes(name)) return null;
     const settings = variant.subagentModels[name] ?? { id: null, reasoning: null };
+    const id = settings.id ?? variant.model?.id ?? ctx.model.id;
     return defineAgent({
       description: definition.description,
-      model: settings.id ?? variant.model?.id ?? ctx.model.id,
+      // A test model is resolved in the process that makes the subagent's
+      // calls, as routedModel does.
+      model: isTestModelId(id) ? routedModel(id) : id,
       ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),
       ...(variant.loop?.grader === name ? { tool: false as const } : {}),
     });

@@ -89,7 +89,7 @@ test("there is no default and no fallback: a project without a valid definition 
   }
   assert.equal(
     unassignedText("demo"),
-    "Project `demo` names no valid workflow definition, so nothing is started for it. Its project.yaml needs a `workflowDefinition` entry with one of: iso, uiux-v1, uiux, prototype, debug.",
+    "Project `demo` names no valid workflow definition, so nothing is started for it. Its project.yaml needs a `workflowDefinition` entry with one of: iso, uiux-v1, uiux, prototype, uiux-test-deepseek, uiux-test-muse-spark, uiux-test-muse-ember, uiux-test-haiku, debug.",
   );
   // The decision notice assumes no order either.
   assert.equal(decisionNotice("approved", { stage: "implementation", pr: 4 }).text, "Approved: Build (pull request #4). Recording it as the new baseline.");

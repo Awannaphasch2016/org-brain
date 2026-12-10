@@ -1,4 +1,4 @@
-import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
+import { defineWorkflowTool, type WorkflowStepToolContext, type WorkflowToolContext } from "eve/tools";
 import { z } from "zod";
 import { AUTHOR_SCHEMA, formatScore, roundLines, runGradeRefineLoop, scoreLines, type LoopOutcome, type Metric } from "../../../../lib/grade-refine-loop.mjs";
 import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordStepRun, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
@@ -9,6 +9,7 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { builderMessage, builderRevisionMessage, isScreensPath, MAIN_SCREENS, screensFixMessage, screensFolderProblems, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { retryDecision } from "../../../../lib/model-test-retry.js";
 import { HARNESS } from "../../../../generated/harness/uiux.js";
 import { ensureBrowser } from "../lib/browser.js";
 import { loadUiuxWorkspace } from "../lib/workspace.js";
@@ -59,113 +60,137 @@ export default defineWorkflowTool({
     if (ctx.session.parent) return { status: "refused", reason: "run_uiux_build runs only in the UI/UX step's own session." };
     // The project's thread, where the import's approval card goes.
     const place = slackPlaceFromAuth(ctx.session.auth.current);
-    const start = await prepare(ctx, projectId);
-    if (start.stop) return { status: "stopped", reason: start.reason };
-    const run = await startStepRun(ctx, { projectId, step: STEP });
-    const browser = await installBrowser(ctx);
-    const builder = ctx.agent("agent");
-    const first = await (
-      await builder.send(builderMessage({ projectId, browser: browser.ready, revisionReason }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
-    ).result();
-    if (first.status !== "completed") return { status: "failed", reason: `the builder did not finish: ${first.error?.message ?? first.status}`, branch: run.branch, pullRequest: null };
-    const built = await checkStepFiles(ctx, { projectId, step: STEP, required: [MAIN_SCREENS, "docs/uiux-design.md"] });
-    if (!built.ok) return { status: "failed", reason: `the builder's work is incomplete: ${built.reason}`, branch: run.branch, pullRequest: null };
-    // Screens Figma cannot import as they are go back to the builder first.
-    let problems = await checkScreens(ctx, projectId);
-    for (let fix = 1; problems.length && fix <= SCREENS_FIXES; fix += 1) {
-      const fixed = await (await builder.send(screensFixMessage({ projectId, problems }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })).result();
-      if (fixed.status !== "completed") break;
-      problems = await checkScreens(ctx, projectId);
+    // Owner, 2026-12-10: in a UI/UX model test workflow (lib/model-test.mjs)
+    // a failed run is started again on its own, while that workflow has
+    // retries left and the test's budget lasts. Any other workflow's run is
+    // never retried here.
+    const retries: string[] = [];
+    for (;;) {
+      const result = await buildOnce(ctx, projectId, revisionReason, place);
+      if (result.status !== "failed") return retries.length ? { ...result, retries } : result;
+      const again = await retryAfterFailure({ projectId, reason: String(result.reason ?? "") });
+      if (!again.retry) return again.test ? { ...result, retries, notRetried: again.why } : result;
+      retries.push(`Attempt ${again.attempt - 1} failed (${String(result.reason ?? "").slice(0, 300)}); started attempt ${again.attempt} of ${again.of}.`);
     }
-    if (problems.length) return { status: "failed", reason: `the screens cannot be imported into Figma as they are: ${problems.slice(0, 5).join("; ")}`, branch: run.branch, pullRequest: null };
-
-    let previous = run.previous;
-    const restored: string[] = [];
-    // The team's grade-refine loop runs with the mechanism the step's
-    // harness names; everything before and after it is the same for each.
-    const request = stepRunRequest({ projectId, workflow: start.workflow, organization: start.organization, step: STEP, revisionReason, variant: start.variant, artifact: run.artifact, inputs: run.inputs, ref: start.ref, branch: { base: run.baseBranch, run: run.branch } });
-    const ran = await runStep({
-      request,
-      executors: {
-        // This workflow runs the loop: the builder is a copy of this agent,
-        // and each grader a hidden Eve subagent in a session of its own.
-        "eve-agent": () =>
-          runGradeRefineLoop({
-            grader: start.loop.grader,
-            settings: start.loop.settings,
-            metrics: start.loop.metrics,
-            openGrader: () => ctx.agent(start.loop.grader),
-            gradeMessage: (round, grader, commit) => uiGraderMessage({ projectId, round, grader, commit, browser: browser.ready }),
-            revise: async ({ round, findings }) => {
-              const revised = await (
-                await builder.send(builderRevisionMessage({ projectId, round, findings }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
-              ).result();
-              if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
-              return authored(revised.data);
-            },
-            snapshot: async (round) => {
-              const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `UI/UX design ${projectId}: the version graded in round ${round}` });
-              previous = saved.paths;
-              for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
-              return saved.commit;
-            },
-            restore: async (kept) => {
-              const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
-              previous = saved.paths;
-            },
-            firstProposed: authored(first.data).proposed,
-            signal: ctx.abortSignal,
-          }),
-      },
-    });
-    await recordStepRun({ record: stepRunRecord({ request, ran, startedAt: run.startedAt }) });
-    const outcome = ran.outcome;
-    if (!outcome) return { status: "failed", reason: ran.failures[0]?.detail ?? "the step's team did not run", branch: run.branch, pullRequest: null };
-
-    const decisions = await keptDecisions(ctx, { projectId, step: STEP });
-    const report = outcome.report({ location: `on branch ${run.branch}`, proposed: decisions });
-    if (outcome.status === "failed") {
-      return { status: "failed", reason: outcome.stop, rounds: outcome.rounds.length, perRound: roundLines(outcome), branch: run.branch, pullRequest: null, report };
-    }
-    // The kept version is the one imported: it must keep the screens rules too.
-    const keptProblems = await checkScreens(ctx, projectId);
-    const facts = gateFacts(outcome, { browser, restored, decisions });
-    const opened = await finishStepRun(ctx, {
-      projectId,
-      step: STEP,
-      baseBranch: run.baseBranch,
-      branch: run.branch,
-      report,
-      title: `UI/UX design: ${projectId}`,
-      body: pullRequestBody({ projectId, outcome, report, browser, restored }),
-      note: [...facts, ...(keptProblems.length ? [`Not imported into Figma: ${keptProblems.slice(0, 3).join("; ")}`] : [])].join("\n"),
-      summary: `The screens are designed from the approved specification and graded. Open the design document and ${MAIN_SCREENS} in the pull request, then decide below.`,
-    });
-    // Owner, 2026-12-09: the kept screens go into Figma unchanged; the
-    // approval card follows the import, with the Figma link.
-    const figma = keptProblems.length
-      ? { import: "not-started", reason: `the kept screens cannot be imported into Figma as they are: ${keptProblems.slice(0, 3).join("; ")}` }
-      : await startImport({ projectId, headSha: opened.headSha, revised: Boolean(revisionReason) || Boolean(run.pullNumber), facts, place });
-    const { card, ...pull } = opened;
-    return {
-      status: outcome.status === "passed" ? "all-metrics-met" : "metrics-below-threshold",
-      rounds: outcome.rounds.length,
-      revisions: outcome.revisions.length,
-      keptRound: outcome.selected?.round ?? null,
-      stop: outcome.stop,
-      perRound: roundLines(outcome),
-      scores: keptScores(outcome, start.loop.metrics),
-      proposed: decisions,
-      browser,
-      report,
-      figma,
-      ...pull,
-      // The card is posted from here only when the import did not start;
-      // otherwise the import posts it, with the Figma link.
-      ...(figma.import === "started" ? {} : { card }),
-    };
   },
 });
+
+// One run of the step: the builder, the grade-refine loop, the pull request
+// and the import into Figma.
+async function buildOnce(ctx: WorkflowToolContext, projectId: string, revisionReason: string | undefined, place: Place | null) {
+  const start = await prepare(ctx, projectId);
+  if (start.stop) return { status: "stopped", reason: start.reason };
+  const run = await startStepRun(ctx, { projectId, step: STEP });
+  const browser = await installBrowser(ctx);
+  const builder = ctx.agent("agent");
+  const first = await (
+    await builder.send(builderMessage({ projectId, browser: browser.ready, revisionReason, workflow: start.workflow }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
+  ).result();
+  if (first.status !== "completed") return { status: "failed", reason: `the builder did not finish: ${first.error?.message ?? first.status}`, branch: run.branch, pullRequest: null };
+  const built = await checkStepFiles(ctx, { projectId, step: STEP, required: [MAIN_SCREENS, "docs/uiux-design.md"] });
+  if (!built.ok) return { status: "failed", reason: `the builder's work is incomplete: ${built.reason}`, branch: run.branch, pullRequest: null };
+  // Screens Figma cannot import as they are go back to the builder first.
+  let problems = await checkScreens(ctx, projectId);
+  for (let fix = 1; problems.length && fix <= SCREENS_FIXES; fix += 1) {
+    const fixed = await (await builder.send(screensFixMessage({ projectId, problems }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })).result();
+    if (fixed.status !== "completed") break;
+    problems = await checkScreens(ctx, projectId);
+  }
+  if (problems.length) return { status: "failed", reason: `the screens cannot be imported into Figma as they are: ${problems.slice(0, 5).join("; ")}`, branch: run.branch, pullRequest: null };
+
+  let previous = run.previous;
+  const restored: string[] = [];
+  // The team's grade-refine loop runs with the mechanism the step's
+  // harness names; everything before and after it is the same for each.
+  const request = stepRunRequest({ projectId, workflow: start.workflow, organization: start.organization, step: STEP, revisionReason, variant: start.variant, artifact: run.artifact, inputs: run.inputs, ref: start.ref, branch: { base: run.baseBranch, run: run.branch } });
+  const ran = await runStep({
+    request,
+    executors: {
+      // This workflow runs the loop: the builder is a copy of this agent,
+      // and each grader a hidden Eve subagent in a session of its own.
+      "eve-agent": () =>
+        runGradeRefineLoop({
+          grader: start.loop.grader,
+          settings: start.loop.settings,
+          metrics: start.loop.metrics,
+          openGrader: () => ctx.agent(start.loop.grader),
+          gradeMessage: (round, grader, commit) => uiGraderMessage({ projectId, round, grader, commit, browser: browser.ready, workflow: start.workflow }),
+          revise: async ({ round, findings }) => {
+            const revised = await (
+              await builder.send(builderRevisionMessage({ projectId, round, findings }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
+            ).result();
+            if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
+            return authored(revised.data);
+          },
+          snapshot: async (round) => {
+            const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `UI/UX design ${projectId}: the version graded in round ${round}` });
+            previous = saved.paths;
+            for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
+            return saved.commit;
+          },
+          restore: async (kept) => {
+            const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
+            previous = saved.paths;
+          },
+          firstProposed: authored(first.data).proposed,
+          signal: ctx.abortSignal,
+        }),
+    },
+  });
+  await recordStepRun({ record: stepRunRecord({ request, ran, startedAt: run.startedAt }) });
+  const outcome = ran.outcome;
+  if (!outcome) return { status: "failed", reason: ran.failures[0]?.detail ?? "the step's team did not run", branch: run.branch, pullRequest: null };
+
+  const decisions = await keptDecisions(ctx, { projectId, step: STEP });
+  const report = outcome.report({ location: `on branch ${run.branch}`, proposed: decisions });
+  if (outcome.status === "failed") {
+    return { status: "failed", reason: outcome.stop, rounds: outcome.rounds.length, perRound: roundLines(outcome), branch: run.branch, pullRequest: null, report };
+  }
+  // The kept version is the one imported: it must keep the screens rules too.
+  const keptProblems = await checkScreens(ctx, projectId);
+  const facts = gateFacts(outcome, { browser, restored, decisions });
+  const opened = await finishStepRun(ctx, {
+    projectId,
+    step: STEP,
+    baseBranch: run.baseBranch,
+    branch: run.branch,
+    report,
+    title: `UI/UX design: ${projectId}`,
+    body: pullRequestBody({ projectId, outcome, report, browser, restored }),
+    note: [...facts, ...(keptProblems.length ? [`Not imported into Figma: ${keptProblems.slice(0, 3).join("; ")}`] : [])].join("\n"),
+    summary: `The screens are designed from the approved specification and graded. Open the design document and ${MAIN_SCREENS} in the pull request, then decide below.`,
+  });
+  // Owner, 2026-12-09: the kept screens go into Figma unchanged; the
+  // approval card follows the import, with the Figma link.
+  const figma = keptProblems.length
+    ? { import: "not-started", reason: `the kept screens cannot be imported into Figma as they are: ${keptProblems.slice(0, 3).join("; ")}` }
+    : await startImport({ projectId, headSha: opened.headSha, revised: Boolean(revisionReason) || Boolean(run.pullNumber), facts, place });
+  const { card, ...pull } = opened;
+  return {
+    status: outcome.status === "passed" ? "all-metrics-met" : "metrics-below-threshold",
+    rounds: outcome.rounds.length,
+    revisions: outcome.revisions.length,
+    keptRound: outcome.selected?.round ?? null,
+    stop: outcome.stop,
+    perRound: roundLines(outcome),
+    scores: keptScores(outcome, start.loop.metrics),
+    proposed: decisions,
+    browser,
+    report,
+    figma,
+    ...pull,
+    // The card is posted from here only when the import did not start;
+    // otherwise the import posts it, with the Figma link.
+    ...(figma.import === "started" ? {} : { card }),
+  };
+}
+
+// Whether a failed run is started again: only in a UI/UX model test
+// workflow, within its retries and the test's budget (lib/model-test.mjs).
+async function retryAfterFailure(input: { projectId: string; reason: string }) {
+  "use step";
+  return retryDecision({ ...input, step: STEP });
+}
 
 // The screens documents as they are in the workspace, checked against the
 // rules for an import into Figma (lib/uiux-step.mjs).
