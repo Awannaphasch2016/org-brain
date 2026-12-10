@@ -38,6 +38,7 @@ export function refreshedRunStatus(input: { pending: PendingRun; turn: { nextInd
 export function loadingEmoji(env?: Record<string, string | undefined>): string;
 export function checkedNotice(ref: string | null, options?: { delivered?: boolean }): Notice;
 export function supersededNotice(input: { agent?: string | null; ref?: string | null }): Notice;
+export function runNamedByStatus(messages: readonly Record<string, any>[] | null | undefined): { agent: string; sessionId: string; messageTs: string | null } | null;
 export function supersededRuns(messages: readonly Record<string, any>[] | null | undefined, pending: PendingRun | null): { ts: string; agent: string; ref: string | null; carry: string | null }[];
 export function addedWork(agent: string, before: Work | null | undefined, seen: number | null | undefined, total?: number | null): Work | null;
 export function adoptRunStatus(input: { slack: SlackCaller; channelId: string; threadTs: string | null | undefined; sessionId: string; resume: Record<string, any>; ack?: StatusHandle | null }): Promise<StatusHandle | null>;
