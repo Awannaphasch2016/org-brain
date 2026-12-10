@@ -1,7 +1,7 @@
 import { defineChannel, GET, POST } from "eve/channels";
 import { gate, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
@@ -238,6 +238,9 @@ export default defineChannel({
             sendSignInLinks({ store, orgId, tenant, invitedBy, baseUrl: process.env.ORG_BRAIN_UI_URL, post: (slackId, payload) => postRecord(slackWebApi(fetch, tenant), { channelId: slackId }, payload) }),
         }),
       ),
+    ),
+    GET("/web/orgs/:orgId/costs", (request, { params }) =>
+      withPerson(request, (store, person, url) => getCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
