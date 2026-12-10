@@ -1,0 +1,13 @@
+import type { LanguageModelMiddleware, Provider } from "ai";
+export type ModelRoute = "gateway" | "openrouter";
+export const MODEL_ROUTES: readonly ModelRoute[];
+export const OPENROUTER_MODELS: Readonly<Record<string, string>>;
+export const MAX_OUTPUT_TOKENS: number;
+export function openRouterSettings(): { provider: { only: string[]; allow_fallbacks: boolean }; cache_control: { type: "ephemeral" } };
+export function openRouterCallParams<T extends Record<string, unknown>>(params: T): T;
+export function creditError(error: unknown, options?: { tries?: number }): Error | null;
+export const IN_FLIGHT_TRIES: number;
+export const openRouterMiddleware: LanguageModelMiddleware;
+export function createModelRoute(options?: { route?: string; apiKey?: string; fetch?: typeof fetch }): Provider | null;
+export function routeFromEnv(env?: Record<string, string | undefined>): string;
+export function installModelRoute(options?: { env?: Record<string, string | undefined>; fetch?: typeof fetch }): string;
