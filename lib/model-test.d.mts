@@ -8,6 +8,7 @@ export type ModelTestArm = {
   readonly provider: { readonly only: readonly string[]; readonly quantizations?: readonly string[] };
   readonly prices: { readonly input: number; readonly output: number; readonly cacheRead: number };
   readonly reasoning: string;
+  readonly contextWindow: number;
 };
 export type ModelTestLedger = {
   reserve(amount: number): Promise<{ ok: true; budget: unknown } | { ok: false; reason: string }>;
