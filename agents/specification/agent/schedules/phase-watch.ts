@@ -20,6 +20,8 @@ import { cardRetrier } from "../../../../lib/card-delivery.mjs";
 import { designerSettings, restartDesignRun, watchDesignRuns } from "../../../../lib/design-runs.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
+import { restartStepRun, stepRunnerSettings, watchStepRuns } from "../../../../lib/step-runs.mjs";
+import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -126,6 +128,25 @@ export default defineSchedule({
               if (changes.length) console.log(`[phase-watch] design runs: ${changes.map((change) => `${change.run}:${change.state}`).join(" ")}`);
             } catch (error) {
               console.error(`[phase-watch] design runs: ${error instanceof Error ? error.message : String(error)}`);
+            }
+          }
+          // Owner, 2026-12-10: each open step run of the step runner is read
+          // the same way (lib/step-runs.mjs watchStepRuns). Runs are watched
+          // even when the step runner is no longer set up, so a run that
+          // stopped is still said in its thread.
+          if (databaseConfigured()) {
+            try {
+              const store = await platform();
+              const stepRunner = stepRunnerSettings();
+              const changes = await watchStepRuns({
+                store,
+                post: postToRun,
+                edit: editInRun,
+                restart: stepRunner ? (run: Record<string, any>) => restartStepRun({ store, settings: stepRunner, runId: run.id, auto: true }) : null,
+              });
+              if (changes.length) console.log(`[phase-watch] step runs: ${changes.map((change) => `${change.run}:${change.state}`).join(" ")}`);
+            } catch (error) {
+              console.error(`[phase-watch] step runs: ${error instanceof Error ? error.message : String(error)}`);
             }
           }
         } catch (error) {

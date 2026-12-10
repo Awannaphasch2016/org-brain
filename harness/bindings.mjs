@@ -84,11 +84,16 @@ export default {
   },
   workflows: {},
   steps: {
-    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"] },
+    // Owner, 2026-12-10: the ISO steps that need agentic work run on the
+    // Karant step runner, a Claude Code routine (docs/agent-architecture/iso-step-runner.md),
+    // each once its adapter is built: the TOR, the project plan and the
+    // feature-issue plan here (only the ISO workflow has them), closure under
+    // workflowSteps. The others follow with phases 2b and 3.
+    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
     // No agent keeps progress records, meeting records or backups yet: the
     // planning step answers for them until one does, as the project
     // manager's role would in ISO/IEC 29110.
-    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"] },
+    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
     // The pilot (owner, 2026-12-09): once the standard is approved, the SRS
     // agent and its graders are told the requirements it answers for, in
     // every workflow with an SRS step. Other steps follow one by one.
@@ -96,7 +101,7 @@ export default {
     architecture: { skills: ["draft-architecture"], responsibilities: ["software-design"] },
     // The feature-issue plan is the company's own work product: no standard
     // asks for it.
-    planning: { skills: ["draft-issues"] },
+    planning: { skills: ["draft-issues"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
     implementation: { skills: ["implement-issue"], responsibilities: ["construction"] },
     testing: { skills: ["write-system-tests"], responsibilities: ["integration-and-tests"] },
     uat: { skills: ["evaluate-acceptance"], responsibilities: ["acceptance"] },
@@ -126,6 +131,9 @@ export default {
     "change-control": { skills: ["review-change"], responsibilities: ["change-control"], remove: { profiles: ["phase-agent"] } },
   },
   workflowSteps: {
+    // The ISO workflow's closure runs on the step runner (see tor above). The
+    // UI/UX workflows' closure stays with its Eve agent.
+    "iso/closure": { execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
     // The SRS of the UI/UX workflow is a web design specification written
     // from the brief, not an ISO SRS from a TOR: its own core replaces the
     // agent's, the ISO SRS skills go, and an Opus lead at high reasoning

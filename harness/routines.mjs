@@ -16,4 +16,9 @@ export default {
     env: "KARANT_DESIGNER",
     connectors: ["figma"],
   },
+  "step-runner": {
+    description: "Karant step runner: does one step of an ISO project from the inputs Karant gives it (the step's instructions, skills and the project's files), asks its questions through Karant, and reports the files it wrote (lib/step-runs.mjs, docs/agent-architecture/iso-step-runner.md).",
+    env: "KARANT_STEP_RUNNER",
+    connectors: [],
+  },
 };

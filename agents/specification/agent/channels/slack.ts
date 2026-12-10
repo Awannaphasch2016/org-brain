@@ -7,7 +7,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
@@ -17,6 +17,8 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
+import { optionAnswer, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
+import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
@@ -212,9 +214,13 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         return;
       }
       for (const notice of started.notices) await at.post(notice);
+      const binding = started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs: at.threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null;
+      // Issue #404: the run's record is on its status before the first read,
+      // so the watch can take the run over if this read never finishes.
+      await carryRunRecord(status, binding, { agent: started.agent }).catch(() => false);
       const turn = await readBoundTurn(readPhaseReply, started.invoked);
       await deliverPhaseOutput({
-        binding: started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs: at.threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null,
+        binding,
         reply: turn.reply,
         question: turn.question,
         cards: turn.cards,
@@ -252,12 +258,48 @@ async function startDesigner(at: { teamId?: string | null; channelId: string; th
   }
 }
 
+// Owner, 2026-12-10: an ISO step whose harness sets execution
+// "claude-harness" with the step-runner routine is done by the Karant step
+// runner, a Claude Code routine, never by its Eve agent
+// (docs/agent-architecture/iso-step-runner.md).
+async function onStepRunner(stage: string | null | undefined, projectId: string, workflow: string | null) {
+  if (!stage) return false;
+  const store = databaseConfigured() ? await platform().catch(() => null) : null;
+  return (await projectStepRoutine({ store, stage, projectKey: projectId, workflow })) === STEP_RUNNER;
+}
+
+// Starts a step on the step runner. A start that fails is said in the
+// thread, with Start the step again when a run was recorded.
+async function startStepRunner(at: { teamId?: string | null; channelId: string; threadTs: string; userId: string; post: Post }, step: { projectId: string; stage: string; workflow: string | null }) {
+  const title = stepTitle(step.stage);
+  try {
+    const store = await platform();
+    const run = await startStepRun({ store, settings: stepRunnerSettings(), projectKey: step.projectId, stage: step.stage, workflow: step.workflow ?? "", kind: "first", threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId });
+    trace({ thread: at.threadTs, project: step.projectId, step: "step-run", stage: step.stage, result: "started", run: run.id });
+    const text = startingStepText(step.stage);
+    const sent = (await at.post({ text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] })) as { ts?: string } | null;
+    // This message is the run's status, edited as the step runner works.
+    if (sent?.ts) await store.setStepStatus(run.id, { ts: sent.ts, text });
+  } catch (error) {
+    const failed = await platform().then((store) => store.latestStepRun(step.projectId, step.stage)).catch(() => null);
+    const reason = error instanceof Error ? error.message : "it failed";
+    trace({ thread: at.threadTs, project: step.projectId, step: "step-run", stage: step.stage, result: "not-started", reason: reason.slice(0, 120) });
+    if (failed?.status === "failed") await at.post(stoppedStepNotice(failed, reason, { started: false }));
+    else await at.post({ text: `${title} did not start: ${reason}. The project exists; nothing else changed. Once the cause is fixed, write \`@karant.ai start\` in this thread to start the step.` });
+  }
+}
+
 // Owner, 2026-12-06 (plan #347): Setup made the project, and nobody approves
 // that. The workflow's first step starts at once: its agent is started on
 // the project, as the gate chain starts the next step after an approval.
 async function startFirstStep(at: Launch, made: { projectId: string; first: string | null; workflow: string }) {
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
+  if (await onStepRunner(first.id, made.projectId, made.workflow)) {
+    // A project made on the web has a web actor: it is recorded by its web id.
+    await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, post: at.post }, { projectId: made.projectId, stage: first.id, workflow: made.workflow });
+    return;
+  }
   const agent = first.agent;
   return runPhaseWork({
     slack: at.slack,
@@ -275,9 +317,14 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
         await at.post({ text: `The project was created, but its first step (${first.title}) did not start: ${error instanceof Error ? error.message : "it failed"}. Mention the app in this thread to start it.` });
         return;
       }
+      const binding = invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent, sessionId: invoked.sessionId }) : null;
+      // Issue #404 (live 2026-12-10, salon-booking-v2b): the run's record is
+      // on its status before the first read, so the watch can take the run
+      // over if this read never finishes.
+      await carryRunRecord(status, binding, { agent }).catch(() => false);
       const turn = await readBoundTurn(readPhaseReply, invoked);
       await deliverPhaseOutput({
-        binding: invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent, sessionId: invoked.sessionId }) : null,
+        binding,
         reply: turn.reply,
         question: turn.question,
         cards: turn.cards,
@@ -1251,6 +1298,102 @@ async function handleDesignRestart(restart: { run: string; project: string }, ac
   }
 }
 
+// Owner, 2026-12-10: an answer to a step runner's question, pressed on its
+// card or replied in the thread. Anyone who may reply in the project's
+// thread may answer; the first answer counts, and it goes to the project's
+// decision log (CD-031). After the last answer of a round the step runner
+// goes on with them (lib/step-runs.mjs recordStepAnswer).
+async function answerStepQuestion(question: Record<string, any>, given: { answer: string; userId: string; teamId: string | null; source: "button" | "reply"; ref: string | null }, tell: (text: string) => Promise<unknown>) {
+  const store = await platform();
+  const done = await recordStepAnswer({ store, settings: stepRunnerSettings(), question, answer: given.answer, responder: given.userId, post: postToRun, edit: editInRun });
+  trace({ thread: question.thread_ts, project: question.project_key, step: "step-answer", stage: question.stage, result: done.status, by: given.userId });
+  if (done.status === "already-answered") return void (await tell("This question was already answered; the first answer counts. Your answer was not used."));
+  if (done.status === "empty") return void (await tell("That answer was empty, so it was not used. Press an option or reply with your answer."));
+  try {
+    const record = decisionRecord({ projectId: question.project_key, step: question.stage, question: question.question, answer: given.answer, userId: given.userId, teamId: given.teamId, at: new Date(), source: given.source, ref: given.ref });
+    await logInBackground(record, null, (payload) => postToRun({ channel_id: question.channel_id, thread_ts: question.thread_ts, workspace_id: given.teamId ?? "" }, payload as { text: string }));
+  } catch {
+    // The answer stands even when it cannot be logged.
+  }
+}
+
+async function handleStepAnswer(choice: { question: string; option: number }, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? null;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  try {
+    const store = await platform();
+    const question = await store.stepQuestion(choice.question);
+    if (!question) return void (await tell("This question is not known any more. Nothing was recorded."));
+    const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", question.project_key);
+    if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    const answer = optionAnswer(question, choice.option);
+    if (!answer) return void (await tell("That option is not one of the question's options. Nothing was recorded."));
+    await answerStepQuestion(question, { answer, userId: me, teamId: ctx.slack.teamId ?? null, source: "button", ref: action.messageTs ?? null }, tell);
+  } catch (error) {
+    await tell(`Your answer was not recorded: ${error instanceof Error ? error.message : "it failed"}. Press it again in a minute.`);
+  }
+}
+
+// Owner, 2026-12-10: Start the step again, under a step run that stopped.
+// Anyone who may reply in the project's thread may press it.
+async function handleStepRestart(restart: { run: string; project: string }, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = action.user.id;
+  const threadTs = ctx.slack.threadTs ?? action.messageTs ?? null;
+  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", restart.project);
+  if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+  try {
+    const store = await platform();
+    const again = await restartStepRun({ store, settings: stepRunnerSettings(), runId: restart.run, startedBy: me });
+    const title = stepTitle(again.stage);
+    trace({ thread: threadTs, project: restart.project, step: "step-run", stage: again.stage, result: "restarted" });
+    // The notice that was clicked becomes the new run's status message.
+    if (action.messageTs) {
+      const text = `:hourglass_flowing_sand: ${title}: started again by <@${me}>. This message shows how it goes; the result is posted in this thread.`;
+      await reviseRecord(request, { channelId: ctx.slack.channelId }, action.messageTs, { text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] });
+      await store.setStepStatus(again.id, { ts: action.messageTs, text });
+    }
+  } catch (error) {
+    await tell(`The step was not started again: ${error instanceof Error ? error.message : "it failed"}.`);
+  }
+}
+
+// Owner, 2026-12-10: a message in the thread of a step the step runner
+// does reaches no model. It answers the question asked in this thread;
+// while the step runner works, the sender is told so privately; a mention
+// starts the step when it has no run yet.
+async function threadToStepRunner(at: { ctx: CardContext; teamId: string | null; text: string; ts: string; userId: string; mentioned: boolean; projectId: string; stage: string; workflow: string | null; threadTs: string; post: Post }) {
+  const request = (method: string, body: Record<string, unknown>) => at.ctx.slack.request(method, body);
+  const tell = (text: string) => whisper(request, { channelId: at.ctx.slack.channelId, threadTs: at.threadTs }, at.userId, text).catch(() => undefined);
+  const title = stepTitle(at.stage);
+  const store = await platform();
+  const question = await store.openStepQuestion({ channelId: at.ctx.slack.channelId, threadTs: at.threadTs });
+  if (question && question.project_key === at.projectId && question.stage === at.stage) {
+    const answer = at.text.replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ").replace(/\s+/g, " ").trim();
+    await answerStepQuestion(question, { answer, userId: at.userId, teamId: at.teamId, source: "reply", ref: at.ts }, tell);
+    return "answered";
+  }
+  const latest = await store.latestStepRun(at.projectId, at.stage);
+  if (!latest) {
+    if (!at.mentioned) return "ignored";
+    await startStepRunner({ teamId: at.teamId, channelId: at.ctx.slack.channelId, threadTs: at.threadTs, userId: at.userId, post: at.post }, { projectId: at.projectId, stage: at.stage, workflow: at.workflow });
+    return "started";
+  }
+  if (["started", "inputs-read", "reported"].includes(latest.status)) {
+    await tell(`The step runner is working on the ${title} now, so your message was not passed on. It asks its questions in this thread, one at a time; once the approval card is posted, use Request revision on the card to change the result.`);
+    return "working";
+  }
+  if (["failed", "timed-out", "disconnected", "not-started"].includes(latest.status)) {
+    await tell(`The ${title} step stopped (${String(latest.error || latest.status).slice(0, 200)}), so your message was not passed on. Press Start the step again on its notice in this thread.`);
+    return "stopped";
+  }
+  await tell(`Nothing in the ${title} step takes a message right now, so yours was not passed on. Use the buttons on the newest card or notice above, or write \`@karant.ai /help\` to see where the project is and who acts next.`);
+  return "nothing";
+}
+
 // A message that is only a mention of the app, with nothing after it.
 function isBareMention(text: string | null | undefined) {
   return withoutMentions(String(text ?? "").replace(/<@[A-Z0-9]+(?:\|[^>]*)?>/gu, " ")) === "";
@@ -1606,6 +1749,10 @@ export default slackChannel({
     if (action.actionId === RUN_RETRY) return handleRunRetry(action, ctx);
     const restart = restartAction(action);
     if (restart) return handleDesignRestart(restart, action, ctx);
+    const stepAnswer = stepAnswerAction(action);
+    if (stepAnswer) return handleStepAnswer(stepAnswer, action, ctx);
+    const stepRestart = stepRestartAction(action);
+    if (stepRestart) return handleStepRestart(stepRestart, action, ctx);
     const onboarding = onboardingAction(action);
     if (onboarding) return handleOnboarding(onboarding, action, ctx);
     const access = accessAction(action);
@@ -1979,6 +2126,15 @@ export default slackChannel({
               await postInThread({ text: `Nothing in \`${projectId}\` takes a message right now. Use the buttons on the newest card or notice above, or write \`@karant.ai /help\` to see where the project is and who acts next.` });
             }
           }
+          return null;
+        }
+        // Owner, 2026-12-10: a step the step runner does takes no message to a
+        // model (threadToStepRunner).
+        const current = projectState && projectId ? routeFor(projectState) : null;
+        const workflowKey = projectState ? definitionOf(projectState)?.key ?? null : null;
+        if (current?.stage && projectId && (await onStepRunner(current.stage, projectId, workflowKey))) {
+          const result = await threadToStepRunner({ ctx: { slack: ctx.slack }, teamId: ctx.slack.teamId ?? null, text: message.text ?? "", ts: message.ts, userId: message.author.userId ?? "", mentioned: ctx.isBotMentioned(), projectId, stage: current.stage, workflow: workflowKey, threadTs, post: postInThread });
+          trace({ ...where, step: "routed", to: "step-runner", stage: current.stage, result });
           return null;
         }
         // During setup the project is not on the default branch yet, so only the

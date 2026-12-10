@@ -28,6 +28,8 @@ export function deliverAnsweredPhase(input: {
 
 export type GateCard = { text: string; blocks: readonly Record<string, any>[] };
 
+export function carryRunRecord(status: StatusHandle | null | undefined, binding: string | null | undefined, options?: { agent?: string | null }): Promise<boolean>;
+
 export function deliverPhaseOutput(input: {
   binding?: string | null;
   reply?: string | null;

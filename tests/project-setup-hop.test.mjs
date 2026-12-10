@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  carryRunRecord,
   deliverPhaseOutput,
   handleSpecificationInbound,
   isNewProjectRequest,
@@ -9,6 +11,7 @@ import {
 } from "../lib/orchestrator.mjs";
 import { continuePhaseSession, gateCardFromOutput, readPhaseFollowUp, readPhaseReply, readPhaseTailIndex } from "../lib/phase-hop.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
+import { carriedRecord, statusHandle } from "../lib/thread-messages.mjs";
 
 const env = { VERCEL_URL: "factory.example" };
 const auth = { authorization: "Bearer test" };
@@ -337,4 +340,38 @@ test("transport records are not counted, so a resumed read does not skip the gat
   assert.equal(turn.cards.length, 1);
   assert.equal(turn.ended, true);
   assert.equal(turn.nextIndex, 6);
+});
+
+test("issue #404: the first step's run is recorded on its status before the first read, so the watch can take it over", async () => {
+  // Live 2026-12-10, salon-booking-v2b: the record was written only once the
+  // first read had ended. The status named the run and no record did, so the
+  // watch never read on: the SRS card and the error that stopped the run
+  // were never posted.
+  const calls = [];
+  const slack = { request: async (method, body) => (calls.push({ method, body }), { ok: true }) };
+  const status = statusHandle({ slack, channelId: "C1", ts: "1.2", ref: "r1", threadTs: "1.0" });
+  const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "specification", sessionId: "wrun_v2" });
+  const updates = () => calls.filter((call) => call.method === "chat.update");
+  assert.equal(await carryRunRecord(status, binding, { agent: "specification" }), true);
+  assert.equal(updates().length, 1);
+  assert.equal(phaseSessionFromThread([{ ts: "1.2", text: updates()[0].body.text }]).sessionId, "wrun_v2", "the status names the run from its first edit");
+  assert.equal(await carryRunRecord(status, binding, { agent: "specification" }), true);
+  assert.equal(updates().length, 1, "a record already carried is not written again");
+  assert.equal(await carryRunRecord(null, binding), false);
+  assert.equal(await carryRunRecord(status, null), false);
+
+  // The delivery after the read keeps the record without starting over.
+  await deliverPhaseOutput({ binding, reply: null, question: null, cards: [], ended: false, nextIndex: 40, agent: "specification", sessionId: "wrun_v2", threadTs: "1.0", post: async () => ({ ok: true }), status, readinessFor: null, pendingDecision: null, approvalFor: null });
+  const edits = updates();
+  assert.equal(edits.length, 2, "one edit for the record, one for the waiting status");
+  assert.match(edits[1].body.text, /\(resume specification wrun_v2 40\)/);
+  assert.equal(carriedRecord(edits[1].body.text), `\n${binding}`.slice(1));
+
+  // Both places that start a step from the channel carry the record first.
+  const source = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  for (const [name, read] of [["async function startFirstStep", "const turn = await readBoundTurn(readPhaseReply, invoked);"], ["async function launchDebug", "const turn = await readBoundTurn(readPhaseReply, started.invoked);"]]) {
+    const body = source.slice(source.indexOf(name));
+    const carried = body.indexOf("await carryRunRecord(status, binding");
+    assert.ok(carried > 0 && carried < body.indexOf(read), `${name} carries the record before its first read`);
+  }
 });
