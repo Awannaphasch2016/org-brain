@@ -20,7 +20,8 @@ test("every workflow definition has an onboarding, and Debug is offered to admin
   // Owner, 2026-12-09: both UI/UX workflows are offered, v1 first.
   assert.deepEqual(definitionsFor().map((definition) => definition.key), ["iso", "uiux-v1", "uiux", "prototype"]);
   assert.deepEqual(definitionsFor().map((definition) => definition.title), ["ISO", "UI/UX v1 (Claude routine)", "UI/UX v2 (Eve)", "Prototype"]);
-  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "uiux-v1", "uiux", "prototype", "debug"]);
+  // Owner, 2026-12-10: the UI/UX model test's workflows are offered to admins only.
+  assert.deepEqual(definitionsFor({ admin: true }).map((definition) => definition.key), ["iso", "uiux-v1", "uiux", "prototype", "uiux-test-deepseek", "uiux-test-muse-spark", "uiux-test-muse-ember", "uiux-test-haiku", "debug"]);
   assert.equal(isDefinitionOffered("debug"), false);
   assert.equal(isDefinitionOffered("debug", { admin: true }), true);
   assert.equal(isDefinitionOffered("nothing", { admin: true }), false);
@@ -73,7 +74,7 @@ test("the choice card is a dropdown that can be typed in, with Continue carrying
   const open = choiceCard({ admin: true });
   const [openSelect, openProceed] = elements(open, "onboard_choice");
   assert.equal(openSelect.initial_option, undefined);
-  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "uiux-v1", "uiux", "prototype", "debug"]);
+  assert.deepEqual(openSelect.options.map((option) => option.value), ["iso", "uiux-v1", "uiux", "prototype", "uiux-test-deepseek", "uiux-test-muse-spark", "uiux-test-muse-ember", "uiux-test-haiku", "debug"]);
   assert.deepEqual(onboardingAction(click(openProceed)), { kind: "continue", definition: null });
 
   // Picking an option rewrites the card, so Continue then carries it.

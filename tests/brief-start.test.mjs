@@ -30,7 +30,8 @@ test("the brief's title names the project, and the id is made from it", () => {
   assert.ok(/^[a-z0-9][a-z0-9-]*$/.test(projectIdFrom("-- 9 lives --")));
   assert.ok(projectIdFrom("a very long title ".repeat(10)).length <= 40);
   assert.doesNotMatch(projectIdFrom("a very long title ".repeat(10)), /-$/);
-  assert.deepEqual([...BRIEF_WORKFLOWS], ["uiux-v1", "uiux", "prototype"]);
+  // Owner, 2026-12-10: the UI/UX model test's workflows start from a brief too.
+  assert.deepEqual([...BRIEF_WORKFLOWS], ["uiux-v1", "uiux", "prototype", "uiux-test-deepseek", "uiux-test-muse-spark", "uiux-test-muse-ember", "uiux-test-haiku"]);
   assert.deepEqual([startsFromBrief("uiux-v1"), startsFromBrief("uiux"), startsFromBrief("prototype"), startsFromBrief("iso"), startsFromBrief("debug")], [true, true, true, false, false]);
 });
 

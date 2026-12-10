@@ -1,10 +1,11 @@
-import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
+import { defineWorkflowTool, type WorkflowStepToolContext, type WorkflowToolContext } from "eve/tools";
 import { z } from "zod";
 import { AUTHOR_SCHEMA, formatScore, roundLines, runGradeRefineLoop, scoreLines, type LoopOutcome, type Metric } from "../../../../lib/grade-refine-loop.mjs";
 import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordStepRun, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { authorRequestMessage, authorRevisionMessage, specGraderMessage } from "../../../../lib/web-spec-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { retryDecision } from "../../../../lib/model-test-retry.js";
 import { toldDocument } from "../../../../lib/harness.mjs";
 import { HARNESS } from "../../../../generated/harness/specification.js";
 import { loadBriefWorkspace } from "../lib/brief-workspace.js";
@@ -39,101 +40,128 @@ export default defineWorkflowTool({
     // Only the step's own session runs the loop: the author and the graders
     // never start another one.
     if (ctx.session.parent) return { status: "refused", reason: "run_web_design_spec_loop runs only in the SRS step's own session." };
-    const start = await prepare(ctx, projectId);
-    if (start.stop) return { status: "stopped", reason: start.reason };
-    const run = await startStepRun(ctx, { projectId, step: STEP });
-    const written = await checkStepFiles(ctx, { projectId, step: STEP, required: ["docs/srs.md"] });
-    if (!written.ok) return { status: "failed", reason: `there is no specification to grade: ${written.reason}`, branch: run.branch, pullRequest: null };
-
-    const author = ctx.agent("agent");
-    // The first message the author gets introduces its role.
-    let introduced = false;
-    let firstProposed: string[] = [];
-    if (revisionReason) {
-      const requested = await (
-        await author.send(authorRequestMessage({ projectId, reason: revisionReason }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
-      ).result();
-      if (requested.status !== "completed") return { status: "failed", reason: `the author did not apply the requested revision: ${requested.error?.message ?? requested.status}`, branch: run.branch, pullRequest: null };
-      introduced = true;
-      firstProposed = authored(requested.data).proposed;
-      const kept = await checkStepFiles(ctx, { projectId, step: STEP, required: ["docs/srs.md"] });
-      if (!kept.ok) return { status: "failed", reason: `the author's revision left no specification: ${kept.reason}`, branch: run.branch, pullRequest: null };
+    // Owner, 2026-12-10: in a UI/UX model test workflow (lib/model-test.mjs)
+    // a failed run is started again on its own, while that workflow has
+    // retries left and the test's budget lasts. A run that found no
+    // specification is not: the lead writes it first, in its own turn. Any
+    // other workflow's run is never retried here.
+    const retries: string[] = [];
+    for (;;) {
+      const result = await gradeOnce(ctx, projectId, revisionReason);
+      if (result.status !== "failed" || !("pullRequest" in result) || String(result.reason ?? "").startsWith(NO_SPECIFICATION)) return retries.length ? { ...result, retries } : result;
+      const again = await retryAfterFailure({ projectId, reason: String(result.reason ?? "") });
+      if (!again.retry) return again.test ? { ...result, retries, notRetried: again.why } : result;
+      retries.push(`Attempt ${again.attempt - 1} failed (${String(result.reason ?? "").slice(0, 300)}); started attempt ${again.attempt} of ${again.of}.`);
     }
-
-    let previous = run.previous;
-    const restored: string[] = [];
-    // The team's grade-refine loop runs with the mechanism the step's
-    // harness names; everything before and after it is the same for each.
-    const request = stepRunRequest({ projectId, workflow: start.workflow, organization: start.organization, step: STEP, revisionReason, variant: start.variant, artifact: run.artifact, inputs: run.inputs, ref: start.ref, branch: { base: run.baseBranch, run: run.branch } });
-    const ran = await runStep({
-      request,
-      executors: {
-        // This workflow runs the loop: the author is a copy of this agent,
-        // and each grader a hidden Eve subagent in a session of its own.
-        "eve-agent": () =>
-          runGradeRefineLoop({
-            grader: start.loop.grader,
-            settings: start.loop.settings,
-            metrics: start.loop.metrics,
-            openGrader: () => ctx.agent(start.loop.grader),
-            gradeMessage: (round, _grader, commit) => specGraderMessage({ projectId, round, commit, requirements: toldDocument(start.variant, "grader") }),
-            revise: async ({ round, findings }) => {
-              const revised = await (
-                await author.send(authorRevisionMessage({ projectId, round, findings, first: !introduced }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
-              ).result();
-              if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
-              introduced = true;
-              return authored(revised.data);
-            },
-            snapshot: async (round) => {
-              const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `Web design specification ${projectId}: the version graded in round ${round}` });
-              previous = saved.paths;
-              for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
-              return saved.commit;
-            },
-            restore: async (kept) => {
-              const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
-              previous = saved.paths;
-            },
-            firstProposed,
-            signal: ctx.abortSignal,
-          }),
-      },
-    });
-    await recordStepRun({ record: stepRunRecord({ request, ran, startedAt: run.startedAt }) });
-    const outcome = ran.outcome;
-    if (!outcome) return { status: "failed", reason: ran.failures[0]?.detail ?? "the step's team did not run", branch: run.branch, pullRequest: null };
-
-    const decisions = await keptDecisions(ctx, { projectId, step: STEP });
-    const report = outcome.report({ location: `on branch ${run.branch}`, proposed: decisions });
-    if (outcome.status === "failed") {
-      return { status: "failed", reason: outcome.stop, rounds: outcome.rounds.length, perRound: roundLines(outcome), branch: run.branch, pullRequest: null, report };
-    }
-    const opened = await finishStepRun(ctx, {
-      projectId,
-      step: STEP,
-      baseBranch: run.baseBranch,
-      branch: run.branch,
-      report,
-      title: `Web design specification: ${projectId}`,
-      body: pullRequestBody({ projectId, outcome, report, restored }),
-      note: gateFacts(outcome, { restored, decisions }).join("\n"),
-      summary: "The web design specification is written from the brief and graded. Open docs/srs.md and the grading record, then decide below.",
-    });
-    return {
-      status: outcome.status === "passed" ? "all-metrics-met" : "metrics-below-threshold",
-      rounds: outcome.rounds.length,
-      revisions: outcome.revisions.length,
-      keptRound: outcome.selected?.round ?? null,
-      stop: outcome.stop,
-      perRound: roundLines(outcome),
-      scores: keptScores(outcome, start.loop.metrics),
-      proposed: decisions,
-      report,
-      ...opened,
-    };
   },
 });
+
+const NO_SPECIFICATION = "there is no specification to grade";
+
+// One run of the loop: grade, revise, keep the best version, open the pull
+// request.
+async function gradeOnce(ctx: WorkflowToolContext, projectId: string, revisionReason: string | undefined) {
+  const start = await prepare(ctx, projectId);
+  if (start.stop) return { status: "stopped", reason: start.reason };
+  const run = await startStepRun(ctx, { projectId, step: STEP });
+  const written = await checkStepFiles(ctx, { projectId, step: STEP, required: ["docs/srs.md"] });
+  if (!written.ok) return { status: "failed", reason: `${NO_SPECIFICATION}: ${written.reason}`, branch: run.branch, pullRequest: null };
+
+  const author = ctx.agent("agent");
+  // The first message the author gets introduces its role.
+  let introduced = false;
+  let firstProposed: string[] = [];
+  if (revisionReason) {
+    const requested = await (
+      await author.send(authorRequestMessage({ projectId, reason: revisionReason, workflow: start.workflow }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
+    ).result();
+    if (requested.status !== "completed") return { status: "failed", reason: `the author did not apply the requested revision: ${requested.error?.message ?? requested.status}`, branch: run.branch, pullRequest: null };
+    introduced = true;
+    firstProposed = authored(requested.data).proposed;
+    const kept = await checkStepFiles(ctx, { projectId, step: STEP, required: ["docs/srs.md"] });
+    if (!kept.ok) return { status: "failed", reason: `the author's revision left no specification: ${kept.reason}`, branch: run.branch, pullRequest: null };
+  }
+
+  let previous = run.previous;
+  const restored: string[] = [];
+  // The team's grade-refine loop runs with the mechanism the step's
+  // harness names; everything before and after it is the same for each.
+  const request = stepRunRequest({ projectId, workflow: start.workflow, organization: start.organization, step: STEP, revisionReason, variant: start.variant, artifact: run.artifact, inputs: run.inputs, ref: start.ref, branch: { base: run.baseBranch, run: run.branch } });
+  const ran = await runStep({
+    request,
+    executors: {
+      // This workflow runs the loop: the author is a copy of this agent,
+      // and each grader a hidden Eve subagent in a session of its own.
+      "eve-agent": () =>
+        runGradeRefineLoop({
+          grader: start.loop.grader,
+          settings: start.loop.settings,
+          metrics: start.loop.metrics,
+          openGrader: () => ctx.agent(start.loop.grader),
+          gradeMessage: (round, _grader, commit) => specGraderMessage({ projectId, round, commit, requirements: toldDocument(start.variant, "grader"), workflow: start.workflow }),
+          revise: async ({ round, findings }) => {
+            const revised = await (
+              await author.send(authorRevisionMessage({ projectId, round, findings, first: !introduced, workflow: start.workflow }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
+            ).result();
+            if (revised.status !== "completed") return { summary: [`The revision did not finish (${revised.error?.message ?? revised.status}), so the next round grades the same version.`], proposed: [] };
+            introduced = true;
+            return authored(revised.data);
+          },
+          snapshot: async (round) => {
+            const saved = await saveStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: start.ref, message: `Web design specification ${projectId}: the version graded in round ${round}` });
+            previous = saved.paths;
+            for (const path of saved.restored) if (!restored.includes(path)) restored.push(path);
+            return saved.commit;
+          },
+          restore: async (kept) => {
+            const saved = await keepStepVersion(ctx, { projectId, step: STEP, baseBranch: run.baseBranch, branch: run.branch, previous, ref: String(kept.snapshot), round: kept.round });
+            previous = saved.paths;
+          },
+          firstProposed,
+          signal: ctx.abortSignal,
+        }),
+    },
+  });
+  await recordStepRun({ record: stepRunRecord({ request, ran, startedAt: run.startedAt }) });
+  const outcome = ran.outcome;
+  if (!outcome) return { status: "failed", reason: ran.failures[0]?.detail ?? "the step's team did not run", branch: run.branch, pullRequest: null };
+
+  const decisions = await keptDecisions(ctx, { projectId, step: STEP });
+  const report = outcome.report({ location: `on branch ${run.branch}`, proposed: decisions });
+  if (outcome.status === "failed") {
+    return { status: "failed", reason: outcome.stop, rounds: outcome.rounds.length, perRound: roundLines(outcome), branch: run.branch, pullRequest: null, report };
+  }
+  const opened = await finishStepRun(ctx, {
+    projectId,
+    step: STEP,
+    baseBranch: run.baseBranch,
+    branch: run.branch,
+    report,
+    title: `Web design specification: ${projectId}`,
+    body: pullRequestBody({ projectId, outcome, report, restored }),
+    note: gateFacts(outcome, { restored, decisions }).join("\n"),
+    summary: "The web design specification is written from the brief and graded. Open docs/srs.md and the grading record, then decide below.",
+  });
+  return {
+    status: outcome.status === "passed" ? "all-metrics-met" : "metrics-below-threshold",
+    rounds: outcome.rounds.length,
+    revisions: outcome.revisions.length,
+    keptRound: outcome.selected?.round ?? null,
+    stop: outcome.stop,
+    perRound: roundLines(outcome),
+    scores: keptScores(outcome, start.loop.metrics),
+    proposed: decisions,
+    report,
+    ...opened,
+  };
+}
+
+// Whether a failed run is started again: only in a UI/UX model test
+// workflow, within its retries and the test's budget (lib/model-test.mjs).
+async function retryAfterFailure(input: { projectId: string; reason: string }) {
+  "use step";
+  return retryDecision({ ...input, step: STEP });
+}
 
 function authored(data: unknown): Authored {
   const value = (data ?? {}) as Partial<Authored>;
