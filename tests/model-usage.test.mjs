@@ -5,7 +5,7 @@
 // database is PGlite.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { callingAgent, callUsage, defaultCallSink, deliver, modelCallRecord } from "../lib/model-usage.mjs";
+import { callingAgent, callScope, callUsage, defaultCallSink, deliver, modelCallRecord, setCallScope } from "../lib/model-usage.mjs";
 import { createModelRoute } from "../lib/model-route.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -124,4 +124,64 @@ test("the database keeps each call, and sums calls, tokens and cost per agent an
     ["uiux", "anthropic/claude-sonnet-5.5", 1, 0, 0, 0, 1, 1],
   ]);
   assert.deepEqual(await store.modelCallSummary({ since: "2999-01-01T00:00:00Z" }), []);
+});
+
+test("a call records the project, workflow and organisation its session was working on (issue #465)", async () => {
+  const fake = openRouterFake();
+  const records = [];
+  let scope = { project: "lunch-poll", workflow: "iso-29110", organization: "acme", source: "platform" };
+  setCallScope(() => scope);
+  try {
+    const model = routed(fake, records);
+    await model.doGenerate({ prompt, headers: { "x-title": "specification" } });
+    scope = null;
+    await model.doGenerate({ prompt, headers: { "x-title": "specification" } });
+    setCallScope(() => {
+      throw new Error("outside a turn");
+    });
+    assert.deepEqual(callScope(), { projectKey: "", workflow: "", organization: "" }, "a scope that cannot be read is empty");
+  } finally {
+    setCallScope(null);
+  }
+  assert.deepEqual(records.map((record) => [record.projectKey, record.workflow, record.organization, record.architecture, record.basis]), [
+    ["lunch-poll", "iso-29110", "acme", "v2-eve", "measured"],
+    ["", "", "", "v2-eve", "measured"],
+  ]);
+});
+
+test("the cost report sums cost per run, step, user and architecture, and says what is measured", async () => {
+  const { store, anak, internal } = await platformFixture();
+  await store.createProject({ orgId: internal.id, key: "lunch-poll", workflowDefinition: "iso-29110", repository: "org/lunch-poll", createdBy: anak.id });
+  await store.createProject({ orgId: internal.id, key: "team-wiki", workflowDefinition: "iso-29110", repository: "org/team-wiki", createdBy: anak.id });
+  const call = (fields) => store.recordModelCall({ model: "anthropic/claude-sonnet-5.5", inputTokens: 100, outputTokens: 10, organization: internal.key, workflow: "iso-29110", ...fields });
+  await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 1, durationMs: 1000, at: "2026-12-10T10:00:00Z" });
+  await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 2, durationMs: 1000, at: "2026-12-10T10:05:00Z" });
+  await call({ projectKey: "lunch-poll", agent: "architecture", costUsd: 3, at: "2026-12-10T11:00:00Z" });
+  await call({ projectKey: "team-wiki", agent: "specification", costUsd: null, status: "failed", at: "2026-12-10T12:00:00Z" });
+  await call({ projectKey: "team-wiki", agent: "tor", architecture: "v1-claude-routine", basis: "estimated", costUsd: 4.49, at: "2026-12-10T12:10:00Z" });
+  await call({ projectKey: "", agent: "specification", costUsd: 0.5, at: "2026-12-10T13:00:00Z" });
+  await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 100, at: "2026-12-12T00:00:00Z" });
+
+  const report = await store.costReport({ since: "2026-12-10T00:00:00Z", until: "2026-12-11T00:00:00Z" });
+  assert.deepEqual(report.runs.map((run) => [run.project_key, run.calls, run.cost_usd, run.architecture, run.basis, run.user_name, run.org_key]), [
+    ["lunch-poll", 3, 6, "v2-eve", "measured", anak.display_name, internal.key],
+    ["team-wiki", 2, 4.49, "v1-claude-routine,v2-eve", "estimated", anak.display_name, internal.key],
+  ]);
+  assert.equal(report.runs[0].input_tokens, 300);
+  assert.equal(report.runs[0].duration_ms, 2000);
+  assert.deepEqual(report.steps.filter((step) => step.project_key === "lunch-poll").map((step) => [step.agent, step.calls, step.cost_usd]), [
+    ["specification", 2, 3],
+    ["architecture", 1, 3],
+  ]);
+  const wiki = report.steps.filter((step) => step.project_key === "team-wiki");
+  assert.deepEqual(wiki.map((step) => [step.agent, step.architecture, step.failed_calls, step.calls_without_cost, step.basis]), [
+    ["specification", "v2-eve", 1, 1, "estimated"],
+    ["tor", "v1-claude-routine", 0, 0, "estimated"],
+  ]);
+  assert.deepEqual(report.unattributed.map((step) => [step.agent, step.cost_usd]), [["specification", 0.5]], "calls with no project are shown apart");
+  assert.deepEqual(report.users.map((user) => [user.user_name, user.runs, user.calls, user.cost_usd, user.basis]), [[anak.display_name, 2, 5, 10.49, "estimated"]]);
+  const eve = report.architectures.find((row) => row.architecture === "v2-eve");
+  assert.deepEqual([eve.n, eve.mean, eve.median, eve.min, eve.max], [2, 3, 3, 0, 6]);
+  assert.equal(Math.round(eve.sd * 1000) / 1000, 4.243);
+  assert.equal(report.architectures.find((row) => row.architecture === "v1-claude-routine").basis, "estimated");
 });

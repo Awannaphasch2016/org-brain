@@ -17,6 +17,7 @@ import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
 import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
+import { setCallScope } from "./model-usage.mjs";
 import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
@@ -80,6 +81,10 @@ function scopeNow(): HarnessScope | null {
     return null;
   }
 }
+
+// Each model call's usage record names the project, workflow and
+// organisation of the session that made it (lib/model-usage.mjs, issue #465).
+setCallScope(scopeNow);
 
 // The variant a scope chooses, or null when the scope does not say enough
 // to choose one (variantKnown): never the default variant in its place.
