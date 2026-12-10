@@ -3,6 +3,7 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { fail, getMe, getMessages, getProject, getProjects, personOf } from "../../../../lib/web-api.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
+import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
@@ -44,9 +45,23 @@ const orgOf = (url: URL) => url.searchParams.get("org");
 // One register cache per running instance (org-brain-ui #37).
 const readRegister = registerReader();
 
+// The preview of each open card's commit, from Build onwards, found the way
+// Slack finds it for the card (ISO-6, org-brain-ui #33).
+const vercelSettings = vercelConfig();
+const findPreview = vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null;
+async function previews(projectKey: string, openCards: { stage: string; pr: number; head_sha: string; repo: string }[]) {
+  const found: Record<string, string> = {};
+  if (!findPreview) return found;
+  for (const card of openCards.filter((one) => ["implementation", "testing", "uat"].includes(one.stage))) {
+    const preview = await findPreview({ projectId: projectKey, stage: card.stage, pr: card.pr, headSha: card.head_sha, repo: card.repo || null }).catch(() => null);
+    if (preview?.url) found[card.stage] = preview.url;
+  }
+  return found;
+}
+
 async function projectAnswer(request: Request, id: string) {
   const response = await withPerson(request, async (store, person, url) =>
-    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) }) : fail(400, "validation", "Name the organization: ?org=<id>."),
+    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews }) : fail(400, "validation", "Name the organization: ?org=<id>."),
   );
   if (response.status !== 200) return response;
   const body = await response.json();

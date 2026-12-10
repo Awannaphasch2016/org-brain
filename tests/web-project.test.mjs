@@ -114,5 +114,11 @@ test("GET project: permission, not found, and a recording that failed shows as b
   await store.addRunMessage({ projectKey: "acme", kind: "event", agent: "project-planner", body: "Gate could not finish the recording.", structured: { type: "recording_blocked", stage: "project-plan", pr: 2 } });
   view = (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister })).body;
   assert.equal(stateOf(view, "plan"), "recording_blocked");
+  await store.recordGateCard({ projectKey: "acme", stage: "implementation", pr: 7, headSha: "c", channelId: "C1", threadTs: "1.0", messageTs: "3.0" });
+  const asked = [];
+  const previews = async (key, open) => { asked.push(...open.map((card) => card.stage)); return { implementation: "https://acme-git-build.example.test" }; };
+  view = (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister, previews })).body;
+  assert.deepEqual(asked, ["implementation"], "only open cards are asked for a preview");
+  assert.equal(view.steps.find((step) => step.key === "bld").preview.url, "https://acme-git-build.example.test");
   assert.match(view.steps[1].blockedReason, /could not finish the recording/);
 });
