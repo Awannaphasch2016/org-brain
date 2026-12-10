@@ -6,3 +6,4 @@ export function getMe(store: any, person: any, options?: { orgId?: string | null
 export function getProjects(store: any, person: any, options: { orgId: string }): Promise<Answer>;
 export function getMessages(store: any, person: any, options: { orgId: string; projectKey: string; after?: number; limit?: number }): Promise<Answer>;
 export function getProject(store: any, person: any, options: { orgId: string; projectKey: string; readRegister: (projectKey: string) => Promise<{ sha: string; register: Record<string, any> | null }>; previews?: ((projectKey: string, openCards: any[]) => Promise<Record<string, string>>) | null }): Promise<Answer>;
+export function getCard(store: any, person: any, options: { orgId: string; projectKey: string; cardId: string; readFacts: (card: any) => Promise<{ repo: string | null; readiness: any; registerText: string | null }> }): Promise<Answer>;
