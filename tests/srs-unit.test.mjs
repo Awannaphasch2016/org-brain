@@ -210,6 +210,31 @@ test("the loop validates each draft, sends findings back, and submits the result
   assert.match(JSON.stringify(opened.card), /Independent verification after 3 round\(s\): 10\/10 criteria at 8 or more/);
 });
 
+test("a unit stopped by a failed model call still goes to the gate, and its card and record say where it stopped, without the provider's link (live 10 Dec, #435)", async () => {
+  // Live: round 1 scored 7/10, round 2's writer call failed on the OpenRouter
+  // key's limit, and the card showed round 1's scores as if the unit had run
+  // its course.
+  const { client, state } = repo();
+  const fake = agentsFor(client, { drafts: [SRS], verdicts: [7] });
+  let writes = 0;
+  const limit = { status: "failed", error: { message: "This request requires more credits, or fewer max_tokens. You requested up to 64000 tokens, but can only afford 48176. To increase, visit https://openrouter.ai/workspaces/default/keys/abc123 and adjust the key's total limit." } };
+  const openAgent = (name) => {
+    const agent = fake.openAgent(name);
+    if (name !== "srs-writer") return agent;
+    return { send: async (message, options) => ((writes += 1) === 1 ? agent.send(message, options) : { result: async () => limit }) };
+  };
+  const result = await runUnit({ unit: srsUnit(RUBRIC), input: "Project demo.", openAgent, check: (work) => readSrsDraft(client, { projectId: "demo", ref: work }) });
+  assert.equal(result.status, "failed");
+  assert.equal(result.rounds.length, 1);
+  const opened = await openVerifiedSrsPullRequest(client, { projectId: "demo", baseBranch: "main", branch: BRANCH, result, rubricMarkdown: RUBRIC });
+  const card = JSON.stringify(opened.card);
+  assert.match(card, /Independent verification after 1 round\(s\): 9\/10 criteria at 8 or more/);
+  assert.match(card, /Stopped early: round 2 did not finish \(writer failed: This request requires more credits, or fewer max_tokens\. You requested up to 64000 tokens, but can only afford 48176\), so these are round 1's scores\./);
+  const record = state.commits[state.refs[BRANCH]]["projects/demo/docs/srs-verification.md"];
+  assert.match(record, /- Result: the unit stopped early: round 2 did not finish \(writer failed: .*afford 48176\), so the scores are round 1's\. The approver decides at the gate/);
+  for (const text of [card, record]) assert.doesNotMatch(text, /openrouter\.ai|abc123/, "the provider's link stays out of the card and the project's repository");
+});
+
 test("a draft below the threshold after three rounds still goes to the gate, with the scores as decision support", async () => {
   const { client, state } = repo();
   const fake = agentsFor(client, { drafts: [SRS, `${SRS}\nA.\n`, `${SRS}\nB.\n`], verdicts: [6, 6, 7] });

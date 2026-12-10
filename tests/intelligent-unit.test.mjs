@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertUnit, assessVerdict, runUnit, unitSummary } from "../lib/intelligent-unit.mjs";
+import { assertUnit, assessVerdict, runUnit, stoppedEarly, unitSummary } from "../lib/intelligent-unit.mjs";
 
 const UNIT = {
   id: "demo",
@@ -174,4 +174,21 @@ test("a verifier turn without a structured verdict is asked again, and JSON text
   const failed = await runUnit({ unit: UNIT, openAgent: never });
   assert.equal(failed.status, "failed");
   assert.match(failed.reason, /verifier failed: boom/);
+});
+
+test("a unit that stopped early says in which round and why, without links, and only then (live 10 Dec, #435)", () => {
+  const round = { round: 1, work: "c".repeat(40), check: { ok: true, errors: [] }, accepted: false, scores: [], findings: [] };
+  const reason = "writer failed: This request requires more credits, or fewer max_tokens. You requested up to 64000 tokens, but can only afford 48176. To increase, visit https://openrouter.ai/workspaces/default/keys/abc123 and adjust the key's total limit.";
+  assert.deepEqual(stoppedEarly({ status: "failed", rounds: [round], reason }), {
+    finished: 1,
+    reason: "writer failed: This request requires more credits, or fewer max_tokens. You requested up to 64000 tokens, but can only afford 48176",
+    words: "Stopped early: round 2 did not finish (writer failed: This request requires more credits, or fewer max_tokens. You requested up to 64000 tokens, but can only afford 48176), so these are round 1's scores.",
+  });
+  // A unit that ran its course, or stopped before any round, did not stop early.
+  assert.equal(stoppedEarly({ status: "escalated", rounds: [round, round, round], reason: "3 rounds ended" }), null);
+  assert.equal(stoppedEarly({ status: "accepted", rounds: [round] }), null);
+  assert.equal(stoppedEarly({ status: "failed", rounds: [], reason }), null);
+  // A long reason is cut; one made only of links still says something.
+  assert.equal(stoppedEarly({ status: "failed", rounds: [round], reason: `verifier failed: ${"x".repeat(300)}` }).reason.length, 200);
+  assert.equal(stoppedEarly({ status: "failed", rounds: [round], reason: "See https://example.com/a." }).reason, "a model call failed");
 });
