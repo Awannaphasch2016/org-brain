@@ -238,3 +238,16 @@ test("every arm states its host's context window for eve", () => {
   const runtime = readFileSync(new URL("../lib/harness-runtime.ts", import.meta.url), "utf8");
   assert.match(runtime, /modelContextWindowTokens: arm\.contextWindow/);
 });
+
+// Live #426, second failure: eve refuses a subagent whose model is a dynamic
+// model ("The returned "model" must be static"). A test subagent's model is
+// its plain id with the host's context window, and the AI SDK's default
+// provider is wrapped to resolve that id to the capped OpenRouter model.
+test("test subagents get a static model id that the default provider resolves", () => {
+  const runtime = readFileSync(new URL("../lib/harness-runtime.ts", import.meta.url), "utf8");
+  const subagent = runtime.slice(runtime.indexOf("export function harnessSubagent"));
+  assert.doesNotMatch(subagent.slice(0, subagent.indexOf("\n}\n")), /routedModel\(/);
+  assert.match(subagent, /modelContextWindowTokens: armOfModelId\(id\)\?\.contextWindow/);
+  assert.match(runtime, /isTestModelId\(id\) \? resolvedModel\(id\) : target\.languageModel\(id\)/);
+  assert.ok(runtime.indexOf("installTestModels();") > runtime.indexOf("const TEST_MODELS"), "installed after its symbol exists");
+});
