@@ -19,4 +19,17 @@ if git diff --quiet HEAD^ HEAD -- . ':(exclude)projects/' ':(exclude).claude/' '
   echo "Only projects/, docs/, or Claude Code instructions changed; skipping the karant.ai build."
   exit 0
 fi
+# Previews of the app are built only on request (cost-optimizer, issue #441):
+# previews were ~70% of Vercel Build CPU Minutes, nothing in the platform reads
+# them, and CI's `pnpm check` already builds the app on every pull request. Put
+# [preview] in the commit message to get one. Production keeps the rules above.
+if [ "${VERCEL_ENV:-}" = "preview" ]; then
+  case "${VERCEL_GIT_COMMIT_MESSAGE:-}" in
+    *"[preview]"*) ;;
+    *)
+      echo "Preview builds run only on request; put [preview] in the commit message to build one."
+      exit 0
+      ;;
+  esac
+fi
 exit 1
