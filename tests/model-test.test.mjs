@@ -227,3 +227,14 @@ test("the run tools retry only through the model test's rules", () => {
     assert.match(source, /workflow: start\.workflow/, path);
   }
 });
+
+// Live #426: eve refuses a dynamic model whose id is missing from the AI
+// Gateway catalog unless the selection carries modelContextWindowTokens.
+// lib/harness-runtime.ts passes each arm's contextWindow with its model.
+test("every arm states its host's context window for eve", () => {
+  for (const arm of ARMS) {
+    assert.ok(Number.isInteger(arm.contextWindow) && arm.contextWindow >= 200000, arm.workflow);
+  }
+  const runtime = readFileSync(new URL("../lib/harness-runtime.ts", import.meta.url), "utf8");
+  assert.match(runtime, /modelContextWindowTokens: arm\.contextWindow/);
+});

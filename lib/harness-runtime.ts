@@ -14,9 +14,9 @@ import { defineHook } from "eve/hooks";
 import { defineDynamic as defineDynamicInstructions, defineInstructions } from "eve/instructions";
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
-import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
+import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
-import { createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
+import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
@@ -136,7 +136,17 @@ export function harnessSkills(harness: AgentHarness) {
 // the process that makes the subagent's calls. eve uses a static model id
 // without loading any of karant.ai's files.
 export function routedModel(id: string) {
-  return defineDynamicModel(() => resolvedModel(id));
+  return defineDynamicModel(() => modelSelection(id));
+}
+
+// What a dynamic model returns for an id: the id itself, or for a test
+// model its OpenRouter model with its context window, which eve cannot find
+// in AI Gateway's catalog for a model it does not route.
+export function modelSelection(id: string, reasoning: string | null = null) {
+  const model = resolvedModel(id);
+  const arm = armOfModelId(id);
+  const extra = { ...(reasoning ? { reasoning: reasoning as Reasoning } : {}), ...(arm ? { modelContextWindowTokens: arm.contextWindow } : {}) };
+  return Object.keys(extra).length ? { model, ...extra } : model;
 }
 
 // A model id as the AI SDK takes it: an id of the UI/UX model test
@@ -156,8 +166,7 @@ export function harnessModel(harness: AgentHarness, fallback: string) {
   return defineDynamicModel(() => {
     const model = currentVariant(harness)?.model;
     if (!model) return fallback;
-    const chosen = resolvedModel(model.id ?? fallback);
-    return model.reasoning ? { model: chosen, reasoning: model.reasoning } : chosen;
+    return modelSelection(model.id ?? fallback, model.reasoning ?? null);
   });
 }
 
