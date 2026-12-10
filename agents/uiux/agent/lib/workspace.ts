@@ -1,4 +1,4 @@
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { restoreInputs } from "../../../../lib/graded-step.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { definitionOf } from "../../../../lib/workflows.mjs";
@@ -21,7 +21,7 @@ export async function loadUiuxWorkspace(ctx: Context, projectId: string) {
   const loaded = await loadApprovedDocument(client, {
     projectId,
     block: "srs",
-    userId: slackUserIdFromAuth(ctx.session.auth.current),
+    userId: actorIdFromAuth(ctx.session.auth.current),
     allowedUserIds: await workersOf(ctx, projectId),
   });
   if (loaded.denied || loaded.stop) return { stop: true as const, reason: String(loaded.reason ?? "the approved specification could not be loaded") };

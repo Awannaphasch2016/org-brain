@@ -139,7 +139,7 @@ test("the Slack channel acknowledges and logs answers and replies, and the gate 
 
 test("an open item is resolved only by the person whose decision this turn acts on", async () => {
   const tool = await readFile(new URL("../lib/tools/open_items.ts", import.meta.url), "utf8");
-  assert.match(tool, /const decider = slackUserIdFromAuth\(/);
+  assert.match(tool, /const decider = actorIdFromAuth\(/);
   assert.match(tool, /if \(decider !== input\.decidedBy\) \{\n\s+throw new Error/);
 });
 

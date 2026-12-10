@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor, writeLoadedFiles } from "../../../../lib/project-files.mjs";
 import { assessPhase3Gate } from "../../../../lib/srs-validate.mjs";
 import { workersOf } from "../../../../lib/actors.js";
@@ -20,7 +20,7 @@ export default defineTool({
     const workers = await workersOf(ctx, projectId);
     const loaded = await loadApprovedTor(client, {
       projectId,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: workers,
     });
     // Plan #347: a project that starts from a brief has no TOR. Its SRS (the
@@ -52,7 +52,7 @@ export default defineTool({
     }
     const plan = await loadApprovedPlan(client, {
       projectId,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: workers,
     });
     const phase = assessPhase3Gate({

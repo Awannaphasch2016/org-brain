@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem } from "../open-items.mjs";
-import { slackUserIdFromAuth } from "../authz.mjs";
+import { actorIdFromAuth } from "../authz.mjs";
 import { workersOf } from "../actors.js";
 
 // The project's open-items register (projects/<id>/open-items.md). Every phase
@@ -65,7 +65,7 @@ export default defineTool({
     // CD-031: the decider is the person whose logged decision started this
     // turn (their answer or reply, forwarded as the session's principal), not
     // a name the agent chose.
-    const decider = slackUserIdFromAuth(ctx.session.auth.current);
+    const decider = actorIdFromAuth(ctx.session.auth.current);
     if (decider !== input.decidedBy) {
       throw new Error(`an item is resolved only by the person whose answer this turn acts on (${decider ?? "no person"}), not ${input.decidedBy}`);
     }

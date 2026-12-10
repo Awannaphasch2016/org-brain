@@ -1,4 +1,4 @@
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { assessBriefStep } from "../../../../lib/brief-project.mjs";
 import { restoreInputs } from "../../../../lib/graded-step.mjs";
 import { loadProjectFiles, writeLoadedFiles } from "../../../../lib/project-files.mjs";
@@ -22,7 +22,7 @@ export async function loadBriefWorkspace(ctx: Context, projectId: string) {
   const loaded = await loadProjectFiles(client, {
     projectId,
     ref: String(repository.default_branch),
-    userId: slackUserIdFromAuth(ctx.session.auth.current),
+    userId: actorIdFromAuth(ctx.session.auth.current),
     allowedUserIds: await workersOf(ctx, projectId),
   });
   if (loaded.denied || loaded.stop) return { stop: true as const, denied: loaded.denied, reason: String(loaded.reason ?? "the project could not be loaded") };

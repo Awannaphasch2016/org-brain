@@ -1,3 +1,4 @@
+import { isWebChannel } from "./web-thread.mjs";
 import { getToken } from "@vercel/connect";
 import { connect } from "@vercel/connect/eve";
 import { GithubClient, githubRepoFromEnv } from "./github.mjs";
@@ -104,9 +105,15 @@ export async function createGateGithubClient(project: ProjectTarget = null) {
 export async function projectHomeFor(origin: GithubClient, input: { teamId?: string | null; channelId?: string | null; userId?: string | null; definition: string; threadTs?: string | null }): Promise<ProjectHome | null> {
   if (!databaseConfigured()) return null;
   const store = await platform();
-  const starter = input.userId ? await store.userByIdentity({ provider: "slack", tenant: input.teamId ?? "", externalId: input.userId }) : null;
+  // Org brain #449: the person may be an Org Brain user (web:<orgId>:<userId>),
+  // and the place a web thread of that organisation (lib/web-thread.mjs).
+  const web = String(input.userId ?? "").match(/^web:([0-9a-f-]{36}):([0-9a-f-]{36})$/);
+  const starter = web ? { id: web[2] } : input.userId ? await store.userByIdentity({ provider: "slack", tenant: input.teamId ?? "", externalId: input.userId }) : null;
+  const place = isWebChannel(input.channelId)
+    ? { kind: "web", orgId: web?.[1] ?? null, workspaceId: "", channelId: input.channelId ?? "", ...(input.threadTs ? { threadTs: input.threadTs } : {}) }
+    : { kind: "slack", workspaceId: input.teamId ?? "", channelId: input.channelId ?? "", ...(input.threadTs ? { threadTs: input.threadTs } : {}) };
   return projectHome(origin, store, {
-    place: { kind: "slack", workspaceId: input.teamId ?? "", channelId: input.channelId ?? "", ...(input.threadTs ? { threadTs: input.threadTs } : {}) },
+    place,
     definition: input.definition,
     actorUserId: starter?.id ?? null,
   });
