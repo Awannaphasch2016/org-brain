@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadProjectFiles } from "../../../../lib/project-files.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { workersOf } from "../../../../lib/actors.js";
@@ -18,7 +18,7 @@ export default defineTool({
     const loaded = await loadProjectFiles(client, {
       projectId,
       ref: ref ?? repository.default_branch,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) {

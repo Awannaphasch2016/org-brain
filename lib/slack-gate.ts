@@ -1,6 +1,10 @@
+import { isWebChannel } from "./web-thread.mjs";
+import { webThreadRequest } from "./web-thread-live.mjs";
+import { slackWebApi } from "./slack-token.js";
+import { recordRun } from "./run-log.mjs";
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
-import { actorFromUsersInfo, cardTarget, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
+import { actorFromUsersInfo, cardTarget, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, handleWebDecision, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
 import { trace } from "./trace.mjs";
 import { followProjectLine, postRecord, reviseRecord, startRunStatus, whisper } from "./thread-messages.mjs";
 import { refreshNextStep } from "./next-step.mjs";
@@ -134,8 +138,10 @@ async function deliverRevision(
   createClient: CreateClient,
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null = null,
 ) {
   await deliverRecordedRevision({
+    actor,
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
@@ -202,11 +208,11 @@ async function readCard(ctx: SlackInteractionContext, messageTs: string) {
 
 // L-112: a decided card says what was decided, by whom and why, in place of
 // its buttons, so an old card is never mistaken for one still waiting.
-async function closeDecidedCard(ctx: SlackInteractionContext, messageTs: string | undefined, status: string, decision: { reason?: unknown } | undefined, userId: string) {
+async function closeDecidedCard(ctx: SlackInteractionContext, messageTs: string | undefined, status: string, decision: { reason?: unknown } | undefined, userId: string | null, name: string | null = null) {
   if (!messageTs || !ctx.slack.threadTs) return;
   const card = await readCard(ctx, messageTs);
   if (!card?.blocks) return;
-  const closed = closedCard({ text: card.text ?? "", blocks: card.blocks }, { status, userId, reason: typeof decision?.reason === "string" ? decision.reason : null });
+  const closed = closedCard({ text: card.text ?? "", blocks: card.blocks }, { status, userId, name, reason: typeof decision?.reason === "string" ? decision.reason : null });
   await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, messageTs, { text: closed.text ?? "", blocks: closed.blocks as Record<string, unknown>[] });
 }
 
@@ -250,6 +256,161 @@ async function explainNotReady(ctx: SlackInteractionContext, action: SlackIntera
   }
   const text = ready.state === "passed" ? `All mandatory checks have passed for pull request #${button.pr}. The card now offers Approve.` : notReadyText(ready, Number(button.pr));
   await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, text);
+}
+
+// What follows a decision, for a click on Slack and a decision on the web
+// (org-brain-ui #38): the card shows the approvers, the thread is told, the
+// card closes, an approval is recorded and starts the next step, and a
+// revision goes to the agent. at.userId: the Slack user who decided, or null
+// for a web decision without one (at.name names them on the closed card).
+type GateResult = Awaited<ReturnType<typeof handleGateClick>> & Record<string, any>;
+// A gate_cards row (lib/platform-store.mjs).
+export type WebCard = { id: string; project_key: string; stage: string; pr: number; head_sha: string; repo: string; channel_id: string; thread_ts: string; message_ts: string; state: string };
+type FollowAt = {
+  client: GithubClient;
+  here: { teamId?: string | null; channelId?: string | null };
+  clicked: Record<string, unknown> | null;
+  messageTs: string | undefined;
+  userId: string | null;
+  name?: string | null;
+  cards: CardRegistry | null;
+  allowedUserIds?: string[];
+  // The Slack person agent work runs for, when the decider's own (a web
+  // decision): agent sessions work for a Slack user (lib/phase-actor.mjs).
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
+};
+async function followGateResult(options: SlackGateOptions, ctx: SlackInteractionContext, result: GateResult, at: FollowAt) {
+  const { client, here, clicked, cards } = at;
+    // CD-045: the card says who approved and who it is still waiting
+    // for. An approval that does not complete the phase changes only that.
+    const collected = result as { plan?: Parameters<typeof withApprovers>[1]["plan"]; approvals?: { userId: string; at: string }[]; waiting?: string[]; replay?: boolean };
+    if ((result.status === "approval-recorded" || result.status === "approved") && collected.plan && at.messageTs && ctx.slack.threadTs) {
+      try {
+        const card = await readCard(ctx, at.messageTs);
+        if (card?.blocks) {
+          const target = clicked ?? {};
+          const blocks = withApprovers(card.blocks, { plan: collected.plan, approvals: collected.approvals ?? [], approved: result.status === "approved", projectId: String(target.projectId ?? ""), stage: String(target.stage ?? "") });
+          await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, at.messageTs, { text: card.text ?? "", blocks });
+        }
+      } catch {
+        trace({ thread: ctx.slack.threadTs ?? null, step: "gate-approvers", result: "card-not-updated" });
+      }
+    }
+    if (result.status === "approval-recorded") {
+      if (!at.userId) return;
+      const waiting = (collected.waiting ?? []).map((id) => `<@${id}>`).join(", ");
+      await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, at.userId, collected.replay ? `Your approval is already recorded. Still waiting for ${waiting}.` : `Your approval is recorded. The phase is approved once ${waiting} ${(collected.waiting ?? []).length === 1 ? "has" : "have"} approved too.`).catch(() => undefined);
+      return;
+    }
+    // A repeated click (or Slack's retry) replays a decision already
+    // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
+    // pull request #191" was posted twice.
+    if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
+      const outlook = await approvalOutlook(options, result);
+      await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
+      await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
+      await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
+      await closeDecidedCard(ctx, at.messageTs, result.status, result.decision as { reason?: unknown } | undefined, at.userId, at.name ?? null).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
+      // The card is no longer open (lib/gate-cards.mjs).
+      await cards?.decide({ channelId: ctx.slack.channelId, messageTs: at.messageTs ?? null, decision: result.status });
+    }
+    if (result.status === "approved" && result.decision) {
+      const decision = result.decision;
+      // Eve returns Slack's 200 before onInteraction. Returning this promise
+      // keeps the recording poll inside that background task without awaiting
+      // it before the decision post above. vercel.json sets no maxDuration;
+      // Eve's function config uses maxDuration "max", which is the plan ceiling.
+      return deferGateChain(() => {}, async () => {
+        try {
+          const chain = await runApprovedGateChain({
+            client,
+            decision,
+            allowedUserIds: at.allowedUserIds ?? (await decidersOf(options, here, { ...decision, action: "approve" })),
+            signingSecret: process.env.SLACK_SIGNING_SECRET,
+            env: process.env,
+            threadTs: ctx.slack.threadTs,
+            channelId: ctx.slack.channelId,
+            actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
+            readReply: (invoked: { agent: string; sessionId: string }) => readPhaseReply({
+              agent: invoked.agent,
+              sessionId: invoked.sessionId,
+              env: process.env,
+            }),
+            // A next step on the step runner posts its run's status here.
+            post: (payload: GatePost) => post(ctx, payload),
+          });
+          for (const notice of chain.notices ?? []) await post(ctx, notice);
+          const attach = options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null;
+          // PR-7: once the baseline is recorded, the approved document as a
+          // PDF that names the approver, made from the merge commit.
+          const mergeCommit = (chain as { event?: { baselineMergeCommit?: string | null } | null }).event?.baselineMergeCommit ?? null;
+          if (attach && mergeCommit) {
+            try {
+              await attach({
+                target: { projectId: String(decision.projectId), stage: String(decision.stage), pr: Number(decision.pr), headSha: String(decision.headSha), repo: typeof decision.repo === "string" ? decision.repo : null },
+                status: "approved",
+                decision: decision as Record<string, unknown>,
+                ref: mergeCommit,
+              });
+            } catch (error) {
+              console.error(`[documents] approved PDF for ${String(decision.projectId)} ${String(decision.stage)} failed: ${scrub(error)}`);
+            }
+          }
+          if (options.onApproved) {
+            try {
+              const line = await options.onApproved({ decision: decision as Record<string, unknown>, mergeCommit });
+              if (line) await post(ctx, { text: line });
+            } catch (error) {
+              console.error(`[vercel] after ${String(decision.stage)} approval for ${String(decision.projectId)}: ${scrub(error)}`);
+              await post(ctx, { text: `The Vercel step after this approval did not finish: ${scrub(error)}. Nothing else is affected.` }).catch(() => undefined);
+            }
+          }
+          // A next step the step runner does has said what happens in its
+          // own status message, which the step runner keeps current.
+          if (chain.stepRun) return;
+          await deliverPhaseOutput({
+            binding: chain.handoff?.binding,
+            reply: chain.handoff?.reply,
+            question: chain.handoff?.question,
+            cards: chain.handoff?.cards,
+            ended: chain.handoff?.ended,
+            nextIndex: chain.handoff?.nextIndex,
+            failed: chain.handoff?.failed ?? null,
+            activity: chain.handoff?.activity ?? null,
+            actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
+            agent: chain.handoff?.invoked?.agent,
+            sessionId: chain.handoff?.invoked?.sessionId,
+            threadTs: ctx.slack.threadTs,
+            post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
+            // CD-035: the run a gate approval starts has one status
+            // message from its first moment.
+            startStatus: (payload: GatePost, extra: { carry?: string | null }) => startRunStatus(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload, extra),
+            readRegister: registerReader(options.createClient),
+            recordNotes: notesRecorder(options.createClient),
+            attachDocument: attach,
+            findPreview: options.findPreview ?? null,
+          });
+        } catch (error) {
+          console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);
+          // org-brain-ui #29: the web shows the step as "recording blocked".
+          if (decision?.projectId) await recordRun({ kind: "event", projectKey: String(decision.projectId), agent: options.agent, body: "Gate could not finish the recording.", structured: { type: "recording_blocked", stage: decision.stage ?? null, pr: decision.pr ?? null } });
+          try {
+            await post(ctx, { text: "Gate could not finish the recording." });
+          } catch {
+            console.error(`[slack-gate] agent=${options.agent} could not post the recording failure`);
+          }
+        }
+      });
+    }
+    if (result.status === "revise" && result.decision?.stage === "srs" && options.agent === "specification") {
+      await ctx.send(
+        `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
+      );
+    } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
+      // CD-032: a revision typed in the card's field goes to the agent now,
+      // the same way as one sent in the thread, not at the next phase watch.
+      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null);
+    }
 }
 
 /**
@@ -356,133 +517,7 @@ export function createSlackGate(options: SlackGateOptions) {
           if (button) await swapCardControls(ctx, action.messageTs, () => reasonEntryBlocks(button), JSON.stringify(button));
           return;
         }
-        // CD-045: the card says who approved and who it is still waiting
-        // for. An approval that does not complete the phase changes only that.
-        const collected = result as { plan?: Parameters<typeof withApprovers>[1]["plan"]; approvals?: { userId: string; at: string }[]; waiting?: string[]; replay?: boolean };
-        if ((result.status === "approval-recorded" || result.status === "approved") && collected.plan && action.messageTs && ctx.slack.threadTs) {
-          try {
-            const card = await readCard(ctx, action.messageTs);
-            if (card?.blocks) {
-              const target = clicked ?? {};
-              const blocks = withApprovers(card.blocks, { plan: collected.plan, approvals: collected.approvals ?? [], approved: result.status === "approved", projectId: String(target.projectId ?? ""), stage: String(target.stage ?? "") });
-              await reviseRecord(slackOf(ctx), { channelId: ctx.slack.channelId }, action.messageTs, { text: card.text ?? "", blocks });
-            }
-          } catch {
-            trace({ thread: ctx.slack.threadTs ?? null, step: "gate-approvers", result: "card-not-updated" });
-          }
-        }
-        if (result.status === "approval-recorded") {
-          const waiting = (collected.waiting ?? []).map((id) => `<@${id}>`).join(", ");
-          await whisper(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, collected.replay ? `Your approval is already recorded. Still waiting for ${waiting}.` : `Your approval is recorded. The phase is approved once ${waiting} ${(collected.waiting ?? []).length === 1 ? "has" : "have"} approved too.`).catch(() => undefined);
-          return;
-        }
-        // A repeated click (or Slack's retry) replays a decision already
-        // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
-        // pull request #191" was posted twice.
-        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
-          const outlook = await approvalOutlook(options, result);
-          await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
-          await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
-          await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
-          await closeDecidedCard(ctx, action.messageTs, result.status, result.decision as { reason?: unknown } | undefined, action.user.id).catch((error) => console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`));
-          // The card is no longer open (lib/gate-cards.mjs).
-          await cards?.decide({ channelId: ctx.slack.channelId, messageTs: action.messageTs ?? null, decision: result.status });
-        }
-        if (result.status === "approved" && result.decision) {
-          const decision = result.decision;
-          // Eve returns Slack's 200 before onInteraction. Returning this promise
-          // keeps the recording poll inside that background task without awaiting
-          // it before the decision post above. vercel.json sets no maxDuration;
-          // Eve's function config uses maxDuration "max", which is the plan ceiling.
-          return deferGateChain(() => {}, async () => {
-            try {
-              const chain = await runApprovedGateChain({
-                client,
-                decision,
-                allowedUserIds: await decidersOf(options, here, { ...decision, action: "approve" }),
-                signingSecret: process.env.SLACK_SIGNING_SECRET,
-                env: process.env,
-                threadTs: ctx.slack.threadTs,
-                channelId: ctx.slack.channelId,
-                actor: actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
-                readReply: (invoked: { agent: string; sessionId: string }) => readPhaseReply({
-                  agent: invoked.agent,
-                  sessionId: invoked.sessionId,
-                  env: process.env,
-                }),
-                // A next step on the step runner posts its run's status here.
-                post: (payload: GatePost) => post(ctx, payload),
-              });
-              for (const notice of chain.notices ?? []) await post(ctx, notice);
-              const attach = options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null;
-              // PR-7: once the baseline is recorded, the approved document as a
-              // PDF that names the approver, made from the merge commit.
-              const mergeCommit = (chain as { event?: { baselineMergeCommit?: string | null } | null }).event?.baselineMergeCommit ?? null;
-              if (attach && mergeCommit) {
-                try {
-                  await attach({
-                    target: { projectId: String(decision.projectId), stage: String(decision.stage), pr: Number(decision.pr), headSha: String(decision.headSha), repo: typeof decision.repo === "string" ? decision.repo : null },
-                    status: "approved",
-                    decision: decision as Record<string, unknown>,
-                    ref: mergeCommit,
-                  });
-                } catch (error) {
-                  console.error(`[documents] approved PDF for ${String(decision.projectId)} ${String(decision.stage)} failed: ${scrub(error)}`);
-                }
-              }
-              if (options.onApproved) {
-                try {
-                  const line = await options.onApproved({ decision: decision as Record<string, unknown>, mergeCommit });
-                  if (line) await post(ctx, { text: line });
-                } catch (error) {
-                  console.error(`[vercel] after ${String(decision.stage)} approval for ${String(decision.projectId)}: ${scrub(error)}`);
-                  await post(ctx, { text: `The Vercel step after this approval did not finish: ${scrub(error)}. Nothing else is affected.` }).catch(() => undefined);
-                }
-              }
-              // A next step the step runner does has said what happens in its
-              // own status message, which the step runner keeps current.
-              if (chain.stepRun) return;
-              await deliverPhaseOutput({
-                binding: chain.handoff?.binding,
-                reply: chain.handoff?.reply,
-                question: chain.handoff?.question,
-                cards: chain.handoff?.cards,
-                ended: chain.handoff?.ended,
-                nextIndex: chain.handoff?.nextIndex,
-                failed: chain.handoff?.failed ?? null,
-                activity: chain.handoff?.activity ?? null,
-                actor: actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
-                agent: chain.handoff?.invoked?.agent,
-                sessionId: chain.handoff?.invoked?.sessionId,
-                threadTs: ctx.slack.threadTs,
-                post: (payload: GatePost & { threadTs?: string | null }) => post(ctx, payload),
-                // CD-035: the run a gate approval starts has one status
-                // message from its first moment.
-                startStatus: (payload: GatePost, extra: { carry?: string | null }) => startRunStatus(slackOf(ctx), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, payload, extra),
-                readRegister: registerReader(options.createClient),
-                recordNotes: notesRecorder(options.createClient),
-                attachDocument: attach,
-                findPreview: options.findPreview ?? null,
-              });
-            } catch (error) {
-              console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);
-              try {
-                await post(ctx, { text: "Gate could not finish the recording." });
-              } catch {
-                console.error(`[slack-gate] agent=${options.agent} could not post the recording failure`);
-              }
-            }
-          });
-        }
-        if (result.status === "revise" && result.decision?.stage === "srs" && options.agent === "specification") {
-          await ctx.send(
-            `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
-          );
-        } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
-          // CD-032: a revision typed in the card's field goes to the agent now,
-          // the same way as one sent in the thread, not at the next phase watch.
-          await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
-        }
+        return await followGateResult(options, ctx, result, { client, here, clicked, messageTs: action.messageTs, userId: action.user.id, cards });
       } catch (error) {
         console.error(`[slack-gate] agent=${options.agent} ${scrub(error)}`);
         await recordResult(action, ctx, { status: "error", reason: scrub(error).slice(0, 120), told: true });
@@ -492,6 +527,25 @@ export function createSlackGate(options: SlackGateOptions) {
           console.error(`[slack-gate] agent=${options.agent} could not post the failure`);
         }
       }
+    },
+    // Owner, 2026-12-10 (org-brain-ui #38): a decision taken on Org Brain UI.
+    // It is recorded like a click (handleWebDecision), then followed in the
+    // project's Slack thread exactly as a click there: the thread is told, the
+    // Slack card closes, and the next step or the revision starts. follow: the
+    // work after the answer, for the caller's waitUntil.
+    async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null }) {
+      const { card, person } = input;
+      // Org brain #449: a card of a web thread is followed in that thread.
+      const request = isWebChannel(card.channel_id) ? webThreadRequest : slackWebApi(fetch, input.teamId);
+      const ctx = { slack: { channelId: card.channel_id, threadTs: card.thread_ts, teamId: input.teamId ?? undefined, request }, send: async () => undefined } as unknown as SlackInteractionContext;
+      const clicked = { projectId: card.project_key, stage: card.stage, repo: card.repo || null, pr: Number(card.pr), headSha: card.head_sha };
+      const client = await clientFor(options.createClient, { projectId: card.project_key, repo: card.repo || null });
+      const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload) })) as GateResult;
+      const cards = options.cards === undefined ? cardRegistry() : options.cards;
+      const follow = ["approved", "rejected", "revise", "reject-draft", "approval-recorded"].includes(String(result.status))
+        ? followGateResult(options, ctx, result, { client, here: { teamId: input.teamId, channelId: card.channel_id }, clicked, messageTs: card.message_ts, userId: person.slackUserId ?? null, name: person.name, cards, allowedUserIds: [`web:${person.orgId}:${person.userId}`], actor: person.slackUserId ? { userId: person.slackUserId, teamId: input.teamId, channelId: card.channel_id, threadTs: card.thread_ts } : null }).catch((error) => console.error(`[slack-gate] agent=${options.agent} web follow ${scrub(error)}`))
+        : Promise.resolve();
+      return { result, follow };
     },
     async consumeReasonReply(ctx: SlackInboundMessageContext, message: SlackMessage) {
       try {

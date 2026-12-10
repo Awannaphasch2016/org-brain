@@ -1,0 +1,246 @@
+import { defineChannel, GET, POST } from "eve/channels";
+import { gate, webRuns, webSetup } from "./slack.js";
+import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks } from "../../../../lib/web-api.mjs";
+import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
+import { postRecord } from "../../../../lib/thread-messages.mjs";
+import { slackWebApi } from "../../../../lib/slack-token.js";
+import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
+import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
+import { projectEvents } from "../../../../lib/web-events.mjs";
+import { createGateGithubClient } from "../../../../lib/github-token.js";
+import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
+import { fetchJwks } from "../../../../lib/web-identity.mjs";
+
+// Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
+// its own server. Sign-in is Clerk's; who may do what is Org Brain's
+// (lib/web-api.mjs). CLERK_ISSUER names the Clerk instance and
+// CLERK_AUTHORIZED_PARTIES the web's addresses (comma-separated).
+const json = (answer: { status: number; body: unknown }) => Response.json(answer.body, { status: answer.status });
+
+let keys: { issuer: string; at: number; keys: Record<string, unknown>[] } | null = null;
+async function settings() {
+  const issuer = (process.env.CLERK_ISSUER ?? "").trim().replace(/\/+$/, "");
+  if (!issuer) return null;
+  // Clerk's keys change rarely: kept for an hour per running instance.
+  if (!keys || keys.issuer !== issuer || Date.now() - keys.at > 60 * 60 * 1000) keys = { issuer, at: Date.now(), keys: await fetchJwks(issuer) };
+  const authorizedParties = (process.env.CLERK_AUTHORIZED_PARTIES ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  return { issuer, keys: keys.keys, authorizedParties };
+}
+
+async function withPerson(request: Request, work: (store: any, person: any, url: URL) => Promise<{ status: number; body: unknown }>) {
+  if (!databaseConfigured()) return json(fail(503, "unavailable", "Org Brain's database is not connected."));
+  let config = null;
+  try {
+    config = await settings();
+  } catch (error) {
+    return json(fail(503, "unavailable", `Clerk's keys could not be read: ${error instanceof Error ? error.message : "it failed"}.`));
+  }
+  const person = personOf(request, config);
+  if ((person as { failure?: unknown }).failure) return json((person as { failure: { status: number; body: unknown } }).failure);
+  try {
+    return json(await work(await platform(), person, new URL(request.url)));
+  } catch (error) {
+    console.error(`[web] ${new URL(request.url).pathname}: ${error instanceof Error ? error.message : "failed"}`);
+    return json(fail(503, "unavailable", "Org Brain could not answer just now. Try again."));
+  }
+}
+
+const orgOf = (url: URL) => url.searchParams.get("org");
+
+// The checked person and store of a stream's request, from its first check
+// to the stream that follows.
+const streams = new WeakMap<Request, { store: any; person: any; orgId: string }>();
+
+async function setupRoute(request: Request, kind: string, setupId: string | null = null, waitUntil: ((work: Promise<unknown>) => void) | null = null) {
+  let body: unknown = null;
+  if (["input", "member", "plan", "create"].includes(kind)) {
+    try {
+      body = await request.json();
+    } catch {
+      return json(fail(400, "validation", "Send the step as JSON."));
+    }
+  }
+  return withPerson(request, async (store, person, url) => {
+    if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+    const { answer, follow } = await setupAction(store, person, { orgId: orgOf(url) as string, setupId, kind, body, setup: webSetup });
+    if (follow && waitUntil) waitUntil(follow);
+    return answer;
+  });
+}
+
+// One register cache per running instance (org-brain-ui #37).
+const readRegister = registerReader();
+
+// The preview of each open card's commit, from Build onwards, found the way
+// Slack finds it for the card (ISO-6, org-brain-ui #33).
+const vercelSettings = vercelConfig();
+const findPreview = vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null;
+async function previews(projectKey: string, openCards: { stage: string; pr: number; head_sha: string; repo: string }[]) {
+  const found: Record<string, string> = {};
+  if (!findPreview) return found;
+  for (const card of openCards.filter((one) => ["implementation", "testing", "uat"].includes(one.stage))) {
+    const preview = await findPreview({ projectId: projectKey, stage: card.stage, pr: card.pr, headSha: card.head_sha }).catch(() => null);
+    if (preview?.url) found[card.stage] = preview.url;
+  }
+  return found;
+}
+
+async function projectAnswer(request: Request, id: string) {
+  const response = await withPerson(request, async (store, person, url) =>
+    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews }) : fail(400, "validation", "Name the organization: ?org=<id>."),
+  );
+  if (response.status !== 200) return response;
+  const body = await response.json();
+  const etag = etagOf(body);
+  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { etag } });
+  return Response.json(body, { headers: { etag, "cache-control": "private, no-cache" } });
+}
+
+export default defineChannel({
+  routes: [
+    GET("/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
+    GET("/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    GET("/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
+    // A decision on a review card (org-brain-ui #38). The answer comes once
+    // the decision is recorded; the follow-up in Slack and the next step run on.
+    POST("/web/projects/:id/cards/:cardId/decision", async (request, { params, waitUntil }) => {
+      let body: unknown = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the decision as JSON."));
+      }
+      return withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const { answer, follow } = await postDecision(store, person, { orgId: orgOf(url) as string, projectKey: params.id, cardId: params.cardId, body, decide: (input) => gate.onWebDecision(input) });
+        if (follow) waitUntil(follow);
+        return answer;
+      });
+    }),
+    // One card with its checks and open items (org-brain-ui #37).
+    GET("/web/projects/:id/cards/:cardId", (request, { params }) =>
+      withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        return getCard(store, person, {
+          orgId: orgOf(url) as string,
+          projectKey: params.id,
+          cardId: params.cardId,
+          readFacts: async (card) => {
+            const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
+            const [readiness, registerText] = await Promise.all([
+              commitReadiness(client, { sha: card.head_sha, stage: card.stage, projectId: card.project_key, withFailures: true }),
+              readRepoTextFile(client, `projects/${card.project_key}/open-items.md`, card.head_sha).catch(() => null),
+            ]);
+            return { repo: `${client.owner}/${client.repo}`, readiness, registerText };
+          },
+        });
+      }),
+    ),
+    // A reply to the agent, Check now and Try again (org-brain-ui #39).
+    ...(["reply", "check", "retry"] as const).map((kind) =>
+      POST(kind === "reply" ? "/web/projects/:id/replies" : `/web/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
+        let body: unknown = null;
+        if (kind === "reply") {
+          try {
+            body = await request.json();
+          } catch {
+            return json(fail(400, "validation", "Send the reply as JSON."));
+          }
+        }
+        return withPerson(request, async (store, person, url) => {
+          if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+          const { answer, follow } = await postRunAction(store, person, {
+            orgId: orgOf(url) as string,
+            projectKey: params.id,
+            kind,
+            body,
+            act: (what, at) => (what === "reply" ? webRuns.reply(at) : what === "check" ? webRuns.check(at) : webRuns.retry(at)),
+          });
+          if (follow) waitUntil(follow);
+          return answer;
+        });
+      }),
+    ),
+    // Live updates (org-brain-ui #41). The person may read the project; the
+    // stream resumes after Last-Event-ID (a run record seq).
+    GET("/web/projects/:id/events", async (request, { params }) => {
+      const first = await withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const answer = await getProject(store, person, { orgId: orgOf(url) as string, projectKey: params.id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) });
+        if (answer.status !== 200) return answer;
+        streams.set(request, { store, person, orgId: orgOf(url) as string });
+        return answer;
+      });
+      const held = streams.get(request);
+      streams.delete(request);
+      if (first.status !== 200 || !held) return first;
+      const after = Number(request.headers.get("last-event-id") ?? new URL(request.url).searchParams.get("after") ?? 0) || 0;
+      const view = async () => {
+        const answer = await getProject(held.store, held.person, { orgId: held.orgId, projectKey: params.id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) });
+        return answer.status === 200 ? answer.body : null;
+      };
+      const encoder = new TextEncoder();
+      const viewer = await held.store.userByIdentity(held.person.identity);
+      const events = projectEvents({ store: held.store, projectKey: params.id, after, view, visible: visibleTo(held.orgId, viewer?.id) });
+      const body = new ReadableStream({
+        async pull(controller) {
+          try {
+            const next = await events.next();
+            if (next.done) controller.close();
+            else controller.enqueue(encoder.encode(next.value));
+          } catch (error) {
+            console.error(`[web] events ${params.id}: ${error instanceof Error ? error.message : "failed"}`);
+            controller.close();
+          }
+        },
+        async cancel() {
+          await events.return(undefined);
+        },
+      });
+      return new Response(body, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
+    }),
+    // Project setup and Create (org-brain-ui #40).
+    GET("/web/setups", (request) => setupRoute(request, "list")),
+    POST("/web/setups", (request, { waitUntil }) => setupRoute(request, "start", null, waitUntil)),
+    GET("/web/setups/:setupId", (request, { params }) => setupRoute(request, "get", params.setupId)),
+    POST("/web/setups/:setupId/check", (request, { params }) => setupRoute(request, "check", params.setupId)),
+    POST("/web/setups/:setupId/input", (request, { params }) => setupRoute(request, "input", params.setupId)),
+    POST("/web/setups/:setupId/team", (request, { params }) => setupRoute(request, "member", params.setupId)),
+    POST("/web/setups/:setupId/plan", (request, { params }) => setupRoute(request, "plan", params.setupId)),
+    POST("/web/setups/:setupId/create", (request, { params, waitUntil }) => setupRoute(request, "create", params.setupId, waitUntil)),
+    POST("/web/setups/:setupId/cancel", (request, { params }) => setupRoute(request, "cancel", params.setupId)),
+    // Invitations and sign-in links (org-brain-ui #36; org-brain #449, step 6).
+    // Accepting needs only a signed-in person: they may not be a member yet.
+    POST("/web/invitations/accept", async (request) => {
+      let body: { token?: string; name?: string } | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the link's token as JSON."));
+      }
+      return withPerson(request, async (store, person) => acceptInvite(store, person, { token: String(body?.token ?? ""), displayName: String(body?.name ?? "") }));
+    }),
+    POST("/web/orgs/:orgId/invitations", async (request, { params }) => {
+      let body: { jobRole?: string } | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        body = null;
+      }
+      return withPerson(request, async (store, person) => createInviteLink(store, person, { orgId: params.orgId, jobRole: body?.jobRole ?? "", baseUrl: process.env.ORG_BRAIN_UI_URL }));
+    }),
+    POST("/web/orgs/:orgId/sign-in-links", (request, { params }) =>
+      withPerson(request, async (store, person) =>
+        sendOrgSignInLinks(store, person, {
+          orgId: params.orgId,
+          send: ({ orgId, tenant, invitedBy }) =>
+            sendSignInLinks({ store, orgId, tenant, invitedBy, baseUrl: process.env.ORG_BRAIN_UI_URL, post: (slackId, payload) => postRecord(slackWebApi(fetch, tenant), { channelId: slackId }, payload) }),
+        }),
+      ),
+    ),
+    GET("/web/projects/:id/messages", (request, { params }) =>
+      withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
+    ),
+  ],
+});

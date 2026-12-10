@@ -1,6 +1,6 @@
 import { factoryConfig } from "../generated/config.js";
 import { phaseDeciders, projectActors, projectStarters } from "./authorize.mjs";
-import { platformActors } from "./authz.mjs";
+import { orgBrainUserFromAuth, platformActors } from "./authz.mjs";
 import { gateApproverIds } from "./gate-actions.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
@@ -8,7 +8,7 @@ import { databaseConfigured, platform } from "./platform-db.mjs";
 // against. With the platform's database they come from the project's members
 // and the phase's approvers; without it they are the earlier fixed lists.
 // When the database cannot be read the list is empty, so nothing is allowed.
-type ToolContext = { session: { auth: { current?: { principalId?: string } | null } } };
+type ToolContext = { session: { auth: { current?: { principalId?: string; authenticator?: string; principalType?: string } | null } } };
 
 // The Slack workspace of the person the session works for ("slack:<workspace>:<user>").
 function workspaceOf(ctx: ToolContext) {
@@ -34,7 +34,7 @@ export async function workersOf(ctx: ToolContext, projectId: string): Promise<re
 
 // Who may start a project: the members whose role includes it (the PM's, to begin with).
 export async function startersHere(ctx: ToolContext): Promise<readonly string[]> {
-  return fromPlatformOr(() => factoryConfig.allowedUserIds, (store) => projectStarters(store)({ tenant: workspaceOf(ctx) }), "project starters");
+  return fromPlatformOr(() => factoryConfig.allowedUserIds, (store) => projectStarters(store)({ tenant: workspaceOf(ctx), orgId: orgBrainUserFromAuth(ctx.session.auth.current)?.orgId ?? null }), "project starters");
 }
 
 // Who may decide one phase of a project: the people named for it.

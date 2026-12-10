@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { loadApprovedPlan, loadApprovedTor } from "../../../../lib/project-files.mjs";
 import { renderHashMismatchAlert } from "../../../../lib/slack-gate.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
@@ -18,7 +18,7 @@ export default defineTool({
     const actor = {
       projectId,
       headRef: ref,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: await workersOf(ctx, projectId),
     };
     const tor = await loadApprovedTor(client, actor);

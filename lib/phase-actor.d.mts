@@ -1,3 +1,7 @@
+// An Org Brain user an agent run works for (org-brain #449).
+export type OrgBrainActor = { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null };
+export function forwardedOrgBrainPrincipal(actor: OrgBrainActor): { current: Record<string, any> };
+export function forwardedPrincipal(actor: OrgBrainActor | { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null }): { current: Record<string, any> };
 export function forwardedSlackPrincipal(actor: {
   userId: string;
   teamId?: string | null;
@@ -10,7 +14,7 @@ export function slackPlaceFromAuth(auth: { principalId?: string; attributes?: Re
 export function actorFromDecision(
   decision: { decidedBy?: string; slack?: { channel?: string } } | null | undefined,
   context?: { channelId?: string | null; threadTs?: string | null },
-): { userId: string; teamId: string; channelId: string | null; threadTs: string | null } | null;
+): { userId: string; teamId: string; channelId: string | null; threadTs: string | null } | { webUserId: string; orgId: string; channelId: string | null; threadTs: string | null } | null;
 
 export function phaseTrustedForwarders(
   forwarder: {

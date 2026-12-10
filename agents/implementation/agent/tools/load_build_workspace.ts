@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { ciConfigFromArchitecture, renderCiConfig } from "../../../../lib/run-config.mjs";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { buildRunBranch, findBuildIssues, parsePlan } from "../../../../lib/build.mjs";
 import { renderVercelJson, VERCEL_JSON, vercelJsonFromArchitecture } from "../../../../lib/vercel-previews.mjs";
 import { loadApprovedDocument, writeLoadedFiles } from "../../../../lib/project-files.mjs";
@@ -21,7 +21,7 @@ export default defineTool({
     const loaded = await loadApprovedDocument(client, {
       projectId,
       block: "planning",
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) {

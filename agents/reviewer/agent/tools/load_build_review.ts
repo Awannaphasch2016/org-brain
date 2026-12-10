@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { parsePlan } from "../../../../lib/build.mjs";
 import { assertTestCommand } from "../../../../lib/implementation.mjs";
 import { loadProjectFiles, writeLoadedFiles } from "../../../../lib/project-files.mjs";
@@ -22,7 +22,7 @@ export default defineTool({
     const loaded = await loadProjectFiles(client, {
       projectId,
       ref: source.headSha,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop) return { stop: true, reason: loaded.reason };

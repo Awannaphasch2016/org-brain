@@ -11,6 +11,9 @@ import { GATE_ACTIONS, isAction, PERMISSIONS, ROLES } from "../lib/permissions.m
 import { approvableStages } from "../lib/workflows.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
+// The Slack ids of a list that also names people by web id (org-brain #449).
+const slackIds = (list) => list.filter((id) => !String(id).startsWith("web:"));
+
 const WORKSPACE = "T0CFZ4ZT20Z";
 const CHANNEL = "C0CG6SG8PNW";
 const SECOND = "T0SECOND";
@@ -278,16 +281,20 @@ test("the agents' tools check the person against the project's members and the p
   const { authorizeSlackActor, fromPlatform, platformActors } = await import("../lib/authz.mjs");
   const { loadProjectFiles } = await import("../lib/project-files.mjs");
   // Who may work in the project: its members and the organisation's admins.
-  assert.deepEqual((await projectActors(store)({ projectKey: P.projectKey, tenant: WORKSPACE })).sort(), ["U0APPROVER", OWNER, "U0MEMBER"].sort());
-  assert.deepEqual(await projectActors(store)({ projectKey: OTHER.projectKey, tenant: WORKSPACE }), [OWNER]);
-  assert.deepEqual(await projectActors(store)({ projectKey: "not-in-the-registry", tenant: WORKSPACE }), []);
-  assert.deepEqual(await projectActors(store)({ projectKey: P.projectKey, tenant: SECOND }), ["U0ANAK2"], "the same people, by their ids in the workspace asked for");
+  assert.deepEqual((slackIds(await projectActors(store)({ projectKey: P.projectKey, tenant: WORKSPACE }))).sort(), ["U0APPROVER", OWNER, "U0MEMBER"].sort());
+  assert.deepEqual(slackIds(await projectActors(store)({ projectKey: OTHER.projectKey, tenant: WORKSPACE })), [OWNER]);
+  assert.deepEqual(slackIds(await projectActors(store)({ projectKey: "not-in-the-registry", tenant: WORKSPACE })), []);
+  assert.deepEqual(slackIds(await projectActors(store)({ projectKey: P.projectKey, tenant: SECOND })), ["U0ANAK2"], "the same people, by their ids in the workspace asked for");
   // Who may start a project there, and who decides a phase.
-  assert.deepEqual((await projectStarters(store)({ tenant: WORKSPACE })).sort(), [OWNER, "U0PM"].sort());
-  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE }), ["U0APPROVER"]);
-  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "tor", tenant: WORKSPACE }), [OWNER]);
+  assert.deepEqual((slackIds(await projectStarters(store)({ tenant: WORKSPACE }))).sort(), [OWNER, "U0PM"].sort());
+  assert.deepEqual(slackIds(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE })), ["U0APPROVER"]);
+  assert.deepEqual(slackIds(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "tor", tenant: WORKSPACE })), [OWNER]);
   await store.setApprovalRules({ orgId: client.id, state: "off", userId: anak.id });
-  assert.deepEqual(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE }), [OWNER], "rules off: the admins");
+  assert.deepEqual(slackIds(await phaseDeciders(store)({ projectKey: P.projectKey, phase: "uat", tenant: WORKSPACE })), [OWNER], "rules off: the admins");
+
+  // Org brain #449: each person is also listed by web:<orgId>:<userId>.
+  const everyone = await projectActors(store)({ projectKey: P.projectKey, tenant: WORKSPACE });
+  assert.equal(everyone.filter((id) => id.startsWith("web:")).length, slackIds(everyone).length, "each member once more, by web id");
 
   // A list from the platform replaces the list a project keeps in its own
   // project.yaml; a plain list does not.

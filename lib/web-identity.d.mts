@@ -7,3 +7,4 @@ export function verifyClerkToken(token: string, options: { issuer: string; keys:
 export function webUser(store: PlatformStore, who: { issuer: string; sub: string }): Promise<{ id: string; display_name: string } | null>;
 export function inviteByLink(store: PlatformStore, input: { orgId: string; invitedBy?: string | null; jobRole?: string; now?: Date; days?: number; random?: (size: number) => Buffer }): Promise<{ token: string; expiresAt: Date }>;
 export function acceptInvitation(store: PlatformStore, input: { token: string; issuer: string; sub: string; displayName?: string; now?: Date }): Promise<{ ok: true; orgId: string; userId: string } | { ok: false; reason: string }>;
+export function inviteMember(store: any, input: { orgId: string; userId: string; invitedBy?: string | null; now?: Date; days?: number; random?: (size: number) => Buffer }): Promise<{ token: string; expiresAt: Date }>;

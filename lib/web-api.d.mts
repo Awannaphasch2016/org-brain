@@ -1,0 +1,18 @@
+type Answer = { status: number; body: unknown };
+export const STEP_KEYS: Readonly<Record<string, string>>;
+export function fail(status: number, code: string, message: string, reason?: string | null): Answer;
+export function personOf(request: Request, settings: { issuer: string; keys: readonly Record<string, unknown>[]; authorizedParties?: readonly string[] } | null, options?: { now?: number }): { issuer: string; sub: string; identity: { provider: string; tenant: string; externalId: string } } | { failure: Answer };
+export function getMe(store: any, person: any, options?: { orgId?: string | null }): Promise<Answer>;
+export function getProjects(store: any, person: any, options: { orgId: string }): Promise<Answer>;
+export function getMessages(store: any, person: any, options: { orgId: string; projectKey: string; after?: number; limit?: number }): Promise<Answer>;
+export function getProject(store: any, person: any, options: { orgId: string; projectKey: string; readRegister: (projectKey: string) => Promise<{ sha: string; register: Record<string, any> | null }>; previews?: ((projectKey: string, openCards: any[]) => Promise<Record<string, string>>) | null }): Promise<Answer>;
+export function postDecision(store: any, person: any, options: { orgId: string; projectKey: string; cardId: string; body: any; decide: (input: any) => Promise<{ result: Record<string, any>; follow: Promise<unknown> }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function getCard(store: any, person: any, options: { orgId: string; projectKey: string; cardId: string; readFacts: (card: any) => Promise<{ repo: string | null; readiness: any; registerText: string | null }> }): Promise<Answer>;
+export function postRunAction(store: any, person: any, options: { orgId: string; projectKey: string; kind: "reply" | "check" | "retry"; body?: any; act: (kind: "reply" | "check" | "retry", at: any) => Promise<{ said?: string[]; started?: boolean; work?: Promise<unknown>; cardWaiting?: any }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function setupShape(store: any, row: any, answer: any): Promise<any>;
+export function setupAction(store: any, person: any, options: { orgId: string; setupId?: string | null; kind: string; body?: any; setup: any }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function visibleTo(orgId: string, userId: string | null | undefined): (row: any) => boolean;
+export function webMessage(row: any): any;
+export function acceptInvite(store: any, person: any, options: { token: string; displayName?: string }): Promise<Answer>;
+export function createInviteLink(store: any, person: any, options: { orgId: string; jobRole?: string; baseUrl: string | null | undefined }): Promise<Answer>;
+export function sendOrgSignInLinks(store: any, person: any, options: { orgId: string; send: (input: { orgId: string; tenant: string; invitedBy: string | null }) => Promise<unknown> }): Promise<Answer>;

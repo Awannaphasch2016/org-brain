@@ -1,3 +1,8 @@
+import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
+import { randomUUID } from "node:crypto";
+import { isWebChannel, projectOfWebChannel, webChannelOf } from "../../../../lib/web-thread.mjs";
+import { webThreadRequest } from "../../../../lib/web-thread-live.mjs";
+import { isWebId } from "../../../../lib/people.mjs";
 import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
@@ -136,7 +141,9 @@ const onApproved = deploymentOnApproval({
   neonConnected: Boolean(neonSettings),
 });
 
-const gate = createSlackGate({
+// Also used by the web channel (org-brain-ui #38): a decision on Org Brain UI
+// is followed in the project's Slack thread like a click there.
+export const gate = createSlackGate({
   agent: "specification",
   policy,
   deciders: decidersFor(),
@@ -159,7 +166,7 @@ type Launch = {
   threadTs: string;
   ref: string;
   post: Post;
-  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null };
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null };
   threadMessages?: readonly Record<string, unknown>[] | null;
 };
 
@@ -192,7 +199,7 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         started = await startDebugRun({
           origin,
           // CD-041: the debug project belongs to this place's organisation.
-          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, userId: at.actor.userId, definition: "debug" }),
+          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, definition: "debug" }),
           source: run.source,
           phases: run.phases,
           actor: at.actor,
@@ -582,7 +589,10 @@ async function createPlan(ctx: CardContext, view: TeamView, me: string, named: s
 // over (lib/project-registration.mjs). That ends Setup: the workflow's first
 // step starts at once. A creation that did not finish leaves a card to try
 // again under the same name; every part finds what the earlier try did.
-async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean }) {
+// at.input: the starting input given on the web (org-brain-ui #40), in place
+// of the thread's messages; at.card: "" when the setup has no Slack card.
+type GivenInput = { ok: true; text: string; source: string; ref: string; mediaType: string };
+async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean; input?: GivenInput | null }) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const definition = view.workflow ?? "";
   const about = startingInput(definition);
@@ -590,6 +600,8 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
   const workflow = WORKFLOW_DEFINITIONS[definition].title;
   const post: Post = (payload) => postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.key }, payload);
   const root = (line: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, at.key, line).catch(() => undefined);
+  // Org brain #449: the person may be an Org Brain user (a web id).
+  const by = isWebId(at.me) ? at.me : `slack:${ctx.slack.teamId ?? ""}:${at.me}`;
   // From here the project takes the team over when it is made, and the name
   // is fixed. The setup is moved on in one step, so a second click on the
   // same button (Slack allows it until the card is rewritten) creates nothing.
@@ -597,17 +609,19 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     ? await projectSetup.move(view.setup.id, { from: "failed", to: "creating" })
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
-  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>.`));
+  const created = stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>${at.input ? " on Org Brain UI" : ""}.`);
+  if (at.card) await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, created);
+  else await post(created);
   // The project's message keeps naming who started it, whoever presses Create.
   const starter = view.starter ?? at.me;
   await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
   let made;
   try {
-    const input = await loadInput(ctx, view, at.key, about);
+    const input = at.input ?? (await loadInput(ctx, view, at.key, about));
     if (!input.ok) throw new Error(input.reason);
     const origin = await createGateGithubClient(null);
     const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition, threadTs: at.key });
-    made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by: `slack:${ctx.slack.teamId ?? ""}:${at.me}` });
+    made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "it failed";
     trace({ thread: at.key, step: "setup", result: "create-failed" });
@@ -616,6 +630,12 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     await post(createFailedCard(view, { asker: at.me, name: at.name, reason: /[.!?]$/.test(reason) ? reason : `${reason}.` }));
     await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
+  }
+  // Org brain #449: a setup in a web thread kept its thread under the setup's
+  // own key; from now on it is the project's thread (lib/web-thread.mjs).
+  if (isWebChannel(ctx.slack.channelId) && projectOfWebChannel(ctx.slack.channelId) !== made.projectId) {
+    await (await platform()).renameWebThread({ from: projectOfWebChannel(ctx.slack.channelId) as string, to: made.projectId });
+    ctx = { slack: { ...ctx.slack, channelId: webChannelOf(made.projectId) } };
   }
   // A project that starts from a brief starts its first step only when that
   // step reads the brief (lib/workflows.mjs briefFirst): UI/UX v2's SRS
@@ -631,7 +651,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     return;
   }
   await startFirstStep(
-    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
+    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card || at.key), post, actor: actorFor(at.me, { teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, threadTs: at.key }) },
     { projectId: made.projectId, first: first?.id ?? null, workflow: definition },
   );
 }
@@ -807,11 +827,14 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
 // the check the scheduled watch makes every two minutes, made at once: what
 // the agent finished is delivered, and the status is brought up to date.
 // Whoever presses it is told privately what the check found.
-async function handleRunCheck(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+async function handleRunCheck(action: { messageTs?: string; user: { id: string } }, ctx: CardContext, given: { report?: RunReport } = {}) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const me = action.user.id;
   const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
-  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const tell = (text: string) => {
+    given.report?.said.push(text);
+    return whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  };
   if (!threadTs) return;
   try {
     const found = (await request("conversations.replies", { channel: ctx.slack.channelId, ts: threadTs, limit: 200 })) as { messages?: { text?: string }[] } | null;
@@ -841,11 +864,18 @@ async function handleRunCheck(action: { messageTs?: string; user: { id: string }
 // Owner, 2026-12-09 (#364): Try again on a run that stopped with an error
 // does what replying "continue" in the thread does, in the name of the person
 // who pressed it: the same permission check, acknowledgement and log.
-async function handleRunRetry(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+// Owner, 2026-12-10 (org-brain-ui #39): a reply on the web continues the run
+// the same way, with the person's text in place of "continue" (given.text).
+// report: what the person was told, and whether the work started.
+type RunReport = { said: string[]; started: boolean; work?: Promise<unknown>; onStart?: () => void };
+async function handleRunRetry(action: { messageTs?: string; user: { id: string } }, ctx: CardContext, given: { text?: string; answer?: string; report?: RunReport } = {}) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const me = action.user.id;
   const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
-  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const tell = (text: string) => {
+    given.report?.said.push(text);
+    return whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  };
   if (!threadTs) return;
   try {
     const whole = await readWholeThread({ request, channelId: ctx.slack.channelId, threadTs });
@@ -860,17 +890,21 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
       const definition = definitionOf(projectState);
       threadMessages = (await limitThread({ all: whole, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
     }
-    const actor = { userId: me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs };
+    const actor = actorFor(me, { teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, threadTs });
     const pressedAt = Date.now();
     trace({ thread: threadTs, project: projectId, step: "run-retry" });
     let record: DecisionRecord | null = null;
     try {
-      record = decisionRecord({ projectId, step: null, answer: "continue (Try again)", userId: me, teamId: ctx.slack.teamId ?? null, at: new Date(pressedAt), source: "reply", ref: `${action.messageTs ?? ""}-${pressedAt}` });
+      record = decisionRecord({ projectId, step: null, answer: given.answer ?? "continue (Try again)", userId: me, teamId: ctx.slack.teamId ?? null, at: new Date(pressedAt), source: "reply", ref: `${action.messageTs ?? ""}-${pressedAt}` });
     } catch {
       record = null;
     }
-    const hop = phaseHop({ ctx, projectState, text: "continue", threadMessages, actor, threadTs, postInThread });
-    await runPhaseWork({
+    const hop = phaseHop({ ctx, projectState, text: given.text ?? "continue", threadMessages, actor, threadTs, postInThread });
+    if (given.report) {
+      given.report.started = true;
+      given.report.onStart?.();
+    }
+    const working = runPhaseWork({
       slack: ctx.slack,
       channelId: ctx.slack.channelId,
       threadTs,
@@ -882,9 +916,202 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
         return hop(status);
       },
     });
+    if (given.report) given.report.work = working;
+    await working;
   } catch (error) {
     await tell(`Try again did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread instead.`);
   }
+}
+
+// Org brain #449, step 6: a member's personal sign-in link for Org Brain UI,
+// sent privately in Slack. Nothing is sent while ORG_BRAIN_UI_URL is unset.
+async function sendLinkTo(ctx: CardContext, slackId: string) {
+  if (!process.env.ORG_BRAIN_UI_URL || !databaseConfigured()) return;
+  const store = await platform();
+  const user = await store.userByIdentity({ provider: "slack", tenant: ctx.slack.teamId ?? "", externalId: slackId });
+  const org = await store.organizationForPlace({ kind: "slack", workspaceId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId });
+  if (!user || !org) return;
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  await sendSignInLinks({ store, orgId: org.id, tenant: ctx.slack.teamId ?? "", baseUrl: process.env.ORG_BRAIN_UI_URL, only: [user.id], post: (id, payload) => postRecord(request, { channelId: id }, payload) });
+}
+
+// Org brain #449: the web threads of projects used only from the web, one
+// transport for this instance (lib/web-thread.mjs), and the person agent work
+// runs for: a Slack user, or an Org Brain user named by web id.
+function actorFor(person: string, where: { teamId: string | null; channelId: string; threadTs: string }) {
+  const web = person.match(/^web:([0-9a-f-]{36}):([0-9a-f-]{36})$/);
+  return web ? { webUserId: web[2], orgId: web[1], channelId: where.channelId, threadTs: where.threadTs } : { userId: person, teamId: where.teamId, channelId: where.channelId, threadTs: where.threadTs };
+}
+
+// Owner, 2026-12-10 (org-brain-ui #40): a project's setup on the web. It
+// is Slack's setup (lib/project-team.mjs, lib/access.ts projectSetup): the
+// same rows, steps, team rules and Create, in a Slack thread of its own in
+// the organisation's channel, where the project's runs then post. Each step
+// done on the web is written in that thread. at: where and who (the
+// person's Slack account in the workspace).
+// slackUserId: the person's id (a Slack id, or a web id, org-brain #449).
+// channelId "" with orgId: an organisation with no Slack channel; the setup
+// gets a web thread of its own (lib/web-thread.mjs).
+type SetupAt = { teamId: string; channelId: string; slackUserId: string; orgId?: string | null };
+const setupWhere = (at: SetupAt) => ({ teamId: at.teamId, channelId: at.channelId, userId: at.slackUserId, orgId: at.orgId ?? null });
+const ISO = "iso";
+export const webSetup = {
+  async start(given: SetupAt) {
+    const at = given.channelId ? given : { ...given, teamId: "", channelId: webChannelOf(`setup-${randomUUID()}`) };
+    const ctx = webContext({ ...at, threadTs: "", name: "", projectId: "" });
+    const request = ctx.slack.request;
+    const root = (await postRecord(request, { channelId: at.channelId, threadTs: null }, projectLine({ starter: at.slackUserId, step: 1, what: "connections" }))) as { ts?: string } | null;
+    const threadTs = root?.ts;
+    if (!threadTs) throw new Error("the setup's message could not be posted in Slack");
+    const view = await projectSetup.open(setupWhere(at), threadTs);
+    return webSetup.check(at, threadTs, view?.setup?.id ?? null);
+  },
+  // Step 1: Slack, GitHub and the knowledge base must all work. Then the
+  // workflow is ISO, the one the web offers (owner, 10 Dec).
+  async check(at: SetupAt, threadTs: string, setupId: string | null = null) {
+    const where = setupWhere(at);
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    const checked = await orgSettings.connections(where);
+    const { blocked } = connectionProblems(checked.lines);
+    const id = setupId ?? (await projectSetup.view(where, threadTs))?.setup?.id ?? null;
+    if (!id) throw new Error("this setup is not known any more");
+    if (blocked.length) {
+      await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 1, what: `connections: ${blocked.map((line) => line.label).join(", ")} ${blocked.length === 1 ? "needs" : "need"} attention` })).catch(() => undefined);
+      return { threadTs, setupId: id, connections: checked.lines, blocked: blocked.map((line) => line.label) };
+    }
+    const view = await projectSetup.view(where, threadTs);
+    if (view?.setup?.step === "connections" || !view?.setup?.workflow) {
+      await projectSetup.update(id, { workflow: ISO, step: "input" });
+      await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(1, `Connections: ${checked.lines.map((line) => line.label).join(", ")} all work. Checked by <@${at.slackUserId}> on Org Brain UI.`));
+      await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(2, `Workflow: ${WORKFLOW_DEFINITIONS[ISO].title}, set on Org Brain UI.`));
+      await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 3, what: "terms of reference" })).catch(() => undefined);
+    }
+    return { threadTs, setupId: id, connections: checked.lines, blocked: [] };
+  },
+  async view(at: SetupAt, threadTs: string) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) return null;
+    const names = await slackNames(webContext({ ...at, threadTs, name: "", projectId: "" }), [...view.team, ...view.candidates].map((person) => person.slackId));
+    return { view, names, blocker: view.setup.step === "team" || view.setup.step === "create" ? setupBlocker(view) : null };
+  },
+  // Step 3: the terms of reference, as text or a .md/.txt file's text.
+  async input(at: SetupAt, threadTs: string, given: { text: string; source: string }) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    await projectSetup.update(view.setup.id, { webInput: given.text, webInputSource: given.source, projectTitle: inputTitle(given.text) || "Project", step: view.setup.step === "input" ? "team" : view.setup.step });
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(3, `Terms of reference: ${given.source}, from <@${at.slackUserId}> on Org Brain UI.`));
+    await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 4, what: "team and approvals" })).catch(() => undefined);
+    return webSetup.view(at, threadTs);
+  },
+  // Step 4: who is on the team and which steps each may approve. The
+  // organisation's role rules decide what may be ticked (lib/project-team.mjs).
+  async member(at: SetupAt, threadTs: string, slackId: string, stages: readonly string[] | null) {
+    if (stages === null) await projectSetup.removeMember(setupWhere(at), threadTs, slackId);
+    else await projectSetup.setMember(setupWhere(at), threadTs, slackId, stages);
+    return webSetup.view(at, threadTs);
+  },
+  // Step 5: the name, then Create. A taken name is refused with a free one.
+  async plan(at: SetupAt, threadTs: string, named: string | null = null) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    const blocker = setupBlocker(view);
+    if (blocker) return { blocker };
+    if (named) {
+      const typed = nameFrom(named);
+      if (!typed) return { problem: "That cannot be a name. Use letters, digits and hyphens, for example booking-page." };
+      await projectSetup.update(view.setup.id, { projectName: typed });
+    }
+    if (view.setup.step === "team") await projectSetup.update(view.setup.id, { step: "create" });
+    return { plan: await createPlan(webContext({ ...at, threadTs, name: "", projectId: "" }), view, at.slackUserId, named ? nameFrom(named) : null) };
+  },
+  // work: the first step's start, for the caller's waitUntil.
+  async create(at: SetupAt, threadTs: string, name: string) {
+    const ctx = webContext({ ...at, threadTs, name: "", projectId: "" });
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    const blocker = setupBlocker(view);
+    if (blocker) return { blocker };
+    if (!view.setup.web_input) return { problem: "Give the terms of reference first." };
+    const failedBefore = view.setup.step === "failed" && view.setup.project_name === name;
+    if (view.setup.status !== "open" && !failedBefore) return { problem: "This setup is closed: the project is being created, was created, or the setup was cancelled." };
+    const plan = await createPlan(ctx, view, at.slackUserId, name);
+    if (!failedBefore && (plan.taken || plan.name !== name)) return { taken: true, plan };
+    if (!failedBefore) await projectSetup.update(view.setup.id, { step: "create" });
+    const input: GivenInput = { ok: true, text: String(view.setup.web_input), source: String(view.setup.web_input_source || "Org Brain UI"), ref: `web:${view.setup.id}`, mediaType: "text/markdown" };
+    const work = createFromSetup(ctx, view, { me: at.slackUserId, key: threadTs, card: "", name, again: failedBefore, input });
+    return { started: true, work };
+  },
+  async cancel(at: SetupAt, threadTs: string) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    if (view.setup.status !== "open") return { problem: "This setup can no longer be cancelled: the project is being created or exists." };
+    await projectSetup.update(view.setup.id, { status: "cancelled" });
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    await postRecord(request, { channelId: at.channelId, threadTs }, setupRecord(`Setup cancelled by <@${at.slackUserId}> on Org Brain UI. Nothing was created.`));
+    await reviseRecord(request, { channelId: at.channelId }, threadTs, cancelledLine({ by: at.slackUserId })).catch(() => undefined);
+    return { cancelled: true };
+  },
+};
+
+// Owner, 2026-12-10 (org-brain-ui #39): what the web does in a project's
+// Slack thread, in the name of the person's own Slack account there: Check
+// now, Try again, and a reply to the agent. Each is what the same press or
+// message does in Slack. at: the project's thread and the person.
+type WebAt = { teamId: string | null; channelId: string; threadTs: string; slackUserId: string; name: string; projectId: string };
+function webContext(at: WebAt): CardContext {
+  return { slack: { request: isWebChannel(at.channelId) ? webThreadRequest : slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
+}
+export const webRuns = {
+  async check(at: WebAt) {
+    const report: RunReport = { said: [], started: false };
+    await handleRunCheck({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
+    return report;
+  },
+  // work: the run, for the caller's waitUntil; the answer comes once it started.
+  async retry(at: WebAt) {
+    const report: RunReport = { said: [], started: false };
+    const begun = started(report);
+    const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
+    return settle(report, begun, done);
+  },
+  // CD-032: while a card waits, a reply reaches no agent; the web is told
+  // which card to use. Files are kept as on Slack (lib/reply-files.mjs).
+  async reply(at: WebAt & { text: string; files: { name: string; text: string }[] }) {
+    const ctx = webContext(at);
+    const request = ctx.slack.request;
+    const pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: at.channelId, threadTs: at.threadTs }).catch(() => null);
+    if (pending) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
+    let stored: { path: string; name: string; text: string }[] = [];
+    if (at.files.length) {
+      const client = await createGateGithubClient(at.projectId);
+      const repository = (await client.request("GET", `/repos/${client.owner}/${client.repo}`)) as { default_branch?: string } | null;
+      stored = await storeReplyFiles(client, { projectId: at.projectId, files: at.files, by: `slack:${at.slackUserId}`, baseBranch: repository?.default_branch ?? "main" });
+    }
+    const text = withReplyFiles(at.text, stored);
+    if (isWebChannel(at.channelId)) {
+      // Org brain #449: in a web thread the reply is the person's own message.
+      await webThreadRequest("orgbrain.personMessage", { channel: at.channelId, thread_ts: at.threadTs, user: at.slackUserId, text });
+    } else {
+      // The Slack thread shows the reply too, so Slack and the web read the same run.
+      await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${isWebId(at.slackUserId) ? at.name : `<@${at.slackUserId}>`} replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
+      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
+    }
+    const report: RunReport = { said: [], started: false };
+    const begun = started(report);
+    const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
+    return settle(report, begun, done);
+  },
+};
+// The answer comes when the work has started or was refused; the work goes on.
+function started(report: RunReport) {
+  return new Promise<void>((resolve) => {
+    report.onStart = resolve;
+  });
+}
+async function settle(report: RunReport, begun: Promise<void>, done: Promise<unknown>) {
+  await Promise.race([begun, done]);
+  return { said: report.said, started: report.started, work: report.started ? done : undefined };
 }
 
 // Owner, 2026-12-10 (org-brain-ui #16): the files on a reply in a project's
@@ -1320,6 +1547,9 @@ async function handleSettings(step: NonNullable<ReturnType<typeof settingsAction
       case SETTINGS.saveAdd: {
         if (!step.person || !step.role) return void (await tell("Choose a person and a role first, then press Add."));
         const done = await orgSettings.add(where, step.person, step.role);
+        // Org brain #449, step 6: the new member gets their sign-in link for
+        // Org Brain UI, privately. It never holds up the adding.
+        await sendLinkTo(ctx, step.person).catch((error) => console.error(`[sign-in-links] ${error instanceof Error ? error.message : "failed"}`));
         return void (await show(settingsRecord(`:white_check_mark: <@${step.person}> is now in ${organization.name} as ${jobRoleTitle(done.role)}. Added by <@${me}>.`, "Whoever edits a project's approvals can now put them on that project.")));
       }
       case SETTINGS.definitions:
