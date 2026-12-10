@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { renderThreadProjectBinding } from "../lib/orchestrator.mjs";
-import { inTimeOrder, recentThreads, runPhaseWatch, STALL_MS, watchThread } from "../lib/phase-watch.mjs";
+import { phaseRecordFromThread, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
+import { inTimeOrder, recentThreads, runPhaseWatch, STALL_MS, watchLine, watchThread } from "../lib/phase-watch.mjs";
 import { unfinishedNotice } from "../lib/thread-work.mjs";
 
 const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
@@ -304,7 +304,12 @@ test("issue #404: the watch logs each thread as it is checked, and says why it l
   const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
   const orphan = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", bot_id: "B1", text: status }]);
   const left = await watchThread({ slack: orphan.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no run to read") });
-  assert.deepEqual(left, { status: "idle", why: "status-names-a-run-no-record-names", run: "specification/wrun_v2" });
+  assert.deepEqual(left, {
+    status: "idle",
+    why: "status-names-a-run-no-record-names",
+    run: "specification/wrun_v2",
+    detail: { record: "1.1", recordRun: "none", status: "1.2", statusEdited: "none", statusChars: status.length, statusFences: 0, statusRecord: "no-fence", newerRecords: 0 },
+  });
   assert.equal(orphan.calls.some((call) => call.method === "chat.update"), false, "the reason is only logged; nothing in the thread changes");
 
   // A project record that names no run yet, and a thread with no project.
@@ -335,4 +340,49 @@ test("issue #404: the watch logs each thread as it is checked, and says why it l
     "[phase-watch] thread=1.0 idle why=status-names-a-run-no-record-names run=specification/wrun_v2",
     "[phase-watch] thread=2.0 waiting",
   ]);
+});
+
+test("issue #404: a skipped thread's line says which record the watch took and what the status text holds", async () => {
+  // Live 2026-12-10: the v2 status named its run and no record did. Either
+  // the status message's own record was missing or unreadable, or a newer
+  // message held a record without a run; Slack shows people neither.
+  const created = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: null, sessionId: null });
+  const carried = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "specification", sessionId: "wrun_v2" });
+  const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
+  const skip = async (messages) => watchThread({ slack: slackFake(messages).slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no run to read") });
+
+  // The status keeps a record, but it can't be read: JSON's own message says why.
+  const broken = await skip([
+    { ts: "1.0", bot_id: "B1", text: "demo" },
+    { ts: "1.1", bot_id: "B1", text: created },
+    { ts: "1.2", bot_id: "B1", text: `${status}\n\`\`\`json\n{ "kind": "factory-thread-project", projectId: "demo" }\n\`\`\`\n`, edited: { ts: "1.9" } },
+  ]);
+  assert.equal(broken.why, "status-names-a-run-no-record-names");
+  assert.equal(broken.detail.record, "1.1");
+  assert.equal(broken.detail.statusEdited, "1.9");
+  assert.equal(broken.detail.statusFences, 2);
+  assert.equal(broken.detail.statusRecord, "unreadable");
+  assert.match(broken.detail.statusError, /JSON/);
+
+  // The status's record names the run, and a newer message holds a record
+  // without one: phaseSessionFromThread takes the newer one.
+  const shadowed = await skip([
+    { ts: "1.0", bot_id: "B1", text: "demo" },
+    { ts: "1.1", bot_id: "B1", text: created },
+    { ts: "1.2", bot_id: "B1", text: `${status}\n${carried}` },
+    { ts: "1.3", bot_id: "B1", text: `Setup again.\n${created}` },
+  ]);
+  assert.deepEqual(shadowed.detail, { record: "1.3", recordRun: "none", status: "1.2", statusEdited: "none", statusChars: `${status}\n${carried}`.length, statusFences: 2, statusRecord: "specification/wrun_v2", newerRecords: 1 });
+
+  // The record a thread is bound to, and the message it came from.
+  const bound = [{ ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", bot_id: "B1", text: `${status}\n${carried}` }];
+  assert.deepEqual(phaseRecordFromThread(bound), { record: phaseSessionFromThread(bound), ts: "1.2" });
+  assert.equal(phaseSessionFromThread(bound).sessionId, "wrun_v2");
+  assert.equal(phaseRecordFromThread([{ ts: "1.0", text: "hello" }]), null);
+
+  // The line: one word per field, in a fixed order, no spaces inside a value.
+  assert.equal(
+    watchLine({ threadTs: "1.0", ...broken, detail: { ...broken.detail, statusChars: 10, statusError: "Expected property name in JSON at position 2" } }),
+    "[phase-watch] thread=1.0 idle why=status-names-a-run-no-record-names run=specification/wrun_v2 record=1.1 record-run=none status=1.2 status-edited=1.9 status-chars=10 status-fences=2 status-record=unreadable status-error=Expected_property_name_in_JSON_at_position_2 newer-records=0",
+  );
 });
