@@ -1,7 +1,8 @@
 import { defineChannel, GET, POST } from "eve/channels";
 import { gate } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getMe, getMessages, getProject, getProjects, personOf, postDecision } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision } from "../../../../lib/web-api.mjs";
+import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
@@ -92,6 +93,25 @@ export default defineChannel({
         return answer;
       });
     }),
+    // One card with its checks and open items (org-brain-ui #37).
+    GET("/web/projects/:id/cards/:cardId", (request, { params }) =>
+      withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        return getCard(store, person, {
+          orgId: orgOf(url) as string,
+          projectKey: params.id,
+          cardId: params.cardId,
+          readFacts: async (card) => {
+            const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
+            const [readiness, registerText] = await Promise.all([
+              commitReadiness(client, { sha: card.head_sha, stage: card.stage, projectId: card.project_key, withFailures: true }),
+              readRepoTextFile(client, `projects/${card.project_key}/open-items.md`, card.head_sha).catch(() => null),
+            ]);
+            return { repo: `${client.owner}/${client.repo}`, readiness, registerText };
+          },
+        });
+      }),
+    ),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),
