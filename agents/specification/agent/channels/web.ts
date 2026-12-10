@@ -16,6 +16,10 @@ import { fetchJwks } from "../../../../lib/web-identity.mjs";
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
 // (lib/web-api.mjs). CLERK_ISSUER names the Clerk instance and
 // CLERK_AUTHORIZED_PARTIES the web's addresses (comma-separated).
+// The routes are declared under /eve/v1/: a deployment serves an agent's
+// channel routes at /eve/<agent>/v1/..., so the web calls
+// https://<org-brain>/eve/specification/v1/web/... (live 10 Dec: routes at
+// /web/... were never reachable).
 const json = (answer: { status: number; body: unknown }) => Response.json(answer.body, { status: answer.status });
 
 let keys: { issuer: string; at: number; keys: Record<string, unknown>[] } | null = null;
@@ -99,12 +103,12 @@ async function projectAnswer(request: Request, id: string) {
 
 export default defineChannel({
   routes: [
-    GET("/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
-    GET("/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
-    GET("/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
+    GET("/eve/v1/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
+    GET("/eve/v1/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    GET("/eve/v1/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
     // A decision on a review card (org-brain-ui #38). The answer comes once
     // the decision is recorded; the follow-up in Slack and the next step run on.
-    POST("/web/projects/:id/cards/:cardId/decision", async (request, { params, waitUntil }) => {
+    POST("/eve/v1/web/projects/:id/cards/:cardId/decision", async (request, { params, waitUntil }) => {
       let body: unknown = null;
       try {
         body = await request.json();
@@ -119,7 +123,7 @@ export default defineChannel({
       });
     }),
     // One card with its checks and open items (org-brain-ui #37).
-    GET("/web/projects/:id/cards/:cardId", (request, { params }) =>
+    GET("/eve/v1/web/projects/:id/cards/:cardId", (request, { params }) =>
       withPerson(request, async (store, person, url) => {
         if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
         return getCard(store, person, {
@@ -139,7 +143,7 @@ export default defineChannel({
     ),
     // A reply to the agent, Check now and Try again (org-brain-ui #39).
     ...(["reply", "check", "retry"] as const).map((kind) =>
-      POST(kind === "reply" ? "/web/projects/:id/replies" : `/web/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
+      POST(kind === "reply" ? "/eve/v1/web/projects/:id/replies" : `/eve/v1/web/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
         let body: unknown = null;
         if (kind === "reply") {
           try {
@@ -164,7 +168,7 @@ export default defineChannel({
     ),
     // Live updates (org-brain-ui #41). The person may read the project; the
     // stream resumes after Last-Event-ID (a run record seq).
-    GET("/web/projects/:id/events", async (request, { params }) => {
+    GET("/eve/v1/web/projects/:id/events", async (request, { params }) => {
       const first = await withPerson(request, async (store, person, url) => {
         if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
         const answer = await getProject(store, person, { orgId: orgOf(url) as string, projectKey: params.id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) });
@@ -201,18 +205,18 @@ export default defineChannel({
       return new Response(body, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
     }),
     // Project setup and Create (org-brain-ui #40).
-    GET("/web/setups", (request) => setupRoute(request, "list")),
-    POST("/web/setups", (request, { waitUntil }) => setupRoute(request, "start", null, waitUntil)),
-    GET("/web/setups/:setupId", (request, { params }) => setupRoute(request, "get", params.setupId)),
-    POST("/web/setups/:setupId/check", (request, { params }) => setupRoute(request, "check", params.setupId)),
-    POST("/web/setups/:setupId/input", (request, { params }) => setupRoute(request, "input", params.setupId)),
-    POST("/web/setups/:setupId/team", (request, { params }) => setupRoute(request, "member", params.setupId)),
-    POST("/web/setups/:setupId/plan", (request, { params }) => setupRoute(request, "plan", params.setupId)),
-    POST("/web/setups/:setupId/create", (request, { params, waitUntil }) => setupRoute(request, "create", params.setupId, waitUntil)),
-    POST("/web/setups/:setupId/cancel", (request, { params }) => setupRoute(request, "cancel", params.setupId)),
+    GET("/eve/v1/web/setups", (request) => setupRoute(request, "list")),
+    POST("/eve/v1/web/setups", (request, { waitUntil }) => setupRoute(request, "start", null, waitUntil)),
+    GET("/eve/v1/web/setups/:setupId", (request, { params }) => setupRoute(request, "get", params.setupId)),
+    POST("/eve/v1/web/setups/:setupId/check", (request, { params }) => setupRoute(request, "check", params.setupId)),
+    POST("/eve/v1/web/setups/:setupId/input", (request, { params }) => setupRoute(request, "input", params.setupId)),
+    POST("/eve/v1/web/setups/:setupId/team", (request, { params }) => setupRoute(request, "member", params.setupId)),
+    POST("/eve/v1/web/setups/:setupId/plan", (request, { params }) => setupRoute(request, "plan", params.setupId)),
+    POST("/eve/v1/web/setups/:setupId/create", (request, { params, waitUntil }) => setupRoute(request, "create", params.setupId, waitUntil)),
+    POST("/eve/v1/web/setups/:setupId/cancel", (request, { params }) => setupRoute(request, "cancel", params.setupId)),
     // Invitations and sign-in links (org-brain-ui #36; org-brain #449, step 6).
     // Accepting needs only a signed-in person: they may not be a member yet.
-    POST("/web/invitations/accept", async (request) => {
+    POST("/eve/v1/web/invitations/accept", async (request) => {
       let body: { token?: string; name?: string } | null = null;
       try {
         body = await request.json();
@@ -221,7 +225,7 @@ export default defineChannel({
       }
       return withPerson(request, async (store, person) => acceptInvite(store, person, { token: String(body?.token ?? ""), displayName: String(body?.name ?? "") }));
     }),
-    POST("/web/orgs/:orgId/invitations", async (request, { params }) => {
+    POST("/eve/v1/web/orgs/:orgId/invitations", async (request, { params }) => {
       let body: { jobRole?: string } | null = null;
       try {
         body = await request.json();
@@ -230,7 +234,7 @@ export default defineChannel({
       }
       return withPerson(request, async (store, person) => createInviteLink(store, person, { orgId: params.orgId, jobRole: body?.jobRole ?? "", baseUrl: process.env.ORG_BRAIN_UI_URL }));
     }),
-    POST("/web/orgs/:orgId/sign-in-links", (request, { params }) =>
+    POST("/eve/v1/web/orgs/:orgId/sign-in-links", (request, { params }) =>
       withPerson(request, async (store, person) =>
         sendOrgSignInLinks(store, person, {
           orgId: params.orgId,
@@ -239,7 +243,7 @@ export default defineChannel({
         }),
       ),
     ),
-    GET("/web/projects/:id/messages", (request, { params }) =>
+    GET("/eve/v1/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),
   ],
