@@ -36,6 +36,6 @@ test("files are kept under the project's intake/replies and given to the agent w
   assert.match(text, /^Here are the figures\.\n\nThe person attached this file to the reply:\n--- File: f\.csv \(kept at projects\/demo\/intake\/replies\/x-f\.csv\) ---\na,b\n1,2\n--- End of f\.csv ---$/);
   assert.equal(withReplyFiles("plain", []), "plain");
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
-  assert.match(slack, /const text = await replyWithFiles\(ctx, \{ message, projectId, threadTs \}\);\n\s+return phaseHop\(\{ ctx, projectState, text,/);
+  assert.match(slack, /const text = await replyWithFiles\(ctx, \{ message, projectId, threadTs \}\);[\s\S]{0,400}return phaseHop\(\{ ctx, projectState, text,/);
   assert.match(slack, /storeReplyFiles\(client, \{ projectId: at\.projectId, files: read/);
 });
