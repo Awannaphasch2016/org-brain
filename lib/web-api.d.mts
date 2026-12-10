@@ -5,3 +5,4 @@ export function personOf(request: Request, settings: { issuer: string; keys: rea
 export function getMe(store: any, person: any, options?: { orgId?: string | null }): Promise<Answer>;
 export function getProjects(store: any, person: any, options: { orgId: string }): Promise<Answer>;
 export function getMessages(store: any, person: any, options: { orgId: string; projectKey: string; after?: number; limit?: number }): Promise<Answer>;
+export function getProject(store: any, person: any, options: { orgId: string; projectKey: string; readRegister: (projectKey: string) => Promise<{ sha: string; register: Record<string, any> | null }>; previews?: ((projectKey: string) => Promise<Record<string, string>>) | null }): Promise<Answer>;

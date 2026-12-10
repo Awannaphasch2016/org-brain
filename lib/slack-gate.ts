@@ -1,3 +1,4 @@
+import { recordRun } from "./run-log.mjs";
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
 import type { GithubClient } from "./github.mjs";
 import { actorFromUsersInfo, cardTarget, decisionNotice, gateDecisionBlocks, gateFailureText, handleGateClick, handleReasonReply, pendingFromThread, reasonEntryBlocks, REPLAY_PASSED_ON_TEXT, replayPassesOn, swapDecisionBlocks, withApprovers, closedCard } from "./slack-gate.mjs";
@@ -461,6 +462,8 @@ export function createSlackGate(options: SlackGateOptions) {
               });
             } catch (error) {
               console.error(`[slack-gate] agent=${options.agent} recording ${scrub(error)}`);
+              // org-brain-ui #29: the web shows the step as "recording blocked".
+              if (decision?.projectId) await recordRun({ kind: "event", projectKey: String(decision.projectId), agent: options.agent, body: "Gate could not finish the recording.", structured: { type: "recording_blocked", stage: decision.stage ?? null, pr: decision.pr ?? null } });
               try {
                 await post(ctx, { text: "Gate could not finish the recording." });
               } catch {

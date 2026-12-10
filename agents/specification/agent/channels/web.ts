@@ -1,6 +1,8 @@
 import { defineChannel, GET } from "eve/channels";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getMe, getMessages, getProjects, personOf } from "../../../../lib/web-api.mjs";
+import { fail, getMe, getMessages, getProject, getProjects, personOf } from "../../../../lib/web-api.mjs";
+import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
+import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
@@ -39,10 +41,25 @@ async function withPerson(request: Request, work: (store: any, person: any, url:
 
 const orgOf = (url: URL) => url.searchParams.get("org");
 
+// One register cache per running instance (org-brain-ui #37).
+const readRegister = registerReader();
+
+async function projectAnswer(request: Request, id: string) {
+  const response = await withPerson(request, async (store, person, url) =>
+    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) }) : fail(400, "validation", "Name the organization: ?org=<id>."),
+  );
+  if (response.status !== 200) return response;
+  const body = await response.json();
+  const etag = etagOf(body);
+  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { etag } });
+  return Response.json(body, { headers: { etag, "cache-control": "private, no-cache" } });
+}
+
 export default defineChannel({
   routes: [
     GET("/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
     GET("/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    GET("/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),
