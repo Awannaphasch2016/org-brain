@@ -51,7 +51,10 @@ export default {
   },
   workflows: {},
   steps: {
-    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"] },
+    // Owner, 2026-12-10: the ISO steps that need agentic work run on the
+    // Karant step runner, a Claude Code routine (docs/agent-architecture/iso-step-runner.md).
+    // The TOR is the first; the others follow as their adapters are built.
+    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
     // No agent keeps progress records, meeting records or backups yet: the
     // planning step answers for them until one does, as the project
     // manager's role would in ISO/IEC 29110.

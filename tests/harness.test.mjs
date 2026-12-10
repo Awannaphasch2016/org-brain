@@ -131,8 +131,8 @@ test("a step's team runs as Eve agents unless its harness says otherwise, and a 
   assert.deepEqual(resolveHarness(registry, { step: "srs", workflow: "web", organization: "acme" }).execution, EXECUTION_DEFAULTS, "null puts back the defaults");
 });
 
-test("claude-harness needs a routine from harness/routines.mjs, and fails the build while no step's run is built for it", () => {
-  assert.deepEqual(MECHANISM_STEPS["claude-harness"], [], "phase 1: no step has a claude-harness executor yet");
+test("claude-harness needs a routine from harness/routines.mjs, and fails the build for a step whose run is not built for it", () => {
+  assert.deepEqual(MECHANISM_STEPS["claude-harness"], ["tor"], "owner, 2026-12-10: the step runner does the TOR; the other ISO steps follow as their adapters are built (lib/step-runs.mjs)");
   assert.equal(MECHANISM_STEPS["eve-agent"], null, "every step runs as Eve agents");
   const at = (execution) => fixture({ routines: ROUTINES, bindings: { steps: { srs: { execution } } } });
   assert.throws(() => resolveHarness(at({ mechanism: "codex" }), { step: "srs" }), /execution\.mechanism "codex" is not one of eve-agent, claude-harness/);
@@ -161,15 +161,19 @@ test("typos in an execution setting or a routine fail the check", () => {
   assert.equal(errors.some((error) => /\bdesigner\b/.test(error)), false, "a well-formed routine passes");
 });
 
-test("the platform's harness runs every step's team as Eve agents, and its routine names only where its settings are kept", async () => {
+test("the platform's harness runs the TOR on the step runner and every other step's team as Eve agents, and its routines name only where their settings are kept", async () => {
   const registry = await loadRegistry();
   assert.equal(registry.routines.designer?.env, "KARANT_DESIGNER", "the designer routine's id and token are read from KARANT_DESIGNER_TASK and KARANT_DESIGNER_TOKEN");
+  assert.equal(registry.routines["step-runner"]?.env, "KARANT_STEP_RUNNER", "the step runner's id and token are read from KARANT_STEP_RUNNER_TASK and KARANT_STEP_RUNNER_TOKEN");
+  assert.deepEqual(registry.routines["step-runner"]?.connectors, [], "the step runner needs no connector: it reaches only karant.ai");
   assert.doesNotMatch(read("harness/routines.mjs"), /trig_[A-Za-z0-9]|sk-ant-|Bearer /, "no routine id or token is kept in the repository");
-  // Phase 1 changes no step's run: every variant runs as Eve agents.
+  // Owner, 2026-12-10: the ISO steps move to the step runner as their
+  // adapters are built; the TOR is the first.
+  const onStepRunner = { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } };
   const { summary } = await planHarness();
   for (const [agent, entry] of Object.entries(summary)) {
     for (const variant of entry.variants) {
-      assert.deepEqual(variant.execution, EXECUTION_DEFAULTS, agent);
+      assert.deepEqual(variant.execution, agent === "tor" ? onStepRunner : EXECUTION_DEFAULTS, agent);
       assert.match(variant.fingerprint, /^sha256:[0-9a-f]{16}$/, agent);
     }
   }

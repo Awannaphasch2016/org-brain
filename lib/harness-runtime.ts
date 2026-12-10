@@ -14,7 +14,7 @@ import { defineHook } from "eve/hooks";
 import { defineDynamic as defineDynamicInstructions, defineInstructions } from "eve/instructions";
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
-import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
+import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
@@ -89,12 +89,7 @@ export const UNKNOWN_SCOPE_INSTRUCTIONS = [
 // tells its agent them (lib/standards.mjs; only once the standard is
 // approved).
 export function instructionText(harness: AgentHarness, variant: HarnessVariant): string {
-  const core = variant.core === STEP_CORE ? harness.core : harness.instructions[variant.core];
-  const told = variant.requirements?.to.includes("agent") ? variant.requirements.agent : null;
-  return [core, ...variant.instructions.map((name) => harness.instructions[name]), told]
-    .map((text) => splitFrontMatter(text ?? "").body.trim())
-    .filter(Boolean)
-    .join("\n\n");
+  return variantInstructionText(harness, variant);
 }
 
 export function harnessInstructions(harness: AgentHarness) {
@@ -248,7 +243,19 @@ export function harnessHook(harness: AgentHarness) {
         const turn = await scopeForTurn(harness, harnessScope.get(), text, (project) => ctx.memo(["karant.harness.project", project], () => projectScope(project)));
         if (turn.changed) harnessScope.update(() => turn.scope);
         const action = turnAction(turn.known, text);
-        if (action === "run") return;
+        if (action === "run") {
+          // Owner, 2026-12-10: a step its harness gives to a Claude Code
+          // routine (execution "claude-harness") is never done by its Eve
+          // agent instead, whatever path started the session
+          // (docs/agent-architecture/iso-step-runner.md). A Slack message the
+          // router handed to the agent itself still runs.
+          const variant = variantFor(harness, turn.scope);
+          if (variant?.execution?.mechanism === "claude-harness" && !isSlackTurn(text)) {
+            console.error(`[harness] ${harness.agent}: the ${harness.step} step runs on the ${variant.execution.claudeHarness?.routine ?? "Claude Code"} routine; the turn is stopped, not run by the Eve agent`);
+            ctx.cancel("This step runs on a Claude Code routine, not on its Eve agent.");
+          }
+          return;
+        }
         const what = turn.scope.project ? `project ${turn.scope.project}: its workflow is not known` : "the session does not know its project";
         if (action === "answer") {
           console.error(`[harness] ${harness.agent}: ${what}; the Slack message is answered with why, and no step runs`);

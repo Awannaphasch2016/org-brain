@@ -37,6 +37,7 @@ export const CLAUDE_TOOLS: Record<string, string>;
 export const EVE_DEFAULT_TOOLS: readonly string[];
 export const EVE_OPT_IN_TOOLS: readonly string[];
 export function splitFrontMatter(text: string): { data: Record<string, string | string[]>; body: string };
+export function variantInstructionText(harness: { core: string; instructions: Record<string, string> }, variant: HarnessVariant): string;
 export function parseSubagent(name: string, text: string): Subagent;
 export function skillDescription(text: string): string;
 export function withSkillTexts(body: string, skills: Record<string, string>): string;
