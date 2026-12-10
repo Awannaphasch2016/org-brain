@@ -114,11 +114,21 @@ export function harnessModel(harness: AgentHarness, fallback: string) {
 // A subagent the harness can give this agent. It is offered only while the
 // session's variant lists it. The loop's grader is not offered to the model:
 // only the grade-refine loop calls it, so the loop's rules always hold.
+// A grader stays available to the loop even when the session's variant does
+// not list it: the step's run chooses its variant from the project itself
+// (projectScope), and the session may not know the project's workflow, for
+// example after a production deployment reset the session (live 2026-12-09,
+// issue #404: "continue" reached a session that no longer knew its project,
+// and the web design specification's loop could not open its grader). It is
+// still never a tool, and takes the settings of the variant whose loop names
+// it.
 export function harnessSubagent(harness: AgentHarness, name: string) {
   const definition = parseSubagent(name, harness.subagents[name] ?? "");
+  const graderIn = harness.variants.find((variant) => variant.loop?.grader === name && variant.subagents.includes(name)) ?? null;
   return defineDynamic((ctx) => {
-    const variant = currentVariant(harness);
-    if (!variant.subagents.includes(name)) return null;
+    const current = currentVariant(harness);
+    const variant = current.subagents.includes(name) ? current : graderIn;
+    if (!variant) return null;
     const settings = variant.subagentModels[name] ?? { id: null, reasoning: null };
     return defineAgent({
       description: definition.description,

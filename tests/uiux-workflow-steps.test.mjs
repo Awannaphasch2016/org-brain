@@ -107,6 +107,19 @@ test("delegation: the lead can call the Haiku and Sonnet coders; only the loop c
   assert.match(read("agents/uiux/agent/core.md"), /haiku-coder/);
 });
 
+test("a step's loop can open its grader even when the session does not know the project's workflow (live 2026-12-09, issue #404)", async () => {
+  const texts = Object.fromEntries(["haiku-coder", "sonnet-coder", "web-design-spec-grader", "figma-design-grader"].map((name) => [name, read(`harness/subagents/${name}.md`)]));
+  const { summary } = await planHarness();
+  const entry = summary.specification;
+  // No session scope here, as in a session that a deployment reset: the
+  // agent's own variant is the default one, the ISO SRS, which runs no loop.
+  const harness = { agent: "specification", step: "srs", core: "", instructions: {}, skills: {}, subagents: texts, variants: entry.variants, table: entry.table };
+  assert.equal(entry.variants[entry.table["*"]["*"]].loop, null);
+  const graded = resolveDynamic(harnessSubagent(harness, "web-design-spec-grader"));
+  assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, "the loop opens it with the UI/UX variant's settings, and the model never sees it");
+  assert.equal(resolveDynamic(harnessSubagent(harness, "haiku-coder")), null, "a coder still follows the session's variant");
+});
+
 test("the graders are read-only, and the Figma design grader may render the screens", () => {
   for (const name of ["write_file", "edit_file", "bash"]) {
     assert.match(read(`agents/specification/agent/subagents/web-design-spec-grader/tools/${name}.ts`), /disableTool\(\)/, `web-design-spec-grader: ${name}`);
