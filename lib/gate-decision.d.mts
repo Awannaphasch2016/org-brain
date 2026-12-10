@@ -25,6 +25,7 @@ export function parseDecisionComment(
   body: string,
 ): { ok: true; decision: Record<string, any> } | { ok: false; reason: string };
 export function slackUserIdFromDecidedBy(decidedBy: string): string | null;
+export function webUserIdFromDecidedBy(decidedBy: string): string | null;
 export function verifyGateDecision(input: {
   comment: { body: string; authorLogin: string | null } | null;
   expectedAuthorLogin: string | null;

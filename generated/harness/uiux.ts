@@ -46,20 +46,20 @@ export const HARNESS: AgentHarness = {
         "figma-design-grader"
       ],
       "model": {
-        "id": "anthropic/claude-opus-5.5",
+        "id": "deepseek/deepseek-v4.1-flash-1017",
         "reasoning": "high"
       },
       "subagentModels": {
         "haiku-coder": {
-          "id": "anthropic/claude-haiku-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "sonnet-coder": {
-          "id": "anthropic/claude-sonnet-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "figma-design-grader": {
-          "id": "anthropic/claude-opus-5.5",
+          "id": "deepseek/deepseek-v4.1-flash-1017",
           "reasoning": "high"
         }
       },
@@ -77,12 +77,220 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.uiux"
       ],
-      "fingerprint": "sha256:63ebd4eb729acf1a"
+      "fingerprint": "sha256:8fa49f3338ecaeed"
+    },
+    {
+      "core": "@step",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "figma-design-grader"
+      ],
+      "model": {
+        "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        },
+        "figma-design-grader": {
+          "id": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "figma-design-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.uiux",
+        "platform: workflowSteps[\"uiux-test-deepseek/uiux\"]"
+      ],
+      "fingerprint": "sha256:ffb17a11c37a4538"
+    },
+    {
+      "core": "@step",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "figma-design-grader"
+      ],
+      "model": {
+        "id": "openrouter:meta/muse-spark-1.3-contributor",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        },
+        "figma-design-grader": {
+          "id": "openrouter:meta/muse-spark-1.3-contributor",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "figma-design-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.uiux",
+        "platform: workflowSteps[\"uiux-test-muse-spark/uiux\"]"
+      ],
+      "fingerprint": "sha256:f780c6a6734c77e0"
+    },
+    {
+      "core": "@step",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "figma-design-grader"
+      ],
+      "model": {
+        "id": "openrouter:meta/muse-ember",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        },
+        "figma-design-grader": {
+          "id": "openrouter:meta/muse-ember",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "figma-design-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.uiux",
+        "platform: workflowSteps[\"uiux-test-muse-ember/uiux\"]"
+      ],
+      "fingerprint": "sha256:896fc141b7cf05ba"
+    },
+    {
+      "core": "@step",
+      "instructions": [
+        "slack-writing",
+        "team-lead",
+        "karant-team"
+      ],
+      "skills": [
+        "self-contained-message",
+        "grade-refine-loop"
+      ],
+      "subagents": [
+        "haiku-coder",
+        "sonnet-coder",
+        "figma-design-grader"
+      ],
+      "model": {
+        "id": "openrouter:anthropic/claude-haiku-5.5",
+        "reasoning": "high"
+      },
+      "subagentModels": {
+        "haiku-coder": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        },
+        "sonnet-coder": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        },
+        "figma-design-grader": {
+          "id": "openrouter:anthropic/claude-haiku-5.5",
+          "reasoning": "high"
+        }
+      },
+      "loop": {
+        "graders": 3,
+        "threshold": 8,
+        "maxRounds": 3,
+        "grader": "figma-design-grader"
+      },
+      "execution": {
+        "mechanism": "eve-agent",
+        "claudeHarness": null
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.uiux",
+        "platform: workflowSteps[\"uiux-test-haiku/uiux\"]"
+      ],
+      "fingerprint": "sha256:d8ba1586596afea5"
     }
   ],
   table: {
     "*": {
-      "*": 0
+      "*": 0,
+      "uiux-test-deepseek": 1,
+      "uiux-test-muse-spark": 2,
+      "uiux-test-muse-ember": 3,
+      "uiux-test-haiku": 4
     }
   },
 };

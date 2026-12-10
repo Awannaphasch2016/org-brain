@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { slackUserIdFromAuth } from "../../../../lib/authz.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { changeReviewValidationInput, validateChangeReview } from "../../../../lib/change-review.mjs";
 import { loadChangeControlSources } from "../../../../lib/project-files.mjs";
 import { assessWrite } from "../../../../lib/write-policy.mjs";
@@ -15,7 +15,7 @@ export default defineTool({
     const client = await githubClientFromContext(ctx, projectId);
     const loaded = await loadChangeControlSources(client, {
       projectId,
-      userId: slackUserIdFromAuth(ctx.session.auth.current),
+      userId: actorIdFromAuth(ctx.session.auth.current),
       allowedUserIds: await workersOf(ctx, projectId),
     });
     if (loaded.denied || loaded.stop || !loaded.torText || !loaded.srsText || !loaded.torSha256) {

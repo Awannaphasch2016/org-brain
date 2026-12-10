@@ -21,7 +21,7 @@ export function phaseSessionStreamUrl(agent: string, sessionId: string, env?: Re
 export function startPhaseAgent(input: {
   agent: string;
   message: string;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
@@ -38,7 +38,7 @@ export function continuePhaseSession(input: {
   sessionId: string;
   message?: string;
   answers?: readonly { interactionId: string; optionId: string }[];
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;
@@ -98,7 +98,7 @@ export function answerPhaseSession(input: {
   sessionId: string;
   interactionId: string;
   optionId: string;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
   auth?: Record<string, string>;

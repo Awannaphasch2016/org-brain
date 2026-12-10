@@ -13,7 +13,7 @@ export function phaseSessionFromThread(messages: readonly { text?: string; body?
 
 export function deliverAnsweredPhase(input: {
   answer: { agent: string; sessionId: string; interactionId: string; optionId: string };
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   threadTs?: string | null;
   post: (payload: { text: string; blocks?: Record<string, any>[]; threadTs?: string | null }) => Promise<unknown> | unknown;
   env?: Record<string, string | undefined>;
@@ -39,7 +39,7 @@ export function deliverPhaseOutput(input: {
   sessionId?: string | null;
   threadTs?: string | null;
   post: (payload: { text: string; blocks?: Record<string, any>[]; threadTs?: string | null }) => Promise<unknown> | unknown;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   review?: ((input: Record<string, any>) => Promise<unknown>) | null;
   readRegister?: RegisterReader | null;
   failed?: TurnFailure | null;
@@ -53,6 +53,8 @@ export function deliverPhaseOutput(input: {
   startStatus?: ((payload: { text: string; blocks?: readonly Record<string, unknown>[] }, options: { carry?: string | null }) => Promise<any> | any) | null;
   threadMessages?: readonly Record<string, any>[] | null;
   pendingDecision?: ((threadMessages: readonly Record<string, any>[] | null) => Promise<{ pr: number; step: string | null; url: string | null } | null>) | null;
+  runLog?: ((entry: Record<string, unknown>) => Promise<unknown> | unknown) | null;
+  projectKey?: string | null;
   followLine?: ((line: { agent?: string | null; stage?: string | null; state: string; waitingFor?: readonly (string | null | undefined)[] }) => Promise<unknown> | unknown) | null;
 }): Promise<void>;
 
@@ -92,7 +94,7 @@ export function handleSpecificationInbound(input: {
   readReply?: (invoked: { agent: string; sessionId: string; startIndex?: number }) => Promise<string | { reply?: string | null; question?: { interactionId: string; prompt?: string; options?: readonly { id: string; label?: string }[] } | null; cards?: readonly GateCard[] }>;
   readTail?: (target: { agent: string; sessionId: string }) => Promise<number | null>;
   recordSession?: (record: { pr?: number; idempotencyKey?: string; projectId?: string; agent?: string; sessionId?: string }) => Promise<{ agent?: string; sessionId?: string } | null>;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   requestUrl?: string;
   now?: number;
   tailSleep?: (ms: number) => Promise<unknown>;

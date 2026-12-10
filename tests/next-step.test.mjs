@@ -117,3 +117,8 @@ test("issue #380: when the card's deciders are known, the next-step line names t
   assert.match(two, /^\*Next step:\* <@U1> and <@U2> decide on the Release card above \(pull request #3\)/);
   assert.match(nextStepLine({ cards: [card("uiux", 1)] }), /^\*Next step for you:\* decide on the UI\/UX design card above/, "without named deciders it reads as before");
 });
+
+test("the UAT agent never asks for or records a password (org-brain-ui #15, ST-UAT-08)", async () => {
+  const core = await readFile(new URL("../agents/acceptance/agent/core.md", import.meta.url), "utf8");
+  assert.match(core, /Never ask for a password, token or other secret, and never write one in a question, the thread, the register or the report/);
+});

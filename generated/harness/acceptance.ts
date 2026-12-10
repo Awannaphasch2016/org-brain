@@ -39,7 +39,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.uat"
       ],
-      "fingerprint": "sha256:d5e8993e4b5f84e6"
+      "fingerprint": "sha256:3ab4643206cd9851"
     }
   ],
   table: {
