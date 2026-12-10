@@ -53,7 +53,7 @@ async function previews(projectKey: string, openCards: { stage: string; pr: numb
   const found: Record<string, string> = {};
   if (!findPreview) return found;
   for (const card of openCards.filter((one) => ["implementation", "testing", "uat"].includes(one.stage))) {
-    const preview = await findPreview({ projectId: projectKey, stage: card.stage, pr: card.pr, headSha: card.head_sha, repo: card.repo || null }).catch(() => null);
+    const preview = await findPreview({ projectId: projectKey, stage: card.stage, pr: card.pr, headSha: card.head_sha }).catch(() => null);
     if (preview?.url) found[card.stage] = preview.url;
   }
   return found;
