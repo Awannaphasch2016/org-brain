@@ -125,7 +125,7 @@ test("POST decision: closed and replaced cards, permission, and what the gate an
   assert.equal(closed.body.error.reason, "card_closed");
 });
 
-test("POST decision: work for an agent needs the person's Slack account; Reject doesn't", async () => {
+test("POST decision: a person with no Slack account decides as an Org Brain user", async () => {
   const { store, internal } = await platformFixture();
   const ISSUER = "https://clerk.example.test";
   const user = await store.createUser({ displayName: "Web Only" });
@@ -137,9 +137,10 @@ test("POST decision: work for an agent needs the person's Slack account; Reject 
   const project = await store.createProject({ orgId: internal.id, key: "acme", workflowDefinition: "iso", repository: "org/acme", createdBy: user.id });
   const card = await store.recordGateCard({ projectKey: "acme", stage: "srs", pr: 4, headSha: HEAD, channelId: "C1", threadTs: "1.0", messageTs: "2.0" });
   await store.setPhaseApprovers({ orgId: internal.id, projectId: project.id, phase: "srs", userIds: [user.id] });
-  const decide = async () => ({ result: { status: "rejected" }, follow: Promise.resolve() });
-  const call = (action, reason) => postDecision(store, person, { orgId: internal.id, projectKey: "acme", cardId: card.id, body: { action, reason, idempotencyKey: "key-00000001" }, decide });
-  const approve = (await call("approve")).answer;
-  assert.equal(approve.body.error.reason, "slack_account_needed");
-  assert.equal((await call("reject", "Wrong client.")).answer.status, 200);
+  const seen = [];
+  const decide = async (input) => { seen.push(input); return { result: { status: "approved" }, follow: Promise.resolve() }; };
+  const approved = (await postDecision(store, person, { orgId: internal.id, projectKey: "acme", cardId: card.id, body: { action: "approve", idempotencyKey: "key-00000001" }, decide })).answer;
+  assert.equal(approved.status, 200);
+  assert.equal(seen[0].person.slackUserId, null, "no Slack account: the work runs for the Org Brain user");
+  assert.equal(seen[0].person.userId, user.id);
 });

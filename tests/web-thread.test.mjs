@@ -82,3 +82,13 @@ test("a private message reaches only the person it was for", async () => {
   assert.ok(seen.includes("for Anak"));
   assert.ok(!seen.includes("for someone else"));
 });
+
+test("a reply given on the web is the person's own message in a web thread", async () => {
+  const { store, request } = await setup();
+  const root = await postRecord(request, { channelId: channel }, { text: "Project acme" });
+  await request("orgbrain.personMessage", { channel, thread_ts: root.ts, user: "web:o:u", text: "Please add the export screen." });
+  const messages = await readWholeThread({ request, channelId: channel, threadTs: root.ts });
+  const mine = messages.find((entry) => entry.text === "Please add the export screen.");
+  assert.ok(mine && !mine.botId, "read as a person's message, not the app's");
+  assert.equal((await store.runMessages("acme", { limit: 10 })).find((row) => row.body === "Please add the export screen.").kind, "person");
+});

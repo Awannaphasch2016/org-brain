@@ -93,3 +93,15 @@ test("project members, starters and step approvers are listed by Slack id and by
   const starters = await projectStarters(store)({ tenant: "", orgId: internal.id });
   assert.ok(starters.includes(webActorId(internal.id, web.id)), "a web session finds its organisation's starters without a workspace");
 });
+
+test("the permission check takes a person by web id, in a web thread or a Slack channel", async () => {
+  const { slackPolicy, authorizer } = await import("../lib/authorize.mjs");
+  const { store, anak, internal } = await platformFixture();
+  await store.connectPlace({ orgId: internal.id, kind: "slack", workspaceId: "T0CFZ4ZT20Z", channelId: "C1" });
+  await store.createProject({ orgId: internal.id, key: "acme", workflowDefinition: "iso", repository: "org/acme", createdBy: anak.id });
+  const policy = slackPolicy(authorizer(store));
+  const me = webActorId(internal.id, anak.id);
+  assert.equal((await policy({ teamId: "", channelId: "web:acme", userId: me, action: "thread.reply", projectId: "acme" })).allowed, true);
+  assert.equal((await policy({ teamId: "T0CFZ4ZT20Z", channelId: "C1", userId: me, action: "thread.reply", projectId: "acme" })).allowed, true);
+  assert.equal((await policy({ teamId: "", channelId: "web:acme", userId: webActorId(internal.id, "33333333-3333-4333-8333-333333333333"), action: "thread.reply", projectId: "acme" })).allowed, false, "a web id of nobody here");
+});

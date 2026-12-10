@@ -57,19 +57,20 @@ test("Try again that starts nothing says why; Check now answers what it found", 
   assert.equal(checked.answer.body.message, "The run is still working.");
 });
 
-test("someone without a Slack account, or outside the project, is refused before anything runs", async () => {
+test("someone without a Slack account acts under their web id; someone outside the project is refused", async () => {
   const { store, internal } = await setup();
   const user = await store.createUser({ displayName: "Web Only" });
   await store.linkIdentity({ userId: user.id, provider: "clerk", tenant: ISSUER, externalId: "user_web" });
   await store.addMember({ orgId: internal.id, userId: user.id });
   await store.assignRole({ userId: user.id, role: "org_admin", orgId: internal.id });
-  let ran = false;
-  const act = async () => { ran = true; return { said: [], started: true }; };
+  const calls = [];
+  const act = async (kind, at) => { calls.push(at); return { said: [], started: true, work: Promise.resolve() }; };
   const webOnly = await postRunAction(store, { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_web" } }, { orgId: internal.id, projectKey: "acme", kind: "retry", act });
-  assert.equal(webOnly.answer.body.error.reason, "slack_account_needed");
+  assert.equal(webOnly.answer.status, 202);
+  assert.equal(calls[0].slackUserId, `web:${internal.id}:${user.id}`);
   const stranger = await postRunAction(store, { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_nobody" } }, { orgId: internal.id, projectKey: "acme", kind: "retry", act });
   assert.equal(stranger.answer.status, 403);
-  assert.equal(ran, false);
+  assert.equal(calls.length, 1);
 });
 
 test("the run's state is kept from its Slack status, once per change, and shown on the project", async () => {

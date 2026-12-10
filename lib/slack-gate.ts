@@ -1,3 +1,5 @@
+import { isWebChannel } from "./web-thread.mjs";
+import { webThreadRequest } from "./web-thread-live.mjs";
 import { slackWebApi } from "./slack-token.js";
 import { recordRun } from "./run-log.mjs";
 import type { SlackInboundMessageContext, SlackInteractionAction, SlackInteractionContext, SlackMessage } from "eve/channels/slack";
@@ -528,7 +530,9 @@ export function createSlackGate(options: SlackGateOptions) {
     // work after the answer, for the caller's waitUntil.
     async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null }) {
       const { card, person } = input;
-      const ctx = { slack: { channelId: card.channel_id, threadTs: card.thread_ts, teamId: input.teamId ?? undefined, request: slackWebApi(fetch, input.teamId) }, send: async () => undefined } as unknown as SlackInteractionContext;
+      // Org brain #449: a card of a web thread is followed in that thread.
+      const request = isWebChannel(card.channel_id) ? webThreadRequest : slackWebApi(fetch, input.teamId);
+      const ctx = { slack: { channelId: card.channel_id, threadTs: card.thread_ts, teamId: input.teamId ?? undefined, request }, send: async () => undefined } as unknown as SlackInteractionContext;
       const clicked = { projectId: card.project_key, stage: card.stage, repo: card.repo || null, pr: Number(card.pr), headSha: card.head_sha };
       const client = await clientFor(options.createClient, { projectId: card.project_key, repo: card.repo || null });
       const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload) })) as GateResult;

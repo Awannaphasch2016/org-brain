@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { isWebChannel, projectOfWebChannel, webChannelOf, webThreadApi } from "../../../../lib/web-thread.mjs";
+import { isWebChannel, projectOfWebChannel, webChannelOf } from "../../../../lib/web-thread.mjs";
+import { webThreadRequest } from "../../../../lib/web-thread-live.mjs";
 import { isWebId } from "../../../../lib/people.mjs";
 import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
@@ -842,7 +843,7 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
       const definition = definitionOf(projectState);
       threadMessages = (await limitThread({ all: whole, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
     }
-    const actor = { userId: me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs };
+    const actor = actorFor(me, { teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, threadTs });
     const pressedAt = Date.now();
     trace({ thread: threadTs, project: projectId, step: "run-retry" });
     let record: DecisionRecord | null = null;
@@ -878,11 +879,6 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
 // Org brain #449: the web threads of projects used only from the web, one
 // transport for this instance (lib/web-thread.mjs), and the person agent work
 // runs for: a Slack user, or an Org Brain user named by web id.
-let webApi: ((method: string, body?: Record<string, any>) => Promise<any>) | null = null;
-async function webThreadRequest(method: string, body: Record<string, unknown>) {
-  webApi ??= webThreadApi(await platform());
-  return webApi(method, body);
-}
 function actorFor(person: string, where: { teamId: string | null; channelId: string; threadTs: string }) {
   const web = person.match(/^web:([0-9a-f-]{36}):([0-9a-f-]{36})$/);
   return web ? { webUserId: web[2], orgId: web[1], channelId: where.channelId, threadTs: where.threadTs } : { userId: person, teamId: where.teamId, channelId: where.channelId, threadTs: where.threadTs };
@@ -1034,9 +1030,14 @@ export const webRuns = {
       stored = await storeReplyFiles(client, { projectId: at.projectId, files: at.files, by: `slack:${at.slackUserId}`, baseBranch: repository?.default_branch ?? "main" });
     }
     const text = withReplyFiles(at.text, stored);
-    // The thread shows the reply too, so Slack and the web read the same run.
-    await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `<@${at.slackUserId}> replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
-    await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
+    if (isWebChannel(at.channelId)) {
+      // Org brain #449: in a web thread the reply is the person's own message.
+      await webThreadRequest("orgbrain.personMessage", { channel: at.channelId, thread_ts: at.threadTs, user: at.slackUserId, text });
+    } else {
+      // The Slack thread shows the reply too, so Slack and the web read the same run.
+      await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${isWebId(at.slackUserId) ? at.name : `<@${at.slackUserId}>`} replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
+      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
+    }
     const report: RunReport = { said: [], started: false };
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
