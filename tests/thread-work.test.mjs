@@ -238,7 +238,7 @@ test("a typed message while an answer is being read is passed on, not read a sec
     readReply: async () => assert.fail("the reader already at work delivers the turn"),
     readTail: async () => 10,
   });
-  assert.deepEqual(sent, ["U run it so u know whether it passes"]);
+  assert.deepEqual(sent, ["Project demo. User message: U run it so u know whether it passes"]);
   assert.equal(outcome.deferredTo, "a:wrun_1-ask-1");
   assert.match(outcome.reply, /^Passed to the agent/);
   assert.deepEqual(outcome.cards, []);

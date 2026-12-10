@@ -237,3 +237,60 @@ test("a long thread's pages are put in time order, and its first message is kept
   assert.deepEqual(seen, [["1.0", "2.0", "3.0", "8.0", "9.0"]], "the newest message is last");
   assert.ok(lines.some((line) => /^\[phase-watch\] thread=1\.0 pages=2 read=6 messages=5 reordered=true more=false$/.test(line)), lines.join(" | "));
 });
+
+test("issue #404: a read that fails still refreshes the status, and says the run may have stopped once nothing moved for too long", async () => {
+  // Live 2026-12-09: the v2 SRS status stayed "4 min so far · last activity
+  // 16:30" for 1 h 42 min. A failure in the watch was only logged, so the
+  // status was never refreshed and never said the run had stopped.
+  const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "specification", sessionId: "sess-srs" });
+  const start = 1_796_050_000_000;
+  const posted = (start / 1000).toFixed(6);
+  const waiting = unfinishedNotice({ agent: "specification", sessionId: "sess-srs", nextIndex: 40 }).text;
+  const run = async ({ now, readReply, redeliver = null }) => {
+    const updates = [];
+    const logged = [];
+    const slack = async (method, body) => {
+      if (method === "conversations.replies") return { ok: true, messages: [{ ts: "1.0", text: "start" }, { ts: "1.1", bot_id: "B", text: binding }, { ts: posted, bot_id: "B", text: waiting }] };
+      if (method === "chat.update") updates.push(body.text);
+      return { ok: true };
+    };
+    const error = console.error;
+    console.error = (line) => logged.push(String(line));
+    try {
+      const result = await watchThread({ slack, channelId: "C1", threadTs: "1.0", now, readReply, redeliver });
+      return { result, updates, logged };
+    } finally {
+      console.error = error;
+    }
+  };
+  const broken = async () => {
+    throw new Error("phase hop stream for specification failed: 500");
+  };
+
+  // The read fails: the status still counts the time, keeps its resume
+  // point, and the failure is logged with the session it was for.
+  const early = await run({ now: start + 4 * 60_000, readReply: broken });
+  assert.equal(early.result.status, "unread");
+  assert.equal(early.updates.length, 1);
+  assert.match(early.updates[0], /^Requirements \(SRS\) is still working\. 4 min so far\./);
+  assert.match(early.updates[0], /\(resume specification sess-srs 40\)$/);
+  assert.ok(early.logged.some((line) => line.includes("[phase-watch] read 1.0 specification sess-srs phase hop stream for specification failed: 500")));
+
+  // Still failing past the stall time: the status says the run may have stopped.
+  const late = await run({ now: start + STALL_MS, readReply: broken });
+  assert.equal(late.result.status, "stalled");
+  assert.match(late.updates[0], /may have stopped/);
+  assert.match(late.updates[0], /\(resume specification sess-srs 40\)$/);
+
+  // A revision step that throws is logged, and the run's status is still refreshed.
+  const revision = await run({
+    now: start + 4 * 60_000,
+    readReply: async () => ({ reply: "", cards: [], ended: false, nextIndex: 40 }),
+    redeliver: async () => {
+      throw new Error("GitHub said 502");
+    },
+  });
+  assert.equal(revision.result.status, "waiting");
+  assert.equal(revision.updates.length, 1);
+  assert.ok(revision.logged.some((line) => line.includes("[phase-watch] revision 1.0 GitHub said 502")));
+});

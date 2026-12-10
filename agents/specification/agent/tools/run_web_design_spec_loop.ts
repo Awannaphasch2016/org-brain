@@ -193,6 +193,9 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   }
   const organization = scope?.organization ?? null;
   const variant = variantFor(HARNESS, { workflow: workspace.workflow, organization });
+  // Owner, 2026-12-10: no default settings for a project whose workflow is
+  // not known; the run stops and says why.
+  if (!variant) return { stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the SRS step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
   const loop = stepLoop(HARNESS, variant);
   if (!loop) return { stop: true as const, reason: "the SRS step's harness names no grader for this workflow (harness/bindings.mjs)" };
   const unavailable = mechanismUnavailable(variant, { step: STEP, built: MECHANISMS_BUILT });

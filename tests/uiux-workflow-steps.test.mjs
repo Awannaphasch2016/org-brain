@@ -13,7 +13,8 @@ import { assessBriefStep } from "../lib/brief-project.mjs";
 import { metricsOf, roundLines, roundResult, runGradeRefineLoop, scoreLines } from "../lib/grade-refine-loop.mjs";
 import { commitStepVersion, gitBlobSha, isStepPath, proposedDecisions, restoreInputs } from "../lib/graded-step.mjs";
 import { harnessScopeFromText } from "../lib/harness.mjs";
-import { harnessSubagent } from "../lib/harness-runtime.ts";
+import { harnessSubagent, scopeForTurn, variantFor } from "../lib/harness-runtime.ts";
+import { phaseSessionMessage } from "../lib/phase-hop.mjs";
 import { builderMessage, builderRevisionMessage, screensFixMessage, uiGraderMessage } from "../lib/uiux-step.mjs";
 import { authorRequestMessage, authorRevisionMessage, specGraderMessage } from "../lib/web-spec-step.mjs";
 import { planHarness } from "../scripts/prepare-harness.mjs";
@@ -107,17 +108,27 @@ test("delegation: the lead can call the Haiku and Sonnet coders; only the loop c
   assert.match(read("agents/uiux/agent/core.md"), /haiku-coder/);
 });
 
-test("a step's loop can open its grader even when the session does not know the project's workflow (live 2026-12-09, issue #404)", async () => {
+test("a session that does not know its project's workflow runs nothing, not the default settings, and the router's messages let it find the workflow again (owner, 2026-12-10; live 2026-12-09, issue #404)", async () => {
   const texts = Object.fromEntries(["haiku-coder", "sonnet-coder", "web-design-spec-grader", "figma-design-grader"].map((name) => [name, read(`harness/subagents/${name}.md`)]));
   const { summary } = await planHarness();
   const entry = summary.specification;
-  // No session scope here, as in a session that a deployment reset: the
-  // agent's own variant is the default one, the ISO SRS, which runs no loop.
   const harness = { agent: "specification", step: "srs", core: "", instructions: {}, skills: {}, subagents: texts, variants: entry.variants, table: entry.table };
-  assert.equal(entry.variants[entry.table["*"]["*"]].loop, null);
-  const graded = resolveDynamic(harnessSubagent(harness, "web-design-spec-grader"));
-  assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, "the loop opens it with the UI/UX variant's settings, and the model never sees it");
-  assert.equal(resolveDynamic(harnessSubagent(harness, "haiku-coder")), null, "a coder still follows the session's variant");
+  // No session scope, as in the session a deployment reset: it gets no
+  // variant at all, so neither the ISO SRS's settings nor any subagent.
+  assert.equal(variantFor(harness, null), null);
+  assert.equal(resolveDynamic(harnessSubagent(harness, "web-design-spec-grader")), null);
+  assert.equal(resolveDynamic(harnessSubagent(harness, "haiku-coder")), null);
+  const none = { project: null, workflow: null, organization: null, source: "none" };
+  const lookup = async () => ({ workflow: "uiux", organization: "acme" });
+  // "continue" alone, as it reached the session that day: the hook stops the turn.
+  assert.deepEqual(await scopeForTurn(harness, none, "continue", lookup), { scope: none, changed: false, known: false });
+  // The router now names the project and its workflow with the person's words.
+  const message = phaseSessionMessage({ projectId: "salon-booking-v2", workflow: "uiux", text: "continue" });
+  assert.equal(message, "Project salon-booking-v2. Workflow uiux. User message: continue");
+  const found = await scopeForTurn(harness, none, message, lookup);
+  assert.deepEqual(found, { scope: { project: "salon-booking-v2", workflow: "uiux", organization: "acme", source: "platform" }, changed: true, known: true });
+  const graded = resolveDynamic(harnessSubagent({ ...harness, variants: [variantFor(harness, found.scope)], table: { "*": { "*": 0 } } }, "web-design-spec-grader"));
+  assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, "the UI/UX workflow's loop opens its grader, hidden from the model");
 });
 
 test("the graders are read-only, and the Figma design grader may render the screens", () => {

@@ -38,6 +38,7 @@ export default defineWorkflowTool({
         reason: `Project ${projectId} starts from a brief (UI/UX workflow): its SRS is the web design specification. Write projects/${projectId}/docs/srs.md with the web-design-spec skill and call run_web_design_spec_loop instead.`,
       };
     }
+    if (start.stop) return { status: "stopped", reason: start.reason };
     const branch = start.branch;
     const unit = srsUnit(rubric);
     const result = await runUnit({
@@ -69,13 +70,11 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   const yaml = await readRepoTextFile(client, `projects/${projectId}/project.yaml`, String(repository.default_branch));
   const project = yaml ? parseSimpleYaml(yaml) : null;
   if (project?.startsFrom === "brief") return { brief: true as const };
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-  const run = await srsStepRun(client, { projectId, stamp });
   // What the step's harness tells the writer and the verifier, for the
   // project's workflow and organisation: nothing until the company's standard
   // is approved (lib/standards.mjs requirementsFor). The same scope the
   // agent's own instructions are chosen by (lib/harness-runtime.ts
-  // harnessHook): the platform's record of the project wins, then the
+  // scopeForTurn): the platform's record of the project wins, then the
   // project's own workflow. Kept in this step: the harness runtime uses
   // Node.js, which the workflow body may not import.
   let record: { workflow: string | null; organization: string | null } | null = null;
@@ -86,8 +85,13 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   }
   const workflow = record?.workflow ?? definitionOf({ ...(project ?? {}), id: project?.id ?? projectId })?.key ?? null;
   const variant = variantFor(HARNESS, { workflow, organization: record?.organization ?? null });
+  // Owner, 2026-12-10: no default settings for a project whose workflow is
+  // not known. The run stops before it makes a branch, and says why.
+  if (!variant) return { brief: false as const, stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the SRS step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const run = await srsStepRun(client, { projectId, stamp });
   const told: Told = { writer: toldDocument(variant, "agent"), grader: toldDocument(variant, "grader") };
-  return { brief: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, told };
+  return { brief: false as const, stop: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, told };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string, told: Told) {

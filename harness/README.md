@@ -75,7 +75,14 @@ A layer can set:
 
 The agent's prompt is its core, then each instruction fragment in the order bound.
 
-At run time the agent learns the project's workflow and organisation before its first model call: a hook reads the project id from the task message, looks the project up in the platform's database (organisation and workflow), and falls back to the message's `Workflow <key>.` when the database has no record. From then on, every model call of the session uses that variant.
+At run time the agent learns the project's workflow and organisation before its first model call: a hook reads the project id from the task message, looks the project up in the platform's database (organisation and workflow), and uses the message's `Workflow <key>.` when the database has no record. From then on, every model call of the session uses that variant. Every message the router sends a session that is already running names the project and its workflow too, before the person's words, so a session that lost them (a production deployment can reset one) finds them again.
+
+There is no default in place of a workflow nobody named (owner, 2026-12-10). The `"*"` entry of a table is the variant of the workflows that change nothing about the step, such as the ISO workflow's SRS; it is never used for a session that does not know its workflow. When an agent's variants differ and its session still does not know the project's workflow (and, once an organisation has a table of its own, its organisation), no step runs:
+
+- **A step's session** (started by karant.ai with a task message): the hook stops the turn before the model runs, and the Slack thread is told that the step did not start, why, and that nothing was changed.
+- **A Slack message the router hands to the agent itself** (a mention it does not route to a step's session): the turn runs with no step loaded, and the agent replies that it stopped, why, and that nothing was changed, or stays silent when the message was not meant for it. eve posts nothing for a cancelled turn in Slack, so stopping it there would leave the person with no answer. When the router has loaded the message's project, it names the project and its workflow in eve's guidance for the message, and the hook reads them there; it never reads a project or workflow from people's words, display names or edits.
+
+The step tools stop the same way when the project's workflow is not recorded. An agent with one variant runs the same way in every workflow, so it never stops for this.
 
 ## Change a step's harness
 

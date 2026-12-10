@@ -46,4 +46,8 @@ export function layersFor(registry: any, scope: { step: string; workflow?: strin
 export function resolveHarness(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): HarnessVariant;
 export function validateRegistry(registry: any, known: { steps: string[]; workflows: string[] }): string[];
 export function harnessScopeFromText(text: string): { project: string | null; workflow: string | null };
+export function isSlackTurn(text: string): boolean;
+export function sessionScopeGuidance(input?: { projectId?: string | null; workflow?: string | null }): string | null;
 export function variantIndex(table: HarnessTable, scope?: { workflow?: string | null; organization?: string | null }): number;
+export function variantKnown(table: HarnessTable, scope?: { workflow?: string | null; organization?: string | null }): boolean;
+export const HARNESS_HOOK: "harness";

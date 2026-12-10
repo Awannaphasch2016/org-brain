@@ -256,8 +256,11 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   } catch {
     scope = null;
   }
-  const where = scope ?? { workflow: "uiux", organization: null };
+  // The platform's record of the project wins, then the project's own
+  // workflow: never an assumed one (owner, 2026-12-10).
+  const where = { workflow: scope?.workflow ?? workspace.workflow ?? null, organization: scope?.organization ?? null };
   const variant = variantFor(HARNESS, where);
+  if (!variant) return { stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the UI/UX step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
   const loop = stepLoop(HARNESS, variant);
   if (!loop) return { stop: true as const, reason: "the UI/UX step's harness names no grader for its loop (harness/bindings.mjs)" };
   const unavailable = mechanismUnavailable(variant, { step: STEP, built: MECHANISMS_BUILT });

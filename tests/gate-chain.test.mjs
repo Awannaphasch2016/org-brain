@@ -447,7 +447,9 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
   assert.equal(posts.at(-2).threadTs, "1.2");
   assert.match(posts.at(-1).text, /^Next step for you: nothing is waiting for you\./);
   assert.equal(calls.filter((call) => call.method === "POST" && call.url.endsWith("/v1/session")).length, 1);
-  assert.equal(calls.find((call) => call.method === "POST" && call.url.endsWith("/sess-tor")).body.message, "Task tracking for a small team");
+  // The person's words follow the project and its workflow, so a session
+  // that lost them finds them again (owner, 2026-12-10).
+  assert.equal(calls.find((call) => call.method === "POST" && call.url.endsWith("/sess-tor")).body.message, "Project demo. Workflow iso. User message: Task tracking for a small team");
   const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(slack, /continuePhaseSession/);

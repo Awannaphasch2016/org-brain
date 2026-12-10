@@ -27,6 +27,7 @@ import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs"
 import { stepById } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, startsWithDesigner, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
+import { sessionScopeGuidance } from "../../../../lib/harness.mjs";
 import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread-work.mjs";
 import { RUN_CHECK, RUN_RETRY, adoptRunStatus, pendingResume, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
@@ -1667,6 +1668,13 @@ export default slackChannel({
       return null;
     }
     const boundSetup = phaseSessionFromThread(threadMessages);
+    // What the agent itself is told about this thread's project, should the
+    // message reach it below: the project and its workflow, from the
+    // project's own record, so its harness runs the workflow's settings and
+    // never a default (owner, 2026-12-10; live 2026-12-09, issue #404: a
+    // "continue" reached the agent with no project named, and it ran the
+    // ISO workflow's settings on a UI/UX project).
+    let handedScope: string | null = null;
     if (projectId || boundSetup?.sessionId) {
       if (projectId) {
         const mayReply = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "thread.reply", projectId);
@@ -1682,6 +1690,7 @@ export default slackChannel({
           await postInThread({ text: unassignedText(projectId) });
           return null;
         }
+        if (projectState && projectId) handedScope = sessionScopeGuidance({ projectId, workflow: definitionOf(projectState)?.key ?? null });
         if (projectState && wholeThread.length) {
           const definition = definitionOf(projectState);
           threadMessages = (await limitThread({ all: wholeThread, threadTs, limit: definition?.threadMessageLimit, workflow: definition?.title ?? null, post: postInThread })).messages;
@@ -1719,18 +1728,21 @@ export default slackChannel({
         }
       } catch (error) {
         trace({ ...where, step: "routed", to: "error" });
-        console.error(`[specification-slack] phase hop ${error instanceof Error ? error.message : "failed"}`);
+        const reason = error instanceof Error ? error.message : "failed";
+        console.error(`[specification-slack] phase hop ${reason}`);
+        // Owner, 2026-12-10: a failure is said in the thread, never silent.
+        await postInThread({ text: `karant.ai could not read ${projectId ? `project \`${projectId}\`` : "this thread's project"} just now, so your message was not passed on (${reason.slice(0, 200)}). Nothing was changed. Send it again in a minute; if this keeps happening, karant.ai needs a fix on its side.` }).catch(() => undefined);
         return null;
       }
     }
     if (ctx.isBotMentioned()) {
-      trace({ ...where, step: "routed", to: "specification-agent", why: "mentioned" });
-      return { auth };
+      trace({ ...where, step: "routed", to: "specification-agent", why: "mentioned", scope: Boolean(handedScope) });
+      return { auth, ...(handedScope ? { guidance: `${handedScope} This message is from that project's own thread.` } : {}) };
     }
     const inThread = message.threadTs !== message.ts;
     if (ctx.edit || (inThread && (await ctx.isSubscribed()))) {
-      trace({ ...where, step: "routed", to: "specification-agent", why: "subscribed-thread" });
-      return { auth, status: "deferred" as const, guidance: THREAD_GUIDANCE };
+      trace({ ...where, step: "routed", to: "specification-agent", why: "subscribed-thread", scope: Boolean(handedScope) });
+      return { auth, status: "deferred" as const, guidance: handedScope ? `${handedScope} ${THREAD_GUIDANCE}` : THREAD_GUIDANCE };
     }
     trace({ ...where, step: "dropped", reason: "no-route" });
     return null;

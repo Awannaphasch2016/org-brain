@@ -10,6 +10,8 @@ export function phaseTaskMessage(input: {
   workflow?: string | null;
 }): string;
 
+export function phaseSessionMessage(input: { projectId?: string | null; workflow?: string | null; text?: string | null }): string;
+
 export function gateCardFromOutput(output: unknown): { text: string; blocks: Record<string, any>[] } | null;
 
 export function phaseSessionContinueUrl(agent: string, sessionId: string, env?: Record<string, string | undefined>): string;
@@ -62,7 +64,7 @@ export function readPhaseFollowUp(input: {
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
   cards: { text: string; blocks: Record<string, any>[] }[];
-  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null } | null;
+  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null; hook?: string } | null;
 }>;
 
 export function readPhaseTailIndex(input: {
@@ -88,7 +90,7 @@ export function readPhaseReply(input: {
   reply: string;
   question: { interactionId: string; prompt: string; options: { id: string; label: string }[] } | null;
   cards: { text: string; blocks: Record<string, any>[] }[];
-  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null } | null;
+  ended: boolean; nextIndex?: number; activity?: { tool: string; label: string | null } | null; failed?: { outcome: string; message: string | null; hook?: string } | null;
 }>;
 
 export function answerPhaseSession(input: {
