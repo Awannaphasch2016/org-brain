@@ -53,6 +53,24 @@ test("a failed or cancelled turn is reported as failed, with its message", async
   assert.equal(settled.failed, null);
 });
 
+test("a turn the harness stopped says why, and that nothing was changed (owner, 2026-12-10)", async () => {
+  // The harness hook stops a turn whose session does not know its project's
+  // workflow; the turn names the hook that cancelled it.
+  const stopped = await readPhaseReply({
+    agent: "specification", sessionId: "s", startIndex: 0, env, auth, budgetMs: 0,
+    fetchImpl: stream([{ type: "turn.settled", data: { outcome: "cancelled", cause: { hook: "harness" } } }]),
+  });
+  assert.deepEqual(stopped.failed, { outcome: "cancelled", message: null, hook: "harness" });
+  const posted = [];
+  await deliverPhaseOutput({ ended: true, failed: stopped.failed, agent: "specification", sessionId: "s", post: async (payload) => posted.push(payload) });
+  assert.match(posted[0].text, /^Requirements \(SRS\) stopped before doing any work: its session could not tell which project and workflow it is for, and karant\.ai does not guess/);
+  assert.match(posted[0].text, /Nothing was changed\. Press Try again, or reply "continue" in this thread/);
+  assert.ok(posted[0].blocks?.length, "with the Try again button");
+  // Another hook's cancel keeps the plain notice.
+  const other = finalNotice({ agent: "specification", state: "failed", failed: { outcome: "cancelled", message: null, hook: "audit" } });
+  assert.match(other.text, /^Requirements \(SRS\) stopped with an error: the run was cancelled\./);
+});
+
 test("activities read as words", () => {
   assert.equal(activityLabel({ tool: "run_srs_unit" }), "drafting and reviewing the document");
   assert.equal(activityLabel({ tool: "run_tests" }), "running the tests");

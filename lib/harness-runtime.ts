@@ -4,14 +4,17 @@
 // every component those variants use. Before a session's first model call a
 // turn.started hook finds the project's workflow and organisation; from then
 // on the agent's instructions, skills, subagents and model come from the
-// variant for that workflow and organisation.
+// variant for that workflow and organisation. A session that does not know
+// them, when its agent's variants differ, does no work: the hook stops each
+// of its turns before the model runs, and the thread is told why
+// (owner, 2026-12-10: no default settings in place of the workflow's).
 import { defineAgent, defineDynamic } from "eve";
 import { defineState } from "eve/context";
 import { defineHook } from "eve/hooks";
 import { defineDynamic as defineDynamicInstructions, defineInstructions } from "eve/instructions";
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
-import { harnessScopeFromText, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, type HarnessTable, type HarnessVariant } from "./harness.mjs";
+import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
@@ -48,14 +51,30 @@ function scopeNow(): HarnessScope | null {
   }
 }
 
-export function variantFor(harness: AgentHarness, scope: { workflow?: string | null; organization?: string | null } | null): HarnessVariant {
-  const index = variantIndex(harness.table, { workflow: scope?.workflow ?? null, organization: scope?.organization ?? null });
-  return harness.variants[index] ?? harness.variants[0];
+// The variant a scope chooses, or null when the scope does not say enough
+// to choose one (variantKnown): never the default variant in its place.
+export function variantFor(harness: AgentHarness, scope: { workflow?: string | null; organization?: string | null } | null): HarnessVariant | null {
+  const given = { workflow: scope?.workflow ?? null, organization: scope?.organization ?? null };
+  if (!variantKnown(harness.table, given)) return null;
+  return harness.variants[variantIndex(harness.table, given)] ?? null;
 }
 
-export function currentVariant(harness: AgentHarness): HarnessVariant {
+export function currentVariant(harness: AgentHarness): HarnessVariant | null {
   return variantFor(harness, scopeNow());
 }
+
+// What the model is told in a session that does not know its workflow. A
+// step's session never gets this far: the hook stops its turn, and the
+// router tells the thread why. A Slack message the router handed to the
+// agent itself is answered this way instead, because eve posts nothing for a
+// cancelled turn in Slack (owner, 2026-12-10: "Fail honestly and response to
+// user in slack").
+export const UNKNOWN_SCOPE_INSTRUCTIONS = [
+  "This session does not know which project and workflow it is working on, so the step's instructions, skills and team are not loaded. Never guess them, and do no work: no document, no pull request, no question about the project.",
+  "If the message is not meant for you (eve's guidance says when it does not mention you), call no_reply.",
+  "Otherwise call no other tool and reply with exactly this text:",
+  `"I stopped before doing any work: I can't tell which project and workflow this message is for, and I don't guess, because a wrong guess would run the step with another workflow's settings. Nothing was changed. Reply \`continue\` in the project's own thread, or write \`@karant.ai /help\` there to see where the project is. If you get this message again in a project's thread, karant.ai needs a fix on its side."`,
+].join("\n\n");
 
 // The agent's system instructions: the core (its own, or the fragment a
 // binding put in its place), then each fragment in binding order, then the
@@ -73,7 +92,8 @@ export function instructionText(harness: AgentHarness, variant: HarnessVariant):
 
 export function harnessInstructions(harness: AgentHarness) {
   return defineDynamicInstructions(() => {
-    const content = instructionText(harness, currentVariant(harness));
+    const variant = currentVariant(harness);
+    const content = variant ? instructionText(harness, variant) : UNKNOWN_SCOPE_INSTRUCTIONS;
     return content ? defineInstructions({ content }) : null;
   });
 }
@@ -96,7 +116,8 @@ export function skillDefinitions(harness: AgentHarness, variant: HarnessVariant)
 
 export function harnessSkills(harness: AgentHarness) {
   return defineDynamicSkills(() => {
-    const skills = skillDefinitions(harness, currentVariant(harness));
+    const variant = currentVariant(harness);
+    const skills = variant ? skillDefinitions(harness, variant) : {};
     return Object.keys(skills).length ? skills : null;
   });
 }
@@ -105,30 +126,29 @@ export function harnessSkills(harness: AgentHarness) {
 // binding sets one.
 export function harnessModel(harness: AgentHarness, fallback: string) {
   return defineDynamicModel(() => {
-    const model = currentVariant(harness).model;
+    const model = currentVariant(harness)?.model;
     if (!model) return fallback;
     return model.reasoning ? { model: model.id ?? fallback, reasoning: model.reasoning } : model.id ?? fallback;
   });
 }
 
 // A subagent the harness can give this agent. It is offered only while the
-// session's variant lists it. The loop's grader is not offered to the model:
-// only the grade-refine loop calls it, so the loop's rules always hold.
-// A grader stays available to the loop even when the session's variant does
-// not list it: the step's run chooses its variant from the project itself
-// (projectScope), and the session may not know the project's workflow, for
-// example after a production deployment reset the session (live 2026-12-09,
-// issue #404: "continue" reached a session that no longer knew its project,
-// and the web design specification's loop could not open its grader). It is
-// still never a tool, and takes the settings of the variant whose loop names
-// it.
+// session's variant lists it, and never by a session that does not know its
+// workflow. The loop's grader is not offered to the model: only the
+// grade-refine loop calls it, so the loop's rules always hold. A workflow
+// tool opens the subagents its call's turn chose (eve: ctx.agents), so a
+// loop that is running keeps its grader.
+// Live 2026-12-09 (issue #404): "continue" reached a session that no longer
+// knew its project, which ran with the default variant, the ISO SRS, and
+// its web design specification loop found no grader. The grader was then
+// made available to such a session (pull request #413); the owner ruled
+// (2026-12-10) that such a session stops and says why instead, so it no
+// longer is.
 export function harnessSubagent(harness: AgentHarness, name: string) {
   const definition = parseSubagent(name, harness.subagents[name] ?? "");
-  const graderIn = harness.variants.find((variant) => variant.loop?.grader === name && variant.subagents.includes(name)) ?? null;
   return defineDynamic((ctx) => {
-    const current = currentVariant(harness);
-    const variant = current.subagents.includes(name) ? current : graderIn;
-    if (!variant) return null;
+    const variant = currentVariant(harness);
+    if (!variant?.subagents.includes(name)) return null;
     const settings = variant.subagentModels[name] ?? { id: null, reasoning: null };
     return defineAgent({
       description: definition.description,
@@ -154,28 +174,72 @@ function textOf(input: readonly { kind: string; text?: string }[] | undefined): 
   return (input ?? []).map((part) => (part.kind === "text" ? part.text ?? "" : "")).join("\n");
 }
 
-// Decided once per session, from the first message that names a project
-// ("Project <id>." in a phase task message, lib/phase-hop.mjs). The
-// project's record wins over the message; the message's "Workflow <key>."
-// is used when the platform has no record of the project.
-export function harnessHook(harness: AgentHarness) {
+// The session's scope at the start of a turn: kept once it says enough to
+// choose the agent's variant, else completed from the turn's message
+// ("Project <id>." and "Workflow <key>.", which every message the router
+// sends a phase session names: lib/phase-hop.mjs). The project's record
+// wins over the message; the message's workflow is used when the platform
+// has no record of the project. A message never moves the session to
+// another project. known: whether the scope now chooses the variant.
+export async function scopeForTurn(
+  harness: AgentHarness,
+  held: HarnessScope,
+  text: string,
+  lookup: (project: string) => Promise<{ workflow: string | null; organization: string | null } | null>,
+): Promise<{ scope: HarnessScope; changed: boolean; known: boolean }> {
   const varies = harness.variants.length > 1;
+  if (held.project && variantKnown(harness.table, held)) return { scope: held, changed: false, known: true };
+  const found = harnessScopeFromText(text);
+  const otherProject = Boolean(held.project && found.project && found.project !== held.project);
+  if ((!found.project && !found.workflow) || otherProject) return { scope: held, changed: false, known: variantKnown(harness.table, held) };
+  const project = held.project ?? found.project;
+  let scope: HarnessScope = { project, workflow: found.workflow ?? held.workflow, organization: held.organization, source: "message" };
+  if (project && varies) {
+    try {
+      const record = await lookup(project);
+      if (record) scope = { project, workflow: record.workflow ?? scope.workflow, organization: record.organization, source: "platform" };
+    } catch (error) {
+      console.error(`[harness] ${harness.agent}: project ${project}: ${error instanceof Error ? error.message : "lookup failed"}`);
+    }
+  }
+  return { scope, changed: true, known: variantKnown(harness.table, scope) };
+}
+
+// What a turn's start does once its scope is worked out: "run" when the
+// scope chooses the agent's variant; otherwise "answer" for a Slack message
+// the router handed to the agent itself (no step is loaded, and the person
+// is told why: UNKNOWN_SCOPE_INSTRUCTIONS), and "stop" for a step's session
+// (cancelled before the model runs).
+export function turnAction(known: boolean, text: string): "run" | "answer" | "stop" {
+  if (known) return "run";
+  return isSlackTurn(text) ? "answer" : "stop";
+}
+
+// Before each turn's first model call. A turn whose session still does not
+// know what its variant depends on never runs with the default settings in
+// place of its workflow's. In a step's session it is cancelled before the
+// model runs: it ends cancelled with cause { hook: "harness" }, and the
+// router tells the thread why and that nothing was changed
+// (lib/thread-messages.mjs finalNotice). A Slack message the router handed
+// to the agent itself runs with no step loaded and is answered with why
+// (UNKNOWN_SCOPE_INSTRUCTIONS): eve's Slack channel posts nothing for a
+// cancelled turn, and the person would hear nothing.
+export function harnessHook(harness: AgentHarness) {
   return defineHook({
     events: {
       async "turn.started"(_event, ctx) {
-        if (harnessScope.get().project) return;
-        const found = harnessScopeFromText(textOf(ctx.turn?.input as readonly { kind: string; text?: string }[] | undefined));
-        if (!found.project && !found.workflow) return;
-        let scope: HarnessScope = { project: found.project, workflow: found.workflow, organization: null, source: "message" };
-        if (found.project && varies) {
-          try {
-            const record = await ctx.memo(["karant.harness.project", found.project], () => projectScope(found.project as string));
-            if (record) scope = { project: found.project, workflow: record.workflow ?? found.workflow, organization: record.organization, source: "platform" };
-          } catch (error) {
-            console.error(`[harness] ${harness.agent}: project ${found.project}: ${error instanceof Error ? error.message : "lookup failed"}`);
-          }
+        const text = textOf(ctx.turn?.input as readonly { kind: string; text?: string }[] | undefined);
+        const turn = await scopeForTurn(harness, harnessScope.get(), text, (project) => ctx.memo(["karant.harness.project", project], () => projectScope(project)));
+        if (turn.changed) harnessScope.update(() => turn.scope);
+        const action = turnAction(turn.known, text);
+        if (action === "run") return;
+        const what = turn.scope.project ? `project ${turn.scope.project}: its workflow is not known` : "the session does not know its project";
+        if (action === "answer") {
+          console.error(`[harness] ${harness.agent}: ${what}; the Slack message is answered with why, and no step runs`);
+          return;
         }
-        harnessScope.update(() => scope);
+        console.error(`[harness] ${harness.agent}: ${what}; the turn is stopped, not run with the default settings`);
+        ctx.cancel("The session does not know its project's workflow.");
       },
     },
   });

@@ -38,6 +38,8 @@ export async function loadUiuxWorkspace(ctx: Context, projectId: string) {
     stop: false as const,
     client,
     sandbox,
+    // The project's own workflow, for the step's harness and its records.
+    workflow: definition.key,
     ref: String(loaded.sha),
     conflict: conflict.filter((path) => !restored.includes(path)),
     srs: { path: String(loaded.documentPath), sha256: String(loaded.sha256), mergeCommit: String(loaded.mergeCommit) },

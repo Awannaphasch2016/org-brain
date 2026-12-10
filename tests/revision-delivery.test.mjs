@@ -51,7 +51,7 @@ test("a revision is always sent, even when an old 'still working' notice is in t
   };
   const outcome = await handleSpecificationInbound({ ...common, mustSend: true });
   assert.equal(sent.length, 1, "the revision is sent");
-  assert.equal(sent[0].message, "Gate requested a revision of pull request #12.");
+  assert.equal(sent[0].message, "Project demo. User message: Gate requested a revision of pull request #12.", "after the project, which the session reads first");
   assert.equal(reads[0].startIndex, 61, "only output after the revision is read");
   assert.equal(outcome.reply, "Revising.");
 
