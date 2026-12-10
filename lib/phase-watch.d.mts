@@ -20,7 +20,7 @@ export function watchThread(input: {
   cardRetry?: CardRetry | null;
   catchUpDatabase?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[] }) => Promise<{ status: string } | null>) | null;
   workTotal?: ((input: { agent: string; projectId: string }) => Promise<number | null> | number | null) | null;
-}): Promise<{ status: string; ended?: boolean; nextIndex?: number }>;
+}): Promise<{ status: string; ended?: boolean; nextIndex?: number; why?: string; run?: string }>;
 export function runPhaseWatch(input: {
   slack: SlackApi;
   channelIds: readonly string[];
@@ -28,6 +28,7 @@ export function runPhaseWatch(input: {
   allowedUserIds: readonly string[];
   now?: number;
   log?: (line: string) => void;
+  note?: (line: string) => void;
   watch?: typeof watchThread;
   readRegister?: ((target: { stage: string; pr: number; headSha: string; projectId: string }) => Promise<string | null>) | null;
   recordNotes?: ((input: { pr: number; text: string }) => Promise<unknown>) | null;
@@ -39,6 +40,7 @@ export function runPhaseWatch(input: {
   catchUpDatabase?: ((input: { slack: SlackApi; channelId: string; threadTs: string; messages: readonly Record<string, any>[] }) => Promise<{ status: string } | null>) | null;
   workTotal?: ((input: { agent: string; projectId: string }) => Promise<number | null> | number | null) | null;
   starterOf?: ((where: { channelId: string; threadTs: string }) => Promise<string | null> | string | null) | null;
-}): Promise<Array<{ threadTs: string; status: string }>>;
+}): Promise<Array<{ threadTs: string; status: string; why?: string; run?: string }>>;
+export function watchLine(result: { threadTs?: string; status?: string; why?: string; run?: string } | null | undefined): string;
 export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | null | undefined): T[];
 export function checkedWords(result: { status?: string; minutes?: number } | null | undefined): string;

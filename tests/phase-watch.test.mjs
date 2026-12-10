@@ -229,7 +229,7 @@ test("a long thread's pages are put in time order, and its first message is kept
   console.log = (line) => lines.push(String(line));
   try {
     const result = await watchThread({ slack, channelId: "C1", threadTs: "1.0", readinessWatch: async ({ messages }) => (seen.push(messages.map((message) => message.ts)), null) });
-    assert.deepEqual(result, { status: "idle" });
+    assert.equal(result.status, "idle");
   } finally {
     console.log = original;
   }
@@ -293,4 +293,46 @@ test("issue #404: a read that fails still refreshes the status, and says the run
   assert.equal(revision.result.status, "waiting");
   assert.equal(revision.updates.length, 1);
   assert.ok(revision.logged.some((line) => line.includes("[phase-watch] revision 1.0 GitHub said 502")));
+});
+
+test("issue #404: the watch logs each thread as it is checked, and says why it left a thread alone", async () => {
+  // Live 2026-12-10: after #414 the v2 status still read "4 min so far", the
+  // live log stream dropped the run's summary line, and nothing said whether
+  // the watch had found the run. A status that names its run while the
+  // thread's only record names none is the case to look for.
+  const created = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: null, sessionId: null });
+  const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
+  const orphan = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", bot_id: "B1", text: status }]);
+  const left = await watchThread({ slack: orphan.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no run to read") });
+  assert.deepEqual(left, { status: "idle", why: "status-names-a-run-no-record-names", run: "specification/wrun_v2" });
+  assert.equal(orphan.calls.some((call) => call.method === "chat.update"), false, "the reason is only logged; nothing in the thread changes");
+
+  // A project record that names no run yet, and a thread with no project.
+  const setupOnly = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }]);
+  assert.deepEqual(await watchThread({ slack: setupOnly.slack, channelId: "C1", threadTs: "1.0" }), { status: "idle", why: "no-run-recorded" });
+  const chat = slackFake([{ ts: "1.0", user: "U0CFRUV378D", text: "hello" }]);
+  assert.deepEqual(await watchThread({ slack: chat.slack, channelId: "C1", threadTs: "1.0" }), { status: "idle", why: "no-project-record" });
+
+  // A recorded run that is no longer waiting.
+  const ended = slackFake([waiting[0], waiting[1], { ts: "1.2", bot_id: "B1", text: "Build: done." }]);
+  assert.deepEqual(await watchThread({ slack: ended.slack, channelId: "C1", threadTs: "1.0" }), { status: "idle", why: "no-waiting-status", run: "implementation/sess-build" });
+
+  // Each thread's line is written as soon as that thread is checked.
+  const lines = [];
+  const history = async (method) => (method === "conversations.history"
+    ? { ok: true, messages: [
+        { ts: "1.0", thread_ts: "1.0", reply_count: 2, latest_reply: String(Date.now() / 1000), bot_id: "B1" },
+        { ts: "2.0", thread_ts: "2.0", reply_count: 1, latest_reply: String(Date.now() / 1000), user: "U0PERSON" },
+      ] }
+    : { ok: true });
+  const watch = async ({ threadTs }) => {
+    if (threadTs === "2.0") assert.equal(lines.length, 1, "the first thread's line is out before the second is checked");
+    return threadTs === "1.0" ? { status: "idle", why: "status-names-a-run-no-record-names", run: "specification/wrun_v2" } : { status: "waiting" };
+  };
+  const results = await runPhaseWatch({ slack: history, channelIds: ["C1"], allowedUserIds: [], note: (line) => lines.push(line), watch });
+  assert.equal(results.length, 2);
+  assert.deepEqual(lines, [
+    "[phase-watch] thread=1.0 idle why=status-names-a-run-no-record-names run=specification/wrun_v2",
+    "[phase-watch] thread=2.0 waiting",
+  ]);
 });
