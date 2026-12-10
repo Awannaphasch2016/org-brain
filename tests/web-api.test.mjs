@@ -56,6 +56,8 @@ test("a member sees their organizations, projects and a project's conversation",
     assert.equal(first.status, 200);
     assert.equal(first.body.messages.length, 1);
     assert.equal(first.body.hasMore, true);
+    const relisted = await getProjects(store, person, { orgId: internal.id });
+    assert.ok(relisted.body.projects[0].updatedAt, "the newest run record entry gives updatedAt");
     const rest = await getMessages(store, person, { orgId: internal.id, projectKey: project.id, after: Number(first.body.messages[0].id) });
     assert.equal(rest.body.messages[0].kind, "text");
     assert.equal(rest.body.hasMore, false);
