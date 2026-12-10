@@ -32,10 +32,11 @@ test("an organization admin sees only their organisation's costs", async () => {
   const answer = await getCosts(store, as("user_anak"), { orgId: internal.id, now: "2026-12-11T00:00:00Z" });
   assert.equal(answer.status, 200);
   assert.deepEqual(answer.body.organization, { id: internal.id, name: internal.name });
-  assert.deepEqual(answer.body.runs.map((run) => [run.project_key, run.calls, run.cost_usd, run.status]), [["lunch-poll", 2, 2, "in-progress"]]);
-  assert.deepEqual(answer.body.users.map((user) => [user.runs, user.cost_usd]), [[1, 2]]);
+  assert.deepEqual(answer.body.runs.map((run) => [run.projectKey, run.calls, run.costUsd, run.status]), [["lunch-poll", 2, 2, "in-progress"]]);
+  assert.deepEqual(answer.body.users.map((user) => [user.runs, user.costUsd]), [[1, 2]]);
   assert.equal(answer.body.dataSince, "2026-12-10T10:00:00.000Z", "the first call of this organisation, not of the platform");
   assert.equal(answer.body.architectures.length, 0, "no complete run yet, so no statistics");
+  assert.match(answer.body.runs[0].startedAt, /^2026-12-10T10:00:00/, "fields are camelCase and times are ISO strings, as the web API's other answers");
 });
 
 test("a member who is not an admin is refused", async () => {
@@ -48,7 +49,7 @@ test("the time window is checked and applied", async () => {
   assert.equal((await getCosts(store, as("user_anak"), { orgId: internal.id, since: "yesterday" })).status, 400);
   assert.equal((await getCosts(store, as("user_anak"), { orgId: internal.id, since: "2026-12-11T00:00:00Z", until: "2026-12-10T00:00:00Z" })).status, 400);
   const later = await getCosts(store, as("user_anak"), { orgId: internal.id, since: "2026-12-10T10:01:00Z", until: "2026-12-11T00:00:00Z" });
-  assert.deepEqual(later.body.runs.map((run) => [run.project_key, run.calls, run.cost_usd]), [["lunch-poll", 1, 0.75]]);
+  assert.deepEqual(later.body.runs.map((run) => [run.projectKey, run.calls, run.costUsd]), [["lunch-poll", 1, 0.75]]);
 });
 
 test("the platform-wide report still covers every organisation", async () => {
