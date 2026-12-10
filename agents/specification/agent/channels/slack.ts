@@ -32,6 +32,7 @@ import { runPhaseWork, workRef, type StatusHandle } from "../../../../lib/thread
 import { RUN_CHECK, RUN_RETRY, adoptRunStatus, pendingResume, postRecord, reviseRecord, tellOnePerson, notMemberNotice, whisper } from "../../../../lib/thread-messages.mjs";
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
+import { downloadReplyFile, pickReplyFiles, refusedFilesNotice, storeReplyFiles, withReplyFiles } from "../../../../lib/reply-files.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
@@ -837,6 +838,41 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
   } catch (error) {
     await tell(`Try again did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread instead.`);
   }
+}
+
+// Owner, 2026-12-10 (org-brain-ui #16): the files on a reply in a project's
+// thread are read, kept on the project's replies branch, and given to the
+// agent with the reply. Files that cannot be read are named to the person
+// privately; the reply still goes on.
+async function replyWithFiles(ctx: CardContext, at: { message: { text?: string | null; attachments?: readonly Record<string, any>[]; author?: { userId?: string | null } }; projectId: string | null; threadTs: string }) {
+  const text = at.message.text ?? "";
+  const files = at.message.attachments ?? [];
+  if (!files.length || !at.projectId) return text;
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  const me = at.message.author?.userId ?? "";
+  const tell = (line: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs: at.threadTs }, me, line).catch(() => undefined);
+  const picked = pickReplyFiles(files);
+  const refused = [...picked.refused];
+  const read: { name: string; text: string }[] = [];
+  const token = picked.accepted.length ? await slackBotToken(ctx.slack.teamId ?? undefined) : null;
+  for (const file of picked.accepted) {
+    const got = await downloadReplyFile({ file: { name: file.name, url: file.url ?? file.url_private_download ?? file.url_private, size: file.size }, token });
+    if (got.ok) read.push({ name: got.name, text: got.text });
+    else refused.push({ name: got.name, reason: got.reason });
+  }
+  let stored: { path: string; name: string; text: string }[] = [];
+  if (read.length) {
+    try {
+      const client = await createGateGithubClient(at.projectId);
+      const repository = (await client.request("GET", `/repos/${client.owner}/${client.repo}`)) as { default_branch?: string } | null;
+      stored = await storeReplyFiles(client, { projectId: at.projectId, files: read, by: me ? `slack:${me}` : "", baseBranch: repository?.default_branch ?? "main" });
+    } catch (error) {
+      refused.push(...read.map((file) => ({ name: file.name, reason: `it could not be kept in the project's repository (${error instanceof Error ? error.message.slice(0, 120) : "it failed"})` })));
+    }
+  }
+  const notice = refusedFilesNotice(refused);
+  if (notice) await tell(notice);
+  return withReplyFiles(text, stored);
 }
 
 // The work a reply in a project's thread starts: it continues or starts the
@@ -1723,7 +1759,11 @@ export default slackChannel({
             trace({ ...where, step: "routed", to: "phase-hop" });
             // Every case that reaches here continues or starts a phase session
             // and posts its output, so the whole hop can run in the background.
-            return inBackground(phaseHop({ ctx, projectState, text: message.text ?? "", threadMessages, actor, threadTs, postInThread }));
+            return inBackground(async (status: StatusHandle | null) => {
+              // Owner, 2026-12-10: a reply can carry files (lib/reply-files.mjs).
+              const text = await replyWithFiles(ctx, { message, projectId, threadTs });
+              return phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, postInThread })(status);
+            });
           }
         }
       } catch (error) {

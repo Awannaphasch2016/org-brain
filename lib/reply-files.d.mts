@@ -1,0 +1,10 @@
+export const REPLY_FILE_LIMIT_BYTES: number;
+export const REPLY_FILES_PER_MESSAGE: number;
+export const REPLY_FILE_TYPES: Readonly<Record<string, string>>;
+export function pickReplyFiles(attachments: readonly Record<string, any>[] | null | undefined): { accepted: Record<string, any>[]; refused: { name: string; reason: string }[] };
+export function downloadReplyFile(input: { file: { name?: string; url?: string; size?: number }; token: string | null | undefined; fetchImpl?: typeof fetch }): Promise<{ ok: true; name: string; text: string } | { ok: false; name: string; reason: string }>;
+export function safeFileName(name: string): string;
+export function replyFilePath(projectId: string, name: string, now?: Date): string;
+export function storeReplyFiles(client: any, input: { projectId: string; files: readonly { name: string; text: string }[]; by?: string; baseBranch?: string; now?: Date }): Promise<{ path: string; name: string; text: string }[]>;
+export function withReplyFiles(text: string | null | undefined, stored: readonly { path: string; name: string; text: string }[]): string;
+export function refusedFilesNotice(refused: readonly { name: string; reason: string }[]): string | null;
