@@ -30,3 +30,5 @@ export function planLoadProject(input: {
 }): { denied: boolean; fetch: boolean; reason?: string };
 export function platformActors(ids: readonly string[] | null | undefined): readonly string[];
 export function fromPlatform(list: unknown): boolean;
+export function orgBrainUserFromAuth(auth: unknown): { orgId: string; userId: string } | null;
+export function actorIdFromAuth(auth: unknown): string | null;

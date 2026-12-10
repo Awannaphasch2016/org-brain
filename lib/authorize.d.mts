@@ -10,5 +10,6 @@ export function allowedIdentities(store: PlatformStore): (input: { place: { kind
 export interface ApprovalPlan { mode: "off" | "named"; rule: "all" | "any"; approvers: string[]; org?: any; project?: any }
 export function approvalPlanner(store: PlatformStore): (input: { place?: { kind: string; workspaceId?: string; channelId?: string } | null; projectKey?: string | null; phase?: string | null }) => Promise<ApprovalPlan | null>;
 export function projectActors(store: PlatformStore): (input: { projectKey: string | null; tenant: string }) => Promise<string[]>;
-export function projectStarters(store: PlatformStore): (input: { tenant: string }) => Promise<string[]>;
+export function projectStarters(store: PlatformStore): (input: { tenant: string; orgId?: string | null }) => Promise<string[]>;
+export function webActorId(orgId: string, userId: string): string;
 export function phaseDeciders(store: PlatformStore): (input: { projectKey: string | null; phase: string; tenant: string }) => Promise<string[]>;

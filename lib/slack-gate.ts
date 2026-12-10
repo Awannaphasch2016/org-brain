@@ -136,7 +136,7 @@ async function deliverRevision(
   createClient: CreateClient,
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
-  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null = null,
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null = null,
 ) {
   await deliverRecordedRevision({
     actor,
@@ -275,7 +275,7 @@ type FollowAt = {
   allowedUserIds?: string[];
   // The Slack person agent work runs for, when the decider's own (a web
   // decision): agent sessions work for a Slack user (lib/phase-actor.mjs).
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
 };
 async function followGateResult(options: SlackGateOptions, ctx: SlackInteractionContext, result: GateResult, at: FollowAt) {
   const { client, here, clicked, cards } = at;
