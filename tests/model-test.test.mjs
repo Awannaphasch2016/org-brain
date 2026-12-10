@@ -251,3 +251,10 @@ test("test subagents get a static model id that the default provider resolves", 
   assert.match(runtime, /isTestModelId\(id\) \? resolvedModel\(id\) : target\.languageModel\(id\)/);
   assert.ok(runtime.indexOf("installTestModels();") > runtime.indexOf("const TEST_MODELS"), "installed after its symbol exists");
 });
+
+// Live #426: at 32,000 the Haiku SRS step's last call was cut off and the
+// thread got no card. Test calls get the same output room as production.
+test("test calls may write as much as any karant.ai call", async () => {
+  const { MAX_OUTPUT_TOKENS } = await import("../lib/model-route.mjs");
+  assert.equal(TEST_MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS);
+});
