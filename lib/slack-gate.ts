@@ -136,8 +136,10 @@ async function deliverRevision(
   createClient: CreateClient,
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null = null,
 ) {
   await deliverRecordedRevision({
+    actor,
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
@@ -271,6 +273,9 @@ type FollowAt = {
   name?: string | null;
   cards: CardRegistry | null;
   allowedUserIds?: string[];
+  // The Slack person agent work runs for, when the decider's own (a web
+  // decision): agent sessions work for a Slack user (lib/phase-actor.mjs).
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
 };
 async function followGateResult(options: SlackGateOptions, ctx: SlackInteractionContext, result: GateResult, at: FollowAt) {
   const { client, here, clicked, cards } = at;
@@ -323,7 +328,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
             env: process.env,
             threadTs: ctx.slack.threadTs,
             channelId: ctx.slack.channelId,
-            actor: actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
+            actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
             readReply: (invoked: { agent: string; sessionId: string }) => readPhaseReply({
               agent: invoked.agent,
               sessionId: invoked.sessionId,
@@ -365,7 +370,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
             nextIndex: chain.handoff?.nextIndex,
             failed: chain.handoff?.failed ?? null,
             activity: chain.handoff?.activity ?? null,
-            actor: actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
+            actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
             agent: chain.handoff?.invoked?.agent,
             sessionId: chain.handoff?.invoked?.sessionId,
             threadTs: ctx.slack.threadTs,
@@ -397,7 +402,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
     } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
       // CD-032: a revision typed in the card's field goes to the agent now,
       // the same way as one sent in the thread, not at the next phase watch.
-      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
+      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null);
     }
 }
 
@@ -529,7 +534,7 @@ export function createSlackGate(options: SlackGateOptions) {
       const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload) })) as GateResult;
       const cards = options.cards === undefined ? cardRegistry() : options.cards;
       const follow = ["approved", "rejected", "revise", "reject-draft", "approval-recorded"].includes(String(result.status))
-        ? followGateResult(options, ctx, result, { client, here: { teamId: input.teamId, channelId: card.channel_id }, clicked, messageTs: card.message_ts, userId: person.slackUserId ?? null, name: person.name, cards, allowedUserIds: [`web:${person.orgId}:${person.userId}`] }).catch((error) => console.error(`[slack-gate] agent=${options.agent} web follow ${scrub(error)}`))
+        ? followGateResult(options, ctx, result, { client, here: { teamId: input.teamId, channelId: card.channel_id }, clicked, messageTs: card.message_ts, userId: person.slackUserId ?? null, name: person.name, cards, allowedUserIds: [`web:${person.orgId}:${person.userId}`], actor: person.slackUserId ? { userId: person.slackUserId, teamId: input.teamId, channelId: card.channel_id, threadTs: card.thread_ts } : null }).catch((error) => console.error(`[slack-gate] agent=${options.agent} web follow ${scrub(error)}`))
         : Promise.resolve();
       return { result, follow };
     },

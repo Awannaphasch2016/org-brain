@@ -105,12 +105,15 @@ test("POST decision: closed and replaced cards, permission, and what the gate an
   const unnamed = (await call(person, fresh.id)).answer;
   assert.equal(unnamed.status, 403, "only the step's named approvers decide, as on Slack");
   await store.setPhaseApprovers({ orgId: internal.id, projectId: project.id, phase: "srs", userIds: [anak.id] });
+  // The organisation's Slack workspace, where the card's thread is.
+  await store.connectPlace({ orgId: internal.id, kind: "slack", workspaceId: "T0CFZ4ZT20Z", channelId: "C1" });
   assert.equal((await call(person, fresh.id, { action: "merge", idempotencyKey: "key-00000001" })).answer.status, 400);
   assert.equal((await call(person, fresh.id, { action: "approve" })).answer.status, 400, "an idempotency key is required");
 
   const done = await call(person, fresh.id);
   assert.equal(done.answer.status, 200);
   assert.equal(seen[0].person.userId, anak.id);
+  assert.equal(seen[0].person.slackUserId, "U0CFRUV378D", "agent work runs for the person's own Slack account");
   assert.equal(seen[0].card.id, fresh.id);
   assert.ok(done.follow, "the follow-up runs on after the answer");
 
@@ -120,4 +123,23 @@ test("POST decision: closed and replaced cards, permission, and what the gate an
   await store.decideGateCard({ channelId: "C1", messageTs: "3.0", decision: "approved" });
   const closed = (await call(person, fresh.id)).answer;
   assert.equal(closed.body.error.reason, "card_closed");
+});
+
+test("POST decision: work for an agent needs the person's Slack account; Reject doesn't", async () => {
+  const { store, internal } = await platformFixture();
+  const ISSUER = "https://clerk.example.test";
+  const user = await store.createUser({ displayName: "Web Only" });
+  await store.linkIdentity({ userId: user.id, provider: "clerk", tenant: ISSUER, externalId: "user_web" });
+  await store.addMember({ orgId: internal.id, userId: user.id });
+  await store.setJobRole({ orgId: internal.id, userId: user.id, role: "pm" });
+  await store.assignRole({ userId: user.id, role: "org_admin", orgId: internal.id });
+  const person = { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_web" } };
+  const project = await store.createProject({ orgId: internal.id, key: "acme", workflowDefinition: "iso", repository: "org/acme", createdBy: user.id });
+  const card = await store.recordGateCard({ projectKey: "acme", stage: "srs", pr: 4, headSha: HEAD, channelId: "C1", threadTs: "1.0", messageTs: "2.0" });
+  await store.setPhaseApprovers({ orgId: internal.id, projectId: project.id, phase: "srs", userIds: [user.id] });
+  const decide = async () => ({ result: { status: "rejected" }, follow: Promise.resolve() });
+  const call = (action, reason) => postDecision(store, person, { orgId: internal.id, projectKey: "acme", cardId: card.id, body: { action, reason, idempotencyKey: "key-00000001" }, decide });
+  const approve = (await call("approve")).answer;
+  assert.equal(approve.body.error.reason, "slack_account_needed");
+  assert.equal((await call("reject", "Wrong client.")).answer.status, 200);
 });
