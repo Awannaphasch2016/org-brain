@@ -1,3 +1,4 @@
+import { isWebChannel } from "./web-thread.mjs";
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
@@ -71,10 +72,18 @@ export async function debugSources(where: { teamId: string; channelId: string })
 // CD-045: the access card's and the approval rules switch's reads and
 // changes, for the person acting in a Slack place. Who may make a change is
 // asked by the caller first (accessPolicy).
-type Where = { teamId: string; channelId: string; userId: string };
-const placeOf = (where: Where) => ({ kind: "slack", workspaceId: where.teamId, channelId: where.channelId });
+// Org brain #449: a place is a Slack channel, or a web thread
+// (web:<key>, lib/web-thread.mjs) of an organisation; a person is a Slack id
+// or a web id (lib/people.mjs).
+type Where = { teamId: string; channelId: string; userId: string; orgId?: string | null };
+const placeOf = (where: { teamId: string; channelId: string; orgId?: string | null; userId?: string }) =>
+  isWebChannel(where.channelId) ? { kind: "web", orgId: where.orgId ?? webOrgOf(where), workspaceId: "", channelId: where.channelId } : { kind: "slack", workspaceId: where.teamId, channelId: where.channelId };
+// A web place's organisation, from the person's web id when it isn't given.
+const webOrgOf = (where: { userId?: string }) => String(where.userId ?? "").match(/^web:([0-9a-f-]{36}):/)?.[1] ?? null;
 async function acting(where: Where) {
   const store = await platform();
+  const web = String(where.userId ?? "").match(/^web:[0-9a-f-]{36}:([0-9a-f-]{36})$/);
+  if (web) return { store, actorUserId: web[1] };
   const user = await store.userByIdentity({ provider: "slack", tenant: where.teamId, externalId: where.userId });
   return { store, actorUserId: (user?.id as string | undefined) ?? null };
 }
@@ -140,10 +149,10 @@ export const projectSetup = {
   async open(where: Where, threadTs: string) {
     return openSetup(await platform(), { place: placeOf(where), threadTs, slackId: where.userId });
   },
-  async view(where: { teamId: string; channelId: string }, threadTs: string) {
-    return setupView(await platform(), { place: { kind: "slack", workspaceId: where.teamId, channelId: where.channelId }, threadTs });
+  async view(where: { teamId: string; channelId: string; orgId?: string | null; userId?: string }, threadTs: string) {
+    return setupView(await platform(), { place: placeOf(where), threadTs });
   },
-  async update(setupId: string, fields: { workflow?: string; step?: string; status?: string; torAfter?: string; cardTs?: string; projectTitle?: string; projectName?: string; requestTs?: string }) {
+  async update(setupId: string, fields: { workflow?: string; step?: string; status?: string; torAfter?: string; cardTs?: string; projectTitle?: string; projectName?: string; requestTs?: string; webInput?: string; webInputSource?: string }) {
     return (await platform()).updateSetup(setupId, fields);
   },
   // The setup a channel message already started, or null.

@@ -43,4 +43,6 @@ export function runPhaseWatch(input: {
 }): Promise<Array<{ threadTs: string; status: string; why?: string; run?: string }>>;
 export function watchLine(result: { threadTs?: string; status?: string; why?: string; run?: string } | null | undefined): string;
 export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | null | undefined): T[];
+export function adoptedRun(recorded: Record<string, any> | null | undefined, messages: readonly Record<string, any>[] | null | undefined, threadTs?: string | null): { bound: Record<string, any>; carry: string; statusTs: string | null } | null;
 export function checkedWords(result: { status?: string; minutes?: number } | null | undefined): string;
+export function runWebPhaseWatch(input: Record<string, any> & { store: any }): Promise<any[]>;

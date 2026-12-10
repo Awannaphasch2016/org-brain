@@ -2,6 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { knowledge } from "../knowledge.mjs";
 import { databaseConfigured, platform } from "../platform-db.mjs";
+import { orgBrainUserFromAuth } from "../authz.mjs";
 
 // CD-040: the organisation's knowledge sources (documents its people keep
 // outside the platform, such as a Google Drive folder). Every phase agent
@@ -11,8 +12,11 @@ import { databaseConfigured, platform } from "../platform-db.mjs";
 
 type Auth = { principalId?: unknown } | null | undefined;
 
-// "slack:<workspace>:<user>" -> the person's identity in that workspace.
+// "slack:<workspace>:<user>" -> the person's identity in that workspace;
+// an Org Brain user's session -> that user (org-brain #449).
 function actorFrom(auth: Auth) {
+  const web = orgBrainUserFromAuth(auth);
+  if (web) return { userId: web.userId };
   const match = String(auth?.principalId ?? "").match(/^slack:([A-Z0-9]+):([UW][A-Z0-9]+)$/);
   return match ? { provider: "slack", tenant: match[1], externalId: match[2] } : null;
 }

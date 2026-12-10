@@ -16,8 +16,9 @@ export function deliverRecordedRevision(input: {
   readReply?: (input: any) => Promise<any>;
   readTail?: (input: any) => Promise<number | null>;
   attempt?: string | null;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   now?: () => string;
   reviseDesign?: (input: { decision: Record<string, any>; channelId: string; threadTs: string | null; post: (payload: Record<string, any>) => Promise<unknown> }) => Promise<{ status: string; run?: Record<string, any> }>;
+  reviseStep?: (input: { decision: Record<string, any>; channelId: string; threadTs: string | null; post: (payload: Record<string, any>) => Promise<unknown> }) => Promise<{ status: string; run?: Record<string, any> }>;
 }): Promise<{ status: string }>;
 export function revisionRedeliverer(input: { createClient: (target?: any) => Promise<any>; attachDocument?: any; documentsFor?: ((where: { channelId: string; threadTs: string | null }) => any) | null; findPreview?: any; deliver?: typeof deliverRecordedRevision }): (input: { slack: (method: string, body: Record<string, unknown>) => Promise<any>; channelId: string; threadTs: string; messages: readonly Record<string, any>[]; now?: number }) => Promise<{ status: string } | null>;

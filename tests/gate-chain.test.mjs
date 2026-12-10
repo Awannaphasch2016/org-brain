@@ -120,6 +120,9 @@ test("an approved gate records one baseline, merges it, and writes one transitio
         return { merged: true };
       },
       startAgent: async ({ agent, message }) => ({ agent, sessionId: `sess-${agent}`, tool: message, url: `https://factory.example/eve/${agent}/v1/session` }),
+      // The Eve hand-over's mechanics: the project plan itself now runs on
+      // the step runner (the tests below).
+      startStep: eveStep,
     });
     assert.equal(first.status, "transitioned");
     assert.equal(recorded.length, 1);
@@ -331,6 +334,9 @@ srs:
     allowedUserIds: ["U0CFRUV378D"],
     signingSecret: "test-signing-secret",
     startAgent,
+    // The Eve hand-over's mechanics: the project plan itself now runs on
+    // the step runner.
+    startStep: eveStep,
     recordBaseline: async () => ({ number: 31 }),
     mergeRecording: async () => {
       tor.pulls[31].merged = true;
@@ -365,29 +371,182 @@ srs:
   assert.match(calls.at(-1).body.message, /load_project/);
 });
 
-test("setup on the gate chain starts the TOR session", async () => {
-  const calls = [];
+test("setup on the gate chain starts the TOR on the step runner once, and no Eve session", async () => {
+  // Owner, 2026-12-10: the TOR's harness gives it to the Karant step runner
+  // (harness/bindings.mjs), so an approval that moves a project to it starts
+  // a step run, never its Eve agent.
   const harness = chainClient({ ci: "success" });
+  const agents = [];
+  const starts = [];
+  const posts = [];
+  const input = {
+    client: harness.client,
+    decision: decision("setup"),
+    threadTs: "1.2",
+    channelId: "C1",
+    actor: { userId: "U0CFRUV378D", teamId: "T1", channelId: "C1", threadTs: "1.2" },
+    startAgent: async ({ agent }) => {
+      agents.push(agent);
+      return { agent, sessionId: "sess-tor" };
+    },
+    startStep: async (step) => {
+      starts.push(step);
+      await step.post({ text: "TOR: starting the step runner" });
+      return { status: "started", run: { id: "run-1" } };
+    },
+    post: async (payload) => {
+      posts.push(payload);
+      return { ts: "5.0" };
+    },
+  };
+  const first = await runApprovedGateChain(input);
+  assert.equal(first.status, "transitioned");
+  assert.equal(first.event.next, "tor");
+  assert.equal(first.handoff, null, "the run's own status message says what happens next");
+  assert.deepEqual(first.stepRun, { status: "started", run: "run-1" });
+  assert.deepEqual(agents, [], "the TOR's Eve agent is not started");
+  assert.deepEqual(starts.map(({ post, env, ...given }) => given), [{ projectKey: "demo", stage: "tor", workflow: "iso", channelId: "C1", threadTs: "1.2", workspaceId: "T1", startedBy: "U0CFRUV378D" }]);
+  assert.deepEqual(posts, [{ text: "TOR: starting the step runner" }]);
+  const record = harness.comments[12].at(-1).body;
+  assert.match(record, /factory-step-run/);
+  assert.match(record, /"run": "run-1"/);
+  assert.match(record, /"stage": "tor"/);
+  // The same approval again (Slack's retry, a second click) starts nothing.
+  const again = await runApprovedGateChain(input);
+  assert.equal(again.status, "already-transitioned");
+  assert.equal(again.handoff, null);
+  assert.equal(again.stepRun.status, "recorded");
+  assert.equal(starts.length, 1);
+  assert.deepEqual(agents, []);
+});
+
+test("without the platform database the step runner's start says so, and no Eve agent stands in", async () => {
+  const harness = chainClient({ ci: "success" });
+  const agents = [];
+  const posts = [];
   const result = await runApprovedGateChain({
     client: harness.client,
     decision: decision("setup"),
-    startAgent: (input) => startPhaseAgent({
-      ...input,
-      env: { VERCEL_URL: "factory.example" },
-      auth: { authorization: "Bearer test" },
-      fetchImpl: async (url, init) => {
-        calls.push({ url, body: JSON.parse(init.body) });
-        return { ok: true, async json() { return { sessionId: "sess-tor", deliveryId: "del-tor" }; } };
-      },
-    }),
+    threadTs: "1.2",
+    env: {},
+    startAgent: async ({ agent }) => {
+      agents.push(agent);
+      return { agent, sessionId: "sess-tor" };
+    },
+    post: async (payload) => {
+      posts.push(payload);
+      return { ts: "5.0" };
+    },
   });
-  assert.equal(result.status, "transitioned");
-  assert.equal(result.event.next, "tor");
-  assert.equal(result.handoff.invoked.tool, "load_tor_workspace");
-  assert.equal(calls[0].url, "https://factory.example/eve/tor/v1/session");
-  assert.match(calls[0].body.message, /load_tor_workspace/);
-  assert.match(result.handoff.binding, /factory-thread-project/);
-  assert.match(result.handoff.binding, /sess-tor/);
+  assert.equal(result.status, "step-run-failed");
+  assert.deepEqual(result.stepRun, { status: "no-runner", run: null });
+  assert.deepEqual(agents, []);
+  assert.match(posts[0].text, /^TOR did not start: the step runner keeps its runs in the platform database, which is not set up here\./);
+  assert.equal(harness.comments[12].some((comment) => comment.body.includes("factory-step-run")), false, "no run, no record");
+});
+
+test("an approval moves the project to a later step on the step runner; a failed start is said and can run again", async () => {
+  const torYaml = `id: demo
+status: active
+workflowDefinition: iso
+tor:
+  status: approved
+projectPlan:
+  status: none
+`;
+  const harness = chainClient({ projectYaml: torYaml, ci: "success" });
+  const starts = [];
+  const posts = [];
+  let refuse = true;
+  const input = {
+    client: harness.client,
+    decision: decision("tor"),
+    allowedUserIds: ["U0CFRUV378D"],
+    signingSecret: "test-signing-secret",
+    threadTs: "1.2",
+    recordBaseline: async () => ({ number: 31 }),
+    mergeRecording: async () => {
+      harness.pulls[31].merged = true;
+    },
+    startAgent: async () => {
+      throw new Error("no Eve agent for a step-runner step");
+    },
+    startStep: async (step) => {
+      starts.push(step.stage);
+      if (refuse) throw new Error("the step runner could not be started (503)");
+      return { status: "started", run: { id: "run-2" } };
+    },
+    post: async (payload) => {
+      posts.push(payload);
+      return { ts: "6.0" };
+    },
+  };
+  const failed = await runApprovedGateChain(input);
+  assert.equal(failed.event.next, "project-planner");
+  assert.equal(failed.status, "step-run-failed");
+  assert.deepEqual(failed.stepRun, { status: "failed", run: null });
+  assert.match(posts.at(-1).text, /^Project plan did not start: the step runner could not be started \(503\)\. The approval is recorded; nothing else changed\./);
+  refuse = false;
+  const retried = await runApprovedGateChain(input);
+  assert.equal(retried.status, "already-transitioned", "the transition was recorded the first time");
+  assert.deepEqual(retried.stepRun, { status: "started", run: "run-2" });
+  assert.deepEqual(starts, ["project-plan", "project-plan"]);
+});
+
+test("with the real settings, an ISO approval starts the project plan, the feature-issue plan or closure on the step runner, and a UI/UX closure stays with its Eve agent", async () => {
+  // harness/bindings.mjs (owner, 2026-12-10): closure moves only in the ISO
+  // workflow. No platform database here, so a step-runner start says so.
+  const approvedUpTo = (workflow, blocks, next) => [
+    "id: demo",
+    "status: active",
+    `workflowDefinition: ${workflow}`,
+    ...blocks.flatMap((block) => [`${block}:`, "  status: approved"]),
+    `${next}:`,
+    "  status: none",
+    "",
+  ].join("\n");
+  const cases = [
+    { workflow: "iso", stage: "tor", blocks: ["tor"], next: "projectPlan", runner: "Project plan" },
+    { workflow: "iso", stage: "architecture", blocks: ["tor", "projectPlan", "srs", "architecture"], next: "planning", runner: "Feature-issue plan" },
+    { workflow: "iso", stage: "release", blocks: ["tor", "projectPlan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release"], next: "closure", runner: "Closure" },
+    { workflow: "uiux-v1", stage: "release", blocks: ["uiux", "release"], next: "closure", runner: null },
+  ];
+  for (const { workflow, stage, blocks, next, runner } of cases) {
+    const label = `${workflow}: ${stage} approved`;
+    const harness = chainClient({ projectYaml: approvedUpTo(workflow, blocks, next), ci: "success" });
+    const agents = [];
+    const posts = [];
+    const result = await runApprovedGateChain({
+      client: harness.client,
+      decision: decision(stage),
+      allowedUserIds: ["U0CFRUV378D"],
+      signingSecret: "test-signing-secret",
+      threadTs: "1.2",
+      env: {},
+      recordBaseline: async () => ({ number: 31 }),
+      mergeRecording: async () => {
+        harness.pulls[31].merged = true;
+      },
+      startAgent: async ({ agent }) => {
+        agents.push(agent);
+        return { agent, sessionId: `sess-${agent}` };
+      },
+      post: async (payload) => {
+        posts.push(payload);
+        return { ts: "6.0" };
+      },
+    });
+    if (runner) {
+      assert.equal(result.status, "step-run-failed", label);
+      assert.deepEqual(result.stepRun, { status: "no-runner", run: null }, label);
+      assert.deepEqual(agents, [], `${label}: no Eve agent stands in`);
+      assert.ok(posts.some((post) => post.text?.startsWith(`${runner} did not start: the step runner keeps its runs in the platform database`)), label);
+    } else {
+      assert.equal(result.status, "transitioned", label);
+      assert.deepEqual(agents, ["closure"], label);
+      assert.equal(result.stepRun, null, label);
+    }
+  }
 });
 
 test("a bound peer session posts its reply and a follow-up returns to that session", async () => {
@@ -413,6 +572,7 @@ test("a bound peer session posts its reply and a follow-up returns to that sessi
     client: harness.client,
     decision: decision("setup"),
     threadTs: "1.2",
+    startStep: eveStep,
     startAgent: (input) => startPhaseAgent({ ...input, env, auth, fetchImpl }),
     readReply: (invoked) => readPhaseReply({ ...invoked, env, auth, fetchImpl }),
   });
@@ -470,6 +630,7 @@ test("a failed hop starts on the next chain call and a second call does not", as
     client: harness.client,
     decision: decision("setup"),
     threadTs: "1.2",
+    startStep: eveStep,
     startAgent,
   });
   assert.equal(first.status, "session-pending");
@@ -479,6 +640,7 @@ test("a failed hop starts on the next chain call and a second call does not", as
     client: harness.client,
     decision: decision("setup"),
     threadTs: "1.2",
+    startStep: eveStep,
     startAgent,
   });
   assert.equal(second.handoff.invoked.sessionId, "sess-once");
@@ -487,6 +649,7 @@ test("a failed hop starts on the next chain call and a second call does not", as
     client: harness.client,
     decision: decision("setup"),
     threadTs: "1.2",
+    startStep: eveStep,
     startAgent,
   });
   assert.equal(third.status, "already-transitioned");
@@ -703,6 +866,12 @@ test("approving the feature plan creates the project's repository before the bui
   assert.equal(stays.chain.notices.some((notice) => /Repository/.test(notice.text)), false);
 });
 
+// The next step as its Eve agent does it: these tests are about Eve sessions,
+// which the TOR used to have before the step runner did it.
+async function eveStep() {
+  return { status: "not-step-runner" };
+}
+
 function decision(stage) {
   return {
     stage,
@@ -797,6 +966,7 @@ test("the next agent's gate card from the handoff turn reaches the thread", asyn
     client: harness.client,
     decision: decision("setup"),
     threadTs: "1.2",
+    startStep: eveStep,
     startAgent: async ({ agent }) => ({ agent, sessionId: "sess-tor", tool: "load_tor_workspace" }),
     readReply: async () => ({ reply: "TOR pull request opened.", question: null, cards: [card] }),
   });
@@ -839,6 +1009,7 @@ test("a second chain for the same Approve follows the first run's recording inst
       return { merged: true };
     },
     startAgent: async ({ agent }) => ({ agent, sessionId: `sess-${agent}` }),
+    startStep: eveStep,
   });
   const first = await run();
   // The second run starts before the pointer comment is read by it: drop the

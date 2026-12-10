@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { phaseRecordFromThread, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
-import { inTimeOrder, recentThreads, runPhaseWatch, STALL_MS, watchLine, watchThread } from "../lib/phase-watch.mjs";
+import { adoptedRun, inTimeOrder, recentThreads, runPhaseWatch, skippedRunDetail, STALL_MS, watchLine, watchThread } from "../lib/phase-watch.mjs";
+import { runNamedByStatus } from "../lib/thread-messages.mjs";
 import { unfinishedNotice } from "../lib/thread-work.mjs";
 
 const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
@@ -302,19 +303,24 @@ test("issue #404: the watch logs each thread as it is checked, and says why it l
   // thread's only record names none is the case to look for.
   const created = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: null, sessionId: null });
   const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
-  const orphan = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", bot_id: "B1", text: status }]);
+  // A status that names its run in a thread with no project record: no
+  // project to take the run over for, so the reason is only logged.
+  const orphan = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.2", bot_id: "B1", text: status }]);
   const left = await watchThread({ slack: orphan.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no run to read") });
   assert.deepEqual(left, {
     status: "idle",
     why: "status-names-a-run-no-record-names",
     run: "specification/wrun_v2",
-    detail: { record: "1.1", recordRun: "none", status: "1.2", statusEdited: "none", statusChars: status.length, statusFences: 0, statusRecord: "no-fence", newerRecords: 0 },
+    detail: { record: "none", recordRun: "none", status: "1.2", statusEdited: "none", statusChars: status.length, statusFences: 0, statusRecord: "no-fence", newerRecords: 0 },
   });
   assert.equal(orphan.calls.some((call) => call.method === "chat.update"), false, "the reason is only logged; nothing in the thread changes");
 
   // A project record that names no run yet, and a thread with no project.
   const setupOnly = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }]);
   assert.deepEqual(await watchThread({ slack: setupOnly.slack, channelId: "C1", threadTs: "1.0" }), { status: "idle", why: "no-run-recorded" });
+  // A status someone else posted names no run the app started.
+  const typed = slackFake([{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", user: "U0PERSON", text: status }]);
+  assert.deepEqual(await watchThread({ slack: typed.slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("not the app's run") }), { status: "idle", why: "no-run-recorded" });
   const chat = slackFake([{ ts: "1.0", user: "U0CFRUV378D", text: "hello" }]);
   assert.deepEqual(await watchThread({ slack: chat.slack, channelId: "C1", threadTs: "1.0" }), { status: "idle", why: "no-project-record" });
 
@@ -349,7 +355,12 @@ test("issue #404: a skipped thread's line says which record the watch took and w
   const created = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: null, sessionId: null });
   const carried = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "specification", sessionId: "wrun_v2" });
   const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
-  const skip = async (messages) => watchThread({ slack: slackFake(messages).slack, channelId: "C1", threadTs: "1.0", readReply: async () => assert.fail("no run to read") });
+  // Since the v2b fix the watch takes such a run over (next test); what it
+  // records about the thread is the same detail its idle line gives.
+  const skip = async (messages) => {
+    const named = runNamedByStatus(messages);
+    return { status: "idle", why: "status-names-a-run-no-record-names", run: `${named.agent}/${named.sessionId}`, detail: skippedRunDetail(messages, named) };
+  };
 
   // The status keeps a record, but it can't be read: JSON's own message says why.
   const broken = await skip([
@@ -385,4 +396,59 @@ test("issue #404: a skipped thread's line says which record the watch took and w
     watchLine({ threadTs: "1.0", ...broken, detail: { ...broken.detail, statusChars: 10, statusError: "Expected property name in JSON at position 2" } }),
     "[phase-watch] thread=1.0 idle why=status-names-a-run-no-record-names run=specification/wrun_v2 record=1.1 record-run=none status=1.2 status-edited=1.9 status-chars=10 status-fences=2 status-record=unreadable status-error=Expected_property_name_in_JSON_at_position_2 newer-records=0",
   );
+});
+
+test("issue #404: the watch takes over a run only the app's status names, and the status gets its record back", async () => {
+  // Live 2026-12-10, salon-booking-v2b: the thread's record named the
+  // project and no run, and the app's status named the SRS run. The run
+  // finished its grading loop at 11:34 UTC and stopped on a model-call
+  // error, but the watch left the thread alone: no card, no error, and the
+  // status said "running" for good.
+  const created = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: null, sessionId: null });
+  const status = unfinishedNotice({ agent: "specification", sessionId: "wrun_v2", nextIndex: 40 }).text;
+  const thread = [{ ts: "1.0", bot_id: "B1", text: "demo" }, { ts: "1.1", bot_id: "B1", text: created }, { ts: "1.2", bot_id: "B1", text: status }];
+
+  const adopted = adoptedRun(phaseSessionFromThread(thread), thread, "1.0");
+  assert.deepEqual({ agent: adopted.bound.agent, sessionId: adopted.bound.sessionId, projectId: adopted.bound.projectId, statusTs: adopted.statusTs }, { agent: "specification", sessionId: "wrun_v2", projectId: "demo", statusTs: "1.2" });
+  assert.equal(adoptedRun(phaseSessionFromThread(waiting), waiting, "1.0"), null, "a thread whose record names its run needs nothing taken over");
+
+  // Still running: read on from the status's position; the edit restores the record.
+  const running = slackFake(thread);
+  const reads = [];
+  const moved = await watchThread({
+    slack: running.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async (input) => {
+      reads.push(input);
+      return { reply: "", question: null, cards: [], ended: false, nextIndex: 55 };
+    },
+    deliver: async () => assert.fail("nothing to post"),
+  });
+  assert.equal(moved.status, "advanced");
+  assert.deepEqual(reads[0], { agent: "specification", sessionId: "wrun_v2", startIndex: 40, budgetMs: 0 });
+  const update = running.calls.find((call) => call.method === "chat.update");
+  assert.equal(update.body.ts, "1.2");
+  const restored = phaseSessionFromThread([thread[0], thread[1], { ts: "1.2", bot_id: "B1", text: update.body.text }]);
+  assert.deepEqual({ projectId: restored.projectId, agent: restored.agent, sessionId: restored.sessionId }, { projectId: "demo", agent: "specification", sessionId: "wrun_v2" });
+
+  // Stopped after its tool returned the card: the card and the error are delivered.
+  const stopped = slackFake(thread);
+  const delivered = [];
+  const card = { text: "Gate specification", blocks: [] };
+  const ended = await watchThread({
+    slack: stopped.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async () => ({ reply: "", question: null, cards: [card], ended: true, nextIndex: 90, failed: { outcome: "failed", message: "MODEL_CALL_FAILED: Key limit exceeded (total limit)." } }),
+    deliver: async (input) => {
+      delivered.push(input);
+      await input.status.update({ text: "Requirements (SRS) stopped." });
+    },
+  });
+  assert.equal(ended.status, "failed");
+  assert.equal(delivered[0].cards.length, 1);
+  assert.match(delivered[0].failed.message, /Key limit exceeded/);
+  const last = stopped.calls.filter((call) => call.method === "chat.update").at(-1);
+  assert.equal(phaseSessionFromThread([{ ts: "1.2", bot_id: "B1", text: last.body.text }]).sessionId, "wrun_v2", "the final status keeps the record too");
 });

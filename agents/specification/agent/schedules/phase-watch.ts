@@ -1,7 +1,7 @@
 import { defineSchedule } from "eve/schedules";
 import { specificationConfig } from "../../../../generated/config.js";
 import { notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
-import { runPhaseWatch } from "../../../../lib/phase-watch.mjs";
+import { runPhaseWatch, runWebPhaseWatch } from "../../../../lib/phase-watch.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
@@ -20,6 +20,8 @@ import { cardRetrier } from "../../../../lib/card-delivery.mjs";
 import { designerSettings, restartDesignRun, watchDesignRuns } from "../../../../lib/design-runs.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
+import { restartStepRun, stepRunnerSettings, watchStepRuns } from "../../../../lib/step-runs.mjs";
+import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -45,6 +47,28 @@ export default defineSchedule({
   cron: "*/2 * * * *",
   async run({ waitUntil }) {
     const slack = slackWebApi();
+    // Org brain #449, step 3: the projects used only from the web, whatever
+    // Slack's state. Their documents are not attached as PDFs on the web yet.
+    if (databaseConfigured()) {
+      waitUntil(
+        (async () => {
+          try {
+            const results = await runWebPhaseWatch({
+              store: await platform(),
+              readRegister: registerReader(createGateGithubClient),
+              recordNotes: notesRecorder(createGateGithubClient),
+              findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
+              readinessWatch: readinessWatcher({ createClient: createGateGithubClient, documentsFor: null, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+              cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report }),
+              redeliver: revisionRedeliverer({ createClient: createGateGithubClient, documentsFor: null, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
+            });
+            if (results.length) console.log(`[phase-watch] web threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
+          } catch (error) {
+            console.error(`[phase-watch] web failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        })(),
+      );
+    }
     // Every run logs one line, and a failure is logged instead of lost: live
     // 2026-11-30 the job ran every 2 minutes, finished in about 130 ms, and
     // delivered nothing, with no log line to say why.
@@ -104,6 +128,25 @@ export default defineSchedule({
               if (changes.length) console.log(`[phase-watch] design runs: ${changes.map((change) => `${change.run}:${change.state}`).join(" ")}`);
             } catch (error) {
               console.error(`[phase-watch] design runs: ${error instanceof Error ? error.message : String(error)}`);
+            }
+          }
+          // Owner, 2026-12-10: each open step run of the step runner is read
+          // the same way (lib/step-runs.mjs watchStepRuns). Runs are watched
+          // even when the step runner is no longer set up, so a run that
+          // stopped is still said in its thread.
+          if (databaseConfigured()) {
+            try {
+              const store = await platform();
+              const stepRunner = stepRunnerSettings();
+              const changes = await watchStepRuns({
+                store,
+                post: postToRun,
+                edit: editInRun,
+                restart: stepRunner ? (run: Record<string, any>) => restartStepRun({ store, settings: stepRunner, runId: run.id, auto: true }) : null,
+              });
+              if (changes.length) console.log(`[phase-watch] step runs: ${changes.map((change) => `${change.run}:${change.state}`).join(" ")}`);
+            } catch (error) {
+              console.error(`[phase-watch] step runs: ${error instanceof Error ? error.message : String(error)}`);
             }
           }
         } catch (error) {

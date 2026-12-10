@@ -40,11 +40,38 @@ export const HARNESS: AgentHarness = {
         "platform: steps.closure"
       ],
       "fingerprint": "sha256:8daa7c0a445b6524"
+    },
+    {
+      "core": "@step",
+      "instructions": [
+        "slack-writing"
+      ],
+      "skills": [
+        "self-contained-message",
+        "write-closure-report"
+      ],
+      "subagents": [],
+      "model": null,
+      "subagentModels": {},
+      "loop": null,
+      "execution": {
+        "mechanism": "claude-harness",
+        "claudeHarness": {
+          "routine": "step-runner"
+        }
+      },
+      "layers": [
+        "platform: all",
+        "platform: steps.closure",
+        "platform: workflowSteps[\"iso/closure\"]"
+      ],
+      "fingerprint": "sha256:8daa7c0a445b6524"
     }
   ],
   table: {
     "*": {
-      "*": 0
+      "*": 0,
+      "iso": 1
     }
   },
 };

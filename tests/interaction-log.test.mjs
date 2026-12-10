@@ -75,5 +75,5 @@ test("a run that stopped with an error offers Try again, which the app handles (
   const { readFileSync } = await import("node:fs");
   const slack = readFileSync(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
   assert.match(slack, /if \(action\.actionId === RUN_RETRY\) return handleRunRetry\(action, ctx\);/);
-  assert.match(slack, /phaseHop\(\{ ctx, projectState, text: "continue"/);
+  assert.match(slack, /phaseHop\(\{ ctx, projectState, text: given\.text \?\? "continue"/);
 });

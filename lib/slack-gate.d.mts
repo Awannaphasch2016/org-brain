@@ -38,6 +38,7 @@ export function resolveGateClick(input: { value?: string; blockId?: string; reas
   | { ok: true; button: { projectId: string; stage: string; pr: number; headSha: string; action: string; repo: string }; reason: string | undefined }
   | { ok: false; reason: string };
 export function handleGateClick(input: Record<string, any>): Promise<Record<string, any>>;
+export function handleWebDecision(input: Record<string, any>): Promise<Record<string, any>>;
 export function pendingFromThread(threadMessages: readonly { text?: string; isBot?: boolean }[]): Record<string, any> | null;
 export function handleReasonReply(input: Record<string, any>): Promise<Record<string, any>>;
 export const REPLAY_PASSED_ON_TEXT: string;
@@ -57,7 +58,7 @@ export function changesUrl(input: { repo: string; pr: number; headSha?: string |
 export function cardLinks(card: { blocks?: readonly Record<string, any>[] } | null | undefined): { label: string; url: string }[];
 export const GATE_WHERE_BLOCK: string;
 export function withCardRevision<T extends { blocks?: readonly Record<string, any>[] }>(card: T, input: { projectId: string; pr: number; headSha: string; revision: number }): T;
-export function closedCard<T extends { blocks?: readonly Record<string, any>[] }>(card: T, input: { status: string; userId?: string | null; reason?: string | null }): T & { blocks: Record<string, unknown>[] };
+export function closedCard<T extends { blocks?: readonly Record<string, any>[] }>(card: T, input: { status: string; userId?: string | null; name?: string | null; reason?: string | null }): T & { blocks: Record<string, unknown>[] };
 export const FROM_DOCUMENT: string;
 export function documentLead(input: { stage: string; summary?: string | null }): string;
 export function withCardNote<T extends { blocks?: readonly Record<string, any>[] }>(card: T, note: string | null | undefined): T;
