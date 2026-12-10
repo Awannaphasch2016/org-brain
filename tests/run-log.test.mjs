@@ -16,6 +16,8 @@ test("a turn's session, reply and question are written for its project, and read
   const said = await store.runMessages("demo");
   assert.deepEqual(said.map((row) => row.kind), ["reply", "question", "person"]);
   assert.deepEqual(said[1].structured.options, [{ id: "a", label: "Vercel" }]);
+  assert.ok(Number(said[0].seq) < Number(said[1].seq) && Number(said[1].seq) < Number(said[2].seq), "seq orders the record");
+  assert.deepEqual((await store.runMessages("demo", { after: said[1].seq })).map((row) => row.kind), ["person"], "a reader resumes after the last seq it has");
   assert.equal(await recordRun({ kind: "session", projectKey: "demo", agent: "tor", sessionId: "s-1" }, { store }), true, "the same session twice is kept once");
   assert.equal(turnEntries({ reply: "no project known" }).length, 0, "nothing is recorded without a project");
 });
