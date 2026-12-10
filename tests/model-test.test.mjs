@@ -1,6 +1,6 @@
 // The UI/UX model test (owner, 2026-12-10; lib/model-test.mjs): four UI/UX
 // workflows, each with one model in every step and subagent, served through
-// OpenRouter by one pinned host each, together spending at most $2, each
+// OpenRouter by one pinned host each, together spending at most $5 (raised from $2), each
 // retried at most twice. No test here reaches a network: OpenRouter is a
 // fake fetch, and the ledger is a real Postgres in the process (PGlite).
 import assert from "node:assert/strict";
@@ -69,7 +69,7 @@ function fakeLedger({ refuse = false } = {}) {
     settled,
     async reserve(amount) {
       reserved.push(amount);
-      return refuse ? { ok: false, reason: "The UI/UX model test may spend at most $2.00 on OpenRouter across its four workflows." } : { ok: true, budget: {} };
+      return refuse ? { ok: false, reason: "The UI/UX model test may spend at most $5.00 on OpenRouter across its four workflows." } : { ok: true, budget: {} };
     },
     async settle(entry) {
       settled.push(entry);
@@ -80,7 +80,7 @@ function fakeLedger({ refuse = false } = {}) {
 test("four workflows: three design models and Claude Haiku 5.5 as the reference, each a UI/UX v2 that ends at UI/UX design", () => {
   assert.equal(ARMS.length, 4);
   assert.deepEqual(ARMS.map((arm) => arm.model), ["deepseek/deepseek-v4.1-flash-1017", "meta/muse-spark-1.3-contributor", "meta/muse-ember", "anthropic/claude-haiku-5.5"]);
-  assert.equal(CAP_USD, 2);
+  assert.equal(CAP_USD, 5);
   assert.equal(MAX_RETRIES, 2);
   for (const arm of ARMS) {
     const definition = WORKFLOW_DEFINITIONS[arm.workflow];
@@ -162,7 +162,7 @@ test("a streamed test call records its cost when the stream ends", async () => {
 test("once the cap is reached no call is sent, and the step is told why", async () => {
   const fake = openRouterFake();
   const model = createTestModel(testModelId(ARMS[1]), { ledger: fakeLedger({ refuse: true }), apiKey: "test-key", fetch: fake.fetch });
-  await assert.rejects(generateText({ model, prompt: "Say ok.", maxRetries: 0 }), /may spend at most \$2\.00/);
+  await assert.rejects(generateText({ model, prompt: "Say ok.", maxRetries: 0 }), /may spend at most \$5\.00/);
   assert.equal(fake.calls.length, 0);
 });
 
@@ -175,13 +175,13 @@ test("a response without its cost is priced from its tokens at the host's prices
 
 test("the ledger keeps the cap across calls running at once, and settles reservations with real costs", async () => {
   const { store } = await platformFixture();
-  // Three reservations of $0.80 against $2: two fit, the third does not.
-  const held = await Promise.all([0.8, 0.8, 0.8].map((amount) => store.reserveModelTest({ experiment: EXPERIMENT, capUsd: CAP_USD, amount })));
+  // Three reservations of $2.00 against $5: two fit, the third does not.
+  const held = await Promise.all([2, 2, 2].map((amount) => store.reserveModelTest({ experiment: EXPERIMENT, capUsd: CAP_USD, amount })));
   assert.equal(held.filter(Boolean).length, 2);
-  const settled = await store.settleModelTest({ experiment: EXPERIMENT, reserved: 0.8, cost: 0.1 });
+  const settled = await store.settleModelTest({ experiment: EXPERIMENT, reserved: 2, cost: 0.1 });
   assert.ok(Math.abs(settled.committed_usd - 0.1) < 1e-9);
-  assert.ok(Math.abs(settled.reserved_usd - 0.8) < 1e-9);
-  assert.ok(await store.reserveModelTest({ experiment: EXPERIMENT, capUsd: CAP_USD, amount: 1.0 }), "freed room is usable again");
+  assert.ok(Math.abs(settled.reserved_usd - 2) < 1e-9);
+  assert.ok(await store.reserveModelTest({ experiment: EXPERIMENT, capUsd: CAP_USD, amount: 2.5 }), "freed room is usable again");
   await store.recordModelTestEvent({ experiment: EXPERIMENT, workflow: ARMS[0].workflow, kind: "call", model: ARMS[0].model, costUsd: 0.1, inputTokens: 10, outputTokens: 2 });
   const summary = await store.modelTestSummary(EXPERIMENT);
   assert.deepEqual(summary.map((row) => [row.workflow, row.calls, row.retries]), [[ARMS[0].workflow, 1, 0]]);
@@ -201,7 +201,7 @@ test("a failed step of a test workflow is retried at most twice, and never once 
   await store.settleModelTest({ experiment: EXPERIMENT, reserved: 0, cost: CAP_USD });
   const broke = await claimRetry({ store, workflow: ARMS[1].workflow, projectKey: "shop-2", reason: "x" });
   assert.equal(broke.retry, false);
-  assert.match(broke.why, /at most \$2\.00/);
+  assert.match(broke.why, /at most \$5\.00/);
   assert.equal((await claimRetry({ store, workflow: "uiux", projectKey: "shop-3", reason: "x" })).retry, false, "UI/UX v2 is never retried");
   assert.equal((await claimRetry({ store: null, workflow, projectKey: "shop-1", reason: "x" })).retry, false);
 });
