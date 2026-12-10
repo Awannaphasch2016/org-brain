@@ -1,7 +1,7 @@
 import { defineChannel, GET, POST } from "eve/channels";
-import { gate, webRuns } from "./slack.js";
+import { gate, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction } from "../../../../lib/web-api.mjs";
 import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { projectEvents } from "../../../../lib/web-events.mjs";
@@ -48,6 +48,23 @@ const orgOf = (url: URL) => url.searchParams.get("org");
 // The checked person and store of a stream's request, from its first check
 // to the stream that follows.
 const streams = new WeakMap<Request, { store: any; person: any; orgId: string }>();
+
+async function setupRoute(request: Request, kind: string, setupId: string | null = null, waitUntil: ((work: Promise<unknown>) => void) | null = null) {
+  let body: unknown = null;
+  if (["input", "member", "plan", "create"].includes(kind)) {
+    try {
+      body = await request.json();
+    } catch {
+      return json(fail(400, "validation", "Send the step as JSON."));
+    }
+  }
+  return withPerson(request, async (store, person, url) => {
+    if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+    const { answer, follow } = await setupAction(store, person, { orgId: orgOf(url) as string, setupId, kind, body, setup: webSetup });
+    if (follow && waitUntil) waitUntil(follow);
+    return answer;
+  });
+}
 
 // One register cache per running instance (org-brain-ui #37).
 const readRegister = registerReader();
@@ -179,6 +196,16 @@ export default defineChannel({
       });
       return new Response(body, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
     }),
+    // Project setup and Create (org-brain-ui #40).
+    GET("/web/setups", (request) => setupRoute(request, "list")),
+    POST("/web/setups", (request, { waitUntil }) => setupRoute(request, "start", null, waitUntil)),
+    GET("/web/setups/:setupId", (request, { params }) => setupRoute(request, "get", params.setupId)),
+    POST("/web/setups/:setupId/check", (request, { params }) => setupRoute(request, "check", params.setupId)),
+    POST("/web/setups/:setupId/input", (request, { params }) => setupRoute(request, "input", params.setupId)),
+    POST("/web/setups/:setupId/team", (request, { params }) => setupRoute(request, "member", params.setupId)),
+    POST("/web/setups/:setupId/plan", (request, { params }) => setupRoute(request, "plan", params.setupId)),
+    POST("/web/setups/:setupId/create", (request, { params, waitUntil }) => setupRoute(request, "create", params.setupId, waitUntil)),
+    POST("/web/setups/:setupId/cancel", (request, { params }) => setupRoute(request, "cancel", params.setupId)),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),

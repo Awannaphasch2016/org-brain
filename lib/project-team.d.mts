@@ -5,7 +5,7 @@ export interface TeamView {
   mode: "setup" | "project";
   key: string;
   organization: { id: string; key: string; name: string };
-  setup?: { id: string; status: string; step: string; workflow: string | null; tor_after: string; card_ts: string; started_by: string; thread_ts: string; channel_id: string; project_title: string; project_name: string; request_ts: string; project_id?: string | null };
+  setup?: { id: string; status: string; step: string; workflow: string | null; tor_after: string; card_ts: string; started_by: string; thread_ts: string; channel_id: string; project_title: string; project_name: string; request_ts: string; project_id?: string | null; web_input?: string; web_input_source?: string };
   project?: { id: string; key: string; workflow_definition: string; created_by: string | null };
   starter: string | null;
   workflow: string | null;

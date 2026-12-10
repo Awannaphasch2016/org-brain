@@ -538,7 +538,10 @@ async function createPlan(ctx: CardContext, view: TeamView, me: string, named: s
 // over (lib/project-registration.mjs). That ends Setup: the workflow's first
 // step starts at once. A creation that did not finish leaves a card to try
 // again under the same name; every part finds what the earlier try did.
-async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean }) {
+// at.input: the starting input given on the web (org-brain-ui #40), in place
+// of the thread's messages; at.card: "" when the setup has no Slack card.
+type GivenInput = { ok: true; text: string; source: string; ref: string; mediaType: string };
+async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean; input?: GivenInput | null }) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const definition = view.workflow ?? "";
   const about = startingInput(definition);
@@ -553,13 +556,15 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     ? await projectSetup.move(view.setup.id, { from: "failed", to: "creating" })
     : await projectSetup.move(view.setup.id, { from: "create", to: "creating", status: "creating", projectName: at.name });
   if (!moved) return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, "This project is already being created. Nothing was started twice.").catch(() => undefined));
-  await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>.`));
+  const created = stepRecord(5, `Create the project: \`${at.name}\`, ${at.again ? "tried again" : "created"} by <@${at.me}>${at.input ? " on Org Brain UI" : ""}.`);
+  if (at.card) await reviseRecord(request, { channelId: ctx.slack.channelId }, at.card, created);
+  else await post(created);
   // The project's message keeps naming who started it, whoever presses Create.
   const starter = view.starter ?? at.me;
   await root(projectLine({ starter, step: 5, what: "the project is being created", waiting: false }));
   let made;
   try {
-    const input = await loadInput(ctx, view, at.key, about);
+    const input = at.input ?? (await loadInput(ctx, view, at.key, about));
     if (!input.ok) throw new Error(input.reason);
     const origin = await createGateGithubClient(null);
     const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition, threadTs: at.key });
@@ -587,7 +592,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     return;
   }
   await startFirstStep(
-    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
+    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card || at.key), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
     { projectId: made.projectId, first: first?.id ?? null, workflow: definition },
   );
 }
@@ -858,6 +863,113 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
     await tell(`Try again did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread instead.`);
   }
 }
+
+// Owner, 2026-12-10 (org-brain-ui #40): a project's setup on the web. It
+// is Slack's setup (lib/project-team.mjs, lib/access.ts projectSetup): the
+// same rows, steps, team rules and Create, in a Slack thread of its own in
+// the organisation's channel, where the project's runs then post. Each step
+// done on the web is written in that thread. at: where and who (the
+// person's Slack account in the workspace).
+type SetupAt = { teamId: string; channelId: string; slackUserId: string };
+const setupWhere = (at: SetupAt) => ({ teamId: at.teamId, channelId: at.channelId, userId: at.slackUserId });
+const ISO = "iso";
+export const webSetup = {
+  async start(at: SetupAt) {
+    const ctx = webContext({ ...at, threadTs: "", name: "", projectId: "" });
+    const request = ctx.slack.request;
+    const root = (await postRecord(request, { channelId: at.channelId, threadTs: null }, projectLine({ starter: at.slackUserId, step: 1, what: "connections" }))) as { ts?: string } | null;
+    const threadTs = root?.ts;
+    if (!threadTs) throw new Error("the setup's message could not be posted in Slack");
+    const view = await projectSetup.open(setupWhere(at), threadTs);
+    return webSetup.check(at, threadTs, view?.setup?.id ?? null);
+  },
+  // Step 1: Slack, GitHub and the knowledge base must all work. Then the
+  // workflow is ISO, the one the web offers (owner, 10 Dec).
+  async check(at: SetupAt, threadTs: string, setupId: string | null = null) {
+    const where = setupWhere(at);
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    const checked = await orgSettings.connections(where);
+    const { blocked } = connectionProblems(checked.lines);
+    const id = setupId ?? (await projectSetup.view(where, threadTs))?.setup?.id ?? null;
+    if (!id) throw new Error("this setup is not known any more");
+    if (blocked.length) {
+      await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 1, what: `connections: ${blocked.map((line) => line.label).join(", ")} ${blocked.length === 1 ? "needs" : "need"} attention` })).catch(() => undefined);
+      return { threadTs, setupId: id, connections: checked.lines, blocked: blocked.map((line) => line.label) };
+    }
+    const view = await projectSetup.view(where, threadTs);
+    if (view?.setup?.step === "connections" || !view?.setup?.workflow) {
+      await projectSetup.update(id, { workflow: ISO, step: "input" });
+      await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(1, `Connections: ${checked.lines.map((line) => line.label).join(", ")} all work. Checked by <@${at.slackUserId}> on Org Brain UI.`));
+      await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(2, `Workflow: ${WORKFLOW_DEFINITIONS[ISO].title}, set on Org Brain UI.`));
+      await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 3, what: "terms of reference" })).catch(() => undefined);
+    }
+    return { threadTs, setupId: id, connections: checked.lines, blocked: [] };
+  },
+  async view(at: SetupAt, threadTs: string) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) return null;
+    const names = await slackNames(webContext({ ...at, threadTs, name: "", projectId: "" }), [...view.team, ...view.candidates].map((person) => person.slackId));
+    return { view, names, blocker: view.setup.step === "team" || view.setup.step === "create" ? setupBlocker(view) : null };
+  },
+  // Step 3: the terms of reference, as text or a .md/.txt file's text.
+  async input(at: SetupAt, threadTs: string, given: { text: string; source: string }) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    await projectSetup.update(view.setup.id, { webInput: given.text, webInputSource: given.source, projectTitle: inputTitle(given.text) || "Project", step: view.setup.step === "input" ? "team" : view.setup.step });
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    await postRecord(request, { channelId: at.channelId, threadTs }, stepRecord(3, `Terms of reference: ${given.source}, from <@${at.slackUserId}> on Org Brain UI.`));
+    await reviseRecord(request, { channelId: at.channelId }, threadTs, projectLine({ starter: at.slackUserId, step: 4, what: "team and approvals" })).catch(() => undefined);
+    return webSetup.view(at, threadTs);
+  },
+  // Step 4: who is on the team and which steps each may approve. The
+  // organisation's role rules decide what may be ticked (lib/project-team.mjs).
+  async member(at: SetupAt, threadTs: string, slackId: string, stages: readonly string[] | null) {
+    if (stages === null) await projectSetup.removeMember(setupWhere(at), threadTs, slackId);
+    else await projectSetup.setMember(setupWhere(at), threadTs, slackId, stages);
+    return webSetup.view(at, threadTs);
+  },
+  // Step 5: the name, then Create. A taken name is refused with a free one.
+  async plan(at: SetupAt, threadTs: string, named: string | null = null) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    const blocker = setupBlocker(view);
+    if (blocker) return { blocker };
+    if (named) {
+      const typed = nameFrom(named);
+      if (!typed) return { problem: "That cannot be a name. Use letters, digits and hyphens, for example booking-page." };
+      await projectSetup.update(view.setup.id, { projectName: typed });
+    }
+    if (view.setup.step === "team") await projectSetup.update(view.setup.id, { step: "create" });
+    return { plan: await createPlan(webContext({ ...at, threadTs, name: "", projectId: "" }), view, at.slackUserId, named ? nameFrom(named) : null) };
+  },
+  // work: the first step's start, for the caller's waitUntil.
+  async create(at: SetupAt, threadTs: string, name: string) {
+    const ctx = webContext({ ...at, threadTs, name: "", projectId: "" });
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    const blocker = setupBlocker(view);
+    if (blocker) return { blocker };
+    if (!view.setup.web_input) return { problem: "Give the terms of reference first." };
+    const failedBefore = view.setup.step === "failed" && view.setup.project_name === name;
+    if (view.setup.status !== "open" && !failedBefore) return { problem: "This setup is closed: the project is being created, was created, or the setup was cancelled." };
+    const plan = await createPlan(ctx, view, at.slackUserId, name);
+    if (!failedBefore && (plan.taken || plan.name !== name)) return { taken: true, plan };
+    if (!failedBefore) await projectSetup.update(view.setup.id, { step: "create" });
+    const input: GivenInput = { ok: true, text: String(view.setup.web_input), source: String(view.setup.web_input_source || "Org Brain UI"), ref: `web:${view.setup.id}`, mediaType: "text/markdown" };
+    const work = createFromSetup(ctx, view, { me: at.slackUserId, key: threadTs, card: "", name, again: failedBefore, input });
+    return { started: true, work };
+  },
+  async cancel(at: SetupAt, threadTs: string) {
+    const view = await projectSetup.view(setupWhere(at), threadTs);
+    if (!view?.setup) throw new Error("this setup is not known any more");
+    if (view.setup.status !== "open") return { problem: "This setup can no longer be cancelled: the project is being created or exists." };
+    await projectSetup.update(view.setup.id, { status: "cancelled" });
+    const request = webContext({ ...at, threadTs, name: "", projectId: "" }).slack.request;
+    await postRecord(request, { channelId: at.channelId, threadTs }, setupRecord(`Setup cancelled by <@${at.slackUserId}> on Org Brain UI. Nothing was created.`));
+    await reviseRecord(request, { channelId: at.channelId }, threadTs, cancelledLine({ by: at.slackUserId })).catch(() => undefined);
+    return { cancelled: true };
+  },
+};
 
 // Owner, 2026-12-10 (org-brain-ui #39): what the web does in a project's
 // Slack thread, in the name of the person's own Slack account there: Check
