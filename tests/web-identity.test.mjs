@@ -26,6 +26,9 @@ test("a Clerk session token is checked against Clerk's keys, issuer, time and si
   assert.throws(() => verifyClerkToken(token({ ...valid, exp: NOW / 1000 - 60 }), { issuer: ISSUER, keys: KEYS, now: NOW }), /expired/);
   assert.throws(() => verifyClerkToken(token({ ...valid, iss: "https://other.example.test" }), { issuer: ISSUER, keys: KEYS, now: NOW }), /another Clerk instance/);
   assert.throws(() => verifyClerkToken(token(valid), { issuer: ISSUER, keys: KEYS, authorizedParties: ["https://elsewhere.test"], now: NOW }), /another site/);
+  const previews = ["https://ui.example.test", "^https://org-brain-ui-git-[a-z0-9-]+-team\\.vercel\\.app$"];
+  assert.equal(verifyClerkToken(token({ ...valid, azp: "https://org-brain-ui-git-feat-x-team.vercel.app" }), { issuer: ISSUER, keys: KEYS, authorizedParties: previews, now: NOW }).sub, "user_1");
+  assert.throws(() => verifyClerkToken(token({ ...valid, azp: "https://org-brain-ui-git-x-team.vercel.app.evil.test" }), { issuer: ISSUER, keys: KEYS, authorizedParties: previews, now: NOW }), /another site/);
   assert.throws(() => verifyClerkToken("not.a-token", { issuer: ISSUER, keys: KEYS, now: NOW }), /not a session token/);
 });
 
