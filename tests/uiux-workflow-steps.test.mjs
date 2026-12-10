@@ -22,6 +22,8 @@ import { planHarness } from "../scripts/prepare-harness.mjs";
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const OPUS_HIGH = { id: "anthropic/claude-opus-5.5", reasoning: "high" };
+// Owner, 2026-12-10 (#426): the design step runs on DeepSeek V4.1 Flash.
+const DEEPSEEK_HIGH = { id: "deepseek/deepseek-v4.1-flash-1017", reasoning: "high" };
 
 async function variants(agent) {
   const { summary } = await planHarness();
@@ -49,14 +51,14 @@ test("the UI/UX workflow's SRS writes a web design specification: its own core, 
   assert.equal(iso.model, null);
 });
 
-test("the UI/UX design step designs with the same web team and grades with the Figma design grader, Opus at high effort", async () => {
+test("the UI/UX design step designs with the same web team and grades with the Figma design grader, all DeepSeek at high effort", async () => {
   // Owner, 2026-12-09: the screens are a Figma design, graded as a design.
   const { uiux } = await variants("uiux");
   assert.equal(uiux.core, "@step");
   assert.deepEqual(uiux.instructions, ["slack-writing", "team-lead", "karant-team"]);
   assert.deepEqual(uiux.subagents, ["haiku-coder", "sonnet-coder", "figma-design-grader"]);
-  assert.deepEqual(uiux.model, OPUS_HIGH);
-  assert.deepEqual(uiux.subagentModels["figma-design-grader"], OPUS_HIGH);
+  assert.deepEqual(uiux.model, DEEPSEEK_HIGH);
+  for (const name of ["figma-design-grader", "haiku-coder", "sonnet-coder"]) assert.deepEqual(uiux.subagentModels[name], DEEPSEEK_HIGH, name);
   assert.deepEqual(uiux.loop, { graders: 3, threshold: 8, maxRounds: 3, grader: "figma-design-grader" });
 });
 
@@ -89,15 +91,18 @@ test("delegation: the lead can call the Haiku and Sonnet coders; only the loop c
   for (const [agent, grader] of [["specification", "web-design-spec-grader"], ["uiux", "figma-design-grader"]]) {
     const { uiux } = await variants(agent);
     const harness = harnessFor(agent, uiux, texts);
+    // Owner, 2026-12-10 (#426): in the design step every subagent runs on
+    // DeepSeek; the specification step keeps its Claude models.
+    const deepseek = agent === "uiux" ? "deepseek/deepseek-v4.1-flash-1017" : null;
     const haiku = resolveDynamic(harnessSubagent(harness, "haiku-coder"));
-    assert.equal(haiku.model, "anthropic/claude-haiku-5.5", agent);
+    assert.equal(haiku.model, deepseek ?? "anthropic/claude-haiku-5.5", agent);
     assert.equal(haiku.tool, undefined, `${agent}: the lead sees haiku-coder as a tool`);
     assert.match(haiku.description, /small, well-defined coding tasks/);
     const sonnet = resolveDynamic(harnessSubagent(harness, "sonnet-coder"));
-    assert.equal(sonnet.model, "anthropic/claude-sonnet-5.5", agent);
+    assert.equal(sonnet.model, deepseek ?? "anthropic/claude-sonnet-5.5", agent);
     assert.equal(sonnet.tool, undefined, agent);
     const graded = resolveDynamic(harnessSubagent(harness, grader));
-    assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, `${agent}: the grader is hidden from the model`);
+    assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: deepseek ?? "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, `${agent}: the grader is hidden from the model`);
   }
   const { iso } = await variants("specification");
   assert.equal(resolveDynamic(harnessSubagent(harnessFor("specification", iso, texts), "haiku-coder")), null, "the ISO SRS has no coders");
