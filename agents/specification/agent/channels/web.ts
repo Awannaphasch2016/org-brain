@@ -1,7 +1,7 @@
 import { defineChannel, GET, POST } from "eve/channels";
-import { gate } from "./slack.js";
+import { gate, webRuns } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction } from "../../../../lib/web-api.mjs";
 import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
@@ -109,6 +109,31 @@ export default defineChannel({
             ]);
             return { repo: `${client.owner}/${client.repo}`, readiness, registerText };
           },
+        });
+      }),
+    ),
+    // A reply to the agent, Check now and Try again (org-brain-ui #39).
+    ...(["reply", "check", "retry"] as const).map((kind) =>
+      POST(kind === "reply" ? "/web/projects/:id/replies" : `/web/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
+        let body: unknown = null;
+        if (kind === "reply") {
+          try {
+            body = await request.json();
+          } catch {
+            return json(fail(400, "validation", "Send the reply as JSON."));
+          }
+        }
+        return withPerson(request, async (store, person, url) => {
+          if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+          const { answer, follow } = await postRunAction(store, person, {
+            orgId: orgOf(url) as string,
+            projectKey: params.id,
+            kind,
+            body,
+            act: (what, at) => (what === "reply" ? webRuns.reply(at) : what === "check" ? webRuns.check(at) : webRuns.retry(at)),
+          });
+          if (follow) waitUntil(follow);
+          return answer;
         });
       }),
     ),

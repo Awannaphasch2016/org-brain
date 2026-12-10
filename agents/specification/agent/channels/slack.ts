@@ -763,11 +763,14 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
 // the check the scheduled watch makes every two minutes, made at once: what
 // the agent finished is delivered, and the status is brought up to date.
 // Whoever presses it is told privately what the check found.
-async function handleRunCheck(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+async function handleRunCheck(action: { messageTs?: string; user: { id: string } }, ctx: CardContext, given: { report?: RunReport } = {}) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const me = action.user.id;
   const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
-  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const tell = (text: string) => {
+    given.report?.said.push(text);
+    return whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  };
   if (!threadTs) return;
   try {
     const found = (await request("conversations.replies", { channel: ctx.slack.channelId, ts: threadTs, limit: 200 })) as { messages?: { text?: string }[] } | null;
@@ -797,11 +800,18 @@ async function handleRunCheck(action: { messageTs?: string; user: { id: string }
 // Owner, 2026-12-09 (#364): Try again on a run that stopped with an error
 // does what replying "continue" in the thread does, in the name of the person
 // who pressed it: the same permission check, acknowledgement and log.
-async function handleRunRetry(action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+// Owner, 2026-12-10 (org-brain-ui #39): a reply on the web continues the run
+// the same way, with the person's text in place of "continue" (given.text).
+// report: what the person was told, and whether the work started.
+type RunReport = { said: string[]; started: boolean; work?: Promise<unknown>; onStart?: () => void };
+async function handleRunRetry(action: { messageTs?: string; user: { id: string } }, ctx: CardContext, given: { text?: string; answer?: string; report?: RunReport } = {}) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const me = action.user.id;
   const threadTs = ctx.slack.threadTs ?? action.messageTs ?? "";
-  const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  const tell = (text: string) => {
+    given.report?.said.push(text);
+    return whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
+  };
   if (!threadTs) return;
   try {
     const whole = await readWholeThread({ request, channelId: ctx.slack.channelId, threadTs });
@@ -821,12 +831,16 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
     trace({ thread: threadTs, project: projectId, step: "run-retry" });
     let record: DecisionRecord | null = null;
     try {
-      record = decisionRecord({ projectId, step: null, answer: "continue (Try again)", userId: me, teamId: ctx.slack.teamId ?? null, at: new Date(pressedAt), source: "reply", ref: `${action.messageTs ?? ""}-${pressedAt}` });
+      record = decisionRecord({ projectId, step: null, answer: given.answer ?? "continue (Try again)", userId: me, teamId: ctx.slack.teamId ?? null, at: new Date(pressedAt), source: "reply", ref: `${action.messageTs ?? ""}-${pressedAt}` });
     } catch {
       record = null;
     }
-    const hop = phaseHop({ ctx, projectState, text: "continue", threadMessages, actor, threadTs, postInThread });
-    await runPhaseWork({
+    const hop = phaseHop({ ctx, projectState, text: given.text ?? "continue", threadMessages, actor, threadTs, postInThread });
+    if (given.report) {
+      given.report.started = true;
+      given.report.onStart?.();
+    }
+    const working = runPhaseWork({
       slack: ctx.slack,
       channelId: ctx.slack.channelId,
       threadTs,
@@ -838,9 +852,66 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
         return hop(status);
       },
     });
+    if (given.report) given.report.work = working;
+    await working;
   } catch (error) {
     await tell(`Try again did not work: ${error instanceof Error ? error.message : "it failed"}. Reply "continue" in this thread instead.`);
   }
+}
+
+// Owner, 2026-12-10 (org-brain-ui #39): what the web does in a project's
+// Slack thread, in the name of the person's own Slack account there: Check
+// now, Try again, and a reply to the agent. Each is what the same press or
+// message does in Slack. at: the project's thread and the person.
+type WebAt = { teamId: string | null; channelId: string; threadTs: string; slackUserId: string; name: string; projectId: string };
+function webContext(at: WebAt): CardContext {
+  return { slack: { request: slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
+}
+export const webRuns = {
+  async check(at: WebAt) {
+    const report: RunReport = { said: [], started: false };
+    await handleRunCheck({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
+    return report;
+  },
+  // work: the run, for the caller's waitUntil; the answer comes once it started.
+  async retry(at: WebAt) {
+    const report: RunReport = { said: [], started: false };
+    const begun = started(report);
+    const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
+    return settle(report, begun, done);
+  },
+  // CD-032: while a card waits, a reply reaches no agent; the web is told
+  // which card to use. Files are kept as on Slack (lib/reply-files.mjs).
+  async reply(at: WebAt & { text: string; files: { name: string; text: string }[] }) {
+    const ctx = webContext(at);
+    const request = ctx.slack.request;
+    const pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: at.channelId, threadTs: at.threadTs }).catch(() => null);
+    if (pending) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
+    let stored: { path: string; name: string; text: string }[] = [];
+    if (at.files.length) {
+      const client = await createGateGithubClient(at.projectId);
+      const repository = (await client.request("GET", `/repos/${client.owner}/${client.repo}`)) as { default_branch?: string } | null;
+      stored = await storeReplyFiles(client, { projectId: at.projectId, files: at.files, by: `slack:${at.slackUserId}`, baseBranch: repository?.default_branch ?? "main" });
+    }
+    const text = withReplyFiles(at.text, stored);
+    // The thread shows the reply too, so Slack and the web read the same run.
+    await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `<@${at.slackUserId}> replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
+    await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
+    const report: RunReport = { said: [], started: false };
+    const begun = started(report);
+    const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
+    return settle(report, begun, done);
+  },
+};
+// The answer comes when the work has started or was refused; the work goes on.
+function started(report: RunReport) {
+  return new Promise<void>((resolve) => {
+    report.onStart = resolve;
+  });
+}
+async function settle(report: RunReport, begun: Promise<void>, done: Promise<unknown>) {
+  await Promise.race([begun, done]);
+  return { said: report.said, started: report.started, work: report.started ? done : undefined };
 }
 
 // Owner, 2026-12-10 (org-brain-ui #16): the files on a reply in a project's
