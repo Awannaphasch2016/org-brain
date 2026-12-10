@@ -8,6 +8,7 @@
 // them, when its agent's variants differ, does no work: the hook stops each
 // of its turns before the model runs, and the thread is told why
 // (owner, 2026-12-10: no default settings in place of the workflow's).
+import { gateway } from "ai";
 import { defineAgent, defineDynamic } from "eve";
 import { defineState } from "eve/context";
 import { defineHook } from "eve/hooks";
@@ -26,6 +27,27 @@ export type { HarnessVariant } from "./harness.mjs";
 // CD-048). Set here because every agent's and subagent's model comes from
 // this file, so it is loaded before any model call.
 installModelRoute();
+
+// Live 2026-12-10 (issue #426): eve wants a subagent's model static, and a
+// durable selection serializable, so a test subagent's model is its plain id
+// ("openrouter:..."). The AI SDK resolves a string id through
+// AI_SDK_DEFAULT_PROVIDER (or AI Gateway). This wraps that provider, keeping
+// every other id and property as it was, and turns a test id into its capped
+// OpenRouter model (resolvedModel) where the call is made.
+const TEST_MODELS = Symbol.for("karant.testModels");
+function installTestModels() {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  const base = (g.AI_SDK_DEFAULT_PROVIDER ?? gateway) as { languageModel(id: string): unknown };
+  if ((base as Record<PropertyKey, unknown>)[TEST_MODELS]) return;
+  g.AI_SDK_DEFAULT_PROVIDER = new Proxy(base, {
+    get(target, prop, receiver) {
+      if (prop === TEST_MODELS) return true;
+      if (prop === "languageModel") return (id: string) => (isTestModelId(id) ? resolvedModel(id) : target.languageModel(id));
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+}
+installTestModels();
 
 export type AgentHarness = {
   agent: string;
@@ -191,9 +213,10 @@ export function harnessSubagent(harness: AgentHarness, name: string) {
     const id = settings.id ?? variant.model?.id ?? ctx.model.id;
     return defineAgent({
       description: definition.description,
-      // A test model is resolved in the process that makes the subagent's
-      // calls, as routedModel does.
-      model: isTestModelId(id) ? routedModel(id) : id,
+      // A test model stays its id string, with its host's context window;
+      // installTestModels resolves it where the call is made.
+      model: id,
+      ...(isTestModelId(id) ? { modelContextWindowTokens: armOfModelId(id)?.contextWindow } : {}),
       ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),
       ...(variant.loop?.grader === name ? { tool: false as const } : {}),
     });

@@ -100,16 +100,23 @@ export default {
     implementation: { skills: ["implement-issue"], responsibilities: ["construction"] },
     testing: { skills: ["write-system-tests"], responsibilities: ["integration-and-tests"] },
     uat: { skills: ["evaluate-acceptance"], responsibilities: ["acceptance"] },
-    // UI/UX design (UI/UX v2 workflow): an Opus lead at high reasoning
-    // effort designs the screens with the Haiku and Sonnet coders
-    // (web-team), and its run grades them with three Figma design graders
-    // (run_uiux_build). Owner, 2026-12-09: the screens are a Figma design,
-    // so they are graded as a design, not as a working app.
+    // UI/UX design (UI/UX v2 workflow): a lead designs the screens with the
+    // web-team coders, and its run grades them with three Figma design
+    // graders (run_uiux_build). Owner, 2026-12-09: the screens are a Figma
+    // design, so they are graded as a design, not as a working app.
+    // Owner, 2026-12-10: DeepSeek V4.1 Flash at high reasoning effort runs
+    // the lead, the coders and the graders, as in the UI/UX model test
+    // (#426), where it beat Claude Haiku 5.5 (59/80 against 52/80) at a
+    // sixth of the cost. It was Opus at high effort before.
     uiux: {
       profiles: ["web-team"],
       subagents: ["figma-design-grader"],
-      model: { id: "opus", reasoning: "high" },
-      subagentModels: { "figma-design-grader": { id: "opus", reasoning: "high" } },
+      model: { id: "deepseek", reasoning: "high" },
+      subagentModels: {
+        "figma-design-grader": { id: "deepseek", reasoning: "high" },
+        "haiku-coder": { id: "deepseek", reasoning: "high" },
+        "sonnet-coder": { id: "deepseek", reasoning: "high" },
+      },
       loop: { grader: "figma-design-grader" },
     },
     release: { skills: ["prepare-delivery"], responsibilities: ["product-delivery"] },
