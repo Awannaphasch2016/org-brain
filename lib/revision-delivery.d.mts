@@ -16,7 +16,7 @@ export function deliverRecordedRevision(input: {
   readReply?: (input: any) => Promise<any>;
   readTail?: (input: any) => Promise<number | null>;
   attempt?: string | null;
-  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | null;
+  actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   now?: () => string;
   reviseDesign?: (input: { decision: Record<string, any>; channelId: string; threadTs: string | null; post: (payload: Record<string, any>) => Promise<unknown> }) => Promise<{ status: string; run?: Record<string, any> }>;
 }): Promise<{ status: string }>;

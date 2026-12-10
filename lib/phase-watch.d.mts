@@ -44,3 +44,4 @@ export function runPhaseWatch(input: {
 export function watchLine(result: { threadTs?: string; status?: string; why?: string; run?: string } | null | undefined): string;
 export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | null | undefined): T[];
 export function checkedWords(result: { status?: string; minutes?: number } | null | undefined): string;
+export function runWebPhaseWatch(input: Record<string, any> & { store: any }): Promise<any[]>;
