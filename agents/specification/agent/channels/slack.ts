@@ -2,7 +2,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
@@ -203,9 +203,13 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         return;
       }
       for (const notice of started.notices) await at.post(notice);
+      const binding = started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs: at.threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null;
+      // Issue #404: the run's record is on its status before the first read,
+      // so the watch can take the run over if this read never finishes.
+      await carryRunRecord(status, binding, { agent: started.agent }).catch(() => false);
       const turn = await readBoundTurn(readPhaseReply, started.invoked);
       await deliverPhaseOutput({
-        binding: started.invoked?.sessionId ? renderThreadProjectBinding({ projectId: started.run.projectId, threadTs: at.threadTs, agent: started.agent, sessionId: started.invoked.sessionId }) : null,
+        binding,
         reply: turn.reply,
         question: turn.question,
         cards: turn.cards,
@@ -266,9 +270,14 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
         await at.post({ text: `The project was created, but its first step (${first.title}) did not start: ${error instanceof Error ? error.message : "it failed"}. Mention the app in this thread to start it.` });
         return;
       }
+      const binding = invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent, sessionId: invoked.sessionId }) : null;
+      // Issue #404 (live 2026-12-10, salon-booking-v2b): the run's record is
+      // on its status before the first read, so the watch can take the run
+      // over if this read never finishes.
+      await carryRunRecord(status, binding, { agent }).catch(() => false);
       const turn = await readBoundTurn(readPhaseReply, invoked);
       await deliverPhaseOutput({
-        binding: invoked?.sessionId ? renderThreadProjectBinding({ projectId: made.projectId, threadTs: at.threadTs, agent, sessionId: invoked.sessionId }) : null,
+        binding,
         reply: turn.reply,
         question: turn.question,
         cards: turn.cards,
