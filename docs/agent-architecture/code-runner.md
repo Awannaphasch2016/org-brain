@@ -15,7 +15,7 @@ The owner asked on 10 Dec 2026 whether Testing, UAT and Release can run on a Cla
 
 ## 3. What a routine run can do (measured)
 
-A probe run on 10 Dec 2026 at 19:08 UTC, in the step runner's cloud environment (karant.ai and the package registries allowed, no secrets), on Opus 5.5:
+A probe run on 10 Dec 2026 at 19:08 UTC, in the step runner's cloud environment (karant.ai and the package registries allowed, no secrets), on Opus 5.5. The run took 13 minutes, and its result record prices it at $0.31 at Anthropic's list price:
 
 | Check | Result | Time |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ A probe run on 10 Dec 2026 at 19:08 UTC, in the step runner's cloud environment 
 | A Playwright browser test on the installed Chrome | passed | 1.6 s |
 | PostgreSQL 16 started, `select 1` | worked | 0.5 s |
 | Redis started, `ping` | worked | 0.01 s |
-| A 12-minute command in the background | LONG_COMMAND_RESULT | 12 min |
+| A 12-minute command in the background | finished; the run took up its result when it ended | 12 min 0 s |
 | Network | npm and PyPI reachable; other hosts, Playwright's browser downloads included, blocked by the environment | |
 
 - The run's commands were approved automatically, so a run does not stop to wait for a person.
