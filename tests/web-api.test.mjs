@@ -63,3 +63,11 @@ test("a member sees their organizations, projects and a project's conversation",
     assert.equal(rest.body.hasMore, false);
   }
 });
+
+test("every web route is under /eve/v1/, the only paths a deployment serves (live 10 Dec: /web/... answered 404)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../agents/specification/agent/channels/web.ts", import.meta.url), "utf8");
+  const routes = [...source.matchAll(/\b(?:GET|POST)\(\s*(?:kind === "reply" \? )?["`]([^"`]+)["`]/g)].map((match) => match[1]);
+  assert.ok(routes.length >= 15, "the routes were found");
+  assert.deepEqual(routes.filter((path) => !path.startsWith("/eve/v1/web/")), [], "public address: /eve/specification/v1/web/...");
+});
