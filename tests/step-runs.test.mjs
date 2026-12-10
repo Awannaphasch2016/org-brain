@@ -16,9 +16,9 @@ import { stepKnowledge, stepKnowledgePaths } from "../lib/step-knowledge.mjs";
 import {
   answersForRun, applyRegisterOps, checkStepReport, fireStepRunner, handOverStepRun, livenessLimits, MAX_FIXES, NOT_SET_UP, optionAnswer,
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
-  restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepRestartAction,
-  stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startStepRun, stoppedStepNotice,
-  watchStepRuns,
+  restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
+  stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
+  stoppedStepNotice, watchStepRuns,
 } from "../lib/step-runs.mjs";
 import { TOR_STRUCTURE, torStepAdapter, torWritable } from "../lib/step-tor.mjs";
 import { platformFixture } from "./platform-harness.mjs";
@@ -448,6 +448,41 @@ test("Request revision on a step-runner step's card starts the step runner again
   assert.match(comments[0], /"agent": "step-runner"/);
   const eve = await deliverRecordedRevision({ slack: async () => ({ ok: true }), channelId: "C1", threadTs: "1.0", threadMessages: [], decision: { ...decision, stage: "srs" }, createClient: async () => client, reviseStep: async () => ({ status: "not-step-runner" }) });
   assert.equal(eve.status, "no-session", "a step its Eve agent does is revised as before");
+});
+
+test("an approval that moves a project to a step-runner step starts the step runner there, and a run that is working is left alone", async () => {
+  assert.equal(stepMayUseRunner("tor"), true);
+  assert.equal(stepMayUseRunner("srs"), false, "a step no harness variant gives to the step runner needs no look at the project's record");
+  const { store } = await platformFixture();
+  const service = routine();
+  const posts = [];
+  const post = async (payload) => {
+    posts.push(payload);
+    return { ts: "88.0" };
+  };
+  const step = { projectKey: PROJECT, stage: "tor", workflow: "iso", channelId: "C1", threadTs: "1.0", workspaceId: "T1", startedBy: "U0CFRUV378D", post };
+  assert.deepEqual(await startNextStepRun({ ...step, store: null, settings }), { status: "no-runner" });
+  assert.match(posts.at(-1).text, /^TOR did not start: the step runner keeps its runs in the platform database/);
+  const first = await startNextStepRun({ ...step, store, settings, startRun: service.startRun });
+  assert.equal(first.status, "started");
+  assert.deepEqual({ kind: first.run.kind, by: first.run.started_by, thread: first.run.thread_ts, channel: first.run.channel_id, workflow: first.run.workflow }, { kind: "first", by: "U0CFRUV378D", thread: "1.0", channel: "C1", workflow: "iso" });
+  assert.equal(posts.at(-1).text, startingStepText("tor"));
+  assert.equal((await store.stepRun(first.run.id)).status_ts, "88.0", "the message that says so becomes the run's status");
+  const again = await startNextStepRun({ ...step, store, settings, startRun: service.startRun });
+  assert.deepEqual({ status: again.status, run: again.run.id }, { status: "running", run: first.run.id });
+  assert.equal(service.calls.length, 1, "the same approval twice starts one run");
+  // A start Claude Code refuses is said, with Start the step again.
+  await store.moveStepRun(first.run.id, { from: ["started"], to: "handed-over" });
+  const refused = routine({ status: 401 });
+  const failed = await startNextStepRun({ ...step, store, settings, startRun: refused.startRun });
+  assert.equal(failed.status, "failed");
+  assert.match(posts.at(-1).text, /^TOR for `acme-shop` did not start: the step runner could not be started \(401: refused\)/);
+  assert.equal(posts.at(-1).blocks.at(-1).block_id, "step_restart");
+  const slack = await read("agents/specification/agent/channels/slack.ts");
+  assert.match(slack, /const text = startingStepText\(step\.stage\);/, "Setup's first step says the same");
+  const gate = await read("lib/slack-gate.ts");
+  assert.match(gate, /post: \(payload: GatePost\) => post\(ctx, payload\),\n\s+\}\);/, "the gate chain can post the run's status message");
+  assert.match(gate, /if \(chain\.stepRun\) return;/, "a step-runner step gets no Eve hand-over");
 });
 
 test("a run is told the step's own instructions, skills and team, and how each of its Eve tools is done in a run", () => {

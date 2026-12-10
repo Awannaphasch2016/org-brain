@@ -4,6 +4,9 @@
 // database, GitHub and Slack. Used by the step runs' routes
 // (agents/specification/agent/channels/steps.ts), the Slack channel and the
 // phase watch.
+import { HARNESS as CLOSURE_HARNESS } from "../generated/harness/closure.js";
+import { HARNESS as PLANNING_HARNESS } from "../generated/harness/planning.js";
+import { HARNESS as PLAN_HARNESS } from "../generated/harness/project-planner.js";
 import { HARNESS as TOR_HARNESS } from "../generated/harness/tor.js";
 import { projectActors } from "./authorize.mjs";
 import { platformActors } from "./authz.mjs";
@@ -14,21 +17,28 @@ import type { AgentHarness } from "./harness-runtime.js";
 import { deliverPhaseOutput, notesRecorder, registerReader } from "./orchestrator.mjs";
 import { LOAD_KNOWLEDGE, loadKnowledgeSkill } from "./skills/load-knowledge.mjs";
 import { slackWebApi } from "./slack-token.js";
+import { closureStep, documentStepAdapter, planningStep, planStep } from "./step-documents.mjs";
 import { stepKnowledge, stepKnowledgePaths } from "./step-knowledge.mjs";
 import { handOverStepRun, projectScopeOf, stepRunnerSettings, stepTeam, stepTitle, type StepAdapter, type StepPayload, type StepResult, type StepRun } from "./step-runs.mjs";
 import { torStepAdapter } from "./step-tor.mjs";
 import { followProjectLine, postRecord, reviseRecord } from "./thread-messages.mjs";
 
-// The harness of each agent whose step the step runner can do.
-const HARNESSES: Record<string, AgentHarness> = { tor: TOR_HARNESS };
+// The harness of each agent whose step the step runner can do. A step moves
+// to the step runner only when its harness's execution setting says so
+// (harness/bindings.mjs); until then its adapter is never reached.
+const HARNESSES: Record<string, AgentHarness> = { tor: TOR_HARNESS, "project-planner": PLAN_HARNESS, planning: PLANNING_HARNESS, closure: CLOSURE_HARNESS };
 
 type Store = any;
 
 export function stepPlatform(store: Store) {
   const workersOf = async (run: StepRun) => platformActors(await projectActors(store)({ projectKey: run.project_key, tenant: run.workspace_id || "" }));
   const knowledgeOf = (agent: string) => async (path: string) => (await stepKnowledge(agent))?.find((file) => file.path === path)?.content ?? null;
+  const deps = { createClient: createGateGithubClient, workersOf };
   const adapters: Record<string, StepAdapter> = {
-    tor: torStepAdapter({ createClient: createGateGithubClient, workersOf, knowledgeText: knowledgeOf("tor") }),
+    tor: torStepAdapter({ ...deps, knowledgeText: knowledgeOf("tor") }),
+    "project-plan": documentStepAdapter(planStep(), deps),
+    planning: documentStepAdapter(planningStep(), deps),
+    closure: documentStepAdapter(closureStep(), deps),
   };
   const notBuilt = (run: StepRun) => `the step runner cannot do the ${stepTitle(run.stage)} step yet`;
   const pick = (run: StepRun) => {

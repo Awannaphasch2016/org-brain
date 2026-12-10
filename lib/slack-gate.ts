@@ -410,6 +410,8 @@ export function createSlackGate(options: SlackGateOptions) {
                   sessionId: invoked.sessionId,
                   env: process.env,
                 }),
+                // A next step on the step runner posts its run's status here.
+                post: (payload: GatePost) => post(ctx, payload),
               });
               for (const notice of chain.notices ?? []) await post(ctx, notice);
               const attach = options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null;
@@ -437,6 +439,9 @@ export function createSlackGate(options: SlackGateOptions) {
                   await post(ctx, { text: `The Vercel step after this approval did not finish: ${scrub(error)}. Nothing else is affected.` }).catch(() => undefined);
                 }
               }
+              // A next step the step runner does has said what happens in its
+              // own status message, which the step runner keeps current.
+              if (chain.stepRun) return;
               await deliverPhaseOutput({
                 binding: chain.handoff?.binding,
                 reply: chain.handoff?.reply,

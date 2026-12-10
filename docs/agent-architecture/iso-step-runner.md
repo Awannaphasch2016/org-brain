@@ -83,6 +83,10 @@ Each skill's `SKILL.md` is a Claude Code skill file (its name and description, t
 | `commit_issue` | Group the files by issue in the report (`commits`). |
 | `record_*_baseline`, `reject_project`, `get_pr_status`, `no_reply` | Not available: karant.ai does these after the gate. |
 
+When a step's load tool returns more than files (the closure workspace's baselines, hand-over and findings), karant.ai adds what it returned to `files` as `karant/<tool>.json`, for example `karant/load_closure_workspace.json`. It is not in `writable`, and the step's row in the table says what it holds.
+
+Before karant.ai gives a run its inputs, and again before it checks or opens anything, it loads the step's files with the Eve tool's own loader, with its access and approval checks: a step that starts from an approved document (the project plan from the TOR, planning from the architecture, closure from the release) stops when that document is not approved, was rejected, or no longer matches the hash recorded at its approval.
+
 **Report:**
 
 ```json
@@ -121,7 +125,7 @@ Each skill's `SKILL.md` is a Claude Code skill file (its name and description, t
 | The readiness watch sends a step back (readiness-watch.mjs), as a recorded revision | `startStepRun(kind: "revision", note)`, through the same revision delivery |
 | A thread reply goes to the step's lead session | A reply answers the open question, or gets the private note in section 4 |
 
-Phase 1 wires the rows the TOR needs: Setup, **Request revision**, the readiness watch and thread replies. The TOR is the ISO workflow's first step, so no approval starts it. The approval and defect rows come with phases 2 and 3. One old case remains: a Setup approval card posted before 2026-12-06 (when Setup still opened a pull request) still starts the TOR's Eve agent, which now refuses the turn; writing `@karant.ai start` in that thread starts the step runner instead.
+Phase 1 wired the rows the TOR needs: Setup, **Request revision**, the readiness watch and thread replies. Phase 2 wires the approval row ([gate-chain.mjs](../../lib/gate-chain.mjs), `startOnStepRunner`): when an approval moves a project to a step on the step runner, karant.ai starts the step's run (`startNextStepRun` in [step-runs.mjs](../../lib/step-runs.mjs)), posts the run's status message in the thread, and records the run on the approved pull request (a `factory-step-run` comment), so the same approval never starts it twice. No Eve session is started and nothing is handed over; a start that fails is said in the thread, and the approval stays recorded. A run of the step that is still working is left alone. This also covers the old case of a Setup approval card posted before 2026-12-06: it now starts the TOR's step run. The defect row comes with phase 3.
 
 ## 7. Signs of life
 
@@ -132,15 +136,15 @@ As for design runs ([design-runs.mjs, LIVENESS](../../lib/design-runs.mjs)): the
 | Step | Agent today | Files in | Writes | Check | Pull request and card |
 |---|---|---|---|---|---|
 | TOR | tor | `loadProjectFiles` | docs/tor.md, tor-analysis.md, tor-elicitation-log.md | `validateIntake` | `openTorDraft` |
-| Project plan | project-planner | `loadProjectFiles` | docs/project-plan.md, plan-elicitation-log.md, plan-feedback.md, project-plan-validation.md | `validate_project_plan`'s function | `openPlanDraft` |
+| Project plan | project-planner | the approved TOR (`loadApprovedTor`) | docs/project-plan.md, plan-elicitation-log.md, plan-feedback.md (karant.ai writes project-plan-validation.md) | `validateProjectPlan`, against the pinned gate approver | `openPlanDraft`, with the plan's write grant |
 | SRS | specification | approved TOR and plan | docs/srs.md, validation-report.md | `validateSrs` | the SRS opener with its verification record |
 | Architecture | architecture | approved SRS | docs/architecture.md and its records | `validate_architecture`'s function | `openArchitectureDraft` |
-| Planning | planning | approved architecture | docs/feature-issues.md, issues-validation.md | `validate_feature_issues`'s function | `openIssuePlanDraft` |
+| Planning | planning | the approved architecture (`loadApprovedArchitecture`) | docs/feature-issues.md (karant.ai writes issues-validation.md) | `validateFeatureIssues` | `openIssuePlanDraft`; the GitHub issues are created at the gate, as today (CD-029) |
 | Implementation | implementation | build workspace and its issues | src/, tests/, implementation-report.md | the project's tests in the run, then GitHub's check | `openBuildPullRequest`, one commit per issue, the build review |
 | Testing | tester | build and test workspace | tests/system, tests/e2e, test-cases.md, defects.md | the project's tests in the run, then GitHub's check | the verified test pull request after GitHub's check |
 | UAT | acceptance | UAT workspace | uat-report.md, uat-feedback.md | `openUatPullRequest`'s checks | `openUatPullRequest` |
 | Release | release | release workspace | release-notes.md, release-verification.md | `openReleasePullRequest`'s checks | `openReleasePullRequest` |
-| Closure | closure | closure workspace | closure-report.md | `openClosurePullRequest`'s checks | `openClosurePullRequest` |
+| Closure | closure | the approved release (`loadApprovedDocument`), with the baselines, hand-over and findings in `karant/load_closure_workspace.json` | closure-report.md | `validateClosure` | `openClosurePullRequest` |
 
 Where an Eve tool runs tests inside its sandbox today (build, UAT, release), the step runner runs them in its own session and reports the results; GitHub's check on the pull request stays the independent check.
 
@@ -159,14 +163,18 @@ Where an Eve tool runs tests inside its sandbox today (build, UAT, release), the
 ## 11. Phases
 
 1. **Framework and the TOR step:** step runs (table, routes, start, signs of life), questions and answers, register operations, the hand-over, and the TOR adapter. Built: [lib/step-runs.mjs](../../lib/step-runs.mjs) (the framework), [lib/step-tor.mjs](../../lib/step-tor.mjs) (the TOR adapter), [lib/step-platform.ts](../../lib/step-platform.ts) (database, GitHub and Slack), [channels/steps.ts](../../agents/specification/agent/channels/steps.ts) (the routes), and the TOR's `execution` in [harness/bindings.mjs](../../harness/bindings.mjs). The TOR's Eve agent stops any turn that still reaches it ([lib/harness-runtime.ts](../../lib/harness-runtime.ts)), so it never does the step instead.
-2. **Document steps:** project plan, SRS, architecture, planning, release, closure, UAT.
+2. **Document steps.**
+   - **2a, built:** the project plan, planning and closure adapters ([lib/step-documents.mjs](../../lib/step-documents.mjs), one adapter made from each step's loader, validator and opener), their tool tables and company knowledge, and the approval start (section 6). Their `execution` stays `eve-agent` until each is tested live, so nothing changes for a project until a step is switched in [harness/bindings.mjs](../../harness/bindings.mjs).
+   - **2b, to build:** SRS, architecture, UAT and release. Two points need the owner's decision first. (1) The SRS and the architecture are verified by a unit: in the Eve step a writer session drafts and an independent verifier session scores each draft against the rubric, up to three rounds, and the scores go on the card as decision support. In a run, the routine runs both sub-agents in one session and reports the scores, so the verification record has to say that the run scored itself. (2) UAT and release run the project's tests; in a run, the routine runs them and reports the results, and GitHub's check on the pull request stays the independent check.
 3. **Code steps:** implementation and testing (tests in the run, GitHub's check, one commit per issue, the build review).
 
 Each phase is its own pull request. A step moves to the step runner when its adapter is built and its `execution` setting changes.
 
 **What the owner does once:** approve the routine's text (section 12), create the routine with it (no connectors), generate its API token, and set `KARANT_STEP_RUNNER_TASK` (the routine's `trig_` id) and `KARANT_STEP_RUNNER_TOKEN` on Vercel before the first phase is merged.
 
-## 12. The routine's prompt (for the owner's approval)
+## 12. The routine's prompt
+
+The owner approved this text as written on 2026-12-10.
 
 > You are the Karant step runner. Karant, a Slack app that runs software projects, starts you to do one step of one project: write its documents or code from the project's files, and report the result back to Karant. You never write to GitHub, never post in Slack, never use a connector, and never contact any address except the ones this run names.
 >

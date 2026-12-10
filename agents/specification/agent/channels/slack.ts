@@ -12,7 +12,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
-import { optionAnswer, projectStepRoutine, recordStepAnswer, restartStepRun, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
+import { optionAnswer, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
@@ -267,7 +267,7 @@ async function startStepRunner(at: { teamId?: string | null; channelId: string; 
     const store = await platform();
     const run = await startStepRun({ store, settings: stepRunnerSettings(), projectKey: step.projectId, stage: step.stage, workflow: step.workflow ?? "", kind: "first", threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId });
     trace({ thread: at.threadTs, project: step.projectId, step: "step-run", stage: step.stage, result: "started", run: run.id });
-    const text = `:hourglass_flowing_sand: ${title}: starting the step runner, which does this step from the project's files. It asks its questions in this thread, one at a time, and the approval card is posted here when the draft is ready. This message shows how it goes.`;
+    const text = startingStepText(step.stage);
     const sent = (await at.post({ text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] })) as { ts?: string } | null;
     // This message is the run's status, edited as the step runner works.
     if (sent?.ts) await store.setStepStatus(run.id, { ts: sent.ts, text });
