@@ -1,0 +1,50 @@
+import { defineChannel, GET } from "eve/channels";
+import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { fail, getMe, getMessages, getProjects, personOf } from "../../../../lib/web-api.mjs";
+import { fetchJwks } from "../../../../lib/web-identity.mjs";
+
+// Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
+// its own server. Sign-in is Clerk's; who may do what is Org Brain's
+// (lib/web-api.mjs). CLERK_ISSUER names the Clerk instance and
+// CLERK_AUTHORIZED_PARTIES the web's addresses (comma-separated).
+const json = (answer: { status: number; body: unknown }) => Response.json(answer.body, { status: answer.status });
+
+let keys: { issuer: string; at: number; keys: Record<string, unknown>[] } | null = null;
+async function settings() {
+  const issuer = (process.env.CLERK_ISSUER ?? "").trim().replace(/\/+$/, "");
+  if (!issuer) return null;
+  // Clerk's keys change rarely: kept for an hour per running instance.
+  if (!keys || keys.issuer !== issuer || Date.now() - keys.at > 60 * 60 * 1000) keys = { issuer, at: Date.now(), keys: await fetchJwks(issuer) };
+  const authorizedParties = (process.env.CLERK_AUTHORIZED_PARTIES ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  return { issuer, keys: keys.keys, authorizedParties };
+}
+
+async function withPerson(request: Request, work: (store: any, person: any, url: URL) => Promise<{ status: number; body: unknown }>) {
+  if (!databaseConfigured()) return json(fail(503, "unavailable", "Org Brain's database is not connected."));
+  let config = null;
+  try {
+    config = await settings();
+  } catch (error) {
+    return json(fail(503, "unavailable", `Clerk's keys could not be read: ${error instanceof Error ? error.message : "it failed"}.`));
+  }
+  const person = personOf(request, config);
+  if ((person as { failure?: unknown }).failure) return json((person as { failure: { status: number; body: unknown } }).failure);
+  try {
+    return json(await work(await platform(), person, new URL(request.url)));
+  } catch (error) {
+    console.error(`[web] ${new URL(request.url).pathname}: ${error instanceof Error ? error.message : "failed"}`);
+    return json(fail(503, "unavailable", "Org Brain could not answer just now. Try again."));
+  }
+}
+
+const orgOf = (url: URL) => url.searchParams.get("org");
+
+export default defineChannel({
+  routes: [
+    GET("/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
+    GET("/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    GET("/web/projects/:id/messages", (request, { params }) =>
+      withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
+    ),
+  ],
+});
