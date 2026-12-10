@@ -122,6 +122,7 @@ Before karant.ai gives a run its inputs, and again before it checks or opens any
 | An approval starts the next step's agent (`publishPhaseSession`, gate-chain.mjs) | `startStepRun(kind: "first")` |
 | Testing's defects start a new build run (`defectBuildStart`) | `startStepRun(implementation, kind: "first", note: the defects)` |
 | **Request revision** sends the note to the lead session (revision-delivery.mjs) | `startStepRun(kind: "revision", note)` |
+| **Reject draft** (the Project plan's card) closes the pull request and tells the lead session to start again on a new one (revision-delivery.mjs) | `startStepRun(kind: "revision", note)`, the note saying the draft was rejected and its pull request closed. With no open pull request, the run reads the default branch, and its report opens a new pull request (CD-029's `commitToStepRun`) |
 | The readiness watch sends a step back (readiness-watch.mjs), as a recorded revision | `startStepRun(kind: "revision", note)`, through the same revision delivery |
 | A thread reply goes to the step's lead session | A reply answers the open question, or gets the private note in section 4 |
 

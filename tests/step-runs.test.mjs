@@ -450,6 +450,32 @@ test("Request revision on a step-runner step's card starts the step runner again
   assert.equal(eve.status, "no-session", "a step its Eve agent does is revised as before");
 });
 
+test("Reject draft on a step-runner Project plan card starts a fresh attempt: the run is told its pull request is closed, and the thread says a new one follows", async () => {
+  const { store } = await platformFixture();
+  const service = routine();
+  const posts = [];
+  const post = async (payload) => {
+    posts.push(payload);
+    return { ts: "78.0" };
+  };
+  const decision = { projectId: PROJECT, stage: "project-plan", action: "reject-draft", pr: 14, reason: "Plan two cycles, not three", decidedBy: "slack:T1:U7", idempotencyKey: "rej-1" };
+  assert.deepEqual(await reviseStepRun({ store: null, settings: null, decision, post }), { status: "no-runner" });
+  assert.match(posts.at(-1).text, /^The rejection is recorded, .* to make a fresh attempt at the Project plan\.$/);
+  const { run } = await started(store, { stage: "project-plan" });
+  await store.moveStepRun(run.id, { from: ["started"], to: "handed-over" });
+  const sent = await reviseStepRun({ store, settings, decision, post, startRun: service.startRun });
+  assert.equal(sent.status, "sent");
+  assert.deepEqual({ kind: sent.run.kind, stage: sent.run.stage, by: sent.run.started_by }, { kind: "revision", stage: "project-plan", by: "U7" });
+  assert.match(sent.run.note, /pressed Reject draft on the Project plan approval card on pull request #14: that pull request is closed, nothing in it was merged, and its draft is not among your inputs\./);
+  assert.match(sent.run.note, /Their words: Plan two cycles, not three$/);
+  const status = JSON.stringify(posts.at(-1));
+  assert.match(status, /The rejection went to the step runner, which makes a fresh attempt at the Project plan on a new pull request\./);
+  assert.doesNotMatch(status, /on its open pull request/, "the rejected pull request is closed: nothing revises it");
+  const failed = await reviseStepRun({ store: { latestStepRun: async () => null }, settings, decision, post, startRun: async () => { throw new Error("routine refused the key"); } });
+  assert.equal(failed.status, "failed");
+  assert.equal(posts.at(-1).text, "The rejection is recorded, but the step runner could not be started for a fresh attempt at the Project plan: routine refused the key.");
+});
+
 test("an approval that moves a project to a step-runner step starts the step runner there, and a run that is working is left alone", async () => {
   assert.equal(stepMayUseRunner("tor"), true);
   assert.equal(stepMayUseRunner("srs"), false, "a step no harness variant gives to the step runner needs no look at the project's record");

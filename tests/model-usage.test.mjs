@@ -150,10 +150,18 @@ test("a call records the project, workflow and organisation its session was work
 });
 
 test("the cost report sums cost per run, step, user and architecture, and says what is measured", async () => {
-  const { store, anak, internal } = await platformFixture();
+  const { db, store, anak, internal } = await platformFixture();
   await store.createProject({ orgId: internal.id, key: "lunch-poll", workflowDefinition: "iso-29110", repository: "org/lunch-poll", createdBy: anak.id });
   await store.createProject({ orgId: internal.id, key: "team-wiki", workflowDefinition: "iso-29110", repository: "org/team-wiki", createdBy: anak.id });
+  await store.createProject({ orgId: internal.id, key: "old-idea", workflowDefinition: "iso-29110", repository: "org/old-idea", createdBy: anak.id });
+  const gate = (project, stage, decision, n) =>
+    db.query("insert into gate_cards (project_key, stage, pr, head_sha, channel_id, thread_ts, message_ts, state, decision, updated_at) values ($1, $2, 1, 'abc', 'C1', '1.0', $3, 'decided', $4, '2026-12-10T12:00:00Z')", [project, stage, `${project}-${stage}-${n}`, decision]);
+  await gate("lunch-poll", "srs", "revise", 1);
+  await gate("lunch-poll", "srs", "revise", 2);
+  await gate("lunch-poll", "srs", "approved", 3);
+  await gate("lunch-poll", "closure", "approved", 4);
   const call = (fields) => store.recordModelCall({ model: "anthropic/claude-sonnet-5.5", inputTokens: 100, outputTokens: 10, organization: internal.key, workflow: "iso-29110", ...fields });
+  await call({ projectKey: "old-idea", agent: "tor", costUsd: 0.1, at: "2026-11-01T10:00:00Z" });
   await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 1, durationMs: 1000, at: "2026-12-10T10:00:00Z" });
   await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 2, durationMs: 1000, at: "2026-12-10T10:05:00Z" });
   await call({ projectKey: "lunch-poll", agent: "architecture", costUsd: 3, at: "2026-12-10T11:00:00Z" });
@@ -162,26 +170,30 @@ test("the cost report sums cost per run, step, user and architecture, and says w
   await call({ projectKey: "", agent: "specification", costUsd: 0.5, at: "2026-12-10T13:00:00Z" });
   await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 100, at: "2026-12-12T00:00:00Z" });
 
-  const report = await store.costReport({ since: "2026-12-10T00:00:00Z", until: "2026-12-11T00:00:00Z" });
-  assert.deepEqual(report.runs.map((run) => [run.project_key, run.calls, run.cost_usd, run.architecture, run.basis, run.user_name, run.org_key]), [
-    ["lunch-poll", 3, 6, "v2-eve", "measured", anak.display_name, internal.key],
-    ["team-wiki", 2, 4.49, "v1-claude-routine,v2-eve", "estimated", anak.display_name, internal.key],
+  const report = await store.costReport({ since: "2026-10-01T00:00:00Z", until: "2026-12-11T00:00:00Z", now: "2026-12-11T00:00:00Z" });
+  assert.equal(report.dataSince, "2026-11-01T10:00:00.000Z", "the dashboard can say since when data is recorded");
+  assert.deepEqual(report.runs.map((run) => [run.project_key, run.status, run.calls, run.cost_usd, run.architecture, run.basis, run.user_name, run.org_key]), [
+    ["old-idea", "abandoned", 1, 0.1, "v2-eve", "measured", anak.display_name, internal.key],
+    ["lunch-poll", "complete", 3, 6, "v2-eve", "measured", anak.display_name, internal.key],
+    ["team-wiki", "in-progress", 2, 4.49, "v1-claude-routine,v2-eve", "estimated", anak.display_name, internal.key],
   ]);
-  assert.equal(report.runs[0].input_tokens, 300);
-  assert.equal(report.runs[0].duration_ms, 2000);
-  assert.deepEqual(report.steps.filter((step) => step.project_key === "lunch-poll").map((step) => [step.agent, step.calls, step.cost_usd]), [
-    ["specification", 2, 3],
-    ["architecture", 1, 3],
-  ]);
+  assert.equal(report.runsNotComplete, 2);
+  const lunch = report.runs.find((run) => run.project_key === "lunch-poll");
+  assert.equal(lunch.input_tokens, 300);
+  assert.equal(lunch.duration_ms, 2000);
+  assert.deepEqual(report.steps.filter((step) => step.project_key === "lunch-poll").map((step) => [step.agent, step.stage, step.calls, step.cost_usd, step.revisions]), [
+    ["specification", "srs", 2, 3, 2],
+    ["architecture", "architecture", 1, 3, 0],
+  ], "each Revise at the gate counts as one more attempt of the step");
   const wiki = report.steps.filter((step) => step.project_key === "team-wiki");
   assert.deepEqual(wiki.map((step) => [step.agent, step.architecture, step.failed_calls, step.calls_without_cost, step.basis]), [
     ["specification", "v2-eve", 1, 1, "estimated"],
     ["tor", "v1-claude-routine", 0, 0, "estimated"],
   ]);
   assert.deepEqual(report.unattributed.map((step) => [step.agent, step.cost_usd]), [["specification", 0.5]], "calls with no project are shown apart");
-  assert.deepEqual(report.users.map((user) => [user.user_name, user.runs, user.calls, user.cost_usd, user.basis]), [[anak.display_name, 2, 5, 10.49, "estimated"]]);
-  const eve = report.architectures.find((row) => row.architecture === "v2-eve");
-  assert.deepEqual([eve.n, eve.mean, eve.median, eve.min, eve.max], [2, 3, 3, 0, 6]);
-  assert.equal(Math.round(eve.sd * 1000) / 1000, 4.243);
-  assert.equal(report.architectures.find((row) => row.architecture === "v1-claude-routine").basis, "estimated");
+  assert.deepEqual(report.users.map((user) => [user.user_name, user.runs, user.calls, user.cost_usd, user.basis]), [[anak.display_name, 3, 6, 10.59, "estimated"]]);
+  assert.deepEqual(report.architectures.map((row) => [row.architecture, row.n, row.mean, row.median, row.sd, row.min, row.max, row.basis]), [
+    ["v2-eve", 1, 6, 6, 0, 6, 6, "measured"],
+  ], "statistics count complete runs only");
+  assert.equal((await store.costReport({ since: "2999-01-01T00:00:00Z" })).runs.length, 0);
 });
