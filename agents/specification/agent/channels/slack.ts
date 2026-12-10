@@ -296,7 +296,8 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
   if (await onStepRunner(first.id, made.projectId, made.workflow)) {
-    await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: at.actor.userId, post: at.post }, { projectId: made.projectId, stage: first.id, workflow: made.workflow });
+    // A project made on the web has a web actor: it is recorded by its web id.
+    await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, post: at.post }, { projectId: made.projectId, stage: first.id, workflow: made.workflow });
     return;
   }
   const agent = first.agent;
