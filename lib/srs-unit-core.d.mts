@@ -5,5 +5,7 @@ export const SRS_VERIFIER: string;
 export function parseRubric(markdown: string): { id: string; description: string }[];
 export function rubricVersion(markdown: string): string;
 export function srsUnit(rubricMarkdown: string): Unit;
+export function srsUnitInput(input: { projectId: string; branch: string; revisionReason?: string | null; pullNumber?: number | null; requirements?: string | null }): string;
+export function srsVerifierMaterial<T>(material: T, told?: { grader?: string | null; writer?: string | null }): T | string;
 export function srsDraftBranch(projectId: string, stamp: string): string;
 export function draftForGate(result: UnitResult): { ok: true; commit: string } | { ok: false; reason: string };

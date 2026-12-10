@@ -182,11 +182,11 @@ The owner's rule (2026-12-09): the standard the company works to, and the conten
 | Domain | A step's context, with the requirements it adds | `harness/domains.mjs` |
 | Output format | A document's content structure: its sections, and the sections that meet each output requirement | `harness/formats/<id>.mjs` |
 
-A step gets them through three more keys in `bindings.mjs`, layered like the others:
+A step gets them through four more keys in `bindings.mjs`, layered like the others:
 
 ```js
 steps: {
-  srs: { responsibilities: ["requirements-specification"], formats: ["iso-srs"] },
+  srs: { responsibilities: ["requirements-specification"], formats: ["iso-srs"], requirementsTo: ["agent", "grader"] },
 },
 workflowSteps: {
   "uiux/srs": { domain: "web-app", formats: ["web-design-spec"] },
@@ -196,8 +196,9 @@ workflowSteps: {
 - `responsibilities` add up across layers; `remove: { responsibilities }` takes one away.
 - `domain` replaces the one before it; `null` clears it.
 - `formats` lay out the work products each one covers, over what an earlier layer set for those work products; `null` clears them all.
+- `requirementsTo` says who is told the step's requirements, and replaces the one before it; `null`: no one. See "Telling a step its requirements" below.
 
-The step then answers for every requirement of the baseline standard, and of its domain, that governs a work product it produces. `pnpm prepare:harness` writes `harness/standards-resolved.md`: the coverage of each workflow, what each step answers for, every requirement, each format with the requirements its sections meet, and the text the SRS step's agent will be told. The three keys leave the step's team as it is.
+The step then answers for every requirement of the baseline standard, and of its domain, that governs a work product it produces. `pnpm prepare:harness` writes `harness/standards-resolved.md`: the coverage of each workflow, what each step answers for, every requirement, each format with the requirements its sections meet, and what each step is told. The first three keys leave the step's team as it is.
 
 `pnpm prepare:harness`, and so `pnpm check`, fails when:
 
@@ -210,14 +211,28 @@ Only the ISO workflow claims the baseline. The other workflows are reported, not
 
 **Change a document's content structure.** Edit its format's `sections` and `meets`, or add a format and name it in the step's `formats`. The format's `source` is the file that teaches the agent the layout; keep the two in step (`tests/standards.test.mjs` checks both formats here against theirs).
 
-**Status.** The ISO/IEC 29110 Basic profile in `harness/standards/iso-29110-basic.mjs` is a starting structure built from public summaries, marked `draft`, and every clause it cites is still to be checked. Nothing here reaches an agent's instructions yet. Next: bind each step's brief into its instructions and its grader, starting with the SRS step, once the owner has checked the catalogue.
+### Telling a step its requirements
+
+A step whose `requirementsTo` names someone is told the requirements it answers for, **but only once the baseline standard's `status` is `"approved"`**. While it is `"draft"`, no agent is told any of it, and `pnpm prepare:harness` writes the same agent files as without the key (owner, 2026-12-09: draft wording never reaches an agent). A domain still in `draft` is left out the same way, even under an approved standard.
+
+| Recipient | What it gets | Where |
+|---|---|---|
+| `agent` | The step's brief: what it answers for, how it works, and the section of its document that meets each output requirement | The end of the step agent's instructions (`lib/harness-runtime.ts`), and so of every copy of it the step's run starts, such as the UI/UX specification's author |
+| `agent` | Its documents' requirements: each output requirement a grader checks, with its sections | The task of a writer the step's run starts: the ISO SRS's `srs-writer`, through `run_srs_unit` |
+| `grader` | Its documents' requirements, to check: one it does not meet is a required revision, named by its id | The ISO SRS's `srs-verifier` (`run_srs_unit`), and the UI/UX specification's graders (`run_web_design_spec_loop`) |
+
+`lib/standards.mjs` writes both texts (`stepBrief`, `documentBrief`), and `harness/standards-resolved.md` shows them for each step that names someone. Once the standard is approved, `pnpm prepare:harness` puts them in the step's harness variants, so the agent files and the step's harness fingerprints change, and a pull request shows the change. Only the SRS step's runs pass a grader its requirements so far (`RECIPIENT_STEPS` in `lib/standards.mjs`). `"grader"` on any other step fails the check, so nothing is told to no one. In the ISO SRS unit the verifier also reads the writer's task, so it sees the requirements whenever the writer does.
+
+**Turn it on.** Set `status: "approved"` in the standard's file (and in a domain's entry in `domains.mjs` for its requirements), run `pnpm prepare:harness`, and commit what it writes.
+
+**Status.** The ISO/IEC 29110 Basic profile in `harness/standards/iso-29110-basic.mjs` is a starting structure built from public summaries, marked `draft`, and every clause it cites is still to be checked. The SRS step names `agent` and `grader`, so its agent and graders are told its requirements once the owner marks the standard approved (owner, 2026-12-09). Other steps follow one by one.
 
 ## Check that an agent loads its configuration
 
 - `harness/resolved.json` lists every step's variants and which workflow and organisation get which.
 - `tests/harness.test.mjs` checks the registry, the generated files, and that every agent loads its core, instructions, skills and model through the harness.
 - `tests/uiux-workflow-steps.test.mjs` checks the UI/UX workflow's two steps: their variants, that both reuse the same team components and loop, that the lead can call the coders and only the loop calls the grader, and the loop's stop rules.
-- `tests/standards.test.mjs` checks the standards configuration: the ISO/IEC 29110 structure, the ISO workflow's coverage, that replacing the standard or a document's format is configuration only, the layering, tailoring by decision, that each format matches the layout its agent learns, and that no step's team changes.
+- `tests/standards.test.mjs` checks the standards configuration: the ISO/IEC 29110 structure, the ISO workflow's coverage, that replacing the standard or a document's format is configuration only, the layering, tailoring by decision, that each format matches the layout its agent learns, that no step's team changes, and who is told a step's requirements: no one while the standard is a draft (every agent file the same, byte for byte), and once it is approved, the SRS step's agent, writer and graders, with no other agent changed.
 - `tests/step-execution.test.mjs` checks the run request, that a mechanism a step's run is not built for never starts, the shared failure codes, the run record, and that both graded steps run their loop through `runStep`.
 - At run time, the step's first message names the project and the workflow (`Project <id>. Workflow <key>.`, `lib/phase-hop.mjs`); the hook in `agents/<agent>/agent/hooks/harness.ts` picks the variant from it.
 

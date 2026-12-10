@@ -5,6 +5,7 @@ import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordSt
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { authorRequestMessage, authorRevisionMessage, specGraderMessage } from "../../../../lib/web-spec-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { toldDocument } from "../../../../lib/harness.mjs";
 import { HARNESS } from "../../../../generated/harness/specification.js";
 import { loadBriefWorkspace } from "../lib/brief-workspace.js";
 
@@ -75,7 +76,7 @@ export default defineWorkflowTool({
             settings: start.loop.settings,
             metrics: start.loop.metrics,
             openGrader: () => ctx.agent(start.loop.grader),
-            gradeMessage: (round, _grader, commit) => specGraderMessage({ projectId, round, commit }),
+            gradeMessage: (round, _grader, commit) => specGraderMessage({ projectId, round, commit, requirements: toldDocument(start.variant, "grader") }),
             revise: async ({ round, findings }) => {
               const revised = await (
                 await author.send(authorRevisionMessage({ projectId, round, findings, first: !introduced }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })

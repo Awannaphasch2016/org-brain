@@ -4,12 +4,17 @@
 // changes configuration only, never code, and shows what the change does.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { relative } from "node:path";
 import test from "node:test";
-import { resolveHarness, STANDARD_LAYER_KEYS, validateRegistry } from "../lib/harness.mjs";
+import { fileURLToPath } from "node:url";
+import { resolveHarness, STANDARD_LAYER_KEYS, toldDocument, validateRegistry, variantIndex } from "../lib/harness.mjs";
+import { instructionText } from "../lib/harness-runtime.ts";
 import { ALL_STEPS } from "../lib/phases.mjs";
-import { coverageErrors, resolveStandardScope, stepBrief, stepRequirements, validateStandards, workflowCoverage, workflowStepIds } from "../lib/standards.mjs";
+import { srsUnitInput, srsVerifierMaterial } from "../lib/srs-unit-core.mjs";
+import { coverageErrors, documentBrief, plannedRequirements, requirementsFor, resolveStandardScope, stepBrief, stepRequirements, validateStandards, workflowCoverage, workflowStepIds } from "../lib/standards.mjs";
+import { specGraderMessage } from "../lib/web-spec-step.mjs";
 import { WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
-import { loadRegistry, workflowScopes } from "../scripts/prepare-harness.mjs";
+import { loadRegistry, planHarness, workflowScopes } from "../scripts/prepare-harness.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const DECISIONS = readdirSync(new URL("../knowledge/decisions/", import.meta.url)).filter((name) => /^CD-\d{3}\.md$/.test(name)).map((name) => name.slice(0, -3));
@@ -141,7 +146,7 @@ test("a layer adds and removes responsibilities, replaces the domain and lays ou
   registry.organizations.acme.workflowSteps["iso/srs"] = { domain: null, formats: null };
   const cleared = resolveStandardScope(registry, { step: "srs", workflow: "iso", organization: "acme" });
   assert.deepEqual([cleared.domain, cleared.formats], [null, {}]);
-  assert.deepEqual(validateRegistry(registry, KNOWN), [], "the harness accepts the three keys and remove.responsibilities");
+  assert.deepEqual(validateRegistry(registry, KNOWN), [], "the harness accepts the four keys and remove.responsibilities");
 
   const bad = await copy();
   bad.bindings.steps.srs.responsibilities = ["requirement-specification"];
@@ -196,7 +201,7 @@ test("the SRS step's brief names its requirements and where its document meets e
   assert.equal(stepBrief(registry, { responsibilities: [], domain: null, formats: {}, produces: [] }), "", "a step that answers for nothing gets no brief");
 });
 
-test("responsibilities, domain and formats leave every step's team as it is: nothing reaches an agent yet", async () => {
+test("responsibilities, domain, formats and requirementsTo leave every step's team as it is, and no agent file names the draft standard", async () => {
   const registry = await loadRegistry();
   const stripped = structuredClone(registry);
   const strip = (layer) => {
@@ -210,4 +215,113 @@ test("responsibilities, domain and formats leave every step's team as it is: not
     for (const step of steps) assert.deepEqual(resolveHarness(registry, { step, workflow: key }), resolveHarness(stripped, { step, workflow: key }), `${key}/${step}`);
   }
   for (const agent of ["specification", "project-planner", "release"]) assert.doesNotMatch(read(`generated/harness/${agent}.ts`), /29110|iso-srs/, agent);
+});
+
+// Telling a step its requirements (harness/README.md, "Telling a step its
+// requirements"). Owner, 2026-12-09: the SRS agent is given its requirements,
+// but draft wording never reaches an agent.
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const approved = async () => {
+  const registry = await copy();
+  registry.standards.standards["iso-29110-basic"].status = "approved";
+  return registry;
+};
+const ids = (text) => [...String(text).matchAll(/^- ([A-Za-z0-9.-]+): /gm)].map(([, id]) => id);
+const variantOf = (plan, agent, workflow) => {
+  const entry = plan.summary[agent];
+  return entry.variants[variantIndex(entry.table, { workflow })];
+};
+
+test("while the baseline standard is a draft, no step is told its requirements and the agents' files are as they would be without requirementsTo", async () => {
+  const registry = await loadRegistry();
+  assert.equal(registry.standards.standards["iso-29110-basic"].status, "draft");
+  assert.deepEqual(registry.bindings.steps.srs.requirementsTo, ["agent", "grader"], "the SRS step is set up to be told, once the standard is approved");
+  for (const workflow of ["iso", "uiux"]) assert.equal(requirementsFor(registry, { step: "srs", workflow }), null, workflow);
+  const plan = await planHarness();
+  for (const [agent, entry] of Object.entries(plan.summary)) for (const variant of entry.variants) assert.equal(Object.hasOwn(variant, "requirements"), false, agent);
+  const without = await copy();
+  delete without.bindings.steps.srs.requirementsTo;
+  const files = (given) => new Map(given.files.filter((file) => !file.path.endsWith("standards-resolved.md")).map((file) => [relative(ROOT, file.path), file.content]));
+  assert.deepEqual(files(plan), files(await planHarness(undefined, { registry: without })), "every agent file and fingerprint is the same, byte for byte");
+  // The report shows what the SRS step will be told, and that nobody is told it yet.
+  const report = read("harness/standards-resolved.md");
+  assert.match(report, /The baseline standard is a draft, so no agent is told any of this yet\./);
+  assert.match(report, /### srs, in ISO, `iso`\n\nTold to its agent and its grader, once the standard is approved\./);
+});
+
+test("once the standard is approved, the SRS step's agent, writer and graders are told its requirements, and no other agent changes", async () => {
+  const registry = await approved();
+  const draft = await planHarness();
+  const plan = await planHarness(undefined, { registry });
+  const before = new Map(draft.files.map((file) => [file.path, file.content]));
+  const changed = plan.files.filter((file) => before.get(file.path) !== file.content).map((file) => relative(ROOT, file.path).split("\\").join("/")).sort();
+  assert.deepEqual(changed, ["generated/harness/specification.ts", "harness/resolved.json", "harness/standards-resolved.md"]);
+  for (const [agent, entry] of Object.entries(plan.summary)) {
+    if (agent !== "specification") assert.deepEqual(entry.variants.map((variant) => variant.fingerprint), draft.summary[agent].variants.map((variant) => variant.fingerprint), agent);
+  }
+  const iso = variantOf(plan, "specification", "iso");
+  const uiux = variantOf(plan, "specification", "uiux");
+  assert.notEqual(iso.fingerprint, variantOf(draft, "specification", "iso").fingerprint, "what the agent is told is part of its fingerprint");
+  assert.deepEqual(iso.requirements.to, ["agent", "grader"]);
+  // The agent: its brief, at the end of its instructions, no longer marked draft.
+  assert.match(iso.requirements.agent, /^## The standard you work to: ISO\/IEC 29110 Basic profile, software engineering\n/);
+  const harness = { agent: "specification", step: "srs", core: "You are the Specification Agent.", instructions: Object.fromEntries(iso.instructions.map((name) => [name, read(`harness/instructions/${name}.md`)])), skills: {}, subagents: {}, variants: [iso], table: { "*": { "*": 0 } } };
+  const prompt = instructionText(harness, iso);
+  assert.ok(prompt.startsWith("You are the Specification Agent.") && prompt.endsWith(iso.requirements.agent.trim()), "after the core and the fragments");
+  assert.equal(instructionText(harness, { ...iso, requirements: undefined }).includes("The standard you work to"), false);
+  // The document: the output requirements a grader checks, where the step's layout puts them.
+  assert.deepEqual(ids(iso.requirements.document), ["29110B-SI2-01", "29110B-SI2-02", "29110B-SI2-06"]);
+  assert.match(iso.requirements.document, /- 29110B-SI2-06: .* \(ISO 29148 requirements specification, section 16\)/);
+  assert.match(uiux.requirements.document, /- 29110B-SI2-06: .* \(Web design specification, section 14\)/);
+  // ISO: the writer gets it in its task, which the verifier also reads; the
+  // verifier's material adds it only when the writer was not given it.
+  const document = toldDocument(iso, "agent");
+  const input = srsUnitInput({ projectId: "demo", branch: "spec/demo/srs/20261209T120000Z", requirements: document });
+  assert.ok(input.endsWith(`\n\n${document.trim()}`));
+  assert.equal(srsUnitInput({ projectId: "demo", branch: "spec/demo/srs/20261209T120000Z", pullNumber: 7 }), "Project id: demo.\nDraft branch for submit_srs_draft: spec/demo/srs/20261209T120000Z.\nStart from the draft the approver reviewed: call load_previous_draft with pull request 7, then read docs/srs-verification.md for the findings that were still open.", "unchanged without requirements");
+  assert.equal(srsVerifierMaterial("M", { writer: document, grader: document }), "M");
+  assert.equal(srsVerifierMaterial("M", { writer: null, grader: document }), `M\n\n${document.trim()}`);
+  assert.equal(srsVerifierMaterial("M", { writer: null, grader: null }), "M");
+  // UI/UX: each grader of a round gets it before what it returns.
+  const graded = specGraderMessage({ projectId: "demo", round: 1, commit: "a".repeat(40), requirements: toldDocument(uiux, "grader") });
+  assert.match(graded, /Read only: change no file\.\n\n## The company standard's requirements for this document\n[\s\S]*\n\nReturn the verdict/);
+  assert.equal(specGraderMessage({ projectId: "demo", round: 1, commit: "a".repeat(40) }).includes("company standard"), false, "unchanged without requirements");
+});
+
+test("a domain still in draft is left out of what a step is told, until it is approved too", async () => {
+  const registry = await approved();
+  const planned = plannedRequirements(registry, { step: "srs", workflow: "uiux" });
+  assert.deepEqual(planned.leftOut, { domain: "web-app", ids: ["WEB-01", "WEB-02"] });
+  assert.deepEqual(ids(requirementsFor(registry, { step: "srs", workflow: "uiux" }).document), ["29110B-SI2-01", "29110B-SI2-02", "29110B-SI2-06"]);
+  registry.standards.domains["web-app"].status = "approved";
+  const told = requirementsFor(registry, { step: "srs", workflow: "uiux" });
+  assert.deepEqual(ids(told.document), ["29110B-SI2-01", "29110B-SI2-02", "29110B-SI2-06", "WEB-01", "WEB-02"]);
+  assert.match(told.document, /^From ISO\/IEC 29110 Basic profile, software engineering and the web-app domain\./m);
+  assert.match(told.agent, /- WEB-02: .* \(Web design specification, section 8\)/);
+  assert.equal(documentBrief(registry, { responsibilities: [], domain: null, formats: {}, produces: [] }), "", "a step whose documents a grader does not check gets no document text");
+});
+
+test("who is told is configuration: layered, and checked like the other keys", async () => {
+  const registry = await approved();
+  // An organisation can stop it, and a workflow's step can tell only the grader.
+  registry.organizations = { acme: { steps: { srs: { requirementsTo: null } } } };
+  registry.bindings.workflowSteps["iso/srs"] = { requirementsTo: ["grader"] };
+  assert.equal(requirementsFor(registry, { step: "srs", workflow: "uiux", organization: "acme" }), null);
+  const grader = requirementsFor(registry, { step: "srs", workflow: "iso" });
+  assert.deepEqual(grader.to, ["grader"]);
+  const variant = { core: "@step", instructions: [], skills: [], subagents: [], model: null, subagentModels: {}, loop: null, requirements: grader };
+  assert.equal(toldDocument(variant, "agent"), null, "the ISO writer is not given them");
+  assert.equal(toldDocument(variant, "grader"), grader.document);
+  assert.equal(instructionText({ agent: "specification", step: "srs", core: "Core.", instructions: {}, skills: {}, subagents: {}, variants: [variant], table: { "*": { "*": 0 } } }, variant), "Core.", "nor its agent");
+  assert.deepEqual(validateRegistry(registry, KNOWN), []);
+  assert.deepEqual(validateStandards(registry, KNOWN), []);
+
+  const bad = await copy();
+  bad.bindings.steps.srs.requirementsTo = ["agnet"];
+  bad.bindings.steps.architecture.requirementsTo = ["grader"];
+  bad.bindings.workflowSteps["uiux/srs"].requirementsTo = "agent";
+  const errors = validateStandards(bad, KNOWN).join("\n");
+  assert.match(errors, /steps\.srs: requirementsTo names "agnet"; use agent or grader/);
+  assert.match(errors, /step architecture: requirementsTo names "grader", but this step's run does not pass a grader its requirements yet/);
+  assert.match(errors, /workflowSteps\["uiux\/srs"\]: requirementsTo must be a list of agent and grader, or null/);
 });
