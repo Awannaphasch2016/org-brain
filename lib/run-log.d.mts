@@ -1,0 +1,2 @@
+export function recordRun(entry: Record<string, any>, options?: { store?: any; env?: Record<string, string | undefined> }): Promise<boolean>;
+export function turnEntries(input: { binding?: Record<string, any> | null; reply?: string | null; question?: Record<string, any> | null; cards?: readonly Record<string, any>[] | null; agent?: string | null; projectKey?: string | null; channel?: string; threadRef?: string }): Record<string, any>[];

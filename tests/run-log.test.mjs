@@ -1,0 +1,31 @@
+// Owner, 2026-12-10 (org-brain-ui #16): a run is written down for every
+// channel: its agent sessions and what was said, beside the Slack thread.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { recordRun, turnEntries } from "../lib/run-log.mjs";
+import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
+import { platformFixture } from "./platform-harness.mjs";
+
+test("a turn's session, reply and question are written for its project, and read back in order", async () => {
+  const { store } = await platformFixture();
+  const entries = turnEntries({ binding: { projectId: "demo", agent: "tor", sessionId: "s-1" }, reply: "Here is the draft.", question: { interactionId: "q1", prompt: "Which hosting?", options: [{ id: "a", label: "Vercel" }] } });
+  assert.deepEqual(entries.map((entry) => entry.kind), ["session", "reply", "question"]);
+  for (const entry of entries) assert.equal(await recordRun(entry, { store }), true);
+  assert.equal(await recordRun({ kind: "person", projectKey: "demo", authorRef: "slack:T1:U1", body: "Use Vercel." }, { store }), true);
+  assert.equal((await store.latestAgentSession("demo")).session_id, "s-1");
+  const said = await store.runMessages("demo");
+  assert.deepEqual(said.map((row) => row.kind), ["reply", "question", "person"]);
+  assert.deepEqual(said[1].structured.options, [{ id: "a", label: "Vercel" }]);
+  assert.equal(await recordRun({ kind: "session", projectKey: "demo", agent: "tor", sessionId: "s-1" }, { store }), true, "the same session twice is kept once");
+  assert.equal(turnEntries({ reply: "no project known" }).length, 0, "nothing is recorded without a project");
+});
+
+test("a failed write never stops the delivery it records", async () => {
+  const broken = { recordAgentSession: async () => { throw new Error("db down"); }, addRunMessage: async () => { throw new Error("db down"); } };
+  assert.equal(await recordRun({ kind: "reply", projectKey: "demo", body: "x" }, { store: broken }), false);
+  const posts = [];
+  const seen = [];
+  await deliverPhaseOutput({ reply: "Answer.", cards: [], agent: "tor", projectKey: "demo", threadTs: "1.1", post: async (payload) => posts.push(payload), runLog: async (entry) => { seen.push(entry.kind); throw new Error("db down"); } });
+  assert.deepEqual(seen, ["reply"]);
+  assert.ok(posts.some((payload) => /Answer\./.test(payload.text ?? "")), "the reply is still posted");
+});

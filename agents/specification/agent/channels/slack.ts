@@ -33,6 +33,7 @@ import { RUN_CHECK, RUN_RETRY, adoptRunStatus, pendingResume, postRecord, revise
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { downloadReplyFile, pickReplyFiles, refusedFilesNotice, storeReplyFiles, withReplyFiles } from "../../../../lib/reply-files.mjs";
+import { recordRun } from "../../../../lib/run-log.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
@@ -1762,6 +1763,7 @@ export default slackChannel({
             return inBackground(async (status: StatusHandle | null) => {
               // Owner, 2026-12-10: a reply can carry files (lib/reply-files.mjs).
               const text = await replyWithFiles(ctx, { message, projectId, threadTs });
+              if (projectId) await recordRun({ kind: "person", projectKey: projectId, authorRef: message.author?.userId ? `slack:${ctx.slack.teamId ?? ""}:${message.author.userId}` : "", body: text });
               return phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, postInThread })(status);
             });
           }
