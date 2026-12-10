@@ -15,9 +15,16 @@ import { defineDynamic as defineDynamicInstructions, defineInstructions } from "
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
 import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, STEP_CORE, variantIndex, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
+import { installModelRoute } from "./model-route.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
+
+// The platform that serves this process's model calls: AI Gateway, or
+// OpenRouter when KARANT_MODEL_ROUTE is "openrouter" (lib/model-route.mjs,
+// CD-048). Set here because every agent's and subagent's model comes from
+// this file, so it is loaded before any model call.
+installModelRoute();
 
 export type AgentHarness = {
   agent: string;
@@ -120,6 +127,15 @@ export function harnessSkills(harness: AgentHarness) {
     const skills = variant ? skillDefinitions(harness, variant) : {};
     return Object.keys(skills).length ? skills : null;
   });
+}
+
+// A fixed subagent's model (srs-writer, srs-verifier, architecture-writer,
+// architecture-verifier, build-reviewer). It is the same id every time; it
+// is dynamic so that eve loads this file, and with it the model route, in
+// the process that makes the subagent's calls. eve uses a static model id
+// without loading any of karant.ai's files.
+export function routedModel(id: string) {
+  return defineDynamicModel(() => id);
 }
 
 // The step's model and reasoning effort, or the agent's own default when no

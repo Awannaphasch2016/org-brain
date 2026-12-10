@@ -1,9 +1,10 @@
 import { defineAgent } from "eve";
+import { routedModel } from "../../../../../lib/harness-runtime.js";
 
 // The SRS unit's independent verifier. It scores the rubric and never
 // rewrites the SRS. Hidden from the parent model: only the unit loop calls it.
 export default defineAgent({
   description: "SRS verifier: scores an SRS draft against the verification rubric, with evidence and classed findings.",
-  model: process.env.SPECIFICATION_AGENT_MODEL ?? "anthropic/claude-opus-5.5",
+  model: routedModel(process.env.SPECIFICATION_AGENT_MODEL ?? "anthropic/claude-opus-5.5"),
   tool: false,
 });

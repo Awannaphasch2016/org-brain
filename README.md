@@ -71,11 +71,13 @@ Secrets stay in the host environment. None are required to install, typecheck, v
 | `DATABASE_URL` | The platform's Postgres database (CD-038): organisations, members, roles, projects, connections. The schema and starting data (`platform/seed.json`) are created on first use. Until the entry points use it, nothing reads this. |
 | `GITHUB_REPOSITORY` | Required `owner/repo`. The tools refuse to guess. This repository is `Awannaphasch2016/org-brain`. |
 | `SPECIFICATION_AGENT_MODEL` | Model override for the Specification Agent. Default `anthropic/claude-opus-5.5`. Architecture, planning, implementation, change control, and release fall back to this value unless `ARCHITECTURE_AGENT_MODEL`, `PLANNING_AGENT_MODEL`, `IMPLEMENTATION_AGENT_MODEL`, `CHANGE_CONTROL_AGENT_MODEL`, or `RELEASE_AGENT_MODEL` is set. |
+| `KARANT_MODEL_ROUTE` | Which platform serves every model call (CD-048, `lib/model-route.mjs`). Unset or `gateway`: Vercel AI Gateway. `openrouter`: OpenRouter, served by Anthropic only. One platform at a time: a call that fails, for example for lack of credit, fails and says so in Slack; nothing moves it to the other platform. Any other value stops every model call with the reason. A change takes effect with the next deployment. |
+| `OPENROUTER_API_KEY` | The OpenRouter API key. Needed only when `KARANT_MODEL_ROUTE` is `openrouter`. Set a credit alert in OpenRouter: karant.ai does not fall back to AI Gateway when the credit runs out. A small balance also caps what can be spent at once; a call OpenRouter refuses for that is sent again after its wait, up to six tries. |
 | `FACTORY_VERCEL_TOKEN` | Optional. A Vercel token for the projects karant.ai creates (PR-8). Without it, no Vercel project is created and cards show no preview. Scope it to one team. |
 | `FACTORY_VERCEL_TEAM_ID` | Optional. The Vercel team the projects are created in. |
 | `FACTORY_NEON_API_KEY`, `FACTORY_NEON_ORG_ID` | Optional, together. A Neon organisation API key and that organisation's id. With them, each project whose architecture stores data in Postgres gets its own Neon project (branches `production` and `preview`), and its Vercel project gets `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for production and for previews. The code creates and reads; it never deletes. |
 | `FACTORY_NEON_REGION` | Optional. The Neon region for new projects. Default `aws-ap-southeast-1` (Singapore). |
-| `VERCEL_OIDC_TOKEN`, team id, project id | Sandbox and AI Gateway. Supplied on Vercel. |
+| `VERCEL_OIDC_TOKEN`, team id, project id | Sandbox, and AI Gateway while it serves the model calls. Supplied on Vercel. |
 
 ## Commands
 
