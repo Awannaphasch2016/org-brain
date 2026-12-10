@@ -40,6 +40,7 @@ export const STEP_TOOLS: Readonly<Record<string, readonly string[]>>;
 export function bearerKey(request: { headers?: { get?: (name: string) => string | null } } | null | undefined): string | null;
 export function stepTitle(stage: string): string;
 export function stepRunnerSettings(env?: Record<string, string | undefined>): StepSettings | null;
+export function resolvedStep(stage: string): { step: string; table: Record<string, Record<string, number>>; variants: Array<{ execution?: { mechanism: string; claudeHarness: { routine: string } | null } }> } | null;
 export function stepRoutineOf(stage: string, scope?: { workflow?: string | null; organization?: string | null }): string | null;
 export function projectScopeOf(store: any, projectKey: string, options?: { workflow?: string | null }): Promise<{ workflow: string | null; organization: string | null }>;
 export function projectStepRoutine(input: { store?: any; stage: string; projectKey: string; workflow?: string | null }): Promise<string | null>;

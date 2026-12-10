@@ -16,7 +16,7 @@ import { stepKnowledge, stepKnowledgePaths } from "../lib/step-knowledge.mjs";
 import {
   answersForRun, applyRegisterOps, checkStepReport, fireStepRunner, handOverStepRun, livenessLimits, MAX_FIXES, NOT_SET_UP, optionAnswer,
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
-  restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
+  resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
   stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
   stoppedStepNotice, watchStepRuns,
 } from "../lib/step-runs.mjs";
@@ -453,6 +453,16 @@ test("Request revision on a step-runner step's card starts the step runner again
 test("an approval that moves a project to a step-runner step starts the step runner there, and a run that is working is left alone", async () => {
   assert.equal(stepMayUseRunner("tor"), true);
   assert.equal(stepMayUseRunner("srs"), false, "a step no harness variant gives to the step runner needs no look at the project's record");
+  // harness/resolved.json is keyed by agent: a step whose agent has another
+  // name is found by its step, not missed (project-plan: project-planner).
+  for (const stage of ["tor", "project-plan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release", "closure"]) assert.equal(resolvedStep(stage)?.step, stage, stage);
+  assert.equal(resolvedStep("project-planner"), null, "an agent's name is not a step");
+  // Owner, 2026-12-10: the ISO steps with a built adapter run on the step
+  // runner; closure only in the ISO workflow.
+  for (const stage of ["tor", "project-plan", "planning", "closure"]) assert.equal(stepRoutineOf(stage, { workflow: "iso" }), STEP_RUNNER, stage);
+  for (const stage of ["srs", "architecture", "implementation", "testing", "uat", "release"]) assert.equal(stepRoutineOf(stage, { workflow: "iso" }), null, stage);
+  for (const workflow of ["uiux-v1", "uiux"]) assert.equal(stepRoutineOf("closure", { workflow }), null, `closure in ${workflow} stays with its Eve agent`);
+  assert.equal(stepRoutineOf("closure"), null, "closure in a workflow that is not known: the Eve path stops and says why");
   const { store } = await platformFixture();
   const service = routine();
   const posts = [];

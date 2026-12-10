@@ -197,3 +197,32 @@ test("the phase watch re-sends a recorded revision that never reached its agent,
   await revisionRedeliverer({ createClient: async () => fresh.client, documentsFor: () => attacher, deliver: async (input) => (withDraft.push(input), { status: "sent" }) })({ slack: async () => ({ ok: true }), channelId: "C1", threadTs: "1.1", messages: thread, now: decidedAt + REDELIVERY_GRACE_MS + 60_000 });
   assert.equal(withDraft[0].attachDocument, attacher);
 });
+
+// Owner, 2026-12-10: closure runs on the step runner only in the ISO
+// workflow, so a revision tells the step runner's path the project's
+// workflow from its project file, even for a project the platform has no
+// record of.
+test("a closure revision passes the project's workflow from its project file to the step runner's path", async () => {
+  const run = async (files) => {
+    const { slack } = fakeSlack();
+    const { client } = fakeGithub({ files });
+    let given = null;
+    await deliverRecordedRevision({
+      slack,
+      channelId: "C1",
+      threadTs: "1.1",
+      threadMessages: [],
+      decision: decision({ stage: "closure", reason: "Name an owner for the open item." }),
+      createClient: async () => client,
+      reviseStep: async (input) => {
+        given = input;
+        return { status: "sent", run: { id: "run-1" } };
+      },
+      now: () => "2026-12-10T10:00:00.000Z",
+    });
+    return given ? given.workflow : "not called";
+  };
+  assert.equal(await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: iso\n" }), "iso");
+  assert.equal(await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: uiux-v1\n" }), "uiux-v1");
+  assert.equal(await run({}), null, "the project file cannot be read: the platform's record decides");
+});

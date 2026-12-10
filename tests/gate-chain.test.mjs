@@ -120,6 +120,9 @@ test("an approved gate records one baseline, merges it, and writes one transitio
         return { merged: true };
       },
       startAgent: async ({ agent, message }) => ({ agent, sessionId: `sess-${agent}`, tool: message, url: `https://factory.example/eve/${agent}/v1/session` }),
+      // The Eve hand-over's mechanics: the project plan itself now runs on
+      // the step runner (the tests below).
+      startStep: eveStep,
     });
     assert.equal(first.status, "transitioned");
     assert.equal(recorded.length, 1);
@@ -331,6 +334,9 @@ srs:
     allowedUserIds: ["U0CFRUV378D"],
     signingSecret: "test-signing-secret",
     startAgent,
+    // The Eve hand-over's mechanics: the project plan itself now runs on
+    // the step runner.
+    startStep: eveStep,
     recordBaseline: async () => ({ number: 31 }),
     mergeRecording: async () => {
       tor.pulls[31].merged = true;
@@ -485,6 +491,62 @@ projectPlan:
   assert.equal(retried.status, "already-transitioned", "the transition was recorded the first time");
   assert.deepEqual(retried.stepRun, { status: "started", run: "run-2" });
   assert.deepEqual(starts, ["project-plan", "project-plan"]);
+});
+
+test("with the real settings, an ISO approval starts the project plan, the feature-issue plan or closure on the step runner, and a UI/UX closure stays with its Eve agent", async () => {
+  // harness/bindings.mjs (owner, 2026-12-10): closure moves only in the ISO
+  // workflow. No platform database here, so a step-runner start says so.
+  const approvedUpTo = (workflow, blocks, next) => [
+    "id: demo",
+    "status: active",
+    `workflowDefinition: ${workflow}`,
+    ...blocks.flatMap((block) => [`${block}:`, "  status: approved"]),
+    `${next}:`,
+    "  status: none",
+    "",
+  ].join("\n");
+  const cases = [
+    { workflow: "iso", stage: "tor", blocks: ["tor"], next: "projectPlan", runner: "Project plan" },
+    { workflow: "iso", stage: "architecture", blocks: ["tor", "projectPlan", "srs", "architecture"], next: "planning", runner: "Feature-issue plan" },
+    { workflow: "iso", stage: "release", blocks: ["tor", "projectPlan", "srs", "architecture", "planning", "implementation", "testing", "uat", "release"], next: "closure", runner: "Closure" },
+    { workflow: "uiux-v1", stage: "release", blocks: ["uiux", "release"], next: "closure", runner: null },
+  ];
+  for (const { workflow, stage, blocks, next, runner } of cases) {
+    const label = `${workflow}: ${stage} approved`;
+    const harness = chainClient({ projectYaml: approvedUpTo(workflow, blocks, next), ci: "success" });
+    const agents = [];
+    const posts = [];
+    const result = await runApprovedGateChain({
+      client: harness.client,
+      decision: decision(stage),
+      allowedUserIds: ["U0CFRUV378D"],
+      signingSecret: "test-signing-secret",
+      threadTs: "1.2",
+      env: {},
+      recordBaseline: async () => ({ number: 31 }),
+      mergeRecording: async () => {
+        harness.pulls[31].merged = true;
+      },
+      startAgent: async ({ agent }) => {
+        agents.push(agent);
+        return { agent, sessionId: `sess-${agent}` };
+      },
+      post: async (payload) => {
+        posts.push(payload);
+        return { ts: "6.0" };
+      },
+    });
+    if (runner) {
+      assert.equal(result.status, "step-run-failed", label);
+      assert.deepEqual(result.stepRun, { status: "no-runner", run: null }, label);
+      assert.deepEqual(agents, [], `${label}: no Eve agent stands in`);
+      assert.ok(posts.some((post) => post.text?.startsWith(`${runner} did not start: the step runner keeps its runs in the platform database`)), label);
+    } else {
+      assert.equal(result.status, "transitioned", label);
+      assert.deepEqual(agents, ["closure"], label);
+      assert.equal(result.stepRun, null, label);
+    }
+  }
 });
 
 test("a bound peer session posts its reply and a follow-up returns to that session", async () => {
@@ -947,6 +1009,7 @@ test("a second chain for the same Approve follows the first run's recording inst
       return { merged: true };
     },
     startAgent: async ({ agent }) => ({ agent, sessionId: `sess-${agent}` }),
+    startStep: eveStep,
   });
   const first = await run();
   // The second run starts before the pointer comment is read by it: drop the
