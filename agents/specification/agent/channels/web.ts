@@ -1,7 +1,7 @@
 import { defineChannel, GET, POST } from "eve/channels";
 import { gate, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo } from "../../../../lib/web-api.mjs";
 import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { projectEvents } from "../../../../lib/web-events.mjs";
@@ -178,7 +178,8 @@ export default defineChannel({
         return answer.status === 200 ? answer.body : null;
       };
       const encoder = new TextEncoder();
-      const events = projectEvents({ store: held.store, projectKey: params.id, after, view });
+      const viewer = await held.store.userByIdentity(held.person.identity);
+      const events = projectEvents({ store: held.store, projectKey: params.id, after, view, visible: visibleTo(held.orgId, viewer?.id) });
       const body = new ReadableStream({
         async pull(controller) {
           try {

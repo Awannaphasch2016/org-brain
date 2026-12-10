@@ -11,3 +11,5 @@ export function getCard(store: any, person: any, options: { orgId: string; proje
 export function postRunAction(store: any, person: any, options: { orgId: string; projectKey: string; kind: "reply" | "check" | "retry"; body?: any; act: (kind: "reply" | "check" | "retry", at: any) => Promise<{ said?: string[]; started?: boolean; work?: Promise<unknown>; cardWaiting?: any }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
 export function setupShape(store: any, row: any, answer: any): Promise<any>;
 export function setupAction(store: any, person: any, options: { orgId: string; setupId?: string | null; kind: string; body?: any; setup: any }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function visibleTo(orgId: string, userId: string | null | undefined): (row: any) => boolean;
+export function webMessage(row: any): any;

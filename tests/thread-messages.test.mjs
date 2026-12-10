@@ -38,7 +38,9 @@ async function sources(dir) {
 }
 
 test("no other file posts or edits a Slack message: every message goes through the two types", async () => {
-  const allowed = new Set(["lib/thread-messages.mjs", "lib/slack-web.mjs"]);
+  // lib/web-thread.mjs answers these calls for a web thread (org-brain #449);
+  // it posts nothing to Slack.
+  const allowed = new Set(["lib/thread-messages.mjs", "lib/slack-web.mjs", "lib/web-thread.mjs"]);
   const direct = /chat\.(postMessage|update|postEphemeral)|\.postEphemeral\(|pins\.(add|remove)/;
   const offenders = [];
   for (const path of [...(await sources("lib/")), ...(await sources("agents/")), ...(await sources("generated/"))]) {
