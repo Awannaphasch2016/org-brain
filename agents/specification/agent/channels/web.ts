@@ -4,6 +4,7 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction } from "../../../../lib/web-api.mjs";
 import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
+import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
@@ -43,6 +44,10 @@ async function withPerson(request: Request, work: (store: any, person: any, url:
 }
 
 const orgOf = (url: URL) => url.searchParams.get("org");
+
+// The checked person and store of a stream's request, from its first check
+// to the stream that follows.
+const streams = new WeakMap<Request, { store: any; person: any; orgId: string }>();
 
 // One register cache per running instance (org-brain-ui #37).
 const readRegister = registerReader();
@@ -137,6 +142,43 @@ export default defineChannel({
         });
       }),
     ),
+    // Live updates (org-brain-ui #41). The person may read the project; the
+    // stream resumes after Last-Event-ID (a run record seq).
+    GET("/web/projects/:id/events", async (request, { params }) => {
+      const first = await withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const answer = await getProject(store, person, { orgId: orgOf(url) as string, projectKey: params.id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) });
+        if (answer.status !== 200) return answer;
+        streams.set(request, { store, person, orgId: orgOf(url) as string });
+        return answer;
+      });
+      const held = streams.get(request);
+      streams.delete(request);
+      if (first.status !== 200 || !held) return first;
+      const after = Number(request.headers.get("last-event-id") ?? new URL(request.url).searchParams.get("after") ?? 0) || 0;
+      const view = async () => {
+        const answer = await getProject(held.store, held.person, { orgId: held.orgId, projectKey: params.id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key) });
+        return answer.status === 200 ? answer.body : null;
+      };
+      const encoder = new TextEncoder();
+      const events = projectEvents({ store: held.store, projectKey: params.id, after, view });
+      const body = new ReadableStream({
+        async pull(controller) {
+          try {
+            const next = await events.next();
+            if (next.done) controller.close();
+            else controller.enqueue(encoder.encode(next.value));
+          } catch (error) {
+            console.error(`[web] events ${params.id}: ${error instanceof Error ? error.message : "failed"}`);
+            controller.close();
+          }
+        },
+        async cancel() {
+          await events.return(undefined);
+        },
+      });
+      return new Response(body, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
+    }),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),
