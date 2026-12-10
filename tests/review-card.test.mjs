@@ -262,3 +262,18 @@ test("the link to the draft file names the document it opens, for every step", (
     assert.doesNotMatch(draftDocumentLabel(stage), /pdf/i, stage);
   }
 });
+
+test("Reject draft on the Project plan closes the card, says so, and sends the planner a fresh attempt (org-brain-ui #15)", async () => {
+  const { decisionNotice, revisionInstruction } = await import("../lib/slack-gate.mjs");
+  assert.match(decisionNotice("reject-draft", { stage: "project-plan", pr: 7 }).text, /^Draft rejected: Project plan \(pull request #7\)\. Nothing was merged\. The agent makes a fresh attempt on a new pull request\.$/);
+  const closed = closedCard(renderGateCard(TARGET), { status: "reject-draft", userId: ANAK, reason: "Cycles are too long." });
+  assert.match(closed.blocks.find((block) => block.block_id === "gate-closed").elements[0].text, /\*Closed\. Draft rejected\* by <@U0CFRUV378D>: “Cycles are too long\.” The agent makes a fresh attempt on a new pull request\./);
+  const instruction = revisionInstruction({ action: "reject-draft", stage: "project-plan", pr: 7, projectId: "demo", reason: "Cycles are too long." });
+  assert.match(instruction, /pull request #7 .* is closed\. Reason: Cycles are too long\. Make a fresh attempt for that reason, then call create_project_plan_pull_request again; it opens a new pull request\./);
+  // An SRS revision names the tool the workflow runs the step with.
+  assert.match(revisionInstruction({ action: "revise", stage: "srs", pr: 3, projectId: "demo", reason: "x" }), /Call run_srs_unit again/);
+  assert.match(revisionInstruction({ action: "revise", stage: "srs", pr: 3, projectId: "demo", reason: "x" }, { workflow: "uiux" }), /Call run_web_design_spec_loop again/);
+  const { readFile } = await import("node:fs/promises");
+  const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(gate, /Call create_srs_pull_request again/, "no special SRS instruction bypasses the workflow's tool");
+});

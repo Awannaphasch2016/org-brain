@@ -798,7 +798,7 @@ test("CD-032: Request revision opens a field on the card instead of asking in th
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(gate, /const reasonCapture = "card" as const;/);
   // A revision from the card's field reaches the agent at once.
-  assert.match(gate, /\} else if \(result\.status === "revise" && result\.decision && !\(result as \{ replay\?: boolean \}\)\.replay\) \{[\s\S]{0,300}await deliverRevision\(ctx, /);
+  assert.match(gate, /if \(\(result\.status === "revise" \|\| result\.status === "reject-draft"\) && result\.decision && !\(result as \{ replay\?: boolean \}\)\.replay\) \{[\s\S]{0,300}await deliverRevision\(ctx, /);
 });
 
 // Live 2026-12-08 (#385, #386): a revision typed in the card's field of a

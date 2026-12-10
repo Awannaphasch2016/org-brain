@@ -379,7 +379,7 @@ export function createSlackGate(options: SlackGateOptions) {
         // A repeated click (or Slack's retry) replays a decision already
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
-        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
+        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise" || result.status === "reject-draft") && !(result as { replay?: boolean }).replay) {
           const outlook = await approvalOutlook(options, result);
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
           await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
@@ -469,13 +469,13 @@ export function createSlackGate(options: SlackGateOptions) {
             }
           });
         }
-        if (result.status === "revise" && result.decision?.stage === "srs" && options.agent === "specification") {
-          await ctx.send(
-            `Revise the SRS for pull request #${result.decision.pr}. Call create_srs_pull_request again; the new commits go into the same pull request. Reason: ${result.decision.reason ?? ""}`,
-          );
-        } else if (result.status === "revise" && result.decision && !(result as { replay?: boolean }).replay) {
-          // CD-032: a revision typed in the card's field goes to the agent now,
-          // the same way as one sent in the thread, not at the next phase watch.
+        // CD-032: a revision typed in the card's field goes to the agent now,
+        // the same way as one sent in the thread, not at the next phase watch.
+        // The instruction names the tool the project's workflow runs the step
+        // with (an SRS once got the older create_srs_pull_request instead,
+        // org-brain-ui #15). A rejected Project plan draft goes to the planner
+        // the same way, for a fresh attempt (it was dropped before).
+        if ((result.status === "revise" || result.status === "reject-draft") && result.decision && !(result as { replay?: boolean }).replay) {
           await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
       } catch (error) {
@@ -533,13 +533,13 @@ export function createSlackGate(options: SlackGateOptions) {
         // A repeated click (or Slack's retry) replays a decision already
         // recorded: say it once. Live 2026-11-30: "Gate recorded approved for
         // pull request #191" was posted twice.
-        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise") && !(result as { replay?: boolean }).replay) {
+        if ((result.status === "approved" || result.status === "rejected" || result.status === "revise" || result.status === "reject-draft") && !(result as { replay?: boolean }).replay) {
           const outlook = await approvalOutlook(options, result);
           await post(ctx, decisionNotice(result.status, result.decision as { stage?: string; pr?: number } | undefined, outlook));
           await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
-        if (result.status === "revise" && result.decision) {
+        if ((result.status === "revise" || result.status === "reject-draft") && result.decision) {
           await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
         }
         return true;
