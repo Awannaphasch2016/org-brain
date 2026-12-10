@@ -13,3 +13,6 @@ export function setupShape(store: any, row: any, answer: any): Promise<any>;
 export function setupAction(store: any, person: any, options: { orgId: string; setupId?: string | null; kind: string; body?: any; setup: any }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
 export function visibleTo(orgId: string, userId: string | null | undefined): (row: any) => boolean;
 export function webMessage(row: any): any;
+export function acceptInvite(store: any, person: any, options: { token: string; displayName?: string }): Promise<Answer>;
+export function createInviteLink(store: any, person: any, options: { orgId: string; jobRole?: string; baseUrl: string | null | undefined }): Promise<Answer>;
+export function sendOrgSignInLinks(store: any, person: any, options: { orgId: string; send: (input: { orgId: string; tenant: string; invitedBy: string | null }) => Promise<unknown> }): Promise<Answer>;

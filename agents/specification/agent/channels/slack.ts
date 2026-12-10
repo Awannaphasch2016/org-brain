@@ -1,3 +1,4 @@
+import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { randomUUID } from "node:crypto";
 import { isWebChannel, projectOfWebChannel, webChannelOf } from "../../../../lib/web-thread.mjs";
 import { webThreadRequest } from "../../../../lib/web-thread-live.mjs";
@@ -876,6 +877,18 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
   }
 }
 
+// Org brain #449, step 6: a member's personal sign-in link for Org Brain UI,
+// sent privately in Slack. Nothing is sent while ORG_BRAIN_UI_URL is unset.
+async function sendLinkTo(ctx: CardContext, slackId: string) {
+  if (!process.env.ORG_BRAIN_UI_URL || !databaseConfigured()) return;
+  const store = await platform();
+  const user = await store.userByIdentity({ provider: "slack", tenant: ctx.slack.teamId ?? "", externalId: slackId });
+  const org = await store.organizationForPlace({ kind: "slack", workspaceId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId });
+  if (!user || !org) return;
+  const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
+  await sendSignInLinks({ store, orgId: org.id, tenant: ctx.slack.teamId ?? "", baseUrl: process.env.ORG_BRAIN_UI_URL, only: [user.id], post: (id, payload) => postRecord(request, { channelId: id }, payload) });
+}
+
 // Org brain #449: the web threads of projects used only from the web, one
 // transport for this instance (lib/web-thread.mjs), and the person agent work
 // runs for: a Slack user, or an Org Brain user named by web id.
@@ -1392,6 +1405,9 @@ async function handleSettings(step: NonNullable<ReturnType<typeof settingsAction
       case SETTINGS.saveAdd: {
         if (!step.person || !step.role) return void (await tell("Choose a person and a role first, then press Add."));
         const done = await orgSettings.add(where, step.person, step.role);
+        // Org brain #449, step 6: the new member gets their sign-in link for
+        // Org Brain UI, privately. It never holds up the adding.
+        await sendLinkTo(ctx, step.person).catch((error) => console.error(`[sign-in-links] ${error instanceof Error ? error.message : "failed"}`));
         return void (await show(settingsRecord(`:white_check_mark: <@${step.person}> is now in ${organization.name} as ${jobRoleTitle(done.role)}. Added by <@${me}>.`, "Whoever edits a project's approvals can now put them on that project.")));
       }
       case SETTINGS.definitions:

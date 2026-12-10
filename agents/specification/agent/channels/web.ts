@@ -1,7 +1,10 @@
 import { defineChannel, GET, POST } from "eve/channels";
 import { gate, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks } from "../../../../lib/web-api.mjs";
+import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
+import { postRecord } from "../../../../lib/thread-messages.mjs";
+import { slackWebApi } from "../../../../lib/slack-token.js";
 import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { projectEvents } from "../../../../lib/web-events.mjs";
@@ -207,6 +210,35 @@ export default defineChannel({
     POST("/web/setups/:setupId/plan", (request, { params }) => setupRoute(request, "plan", params.setupId)),
     POST("/web/setups/:setupId/create", (request, { params, waitUntil }) => setupRoute(request, "create", params.setupId, waitUntil)),
     POST("/web/setups/:setupId/cancel", (request, { params }) => setupRoute(request, "cancel", params.setupId)),
+    // Invitations and sign-in links (org-brain-ui #36; org-brain #449, step 6).
+    // Accepting needs only a signed-in person: they may not be a member yet.
+    POST("/web/invitations/accept", async (request) => {
+      let body: { token?: string; name?: string } | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the link's token as JSON."));
+      }
+      return withPerson(request, async (store, person) => acceptInvite(store, person, { token: String(body?.token ?? ""), displayName: String(body?.name ?? "") }));
+    }),
+    POST("/web/orgs/:orgId/invitations", async (request, { params }) => {
+      let body: { jobRole?: string } | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        body = null;
+      }
+      return withPerson(request, async (store, person) => createInviteLink(store, person, { orgId: params.orgId, jobRole: body?.jobRole ?? "", baseUrl: process.env.ORG_BRAIN_UI_URL }));
+    }),
+    POST("/web/orgs/:orgId/sign-in-links", (request, { params }) =>
+      withPerson(request, async (store, person) =>
+        sendOrgSignInLinks(store, person, {
+          orgId: params.orgId,
+          send: ({ orgId, tenant, invitedBy }) =>
+            sendSignInLinks({ store, orgId, tenant, invitedBy, baseUrl: process.env.ORG_BRAIN_UI_URL, post: (slackId, payload) => postRecord(slackWebApi(fetch, tenant), { channelId: slackId }, payload) }),
+        }),
+      ),
+    ),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),
