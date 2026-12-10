@@ -40,6 +40,39 @@
 // the standard's status is "approved": while it is a draft, no agent is told
 // any of it. The mapping of the ISO workflow onto ISO/IEC 29110 is a starting
 // point (owner, 2026-12-09), to be checked with the catalogue.
+import { ARMS, testModelId } from "../lib/model-test-arms.mjs";
+
+// The UI/UX web design specification's settings, shared by UI/UX v2 and the
+// UI/UX model test's workflows.
+const WEB_DESIGN_SPEC = {
+  core: "web-design-spec-lead",
+  profiles: ["web-team"],
+  skills: ["web-design-spec"],
+  subagents: ["web-design-spec-grader"],
+  model: { id: "opus", reasoning: "high" },
+  subagentModels: { "web-design-spec-grader": { id: "opus", reasoning: "high" } },
+  loop: { grader: "web-design-spec-grader" },
+  domain: "web-app",
+  formats: ["web-design-spec"],
+  remove: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"] },
+};
+
+// Owner, 2026-12-10: the UI/UX model test (lib/model-test.mjs). Each of its
+// workflows runs UI/UX v2's two steps with one model for the step's agent
+// and for every subagent either step may open (the coders of web-team and
+// the step's grader), at the arm's reasoning effort.
+const TEST_SUBAGENTS = ["haiku-coder", "sonnet-coder", "web-design-spec-grader", "figma-design-grader"];
+function armModels(arm) {
+  const model = { id: testModelId(arm), reasoning: arm.reasoning };
+  return { model, subagentModels: Object.fromEntries(TEST_SUBAGENTS.map((name) => [name, { ...model }])) };
+}
+const MODEL_TEST_STEPS = Object.fromEntries(
+  ARMS.flatMap((arm) => [
+    [`${arm.workflow}/srs`, { ...WEB_DESIGN_SPEC, ...armModels(arm) }],
+    [`${arm.workflow}/uiux`, armModels(arm)],
+  ]),
+);
+
 export default {
   all: {
     profiles: ["phase-agent"],
@@ -101,17 +134,7 @@ export default {
     // grades it with three web design specification graders
     // (run_web_design_spec_loop). It writes the web design specification
     // format, for a web app.
-    "uiux/srs": {
-      core: "web-design-spec-lead",
-      profiles: ["web-team"],
-      skills: ["web-design-spec"],
-      subagents: ["web-design-spec-grader"],
-      model: { id: "opus", reasoning: "high" },
-      subagentModels: { "web-design-spec-grader": { id: "opus", reasoning: "high" } },
-      loop: { grader: "web-design-spec-grader" },
-      domain: "web-app",
-      formats: ["web-design-spec"],
-      remove: { skills: ["elicit-requirements", "generate-srs", "map-tor-analysis"] },
-    },
+    "uiux/srs": WEB_DESIGN_SPEC,
+    ...MODEL_TEST_STEPS,
   },
 };

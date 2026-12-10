@@ -8,14 +8,16 @@
 // them, when its agent's variants differ, does no work: the hook stops each
 // of its turns before the model runs, and the thread is told why
 // (owner, 2026-12-10: no default settings in place of the workflow's).
+import { gateway } from "ai";
 import { defineAgent, defineDynamic } from "eve";
 import { defineState } from "eve/context";
 import { defineHook } from "eve/hooks";
 import { defineDynamic as defineDynamicInstructions, defineInstructions } from "eve/instructions";
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
-import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant } from "./harness.mjs";
+import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
+import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
@@ -25,6 +27,27 @@ export type { HarnessVariant } from "./harness.mjs";
 // CD-048). Set here because every agent's and subagent's model comes from
 // this file, so it is loaded before any model call.
 installModelRoute();
+
+// Live 2026-12-10 (issue #426): eve wants a subagent's model static, and a
+// durable selection serializable, so a test subagent's model is its plain id
+// ("openrouter:..."). The AI SDK resolves a string id through
+// AI_SDK_DEFAULT_PROVIDER (or AI Gateway). This wraps that provider, keeping
+// every other id and property as it was, and turns a test id into its capped
+// OpenRouter model (resolvedModel) where the call is made.
+const TEST_MODELS = Symbol.for("karant.testModels");
+function installTestModels() {
+  const g = globalThis as Record<PropertyKey, unknown>;
+  const base = (g.AI_SDK_DEFAULT_PROVIDER ?? gateway) as { languageModel(id: string): unknown };
+  if ((base as Record<PropertyKey, unknown>)[TEST_MODELS]) return;
+  g.AI_SDK_DEFAULT_PROVIDER = new Proxy(base, {
+    get(target, prop, receiver) {
+      if (prop === TEST_MODELS) return true;
+      if (prop === "languageModel") return (id: string) => (isTestModelId(id) ? resolvedModel(id) : target.languageModel(id));
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+}
+installTestModels();
 
 export type AgentHarness = {
   agent: string;
@@ -130,7 +153,28 @@ export function harnessSkills(harness: AgentHarness) {
 // the process that makes the subagent's calls. eve uses a static model id
 // without loading any of karant.ai's files.
 export function routedModel(id: string) {
-  return defineDynamicModel(() => id);
+  return defineDynamicModel(() => modelSelection(id));
+}
+
+// What a dynamic model returns for an id: the id itself, or for a test
+// model its OpenRouter model with its context window, which eve cannot find
+// in AI Gateway's catalog for a model it does not route.
+export function modelSelection(id: string, reasoning: string | null = null) {
+  const model = resolvedModel(id);
+  const arm = armOfModelId(id);
+  const extra = { ...(reasoning ? { reasoning: reasoning as Reasoning } : {}), ...(arm ? { modelContextWindowTokens: arm.contextWindow } : {}) };
+  return Object.keys(extra).length ? { model, ...extra } : model;
+}
+
+// A model id as the AI SDK takes it: an id of the UI/UX model test
+// ("openrouter:...", lib/model-test.mjs) becomes its OpenRouter model, which
+// keeps the test's spending cap, whatever KARANT_MODEL_ROUTE says; any other
+// id stays a string, served by the route (lib/model-route.mjs).
+export function resolvedModel(id: string) {
+  if (!isTestModelId(id)) return id;
+  const model = createTestModel(id, { projectKey: scopeNow()?.project ?? "", ledger: platformLedger({ platform, databaseConfigured }) });
+  if (!model) throw new Error(`Model "${id}" is not one of the UI/UX model test's models (lib/model-test.mjs), so no call is sent.`);
+  return model;
 }
 
 // The step's model and reasoning effort, or the agent's own default when no
@@ -139,7 +183,7 @@ export function harnessModel(harness: AgentHarness, fallback: string) {
   return defineDynamicModel(() => {
     const model = currentVariant(harness)?.model;
     if (!model) return fallback;
-    return model.reasoning ? { model: model.id ?? fallback, reasoning: model.reasoning } : model.id ?? fallback;
+    return modelSelection(model.id ?? fallback, model.reasoning ?? null);
   });
 }
 
@@ -161,9 +205,13 @@ export function harnessSubagent(harness: AgentHarness, name: string) {
     const variant = currentVariant(harness);
     if (!variant?.subagents.includes(name)) return null;
     const settings = variant.subagentModels[name] ?? { id: null, reasoning: null };
+    const id = settings.id ?? variant.model?.id ?? ctx.model.id;
     return defineAgent({
       description: definition.description,
-      model: settings.id ?? variant.model?.id ?? ctx.model.id,
+      // A test model stays its id string, with its host's context window;
+      // installTestModels resolves it where the call is made.
+      model: id,
+      ...(isTestModelId(id) ? { modelContextWindowTokens: armOfModelId(id)?.contextWindow } : {}),
       ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),
       ...(variant.loop?.grader === name ? { tool: false as const } : {}),
     });

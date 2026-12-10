@@ -19,6 +19,10 @@ Generated from `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`,
 | UI/UX v1 (Claude routine), `uiux-v1` | no: reported only | 8 of 45 | 37 | 0 | 0 | 5 |
 | UI/UX v2 (Eve), `uiux` | no: reported only | 14 of 45 | 31 | 0 | 0 | 5 |
 | Prototype, `prototype` | no: reported only | 12 of 45 | 33 | 0 | 0 | 5 |
+| UI/UX model test: DeepSeek V4.1 Flash, `uiux-test-deepseek` | no: reported only | 8 of 45 | 37 | 0 | 0 | 1 |
+| UI/UX model test: Muse Spark 1.3 (contributor tier), `uiux-test-muse-spark` | no: reported only | 8 of 45 | 37 | 0 | 0 | 1 |
+| UI/UX model test: Muse Ember, `uiux-test-muse-ember` | no: reported only | 8 of 45 | 37 | 0 | 0 | 1 |
+| UI/UX model test: Claude Haiku 5.5 (reference), `uiux-test-haiku` | no: reported only | 8 of 45 | 37 | 0 | 0 | 1 |
 | Debug, `debug` | no: reported only | 8 of 45 | 37 | 0 | 0 | 3 |
 
 ## Steps by workflow
@@ -65,6 +69,34 @@ Generated from `harness/baseline.mjs`, `harness/standards/`, `harness/formats/`,
 | testing | verification, integration-and-tests | none | none | 6 requirements: 29110B-PMO7-01, 29110B-SI3-05, 29110B-SI5-01, 29110B-SI5-02, 29110B-SI5-03, 29110B-SIO7-01 | no one |
 | reviewer | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
 | change-control | verification, change-control | none | none | 5 requirements: 29110B-PM2-02, 29110B-PM3-02, 29110B-PMO7-01, 29110B-SI6-04, 29110B-SIO7-01 | no one |
+
+### UI/UX model test: DeepSeek V4.1 Flash, `uiux-test-deepseek`
+
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 | agent, grader |
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+
+### UI/UX model test: Muse Spark 1.3 (contributor tier), `uiux-test-muse-spark`
+
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 | agent, grader |
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+
+### UI/UX model test: Muse Ember, `uiux-test-muse-ember`
+
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 | agent, grader |
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
+
+### UI/UX model test: Claude Haiku 5.5 (reference), `uiux-test-haiku`
+
+| Step | Responsibilities | Domain | Formats | Answers for | Told to |
+|---|---|---|---|---|---|
+| srs | verification, requirements-specification | web-app | Requirements specification: `web-design-spec`; Traceability record: `web-design-spec` | 10 requirements: 29110B-PMO7-01, 29110B-SI2-01, 29110B-SI2-02, 29110B-SI2-03, 29110B-SI2-04, 29110B-SI2-05, 29110B-SI2-06, 29110B-SIO7-01, WEB-01, WEB-02 | agent, grader |
+| uiux | verification | none | none | 2 requirements: 29110B-PMO7-01, 29110B-SIO7-01 | no one |
 
 ### Debug, `debug`
 
@@ -282,6 +314,158 @@ From ISO/IEC 29110 Basic profile, software engineering (draft). The document mee
 ```
 
 ### srs, in UI/UX v2 (Eve), `uiux`
+
+Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
+
+For its agent's instructions:
+
+```markdown
+## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
+
+You answer for: Verification results, Requirements specification, Traceability record.
+
+How you work:
+
+- 29110B-PMO7-01: Work products, and the way they were made, are checked against the plan and the requirements specification, and the results are recorded.
+- 29110B-SI2-03: The specification is verified for correctness, testability and consistency with the product description, and the result is recorded, before it goes to the customer.
+- 29110B-SI2-04: The customer validates that the specification meets their needs, including how usable the interface will be, and the approval is recorded.
+- 29110B-SI2-05: The approved specification is baselined in the project repository and shared with the work team.
+
+What you deliver, and where your document meets it:
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+- 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
+```
+
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+```
+
+### srs, in UI/UX model test: DeepSeek V4.1 Flash, `uiux-test-deepseek`
+
+Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
+
+For its agent's instructions:
+
+```markdown
+## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
+
+You answer for: Verification results, Requirements specification, Traceability record.
+
+How you work:
+
+- 29110B-PMO7-01: Work products, and the way they were made, are checked against the plan and the requirements specification, and the results are recorded.
+- 29110B-SI2-03: The specification is verified for correctness, testability and consistency with the product description, and the result is recorded, before it goes to the customer.
+- 29110B-SI2-04: The customer validates that the specification meets their needs, including how usable the interface will be, and the approval is recorded.
+- 29110B-SI2-05: The approved specification is baselined in the project repository and shared with the work team.
+
+What you deliver, and where your document meets it:
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+- 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
+```
+
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+```
+
+### srs, in UI/UX model test: Muse Spark 1.3 (contributor tier), `uiux-test-muse-spark`
+
+Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
+
+For its agent's instructions:
+
+```markdown
+## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
+
+You answer for: Verification results, Requirements specification, Traceability record.
+
+How you work:
+
+- 29110B-PMO7-01: Work products, and the way they were made, are checked against the plan and the requirements specification, and the results are recorded.
+- 29110B-SI2-03: The specification is verified for correctness, testability and consistency with the product description, and the result is recorded, before it goes to the customer.
+- 29110B-SI2-04: The customer validates that the specification meets their needs, including how usable the interface will be, and the approval is recorded.
+- 29110B-SI2-05: The approved specification is baselined in the project repository and shared with the work team.
+
+What you deliver, and where your document meets it:
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+- 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
+```
+
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+```
+
+### srs, in UI/UX model test: Muse Ember, `uiux-test-muse-ember`
+
+Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
+
+For its agent's instructions:
+
+```markdown
+## The standard you work to: ISO/IEC 29110 Basic profile, software engineering (draft)
+
+You answer for: Verification results, Requirements specification, Traceability record.
+
+How you work:
+
+- 29110B-PMO7-01: Work products, and the way they were made, are checked against the plan and the requirements specification, and the results are recorded.
+- 29110B-SI2-03: The specification is verified for correctness, testability and consistency with the product description, and the result is recorded, before it goes to the customer.
+- 29110B-SI2-04: The customer validates that the specification meets their needs, including how usable the interface will be, and the approval is recorded.
+- 29110B-SI2-05: The approved specification is baselined in the project repository and shared with the work team.
+
+What you deliver, and where your document meets it:
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+- 29110B-SIO7-01: Verification results say what was checked, against which criteria, the defects found, and how each was corrected. (no layout set yet)
+```
+
+For its documents' writer and graders:
+
+```markdown
+## The company standard's requirements for this document
+
+From ISO/IEC 29110 Basic profile, software engineering (draft). The document meets each requirement below in the sections named. A grader checks each one: a requirement the document does not meet is a required revision, named by its id.
+
+- 29110B-SI2-01: The specification records the functional and non-functional requirements, the interfaces and the constraints, gathered from the customer, the users and other sources. (Web design specification, sections 1, 5, 6, 10, 11)
+- 29110B-SI2-02: Each requirement is correct, unambiguous, consistent with the others, and testable. (Web design specification, sections 5, 12)
+- 29110B-SI2-06: A traceability record links each requirement to its source; later activities extend it to the design, the components and the tests. (Web design specification, section 14)
+```
+
+### srs, in UI/UX model test: Claude Haiku 5.5 (reference), `uiux-test-haiku`
 
 Told to its agent and its grader, once the standard is approved. The `web-app` domain is a draft, so its requirements (WEB-01, WEB-02) are left out until it is approved.
 
