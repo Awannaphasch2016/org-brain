@@ -134,7 +134,9 @@ const onApproved = deploymentOnApproval({
   neonConnected: Boolean(neonSettings),
 });
 
-const gate = createSlackGate({
+// Also used by the web channel (org-brain-ui #38): a decision on Org Brain UI
+// is followed in the project's Slack thread like a click there.
+export const gate = createSlackGate({
   agent: "specification",
   policy,
   deciders: decidersFor(),

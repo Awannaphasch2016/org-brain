@@ -1,6 +1,7 @@
-import { defineChannel, GET } from "eve/channels";
+import { defineChannel, GET, POST } from "eve/channels";
+import { gate } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getMe, getMessages, getProject, getProjects, personOf } from "../../../../lib/web-api.mjs";
+import { fail, getMe, getMessages, getProject, getProjects, personOf, postDecision } from "../../../../lib/web-api.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
@@ -75,6 +76,22 @@ export default defineChannel({
     GET("/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
     GET("/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     GET("/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
+    // A decision on a review card (org-brain-ui #38). The answer comes once
+    // the decision is recorded; the follow-up in Slack and the next step run on.
+    POST("/web/projects/:id/cards/:cardId/decision", async (request, { params, waitUntil }) => {
+      let body: unknown = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the decision as JSON."));
+      }
+      return withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const { answer, follow } = await postDecision(store, person, { orgId: orgOf(url) as string, projectKey: params.id, cardId: params.cardId, body, decide: (input) => gate.onWebDecision(input) });
+        if (follow) waitUntil(follow);
+        return answer;
+      });
+    }),
     GET("/web/projects/:id/messages", (request, { params }) =>
       withPerson(request, async (store, person, url) => (orgOf(url) ? getMessages(store, person, { orgId: orgOf(url) as string, projectKey: params.id, after: Number(url.searchParams.get("after") ?? 0), limit: Number(url.searchParams.get("limit") ?? 50) }) : fail(400, "validation", "Name the organization: ?org=<id>."))),
     ),

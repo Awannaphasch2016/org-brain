@@ -84,7 +84,7 @@ test("a decision is taken only on a registered open card, and a refusal is said"
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
   assert.match(gate, /const DECISION_ACTION = \/\^gate:\(approve\|reject\|revise\|reject-draft\)\$\/;/);
   assert.match(gate, /if \(row === null \|\| \(row && row\.state !== "open"\)\) \{[\s\S]{0,400}whisper\([^;]*row \? CARD_CLOSED : NO_CARD_RECORD\)[\s\S]{0,80}return;/);
-  assert.match(gate, /await cards\?\.decide\(\{ channelId: ctx\.slack\.channelId, messageTs: action\.messageTs \?\? null, decision: result\.status \}\);/);
+  assert.match(gate, /await cards\?\.decide\(\{ channelId: ctx\.slack\.channelId, messageTs: at\.messageTs \?\? null, decision: result\.status \}\);/);
   assert.match(NO_CARD_RECORD, /nothing was recorded[\s\S]*Ask karant\.ai in this thread for a new card\./);
   assert.match(CARD_CLOSED, /Use the newest card in this thread\./);
 });
