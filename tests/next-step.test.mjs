@@ -101,6 +101,47 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
   assert.doesNotMatch(finalNotice({ agent: "tester", state: "done" }).text, /Ready for you below/);
 });
 
+test("a turn that fails after posting its card ends as a decision: the error is named after the card, with no Try again (live 10 Dec, #435)", async () => {
+  // The SRS run's tool posted its card; the agent's next model call then
+  // failed on the OpenRouter key's limit. The status said "stopped with an
+  // error" with Try again, and the project's line in the channel followed.
+  const posts = [];
+  const updates = [];
+  await deliverPhaseOutput({
+    cards: [card("srs", 6)],
+    ended: true,
+    failed: { outcome: "failed", message: "This request requires more credits, or fewer max_tokens." },
+    agent: "specification",
+    sessionId: "s",
+    threadTs: "1.0",
+    actor: { userId: "U9", teamId: "T1", channelId: "C1", threadTs: "1.0" },
+    approvalFor: async () => ({ mode: "named", rule: "any", approvers: ["U0CFRUV378D"] }),
+    pendingDecision: async () => assert.fail("the card this turn posted is the one to decide"),
+    post: async (payload) => posts.push(payload),
+    status: { update: async (payload) => updates.push(payload) },
+    review: null,
+  });
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].text, "Requirements (SRS): done. Your decision is needed on its approval card. Waiting for <@U0CFRUV378D>. The agent stopped with an error after posting the card: This request requires more credits, or fewer max_tokens. That does not change the card, so Try again is not needed.");
+  assert.deepEqual(updates[0].line, { agent: "specification", state: "decision", waitingFor: ["U0CFRUV378D"] });
+  assert.doesNotMatch(JSON.stringify(updates[0].blocks), /run_retry/, "no Try again under a card that waits");
+  assert.match(posts.at(-1).text, /^Next step: <@U0CFRUV378D> decides on the Requirements \(SRS\) card above \(pull request #6\)/);
+
+  // Without a status message, the notice is posted and the channel line still follows.
+  const followed = [];
+  const plain = [];
+  await deliverPhaseOutput({ cards: [card("srs", 6)], ended: true, failed: { outcome: "failed", message: "boom" }, agent: "specification", sessionId: "s", approvalFor: async () => null, followLine: (line) => followed.push(line), post: async (payload) => plain.push(payload), review: null });
+  assert.ok(plain.some((payload) => /^Requirements \(SRS\): done\. Your decision is needed on its approval card\. The agent stopped with an error after posting the card: boom\./.test(payload.text)));
+  assert.deepEqual(followed, [{ agent: "specification", state: "decision", waitingFor: [] }]);
+
+  // A turn that fails with no card still says it stopped, with Try again.
+  const stopped = [];
+  await deliverPhaseOutput({ ended: true, failed: { outcome: "failed", message: "model call failed" }, agent: "specification", sessionId: "s", post: async () => {}, status: { update: async (payload) => stopped.push(payload) }, review: null });
+  assert.match(stopped[0].text, /^Requirements \(SRS\) stopped with an error: model call failed\./);
+  assert.match(JSON.stringify(stopped[0].blocks), /run_retry/);
+  assert.equal(stopped[0].line.state, "failed");
+});
+
 test("every phase agent is told to say how each option is chosen, and to ask questions with ask_question", async () => {
   // Kept once in the harness registry (tests/shared-agent-context.test.mjs
   // checks that every phase agent is given it).

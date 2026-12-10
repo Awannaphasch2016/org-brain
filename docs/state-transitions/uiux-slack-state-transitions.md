@@ -714,7 +714,7 @@ stateDiagram-v2
 | TR-AR-04 | AR-03 Agent asked a question → AR-02 Agent running | valid | A typed answer in the thread | Project member |  | Answer passed to the session |  |
 | TR-AR-05 | AR-02 Agent running → AR-04 Agent may have stopped | failure | 10 minutes without stream activity | Phase watch |  | Status: may have stopped, with Check now |  |
 | TR-AR-06 | AR-04 Agent may have stopped → AR-02 Agent running | valid | Check now, or the watch finds activity | Project member / phase watch |  | Status: running again since… |  |
-| TR-AR-07 | AR-02 Agent running → AR-05 Agent failed | failure | The agent's turn fails | Agent |  | Status: stopped with an error |  |
+| TR-AR-07 | AR-02 Agent running → AR-05 Agent failed | failure | The agent's turn fails | Agent |  | Status: stopped with an error, with Try again. If the turn posted its approval card before the error (#435), the status instead says the card is waiting and the error came after it, offers no Try again, and the channel line says waiting for approval |  |
 | TR-AR-08 | AR-05 Agent failed → AR-02 Agent running | valid | Try again on the failed status (#408), or reply "continue" | Project member (thread.reply) |  | Acknowledged and logged as a decision ("continue (Try again)"); a new status message; the agent continues |  |
 | TR-AR-09 | AR-02 Agent running → AR-06 Agent replied, no card | valid | The agent replies without a card | Agent |  | Reply posted; status done |  |
 | TR-AR-10 | AR-02 Agent running → AR-07 Agent posted its card | valid | The agent's tool posts the card | Agent |  | Card and next-step line |  |

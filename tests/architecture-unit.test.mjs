@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { architectureDraftBranch, architectureUnit, commitArchitectureDraft, openVerifiedArchitecturePullRequest, readArchitectureDraft } from "../lib/architecture-unit.mjs";
+import { architectureDraftBranch, architectureUnit, architectureVerificationNote, commitArchitectureDraft, openVerifiedArchitecturePullRequest, readArchitectureDraft, renderArchitectureVerification } from "../lib/architecture-unit.mjs";
 import { validateArchitecture } from "../lib/architecture-validate.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { runUnit } from "../lib/intelligent-unit.mjs";
@@ -269,4 +269,21 @@ test("the modules the run_architecture_unit workflow body uses reach no Node.js 
   const tool = await read("agents/architecture/agent/tools/run_architecture_unit.ts");
   const body = tool.slice(tool.indexOf('"use workflow"'), tool.indexOf("async function prepare"));
   for (const name of ["readArchitectureDraft", "openVerifiedArchitecturePullRequest", "githubClientFromContext"]) assert.ok(!body.includes(name), `${name} must run inside a step`);
+});
+
+test("an architecture unit stopped by a failed model call says so on the card and in the record, without the provider's link (live 10 Dec, #435)", () => {
+  const scores = [{ criterion: "decisions-complete", score: 7, evidence: "one decision open", passed: false }, { criterion: "traceable", score: 9, evidence: "seen", passed: true }];
+  const result = {
+    status: "failed",
+    unit: "architecture",
+    rounds: [{ round: 1, work: "c".repeat(40), check: { ok: true, errors: [] }, accepted: false, scores, findings: [] }],
+    reason: "verifier failed: This request requires more credits, or fewer max_tokens. To increase, visit https://openrouter.ai/workspaces/default/keys/abc123 and adjust the key's total limit.",
+  };
+  const note = architectureVerificationNote(result);
+  assert.match(note, /^Independent verification after 1 round\(s\): 1\/2 criteria at 8 or more\nBelow 8: decisions-complete 7\nStopped early: round 2 did not finish \(verifier failed: This request requires more credits, or fewer max_tokens\), so these are round 1's scores\.\n/);
+  const record = renderArchitectureVerification({ projectId: "demo", commit: "c".repeat(40), result, rubricVersion: "1" });
+  assert.match(record, /- Result: the unit stopped early: round 2 did not finish \(verifier failed: This request requires more credits, or fewer max_tokens\), so the scores are round 1's\./);
+  for (const text of [note, record]) assert.doesNotMatch(text, /openrouter\.ai|abc123/);
+  // A unit that ran its course reads as before.
+  assert.doesNotMatch(architectureVerificationNote({ ...result, status: "escalated", reason: "3 rounds ended" }), /Stopped early/);
 });
