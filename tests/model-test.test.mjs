@@ -109,8 +109,9 @@ test("every step and every subagent of a test workflow runs on that workflow's m
     // The SRS is UI/UX v2's web design specification, not the ISO SRS.
     assert.equal(resolveHarness(registry, { step: "srs", workflow: arm.workflow }).core, "web-design-spec-lead");
   }
-  // UI/UX v2 itself is unchanged.
-  assert.equal(resolveHarness(registry, { step: "uiux", workflow: "uiux" }).model.id, "anthropic/claude-opus-5.5");
+  // UI/UX v2 itself: its design step runs on the model the test chose
+  // (owner, 2026-12-10), on the platform's route, not the test's.
+  assert.equal(resolveHarness(registry, { step: "uiux", workflow: "uiux" }).model.id, "deepseek/deepseek-v4.1-flash-1017");
   assert.equal(resolveHarness(registry, { step: "srs", workflow: "uiux" }).model.id, "anthropic/claude-opus-5.5");
 });
 

@@ -171,3 +171,15 @@ test("every model karant.ai names has an OpenRouter name", () => {
   const missing = [...named].filter((id) => !OPENROUTER_MODELS[id]);
   assert.deepEqual(missing, [], "add these to OPENROUTER_MODELS in lib/model-route.mjs");
 });
+
+// Owner, 2026-12-10: DeepSeek V4.1 Flash runs the UI/UX design step (#426).
+// Through OpenRouter it is served only by the host the model test used,
+// with no fallback to another host and no Anthropic cache settings.
+test("through OpenRouter DeepSeek is served only by its one host", async () => {
+  const fake = openRouterFake();
+  await model("deepseek/deepseek-v4.1-flash-1017", fake).doGenerate({ prompt });
+  const [call] = fake.calls;
+  assert.equal(call.body.model, "deepseek/deepseek-v4.1-flash-1017");
+  assert.deepEqual(call.body.provider, { only: ["deepinfra"], quantizations: ["fp8"], allow_fallbacks: false });
+  assert.equal(call.body.cache_control, undefined);
+});

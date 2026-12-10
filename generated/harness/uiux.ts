@@ -46,20 +46,20 @@ export const HARNESS: AgentHarness = {
         "figma-design-grader"
       ],
       "model": {
-        "id": "anthropic/claude-opus-5.5",
+        "id": "deepseek/deepseek-v4.1-flash-1017",
         "reasoning": "high"
       },
       "subagentModels": {
         "haiku-coder": {
-          "id": "anthropic/claude-haiku-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "sonnet-coder": {
-          "id": "anthropic/claude-sonnet-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "figma-design-grader": {
-          "id": "anthropic/claude-opus-5.5",
+          "id": "deepseek/deepseek-v4.1-flash-1017",
           "reasoning": "high"
         }
       },
@@ -77,7 +77,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.uiux"
       ],
-      "fingerprint": "sha256:63ebd4eb729acf1a"
+      "fingerprint": "sha256:8fa49f3338ecaeed"
     },
     {
       "core": "@step",
