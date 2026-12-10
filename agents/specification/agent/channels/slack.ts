@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { isWebChannel, projectOfWebChannel, webChannelOf, webThreadApi } from "../../../../lib/web-thread.mjs";
+import { isWebId } from "../../../../lib/people.mjs";
 import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
@@ -159,7 +162,7 @@ type Launch = {
   threadTs: string;
   ref: string;
   post: Post;
-  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null };
+  actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null };
   threadMessages?: readonly Record<string, unknown>[] | null;
 };
 
@@ -192,7 +195,7 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         started = await startDebugRun({
           origin,
           // CD-041: the debug project belongs to this place's organisation.
-          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, userId: at.actor.userId, definition: "debug" }),
+          home: await projectHomeFor(origin, { teamId: at.teamId, channelId: at.channelId, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, definition: "debug" }),
           source: run.source,
           phases: run.phases,
           actor: at.actor,
@@ -549,6 +552,8 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
   const workflow = WORKFLOW_DEFINITIONS[definition].title;
   const post: Post = (payload) => postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.key }, payload);
   const root = (line: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, at.key, line).catch(() => undefined);
+  // Org brain #449: the person may be an Org Brain user (a web id).
+  const by = isWebId(at.me) ? at.me : `slack:${ctx.slack.teamId ?? ""}:${at.me}`;
   // From here the project takes the team over when it is made, and the name
   // is fixed. The setup is moved on in one step, so a second click on the
   // same button (Slack allows it until the card is rewritten) creates nothing.
@@ -568,7 +573,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     if (!input.ok) throw new Error(input.reason);
     const origin = await createGateGithubClient(null);
     const home = await projectHomeFor(origin, { teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: at.me, definition, threadTs: at.key });
-    made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by: `slack:${ctx.slack.teamId ?? ""}:${at.me}` });
+    made = await setupProject({ origin, home, definition, projectId: at.name, title: view.setup.project_title || inputTitle(input.text) || at.name, input, by });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "it failed";
     trace({ thread: at.key, step: "setup", result: "create-failed" });
@@ -577,6 +582,12 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     await post(createFailedCard(view, { asker: at.me, name: at.name, reason: /[.!?]$/.test(reason) ? reason : `${reason}.` }));
     await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
+  }
+  // Org brain #449: a setup in a web thread kept its thread under the setup's
+  // own key; from now on it is the project's thread (lib/web-thread.mjs).
+  if (isWebChannel(ctx.slack.channelId) && projectOfWebChannel(ctx.slack.channelId) !== made.projectId) {
+    await (await platform()).renameWebThread({ from: projectOfWebChannel(ctx.slack.channelId) as string, to: made.projectId });
+    ctx = { slack: { ...ctx.slack, channelId: webChannelOf(made.projectId) } };
   }
   // A project that starts from a brief starts its first step only when that
   // step reads the brief (lib/workflows.mjs briefFirst): UI/UX v2's SRS
@@ -592,7 +603,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     return;
   }
   await startFirstStep(
-    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card || at.key), post, actor: { userId: at.me, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key } },
+    { slack: ctx.slack, teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, threadTs: at.key, ref: workRef("s", at.card || at.key), post, actor: actorFor(at.me, { teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, threadTs: at.key }) },
     { projectId: made.projectId, first: first?.id ?? null, workflow: definition },
   );
 }
@@ -864,17 +875,34 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
   }
 }
 
+// Org brain #449: the web threads of projects used only from the web, one
+// transport for this instance (lib/web-thread.mjs), and the person agent work
+// runs for: a Slack user, or an Org Brain user named by web id.
+let webApi: ((method: string, body?: Record<string, any>) => Promise<any>) | null = null;
+async function webThreadRequest(method: string, body: Record<string, unknown>) {
+  webApi ??= webThreadApi(await platform());
+  return webApi(method, body);
+}
+function actorFor(person: string, where: { teamId: string | null; channelId: string; threadTs: string }) {
+  const web = person.match(/^web:([0-9a-f-]{36}):([0-9a-f-]{36})$/);
+  return web ? { webUserId: web[2], orgId: web[1], channelId: where.channelId, threadTs: where.threadTs } : { userId: person, teamId: where.teamId, channelId: where.channelId, threadTs: where.threadTs };
+}
+
 // Owner, 2026-12-10 (org-brain-ui #40): a project's setup on the web. It
 // is Slack's setup (lib/project-team.mjs, lib/access.ts projectSetup): the
 // same rows, steps, team rules and Create, in a Slack thread of its own in
 // the organisation's channel, where the project's runs then post. Each step
 // done on the web is written in that thread. at: where and who (the
 // person's Slack account in the workspace).
-type SetupAt = { teamId: string; channelId: string; slackUserId: string };
-const setupWhere = (at: SetupAt) => ({ teamId: at.teamId, channelId: at.channelId, userId: at.slackUserId });
+// slackUserId: the person's id (a Slack id, or a web id, org-brain #449).
+// channelId "" with orgId: an organisation with no Slack channel; the setup
+// gets a web thread of its own (lib/web-thread.mjs).
+type SetupAt = { teamId: string; channelId: string; slackUserId: string; orgId?: string | null };
+const setupWhere = (at: SetupAt) => ({ teamId: at.teamId, channelId: at.channelId, userId: at.slackUserId, orgId: at.orgId ?? null });
 const ISO = "iso";
 export const webSetup = {
-  async start(at: SetupAt) {
+  async start(given: SetupAt) {
+    const at = given.channelId ? given : { ...given, teamId: "", channelId: webChannelOf(`setup-${randomUUID()}`) };
     const ctx = webContext({ ...at, threadTs: "", name: "", projectId: "" });
     const request = ctx.slack.request;
     const root = (await postRecord(request, { channelId: at.channelId, threadTs: null }, projectLine({ starter: at.slackUserId, step: 1, what: "connections" }))) as { ts?: string } | null;
@@ -977,7 +1005,7 @@ export const webSetup = {
 // message does in Slack. at: the project's thread and the person.
 type WebAt = { teamId: string | null; channelId: string; threadTs: string; slackUserId: string; name: string; projectId: string };
 function webContext(at: WebAt): CardContext {
-  return { slack: { request: slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
+  return { slack: { request: isWebChannel(at.channelId) ? webThreadRequest : slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
 }
 export const webRuns = {
   async check(at: WebAt) {

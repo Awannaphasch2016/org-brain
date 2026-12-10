@@ -106,21 +106,48 @@ test("a role that may not approve a step can't be ticked for it", async () => {
   assert.equal(refused.body.error.steps[0].stage, "closure");
 });
 
-test("a setup needs project.create, the organization's channel and the person's Slack account", async () => {
+test("a setup needs project.create; without Slack the person is named by web id, and without a channel the setup gets a web thread", async () => {
   const noChannel = await setup({ channel: false });
-  assert.equal((await setupAction(noChannel.store, noChannel.person, { orgId: noChannel.internal.id, kind: "start", setup: fakeSetup(noChannel.store) })).answer.body.error.reason, "no_channel");
+  const started = [];
+  const recording = { ...fakeSetup(noChannel.store), start: async (at) => { started.push(at); throw new Error("stop here"); } };
+  await setupAction(noChannel.store, noChannel.person, { orgId: noChannel.internal.id, kind: "start", setup: recording }).catch(() => null);
+  assert.equal(started[0].channelId, "", "no Slack channel: the setup asks for a web thread");
+  assert.equal(started[0].orgId, noChannel.internal.id);
 
   const { store, internal } = await setup();
   const web = await store.createUser({ displayName: "Web Only" });
   await store.linkIdentity({ userId: web.id, provider: "clerk", tenant: ISSUER, externalId: "user_web" });
   await store.addMember({ orgId: internal.id, userId: web.id });
   await store.setJobRole({ orgId: internal.id, userId: web.id, role: "pm" });
-  const webOnly = (await setupAction(store, { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_web" } }, { orgId: internal.id, kind: "start", setup: fakeSetup(store) })).answer;
-  assert.equal(webOnly.body.error.reason, "slack_account_needed");
+  const seen = [];
+  const watching = { ...fakeSetup(store), start: async (at) => { seen.push(at); throw new Error("stop here"); } };
+  await setupAction(store, { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_web" } }, { orgId: internal.id, kind: "start", setup: watching }).catch(() => null);
+  assert.equal(seen[0].slackUserId, `web:${internal.id}:${web.id}`, "a person without Slack starts it under their web id");
+  assert.equal(seen[0].channelId, "C1", "in the organization's Slack channel, so its Slack people can take part");
 
   const dev = await store.createUser({ displayName: "Dev" });
   await store.linkIdentity({ userId: dev.id, provider: "clerk", tenant: ISSUER, externalId: "user_dev" });
   await store.addMember({ orgId: internal.id, userId: dev.id });
   await store.setJobRole({ orgId: internal.id, userId: dev.id, role: "dev" });
   assert.equal((await setupAction(store, { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_dev" } }, { orgId: internal.id, kind: "start", setup: fakeSetup(store) })).answer.status, 403, "only roles allowed to start a project");
+});
+
+test("a setup in a web thread lists everyone by web id, and becomes its project's thread", async () => {
+  const { store, anak, internal } = await setup({ channel: false });
+  const web = await store.createUser({ displayName: "Web Only" });
+  await store.addMember({ orgId: internal.id, userId: web.id });
+  await store.setJobRole({ orgId: internal.id, userId: web.id, role: "sa" });
+  const place = { kind: "web", orgId: internal.id, workspaceId: "", channelId: "web:setup-1" };
+  const me = `web:${internal.id}:${anak.id}`;
+  const opened = await openSetup(store, { place, threadTs: "1700000000.000001", slackId: me });
+  assert.equal(opened.team[0].slackId, me, "the starter, by web id");
+  assert.ok(opened.candidates.some((person) => person.slackId === `web:${internal.id}:${web.id}`), "a member who uses only the web can join the team");
+  await store.updateSetup(opened.setup.id, { workflow: "iso" });
+  const ticked = await setSetupMember(store, { place, threadTs: "1700000000.000001", slackId: `web:${internal.id}:${web.id}`, stages: ["srs"] });
+  assert.deepEqual(ticked.team.find((person) => person.userId === web.id).stages, ["srs"]);
+
+  await store.addRunMessage({ projectKey: "setup-1", kind: "reply", body: "Setup · step 1" });
+  await store.renameWebThread({ from: "setup-1", to: "acme" });
+  assert.equal((await store.runMessages("acme", { limit: 10 }))[0].body, "Setup · step 1");
+  assert.equal((await store.setupById(opened.setup.id)).channel_id, "web:acme");
 });
