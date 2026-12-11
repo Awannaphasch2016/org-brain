@@ -24,7 +24,7 @@ button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius
 button.ghost{background:transparent;color:var(--ink)}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-#ackNote{font-size:13px;color:var(--mute);margin-top:6px;max-width:28ch}
+#ackNote{font-size:14px;color:var(--ink);font-weight:600;margin-top:6px;max-width:28ch}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:22px 0 6px}
 .kpi{background:var(--panel);padding:14px 16px}
 .kpi b{display:block;font-size:30px;line-height:1.1}
@@ -221,7 +221,8 @@ function render(){
   $('main').innerHTML=out.join('');
   drawDag();
   $('ack').disabled=!db||!!r.revision.acknowledged_at;
-  $('ackNote').textContent=db?'':'Archiving works in the published report.';
+  const ak=r.revision.acknowledged_at;$('ack').textContent=ak?'Caught up ✓':'I caught up';
+  $('ackNote').textContent=ak?'You caught up on '+when(ak)+'. This revision is archived; the next report starts from '+when(r.period.end)+'.':db?'':'Archiving works in the published report.';
   if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}
 }
 
@@ -262,7 +263,7 @@ async function archive(){
     if(prev.exists&&prev.data().report_id===cur.report_id&&prev.data().revision===cur.revision.number)throw new Error('this revision is already acknowledged');
     const now=new Date().toISOString();
     await db.doc('meta/ack').set({report_id:cur.report_id,revision:cur.revision.number,period_end:cur.period.end,acknowledged_at:now});
-    $('dlg').close();$('ackNote').textContent='Acknowledged. Revision '+cur.revision.number+' is archived on the next reporting pass, and the next report starts from '+when(cur.period.end)+'.';
+    $('dlg').close();$('ack').textContent='Caught up ✓';$('ackNote').textContent='Recorded. @cto archives revision '+cur.revision.number+' on its next pass and starts the next report from '+when(cur.period.end)+'.';
     $('ack').disabled=true;
   }catch(e){$('ackNote').textContent='Not acknowledged: '+(e&&e.message||e)}
   $('yes').disabled=false;
