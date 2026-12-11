@@ -70,9 +70,16 @@ Fix every error. Then have a reviewer other than yourself score the report with 
 node docs/reporting-standard/tools/render.mjs report.json report.html
 ```
 
-`render.mjs` refuses a report that fails the checker. Where the report is published as a page with a database, write the JSON to the document `reports/current` instead. The template reads it from there, and the **I caught up** button archives it.
+`render.mjs` refuses a report that fails the checker. Where the report is published as a page with a database, write the JSON to the document `reports/current` instead. The template reads it from there.
 
-Update the same active report on every cycle and raise `revision.number`. Do not start a new report until the owner presses **I caught up**. That press copies the exact revision to `developer_reports`, unchanged, and records `period.end` as the next cutoff in `meta/cursor`. Then start the next cycle from step 1, carrying forward everything still open.
+Update the same active report on every cycle and raise `revision.number`. Each time you publish a revision, insert it into `report_revisions` in the Neon history store (project `org-brain`, database `developer_reports`; see `sql/developer_reports.sql`).
+
+Do not start a new report until the owner presses **I caught up**. The button writes the acknowledgment to the page's `meta/ack` document (`report_id`, `revision`, `acknowledged_at`). At the start of your next pass, if `meta/ack` names a revision not yet archived:
+
+1. In one transaction, copy that exact revision from `report_revisions` into `developer_reports` with its `acknowledged_at`, and set `reporting_cursor.last_collected_at` to its `period.end`.
+2. Start the next cycle from step 1 with that cutoff, carrying forward everything still open.
+
+Never archive a revision the owner did not acknowledge. Report history is never written to a repository.
 
 ## Rules that are never bent
 

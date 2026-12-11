@@ -31,6 +31,7 @@ A report answers ten questions, always in the same place:
 | `example/example-report.json`, `example/example-report.html` | A complete report with illustrative data |
 | `tools/check-report.mjs` | Checks a report against the schema and the rules below. No dependencies |
 | `tools/render.mjs` | Puts a report into the template and writes the HTML file |
+| `sql/developer_reports.sql` | Tables of the report history store in Neon. The history itself is never kept in the repository |
 
 ## 1. Principles
 
@@ -165,11 +166,13 @@ Dispositions in section 7: `accelerate`, `continue`, `pause`, `delegate`, `paral
 2. Analyse and consolidate it as in section 2.
 3. Update the **active report**. There is one per project. It is revised in place; a new report is not created for each update.
 4. Apply the owner's feedback and decisions to the same report.
-5. Repeat 1–4 as work goes on. Each update raises the revision number.
-6. When the owner presses **I caught up**, the exact revision they saw is archived in the `developer_reports` table, unchanged and never edited afterwards. Its `period.end` becomes the cutoff.
+5. Repeat 1–4 as work goes on. Each update raises the revision number, and every revision is recorded in the `report_revisions` table.
+6. When the owner presses **I caught up**, the exact revision they saw is archived in the `developer_reports` table, unchanged and never edited afterwards. Its `period.end` becomes the cutoff, stored in `reporting_cursor`.
 7. A new cycle starts from that cutoff. Every open conflict, blocker, risk and decision is carried forward with its original first-reported date until it is resolved. Resolved items appear once in the next report's change list as `resolved`, then drop out.
 
 Only the owner's press archives a report. Nothing else starts a new cycle.
+
+**Where history lives.** Report history is kept only in Neon: project `org-brain`, branch `production`, database `developer_reports`, a database of its own beside the app's `neondb`. It is never kept in a repository. Both history tables refuse updates and deletes. `sql/developer_reports.sql` holds the table definitions. The report page cannot reach the database itself, because the page's sandbox blocks outside connections. So the button records the acknowledgment (report id, revision, time) on the page, and the reporting agent copies that revision into Neon on its next pass, then starts the new cycle.
 
 ## 8. Quality gate
 

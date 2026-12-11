@@ -108,7 +108,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 </div>
 <dialog id="dlg">
   <h2 style="font-size:22px">Archive this report?</h2>
-  <p>Revision <b id="dlgRev"></b> is saved unchanged to <code>developer_reports</code>. Its cutoff, <b id="dlgCut"></b>, starts the next report. Open conflicts, blockers, risks and decisions carry forward.</p>
+  <p>Revision <b id="dlgRev"></b> is archived unchanged in the Neon history store. Its cutoff, <b id="dlgCut"></b>, starts the next report. Open conflicts, blockers, risks and decisions carry forward.</p>
   <div class="row"><button id="yes">Archive and start new</button><button class="ghost" id="no">Cancel</button></div>
 </dialog>
 
@@ -249,21 +249,21 @@ function drawDag(){
 const ro=new ResizeObserver(()=>R&&drawDag());
 
 async function archive(){
+  // The page cannot reach the Neon history store, so it records the acknowledgment.
+  // The reporting agent copies this exact revision into Neon on its next pass.
   $('yes').disabled=true;
   try{
     const snap=await db.doc('reports/current').get();
     if(!snap.exists)throw new Error('no active report');
-    const cur=JSON.parse(JSON.stringify(snap.data()));
+    const cur=snap.data();
     if(cur.revision.number!==R.revision.number)throw new Error('the report changed while you read it; reload and check the new revision');
+    const prev=await db.doc('meta/ack').get();
+    if(prev.exists&&prev.data().report_id===cur.report_id&&prev.data().revision===cur.revision.number)throw new Error('this revision is already acknowledged');
     const now=new Date().toISOString();
-    const id=cur.report_id+'-r'+cur.revision.number;
-    if((await db.doc('developer_reports/'+id).get()).exists)throw new Error('this revision is already archived');
-    cur.revision.acknowledged_at=now;
-    await db.doc('developer_reports/'+id).set(cur);
-    await db.doc('meta/cursor').set({last_collected_at:cur.period.end,last_report_id:id,acknowledged_at:now});
-    $('dlg').close();$('ackNote').textContent='Archived. The next report starts from '+when(cur.period.end)+'.';
+    await db.doc('meta/ack').set({report_id:cur.report_id,revision:cur.revision.number,period_end:cur.period.end,acknowledged_at:now});
+    $('dlg').close();$('ackNote').textContent='Acknowledged. Revision '+cur.revision.number+' is archived on the next reporting pass, and the next report starts from '+when(cur.period.end)+'.';
     $('ack').disabled=true;
-  }catch(e){$('ackNote').textContent='Not archived: '+(e&&e.message||e)}
+  }catch(e){$('ackNote').textContent='Not acknowledged: '+(e&&e.message||e)}
   $('yes').disabled=false;
 }
 $('ack').addEventListener('click',()=>{$('dlgRev').textContent=R.revision.number;$('dlgCut').textContent=when(R.period.end);$('dlg').showModal()});
