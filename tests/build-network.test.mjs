@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { assertInstallCommand, assertTestCommand, isInstallCommand } from "../lib/implementation.mjs";
-import { BUILD_INSTALL_COMMAND, BUILD_NETWORK, BUILD_TEST_COMMAND, NPM_REGISTRY, PROJECT_CODE_SANDBOXES, addedPackages, buildRunCommands, installNetworkPolicy, projectInstallNetwork, technologyErrors, withPackageNetwork } from "../lib/run-config.mjs";
+import { BUILD_INSTALL_COMMAND, BUILD_NETWORK, BUILD_TEST_COMMAND, NPM_REGISTRY, PROJECT_CODE_SANDBOXES, addedPackages, buildRunCommands, installNetworkPolicy, projectInstallNetwork, sandboxCommand, technologyErrors, withPackageNetwork } from "../lib/run-config.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -125,4 +125,16 @@ test("an architecture choosing Next.js and Neon with a frozen install passes the
   const table = ["### Technology decisions", "", "| Decision | Choice | Decided by |", "| --- | --- | --- |", ...Object.entries(rows).map(([decision, choice]) => `| ${decision} | ${choice} | U0CFRUV378D 2026-11-30 |`), ""].join("\n");
   assert.deepEqual(technologyErrors(table), []);
   assert.match(technologyErrors(table.replace("pnpm install --frozen-lockfile", "pnpm install")).join("\n"), /installs only from the lockfile the build commits/);
+});
+
+// lunch-poll-runner-1 (2026-12-11, OI-026 and OI-029): the sandbox image has
+// no pnpm, so a pnpm command puts it there first when it is missing.
+test("a pnpm command brings pnpm into the sandbox first; other commands run unchanged", () => {
+  for (const command of ["node --test", "npm ci", "npm test", "node --test tests/system/a.test.mjs"]) assert.equal(sandboxCommand(command), command);
+  for (const command of ["pnpm install --frozen-lockfile", "pnpm test", "pnpm add zod"]) {
+    const wrapped = sandboxCommand(command);
+    assert.ok(wrapped.endsWith(`; ${command}`), wrapped);
+    assert.match(wrapped, /command -v pnpm .*\|\| npm install --no-fund --no-audit --prefix "\$HOME\/\.karant-pnpm" pnpm@10/);
+    assert.match(wrapped, /^export PATH="\$HOME\/\.karant-pnpm\/node_modules\/\.bin:\$PATH"; /);
+  }
 });
