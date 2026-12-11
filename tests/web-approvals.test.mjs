@@ -2,7 +2,7 @@
 // of Slack's Project approvals.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { putApprovals } from "../lib/web-approvals.mjs";
+import { approvalsFor, putApprovals } from "../lib/web-approvals.mjs";
 import { getProject, saveApprovals } from "../lib/web-api.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -63,15 +63,18 @@ test("a role that can't approve a step is refused, and nothing is written (TR-X-
   assert.deepEqual((await store.phaseApprovers({ projectId: project.id, phase: "implementation" })).length, 0, "nothing was written");
 });
 
-test("a step that isn't approved yet can't be left with nobody (TR-X-04); an approved one can", async () => {
+test("no step is left with nobody, approved ones too, as in Slack (TR-X-04); nothing is written", async () => {
   const { store, internal, anak, person } = await setup();
+  const before = await approvalsFor(store, person, { orgId: internal.id, projectKey: "acme" });
   const body = { approvers: [{ userId: anak.id, approverFor: every.filter((key) => key !== "tor" && key !== "plan") }] };
   const refused = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body });
   assert.equal(refused.answer.status, 400);
   assert.equal(refused.answer.body.error.reason, "no_approver");
   assert.deepEqual(refused.answer.body.error.stages, ["tor", "plan"]);
-  const allowed = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body, completed: new Set(["tor", "project-plan"]) });
-  assert.equal(allowed.answer, null);
+  assert.match(refused.answer.body.error.message, /approved steps too/);
+  assert.deepEqual(refused.changed, []);
+  const after = await approvalsFor(store, person, { orgId: internal.id, projectKey: "acme" });
+  assert.deepEqual(after.stageApprovers, before.stageApprovers, "the refused save wrote nothing");
 });
 
 test("someone else on the project, an unknown member or a finished project is refused", async () => {
