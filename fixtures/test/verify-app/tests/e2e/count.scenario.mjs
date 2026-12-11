@@ -8,4 +8,11 @@ export default async function run({ page, baseUrl, env, step, check }) {
   await page.waitForLoadState("load");
   await check("the count shows 1", async () => (await page.locator("#count").innerText()) === "Count: 1");
   await check("a deliberately wrong expectation fails", async () => (await page.locator("#count").innerText()) === "Count: 2");
+  // Checks that assert by throwing and return nothing, as many scenarios do.
+  await check("a check that throws only when the count is wrong passes", async () => {
+    if ((await page.locator("#count").innerText()) !== "Count: 1") throw new Error("the count is not 1");
+  });
+  await check("a check that throws fails", async () => {
+    if ((await page.locator("#count").innerText()) !== "Count: 2") throw new Error("the count is not 2");
+  });
 }

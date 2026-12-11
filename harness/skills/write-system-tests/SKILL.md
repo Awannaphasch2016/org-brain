@@ -47,7 +47,7 @@ export default async function run({ page, baseUrl, env, step, check, redeploy })
 ```
 
 - `page` is a Playwright page. Use what a person sees: labels, button text, headings.
-- `check(label, fn)` records one result. Write one check per expected result in the SRS, and name the step and what is expected.
+- `check(label, fn)` records one result. It passes when `fn` returns true or finishes without returning anything, and fails when `fn` throws or returns false. Write one check per expected result in the SRS, and name the step and what is expected.
 - `step(title, line)` puts a caption on the video. Use the SRS step number and requirement ids.
 - `redeploy()` stops the product, runs its build command again, and starts it, as a redeploy would.
 - `env` holds the non-secret values from `ci.json`, such as the UAT demo identity.

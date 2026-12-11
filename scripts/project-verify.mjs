@@ -13,8 +13,9 @@
 //   export default async function run({ page, baseUrl, env, step, check, redeploy }) { ... }
 //
 // step(title, line) puts a caption on the page; check(label, fn) records a
-// result; redeploy() stops the app, runs the build command again, and starts
-// it, as a redeploy would. A scenario file imports nothing.
+// result: it passes when fn returns true or returns nothing, and fails when fn
+// throws or returns false; redeploy() stops the app, runs the build command
+// again, and starts it, as a redeploy would. A scenario file imports nothing.
 import { spawn, spawnSync } from "node:child_process";
 import { request as httpRequest } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
@@ -50,6 +51,21 @@ export function verificationPlan(ci, scenarios) {
     if (scenario.meta?.phone) runs.push({ scenario, browser: ci.browsers[0], size: "phone" });
   }
   return runs;
+}
+
+// A check passes when its function returns true, or finishes without
+// returning anything: a scenario may return its condition or assert by
+// throwing, as node:test and Playwright tests do. It fails when the function
+// throws or returns a false value (live 2026-12-11, lunch-poll-runner-1: every
+// check asserted by throwing and returned nothing, so each was recorded as
+// failed and 0 of 32 runs passed whatever the product showed).
+export async function checkPassed(condition) {
+  try {
+    const value = await condition();
+    return value === undefined || Boolean(value);
+  } catch {
+    return false;
+  }
 }
 
 export function summarize(results) {
@@ -206,12 +222,7 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
     await page.waitForTimeout(pause);
   };
   const check = async (label, condition) => {
-    let ok = false;
-    try {
-      ok = Boolean(await condition());
-    } catch {
-      ok = false;
-    }
+    const ok = await checkPassed(condition);
     result.checks.push({ label, ok });
     if (!ok) await step("CHECK FAILED", label, 2500);
     return ok;
