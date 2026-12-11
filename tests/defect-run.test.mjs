@@ -26,6 +26,8 @@ const DEFECTS = [
 
 test("only open critical or major defects need a code fix", () => {
   assert.deepEqual(codeFixDefects(DEFECTS).map((defect) => defect.id), ["D-001"]);
+  // An open critical defect is a code fix too (owner, 2026-12-11).
+  assert.deepEqual(codeFixDefects("### D-004 No page served\nSeverity: critical\nStatus: open\n").map((defect) => defect.id), ["D-004"]);
   assert.deepEqual(codeFixDefects("# Defects\n\nNone found.\n"), []);
   assert.deepEqual(codeFixDefects(null), []);
 });
