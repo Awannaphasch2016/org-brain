@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { readCiConfig } from "../scripts/project-ci.mjs";
-import { renderSummary, scenarioFiles, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
+import { checkPassed, renderSummary, scenarioFiles, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
 import { assertTestingPath } from "../lib/testing.mjs";
 import { parseVerificationComment, renderVerificationComment, verificationFor, verificationNote } from "../lib/verification.mjs";
 
@@ -55,6 +55,34 @@ test("the project check has a verify job that installs browsers, runs the scenar
   assert.match(workflow, /node scripts\/project-verify\.mjs comment/);
 });
 
+// Live 2026-12-11, lunch-poll-runner-1: every check asserted by throwing and
+// returned nothing, the runner recorded each as failed, and 0 of 32 runs
+// passed whatever the product showed.
+test("a check passes when it returns true or returns nothing, and fails when it throws or returns false", async () => {
+  assert.equal(await checkPassed(async () => true), true);
+  assert.equal(await checkPassed(async () => "Count: 1" === "Count: 1"), true);
+  assert.equal(await checkPassed(async () => {
+    if ("Team lunch poll".includes("could not be read")) throw new Error("the poll could not be read");
+  }), true, "a check that asserts by throwing and does not throw passes");
+  assert.equal(await checkPassed(() => undefined), true);
+  assert.equal(await checkPassed(async () => {
+    throw new Error("the page is not the poll page");
+  }), false);
+  assert.equal(await checkPassed(() => {
+    throw new Error("thrown before any await");
+  }), false);
+  assert.equal(await checkPassed(async () => false), false);
+  assert.equal(await checkPassed(async () => null), false);
+  assert.equal(await checkPassed(async () => 0), false, "a count of zero matching elements is not a pass");
+  assert.equal(await checkPassed(async () => ""), false);
+});
+
+test("the runner records each check with the same rule", () => {
+  const source = readFileSync(new URL("../scripts/project-verify.mjs", import.meta.url), "utf8");
+  assert.match(source, /const ok = await checkPassed\(condition\);/);
+  assert.doesNotMatch(source, /Boolean\(await condition\(\)\)/);
+});
+
 // Runs the real runner against a tiny product when a browser is available
 // here (the platform check on GitHub has none, so it is skipped there).
 function playwrightIfAvailable() {
@@ -75,7 +103,7 @@ test("the runner starts the product, walks the scenario, records videos, and rep
   assert.equal(report.status, "failed");
   assert.deepEqual(report.results.map((result) => `${result.browser} ${result.size}`), ["chromium desktop", "chromium phone"]);
   for (const result of report.results) {
-    assert.deepEqual(result.checks.map((entry) => entry.ok), [true, true, false]);
+    assert.deepEqual(result.checks.map((entry) => entry.ok), [true, true, false, true, false]);
     assert.ok(existsSync(join(outDir, "verify-app", result.video)), result.video);
   }
 });
