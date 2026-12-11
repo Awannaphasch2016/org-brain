@@ -16,3 +16,4 @@ export function webMessage(row: any): any;
 export function acceptInvite(store: any, person: any, options: { token: string; displayName?: string }): Promise<Answer>;
 export function createInviteLink(store: any, person: any, options: { orgId: string; jobRole?: string; baseUrl: string | null | undefined }): Promise<Answer>;
 export function sendOrgSignInLinks(store: any, person: any, options: { orgId: string; send: (input: { orgId: string; tenant: string; invitedBy: string | null }) => Promise<unknown> }): Promise<Answer>;
+export function getCosts(store: any, person: any, options: { orgId: string; since?: string | null; until?: string | null; now?: string }): Promise<Answer>;
