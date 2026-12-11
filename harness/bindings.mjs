@@ -49,8 +49,6 @@ const WEB_DESIGN_SPEC = {
   profiles: ["web-team"],
   skills: ["web-design-spec"],
   subagents: ["web-design-spec-grader"],
-  model: { id: "opus", reasoning: "high" },
-  subagentModels: { "web-design-spec-grader": { id: "opus", reasoning: "high" } },
   loop: { grader: "web-design-spec-grader" },
   domain: "web-app",
   formats: ["web-design-spec"],
@@ -73,9 +71,20 @@ const MODEL_TEST_STEPS = Object.fromEntries(
   ]),
 );
 
+// Owner, 2026-12-11: DeepSeek V4.1 Flash at high reasoning effort is the
+// default model of every step's agent and of every subagent, after it won
+// the UI/UX model test (#426). Steps that run on a Claude Code routine
+// (execution "claude-harness") keep Claude: a routine runs only Claude
+// models, so those steps set no model of their own.
+const DEFAULT_MODEL = Object.freeze({ id: "deepseek", reasoning: "high" });
+const SUBAGENT_NAMES = ["code-grader", "figma-design-grader", "haiku-coder", "sonnet-coder", "srs-grader", "web-design-spec-grader"];
+const CLAUDE_HARNESS = { model: null, execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } };
+
 export default {
   all: {
     profiles: ["phase-agent"],
+    model: { ...DEFAULT_MODEL },
+    subagentModels: Object.fromEntries(SUBAGENT_NAMES.map((name) => [name, { ...DEFAULT_MODEL }])),
     // Every step's team runs as Eve agents unless a later layer says
     // otherwise.
     execution: { mechanism: "eve-agent" },
@@ -89,11 +98,11 @@ export default {
     // each once its adapter is built: the TOR, the project plan and the
     // feature-issue plan here (only the ISO workflow has them), closure under
     // workflowSteps. The others follow with phases 2b and 3.
-    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
+    tor: { skills: ["analyze-tor-intake", "draft-tor", "elicit-tor", "interview-tor", "revise-tor"], responsibilities: ["statement-of-work"], ...CLAUDE_HARNESS },
     // No agent keeps progress records, meeting records or backups yet: the
     // planning step answers for them until one does, as the project
     // manager's role would in ISO/IEC 29110.
-    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
+    "project-plan": { skills: ["ask-estimates", "draft-plan", "record-client-feedback", "revise-plan"], responsibilities: ["project-planning", "project-monitoring"], ...CLAUDE_HARNESS },
     // The pilot (owner, 2026-12-09): once the standard is approved, the SRS
     // agent and its graders are told the requirements it answers for, in
     // every workflow with an SRS step. Other steps follow one by one.
@@ -101,7 +110,7 @@ export default {
     architecture: { skills: ["draft-architecture"], responsibilities: ["software-design"] },
     // The feature-issue plan is the company's own work product: no standard
     // asks for it.
-    planning: { skills: ["draft-issues"], execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
+    planning: { skills: ["draft-issues"], ...CLAUDE_HARNESS },
     implementation: { skills: ["implement-issue"], responsibilities: ["construction"] },
     testing: { skills: ["write-system-tests"], responsibilities: ["integration-and-tests"] },
     uat: { skills: ["evaluate-acceptance"], responsibilities: ["acceptance"] },
@@ -112,16 +121,11 @@ export default {
     // Owner, 2026-12-10: DeepSeek V4.1 Flash at high reasoning effort runs
     // the lead, the coders and the graders, as in the UI/UX model test
     // (#426), where it beat Claude Haiku 5.5 (59/80 against 52/80) at a
-    // sixth of the cost. It was Opus at high effort before.
+    // sixth of the cost. It was Opus at high effort before; it now takes
+    // the default model set under all.
     uiux: {
       profiles: ["web-team"],
       subagents: ["figma-design-grader"],
-      model: { id: "deepseek", reasoning: "high" },
-      subagentModels: {
-        "figma-design-grader": { id: "deepseek", reasoning: "high" },
-        "haiku-coder": { id: "deepseek", reasoning: "high" },
-        "sonnet-coder": { id: "deepseek", reasoning: "high" },
-      },
       loop: { grader: "figma-design-grader" },
     },
     release: { skills: ["prepare-delivery"], responsibilities: ["product-delivery"] },
@@ -133,7 +137,7 @@ export default {
   workflowSteps: {
     // The ISO workflow's closure runs on the step runner (see tor above). The
     // UI/UX workflows' closure stays with its Eve agent.
-    "iso/closure": { execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } },
+    "iso/closure": { ...CLAUDE_HARNESS },
     // The SRS of the UI/UX workflow is a web design specification written
     // from the brief, not an ISO SRS from a TOR: its own core replaces the
     // agent's, the ISO SRS skills go, and an Opus lead at high reasoning

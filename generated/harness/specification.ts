@@ -51,7 +51,10 @@ export const HARNESS: AgentHarness = {
         "map-tor-analysis"
       ],
       "subagents": [],
-      "model": null,
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
       "subagentModels": {},
       "loop": null,
       "execution": {
@@ -62,7 +65,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.srs"
       ],
-      "fingerprint": "sha256:9b0dd792dbe58f44"
+      "fingerprint": "sha256:4054903e0f936d85"
     },
     {
       "core": "web-design-spec-lead",
@@ -82,20 +85,20 @@ export const HARNESS: AgentHarness = {
         "web-design-spec-grader"
       ],
       "model": {
-        "id": "anthropic/claude-opus-5.5",
+        "id": "deepseek/deepseek-v4.1-flash-1017",
         "reasoning": "high"
       },
       "subagentModels": {
         "haiku-coder": {
-          "id": "anthropic/claude-haiku-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "sonnet-coder": {
-          "id": "anthropic/claude-sonnet-5.5",
-          "reasoning": null
+          "id": "deepseek/deepseek-v4.1-flash-1017",
+          "reasoning": "high"
         },
         "web-design-spec-grader": {
-          "id": "anthropic/claude-opus-5.5",
+          "id": "deepseek/deepseek-v4.1-flash-1017",
           "reasoning": "high"
         }
       },
@@ -114,7 +117,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux/srs\"]"
       ],
-      "fingerprint": "sha256:592b4fba3fe0803f"
+      "fingerprint": "sha256:ccd6633b800a48f5"
     },
     {
       "core": "web-design-spec-lead",

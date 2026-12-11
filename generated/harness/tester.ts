@@ -28,7 +28,10 @@ export const HARNESS: AgentHarness = {
         "write-system-tests"
       ],
       "subagents": [],
-      "model": null,
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
       "subagentModels": {},
       "loop": null,
       "execution": {
@@ -39,7 +42,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.testing"
       ],
-      "fingerprint": "sha256:35506e9b69066c51"
+      "fingerprint": "sha256:2677fa1062f574c7"
     }
   ],
   table: {
