@@ -7,6 +7,6 @@ import { DEFAULT_MODEL, routedModel } from "../../../../../lib/harness-runtime.j
 // never approves, never edits code, and never merges.
 export default defineAgent({
   description: "Build reviewer: checks each feature issue's commit against its acceptance line, the SRS requirements, and the architecture's statements, runs the tests, and reports each issue as met, partly met, or not met.",
-  model: routedModel(process.env.REVIEWER_AGENT_MODEL ?? process.env.SPECIFICATION_AGENT_MODEL ?? DEFAULT_MODEL.id),
+  model: routedModel(process.env.REVIEWER_AGENT_MODEL ?? process.env.SPECIFICATION_AGENT_MODEL ?? DEFAULT_MODEL.id, { subagent: "build-reviewer", parent: "implementation" }),
   tool: false,
 });

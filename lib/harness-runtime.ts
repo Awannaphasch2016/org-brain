@@ -161,8 +161,11 @@ export function harnessSkills(harness: AgentHarness) {
 // architecture-verifier, build-reviewer). It is the same id every time; it
 // is dynamic so that eve loads this file, and with it the model route, in
 // the process that makes the subagent's calls. eve uses a static model id
-// without loading any of karant.ai's files.
-export function routedModel(id: string) {
+// without loading any of karant.ai's files. owner: the subagent's name and
+// the agent it belongs to, so its calls' usage records are counted to the
+// project that agent is working on (lib/model-usage.mjs, issue #465).
+export function routedModel(id: string, owner?: { subagent: string; parent: string }) {
+  if (owner) setSubagentParent(owner.subagent, owner.parent);
   return defineDynamicModel(() => defaultSelection(id));
 }
 
