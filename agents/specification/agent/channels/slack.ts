@@ -632,6 +632,9 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
   }
+  // The setup is done once its project exists, so the web, which reads the
+  // setup, learns it (org-brain-ui #23). A Slack setup is marked the same way.
+  await projectSetup.update(view.setup.id, { status: "done", step: "done" }).catch(() => undefined);
   // Org brain #449: a setup in a web thread kept its thread under the setup's
   // own key; from now on it is the project's thread (lib/web-thread.mjs).
   if (isWebChannel(ctx.slack.channelId) && projectOfWebChannel(ctx.slack.channelId) !== made.projectId) {

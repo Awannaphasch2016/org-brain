@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { openSetup, setSetupMember, removeSetupMember, setupBlocker, setupView } from "../lib/project-team.mjs";
-import { setupAction } from "../lib/web-api.mjs";
+import { setupAction, setupShape } from "../lib/web-api.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const ISSUER = "https://clerk.example.test";
@@ -150,4 +150,11 @@ test("a setup in a web thread lists everyone by web id, and becomes its project'
   await store.renameWebThread({ from: "setup-1", to: "acme" });
   assert.equal((await store.runMessages("acme", { limit: 10 }))[0].body, "Setup · step 1");
   assert.equal((await store.setupById(opened.setup.id)).channel_id, "web:acme");
+});
+
+test("a setup whose project exists names it (org-brain-ui #23)", async () => {
+  const { store, anak } = await setup();
+  const row = { id: "s1", status: "done", step: "done", workflow: "iso", started_by: anak.id, project_name: "clinic-booking", project_title: "Clinic booking" };
+  assert.equal((await setupShape(store, row, null)).projectId, "clinic-booking");
+  assert.equal((await setupShape(store, { ...row, status: "creating", step: "creating" }, null)).projectId, null, "not before it exists");
 });
