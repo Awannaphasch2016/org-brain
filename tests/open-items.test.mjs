@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { keptOpenItemsFile, openItemsFile } from "../lib/github.mjs";
-import { addOpenItem, annotateGateCards, assertOpenItemsResolved, decisionCounts, decisionsSection, DEFAULTS_CATALOGUE, itemsDueAt, openItemsSection, parseOpenItems, registerLosses, resolveOpenItem, seedOpenItems, validateOpenItems } from "../lib/open-items.mjs";
+import { addOpenItem, annotateGateCards, assertOpenItemsResolved, decisionCounts, decisionsSection, DEFAULTS_CATALOGUE, itemsDueAt, openItemsSection, parseOpenItems, registerLosses, resolveOpenItem, seedOpenItems, validateOpenItems, withRegister } from "../lib/open-items.mjs";
 import { gateFailureText, handleGateClick, renderGateCard } from "../lib/slack-gate.mjs";
 import { signSlackRequest } from "../lib/slack-signature.mjs";
 import { gateGithub, pullFixture } from "./gate-harness.mjs";
@@ -130,6 +130,54 @@ test("every phase agent has the same open_items tool and is told to use it", asy
   const shared = await readFile("lib/tools/open_items.ts", "utf8");
   // CD-045: an item is resolved only by someone who may work in the project.
   assert.match(shared, /\(await workersOf\(ctx, input\.projectId\)\)\.includes\(input\.decidedBy\)/);
+  // Every read and change of the register goes through the queue.
+  assert.match(shared, /return withRegister\(path, async \(\) => \{\n\s+const text = await read\(sandbox, path\);/);
+  assert.equal(shared.match(/writeTextFile\(\{ path, content/g)?.length, 2);
+});
+
+// Live 2026-12-11 (lunch-poll-runner-1): the owner confirmed three items in
+// one answer, the agent resolved them in three calls made together, and one
+// stayed open, because each call wrote back the register it had read.
+test("changes asked for together are all kept: one register change at a time", async () => {
+  const base = seedOpenItems("demo");
+  const ids = parseOpenItems(base).slice(0, 3).map((item) => item.id);
+  const sandboxWith = (text) => {
+    let content = text;
+    const pause = () => new Promise((resolve) => setImmediate(resolve));
+    return {
+      readTextFile: async () => {
+        await pause();
+        return content;
+      },
+      writeTextFile: async ({ content: next }) => {
+        await pause();
+        content = next;
+      },
+      text: () => content,
+    };
+  };
+  const resolveIn = (sandbox, id) => async () => {
+    const text = await sandbox.readTextFile({ path: "projects/demo/open-items.md" });
+    const resolved = resolveOpenItem(text, "demo", { id, decision: "As proposed", decidedBy: ANAK, on: "2026-12-11" });
+    await sandbox.writeTextFile({ path: "projects/demo/open-items.md", content: resolved.text });
+  };
+  const statuses = (sandbox) => parseOpenItems(sandbox.text()).filter((item) => ids.includes(item.id)).map((item) => item.status);
+  // Without the queue the last write wins.
+  const racing = sandboxWith(base);
+  await Promise.all(ids.map((id) => resolveIn(racing, id)()));
+  assert.ok(statuses(racing).filter((status) => status === "resolved").length < ids.length);
+  // Through the queue every change lands.
+  const queued = sandboxWith(base);
+  await Promise.all(ids.map((id) => withRegister("projects/demo/open-items.md", resolveIn(queued, id))));
+  assert.deepEqual(statuses(queued), ["resolved", "resolved", "resolved"]);
+});
+
+test("a change that fails does not hold up the next one", async () => {
+  const key = "projects/queue-failure/open-items.md";
+  await assert.rejects(withRegister(key, async () => {
+    throw new Error("no open item OI-999");
+  }), /no open item OI-999/);
+  assert.equal(await withRegister(key, async () => "next"), "next");
 });
 
 test("the Specification agent reads the register; only the SRS Writer changes it", async () => {

@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem } from "../open-items.mjs";
+import { addOpenItem, itemsDueAt, parseOpenItems, REGISTER_FILE, renderOpenItems, resolveOpenItem, withRegister } from "../open-items.mjs";
 import { actorIdFromAuth } from "../authz.mjs";
 import { workersOf } from "../actors.js";
 
@@ -43,39 +43,45 @@ export default defineTool({
   async execute(input, ctx) {
     const sandbox = (await ctx.getSandbox()) as unknown as Sandbox;
     const path = `projects/${input.projectId}/${REGISTER_FILE}`;
-    const text = await read(sandbox, path);
-    if (input.action === "list") {
-      const items = parseOpenItems(text);
-      return { path, items, due: input.stage ? itemsDueAt(items, input.stage) : [] };
+    if (input.action === "resolve") {
+      // CD-045: an allowed person is someone who may work in this project.
+      if (!input.decidedBy || !(await workersOf(ctx, input.projectId)).includes(input.decidedBy)) {
+        throw new Error("an item is resolved only by an allowed person: decidedBy must be the Slack user id ask_question returned as responder");
+      }
+      // CD-031: the decider is the person whose logged decision started this
+      // turn (their answer or reply, forwarded as the session's principal), not
+      // a name the agent chose.
+      const decider = actorIdFromAuth(ctx.session.auth.current);
+      if (decider !== input.decidedBy) {
+        throw new Error(`an item is resolved only by the person whose answer this turn acts on (${decider ?? "no person"}), not ${input.decidedBy}`);
+      }
     }
-    if (input.action === "add") {
-      const added = addOpenItem(text || renderOpenItems(input.projectId, []), input.projectId, {
-        neededBy: String(input.neededBy ?? ""),
-        summary: String(input.summary ?? ""),
-        proposed: input.proposed ?? null,
-        raisedIn: input.raisedIn,
+    // Calls made together run one after another, each on the register the
+    // one before it wrote (withRegister, lib/open-items.mjs).
+    return withRegister(path, async () => {
+      const text = await read(sandbox, path);
+      if (input.action === "list") {
+        const items = parseOpenItems(text);
+        return { path, items, due: input.stage ? itemsDueAt(items, input.stage) : [] };
+      }
+      if (input.action === "add") {
+        const added = addOpenItem(text || renderOpenItems(input.projectId, []), input.projectId, {
+          neededBy: String(input.neededBy ?? ""),
+          summary: String(input.summary ?? ""),
+          proposed: input.proposed ?? null,
+          raisedIn: input.raisedIn,
+        });
+        await sandbox.writeTextFile({ path, content: added.text });
+        return { path, item: added.item };
+      }
+      const resolved = resolveOpenItem(text, input.projectId, {
+        id: String(input.id ?? ""),
+        decision: String(input.decision ?? ""),
+        decidedBy: String(input.decidedBy),
+        on: new Date().toISOString().slice(0, 10),
       });
-      await sandbox.writeTextFile({ path, content: added.text });
-      return { path, item: added.item };
-    }
-    // CD-045: an allowed person is someone who may work in this project.
-    if (!input.decidedBy || !(await workersOf(ctx, input.projectId)).includes(input.decidedBy)) {
-      throw new Error("an item is resolved only by an allowed person: decidedBy must be the Slack user id ask_question returned as responder");
-    }
-    // CD-031: the decider is the person whose logged decision started this
-    // turn (their answer or reply, forwarded as the session's principal), not
-    // a name the agent chose.
-    const decider = actorIdFromAuth(ctx.session.auth.current);
-    if (decider !== input.decidedBy) {
-      throw new Error(`an item is resolved only by the person whose answer this turn acts on (${decider ?? "no person"}), not ${input.decidedBy}`);
-    }
-    const resolved = resolveOpenItem(text, input.projectId, {
-      id: String(input.id ?? ""),
-      decision: String(input.decision ?? ""),
-      decidedBy: input.decidedBy,
-      on: new Date().toISOString().slice(0, 10),
+      await sandbox.writeTextFile({ path, content: resolved.text });
+      return { path, item: resolved.item };
     });
-    await sandbox.writeTextFile({ path, content: resolved.text });
-    return { path, item: resolved.item };
   },
 });
