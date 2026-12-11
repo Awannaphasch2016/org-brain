@@ -21,7 +21,6 @@ import { planHarness } from "../scripts/prepare-harness.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
-const OPUS_HIGH = { id: "anthropic/claude-opus-5.5", reasoning: "high" };
 // Owner, 2026-12-10 (#426): the design step runs on DeepSeek V4.1 Flash.
 const DEEPSEEK_HIGH = { id: "deepseek/deepseek-v4.1-flash-1017", reasoning: "high" };
 
@@ -33,22 +32,22 @@ async function variants(agent) {
 
 // --- The harness each step runs with ---------------------------------------
 
-test("the UI/UX workflow's SRS writes a web design specification: its own core, the web team, its grader, Opus at high effort", async () => {
+test("the UI/UX workflow's SRS writes a web design specification: its own core, the web team, its grader, DeepSeek at high effort", async () => {
   const { iso, uiux } = await variants("specification");
   assert.equal(uiux.core, "web-design-spec-lead");
   assert.deepEqual(uiux.instructions, ["slack-writing", "team-lead", "karant-team"]);
   assert.deepEqual(uiux.skills, ["self-contained-message", "grade-refine-loop", "web-design-spec"], "the ISO SRS skills are removed");
   assert.deepEqual(uiux.subagents, ["haiku-coder", "sonnet-coder", "web-design-spec-grader"]);
-  assert.deepEqual(uiux.model, OPUS_HIGH);
-  assert.deepEqual(uiux.subagentModels["web-design-spec-grader"], OPUS_HIGH);
-  assert.equal(uiux.subagentModels["haiku-coder"].id, "anthropic/claude-haiku-5.5");
-  assert.equal(uiux.subagentModels["sonnet-coder"].id, "anthropic/claude-sonnet-5.5");
+  assert.deepEqual(uiux.model, DEEPSEEK_HIGH);
+  assert.deepEqual(uiux.subagentModels["web-design-spec-grader"], DEEPSEEK_HIGH);
+  assert.deepEqual(uiux.subagentModels["haiku-coder"], DEEPSEEK_HIGH);
+  assert.deepEqual(uiux.subagentModels["sonnet-coder"], DEEPSEEK_HIGH);
   assert.deepEqual(uiux.loop, { graders: 3, threshold: 8, maxRounds: 3, grader: "web-design-spec-grader" });
   // The ISO workflow's SRS is not affected.
   assert.equal(iso.core, "@step");
   assert.deepEqual(iso.skills, ["self-contained-message", "elicit-requirements", "generate-srs", "map-tor-analysis"]);
   assert.deepEqual(iso.subagents, []);
-  assert.equal(iso.model, null);
+  assert.deepEqual(iso.model, DEEPSEEK_HIGH, "the default model of every step (owner, 2026-12-11)");
 });
 
 test("the UI/UX design step designs with the same web team and grades with the Figma design grader, all DeepSeek at high effort", async () => {
@@ -91,9 +90,8 @@ test("delegation: the lead can call the Haiku and Sonnet coders; only the loop c
   for (const [agent, grader] of [["specification", "web-design-spec-grader"], ["uiux", "figma-design-grader"]]) {
     const { uiux } = await variants(agent);
     const harness = harnessFor(agent, uiux, texts);
-    // Owner, 2026-12-10 (#426): in the design step every subagent runs on
-    // DeepSeek; the specification step keeps its Claude models.
-    const deepseek = agent === "uiux" ? "deepseek/deepseek-v4.1-flash-1017" : null;
+    // Owner, 2026-12-11: every subagent of every step runs on DeepSeek.
+    const deepseek = "deepseek/deepseek-v4.1-flash-1017";
     const haiku = resolveDynamic(harnessSubagent(harness, "haiku-coder"));
     assert.equal(haiku.model, deepseek ?? "anthropic/claude-haiku-5.5", agent);
     assert.equal(haiku.tool, undefined, `${agent}: the lead sees haiku-coder as a tool`);
@@ -133,7 +131,7 @@ test("a session that does not know its project's workflow runs nothing, not the 
   const found = await scopeForTurn(harness, none, message, lookup);
   assert.deepEqual(found, { scope: { project: "salon-booking-v2", workflow: "uiux", organization: "acme", source: "platform" }, changed: true, known: true });
   const graded = resolveDynamic(harnessSubagent({ ...harness, variants: [variantFor(harness, found.scope)], table: { "*": { "*": 0 } } }, "web-design-spec-grader"));
-  assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "anthropic/claude-opus-5.5", reasoning: "high", tool: false }, "the UI/UX workflow's loop opens its grader, hidden from the model");
+  assert.deepEqual({ model: graded.model, reasoning: graded.reasoning, tool: graded.tool }, { model: "deepseek/deepseek-v4.1-flash-1017", reasoning: "high", tool: false }, "the UI/UX workflow's loop opens its grader, hidden from the model");
 });
 
 test("the graders are read-only, and the Figma design grader may render the screens", () => {

@@ -266,7 +266,7 @@ Who gets what:
 | Step | Every workflow | UI/UX v2 (`uiux`) |
 |---|---|---|
 | Every phase agent | `phase-agent` (Slack writing rules, self-contained message) | the same |
-| SRS (specification) | its own core and the ISO SRS skills | core `web-design-spec-lead`, `web-team`, `web-design-spec`, `web-design-spec-grader`; Opus at high effort |
-| UI/UX design (uiux) | `web-team`, `figma-design-grader`; Opus at high effort | the same (the step exists only in this workflow; UI/UX v1 runs no Eve agent for it: the designer routine draws in Figma) |
+| SRS (specification) | its own core and the ISO SRS skills | core `web-design-spec-lead`, `web-team`, `web-design-spec`, `web-design-spec-grader`; DeepSeek at high effort (the default of every step) |
+| UI/UX design (uiux) | `web-team`, `figma-design-grader`; DeepSeek at high effort | the same (the step exists only in this workflow; UI/UX v1 runs no Eve agent for it: the designer routine draws in Figma) |
 
 The files imported from `uiux-workflow-experiments` match its commit `34cea9e`. To take a newer version, copy the file over and run `pnpm prepare:harness`; karant.ai-specific differences belong in `karant-team`, not in the imported files.
