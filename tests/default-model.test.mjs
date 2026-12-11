@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import bindings from "../harness/bindings.mjs";
 import MODELS from "../harness/models.mjs";
 import { DEFAULT_MODEL, defaultModel } from "../lib/harness.mjs";
 import { defaultSelection, harnessModel, routedModel } from "../lib/harness-runtime.ts";
@@ -59,12 +60,18 @@ test("every agent and fixed subagent takes its default from DEFAULT_MODEL, and n
   for (const file of withModel) assert.match(read(file), /\?\?\s*DEFAULT_MODEL\.id/, file);
 });
 
-test("the ISO workflow's Eve steps name no model in their harness, so they run on the default model", async () => {
+test("the harness's all layer sets the same default, so the ISO workflow's Eve steps run on it and its step-runner steps set none", async () => {
+  assert.deepEqual(bindings.all.model, MODELS.default, "one default: harness/models.mjs");
   const { summary } = await planHarness();
+  const iso = (agent) => summary[agent].variants[summary[agent].table["*"].iso ?? summary[agent].table["*"]["*"]];
   for (const agent of ["specification", "architecture", "implementation", "tester", "acceptance", "release", "reviewer", "change-control"]) {
-    const entry = summary[agent];
-    const variant = entry.variants[entry.table["*"].iso ?? entry.table["*"]["*"]];
-    assert.equal(variant.execution.mechanism, "eve-agent", agent);
-    assert.equal(variant.model, null, `${agent}: no binding names a model`);
+    assert.equal(iso(agent).execution.mechanism, "eve-agent", agent);
+    assert.deepEqual(iso(agent).model, { ...DEFAULT_MODEL }, agent);
+  }
+  // A Claude Code routine runs only Claude models: these steps set no model,
+  // so their Eve agent, if it runs, falls back to DEFAULT_MODEL.
+  for (const agent of ["tor", "project-planner", "planning", "closure"]) {
+    assert.equal(iso(agent).execution.mechanism, "claude-harness", agent);
+    assert.equal(iso(agent).model, null, agent);
   }
 });

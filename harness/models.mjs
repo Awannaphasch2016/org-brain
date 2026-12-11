@@ -3,13 +3,15 @@
 // ("anthropic/claude-opus-5.5"). Change an alias here to move every step and
 // subagent that uses it to another model at once.
 export default {
-  // The model, and its reasoning effort, of every step's agent and of every
-  // fixed subagent (srs-writer, srs-verifier, architecture-writer,
-  // architecture-verifier, build-reviewer) when no binding and no
-  // environment setting names another (lib/harness.mjs DEFAULT_MODEL).
-  // Owner, 2026-12-11: DeepSeek V4.1 Flash at high reasoning effort, as it
-  // ran in the UI/UX model test (#426); Claude Opus 5.5, the default before,
-  // costs too much. A binding that names a model keeps it.
+  // The default model and its reasoning effort. Owner, 2026-12-11: DeepSeek
+  // V4.1 Flash at high reasoning effort, as it ran in the UI/UX model test
+  // (#426); Claude Opus 5.5, the default before, costs too much.
+  //   - harness/bindings.mjs sets it, in its all layer, for every step's
+  //     agent and every harness subagent.
+  //   - lib/harness.mjs (DEFAULT_MODEL) gives it to the fixed subagents
+  //     (srs-writer, srs-verifier, architecture-writer, architecture-verifier,
+  //     build-reviewer) and to an agent whose step sets no model, unless an
+  //     environment setting such as SPECIFICATION_AGENT_MODEL names another.
   default: { id: "deepseek", reasoning: "high" },
   aliases: {
     opus: "anthropic/claude-opus-5.5",
