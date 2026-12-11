@@ -8,6 +8,7 @@ import test from "node:test";
 import { nextStepLine, pendingDecisionReader } from "../lib/next-step.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
 import { finalNotice } from "../lib/thread-work.mjs";
+import { readiness, withReadiness } from "../lib/readiness.mjs";
 import { renderGateCard } from "../lib/slack-gate.mjs";
 
 const HEAD = "a".repeat(40);
@@ -50,6 +51,44 @@ test("the waiting card is found in the card registry and its pull request, never
   assert.equal(await read(thread, { channelId: "C1", threadTs: "2.0" }), null, "a thread with no registered card has none waiting, whatever its text says");
   assert.equal(await read(thread), null, "without its thread, nothing is guessed");
   assert.equal(pendingDecisionReader(null), null);
+});
+
+// Issue #435: a database note said the Build card "is waiting for your
+// decision: Approve, Reject, or Request revision" while that card's check
+// had failed (no Approve on it) and its work had gone back to the agent.
+test("the line for a card earlier in the thread says what that card offers now", async () => {
+  const where = { pr: 25, step: "Build", url: "https://github.com/o/r/pull/25", stage: "implementation" };
+  const failed = { state: "failed", passed: 2, total: 3 };
+  assert.equal(
+    nextStepLine({ pending: { ...where, shown: failed, sentBack: true } }),
+    "*Next step for you:* nothing yet. A mandatory check failed on the Build card for <https://github.com/o/r/pull/25|pull request #25>, earlier in this thread, and the work went back to the agent automatically; a new card follows when it pushes a fix. You can still decide now: Reject or Request revision.",
+  );
+  assert.equal(
+    nextStepLine({ pending: { ...where, shown: failed, sentBack: false } }),
+    "*Next step for you:* the Build card for <https://github.com/o/r/pull/25|pull request #25>, earlier in this thread, is waiting for your decision: Reject or Request revision. Approve is not offered because a mandatory check failed.",
+  );
+  assert.match(nextStepLine({ pending: { ...where, shown: { state: "running", passed: 1, total: 3 } } }), /is waiting for your decision: Approve, Reject, or Request revision\. Approve appears on it once its checks pass; the other buttons work now\. Nothing else is needed from you before that\.$/);
+  assert.match(nextStepLine({ pending: { ...where, shown: { state: "passed", passed: 3, total: 3 } } }), /is waiting for your decision: Approve, Reject, or Request revision\. Nothing else is needed from you before that\.$/);
+
+  // The reader takes what the card shows from the card's own message, named
+  // by the registry's timestamp.
+  const posted = withReadiness(card("implementation", 25), readiness({ stage: "implementation", projectId: "demo", checkRuns: [{ name: "check", status: "completed", conclusion: "success" }, { name: "project", status: "completed", conclusion: "failure" }, { name: "verify", status: "completed", conclusion: "success" }] }), { note: "Sent back to the agent automatically (attempt 1 of 2). A new card follows when it pushes a fix." });
+  const client = {
+    owner: "o",
+    repo: "r",
+    identity: { botLogin: "factory[bot]" },
+    async request(method, path) {
+      if (path === "/repos/o/r/pulls/25") return { number: 25, state: "open", head: { sha: HEAD } };
+      if (/\/pulls\/25\/(reviews|comments)$/.test(path) || path === "/repos/o/r/issues/25/comments") return [];
+      throw new Error(`unexpected ${method} ${path}`);
+    },
+  };
+  const registry = { open: async () => ({ project_key: "demo", stage: "implementation", pr: 25, head_sha: HEAD, repo: "o/r", message_ts: "7.0", state: "open" }) };
+  const read = pendingDecisionReader(async () => client, { registry });
+  const thread = [{ ts: "6.0", bot_id: "B", text: "an earlier card", blocks: card("implementation", 24).blocks }, { ts: "7.0", bot_id: "B", text: posted.text, blocks: posted.blocks }];
+  const pending = await read(thread, { channelId: "C1", threadTs: "1.0" });
+  assert.deepEqual({ shown: pending.shown, sentBack: pending.sentBack }, { shown: { state: "failed", passed: 2, total: 3 }, sentBack: true });
+  assert.match(nextStepLine({ pending }), /^\*Next step for you:\* nothing yet\. A mandatory check failed on the Build card for/);
 });
 
 test("deliverPhaseOutput posts the next step last, and the status line says what came", async () => {

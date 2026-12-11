@@ -4,7 +4,7 @@ import test from "node:test";
 import { ensureDocumentBlock } from "../lib/documents.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
-import { assertTestingPath, openTestPullRequest, renderTestReport, testCounts, validateTesting } from "../lib/testing.mjs";
+import { assertTestingPath, openTestPullRequest, parseTestCases, renderTestReport, testCounts, testPathOf, validateTesting } from "../lib/testing.mjs";
 
 const SRS = "### FR-001\nCreate tasks.\n### NFR-001\nWorks in a browser.\n";
 const ISSUES = "## ISS-001\n\nTitle: Create tasks\n";
@@ -33,6 +33,32 @@ test("every requirement needs a test case backed by a system test, and the run m
   assert.ok(missingFile.errors.some((error) => /TC-002 Test .* is not a system test/.test(error)));
   const failing = validateTesting({ testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: { ...RUN, ok: false }, systemRuns: SYSTEM_RUNS });
   assert.ok(failing.errors.includes("the project's tests do not pass"));
+});
+
+test("a Test line's path counts in backticks, from the sandbox's /workspace, or from the project folder", () => {
+  // Live 2026-12-11 (lunch-poll-runner-1): every Test line was written as
+  // Test: `projects/<id>/tests/system/<file>`, and all 34 test cases were
+  // refused although their files were in the pull request.
+  const base = { srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS };
+  const backticks = CASES.replace("Test: projects/demo/tests/system/create.test.mjs", "Test: `projects/demo/tests/system/create.test.mjs`");
+  const workspace = CASES.replace("Test: projects/demo/tests/system/browser.test.mjs", "Test: /workspace/projects/demo/tests/system/browser.test.mjs");
+  assert.deepEqual(validateTesting({ ...base, testCases: backticks }).errors, []);
+  assert.deepEqual(validateTesting({ ...base, testCases: workspace }).errors, []);
+  const relative = CASES.replace("Test: projects/demo/tests/system/create.test.mjs", "Test: tests/system/create.test.mjs");
+  assert.deepEqual(validateTesting({ ...base, testCases: relative, projectId: "demo" }).errors, []);
+  assert.equal(parseTestCases(backticks, "demo")[0].test, "projects/demo/tests/system/create.test.mjs");
+  assert.equal(testPathOf("\"./tests/system/a.test.mjs\"", "demo"), "projects/demo/tests/system/a.test.mjs");
+  // A file that is not in the pull request is still refused, and the check
+  // says what it found.
+  const missing = validateTesting({ ...base, testCases: backticks, testFiles: FILES.slice(1) });
+  assert.ok(missing.errors.includes("TC-001 Test projects/demo/tests/system/create.test.mjs is not a system test in this pull request"));
+  assert.ok(missing.errors.includes("system test files in this pull request: 1 (for example projects/demo/tests/system/browser.test.mjs); a Test line names one of them"));
+  const none = validateTesting({ ...base, testCases: CASES, testFiles: [] });
+  assert.ok(none.errors.includes("no system test file was found under the project's tests/system/"));
+  // A defect's severity and status count in backticks too.
+  const defect = validateTesting({ ...base, testCases: CASES, defects: "### D-001 Typo\n\nSeverity: `minor`\nStatus: `open`\nIssue: ISS-001\n" });
+  assert.equal(defect.ok, true);
+  assert.equal(defect.defects[0].severity, "minor");
 });
 
 test("an open Critical defect blocks the gate, and a closed defect needs its retest", () => {

@@ -117,6 +117,25 @@ test("the card's first button shows the checks running, then Approve; Reject and
   assert.equal(JSON.parse(approveButton(restored).value).headSha, HEAD);
 });
 
+// Issue #435: after the check passed on a re-run, the Build card offered
+// Approve beside "Automatic send-back used 2 of 2 attempts. Decide with
+// Request revision or Reject."
+test("a note that sends the person to Request revision or Reject goes once every check has passed", () => {
+  const failing = readiness({ stage: "implementation", projectId: "demo", checkRuns: [run("check"), run("project", "failure"), run("verify")] });
+  const passing = readiness({ stage: "implementation", projectId: "demo", checkRuns: [run("check"), run("project"), run("verify")] });
+  for (const note of ["Automatic send-back used 2 of 2 attempts. Decide with Request revision or Reject.", "Not sent back automatically: the thread's owner is not an allowed user. Decide with Request revision or Reject."]) {
+    const failed = withReadiness(card("implementation"), failing, { note });
+    assert.ok(JSON.stringify(failed.blocks).includes(note.slice(0, 40)), "kept while a check fails");
+    assert.ok(JSON.stringify(withReadiness(failed, failing).blocks).includes(note.slice(0, 40)), "kept by a refresh that still fails");
+    const passed = withReadiness(failed, passing);
+    assert.equal(JSON.stringify(passed.blocks).includes(note.slice(0, 40)), false, note);
+    assert.equal(approveButton(passed.blocks).action_id, "gate:approve");
+  }
+  // That the work went back to the agent stays true, and stays said.
+  const sentBack = withReadiness(card("implementation"), failing, { note: "Sent back to the agent automatically (attempt 1 of 2). A new card follows when it pushes a fix." });
+  assert.match(JSON.stringify(withReadiness(sentBack, passing).blocks), /Sent back to the agent automatically \(attempt 1 of 2\)/);
+});
+
 test("a posted gate card shows its readiness, read at its own commit", async () => {
   const posts = [];
   const reads = [];
