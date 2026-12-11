@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project report</title>
+<meta name="claude:search" content="A standard project status report: overview figures, executive summary, changes since the last report, phase progress table with expandable detail, cross-developer conflicts, bottlenecks with a dependency diagram, priorities, decisions for the owner, participants, risks and evidence. Ruled tables on a stone ground with brick accents, like a planning office board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5d5850,#a39d94);--panel:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#38332e);--brick:#c8371e;--amber:light-dark(#8a5d00,#e0b04a);--ok:light-dark(#2f6b3a,#7cc48a);--track:light-dark(#dedad3,#2e2a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px}
+a{color:inherit;text-decoration-color:var(--brick);text-underline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}
+.demo{background:var(--brick);color:#fff;font-weight:700;text-align:center;padding:8px 16px;font-size:15px}
+header{padding:30px 0 18px;border-bottom:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px}
+.sub{color:var(--mute);font-size:15px;margin:0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#ackNote{font-size:13px;color:var(--mute);margin-top:6px;max-width:28ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:22px 0 6px}
+.kpi{background:var(--panel);padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi b .st{font-size:22px}.kpi b .st::before{width:16px;height:16px}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.big b{font-size:44px}
+.kpi.hot b{color:var(--brick)}
+.bar{display:block;height:10px;background:var(--track);border-radius:5px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar.small{height:8px;width:110px;display:inline-block;vertical-align:middle;margin:0 8px 0 0}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:3}}
+.level{margin-top:36px;border-top:3px solid var(--ink);padding-top:4px;color:var(--mute);font-size:14px}
+section{padding:22px 0 6px}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+h2 small{font-size:14px;font-weight:400;color:var(--mute);margin-inline-start:8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:75ch}
+.none{background:var(--panel);color:var(--mute);padding:14px 16px}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.st::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
+.s-complete,.s-on_track,.s-met,.s-resolved,.s-decided,.s-active{color:var(--ok)}.s-complete::before,.s-on_track::before,.s-met::before,.s-resolved::before,.s-active::before,.s-decided::before{background:currentColor}
+.s-blocked,.s-off_track,.s-not_met,.s-critical,.s-open.sev,.s-high{color:var(--brick)}.s-blocked::before,.s-off_track::before{background:currentColor}
+.s-waiting,.s-at_risk,.s-in_review,.s-partly_met,.s-medium,.s-resolving,.s-mitigating,.s-paused{color:var(--amber)}
+.s-in_progress,.s-not_started,.s-unknown,.s-unverified,.s-idle,.s-low,.s-discontinued,.s-accepted,.s-open{color:var(--mute)}
+.basis{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;margin-inline-end:6px;border:1.5px solid currentColor;vertical-align:1px}
+.b-fact{color:var(--ink)}.b-analysis{color:var(--amber)}.b-recommendation{color:var(--brick)}
+.nov{font-size:12px;font-weight:700;color:var(--brick);margin-inline-end:6px}
+.nov.carried,.nov.updated{color:var(--mute)}
+.ev{font-size:13px;color:var(--mute)}
+.ev a{white-space:nowrap}
+.pri{font-weight:700}.P0{color:var(--brick)}.P1{color:var(--amber)}
+.tag{font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.tag.rec{color:var(--brick)}.tag.app{color:var(--mute)}
+.sum{display:grid;gap:12px;background:var(--panel);padding:16px 18px}
+.sum div b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+details{background:var(--panel);border-bottom:1px solid var(--rule)}
+details>summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style-position:inside}
+details .in{padding:0 14px 14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px}
+dl{margin:0}dt{font-size:13px;color:var(--mute);margin-top:8px}dd{margin:0}
+.card{background:var(--panel);padding:14px 16px;margin-bottom:10px;border-inline-start:4px solid var(--rule)}
+.card.hot{border-color:var(--brick)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.opt{border:1.5px solid var(--rule);padding:10px 12px}
+.opt.rec{border-color:var(--brick)}
+.opt b{display:block}
+#dag{width:100%;display:block;background:var(--panel)}
+.legend{font-size:13px;color:var(--mute);margin:6px 0 0}
+footer{color:var(--mute);font-size:14px;padding:24px 0 48px;border-top:1px solid var(--rule);margin-top:36px}
+dialog{border:3px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);max-width:520px;padding:22px}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{grid-template-columns:1fr}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Illustrative example. Every name, number and link in this report is made up to show the format.</div>
+<div class="wrap">
+<header>
+  <div>
+    <h1 id="title">Project report</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </div>
+  <div>
+    <button id="ack" disabled>I caught up</button>
+    <div id="ackNote"></div>
+  </div>
+</header>
+<div class="kpis" id="kpis"></div>
+<nav class="scroll" id="nav"></nav>
+<main id="main"></main>
+<footer id="foot">Project reporting standard 1.0. Sections, order, markers and arithmetic are the same in every project's report. Facts carry evidence; <span class="basis b-analysis">Analysis</span> and <span class="basis b-recommendation">Recommendation</span> mark the reporter's own conclusions.</footer>
+</div>
+<dialog id="dlg">
+  <h2 style="font-size:22px">Archive this report?</h2>
+  <p>Revision <b id="dlgRev"></b> is saved unchanged to <code>developer_reports</code>. Its cutoff, <b id="dlgCut"></b>, starts the next report. Open conflicts, blockers, risks and decisions carry forward.</p>
+  <div class="row"><button id="yes">Archive and start new</button><button class="ghost" id="no">Cancel</button></div>
+</dialog>
+
+<!-- The report. Replace this JSON with a report that matches report.schema.json (tools/render.mjs does it). -->
+<script type="application/json" id="report-data">/*REPORT_JSON*/</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL={complete:'Complete',in_progress:'In progress',in_review:'In review',waiting:'Waiting',blocked:'Blocked',not_started:'Not started',paused:'Paused',discontinued:'Discontinued',on_track:'On track',at_risk:'At risk',off_track:'Off track',unknown:'Unknown',met:'Met',partly_met:'Partly met',not_met:'Not met',unverified:'Unverified',open:'Open',resolving:'Resolving',resolved:'Resolved',decided:'Decided',mitigating:'Mitigating',accepted:'Accepted',active:'Active',idle:'Idle',critical:'Critical',high:'High',medium:'Medium',low:'Low',fact:'Fact',analysis:'Analysis',recommendation:'Recommendation',new:'New',updated:'Updated',carried:'Carried over',independent:'Independent',complementary:'Complementary',overlapping:'Overlapping',duplicated:'Duplicated',conflicting:'Conflicting',dependent:'Dependent',superseded:'Superseded',completed:'Completed',progress:'Progress',new_problem:'New problem',resolved_problem:'Resolved problem',priority:'Priority',scope:'Scope',estimate:'Estimate',decision:'Decision',ownership:'Ownership',accelerate:'Accelerate',continue:'Continue',pause:'Pause',delegate:'Delegate',parallelize:'Run in parallel',deprioritize:'Deprioritize',discontinue:'Discontinue',technical:'Technical',project:'Project',issue:'Issue',conflict:'Conflict',stalled:'Stalled',missing_information:'Missing information',external:'External',human:'Person',ai_agent:'AI agent'};
+const L=k=>LABEL[k]||k;
+const st=k=>`<span class="st s-${esc(k)}">${esc(L(k))}</span>`;
+const sev=k=>`<span class="st s-${esc(k)}">${esc(L(k))}</span>`;
+const pct=n=>`${Math.round(n)}%`;
+const bar=(n,cls='')=>`<span class="bar ${cls}" role="img" aria-label="${pct(n)}"><i style="width:${Math.max(0,Math.min(100,n))}%"></i></span>`;
+const day=s=>{if(!s)return'—';const d=new Date(s.length===10?s+'T12:00:00':s);return isNaN(d)?s:d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const when=s=>{if(!s)return'—';const d=new Date(s);return isNaN(d)?s:d.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const effort=e=>!e?'—':e.known===false?`Unknown${e.reason?': '+esc(e.reason):''}`:(e.high_hours===0?'None':e.low_hours===e.high_hours?`${e.low_hours} h`:`${e.low_hours}–${e.high_hours} h`)+(e.confidence&&e.high_hours?` <span class="ev">(${esc(e.confidence)} confidence)</span>`:'');
+const span=t=>!t?'—':t.known===false?`Unknown${t.reason?': '+esc(t.reason):''}`:(t.earliest===t.latest?day(t.earliest):`${day(t.earliest)} – ${day(t.latest)}`)+(t.confidence?` <span class="ev">(${esc(t.confidence)} confidence)</span>`:'');
+const none=why=>`<div class="none">No findings this period.${why?' '+esc(why):''}</div>`;
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
+
+let R=null,db=null;
+const evMap=()=>new Map((R.evidence||[]).map(e=>[e.id,e]));
+const who=id=>{const p=(R.participants||[]).find(x=>x.id===id);return p?`<a href="#p-${esc(p.id)}">${esc(p.name)}</a>`:esc(id)};
+const whoList=a=>(a||[]).map(who).join(', ')||'—';
+const ph=id=>{const p=(R.phases||[]).find(x=>x.id===id);return p?`<a href="#ph-${esc(p.id)}">${esc(p.name)}</a>`:esc(id)};
+const phList=a=>(a||[]).map(ph).join(', ')||'—';
+function evs(a){
+  if(!a||!a.length)return'';
+  const m=evMap();
+  return `<span class="ev">Evidence: ${a.map(id=>{const e=m.get(id);const u=e&&safeUrl(e.url);return u?`<a href="${esc(u)}" title="${esc(e.title)}">${esc(id)}</a>`:`<a href="#e-${esc(id)}">${esc(id)}</a>`}).join(', ')}</span>`;
+}
+const stmt=s=>`<span class="basis b-${esc(s.basis)}">${esc(L(s.basis))}</span>${esc(s.text)} ${evs(s.evidence)}`;
+const sec=(id,title,count,body,note)=>`<section id="${id}"><h2>${title}${count!==undefined?`<small>${count}</small>`:''}</h2>${note?`<p class="ev">${note}</p>`:''}${body}</section>`;
+const tbl=(head,rows,cls='stack')=>`<table class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+function counts(){
+  const r=R;return{complete:r.phases.filter(p=>p.status==='complete').length,total:r.phases.filter(p=>p.status!=='discontinued').length,blocked:r.phases.filter(p=>p.status==='blocked').length,conflicts:r.relationships.filter(x=>x.escalate&&x.status!=='resolved').length,decisions:r.decisions.filter(d=>d.status==='open').length};
+}
+
+function render(){
+  const r=R,o=r.overview,c=counts();
+  document.title=`${r.project.name}: project report`;
+  $('demo').hidden=!r.illustrative;
+  $('title').textContent=r.project.name;
+  $('sub').innerHTML=`${esc(r.project.objective)}<br>Period ${when(r.period.start)} to ${when(r.period.end)} · Revision ${esc(r.revision.number)}, updated ${when(r.revision.updated_at)}`;
+  // 1. Overview
+  $('kpis').innerHTML=[
+    `<div class="kpi big"><b>${pct(o.completion_pct)}</b><span>Scope complete</span>${bar(o.completion_pct)}</div>`,
+    `<div class="kpi"><b>${st(o.health)}</b><span>${esc(o.health_reason)}</span></div>`,
+    `<div class="kpi"><b style="font-size:20px">${span(o.time_to_completion)}</b><span>Time to completion${r.project.target_date?` · target ${day(r.project.target_date)}`:''}</span></div>`,
+    `<div class="kpi"><b>${c.complete}/${c.total}</b><span>Phases complete</span></div>`,
+    `<div class="kpi${c.blocked?' hot':''}"><b>${c.blocked}</b><span>Phases blocked</span></div>`,
+    `<div class="kpi${c.conflicts?' hot':''}"><b>${c.conflicts}</b><span>Open conflicts</span></div>`,
+    `<div class="kpi${c.decisions?' hot':''}"><b><a href="#decisions">${c.decisions}</a></b><span>Decisions for you</span></div>`,
+    `<div class="kpi"><b style="font-size:20px">${effort(o.remaining_effort)}</b><span>Remaining effort · evidence confidence ${esc(o.evidence_confidence)}</span></div>`
+  ].join('');
+  const S=[['summary','2 Summary'],['changes','3 Changes'],['phases','4 Phases'],['cross','5 Cross-developer'],['bottlenecks','6 Bottlenecks'],['priorities','7 Priorities'],['decisions','8 Decisions'],['people','9 Participants'],['risks','10 Risks'],['evidence','11 Evidence']];
+  $('nav').innerHTML=S.map(([k,t])=>`<a href="#${k}">${t}</a>`).join('');
+  const out=[];
+  out.push(`<div class="level">Level 1 · Executive overview</div>`);
+  // 2. Summary
+  const sm=r.summary;
+  out.push(sec('summary','2 Executive summary',undefined,`<div class="sum">${[['Where we stand',sm.where],['Accomplished',sm.accomplished],['Remaining',sm.remaining],['Blocking progress',sm.blocking],['Prioritise next',sm.next]].map(([t,s])=>`<div><b>${t}</b>${stmt(s)}</div>`).join('')}</div>`));
+  // 3. Changes
+  const order=['new','updated','carried'];
+  const ch=[...r.changes].sort((a,b)=>order.indexOf(a.novelty)-order.indexOf(b.novelty));
+  out.push(sec('changes','3 Changes since the previous report',ch.length,ch.length?tbl(['Change','What changed','Phases'],ch.map(x=>`<tr><td class="n"><span class="nov ${esc(x.novelty)}">${esc(L(x.novelty))}</span><br>${esc(L(x.kind))}</td><td><span class="basis b-${esc(x.basis)}">${esc(L(x.basis))}</span>${esc(x.text)}${x.progress_effect_pct!==undefined||x.scope_effect_pct!==undefined?` <span class="ev">(completion: ${x.progress_effect_pct!==undefined?`${x.progress_effect_pct>=0?'+':''}${x.progress_effect_pct} pts from work`:''}${x.progress_effect_pct!==undefined&&x.scope_effect_pct!==undefined?', ':''}${x.scope_effect_pct!==undefined?`${x.scope_effect_pct>=0?'+':''}${x.scope_effect_pct} pts from scope change`:''})</span>`:''} ${evs(x.evidence)}</td><td>${phList(x.phases)}</td></tr>`)):none('Nothing material changed since the previous report.'),'New items first. "Carried over" items were reported before and are still open.'));
+  // 8 is level 1: shown here as a pointer
+  out.push(`<p class="ev" style="margin-top:14px">Decisions waiting for you: <a href="#decisions">${c.decisions} in section 8</a>.</p>`);
+  out.push(`<div class="level">Level 2 · Project intelligence</div>`);
+  // 4. Phases
+  const phases=[...r.phases].sort((a,b)=>a.order-b.order);
+  const blockerText=ids=>(ids||[]).map(id=>{const b=r.bottlenecks.find(x=>x.id===id)||r.risks.find(x=>x.id===id);return b?`<a href="#${r.bottlenecks.includes(b)?'b':'r'}-${esc(id)}">${esc(b.what||b.title)}</a>`:esc(id)}).join('; ')||'None';
+  const phRows=phases.map(p=>`<tr><td><a href="#ph-${esc(p.id)}"><b>${esc(p.name)}</b></a> <span class="pri ${esc(p.priority)}">${esc(p.priority)}</span></td><td class="n">${bar(p.progress_pct,'small')}${pct(p.progress_pct)}</td><td>${st(p.status)}</td><td>${who(p.owner)}</td><td>${effort(p.remaining_effort)}</td><td>${blockerText(p.blockers)}</td><td>${esc(p.next_action)||'None'}</td></tr>`);
+  const crit=p=>{const m=p.criteria.filter(c=>c.status==='met').length;return `${m} of ${p.criteria.length} criteria met`};
+  const phDetail=phases.map(p=>`<details id="ph-${esc(p.id)}"><summary>${esc(p.name)}: ${crit(p)}</summary><div class="in"><div class="grid2"><dl><dt>Objective</dt><dd>${esc(p.objective)}</dd><dt>Scope</dt><dd>${esc(p.scope)}</dd><dt>Deliverables</dt><dd>${p.deliverables.map(esc).join('; ')||'—'}</dd></dl><dl><dt>Owner · contributors</dt><dd>${who(p.owner)} · ${whoList(p.contributors)}</dd><dt>Depends on</dt><dd>${phList(p.depends_on)}</dd><dt>Estimated completion</dt><dd>${span(p.time_to_completion)}</dd><dt>Weight in overall completion</dt><dd>${esc(p.weight)}</dd></dl></div>
+<h3>Acceptance criteria</h3>${tbl(['Criterion','Weight','Status','Evidence'],p.criteria.map(k=>`<tr><td>${esc(k.text)}</td><td>${esc(k.weight)}</td><td>${st(k.status)}</td><td>${evs(k.evidence)||'<span class="ev">None</span>'}</td></tr>`))}
+<div class="grid2"><dl><dt>Done</dt><dd>${p.done.map(esc).join('<br>')||'—'}</dd></dl><dl><dt>Remaining</dt><dd>${p.todo.map(esc).join('<br>')||'—'}</dd></dl></div>
+<dl><dt>Next action</dt><dd><span class="basis b-recommendation">Recommendation</span>${esc(p.next_action)||'None'}</dd></dl><p>${evs(p.evidence)}</p></div></details>`).join('');
+  const um=r.unmapped_work;
+  const hist=r.phase_set.history;
+  out.push(sec('phases','4 Phase progress',phases.length,tbl(['Phase','Progress','Status','Owner','Remaining effort','Blocker','Next action'],phRows)+`<h3>Phase detail</h3>${phDetail}<h3>Work outside every phase</h3>${um.length?tbl(['Work','People','Recommendation'],um.map(u=>`<tr><td>${esc(u.text)} ${evs(u.evidence)}</td><td>${whoList(u.participants)}</td><td><span class="basis b-recommendation">Recommendation</span>${esc(u.recommendation)}</td></tr>`)):none('All work maps to a phase.')}<details><summary>Phase definitions: version ${esc(r.phase_set.version)}, ${hist.length} change(s)</summary><div class="in">${hist.length?tbl(['Version','Date','Change','Why','Decided by','Completion before → after'],hist.map(h=>`<tr><td>${esc(h.version)}</td><td class="n">${day(h.date)}</td><td>${esc(h.change)}</td><td>${esc(h.reason)}</td><td>${esc(h.decided_by)}</td><td class="n">${h.completion_before_pct===null?'—':pct(h.completion_before_pct)} → ${h.completion_after_pct===null?'—':pct(h.completion_after_pct)}</td></tr>`)):none()}</div></details>`,'Progress counts only acceptance criteria verified as met, weighted. Partly met and unverified criteria count as zero.'));
+  // 5. Cross-developer
+  const rel=r.relationships.filter(x=>x.escalate);
+  const quiet=r.relationships.length-rel.length;
+  out.push(sec('cross','5 Cross-developer analysis',rel.length,(rel.length?rel.map(x=>`<div class="card${x.type==='conflicting'||x.type==='duplicated'?' hot':''}"><b>${esc(L(x.type))}</b> · ${st(x.status)} · ${whoList(x.participants)}<p style="margin-top:6px">${esc(x.nature)}</p><div class="grid2"><dl><dt>Work items</dt><dd>${x.work_items.map(esc).join('; ')}</dd><dt>Shared components</dt><dd>${x.shared_components.map(esc).join('; ')||'—'}</dd><dt>Phases affected</dt><dd>${phList(x.phases)}</dd></dl><dl><dt>Delivery impact</dt><dd><span class="basis b-analysis">Analysis</span>${esc(x.impact)}</dd><dt>Recommended resolution</dt><dd><span class="basis b-recommendation">Recommendation</span>${esc(x.resolution)}</dd><dt>Who resolves it · effort</dt><dd>${who(x.resolver)} · ${effort(x.effort)}</dd></dl></div>${evs(x.evidence)}</div>`).join(''):none('No overlap, duplication or conflict affects delivery.'))+(quiet?`<p class="ev">${quiet} other relationship(s) were checked and need no action. They are listed under section 11.</p>`:'')));
+  // 6. Bottlenecks
+  const bn=[...r.bottlenecks].sort((a,b)=>a.impact_rank-b.impact_rank);
+  out.push(sec('bottlenecks','6 Bottlenecks and critical path',bn.length,`<svg id="dag" role="img" aria-label="Phase dependency diagram"></svg><p class="legend">Arrows point from a phase to the phase that waits for it. The brick path is the critical path: ${r.critical_path.map(ph).join(' → ')||'not determined'}.</p>`+(bn.length?tbl(['Impact','Effort','What blocks progress','Why','Affects','Who resolves it · what it takes','Time','Unblocks'],bn.map(b=>`<tr id="b-${esc(b.id)}"><td class="n"><b>#${esc(b.impact_rank)}</b>${b.on_critical_path?'<br><span class="tag rec">Critical path</span>':''}</td><td class="n">#${esc(b.effort_rank)}</td><td><b>${esc(b.what)}</b> ${st(b.status)}<br>${evs(b.evidence)}</td><td>${esc(b.why)}</td><td>${phList(b.affects)}</td><td>${who(b.resolver)}: ${esc(b.requires)}</td><td>${effort(b.time)}</td><td>${esc(b.unblocks)}</td></tr>`)):none('Nothing is holding up a phase.')),'"Impact" ranks how much each one delays completion; "Effort" ranks how much work it takes to clear. They are different lists.'));
+  // 7. Priorities
+  const pr=[...r.priorities].sort((a,b)=>a.priority.localeCompare(b.priority));
+  out.push(sec('priorities','7 Recommended priorities and resource allocation',pr.length,pr.length?tbl(['Priority','Action','Owner','Effort','Expected impact','Disposition','Why'],pr.map(x=>`<tr><td class="n"><span class="pri ${esc(x.priority)}">${esc(x.priority)}</span><br><span class="tag ${x.kind==='approved'?'app':'rec'}">${x.kind==='approved'?'Approved':'Proposed change'}</span></td><td>${esc(x.action)}</td><td>${who(x.owner)}</td><td>${effort(x.effort)}</td><td>${esc(x.impact)}</td><td>${esc(L(x.disposition))}</td><td>${esc(x.reason)} ${evs(x.evidence)}</td></tr>`)):none('No change to current priorities is recommended.'),'"Approved" priorities are yours already. "Proposed change" items wait for your yes; nothing is reprioritised without it.'));
+  // 8. Decisions
+  const ds=r.decisions.filter(d=>d.status==='open');
+  out.push(sec('decisions','8 Decisions required from you',ds.length,ds.length?ds.map(d=>`<div class="card hot"><b>${esc(d.question)}</b>${d.deadline?` <span class="ev">· decide by ${day(d.deadline)}</span>`:''}<dl><dt>Why it needs you</dt><dd>${esc(d.why_needed)}</dd><dt>Context</dt><dd>${esc(d.context)}</dd></dl><div class="opts">${d.options.map(op=>`<div class="opt${op.name===d.recommended?' rec':''}"><b>${esc(op.name)}${op.name===d.recommended?' · recommended':''}</b><span class="ev">For:</span> ${esc(op.pros)}<br><span class="ev">Against:</span> ${esc(op.cons)}</div>`).join('')}</div><div class="grid2"><dl><dt>If you wait</dt><dd>${esc(d.cost_of_delay)}</dd></dl><dl><dt>Talk to · phases affected</dt><dd>${whoList(d.consult)} · ${phList(d.phases)}</dd></dl></div>${evs(d.evidence)}</div>`).join(''):none('Nothing needs your decision.')));
+  // 9. Participants
+  out.push(sec('people','9 Participants and responsibilities',r.participants.length,tbl(['Participant','Role','Responsibility','Current focus','Status'],r.participants.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="ev">${esc(L(p.kind))}</span></td><td>${esc(p.role)}</td><td>${esc(p.responsibility)}</td><td>${esc(p.focus)}</td><td>${st(p.status)}</td></tr>`))+r.participants.map(p=>`<details id="p-${esc(p.id)}"><summary>${esc(p.name)}</summary><div class="in grid2"><dl><dt>Phases</dt><dd>${phList(p.phases)}</dd><dt>Depends on</dt><dd>${whoList(p.depends_on)}</dd><dt>Blockers</dt><dd>${blockerText(p.blockers)}</dd></dl><dl><dt>Decides on their own</dt><dd>${p.decisions_owned.map(esc).join('; ')||'—'}</dd><dt>Availability</dt><dd>${esc(p.availability)}</dd><dt>Reach them on</dt><dd>${p.channels.map(esc).join('; ')||'—'}</dd><dt>Work records</dt><dd>${evs(p.evidence)||'—'}</dd></dl></div></details>`).join('')));
+  // 10. Risks
+  const rk=r.risks.filter(x=>x.status!=='resolved');
+  const sevOrder=['critical','high','medium','low'];
+  rk.sort((a,b)=>sevOrder.indexOf(a.severity)-sevOrder.indexOf(b.severity));
+  out.push(sec('risks','10 Risks and unresolved issues',rk.length,rk.length?tbl(['Severity','Item','Impact','Owner','Mitigation','Status'],rk.map(x=>`<tr id="r-${esc(x.id)}"><td>${sev(x.severity)}</td><td><b>${esc(x.title)}</b><br><span class="ev">${esc(L(x.category))} · since ${day(x.first_reported)}</span> ${evs(x.evidence)}</td><td>${esc(x.impact)}</td><td>${who(x.owner)}</td><td>${esc(x.mitigation)}</td><td>${st(x.status)}</td></tr>`)):none('No open risks or unresolved issues.')));
+  // 11. Evidence
+  out.push(`<div class="level">Level 3 · Supporting details</div>`);
+  const ev=r.evidence;
+  out.push(sec('evidence','11 Supporting evidence',ev.length,`<details><summary>All sources (${ev.length})</summary><div class="in">${tbl(['Id','Kind','Source','Seen'],ev.map(e=>{const u=safeUrl(e.url);return `<tr id="e-${esc(e.id)}"><td class="n">${esc(e.id)}</td><td>${esc(L(e.kind))}</td><td>${u?`<a href="${esc(u)}">${esc(e.title)}</a>`:esc(e.title)}${e.note?`<br><span class="ev">${esc(e.note)}</span>`:''}</td><td class="n">${when(e.observed_at)}</td></tr>`}))}</div></details><details><summary>Individual activity (${r.activity.length})</summary><div class="in">${r.activity.length?tbl(['Date','Who','What','Phase'],[...r.activity].sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<tr><td class="n">${day(a.date)}</td><td>${who(a.participant)}</td><td>${esc(a.text)} ${evs(a.evidence)}</td><td>${a.phase?ph(a.phase):'<span class="ev">Unmapped</span>'}</td></tr>`)):none()}</div></details><details><summary>Relationships checked (${r.relationships.length})</summary><div class="in">${r.relationships.length?tbl(['Type','Between','Nature','Escalated'],r.relationships.map(x=>`<tr><td>${esc(L(x.type))}</td><td>${whoList(x.participants)}</td><td>${esc(x.nature)}</td><td>${x.escalate?'Yes':'No'}</td></tr>`)):none()}</div></details><details><summary>Report quality check: ${r.quality.passed?'passed':'failed'}</summary><div class="in">${tbl(['Dimension','Score'],Object.entries(r.quality.scores).map(([k,v])=>`<tr><td>${esc(k.replace(/_/g,' '))}</td><td>${esc(v)}/10</td></tr>`))}<p class="ev">Scored by ${esc(r.quality.evaluated_by)} on ${when(r.quality.evaluated_at)}. ${esc(r.quality.notes||'')}</p></div></details>`));
+  $('main').innerHTML=out.join('');
+  drawDag();
+  $('ack').disabled=!db||!!r.revision.acknowledged_at;
+  $('ackNote').textContent=db?'':'Archiving works in the published report.';
+  if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t){if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView()}}
+}
+
+function drawDag(){
+  const svg=$('dag');if(!svg)return;
+  const ps=[...R.phases].sort((a,b)=>a.order-b.order);
+  if(!ps.length){svg.style.display='none';return}
+  const depth=new Map();
+  const d=id=>{if(depth.has(id))return depth.get(id);depth.set(id,0);const p=ps.find(x=>x.id===id);const v=p&&p.depends_on.length?1+Math.max(...p.depends_on.map(d)):0;depth.set(id,v);return v};
+  ps.forEach(p=>d(p.id));
+  const cols=Math.max(...depth.values())+1;
+  const byCol=[...Array(cols)].map((_,i)=>ps.filter(p=>depth.get(p.id)===i));
+  const rows=Math.max(...byCol.map(c=>c.length));
+  const W=svg.clientWidth||900,nh=54,gap=22,H=rows*(nh+gap)+gap;
+  const nw=Math.min(190,(W-40)/cols-30),cx=i=>20+i*((W-40-nw)/Math.max(1,cols-1||1));
+  const pos=new Map();
+  byCol.forEach((c,i)=>c.forEach((p,j)=>pos.set(p.id,{x:cols===1?(W-nw)/2:cx(i),y:gap+j*(nh+gap)})));
+  const cp=R.critical_path,onCp=(a,b)=>{const i=cp.indexOf(a);return i>=0&&cp[i+1]===b};
+  const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim()||'#888';
+  const color={complete:col('--ok'),blocked:'#c8371e',waiting:col('--amber'),in_review:col('--amber'),paused:col('--amber')};
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>';
+  ps.forEach(p=>p.depends_on.forEach(dep=>{const a=pos.get(dep),b=pos.get(p.id);if(!a||!b)return;const c=onCp(dep,p.id);s+=`<path d="M${a.x+nw},${a.y+nh/2} C${a.x+nw+30},${a.y+nh/2} ${b.x-30},${b.y+nh/2} ${b.x},${b.y+nh/2}" fill="none" stroke="${c?'#c8371e':col('--mute')}" stroke-width="${c?3:1.5}" marker-end="url(#ah)"/>`}));
+  ps.forEach(p=>{const q=pos.get(p.id),c=color[p.status]||col('--mute');const name=p.name.length>24?p.name.slice(0,23)+'…':p.name;s+=`<a href="#ph-${esc(p.id)}"><rect x="${q.x}" y="${q.y}" width="${nw}" height="${nh}" rx="6" fill="${col('--panel')}" stroke="${c}" stroke-width="${cp.includes(p.id)?3:2}"/><text x="${q.x+10}" y="${q.y+21}" font-size="13" font-weight="700" fill="${col('--ink')}">${esc(name)}</text><text x="${q.x+10}" y="${q.y+40}" font-size="12" fill="${c}">${esc(L(p.status))} · ${pct(p.progress_pct)}</text></a>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(()=>R&&drawDag());
+
+async function archive(){
+  $('yes').disabled=true;
+  try{
+    const snap=await db.doc('reports/current').get();
+    if(!snap.exists)throw new Error('no active report');
+    const cur=JSON.parse(JSON.stringify(snap.data()));
+    if(cur.revision.number!==R.revision.number)throw new Error('the report changed while you read it; reload and check the new revision');
+    const now=new Date().toISOString();
+    const id=cur.report_id+'-r'+cur.revision.number;
+    if((await db.doc('developer_reports/'+id).get()).exists)throw new Error('this revision is already archived');
+    cur.revision.acknowledged_at=now;
+    await db.doc('developer_reports/'+id).set(cur);
+    await db.doc('meta/cursor').set({last_collected_at:cur.period.end,last_report_id:id,acknowledged_at:now});
+    $('dlg').close();$('ackNote').textContent='Archived. The next report starts from '+when(cur.period.end)+'.';
+    $('ack').disabled=true;
+  }catch(e){$('ackNote').textContent='Not archived: '+(e&&e.message||e)}
+  $('yes').disabled=false;
+}
+$('ack').addEventListener('click',()=>{$('dlgRev').textContent=R.revision.number;$('dlgCut').textContent=when(R.period.end);$('dlg').showModal()});
+$('no').addEventListener('click',()=>$('dlg').close());
+$('yes').addEventListener('click',archive);
+
+try{const raw=$('report-data').textContent.trim();if(raw&&!raw.startsWith('/*')){R=JSON.parse(raw);render();ro.observe($('main'))}}catch(e){$('sub').textContent='The report data could not be read: '+e.message}
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){if(!R)$('sub').textContent='No report data.';return}
+  db.doc('reports/current').onSnapshot(s=>{if(s.exists){R=s.data();render();ro.observe($('main'))}else if(R)render()},()=>{if(R)render()});
+})();
+}
+</script>
+</body>
+</html>
