@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { assertInstallCommand, assertTestCommand, isInstallCommand } from "../../../../lib/implementation.mjs";
-import { projectInstallNetwork, withPackageNetwork } from "../../../../lib/run-config.mjs";
+import { projectInstallNetwork, sandboxCommand, withPackageNetwork } from "../../../../lib/run-config.mjs";
 
 type Sandbox = {
   readTextFile: (input: { path: string }) => PromiseLike<string | null>;
@@ -34,9 +34,9 @@ export default defineTool({
       if (!projectId) throw new Error("an install runs for one project: give projectId");
       const allowed = assertInstallCommand(command);
       const ciJson = await sandbox.readTextFile({ path: `projects/${projectId}/ci.json` }).then((text) => text ?? "", () => "");
-      result = await withPackageNetwork(sandbox, projectInstallNetwork(ciJson), () => sandbox.run({ command: allowed, ...where }));
+      result = await withPackageNetwork(sandbox, projectInstallNetwork(ciJson), () => sandbox.run({ command: sandboxCommand(allowed), ...where }));
     } else {
-      result = await sandbox.run({ command: assertTestCommand(command), ...where });
+      result = await sandbox.run({ command: sandboxCommand(assertTestCommand(command)), ...where });
     }
     return {
       ok: result.exitCode === 0,

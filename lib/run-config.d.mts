@@ -7,6 +7,8 @@ export type InstallNetwork = { allow: Record<string, never[]> };
 export function installNetworkPolicy(config: { install?: string; runtime?: string } | null | undefined): InstallNetwork | null;
 export function projectInstallNetwork(ciJsonText: string | null | undefined): InstallNetwork | null;
 export function withPackageNetwork<T>(sandbox: { setNetworkPolicy?: (policy: any) => PromiseLike<void> }, policy: InstallNetwork | null, run: () => PromiseLike<T> | T): Promise<T>;
+export const SANDBOX_PNPM: string;
+export function sandboxCommand(command: string): string;
 export const AGENT_INSTALL_COMMAND: RegExp;
 export function declaredPackages(packageJsonText: string | null | undefined): Record<string, string>;
 export function addedPackages(basePackageJson: string | null | undefined, headPackageJson: string | null | undefined): string[];
