@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { phaseRecordFromThread, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
 import { adoptedRun, inTimeOrder, recentThreads, runPhaseWatch, skippedRunDetail, STALL_MS, watchLine, watchThread } from "../lib/phase-watch.mjs";
-import { runNamedByStatus } from "../lib/thread-messages.mjs";
+import { carriedRecord, runNamedByStatus } from "../lib/thread-messages.mjs";
 import { unfinishedNotice } from "../lib/thread-work.mjs";
 
 const binding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "sess-build" });
@@ -451,4 +451,128 @@ test("issue #404: the watch takes over a run only the app's status names, and th
   assert.match(delivered[0].failed.message, /Key limit exceeded/);
   const last = stopped.calls.filter((call) => call.method === "chat.update").at(-1);
   assert.equal(phaseSessionFromThread([{ ts: "1.2", bot_id: "B1", text: last.body.text }]).sessionId, "wrun_v2", "the final status keeps the record too");
+});
+
+test("issue #435: a newer status that names another run is followed, gets its record back, and an older running status is closed", async () => {
+  // Live 2026-12-11, lunch-poll-runner-1: the thread's newest record named
+  // the finished Architecture run, while the app's newest status, posted after
+  // it, named Build's run. The watch followed the record and left the thread
+  // alone ("no-waiting-status"): Build's status froze at its first minutes and
+  // its card was never posted. A "continue" then started a second Build run,
+  // and the first one's status kept saying "Build running".
+  const architecture = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "architecture", sessionId: "wrun_arch", idempotencyKey: "k-srs", pr: 6, repo: "o/r" });
+  const first = unfinishedNotice({ agent: "implementation", sessionId: "wrun_b1", nextIndex: 30 }).text;
+  const second = unfinishedNotice({ agent: "implementation", sessionId: "wrun_b2", nextIndex: 70 }).text;
+  const thread = [
+    { ts: "1.0", bot_id: "B1", text: "demo" },
+    { ts: "1.1", bot_id: "B1", text: `Architecture: done (10 min).\n${architecture}` },
+    { ts: "1.3", bot_id: "B1", text: first },
+    { ts: "1.4", user: "U0CFRUV378D", text: "continue" },
+    { ts: "1.5", bot_id: "B1", text: second },
+  ];
+
+  const found = phaseRecordFromThread(thread);
+  assert.equal(found.ts, "1.1");
+  const adopted = adoptedRun(found.record, thread, "1.0", found.ts);
+  assert.deepEqual(
+    { agent: adopted.bound.agent, sessionId: adopted.bound.sessionId, projectId: adopted.bound.projectId, pr: adopted.bound.pr, statusTs: adopted.statusTs, replaced: adopted.replaced },
+    { agent: "implementation", sessionId: "wrun_b2", projectId: "demo", pr: null, statusTs: "1.5", replaced: "architecture/wrun_arch" },
+  );
+  assert.equal(adoptedRun(found.record, thread, "1.0", "1.6"), null, "a status older than the record is not taken");
+  assert.equal(adoptedRun(found.record, thread, "1.0"), null, "without the record's ts nothing is taken over a record that names a run");
+  const own = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "wrun_b2" });
+  const kept = [...thread.slice(0, 4), { ts: "1.5", bot_id: "B1", text: `${second}\n${own}` }];
+  assert.equal(adoptedRun(phaseSessionFromThread(kept), kept, "1.0", "1.5"), null, "a status that keeps its record needs nothing taken over");
+  const quoted = [...thread.slice(0, 4), { ts: "1.5", user: "U0CFRUV378D", text: second }];
+  assert.equal(adoptedRun(found.record, quoted, "1.0", found.ts)?.bound.sessionId, "wrun_b1", "a status someone else posted is never taken");
+
+  // Still running: read on from the newest status, restore its record, and
+  // close the older status that still read as running.
+  const running = slackFake(thread);
+  const reads = [];
+  const moved = await watchThread({
+    slack: running.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async (input) => {
+      reads.push(input);
+      return { reply: "", question: null, cards: [], ended: false, nextIndex: 80 };
+    },
+    deliver: async () => assert.fail("nothing to post"),
+  });
+  assert.equal(moved.status, "advanced");
+  assert.deepEqual(reads, [{ agent: "implementation", sessionId: "wrun_b2", startIndex: 70, budgetMs: 0 }]);
+  const updates = running.calls.filter((call) => call.method === "chat.update");
+  const current = updates.find((call) => call.body.ts === "1.5");
+  assert.match(current.body.text, /\(resume implementation wrun_b2 80\)/);
+  const restored = phaseSessionFromThread([...thread.slice(0, 4), { ts: "1.5", bot_id: "B1", text: current.body.text }]);
+  assert.deepEqual({ agent: restored.agent, sessionId: restored.sessionId, projectId: restored.projectId }, { agent: "implementation", sessionId: "wrun_b2", projectId: "demo" });
+  const closed = updates.find((call) => call.body.ts === "1.3");
+  assert.ok(closed, "the older Build status is closed");
+  assert.doesNotMatch(closed.body.text, /\(resume /, "a closed status can no longer be taken over");
+  assert.doesNotMatch(closed.body.text, /```/, "a closed status keeps no record");
+  assert.match(closed.body.text, /Build: a newer run replaced this one/);
+  assert.ok(running.calls.some((call) => call.method === "pins.remove" && call.body.timestamp === "1.3"), "the closed status is unpinned");
+
+  // Ended with its card: the card is delivered from the newest run.
+  const ended = slackFake(thread);
+  const delivered = [];
+  const done = await watchThread({
+    slack: ended.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async () => ({ reply: "Build PR opened.", question: null, cards: [{ text: "Gate implementation", blocks: [] }], ended: true, nextIndex: 95 }),
+    deliver: async (input) => delivered.push(input),
+  });
+  assert.equal(done.status, "delivered");
+  assert.equal(delivered[0].sessionId, "wrun_b2");
+  assert.equal(delivered[0].cards.length, 1);
+  assert.equal(phaseSessionFromThread([{ ts: "1.5", bot_id: "B1", text: `x\n${delivered[0].status.carry}` }]).sessionId, "wrun_b2", "the final status keeps the newest run's record");
+
+  // Before the "continue": the first Build status is the newest, and it is
+  // the run the watch follows (live at 04:54 UTC it was left alone).
+  const beforeContinue = slackFake([...thread.slice(0, 3)]);
+  const firstReads = [];
+  const followed = await watchThread({
+    slack: beforeContinue.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async (input) => {
+      firstReads.push(input);
+      return { reply: "", question: null, cards: [], ended: false, nextIndex: input.startIndex + 1 };
+    },
+    deliver: async () => assert.fail("nothing to post"),
+  });
+  assert.equal(followed.status, "advanced");
+  assert.equal(firstReads[0].sessionId, "wrun_b1");
+});
+
+test("issue #435: a status's record is carried through an edit even when its fence has no line break before it", async () => {
+  // Live 2026-12-11: both Build statuses lost their record at an edit, and the
+  // watch then followed the Architecture run's record. The thread's readers
+  // find a record wherever its fence starts (parseFencedRecord); the copy
+  // forward needed a line break right before the fence.
+  const record = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "implementation", sessionId: "wrun_b" });
+  const marker = unfinishedNotice({ agent: "implementation", sessionId: "wrun_b", nextIndex: 30 }).text;
+  assert.equal(carriedRecord(`${marker}\n${record}`), record);
+  assert.equal(carriedRecord(`${marker}${record}`), record, "no line break before the fence");
+  assert.equal(carriedRecord(`${marker} ${record}`), record, "a space before the fence");
+  assert.equal(carriedRecord(marker), null);
+
+  // The watch's edit keeps the record of a status whose text came back that way.
+  const running = slackFake([
+    { ts: "1.0", user: "U0CFRUV378D", text: "demo" },
+    { ts: "1.3", bot_id: "B1", text: `${marker}${record}` },
+  ]);
+  const moved = await watchThread({
+    slack: running.slack,
+    channelId: "C1",
+    threadTs: "1.0",
+    readReply: async () => ({ reply: "", question: null, cards: [], ended: false, nextIndex: 40 }),
+    deliver: async () => assert.fail("nothing to post"),
+  });
+  assert.equal(moved.status, "advanced");
+  const update = running.calls.find((call) => call.method === "chat.update" && call.body.ts === "1.3");
+  assert.ok(update, "the status is refreshed");
+  assert.equal(phaseSessionFromThread([{ ts: "1.3", bot_id: "B1", text: update.body.text }])?.sessionId, "wrun_b", "the edit keeps the record");
 });

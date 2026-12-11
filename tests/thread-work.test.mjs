@@ -264,3 +264,53 @@ test("a replayed gate decision is not announced a second time", async () => {
   assert.equal(posts.length, 2);
   assert.equal((source.match(/&& !\(result as \{ replay\?: boolean \}\)\.replay\) \{\n\s+const outlook = await approvalOutlook\(options, result\);\n\s+await post\(ctx, decisionNotice\(/g) ?? []).length, 2);
 });
+
+test("issue #435: a continue reads on from the run a newer status names, instead of starting the step again", async () => {
+  // Live 2026-12-11, lunch-poll-runner-1: the thread's record named the
+  // approved Architecture run, and Build's status, posted after it, named
+  // Build's run. "continue" took the record, saw its phase approved, and
+  // started a second Build run.
+  const { handleSpecificationInbound, renderThreadProjectBinding, phaseSessionFromThread } = await import("../lib/orchestrator.mjs");
+  const { unfinishedNotice } = await import("../lib/thread-work.mjs");
+  const approved = { status: "approved" };
+  const projectState = { id: "demo", status: "active", workflowDefinition: "iso", tor: approved, projectPlan: approved, srs: approved, architecture: approved, planning: approved, implementation: { status: "none" } };
+  const architecture = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.0", agent: "architecture", sessionId: "wrun_arch", idempotencyKey: "k-srs", pr: 6 });
+  const thread = [
+    { ts: "1.0", bot_id: "B1", text: "demo" },
+    { ts: "1.1", bot_id: "B1", text: `Architecture: done (10 min).\n${architecture}` },
+    { ts: "1.3", bot_id: "B1", text: unfinishedNotice({ agent: "implementation", sessionId: "wrun_build", nextIndex: 30 }).text },
+    { ts: "1.4", user: "U1", text: "continue" },
+  ];
+  const reads = [];
+  const outcome = await handleSpecificationInbound({
+    projectState,
+    text: "continue",
+    threadMessages: thread,
+    startAgent: async () => assert.fail("no second Build run is started"),
+    continueAgent: async () => assert.fail("the agent is sent nothing new"),
+    readTail: async () => assert.fail("the resume does not read the tail"),
+    readReply: async (input) => {
+      reads.push(input);
+      return { reply: "", question: null, cards: [{ text: "Gate implementation", blocks: [] }], ended: true, nextIndex: 90 };
+    },
+  });
+  assert.deepEqual(reads.map((read) => [read.agent, read.sessionId, read.startIndex]), [["implementation", "wrun_build", 30]]);
+  assert.equal(outcome.caughtUp, true);
+  assert.equal(outcome.cards.length, 1);
+  assert.equal(outcome.resume.messageTs, "1.3");
+  assert.equal(phaseSessionFromThread([{ text: `x\n${outcome.resume.carry}` }]).sessionId, "wrun_build", "the status gets Build's record back on its next edit");
+
+  // Without a newer status, the approved Architecture run still hands over to Build as before.
+  const started = [];
+  await handleSpecificationInbound({
+    projectState,
+    text: "continue",
+    threadMessages: thread.slice(0, 2),
+    startAgent: async (input) => {
+      started.push(input.agent);
+      return { agent: input.agent, sessionId: "wrun_new" };
+    },
+    readReply: async () => ({ reply: "Started.", question: null, cards: [], ended: true, nextIndex: 3 }),
+  });
+  assert.deepEqual(started, ["implementation"]);
+});
