@@ -85,6 +85,7 @@ dialog::backdrop{background:rgb(0 0 0/.45)}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){header{grid-template-columns:1fr}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+main a,main td,main li{overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -243,8 +244,8 @@ function drawDag(){
   const color={complete:col('--ok'),blocked:'#c8371e',waiting:col('--amber'),in_review:col('--amber'),paused:col('--amber')};
   let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>';
   ps.forEach(p=>p.depends_on.forEach(dep=>{const a=pos.get(dep),b=pos.get(p.id);if(!a||!b)return;const c=onCp(dep,p.id);s+=`<path d="M${a.x+nw},${a.y+nh/2} C${a.x+nw+30},${a.y+nh/2} ${b.x-30},${b.y+nh/2} ${b.x},${b.y+nh/2}" fill="none" stroke="${c?'#c8371e':col('--mute')}" stroke-width="${c?3:1.5}" marker-end="url(#ah)"/>`}));
-  ps.forEach(p=>{const q=pos.get(p.id),c=color[p.status]||col('--mute');const name=p.name.length>24?p.name.slice(0,23)+'…':p.name;s+=`<a href="#ph-${esc(p.id)}"><rect x="${q.x}" y="${q.y}" width="${nw}" height="${nh}" rx="6" fill="${col('--panel')}" stroke="${c}" stroke-width="${cp.includes(p.id)?3:2}"/><text x="${q.x+10}" y="${q.y+21}" font-size="13" font-weight="700" fill="${col('--ink')}">${esc(name)}</text><text x="${q.x+10}" y="${q.y+40}" font-size="12" fill="${c}">${esc(L(p.status))} · ${pct(p.progress_pct)}</text></a>`});
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+  ps.forEach(p=>{const q=pos.get(p.id),c=color[p.status]||col('--mute');const mx=Math.max(6,Math.floor((nw-20)/7.4)),name=p.name.length>mx?p.name.slice(0,mx-1)+'…':p.name;s+=`<a href="#ph-${esc(p.id)}"><rect x="${q.x}" y="${q.y}" width="${nw}" height="${nh}" rx="6" fill="${col('--panel')}" stroke="${c}" stroke-width="${cp.includes(p.id)?3:2}"/><text x="${q.x+10}" y="${q.y+21}" font-size="13" font-weight="700" fill="${col('--ink')}">${esc(name)}</text><text x="${q.x+10}" y="${q.y+40}" font-size="12" fill="${c}">${esc(L(p.status))} · ${pct(p.progress_pct)}</text></a>`});
+  svg.style.overflow='hidden';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
 }
 const ro=new ResizeObserver(()=>R&&drawDag());
 
