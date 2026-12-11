@@ -86,3 +86,13 @@ test("someone else on the project, an unknown member or a finished project is re
   const finished = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body, finished: true });
   assert.equal(finished.answer.status, 403);
 });
+
+test("the project view lists what the person may do, as Slack checks it (org-brain-ui #86)", async () => {
+  const { store, internal, devPerson, person } = await setup();
+  const lead = (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: noRegister })).body.capabilities;
+  for (const capability of ["project.view", "settings.view", "question.answer", "run.continue", "run.reply", "stage.review", "project.manage"]) assert.ok(lead.includes(capability), capability);
+  const dev = (await getProject(store, devPerson, { orgId: internal.id, projectKey: "acme", readRegister: noRegister })).body.capabilities;
+  assert.ok(dev.includes("run.reply"), "a project member may reply");
+  assert.ok(!dev.includes("stage.review"), "approving no step, so no review");
+  assert.ok(!dev.includes("project.manage"));
+});
