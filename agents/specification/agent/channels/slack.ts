@@ -1063,6 +1063,16 @@ type WebAt = { teamId: string | null; channelId: string; threadTs: string; slack
 function webContext(at: WebAt): CardContext {
   return { slack: { request: isWebChannel(at.channelId) ? webThreadRequest : slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
 }
+// Org-brain-ui #84: after the web changed a project's approvers, its
+// waiting Slack card shows the new ones, as after Slack's own Project
+// approvals. A web thread's card is read live and needs nothing.
+export const webApprovals = {
+  async refresh(at: { teamId: string | null; channelId: string; threadTs: string; projectId: string; stages: string[] }) {
+    if (isWebChannel(at.channelId)) return;
+    const ctx = webContext({ ...at, slackUserId: "", name: "" });
+    for (const stage of at.stages) await refreshGateCard(ctx, at.threadTs, at.projectId, stage).catch(() => undefined);
+  },
+};
 export const webRuns = {
   async check(at: WebAt) {
     const report: RunReport = { said: [], started: false };

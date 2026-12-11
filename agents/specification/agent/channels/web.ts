@@ -1,7 +1,7 @@
-import { defineChannel, GET, POST } from "eve/channels";
-import { gate, webRuns, webSetup } from "./slack.js";
+import { defineChannel, GET, POST, PUT } from "eve/channels";
+import { gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
@@ -119,6 +119,24 @@ export default defineChannel({
         if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
         const { answer, follow } = await postDecision(store, person, { orgId: orgOf(url) as string, projectKey: params.id, cardId: params.cardId, body, decide: (input) => gate.onWebDecision(input) });
         if (follow) waitUntil(follow);
+        return answer;
+      });
+    }),
+    // Settings → Approvals (org-brain-ui #84): who approves each step.
+    PUT("/eve/v1/web/projects/:id/approvals", async (request, { params, waitUntil }) => {
+      let body: unknown = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the approvers as JSON."));
+      }
+      return withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const { answer, changed } = await saveApprovals(store, person, { orgId: orgOf(url) as string, projectKey: params.id, body, readRegister: async (key: string) => readRegister(await createGateGithubClient(key), key), previews });
+        if (changed.length) {
+          const thread = await store.projectThread(params.id);
+          if (thread) waitUntil(webApprovals.refresh({ teamId: thread.workspace_id ?? null, channelId: thread.channel_id, threadTs: thread.thread_ts, projectId: params.id, stages: changed }));
+        }
         return answer;
       });
     }),
