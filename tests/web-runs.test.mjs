@@ -90,3 +90,40 @@ test("the run's state is kept from its Slack status, once per change, and shown 
   assert.equal(view.run.canRetry, true);
   assert.equal(view.run.canCheck, false);
 });
+
+test("the run shows its session, stage, last activity, error and why it stopped (org-brain-ui #21)", async () => {
+  const { unfinishedNotice, finalNotice } = await import("../lib/thread-messages.mjs");
+  const { HARNESS_HOOK } = await import("../lib/harness.mjs");
+  const running = unfinishedNotice({ agent: "project-planner", sessionId: "s-1", nextIndex: 3, lastActivity: Date.parse("2026-12-11T10:00:00Z"), stage: 2 });
+  assert.equal(running.run.sessionId, "s-1");
+  assert.equal(running.run.lastActivityAt, "2026-12-11T10:00:00.000Z");
+  assert.ok(running.run.progress === null || (Number.isInteger(running.run.progress.stage) && running.run.progress.of >= running.run.progress.stage));
+  const failed = finalNotice({ agent: "project-planner", state: "failed", failed: { message: "the model refused" } });
+  assert.deepEqual(failed.run, { error: "the model refused", reason: null });
+  assert.equal(finalNotice({ agent: "project-planner", state: "decision" }).run, null, "only a failed run carries an error");
+  assert.deepEqual(finalNotice({ agent: "project-planner", state: "failed", failed: { outcome: "cancelled", hook: HARNESS_HOOK } }).run, { error: null, reason: "workflow_unknown" });
+
+  // A new stage of the same state is kept; the same stage is not.
+  const kept = [];
+  const handle = statusHandle({ slack: async () => ({ ok: true }), channelId: "C1", ts: "5.0", threadTs: "1.0", record: async (entry) => { kept.push(entry); return true; } });
+  const line = { agent: "project-planner", state: "running" };
+  await handle.update({ text: "a", line, run: { sessionId: "s-1", progress: { stage: 1, of: 4, label: "Reading" } } });
+  await handle.update({ text: "b", line, run: { sessionId: "s-1", progress: { stage: 1, of: 4, label: "Reading" } } });
+  await handle.update({ text: "c", line, run: { sessionId: "s-1", progress: { stage: 2, of: 4, label: "Drafting" } } });
+  assert.deepEqual(kept.map((entry) => entry.run.progress.stage), [1, 2]);
+
+  const { store, internal, person } = await setup();
+  const view = async () => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register: null }) })).body.run;
+  await recordRunStatus({ channelId: "C1", threadTs: "1.0", line, run: { sessionId: "s-1", progress: { stage: 2, of: 4, label: "Drafting" }, lastActivityAt: "2026-12-11T10:00:00.000Z" } }, { store });
+  const live = await view();
+  assert.equal(live.sessionId, "s-1");
+  assert.deepEqual(live.progress, { stage: 2, of: 4, label: "Drafting" });
+  assert.equal(live.lastActivityAt, "2026-12-11T10:00:00.000Z");
+  assert.equal(live.error, null);
+  await recordRunStatus({ channelId: "C1", threadTs: "1.0", line: { agent: "project-planner", state: "failed" }, final: true, run: { error: null, reason: "workflow_unknown" } }, { store });
+  const stopped = await view();
+  assert.equal(stopped.reason, "workflow_unknown");
+  assert.equal(stopped.canRetry, true, "Try again stays offered");
+  assert.equal(stopped.progress, null, "an ended run shows no stage");
+  assert.equal(stopped.lastActivityAt, null);
+});
