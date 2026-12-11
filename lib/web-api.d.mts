@@ -17,3 +17,5 @@ export function acceptInvite(store: any, person: any, options: { token: string; 
 export function createInviteLink(store: any, person: any, options: { orgId: string; jobRole?: string; baseUrl: string | null | undefined }): Promise<Answer>;
 export function sendOrgSignInLinks(store: any, person: any, options: { orgId: string; send: (input: { orgId: string; tenant: string; invitedBy: string | null }) => Promise<unknown> }): Promise<Answer>;
 export function getCosts(store: any, person: any, options: { orgId: string; since?: string | null; until?: string | null; now?: string }): Promise<Answer>;
+export function getInfraCosts(store: any, person: any, options: { orgId: string; since?: string | null; until?: string | null; now?: string; shared?: string[]; readVercel?: ((input: { now: string }) => Promise<{ charges: Array<{ day: string; project: string; usd: number }>; period: { start: string; end: string } | null }>) | null }): Promise<Answer>;
+export function vercelUsageReader(env?: Record<string, string | undefined>, fetchImpl?: typeof fetch): ((input: { now: string }) => Promise<any>) | null;
