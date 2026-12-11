@@ -41,6 +41,7 @@
 // any of it. The mapping of the ISO workflow onto ISO/IEC 29110 is a starting
 // point (owner, 2026-12-09), to be checked with the catalogue.
 import { ARMS, testModelId } from "../lib/model-test-arms.mjs";
+import MODELS from "./models.mjs";
 
 // The UI/UX web design specification's settings, shared by UI/UX v2 and the
 // UI/UX model test's workflows.
@@ -71,12 +72,12 @@ const MODEL_TEST_STEPS = Object.fromEntries(
   ]),
 );
 
-// Owner, 2026-12-11: DeepSeek V4.1 Flash at high reasoning effort is the
-// default model of every step's agent and of every subagent, after it won
-// the UI/UX model test (#426). Steps that run on a Claude Code routine
-// (execution "claude-harness") keep Claude: a routine runs only Claude
-// models, so those steps set no model of their own.
-const DEFAULT_MODEL = Object.freeze({ id: "deepseek", reasoning: "high" });
+// Owner, 2026-12-11: the default model of harness/models.mjs, DeepSeek V4.1
+// Flash at high reasoning effort, is the model of every step's agent and of
+// every subagent, after it won the UI/UX model test (#426). Steps that run
+// on a Claude Code routine (execution "claude-harness") keep Claude: a
+// routine runs only Claude models, so those steps set no model of their own.
+const DEFAULT_MODEL = Object.freeze({ ...MODELS.default });
 const SUBAGENT_NAMES = ["code-grader", "figma-design-grader", "haiku-coder", "sonnet-coder", "srs-grader", "web-design-spec-grader"];
 const CLAUDE_HARNESS = { model: null, execution: { mechanism: "claude-harness", claudeHarness: { routine: "step-runner" } } };
 

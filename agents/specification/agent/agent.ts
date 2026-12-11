@@ -1,8 +1,8 @@
 import { defineAgent } from "eve";
-import { harnessModel } from "../../../lib/harness-runtime.js";
+import { DEFAULT_MODEL, harnessModel } from "../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../generated/harness/specification.js";
 
-const model = process.env.SPECIFICATION_AGENT_MODEL ?? "anthropic/claude-opus-5.5";
+const model = process.env.SPECIFICATION_AGENT_MODEL ?? DEFAULT_MODEL.id;
 
 export default defineAgent({
   // The step's harness may set the model and reasoning effort for the project's

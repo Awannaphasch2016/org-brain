@@ -1,11 +1,11 @@
 import { defineAgent } from "eve";
-import { harnessModel } from "../../../lib/harness-runtime.js";
+import { DEFAULT_MODEL, harnessModel } from "../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../generated/harness/closure.js";
 
 const model =
   process.env.CLOSURE_AGENT_MODEL ??
   process.env.SPECIFICATION_AGENT_MODEL ??
-  "anthropic/claude-opus-5.5";
+  DEFAULT_MODEL.id;
 
 // Phase 9 runs in the karant.ai thread: the owner's Approve on the
 // closure card closes the project.

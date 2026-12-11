@@ -1,11 +1,11 @@
 import { defineAgent } from "eve";
-import { harnessModel } from "../../../lib/harness-runtime.js";
+import { DEFAULT_MODEL, harnessModel } from "../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../generated/harness/reviewer.js";
 
 const model =
   process.env.REVIEWER_AGENT_MODEL ??
   process.env.SPECIFICATION_AGENT_MODEL ??
-  "anthropic/claude-opus-5.5";
+  DEFAULT_MODEL.id;
 
 // Evidence only: the Reviewer Agent reads a build pull request, runs its
 // tests, and posts one review comment. It never approves, requests changes,

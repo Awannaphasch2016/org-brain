@@ -43,6 +43,8 @@ export function skillDescription(text: string): string;
 export function withSkillTexts(body: string, skills: Record<string, string>): string;
 export function subagentTools(subagent: Subagent): { enabled: string[]; disabled: string[]; optIn: string[]; ignored: string[] };
 export function modelId(value: string | null | undefined, models: { aliases?: Record<string, string> } | undefined): string | null;
+export function defaultModel(models: { aliases?: Record<string, string>; default?: { id?: string | null; reasoning?: string | null } } | undefined): Readonly<{ id: string; reasoning: Reasoning | null }>;
+export const DEFAULT_MODEL: Readonly<{ id: string; reasoning: Reasoning | null }>;
 export function layersFor(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): { label: string; layer: any }[];
 export function resolveHarness(registry: any, scope: { step: string; workflow?: string | null; organization?: string | null }): HarnessVariant;
 export function validateRegistry(registry: any, known: { steps: string[]; workflows: string[] }): string[];
