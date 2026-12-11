@@ -5,7 +5,7 @@
 // database is PGlite.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { callingAgent, callScope, callUsage, defaultCallSink, deliver, modelCallRecord, setCallScope } from "../lib/model-usage.mjs";
+import { callingAgent, callScope, callUsage, defaultCallSink, deliver, modelCallRecord, parentAgentOf, setCallScope, setSubagentParent } from "../lib/model-usage.mjs";
 import { createModelRoute } from "../lib/model-route.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -196,4 +196,28 @@ test("the cost report sums cost per run, step, user and architecture, and says w
     ["v2-eve", 1, 6, 6, 0, 6, 6, "measured"],
   ], "statistics count complete runs only");
   assert.equal((await store.costReport({ since: "2999-01-01T00:00:00Z" })).runs.length, 0);
+});
+
+test("a subagent's call takes its parent agent's project when that is the only one of the last hour (issue #465)", async () => {
+  const { db, store } = await platformFixture();
+  setSubagentParent("srs-writer", "specification");
+  assert.equal(parentAgentOf("srs-writer"), "specification");
+  assert.equal(parentAgentOf("specification"), "");
+  assert.equal(modelCallRecord({ agent: "srs-writer", startedAt: Date.now() }).parentAgent, "specification");
+  const call = (fields) => store.recordModelCall({ model: "anthropic/claude-sonnet-5.5", costUsd: 0.1, ...fields });
+  await call({ agent: "specification", projectKey: "lunch-poll", workflow: "iso-29110", organization: "acme", at: "2026-12-10T21:07:00Z" });
+  await call({ agent: "srs-writer", parentAgent: "specification", at: "2026-12-10T21:15:00Z" });
+  await call({ agent: "srs-writer", parentAgent: "specification", at: "2026-12-10T22:30:00Z" });
+  await call({ agent: "specification", projectKey: "team-wiki", workflow: "iso-29110", organization: "acme", at: "2026-12-10T21:10:00Z" });
+  await call({ agent: "srs-writer", parentAgent: "specification", at: "2026-12-10T21:20:00Z" });
+  await call({ agent: "srs-writer", projectKey: "own-scope", at: "2026-12-10T21:21:00Z" });
+  const rows = (await db.query("select agent, project_key, workflow, organization, attributed_by from model_calls order by at")).rows;
+  assert.deepEqual(rows.map((row) => [row.agent, row.project_key, row.workflow, row.organization, row.attributed_by]), [
+    ["specification", "lunch-poll", "iso-29110", "acme", "session"],
+    ["specification", "team-wiki", "iso-29110", "acme", "session"],
+    ["srs-writer", "lunch-poll", "iso-29110", "acme", "parent"],
+    ["srs-writer", "", "", "", ""],
+    ["srs-writer", "own-scope", "", "", "session"],
+    ["srs-writer", "", "", "", ""],
+  ], "one project in the hour: taken; two projects, or none within the hour: left empty");
 });
