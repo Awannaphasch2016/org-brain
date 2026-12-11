@@ -2,6 +2,7 @@ type Item = { id: string; neededBy: string; status: "open" | "resolved"; summary
 type Card = { text?: string; blocks: any[] };
 export const REGISTER_FILE: string;
 export const DEFAULTS_CATALOGUE: readonly { key: string; neededBy: string; summary: string; proposed: string | null; decision: string | null }[];
+export function withRegister<T>(key: string, work: () => Promise<T>): Promise<T>;
 export function readRegisterFrom(sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> }, projectId: string): Promise<string>;
 export function phaseIndex(id: string): number;
 export function parseOpenItems(markdown: string | null | undefined): Item[];
