@@ -221,3 +221,32 @@ test("a subagent's call takes its parent agent's project when that is the only o
     ["srs-writer", "", "", "", ""],
   ], "one project in the hour: taken; two projects, or none within the hour: left empty");
 });
+
+test("every fixed subagent names the agent it belongs to, so its calls are counted to that agent's project", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const root = new URL("../agents/", import.meta.url);
+  const missing = [];
+  let found = 0;
+  for (const agent of await readdir(root)) {
+    const subagents = new URL(`${agent}/agent/subagents/`, root);
+    let names = [];
+    try {
+      names = await readdir(subagents);
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      let text = "";
+      try {
+        text = await readFile(new URL(`${name}/agent.ts`, subagents), "utf8");
+      } catch {
+        continue;
+      }
+      if (!text.includes("routedModel(")) continue;
+      found += 1;
+      if (!text.includes(`{ subagent: "${name}", parent: "${agent}" }`)) missing.push(`${agent}/${name}`);
+    }
+  }
+  assert.ok(found >= 5, "the fixed subagents are found");
+  assert.deepEqual(missing, []);
+});
