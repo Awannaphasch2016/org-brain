@@ -16,7 +16,7 @@ const WAIT_MINUTES = 30;
 export default defineWorkflowTool({
   description:
     "Run the tests, open the test pull request, wait up to 30 minutes for the project check on GitHub to build, start, and walk the product's scenarios (tests/e2e/*.scenario.mjs) in real browsers, and return the gate card with that result and the per-scenario failures. " +
-    "Refuses while a requirement has no test case, a system test did not run or failed, the tests fail, or a Critical defect is open. " +
+    "Refuses while a requirement has no test case, a system test did not run or failed, or the tests fail. An open critical or major defect goes on the report: approving it sends the build back to fix it. " +
     "A revision adds a commit to the step's open pull request, so it stays the same pull request; the workflow chooses the branch and the pull request (CD-029). Never merges.",
   inputSchema: z.object({
     projectId: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),

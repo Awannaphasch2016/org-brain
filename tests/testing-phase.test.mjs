@@ -4,7 +4,7 @@ import test from "node:test";
 import { ensureDocumentBlock } from "../lib/documents.mjs";
 import { GithubClient } from "../lib/github.mjs";
 import { parseSimpleYaml } from "../lib/project-yaml.mjs";
-import { assertTestingPath, openTestPullRequest, parseTestCases, renderTestReport, testCounts, testPathOf, validateTesting } from "../lib/testing.mjs";
+import { assertTestingPath, codeFixDefects, openTestPullRequest, parseTestCases, renderTestReport, testCounts, testingGateSummary, testPathOf, validateTesting } from "../lib/testing.mjs";
 
 const SRS = "### FR-001\nCreate tasks.\n### NFR-001\nWorks in a browser.\n";
 const ISSUES = "## ISS-001\n\nTitle: Create tasks\n";
@@ -61,10 +61,16 @@ test("a Test line's path counts in backticks, from the sandbox's /workspace, or 
   assert.equal(defect.defects[0].severity, "minor");
 });
 
-test("an open Critical defect blocks the gate, and a closed defect needs its retest", () => {
+test("an open Critical defect goes on the report as a code fix, and a closed defect needs its retest", () => {
   const base = { testCases: CASES, srs: SRS, issues: ISSUES, testFiles: FILES, run: RUN, systemRuns: SYSTEM_RUNS };
-  const critical = validateTesting({ ...base, defects: "### D-001 Lost task\n\nSeverity: critical\nStatus: open\nIssue: ISS-001\n" });
-  assert.ok(critical.errors.includes("D-001 is an open Critical defect; it blocks the test gate"));
+  // Owner, 2026-12-11: the report shows an open Critical defect like a major
+  // one, so approving it sends the build back to fix it (CD-030); it never
+  // moves on to acceptance (lib/uat.mjs still refuses it).
+  const criticalDefects = "### D-001 Lost task\n\nSeverity: critical\nStatus: open\nIssue: ISS-001\n";
+  const critical = validateTesting({ ...base, defects: criticalDefects });
+  assert.equal(critical.ok, true, critical.errors.join("; "));
+  assert.match(testingGateSummary({ run: RUN, validation: critical }), /Open defects: critical 1, major 0, minor 0/);
+  assert.deepEqual(codeFixDefects(criticalDefects).map((defect) => defect.id), ["D-001"]);
   const minor = validateTesting({ ...base, defects: "### D-001 Typo\n\nSeverity: minor\nStatus: open\nIssue: ISS-001\n" });
   assert.equal(minor.ok, true);
   const closed = validateTesting({ ...base, defects: "### D-001 Lost task\n\nSeverity: critical\nStatus: closed\nIssue: ISS-001\n" });
