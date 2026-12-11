@@ -20,7 +20,10 @@ export const HARNESS: AgentHarness = {
         "review-change"
       ],
       "subagents": [],
-      "model": null,
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
       "subagentModels": {},
       "loop": null,
       "execution": {
@@ -31,7 +34,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.change-control"
       ],
-      "fingerprint": "sha256:ec3dbcdd4d6efc32"
+      "fingerprint": "sha256:817b0c25f8a123ea"
     }
   ],
   table: {

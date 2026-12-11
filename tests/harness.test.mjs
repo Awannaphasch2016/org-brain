@@ -345,7 +345,10 @@ test("the platform's harness keeps what every agent had before: the phase agents
     assert.equal(variant.core, "@step", phase.agent);
     assert.deepEqual(variant.instructions, ["slack-writing"], phase.agent);
     assert.ok(variant.skills.includes("self-contained-message"), phase.agent);
-    assert.equal(variant.model, null, `${phase.agent} keeps its own default model`);
+    // Owner, 2026-12-11: every Eve step runs on DeepSeek at high effort by
+    // default; a step on a Claude Code routine sets no model (Claude only).
+    const expected = variant.execution?.mechanism === "claude-harness" ? null : { id: "deepseek/deepseek-v4.1-flash-1017", reasoning: "high" };
+    assert.deepEqual(variant.model, expected, `${phase.agent}'s default model`);
   }
   for (const helper of ["reviewer", "change-control"]) {
     const variant = summary[helper].variants[summary[helper].table["*"]["*"]];

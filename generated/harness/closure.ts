@@ -28,7 +28,10 @@ export const HARNESS: AgentHarness = {
         "write-closure-report"
       ],
       "subagents": [],
-      "model": null,
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
       "subagentModels": {},
       "loop": null,
       "execution": {
@@ -39,7 +42,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.closure"
       ],
-      "fingerprint": "sha256:8daa7c0a445b6524"
+      "fingerprint": "sha256:a4ad224e344cb7fd"
     },
     {
       "core": "@step",

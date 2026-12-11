@@ -17,7 +17,7 @@ import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
 import { DEFAULT_MODEL, harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
-import { setCallScope } from "./model-usage.mjs";
+import { setCallScope, setSubagentParent } from "./model-usage.mjs";
 import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
@@ -219,6 +219,9 @@ export function harnessModel(harness: AgentHarness, fallback: string) {
 // longer is.
 export function harnessSubagent(harness: AgentHarness, name: string) {
   const definition = parseSubagent(name, harness.subagents[name] ?? "");
+  // Its calls' usage records are counted to the project its parent agent
+  // is working on (lib/model-usage.mjs, issue #465).
+  setSubagentParent(name, harness.agent);
   return defineDynamic((ctx) => {
     const variant = currentVariant(harness);
     if (!variant?.subagents.includes(name)) return null;

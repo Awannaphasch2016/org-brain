@@ -14,7 +14,10 @@
             "evaluate-acceptance"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -25,7 +28,7 @@
             "platform: all",
             "platform: steps.uat"
           ],
-          "fingerprint": "sha256:3ab4643206cd9851"
+          "fingerprint": "sha256:23532cbe5963c7f6"
         }
       ],
       "table": {
@@ -47,7 +50,10 @@
             "draft-architecture"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -58,7 +64,7 @@
             "platform: all",
             "platform: steps.architecture"
           ],
-          "fingerprint": "sha256:0e63f9a7ed4e630f"
+          "fingerprint": "sha256:db35333f013134f8"
         }
       ],
       "table": {
@@ -77,7 +83,10 @@
             "review-change"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -88,7 +97,7 @@
             "platform: all",
             "platform: steps.change-control"
           ],
-          "fingerprint": "sha256:ec3dbcdd4d6efc32"
+          "fingerprint": "sha256:817b0c25f8a123ea"
         }
       ],
       "table": {
@@ -110,7 +119,10 @@
             "write-closure-report"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -121,7 +133,7 @@
             "platform: all",
             "platform: steps.closure"
           ],
-          "fingerprint": "sha256:8daa7c0a445b6524"
+          "fingerprint": "sha256:a4ad224e344cb7fd"
         },
         {
           "core": "@step",
@@ -170,7 +182,10 @@
             "implement-issue"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -181,7 +196,7 @@
             "platform: all",
             "platform: steps.implementation"
           ],
-          "fingerprint": "sha256:7b1cc24eb9d96448"
+          "fingerprint": "sha256:c0c251a1d54b0c6f"
         }
       ],
       "table": {
@@ -276,7 +291,10 @@
             "prepare-delivery"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -287,7 +305,7 @@
             "platform: all",
             "platform: steps.release"
           ],
-          "fingerprint": "sha256:b251682177c24723"
+          "fingerprint": "sha256:e7a0f80954aef94f"
         }
       ],
       "table": {
@@ -304,7 +322,10 @@
           "instructions": [],
           "skills": [],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -315,7 +336,7 @@
             "platform: all",
             "platform: steps.reviewer"
           ],
-          "fingerprint": "sha256:ed126440a47e5207"
+          "fingerprint": "sha256:8c9e50210394e1c3"
         }
       ],
       "table": {
@@ -339,7 +360,10 @@
             "map-tor-analysis"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -350,7 +374,7 @@
             "platform: all",
             "platform: steps.srs"
           ],
-          "fingerprint": "sha256:9b0dd792dbe58f44"
+          "fingerprint": "sha256:4054903e0f936d85"
         },
         {
           "core": "web-design-spec-lead",
@@ -370,20 +394,20 @@
             "web-design-spec-grader"
           ],
           "model": {
-            "id": "anthropic/claude-opus-5.5",
+            "id": "deepseek/deepseek-v4.1-flash-1017",
             "reasoning": "high"
           },
           "subagentModels": {
             "haiku-coder": {
-              "id": "anthropic/claude-haiku-5.5",
-              "reasoning": null
+              "id": "deepseek/deepseek-v4.1-flash-1017",
+              "reasoning": "high"
             },
             "sonnet-coder": {
-              "id": "anthropic/claude-sonnet-5.5",
-              "reasoning": null
+              "id": "deepseek/deepseek-v4.1-flash-1017",
+              "reasoning": "high"
             },
             "web-design-spec-grader": {
-              "id": "anthropic/claude-opus-5.5",
+              "id": "deepseek/deepseek-v4.1-flash-1017",
               "reasoning": "high"
             }
           },
@@ -402,7 +426,7 @@
             "platform: steps.srs",
             "platform: workflowSteps[\"uiux/srs\"]"
           ],
-          "fingerprint": "sha256:592b4fba3fe0803f"
+          "fingerprint": "sha256:ccd6633b800a48f5"
         },
         {
           "core": "web-design-spec-lead",
@@ -637,7 +661,10 @@
             "write-system-tests"
           ],
           "subagents": [],
-          "model": null,
+          "model": {
+            "id": "deepseek/deepseek-v4.1-flash-1017",
+            "reasoning": "high"
+          },
           "subagentModels": {},
           "loop": null,
           "execution": {
@@ -648,7 +675,7 @@
             "platform: all",
             "platform: steps.testing"
           ],
-          "fingerprint": "sha256:35506e9b69066c51"
+          "fingerprint": "sha256:2677fa1062f574c7"
         }
       ],
       "table": {
