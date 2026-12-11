@@ -1,6 +1,7 @@
 // The per-project check (.github/workflows/project-ci.yml).
-//   plan <base>      prints, for GitHub outputs, the changed projects and the
-//                    runtime and version from the first one's ci.json
+//   plan <base>      prints, for GitHub outputs, the changed projects, the
+//                    runtime and version from the first one's ci.json, and
+//                    the pnpm their commands need (package_manager)
 //   plan-for <id>    the same for one named project
 //   run <projects>   runs each project's install and test commands from a
 //                    copy of its folder outside this repository
@@ -49,6 +50,28 @@ export function readCiConfig(projectDir) {
   return { runtime: config.runtime, version: String(config.version), install: config.install ?? "", test: config.test ?? "", build: config.build ?? "", start: config.start ?? "", reset: config.reset ?? "", port, services, browsers, env };
 }
 
+// The pnpm a project's commands run, for the workflow to install after Node:
+// setup-node brings only npm, so a "pnpm install --frozen-lockfile" project
+// failed its check with "pnpm: command not found" (issue #435). The version
+// is the one the project's package.json names ("packageManager", without its
+// hash), else the platform's own. Empty for a project that runs no pnpm.
+const PNPM_COMMAND = /(?:^|[\s;&|(])pnpm(?:\s|$)/;
+const PNPM_DECLARED = /^pnpm@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)(?:\+[0-9A-Za-z.]+)?$/;
+
+export function packageManagerFor(projectDir, config = readCiConfig(projectDir)) {
+  const commands = [config.install, config.test, config.build, config.start, config.reset];
+  if (!commands.some((command) => PNPM_COMMAND.test(String(command ?? "")))) return "";
+  return `pnpm@${declaredPnpm(join(projectDir, "package.json")) ?? declaredPnpm(join(root, "package.json"))}`;
+}
+
+function declaredPnpm(packageJsonPath) {
+  try {
+    return String(JSON.parse(readFileSync(packageJsonPath, "utf8"))?.packageManager ?? "").match(PNPM_DECLARED)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function changedProjects(paths) {
   return [...new Set(paths.map((path) => path.match(/^projects\/([a-z0-9][a-z0-9-]*)\//)?.[1]).filter(Boolean))].sort();
 }
@@ -73,6 +96,7 @@ function planFor(projects) {
   console.log(`projects=${JSON.stringify(projects)}`);
   console.log(`runtime=${first.runtime}`);
   console.log(`version=${first.version}`);
+  console.log(`package_manager=${projects.map((id) => packageManagerFor(join(root, "projects", id))).find(Boolean) ?? ""}`);
   // Verification (scripts/project-verify.mjs) runs when a changed project has
   // a start command and scenarios; these are the browsers to install for it.
   const verified = projects.filter((id) => readCiConfig(join(root, "projects", id)).start && existsSync(join(root, "projects", id, "tests", "e2e")));

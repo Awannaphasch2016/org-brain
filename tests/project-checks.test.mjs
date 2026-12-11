@@ -10,6 +10,7 @@ import { failuresFromAnnotations, readCheckFailures, trustedApp } from "../lib/c
 import { appendCommitOnBranch, openPullRequestForBranch } from "../lib/github.mjs";
 import { CHECK_EVENT, checksNeedRequest, checksStalledNote, inProjectRepository, requestProjectChecks, STALE_MS, UNSEEN_MS } from "../lib/project-checks.mjs";
 import { readiness } from "../lib/readiness.mjs";
+import { packageManagerFor, readCiConfig } from "../scripts/project-ci.mjs";
 import { checkRunBody, layoutProblems, readTarget } from "../scripts/project-repo-check.mjs";
 
 const SHA = "a".repeat(40);
@@ -150,6 +151,37 @@ test("the workflow reports each check as soon as its own job ends, and keeps the
   for (const reporter of ["report-project", "report-verify"]) assert.match(workflow, new RegExp(`\\n  ${reporter}:\\n\\s+needs: \\[target, `));
   // Nothing from the request is put into a shell command.
   assert.equal(/run:.*client_payload/.test(workflow), false);
+});
+
+// Issue #435: a project that installs with "pnpm install --frozen-lockfile"
+// failed "Project build and tests" with "pnpm: command not found", because the
+// check set up Node, which brings only npm.
+test("the project check installs pnpm for a project whose commands run it, at the version the project names", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "package-manager-"));
+  const config = (commands) => ({ ...readCiConfig(dir), ...commands });
+  const platform = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")).packageManager;
+  assert.equal(packageManagerFor(dir, config({ install: "npm ci", test: "npm test" })), "");
+  assert.equal(packageManagerFor(dir, config({ install: "", test: "node --test" })), "");
+  assert.equal(packageManagerFor(dir, config({ install: "pnpm install --frozen-lockfile", test: "pnpm test" })), platform);
+  assert.equal(packageManagerFor(dir, config({ install: "npm ci", start: "cd app && pnpm start" })), platform);
+  await writeFile(join(dir, "package.json"), JSON.stringify({ packageManager: "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0" }));
+  assert.equal(packageManagerFor(dir, config({ install: "pnpm install --frozen-lockfile" })), "pnpm@9.15.4");
+  // A version that is not one goes nowhere near the shell: the platform's is used.
+  await writeFile(join(dir, "package.json"), JSON.stringify({ packageManager: 'pnpm@9"; curl https://example.com; "' }));
+  assert.equal(packageManagerFor(dir, config({ install: "pnpm install --frozen-lockfile" })), platform);
+  // Both checks install it after Node and before the project's commands, in
+  // the job that runs them and in browser verification.
+  for (const file of ["project-ci.yml", "project-repo-ci.yml"]) {
+    const workflow = await readFile(new URL(`../.github/workflows/${file}`, import.meta.url), "utf8");
+    for (const [job, last] of [["project", "project-ci.mjs run"], ["verify", "project-verify.mjs run"]]) {
+      const start = workflow.indexOf(`\n  ${job}:\n`);
+      const text = workflow.slice(start, workflow.indexOf("\n  # ", start + 1) >>> 0);
+      const install = text.indexOf('npm install -g --no-audit --no-fund "$PACKAGE_MANAGER"');
+      assert.ok(install > text.indexOf("actions/setup-node@") && text.indexOf("actions/setup-node@") > 0, `${file} ${job}: pnpm after Node`);
+      assert.ok(install < text.indexOf(last), `${file} ${job}: pnpm before the project's commands`);
+      assert.match(text, /PACKAGE_MANAGER: \$\{\{ steps\.plan\.outputs\.package_manager \}\}/);
+    }
+  }
 });
 
 // Issue #360: a card whose checks never report says so, and stops saying so once they do.
