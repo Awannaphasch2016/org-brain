@@ -81,7 +81,7 @@ Sections, always in this order. Levels say how prominent each one is on the page
 
 | # | Section | Level | Contents |
 | --- | --- | --- | --- |
-| 1 | Project overview | 1 | Name, period, last updated, overall completion, health, time to completion, phases complete, phases blocked, open conflicts, decisions waiting |
+| 1 | Project overview | 1 | Name, period, last updated, overall completion, health, time to completion, phases complete, phases blocked, open conflicts (unresolved `conflicting` or `duplicated` work), decisions waiting |
 | 2 | Executive summary | 1 | Five statements: where we stand, what is done, what remains, what blocks, what to prioritise next |
 | 3 | Changes since the previous report | 1 | Material changes only, each marked new, updated or carried over |
 | 4 | Phase progress | 2 | One table: Phase, Progress, Status, Owner, Remaining effort, Blocker, Next action. Each row expands to criteria, contributors, dependencies, evidence, estimate and confidence. Then unmapped work, then the phase version history |
@@ -131,7 +131,7 @@ Apply the first rule that matches:
 
 1. `unknown`: evidence confidence is `low`, or time to completion is unknown and no target date exists.
 2. `off_track`: a target date exists and the earliest completion is later than it, or a P0 blocker has nobody who can resolve it.
-3. `at_risk`: a phase on the critical path is blocked, an escalated conflict is open, or a decision is past its deadline.
+3. `at_risk`: a phase on the critical path is blocked, a `conflicting` or `duplicated` relationship is open, or a decision is past its deadline.
 4. `on_track`: none of the above.
 
 ### 5.5 Evidence confidence

@@ -27,7 +27,7 @@
       "earliest": "2026-12-18",
       "latest": "2026-12-24",
       "confidence": "medium",
-      "reason": "Assumes decision D1 on Mon 14 Dec. The latest date assumes testing ends 21 Dec and the release waits for Dev B, who is away 20–23 Dec; if the owner deploys from the runbook, the latest is 22 Dec."
+      "reason": "Assumes decision D1 on Mon 14 Dec choosing the recommended option (the other option costs Dev A 4–6 h instead of Dev B 3–4 h), and the SMS account requested on 11 Dec. The latest date assumes testing ends 21 Dec and the release waits for Dev B, who is away 20–23 Dec; if the owner deploys from the runbook, the latest is 22 Dec."
     },
     "remaining_effort": {
       "known": true,
@@ -137,7 +137,7 @@
     {
       "kind": "new_problem",
       "novelty": "new",
-      "text": "The backend and the frontend assume different permission models (conflict X1). It blocks the API, the role-based screens and integration testing.",
+      "text": "New conflict X1 (permission models) blocks three phases; see sections 5 and 6 (B1).",
       "basis": "analysis",
       "phases": [
         "api",
@@ -518,7 +518,7 @@
         "req"
       ],
       "priority": "P2",
-      "status": "in_review",
+      "status": "in_progress",
       "weight": 1,
       "progress_pct": 33.3,
       "remaining_effort": {
@@ -529,9 +529,10 @@
       },
       "time_to_completion": {
         "known": true,
-        "earliest": "2026-12-14",
+        "earliest": "2026-12-15",
         "latest": "2026-12-18",
-        "confidence": "medium"
+        "confidence": "medium",
+        "reason": "The SMS proof needs the provider's account, approved 15 Dec at the earliest. If D2 chooses email only, the phase can close without it."
       },
       "blockers": [],
       "next_action": "Merge the opt-out PR (#31), remove the duplicate time helper (X2), and attach an SMS delivery receipt",
@@ -830,7 +831,7 @@
     {
       "id": "X5",
       "type": "dependent",
-      "escalate": false,
+      "escalate": true,
       "participants": [
         "qa",
         "dev-b"
@@ -846,8 +847,8 @@
       "phases": [
         "ui"
       ],
-      "impact": "Already in the Web booking UI estimate",
-      "resolution": "None needed",
+      "impact": "On the critical path: integration testing waits for the whole Web booking UI phase, including this check.",
+      "resolution": "Run the check straight after Dev B's rework, without waiting for anything else.",
       "resolver": "qa",
       "effort": {
         "known": true,
@@ -901,6 +902,7 @@
       "what": "SMS test account not provisioned",
       "why": "The provider approves test accounts manually, in 2–5 working days. Nobody has requested it yet.",
       "affects": [
+        "notify",
         "test"
       ],
       "resolver": "dev-b",
@@ -912,7 +914,7 @@
         "confidence": "high",
         "reason": "15 minutes of work, then a 2–5 working-day wait that nobody can shorten"
       },
-      "unblocks": "The SMS part of the end-to-end suite",
+      "unblocks": "Proof of SMS delivery (Notifications) and the SMS part of the end-to-end suite",
       "on_critical_path": true,
       "effort_rank": 3,
       "impact_rank": 2,
@@ -1038,8 +1040,8 @@
       "kind": "recommended_change",
       "reason": "Cheap, and it prevents a patient-visible mismatch.",
       "evidence": [
-        "E12",
-        "E13"
+        "E13",
+        "E20"
       ]
     },
     {
@@ -1061,8 +1063,8 @@
       ]
     },
     {
-      "priority": "P3",
-      "action": "Run the accessibility check after the role views settle",
+      "priority": "P1",
+      "action": "Run the accessibility check straight after the role views settle",
       "owner": "qa",
       "effort": {
         "known": true,
@@ -1071,9 +1073,9 @@
         "confidence": "medium"
       },
       "impact": "Avoids auditing screens twice",
-      "disposition": "deprioritize",
+      "disposition": "continue",
       "kind": "recommended_change",
-      "reason": "The role-based views will change once D1 is decided.",
+      "reason": "Integration testing waits for the whole Web booking UI phase, so the check is on the critical path; running it before the rework would mean auditing the staff screens twice.",
       "evidence": [
         "E7"
       ]
@@ -1122,7 +1124,7 @@
       "id": "D2",
       "question": "Should SMS reminders be in the first release?",
       "why_needed": "The SMS test account may arrive after 18 Dec, which would hold up the release. Changing release scope is the owner's call.",
-      "context": "SMS reminders work on staging but cannot be tested end to end without the provider's test account. Email reminders are fully testable.",
+      "context": "SMS reminders appear in the staging send log, but real delivery is unverified and cannot be tested end to end without the provider's test account. Email reminders are fully testable.",
       "options": [
         {
           "name": "Release with email only, SMS a week later",
@@ -1311,7 +1313,7 @@
       "role": "Verification agent",
       "responsibility": "Integration and accessibility testing",
       "focus": "Writing end-to-end scenarios",
-      "status": "blocked",
+      "status": "active",
       "phases": [
         "test",
         "api",
@@ -1428,14 +1430,6 @@
       "title": "Owner's decision to split out Notifications",
       "url": null,
       "observed_at": "2026-12-09T14:00:00Z",
-      "note": "Illustrative"
-    },
-    {
-      "id": "E3",
-      "kind": "report",
-      "title": "Acceptance criteria register, 11 Dec",
-      "url": null,
-      "observed_at": "2026-12-11T09:00:00Z",
       "note": "Illustrative"
     },
     {
@@ -1595,7 +1589,7 @@
     },
     {
       "participant": "dev-a",
-      "date": "2026-12-08",
+      "date": "2026-12-05",
       "text": "Merged the schema migration.",
       "phase": "api",
       "evidence": [
@@ -1653,23 +1647,23 @@
   ],
   "quality": {
     "scores": {
-      "factual_correctness": 0,
-      "evidence_traceability": 0,
-      "coverage": 0,
-      "progress_accuracy": 0,
-      "cross_developer_analysis": 0,
-      "conflict_accuracy": 0,
-      "dependency_accuracy": 0,
-      "forecast_transparency": 0,
-      "actionability": 0,
-      "ownership_clarity": 0,
-      "conciseness": 0,
-      "standard_consistency": 0
+      "factual_correctness": 8,
+      "evidence_traceability": 9,
+      "coverage": 10,
+      "progress_accuracy": 10,
+      "cross_developer_analysis": 8,
+      "conflict_accuracy": 10,
+      "dependency_accuracy": 8,
+      "forecast_transparency": 8,
+      "actionability": 8,
+      "ownership_clarity": 10,
+      "conciseness": 9,
+      "standard_consistency": 8
     },
     "auto_fail": [],
-    "passed": false,
-    "evaluated_by": "not yet evaluated",
-    "evaluated_at": "2026-12-11T09:30:00Z",
-    "notes": ""
+    "passed": true,
+    "evaluated_by": "Independent reviewer agent (second pass; the first pass failed on four dimensions)",
+    "evaluated_at": "2026-12-11T19:05:00Z",
+    "notes": "Scores are for the revision the reviewer read. Its remaining small fixes were applied afterwards and the checker re-run; they were not re-scored."
   }
 }

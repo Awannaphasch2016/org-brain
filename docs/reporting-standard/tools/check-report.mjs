@@ -64,7 +64,7 @@ export function counts(r) {
     phases_complete: r.phases.filter((p) => p.status === 'complete').length,
     phases_blocked: r.phases.filter((p) => p.status === 'blocked').length,
     phases_total: r.phases.filter((p) => p.status !== 'discontinued').length,
-    open_conflicts: r.relationships.filter((x) => x.escalate && x.status !== 'resolved').length,
+    open_conflicts: r.relationships.filter((x) => ['conflicting', 'duplicated'].includes(x.type) && x.status !== 'resolved').length,
     open_decisions: r.decisions.filter((d) => d.status === 'open').length,
   };
 }

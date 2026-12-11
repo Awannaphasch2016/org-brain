@@ -147,7 +147,7 @@ const stmt=s=>`<span class="basis b-${esc(s.basis)}">${esc(L(s.basis))}</span>${
 const sec=(id,title,count,body,note)=>`<section id="${id}"><h2>${title}${count!==undefined?`<small>${count}</small>`:''}</h2>${note?`<p class="ev">${note}</p>`:''}${body}</section>`;
 const tbl=(head,rows,cls='stack')=>`<table class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 function counts(){
-  const r=R;return{complete:r.phases.filter(p=>p.status==='complete').length,total:r.phases.filter(p=>p.status!=='discontinued').length,blocked:r.phases.filter(p=>p.status==='blocked').length,conflicts:r.relationships.filter(x=>x.escalate&&x.status!=='resolved').length,decisions:r.decisions.filter(d=>d.status==='open').length};
+  const r=R;return{complete:r.phases.filter(p=>p.status==='complete').length,total:r.phases.filter(p=>p.status!=='discontinued').length,blocked:r.phases.filter(p=>p.status==='blocked').length,conflicts:r.relationships.filter(x=>['conflicting','duplicated'].includes(x.type)&&x.status!=='resolved').length,decisions:r.decisions.filter(d=>d.status==='open').length};
 }
 
 function render(){
