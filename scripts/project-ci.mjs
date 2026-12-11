@@ -16,10 +16,18 @@
 // (the build command is used when there is none), the "port" the started app
 // listens on, "services" (["postgres"]), non-secret "env" values, and the
 // "browsers" to verify in.
+//
+// "services": ["postgres"] also gives the project's install, test and system
+// test commands the check's own empty Postgres (scripts/project-postgres.mjs),
+// with DATABASE_URL and DATABASE_URL_UNPOOLED set, so tests written against a
+// real database run here. Live 2026-12-11: lunch-poll-runner-1's store tests
+// skipped themselves in every check ("DATABASE_URL is not set") while the card
+// said all its project tests passed.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeWork, startPostgres } from "./project-postgres.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const RUNTIMES = new Set(["node", "python"]);
@@ -92,19 +100,28 @@ function planOne(id) {
 }
 
 function planFor(projects) {
-  const first = projects[0] ? readCiConfig(join(root, "projects", projects[0])) : { runtime: "node", version: "24" };
-  console.log(`projects=${JSON.stringify(projects)}`);
-  console.log(`runtime=${first.runtime}`);
-  console.log(`version=${first.version}`);
-  console.log(`package_manager=${projects.map((id) => packageManagerFor(join(root, "projects", id))).find(Boolean) ?? ""}`);
+  for (const line of planLines(projects)) console.log(line);
+}
+
+// The GitHub outputs of a plan, one "name=value" line each.
+export function planLines(projects, projectsRoot = join(root, "projects")) {
+  const config = (id) => readCiConfig(join(projectsRoot, id));
+  const first = projects[0] ? config(projects[0]) : { runtime: "node", version: "24" };
+  const lines = [
+    `projects=${JSON.stringify(projects)}`,
+    `runtime=${first.runtime}`,
+    `version=${first.version}`,
+    `package_manager=${projects.map((id) => packageManagerFor(join(projectsRoot, id))).find(Boolean) ?? ""}`,
+  ];
   // Verification (scripts/project-verify.mjs) runs when a changed project has
   // a start command and scenarios; these are the browsers to install for it.
-  const verified = projects.filter((id) => readCiConfig(join(root, "projects", id)).start && existsSync(join(root, "projects", id, "tests", "e2e")));
-  const browsers = [...new Set(verified.flatMap((id) => readCiConfig(join(root, "projects", id)).browsers))];
-  console.log(`verify=${verified.length > 0}`);
-  console.log(`verified=${JSON.stringify(verified)}`);
-  console.log(`browsers=${browsers.join(" ")}`);
-  console.log(`postgres=${verified.some((id) => readCiConfig(join(root, "projects", id)).services.includes("postgres"))}`);
+  const verified = projects.filter((id) => config(id).start && existsSync(join(projectsRoot, id, "tests", "e2e")));
+  const browsers = [...new Set(verified.flatMap((id) => config(id).browsers))];
+  lines.push(`verify=${verified.length > 0}`, `verified=${JSON.stringify(verified)}`, `browsers=${browsers.join(" ")}`);
+  lines.push(`postgres=${verified.some((id) => config(id).services.includes("postgres"))}`);
+  // The project job installs PostgreSQL when a project it tests declares one.
+  lines.push(`project_postgres=${projects.some((id) => config(id).services.includes("postgres"))}`);
+  return lines;
 }
 
 // Phase 6 system tests (tests/system/) are an karant.ai deliverable, so
@@ -124,39 +141,64 @@ export function systemTestFiles(projectDir) {
   return found.sort();
 }
 
-function run(list) {
+// Runs each project's install, test and system test commands from a copy of
+// its folder outside this repository. Returns true when one failed.
+export function runProjects(ids, { projectsRoot = join(root, "projects"), startDatabase = startPostgres, log = console.log } = {}) {
   let failed = false;
-  for (const id of JSON.parse(list || "[]")) {
-    const source = join(root, "projects", id);
+  for (const id of ids) {
+    const source = join(projectsRoot, id);
     const config = readCiConfig(source);
     if (!config.test && systemTestFiles(source).length === 0) {
-      console.log(`# ${id}: no tests yet`);
+      log(`# ${id}: no tests yet`);
       continue;
     }
     const workspace = mkdtempSync(join(tmpdir(), `project-${id}-`));
-    cpSync(source, workspace, { recursive: true });
-    const system = config.runtime === "node" ? systemTestFiles(source) : [];
-    const steps = [["install", config.install], ["test", config.test]];
-    if (system.length) steps.push(["system tests", `node --test ${system.map((file) => `'${file}'`).join(" ")}`]);
-    for (const [step, command] of steps) {
-      if (!command) continue;
-      console.log(`# ${id} ${step}: ${command}`);
-      const result = spawnSync("bash", ["-c", command], { cwd: workspace, stdio: "inherit" });
-      if (result.status !== 0) {
-        failed = true;
-        break;
+    // The database lives outside the project's copy: its folder belongs to
+    // the postgres user, and a test runner that walks the project would trip
+    // over it.
+    const databaseDir = config.services.includes("postgres") ? mkdtempSync(join(tmpdir(), `project-db-${id}-`)) : null;
+    let database = null;
+    try {
+      cpSync(source, workspace, { recursive: true });
+      if (databaseDir) {
+        try {
+          database = startDatabase(databaseDir);
+        } catch (error) {
+          // The project needs a database and did not get one: a failure of
+          // the check, never a pass with its database tests skipped.
+          log(`# ${id}: the check could not start the Postgres that ci.json declares: ${String(error?.message ?? error).split("\n")[0]}`);
+          failed = true;
+          continue;
+        }
+        log(`# ${id}: the check's Postgres is running; DATABASE_URL and DATABASE_URL_UNPOOLED point at an empty database`);
       }
+      const env = { ...process.env, ...(database?.env ?? {}) };
+      const system = config.runtime === "node" ? systemTestFiles(source) : [];
+      const steps = [["install", config.install], ["test", config.test]];
+      if (system.length) steps.push(["system tests", `node --test ${system.map((file) => `'${file}'`).join(" ")}`]);
+      for (const [step, command] of steps) {
+        if (!command) continue;
+        log(`# ${id} ${step}: ${command}`);
+        const result = spawnSync("bash", ["-c", command], { cwd: workspace, env, stdio: "inherit" });
+        if (result.status !== 0) {
+          failed = true;
+          break;
+        }
+      }
+    } finally {
+      database?.stop();
+      if (databaseDir) removeWork(databaseDir);
+      rmSync(workspace, { recursive: true, force: true });
     }
-    rmSync(workspace, { recursive: true, force: true });
   }
-  process.exit(failed ? 1 : 0);
+  return failed;
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [command, value] = process.argv.slice(2);
   if (command === "plan") plan(value);
   else if (command === "plan-for") planOne(value);
-  else if (command === "run") run(value);
+  else if (command === "run") process.exit(runProjects(JSON.parse(value || "[]")) ? 1 : 0);
   else {
     console.error("usage: project-ci.mjs plan <base> | plan-for <id> | run <projects-json>");
     process.exit(2);
