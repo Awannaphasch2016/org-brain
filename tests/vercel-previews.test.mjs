@@ -127,8 +127,43 @@ test("the card links the ready preview of the commit being decided, or says why 
 
 test("a deployment is found by its commit", async () => {
   const { vercel, calls } = fakeVercel({ deployments: [{ uid: "a", url: "a.vercel.app", state: "ERROR", meta: { githubCommitSha: "x" } }, { uid: "b", url: "b.vercel.app", readyState: "READY", meta: { githubCommitSha: HEAD } }] });
-  assert.deepEqual(await findDeployment(vercel, { projectId: "demo", sha: HEAD }), { url: "https://b.vercel.app", state: "READY", ready: true, failed: false, id: "b" });
+  assert.deepEqual(await findDeployment(vercel, { projectId: "demo", sha: HEAD }), { url: "https://b.vercel.app", state: "READY", ready: true, failed: false, canceled: false, id: "b" });
   assert.match(calls[0].path, /^\/v6\/deployments\?projectId=iso-demo&limit=50$/);
+});
+
+// Issue #435: Vercel's ignored-build step skipped two Build commits that
+// changed nothing in the project (CANCELED), and their cards said "the
+// Vercel build failed for this commit".
+test("a commit Vercel did not build is not called a failed build; the branch's newest preview stands in", async () => {
+  const ref = { githubCommitRef: "impl/demo/1" };
+  const skipped = { uid: "s", url: "s.vercel.app", readyState: "CANCELED", meta: { githubCommitSha: HEAD, ...ref } };
+  const other = { uid: "o", url: "o.vercel.app", readyState: "READY", meta: { githubCommitSha: "c".repeat(40), githubCommitRef: "impl/other/1" } };
+  const older = { uid: "p", url: "p.vercel.app", readyState: "READY", meta: { githubCommitSha: "614f5ad".padEnd(40, "0"), ...ref } };
+  const earlierSkip = { uid: "e", url: "e.vercel.app", readyState: "CANCELED", meta: { githubCommitSha: "d".repeat(40), ...ref } };
+  const target = { projectId: "demo", stage: "implementation", pr: 25, headSha: HEAD };
+
+  // Newest first, as Vercel lists them: another branch's and another skipped commit are passed over.
+  const found = await previewFinder({ vercel: fakeVercel({ deployments: [skipped, other, earlierSkip, older] }).vercel })(target);
+  assert.equal(found.url, "https://p.vercel.app");
+  assert.equal(found.label, "Open the preview");
+  assert.equal(found.note, "Preview: Vercel did not build this commit (it skips a commit that changes nothing in the project). The preview linked is the newest of this branch, built from commit `614f5ad`.");
+  assert.doesNotMatch(found.note, /failed/);
+
+  const brokenBefore = await previewFinder({ vercel: fakeVercel({ deployments: [skipped, { ...older, readyState: "ERROR" }] }).vercel })(target);
+  assert.equal(brokenBefore.url, undefined);
+  assert.match(brokenBefore.note, /did not build this commit .*, and the newest build of this branch, from commit `614f5ad`, failed\.$/);
+  const alone = await previewFinder({ vercel: fakeVercel({ deployments: [skipped] }).vercel })(target);
+  assert.match(alone.note, /, and no earlier build of this branch was found\.$/);
+  // A build that failed is still called one.
+  const failed = await previewFinder({ vercel: fakeVercel({ deployments: [{ ...skipped, readyState: "ERROR" }] }).vercel })(target);
+  assert.deepEqual(failed, { note: "Preview: the Vercel build failed for this commit." });
+
+  // The card gets both the link and the note that says which commit it shows.
+  const posts = [];
+  const card = renderGateCard({ projectId: "demo", stage: "implementation", repo: "o/r", pr: 25, headSha: HEAD });
+  await deliverPhaseOutput({ cards: [card], post: async (payload) => posts.push(payload), review: null, findPreview: async () => found });
+  assert.match(posts[0].blocks.find((block) => block.block_id === "gate:links").text.text, /<https:\/\/p\.vercel\.app\|Open the preview>/);
+  assert.ok(posts[0].blocks.some((block) => block.type === "context" && /built from commit `614f5ad`/.test(block.elements[0].text)));
 });
 
 test("release Approve records the approved commit and deploys it to production", async () => {
