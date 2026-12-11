@@ -1,11 +1,11 @@
 import { defineAgent } from "eve";
-import { harnessModel } from "../../../lib/harness-runtime.js";
+import { DEFAULT_MODEL, harnessModel } from "../../../lib/harness-runtime.js";
 import { HARNESS } from "../../../generated/harness/uiux.js";
 
 const model =
   process.env.UIUX_AGENT_MODEL ??
   process.env.SPECIFICATION_AGENT_MODEL ??
-  "anthropic/claude-opus-5.5";
+  DEFAULT_MODEL.id;
 
 // UI/UX design on the UI/UX workflow (owner, 2026-12-08): the screens are
 // built in one go from the approved web design specification, graded until

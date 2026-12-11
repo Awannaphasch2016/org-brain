@@ -15,13 +15,18 @@ import { defineHook } from "eve/hooks";
 import { defineDynamic as defineDynamicInstructions, defineInstructions } from "eve/instructions";
 import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
-import { harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
+import { DEFAULT_MODEL, harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
 import { setCallScope } from "./model-usage.mjs";
 import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
+
+// The model of every step's agent and fixed subagent when no binding and no
+// environment setting names another: harness/models.mjs default (owner,
+// 2026-12-11: DeepSeek V4.1 Flash at high reasoning effort).
+export { DEFAULT_MODEL };
 
 // The platform that serves this process's model calls: AI Gateway, or
 // OpenRouter when KARANT_MODEL_ROUTE is "openrouter" (lib/model-route.mjs,
@@ -158,7 +163,14 @@ export function harnessSkills(harness: AgentHarness) {
 // the process that makes the subagent's calls. eve uses a static model id
 // without loading any of karant.ai's files.
 export function routedModel(id: string) {
-  return defineDynamicModel(() => modelSelection(id));
+  return defineDynamicModel(() => defaultSelection(id));
+}
+
+// What a dynamic model returns for a model that no binding chose: the
+// default model at its reasoning effort, or a model an environment setting
+// names (SPECIFICATION_AGENT_MODEL and the like) at its provider's default.
+export function defaultSelection(id: string) {
+  return modelSelection(id, id === DEFAULT_MODEL.id ? DEFAULT_MODEL.reasoning : null);
 }
 
 // What a dynamic model returns for an id: the id itself, or for a test
@@ -183,11 +195,12 @@ export function resolvedModel(id: string) {
 }
 
 // The step's model and reasoning effort, or the agent's own default when no
-// binding sets one.
+// binding sets one (DEFAULT_MODEL, unless an environment setting names
+// another).
 export function harnessModel(harness: AgentHarness, fallback: string) {
   return defineDynamicModel(() => {
     const model = currentVariant(harness)?.model;
-    if (!model) return fallback;
+    if (!model) return defaultSelection(fallback);
     return modelSelection(model.id ?? fallback, model.reasoning ?? null);
   });
 }

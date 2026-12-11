@@ -22,7 +22,7 @@ harness/
   README.md                 this guide
   bindings.mjs              which step gets what (platform layers)
   profiles.mjs              named bundles of components
-  models.mjs                model aliases: opus, sonnet, haiku
+  models.mjs                model aliases (opus, sonnet, haiku, deepseek) and the default model
   routines.mjs              Claude Code routines a step's team can run in (claude-harness)
   baseline.mjs              the company's standard, and the workflows that claim it
   standards/<id>.mjs        a standard, as data: processes, activities, objectives, requirements
@@ -67,7 +67,7 @@ A layer can set:
 | `core` | An instruction fragment that **replaces** the step's core instructions. `"@step"` puts the step's own back. |
 | `profiles` | Adds every component of each named profile. |
 | `instructions`, `skills`, `subagents` | Adds components by name. |
-| `model` | `{ id, reasoning }` for the step's agent. `id` is an alias from `models.mjs` or a gateway id; `reasoning` is `provider-default`, `none`, `minimal`, `low`, `medium`, `high` or `xhigh`. |
+| `model` | `{ id, reasoning }` for the step's agent. `id` is an alias from `models.mjs` or a gateway id; `reasoning` is `provider-default`, `none`, `minimal`, `low`, `medium`, `high` or `xhigh`. With no `model` in any layer, the step's agent runs on the `default` of `models.mjs` (owner, 2026-12-11: DeepSeek V4.1 Flash at high reasoning effort), as do the fixed subagents (srs-writer, srs-verifier, architecture-writer, architecture-verifier, build-reviewer), unless an environment setting such as `SPECIFICATION_AGENT_MODEL` names another model. |
 | `subagentModels` | `{ "<subagent>": { id, reasoning } }`, overriding the subagent's own `model`. |
 | `loop` | `{ grader, graders, threshold, maxRounds }`. Unset fields default to 3 graders, threshold 8 and 3 rounds: karant.ai's iteration policy (`lib/intelligent-unit.mjs`). |
 | `execution` | `{ mechanism, claudeHarness: { routine } }`: how the step's team runs. `mechanism` is `eve-agent` (the default) or `claude-harness`; `routine` names an entry in `routines.mjs`. Each key replaces the earlier value; `null` puts back the default. See [How a step's team runs](#how-a-steps-team-runs). |
