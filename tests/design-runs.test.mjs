@@ -10,6 +10,7 @@ import {
   bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, DESIGN_PUBLIC_PATH, fireDesigner, keyMatches, newRunKey,
   nodeFingerprint, provenanceRecord, readFigmaState, receiveReport, runInputs, runTimedOut, startDesignRun, startText,
   designCommitMessage, designStamp, FIGMA_LINK_LABEL, handOverDesign, openDesignPullRequest, reviseDesignRun,
+  CARD_NOTE_LIMIT, designGateSummary, shortNote,
 } from "../lib/design-runs.mjs";
 import { deliverRecordedRevision, REVISION_DELIVERED_KIND } from "../lib/revision-delivery.mjs";
 import { actionsForStage } from "../lib/gate-actions.mjs";
@@ -257,6 +258,92 @@ test("a reported design opens one pull request in the project's repository, with
   assert.match(text, /Release checks that these pages have not changed since/);
   assert.deepEqual(actionsForStage("uiux", "open"), ["approve", "reject", "revise"]);
   for (const action of ["approve", "reject", "revise"]) assert.ok(text.includes(`"action_id":"gate:${action}"`), action);
+});
+
+// Live 2026-12-10 (issue #421): this revision note, pasted on one line,
+// showed on the card cut at 300 characters, "…2. STK-08: on the sales order
+// screen (09), show", with nothing to say that points 3 to 6 were missing.
+// The commit cut it the same way, and the pull request did not have it.
+const NOTE_421 = [
+  "Please revise the same Figma file so that six Must requirements are fully shown, and keep everything else as it is.",
+  "1. STK-02: add the second warehouse's stock home, grouped by category and then product, and a sheet to add or edit a brand or category.",
+  "2. STK-08: on the sales order screen (09), show a sale of one product that spans two lots, with its cost split by lot as in the brief's FIFO example.",
+  "3. STK-12: add the staff view of screens 05 and 09, with cost, lots, stock value and profit hidden.",
+  "4. QTN-04: show the discount and VAT on each product line, in the quotation editor (11) and on the customer page (12).",
+  "5. NFR-01: add desktop frames, 1440 px wide, of the stock home (03) and the quotation editor (11).",
+  "6. NFR-03: add a user management screen where the owner adds a user and sets their access level (owner/admin or staff).",
+];
+
+test("a card shows one line of a note: whole when it fits, else cut after a whole word and ended with …", () => {
+  assert.deepEqual(shortNote("Bigger buttons"), { text: "Bigger buttons", cut: false });
+  assert.deepEqual(shortNote(" Bigger\n  buttons "), { text: "Bigger buttons", cut: false }, "one line on the card");
+  assert.deepEqual(shortNote("a".repeat(CARD_NOTE_LIMIT)), { text: "a".repeat(CARD_NOTE_LIMIT), cut: false });
+  // "…" is the last character, inside the limit.
+  assert.deepEqual(shortNote("one two three", 8), { text: "one two…", cut: true });
+  assert.deepEqual(shortNote("one two three", 7), { text: "one…", cut: true });
+  assert.deepEqual(shortNote("screen (09), show more", 14), { text: "screen (09)…", cut: true }, "no comma left at the cut");
+  // Only a single word longer than the line is cut inside it.
+  assert.deepEqual(shortNote("x".repeat(400)), { text: `${"x".repeat(CARD_NOTE_LIMIT - 1)}…`, cut: true });
+  // Issue #421's note, as pasted: the old cut stopped at "(09), show".
+  const pasted = NOTE_421.join(" ");
+  assert.equal(pasted.slice(0, 300).trim().slice(-10), "(09), show");
+  assert.deepEqual(shortNote(pasted), { text: `${pasted.slice(0, CARD_NOTE_LIMIT - 1)}…`, cut: true });
+  // Whatever the limit, the cut comes after a whole word.
+  for (let limit = "Please".length + 1; limit < pasted.length; limit += 1) {
+    const { text, cut } = shortNote(pasted, limit);
+    const kept = text.slice(0, -1);
+    assert.ok(cut && text.endsWith("…") && text.length <= limit, `limit ${limit}`);
+    assert.ok(pasted.startsWith(kept) && /^[,;:]* /.test(pasted.slice(kept.length)), `limit ${limit}: …${kept.slice(-24)}`);
+  }
+});
+
+test("issue #421: a long revision note is cut on the card, which points to the pull request, and kept whole in the commit and the pull request", async () => {
+  const note = NOTE_421.join(" ");
+  const run = { ...firstRun, id: "run-2", kind: "revision", note };
+  const commits = [];
+  const commit = async (_client, input) => {
+    commits.push(input);
+    return { url: "https://github.com/acme/booking-page/pull/4", number: 4, branch: "uiux/booking-page/20261208T030500Z", headSha: "d".repeat(40), reused: true };
+  };
+  const open = (given) => openDesignPullRequest({ owner: "acme", repo: "booking-page" }, { projectKey: "booking-page", baseBranch: "main", stamp: "20261210T090000Z", run: given, result: storedResult, commit });
+  const factsOf = (card) => card.blocks.find((block) => block.type === "section" && block.text.text.startsWith("• Revised for: ")).text.text.split("\n");
+
+  // The card: the note's start on one line, and where the rest is.
+  const opened = await open(run);
+  const cardLine = `• Revised for: ${shortNote(note).text} (the full note is in <https://github.com/acme/booking-page/pull/4|pull request #4>)`;
+  assert.equal(factsOf(opened.card)[0], cardLine);
+  assert.match(factsOf(opened.card)[1], /^• Figma version 2430352402300183754/, "the note is one fact");
+  for (const block of opened.card.blocks) if (block.text) assert.ok(block.text.text.length <= 3000, "Slack takes at most 3000 characters in a section");
+
+  // The commit and the pull request keep all of it.
+  assert.ok(commits[0].message.includes(`\n\nRevision drawn by design run run-2 for: ${note}\nFigma file: `));
+  assert.equal(commits[0].body, [
+    `The UI/UX design of \`booking-page\`, drawn in Figma: https://www.figma.com/design/${FILE}`,
+    "",
+    "Revision drawn by design run run-2 for this note, given with Request revision on the approval card:",
+    "",
+    `> ${note}`,
+    "",
+    "- `projects/booking-page/docs/uiux-design.md`: the design document",
+    "- `projects/booking-page/docs/figma/provenance.json`: the Figma file, version and page fingerprints it was made from",
+    "- `projects/booking-page/docs/figma/scripts/`: the scripts run in Figma to draw it",
+    "",
+    "The decision is made on the approval card in Slack. This pull request does not merge itself.",
+  ].join("\n"));
+
+  // A note written on several lines (the reason form takes several) is one
+  // line on the card, and keeps its lines in the commit and the pull request.
+  const written = await open({ ...run, note: NOTE_421.join("\n") });
+  assert.equal(factsOf(written.card)[0], cardLine);
+  assert.ok(!factsOf(written.card).some((line) => /^• \d\. /.test(line)), "no point of the note looks like a fact of its own");
+  assert.ok(commits[1].message.includes(`for: ${NOTE_421.join("\n")}\nFigma file: `));
+  assert.ok(commits[1].body.includes(`card:\n\n${NOTE_421.map((line) => `> ${line}`).join("\n")}\n\n- `));
+
+  // A short note is shown whole, without a pointer; the card says "the pull
+  // request" when its number is not known; a note's own full stop is not doubled.
+  assert.equal(designGateSummary({ run: { ...run, note: "Bigger buttons" }, result: storedResult }).split("\n")[0], "Revised for: Bigger buttons");
+  assert.match(designGateSummary({ run, result: storedResult }).split("\n")[0], /\(09\), show… \(the full note is in the pull request\)$/);
+  assert.match(designCommitMessage({ projectKey: "booking-page", run: { ...run, note: "Bigger buttons." }, result: storedResult }), /^Revision drawn by design run run-2 for: Bigger buttons\.$/m);
 });
 
 test("after a report, the design is handed over: the pull request is opened and its card goes to the project's thread", async () => {
