@@ -18,7 +18,7 @@ import {
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
   resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
   stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
-  STEP_LIMITS, stoppedStepNotice, watchStepRuns,
+  REPORT_REFUSED, STEP_LIMITS, stoppedStepNotice, watchStepRuns,
 } from "../lib/step-runs.mjs";
 import { TOR_STRUCTURE, torStepAdapter, torWritable } from "../lib/step-tor.mjs";
 import { platformFixture } from "./platform-harness.mjs";
@@ -648,4 +648,28 @@ test("a report's question problems are named all at once, and a lone typed optio
   assert.match(refused.error, /question 2: a question's options are 2 or 3/);
   const open = checkStepReport({ status: "questions", questions: [{ question: "Who estimated the figures?", options: [{ label: "Type the estimator's name", typed: true }] }] });
   assert.equal(open.ok, true, open.error);
+});
+
+test("a report refused twice stops the step at the next watch, with Start the step again (lunch-poll-runner-2, 12 Dec)", async () => {
+  const { store } = await platformFixture();
+  const slack = thread();
+  const { run, key } = await started(store);
+  const adapter = memoryAdapter({ problems: () => [] });
+  await stepRunInputs({ store, runId: run.id, key, adapter, team });
+  await store.setStepStatus(run.id, { ts: "51.0", text: "working" });
+  const bad = { status: "questions", questions: [{ question: "Who estimated?", options: [{ label: "Pick one" }] }] };
+  assert.equal((await receiveStepReport({ store, runId: run.id, key, adapter, body: bad })).status, 400);
+  assert.equal((await store.stepRun(run.id)).last_signal_kind, REPORT_REFUSED);
+  assert.deepEqual((await watchStepRuns({ store, post: slack.post, edit: slack.edit, now: Date.now() + 60_000 })).map((change) => change.state), ["active"], "one refusal: the runner may still send it again");
+  assert.equal((await receiveStepReport({ store, runId: run.id, key, adapter, body: bad })).status, 400);
+  const changes = await watchStepRuns({ store, post: slack.post, edit: slack.edit, now: Date.now() + 60_000 });
+  assert.deepEqual(changes.map((change) => change.state), ["refused"]);
+  assert.equal((await store.stepRun(run.id)).status, "failed");
+  assert.match(slack.edited.at(-1).text, /stopped: Karant refused the step runner's report twice/);
+  assert.equal(slack.edited.at(-1).blocks.at(-1).elements[0].action_id, STEP_RESTART);
+});
+
+test("the runner is told the question limits before it reports", () => {
+  const guide = stepRunGuide("tor", "tor");
+  assert.match(guide, /each has 2 or 3 options, or none when the person types the answer; each option label is at most 80 characters/);
 });

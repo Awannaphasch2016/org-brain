@@ -35,6 +35,8 @@ export const STEP_LIMITS: Readonly<{ reportBytes: number; files: number; questio
 export const MAX_FIXES: number;
 export const NOT_SET_UP: string;
 export const STEP_ANSWER: string;
+export const REPORT_REFUSED: string;
+export const REPORT_REFUSED_AGAIN: string;
 export const STEP_RESTART: string;
 export const STEP_TOOLS: Readonly<Record<string, readonly string[]>>;
 export function bearerKey(request: { headers?: { get?: (name: string) => string | null } } | null | undefined): string | null;
