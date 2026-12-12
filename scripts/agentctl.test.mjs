@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { githubEventToRow, main, parseArgs, truncate } from "./agentctl.mjs";
+import { githubEventToRow, main, parseArgs, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -73,4 +73,15 @@ test("events without an issue, or of other kinds, are ignored", () => {
 test("help needs no database", async () => {
   assert.equal(await main(["--help"]), 0);
   assert.equal(await main(["no-such-command"]), 1);
+});
+
+test("watchNotices: announces only counts above what it last announced", () => {
+  const first = watchNotices("a", { claimed: 1, pending: 1 }, {});
+  assert.equal(first.lines.length, 2);
+  assert.deepEqual(first.seen, { claimed: 1, pending: 1 });
+  assert.deepEqual(watchNotices("a", { claimed: 1, pending: 1 }, first.seen).lines, []);
+  assert.match(watchNotices("a", { claimed: 1, pending: 2 }, first.seen).lines[0], /2 pending/);
+  const drained = watchNotices("a", { claimed: 0, pending: 0 }, first.seen);
+  assert.deepEqual(drained.lines, []);
+  assert.match(watchNotices("a", { claimed: 0, pending: 1 }, drained.seen).lines[0], /1 pending/);
 });
