@@ -28,7 +28,7 @@
             "platform: all",
             "platform: steps.uat"
           ],
-          "fingerprint": "sha256:23532cbe5963c7f6"
+          "fingerprint": "sha256:b4bb90f2a7b4a44f"
         }
       ],
       "table": {
@@ -305,7 +305,7 @@
             "platform: all",
             "platform: steps.release"
           ],
-          "fingerprint": "sha256:e7a0f80954aef94f"
+          "fingerprint": "sha256:f6a75eaee8164579"
         }
       ],
       "table": {
