@@ -85,3 +85,12 @@ test("a web reply shows its step and the person's name; a question carries its o
   assert.equal(question.step, "tor");
   assert.deepEqual(question.question, { id: "q-2", prompt: "TOR: question 2 of 5\nWhich languages?", type: "single_choice", options: [{ id: "0", label: "Thai" }] });
 });
+
+test("a web reply with files shows its own text and the files apart (org-brain-ui #107)", async () => {
+  const { webMessage } = await import("../lib/web-api.mjs");
+  const row = { seq: 3, kind: "person", channel: "web", agent: "", author_ref: "slack:T1:U1", body: "See notes\n\nThe person attached this file to the reply:\n--- File: notes.md (kept at projects/acme/intake/notes.md) ---\nhello\n--- End of notes.md ---", created_at: new Date("2026-12-12T07:30:00Z"), structured: { name: "Nida", stage: "tor", text: "See notes", files: [{ name: "notes.md", path: "projects/acme/intake/notes.md" }] } };
+  const shown = webMessage(row);
+  assert.equal(shown.body, "See notes");
+  assert.deepEqual(shown.files, [{ name: "notes.md", path: "projects/acme/intake/notes.md" }]);
+  assert.equal(webMessage({ ...row, structured: { name: "Nida" } }).files, undefined, "no files, no field");
+});

@@ -1119,7 +1119,7 @@ export const webRuns = {
       await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${isWebId(at.slackUserId) ? at.name : `<@${at.slackUserId}>`} replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
       // The web shows it under the person's name, in the step it was sent in (org-brain-ui #104).
       const stage = onRunner?.stage ?? currentStage;
-      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text, structured: { name: at.name, ...(stage ? { stage } : {}) } });
+      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text, structured: { name: at.name, ...(stage ? { stage } : {}), ...(stored.length ? { text: at.text, files: stored.map((file) => ({ name: file.name, path: file.path })) } : {}) } });
     }
     const report: RunReport = { said: [], started: false };
     // org-brain-ui #104: on a step the step runner does, a reply answers its
