@@ -19,7 +19,7 @@ test("a chapter message is the heading image with its words as alt text, then on
   assert.equal(chapterWords("srs"), "Chapter three: Requirements (SRS)");
   assert.equal(chapterWords("uiux"), "UI/UX design", "a step outside the ISO order has no number");
   const message = chapterMessage("project-plan", { baseUrl: "https://karant.example/" });
-  assert.deepEqual(message.blocks[0], { type: "image", image_url: "https://karant.example/eve/v1/chapters/project-plan.png", alt_text: "Chapter two: Project plan" });
+  assert.deepEqual(message.blocks[0], { type: "image", image_url: "https://karant.example/eve/specification/v1/chapters/project-plan.png", alt_text: "Chapter two: Project plan" });
   assert.deepEqual(message.blocks[1].elements[0].elements[0].style, { italic: true });
   assert.match(message.text, /^Chapter two: Project plan\. Turns the approved TOR/);
   assert.equal(chapterMessage("nope", { baseUrl: "https://karant.example" }), null);
