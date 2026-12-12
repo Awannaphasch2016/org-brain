@@ -135,6 +135,21 @@ The Show conversation button opens T3 at any time.
 - Dots are emoji (`:large_green_circle:`, an empty circle, `:large_orange_circle:`, `:red_circle:`), since Block Kit has no drawn shapes; the progress bar is a text bar, as in `lib/run-progress.mjs`.
 - T3 posts each agent under its own name and icon, which needs the `chat:write.customize` scope.
 
+### What is built, and what is not yet
+
+Built (13 December 2026):
+
+- Every run status is a B2 card in its colour bar (`lib/b2-card.mjs`, `lib/thread-messages.mjs`).
+- The agent's dot: green while it moves, orange when it runs longer than its usual time, red when it may have stopped, with the Check now button.
+- The team (`lib/run-team.mjs`): each subagent the lead starts (`task.started` with kind `agent` in the session stream) gets a line with its dot. The lead's line rotates through its last three activities, one per refresh of the status (about once a minute, by the phase watch).
+- Chapter headings (`lib/chapters.mjs`), the signal score (`lib/signal-score.mjs`) and the R3 router (`lib/top-router.mjs`).
+
+Not yet built:
+
+- **What subagents say to each other**, the "Latest" lines and T3. A subagent's own messages are in its child session's stream, which karant.ai does not read yet. Until it does, a subagent's line shows only its state.
+- **The S3 stuck card** with Wait 10 more minutes or Try again. A run that may have stopped still offers Check now.
+- **Signal tiers on other messages.** The score decides the chapter today; other messages keep their current look.
+
 ## Questions and decisions: the principle
 
 Owner, 12 December 2026. A card that asks the user something must never feel like a quiz. It has one of two purposes, and says which:
