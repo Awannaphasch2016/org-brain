@@ -1130,11 +1130,52 @@ export const webRuns = {
       report.started = result === "answered" || result === "started";
       return report;
     }
+    // org-brain-ui #118: a reply that picks an option of the agent's open
+    // question answers it as the option's button does in Slack (TR-AR-03),
+    // so the agent's follow-up turn is read; any other reply goes on as a
+    // typed answer (TR-AR-04).
+    const asked = await openAgentQuestion(at.projectId, at.text);
+    if (asked) {
+      const post: Post = (payload) => postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
+      const actor = actorFor(at.slackUserId, { teamId: at.teamId ?? null, channelId: at.channelId, threadTs: at.threadTs });
+      const begun = started(report);
+      const done = runPhaseWork({
+        slack: ctx.slack,
+        channelId: at.channelId,
+        threadTs: at.threadTs,
+        ref: workRef("a", asked.interactionId),
+        post,
+        ack: null,
+        work: async (status: StatusHandle | null) => {
+          report.started = true;
+          report.onStart?.();
+          return deliverAnsweredPhase({ answer: asked, threadTs: at.threadTs, actor, post, readRegister: registerReader(createGateGithubClient), recordNotes: notesRecorder(createGateGithubClient), attachDocument: documentsIn({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs }), findPreview, status });
+        },
+      }).then(() => undefined);
+      return settle(report, begun, done);
+    }
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
     return settle(report, begun, done);
   },
 };
+
+// The project's newest agent question, as a button answer, when the reply
+// is one of its options and no card came after it; otherwise null.
+async function openAgentQuestion(projectId: string, text: string): Promise<{ kind: "phase-answer"; agent: string; sessionId: string; interactionId: string; optionId: string } | null> {
+  if (!databaseConfigured()) return null;
+  const store = await platform();
+  const question = await store.latestRunMessageOfKind(projectId, "question");
+  const interactionId = String(question?.structured?.interactionId ?? "");
+  const sessionId = String(question?.structured?.sessionId ?? interactionId.match(/^(.+)-ask-\d+$/)?.[1] ?? "");
+  if (!question || !question.agent || question.agent === STEP_RUNNER || !interactionId || !sessionId) return null;
+  const card = await store.latestRunMessageOfKind(projectId, "card");
+  if (card && Number(card.seq) > Number(question.seq)) return null;
+  const given = text.trim();
+  const option = ((question.structured?.options ?? []) as { id?: string; label?: string }[]).find((entry) => entry.id === given || entry.label === given);
+  if (!option?.id) return null;
+  return { kind: "phase-answer", agent: question.agent, sessionId, interactionId, optionId: String(option.id) };
+}
 
 // The project's current step, when the step runner does it, or null.
 async function webStepRunnerStep(projectId: string, known: Awaited<ReturnType<typeof loadOrchestratorProject>> | null | undefined = undefined): Promise<{ stage: string; workflow: string | null } | null> {
