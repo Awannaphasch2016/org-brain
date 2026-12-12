@@ -94,3 +94,17 @@ test("a web reply with files shows its own text and the files apart (org-brain-u
   assert.deepEqual(shown.files, [{ name: "notes.md", path: "projects/acme/intake/notes.md" }]);
   assert.equal(webMessage({ ...row, structured: { name: "Nida" } }).files, undefined, "no files, no field");
 });
+
+test("an older reply shows its author's name, not their raw id (org-brain-ui #111)", async () => {
+  const { store, anak, internal, person } = await (async () => {
+    const fixture = await platformFixture();
+    await fixture.store.linkIdentity({ userId: fixture.anak.id, provider: "clerk", tenant: ISSUER, externalId: "user_names" });
+    await fixture.store.createProject({ orgId: fixture.internal.id, key: "names", workflowDefinition: "iso", repository: "org/names", createdBy: fixture.anak.id });
+    return { ...fixture, person: { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_names" } } };
+  })();
+  await store.addRunMessage({ projectKey: "names", channel: "web", kind: "person", authorRef: "slack:T0CFZ4ZT20Z:U0CFRUV378D", body: "continue" });
+  await store.addRunMessage({ projectKey: "names", channel: "web", kind: "person", authorRef: `web:${internal.id}:${anak.id}`, body: "ok" });
+  const listed = (await getMessages(store, person, { orgId: internal.id, projectKey: "names" })).body.messages;
+  const name = (await store.userNames([anak.id]))[anak.id];
+  assert.deepEqual(listed.map((message) => message.author.name), [name, name]);
+});

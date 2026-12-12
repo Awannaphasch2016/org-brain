@@ -184,3 +184,18 @@ test("a Testing card lists its open defects (D12)", () => {
   assert.equal(cardView({ card, repo: "org/acme", defectsText: text }).defects.length, 1);
   assert.equal(cardView({ card: { ...card, stage: "uat" }, repo: "org/acme", defectsText: text }).defects, undefined, "only Testing cards");
 });
+
+test("a step's review round counts Request revision; a replaced card is not a new round (org-brain-ui #111)", () => {
+  const card = (id, decision, state = "decided") => ({ id, stage: "tor", pr: 1, head_sha: id.repeat(40).slice(0, 40), state, decision, posted_at: at(1) });
+  const roundOf = (cards) => projectView({ project, register: null, cards }).steps.find((step) => step.key === "tor").reviewRound;
+  assert.equal(roundOf([card("a", "", "open")]), 1);
+  assert.equal(roundOf([card("a", "revise"), card("b", "", "open")]), 2);
+  assert.equal(roundOf([card("a", "", "replaced"), card("b", "", "open")]), 1);
+  assert.equal(roundOf([card("a", "revise"), card("b", "approved")]), 2, "an approved step keeps the round it was approved in");
+});
+
+test("a card carries its document's text, for someone who can't open the repository (org-brain-ui #111)", () => {
+  const card = { id: "c1", project_key: "acme", stage: "tor", pr: 2, head_sha: "a".repeat(40), state: "open", decision: "", posted_at: at(3) };
+  assert.equal(cardView({ card, repo: "org/acme", documentText: "# TOR\nHighlight after 4 days." }).document.text, "# TOR\nHighlight after 4 days.");
+  assert.equal(cardView({ card, repo: "org/acme" }).document.text, undefined);
+});
