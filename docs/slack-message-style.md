@@ -67,6 +67,21 @@ Owner, 12 December 2026. A card that asks the user something must never feel lik
 
 The aim is a card that lowers the decision-maker's effort, instead of handing them the work of evaluating every option.
 
+### How a recommendation looks: V2, ranked with a case for each
+
+Owner's choice, 12 December 2026, from three clickable drafts:
+
+- The title says the step and the question number. The question text follows, including any context the person needs.
+- Every option stands on its own line, in the agent's order, with the recommended option first. Each option shows:
+  - its number and label, and the agent's verdict: *Recommended*, *Good if* or *Not recommended*
+  - its case in one or two sentences: for the recommended option, why, and what that rests on; for the others, when they would be the better choice, or why not
+  - an important caveat as a warning (:warning:) on the option it applies to
+  - a **Choose this** button beside it, primary on the recommended option
+- A reply in the thread still answers, for anything the options don't cover.
+- A genuine question has no options. Its text says why it asks and what would help in the answer.
+
+In a step's report, an option carries `label`, `description` (its case, at most 300 characters), `verdict` (`recommended`, `good_if` or `not_recommended`) and `warning` (at most 200 characters). Only one option may be recommended, and it comes first. A label ending "(Recommended)" still counts as recommended. In Slack, each option is a `section` with the button as its accessory.
+
 ## R3: replies to a top-level mention
 
 Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules`, admin or debug commands) gets exactly one of six decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
