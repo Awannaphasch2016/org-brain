@@ -1,0 +1,3 @@
+export function httpRedirect(host: string, fetchImpl?: typeof fetch): Promise<{ status: number; location: string; redirects: boolean }>;
+export function factLines(facts: Record<string, any>, at: string): { checkedAt: string; lines: string[]; notChecked: string[] };
+export function deploymentFacts(input: { projectId: string; vercel?: ((method: string, path: string, body?: any) => Promise<any>) | null; neon?: ((method: string, path: string, body?: any) => Promise<any>) | null; neonOrgId?: string | null; fetchImpl?: typeof fetch; now?: () => Date }): Promise<{ vercel: any; neon: any; checkedAt: string; lines: string[]; notChecked: string[] }>;
