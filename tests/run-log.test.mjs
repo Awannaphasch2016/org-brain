@@ -2,7 +2,7 @@
 // channel: its agent sessions and what was said, beside the Slack thread.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { recordRun, turnEntries } from "../lib/run-log.mjs";
+import { projectOfThreadRef, recordRun, turnEntries } from "../lib/run-log.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -30,4 +30,15 @@ test("a failed write never stops the delivery it records", async () => {
   await deliverPhaseOutput({ reply: "Answer.", cards: [], agent: "tor", projectKey: "demo", threadTs: "1.1", post: async (payload) => posts.push(payload), runLog: async (entry) => { seen.push(entry.kind); throw new Error("db down"); } });
   assert.deepEqual(seen, ["reply"]);
   assert.ok(posts.some((payload) => /Answer\./.test(payload.text ?? "")), "the reply is still posted");
+});
+
+test("a turn that continues a session is recorded for the thread's project, with the question's session (org-brain-ui #118)", async () => {
+  const seen = [];
+  const binding = "```json\n" + JSON.stringify({ kind: "factory-thread-project", projectId: "plants", agent: "specification", sessionId: "wrun_A" }) + "\n```";
+  await deliverPhaseOutput({ reply: null, question: { interactionId: "wrun_A-ask-2", prompt: "Live updates?", options: [{ id: "Yes", label: "Yes" }] }, cards: [], agent: "specification", sessionId: "wrun_A", threadTs: "1.1", threadMessages: [{ text: binding }], post: async () => ({}), runLog: async (entry) => seen.push(entry) });
+  const asked = seen.find((entry) => entry.kind === "question");
+  assert.equal(asked?.projectKey, "plants", "the thread names the project");
+  assert.equal(asked.structured.sessionId, "wrun_A");
+  const { store } = await platformFixture();
+  assert.equal(await projectOfThreadRef({ channelId: "web:plants", threadTs: "1.1" }, { store }), "plants", "a web thread names its project");
 });

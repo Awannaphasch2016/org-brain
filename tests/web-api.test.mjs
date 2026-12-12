@@ -83,6 +83,7 @@ test("a web reply shows its step and the person's name; a question carries its o
   assert.equal(reply.author.name, "Nida");
   const question = webMessage({ seq: 2, kind: "question", channel: "slack", agent: "tor", body: "TOR: question 2 of 5\nWhich languages?", created_at: at, structured: { interactionId: "q-2", options: [{ id: "0", label: "Thai" }] } });
   assert.equal(question.step, "tor");
+  assert.equal(question.seq, 2, "seq orders messages and pages them");
   assert.deepEqual(question.question, { id: "q-2", prompt: "TOR: question 2 of 5\nWhich languages?", type: "single_choice", options: [{ id: "0", label: "Thai" }] });
 });
 
