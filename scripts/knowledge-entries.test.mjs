@@ -86,6 +86,13 @@ test("an entry with a missing field, a duplicate id, or a bad path is refused", 
   await assert.rejects(load({ "knowledge/standards/a.md": entry(STANDARD, "") }), /no body/);
 });
 
+test("a skill may serve the phase agents or the platform", async () => {
+  const skill = { id: "SK-report", title: "Report", class: "skill", status: "approved", audience: "platform", phases: [], sources: ["D-1"] };
+  const { entries } = await load({ "knowledge/skills/SK-report.md": entry(skill) });
+  assert.equal(entries.find((e) => e.id === "SK-report").audience, "platform");
+  await assert.rejects(load({ "knowledge/skills/SK-report.md": entry({ ...skill, phases: ["all"] }) }), /platform entry has no phases/);
+});
+
 test("the folder decides the class, the id pattern, and the audience", async () => {
   await assert.rejects(load({ "knowledge/defaults/a.md": entry(STANDARD) }), /does not belong in defaults/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, id: "STD-1" }) }), /does not fit class standard/);

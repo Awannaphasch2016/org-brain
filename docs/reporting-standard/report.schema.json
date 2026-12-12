@@ -1,0 +1,1270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Awannaphasch2016/org-brain/docs/reporting-standard/report.schema.json",
+  "title": "Project report",
+  "description": "Project reporting standard 1.0. See README.md in this folder for the rules behind each field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "standard_version",
+    "report_id",
+    "illustrative",
+    "project",
+    "period",
+    "revision",
+    "overview",
+    "summary",
+    "changes",
+    "phase_set",
+    "phases",
+    "unmapped_work",
+    "relationships",
+    "critical_path",
+    "bottlenecks",
+    "priorities",
+    "decisions",
+    "participants",
+    "risks",
+    "evidence",
+    "activity",
+    "quality"
+  ],
+  "properties": {
+    "standard_version": {
+      "const": "1.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "illustrative": {
+      "type": "boolean",
+      "description": "true when the data is made up for an example. The template then shows a banner on every screen."
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "objective"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "target_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Cutoff of the previous acknowledged report, or the project start."
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Time of the last information collection. Becomes the next cutoff when acknowledged."
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "updated_at",
+        "previous_report_id",
+        "acknowledged_at"
+      ],
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "previous_report_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "acknowledged_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "Set only on the archived copy, when the owner pressed I caught up."
+        }
+      }
+    },
+    "overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completion_pct",
+        "health",
+        "health_reason",
+        "time_to_completion",
+        "remaining_effort",
+        "evidence_confidence"
+      ],
+      "properties": {
+        "completion_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "health": {
+          "$ref": "#/$defs/health"
+        },
+        "health_reason": {
+          "type": "string"
+        },
+        "time_to_completion": {
+          "$ref": "#/$defs/timeRange"
+        },
+        "remaining_effort": {
+          "$ref": "#/$defs/effort"
+        },
+        "evidence_confidence": {
+          "$ref": "#/$defs/confidence"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "accomplished",
+        "remaining",
+        "blocking",
+        "next"
+      ],
+      "properties": {
+        "where": {
+          "$ref": "#/$defs/statement"
+        },
+        "accomplished": {
+          "$ref": "#/$defs/statement"
+        },
+        "remaining": {
+          "$ref": "#/$defs/statement"
+        },
+        "blocking": {
+          "$ref": "#/$defs/statement"
+        },
+        "next": {
+          "$ref": "#/$defs/statement"
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "novelty",
+          "text",
+          "basis",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "completed",
+              "progress",
+              "new_problem",
+              "resolved_problem",
+              "priority",
+              "scope",
+              "estimate",
+              "decision",
+              "ownership"
+            ]
+          },
+          "novelty": {
+            "enum": [
+              "new",
+              "updated",
+              "carried"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "basis": {
+            "$ref": "#/$defs/basis"
+          },
+          "phases": {
+            "$ref": "#/$defs/ids"
+          },
+          "first_reported": {
+            "type": "string",
+            "format": "date",
+            "description": "For carried items: when it was first reported."
+          },
+          "progress_effect_pct": {
+            "type": "number",
+            "description": "For kind progress or scope: change in overall completion caused by work done."
+          },
+          "scope_effect_pct": {
+            "type": "number",
+            "description": "For kind scope: change in overall completion caused by redefining phases."
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "phase_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "history"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "date",
+              "change",
+              "reason",
+              "decided_by",
+              "completion_before_pct",
+              "completion_after_pct"
+            ],
+            "properties": {
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "change": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "decided_by": {
+                "type": "string"
+              },
+              "completion_before_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "completion_after_pct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "order",
+          "objective",
+          "scope",
+          "deliverables",
+          "criteria",
+          "owner",
+          "contributors",
+          "depends_on",
+          "priority",
+          "status",
+          "weight",
+          "progress_pct",
+          "remaining_effort",
+          "blockers",
+          "next_action",
+          "done",
+          "todo",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "deliverables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "criteria": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "weight",
+                "status",
+                "evidence"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "status": {
+                  "enum": [
+                    "met",
+                    "partly_met",
+                    "not_met",
+                    "unverified"
+                  ]
+                },
+                "evidence": {
+                  "$ref": "#/$defs/ids"
+                }
+              }
+            }
+          },
+          "owner": {
+            "type": "string",
+            "description": "Participant id"
+          },
+          "contributors": {
+            "$ref": "#/$defs/ids"
+          },
+          "depends_on": {
+            "$ref": "#/$defs/ids"
+          },
+          "priority": {
+            "$ref": "#/$defs/priority"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "in_progress",
+              "in_review",
+              "waiting",
+              "blocked",
+              "not_started",
+              "paused",
+              "discontinued"
+            ]
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "progress_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "remaining_effort": {
+            "$ref": "#/$defs/effort"
+          },
+          "time_to_completion": {
+            "$ref": "#/$defs/timeRange"
+          },
+          "blockers": {
+            "$ref": "#/$defs/ids",
+            "description": "Bottleneck or risk ids"
+          },
+          "next_action": {
+            "type": "string"
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "todo": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "unmapped_work": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "participants",
+          "recommendation",
+          "evidence"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "participants": {
+            "$ref": "#/$defs/ids"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "escalate",
+          "participants",
+          "work_items",
+          "shared_components",
+          "nature",
+          "phases",
+          "impact",
+          "resolution",
+          "resolver",
+          "effort",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "independent",
+              "complementary",
+              "overlapping",
+              "duplicated",
+              "conflicting",
+              "dependent",
+              "superseded"
+            ]
+          },
+          "escalate": {
+            "type": "boolean"
+          },
+          "participants": {
+            "$ref": "#/$defs/ids"
+          },
+          "work_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shared_components": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nature": {
+            "type": "string"
+          },
+          "phases": {
+            "$ref": "#/$defs/ids"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "resolver": {
+            "type": "string"
+          },
+          "effort": {
+            "$ref": "#/$defs/effort"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolving",
+              "resolved"
+            ]
+          },
+          "first_reported": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "critical_path": {
+      "$ref": "#/$defs/ids",
+      "description": "Phase ids, first to last"
+    },
+    "bottlenecks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "why",
+          "affects",
+          "resolver",
+          "requires",
+          "time",
+          "unblocks",
+          "on_critical_path",
+          "effort_rank",
+          "impact_rank",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "affects": {
+            "$ref": "#/$defs/ids"
+          },
+          "resolver": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "string"
+          },
+          "time": {
+            "$ref": "#/$defs/effort"
+          },
+          "unblocks": {
+            "type": "string"
+          },
+          "on_critical_path": {
+            "type": "boolean"
+          },
+          "effort_rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1 = most work to resolve"
+          },
+          "impact_rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1 = most effect on completion"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolving",
+              "resolved"
+            ]
+          },
+          "first_reported": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "priorities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "priority",
+          "action",
+          "owner",
+          "effort",
+          "impact",
+          "disposition",
+          "kind",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "priority": {
+            "$ref": "#/$defs/priority"
+          },
+          "action": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "effort": {
+            "$ref": "#/$defs/effort"
+          },
+          "impact": {
+            "type": "string"
+          },
+          "disposition": {
+            "enum": [
+              "accelerate",
+              "continue",
+              "pause",
+              "delegate",
+              "parallelize",
+              "deprioritize",
+              "discontinue"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "approved",
+              "recommended_change"
+            ],
+            "description": "approved: the owner already set this priority. recommended_change: the reporter proposes it and it waits for the owner."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "why_needed",
+          "context",
+          "options",
+          "recommended",
+          "consult",
+          "cost_of_delay",
+          "phases",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "why_needed": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "pros",
+                "cons"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "pros": {
+                  "type": "string"
+                },
+                "cons": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "recommended": {
+            "type": "string",
+            "description": "Name of one option"
+          },
+          "consult": {
+            "$ref": "#/$defs/ids"
+          },
+          "cost_of_delay": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "phases": {
+            "$ref": "#/$defs/ids"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "decided"
+            ]
+          },
+          "first_reported": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "role",
+          "responsibility",
+          "focus",
+          "status",
+          "phases",
+          "depends_on",
+          "blockers",
+          "decisions_owned",
+          "availability",
+          "channels",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "ai_agent"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "responsibility": {
+            "type": "string"
+          },
+          "focus": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "waiting",
+              "blocked",
+              "idle",
+              "unknown"
+            ]
+          },
+          "phases": {
+            "$ref": "#/$defs/ids"
+          },
+          "depends_on": {
+            "$ref": "#/$defs/ids"
+          },
+          "blockers": {
+            "$ref": "#/$defs/ids"
+          },
+          "decisions_owned": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "title",
+          "severity",
+          "impact",
+          "owner",
+          "mitigation",
+          "status",
+          "first_reported",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "technical",
+              "project",
+              "issue",
+              "conflict",
+              "stalled",
+              "missing_information",
+              "unverified",
+              "external"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "impact": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "mitigation": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "mitigating",
+              "resolved",
+              "accepted"
+            ]
+          },
+          "first_reported": {
+            "type": "string",
+            "format": "date"
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "observed_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "issue",
+              "pull_request",
+              "commit",
+              "document",
+              "discussion",
+              "test",
+              "deployment",
+              "report",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "activity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participant",
+          "date",
+          "text",
+          "phase",
+          "evidence"
+        ],
+        "properties": {
+          "participant": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "text": {
+            "type": "string"
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "$ref": "#/$defs/ids"
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scores",
+        "auto_fail",
+        "passed",
+        "evaluated_by",
+        "evaluated_at"
+      ],
+      "properties": {
+        "scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "factual_correctness",
+            "evidence_traceability",
+            "coverage",
+            "progress_accuracy",
+            "cross_developer_analysis",
+            "conflict_accuracy",
+            "dependency_accuracy",
+            "forecast_transparency",
+            "actionability",
+            "ownership_clarity",
+            "conciseness",
+            "standard_consistency"
+          ],
+          "properties": {
+            "factual_correctness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "evidence_traceability": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "coverage": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "progress_accuracy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "cross_developer_analysis": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "conflict_accuracy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "dependency_accuracy": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "forecast_transparency": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "actionability": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "ownership_clarity": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "conciseness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "standard_consistency": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        "auto_fail": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Empty when no automatic-failure condition was found"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "evaluated_by": {
+          "type": "string"
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "basis": {
+      "enum": [
+        "fact",
+        "analysis",
+        "recommendation"
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "basis",
+        "evidence"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "evidence": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "health": {
+      "enum": [
+        "on_track",
+        "at_risk",
+        "off_track",
+        "unknown"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "priority": {
+      "enum": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    "effort": {
+      "description": "Working hours as a range. known false means it cannot be estimated, and reason says why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "known"
+      ],
+      "properties": {
+        "known": {
+          "type": "boolean"
+        },
+        "low_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "high_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "timeRange": {
+      "description": "Calendar dates as a range. known false means it cannot be estimated, and reason says why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "known"
+      ],
+      "properties": {
+        "known": {
+          "type": "boolean"
+        },
+        "earliest": {
+          "type": "string",
+          "format": "date"
+        },
+        "latest": {
+          "type": "string",
+          "format": "date"
+        },
+        "confidence": {
+          "$ref": "#/$defs/confidence"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

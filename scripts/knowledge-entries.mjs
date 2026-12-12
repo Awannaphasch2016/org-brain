@@ -28,7 +28,7 @@ export const CLASS_FOLDERS = Object.freeze({
   decisions: { ids: { decision: /^CD-\d{3}$/ } },
   lessons: { ids: { lesson: /^L-\d{3}$/ } },
   "design-systems": { ids: { "design-system": /^DS-[a-z0-9-]+$/ }, audience: "delivery" },
-  skills: { ids: { skill: /^SK-[a-z0-9-]+$/ }, audience: "delivery" },
+  skills: { ids: { skill: /^SK-[a-z0-9-]+$/ } },
   engineering: { ids: { standard: /^ENG-\d{3}$/ }, audience: "platform" },
 });
 

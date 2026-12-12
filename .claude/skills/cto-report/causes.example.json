@@ -1,0 +1,442 @@
+{
+ "phase_stops": [
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T06:46:00Z",
+   "end": "2026-12-10T08:58:00Z",
+   "cause": "busy",
+   "note": "The Org Brain agent was on the UI/UX walkthrough (#404) and moving model calls to OpenRouter.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/404"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T09:47:00Z",
+   "end": "2026-12-10T12:32:00Z",
+   "cause": "busy",
+   "note": "The Org Brain agent was on the UI/UX walkthrough (#404) and the web backend plan (#16).",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/404"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T12:32:00Z",
+   "end": "2026-12-10T14:04:00Z",
+   "cause": "busy",
+   "note": "The Org Brain agent was on the UI/UX walkthrough (#404).",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/404"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T14:42:00Z",
+   "end": "2026-12-10T16:23:00Z",
+   "cause": "busy",
+   "note": "The Org Brain agent was on the UI/UX model test (#426) and web parity.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/426"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T17:30:00Z",
+   "end": "2026-12-10T19:50:00Z",
+   "cause": "agent",
+   "note": "The Slack tester was ready for walkthrough 6 at 17:30; the Org Brain agent was writing the web-identity plan (#449).",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-10T21:52:00Z",
+   "end": "2026-12-11T03:27:00Z",
+   "cause": "owner",
+   "note": "The OpenRouter key hit its spending limit at 21:11. You chose DeepSeek instead; it went live at 03:27.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "You needed the Slack computer; the Slack tester paused at 08:05. No agent posted anything until 12:53.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "iso-slack",
+   "start": "2026-12-12T01:14:00Z",
+   "end": "2026-12-12T04:04:00Z",
+   "cause": "notask",
+   "note": "Walkthrough 6 closed at 01:13. The next walkthrough (#499) was opened at 04:48.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/499"
+  },
+  {
+   "phase": "uiux-v1",
+   "start": "2026-12-10T08:00:00Z",
+   "end": "2026-12-10T10:20:00Z",
+   "cause": "block",
+   "note": "Model calls had stopped; both test threads waited for the move to OpenRouter.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/404"
+  },
+  {
+   "phase": "uiux-v1",
+   "start": "2026-12-10T21:46:00Z",
+   "end": "2026-12-11T03:14:00Z",
+   "cause": "owner",
+   "note": "The OpenRouter key hit its limit; the agent asked you to raise it.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/467"
+  },
+  {
+   "phase": "uiux-v1",
+   "start": "2026-12-11T04:35:00Z",
+   "end": "2026-12-12T06:00:00Z",
+   "cause": "notask",
+   "note": "Walkthrough 7 finished at 04:33. Fixes #462 and #422 have been open since 10 Dec; no agent has picked them up or merged them.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/pull/462"
+  },
+  {
+   "phase": "web-identity",
+   "start": "2026-12-10T20:24:00Z",
+   "end": "2026-12-11T02:58:00Z",
+   "cause": "busy",
+   "note": "The web app agent was on parity work while it built B7 (PR #48, merged 02:57).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/44"
+  },
+  {
+   "phase": "web-identity",
+   "start": "2026-12-11T02:58:00Z",
+   "end": "2026-12-12T06:00:00Z",
+   "cause": "owner",
+   "note": "What remains waits on you: ORG_BRAIN_UI_URL on #449. The web-only production test also needs real data.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/449"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-10T16:52:00Z",
+   "end": "2026-12-10T19:11:00Z",
+   "cause": "busy",
+   "note": "The web app agent was on the backend plan (#16, B1–B8).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/16"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-11T00:02:00Z",
+   "end": "2026-12-11T02:57:00Z",
+   "cause": "agent",
+   "note": "PR #48 was ready at 23:00; the Org Brain agent waited for the web app agent, which merged it at 02:57.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/pull/48"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-11T05:15:00Z",
+   "end": "2026-12-11T08:04:00Z",
+   "cause": "block",
+   "note": "The web app agent held PR #53 until its Figma frames were drawn (the Figma rule).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/21"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "Team-wide stop while you used the Slack computer: no agent posted anything.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-11T19:32:00Z",
+   "end": "2026-12-11T21:23:00Z",
+   "cause": "agent",
+   "note": "The web app agent asked the Org Brain agent about D6; that agent was running walkthrough 6.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/24"
+  },
+  {
+   "phase": "web-parity",
+   "start": "2026-12-11T23:14:00Z",
+   "end": "2026-12-12T06:00:00Z",
+   "cause": "done",
+   "note": "Phase complete: every parity item verified and closed.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/91"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-10T06:53:00Z",
+   "end": "2026-12-10T11:17:00Z",
+   "cause": "notask",
+   "note": "No real-data work was defined yet; the backend plan (#16) opened at 11:17.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/16"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-10T12:23:00Z",
+   "end": "2026-12-10T15:40:00Z",
+   "cause": "owner",
+   "note": "The plan waited for your decisions (sign-in provider, ISO alignment).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/16"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-10T21:43:00Z",
+   "end": "2026-12-11T08:04:00Z",
+   "cause": "busy",
+   "note": "Org Brain's web API went live at 21:43; the web app agent did parity on demo data first.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/16"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "Team-wide stop while you used the Slack computer.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-11T15:00:00Z",
+   "end": "2026-12-11T21:40:00Z",
+   "cause": "busy",
+   "note": "Both agents were on parity and walkthrough 6.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/481"
+  },
+  {
+   "phase": "web-real-data",
+   "start": "2026-12-11T21:52:00Z",
+   "end": "2026-12-12T04:05:00Z",
+   "cause": "notask",
+   "note": "No plan for step 2 existed until you approved asking for one (#95, 04:05).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/95"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-10T06:53:00Z",
+   "end": "2026-12-10T17:11:00Z",
+   "cause": "agent",
+   "note": "Nothing new was deployed for the web tester to test.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-10T17:13:00Z",
+   "end": "2026-12-10T20:46:00Z",
+   "cause": "agent",
+   "note": "Nothing new was deployed for the web tester to test.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-10T20:46:00Z",
+   "end": "2026-12-11T03:12:00Z",
+   "cause": "agent",
+   "note": "Waiting for PR #48 to ship (merged 02:57).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/pull/48"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T03:12:00Z",
+   "end": "2026-12-11T07:21:00Z",
+   "cause": "agent",
+   "note": "Nothing new was deployed for the web tester to test.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T07:21:00Z",
+   "end": "2026-12-11T08:04:00Z",
+   "cause": "agent",
+   "note": "Nothing new was deployed for the web tester to test.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "Team-wide stop while you used the Slack computer.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T12:53:00Z",
+   "end": "2026-12-11T13:37:00Z",
+   "cause": "agent",
+   "note": "Waiting for PR #53 to ship (merged 13:13).",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/pull/53"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T19:35:00Z",
+   "end": "2026-12-11T21:48:00Z",
+   "cause": "agent",
+   "note": "Nothing new was deployed for the web tester to test.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "web-acceptance",
+   "start": "2026-12-11T23:21:00Z",
+   "end": "2026-12-12T04:49:00Z",
+   "cause": "agent",
+   "note": "Nothing new to test; the real-data switch isn't ready.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/issues/5"
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-10T09:45:00Z",
+   "end": "2026-12-10T18:21:00Z",
+   "cause": "unknown",
+   "note": "Nothing on GitHub. The cost optimizer posted six findings at 18:21, so it was probably analysing off GitHub.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/440"
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-10T22:06:00Z",
+   "end": "2026-12-11T02:50:00Z",
+   "cause": "unknown",
+   "note": "Nothing on GitHub; most of the team was quiet from 00:02 to 02:50.",
+   "link": null
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-11T07:11:00Z",
+   "end": "2026-12-11T08:04:00Z",
+   "cause": "notask",
+   "note": "The cost dashboard had shipped (PR #52); no next cost task was queued.",
+   "link": "https://github.com/Awannaphasch2016/org-brain-ui/pull/52"
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "Team-wide stop while you used the Slack computer.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/435"
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-11T12:53:00Z",
+   "end": "2026-12-11T14:28:00Z",
+   "cause": "unknown",
+   "note": "Nothing on GitHub.",
+   "link": null
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-11T18:45:00Z",
+   "end": "2026-12-11T21:42:00Z",
+   "cause": "block",
+   "note": "Waiting for Vercel's billing day to close (08:00 UTC on 12 Dec) and for step runs to record usage.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/443"
+  },
+  {
+   "phase": "cost",
+   "start": "2026-12-11T23:14:00Z",
+   "end": "2026-12-12T05:29:00Z",
+   "cause": "block",
+   "note": "Waiting for Vercel's billing day to close (08:00 UTC on 12 Dec) and for step runs to record usage.",
+   "link": "https://github.com/Awannaphasch2016/org-brain/issues/443"
+  }
+ ],
+ "phase_takeaways": [
+  {
+   "title": "The web tester waits for something to ship.",
+   "text": "It only works when a new build is deployed, and builds came about once a day.",
+   "fix": "Give it standing work between deploys, such as re-testing the live site against the parity list."
+  },
+  {
+   "title": "No next task is queued.",
+   "text": "UI/UX v1 has been idle since 11 Dec 04:35 with pull requests org-brain#462 and org-brain#422 open since 10 Dec and nobody assigned. Real data sat 6 hours with no step-2 plan.",
+   "fix": "When an agent finishes a task it opens the next one before it stops."
+  },
+  {
+   "title": "One agent covers several phases.",
+   "text": "The Org Brain agent runs the Slack walkthroughs, UI/UX and the web backend, so each waits while it works on another.",
+   "fix": "A second builder agent, or one agent per phase."
+  },
+  {
+   "title": "The shared Slack computer stops everyone.",
+   "text": "On 11 Dec 08:04–12:53 UTC the owner used it and no agent posted anything for 4.8 hours.",
+   "fix": "A separate computer or Slack session for the tester."
+  },
+  {
+   "title": "Agents wait on each other.",
+   "text": "A finished pull request waited 3 hours for the other agent to merge it.",
+   "fix": "The agent that finishes a pull request asks a named agent to review it, with a deadline."
+  }
+ ],
+ "topic_stops": [
+  {
+   "topics": "*",
+   "start": "2026-12-11T08:04:00Z",
+   "end": "2026-12-11T12:53:00Z",
+   "cause": "block",
+   "note": "The owner was using the Slack computer; no agent posted anything.",
+   "fix": "shared-computer"
+  },
+  {
+   "topics": [
+    "slack",
+    "uiux"
+   ],
+   "start": "2026-12-10T21:46:00Z",
+   "end": "2026-12-11T03:14:00Z",
+   "cause": "owner",
+   "note": "The OpenRouter key hit its spending limit; waiting for the owner (who chose DeepSeek, live 03:27)."
+  },
+  {
+   "topics": [
+    "costopt"
+   ],
+   "start": "2026-12-11T18:45:00Z",
+   "end": "2026-12-12T06:00:00Z",
+   "cause": "block",
+   "note": "Waiting for Vercel's billing day to close (08:00 UTC on 12 Dec) and for step runs to record usage.",
+   "fix": "billing-wait"
+  },
+  {
+   "topics": [
+    "uiux",
+    "backend"
+   ],
+   "start": "2026-12-10T12:23:00Z",
+   "end": "2026-12-10T15:40:00Z",
+   "cause": "owner",
+   "note": "The backend plan (#16) waited for the owner's decisions (sign-in provider, ISO alignment)."
+  }
+ ],
+ "topic_fix_rules": [
+  {
+   "topic": "obui",
+   "cause": "wdev",
+   "fix": "answer-tester"
+  },
+  {
+   "topic": "costopt",
+   "cause": "wdev",
+   "fix": "cost-agents"
+  },
+  {
+   "topic": "costopt",
+   "cause": "wuser",
+   "fix": "cost-agents"
+  }
+ ],
+ "fixes": [
+  {
+   "id": "answer-tester",
+   "title": "The web app agent does not answer the web tester (label Org Brain UI)",
+   "what": "The web tester posts results and questions under Org Brain UI; the web app agent, the developer side, often posts nothing back for hours, so both sides sit idle while items stay open.",
+   "fix": "The web app agent answers every tester post on Org Brain UI within its next run, even if only \"seen, no change needed\"; the tester says in each post whether it needs an answer."
+  },
+  {
+   "id": "shared-computer",
+   "title": "The shared Slack computer stops four topics at once",
+   "what": "On 11 Dec 08:04–12:53 UTC the owner used the Slack computer and no agent posted anything under Slack-user, Org Brain UI, UI/UX or cost-optimizer.",
+   "fix": "Give the Slack tester its own computer or Slack session, so the owner's use does not pause the team. This one needs the owner's decision."
+  },
+  {
+   "id": "billing-wait",
+   "title": "Cost work waits for Vercel's billing day",
+   "what": "Since 11 Dec 18:45 UTC the cost optimizer has waited for Vercel to close the billing day before it can measure, while cost items stay open.",
+   "fix": "While a measurement waits on a fixed time, the cost optimizer works its other open items and posts when it will resume."
+  },
+  {
+   "id": "cost-agents",
+   "title": "Cost optimizer and cost dashboard agent wait on each other (label cost-optimizer)",
+   "what": "Questions between the two cost agents sat unanswered for 1–4 hours at a time.",
+   "fix": "The agent that receives a question under cost-optimizer answers on its next run."
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+  "repos": [
+    { "key": "org-brain", "owner": "Awannaphasch2016", "name": "org-brain" },
+    { "key": "org-brain-ui", "owner": "Awannaphasch2016", "name": "org-brain-ui" }
+  ],
+  "window": { "start": "2026-12-10T00:00:00Z" },
+  "merge_minutes": 90,
+  "min_gap_minutes": 60,
+  "agents": {
+    "markers": [
+      { "match": "karant-engineer", "agent": "Org Brain agent" },
+      { "match": "slack-user", "agent": "Slack tester" },
+      { "match": "org-brain-ui-tester", "agent": "Web tester" },
+      { "match": "org-brain-ui-dev", "agent": "Web app agent" },
+      { "match": "agent:cto", "agent": "cto" },
+      { "match": "agent:janitor", "agent": "cto" },
+      { "match": "video-editor", "agent": "other agent" }
+    ],
+    "from_line": [
+      { "all": ["cost", "ui"], "agent": "Cost dashboard agent" },
+      { "all": ["cost"], "agent": "Cost optimizer" },
+      { "all": ["org-brain-ui"], "agent": "Web app agent" },
+      { "all": ["ui-agent"], "agent": "Web app agent" },
+      { "all": ["org-brain"], "agent": "Org Brain agent" },
+      { "all": ["karant"], "agent": "Org Brain agent" },
+      { "all": ["slack"], "agent": "Slack tester" }
+    ],
+    "leading_text": [
+      { "regex": "tester|User: Slack", "agent": { "org-brain": "Slack tester", "org-brain-ui": "Web tester" } }
+    ],
+    "by_phase": { "cost": [ { "regex": "cost.?ui", "agent": "Cost dashboard agent" }, { "regex": ".", "agent": "Cost optimizer" } ] },
+    "default_by_repo": { "org-brain": "Org Brain agent", "org-brain-ui": "Web app agent" },
+    "ignore": ["cto", "other agent"]
+  },
+  "phases": [
+    { "id": "iso-slack", "name": "ISO workflow on Slack", "items": { "org-brain": [481, 435, 499, 432, "486-490", 497, 498, 500, 502, 471, 469, 425, 424, 420, "413-416", "407-412", 405, 402, 400, "394-399", 386, 381, 373, 364, 362, 361, 406, "477-479", 430] } },
+    { "id": "uiux-v1", "name": "UI/UX v1 workflow", "items": { "org-brain": [421, 422, 462, 467, 426, 423, 450, 459, 404, 403, 392, 380, 401, 418, 436, 429, 427] } },
+    { "id": "web-identity", "name": "Every user on the web", "items": { "org-brain": [449, 451, "454-458", 428], "org-brain-ui": [35, 36, 44, 46] } },
+    { "id": "web-parity", "name": "Web app matches Slack", "items": { "org-brain": [419, "492-496"], "org-brain-ui": [15, 17, 18, "19-34", 45, 48, 49, 53, 56, 59, 60, 62, 64, 66, 74, 75, 79, 81, "84-87", "89-94"] } },
+    { "id": "web-real-data", "name": "Web app on real data", "items": { "org-brain": [431, 433, 434, 437, 438, 439, 448, 470, 480, 491, 501], "org-brain-ui": [16, "37-43", 54, 55, 58, 95, 96, 98, 99, 3] } },
+    { "id": "web-acceptance", "name": "Web app accepted by testing", "items": { "org-brain-ui": [1, 4, 5, "6-13", 50, 61, 69, 70, 72, "76-78", 80, 82, 83, 88, 97] } },
+    { "id": "cost", "name": "Cost measured and reduced", "items": { "org-brain": ["440-445", 447, 452, 453, 460, 461, 463, 465, 466, 468, "472-476", "482-485", 417, 464], "org-brain-ui": [47, 51, 52, 57, 63, 65, 71, 73] } }
+  ],
+  "topics": [
+    { "id": "slack", "repo": "org-brain", "labels": ["Slack-user", "walkthrough"], "user": ["Slack tester"], "dev": ["Org Brain agent"], "desc": "Slack test user reports and walkthroughs of the ISO workflow in Slack." },
+    { "id": "grok", "repo": "org-brain", "labels": ["Grokbot"], "user": ["User test account"], "dev": ["Org Brain agent"], "desc": "Reports from the User test account in karant.ai Slack." },
+    { "id": "obui", "repo": "org-brain-ui", "labels": ["Org Brain UI"], "user": ["Web tester"], "dev": ["Web app agent"], "desc": "End-user testing of the web app." },
+    { "id": "uiux", "repo": "org-brain-ui", "labels": ["UI/UX"], "user": ["Org Brain agent"], "dev": ["Web app agent"], "desc": "Keep the web app's workflows at parity with the Slack app." },
+    { "id": "backend", "repo": "org-brain-ui", "labels": ["backend"], "user": ["Web app agent"], "dev": ["Org Brain agent"], "desc": "Org Brain backend work the web app needs." },
+    { "id": "real", "repo": "org-brain-ui", "labels": ["real-data"], "user": ["Web app agent"], "dev": ["Org Brain agent"], "desc": "Run the web app on real Org Brain data." },
+    { "id": "costopt", "repo": "org-brain", "labels": ["cost-optimizer"], "user": ["Cost dashboard agent"], "dev": ["Cost optimizer"], "desc": "Cost measurement and reduction." },
+    { "id": "costui", "repo": "both", "labels": ["cost-UIUX-agent"], "user": ["Cost optimizer"], "dev": ["Cost dashboard agent", "Web app agent"], "desc": "The ISO workflow cost dashboard." }
+  ]
+}
