@@ -32,6 +32,7 @@ test("an answer reports the Slack user who gave it", () => {
     answer: "3 person-days (Recommended)",
     responder: "U0CFRUV378D",
     responderPrincipal: "slack:T0CFZ4ZT20Z:U0CFRUV378D",
+    decider: "U0CFRUV378D",
     answeredAt: "2026-11-29T10:00:00.000Z",
   });
   assert.equal(toAnswerWithResponder({ status: "answered", text: "Anak" }).responder, null);

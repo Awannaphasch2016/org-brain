@@ -38,7 +38,8 @@ export default defineTool({
     raisedIn: z.string().optional(),
     id: z.string().regex(/^OI-\d{3}$/).optional(),
     decision: z.string().max(500).optional(),
-    decidedBy: z.string().regex(/^U[A-Z0-9]{6,}$/).optional(),
+    // A Slack id, or an Org Brain user's web id (ask_question's decider).
+    decidedBy: z.string().regex(/^(?:U[A-Z0-9]{6,}|web:[0-9a-f-]{36}:[0-9a-f-]{36})$/).optional(),
   }),
   async execute(input, ctx) {
     const sandbox = (await ctx.getSandbox()) as unknown as Sandbox;

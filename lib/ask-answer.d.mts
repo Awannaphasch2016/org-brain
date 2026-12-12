@@ -8,9 +8,11 @@ export function toAskQuestionRequest(input: {
   options?: { description: string; id: string; label: string }[];
 };
 
+export function webDeciderFromResponder(responder: { id?: string } | null | undefined): string | null;
+
 export function slackUserFromResponder(responder: { id?: string } | null | undefined): string | null;
 
 export function toAnswerWithResponder(answer: unknown, now?: Date):
-  | { status: "answered"; answer: string; responder: string | null; responderPrincipal: string | null; answeredAt: string }
+  | { status: "answered"; answer: string; responder: string | null; responderPrincipal: string | null; decider: string | null; answeredAt: string }
   | { interrupted: true }
   | { status: "unavailable" };
