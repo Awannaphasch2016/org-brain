@@ -5,7 +5,7 @@ import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject,
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
-import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
+import { commitReadiness, listIssueComments, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
@@ -163,6 +163,11 @@ export default defineChannel({
               card.stage === "testing" ? readRepoTextFile(client, `projects/${card.project_key}/docs/defects.md`, card.head_sha).catch(() => null) : Promise.resolve(null),
             ]);
             return { repo: `${client.owner}/${client.repo}`, readiness, registerText, defectsText };
+          },
+          // Approvals so far and an undelivered revision (org-brain-ui #99).
+          readComments: async (card) => {
+            const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
+            return { comments: await listIssueComments(client, Number(card.pr)), botLogin: client.identity?.botLogin ?? null };
           },
         });
       }),
