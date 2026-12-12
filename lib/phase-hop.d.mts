@@ -97,7 +97,8 @@ export function answerPhaseSession(input: {
   agent: string;
   sessionId: string;
   interactionId: string;
-  optionId: string;
+  optionId?: string;
+  text?: string;
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
   env?: Record<string, string | undefined>;
   fetchImpl?: typeof fetch;
@@ -109,3 +110,6 @@ export function answerPhaseSession(input: {
   tool: string;
   url: string;
 }>;
+
+export function readOpenInteraction(input: { agent: string; sessionId: string; env?: Record<string, string | undefined>; fetchImpl?: typeof fetch; auth?: Record<string, string> }): Promise<{ interactionId: string; request: Record<string, any> } | null>;
+export function answerFromText(text: string, open: { interactionId: string; request?: Record<string, any> }): { interactionId: string; optionId: string } | { interactionId: string; text: string } | null;
