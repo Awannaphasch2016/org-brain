@@ -4,6 +4,7 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
+import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
 import { commitReadiness, listIssueComments, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
@@ -156,13 +157,15 @@ export default defineChannel({
           cardId: params.cardId,
           readFacts: async (card) => {
             const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
-            const [readiness, registerText, defectsText] = await Promise.all([
+            const [readiness, registerText, defectsText, documentText] = await Promise.all([
               commitReadiness(client, { sha: card.head_sha, stage: card.stage, projectId: card.project_key, withFailures: true }),
               readRepoTextFile(client, `projects/${card.project_key}/open-items.md`, card.head_sha).catch(() => null),
               // A Testing card's open defects (D12, org-brain-ui #30).
               card.stage === "testing" ? readRepoTextFile(client, `projects/${card.project_key}/docs/defects.md`, card.head_sha).catch(() => null) : Promise.resolve(null),
+              // The document itself, for a person who can't open the repository (org-brain-ui #111).
+              stageDocumentPath(card.stage) ? readRepoTextFile(client, `projects/${card.project_key}/${stageDocumentPath(card.stage)}`, card.head_sha).catch(() => null) : Promise.resolve(null),
             ]);
-            return { repo: `${client.owner}/${client.repo}`, readiness, registerText, defectsText };
+            return { repo: `${client.owner}/${client.repo}`, readiness, registerText, defectsText, documentText: typeof documentText === "string" ? documentText.slice(0, 500_000) : null };
           },
           // Approvals so far and an undelivered revision (org-brain-ui #99).
           readComments: async (card) => {
