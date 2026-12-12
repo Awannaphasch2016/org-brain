@@ -298,13 +298,13 @@ const commands = {
 
   async subscribe({ args, options }) {
     const name = args[0];
-    if (!name || !options.label) throw new Error("Usage: agentctl subscribe <agent> --label <label> [--repo owner/name] [--kinds issue_comment.created,issues.opened]");
+    if (!name || !options.label) throw new Error("Usage: agentctl subscribe <agent> --label <label> [--source github|slack] [--repo owner/name or Slack channel id] [--kinds issue_comment.created,karant_waiting.question]");
     const kinds = options.kinds ? String(options.kinds).split(",").map((kind) => kind.trim()).filter(Boolean) : null;
     const [row] = await query(
-      `INSERT INTO subscriptions (agent_id, repo, label, event_kinds)
-       SELECT id, $2, $3, $4::text[] FROM agents WHERE name = $1
-       RETURNING id, repo, label, event_kinds`,
-      [name, options.repo ?? null, options.label, kinds],
+      `INSERT INTO subscriptions (agent_id, source, repo, label, event_kinds)
+       SELECT id, $5, $2, $3, $4::text[] FROM agents WHERE name = $1
+       RETURNING id, source, repo, label, event_kinds`,
+      [name, options.repo ?? null, options.label, kinds, options.source ?? "github"],
     );
     if (!row) throw new Error(`Unknown agent ${name}.`);
     print(row);
@@ -312,7 +312,7 @@ const commands = {
 
   async subscriptions({ args }) {
     print(await query(
-      `SELECT a.name AS agent, s.repo, s.label, s.event_kinds, s.active FROM subscriptions s JOIN agents a ON a.id = s.agent_id
+      `SELECT a.name AS agent, s.source, s.repo, s.label, s.event_kinds, s.active FROM subscriptions s JOIN agents a ON a.id = s.agent_id
        WHERE $1::text IS NULL OR a.name = $1 ORDER BY a.name, s.label`,
       [args[0] ?? null],
     ));
@@ -359,7 +359,7 @@ Ingest (GitHub Actions):
 Administration:
   agent-add <name> --role <role> [--self-marker <text>] [--setup-path <path>]
   agents | subscriptions [agent] | queue <agent>
-  subscribe <agent> --label <label> [--repo owner/name] [--kinds a.b,c.d]
+  subscribe <agent> --label <label> [--source github|slack] [--repo R] [--kinds a.b,c.d]
   work-add <agent> --title <text> [--summary <text>] [--url <url>]
 
 Environment: AGENT_BUS_DATABASE_URL (required), AGENTCTL_AGENT, AGENTCTL_STATE_DIR.`;

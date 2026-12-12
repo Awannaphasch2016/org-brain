@@ -33,7 +33,7 @@ COMMENT ON TABLE agent_sessions IS 'Claude Code sessions operating agents. At mo
 CREATE TABLE subscriptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   agent_id uuid NOT NULL REFERENCES agents(id),
-  source text NOT NULL DEFAULT 'github' CHECK (source IN ('github')),
+  source text NOT NULL DEFAULT 'github' CHECK (source IN ('github', 'slack')),
   repo text,
   label text NOT NULL,
   event_kinds text[],
