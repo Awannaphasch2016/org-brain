@@ -1107,18 +1107,23 @@ export const webRuns = {
       stored = await storeReplyFiles(client, { projectId: at.projectId, files: at.files, by: `slack:${at.slackUserId}`, baseBranch: repository?.default_branch ?? "main" });
     }
     const text = withReplyFiles(at.text, stored);
+    // The step the reply is for, read once (org-brain-ui #104).
+    const projectState = await loadOrchestratorProject(await createGateGithubClient(at.projectId), at.projectId).catch(() => null);
+    const currentStage = projectState ? routeFor(projectState)?.stage ?? null : null;
+    const onRunner = await webStepRunnerStep(at.projectId, projectState);
     if (isWebChannel(at.channelId)) {
       // Org brain #449: in a web thread the reply is the person's own message.
       await webThreadRequest("orgbrain.personMessage", { channel: at.channelId, thread_ts: at.threadTs, user: at.slackUserId, text });
     } else {
       // The Slack thread shows the reply too, so Slack and the web read the same run.
       await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${isWebId(at.slackUserId) ? at.name : `<@${at.slackUserId}>`} replied on Org Brain UI:\n>${at.text.replace(/\n/g, "\n>")}${stored.length ? `\n_Files: ${stored.map((file) => file.name).join(", ")}_` : ""}` });
-      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
+      // The web shows it under the person's name, in the step it was sent in (org-brain-ui #104).
+      const stage = onRunner?.stage ?? currentStage;
+      await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text, structured: { name: at.name, ...(stage ? { stage } : {}) } });
     }
     const report: RunReport = { said: [], started: false };
     // org-brain-ui #104: on a step the step runner does, a reply answers its
     // open question, as a reply in the Slack thread does; no model reads it.
-    const onRunner = await webStepRunnerStep(at.projectId);
     if (onRunner) {
       const post: Post = (payload) => postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
       const result = await threadToStepRunner({ ctx, teamId: at.teamId, text, ts: at.threadTs, userId: at.slackUserId, mentioned: true, projectId: at.projectId, stage: onRunner.stage, workflow: onRunner.workflow, threadTs: at.threadTs, post, say: (said) => void report.said.push(said) });
@@ -1132,8 +1137,8 @@ export const webRuns = {
 };
 
 // The project's current step, when the step runner does it, or null.
-async function webStepRunnerStep(projectId: string): Promise<{ stage: string; workflow: string | null } | null> {
-  const projectState = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
+async function webStepRunnerStep(projectId: string, known: Awaited<ReturnType<typeof loadOrchestratorProject>> | null | undefined = undefined): Promise<{ stage: string; workflow: string | null } | null> {
+  const projectState = known !== undefined ? known : await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
   if (!projectState) return null;
   const current = routeFor(projectState);
   const workflow = definitionOf(projectState)?.key ?? null;

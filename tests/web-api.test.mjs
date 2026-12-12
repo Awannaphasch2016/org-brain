@@ -74,3 +74,14 @@ test("every web route is under /eve/v1/, the only paths a deployment serves (liv
   assert.ok(routes.length >= 15, "the routes were found");
   assert.deepEqual(routes.filter((path) => !path.startsWith("/eve/v1/web/")), [], "public address: /eve/specification/v1/web/...");
 });
+
+test("a web reply shows its step and the person's name; a question carries its own id (org-brain-ui #104)", async () => {
+  const { webMessage } = await import("../lib/web-api.mjs");
+  const at = new Date("2026-12-12T07:00:00Z");
+  const reply = webMessage({ seq: 1, kind: "person", channel: "web", agent: "", author_ref: "slack:T1:U1", body: "Accept all defaults", created_at: at, structured: { name: "Nida", stage: "tor" } });
+  assert.equal(reply.step, "tor");
+  assert.equal(reply.author.name, "Nida");
+  const question = webMessage({ seq: 2, kind: "question", channel: "slack", agent: "tor", body: "TOR: question 2 of 5\nWhich languages?", created_at: at, structured: { interactionId: "q-2", options: [{ id: "0", label: "Thai" }] } });
+  assert.equal(question.step, "tor");
+  assert.deepEqual(question.question, { id: "q-2", prompt: "TOR: question 2 of 5\nWhich languages?", type: "single_choice", options: [{ id: "0", label: "Thai" }] });
+});
