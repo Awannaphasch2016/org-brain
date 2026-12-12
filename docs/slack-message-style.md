@@ -2,58 +2,53 @@
 
 Owner's choice, 12 December 2026, after three design rounds on the "Agent message styles" canvas:
 
-- Messages in a project thread use **B3c, action first, lean**.
+- Messages in a project thread use **B2, compact list** (first B3c; the owner changed to B2 the same day because Slack space is expensive).
 - Replies to a top-level mention use **R3, one line plus buttons**.
 
 This file is the spec. The code that builds karant.ai's Slack messages follows it.
 
 ## Why
 
-The owner found the old messages hard to read. Each one was a single paragraph that mixed what happened, what comes next and refs. On a phone, the one thing a reader needs first, whether it is their turn, sat somewhere in the middle.
+The owner found the old messages hard to read. Each one was a single paragraph that mixed what happened, what comes next and refs. On a phone, the one thing a reader needs first, whether it is their turn, sat somewhere in the middle. B2 puts it in a fixed place, the bold last row, and keeps each message short.
 
-## B3c: messages in a project thread
+## B2: messages in a project thread
 
-Every message is one card with the same four parts, in this order:
+Slack space is expensive, so every message is one compact card:
 
-1. **Who acts.** This is the biggest line, with a coloured dot for the kind of message:
-   - `Your turn: @person` when someone has to do something.
-   - `Your turn` alone when it is the reader who must act (for example, press Try again).
-   - `No action needed` or `FYI, no action needed` otherwise.
-2. **Step and state.** A small grey line, for example `Project plan: question 1 of 3`.
-3. **Facts.** Short label and value pairs in two columns, at most six. An optional one-line intro may sit above them.
-4. **Buttons.** Each button names its verb and its object: `Approve plan`, `Ask for changes`, `Reject plan`, `Use 3 · 4 · 3 (recommended)`, `Type my own figures`, `Try again`.
-
-Refs, commit hashes and similar details go in a grey footer only when the message is an error. Everywhere else they are left out, or reachable through a link in the facts.
+1. **Title.** One bold line: the step and its state, for example `Project plan · question 1 of 3`.
+2. **Intro.** Optional, one line, only when the rows need it (for example `Effort per weekly build cycle, in person-days. Suggested:`).
+3. **Rows.** One fact per line, at most five, as `Label  value`. The last row is always **Waiting on**, in bold: `@person`, `You: press Try again`, `Nobody: the agent is working` or `Nobody`.
+4. **Buttons.** Only when there is something to press.
+5. **Footer.** One short grey line, only when it says something the rows don't (a ref on an error, what follows next).
 
 ### Kinds and colours
 
-| Kind | Colour bar | Dot | Who acts |
+| Kind | Colour bar | Title, for example | Waiting on |
 |---|---|---|---|
-| Working | blue `#1d6fe0` | 🔵 | No action needed |
-| Question | purple `#8a4fd8` | 🟣 | Your turn: @person |
-| Done / answered | green `#2eb67d` | 🟢 | FYI, no action needed |
-| Needs a decision | orange `#e8912d` | 🟠 | Your turn: @deciders |
-| Stopped with an error | red `#e01e5a` | 🔴 | Your turn |
+| Working | blue `#1d6fe0` | Project plan · working | Nobody: the agent is working |
+| Question | purple `#8a4fd8` | Project plan · question 1 of 3 | @person |
+| Done / answered | green `#2eb67d` | Project plan · 3 of 3 answered | Nobody |
+| Needs a decision | orange `#e8912d` | Project plan · needs your decision | @deciders |
+| Stopped with an error | red `#e01e5a` | Project plan · stopped | You: press Try again |
 
 ### How it maps to Slack
 
 - The colour bar is a message attachment with `color`, holding the blocks.
-- Who acts is a `section` with bold mrkdwn, starting with the dot emoji.
-- Step and state is a `context` block.
-- Facts are one `section` with `fields`. Slack shows fields in two columns.
+- The title, intro and rows are one `section` in mrkdwn: the title in bold, then one line per row, with the Waiting on line in bold. Slack cannot colour text, so labels are not grey there; they are separated from their values by spacing, as in the example below.
 - Buttons are an `actions` block. The primary action gets `style: "primary"`, and Reject gets `style: "danger"`.
-- The footer, for errors only, is a `context` block.
-- The message's `text` fallback, which notifications show, starts with the who-acts line.
+- The footer is a `context` block.
+- The message's `text` fallback, which notifications show, is the title followed by the Waiting on line.
 
 ### Example: a question
 
 ```
-🟣 Your turn: @User
-Project plan: question 1 of 3
+Project plan · question 1 of 3
 Effort per weekly build cycle, in person-days. Suggested:
-Cycle 1  Sign-in, day and week views: 3    Cycle 2  Booking, no overlaps: 4
-Cycle 3  Cancelling, admin removal: 3      Total    10 person-days
-[Use 3 · 4 · 3 (recommended)]  [Type my own figures]
+Cycle 1     Sign-in, day and week views: 3
+Cycle 2     Booking, no overlaps: 4
+Cycle 3     Cancelling, admin removal: 3
+Waiting on  @User
+[Use 3 · 4 · 3 (recommended)]  [Enter my own]
 ```
 
 ## R3: replies to a top-level mention
@@ -71,6 +66,6 @@ Every top-level mention that is not a fixed command (menu, `/help`, `access`, `a
 
 Each reason is at most 15 words. Each decision is traced with its reason.
 
-### Open question
+### How the router decides
 
-Should the router use one short model call for messages the keyword rules cannot place, or rules only? The owner has not decided yet.
+Keyword rules decide the obvious cases. A message they cannot place goes to one short model call with a fixed prompt that answers only with a decision and a reason (owner, 12 December 2026). If that call fails, the reply is the Failed decision; the router never switches to another model provider.
