@@ -136,6 +136,7 @@ test("the instructions say how time rules are built, checked, and accepted", () 
   assert.match(read("../agents/implementation/agent/core.md"), /KARANT_NOW/);
   assert.match(read("../harness/skills/write-system-tests/SKILL.md"), /now: "2026-12-14T09:00:00\+07:00"/);
   assert.match(read("../agents/acceptance/agent/core.md"), /time set to/);
+  assert.match(read("../agents/tester/agent/core.md"), /Retest first:[^\n]*before you call `open_verified_test_pull_request`/);
 });
 
 test("with a fixed time, the product and the browser both see it", { skip: playwrightIfAvailable() ? false : "no browser in this environment" }, async () => {

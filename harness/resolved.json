@@ -675,7 +675,7 @@
             "platform: all",
             "platform: steps.testing"
           ],
-          "fingerprint": "sha256:13e5f10e24c25b55"
+          "fingerprint": "sha256:3ea8b3e0746fda98"
         }
       ],
       "table": {
