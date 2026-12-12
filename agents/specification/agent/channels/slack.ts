@@ -1085,6 +1085,10 @@ export const webRuns = {
   // work: the run, for the caller's waitUntil; the answer comes once it started.
   async retry(at: WebAt) {
     const report: RunReport = { said: [], started: false };
+    // org-brain-ui #104: a step the step runner does is started again as
+    // Slack's "Start the step again" does, not through an agent session.
+    const onRunner = await webStepRunnerStep(at.projectId);
+    if (onRunner) return retryStepRunner(at, onRunner, report);
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
     return settle(report, begun, done);
@@ -1112,11 +1116,59 @@ export const webRuns = {
       await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: text });
     }
     const report: RunReport = { said: [], started: false };
+    // org-brain-ui #104: on a step the step runner does, a reply answers its
+    // open question, as a reply in the Slack thread does; no model reads it.
+    const onRunner = await webStepRunnerStep(at.projectId);
+    if (onRunner) {
+      const post: Post = (payload) => postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
+      const result = await threadToStepRunner({ ctx, teamId: at.teamId, text, ts: at.threadTs, userId: at.slackUserId, mentioned: true, projectId: at.projectId, stage: onRunner.stage, workflow: onRunner.workflow, threadTs: at.threadTs, post, say: (said) => void report.said.push(said) });
+      report.started = result === "answered" || result === "started";
+      return report;
+    }
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
     return settle(report, begun, done);
   },
 };
+
+// The project's current step, when the step runner does it, or null.
+async function webStepRunnerStep(projectId: string): Promise<{ stage: string; workflow: string | null } | null> {
+  const projectState = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
+  if (!projectState) return null;
+  const current = routeFor(projectState);
+  const workflow = definitionOf(projectState)?.key ?? null;
+  return current?.stage && (await onStepRunner(current.stage, projectId, workflow)) ? { stage: current.stage, workflow } : null;
+}
+
+// Try again on a step-runner step: a run that stopped starts again; a step
+// with no run starts; a run that is working or asking is left as it is.
+async function retryStepRunner(at: WebAt, step: { stage: string; workflow: string | null }, report: RunReport) {
+  const store = await platform();
+  const title = stepTitle(step.stage);
+  const latest = await store.latestStepRun(at.projectId, step.stage);
+  const request = webContext(at).slack.request;
+  const post: Post = (payload) => postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
+  try {
+    if (!latest) {
+      await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: at.slackUserId, post }, { projectId: at.projectId, stage: step.stage, workflow: step.workflow });
+      report.started = true;
+      return report;
+    }
+    if (["failed", "timed-out", "disconnected", "not-started"].includes(latest.status)) {
+      const again = await restartStepRun({ store, settings: stepRunnerSettings(), runId: latest.id, startedBy: at.slackUserId });
+      const text = `:hourglass_flowing_sand: ${title}: started again by ${isWebId(at.slackUserId) ? at.name : `<@${at.slackUserId}>`} on Org Brain UI. This message shows how it goes; the result is posted in this thread.`;
+      const sent = (await post({ text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] }).catch(() => null)) as { ts?: string } | null;
+      await store.setStepStatus(again.id, { ts: sent?.ts ?? null, text });
+      report.started = true;
+      return report;
+    }
+    report.said.push(latest.status === "questions" ? `The ${title} step is waiting for answers to its questions. Answer the open question; nothing needs to start again.` : `The ${title} step is working now, so nothing was started again. Its result is posted when it is ready.`);
+    return report;
+  } catch (error) {
+    report.said.push(`The ${title} step was not started again: ${error instanceof Error ? error.message : "it failed"}.`);
+    return report;
+  }
+}
 // The answer comes when the work has started or was refused; the work goes on.
 function started(report: RunReport) {
   return new Promise<void>((resolve) => {
@@ -1380,9 +1432,10 @@ async function handleStepRestart(restart: { run: string; project: string }, acti
 // does reaches no model. It answers the question asked in this thread;
 // while the step runner works, the sender is told so privately; a mention
 // starts the step when it has no run yet.
-async function threadToStepRunner(at: { ctx: CardContext; teamId: string | null; text: string; ts: string; userId: string; mentioned: boolean; projectId: string; stage: string; workflow: string | null; threadTs: string; post: Post }) {
+// say: where the sender is told things; the web passes its own (org-brain-ui #104).
+async function threadToStepRunner(at: { ctx: CardContext; teamId: string | null; text: string; ts: string; userId: string; mentioned: boolean; projectId: string; stage: string; workflow: string | null; threadTs: string; post: Post; say?: (text: string) => void }) {
   const request = (method: string, body: Record<string, unknown>) => at.ctx.slack.request(method, body);
-  const tell = (text: string) => whisper(request, { channelId: at.ctx.slack.channelId, threadTs: at.threadTs }, at.userId, text).catch(() => undefined);
+  const tell = (text: string) => (at.say ? Promise.resolve(at.say(text)) : whisper(request, { channelId: at.ctx.slack.channelId, threadTs: at.threadTs }, at.userId, text).catch(() => undefined));
   const title = stepTitle(at.stage);
   const store = await platform();
   const question = await store.openStepQuestion({ channelId: at.ctx.slack.channelId, threadTs: at.threadTs });
