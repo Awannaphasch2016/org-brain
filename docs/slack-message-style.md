@@ -4,6 +4,7 @@ Owner's choice, 12 December 2026, after three design rounds on the "Agent messag
 
 - Messages in a project thread use **B2, compact list** (first B3c; the owner changed to B2 the same day because Slack space is expensive).
 - Replies to a top-level mention use **R3, one line plus buttons**.
+- While agents work: **T1** by default, **rule A** for which view when, **S3** for a slow or stuck agent (13 December 2026).
 
 This file is the spec. The code that builds karant.ai's Slack messages follows it.
 
@@ -93,6 +94,46 @@ A chapter's heading is an image block: "Chapter two" in italic and the phase nam
 Phase colours: TOR `#3a5ba0`, Project plan `#0b7a75`, SRS `#5243c2`, Architecture `#b5541c`, Planning `#8a6d00`, Build `#2e7d32`, Release `#a3093f`.
 
 In Slack, italic and underline are styles of the `rich_text` block. Underline is listed in Slack's SDK references but not in its main formatting guide, so it is checked in a real thread on desktop and phone before it is relied on.
+
+## While agents work
+
+Owner, 13 December 2026, after three rounds on the canvas pages "While the agent works": the waiting time should show real work, not a spinner. The reader sees which agents are running, what each is doing, what they have found, and what they are saying to each other.
+
+### The working card (T1, the default)
+
+One message, edited in place, with the blue bar:
+
+1. **Title.** `Project plan · 3 working`, then `· done` at the end.
+2. **Progress bar and one italic line.** The bar counts output, not tasks: `3 of 5 sections written · 640 words · 13 min so far · about 6 min left`. An agent's tasks are not known in advance, so a task count would mislead.
+3. **The team.** One line per agent: a dot, the agent's name in bold, and one grey line below.
+   - Filled green dot, pulsing: running. Empty green dot: idle. Grey ring: not started.
+   - A running agent's line rotates through its last three entries: what it is doing, what it found (`Found:`), and messages to or from other agents (`to Estimator:`, `Risk analyst:`).
+   - An idle agent's line shows its last finding (`Done:`).
+4. **Latest.** The last three findings and agent messages, each with its time, so an important one is not missed between rotations.
+5. **Show conversation** button: opens the full agent conversation in the thread (T3).
+6. At the end, one line: `Done in 21 min. Your decision is needed on the card below.`, with "Your decision" underlined.
+
+### Rule A: which view when
+
+| Situation | View |
+|---|---|
+| One agent, or a short step | **T2**: title, bar and the team lines only |
+| A team on a normal step (default) | **T1**: the working card above |
+| Agents disagree, or their discussion leads to a decision the owner must make | **T3** for that part: the agents' messages are posted in the thread as separate speakers, followed by a V2 decision card; the card then returns to T1 |
+
+The Show conversation button opens T3 at any time.
+
+### A slow or stuck agent (S3)
+
+- **Slow:** the agent's dot turns amber and its line says why and for how long (`Slow: the model provider is busy. Retrying, 2 of 3 tries. 3 min on this.`). The time left updates, with the old estimate struck through. Nothing is asked of anyone.
+- **Stuck:** after 3 failed tries and 10 minutes (starting values, to be tuned), the dot turns red, the work pauses on that agent, and a V2 card asks the owner: wait 10 more minutes (recommended) or try again now. It never offers another model platform.
+- **Back:** the dot turns green and the line says the agent is back.
+
+### How it maps to Slack
+
+- The card is one message updated with `chat.update`. Slack limits how often an app may edit, so the rotation and updates run every few seconds, not every second.
+- Dots are emoji (`:large_green_circle:`, an empty circle, `:large_orange_circle:`, `:red_circle:`), since Block Kit has no drawn shapes; the progress bar is a text bar, as in `lib/run-progress.mjs`.
+- T3 posts each agent under its own name and icon, which needs the `chat:write.customize` scope.
 
 ## Questions and decisions: the principle
 
