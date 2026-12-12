@@ -13,7 +13,7 @@ Every entry belongs to one class. The class decides whether a project can overri
 | Decision | `decisions/` | A dated owner decision that creates or changes a standard or a default | — |
 | Lesson | `lessons/` | Advice distilled from workflow findings. It binds only once a decision promotes it into a standard or a default. | — |
 | Design system | `design-systems/` | An approved design system a project can choose | A project chooses one; it does not edit it |
-| Skill | `skills/` | A shared agent skill | — |
+| Skill | `skills/` | A shared agent skill: for the phase agents (`delivery`) or for the agents that build and run karant.ai (`platform`) | — |
 
 `guidelines/` (document structures and rubrics) are standards too. They keep their own header format. `sources/` holds the immutable reference snapshots the guidelines cite.
 
@@ -22,7 +22,7 @@ A project's own knowledge (its TOR, plan, decisions, documents, register, and ra
 ## Audiences
 
 - **delivery**: the phase agents that run a project. Approved delivery entries are packaged into their sandboxes.
-- **platform**: coding agents that build karant.ai itself (`engineering/`, and platform lessons). Never packaged into a phase agent.
+- **platform**: coding agents that build and run karant.ai itself (`engineering/`, platform lessons and platform skills). Never packaged into a phase agent.
 
 ## Precedence
 
@@ -55,7 +55,7 @@ The rule, in plain sentences.
 | `title` | yes | One line |
 | `class` | yes | Must belong in the entry's folder |
 | `status` | yes | `proposed`, `approved`, or `superseded` |
-| `audience` | yes | `delivery` or `platform`; fixed by the folder except in `decisions/` and `lessons/` |
+| `audience` | yes | `delivery` or `platform`; fixed by the folder except in `decisions/`, `lessons/` and `skills/` |
 | `phases` | yes | Phase ids from `lib/phases.mjs`, or `[all]`. A platform entry has `[]`. |
 | `sources` | yes | Entry ids, findings (`F-nnn`, which must exist in a project's `findings.md`), repository paths, `D-n`, `OD-n`, `Q-n` (iteration-3 owner questions), or pull requests (`#n`) |
 | `enforcedBy` | standards | Paths of the code and tests that enforce it, or `prompt`, `review`, or `none` |

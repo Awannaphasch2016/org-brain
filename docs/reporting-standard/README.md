@@ -30,7 +30,8 @@ A report answers ten questions, always in the same place:
 | `RUBRIC.md` | The quality check every report passes before it is shown |
 | `example/example-report.json`, `example/example-report.html` | A complete report with illustrative data |
 | `tools/check-report.mjs` | Checks a report against the schema and the rules below. No dependencies |
-| `tools/render.mjs` | Puts a report into the template and writes the HTML file |
+| `tools/render.mjs` | Puts a report, and optionally the two activity charts, into the template and writes the HTML file |
+| `tools/activity.mjs` | Builds the section 6 activity charts (phase timeline, event-topic swimlanes) from GitHub data and a causes file |
 | `sql/developer_reports.sql` | Tables of the report history store in Neon. The history itself is never kept in the repository |
 
 ## 1. Principles
@@ -87,12 +88,21 @@ Sections, always in this order. Levels say how prominent each one is on the page
 | 3 | Changes since the previous report | 1 | Material changes only, each marked new, updated or carried over |
 | 4 | Phase progress | 2 | One table: Phase, Progress, Status, Owner, Remaining effort, Blocker, Next action. Each row expands to criteria, contributors, dependencies, evidence, estimate and confidence. Then unmapped work, then the phase version history |
 | 5 | Cross-developer analysis | 2 | Escalated relationships, each with people, work items, shared components, nature, affected phases, delivery impact, evidence, resolution, resolver, effort |
-| 6 | Bottlenecks and critical path | 2 | Dependency diagram, critical path, and each bottleneck: what, why, affected phases, who resolves, what it takes, how long, what it unblocks. Effort and impact are ranked separately |
+| 6 | Bottlenecks and critical path | 2 | Phase activity timeline and event-topic swimlanes (section 4.1), then dependency diagram, critical path, and each bottleneck: what, why, affected phases, who resolves, what it takes, how long, what it unblocks. Effort and impact are ranked separately |
 | 7 | Priorities and resource allocation | 2 | Ordered actions P0 to P3 with owner, effort, impact, disposition and reason. Approved priorities and recommended changes are labelled apart |
 | 8 | Decisions required from the owner | 1 | Each decision with reason, context, options with pros and cons, recommendation, who to consult, cost of delay, affected phases |
 | 9 | Participants and responsibilities | 2 | Every person and agent: role, responsibility, current focus, status. Each row expands to phases, dependencies, blockers, decisions owned, availability, channels and records |
 | 10 | Risks and unresolved issues | 2 | One register: severity, impact, owner, mitigation, status |
 | 11 | Supporting evidence | 3 | Every source the report cites, and the individual activity records |
+
+### 4.1 Activity charts in section 6
+
+Two charts open section 6 when the report has agents working in it. Each shows a short visible part and a "Read more" fold.
+
+- **Phase activity.** One row per phase on a time axis. A working stretch is GitHub actions less than 90 minutes apart. Every stop of an hour or more is coloured by its cause: waiting on another agent, agent busy on another phase, limit or hold or shared computer, no next task queued, escalated to the owner, phase complete, or cause not visible. Causes come from the sources, with a note and a link each. A stop nobody can explain stays "cause not visible".
+- **Event topics.** A GitHub label is an event topic that agents listen to. Each label is a group, with one row per agent on the user side (tester or requester) and on the developer side (builder). A strip shows when both sides stopped. Only two pauses are valid: the topic is finished (no open item carries the label, so the label can be retired), or the agents escalated to the owner and are waiting. Every other stop is red, and the recommended fixes are ranked by the red hours they would remove.
+
+The data lives in the page database documents `reports/activity` and `reports/topics`, built by `tools/activity.mjs`. Neither changes the report's completion arithmetic.
 
 Section 8 is level 1 in importance. The template shows a count and a link to it in the overview.
 
