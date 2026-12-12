@@ -223,3 +223,27 @@ test("the final status names who has to act next", () => {
   assert.match(shown(finalNotice({ agent: "implementation", state: "done", waitingFor: ["U0KRIT"] })), /\*Waiting on   Nobody\*$/);
   assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "failed", waitingFor: ["U0KRIT"] })), /U0KRIT/);
 });
+
+test("a team shows a line per agent: the lead rotates through what it did, subagents show their state (T1, S3)", async () => {
+  const { trackTeamFact, teamList, readTeamMarker, rotated } = await import("../lib/run-team.mjs");
+  const state = {};
+  trackTeamFact({ type: "task.started", data: { taskId: "t1", kind: "agent", name: "srs-writer" } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t2", kind: "agent", name: "verifier" } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t3", kind: "tool", name: "load_tor" } }, state);
+  trackTeamFact({ type: "task.ended", data: { taskId: "t2", outcome: "completed" } }, state);
+  const team = teamList(state.team);
+  assert.deepEqual(team, [{ name: "srs-writer", state: "running" }, { name: "verifier", state: "done" }], "only subagents count, and an ended task is done");
+  assert.equal(rotated(["a", "b", "c"], 0), "a");
+  assert.equal(rotated(["a", "b", "c"], 60_000), "b", "one entry per refresh");
+
+  const notice = unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START, team, recent: ["reading the project documents", "drafting and reviewing the document"] });
+  assert.match(notice.text, /\(team srs-writer=running,verifier=done\)/);
+  assert.deepEqual(readTeamMarker(notice.text), team, "the status keeps its team for the next refresh");
+  const card = shown(notice);
+  assert.match(card, /^\*⏳ 🟢 Requirements \(SRS\) · 2 working\*/);
+  assert.match(card, /\n🟢 \*Lead\*  (reading the project documents|drafting and reviewing the document)\n🟢 \*Srs writer\*  working\n⚪ \*Verifier\*  done\n/);
+  assert.match(card, /\*Waiting on   Nobody: the team is working\*/);
+  assert.doesNotMatch(card, /\(team /, "the marker is never shown");
+  // One agent alone (rule A): no team lines, the stage it is in.
+  assert.doesNotMatch(shown(unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START })), /\*Lead\*/);
+});
