@@ -17,7 +17,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
-import { optionAnswer, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
+import { optionAnswer, optionNeedsText, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
@@ -632,6 +632,9 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
     await root(projectLine({ starter, step: 5, what: "creating the project did not finish" }));
     return;
   }
+  // The setup is done once its project exists, so the web, which reads the
+  // setup, learns it (org-brain-ui #23). A Slack setup is marked the same way.
+  await projectSetup.update(view.setup.id, { status: "done", step: "done" }).catch(() => undefined);
   // Org brain #449: a setup in a web thread kept its thread under the setup's
   // own key; from now on it is the project's thread (lib/web-thread.mjs).
   if (isWebChannel(ctx.slack.channelId) && projectOfWebChannel(ctx.slack.channelId) !== made.projectId) {
@@ -1063,6 +1066,16 @@ type WebAt = { teamId: string | null; channelId: string; threadTs: string; slack
 function webContext(at: WebAt): CardContext {
   return { slack: { request: isWebChannel(at.channelId) ? webThreadRequest : slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
 }
+// Org-brain-ui #84: after the web changed a project's approvers, its
+// waiting Slack card shows the new ones, as after Slack's own Project
+// approvals. A web thread's card is read live and needs nothing.
+export const webApprovals = {
+  async refresh(at: { teamId: string | null; channelId: string; threadTs: string; projectId: string; stages: string[] }) {
+    if (isWebChannel(at.channelId)) return;
+    const ctx = webContext({ ...at, slackUserId: "", name: "" });
+    for (const stage of at.stages) await refreshGateCard(ctx, at.threadTs, at.projectId, stage).catch(() => undefined);
+  },
+};
 export const webRuns = {
   async check(at: WebAt) {
     const report: RunReport = { said: [], started: false };
@@ -1330,6 +1343,8 @@ async function handleStepAnswer(choice: { question: string; option: number }, ac
     if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
     const answer = optionAnswer(question, choice.option);
     if (!answer) return void (await tell("That option is not one of the question's options. Nothing was recorded."));
+    const typeIt = optionNeedsText(question, choice.option);
+    if (typeIt) return void (await tell(typeIt));
     await answerStepQuestion(question, { answer, userId: me, teamId: ctx.slack.teamId ?? null, source: "button", ref: action.messageTs ?? null }, tell);
   } catch (error) {
     await tell(`Your answer was not recorded: ${error instanceof Error ? error.message : "it failed"}. Press it again in a minute.`);

@@ -47,10 +47,11 @@ export default async function run({ page, baseUrl, env, step, check, redeploy })
 ```
 
 - `page` is a Playwright page. Use what a person sees: labels, button text, headings.
-- `check(label, fn)` records one result. Write one check per expected result in the SRS, and name the step and what is expected.
+- `check(label, fn)` records one result. It passes when `fn` returns true or finishes without returning anything, and fails when `fn` throws or returns false. Write one check per expected result in the SRS, and name the step and what is expected.
 - `step(title, line)` puts a caption on the video. Use the SRS step number and requirement ids.
 - `redeploy()` stops the product, runs its build command again, and starts it, as a redeploy would.
 - `env` holds the non-secret values from `ci.json`, such as the UAT demo identity.
 - `phone: true` also runs the scenario at phone width.
+- `now: "2026-12-14T09:00:00+07:00"` fixes the time for that scenario: the product starts with that instant in `KARANT_NOW`, and the browser's clock shows it. Use it for every scenario whose result depends on the date, the weekday, or the time of day, with a time inside the window the SRS describes (and a second scenario outside it when the SRS says what happens then), so the check gives the same result on any day it runs. The verification shows the time it was set to. Write the offset the TOR's office time uses.
 - After an action that saves, check what the page shows, including controls such as a selected option: a person reads those too.
 

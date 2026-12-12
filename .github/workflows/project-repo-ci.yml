@@ -163,6 +163,16 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ steps.plan.outputs.version }}
+      # A project whose ci.json declares a Postgres gets the check's own for
+      # its install and tests (scripts/project-postgres.mjs), so tests written
+      # against a real database run instead of skipping themselves.
+      - if: steps.plan.outputs.project_postgres == 'true'
+        name: Install PostgreSQL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql > /dev/null
+          sudo systemctl stop postgresql || true
+          ls /usr/lib/postgresql
       - run: set -o pipefail; node scripts/project-ci.mjs run '${{ steps.plan.outputs.projects }}' 2>&1 | tee -a "$RUNNER_TEMP/test-output.txt"
       - name: Save failed tests
         if: always()

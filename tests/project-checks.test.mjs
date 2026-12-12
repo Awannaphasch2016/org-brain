@@ -2,6 +2,8 @@
 // platform's workflow to check each commit on a pull request there, and the
 // workflow reports the results onto that commit.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +12,8 @@ import { failuresFromAnnotations, readCheckFailures, trustedApp } from "../lib/c
 import { appendCommitOnBranch, openPullRequestForBranch } from "../lib/github.mjs";
 import { CHECK_EVENT, checksNeedRequest, checksStalledNote, inProjectRepository, requestProjectChecks, STALE_MS, UNSEEN_MS } from "../lib/project-checks.mjs";
 import { readiness } from "../lib/readiness.mjs";
-import { packageManagerFor, readCiConfig } from "../scripts/project-ci.mjs";
+import { packageManagerFor, planLines, readCiConfig, runProjects } from "../scripts/project-ci.mjs";
+import { startPostgres } from "../scripts/project-postgres.mjs";
 import { checkRunBody, layoutProblems, readTarget } from "../scripts/project-repo-check.mjs";
 
 const SHA = "a".repeat(40);
@@ -198,4 +201,102 @@ test("checks that do not report for too long put a warning on the card", () => {
   assert.match(checksStalledNote(running(new Date(now - STALE_MS).toISOString()), { cardAgeMs: 2 * STALE_MS, now }), /running for over 75 minutes/);
   const done = readiness({ stage: "implementation", projectId: "demo", checkRuns: ["check", "project", "verify"].map((name, id) => ({ id, name, status: "completed", conclusion: "success", startedAt: new Date(now - 2 * STALE_MS).toISOString() })) }).items;
   assert.equal(checksStalledNote(done, { cardAgeMs: 2 * STALE_MS, now }), null);
+});
+
+// Live 2026-12-11: lunch-poll-runner-1 declares "services": ["postgres"], and
+// its store tests skip themselves without DATABASE_URL. The project job gave
+// them none, so they never ran, while the Testing card counted every project
+// test as passed and a test decision named them as its proof.
+async function projectsWith(projects) {
+  const projectsRoot = await mkdtemp(join(tmpdir(), "projects-"));
+  for (const [id, ci, files = {}] of projects) {
+    await mkdir(join(projectsRoot, id, "tests", "system"), { recursive: true });
+    await writeFile(join(projectsRoot, id, "ci.json"), JSON.stringify({ runtime: "node", version: "24", ...ci }));
+    for (const [file, text] of Object.entries(files)) await writeFile(join(projectsRoot, id, file), text);
+  }
+  return projectsRoot;
+}
+
+test("a project that declares a Postgres runs its install, tests and system tests against the check's own", async () => {
+  const seen = join(await mkdtemp(join(tmpdir(), "seen-")), "seen.txt");
+  const record = (label) => `echo "${label} ${"$"}{DATABASE_URL:-none}" >> '${seen}'`;
+  const systemTest = `import { appendFileSync } from "node:fs";\nimport test from "node:test";\ntest("system", () => appendFileSync(${JSON.stringify(seen)}, "with-db system " + (process.env.DATABASE_URL ?? "none") + "\\n"));\n`;
+  const projectsRoot = await projectsWith([
+    ["with-db", { services: ["postgres"], install: record("with-db install"), test: record("with-db test") }, { "tests/system/db.test.mjs": systemTest }],
+    ["no-db", { install: record("no-db install"), test: record("no-db test") }],
+  ]);
+  const started = [];
+  let stopped = 0;
+  const startDatabase = (dir) => {
+    started.push(dir);
+    return { env: { DATABASE_URL: "postgres://check/db", DATABASE_URL_UNPOOLED: "postgres://check/db" }, stop: () => { stopped += 1; } };
+  };
+  // The project's own "node --test" runs as on the check's runner, not as a
+  // child of this test run.
+  const saved = { DATABASE_URL: process.env.DATABASE_URL, NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT };
+  delete process.env.DATABASE_URL;
+  delete process.env.NODE_TEST_CONTEXT;
+  try {
+    assert.equal(runProjects(["with-db", "no-db"], { projectsRoot, startDatabase, log: () => {} }), false);
+  } finally {
+    for (const [name, value] of Object.entries(saved)) if (value !== undefined) process.env[name] = value;
+  }
+  assert.deepEqual((await readFile(seen, "utf8")).trim().split("\n"), [
+    "with-db install postgres://check/db",
+    "with-db test postgres://check/db",
+    "with-db system postgres://check/db",
+    "no-db install none",
+    "no-db test none",
+  ]);
+  // One database, for the project that declares it, in a folder of its own
+  // outside the project's copy, stopped and removed afterwards.
+  assert.equal(started.length, 1);
+  assert.match(started[0], /project-db-with-db-/);
+  assert.equal(stopped, 1);
+  assert.equal(existsSync(started[0]), false);
+});
+
+test("a project whose Postgres cannot start fails the check instead of passing with its database tests skipped", async () => {
+  const seen = join(await mkdtemp(join(tmpdir(), "seen-")), "seen.txt");
+  const projectsRoot = await projectsWith([["with-db", { services: ["postgres"], test: `echo ran >> '${seen}'` }]]);
+  const lines = [];
+  const failed = runProjects(["with-db"], { projectsRoot, startDatabase: () => { throw new Error("PostgreSQL is not installed on this runner"); }, log: (line) => lines.push(line) });
+  assert.equal(failed, true);
+  assert.equal(existsSync(seen), false, "no command ran");
+  assert.deepEqual(lines, ["# with-db: the check could not start the Postgres that ci.json declares: PostgreSQL is not installed on this runner"]);
+});
+
+test("the plan asks the project job for PostgreSQL when a project it tests declares one, and both checks install it before the tests", async () => {
+  const projectsRoot = await projectsWith([
+    ["with-db", { services: ["postgres"], test: "node --test" }],
+    ["no-db", { test: "node --test" }],
+  ]);
+  assert.ok(planLines(["no-db"], projectsRoot).includes("project_postgres=false"));
+  const both = planLines(["no-db", "with-db"], projectsRoot);
+  assert.ok(both.includes("project_postgres=true"));
+  // Browser verification has its own: this project has no start command and
+  // no scenarios, so it is not verified.
+  assert.ok(both.includes("postgres=false"));
+  for (const file of ["project-ci.yml", "project-repo-ci.yml"]) {
+    const workflow = await readFile(new URL(`../.github/workflows/${file}`, import.meta.url), "utf8");
+    const start = workflow.indexOf("\n  project:\n");
+    const text = workflow.slice(start, workflow.indexOf("\n  # ", start + 1) >>> 0);
+    const install = text.indexOf("if: steps.plan.outputs.project_postgres == 'true'");
+    assert.ok(install > 0, `${file}: the project job installs PostgreSQL`);
+    assert.ok(install < text.indexOf("project-ci.mjs run"), `${file}: before the project's commands`);
+    assert.match(text.slice(install, text.indexOf("project-ci.mjs run")), /sudo apt-get install -y -qq postgresql/);
+  }
+});
+
+// The real database, where this machine has PostgreSQL and may act as its
+// user (as the check's runners do once the job installed it).
+function canStartPostgres() {
+  const root = "/usr/lib/postgresql";
+  if (!existsSync(root) || !readdirSync(root).some((version) => existsSync(`${root}/${version}/bin/initdb`))) return false;
+  return process.getuid?.() === 0 || spawnSync("sudo", ["-n", "true"]).status === 0;
+}
+
+test("the project's tests reach the check's real Postgres", { skip: canStartPostgres() ? false : "PostgreSQL is not installed here" }, async () => {
+  const projectsRoot = await projectsWith([["with-db", { services: ["postgres"], test: `test "$(psql "$DATABASE_URL" -tAc 'select 41 + 1')" = 42 && test "$DATABASE_URL_UNPOOLED" = "$DATABASE_URL"` }]]);
+  assert.equal(runProjects(["with-db"], { projectsRoot, log: () => {} }), false);
 });

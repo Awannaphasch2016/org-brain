@@ -28,7 +28,7 @@
             "platform: all",
             "platform: steps.uat"
           ],
-          "fingerprint": "sha256:23532cbe5963c7f6"
+          "fingerprint": "sha256:ca766d13fdf97cc8"
         }
       ],
       "table": {
@@ -196,7 +196,7 @@
             "platform: all",
             "platform: steps.implementation"
           ],
-          "fingerprint": "sha256:c0c251a1d54b0c6f"
+          "fingerprint": "sha256:f3c3386d1650bcef"
         }
       ],
       "table": {
@@ -305,7 +305,7 @@
             "platform: all",
             "platform: steps.release"
           ],
-          "fingerprint": "sha256:e7a0f80954aef94f"
+          "fingerprint": "sha256:f6a75eaee8164579"
         }
       ],
       "table": {
@@ -675,7 +675,7 @@
             "platform: all",
             "platform: steps.testing"
           ],
-          "fingerprint": "sha256:60c4911195b45a7d"
+          "fingerprint": "sha256:3ea8b3e0746fda98"
         }
       ],
       "table": {

@@ -13,6 +13,12 @@ export function recordingAlreadyOpened(client: { request: Function; owner: strin
 export function deferGateChain(waitUntil: (work: Promise<void>) => void, start: () => Promise<unknown>): Promise<void>;
 export function runApprovedGateChain(input: Record<string, any>): Promise<Record<string, any>>;
 
+export function defectBuildStart(
+  input: Record<string, any>,
+  event: { projectId: string } & Record<string, unknown>,
+  defects: { id: string; severity: string; issue?: string | null }[],
+  projectState?: Record<string, unknown> | null,
+): () => Promise<Record<string, any>>;
 export function approvedCodeDefects(client: any, decision: Record<string, any> | null | undefined): Promise<{ id: string; severity: string }[] | null | undefined>;
 export function workflowOutlook(client: any, decision: Record<string, any> | null | undefined): Promise<{ next?: string | null }>;
 export function completionText(project: unknown): string;

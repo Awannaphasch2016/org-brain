@@ -49,6 +49,9 @@ test("a member sees their organizations, projects and a project's conversation",
   const project = listed.body.projects[0];
   assert.equal(project?.id, "acme-portal", "the owner reads the project");
   assert.equal(project.status, "running");
+  // org-brain-ui #102: dates are never null, so the web can sort by them.
+  assert.ok(!Number.isNaN(Date.parse(project.createdAt)), "createdAt is the project's own");
+  assert.equal(project.updatedAt, project.createdAt, "no activity yet: updated when it was made");
   {
     await store.addRunMessage({ projectKey: project.id, channel: "slack", kind: "person", authorRef: "Anak", body: "Please add the export screen." });
     await store.addRunMessage({ projectKey: project.id, channel: "slack", kind: "reply", agent: "specification", body: "Added to the SRS draft." });

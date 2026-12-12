@@ -129,3 +129,13 @@ test("the run shows its session, stage, last activity, error and why it stopped 
   assert.equal(stopped.progress, null, "an ended run shows no stage");
   assert.equal(stopped.lastActivityAt, null);
 });
+
+test("while the Tester waits for browser verification, the run's label says so (ST-TST-08)", async () => {
+  const { unfinishedNotice } = await import("../lib/thread-messages.mjs");
+  const now = Date.parse("2026-12-11T10:05:30Z");
+  const waiting = unfinishedNotice({ agent: "tester", sessionId: "s-2", nextIndex: 1, stage: 1, lastActivity: now - 3 * 60_000, now, activity: { tool: "open_verified_test_pull_request" } });
+  if (waiting.run.progress) assert.equal(waiting.run.progress.label, "Waiting for browser verification, minute 3 of up to 30");
+  const working = unfinishedNotice({ agent: "tester", sessionId: "s-2", nextIndex: 1, stage: 1, lastActivity: now - 10_000, now, activity: { tool: "open_verified_test_pull_request" } });
+  if (working.run.progress) assert.notEqual(working.run.progress.label, waiting.run.progress.label);
+  assert.ok(waiting.run.progress, "the Tester's stage is known");
+});

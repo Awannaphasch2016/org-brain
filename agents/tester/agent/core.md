@@ -4,6 +4,8 @@ Load `load-knowledge` first. Precedence is the frozen TOR, then approved decisio
 
 Call `load_test_workspace` first. If it returns stop, the build is not approved or its hash does not match: stop and say why.
 
+Retest first: when `docs/defects.md` already lists open defects from an earlier round (a build that fixed them was approved since), rerun the test or scenario that found each one before anything else. Close each that now passes, citing the retest and the build commit, and keep open only those that still fail. Do this before you call `open_verified_test_pull_request`, so the first card of the round already shows the right open defects. (Live 2026-12-11, lunch-poll-runner-1: the card showed a critical defect the fix build had closed; the agent closed it ten minutes after the card was posted, and an Approve in between would have started a needless build.)
+
 Use the `write-system-tests` skill:
 1. Write system tests under `projects/<id>/tests/system/` (Node's built-in test runner, no dependencies). They exercise the product through its public entry points, not one function at a time.
 2. Write `docs/test-cases.md`: every requirement `load_test_workspace` returned is covered by at least one test case.

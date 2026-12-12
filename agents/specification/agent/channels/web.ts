@@ -1,11 +1,11 @@
-import { defineChannel, GET, POST } from "eve/channels";
-import { gate, webRuns, webSetup } from "./slack.js";
+import { defineChannel, GET, POST, PUT } from "eve/channels";
+import { gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { slackWebApi } from "../../../../lib/slack-token.js";
-import { commitReadiness, readRepoTextFile } from "../../../../lib/github.mjs";
+import { commitReadiness, listIssueComments, readRepoTextFile } from "../../../../lib/github.mjs";
 import { etagOf, registerReader } from "../../../../lib/web-project.mjs";
 import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
@@ -90,9 +90,15 @@ async function previews(projectKey: string, openCards: { stage: string; pr: numb
   return found;
 }
 
+// The preview of each approved Build card: the verified builds (ISO-6).
+async function verifiedBuilds(projectKey: string, buildCards: { pr: number; head_sha: string }[]) {
+  if (!findPreview) return [];
+  return Promise.all(buildCards.map((card) => findPreview({ projectId: projectKey, stage: "implementation", pr: card.pr, headSha: card.head_sha }).catch(() => null)));
+}
+
 async function projectAnswer(request: Request, id: string) {
   const response = await withPerson(request, async (store, person, url) =>
-    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews }) : fail(400, "validation", "Name the organization: ?org=<id>."),
+    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews, verifiedBuilds }) : fail(400, "validation", "Name the organization: ?org=<id>."),
   );
   if (response.status !== 200) return response;
   const body = await response.json();
@@ -122,6 +128,24 @@ export default defineChannel({
         return answer;
       });
     }),
+    // Settings → Approvals (org-brain-ui #84): who approves each step.
+    PUT("/eve/v1/web/projects/:id/approvals", async (request, { params, waitUntil }) => {
+      let body: unknown = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the approvers as JSON."));
+      }
+      return withPerson(request, async (store, person, url) => {
+        if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
+        const { answer, changed } = await saveApprovals(store, person, { orgId: orgOf(url) as string, projectKey: params.id, body, readRegister: async (key: string) => readRegister(await createGateGithubClient(key), key), previews });
+        if (changed.length) {
+          const thread = await store.projectThread(params.id);
+          if (thread) waitUntil(webApprovals.refresh({ teamId: thread.workspace_id ?? null, channelId: thread.channel_id, threadTs: thread.thread_ts, projectId: params.id, stages: changed }));
+        }
+        return answer;
+      });
+    }),
     // One card with its checks and open items (org-brain-ui #37).
     GET("/eve/v1/web/projects/:id/cards/:cardId", (request, { params }) =>
       withPerson(request, async (store, person, url) => {
@@ -132,11 +156,18 @@ export default defineChannel({
           cardId: params.cardId,
           readFacts: async (card) => {
             const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
-            const [readiness, registerText] = await Promise.all([
+            const [readiness, registerText, defectsText] = await Promise.all([
               commitReadiness(client, { sha: card.head_sha, stage: card.stage, projectId: card.project_key, withFailures: true }),
               readRepoTextFile(client, `projects/${card.project_key}/open-items.md`, card.head_sha).catch(() => null),
+              // A Testing card's open defects (D12, org-brain-ui #30).
+              card.stage === "testing" ? readRepoTextFile(client, `projects/${card.project_key}/docs/defects.md`, card.head_sha).catch(() => null) : Promise.resolve(null),
             ]);
-            return { repo: `${client.owner}/${client.repo}`, readiness, registerText };
+            return { repo: `${client.owner}/${client.repo}`, readiness, registerText, defectsText };
+          },
+          // Approvals so far and an undelivered revision (org-brain-ui #99).
+          readComments: async (card) => {
+            const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
+            return { comments: await listIssueComments(client, Number(card.pr)), botLogin: client.identity?.botLogin ?? null };
           },
         });
       }),

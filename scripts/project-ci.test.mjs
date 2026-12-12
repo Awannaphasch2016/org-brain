@@ -34,6 +34,8 @@ test("a project's tests run from a copy outside the repository, not under its pa
   mkdirSync(join(repo, "projects/demo/tests"), { recursive: true });
   writeFileSync(join(repo, "package.json"), JSON.stringify({ type: "module" }));
   spawnSync("cp", [script, join(repo, "scripts/project-ci.mjs")]);
+  // Its Postgres helpers come with it (scripts/project-postgres.mjs).
+  spawnSync("cp", [new URL("./project-postgres.mjs", import.meta.url).pathname, join(repo, "scripts/project-postgres.mjs")]);
   writeFileSync(join(repo, "projects/demo/tests/a.test.js"), "const test = require('node:test');\ntest('cjs', () => {});\n");
   const result = runCheck(repo, ["demo"]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -49,6 +51,8 @@ test("the project's check also runs its Phase 6 system tests, even when its own 
   mkdirSync(join(repo, "scripts"), { recursive: true });
   mkdirSync(join(repo, "projects/demo/tests/system/flows"), { recursive: true });
   spawnSync("cp", [script, join(repo, "scripts/project-ci.mjs")]);
+  // Its Postgres helpers come with it (scripts/project-postgres.mjs).
+  spawnSync("cp", [new URL("./project-postgres.mjs", import.meta.url).pathname, join(repo, "scripts/project-postgres.mjs")]);
   writeFileSync(join(repo, "projects/demo/ci.json"), JSON.stringify({ runtime: "node", version: "24", test: "node --test tests/unit-only.test.mjs" }));
   writeFileSync(join(repo, "projects/demo/tests/unit-only.test.mjs"), "import test from 'node:test';\ntest('unit', () => {});\n");
   writeFileSync(join(repo, "projects/demo/tests/system/flows/sign-in.test.mjs"), "import test from 'node:test';\nimport assert from 'node:assert';\ntest('system', () => assert.fail('the system test ran'));\n");

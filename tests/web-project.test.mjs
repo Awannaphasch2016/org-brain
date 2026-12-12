@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getProject } from "../lib/web-api.mjs";
-import { projectView, registerReader, etagOf } from "../lib/web-project.mjs";
+import { cardDefects, cardView, projectView, registerReader, etagOf } from "../lib/web-project.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const project = { key: "acme", workflow_definition: "iso", repository: "org/acme" };
@@ -164,4 +164,23 @@ test("GET card: reads GitHub only for an open card, and keeps the posted text", 
   assert.equal(closed.body.state, "decided");
   assert.equal(reads, 1, "a closed card is answered from the database alone");
   assert.equal((await getCard(store, person, { orgId: internal.id, projectKey: "acme", cardId: "not-a-uuid", readFacts })).status, 404);
+});
+
+test("every verified build is listed; Testing and UAT show the latest, Build its open card's (ISO-6)", () => {
+  const builds = [{ buildId: "build-1", url: "https://b1.example.test", verifiedAt: at(1) }, { buildId: "build-2", url: "https://b2.example.test", verifiedAt: at(2) }];
+  const view = projectView({ project, register: null, previews: { implementation: "https://next.example.test" }, builds });
+  const step = (key) => view.steps.find((entry) => entry.key === key).preview;
+  assert.deepEqual(step("tst"), { url: "https://b2.example.test", buildId: "build-2", builds });
+  assert.equal(step("uat").buildId, "build-2");
+  assert.deepEqual([step("bld").url, step("bld").buildId], ["https://next.example.test", "build-3"]);
+  assert.equal(step("srs"), undefined);
+  assert.equal(projectView({ project, register: null }).steps.find((entry) => entry.key === "tst").preview, undefined, "no build, no preview");
+});
+
+test("a Testing card lists its open defects (D12)", () => {
+  const text = "# Defects\n\n### D-001: Login button does nothing\n- Severity: Critical\n- Status: Open\n\n### D-002 Typo in footer\n- Severity: minor\n- Status: closed\n";
+  assert.deepEqual(cardDefects(text), [{ id: "D-001", severity: "critical", title: "Login button does nothing" }]);
+  const card = { id: "c1", project_key: "acme", stage: "testing", pr: 7, head_sha: "a".repeat(40), state: "open", decision: "", posted_at: at(3) };
+  assert.equal(cardView({ card, repo: "org/acme", defectsText: text }).defects.length, 1);
+  assert.equal(cardView({ card: { ...card, stage: "uat" }, repo: "org/acme", defectsText: text }).defects, undefined, "only Testing cards");
 });
