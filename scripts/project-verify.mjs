@@ -42,6 +42,28 @@ export function scenarioFiles(projectDir) {
   return readdirSync(dir).filter((name) => /\.scenario\.mjs$/.test(name)).sort().map((name) => join(dir, name));
 }
 
+// A scenario may fix the time the product sees: `now: "2026-12-14T09:00:00+07:00"`
+// (a date, a time, and an offset or Z). The product is started with that
+// instant in KARANT_NOW, and the browser's clock is set to it, so a rule that
+// depends on the day or the time of day is checked on any day the check runs
+// (live 2026-12-11, lunch-poll-runner-1: the poll took votes only on weekday
+// mornings, so no browser run could save a vote at night or on a weekend).
+const FIXED_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+export function scenarioTime(meta) {
+  if (meta?.now === undefined || meta?.now === null) return null;
+  const text = String(meta.now);
+  if (!FIXED_TIME.test(text) || Number.isNaN(Date.parse(text))) {
+    throw new Error(`scenario ${meta.id}: now must be a date and time with an offset, like "2026-12-14T09:00:00+07:00" (got ${JSON.stringify(meta.now)})`);
+  }
+  return { label: text, iso: new Date(text).toISOString() };
+}
+
+export function scenarioEnv(env, meta) {
+  const time = scenarioTime(meta);
+  return time ? { ...env, KARANT_NOW: time.iso } : env;
+}
+
 // Every scenario runs in every browser at desktop size; a scenario marked
 // phone also runs at phone size in the first browser.
 export function verificationPlan(ci, scenarios) {
@@ -85,7 +107,8 @@ export function renderSummary({ project, commit, status, results, reason = "", r
     for (const result of results) {
       const failed = result.checks.filter((entry) => !entry.ok).map((entry) => entry.label);
       if (result.error) failed.push(`stopped: ${result.error}`);
-      lines.push(`| ${result.id} ${result.title} | ${result.browser} | ${result.size} | ${result.ok ? "pass" : "fail"} | ${failed.join("; ").replace(/\|/g, "/") || "none"} |`);
+      const at = result.now ? ` (time set to ${result.now})` : "";
+      lines.push(`| ${result.id} ${result.title}${at} | ${result.browser} | ${result.size} | ${result.ok ? "pass" : "fail"} | ${failed.join("; ").replace(/\|/g, "/") || "none"} |`);
     }
   }
   if (runUrl) lines.push("", `Videos: the \`verification\` artifact of ${runUrl}`);
@@ -201,7 +224,8 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
   const meta = scenario.meta;
   const name = `${meta.id}-${browser}${size === "phone" ? "-phone" : ""}`;
   const videoDir = join(outDir, `.raw-${name}`);
-  const result = { id: meta.id, title: meta.title, criteria: meta.criteria ?? [], browser, size, ok: false, checks: [], error: null, video: null };
+  const time = scenarioTime(meta);
+  const result = { id: meta.id, title: meta.title, criteria: meta.criteria ?? [], browser, size, now: time?.label ?? null, ok: false, checks: [], error: null, video: null };
   let instance;
   try {
     instance = await playwright[browser].launch();
@@ -213,6 +237,7 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
   const context = await instance.newContext({ ...options, ignoreHTTPSErrors: true, recordVideo: { dir: videoDir, size: options.viewport } });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
+  if (time) await page.clock.setFixedTime(new Date(time.iso));
   const step = async (title, line, pause = 1800) => {
     try {
       await page.evaluate(CAPTION, title, line);
@@ -279,6 +304,7 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
       const copy = join(cwd, "tests", "e2e", file.split("/").pop());
       const module = await import(pathToFileURL(copy).href);
       if (typeof module.default !== "function" || !module.scenario?.id) throw new Error(`${file.split("/").pop()} must export scenario { id, title } and a default function`);
+      scenarioTime(module.scenario);
       scenarios.push({ meta: module.scenario, run: module.default });
     }
     const results = [];
@@ -293,10 +319,11 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
         if (again) sh(again, { ...appContext, label: ci.reset ? "reset" : "build (fresh database)" });
       }
       first = false;
-      app.current = startApp(ci, appContext);
+      const runContext = { ...appContext, env: scenarioEnv(appContext.env, plan.scenario.meta) };
+      app.current = startApp(ci, runContext);
       await app.current.ready;
-      log(`# scenario ${plan.scenario.meta.id} in ${plan.browser} (${plan.size})`);
-      results.push(await runScenario({ playwright, plan, ci, app, appContext, outDir: projectOut }));
+      log(`# scenario ${plan.scenario.meta.id} in ${plan.browser} (${plan.size})${runContext.env.KARANT_NOW ? ` at ${runContext.env.KARANT_NOW}` : ""}`);
+      results.push(await runScenario({ playwright, plan, ci, app, appContext: runContext, outDir: projectOut }));
       await stopApp(app.current);
     }
     const counts = summarize(results);

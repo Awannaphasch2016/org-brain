@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { readCiConfig } from "../scripts/project-ci.mjs";
-import { checkPassed, renderSummary, scenarioFiles, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
+import { checkPassed, renderSummary, scenarioEnv, scenarioFiles, scenarioTime, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
 import { assertTestingPath } from "../lib/testing.mjs";
 import { parseVerificationComment, renderVerificationComment, verificationFor, verificationNote } from "../lib/verification.mjs";
 
@@ -116,4 +116,32 @@ test("the project check gives a Postgres project both database names, pointing a
   assert.equal(env.DATABASE_URL, VERIFY_DATABASE_URL);
   assert.equal(env.DATABASE_URL_UNPOOLED, VERIFY_DATABASE_URL);
   assert.equal(env.PGSSLROOTCERT, "/tmp/w/postgres-ca.crt");
+});
+
+test("a scenario can fix the time: the product gets it in KARANT_NOW and the summary shows it (lunch-poll-runner-1, 11 Dec)", () => {
+  assert.equal(scenarioTime({ id: "SC-01" }), null);
+  assert.deepEqual(scenarioTime({ id: "SC-01", now: "2026-12-14T09:00:00+07:00" }), { label: "2026-12-14T09:00:00+07:00", iso: "2026-12-14T02:00:00.000Z" });
+  assert.throws(() => scenarioTime({ id: "SC-02", now: "Monday 9am" }), /SC-02: now must be a date and time with an offset/);
+  assert.throws(() => scenarioTime({ id: "SC-03", now: "2026-12-14T09:00:00" }), /offset/);
+  assert.deepEqual(scenarioEnv({ A: "1" }, { id: "SC-01", now: "2026-12-14T09:00:00Z" }), { A: "1", KARANT_NOW: "2026-12-14T09:00:00.000Z" });
+  assert.deepEqual(scenarioEnv({ A: "1" }, { id: "SC-01" }), { A: "1" });
+  const summary = renderSummary({ project: "p", commit: "abc", status: "passed", results: [{ id: "SC-01", title: "Vote", browser: "chromium", size: "desktop", now: "2026-12-14T09:00:00+07:00", ok: true, checks: [{ label: "x", ok: true }], error: null }] });
+  assert.match(summary, /SC-01 Vote \(time set to 2026-12-14T09:00:00\+07:00\)/);
+  const comment = renderVerificationComment({ commit: "abcdef123456", runUrl: "", reports: [{ project: "p", status: "passed", results: [{ id: "SC-01", title: "Vote", browser: "chromium", size: "desktop", now: "2026-12-14T09:00:00+07:00", ok: true, checks: [], error: null }] }] }, summary);
+  assert.equal(parseVerificationComment(comment).reports[0].results[0].now, "2026-12-14T09:00:00+07:00");
+});
+
+test("the instructions say how time rules are built, checked, and accepted", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  assert.match(read("../agents/implementation/agent/core.md"), /KARANT_NOW/);
+  assert.match(read("../harness/skills/write-system-tests/SKILL.md"), /now: "2026-12-14T09:00:00\+07:00"/);
+  assert.match(read("../agents/acceptance/agent/core.md"), /time set to/);
+});
+
+test("with a fixed time, the product and the browser both see it", { skip: playwrightIfAvailable() ? false : "no browser in this environment" }, async () => {
+  const outDir = mkdtempSync(join(tmpdir(), "verify-out-"));
+  const source = new URL("../fixtures/test/verify-clock-app/", import.meta.url).pathname;
+  const report = await verifyProject("verify-clock-app", { outDir, source, playwright: playwrightIfAvailable(), log: () => {} });
+  assert.equal(report.status, "passed", JSON.stringify(report.results.map((result) => [result.checks, result.error])));
+  assert.equal(report.results[0].now, "2026-12-14T09:00:00+07:00");
 });
