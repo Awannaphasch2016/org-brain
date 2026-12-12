@@ -51,11 +51,30 @@ node scripts/agentctl.mjs agents
 node scripts/agentctl.mjs queue slack-user
 ```
 
+## Slack: karant.ai waiting for a person
+
+When karant.ai posts its "Next step" line and someone is waited on (a card to decide, a question to answer, or an earlier card still pending), it publishes an event (`lib/agent-bus-notify.mjs`):
+
+| Field | Value |
+|---|---|
+| source | `slack` |
+| repo | the Slack channel id |
+| kind.action | `karant_waiting.card`, `karant_waiting.question` or `karant_waiting.pending` |
+| labels | `karant-waiting`, and `project:<id>` when the project is known |
+| payload | `channelId`, `threadTs`, `messageTs`, `projectId`, `waitingFor` (Slack user ids) |
+
+```
+node scripts/agentctl.mjs subscribe slack-user --source slack --label karant-waiting
+```
+
+It only tells. A gate decision still comes from a person's click in Slack. Publishing never throws or blocks the post; it is off until `AGENT_BUS_DATABASE_URL` is set on the karant.ai deployment.
+
 ## Setup (owner)
 
 1. Create a login role for the bus with read/write on `agent_bus` only, and copy its connection string.
 2. Add it as the Actions secret `AGENT_BUS_DATABASE_URL` in `org-brain` and `org-brain-ui`. Without it the ingest workflow does nothing.
 3. Put it in the environment of each machine or cloud environment that runs an agent session.
+4. For Slack events, add it as the Vercel environment variable `AGENT_BUS_DATABASE_URL` on the karant.ai project (Production), then redeploy.
 
 ## Retention and limits
 
