@@ -46,6 +46,15 @@ test("naming the workflow in the message skips the proposal; a passing mention o
 test("the proposal follows what the message carries, says why, and is empty when nothing points anywhere", () => {
   assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new project", hasFile: true }), { key: "iso", reason: "your message has a file attached, which looks like terms of reference" });
   assert.equal(proposeDefinition({ text: "New project. The TOR is below." }).key, "iso");
+  // Owner, 2026-12-10: words that point to a workflow win over an attached
+  // file, which may be a UI/UX or Prototype brief. A file with no other hint
+  // still proposes ISO.
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new UI/UX project", hasFile: true }), { key: "uiux-v1", reason: "your message asks for screens or flows" });
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT> new UI/UX project with Eve", hasFile: true }), { key: "uiux", reason: "your message asks for screens or flows, designed by Eve agents" });
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT> a quick demo of a booking page", hasFile: true }), { key: "prototype", reason: "your message asks for something quick to try" });
+  assert.equal(proposeDefinition({ text: "<@U0BOT> debug the build", hasFile: true, admin: true }).key, "debug");
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT>", hasFile: true }), { key: "iso", reason: "your message has a file attached, which looks like terms of reference" });
+  assert.deepEqual(proposeDefinition({ text: "<@U0BOT> here is our TOR", hasFile: true }), { key: "iso", reason: "your message mentions terms of reference" });
   // Owner, 2026-12-06: Prototype and UI/UX start from a brief, so both are proposed.
   assert.deepEqual(proposeDefinition({ text: "a quick demo of a booking page" }), { key: "prototype", reason: "your message asks for something quick to try" });
   // Owner, 2026-12-09: screens are offered UI/UX v1, unless the message names
