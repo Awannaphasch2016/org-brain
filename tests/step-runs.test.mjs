@@ -18,7 +18,7 @@ import {
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
   resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
   stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
-  stoppedStepNotice, watchStepRuns,
+  STEP_LIMITS, stoppedStepNotice, watchStepRuns,
 } from "../lib/step-runs.mjs";
 import { TOR_STRUCTURE, torStepAdapter, torWritable } from "../lib/step-tor.mjs";
 import { platformFixture } from "./platform-harness.mjs";
@@ -635,4 +635,17 @@ test("an option that asks the person to type something waits for their reply", (
   assert.equal(optionAnswer(row, 2), "Not decided yet");
   const card = questionCard(row, { total: 1 });
   assert.match(JSON.stringify(card.blocks), /type your answer as a reply/);
+});
+
+test("a report's question problems are named all at once, and a lone typed option is an open question (lunch-poll-runner-2, 12 Dec)", () => {
+  const long = "x".repeat(STEP_LIMITS.labelChars + 1);
+  const refused = checkStepReport({ status: "questions", questions: [
+    { question: "Effort?", options: [{ label: long }, { label: "Change some" }] },
+    { question: "Who estimated?", options: [{ label: "Pick one" }] },
+  ] });
+  assert.equal(refused.ok, false);
+  assert.match(refused.error, /question 1, option 1: each option needs a label of at most \d+ characters \(this one has \d+\)/);
+  assert.match(refused.error, /question 2: a question's options are 2 or 3/);
+  const open = checkStepReport({ status: "questions", questions: [{ question: "Who estimated the figures?", options: [{ label: "Type the estimator's name", typed: true }] }] });
+  assert.equal(open.ok, true, open.error);
 });
