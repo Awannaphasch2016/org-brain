@@ -64,6 +64,8 @@ export function questionCard(row: Record<string, any>, options: { total: number 
 export function answeredCard(row: Record<string, any>, options: { total: number }): StepPayload;
 export function stepAnswerAction(action: { actionId?: string; value?: string } | null | undefined): { question: string; option: number } | null;
 export function optionAnswer(row: Record<string, any>, index: number): string | null;
+export function typedLabel(label: string): boolean;
+export function optionNeedsText(row: Record<string, any>, index: number): string | null;
 export function askNextStepQuestion(input: { store: any; run: StepRun; post: Poster }): Promise<Record<string, any> | null>;
 export function recordStepAnswer(input: { store: any; settings: StepSettings | null; question: Record<string, any>; answer: string; responder: string; post: Poster; edit: Editor; startRun?: typeof startStepRun }): Promise<{ status: "empty" | "already-answered" | "recorded" | "asked-next" | "not-continued" | "continued"; run?: StepRun; reason?: string }>;
 export function handOverStepRun(input: { store: any; settings: StepSettings | null; run: StepRun; result: StepResult; adapter: StepAdapter; post: Poster; edit: Editor; deliver: (input: { cards: StepPayload[]; run: StepRun }) => Promise<unknown>; startRun?: typeof startStepRun }): Promise<Record<string, any>>;
