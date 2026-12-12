@@ -289,6 +289,11 @@ test("questions are asked one at a time; the first answer counts, and the last o
   assert.equal(stepAnswerAction({ actionId: "approve", value: "{}" }), null);
   assert.equal(optionAnswer(first, 1), "Us");
   assert.equal(slack.posted.length, 2, "the second question waits for the first answer");
+  // org-brain-ui #104: the web reads the run record, so the question is kept there too, with its options.
+  const kept = (await store.runMessages(PROJECT, { after: 0, limit: 50 })).filter((row) => row.kind === "question");
+  assert.equal(kept.length, 1);
+  assert.match(kept[0].body, /TOR: question 1 of 2\nWho hosts it\?/);
+  assert.deepEqual(kept[0].structured, { interactionId: first.id, options: [{ id: "0", label: "The client (Recommended)" }, { id: "1", label: "Us" }] });
   const recorded = await recordStepAnswer({ store, settings, question: first, answer: "Us", responder: "U2", post: slack.post, edit: slack.edit, startRun: service.startRun });
   assert.equal(recorded.status, "asked-next");
   assert.match(slack.edited.at(-1).text, /answered by <@U2>: Us/, "the card shows who answered and what");
