@@ -18,7 +18,7 @@ Slack space is expensive, so every message is one compact card:
 1. **Title.** One bold line: the step and its state, for example `Project plan · question 1 of 3`.
 2. **Intro.** Optional, one line, only when the rows need it (for example `Effort per weekly build cycle, in person-days. Suggested:`).
 3. **Rows.** One fact per line, at most five, as `Label  value`. The last row is always **Waiting on**, in bold: `@person`, `You: press Try again`, `Nobody: the agent is working` or `Nobody`.
-4. **Buttons.** Only when there is something to press.
+4. **Buttons.** Only when there is something to press. The answer choices of a question stand one under the other, one choice per line (owner, 12 December 2026). A decision's Approve, Request revision and Reject stay side by side.
 5. **Footer.** One short grey line, only when it says something the rows don't (a ref on an error, what follows next).
 
 ### Kinds and colours
@@ -35,7 +35,7 @@ Slack space is expensive, so every message is one compact card:
 
 - The colour bar is a message attachment with `color`, holding the blocks.
 - The title, intro and rows are one `section` in mrkdwn: the title in bold, then one line per row, with the Waiting on line in bold. Slack cannot colour text, so labels are not grey there; they are separated from their values by spacing, as in the example below.
-- Buttons are an `actions` block. The primary action gets `style: "primary"`, and Reject gets `style: "danger"`.
+- Buttons are an `actions` block. The primary action gets `style: "primary"`, and Reject gets `style: "danger"`. A question's choices get one `actions` block each, so Slack shows them one under the other; the recommended choice comes first and is primary.
 - The footer is a `context` block.
 - The message's `text` fallback, which notifications show, is the title followed by the Waiting on line.
 
@@ -48,7 +48,8 @@ Cycle 1     Sign-in, day and week views: 3
 Cycle 2     Booking, no overlaps: 4
 Cycle 3     Cancelling, admin removal: 3
 Waiting on  @User
-[Use 3 · 4 · 3 (recommended)]  [Enter my own]
+[Use 3 · 4 · 3 (recommended)]
+[Enter my own]
 ```
 
 ## R3: replies to a top-level mention
