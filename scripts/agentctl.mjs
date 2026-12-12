@@ -114,6 +114,18 @@ function resolveAgent(options) {
   throw new Error("Which agent? Pass --agent <name> or set AGENTCTL_AGENT.");
 }
 
+// What the watch says for one heartbeat. seen: the counts it last announced
+// for this agent, kept in the state file, so a restarted watch does not
+// repeat itself (owner, 13 Dec 2026). -> { lines, seen }
+export function watchNotices(agent, counts, seen = {}) {
+  const claimed = Number(counts?.claimed ?? 0);
+  const pending = Number(counts?.pending ?? 0);
+  const lines = [];
+  if (claimed > Number(seen.claimed ?? 0)) lines.push(`agent-bus: ${agent} has ${claimed} claimed work item(s) to resume (agentctl mine)`);
+  if (pending > Number(seen.pending ?? 0)) lines.push(`agent-bus: ${agent} has ${pending} pending work item(s) (agentctl claim)`);
+  return { lines, seen: { claimed, pending } };
+}
+
 function readState(agent) {
   const file = stateFile(agent);
   if (!existsSync(file)) throw new Error(`No session for agent ${agent} on this machine. Run: agentctl start --agent ${agent}`);
@@ -185,17 +197,19 @@ const commands = {
     const { session } = readState(agent);
     const intervalMs = Math.max(5, Number(options.interval ?? 30)) * 1000;
     const endAt = Date.now() + Math.max(1, Number(options.minutes ?? 29)) * 60_000;
-    let lastPending = 0;
+    const state = readState(agent);
+    let seen = state.seen ?? {};
     let lastError = "";
-    let first = true;
     while (Date.now() < endAt) {
       try {
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session]);
-        if (first && counts.claimed > 0) print(`agent-bus: ${agent} has ${counts.claimed} claimed work item(s) to resume (agentctl mine)`);
-        if (counts.pending > lastPending) print(`agent-bus: ${agent} has ${counts.pending} pending work item(s) (agentctl claim)`);
-        lastPending = counts.pending;
+        const notice = watchNotices(agent, counts, seen);
+        for (const line of notice.lines) print(line);
+        if (notice.seen.claimed !== seen.claimed || notice.seen.pending !== seen.pending) {
+          writeFileSync(stateFile(agent), JSON.stringify({ ...readState(agent), seen: notice.seen }, null, 2));
+        }
+        seen = notice.seen;
         lastError = "";
-        first = false;
       } catch (error) {
         const message = String(error?.message ?? error);
         if (/is not live/.test(message)) {
