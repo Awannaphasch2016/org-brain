@@ -14,7 +14,7 @@ import { PHASE_REQUEST_URL } from "../lib/orchestrator.mjs";
 import { deliverRecordedRevision, REVISION_DELIVERED_KIND } from "../lib/revision-delivery.mjs";
 import { stepKnowledge, stepKnowledgePaths } from "../lib/step-knowledge.mjs";
 import {
-  answersForRun, applyRegisterOps, checkStepReport, fireStepRunner, handOverStepRun, livenessLimits, MAX_FIXES, NOT_SET_UP, optionAnswer,
+  answersForRun, applyRegisterOps, checkStepReport, fireStepRunner, handOverStepRun, livenessLimits, MAX_FIXES, NOT_SET_UP, optionAnswer, optionNeedsText, typedLabel,
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
   resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
   stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
@@ -612,4 +612,22 @@ test("karant.ai's routes, the Slack channel and the phase watch use the step run
   assert.match(runtime, /variant\?\.execution\?\.mechanism === "claude-harness" && !isSlackTurn\(text\)/, "the Eve agent never does a step-runner step instead");
   const card = questionCard({ id: "q", stage: "tor", position: 1, question: "Open question?", options: "[]" }, { total: 1 });
   assert.equal(card.blocks.some((block) => block.type === "actions"), false, "an open question has no buttons");
+});
+
+// Closure, lunch-poll-runner-1 (2026-12-12): "Production is live: reply with
+// its https address" was recorded as the answer on the press, so the address
+// was never given. An option that asks for typed text waits for the reply.
+test("an option that asks the person to type something waits for their reply", () => {
+  for (const label of ["Production is live: reply with its https address", "Production is live: type its full https address", "Production was not deployed: type the reason", "Lengthen the restore window (say how long)"]) assert.ok(typedLabel(label), label);
+  for (const label of ["Keep the 6-hour restore window (Recommended)", "Both confirmed (Recommended)", "Accept the fixed-clock tests only", "Close it as a workflow gap"]) assert.ok(!typedLabel(label), label);
+  const checked = checkStepReport({ status: "questions", questions: [{ question: "Production address?", options: [{ label: "It is live: give the address", typed: true }, { label: "Production was not deployed: type the reason" }, { label: "Not decided yet" }] }] }, { writable: torWritable(PROJECT) });
+  assert.ok(checked.ok, checked.error);
+  const row = { id: "q1", stage: "closure", position: 1, question: "Production address?", options: JSON.stringify(checked.report.questions[0].options) };
+  assert.deepEqual(checked.report.questions[0].options.map((option) => Boolean(option.typed)), [true, true, false]);
+  assert.match(optionNeedsText(row, 0) ?? "", /type it as a reply in this thread/);
+  assert.match(optionNeedsText(row, 1) ?? "", /nothing was recorded from the button/);
+  assert.equal(optionNeedsText(row, 2), null);
+  assert.equal(optionAnswer(row, 2), "Not decided yet");
+  const card = questionCard(row, { total: 1 });
+  assert.match(JSON.stringify(card.blocks), /type your answer as a reply/);
 });
