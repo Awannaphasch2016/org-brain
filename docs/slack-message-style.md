@@ -52,6 +52,21 @@ Waiting on  @User
 [Enter my own]
 ```
 
+## Questions and decisions: the principle
+
+Owner, 12 December 2026. A card that asks the user something must never feel like a quiz. It has one of two purposes, and says which:
+
+1. **A genuine question.** The agent needs to understand the user's preferences or intentions. It asks an open question, says why it is asking (what the answer changes), and says what would help in the answer. It does not dress the question up as a list of choices.
+2. **A recommendation.** The agent presents a decision for the user to make, and does the evaluating itself:
+   - It thinks from the decision-maker's side: what matters to them, their priorities, preferences and constraints.
+   - Options are not equally weighted. The agent recommends one and says why. Where it fits, it makes a case for each of the others too: when that option would be the better choice.
+   - Each reason says what it rests on: the user's earlier preferences or decisions, technical feasibility, implementation complexity and trade-offs, risks and limits, or fit with the user's broader goals.
+   - An important caveat or concern is shown as a warning beside the option it applies to.
+   - Facts and assumptions are labelled apart.
+   - The user makes the final decision. Accepting the recommendation takes one tap; choosing another option takes no more effort than that.
+
+The aim is a card that lowers the decision-maker's effort, instead of handing them the work of evaluating every option.
+
 ## R3: replies to a top-level mention
 
 Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules`, admin or debug commands) gets exactly one of six decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
