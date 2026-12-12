@@ -139,3 +139,13 @@ test("while the Tester waits for browser verification, the run's label says so (
   if (working.run.progress) assert.notEqual(working.run.progress.label, waiting.run.progress.label);
   assert.ok(waiting.run.progress, "the Tester's stage is known");
 });
+
+test("a question or card after a failed run status says where the step is now (org-brain-ui #107)", async () => {
+  const { store, internal, person } = await setup();
+  const view = async () => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register: null }) })).body.run;
+  await recordRunStatus({ channelId: "C1", threadTs: "1.0", line: { agent: "tor", state: "failed" }, final: true, run: { error: "the run was cancelled" } }, { store });
+  assert.equal((await view()).state, "failed");
+  await store.addRunMessage({ projectKey: "acme", channel: "slack", kind: "question", agent: "tor", body: "TOR: question 1 of 2", structured: { interactionId: "q1", options: [] } });
+  const asking = await view();
+  assert.deepEqual([asking.state, asking.step, asking.canRetry, asking.error], ["waiting", "tor", false, null]);
+});
