@@ -7,10 +7,12 @@ import test from "node:test";
 import { deliverPhaseOutput, handleSpecificationInbound, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
 import { watchThread } from "../lib/phase-watch.mjs";
 import { estimateWords, nextStage, progressBar, stageOf, workWords } from "../lib/run-progress.mjs";
+import { shownText } from "../lib/b2-card.mjs";
 import { adoptRunStatus, finalNotice, loadingEmoji, pendingResume, statusHandle, unfinishedNotice, visibleText } from "../lib/thread-messages.mjs";
 
 const START = 1_796_396_794_000;
-const shown = (payload) => payload.blocks.map((block) => block.elements.map((element) => element.text).join("")).join("\n");
+// What people see: the B2 card, which a status sends in its colour bar's attachment.
+const shown = (payload) => shownText(payload.attachments?.[0]?.blocks ?? payload.blocks);
 
 test("the bar counts the step's stages, and a run never goes back a stage", () => {
   assert.equal(stageOf("implementation", "load_build_workspace"), 1);
@@ -34,10 +36,17 @@ test("the bar counts the step's stages, and a run never goes back a stage", () =
 
 test("a running status shows the marker, the stage, the work count, the bar, and the estimate", () => {
   const notice = unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 9, activity: { tool: "commit_issue", label: null }, lastActivity: START + 60_000, startedAt: START, now: START + 135_000, work: { count: 7, total: 12 } });
+  // Owner, 2026-12-12: the B2 card, with the blue bar and the agent's green dot.
+  assert.equal(notice.color, "#1d6fe0");
   assert.equal(shown(notice), [
-    "⏳ 🔵 *Build running* · stage 2 of 3: building the feature issues · 7 of 12 feature issues",
-    "🟩🟩⬜ · 2 min so far · started <!date^1796396794^{time}|15:06 UTC> · about 16 min left · last activity <!date^1796396854^{time}|15:07 UTC>",
-    '_Reply "continue" in this thread to check now._',
+    "*⏳ 🟢 Build · working*",
+    "_2 min so far · about 16 min left · started <!date^1796396794^{time}|15:06 UTC>_",
+    "Progress   🟩🟩⬜  stage 2 of 3",
+    "Doing   building the feature issues",
+    "Work   7 of 12 feature issues",
+    "Last activity   <!date^1796396854^{time}|15:07 UTC>",
+    "*Waiting on   Nobody: the agent is working*",
+    'Reply "continue" in this thread to check now.',
   ].join("\n"));
   assert.match(notice.text, /\(stage 2\) \(work 7\/12\) \(v 2\) \(resume implementation s 9\)$/);
   const read = pendingResume([{ bot_id: "B", ts: "1796396794.000000", text: notice.text }], "s");
@@ -45,14 +54,17 @@ test("a running status shows the marker, the stage, the work count, the bar, and
   assert.deepEqual(read.work, { count: 7, total: 12 });
 
   const late = unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 9, stage: 3, startedAt: START, now: START + 20 * 60_000 });
-  assert.match(shown(late), /^⏳ 🟡 \*Build running\* · stage 3 of 3.*\n🟩🟩🟩 · 20 min so far · .* · longer than the usual 18 min/);
+  // S3 (owner, 2026-12-13): an agent that runs longer than usual turns orange.
+  assert.match(shown(late), /^\*⏳ 🟠 Build · working\*\n_20 min so far · longer than the usual 18 min · .*\nProgress   🟩🟩🟩  stage 3 of 3/);
   const waiting = unfinishedNotice({ agent: "tester", sessionId: "s", nextIndex: 9, activity: { tool: "open_verified_test_pull_request", label: null }, lastActivity: START, startedAt: START, now: START + 6 * 60_000 });
   assert.match(shown(waiting), /waiting for browser verification, minute 6 of up to 30/);
   const stalled = unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 9, stalled: true, stage: 2, startedAt: START, lastActivity: START, now: START + 11 * 60_000 });
-  assert.match(shown(stalled), /^🟠 \*Build may have stopped\.\*/);
+  assert.match(shown(stalled), /^\*🔴 Build · may have stopped\*/);
 
-  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "✅ Build: done (14 min). Your decision is needed on the card below.\n🟩🟩🟩");
-  assert.match(shown(finalNotice({ agent: "implementation", state: "failed", failed: { outcome: "failed", message: "model call failed" } })), /^🔴 Build stopped with an error: model call failed\./);
+  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "*✅ Build · needs your decision*\nDone (14 min). Your decision is needed on the card below.\nProgress   🟩🟩🟩\n*Waiting on   The deciders, on the card below*");
+  const failed = finalNotice({ agent: "implementation", state: "failed", failed: { outcome: "failed", message: "model call failed" } });
+  assert.equal(failed.color, "#e01e5a");
+  assert.match(shown(failed), /^\*🔴 Build · stopped\*\nStopped with an error: model call failed\.\n\*Waiting on   You: press Try again\*/);
   assert.equal(loadingEmoji({}), "⏳");
   assert.equal(loadingEmoji({ FACTORY_LOADING_EMOJI: ":loading:" }), ":loading:");
   assert.equal(loadingEmoji({ FACTORY_LOADING_EMOJI: "<!channel>" }), "⏳", "only an emoji name is accepted");
@@ -196,16 +208,42 @@ test("the build's feature issues are counted across reads, with the total read o
   assert.deepEqual(asked, [{ agent: "implementation", projectId: "demo" }]);
   const update = calls.find((call) => call.method === "chat.update");
   assert.match(update.body.text, /\(work 7\/12\)/);
-  assert.match(shown(update.body), /stage 2 of 3: building the feature issues · 7 of 12 feature issues/);
+  assert.match(shown(update.body), /stage 2 of 3\nDoing   building the feature issues\nWork   7 of 12 feature issues/);
+  assert.equal(update.body.attachments[0].color, "#1d6fe0", "the status is sent in its colour bar");
 });
 
 test("the final status names who has to act next", () => {
   // Plan #347: the people who may decide the card, or the person the agent asked.
   const decision = finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000, waitingFor: ["U0KRIT", "U0NAN", "U0KRIT", null, "not an id"] });
-  assert.equal(shown(decision), "✅ Build: done (14 min). Your decision is needed on the card below. Waiting for <@U0KRIT>, <@U0NAN>.\n🟩🟩🟩");
-  assert.equal(shown(finalNotice({ agent: "tor", state: "waiting", startedAt: START, now: START + 3 * 60_000, waitingFor: ["U0ANAK"] })), "💬 TOR: waiting for your answer below (3 min). Waiting for <@U0ANAK>.");
-  // Nobody to name: the sentence is as before. A finished or failed run names nobody.
-  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "✅ Build: done (14 min). Your decision is needed on the card below.\n🟩🟩🟩");
-  assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "done", waitingFor: ["U0KRIT"] })), /Waiting for/);
-  assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "failed", waitingFor: ["U0KRIT"] })), /Waiting for/);
+  assert.match(decision.text, /Waiting for <@U0KRIT>, <@U0NAN>\./, "the readers' text is as before");
+  assert.match(shown(decision), /\n\*Waiting on   <@U0KRIT>, <@U0NAN>\*$/);
+  assert.equal(shown(finalNotice({ agent: "tor", state: "waiting", startedAt: START, now: START + 3 * 60_000, waitingFor: ["U0ANAK"] })), "*TOR · waiting for your answer*\nThe question is below.\nSo far   3 min\n*Waiting on   <@U0ANAK>*");
+  // Nobody to name: the deciders on the card. A finished or failed run names nobody.
+  assert.match(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), /\*Waiting on   The deciders, on the card below\*$/);
+  assert.match(shown(finalNotice({ agent: "implementation", state: "done", waitingFor: ["U0KRIT"] })), /\*Waiting on   Nobody\*$/);
+  assert.doesNotMatch(shown(finalNotice({ agent: "implementation", state: "failed", waitingFor: ["U0KRIT"] })), /U0KRIT/);
+});
+
+test("a team shows a line per agent: the lead rotates through what it did, subagents show their state (T1, S3)", async () => {
+  const { trackTeamFact, teamList, readTeamMarker, rotated } = await import("../lib/run-team.mjs");
+  const state = {};
+  trackTeamFact({ type: "task.started", data: { taskId: "t1", kind: "agent", name: "srs-writer" } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t2", kind: "agent", name: "verifier" } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t3", kind: "tool", name: "load_tor" } }, state);
+  trackTeamFact({ type: "task.ended", data: { taskId: "t2", outcome: "completed" } }, state);
+  const team = teamList(state.team);
+  assert.deepEqual(team, [{ name: "srs-writer", state: "running" }, { name: "verifier", state: "done" }], "only subagents count, and an ended task is done");
+  assert.equal(rotated(["a", "b", "c"], 0), "a");
+  assert.equal(rotated(["a", "b", "c"], 60_000), "b", "one entry per refresh");
+
+  const notice = unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START, team, recent: ["reading the project documents", "drafting and reviewing the document"] });
+  assert.match(notice.text, /\(team srs-writer=running,verifier=done\)/);
+  assert.deepEqual(readTeamMarker(notice.text), team, "the status keeps its team for the next refresh");
+  const card = shown(notice);
+  assert.match(card, /^\*⏳ 🟢 Requirements \(SRS\) · 2 working\*/);
+  assert.match(card, /\n🟢 \*Lead\*  (reading the project documents|drafting and reviewing the document)\n🟢 \*Srs writer\*  working\n⚪ \*Verifier\*  done\n/);
+  assert.match(card, /\*Waiting on   Nobody: the team is working\*/);
+  assert.doesNotMatch(card, /\(team /, "the marker is never shown");
+  // One agent alone (rule A): no team lines, the stage it is in.
+  assert.doesNotMatch(shown(unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START })), /\*Lead\*/);
 });
