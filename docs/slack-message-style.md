@@ -52,6 +52,48 @@ Waiting on  @User
 [Enter my own]
 ```
 
+## Visual hierarchy: reading like a book
+
+Owner, 12 and 13 December 2026: not every message carries the same weight. The thread should read like a high-end book, where the reader knows without thinking when a chapter begins, when a decision is needed, and when something is only a note. Style H2 (native blocks, minimal), with C3 chapter headings.
+
+### The signal score
+
+Each kind of message carries default values for five factors, each 0 to 3:
+
+- **Transition**: does it open or close a phase? A 3 makes the message a chapter, whatever its score.
+- **Decision impact**: does the reader decide something, and can it be undone?
+- **Urgency**: does work wait on it, or is there a deadline?
+- **Relevance**: is the reader the one who must act, or who was asked?
+- **New information**: is it new, or progress on something already known?
+
+Score = 3 × decision impact + 2 × urgency + 3 × relevance + 2 × new information, at most 30. The weights and thresholds are a first setting, to be tuned on real threads.
+
+| Tier | When | How it looks | Notifies |
+|---|---|---|---|
+| 1 Chapter | transition is 3 | Coloured image heading, italic opening line, the most space above | Posted to the channel too |
+| 2 Act now | score 18 or more | Card with the decision or question colour bar, bold title, underlined words to act on | @mention of whoever acts |
+| 3 Notable | score 9 to 17 | One plain line | No |
+| 4 Ambient | under 9 | Small italic grey line, no name or picture | No |
+
+### Type rules
+
+Each tool has one job, so emphasis always means the same thing:
+
+- **Colour**: the chapter heading, drawn in its phase colour, and the bar on decision and question cards. Other text is never coloured (Slack cannot colour text).
+- **Size**: two sizes. The chapter heading is the larger one, inside its image; everything else is body size.
+- **Bold**: titles only, never inside a sentence.
+- **Italic**: the quiet voice: a chapter's opening line, reasons, assumptions, progress notes.
+- **Underline**: at most once per message, on the words the reader must act on ("needs your decision", "@person").
+- **Space**: the most space before a chapter; progress lines sit close together.
+
+### Chapter headings (C3)
+
+A chapter's heading is an image block: "Chapter two" in italic and the phase name, large, both in the phase colour, on white. Its `alt_text` is the same words ("Chapter two: Project plan"), so screen readers and notifications still read it. The opening line under it is real text, in italic.
+
+Phase colours: TOR `#3a5ba0`, Project plan `#0b7a75`, SRS `#5243c2`, Architecture `#b5541c`, Planning `#8a6d00`, Build `#2e7d32`, Release `#a3093f`.
+
+In Slack, italic and underline are styles of the `rich_text` block. Underline is listed in Slack's SDK references but not in its main formatting guide, so it is checked in a real thread on desktop and phone before it is relied on.
+
 ## Questions and decisions: the principle
 
 Owner, 12 December 2026. A card that asks the user something must never feel like a quiz. It has one of two purposes, and says which:
