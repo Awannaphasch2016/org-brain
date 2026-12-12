@@ -90,9 +90,15 @@ async function previews(projectKey: string, openCards: { stage: string; pr: numb
   return found;
 }
 
+// The preview of each approved Build card: the verified builds (ISO-6).
+async function verifiedBuilds(projectKey: string, buildCards: { pr: number; head_sha: string }[]) {
+  if (!findPreview) return [];
+  return Promise.all(buildCards.map((card) => findPreview({ projectId: projectKey, stage: "implementation", pr: card.pr, headSha: card.head_sha }).catch(() => null)));
+}
+
 async function projectAnswer(request: Request, id: string) {
   const response = await withPerson(request, async (store, person, url) =>
-    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews }) : fail(400, "validation", "Name the organization: ?org=<id>."),
+    orgOf(url) ? getProject(store, person, { orgId: orgOf(url) as string, projectKey: id, readRegister: async (key) => readRegister(await createGateGithubClient(key), key), previews, verifiedBuilds }) : fail(400, "validation", "Name the organization: ?org=<id>."),
   );
   if (response.status !== 200) return response;
   const body = await response.json();
@@ -150,11 +156,13 @@ export default defineChannel({
           cardId: params.cardId,
           readFacts: async (card) => {
             const client = await createGateGithubClient({ projectId: card.project_key, repo: card.repo || null });
-            const [readiness, registerText] = await Promise.all([
+            const [readiness, registerText, defectsText] = await Promise.all([
               commitReadiness(client, { sha: card.head_sha, stage: card.stage, projectId: card.project_key, withFailures: true }),
               readRepoTextFile(client, `projects/${card.project_key}/open-items.md`, card.head_sha).catch(() => null),
+              // A Testing card's open defects (D12, org-brain-ui #30).
+              card.stage === "testing" ? readRepoTextFile(client, `projects/${card.project_key}/docs/defects.md`, card.head_sha).catch(() => null) : Promise.resolve(null),
             ]);
-            return { repo: `${client.owner}/${client.repo}`, readiness, registerText };
+            return { repo: `${client.owner}/${client.repo}`, readiness, registerText, defectsText };
           },
         });
       }),
