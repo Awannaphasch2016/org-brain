@@ -232,7 +232,7 @@ export function sessionContext({ agent, counts, session = null }) {
     `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, then run \`handoff-wait ${agent.name}\` and do what it says.`,
     `- Progress of handoffs and other workflows: \`runs\` shows where each stands; \`subscribe ${agent.name} --source workflow --tag handoff-progress\` puts each step in your queue as an update; \`updates\` lists them.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
-    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` as a background monitor now, and start it again each time it ends (it runs for 29 minutes). One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
+    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` in the background now, and start it again every time it ends. It ends when new work arrives (handle the work first, with \`claim\` until it prints "none") and after 29 minutes. One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
   ];
   return lines.join("\n");
 }
@@ -463,7 +463,7 @@ export function handoffBrief(handoff) {
     `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). You are the same agent in a new session, not a new agent: do not run \`agentctl join\`, whatever the start-up hook says.`,
     `1. Read the handoff: node scripts/agentctl.mjs takeover ${name}`,
     `2. Accept it, restating the task in your own words: node scripts/agentctl.mjs takeover ${name} --accept --understood "<the task, where it stands and your next step>"`,
-    "3. Start listening: run `node scripts/agentctl.mjs watch` as a background monitor, and start it again each time it ends.",
+    "3. Start listening: run `node scripts/agentctl.mjs watch` in the background. It ends when new work arrives and after 29 minutes: each time it ends, handle any work (`claim` until it prints \"none\"), then start it again.",
     "4. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
     "---",
     `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it.`,
@@ -522,6 +522,13 @@ const commands = {
         }
         seen = notice.seen;
         lastError = "";
+        // Cloud test, 13 Dec 2026: a successor ran the watch as a plain background
+        // command, whose output does not wake the session, and left work unseen.
+        // Ending the watch does wake it, however it was started. --keep keeps it running.
+        if (notice.lines.length && !options.keep) {
+          print(`agent-bus: the watch for ${agent} stops here so that you are woken. Handle the work (agentctl claim until "none"), then start the watch again.`);
+          return;
+        }
       } catch (error) {
         const message = String(error?.message ?? error);
         if (/is not live/.test(message)) {
@@ -967,7 +974,7 @@ Progress of any workflow (a run record, plus an event for each step):
 Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
-  watch [--interval 30] [--minutes 29]                     heartbeat; print a line only when work arrives
+  watch [--interval 30] [--minutes 29] [--keep]            heartbeat; when work arrives, print a line and end (so the session wakes)
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
   show <id>
