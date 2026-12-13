@@ -183,7 +183,7 @@ test("handoff text and brief carry the task, work, subscriptions and the takeove
   const brief = handoffBrief(handoff);
   assert.match(brief, /takeover slack-user --accept --understood/);
   assert.doesNotMatch(brief, /h-1/);
-  assert.match(brief, /titled "slack-user"/);
+  assert.match(brief, /titled "Pia" like this one/);
   assert.match(brief, /do not run `agentctl join`/);
   assert.match(brief, /handoff-wait slack-user/);
   assert.match(brief, /4\/5 step: successor_listening/);
@@ -205,4 +205,13 @@ test("progress: step labels, step lines and the run's scoreboard", () => {
   assert.match(text, /^handoff of lifecycle-agent \(version 1\): running, 2\/3 steps passed\./);
   assert.match(text, /now: 3\/3 step: work_transferred, in progress \(must pass within 60 seconds\)/);
   assert.doesNotMatch(runText({ ...run, status: "completed", done: 3 }, steps), /now:/);
+});
+
+test("one name: the start-up text ties the session's title to the agent's name", () => {
+  const text = sessionContext({ agent: { name: "pia", role: "tester" }, counts: {}, session: { id: "s", name: "Pia" } });
+  assert.match(text, /This session should be titled "Pia"/);
+  const unknown = noAgentContext([]);
+  assert.match(unknown, /join --role <role> --responsibilities/);
+  assert.match(unknown, /the bus gives a new agent a random human name/);
+  assert.match(unknown, /must be titled with it/);
 });

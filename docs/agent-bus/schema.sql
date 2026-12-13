@@ -418,3 +418,18 @@ CREATE OR REPLACE FUNCTION public.heartbeat(p_session uuid)
  RETURNS TABLE(pending integer, claimed integer)
  LANGUAGE plpgsql
 AS $function$ DECLARE v agent_sessions; BEGIN v := live_session(p_session); UPDATE agent_sessions SET last_heartbeat_at = now() WHERE id = p_session; UPDATE work_items SET lease_until = now() + interval '15 minutes' WHERE claimed_session_id = p_session AND status = 'claimed'; PERFORM expire_runs(); RETURN QUERY SELECT (SELECT count(*)::integer FROM work_items WHERE agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND lease_until < now()))), (SELECT count(*)::integer FROM work_items WHERE claimed_session_id = p_session AND status = 'claimed'); END $function$;
+
+-- One name (13 Dec 2026): a new agent takes a random human first name as its
+-- agent name, and every session that runs it is called by it. start_session
+-- (as applied) calls a session initcap(agent name) when the agent has no
+-- earlier session name; expire_runs also cancels a timed-out handoff.
+CREATE FUNCTION pick_agent_name() RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  SELECT n INTO v FROM unnest(ARRAY['Ada','Amara','Anan','Ben','Bruno','Carmen','Chen','Clara','Dara','Diego','Elena','Emil','Farah','Felix','Grace','Hana','Hugo','Ines','Ivan','Jade','Jonas','Kai','Kira','Lena','Leo','Lila','Malik','Maya','Mei','Milan','Mira','Nadia','Nico','Nina','Noor','Omar','Oskar','Pia','Priya','Quinn','Rafa','Ravi','Rosa','Sami','Sara','Sofia','Tara','Theo','Tomas','Uma','Vera','Viktor','Wren','Yara','Yuki','Zane','Zara','Zoe']) AS n
+  WHERE lower(n) NOT IN (SELECT name FROM agents) AND n NOT IN (SELECT name FROM agent_sessions WHERE name IS NOT NULL)
+  ORDER BY random() LIMIT 1;
+  IF v IS NULL THEN v := 'Agent' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 6); END IF;
+  RETURN v;
+END $$;
