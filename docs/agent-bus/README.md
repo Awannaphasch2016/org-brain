@@ -99,9 +99,11 @@ An agent's identity and work do not depend on any one session. When a session mu
 
 1. **The leaving session prepares the handoff:** `agentctl handoff --task "…" --context "…" --decisions "…" --outstanding "…" --reason "…"`. The bus adds the agent's open work items with their progress notes and its subscriptions. The command prints a brief for the replacement session.
 2. **A new session is started with that brief.** How it is started is outside the bus: the desktop app, a cloud session, or a scheduled-task trigger.
-3. **The replacement reads it:** `agentctl takeover <handoff-id>`.
-4. **It accepts, restating the task in its own words:** `agentctl takeover <handoff-id> --accept --understood "…"`. In one transaction the old session ends (`handed_off`), the new one starts under the same agent and name, and claimed work moves to it with its progress. The restatement is kept on the handoff.
-5. **The old session is out.** Its next prompt says the handoff is complete, and any command it runs is refused, so two sessions never operate one agent. `agentctl handoff-status <handoff-id>` shows who took over.
+3. **The replacement reads it:** `agentctl takeover <agent name>`.
+4. **It accepts, restating the task in its own words:** `agentctl takeover <agent name> --accept --understood "…"`. In one transaction the old session ends (`handed_off`), the new one starts under the same agent and name, and claimed work moves to it with its progress. The restatement is kept on the handoff.
+5. **The old session is out.** Its next prompt says the handoff is complete, and any command it runs is refused, so two sessions never operate one agent. `agentctl handoff-status <agent name>` shows who took over.
+
+The agent is the identity, the session is its current execution instance, and the cloud session is a replaceable environment. So agents are addressed by name everywhere, including in a handoff: no id passes between sessions, and other agents never need to know a handoff happened. One Claude session operates one agent: a session already attached to an agent cannot join or take over another.
 
 A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
 

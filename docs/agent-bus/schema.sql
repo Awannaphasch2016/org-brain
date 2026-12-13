@@ -31,6 +31,8 @@ CREATE TABLE agent_sessions (
   name text
 );
 CREATE UNIQUE INDEX agent_sessions_one_live ON agent_sessions (agent_id) WHERE ended_at IS NULL;
+-- One Claude session operates one agent.
+CREATE UNIQUE INDEX agent_sessions_live_claude_session ON agent_sessions (claude_session_id) WHERE ended_at IS NULL;
 COMMENT ON TABLE agent_sessions IS 'Claude Code sessions operating agents. At most one live (ended_at IS NULL) session per agent.';
 
 CREATE TABLE subscriptions (
@@ -141,11 +143,14 @@ CREATE FUNCTION start_session(
   p_stale_after interval DEFAULT interval '5 minutes', p_force boolean DEFAULT false
 ) RETURNS agent_sessions
 LANGUAGE plpgsql AS $$
-DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions; v_name text;
+DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions; v_name text; v_other text;
 BEGIN
   SELECT id INTO v_agent FROM agents WHERE name = p_agent AND active;
   IF v_agent IS NULL THEN RAISE EXCEPTION 'unknown or inactive agent: %', p_agent; END IF;
   PERFORM 1 FROM agents WHERE id = v_agent FOR UPDATE;
+  SELECT a.name INTO v_other FROM agent_sessions s JOIN agents a ON a.id = s.agent_id
+  WHERE s.claude_session_id = p_claude_session_id AND s.ended_at IS NULL AND s.agent_id <> v_agent;
+  IF v_other IS NOT NULL THEN RAISE EXCEPTION 'this Claude session already operates agent %; one session operates one agent', v_other; END IF;
   SELECT name INTO v_name FROM agent_sessions WHERE agent_id = v_agent AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
   v_name := coalesce(v_name, pick_session_name());
   SELECT * INTO v_live FROM agent_sessions WHERE agent_id = v_agent AND ended_at IS NULL;
@@ -275,7 +280,7 @@ END $$;
 -- transaction, so two sessions never operate the agent.
 CREATE FUNCTION accept_handoff(p_handoff uuid, p_claude_session_id text, p_host text, p_understood text) RETURNS agent_sessions
 LANGUAGE plpgsql AS $$
-DECLARE h handoffs; v_name text; v_new agent_sessions;
+DECLARE h handoffs; v_name text; v_new agent_sessions; v_other text;
 BEGIN
   SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF;
@@ -283,6 +288,8 @@ BEGIN
   IF h.created_at < now() - interval '24 hours' THEN RAISE EXCEPTION 'handoff % is more than 24 hours old; prepare a new one', p_handoff; END IF;
   IF length(trim(coalesce(p_understood, ''))) < 40 THEN RAISE EXCEPTION 'restate the handoff in your own words before accepting it'; END IF;
   PERFORM 1 FROM agents WHERE id = h.agent_id FOR UPDATE;
+  SELECT a.name INTO v_other FROM agent_sessions s JOIN agents a ON a.id = s.agent_id WHERE s.claude_session_id = p_claude_session_id AND s.ended_at IS NULL;
+  IF v_other IS NOT NULL THEN RAISE EXCEPTION 'this Claude session already operates agent %; a handoff needs a new session', v_other; END IF;
   SELECT name INTO v_name FROM agent_sessions WHERE agent_id = h.agent_id AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
   UPDATE agent_sessions SET ended_at = now(), end_reason = 'handed_off' WHERE agent_id = h.agent_id AND ended_at IS NULL;
   INSERT INTO agent_sessions (agent_id, claude_session_id, host, name)

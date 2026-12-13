@@ -227,7 +227,7 @@ export function sessionContext({ agent, counts, session = null }) {
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
     `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
-    `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, and stop once \`handoff-status\` says accepted.`,
+    `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, and stop once \`handoff-status ${agent.name}\` says accepted.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
     `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` as a background monitor now, and start it again each time it ends (it runs for 29 minutes). One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
   ];
@@ -339,6 +339,27 @@ async function promptHook(input) {
   }
 }
 
+// Owner, 13 Dec 2026: agents are addressed by name, never by an id. A handoff
+// is found by the agent's name (or the name it is called): the open one, or
+// for a status check the latest. A handoff id still works.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function findHandoff(given, { preparedOnly }) {
+  if (UUID.test(given)) {
+    const [byId] = await query("SELECT * FROM handoffs WHERE id = $1", [given]);
+    if (!byId) throw new Error(`No handoff ${given}.`);
+    return byId;
+  }
+  const [found] = await query(
+    `SELECT h.* FROM handoffs h JOIN agents a ON a.id = h.agent_id
+     WHERE (a.name = lower($1) OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = lower($1)))
+       AND ($2::boolean IS FALSE OR h.status = 'prepared')
+     ORDER BY (h.status = 'prepared') DESC, h.created_at DESC LIMIT 1`,
+    [given, preparedOnly],
+  );
+  if (!found) throw new Error(preparedOnly ? `No handoff is waiting for an agent named or called "${given}".` : `No handoff found for an agent named or called "${given}".`);
+  return found;
+}
+
 function tagList(value) {
   return value && value !== true ? String(value).split(",").map((tag) => tag.trim()).filter(Boolean) : [];
 }
@@ -368,15 +389,16 @@ export function handoffText(handoff) {
 export function handoffBrief(handoff) {
   const name = handoff?.payload?.agent?.name;
   return [
-    `Handoff ${handoff.id} is prepared for agent "${name}". This session keeps operating the agent until the replacement accepts.`,
-    "Start the replacement session with this brief:",
+    `A handoff is prepared for agent "${name}". This session keeps operating the agent until the replacement accepts.`,
+    `Start the replacement session, titled "${name}" like this one, with this brief:`,
     "---",
-    `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). Do not run \`agentctl join\`, whatever the start-up hook says.`,
-    `1. Read the handoff: node scripts/agentctl.mjs takeover ${handoff.id}`,
-    `2. Accept it, restating the task in your own words: node scripts/agentctl.mjs takeover ${handoff.id} --accept --understood "<the task, where it stands and your next step>"`,
-    "3. Continue the task. The agent's name, role, work items and event subscriptions are now yours.",
+    `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). You are the same agent in a new session, not a new agent: do not run \`agentctl join\`, whatever the start-up hook says.`,
+    `1. Read the handoff: node scripts/agentctl.mjs takeover ${name}`,
+    `2. Accept it, restating the task in your own words: node scripts/agentctl.mjs takeover ${name} --accept --understood "<the task, where it stands and your next step>"`,
+    "3. Start listening: run `node scripts/agentctl.mjs watch` as a background monitor, and start it again each time it ends.",
+    "4. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
     "---",
-    `Then check: node scripts/agentctl.mjs handoff-status ${handoff.id}. Once it says accepted, stop working as this agent.`,
+    `Then check: node scripts/agentctl.mjs handoff-status ${name}. Once it says accepted, stop working as this agent.`,
   ].join("\n");
 }
 
@@ -596,15 +618,16 @@ const commands = {
     print(handoffBrief(handoff));
   },
 
-  // takeover <handoff-id>                             read the handoff
-  // takeover <handoff-id> --accept --understood "…"   become the agent
+  // takeover <agent name>                             read the handoff
+  // takeover <agent name> --accept --understood "…"   become the agent
   async takeover({ args, options }) {
-    const id = String(args[0] ?? "").trim();
-    if (!id) throw new Error('Usage: agentctl takeover <handoff-id> [--accept --understood "<the task, where it stands and your next step, in your own words>"]');
-    const [handoff] = await query("SELECT * FROM handoffs WHERE id = $1", [id]);
-    if (!handoff) throw new Error(`No handoff ${id}.`);
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error('Usage: agentctl takeover <agent name> [--accept --understood "<the task, where it stands and your next step, in your own words>"]');
+    const handoff = await findHandoff(given, { preparedOnly: true });
+    const id = handoff.id;
+    const who = handoff.payload?.agent?.name ?? given;
     if (!options.accept) {
-      print(`${handoffText(handoff)}\n\nTo take over, restate it and accept:\n  node scripts/agentctl.mjs takeover ${id} --accept --understood "<the task, where it stands and your next step, in your own words>"`);
+      print(`${handoffText(handoff)}\n\nTo take over, restate it and accept:\n  node scripts/agentctl.mjs takeover ${who} --accept --understood "<the task, where it stands and your next step, in your own words>"`);
       return;
     }
     const understood = String(options.understood === true ? "" : options.understood ?? "").trim();
@@ -617,19 +640,19 @@ const commands = {
     writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
     const [agent] = await query("SELECT id, name, role, responsibilities, self_marker FROM agents WHERE name = $1", [name]);
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-    print(`Handoff ${id} accepted. The previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) has ended; this session is now the only one operating the agent.\n${sessionContext({ agent, counts, session })}`);
+    print(`Handoff of agent "${name}" accepted. The previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) has ended; this session is now the only one operating the agent.\n${sessionContext({ agent, counts, session })}`);
   },
 
   async "handoff-status"({ args }) {
-    const id = String(args[0] ?? "").trim();
-    if (!id) throw new Error("Usage: agentctl handoff-status <handoff-id>");
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-status <agent name>");
+    const handoff = await findHandoff(given, { preparedOnly: false });
     const [row] = await query(
-      `SELECT h.id, a.name AS agent, h.status, h.reason, h.created_at, h.accepted_at, h.understood,
+      `SELECT a.name AS agent, h.status, h.reason, h.created_at, h.accepted_at, h.understood,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.id = h.to_session_id) AS taken_over_by
        FROM handoffs h JOIN agents a ON a.id = h.agent_id WHERE h.id = $1`,
-      [id],
+      [handoff.id],
     );
-    if (!row) throw new Error(`No handoff ${id}.`);
     print(row);
   },
 
@@ -749,7 +772,7 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
-  takeover <handoff-id> [--accept --understood <text>] | handoff-status <handoff-id>
+  takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>
   hook session-start | hook prompt                                    Claude Code hooks (read the hook JSON on stdin)
 
 Session (run inside the agent's Claude Code session):

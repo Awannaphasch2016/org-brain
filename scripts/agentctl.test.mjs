@@ -181,7 +181,9 @@ test("handoff text and brief carry the task, work, subscriptions and the takeove
   assert.match(text, /- reported on #512/);
   assert.match(text, /github: Slack-user in o\/r/);
   const brief = handoffBrief(handoff);
-  assert.match(brief, /takeover h-1 --accept --understood/);
-  assert.match(brief, /Do not run `agentctl join`/);
-  assert.match(brief, /handoff-status h-1/);
+  assert.match(brief, /takeover slack-user --accept --understood/);
+  assert.doesNotMatch(brief, /h-1/);
+  assert.match(brief, /titled "slack-user"/);
+  assert.match(brief, /do not run `agentctl join`/);
+  assert.match(brief, /handoff-status slack-user/);
 });
