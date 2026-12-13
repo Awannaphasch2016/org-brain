@@ -147,5 +147,12 @@ test("ensureDriver: installs only when the driver is missing, and falls back", (
 test("session context says what the session is called", () => {
   const text = sessionContext({ agent: { name: "slack-user", role: "tester" }, counts: {}, session: { id: "b02c", name: "Pia" } });
   assert.match(text, /This session is called Pia \(session id b02c\)\./);
-  assert.doesNotMatch(sessionContext({ agent: { name: "a", role: "r" }, counts: {} }), /is called/);
+  assert.doesNotMatch(sessionContext({ agent: { name: "a", role: "r" }, counts: {} }), /This session is called/);
+});
+
+test("agentMessageRow names the sender the way a person calls it", () => {
+  const row = agentMessageRow({ from: "slack-user", fromCalled: "Pia", to: "dispatcher", text: "hi", id: "3", now: new Date("2026-12-13T00:00:00Z") });
+  assert.equal(row.title, "Message from Pia (slack-user)");
+  assert.equal(row.payload.fromCalled, "Pia");
+  assert.equal(row.actor, "slack-user");
 });
