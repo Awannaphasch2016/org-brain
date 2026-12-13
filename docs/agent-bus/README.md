@@ -64,7 +64,7 @@ Each agent is also called by a random human first name, given when its first ses
 
 Identity is the agent's **name** and **role**. The Claude session id is the part that changes: a new session attaches to the same name and takes over its unfinished work. An agent is live in one session at a time. Joining a live agent is refused unless the person says to take it over (`--force`).
 
-When an agent joins, it is subscribed to messages for its name (`agent:<name>`) and its role (`role:<role>`). Its marker `<!-- agent:<name> -->` keeps its own posts and messages from coming back to it.
+Its marker `<!-- agent:<name> -->` keeps its own posts from coming back to it.
 
 ```
 node scripts/agentctl.mjs send <agent> "text" [--url U]     # to one agent
@@ -74,6 +74,36 @@ node scripts/agentctl.mjs send --role <role> "text"         # to every agent wit
 A message is an event like any other (source `agent`, kind `message`), and it arrives as a work item.
 
 The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or when the bus cannot be reached, the session starts as usual with one line saying the bus is not available.
+
+### Listening
+
+A session that operates an agent always listens while it runs (owner, 13 Dec 2026). It keeps one `agentctl watch` running as a background monitor and starts it again when it ends. One watcher is enough: it watches the agent's queue, which every subscribed tag and every direct message feeds. The start-up message tells each session to do this.
+
+### Event tags, subscribe and unsubscribe
+
+An event's tags say what the event is about (`srs-review`, `karant-waiting`, `project:lunch-poll-runner-3`), never which agent is involved. A message's recipient is an address, not a tag: `agentctl send` delivers straight to the named agent or role, and needs no subscription.
+
+```
+node scripts/agentctl.mjs subscribe <agent> --tag <tag> [--source github|slack|agent] [--repo R] [--kinds a.b]
+node scripts/agentctl.mjs unsubscribe <agent> --tag <tag> [--source S] [--repo R]
+node scripts/agentctl.mjs subscriptions <agent>
+node scripts/agentctl.mjs publish --tag <a,b> --title "<what happened>" [--summary S] [--url U]   # from an agent, to whoever subscribed
+node scripts/agentctl.mjs send <agent> "text" --tag <a,b>                                         # a message that also carries tags
+```
+
+Subscriptions belong to the agent, so every session of it has them. Unsubscribing switches a subscription off; subscribing again switches it back on. For GitHub events the tag is the issue's label.
+
+### Handoff: a replacement session takes the agent over
+
+An agent's identity and work do not depend on any one session. When a session must be replaced (new environment configuration, new tools or MCP permissions, a move to the cloud), it hands the agent over:
+
+1. **The leaving session prepares the handoff:** `agentctl handoff --task "…" --context "…" --decisions "…" --outstanding "…" --reason "…"`. The bus adds the agent's open work items with their progress notes and its subscriptions. The command prints a brief for the replacement session.
+2. **A new session is started with that brief.** How it is started is outside the bus: the desktop app, a cloud session, or a scheduled-task trigger.
+3. **The replacement reads it:** `agentctl takeover <handoff-id>`.
+4. **It accepts, restating the task in its own words:** `agentctl takeover <handoff-id> --accept --understood "…"`. In one transaction the old session ends (`handed_off`), the new one starts under the same agent and name, and claimed work moves to it with its progress. The restatement is kept on the handoff.
+5. **The old session is out.** Its next prompt says the handoff is complete, and any command it runs is refused, so two sessions never operate one agent. `agentctl handoff-status <handoff-id>` shows who took over.
+
+A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
 
 ### Brain cloud environment (owner)
 

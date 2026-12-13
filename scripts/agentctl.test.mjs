@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, main, messageLabels, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -86,23 +86,23 @@ test("watchNotices: announces only counts above what it last announced", () => {
   assert.match(watchNotices("a", { claimed: 0, pending: 1 }, drained.seen).lines[0], /1 pending/);
 });
 
-test("every agent hears messages to its name and role, and marks its own posts", () => {
+test("an agent marks its own posts", () => {
   assert.equal(selfMarker("slack-user"), "<!-- agent:slack-user -->");
-  assert.deepEqual(messageLabels({ name: "slack-user", role: "tester" }), ["agent:slack-user", "role:tester"]);
-  assert.deepEqual(messageLabels({ name: "x", role: null }), ["agent:x"]);
 });
 
 test("agentMessageRow: direct and role messages carry the sender's marker", () => {
   const now = new Date("2026-12-13T00:00:00Z");
   const direct = agentMessageRow({ from: "a", to: "b", text: "hello", id: "1", now });
   assert.equal(direct.source, "agent");
-  assert.deepEqual(direct.labels, ["agent:b"]);
+  assert.deepEqual(direct.labels, []);
+  assert.deepEqual(agentMessageRow({ from: "a", to: "b", tags: ["srs-review", " srs-review", "walkthrough"], text: "x", id: "9", now }).labels, ["srs-review", "walkthrough"]);
   assert.equal(direct.action, "direct");
   assert.equal(direct.deliveryId, "agent:a:1");
   assert.match(direct.body, /<!-- agent:a -->$/);
   assert.equal(direct.occurredAt, "2026-12-13T00:00:00.000Z");
   const role = agentMessageRow({ from: "a", toRole: "tester", text: "all", id: "2", now });
-  assert.deepEqual(role.labels, ["role:tester"]);
+  assert.deepEqual(role.labels, []);
+  assert.equal(role.payload.toRole, "tester");
   assert.equal(role.action, "broadcast");
 });
 
@@ -155,4 +155,33 @@ test("agentMessageRow names the sender the way a person calls it", () => {
   assert.equal(row.title, "Message from Pia (slack-user)");
   assert.equal(row.payload.fromCalled, "Pia");
   assert.equal(row.actor, "slack-user");
+});
+
+test("handoff text and brief carry the task, work, subscriptions and the takeover steps", () => {
+  const handoff = {
+    id: "h-1",
+    status: "prepared",
+    reason: "needs new MCP permissions",
+    payload: {
+      task: "Walkthrough 8",
+      context: "SRS revision 3 is waiting",
+      decisions: "OI-017 accepted",
+      outstanding: "Approve after the engineer's letter",
+      agent: { name: "slack-user", role: "tester", responsibilities: "Walkthroughs." },
+      from: { called: "Pia", claude_session_id: "c-1", host: "pc" },
+      work: [{ id: 9, status: "claimed", title: "SRS card", summary: "decide", url: "https://x", progress: [{ note: "reported on #512" }] }],
+      subscriptions: [{ source: "github", repo: "o/r", tag: "Slack-user", kinds: null }],
+    },
+  };
+  const text = handoffText(handoff);
+  assert.match(text, /agent "slack-user" \(role: tester\), called Pia/);
+  assert.match(text, /Reason: needs new MCP permissions/);
+  assert.match(text, /Current task: Walkthrough 8/);
+  assert.match(text, /#9 \[claimed\] SRS card \(https:\/\/x\)/);
+  assert.match(text, /- reported on #512/);
+  assert.match(text, /github: Slack-user in o\/r/);
+  const brief = handoffBrief(handoff);
+  assert.match(brief, /takeover h-1 --accept --understood/);
+  assert.match(brief, /Do not run `agentctl join`/);
+  assert.match(brief, /handoff-status h-1/);
 });
