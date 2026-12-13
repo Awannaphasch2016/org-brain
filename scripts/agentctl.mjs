@@ -222,8 +222,10 @@ export function agentMessageRow({ from, fromCalled = null, to = null, toRole = n
 export function sessionContext({ agent, counts, session = null }) {
   // The session is identified by its id and called by its name (owner, 13 Dec 2026).
   const called = session?.name ? ` This session is called ${session.name} (session id ${session.id}).` : "";
+  const title = session?.name ?? agent.name;
   const lines = [
     `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    `- One name: your agent name is also this session's name. This session should be titled "${title}". If it is not, rename it if you have a tool for that; otherwise ask the person to rename it.`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
     `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
@@ -240,9 +242,10 @@ export function noAgentContext(agents) {
   const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}`);
   return [
     "Agent bus: this Claude session has no agent identity yet. Every session in this repository runs as an agent on the agent bus (docs/agent-bus/README.md).",
-    "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a name of lowercase letters, digits and dashes, a role, and its responsibilities). Then run:",
+    "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a role and its responsibilities; the bus gives a new agent a random human name). Then run:",
     "  node scripts/agentctl.mjs join <name>                                    (existing agent)",
-    "  node scripts/agentctl.mjs join <name> --role <role> --responsibilities \"<text>\"   (new agent)",
+    "  node scripts/agentctl.mjs join --role <role> --responsibilities \"<text>\"   (new agent; it prints the agent's name)",
+    "An agent has one name: this session must be titled with it. After joining, rename this session to the agent's name if you can, or ask the person to.",
     "Joining an agent that is live in another session is refused; add --force only if the person says to take it over.",
     listed.length ? "Existing agents:" : "No agents are registered yet.",
     ...listed,
@@ -455,7 +458,7 @@ export function handoffBrief(handoff) {
   const name = handoff?.payload?.agent?.name;
   return [
     `A handoff is prepared for agent "${name}". This session keeps operating the agent until the replacement accepts.`,
-    `Start the replacement session, titled "${name}" like this one, with this brief:`,
+    `Start the replacement session, titled "${handoff?.payload?.from?.called ?? name}" like this one (the agent keeps its name; never give the successor a new one), with this brief:`,
     "---",
     `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). You are the same agent in a new session, not a new agent: do not run \`agentctl join\`, whatever the start-up hook says.`,
     `1. Read the handoff: node scripts/agentctl.mjs takeover ${name}`,
@@ -598,14 +601,27 @@ const commands = {
 
   // ---- every Claude session is an agent (owner, 13 Dec 2026) ----
 
-  // join <name> [--role R] [--responsibilities T] [--force]
+  // join [<name>] [--role R] [--responsibilities T] [--force]
   // Registers the agent if it is new (a role is then required), attaches this
   // Claude session to it, and subscribes it to messages for its name and role.
   async join({ args, options }) {
-    const name = String(args[0] ?? options.agent ?? "").trim();
-    if (!AGENT_NAME.test(name)) throw new Error("Usage: agentctl join <name> [--role <role>] [--responsibilities <text>] [--force]. Names: lowercase letters, digits and dashes.");
+    // Owner, 13 Dec 2026: an agent has one name, a human first name, used for
+    // the agent and for every session that runs it. A new agent gets a random
+    // one; a session that joins or takes over an existing agent inherits it.
+    const given = String(args[0] ?? options.agent ?? "").trim().toLowerCase();
+    if (given && !AGENT_NAME.test(given)) throw new Error("Usage: agentctl join [<name>] [--role <role>] [--responsibilities <text>] [--force]. Leave the name out for a new agent: it is given a random human name.");
     const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
-    let [agent] = await query("SELECT id, name, role, responsibilities, self_marker FROM agents WHERE name = $1", [name]);
+    let agent = null;
+    if (given) {
+      [agent] = await query(
+        `SELECT a.id, a.name, a.role, a.responsibilities, a.self_marker FROM agents a
+         WHERE a.name = $1 OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = $1)
+         ORDER BY (a.name = $1) DESC LIMIT 1`,
+        [given],
+      );
+    }
+    if (!given && !options.role) throw new Error('A new agent needs a role: agentctl join --role <role> --responsibilities "<text>". To join an existing agent, give its name: agentctl join <name>.');
+    const name = agent?.name ?? (given || String((await query("SELECT pick_agent_name() AS name"))[0].name).toLowerCase());
     if (!agent) {
       if (!options.role) throw new Error(`Agent ${name} is new. Pass --role <role> (and --responsibilities <text>) to register it.`);
       [agent] = await query(
@@ -625,6 +641,13 @@ const commands = {
     writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
     print(sessionContext({ agent, counts, session }));
+  },
+
+  // new-name: a random human name no agent has, for whoever starts a new agent's session
+  // and must title it before the agent exists. Then: agentctl join <that name> --role ...
+  async "new-name"() {
+    const [row] = await query("SELECT pick_agent_name() AS name");
+    print(row.name);
   },
 
   // send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>
@@ -925,7 +948,8 @@ const commands = {
 const HELP = `agentctl: agent identities, subscriptions and work items on the agent bus.
 
 Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
-  join <name> [--role <role>] [--responsibilities <text>] [--force]   become an agent (registers a new one)
+  join [<name>] [--role <role>] [--responsibilities <text>] [--force]   become an agent; without a name, a new agent with a random human name
+  new-name                                                            a random unused human name, to title a new agent's session before it joins
   send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
