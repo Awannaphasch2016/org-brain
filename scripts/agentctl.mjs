@@ -15,11 +15,12 @@
 //
 // Single file on purpose: the ingest workflow copies it next to a fresh install
 // of @neondatabase/serverless instead of installing the whole repository.
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SUMMARY_LIMIT = 600;
 
@@ -248,6 +249,32 @@ export function noAgentContext(agents) {
   ].join("\n");
 }
 
+// Owner, 13 Dec 2026: a fresh machine (a new cloud session) has no installed
+// packages, so the hook installs them itself and no environment needs a setup
+// script. Tries the repository's own install first, then the driver alone.
+// run: (command, args, cwd) -> exit status; replaced in tests.
+export const INSTALL_STEPS = [
+  ["pnpm", ["install", "--frozen-lockfile"]],
+  ["corepack", ["pnpm", "install", "--frozen-lockfile"]],
+  ["npm", ["install", "--no-save", "--no-package-lock", "--no-audit", "--no-fund", "@neondatabase/serverless@1.2.2"]],
+];
+
+function runQuiet(command, args, cwd) {
+  // Windows needs a shell for pnpm.cmd / npm.cmd; the arguments are fixed text.
+  const options = { cwd, stdio: "ignore", timeout: 150_000 };
+  const done = process.platform === "win32" ? spawnSync([command, ...args].join(" "), { ...options, shell: true }) : spawnSync(command, args, options);
+  return done.error ? 1 : done.status ?? 1;
+}
+
+export function ensureDriver({ root = join(dirname(fileURLToPath(import.meta.url)), ".."), present = null, run = runQuiet } = {}) {
+  const has = present ?? (() => existsSync(join(root, "node_modules", "@neondatabase", "serverless", "package.json")));
+  if (has()) return "present";
+  for (const [command, args] of INSTALL_STEPS) {
+    if (run(command, args, root) === 0 && has()) return "installed";
+  }
+  return "missing";
+}
+
 async function sessionStartHook(input) {
   const claudeSessionId = String(input?.session_id ?? "");
   if (claudeSessionId && process.env.CLAUDE_ENV_FILE) {
@@ -255,6 +282,10 @@ async function sessionStartHook(input) {
   }
   if (!process.env.AGENT_BUS_DATABASE_URL) {
     print("Agent bus: not configured here (AGENT_BUS_DATABASE_URL is not set), so this session runs without an agent identity.");
+    return;
+  }
+  if (ensureDriver() === "missing") {
+    print("Agent bus: not available in this session (the database driver is not installed and could not be installed; run `pnpm install`).");
     return;
   }
   const bound = readBinding(claudeSessionId);
