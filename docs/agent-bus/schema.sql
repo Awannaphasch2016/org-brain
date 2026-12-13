@@ -27,7 +27,7 @@ CREATE TABLE agent_sessions (
   started_at timestamptz NOT NULL DEFAULT now(),
   last_heartbeat_at timestamptz NOT NULL DEFAULT now(),
   ended_at timestamptz,
-  end_reason text CHECK (end_reason IN ('ended','expired','replaced')),
+  end_reason text CHECK (end_reason IN ('ended','expired','replaced','handed_off')),
   name text
 );
 CREATE UNIQUE INDEX agent_sessions_one_live ON agent_sessions (agent_id) WHERE ended_at IS NULL;
@@ -119,14 +119,15 @@ BEGIN
   RETURN QUERY SELECT v_id, v_n;
 END $$;
 
--- A session is identified by its id and called by a human first name. No two
--- live sessions share a name.
+-- A session is identified by its id and called by a human first name. The name
+-- stays with the agent: each new session of an agent gets the same name, and
+-- no two agents share one.
 CREATE FUNCTION pick_session_name() RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE v text;
 BEGIN
   SELECT n INTO v FROM unnest(ARRAY['Ada','Amara','Anan','Ben','Bruno','Carmen','Chen','Clara','Dara','Diego','Elena','Emil','Farah','Felix','Grace','Hana','Hugo','Ines','Ivan','Jade','Jonas','Kai','Kira','Lena','Leo','Lila','Malik','Maya','Mei','Milan','Mira','Nadia','Nico','Nina','Noor','Omar','Oskar','Pia','Priya','Quinn','Rafa','Ravi','Rosa','Sami','Sara','Sofia','Tara','Theo','Tomas','Uma','Vera','Viktor','Wren','Yara','Yuki','Zane','Zara','Zoe']) AS n
-  WHERE n NOT IN (SELECT name FROM agent_sessions WHERE ended_at IS NULL AND name IS NOT NULL)
+  WHERE n NOT IN (SELECT name FROM agent_sessions WHERE name IS NOT NULL)
   ORDER BY random() LIMIT 1;
   IF v IS NULL THEN v := 'Session-' || substr(gen_random_uuid()::text, 1, 6); END IF;
   RETURN v;
@@ -140,15 +141,17 @@ CREATE FUNCTION start_session(
   p_stale_after interval DEFAULT interval '5 minutes', p_force boolean DEFAULT false
 ) RETURNS agent_sessions
 LANGUAGE plpgsql AS $$
-DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions;
+DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions; v_name text;
 BEGIN
   SELECT id INTO v_agent FROM agents WHERE name = p_agent AND active;
   IF v_agent IS NULL THEN RAISE EXCEPTION 'unknown or inactive agent: %', p_agent; END IF;
   PERFORM 1 FROM agents WHERE id = v_agent FOR UPDATE;
+  SELECT name INTO v_name FROM agent_sessions WHERE agent_id = v_agent AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
+  v_name := coalesce(v_name, pick_session_name());
   SELECT * INTO v_live FROM agent_sessions WHERE agent_id = v_agent AND ended_at IS NULL;
   IF FOUND THEN
     IF v_live.claude_session_id = p_claude_session_id THEN
-      UPDATE agent_sessions SET last_heartbeat_at = now(), name = coalesce(name, pick_session_name()) WHERE id = v_live.id RETURNING * INTO v_live;
+      UPDATE agent_sessions SET last_heartbeat_at = now(), name = coalesce(name, v_name) WHERE id = v_live.id RETURNING * INTO v_live;
       RETURN v_live;
     END IF;
     IF v_live.last_heartbeat_at > now() - p_stale_after AND NOT p_force THEN
@@ -156,7 +159,7 @@ BEGIN
     END IF;
     UPDATE agent_sessions SET ended_at = now(), end_reason = CASE WHEN p_force THEN 'replaced' ELSE 'expired' END WHERE id = v_live.id;
   END IF;
-  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name) VALUES (v_agent, p_claude_session_id, coalesce(p_host, ''), pick_session_name()) RETURNING * INTO v_new;
+  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name) VALUES (v_agent, p_claude_session_id, coalesce(p_host, ''), v_name) RETURNING * INTO v_new;
   UPDATE work_items SET claimed_session_id = v_new.id, lease_until = now() + interval '15 minutes', updated_at = now()
   WHERE agent_id = v_agent AND status = 'claimed';
   RETURN v_new;
@@ -236,6 +239,81 @@ BEGIN
 END $$;
 
 -- Retention: events are kept 30 days (called by every ingest run).
+-- Handoff: a session hands its agent to a replacement session.
+CREATE TABLE handoffs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  agent_id uuid NOT NULL REFERENCES agents(id),
+  from_session_id uuid NOT NULL REFERENCES agent_sessions(id),
+  to_session_id uuid REFERENCES agent_sessions(id),
+  status text NOT NULL DEFAULT 'prepared' CHECK (status IN ('prepared','accepted','cancelled')),
+  reason text,
+  payload jsonb NOT NULL,
+  understood text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  accepted_at timestamptz
+);
+CREATE UNIQUE INDEX handoffs_one_prepared ON handoffs (agent_id) WHERE status = 'prepared';
+COMMENT ON TABLE handoffs IS 'A session hands its agent to a replacement session: task, context, decisions, outstanding work, and a snapshot of its work items and subscriptions. Accepting it ends the old session and starts the new one under the same agent.';
+
+CREATE FUNCTION prepare_handoff(p_session uuid, p_reason text, p_payload jsonb) RETURNS handoffs
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs;
+BEGIN
+  v := live_session(p_session);
+  UPDATE handoffs SET status = 'cancelled' WHERE agent_id = v.agent_id AND status = 'prepared';
+  INSERT INTO handoffs (agent_id, from_session_id, reason, payload)
+  VALUES (v.agent_id, v.id, p_reason, coalesce(p_payload, '{}') || jsonb_build_object(
+    'agent', (SELECT jsonb_build_object('name', name, 'role', role, 'responsibilities', responsibilities) FROM agents WHERE id = v.agent_id),
+    'from', jsonb_build_object('session', v.id, 'called', v.name, 'claude_session_id', v.claude_session_id, 'host', v.host),
+    'work', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'status', status, 'title', title, 'summary', summary, 'url', url, 'progress', progress) ORDER BY id), '[]') FROM work_items WHERE agent_id = v.agent_id AND status IN ('claimed', 'pending')),
+    'subscriptions', (SELECT coalesce(jsonb_agg(jsonb_build_object('source', source, 'repo', repo, 'tag', label, 'kinds', event_kinds) ORDER BY source, label), '[]') FROM subscriptions WHERE agent_id = v.agent_id AND active)))
+  RETURNING * INTO h;
+  RETURN h;
+END $$;
+
+-- The replacement accepts: the old session ends and the new one starts in one
+-- transaction, so two sessions never operate the agent.
+CREATE FUNCTION accept_handoff(p_handoff uuid, p_claude_session_id text, p_host text, p_understood text) RETURNS agent_sessions
+LANGUAGE plpgsql AS $$
+DECLARE h handoffs; v_name text; v_new agent_sessions;
+BEGIN
+  SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF;
+  IF h.status <> 'prepared' THEN RAISE EXCEPTION 'handoff % is already %', p_handoff, h.status; END IF;
+  IF h.created_at < now() - interval '24 hours' THEN RAISE EXCEPTION 'handoff % is more than 24 hours old; prepare a new one', p_handoff; END IF;
+  IF length(trim(coalesce(p_understood, ''))) < 40 THEN RAISE EXCEPTION 'restate the handoff in your own words before accepting it'; END IF;
+  PERFORM 1 FROM agents WHERE id = h.agent_id FOR UPDATE;
+  SELECT name INTO v_name FROM agent_sessions WHERE agent_id = h.agent_id AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
+  UPDATE agent_sessions SET ended_at = now(), end_reason = 'handed_off' WHERE agent_id = h.agent_id AND ended_at IS NULL;
+  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name)
+  VALUES (h.agent_id, p_claude_session_id, coalesce(p_host, ''), coalesce(v_name, pick_session_name())) RETURNING * INTO v_new;
+  UPDATE work_items SET claimed_session_id = v_new.id, lease_until = now() + interval '15 minutes', updated_at = now()
+  WHERE agent_id = h.agent_id AND status = 'claimed';
+  UPDATE handoffs SET status = 'accepted', to_session_id = v_new.id, understood = p_understood, accepted_at = now() WHERE id = h.id;
+  RETURN v_new;
+END $$;
+
+-- A message between agents. The recipient is an address, not a tag: it is
+-- delivered straight to the named agent or to every agent with the role.
+-- p_tags say what the message is about.
+CREATE FUNCTION send_message(
+  p_from text, p_to text, p_to_role text, p_delivery_id text, p_tags text[],
+  p_title text, p_summary text, p_url text, p_payload jsonb
+) RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v_id bigint; v_n integer;
+BEGIN
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, occurred_at)
+  VALUES ('agent', p_delivery_id, 'agents', 'message', CASE WHEN p_to_role IS NOT NULL THEN 'broadcast' ELSE 'direct' END, NULL,
+          coalesce(p_tags, '{}'), p_from, coalesce(p_title, ''), coalesce(p_summary, ''), p_url, coalesce(p_payload, '{}'), now())
+  RETURNING id INTO v_id;
+  INSERT INTO work_items (agent_id, event_id, title, summary, url)
+  SELECT a.id, v_id, coalesce(p_title, ''), coalesce(p_summary, ''), p_url FROM agents a
+  WHERE a.active AND a.name <> p_from AND ((p_to IS NOT NULL AND a.name = p_to) OR (p_to_role IS NOT NULL AND a.role = p_to_role));
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN QUERY SELECT v_id, v_n;
+END $$;
+
 CREATE FUNCTION purge_old_events(p_keep interval DEFAULT interval '30 days') RETURNS integer
 LANGUAGE plpgsql AS $$
 DECLARE n integer;
