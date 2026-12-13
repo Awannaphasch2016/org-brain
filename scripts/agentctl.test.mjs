@@ -143,3 +143,9 @@ test("ensureDriver: installs only when the driver is missing, and falls back", (
   assert.deepEqual(calls, INSTALL_STEPS.map(([command]) => command));
   assert.equal(ensureDriver({ present: () => false, run: () => 1 }), "missing");
 });
+
+test("session context says what the session is called", () => {
+  const text = sessionContext({ agent: { name: "slack-user", role: "tester" }, counts: {}, session: { id: "b02c", name: "Pia" } });
+  assert.match(text, /This session is called Pia \(session id b02c\)\./);
+  assert.doesNotMatch(sessionContext({ agent: { name: "a", role: "r" }, counts: {} }), /is called/);
+});
