@@ -12,6 +12,7 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
+import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -52,6 +53,38 @@ async function withPerson(request: Request, work: (store: any, person: any, url:
 }
 
 const orgOf = (url: URL) => url.searchParams.get("org");
+
+// Owner, 2026-12-13: a request from an AI agent, with its key in place of a
+// person's Clerk session (lib/agent-api.mjs). The agent's organisation is its own.
+async function withAgent(request: Request, work: (store: any, agent: any, key: string) => Promise<{ status: number; body: unknown }>) {
+  if (!databaseConfigured()) return json(fail(503, "unavailable", "Org Brain's database is not connected."));
+  try {
+    const store = await platform();
+    const found = await agentOf(request, store);
+    if ((found as { failure?: unknown }).failure) return json((found as { failure: { status: number; body: unknown } }).failure);
+    return json(await work(store, (found as { agent: unknown }).agent, (found as { key: string }).key));
+  } catch (error) {
+    console.error(`[web] ${new URL(request.url).pathname}: ${error instanceof Error ? error.message : "failed"}`);
+    return json(fail(503, "unavailable", "Org Brain could not answer just now. Try again."));
+  }
+}
+
+async function jsonBody(request: Request): Promise<{ body: unknown } | { failure: Response }> {
+  try {
+    return { body: await request.json() };
+  } catch {
+    return { failure: json(fail(400, "validation", "Send the request as JSON.")) };
+  }
+}
+
+// A person's request about agents: the organisation must be named.
+function agentAdmin(request: Request, work: (store: any, person: any, orgId: string, body: unknown) => Promise<{ status: number; body: unknown }>, needsBody = true) {
+  return (async () => {
+    const parsed = needsBody ? await jsonBody(request) : { body: null };
+    if ("failure" in parsed) return parsed.failure;
+    return withPerson(request, async (store, person, url) => (orgOf(url) ? work(store, person, orgOf(url) as string, parsed.body) : fail(400, "validation", "Name the organization: ?org=<id>.")));
+  })();
+}
 
 // The checked person and store of a stream's request, from its first check
 // to the stream that follows.
@@ -129,6 +162,25 @@ export default defineChannel({
         return answer;
       });
     }),
+    // Owner, 2026-12-13: AI agents acting for a person (lib/agent-api.mjs).
+    // An agent, with its key: what it may decide, and a decision.
+    GET("/eve/v1/web/agent/me", (request) => withAgent(request, (store, agent) => getAgentMe(store, agent))),
+    POST("/eve/v1/web/agent/projects/:id/cards/:cardId/decision", async (request, { params, waitUntil }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withAgent(request, async (store, agent, key) => {
+        const { answer, follow } = await postAgentDecision(store, agent, { projectKey: params.id, cardId: params.cardId, body: parsed.body, key, decide: (input: any) => gate.onWebDecision(input) });
+        if (follow) waitUntil(follow);
+        return answer;
+      });
+    }),
+    // A person (an organisation admin) managing agents and their grants.
+    GET("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId) => listAgents(store, person, { orgId }), false)),
+    POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),
+    POST("/eve/v1/web/agents/:agentId/keys", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentKey(store, person, { orgId, agentId: params.agentId, body }))),
+    POST("/eve/v1/web/agents/:agentId/disable", (request, { params }) => agentAdmin(request, (store, person, orgId) => postAgentDisable(store, person, { orgId, agentId: params.agentId }), false)),
+    POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
+    POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
     // Settings → Approvals (org-brain-ui #84): who approves each step.
     PUT("/eve/v1/web/projects/:id/approvals", async (request, { params, waitUntil }) => {
       let body: unknown = null;

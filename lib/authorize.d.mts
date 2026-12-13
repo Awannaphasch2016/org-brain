@@ -13,3 +13,4 @@ export function projectActors(store: PlatformStore): (input: { projectKey: strin
 export function projectStarters(store: PlatformStore): (input: { tenant: string; orgId?: string | null }) => Promise<string[]>;
 export function webActorId(orgId: string, userId: string): string;
 export function phaseDeciders(store: PlatformStore): (input: { projectKey: string | null; phase: string; tenant: string }) => Promise<string[]>;
+export const AGENT_PROVIDER: "agent";

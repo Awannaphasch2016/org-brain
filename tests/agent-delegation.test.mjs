@@ -1,0 +1,264 @@
+// Owner, 2026-12-13: an organisation admin registers an AI agent and
+// delegates some of their own gate decisions to it. Only a person who may
+// manage agents can do that; the agent can take only what was delegated, and
+// only while the person who delegated it may still take it themselves.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { agentFromKey, agentIdentity, createAgent, disableAgent, grantDecisions, hashAgentKey, issueAgentKey, revokeGrant } from "../lib/agent-delegation.mjs";
+import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant } from "../lib/agent-api.mjs";
+import { authorizer } from "../lib/authorize.mjs";
+import { buildDecision, parseDecisionComment, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
+import { handleWebDecision } from "../lib/slack-gate.mjs";
+import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
+import { platformFixture } from "./platform-harness.mjs";
+
+const SECRET = "test-signing-secret";
+const HEAD = "a".repeat(40);
+const BASE = "c".repeat(40);
+const PROJECT = "task-tracker-lite-1675";
+const human = (user) => ({ provider: "orgbrain", tenant: "", externalId: user.id });
+
+// The starting data (the owner is admin of the client organisation and the
+// named approver of every phase of its projects), plus a member who is not
+// an admin and a person in no organisation.
+async function world() {
+  const fixture = await platformFixture();
+  const { store, client, internal } = fixture;
+  const member = await store.createUser({ displayName: "Member" });
+  await store.addMember({ orgId: client.id, userId: member.id });
+  await store.assignRole({ userId: member.id, role: "org_member", orgId: client.id });
+  await store.setJobRole({ orgId: client.id, userId: member.id, role: "ae" });
+  const project = await store.projectByKey(client.id, PROJECT);
+  const authorize = authorizer(store);
+  const asAgent = (agent, action, phase = "tor", projectKey = PROJECT, orgId = client.id) => authorize({ place: { kind: "web", orgId }, identity: agentIdentity(agent.id), action, projectKey, phase });
+  return { ...fixture, member, project, authorize, asAgent, other: internal };
+}
+
+async function registered(w, { phases = ["tor"], actions = ["phase.approve", "phase.reject", "phase.request_revision"] } = {}) {
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Reviewer bot" });
+  assert.equal(made.ok, true, made.reason);
+  const granted = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases, actions });
+  assert.equal(granted.ok, true, granted.reason);
+  return { agent: made.agent, key: made.key, grant: granted.grant };
+}
+
+test("only an organisation admin, signed in as a person, registers an agent and delegates to it", async () => {
+  const w = await world();
+  assert.equal((await createAgent(w.store, { orgId: w.client.id, identity: human(w.member), name: "Mine" })).ok, false, "a member who is not an admin");
+  const outsider = await w.store.createUser({ displayName: "Outsider" });
+  assert.equal((await createAgent(w.store, { orgId: w.client.id, identity: human(outsider), name: "Mine" })).ok, false, "a person in no organisation");
+  const { agent, key } = await registered(w);
+  // An agent can never manage agents, not even with its own id as the person.
+  for (const identity of [agentIdentity(agent.id), { provider: "agent", tenant: "", externalId: w.anak.id }]) {
+    assert.equal((await createAgent(w.store, { orgId: w.client.id, identity, name: "Child" })).ok, false);
+    assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity, agentId: agent.id, projectKey: PROJECT, phases: ["srs"], actions: ["phase.approve"] })).ok, false);
+    assert.equal((await issueAgentKey(w.store, { orgId: w.client.id, identity, agentId: agent.id })).ok, false);
+  }
+  assert.equal((await w.asAgent(agent, "agent.manage", null, null)).allowed, false);
+  // The key is shown once and only its hash is kept.
+  assert.match(key, /^kag_[0-9a-f-]{36}_[A-Za-z0-9_-]{43}$/);
+  const rows = (await w.db.query("select key_hash from agent_keys where agent_id = $1", [agent.id])).rows;
+  assert.deepEqual(rows.map((row) => row.key_hash), [hashAgentKey(key)]);
+  assert.ok(!JSON.stringify(rows).includes(key.split("_").at(-1)));
+  // Every change is in the audit trail, by the person.
+  const trail = await w.store.auditTrail(w.client.id);
+  assert.deepEqual(trail.filter((row) => row.action.startsWith("agent.")).map((row) => [row.action, row.actor_user_id]).sort(), [["agent.create", w.anak.id], ["agent.grant", w.anak.id]]);
+});
+
+test("a person can delegate only decisions they may take themselves", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Bot" });
+  const grant = (input) => grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["tor"], actions: ["phase.approve"], ...input });
+  assert.equal((await grant({ actions: ["project.manage_access"] })).code, "validation", "only gate decisions");
+  assert.equal((await grant({ actions: ["agent.manage"] })).code, "validation");
+  assert.equal((await grant({ projectKey: "internal-tool-not-here" })).code, "not_found", "only a project of the organisation");
+  const theirs = (await w.store.projectsOf(w.other.id))[0];
+  if (theirs) assert.equal((await grant({ projectKey: theirs.key })).ok, false, "not another organisation's project");
+  assert.equal((await grant({ expiresAt: "2000-01-01T00:00:00Z" })).code, "validation");
+  // The owner may approve the ToR; once someone else is the only one named, they may not, so they cannot delegate it.
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.member.id] });
+  const refused = await grant({});
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /may not take it yourself/);
+});
+
+test("the agent may take exactly what was delegated, in its own organisation, while the grant is in force", async () => {
+  const w = await world();
+  const { agent, grant } = await registered(w, { phases: ["tor"], actions: ["phase.approve"] });
+  const yes = await w.asAgent(agent, "phase.approve");
+  assert.equal(yes.allowed, true, yes.reason);
+  assert.equal(yes.mode, "delegated");
+  assert.equal(yes.onBehalfOf.id, w.anak.id);
+  assert.equal(yes.grant.id, grant.id);
+  assert.equal((await w.asAgent(agent, "phase.reject")).allowed, false, "a decision not delegated");
+  assert.equal((await w.asAgent(agent, "phase.approve", "srs")).allowed, false, "a phase not delegated");
+  assert.equal((await w.asAgent(agent, "phase.approve", "tor", "task-tracker-lite-7655")).allowed, false, "another project");
+  assert.equal((await w.asAgent(agent, "phase.approve", "tor", PROJECT, w.other.id)).allowed, false, "another organisation");
+  for (const action of ["project.read", "thread.reply", "project.create", "org.manage_members", "agent.manage"]) assert.equal((await w.asAgent(agent, action)).allowed, false, action);
+  // Revoked: refused at once.
+  assert.equal((await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: grant.id })).ok, true);
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, false);
+  // Expired: refused.
+  const later = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id, projectKey: PROJECT, phases: ["tor"], actions: ["phase.approve"], expiresAt: new Date(Date.now() + 60_000).toISOString() });
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, true);
+  await w.db.query("update agent_grants set expires_at = now() - interval '1 second' where id = $1", [later.grant.id]);
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, false, "expired");
+});
+
+test("the agent loses the decision when the person loses it, or when the agent is disabled", async () => {
+  const w = await world();
+  const { agent, key } = await registered(w);
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, true);
+  // The person is no longer named for the phase.
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.member.id] });
+  const lost = await w.asAgent(agent, "phase.approve");
+  assert.equal(lost.allowed, false);
+  assert.equal(lost.code, "grantor-refused");
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.anak.id] });
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, true);
+  // The person leaves the organisation.
+  await w.store.revokeMember({ orgId: w.client.id, userId: w.anak.id });
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, false);
+  await w.db.query("update memberships set status = 'active' where org_id = $1 and user_id = $2", [w.client.id, w.anak.id]);
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, true);
+  // Disabled: the key stops working and the grants are taken back.
+  assert.ok(await agentFromKey(w.store, key));
+  assert.equal((await disableAgent(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id })).ok, true);
+  assert.equal(await agentFromKey(w.store, key), null);
+  assert.equal((await w.asAgent(agent, "phase.approve")).allowed, false);
+});
+
+test("an agent key is accepted only whole, unrevoked and unexpired", async () => {
+  const w = await world();
+  const { agent, key } = await registered(w);
+  const request = (value) => ({ headers: new Headers(value ? { authorization: `Bearer ${value}` } : {}) });
+  assert.equal((await agentOf(request(key), w.store)).agent.id, agent.id);
+  assert.equal((await agentOf(request(null), w.store)).failure.status, 401);
+  assert.equal((await agentOf(request(`${key.slice(0, -1)}A`), w.store)).failure.status, 401, "one character changed");
+  const second = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Other" });
+  const swapped = `kag_${second.agent.id}_${key.split("_").at(-1)}`;
+  assert.equal(await agentFromKey(w.store, swapped), null, "a key names its own agent");
+  const fresh = await issueAgentKey(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id });
+  assert.equal(await agentFromKey(w.store, key), null, "a new key replaces the old one");
+  assert.equal((await agentFromKey(w.store, fresh.key)).id, agent.id);
+  await w.db.query("update agent_keys set expires_at = now() - interval '1 second' where agent_id = $1", [agent.id]);
+  assert.equal(await agentFromKey(w.store, fresh.key), null, "expired");
+});
+
+// --- the decision itself, through the gate -----------------------------------
+function github() {
+  return gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "draft" }, files: [] }] },
+  });
+}
+
+async function withCard(w) {
+  const card = await w.store.recordGateCard({ projectKey: PROJECT, stage: "tor", pr: 12, headSha: HEAD, repo: "o/r", channelId: "C1", threadTs: "1.0", messageTs: "2.0" });
+  const gh = github();
+  const calls = [];
+  const decide = async (input) => {
+    calls.push(input);
+    const result = await handleWebDecision({ ...input, client: gh.client, env: { SLACK_SIGNING_SECRET: SECRET }, now: Date.parse("2026-12-13T12:00:00Z"), ciWait: { timeoutMs: 0 } });
+    return { result, follow: Promise.resolve() };
+  };
+  return { card, gh, decide, calls };
+}
+
+test("an agent's approval is recorded as the person's, names the agent and the grant, and merges", async () => {
+  const w = await world();
+  const { agent, key, grant } = await registered(w);
+  const { card, gh, decide, calls } = await withCard(w);
+  const me = await getAgentMe(w.store, agent);
+  assert.deepEqual(me.body.cards.map((entry) => [entry.id, entry.actions]), [[card.id, ["approve", "reject", "revise"]]]);
+  const body = { action: "approve", idempotencyKey: "agent-0001", expect: { headSha: HEAD } };
+  const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body, key, decide });
+  assert.equal(answer.status, 200, JSON.stringify(answer.body));
+  assert.equal(answer.body.status, "approved");
+  assert.equal(calls[0].person.userId, w.anak.id, "decided for the person who delegated");
+  const record = parseDecisionComment(gh.state.comments[12].at(-1).body);
+  assert.equal(record.ok, true, record.reason);
+  assert.equal(record.decision.decidedBy, `web:${w.client.id}:${w.anak.id}`);
+  assert.equal(record.decision.web.verification, "agent-key");
+  assert.deepEqual(record.decision.web.agent, { id: agent.id, name: "Reviewer bot", grant: grant.id });
+  assert.equal(gh.state.merges.length, 1);
+  // A retry with the same key is the same decision.
+  const again = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body, key, decide });
+  assert.notEqual(again.answer.status, 500);
+  assert.equal(gh.state.merges.length, 1);
+  const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision");
+  assert.ok(trail.length >= 1);
+  assert.equal(trail.at(-1).actor_user_id, w.anak.id);
+  assert.match(trail.at(-1).detail, new RegExp(grant.id));
+});
+
+test("an agent's decision is refused before anything is written when it is not delegated, or the commit moved", async () => {
+  const w = await world();
+  const { agent, key } = await registered(w, { actions: ["phase.request_revision"] });
+  const { card, gh, decide } = await withCard(w);
+  const ask = (body) => postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body: { idempotencyKey: "agent-0002", ...body }, key, decide });
+  assert.equal((await ask({ action: "approve" })).answer.status, 403);
+  assert.equal((await ask({ action: "revise", reason: "Fix the scope.", expect: { headSha: "b".repeat(40) } })).answer.body.error.reason, "head_moved");
+  assert.equal((await ask({ action: "merge" })).answer.status, 400);
+  assert.equal((gh.state.comments[12] ?? []).length, 0, "nothing written");
+  assert.equal(gh.state.merges.length, 0);
+  const revised = await ask({ action: "revise", reason: "Fix the scope." });
+  assert.equal(revised.answer.status, 200, JSON.stringify(revised.answer.body));
+  assert.equal(revised.answer.body.status, "revise");
+  // A card of another organisation's project is not found.
+  const other = await createAgent(w.store, { orgId: w.other.id, identity: human(w.anak), name: "Elsewhere" });
+  assert.equal((await postAgentDecision(w.store, other.agent, { projectKey: PROJECT, cardId: card.id, body: { action: "revise", reason: "x", idempotencyKey: "agent-0003" }, key: other.key, decide })).answer.status, 404);
+});
+
+test("a delegation taken back between the check and the merge stops the merge", async () => {
+  const w = await world();
+  const { agent, key, grant } = await registered(w);
+  const { card, gh } = await withCard(w);
+  // The grant is revoked while the decision is on its way to the gate.
+  const decide = async (input) => {
+    await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: grant.id });
+    const result = await handleWebDecision({ ...input, client: gh.client, env: { SLACK_SIGNING_SECRET: SECRET }, now: Date.parse("2026-12-13T12:00:00Z"), ciWait: { timeoutMs: 0 } });
+    return { result, follow: Promise.resolve() };
+  };
+  const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body: { action: "approve", idempotencyKey: "agent-0004" }, key, decide });
+  assert.equal(answer.status, 409);
+  assert.match(answer.body.error.message, /delegation is no longer in force/);
+  assert.equal(gh.state.merges.length, 0);
+  assert.equal((gh.state.comments[12] ?? []).length, 0, "nothing recorded");
+});
+
+test("the gate refuses an agent decision without its recheck, and the merge step refuses a tampered record", async () => {
+  const gh = github();
+  const ORG = "11111111-1111-4111-8111-111111111111";
+  const USER = "22222222-2222-4222-8222-222222222222";
+  const AGENT = "55555555-5555-4555-8555-555555555555";
+  const GRANT = "66666666-6666-4666-8666-666666666666";
+  const card = { id: "33333333-3333-4333-8333-333333333333", project_key: "demo", stage: "tor", pr: 12, head_sha: HEAD, repo: "o/r", channel_id: "C1", thread_ts: "1.0", message_ts: "2.0", state: "open" };
+  const refused = await handleWebDecision({ client: gh.client, card, person: { orgId: ORG, userId: USER }, action: "approve", idempotencyKey: "k-000001", env: { SLACK_SIGNING_SECRET: SECRET }, agent: { id: AGENT, name: "Bot", grant: GRANT } });
+  assert.equal(refused.status, "ignored");
+  const decision = buildDecision({ projectId: "demo", stage: "tor", repo: "o/r", pr: 12, headSha: HEAD, baseSha: BASE, action: "approve", decidedBy: `web:${ORG}:${USER}`, decidedAt: "2026-12-13T12:00:00Z", web: { cardId: card.id, orgId: ORG, requestTimestamp: "1", agent: { id: AGENT, name: "Bot", grant: GRANT } }, idempotencyKey: "k", signingSecret: SECRET });
+  const comment = (record) => ({ authorLogin: IDENTITY.botLogin, body: renderDecisionComment(record, IDENTITY.label) });
+  const base = { expectedAuthorLogin: IDENTITY.botLogin, repo: "o/r", pullNumber: 12, liveHeadSha: HEAD, signingSecret: SECRET, requireCi: false, allowedUserIds: [`web:${ORG}:${USER}`] };
+  assert.equal(verifyGateDecision({ ...base, comment: comment(decision) }).ok, true);
+  const otherGrant = { ...decision, web: { ...decision.web, agent: { ...decision.web.agent, grant: "77777777-7777-4777-8777-777777777777" } } };
+  assert.match(verifyGateDecision({ ...base, comment: comment(otherGrant) }).reason, /not bound/, "the grant is signed");
+  const unnamed = { ...decision, web: { ...decision.web, agent: undefined } };
+  assert.equal(parseDecisionComment(renderDecisionComment(unnamed)).ok, false, "agent-key without an agent");
+  const claimed = { ...decision, web: { ...decision.web, verification: "clerk" } };
+  assert.equal(parseDecisionComment(renderDecisionComment(claimed)).ok, false, "a person's record naming an agent");
+});
+
+test("the web endpoints for agents answer only an admin", async () => {
+  const w = await world();
+  const { agent } = await registered(w);
+  const person = (user) => ({ identity: human(user) });
+  assert.equal((await listAgents(w.store, person(w.member), { orgId: w.client.id })).status, 403);
+  const listed = await listAgents(w.store, person(w.anak), { orgId: w.client.id });
+  assert.equal(listed.status, 200);
+  assert.equal(listed.body.agents[0].id, agent.id);
+  assert.ok(!JSON.stringify(listed.body).includes("key_hash"));
+  assert.equal((await postAgentGrant(w.store, person(w.member), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["tor"], actions: ["approve"] } })).status, 403);
+  const granted = await postAgentGrant(w.store, person(w.anak), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["srs"], actions: ["approve", "reject"] } });
+  assert.equal(granted.status, 200, JSON.stringify(granted.body));
+  assert.deepEqual(granted.body.grant.actions, ["phase.approve", "phase.reject"]);
+});
