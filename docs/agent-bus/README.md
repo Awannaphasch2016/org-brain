@@ -60,7 +60,7 @@ Every Claude Code session that opens this repository, locally or in the Brain cl
   - Otherwise Claude gets the list of registered agents and asks the person which one this session is, or registers a new one: `agentctl join <name> --role <role> --responsibilities "<text>"`.
 - **UserPromptSubmit** (`agentctl hook prompt`) heartbeats at each prompt and adds one line when new work arrived since it last said so. It also says when another session took the agent over.
 
-Each session also gets a random human first name when it attaches (for example "Maya"). The session is identified by its id and called by its name; no two live sessions share one. `agentctl agents` shows it.
+Each agent is also called by a random human first name, given when its first session attaches (for example "Pia" for `slack-user`). Every later session of that agent keeps the name, and no two agents share one. A session is identified by its id and called by that name. `agentctl agents` shows it, and work can be addressed to it: `agentctl send Pia "text"` reaches the same agent as `agentctl send slack-user "text"`.
 
 Identity is the agent's **name** and **role**. The Claude session id is the part that changes: a new session attaches to the same name and takes over its unfinished work. An agent is live in one session at a time. Joining a live agent is refused unless the person says to take it over (`--force`).
 

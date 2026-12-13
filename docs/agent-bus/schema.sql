@@ -119,14 +119,15 @@ BEGIN
   RETURN QUERY SELECT v_id, v_n;
 END $$;
 
--- A session is identified by its id and called by a human first name. No two
--- live sessions share a name.
+-- A session is identified by its id and called by a human first name. The name
+-- stays with the agent: each new session of an agent gets the same name, and
+-- no two agents share one.
 CREATE FUNCTION pick_session_name() RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE v text;
 BEGIN
   SELECT n INTO v FROM unnest(ARRAY['Ada','Amara','Anan','Ben','Bruno','Carmen','Chen','Clara','Dara','Diego','Elena','Emil','Farah','Felix','Grace','Hana','Hugo','Ines','Ivan','Jade','Jonas','Kai','Kira','Lena','Leo','Lila','Malik','Maya','Mei','Milan','Mira','Nadia','Nico','Nina','Noor','Omar','Oskar','Pia','Priya','Quinn','Rafa','Ravi','Rosa','Sami','Sara','Sofia','Tara','Theo','Tomas','Uma','Vera','Viktor','Wren','Yara','Yuki','Zane','Zara','Zoe']) AS n
-  WHERE n NOT IN (SELECT name FROM agent_sessions WHERE ended_at IS NULL AND name IS NOT NULL)
+  WHERE n NOT IN (SELECT name FROM agent_sessions WHERE name IS NOT NULL)
   ORDER BY random() LIMIT 1;
   IF v IS NULL THEN v := 'Session-' || substr(gen_random_uuid()::text, 1, 6); END IF;
   RETURN v;
@@ -140,15 +141,17 @@ CREATE FUNCTION start_session(
   p_stale_after interval DEFAULT interval '5 minutes', p_force boolean DEFAULT false
 ) RETURNS agent_sessions
 LANGUAGE plpgsql AS $$
-DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions;
+DECLARE v_agent uuid; v_live agent_sessions; v_new agent_sessions; v_name text;
 BEGIN
   SELECT id INTO v_agent FROM agents WHERE name = p_agent AND active;
   IF v_agent IS NULL THEN RAISE EXCEPTION 'unknown or inactive agent: %', p_agent; END IF;
   PERFORM 1 FROM agents WHERE id = v_agent FOR UPDATE;
+  SELECT name INTO v_name FROM agent_sessions WHERE agent_id = v_agent AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
+  v_name := coalesce(v_name, pick_session_name());
   SELECT * INTO v_live FROM agent_sessions WHERE agent_id = v_agent AND ended_at IS NULL;
   IF FOUND THEN
     IF v_live.claude_session_id = p_claude_session_id THEN
-      UPDATE agent_sessions SET last_heartbeat_at = now(), name = coalesce(name, pick_session_name()) WHERE id = v_live.id RETURNING * INTO v_live;
+      UPDATE agent_sessions SET last_heartbeat_at = now(), name = coalesce(name, v_name) WHERE id = v_live.id RETURNING * INTO v_live;
       RETURN v_live;
     END IF;
     IF v_live.last_heartbeat_at > now() - p_stale_after AND NOT p_force THEN
@@ -156,7 +159,7 @@ BEGIN
     END IF;
     UPDATE agent_sessions SET ended_at = now(), end_reason = CASE WHEN p_force THEN 'replaced' ELSE 'expired' END WHERE id = v_live.id;
   END IF;
-  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name) VALUES (v_agent, p_claude_session_id, coalesce(p_host, ''), pick_session_name()) RETURNING * INTO v_new;
+  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name) VALUES (v_agent, p_claude_session_id, coalesce(p_host, ''), v_name) RETURNING * INTO v_new;
   UPDATE work_items SET claimed_session_id = v_new.id, lease_until = now() + interval '15 minutes', updated_at = now()
   WHERE agent_id = v_agent AND status = 'claimed';
   RETURN v_new;

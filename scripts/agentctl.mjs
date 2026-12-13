@@ -203,7 +203,7 @@ export function messageLabels(agent) {
 
 // An agent-to-agent message as an ingest_event row. The sender's marker is in
 // the body, so a message to its own role never comes back to the sender.
-export function agentMessageRow({ from, to = null, toRole = null, text, url = null, id, now }) {
+export function agentMessageRow({ from, fromCalled = null, to = null, toRole = null, text, url = null, id, now }) {
   const label = toRole ? `role:${toRole}` : `agent:${to}`;
   return {
     source: "agent",
@@ -214,11 +214,11 @@ export function agentMessageRow({ from, to = null, toRole = null, text, url = nu
     subject: null,
     labels: [label],
     actor: from,
-    title: `Message from ${from}${toRole ? ` to role ${toRole}` : ""}`,
+    title: `Message from ${fromCalled ? `${fromCalled} (${from})` : from}${toRole ? ` to role ${toRole}` : ""}`,
     summary: truncate(text),
     url,
     body: `${text}\n${selfMarker(from)}`,
-    payload: { from, to, toRole },
+    payload: { from, fromCalled, to, toRole },
     occurredAt: now.toISOString(),
   };
 }
@@ -230,7 +230,7 @@ export function sessionContext({ agent, counts, session = null }) {
   const lines = [
     `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
-    `- Message another agent: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
+    `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
     `- New work is reported to you at each prompt. To be told while working without prompts, run \`node scripts/agentctl.mjs watch\` as a background monitor.`,
   ];
@@ -497,15 +497,37 @@ const commands = {
   async send({ args, options }) {
     const from = resolveAgent(options);
     const toRole = options.role ? String(options.role) : null;
-    const to = toRole ? null : String(args[0] ?? "");
+    const given = toRole ? null : String(args[0] ?? "");
     const text = (toRole ? args : args.slice(1)).join(" ").trim();
-    if ((!to && !toRole) || !text) throw new Error("Usage: agentctl send <agent> <text...> [--url U]  or  agentctl send --role <role> <text...>");
-    const row = agentMessageRow({ from, to, toRole, text, url: options.url ?? null, id: randomUUID(), now: new Date() });
+    if ((!given && !toRole) || !text) throw new Error("Usage: agentctl send <agent or its human name> <text...> [--url U]  or  agentctl send --role <role> <text...>");
+    // Owner, 13 Dec 2026: work is addressed by the name a person remembers.
+    // "Pia" and "slack-user" reach the same agent; an unknown name is an error.
+    let to = null;
+    let toCalled = null;
+    if (given) {
+      const [target] = await query(
+        `SELECT a.name, (SELECT s.name FROM agent_sessions s WHERE s.agent_id = a.id AND s.name IS NOT NULL ORDER BY s.started_at DESC LIMIT 1) AS called
+         FROM agents a
+         WHERE a.active AND (a.name = lower($1) OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = lower($1)))
+         ORDER BY (a.name = lower($1)) DESC LIMIT 1`,
+        [given],
+      );
+      if (!target) throw new Error(`No agent is named or called "${given}". Run: agentctl agents`);
+      to = target.name;
+      toCalled = target.called;
+    }
+    let fromCalled = null;
+    try {
+      fromCalled = readState(from).sessionName ?? null;
+    } catch {
+      fromCalled = null;
+    }
+    const row = agentMessageRow({ from, fromCalled, to, toRole, text, url: options.url ?? null, id: randomUUID(), now: new Date() });
     const [result] = await query(
       "SELECT * FROM ingest_event($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, $10, $11, $12, $13::jsonb, $14::timestamptz)",
       [row.source, row.deliveryId, row.repo, row.kind, row.action, row.subject, row.labels, row.actor, row.title, row.summary, row.url, row.body, JSON.stringify(row.payload), row.occurredAt],
     );
-    print({ sent: row.labels[0], event: result.event_id, delivered: result.work_items_created });
+    print({ sent: row.labels[0], ...(toCalled ? { called: toCalled } : {}), event: result.event_id, delivered: result.work_items_created });
   },
 
   // Claude Code hooks (.claude/settings.json). They never fail a session:
@@ -602,7 +624,7 @@ const HELP = `agentctl: agent identities, subscriptions and work items on the ag
 
 Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   join <name> [--role <role>] [--responsibilities <text>] [--force]   become an agent (registers a new one)
-  send <agent> <text...> [--url U] | send --role <role> <text...>     message other agents
+  send <agent or human name> <text...> [--url U] | send --role <role> <text...>   message other agents
   hook session-start | hook prompt                                    Claude Code hooks (read the hook JSON on stdin)
 
 Session (run inside the agent's Claude Code session):
