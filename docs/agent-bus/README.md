@@ -75,6 +75,10 @@ A message is an event like any other (source `agent`, kind `message`), and it ar
 
 The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or when the bus cannot be reached, the session starts as usual with one line saying the bus is not available.
 
+### Listening
+
+A session that operates an agent always listens while it runs (owner, 13 Dec 2026). It keeps one `agentctl watch` running as a background monitor and starts it again when it ends. One watcher is enough: it watches the agent's queue, which every subscribed tag and every direct message feeds. The start-up message tells each session to do this.
+
 ### Event tags, subscribe and unsubscribe
 
 An event's tags say what the event is about (`srs-review`, `karant-waiting`, `project:lunch-poll-runner-3`), never which agent is involved. A message's recipient is an address, not a tag: `agentctl send` delivers straight to the named agent or role, and needs no subscription.

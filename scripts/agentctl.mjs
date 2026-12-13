@@ -229,7 +229,7 @@ export function sessionContext({ agent, counts, session = null }) {
     `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
     `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, and stop once \`handoff-status\` says accepted.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
-    `- New work is reported to you at each prompt. To be told while working without prompts, run \`node scripts/agentctl.mjs watch\` as a background monitor.`,
+    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` as a background monitor now, and start it again each time it ends (it runs for 29 minutes). One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
   ];
   return lines.join("\n");
 }
