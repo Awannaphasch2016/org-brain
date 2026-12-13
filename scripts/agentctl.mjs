@@ -227,7 +227,8 @@ export function sessionContext({ agent, counts, session = null }) {
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
     `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
-    `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, and stop once \`handoff-status ${agent.name}\` says accepted.`,
+    `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, then run \`handoff-wait ${agent.name}\` and do what it says.`,
+    `- Progress of handoffs and other workflows: \`runs\` shows where each stands; \`subscribe ${agent.name} --source workflow --tag handoff-progress\` puts each step in your queue as an update; \`updates\` lists them.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
     `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` as a background monitor now, and start it again each time it ends (it runs for 29 minutes). One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
   ];
@@ -360,6 +361,70 @@ async function findHandoff(given, { preparedOnly }) {
   return found;
 }
 
+// ---- progress tracking: a run record (the scoreboard) and its step events ----
+
+// "3/5 step: successor_accepted" (owner, 13 Dec 2026).
+export function stepLabel(n, total, name) {
+  return `${n}/${total} step: ${name}`;
+}
+
+export function stepLine(run, step) {
+  const how = step.verified_by === "bus" ? "verified by the bus" : `attested by ${step.actor ?? "an agent"}`;
+  return `${run.workflow} of ${run.subject}: ${stepLabel(step.n, run.steps.length, step.name)}, ${String(step.outcome).replace("_", " ")} (${how})${step.detail ? `. ${step.detail}` : ""}`;
+}
+
+// Where a run stands, for people and agents.
+export function runText(run, steps) {
+  const total = run.steps.length;
+  const next = run.status === "running" ? run.steps[run.done] : null;
+  return [
+    `${run.workflow} of ${run.subject} (version ${run.version}): ${run.status}, ${run.done}/${total} steps passed.`,
+    ...steps.map((step) => `  ${stepLine(run, step)}`),
+    next ? `  now: ${stepLabel(run.done + 1, total, next.name)}, in progress${next.deadline_seconds ? ` (must pass within ${next.deadline_seconds} seconds)` : ""}` : null,
+  ].filter(Boolean).join("\n");
+}
+
+async function latestRun(workflow, subject) {
+  const [run] = await query("SELECT * FROM workflow_runs WHERE workflow = $1 AND subject = $2 ORDER BY (status = 'running') DESC, started_at DESC LIMIT 1", [workflow, subject]);
+  if (!run) throw new Error(`No run of ${workflow} for ${subject}.`);
+  return run;
+}
+
+// Follows a run, printing each step once, until the target step has passed,
+// the run has ended, or the time is up. -> { run, reached }
+async function waitForRun(workflow, subject, target, minutes) {
+  const endAt = Date.now() + Math.max(0.1, Number(minutes ?? 10)) * 60_000;
+  let printed = 0;
+  for (;;) {
+    await query("SELECT expire_runs()");
+    const run = await latestRun(workflow, subject);
+    const steps = await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id]);
+    for (const step of steps.slice(printed)) print(stepLine(run, step));
+    printed = steps.length;
+    const index = run.steps.findIndex((step) => step.name === target);
+    const targetN = target == null ? run.steps.length : index >= 0 ? index + 1 : Number(target);
+    if (!Number.isInteger(targetN) || targetN < 1 || targetN > run.steps.length) throw new Error(`Run of ${workflow} has no step "${target}".`);
+    if (run.done >= targetN) return { run, reached: true };
+    if (run.status !== "running" || Date.now() > endAt) return { run, reached: false };
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+}
+
+// The watcher attests that the successor of a handoff is listening.
+async function attestListening(agent, session) {
+  try {
+    const [run] = await query(
+      `SELECT r.id FROM workflow_runs r JOIN handoffs h ON h.id::text = r.ref
+       WHERE r.workflow = 'handoff' AND r.subject = $1 AND r.status = 'running'
+         AND (r.steps -> r.done ->> 'name') = 'successor_listening' AND h.to_session_id = $2`,
+      [agent, session],
+    );
+    if (run) await query("SELECT advance_run($1, 'successor_listening', 'passed', 'agent', $2, $3)", [run.id, agent, "its watcher is running in the new session"]);
+  } catch {
+    // Progress tracking never stops the watcher.
+  }
+}
+
 function tagList(value) {
   return value && value !== true ? String(value).split(",").map((tag) => tag.trim()).filter(Boolean) : [];
 }
@@ -398,7 +463,9 @@ export function handoffBrief(handoff) {
     "3. Start listening: run `node scripts/agentctl.mjs watch` as a background monitor, and start it again each time it ends.",
     "4. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
     "---",
-    `Then check: node scripts/agentctl.mjs handoff-status ${name}. Once it says accepted, stop working as this agent.`,
+    `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it.`,
+    `- When it reports ${stepLabel(4, 5, "successor_listening")}: stop your watcher, run \`node scripts/agentctl.mjs handoff-done ${name}\`, and stop working as this agent.`,
+    `- If it reports a failed or timed out step: the successor is not operating. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
   ].join("\n");
 }
 
@@ -437,9 +504,14 @@ const commands = {
     const state = readState(agent);
     let seen = state.seen ?? {};
     let lastError = "";
+    let attested = false;
     while (Date.now() < endAt) {
       try {
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session]);
+        if (!attested) {
+          attested = true;
+          await attestListening(agent, session);
+        }
         const notice = watchNotices(agent, counts, seen);
         for (const line of notice.lines) print(line);
         if (notice.seen.claimed !== seen.claimed || notice.seen.pending !== seen.pending) {
@@ -643,6 +715,91 @@ const commands = {
     print(`Handoff of agent "${name}" accepted. The previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) has ended; this session is now the only one operating the agent.\n${sessionContext({ agent, counts, session })}`);
   },
 
+  // handoff-wait <agent name> [--minutes 10]: follow the handoff until the successor is listening.
+  async "handoff-wait"({ args, options }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-wait <agent name> [--minutes 10]");
+    const handoff = await findHandoff(given, { preparedOnly: false });
+    const name = handoff.payload?.agent?.name ?? given;
+    const { run, reached } = await waitForRun("handoff", name, "successor_listening", options.minutes ?? 10);
+    if (reached) {
+      print(`The successor of "${name}" accepted, holds the work and is listening. Stop your watcher, run \`node scripts/agentctl.mjs handoff-done ${name}\`, and stop working as this agent.`);
+      return;
+    }
+    print(`The handoff of "${name}" did not reach ${stepLabel(4, run.steps.length, "successor_listening")} (run is ${run.status}). The successor is not confirmed operating. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and tell the person.`);
+    process.exitCode = 3;
+  },
+
+  // handoff-done <agent name>: the leaving session attests that it has stopped.
+  async "handoff-done"({ args }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-done <agent name>");
+    const handoff = await findHandoff(given, { preparedOnly: false });
+    const name = handoff.payload?.agent?.name ?? given;
+    await query("SELECT advance_run_by_name('handoff', $1, 'predecessor_stopped', 'passed', $1, $2)", [name, `the previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) stopped its watcher and its work`]);
+    const run = await latestRun("handoff", name);
+    print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+  },
+
+  // ---- any workflow can track its progress the same way ----
+
+  // runs [--workflow W] [--subject S] [--status running|completed|failed|timed_out]
+  async runs({ options }) {
+    await query("SELECT expire_runs()");
+    const runs = await query(
+      `SELECT * FROM workflow_runs WHERE ($1::text IS NULL OR workflow = $1) AND ($2::text IS NULL OR subject = $2) AND ($3::text IS NULL OR status = $3)
+       ORDER BY started_at DESC LIMIT 20`,
+      [options.workflow ?? null, options.subject ?? null, options.status ?? null],
+    );
+    if (!runs.length) return print("No runs.");
+    const texts = [];
+    for (const run of runs) texts.push(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+    print(texts.join("\n\n"));
+  },
+
+  // run-start <workflow> --subject S --steps a,b,c [--deadline-minutes N]
+  async "run-start"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    const names = tagList(options.steps);
+    if (!workflow || !options.subject || !names.length) throw new Error("Usage: agentctl run-start <workflow> --subject <what it is about> --steps <step,step,step> [--deadline-minutes N]");
+    const deadline = options["deadline-minutes"] ? Math.round(Number(options["deadline-minutes"]) * 60) : null;
+    const steps = names.map((name) => ({ name, check: "agent", ...(deadline ? { deadline_seconds: deadline } : {}) }));
+    const [run] = await query("SELECT * FROM start_run($1, 1, $2, $3::jsonb, $4, NULL)", [workflow, String(options.subject), JSON.stringify(steps), resolveAgent(options)]);
+    print(runText(run, []));
+  },
+
+  // run-step <workflow> --subject S --step <name> [--failed] [--detail D]: attest the next step.
+  async "run-step"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    if (!workflow || !options.subject || !options.step) throw new Error('Usage: agentctl run-step <workflow> --subject <what it is about> --step <step name> [--failed] [--detail "<what was checked>"]');
+    const [run] = await query("SELECT * FROM advance_run_by_name($1, $2, $3, $4, $5, $6)", [workflow, String(options.subject), String(options.step), options.failed ? "failed" : "passed", resolveAgent(options), options.detail && options.detail !== true ? String(options.detail) : null]);
+    print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+  },
+
+  // run-wait <workflow> --subject S [--step <name or number>] [--minutes 10]
+  async "run-wait"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    if (!workflow || !options.subject) throw new Error("Usage: agentctl run-wait <workflow> --subject <what it is about> [--step <name or number>] [--minutes 10]");
+    const { run, reached } = await waitForRun(workflow, String(options.subject), options.step && options.step !== true ? String(options.step) : null, options.minutes ?? 10);
+    print(reached ? `Reached. The run is ${run.status}.` : `Not reached. The run is ${run.status}.`);
+    if (!reached) process.exitCode = 3;
+  },
+
+  // updates [--status passed|failed|timed_out] [--subject S] [--clear]
+  // The progress announcements in this agent's queue. --clear marks them read.
+  async updates({ options }) {
+    const agent = resolveAgent(options);
+    const filter = [agent, options.status && options.status !== true ? String(options.status) : null, options.subject && options.subject !== true ? String(options.subject) : null];
+    const where = `w.agent_id = (SELECT id FROM agents WHERE name = $1) AND w.kind = 'update' AND w.status IN ('pending', 'claimed')
+         AND ($2::text IS NULL OR e.payload ->> 'outcome' = $2) AND ($3::text IS NULL OR e.repo = $3)`;
+    const rows = await query(`SELECT w.id, e.payload ->> 'outcome' AS status, w.title, w.summary, w.created_at FROM work_items w JOIN events e ON e.id = w.event_id WHERE ${where} ORDER BY w.id`, filter);
+    print(rows);
+    if (options.clear && rows.length) {
+      await query(`UPDATE work_items w SET status = 'done', result = 'read', updated_at = now() FROM events e WHERE e.id = w.event_id AND ${where}`, filter);
+      print(`Marked ${rows.length} update(s) as read.`);
+    }
+  },
+
   async "handoff-status"({ args }) {
     const given = String(args[0] ?? "").trim();
     if (!given) throw new Error("Usage: agentctl handoff-status <agent name>");
@@ -711,7 +868,7 @@ const commands = {
        SELECT id, $5, $2, $3, $4::text[] FROM agents WHERE name = $1
        ON CONFLICT (agent_id, source, repo, label) DO UPDATE SET active = true, event_kinds = EXCLUDED.event_kinds
        RETURNING id, source, repo, label AS tag, event_kinds, active`,
-      [name, options.repo ?? null, String(tag), kinds, options.source ?? "github"],
+      [name, options.repo ?? (options.subject && options.subject !== true ? String(options.subject) : null), String(tag), kinds, options.source ?? "github"],
     );
     if (!row) throw new Error(`Unknown agent ${name}.`);
     print(row);
@@ -773,6 +930,14 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
   takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>
+  handoff-wait <agent name> [--minutes 10] | handoff-done <agent name>               the leaving session follows the handoff, then attests it stopped
+
+Progress of any workflow (a run record, plus an event for each step):
+  runs [--workflow W] [--subject S] [--status S]                      where each run stands
+  run-start <workflow> --subject S --steps a,b,c [--deadline-minutes N]
+  run-step <workflow> --subject S --step <name> [--failed] [--detail D]
+  run-wait <workflow> --subject S [--step <name or number>] [--minutes 10]
+  updates [--status passed|failed|timed_out] [--subject S] [--clear]  progress announcements in your queue
   hook session-start | hook prompt                                    Claude Code hooks (read the hook JSON on stdin)
 
 Session (run inside the agent's Claude Code session):
@@ -791,7 +956,7 @@ Ingest (GitHub Actions):
 Administration:
   agent-add <name> --role <role> [--self-marker <text>] [--setup-path <path>]
   agents | subscriptions [agent] | queue <agent>
-  subscribe <agent> --tag <tag> [--source github|slack|agent] [--repo R] [--kinds a.b,c.d]
+  subscribe <agent> --tag <tag> [--source github|slack|agent|workflow] [--repo R | --subject S] [--kinds a.b,c.d]
   unsubscribe <agent> --tag <tag> [--source S] [--repo R]
   work-add <agent> --title <text> [--summary <text>] [--url <url>]
 

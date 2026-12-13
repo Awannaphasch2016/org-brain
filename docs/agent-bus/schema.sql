@@ -329,3 +329,92 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   RETURN n;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Progress tracking (13 Dec 2026): a run record per workflow run, one row per
+-- checkpoint, and an event published in the same transaction as each step.
+-- The functions below are as applied; prepare_handoff, accept_handoff and
+-- heartbeat replace the earlier definitions in this file.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE subscriptions DROP CONSTRAINT subscriptions_source_check;
+ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_source_check CHECK (source IN ('github', 'slack', 'agent', 'workflow'));
+
+ALTER TABLE work_items ADD COLUMN kind text NOT NULL DEFAULT 'task' CHECK (kind IN ('task', 'update'));
+COMMENT ON COLUMN work_items.kind IS 'task = something to do; update = something to know (a progress announcement). Both sit in the one queue, in arrival order.';
+
+CREATE TABLE workflow_runs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workflow text NOT NULL,
+  version integer NOT NULL DEFAULT 1,
+  subject text NOT NULL,
+  steps jsonb NOT NULL,
+  done integer NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'completed', 'failed', 'timed_out', 'superseded')),
+  started_by text,
+  ref text,
+  started_at timestamptz NOT NULL DEFAULT now(),
+  step_started_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX workflow_runs_lookup ON workflow_runs (workflow, subject, started_at DESC);
+COMMENT ON TABLE workflow_runs IS 'The scoreboard: one record per run of a workflow (for example the handoff of one agent). steps is the ordered list [{name, check: bus|agent, deadline_seconds}]; done is how many have passed.';
+
+CREATE TABLE workflow_steps (
+  run_id uuid NOT NULL REFERENCES workflow_runs(id),
+  n integer NOT NULL,
+  name text NOT NULL,
+  outcome text NOT NULL CHECK (outcome IN ('passed', 'failed', 'timed_out')),
+  verified_by text NOT NULL CHECK (verified_by IN ('bus', 'agent')),
+  actor text,
+  detail text,
+  at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (run_id, n)
+);
+COMMENT ON TABLE workflow_steps IS 'One row per checkpoint reached, recorded once. verified_by: bus = the bus checked the facts itself; agent = an agent attested it.';
+
+CREATE OR REPLACE FUNCTION public.publish_run_step(r workflow_runs, p_n integer, p_name text, p_outcome text, p_verified_by text, p_actor text, p_detail text)
+ RETURNS bigint
+ LANGUAGE plpgsql
+AS $function$ DECLARE v_id bigint; v_total integer := jsonb_array_length(r.steps); v_title text; v_summary text; v_labels text[] := ARRAY['workflow-progress', r.workflow || '-progress']; BEGIN v_title := format('%s of %s: %s/%s step: %s', r.workflow, r.subject, p_n, v_total, p_name); v_summary := format('%s/%s step: %s, %s (%s)%s', p_n, v_total, p_name, replace(p_outcome, '_', ' '), CASE p_verified_by WHEN 'bus' THEN 'verified by the bus' ELSE 'attested by ' || coalesce(p_actor, 'an agent') END, CASE WHEN p_detail IS NULL OR p_detail = '' THEN '' ELSE '. ' || p_detail END); INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, occurred_at) VALUES ('workflow', format('workflow:%s:%s:%s', r.id, p_n, p_outcome), r.subject, r.workflow, 'step_' || p_outcome, NULL, v_labels, coalesce(p_actor, 'agent-bus'), v_title, v_summary, NULL, jsonb_build_object('run', r.id, 'workflow', r.workflow, 'version', r.version, 'subject', r.subject, 'n', p_n, 'total', v_total, 'step', p_name, 'outcome', p_outcome, 'verified_by', p_verified_by, 'run_status', r.status), now()) RETURNING id INTO v_id; INSERT INTO work_items (agent_id, subscription_id, event_id, title, summary, kind) SELECT DISTINCT ON (s.agent_id) s.agent_id, s.id, v_id, v_title, v_summary, 'update' FROM subscriptions s JOIN agents a ON a.id = s.agent_id WHERE s.active AND a.active AND s.source = 'workflow' AND s.label = ANY (v_labels) AND (s.repo IS NULL OR s.repo = r.subject) AND (s.event_kinds IS NULL OR (r.workflow || '.step_' || p_outcome) = ANY (s.event_kinds)) ORDER BY s.agent_id, s.created_at; RETURN v_id; END $function$;
+
+CREATE OR REPLACE FUNCTION public.start_run(p_workflow text, p_version integer, p_subject text, p_steps jsonb, p_actor text, p_ref text DEFAULT NULL::text)
+ RETURNS workflow_runs
+ LANGUAGE plpgsql
+AS $function$ DECLARE r workflow_runs; BEGIN IF jsonb_typeof(p_steps) <> 'array' OR jsonb_array_length(p_steps) = 0 THEN RAISE EXCEPTION 'a run needs at least one step'; END IF; UPDATE workflow_runs SET status = 'superseded', updated_at = now() WHERE workflow = p_workflow AND subject = p_subject AND status = 'running'; INSERT INTO workflow_runs (workflow, version, subject, steps, started_by, ref) VALUES (p_workflow, coalesce(p_version, 1), p_subject, p_steps, p_actor, p_ref) RETURNING * INTO r; RETURN r; END $function$;
+
+CREATE OR REPLACE FUNCTION public.advance_run(p_run uuid, p_step text, p_outcome text, p_verified_by text, p_actor text, p_detail text DEFAULT NULL::text)
+ RETURNS workflow_runs
+ LANGUAGE plpgsql
+AS $function$ DECLARE r workflow_runs; v_next jsonb; v_n integer; v_total integer; BEGIN SELECT * INTO r FROM workflow_runs WHERE id = p_run FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'no run %', p_run; END IF; IF EXISTS (SELECT 1 FROM workflow_steps WHERE run_id = r.id AND name = p_step) THEN RETURN r; END IF; IF r.status <> 'running' THEN RAISE EXCEPTION 'run of % for % is %', r.workflow, r.subject, r.status; END IF; v_total := jsonb_array_length(r.steps); v_n := r.done + 1; v_next := r.steps -> r.done; IF p_step <> (v_next ->> 'name') THEN RAISE EXCEPTION 'the next step is %/% step: %, not %', v_n, v_total, v_next ->> 'name', p_step; END IF; IF p_outcome NOT IN ('passed', 'failed') THEN RAISE EXCEPTION 'outcome is passed or failed'; END IF; IF coalesce(v_next ->> 'check', 'agent') = 'bus' AND p_verified_by <> 'bus' THEN RAISE EXCEPTION 'step % is verified by the bus; an agent cannot attest it', p_step; END IF; INSERT INTO workflow_steps (run_id, n, name, outcome, verified_by, actor, detail) VALUES (r.id, v_n, p_step, p_outcome, p_verified_by, p_actor, p_detail); UPDATE workflow_runs SET done = CASE WHEN p_outcome = 'passed' THEN v_n ELSE done END, status = CASE WHEN p_outcome = 'failed' THEN 'failed' WHEN v_n = v_total THEN 'completed' ELSE 'running' END, step_started_at = now(), updated_at = now() WHERE id = r.id RETURNING * INTO r; PERFORM publish_run_step(r, v_n, p_step, p_outcome, p_verified_by, p_actor, p_detail); RETURN r; END $function$;
+
+CREATE OR REPLACE FUNCTION public.expire_runs()
+ RETURNS integer
+ LANGUAGE plpgsql
+AS $function$ DECLARE r workflow_runs; v_next jsonb; v_count integer := 0; BEGIN FOR r IN SELECT * FROM workflow_runs WHERE status = 'running' AND (steps -> done ->> 'deadline_seconds') IS NOT NULL AND step_started_at + ((steps -> done ->> 'deadline_seconds')::integer * interval '1 second') < now() FOR UPDATE SKIP LOCKED LOOP v_next := r.steps -> r.done; INSERT INTO workflow_steps (run_id, n, name, outcome, verified_by, actor, detail) VALUES (r.id, r.done + 1, v_next ->> 'name', 'timed_out', 'bus', 'agent-bus', format('not reached within %s seconds', v_next ->> 'deadline_seconds')); UPDATE workflow_runs SET status = 'timed_out', updated_at = now() WHERE id = r.id RETURNING * INTO r; PERFORM publish_run_step(r, r.done + 1, v_next ->> 'name', 'timed_out', 'bus', 'agent-bus', format('not reached within %s seconds', v_next ->> 'deadline_seconds')); v_count := v_count + 1; END LOOP; RETURN v_count; END $function$;
+
+CREATE OR REPLACE FUNCTION public.advance_run_by_name(p_workflow text, p_subject text, p_step text, p_outcome text, p_actor text, p_detail text DEFAULT NULL::text)
+ RETURNS workflow_runs
+ LANGUAGE plpgsql
+AS $function$ DECLARE v_id uuid; BEGIN SELECT id INTO v_id FROM workflow_runs WHERE workflow = p_workflow AND subject = p_subject ORDER BY (status = 'running') DESC, started_at DESC LIMIT 1; IF v_id IS NULL THEN RAISE EXCEPTION 'no run of % for %', p_workflow, p_subject; END IF; RETURN advance_run(v_id, p_step, p_outcome, 'agent', p_actor, p_detail); END $function$;
+
+CREATE OR REPLACE FUNCTION public.handoff_steps()
+ RETURNS jsonb
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$ SELECT '[{"name":"handoff_prepared","check":"bus"},{"name":"successor_accepted","check":"bus","deadline_seconds":900},{"name":"work_transferred","check":"bus","deadline_seconds":60},{"name":"successor_listening","check":"agent","deadline_seconds":180},{"name":"predecessor_stopped","check":"agent","deadline_seconds":600}]'::jsonb $function$;
+
+CREATE OR REPLACE FUNCTION public.prepare_handoff(p_session uuid, p_reason text, p_payload jsonb)
+ RETURNS handoffs
+ LANGUAGE plpgsql
+AS $function$ DECLARE v agent_sessions; h handoffs; v_agent text; r workflow_runs; BEGIN v := live_session(p_session); SELECT name INTO v_agent FROM agents WHERE id = v.agent_id; UPDATE handoffs SET status = 'cancelled' WHERE agent_id = v.agent_id AND status = 'prepared'; INSERT INTO handoffs (agent_id, from_session_id, reason, payload) VALUES (v.agent_id, v.id, p_reason, coalesce(p_payload, '{}') || jsonb_build_object('agent', (SELECT jsonb_build_object('name', name, 'role', role, 'responsibilities', responsibilities) FROM agents WHERE id = v.agent_id), 'from', jsonb_build_object('session', v.id, 'called', v.name, 'claude_session_id', v.claude_session_id, 'host', v.host), 'work', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'status', status, 'title', title, 'summary', summary, 'url', url, 'progress', progress) ORDER BY id), '[]') FROM work_items WHERE agent_id = v.agent_id AND status IN ('claimed', 'pending')), 'subscriptions', (SELECT coalesce(jsonb_agg(jsonb_build_object('source', source, 'repo', repo, 'tag', label, 'kinds', event_kinds) ORDER BY source, label), '[]') FROM subscriptions WHERE agent_id = v.agent_id AND active))) RETURNING * INTO h; r := start_run('handoff', 1, v_agent, handoff_steps(), v_agent, h.id::text); PERFORM advance_run(r.id, 'handoff_prepared', 'passed', 'bus', v_agent, format('by session %s; %s open work item(s), %s subscription(s)', v.claude_session_id, jsonb_array_length(h.payload -> 'work'), jsonb_array_length(h.payload -> 'subscriptions'))); RETURN h; END $function$;
+
+CREATE OR REPLACE FUNCTION public.accept_handoff(p_handoff uuid, p_claude_session_id text, p_host text, p_understood text)
+ RETURNS agent_sessions
+ LANGUAGE plpgsql
+AS $function$ DECLARE h handoffs; v_name text; v_new agent_sessions; v_other text; v_agent text; v_run uuid; v_live integer; v_stray integer; v_claimed integer; v_subs integer; BEGIN SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF; IF h.status <> 'prepared' THEN RAISE EXCEPTION 'handoff % is already %', p_handoff, h.status; END IF; IF h.created_at < now() - interval '24 hours' THEN RAISE EXCEPTION 'handoff % is more than 24 hours old; prepare a new one', p_handoff; END IF; IF length(trim(coalesce(p_understood, ''))) < 40 THEN RAISE EXCEPTION 'restate the handoff in your own words before accepting it'; END IF; PERFORM 1 FROM agents WHERE id = h.agent_id FOR UPDATE; SELECT name INTO v_agent FROM agents WHERE id = h.agent_id; SELECT a.name INTO v_other FROM agent_sessions s JOIN agents a ON a.id = s.agent_id WHERE s.claude_session_id = p_claude_session_id AND s.ended_at IS NULL; IF v_other IS NOT NULL THEN RAISE EXCEPTION 'this Claude session already operates agent %; a handoff needs a new session', v_other; END IF; SELECT name INTO v_name FROM agent_sessions WHERE agent_id = h.agent_id AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1; UPDATE agent_sessions SET ended_at = now(), end_reason = 'handed_off' WHERE agent_id = h.agent_id AND ended_at IS NULL; INSERT INTO agent_sessions (agent_id, claude_session_id, host, name) VALUES (h.agent_id, p_claude_session_id, coalesce(p_host, ''), coalesce(v_name, pick_session_name())) RETURNING * INTO v_new; UPDATE work_items SET claimed_session_id = v_new.id, lease_until = now() + interval '15 minutes', updated_at = now() WHERE agent_id = h.agent_id AND status = 'claimed'; UPDATE handoffs SET status = 'accepted', to_session_id = v_new.id, understood = p_understood, accepted_at = now() WHERE id = h.id; SELECT id INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running'; IF v_run IS NOT NULL THEN SELECT count(*) INTO v_live FROM agent_sessions WHERE agent_id = h.agent_id AND ended_at IS NULL; PERFORM advance_run(v_run, 'successor_accepted', CASE WHEN v_live = 1 THEN 'passed' ELSE 'failed' END, 'bus', v_agent, format('session %s accepted with a restatement; %s live session(s); previous session ended', p_claude_session_id, v_live)); IF v_live = 1 THEN SELECT count(*) FILTER (WHERE claimed_session_id IS DISTINCT FROM v_new.id), count(*) INTO v_stray, v_claimed FROM work_items WHERE agent_id = h.agent_id AND status = 'claimed'; SELECT count(*) INTO v_subs FROM subscriptions WHERE agent_id = h.agent_id AND active; PERFORM advance_run(v_run, 'work_transferred', CASE WHEN v_stray = 0 AND v_subs = jsonb_array_length(h.payload -> 'subscriptions') THEN 'passed' ELSE 'failed' END, 'bus', v_agent, format('%s claimed item(s) held by the new session, %s left behind; %s subscription(s), %s at handoff', v_claimed - v_stray, v_stray, v_subs, jsonb_array_length(h.payload -> 'subscriptions'))); END IF; END IF; RETURN v_new; END $function$;
+
+CREATE OR REPLACE FUNCTION public.heartbeat(p_session uuid)
+ RETURNS TABLE(pending integer, claimed integer)
+ LANGUAGE plpgsql
+AS $function$ DECLARE v agent_sessions; BEGIN v := live_session(p_session); UPDATE agent_sessions SET last_heartbeat_at = now() WHERE id = p_session; UPDATE work_items SET lease_until = now() + interval '15 minutes' WHERE claimed_session_id = p_session AND status = 'claimed'; PERFORM expire_runs(); RETURN QUERY SELECT (SELECT count(*)::integer FROM work_items WHERE agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND lease_until < now()))), (SELECT count(*)::integer FROM work_items WHERE claimed_session_id = p_session AND status = 'claimed'); END $function$;

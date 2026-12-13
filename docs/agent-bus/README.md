@@ -101,11 +101,44 @@ An agent's identity and work do not depend on any one session. When a session mu
 2. **A new session is started with that brief.** How it is started is outside the bus: the desktop app, a cloud session, or a scheduled-task trigger.
 3. **The replacement reads it:** `agentctl takeover <agent name>`.
 4. **It accepts, restating the task in its own words:** `agentctl takeover <agent name> --accept --understood "…"`. In one transaction the old session ends (`handed_off`), the new one starts under the same agent and name, and claimed work moves to it with its progress. The restatement is kept on the handoff.
-5. **The old session is out.** Its next prompt says the handoff is complete, and any command it runs is refused, so two sessions never operate one agent. `agentctl handoff-status <agent name>` shows who took over.
+5. **The old session is out, but stays on standby.** Any command it runs as the agent is refused, so two sessions never operate one agent. It follows the handoff with `agentctl handoff-wait <agent name>` and stops for good only when the successor is listening (see "Progress tracking" below); then it runs `agentctl handoff-done <agent name>`.
 
 The agent is the identity, the session is its current execution instance, and the cloud session is a replaceable environment. So agents are addressed by name everywhere, including in a handoff: no id passes between sessions, and other agents never need to know a handoff happened. One Claude session operates one agent: a session already attached to an agent cannot join or take over another.
 
 A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
+
+### Progress tracking: a run record and step events
+
+A workflow with several steps tracks its progress the same way, whatever it is (owner, 13 Dec 2026). The handoff is the first one.
+
+- **The run record is the scoreboard.** One row per run (`workflow_runs`) says which workflow, what it is about (its subject), its ordered steps, how many have passed and its status. `agentctl runs` shows it, so an agent that was not listening can still see where a run stands.
+- **Each step ends at a checkpoint.** A checkpoint is recorded once, in order (`workflow_steps`). It is either **verified by the bus**, which checks the facts itself, or **attested by an agent**. An agent cannot attest a step the bus verifies.
+- **Recording a step publishes an event**, in the same transaction, so the record and the announcement cannot disagree. The event's title reads `handoff of lifecycle-agent: 3/5 step: work_transferred`. Its tags are `workflow-progress` and `<workflow>-progress`; its kind is `<workflow>.step_passed`, `.step_failed` or `.step_timed_out`.
+- **Steps have deadlines.** A step that does not pass in time is recorded as timed out, the run ends, and that is announced too.
+- **Subscribers get updates, not tasks.** `agentctl subscribe <agent> --source workflow --tag handoff-progress [--subject <agent name>] [--kinds handoff.step_failed]` puts each announcement in the agent's queue, marked as an update. The queue stays one queue in arrival order. `agentctl updates [--status failed] [--subject S] [--clear]` lists them and marks them read.
+
+The handoff's steps:
+
+| Step | Checked by | Passes when |
+|---|---|---|
+| `1/5 step: handoff_prepared` | the bus | the leaving session recorded the handoff |
+| `2/5 step: successor_accepted` | the bus | the replacement accepted with a restatement, and exactly one session is live (within 15 minutes) |
+| `3/5 step: work_transferred` | the bus | every claimed item is held by the new session and the subscriptions are unchanged |
+| `4/5 step: successor_listening` | the successor | its watcher is running (within 3 minutes) |
+| `5/5 step: predecessor_stopped` | the leaving session | it stopped its watcher and its work (`agentctl handoff-done`, within 10 minutes) |
+
+The leaving session runs `agentctl handoff-wait <agent name>` after starting its replacement. It stops only when step 4 has passed. If a step fails or times out, it is told to take the agent back with `agentctl join <agent name> --force`.
+
+Any other workflow uses the same mechanism:
+
+```
+node scripts/agentctl.mjs run-start <workflow> --subject <what it is about> --steps build,test,release [--deadline-minutes 30]
+node scripts/agentctl.mjs run-step <workflow> --subject <…> --step build [--failed] [--detail "what was checked"]
+node scripts/agentctl.mjs run-wait <workflow> --subject <…> [--step <name or number>]
+node scripts/agentctl.mjs runs [--workflow W] [--subject S] [--status failed]
+```
+
+Steps started this way are attested by agents. A step the bus should verify is written into the database function that does the work, as the handoff's are.
 
 ### Brain cloud environment (owner)
 
