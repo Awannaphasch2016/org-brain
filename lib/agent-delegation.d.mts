@@ -1,0 +1,12 @@
+type Refused = { ok: false; code: string; reason: string };
+type Identity = { provider: string; tenant?: string; externalId: string };
+export const DELEGABLE_ACTIONS: readonly string[];
+export function agentIdentity(agentId: string): Identity;
+export function hashAgentKey(key: string): string;
+export function createAgent(store: any, input: { orgId: string; identity: Identity; name: string; keyExpiresAt?: string | null; now?: number }): Promise<{ ok: true; agent: any; key: string } | Refused>;
+export function issueAgentKey(store: any, input: { orgId: string; identity: Identity; agentId: string; expiresAt?: string | null; replace?: boolean; now?: number }): Promise<{ ok: true; agent: any; key: string } | Refused>;
+export function disableAgent(store: any, input: { orgId: string; identity: Identity; agentId: string }): Promise<{ ok: true; agent: any } | Refused>;
+export function grantDecisions(store: any, input: { orgId: string; identity: Identity; agentId: string; projectKey: string; phases: string[]; actions: string[]; expiresAt?: string | null; now?: number }): Promise<{ ok: true; grant: any } | Refused>;
+export function revokeGrant(store: any, input: { orgId: string; identity: Identity; grantId: string }): Promise<{ ok: true; grant: any } | Refused>;
+export function agentFromKey(store: any, key: string): Promise<any | null>;
+export const AUDIT: Readonly<Record<string, string>>;
