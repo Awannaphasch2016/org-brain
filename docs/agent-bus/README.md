@@ -105,6 +105,8 @@ An agent's identity and work do not depend on any one session. When a session mu
 
 The agent is the identity, the session is its current execution instance, and the cloud session is a replaceable environment. So agents are addressed by name everywhere, including in a handoff: no id passes between sessions, and other agents never need to know a handoff happened. One Claude session operates one agent: a session already attached to an agent cannot join or take over another.
 
+**Permissions.** `.claude/settings.json` allows `node scripts/agentctl.mjs …` commands without a prompt (owner, 13 Dec 2026). Without that rule, a successor session can be stopped by its own permission check at `agentctl takeover`, and the handoff waits for a person. The rule covers agent-bus commands only, written exactly that way; a command that pipes or chains something else is still checked.
+
 A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
 
 ### Progress tracking: a run record and step events

@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/agentctl.mjs)",
+      "Bash(node scripts/agentctl.mjs *)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
