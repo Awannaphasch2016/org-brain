@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, stepLabel, stepLine, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -185,5 +185,24 @@ test("handoff text and brief carry the task, work, subscriptions and the takeove
   assert.doesNotMatch(brief, /h-1/);
   assert.match(brief, /titled "slack-user"/);
   assert.match(brief, /do not run `agentctl join`/);
-  assert.match(brief, /handoff-status slack-user/);
+  assert.match(brief, /handoff-wait slack-user/);
+  assert.match(brief, /4\/5 step: successor_listening/);
+  assert.match(brief, /handoff-done slack-user/);
+  assert.match(brief, /join slack-user --force/);
+});
+
+test("progress: step labels, step lines and the run's scoreboard", () => {
+  assert.equal(stepLabel(3, 5, "work_transferred"), "3/5 step: work_transferred");
+  const run = { workflow: "handoff", subject: "lifecycle-agent", version: 1, status: "running", done: 2, steps: [{ name: "handoff_prepared", check: "bus" }, { name: "successor_accepted", check: "bus" }, { name: "work_transferred", check: "bus", deadline_seconds: 60 }] };
+  const steps = [
+    { n: 1, name: "handoff_prepared", outcome: "passed", verified_by: "bus", actor: "lifecycle-agent", detail: "by session a" },
+    { n: 2, name: "successor_accepted", outcome: "passed", verified_by: "agent", actor: "lifecycle-agent", detail: null },
+  ];
+  assert.equal(stepLine(run, steps[0]), "handoff of lifecycle-agent: 1/3 step: handoff_prepared, passed (verified by the bus). by session a");
+  assert.equal(stepLine(run, steps[1]), "handoff of lifecycle-agent: 2/3 step: successor_accepted, passed (attested by lifecycle-agent)");
+  assert.match(stepLine(run, { n: 3, name: "work_transferred", outcome: "timed_out", verified_by: "bus" }), /3\/3 step: work_transferred, timed out \(verified by the bus\)/);
+  const text = runText(run, steps);
+  assert.match(text, /^handoff of lifecycle-agent \(version 1\): running, 2\/3 steps passed\./);
+  assert.match(text, /now: 3\/3 step: work_transferred, in progress \(must pass within 60 seconds\)/);
+  assert.doesNotMatch(runText({ ...run, status: "completed", done: 3 }, steps), /now:/);
 });
