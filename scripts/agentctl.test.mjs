@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, githubEventToRow, main, messageLabels, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, main, messageLabels, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -131,4 +131,15 @@ test("hook commands never fail the session", async () => {
     if (saved !== undefined) process.env.AGENT_BUS_DATABASE_URL = saved;
   }
   assert.match(lines.join("\n"), /not configured here/);
+});
+
+test("ensureDriver: installs only when the driver is missing, and falls back", () => {
+  const calls = [];
+  assert.equal(ensureDriver({ present: () => true, run: () => { calls.push("x"); return 0; } }), "present");
+  assert.equal(calls.length, 0);
+  let installed = false;
+  const run = (command) => { calls.push(command); if (command === "npm") installed = true; return command === "npm" ? 0 : 1; };
+  assert.equal(ensureDriver({ present: () => installed, run }), "installed");
+  assert.deepEqual(calls, INSTALL_STEPS.map(([command]) => command));
+  assert.equal(ensureDriver({ present: () => false, run: () => 1 }), "missing");
 });

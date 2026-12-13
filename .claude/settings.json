@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agentctl.mjs\" hook session-start",
-            "timeout": 20
+            "timeout": 180
           }
         ]
       }

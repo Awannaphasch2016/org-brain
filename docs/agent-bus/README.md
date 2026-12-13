@@ -71,13 +71,14 @@ node scripts/agentctl.mjs send --role <role> "text"         # to every agent wit
 
 A message is an event like any other (source `agent`, kind `message`), and it arrives as a work item.
 
-The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or before `pnpm install`, the session starts as usual with one line saying the bus is not available.
+The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or when the bus cannot be reached, the session starts as usual with one line saying the bus is not available.
 
 ### Brain cloud environment (owner)
 
 1. **Environment variables:** `AGENT_BUS_DATABASE_URL` (the `agent_bus_app` connection string). Optionally `AGENTCTL_AGENT=<name>`, if every session in that environment is the same agent.
-2. **Network:** allow the Neon host (`*.neon.tech`), if the environment's network access is limited.
-3. **Setup script:** `pnpm install --frozen-lockfile`, so the hook can load the database driver.
+2. **Network:** allow the Neon host (`*.neon.tech`), if the environment's network access is limited. Also set `NODE_USE_ENV_PROXY=1`, so Node's `fetch` goes through the environment's proxy; without it the hook fails with "fetch failed".
+
+No setup script is needed. On a machine with no installed packages, the SessionStart hook runs `pnpm install --frozen-lockfile` itself (or installs the database driver alone with npm) before it connects. That adds a few seconds to the first start.
 
 ## Slack: karant.ai waiting for a person
 
