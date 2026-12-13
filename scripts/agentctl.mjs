@@ -224,9 +224,11 @@ export function agentMessageRow({ from, to = null, toRole = null, text, url = nu
 }
 
 // What the session is told about itself (SessionStart hook and join).
-export function sessionContext({ agent, counts }) {
+export function sessionContext({ agent, counts, session = null }) {
+  // The session is identified by its id and called by its name (owner, 13 Dec 2026).
+  const called = session?.name ? ` This session is called ${session.name} (session id ${session.id}).` : "";
   const lines = [
-    `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
@@ -297,10 +299,10 @@ async function sessionStartHook(input) {
       try {
         const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', false)", [name, claudeSessionId || `local-${randomUUID()}`, hostname()]);
         mkdirSync(stateDir(), { recursive: true });
-        writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
-        if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, seen: bound?.seen ?? {} });
+        writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
+        if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null, seen: bound?.seen ?? {} });
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-        print(sessionContext({ agent, counts }));
+        print(sessionContext({ agent, counts, session }));
         return;
       } catch (error) {
         if (!/already has a live session/.test(String(error?.message))) throw error;
@@ -344,7 +346,7 @@ const commands = {
     const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
     const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
     mkdirSync(stateDir(), { recursive: true });
-    writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
+    writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
     print({ agent, session: session.id, claudeSessionId, pending: counts.pending, claimed: counts.claimed });
   },
@@ -485,10 +487,10 @@ const commands = {
     }
     const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [name, claudeSessionId, hostname(), Boolean(options.force)]);
     mkdirSync(stateDir(), { recursive: true });
-    writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
-    writeBinding(claudeSessionId, { agent: name, session: session.id });
+    writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
+    writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-    print(sessionContext({ agent, counts }));
+    print(sessionContext({ agent, counts, session }));
   },
 
   // send <agent> <text...> [--url U] | send --role <role> <text...>
@@ -542,6 +544,7 @@ const commands = {
   async agents() {
     print(await query(
       `SELECT a.name, a.role, a.responsibilities, a.active,
+              (SELECT name FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS session_name,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS live_session,
               (SELECT max(last_heartbeat_at) FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS last_heartbeat,
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'pending') AS pending,
