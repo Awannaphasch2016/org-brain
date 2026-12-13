@@ -77,7 +77,7 @@ The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or when the bu
 
 ### Listening
 
-A session that operates an agent always listens while it runs (owner, 13 Dec 2026). It keeps one `agentctl watch` running as a background monitor and starts it again when it ends. One watcher is enough: it watches the agent's queue, which every subscribed tag and every direct message feeds. The start-up message tells each session to do this.
+A session that operates an agent always listens while it runs (owner, 13 Dec 2026). It keeps one `agentctl watch` running in the background and starts it again every time it ends. The watch ends when new work arrives, and after 29 minutes: ending is what wakes the session, whether it was started as a monitor or as a plain background command. `--keep` keeps it running after a notice. One watcher is enough: it watches the agent's queue, which every subscribed tag and every direct message feeds. The start-up message tells each session to do this.
 
 ### Event tags, subscribe and unsubscribe
 
