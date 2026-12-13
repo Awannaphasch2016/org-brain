@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { githubEventToRow, main, parseArgs, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, githubEventToRow, main, messageLabels, noAgentContext, parseArgs, selfMarker, sessionContext, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -84,4 +84,51 @@ test("watchNotices: announces only counts above what it last announced", () => {
   const drained = watchNotices("a", { claimed: 0, pending: 0 }, first.seen);
   assert.deepEqual(drained.lines, []);
   assert.match(watchNotices("a", { claimed: 0, pending: 1 }, drained.seen).lines[0], /1 pending/);
+});
+
+test("every agent hears messages to its name and role, and marks its own posts", () => {
+  assert.equal(selfMarker("slack-user"), "<!-- agent:slack-user -->");
+  assert.deepEqual(messageLabels({ name: "slack-user", role: "tester" }), ["agent:slack-user", "role:tester"]);
+  assert.deepEqual(messageLabels({ name: "x", role: null }), ["agent:x"]);
+});
+
+test("agentMessageRow: direct and role messages carry the sender's marker", () => {
+  const now = new Date("2026-12-13T00:00:00Z");
+  const direct = agentMessageRow({ from: "a", to: "b", text: "hello", id: "1", now });
+  assert.equal(direct.source, "agent");
+  assert.deepEqual(direct.labels, ["agent:b"]);
+  assert.equal(direct.action, "direct");
+  assert.equal(direct.deliveryId, "agent:a:1");
+  assert.match(direct.body, /<!-- agent:a -->$/);
+  assert.equal(direct.occurredAt, "2026-12-13T00:00:00.000Z");
+  const role = agentMessageRow({ from: "a", toRole: "tester", text: "all", id: "2", now });
+  assert.deepEqual(role.labels, ["role:tester"]);
+  assert.equal(role.action, "broadcast");
+});
+
+test("session context: who the session is, or how to become an agent", () => {
+  const known = sessionContext({ agent: { name: "slack-user", role: "tester", responsibilities: "Walkthroughs.", self_marker: "<!-- slack-user -->" }, counts: { pending: 2, claimed: 1 } });
+  assert.match(known, /agent "slack-user" \(role: tester\)\. Responsibilities: Walkthroughs\./);
+  assert.match(known, /2 pending, 1 claimed/);
+  assert.match(known, /<!-- slack-user -->/);
+  const unknown = noAgentContext([{ name: "slack-user", role: "tester", live: true, responsibilities: null }]);
+  assert.match(unknown, /ask the person which agent this session is/);
+  assert.match(unknown, /slack-user \(tester\), live in another session/);
+  assert.match(noAgentContext([]), /No agents are registered yet/);
+});
+
+test("hook commands never fail the session", async () => {
+  const saved = process.env.AGENT_BUS_DATABASE_URL;
+  delete process.env.AGENT_BUS_DATABASE_URL;
+  const lines = [];
+  const log = console.log;
+  console.log = (line) => lines.push(String(line));
+  try {
+    assert.equal(await main(["hook", "prompt", "--input", "{}"]), 0);
+    assert.equal(await main(["hook", "session-start", "--input", "{\"session_id\":\"t\"}"]), 0);
+  } finally {
+    console.log = log;
+    if (saved !== undefined) process.env.AGENT_BUS_DATABASE_URL = saved;
+  }
+  assert.match(lines.join("\n"), /not configured here/);
 });

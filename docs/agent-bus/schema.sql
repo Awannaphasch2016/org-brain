@@ -6,6 +6,7 @@ CREATE TABLE agents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL UNIQUE CHECK (name ~ '^[a-z0-9][a-z0-9-]{0,62}$'),
   role text NOT NULL,
+  responsibilities text,
   active boolean NOT NULL DEFAULT true,
   self_marker text,
   setup_path text,
@@ -15,6 +16,7 @@ CREATE TABLE agents (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON TABLE agents IS 'Persistent agent identities. A session operates an agent; the agent outlives its sessions.';
+COMMENT ON COLUMN agents.responsibilities IS 'What the agent is responsible for, in a sentence or two; asked when a session registers it (agentctl join).';
 COMMENT ON COLUMN agents.self_marker IS 'Text that marks the agent''s own GitHub comments (e.g. <!-- slack-user -->), so its own posts never become work for itself.';
 
 CREATE TABLE agent_sessions (
@@ -33,7 +35,7 @@ COMMENT ON TABLE agent_sessions IS 'Claude Code sessions operating agents. At mo
 CREATE TABLE subscriptions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   agent_id uuid NOT NULL REFERENCES agents(id),
-  source text NOT NULL DEFAULT 'github' CHECK (source IN ('github', 'slack')),
+  source text NOT NULL DEFAULT 'github' CHECK (source IN ('github', 'slack', 'agent')),
   repo text,
   label text NOT NULL,
   event_kinds text[],
