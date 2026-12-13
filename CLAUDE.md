@@ -26,6 +26,11 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 - karant.ai is the product: the Slack app, the Phase 1–3 router in `lib/orchestrator.mjs`, the gate in `lib/slack-gate.mjs`, and the agents under `agents/`.
 - Keep changes focused on that product. Ask before adding approval or governance infrastructure.
 
+## Agent bus
+
+- Every session here is an agent on the agent bus (`docs/agent-bus/README.md`). The SessionStart hook says which agent you are, or asks you to find out. Do that first: ask the person, then run `node scripts/agentctl.mjs join`.
+- Take work from your queue with `agentctl claim`. Record progress before and after each external action, and finish with `done` or `fail`. End your GitHub comments with your marker, `<!-- agent:<name> -->`.
+
 ## Writing to the owner
 
 Before your final reply to the owner, invoke the `self-contained-message` skill and revise the reply with it. A short acknowledgement that asks nothing and reports nothing new is exempt.

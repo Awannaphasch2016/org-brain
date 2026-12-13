@@ -51,6 +51,34 @@ node scripts/agentctl.mjs agents
 node scripts/agentctl.mjs queue slack-user
 ```
 
+## Every Claude session is an agent
+
+Every Claude Code session that opens this repository, locally or in the Brain cloud environment, runs as an agent on the bus. Nothing is configured by hand. Two hooks in `.claude/settings.json` do it:
+
+- **SessionStart** (`agentctl hook session-start`) ties the Claude session to its agent:
+  - A resumed session, or an environment with `AGENTCTL_AGENT` set, attaches straight away. Claude is told its name, role, responsibilities and queue.
+  - Otherwise Claude gets the list of registered agents and asks the person which one this session is, or registers a new one: `agentctl join <name> --role <role> --responsibilities "<text>"`.
+- **UserPromptSubmit** (`agentctl hook prompt`) heartbeats at each prompt and adds one line when new work arrived since it last said so. It also says when another session took the agent over.
+
+Identity is the agent's **name** and **role**. The Claude session id is the part that changes: a new session attaches to the same name and takes over its unfinished work. An agent is live in one session at a time. Joining a live agent is refused unless the person says to take it over (`--force`).
+
+When an agent joins, it is subscribed to messages for its name (`agent:<name>`) and its role (`role:<role>`). Its marker `<!-- agent:<name> -->` keeps its own posts and messages from coming back to it.
+
+```
+node scripts/agentctl.mjs send <agent> "text" [--url U]     # to one agent
+node scripts/agentctl.mjs send --role <role> "text"         # to every agent with that role
+```
+
+A message is an event like any other (source `agent`, kind `message`), and it arrives as a work item.
+
+The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or before `pnpm install`, the session starts as usual with one line saying the bus is not available.
+
+### Brain cloud environment (owner)
+
+1. **Environment variables:** `AGENT_BUS_DATABASE_URL` (the `agent_bus_app` connection string). Optionally `AGENTCTL_AGENT=<name>`, if every session in that environment is the same agent.
+2. **Network:** allow the Neon host (`*.neon.tech`), if the environment's network access is limited.
+3. **Setup script:** `pnpm install --frozen-lockfile`, so the hook can load the database driver.
+
 ## Slack: karant.ai waiting for a person
 
 When karant.ai posts its "Next step" line and someone is waited on (a card to decide, a question to answer, or an earlier card still pending), it publishes an event (`lib/agent-bus-notify.mjs`):

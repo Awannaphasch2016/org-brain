@@ -16,7 +16,7 @@
 // Single file on purpose: the ingest workflow copies it next to a fresh install
 // of @neondatabase/serverless instead of installing the whole repository.
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -105,8 +105,30 @@ function stateFile(agent) {
   return join(stateDir(), `${agent}.json`);
 }
 
+// The Claude session this process runs in: set by the SessionStart hook
+// (AGENTCTL_CLAUDE_SESSION via CLAUDE_ENV_FILE), or Claude Code's own.
+function claudeSession() {
+  return process.env.AGENTCTL_CLAUDE_SESSION || process.env.CLAUDE_CODE_SESSION_ID || process.env.CLAUDE_SESSION_ID || "";
+}
+
+// Which agent a Claude session operates (written by agentctl join).
+function bindingFile(claudeSessionId) {
+  return join(stateDir(), "sessions", `${String(claudeSessionId).replace(/[^A-Za-z0-9_.-]/g, "_")}.json`);
+}
+
+function readBinding(claudeSessionId) {
+  if (!claudeSessionId) return null;
+  const file = bindingFile(claudeSessionId);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+function writeBinding(claudeSessionId, value) {
+  mkdirSync(join(stateDir(), "sessions"), { recursive: true });
+  writeFileSync(bindingFile(claudeSessionId), JSON.stringify(value, null, 2));
+}
+
 function resolveAgent(options) {
-  const named = options.agent || process.env.AGENTCTL_AGENT;
+  const named = options.agent || process.env.AGENTCTL_AGENT || readBinding(claudeSession())?.agent;
   if (named) return String(named);
   const dir = stateDir();
   const files = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : [];
@@ -165,13 +187,130 @@ function restText(args, label) {
   return text;
 }
 
+// ---- agent identity, messages and hooks ----
+
+const AGENT_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+export function selfMarker(name) {
+  return `<!-- agent:${name} -->`;
+}
+
+// The topics every agent hears: messages to its name and to its role.
+export function messageLabels(agent) {
+  return [`agent:${agent.name}`, ...(agent.role ? [`role:${agent.role}`] : [])];
+}
+
+// An agent-to-agent message as an ingest_event row. The sender's marker is in
+// the body, so a message to its own role never comes back to the sender.
+export function agentMessageRow({ from, to = null, toRole = null, text, url = null, id, now }) {
+  const label = toRole ? `role:${toRole}` : `agent:${to}`;
+  return {
+    source: "agent",
+    deliveryId: `agent:${from}:${id}`,
+    repo: "agents",
+    kind: "message",
+    action: toRole ? "broadcast" : "direct",
+    subject: null,
+    labels: [label],
+    actor: from,
+    title: `Message from ${from}${toRole ? ` to role ${toRole}` : ""}`,
+    summary: truncate(text),
+    url,
+    body: `${text}\n${selfMarker(from)}`,
+    payload: { from, to, toRole },
+    occurredAt: now.toISOString(),
+  };
+}
+
+// What the session is told about itself (SessionStart hook and join).
+export function sessionContext({ agent, counts }) {
+  const lines = [
+    `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
+    `- Message another agent: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
+    `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
+    `- New work is reported to you at each prompt. To be told while working without prompts, run \`node scripts/agentctl.mjs watch\` as a background monitor.`,
+  ];
+  return lines.join("\n");
+}
+
+// What a session with no agent yet is told: ask the person, then join.
+export function noAgentContext(agents) {
+  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}`);
+  return [
+    "Agent bus: this Claude session has no agent identity yet. Every session in this repository runs as an agent on the agent bus (docs/agent-bus/README.md).",
+    "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a name of lowercase letters, digits and dashes, a role, and its responsibilities). Then run:",
+    "  node scripts/agentctl.mjs join <name>                                    (existing agent)",
+    "  node scripts/agentctl.mjs join <name> --role <role> --responsibilities \"<text>\"   (new agent)",
+    "Joining an agent that is live in another session is refused; add --force only if the person says to take it over.",
+    listed.length ? "Existing agents:" : "No agents are registered yet.",
+    ...listed,
+  ].join("\n");
+}
+
+async function sessionStartHook(input) {
+  const claudeSessionId = String(input?.session_id ?? "");
+  if (claudeSessionId && process.env.CLAUDE_ENV_FILE) {
+    appendFileSync(process.env.CLAUDE_ENV_FILE, `export AGENTCTL_CLAUDE_SESSION=${JSON.stringify(claudeSessionId)}\n`);
+  }
+  if (!process.env.AGENT_BUS_DATABASE_URL) {
+    print("Agent bus: not configured here (AGENT_BUS_DATABASE_URL is not set), so this session runs without an agent identity.");
+    return;
+  }
+  const bound = readBinding(claudeSessionId);
+  const preset = process.env.AGENTCTL_AGENT;
+  const name = bound?.agent ?? preset ?? null;
+  if (name) {
+    const [agent] = await query("SELECT name, role, responsibilities, self_marker FROM agents WHERE name = $1 AND active", [name]);
+    if (agent) {
+      try {
+        const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', false)", [name, claudeSessionId || `local-${randomUUID()}`, hostname()]);
+        mkdirSync(stateDir(), { recursive: true });
+        writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
+        if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, seen: bound?.seen ?? {} });
+        const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+        print(sessionContext({ agent, counts }));
+        return;
+      } catch (error) {
+        if (!/already has a live session/.test(String(error?.message))) throw error;
+        print(`Agent bus: agent "${name}" is live in another session, so this session did not attach. Ask the person whether to take it over (node scripts/agentctl.mjs join ${name} --force) or to run as a different agent.`);
+        return;
+      }
+    }
+  }
+  const agents = await query(
+    `SELECT a.name, a.role, a.responsibilities,
+       EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - interval '5 minutes') AS live
+     FROM agents a WHERE a.active ORDER BY a.name`,
+  );
+  print(noAgentContext(agents));
+}
+
+async function promptHook(input) {
+  const claudeSessionId = String(input?.session_id ?? "");
+  const bound = readBinding(claudeSessionId);
+  if (!bound?.session || !process.env.AGENT_BUS_DATABASE_URL) return;
+  try {
+    const [counts] = await query("SELECT * FROM heartbeat($1)", [bound.session]);
+    const notice = watchNotices(bound.agent, counts, bound.seen ?? {});
+    for (const line of notice.lines) print(line);
+    if (notice.seen.claimed !== bound.seen?.claimed || notice.seen.pending !== bound.seen?.pending) writeBinding(claudeSessionId, { ...bound, seen: notice.seen });
+  } catch (error) {
+    if (/is not live/.test(String(error?.message))) {
+      print(`agent-bus: this session no longer operates agent "${bound.agent}"; another session took it over. Tell the person, and run \`node scripts/agentctl.mjs join ${bound.agent} --force\` only if they say to take it back.`);
+      return;
+    }
+    throw error;
+  }
+}
+
 // ---- commands ----
 
 const commands = {
   async start({ options }) {
     const agent = options.agent || process.env.AGENTCTL_AGENT;
     if (!agent) throw new Error("Pass --agent <name>.");
-    const claudeSessionId = String(options["claude-session"] || process.env.CLAUDE_CODE_SESSION_ID || process.env.CLAUDE_SESSION_ID || `local-${randomUUID()}`);
+    const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
     const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
     mkdirSync(stateDir(), { recursive: true });
     writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
@@ -287,6 +426,76 @@ const commands = {
     print({ delivery: row.deliveryId, event: result.event_id, workItemsCreated: result.work_items_created, purgedOldEvents: purged.purged });
   },
 
+  // ---- every Claude session is an agent (owner, 13 Dec 2026) ----
+
+  // join <name> [--role R] [--responsibilities T] [--force]
+  // Registers the agent if it is new (a role is then required), attaches this
+  // Claude session to it, and subscribes it to messages for its name and role.
+  async join({ args, options }) {
+    const name = String(args[0] ?? options.agent ?? "").trim();
+    if (!AGENT_NAME.test(name)) throw new Error("Usage: agentctl join <name> [--role <role>] [--responsibilities <text>] [--force]. Names: lowercase letters, digits and dashes.");
+    const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
+    let [agent] = await query("SELECT id, name, role, responsibilities, self_marker FROM agents WHERE name = $1", [name]);
+    if (!agent) {
+      if (!options.role) throw new Error(`Agent ${name} is new. Pass --role <role> (and --responsibilities <text>) to register it.`);
+      [agent] = await query(
+        "INSERT INTO agents (name, role, responsibilities, self_marker) VALUES ($1, $2, $3, $4) RETURNING id, name, role, responsibilities, self_marker",
+        [name, String(options.role), options.responsibilities ?? null, selfMarker(name)],
+      );
+    } else if (options.role || options.responsibilities) {
+      [agent] = await query(
+        "UPDATE agents SET role = coalesce($2, role), responsibilities = coalesce($3, responsibilities), updated_at = now() WHERE id = $1 RETURNING id, name, role, responsibilities, self_marker",
+        [agent.id, options.role ?? null, options.responsibilities ?? null],
+      );
+    }
+    if (!agent.self_marker) [agent] = await query("UPDATE agents SET self_marker = $2 WHERE id = $1 RETURNING id, name, role, responsibilities, self_marker", [agent.id, selfMarker(name)]);
+    for (const label of messageLabels(agent)) {
+      await query("INSERT INTO subscriptions (agent_id, source, repo, label) VALUES ($1, 'agent', NULL, $2) ON CONFLICT DO NOTHING", [agent.id, label]);
+    }
+    const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [name, claudeSessionId, hostname(), Boolean(options.force)]);
+    mkdirSync(stateDir(), { recursive: true });
+    writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
+    writeBinding(claudeSessionId, { agent: name, session: session.id });
+    const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+    print(sessionContext({ agent, counts }));
+  },
+
+  // send <agent> <text...> [--url U] | send --role <role> <text...>
+  async send({ args, options }) {
+    const from = resolveAgent(options);
+    const toRole = options.role ? String(options.role) : null;
+    const to = toRole ? null : String(args[0] ?? "");
+    const text = (toRole ? args : args.slice(1)).join(" ").trim();
+    if ((!to && !toRole) || !text) throw new Error("Usage: agentctl send <agent> <text...> [--url U]  or  agentctl send --role <role> <text...>");
+    const row = agentMessageRow({ from, to, toRole, text, url: options.url ?? null, id: randomUUID(), now: new Date() });
+    const [result] = await query(
+      "SELECT * FROM ingest_event($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, $10, $11, $12, $13::jsonb, $14::timestamptz)",
+      [row.source, row.deliveryId, row.repo, row.kind, row.action, row.subject, row.labels, row.actor, row.title, row.summary, row.url, row.body, JSON.stringify(row.payload), row.occurredAt],
+    );
+    print({ sent: row.labels[0], event: result.event_id, delivered: result.work_items_created });
+  },
+
+  // Claude Code hooks (.claude/settings.json). They never fail a session:
+  // any problem becomes one line of context.
+  async hook({ args, options }) {
+    const which = args[0];
+    let input = {};
+    try {
+      // --input is for tests; Claude Code sends the hook JSON on stdin.
+      input = JSON.parse(options.input !== undefined ? String(options.input) : readFileSync(0, "utf8") || "{}");
+    } catch {
+      input = {};
+    }
+    try {
+      if (which === "session-start") return await sessionStartHook(input);
+      if (which === "prompt") return await promptHook(input);
+      throw new Error(`unknown hook ${which}`);
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (which === "session-start") print(`Agent bus: not available in this session (${message.slice(0, 200)}).`);
+    }
+  },
+
   // ---- administration ----
 
   async "agent-add"({ args, options }) {
@@ -301,7 +510,7 @@ const commands = {
 
   async agents() {
     print(await query(
-      `SELECT a.name, a.role, a.active,
+      `SELECT a.name, a.role, a.responsibilities, a.active,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS live_session,
               (SELECT max(last_heartbeat_at) FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS last_heartbeat,
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'pending') AS pending,
@@ -357,6 +566,11 @@ const commands = {
 
 const HELP = `agentctl: agent identities, subscriptions and work items on the agent bus.
 
+Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
+  join <name> [--role <role>] [--responsibilities <text>] [--force]   become an agent (registers a new one)
+  send <agent> <text...> [--url U] | send --role <role> <text...>     message other agents
+  hook session-start | hook prompt                                    Claude Code hooks (read the hook JSON on stdin)
+
 Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
@@ -376,7 +590,7 @@ Administration:
   subscribe <agent> --label <label> [--source github|slack] [--repo R] [--kinds a.b,c.d]
   work-add <agent> --title <text> [--summary <text>] [--url <url>]
 
-Environment: AGENT_BUS_DATABASE_URL (required), AGENTCTL_AGENT, AGENTCTL_STATE_DIR.`;
+Environment: AGENT_BUS_DATABASE_URL (required), AGENTCTL_AGENT (preset agent for every session here), AGENTCTL_STATE_DIR, AGENTCTL_CLAUDE_SESSION (set by the hook).`;
 
 export async function main(argv) {
   const parsed = parseArgs(argv);
