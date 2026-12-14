@@ -59,3 +59,11 @@ test("publishWaiting: off without a database, never throws", async () => {
     console.warn = warn;
   }
 });
+
+test("publishWaiting: a test run never publishes to the real bus", async () => {
+  const line = nextStepLine({ question: true });
+  const now = new Date("2026-12-14T00:00:00Z");
+  // The address is set, as in an agent's cloud session, but this is Node's test runner.
+  assert.deepEqual(await publishWaiting({ line, channelId: "C1", now }, { env: { AGENT_BUS_DATABASE_URL: "postgres://unreachable.invalid/db", NODE_TEST_CONTEXT: "child-v8" } }), { status: "off" });
+  assert.ok(process.env.NODE_TEST_CONTEXT, "node --test sets NODE_TEST_CONTEXT, which is what the guard relies on");
+});
