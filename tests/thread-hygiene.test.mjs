@@ -14,8 +14,8 @@ import { stepTitle } from "../lib/phases.mjs";
 const PLUMBING = /```|"kind"|\(ref |\(resume |wrun_|sess-/;
 
 function shown(payload) {
-  // A B2 card is sent in its colour bar's attachment.
-  return (payload.attachments?.[0]?.blocks ?? payload.blocks ?? [])
+  // A sent B2 card: its title is the message's own block, the rest is in its colour bar.
+  return (payload.attachments?.length ? [...(payload.blocks ?? []), ...(payload.attachments[0].blocks ?? [])] : payload.blocks ?? [])
     .flatMap((block) => [block.text?.text, ...(block.elements ?? []).map((element) => element.text)])
     .filter(Boolean)
     .join("\n");
@@ -85,6 +85,11 @@ test("the watch rewrites a notice with its blocks, so the old text does not stay
   assert.equal(moved.status, "advanced");
   const update = calls.find((call) => call.method === "chat.update");
   assert.ok(update.body.attachments?.[0]?.blocks?.length, "update carries blocks, in the colour bar");
+  // Slack shows a message's text when the message has no blocks of its own:
+  // the title is that block, so the readers' text is never on screen.
+  assert.equal(update.body.blocks.length, 1);
+  assert.match(update.body.blocks[0].text.text, /^\*.*Build · .*\*$/);
+  assert.match(update.body.text, /\(resume implementation wrun_5 20\)/, "the readers' text is unchanged");
   assert.doesNotMatch(shown(update.body), PLUMBING);
   calls.length = 0;
   const ended = await watchThread({ slack, channelId: "C", teamId: "T", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], question: null, ended: true, nextIndex: 20 }) });

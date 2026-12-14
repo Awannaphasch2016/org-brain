@@ -12,7 +12,7 @@ import { adoptRunStatus, finalNotice, loadingEmoji, pendingResume, statusHandle,
 
 const START = 1_796_396_794_000;
 // What people see: the B2 card, which a status sends in its colour bar's attachment.
-const shown = (payload) => shownText(payload.attachments?.[0]?.blocks ?? payload.blocks);
+const shown = (payload) => shownText(payload.attachments?.length ? [...(payload.blocks ?? []), ...(payload.attachments[0].blocks ?? [])] : payload.blocks);
 
 test("the bar counts the step's stages, and a run never goes back a stage", () => {
   assert.equal(stageOf("implementation", "load_build_workspace"), 1);

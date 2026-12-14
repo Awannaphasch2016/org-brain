@@ -39,6 +39,7 @@ Slack space is expensive, so every message is one compact card:
 - Buttons are an `actions` block. The primary action gets `style: "primary"`, and Reject gets `style: "danger"`. A question's choices get one `actions` block each, so Slack shows them one under the other; the recommended choice comes first and is primary.
 - The footer is a `context` block.
 - The message's `text` fallback, which notifications show, is the title followed by the Waiting on line.
+- A coloured card is sent as two parts: its title line is the message's own block, and the rest sits in the colour bar below it. Slack shows a message's `text` whenever the message has no block of its own, so a card sent wholly inside the bar showed the readers' text, with its markers and record, above the card (found on 14 December 2026).
 
 ### Example: a question
 
