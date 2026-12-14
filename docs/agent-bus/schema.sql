@@ -746,3 +746,93 @@ BEGIN
       v.claude_session_id, round(extract(epoch FROM v.last_heartbeat_at - h.accepted_at)::numeric, 1), v_live, v_old.claude_session_id, v_old.end_reason, v_stray));
   RETURN CASE WHEN v_ok THEN 'passed' ELSE 'failed' END;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Archive the predecessor (14 Dec 2026, owner: "archive automatically"). A
+-- cloud session records its cloud session id. After a confirmed handoff the
+-- successor archives the previous cloud session, reads its status back from
+-- Claude, and reports it: step 5/5 predecessor_archived. When the previous
+-- session recorded no cloud session (a local one), the bus passes the step
+-- itself. prepare_handoff (as applied) starts the run as version 3 and carries
+-- the cloud session id in the payload's "from".
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE agent_sessions ADD COLUMN cloud_session_id text;
+COMMENT ON COLUMN agent_sessions.cloud_session_id IS 'The Claude Code cloud session (session_…) this bus session runs in; NULL for a session on someone''s computer.';
+
+CREATE FUNCTION set_cloud_session(p_session uuid, p_cloud_session_id text) RETURNS agent_sessions
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  IF p_cloud_session_id !~ '^[A-Za-z0-9_-]{8,80}$' THEN RAISE EXCEPTION 'not a cloud session id: %', p_cloud_session_id; END IF;
+  UPDATE agent_sessions SET cloud_session_id = p_cloud_session_id WHERE id = p_session RETURNING * INTO v;
+  RETURN v;
+END $$;
+
+CREATE OR REPLACE FUNCTION handoff_steps() RETURNS jsonb
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT '[{"name":"handoff_prepared","check":"bus"},{"name":"candidate_ready","check":"bus","deadline_seconds":900},{"name":"committed","check":"bus","deadline_seconds":120},{"name":"confirmed","check":"bus","deadline_seconds":180},{"name":"predecessor_archived","check":"agent","deadline_seconds":600}]'::jsonb
+$$;
+
+CREATE OR REPLACE FUNCTION prepare_handoff(p_session uuid, p_reason text, p_payload jsonb) RETURNS handoffs
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs; v_agent text; r workflow_runs;
+BEGIN
+  v := live_session(p_session);
+  SELECT name INTO v_agent FROM agents WHERE id = v.agent_id;
+  UPDATE handoffs SET status = 'cancelled' WHERE agent_id = v.agent_id AND status = 'prepared';
+  INSERT INTO handoffs (agent_id, from_session_id, reason, payload)
+  VALUES (v.agent_id, v.id, p_reason, coalesce(p_payload, '{}') || jsonb_build_object(
+    'agent', (SELECT jsonb_build_object('name', name, 'role', role, 'responsibilities', responsibilities) FROM agents WHERE id = v.agent_id),
+    'from', jsonb_build_object('session', v.id, 'called', v.name, 'claude_session_id', v.claude_session_id, 'cloud_session_id', v.cloud_session_id, 'host', v.host),
+    'work', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'status', status, 'title', title, 'summary', summary, 'url', url, 'progress', progress) ORDER BY id), '[]') FROM work_items WHERE agent_id = v.agent_id AND status IN ('claimed', 'pending')),
+    'subscriptions', (SELECT coalesce(jsonb_agg(jsonb_build_object('source', source, 'repo', repo, 'tag', label, 'kinds', event_kinds) ORDER BY source, label), '[]') FROM subscriptions WHERE agent_id = v.agent_id AND active)))
+  RETURNING * INTO h;
+  r := start_run('handoff', 3, v_agent, handoff_steps(), v_agent, h.id::text);
+  PERFORM advance_run(r.id, 'handoff_prepared', 'passed', 'bus', v_agent, format('by session %s; %s open work item(s), %s subscription(s)', v.claude_session_id, jsonb_array_length(h.payload -> 'work'), jsonb_array_length(h.payload -> 'subscriptions')));
+  RETURN h;
+END $$;
+
+CREATE OR REPLACE FUNCTION confirm_handoff(p_session uuid) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs; v_run workflow_runs; v_old agent_sessions; v_agent text; v_silent integer; v_live integer; v_stray integer; v_ok boolean;
+BEGIN
+  v := live_session(p_session);
+  SELECT * INTO h FROM handoffs WHERE to_session_id = p_session AND status = 'accepted' ORDER BY accepted_at DESC LIMIT 1;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT * INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running' AND (steps -> done ->> 'name') = 'confirmed';
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT a.name, b.silent_after_seconds INTO v_agent, v_silent FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.id = h.agent_id;
+  SELECT * INTO v_old FROM agent_sessions WHERE id = h.from_session_id;
+  SELECT count(*) INTO v_live FROM agent_sessions WHERE agent_id = h.agent_id AND ended_at IS NULL;
+  SELECT count(*) INTO v_stray FROM work_items WHERE agent_id = h.agent_id AND status = 'claimed' AND claimed_session_id IS DISTINCT FROM p_session;
+  v_ok := v_live = 1 AND v_stray = 0 AND v_old.ended_at IS NOT NULL AND v.last_heartbeat_at > h.accepted_at AND v.last_heartbeat_at > now() - v_silent * interval '1 second';
+  PERFORM advance_run(v_run.id, 'confirmed', CASE WHEN v_ok THEN 'passed' ELSE 'failed' END, 'bus', v_agent,
+    format('the new session %s sent a heartbeat as the live session %s seconds after the commit; %s live session(s) for the agent; previous session %s is ended (%s); %s claimed item(s) held by any other session',
+      v.claude_session_id, round(extract(epoch FROM v.last_heartbeat_at - h.accepted_at)::numeric, 1), v_live, v_old.claude_session_id, v_old.end_reason, v_stray));
+  IF v_ok AND v_old.cloud_session_id IS NULL AND (v_run.steps -> (v_run.done + 1) ->> 'name') = 'predecessor_archived' THEN
+    PERFORM advance_run(v_run.id, 'predecessor_archived', 'passed', 'bus', v_agent, 'nothing to archive: the previous session recorded no cloud session (it ran on a computer, not in the cloud)');
+  END IF;
+  RETURN CASE WHEN v_ok THEN 'passed' ELSE 'failed' END;
+END $$;
+
+-- The successor reports what Claude says about the previous cloud session
+-- after archiving it. Passed only when that status says archived.
+CREATE FUNCTION report_predecessor_archived(p_session uuid, p_status text, p_failed text DEFAULT NULL) RETURNS workflow_runs
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs; v_run workflow_runs; v_old agent_sessions; v_agent text;
+BEGIN
+  v := live_session(p_session);
+  SELECT * INTO h FROM handoffs WHERE to_session_id = p_session AND status = 'accepted' ORDER BY accepted_at DESC LIMIT 1;
+  IF NOT FOUND THEN RAISE EXCEPTION 'this session did not take its agent over by a handoff'; END IF;
+  SELECT * INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running' AND (steps -> done ->> 'name') = 'predecessor_archived';
+  IF NOT FOUND THEN RAISE EXCEPTION 'the handoff is not waiting for its predecessor to be archived'; END IF;
+  SELECT * INTO v_old FROM agent_sessions WHERE id = h.from_session_id;
+  SELECT name INTO v_agent FROM agents WHERE id = h.agent_id;
+  IF p_failed IS NOT NULL THEN
+    RETURN advance_run(v_run.id, 'predecessor_archived', 'failed', 'agent', v_agent, format('previous cloud session %s was NOT archived: %s', v_old.cloud_session_id, p_failed));
+  END IF;
+  IF coalesce(p_status, '') !~* 'archiv' THEN RAISE EXCEPTION 'status "%" does not say archived; archive the session and read its status again, or report --failed', p_status; END IF;
+  RETURN advance_run(v_run.id, 'predecessor_archived', 'passed', 'agent', v_agent, format('the successor archived previous cloud session %s and then read its status from Claude: %s', v_old.cloud_session_id, p_status));
+END $$;
