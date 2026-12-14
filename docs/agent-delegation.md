@@ -8,6 +8,8 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
 
 1. **Who can delegate.** Only a person signed in with Clerk who holds `agent.manage` can delegate. Today that is an organisation admin. Delegating covers four things: registering an agent, issuing its key, giving a grant and taking one back. An agent can do none of these, even with its own key.
 2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. A person can grant only decisions they may take themselves at that moment.
+
+   A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.manage` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
 3. **What the agent can do.** The agent can take only a gate decision covered by a grant that is in force. It cannot read projects, reply in threads, start projects or manage anything else.
 4. **Checks on every request.** Every request is checked again:
    - the agent is active;
@@ -38,11 +40,11 @@ A person manages agents with their Clerk session. Each request needs `?org=<orga
 | `GET /web/agents` | | The organisation's agents and their grants |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
-| `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }` | `{ grant }` |
+| `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
 | `POST /web/agent-grants/:grantId/revoke` | | `{ grant }` |
 | `POST /web/agents/:agentId/disable` | | Revokes the agent's keys and takes back its grants |
 
-The agent calls with `Authorization: Bearer kag_...`.
+The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. Use `X-Agent-Key` when the key is saved as a network credential, so it never replaces a person's sign-in.
 
 | Request | Body | Answer |
 | --- | --- | --- |
