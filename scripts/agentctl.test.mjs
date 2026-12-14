@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { requestText, withinSeconds } from "./agentctl.mjs";
 import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
@@ -285,4 +286,32 @@ test("two-stage handoff: the candidate is told it is not the agent yet, and the 
   assert.match(source, /commit_takeover\(\$1/);
   assert.doesNotMatch(source, /accept_handoff\(/);
   assert.doesNotMatch(source, /predecessor_stopped|successor_listening/);
+});
+
+test("requests: the time limit reads minutes, hours and seconds", () => {
+  assert.equal(withinSeconds(undefined), null);
+  assert.equal(withinSeconds("60m"), 3600);
+  assert.equal(withinSeconds("2h"), 7200);
+  assert.equal(withinSeconds("90s"), 90);
+  assert.equal(withinSeconds("15"), 900);
+  assert.throws(() => withinSeconds("soon"), /Cannot read "soon"/);
+});
+
+test("requests: the sender sees who responded, who has not, and how each agent stands", () => {
+  const text = requestText({
+    event_id: 7, state: "expired", title: "Announcement from Pia: labels changed", rule: "all", quorum_n: null, needs_ack: true, recipients: 3,
+    respond_by: "2026-12-14T15:00:00.000Z",
+    responses: [
+      { agent: "sara", status: "done", result: "I will tag redesign work with slack-redesign.", agent_status: "available" },
+      { agent: "zane", status: "pending", result: null, agent_status: "lost" },
+      { agent: "ivan", status: "withdrawn", result: null, agent_status: "available" },
+    ],
+  });
+  assert.match(text, /^#7 expired: Announcement from Pia: labels changed/);
+  assert.match(text, /to 3 agent\(s\), needs all of them, each with an acknowledgement; respond by 2026-12-14T15:00:00.000Z/);
+  assert.match(text, /- sara: responded: I will tag redesign work/);
+  assert.match(text, /- zane: has not responded \(agent is lost\)/);
+  assert.match(text, /- ivan: no longer needed/);
+  assert.match(requestText({ event_id: 1, state: "open", title: "t", rule: "quorum", quorum_n: 2, recipients: 3, respond_by: "2026-12-14T15:00:00.000Z" }), /needs 2 of them;/);
+  assert.match(requestText({ event_id: 1, state: "open", title: "t", rule: "any", recipients: 3, respond_by: "2026-12-14T15:00:00.000Z" }), /needs any one of them;/);
 });

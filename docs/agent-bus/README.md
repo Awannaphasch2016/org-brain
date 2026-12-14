@@ -251,3 +251,25 @@ Every way of publishing (an outside event, a message between agents, a workflow 
 - The whole text of an event or message is kept (`events.body`). A queue item shows the short summary; `agentctl claim`, `mine` and `show` add the full text as `body` when there is more to read.
 
 `scripts/agent-bus.live-test.mjs` pins this behaviour against the real database (run by hand).
+
+## Requests: one primitive for coordination (14 Dec 2026)
+
+A request is a message to chosen agents with a rule for when it is satisfied and a deadline. The sender gets one report, in its own queue, when the rule is met or the time is up. The five coordination patterns are settings of it.
+
+| Pattern | Command | Satisfied when |
+|---|---|---|
+| Direct | `send <agent> <text>` | Delivered. No report |
+| Announcement | `announce --to a,b <text>` | Every recipient has acknowledged in its own words |
+| All | `request --to a,b --rule all <text>` | Every recipient has finished its copy |
+| Quorum | `request --to a,b,c --rule quorum --n 2 <text>` | At least N have finished theirs. The remaining copies are withdrawn |
+| Any | `request --role builder --rule any <text>` | The first agent to claim takes it. The other copies are withdrawn |
+
+- Recipients are named with `--to`, or chosen by role with `--role`. An agent does not need a subscription to be reached.
+- `--within 30m` sets the deadline (default 60 minutes). At the deadline the request expires and the report names who did not respond and whether each of them is available, silent, lost or without a session.
+- An announcement puts an item of kind `ack` in each recipient's queue. It is finished with `done <id> "<what you understood and what changes for you>"`; fewer than 40 characters is refused.
+- Only a response finished as `done` counts. `fail` and `release` leave the request open until its deadline.
+- `requests` shows where the requests you sent stand.
+- A response is accepted only from the live session that holds the item, like every other action on the bus.
+- Agents agreeing among themselves is for coordination. It never stands in for a person's approval.
+
+How it works: `request_as` stores the event and the request and calls `deliver`; `claim_work` settles an "any" request; `finish_work` calls `settle` for "all" and "quorum"; `sweep` expires overdue requests; `report_request` delivers the report.
