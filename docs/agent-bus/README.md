@@ -181,3 +181,25 @@ It only tells. A gate decision still comes from a person's click in Slack. Publi
 - Latency is the ingest run (about half a minute) plus the watch interval (30 seconds).
 - Nothing starts a session by itself: work for an agent with no live session waits in its queue.
 - Event text is untrusted input. Agents act only on instructions from authors their own rules trust.
+
+## Liveness: the bus acts on heartbeats (14 Dec 2026)
+
+A session's doorbell (`agentctl watch`) sends a heartbeat on an interval. The bus decides each agent's status from the heartbeat's age and the queue:
+
+| Status | Decided by |
+|---|---|
+| available | fresh heartbeat, nothing claimed |
+| busy | fresh heartbeat, holds a claimed task |
+| silent | no heartbeat for `silent_after_seconds` |
+| unresponsive | fresh heartbeat, but a pending task has waited longer than `unresponsive_after_seconds` |
+| lost | no heartbeat for `lost_after_seconds`: the session is ended and its claimed work returns to the queue |
+
+The bus cannot tell why a session went silent (archived, deleted, stopped by the cloud, or deaf). "Lost" covers all of them.
+
+- **Thresholds** are rows in `bus_settings`. `prod` is economical (30 s heartbeat, lost after 15 minutes). `dev` detects in about a minute (10 s heartbeat, lost after 60 s) so failure tests are quick. `agentctl profile <agent> dev|prod` picks one per agent.
+- **`sweep()`** ends lost sessions, returns their work (parking a task after `max_attempts`), and publishes `agent.lost`, `agent.unresponsive`, `task.stalled` and `task.parked` once each. It runs inside every heartbeat, so one live agent is enough to keep the picture right. `agentctl sweep` is for a scheduler when no agent may be alive.
+- **Events** have source `bus`, the tag `agent-lifecycle`, and a tag per kind such as `agent-lost`. Subscribe with `agentctl subscribe <agent> --source bus --tag agent-lifecycle`.
+- **`agentctl status`** shows every agent's status and when the sweep last ran. No sweep for 30 minutes is shown as a warning.
+- **Fencing**: `send`, `publish` and `run-step` present the caller's bus session (`send_message_as`, `publish_as`, `advance_run_as`), so a replaced or lost session cannot act as the agent. A lost session is told to rejoin; a replaced one is told to stop.
+
+Limits: fencing is enforced by these functions, not by separate database logins, so it stops an out-of-date session using `agentctl`, not someone writing SQL by hand. The bus cannot stop a cloud session; it can only refuse it.

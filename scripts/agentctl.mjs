@@ -298,7 +298,7 @@ async function sessionStartHook(input) {
     const [agent] = await query("SELECT name, role, responsibilities, self_marker FROM agents WHERE name = $1 AND active", [name]);
     if (agent) {
       try {
-        const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', false)", [name, claudeSessionId || `local-${randomUUID()}`, hostname()]);
+        const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), false)", [name, claudeSessionId || `local-${randomUUID()}`, hostname()]);
         mkdirSync(stateDir(), { recursive: true });
         writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
         if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null, seen: bound?.seen ?? {} });
@@ -314,7 +314,7 @@ async function sessionStartHook(input) {
   }
   const agents = await query(
     `SELECT a.name, a.role, a.responsibilities,
-       EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - interval '5 minutes') AS live
+       EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - stale_after(a.name)) AS live
      FROM agents a WHERE a.active ORDER BY a.name`,
   );
   print(noAgentContext(agents));
@@ -331,16 +331,45 @@ async function promptHook(input) {
     if (notice.seen.claimed !== bound.seen?.claimed || notice.seen.pending !== bound.seen?.pending) writeBinding(claudeSessionId, { ...bound, seen: notice.seen });
   } catch (error) {
     if (/is not live/.test(String(error?.message))) {
-      const [ended] = await query("SELECT end_reason FROM agent_sessions WHERE id = $1", [bound.session]);
-      if (ended?.end_reason === "handed_off") {
-        print(`agent-bus: this session handed agent "${bound.agent}" to a replacement session, which has taken over. Stop working as this agent: claim nothing, post nothing as it, and tell the person the handoff is complete.`);
-        return;
-      }
-      print(`agent-bus: this session no longer operates agent "${bound.agent}"; another session took it over. Tell the person, and run \`node scripts/agentctl.mjs join ${bound.agent} --force\` only if they say to take it back.`);
+      print(endedNotice(bound.agent, await endReason(bound.session)));
       return;
     }
     throw error;
   }
+}
+
+// What a session is told when the bus no longer accepts it (14 Dec 2026).
+// lost: the bus ended it after too long without a heartbeat, and it may rejoin.
+// Anything else: another session operates the agent, so this one must stop.
+export function endedNotice(agent, reason) {
+  if (reason === "lost") return `agent-bus: the bus marked this session of "${agent}" as lost (no heartbeat for too long) and returned its claimed work to the queue. If you are still the session for this agent, rejoin with \`node scripts/agentctl.mjs join ${agent}\`, then \`claim\`.`;
+  if (reason === "handed_off") return `agent-bus: replaced. This session handed agent "${agent}" to a replacement session, which has taken over. Stop all work as this agent: claim nothing, send nothing and post nothing as it, and tell the person the handoff is complete.`;
+  return `agent-bus: replaced. This session no longer operates agent "${agent}"; another session took it over. Stop all work as this agent, tell the person, and run \`node scripts/agentctl.mjs join ${agent} --force\` only if they say to take it back.`;
+}
+
+async function endReason(session) {
+  try {
+    const [ended] = await query("SELECT end_reason FROM agent_sessions WHERE id = $1", [session]);
+    return ended?.end_reason ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// How one agent stands, in a line (agentctl status).
+export function statusLine(row) {
+  const beat = row.seconds_since_heartbeat == null ? "" : `, heartbeat ${row.seconds_since_heartbeat} s ago`;
+  const ended = (row.status === "lost" || row.status === "no session") && row.last_session_ended_at ? `, last session ${row.last_session_end} at ${new Date(row.last_session_ended_at).toISOString()}` : "";
+  const parked = Number(row.parked ?? 0) ? `, ${row.parked} parked` : "";
+  return `${row.agent} (${row.role}, ${row.profile}): ${row.status}${beat}${ended}; ${row.pending} pending, ${row.claimed} claimed${parked}`;
+}
+
+// When the sweep last ran. Nothing sweeping for 30 minutes means the picture may be stale.
+export function sweepLine(sweep) {
+  if (!sweep?.last_at) return "sweep: has never run";
+  const stale = Number(sweep.seconds_ago) > 1800 ? " WARNING: nothing has swept for over 30 minutes, so the statuses above may be stale." : "";
+  const change = sweep.last_change_at ? ` Last change ${new Date(sweep.last_change_at).toISOString()}: ${JSON.stringify(sweep.last_change)}` : "";
+  return `sweep: last ran ${sweep.seconds_ago} s ago (${sweep.last_source}).${stale}${change}`;
 }
 
 // Owner, 13 Dec 2026: agents are addressed by name, never by an id. A handoff
@@ -479,7 +508,7 @@ const commands = {
     const agent = options.agent || process.env.AGENTCTL_AGENT;
     if (!agent) throw new Error("Pass --agent <name>.");
     const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
-    const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
+    const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
     mkdirSync(stateDir(), { recursive: true });
     writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
@@ -502,7 +531,15 @@ const commands = {
   async watch({ options }) {
     const agent = resolveAgent(options);
     const { session } = readState(agent);
-    const intervalMs = Math.max(5, Number(options.interval ?? 30)) * 1000;
+    // The heartbeat interval comes from the agent's profile (dev is short, for tests) unless --interval is given.
+    let profileSeconds = 30;
+    try {
+      const [setting] = await query("SELECT b.heartbeat_seconds FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = $1", [agent]);
+      profileSeconds = Number(setting?.heartbeat_seconds ?? 30);
+    } catch {
+      profileSeconds = 30;
+    }
+    const intervalMs = Math.max(5, Number(options.interval ?? profileSeconds)) * 1000;
     const endAt = Date.now() + Math.max(1, Number(options.minutes ?? 29)) * 60_000;
     const state = readState(agent);
     let seen = state.seen ?? {};
@@ -532,7 +569,8 @@ const commands = {
       } catch (error) {
         const message = String(error?.message ?? error);
         if (/is not live/.test(message)) {
-          print(`agent-bus: session for ${agent} was replaced or ended; stopping the watch`);
+          print(endedNotice(agent, await endReason(session)));
+          print(`agent-bus: the watch for ${agent} has stopped`);
           process.exitCode = 2;
           return;
         }
@@ -642,7 +680,7 @@ const commands = {
       );
     }
     if (!agent.self_marker) [agent] = await query("UPDATE agents SET self_marker = $2 WHERE id = $1 RETURNING id, name, role, responsibilities, self_marker", [agent.id, selfMarker(name)]);
-    const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [name, claudeSessionId, hostname(), Boolean(options.force)]);
+    const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), $4)", [name, claudeSessionId, hostname(), Boolean(options.force)]);
     mkdirSync(stateDir(), { recursive: true });
     writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
@@ -687,7 +725,8 @@ const commands = {
       fromCalled = null;
     }
     const row = agentMessageRow({ from, fromCalled, to, toRole, tags: tagList(options.tag), text, url: options.url ?? null, id: randomUUID(), now: new Date() });
-    const [result] = await query("SELECT * FROM send_message($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb)", [from, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload)]);
+    // The sender presents its bus session: a replaced or lost session cannot send as the agent.
+    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload)]);
     print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
   },
 
@@ -700,8 +739,8 @@ const commands = {
     const [me] = await query("SELECT self_marker FROM agents WHERE name = $1", [from]);
     const summary = String(options.summary ?? "");
     const [result] = await query(
-      "SELECT * FROM ingest_event($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, $10, $11, $12, $13::jsonb, $14::timestamptz)",
-      ["agent", `agent:${from}:${randomUUID()}`, "agents", "event", "published", null, tags, from, String(options.title), truncate(summary), options.url ?? null, `${summary}\n${me?.self_marker ?? selfMarker(from)}`, JSON.stringify({ from }), new Date().toISOString()],
+      "SELECT * FROM publish_as($1, $2, $3::text[], $4, $5, $6, $7, $8::jsonb)",
+      [readState(from).session, `agent:${from}:${randomUUID()}`, tags, String(options.title), truncate(summary), options.url ?? null, `${summary}\n${me?.self_marker ?? selfMarker(from)}`, JSON.stringify({ from })],
     );
     print({ published: tags, event: result.event_id, delivered: result.work_items_created });
   },
@@ -794,7 +833,9 @@ const commands = {
     if (!workflow || !options.subject || !names.length) throw new Error("Usage: agentctl run-start <workflow> --subject <what it is about> --steps <step,step,step> [--deadline-minutes N]");
     const deadline = options["deadline-minutes"] ? Math.round(Number(options["deadline-minutes"]) * 60) : null;
     const steps = names.map((name) => ({ name, check: "agent", ...(deadline ? { deadline_seconds: deadline } : {}) }));
-    const [run] = await query("SELECT * FROM start_run($1, 1, $2, $3::jsonb, $4, NULL)", [workflow, String(options.subject), JSON.stringify(steps), resolveAgent(options)]);
+    const starter = resolveAgent(options);
+    await query("SELECT (live_session($1)).id", [readState(starter).session]);
+    const [run] = await query("SELECT * FROM start_run($1, 1, $2, $3::jsonb, $4, NULL)", [workflow, String(options.subject), JSON.stringify(steps), starter]);
     print(runText(run, []));
   },
 
@@ -802,7 +843,7 @@ const commands = {
   async "run-step"({ args, options }) {
     const workflow = String(args[0] ?? "").trim();
     if (!workflow || !options.subject || !options.step) throw new Error('Usage: agentctl run-step <workflow> --subject <what it is about> --step <step name> [--failed] [--detail "<what was checked>"]');
-    const [run] = await query("SELECT * FROM advance_run_by_name($1, $2, $3, $4, $5, $6)", [workflow, String(options.subject), String(options.step), options.failed ? "failed" : "passed", resolveAgent(options), options.detail && options.detail !== true ? String(options.detail) : null]);
+    const [run] = await query("SELECT * FROM advance_run_as($1, $2, $3, $4, $5, $6)", [readState(resolveAgent(options)).session, workflow, String(options.subject), String(options.step), options.failed ? "failed" : "passed", options.detail && options.detail !== true ? String(options.detail) : null]);
     print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
   },
 
@@ -862,6 +903,35 @@ const commands = {
       const message = String(error?.message ?? error);
       if (which === "session-start") print(`Agent bus: not available in this session (${message.slice(0, 200)}).`);
     }
+  },
+
+  // ---- liveness (14 Dec 2026) ----
+
+  // status [<agent>]: where each agent stands by heartbeat age, and when the sweep last ran.
+  async status({ args }) {
+    const rows = await query("SELECT * FROM agent_status WHERE $1::text IS NULL OR agent = lower($1) ORDER BY agent", [args[0] ?? null]);
+    const [sweep] = await query("SELECT last_at, last_source, runs, last_change_at, last_change, round(extract(epoch FROM now() - last_at))::integer AS seconds_ago FROM sweep_state");
+    print([...rows.map(statusLine), sweepLine(sweep)].join("\n"));
+  },
+
+  // sweep [--source S]: end lost sessions, return their work, report unresponsive agents and stalled tasks.
+  // Every heartbeat runs it too; a scheduler calls this when no agent may be alive.
+  async sweep({ options }) {
+    const [row] = await query("SELECT sweep($1) AS result", [options.source && options.source !== true ? String(options.source) : "manual"]);
+    print(row.result);
+  },
+
+  // profile <agent> [dev|prod]: which liveness thresholds an agent runs on.
+  async profile({ args }) {
+    const name = String(args[0] ?? "").trim().toLowerCase();
+    if (!name) throw new Error("Usage: agentctl profile <agent> [dev|prod]");
+    if (args[1]) {
+      const [changed] = await query("UPDATE agents SET profile = $2, updated_at = now() WHERE name = $1 RETURNING name", [name, String(args[1])]);
+      if (!changed) throw new Error(`Unknown agent ${name}.`);
+    }
+    const [row] = await query("SELECT a.name AS agent, b.* FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = $1", [name]);
+    if (!row) throw new Error(`Unknown agent ${name}.`);
+    print(row);
   },
 
   // ---- administration ----
@@ -974,12 +1044,17 @@ Progress of any workflow (a run record, plus an event for each step):
 Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
-  watch [--interval 30] [--minutes 29] [--keep]            heartbeat; when work arrives, print a line and end (so the session wakes)
+  watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); when work arrives, print a line and end (so the session wakes)
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
   show <id>
   progress <id> <note>                                     checkpoint before/after every external action
   done <id> <result> | fail <id> <reason> | release <id> <reason>
+
+Liveness (the bus acts on heartbeats; thresholds per profile in bus_settings):
+  status [<agent>]                                         available, busy, silent, unresponsive or lost, and when the sweep last ran
+  sweep [--source S]                                       end lost sessions, return their work, report unresponsive agents and stalled tasks
+  profile <agent> [dev|prod]                               show or set an agent's thresholds (dev = fast detection for tests)
 
 Ingest (GitHub Actions):
   ingest-github --event-name <name> --event-path <path>
@@ -987,7 +1062,7 @@ Ingest (GitHub Actions):
 Administration:
   agent-add <name> --role <role> [--self-marker <text>] [--setup-path <path>]
   agents | subscriptions [agent] | queue <agent>
-  subscribe <agent> --tag <tag> [--source github|slack|agent|workflow] [--repo R | --subject S] [--kinds a.b,c.d]
+  subscribe <agent> --tag <tag> [--source github|slack|agent|workflow|bus] [--repo R | --subject S] [--kinds a.b,c.d]
   unsubscribe <agent> --tag <tag> [--source S] [--repo R]
   work-add <agent> --title <text> [--summary <text>] [--url <url>]
 

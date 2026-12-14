@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, stepLabel, stepLine, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -214,4 +214,40 @@ test("one name: the start-up text ties the session's title to the agent's name",
   assert.match(unknown, /join --role <role> --responsibilities/);
   assert.match(unknown, /the bus gives a new agent a random human name/);
   assert.match(unknown, /must be titled with it/);
+});
+
+test("liveness: an ended session is told whether to stop or to rejoin", () => {
+  assert.match(endedNotice("emil", "handed_off"), /^agent-bus: replaced\./);
+  assert.match(endedNotice("emil", "handed_off"), /Stop all work as this agent/);
+  assert.match(endedNotice("emil", "replaced"), /another session took it over\. Stop all work/);
+  assert.match(endedNotice("emil", null), /Stop all work/);
+  const lost = endedNotice("emil", "lost");
+  assert.match(lost, /marked this session of "emil" as lost/);
+  assert.match(lost, /join emil`/);
+  assert.doesNotMatch(lost, /--force/);
+});
+
+test("liveness: status lines say what the bus decided, and warn when nothing sweeps", () => {
+  assert.equal(
+    statusLine({ agent: "pia", role: "tester", profile: "prod", status: "busy", seconds_since_heartbeat: 8, pending: 2, claimed: 1, parked: 0 }),
+    "pia (tester, prod): busy, heartbeat 8 s ago; 2 pending, 1 claimed",
+  );
+  assert.equal(
+    statusLine({ agent: "emil", role: "lifecycle-test", profile: "dev", status: "lost", seconds_since_heartbeat: null, pending: 1, claimed: 0, parked: 1, last_session_end: "lost", last_session_ended_at: "2026-12-14T06:00:00.000Z" }),
+    "emil (lifecycle-test, dev): lost, last session lost at 2026-12-14T06:00:00.000Z; 1 pending, 0 claimed, 1 parked",
+  );
+  assert.equal(sweepLine(null), "sweep: has never run");
+  assert.equal(sweepLine({ last_at: "x", seconds_ago: 12, last_source: "heartbeat:pia" }), "sweep: last ran 12 s ago (heartbeat:pia).");
+  assert.match(sweepLine({ last_at: "x", seconds_ago: 4000, last_source: "manual" }), /WARNING: nothing has swept for over 30 minutes/);
+  assert.match(sweepLine({ last_at: "x", seconds_ago: 5, last_source: "manual", last_change_at: "2026-12-14T06:00:00.000Z", last_change: { lost: 1 } }), /Last change 2026-12-14T06:00:00.000Z: \{"lost":1\}/);
+});
+
+test("liveness: the commands that act as the agent present the bus session", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("./agentctl.mjs", import.meta.url), "utf8");
+  assert.match(source, /FROM send_message_as\(\$1/);
+  assert.match(source, /FROM publish_as\(\$1/);
+  assert.match(source, /FROM advance_run_as\(\$1/);
+  assert.doesNotMatch(source, /FROM send_message\(\$1/);
+  assert.doesNotMatch(source, /interval '5 minutes'/);
 });
