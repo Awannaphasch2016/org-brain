@@ -142,6 +142,9 @@ async function projectAnswer(request: Request, id: string) {
   return Response.json(body, { headers: { etag, "cache-control": "private, no-cache" } });
 }
 
+// The agent bus, read for the Platform agents page (org-brain GLOSSARY.md: platform agent).
+import { busReader, getPlatformAgents } from "../../../../lib/web-platform-agents.mjs";
+
 export default defineChannel({
   routes: [
     GET("/eve/v1/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
@@ -196,6 +199,7 @@ export default defineChannel({
       ),
     ),
     // A person (an organisation admin) managing agents and their grants.
+    GET("/eve/v1/web/platform-agents", (request) => withPerson(request, async (store, person) => getPlatformAgents(store, person, { sql: await busReader() }))),
     GET("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId) => listAgents(store, person, { orgId }), false)),
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),
     POST("/eve/v1/web/agents/:agentId/keys", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentKey(store, person, { orgId, agentId: params.agentId, body }))),
