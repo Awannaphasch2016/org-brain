@@ -59,12 +59,15 @@ test("a run key works for its run only, and only its fingerprint is stored", () 
   assert.equal(bearerKey({ headers: new Headers({ authorization: `Bearer ${key}` }) }), key);
   assert.equal(bearerKey({ headers: new Headers({ authorization: key }) }), null);
   assert.equal(bearerKey({ headers: new Headers() }), null);
+  assert.equal(bearerKey({ headers: new Headers({ "x-run-key": key }) }), key, "the second header carries the key when Authorization is lost");
+  assert.equal(bearerKey({ headers: new Headers({ "x-run-key": "two words" }) }), null);
   const text = startText({ runId: "r1", key, base: "https://karant.example", projectKey: "booking-page", kind: "first" });
   assert.equal(text, [
     "Karant design run r1 for project booking-page (first).",
     `Inputs: GET https://karant.example/eve/specification/v1/design/runs/r1/inputs`,
     `Progress: POST https://karant.example/eve/specification/v1/design/runs/r1/progress`,
     `Report: POST https://karant.example/eve/specification/v1/design/runs/r1/report`,
+    `Send the run key in a second header on every call as well, "X-Run-Key: <key>". Some environments drop the Authorization header on the way out, and karant.ai then answers "no such run".`,
     `Run key (send as "Authorization: Bearer <key>" on all three): ${key}`,
   ].join("\n"));
 });
