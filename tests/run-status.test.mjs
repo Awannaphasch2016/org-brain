@@ -297,3 +297,32 @@ test("a team's lines say what each subagent was asked and what it found, and Lat
   assert.doesNotMatch(shown(alone), /Latest/);
   assert.equal(readNotesMarker("(notes not-json)"), null);
 });
+
+test("subagent sessions a step's tool opens are team members too, until the tool's call settles", async () => {
+  const { trackTeamFact, teamList } = await import("../lib/run-team.mjs");
+  const state = {};
+  // The grading loop: one tool call opens three grader sessions of one name.
+  trackTeamFact({ type: "call.requested", data: { callId: "c9", capability: { kind: "tool", name: "write_web_design_spec" } } }, state);
+  for (const sessionId of ["s1", "s2", "s3"]) trackTeamFact({ type: "child.opened", data: { sessionId, owner: { callId: "c9" }, name: "web-design-spec-grader", stream: "/eve/v1/session/x/stream" } }, state);
+  assert.deepEqual(teamList(state.team), [{ name: "web-design-spec-grader", state: "running" }], "three sessions of one name are one member");
+  const notice = unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START, team: teamList(state.team) });
+  assert.match(notice.text, /\(team web-design-spec-grader=running\)/);
+  assert.match(shown(notice), /^\*⏳ 🟢 Requirements \(SRS\) · 2 working\*/);
+  assert.match(shown(notice), /\n🟢 \*Web design spec grader\*  working\n/);
+  // Another call settling changes nothing; the owner's does.
+  trackTeamFact({ type: "call.settled", data: { callId: "other", outcome: "completed" } }, state);
+  assert.equal(teamList(state.team)[0].state, "running");
+  trackTeamFact({ type: "call.settled", data: { callId: "c9", outcome: "completed" } }, state);
+  assert.deepEqual(teamList(state.team), [{ name: "web-design-spec-grader", state: "done" }]);
+  // A subagent the lead started itself is counted once: its task is the member.
+  const own = {};
+  trackTeamFact({ type: "task.started", data: { taskId: "t1", kind: "agent", name: "verifier", startedBy: { callId: "c1" } } }, own);
+  trackTeamFact({ type: "child.opened", data: { sessionId: "s9", owner: { taskId: "t1" }, name: "verifier", stream: "x" } }, own);
+  assert.equal(Object.keys(own.team).length, 1);
+  trackTeamFact({ type: "task.ended", data: { taskId: "t1", outcome: "completed" } }, own);
+  assert.deepEqual(teamList(own.team), [{ name: "verifier", state: "done" }]);
+  // A child without a usable name is not shown.
+  const odd = {};
+  trackTeamFact({ type: "child.opened", data: { sessionId: "s1", owner: { callId: "c" }, name: "not a name!" } }, odd);
+  assert.deepEqual(teamList(odd.team), []);
+});
