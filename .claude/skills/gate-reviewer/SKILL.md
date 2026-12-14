@@ -67,6 +67,22 @@ node scripts/agent-review.mjs restart <project> <runId>
 
 If the same cause stopped it twice in a row, do not restart it a third time. Report the cause instead.
 
+## 4b. Stopped runs (Check now, Try again)
+
+When a project's thread says its step "may have stopped", and your grant gives `run.check` on that step, press Check now:
+
+```bash
+node scripts/agent-review.mjs run <project> check <phase>
+```
+
+`<phase>` is the step on the thread's status line, for example `architecture`. Read the answer and the thread. If karant.ai says the run stopped and offers Try again, and your grant gives `run.retry`, press it:
+
+```bash
+node scripts/agent-review.mjs run <project> retry <phase>
+```
+
+Press Try again at most twice for the same cause. After that, report the cause instead. A 409 `card_waiting` means a card is waiting: decide the card instead (section 2).
+
 ## 5. Report
 
 For each action, tell the person in one short note:

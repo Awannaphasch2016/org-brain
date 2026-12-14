@@ -9,3 +9,5 @@ export function postAgentKey(store: any, person: any, options: { orgId: string; 
 export function postAgentDisable(store: any, person: any, options: { orgId: string; agentId: string }): Promise<Answer>;
 export function postAgentGrant(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postGrantRevoke(store: any, person: any, options: { orgId: string; grantId: string }): Promise<Answer>;
+export declare const RUN_ACTIONS: Readonly<{ check: "run.check"; retry: "run.retry" }>;
+export function postAgentRunAction(store: any, agent: any, options: { projectKey: string; kind: string; body?: unknown; key?: string | null; act: (kind: string, at: any) => Promise<any> }): Promise<{ answer: Answer; follow: Promise<unknown> | null }>;
