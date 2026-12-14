@@ -22,6 +22,16 @@ test("a turn with a card says to decide on it, with the card's own buttons", () 
   assert.equal(nextStepLine({ failed: { outcome: "failed" } }), null, "failed: the failure notice says what to do");
 });
 
+test("the line names the AI agents that may decide the card first, and only for a decision", () => {
+  const agents = [{ name: "Review <bot>", forUser: "U1" }];
+  assert.equal(nextStepLine({ cards: [card()], deciders: ["U1"], agents }), "*Next step:* <@U1> decides on the Testing card above (pull request #302): Approve, Reject, or Request revision. An AI agent may decide it first: Review &lt;bot&gt;, for <@U1>.");
+  const two = nextStepLine({ cards: [card()], deciders: ["U1", "U2"], agents: [...agents, { name: "Other", forUser: "U2" }, ...agents] });
+  assert.match(two, / AI agents may decide it first: Review &lt;bot&gt;, for <@U1>; Other, for <@U2>\.$/);
+  assert.match(nextStepLine({ pending: { pr: 302, step: "Testing" }, agents }), /Nothing else is needed from you before that\. An AI agent may decide it first/);
+  assert.equal(nextStepLine({ question: { interactionId: "i" }, agents }), "*Next step for you:* answer the question above. The agent waits for your answer.");
+  assert.doesNotMatch(nextStepLine({ agents }), /AI agent/);
+});
+
 test("a reply with no card points to the card still waiting earlier in the thread", () => {
   // The 1675 case: a reply about OI-015 while the Testing card for #302 waited.
   const line = nextStepLine({ pending: { pr: 302, step: "Testing", url: "https://github.com/o/r/pull/302" } });
@@ -116,6 +126,7 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
   // message in the channel says it waits for a decision and names who decides.
   const asked = [];
   const pendingUpdates = [];
+  const pendingPosts = [];
   await deliverPhaseOutput({
     reply: "The hand-over is waiting for your decision.",
     ended: true,
@@ -124,13 +135,14 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
     threadTs: "1796687223.788509",
     actor: { userId: "U9", teamId: "T1", channelId: "C1", threadTs: "1796687223.788509" },
     pendingDecision: async (messages, where) => { asked.push(where); return { pr: 4, step: "Release", url: null, projectId: "clinic-booking-uiux", stage: "release" }; },
-    approvalFor: async ({ projectId, stage }) => (projectId === "clinic-booking-uiux" && stage === "release" ? { mode: "named", rule: "any", approvers: ["U0CFRUV378D"] } : null),
-    post: async () => {},
+    approvalFor: async ({ projectId, stage }) => (projectId === "clinic-booking-uiux" && stage === "release" ? { mode: "named", rule: "any", approvers: ["U0CFRUV378D"], agents: [{ name: "Reviewer bot", forUser: "U0CFRUV378D" }] } : null),
+    post: async (payload) => pendingPosts.push(payload),
     status: { update: async (payload) => pendingUpdates.push(payload) },
     review: null,
   });
   assert.deepEqual(asked, [{ channelId: "C1", threadTs: "1796687223.788509" }]);
   assert.deepEqual(pendingUpdates[0].line, { stage: "release", state: "decision", waitingFor: ["U0CFRUV378D"] });
+  assert.match(pendingPosts.at(-1).text, / An AI agent may decide it first: Reviewer bot, for <@U0CFRUV378D>\.$/, "the plan's agents reach the posted line");
 
   const withCard = [];
   const cardUpdates = [];
