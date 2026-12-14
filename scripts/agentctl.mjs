@@ -792,10 +792,21 @@ const commands = {
     print(row);
   },
 
-  // park <id> <why>: put an item on hold. It no longer wakes the watch or counts as unanswered work.
+  // park <id> <why> [--owner]: put an item on hold. It no longer wakes the watch or counts as unanswered work.
+  // --owner says it waits for the owner: Org Brain UI's Platform agents page then lists it under "needs you".
   async park({ args, options }) {
     const { session } = readState(resolveAgent(options));
-    const [row] = await query("SELECT id, status, title FROM park_work($1, $2, $3)", [session, needId(args), restText(args, "reason")]);
+    const [row] = await query("SELECT id, status, title FROM park_work($1, $2, $3, $4)", [session, needId(args), restText(args, "reason"), options.owner ? "owner" : null]);
+    print(row);
+  },
+
+  // own <what you are working on> [--url U]: record work that did not come from the queue (the owner
+  // asked you directly), so the Platform agents page shows it. Finish it with done <id> like any item.
+  async own({ args, options }) {
+    const { session } = readState(resolveAgent(options));
+    const title = args.join(" ").trim();
+    if (!title) throw new Error("Say what you are working on.");
+    const [row] = await query("SELECT id, status, title, url FROM start_own_work($1, $2, $3)", [session, title, options.url ?? null]);
     print(row);
   },
 
@@ -1331,7 +1342,8 @@ Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
   watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); ends at once while work is waiting, so the session wakes
-  park <id> <why> | unpark <id> | parked                   put an item on hold so it does not wake you; take it off hold; list them
+  park <id> <why> [--owner] | unpark <id> | parked         put an item on hold so it does not wake you (--owner: it waits for the owner); take it off hold; list them
+  own <what> [--url U]                                     record work that did not come from the queue, so others see what you are on; finish with done <id>
   alarm                                                    for a scheduled wake-up from outside: says if you are listening and if work waits
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
