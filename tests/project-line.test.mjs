@@ -192,5 +192,5 @@ test("in Slack, Check now asks the permission first, and a decision moves the ch
   assert.match(gate, /status === "approved" \? \(outlook\.next === null \? "complete" : "approved"\) : status === "rejected" \? "rejected" : "revision"/);
   // Every run status knows its thread, so every start, refresh and end can move the line.
   assert.match(await readFile(new URL("../lib/thread-work.mjs", import.meta.url), "utf8"), /statusHandle\(\{ slack, channelId, ts: posted\?\.ts \?\? null, ref, threadTs \}\)/);
-  assert.match(await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8"), /work: pending\.work, threadTs, resumedAt: pending\.resumedAt \?\? null, stalledFrom: pending\.stalled \? pending\.startIndex : null, team: pending\.team \?\? null \}\)/);
+  assert.match(await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8"), /work: pending\.work, threadTs, resumedAt: pending\.resumedAt \?\? null, stalledFrom: pending\.stalled \? pending\.startIndex : null, team: pending\.team \?\? null, notes: pending\.notes \?\? null \}\)/);
 });
