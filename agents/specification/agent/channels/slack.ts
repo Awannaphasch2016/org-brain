@@ -10,7 +10,8 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, chapterBaseUrl, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { chapterMessage } from "../../../../lib/chapters.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
@@ -298,6 +299,10 @@ async function startStepRunner(at: { teamId?: string | null; channelId: string; 
 async function startFirstStep(at: Launch, made: { projectId: string; first: string | null; workflow: string }) {
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
+  // The first step opens with its chapter too, as every later step does when
+  // a gate approval starts it (C3; owner's walkthrough, 2026-12-14).
+  const chapter = chapterMessage(first.id, { baseUrl: chapterBaseUrl() });
+  if (chapter) await Promise.resolve(at.post(chapter)).catch(() => undefined);
   if (await onStepRunner(first.id, made.projectId, made.workflow)) {
     // A project made on the web has a web actor: it is recorded by its web id.
     await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, post: at.post }, { projectId: made.projectId, stage: first.id, workflow: made.workflow });
