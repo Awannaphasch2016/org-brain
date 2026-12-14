@@ -352,3 +352,32 @@ test("ingest: a bot's comment is not work", () => {
   assert.equal(githubEventToRow("issue_comment", { ...base, comment: { id: 2, body: "preview ready", user: { login: "some-app[bot]" } } }), null);
   assert.ok(githubEventToRow("issue_comment", { ...base, comment: { id: 3, body: "a person wrote this", user: { login: "someone", type: "User" } } }));
 });
+
+import { envUpdateNotice, listEnvUpdates, parseEnvUpdateLines, rolloutText } from "./agentctl.mjs";
+
+test("environment updates: the runner's lines are read, other output is ignored", () => {
+  const out = "npm notice x\n0001-claude-mem present already in place\n0002-foo failed bun: not found\n0003-bar missing not applied on this machine\n";
+  assert.deepEqual(parseEnvUpdateLines(out), [
+    { id: "0001-claude-mem", status: "present", detail: "already in place" },
+    { id: "0002-foo", status: "failed", detail: "bun: not found" },
+    { id: "0003-bar", status: "missing", detail: "not applied on this machine" },
+  ]);
+});
+
+test("environment updates: a session is told only about what its machine lacks", () => {
+  assert.deepEqual(envUpdateNotice([{ id: "0001-claude-mem", status: "present" }]), []);
+  const lines = envUpdateNotice([{ id: "0001-claude-mem", status: "missing" }, { id: "0002-foo", status: "failed" }]);
+  assert.match(lines[0], /0001-claude-mem, 0002-foo \(failed before\)/);
+  assert.match(lines[1], /env-apply/);
+  assert.match(lines[1], /current step is finished/);
+});
+
+test("environment updates: the checkout lists Claude-Mem as the first update, and the rollout says how to apply it", () => {
+  const [first] = listEnvUpdates();
+  assert.equal(first.id, "0001-claude-mem");
+  assert.match(first.title, /Claude-Mem/);
+  const text = rolloutText(first);
+  assert.match(text, /env-apply/);
+  assert.match(text, /--only 0001-claude-mem/);
+  assert.match(text, /do not break off work in progress/);
+});
