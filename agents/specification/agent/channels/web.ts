@@ -1,7 +1,7 @@
 import { defineChannel, GET, POST, PUT } from "eve/channels";
 import { gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getDecisionSummary, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
@@ -356,6 +356,9 @@ export default defineChannel({
     ),
     GET("/eve/v1/web/orgs/:orgId/costs", (request, { params }) =>
       withPerson(request, (store, person, url) => getCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
+    ),
+    GET("/eve/v1/web/orgs/:orgId/decisions/summary", (request, { params }) =>
+      withPerson(request, (store, person, url) => getDecisionSummary(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
     GET("/eve/v1/web/orgs/:orgId/infra-costs", (request, { params }) =>
       withPerson(request, (store, person, url) => getInfraCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until"), readVercel: vercelUsageReader() })),
