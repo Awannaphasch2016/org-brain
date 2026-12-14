@@ -2119,6 +2119,16 @@ export default slackChannel({
         }
       }
     }
+    // Plan #347: a mention with nothing else inside a project's thread asks
+    // for that project's menu.
+    if (policy && !isTopLevel && projectId && ctx.isBotMentioned() && isBareMention(message.text) && (message.attachments ?? []).length === 0) {
+      trace({ ...where, step: "routed", to: "project-menu" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
+      if (menu) await postInThread(menu);
+      else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
+      return null;
+    }
     // "import the design" in a project's thread: the approved screens go into
     // Figma unchanged, as the UI/UX step does when it can (owner's
     // walkthrough, 2026-12-14: an approved design had no import, and Release
@@ -2138,16 +2148,6 @@ export default slackChannel({
       } catch (error) {
         await postInThread({ text: `The import was not started: ${error instanceof Error ? error.message.slice(0, 300) : "it failed"}. Nothing else changed.` });
       }
-      return null;
-    }
-    // Plan #347: a mention with nothing else inside a project's thread asks
-    // for that project's menu.
-    if (policy && !isTopLevel && projectId && ctx.isBotMentioned() && isBareMention(message.text) && (message.attachments ?? []).length === 0) {
-      trace({ ...where, step: "routed", to: "project-menu" });
-      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
-      const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
-      if (menu) await postInThread(menu);
-      else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
       return null;
     }
     // CD-037: a debug run, started by the approver with a top-level message
