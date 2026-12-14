@@ -12,7 +12,8 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
-import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -174,6 +175,26 @@ export default defineChannel({
         return answer;
       });
     }),
+    // Owner, 2026-12-14: Start the design again, by an agent a grant allows.
+    // The new run takes over the stopped run's notice; the thread is told who.
+    POST("/eve/v1/web/agent/projects/:id/design-runs/:runId/restart", (request, { params }) =>
+      withAgent(request, (store, agent, key) =>
+        postAgentRestart(store, agent, {
+          projectKey: params.id,
+          runId: params.runId,
+          key,
+          restart: async ({ run, person, agent: acting }: { run: any; person: any; agent: any }) => {
+            const again = await restartDesignRun({ store, settings: designerSettings(), runId: run.id, startedBy: person.slackUserId ?? "" });
+            if (run.status_ts) await store.setDesignStatus(again.id, { ts: run.status_ts });
+            if (run.channel_id && run.workspace_id) {
+              const who = `${acting.name} (AI agent for ${person.slackUserId ? `<@${person.slackUserId}>` : person.name})`;
+              await Promise.resolve(postRecord(slackWebApi(fetch, run.workspace_id), { channelId: run.channel_id, threadTs: run.thread_ts || null }, { text: `UI/UX design started again by ${who}. Its result is posted in this thread.` })).catch(() => undefined);
+            }
+            return again;
+          },
+        }),
+      ),
+    ),
     // A person (an organisation admin) managing agents and their grants.
     GET("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId) => listAgents(store, person, { orgId }), false)),
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),

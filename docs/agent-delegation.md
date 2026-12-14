@@ -7,7 +7,7 @@ Owner, 2026-12-13. An organisation admin can register an AI agent and give it so
 The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs`, `lib/slack-gate.mjs`). They do not depend on the agent's own instructions.
 
 1. **Who can delegate.** Only a person signed in with Clerk who holds `agent.manage` can delegate. Today that is an organisation admin. Delegating covers four things: registering an agent, issuing its key, giving a grant and taking one back. An agent can do none of these, even with its own key.
-2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. A person can grant only decisions they may take themselves at that moment.
+2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. It may also give `design.restart`: pressing "Start the design again" on a stopped UI/UX design (phase `uiux`). The owner asked for this on 2026-12-14. A person can grant only decisions they may take themselves at that moment.
 
    A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.manage` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
 3. **What the agent can do.** The agent can take only a gate decision covered by a grant that is in force. It cannot read projects, reply in threads, start projects or manage anything else.
@@ -49,6 +49,7 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 | Request | Body | Answer |
 | --- | --- | --- |
 | `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it. |
+| `POST /web/agent/projects/:project/design-runs/:runId/restart` | | Starts a stopped UI/UX design again for the person who gave the grant. `me` lists the stopped runs under `designRuns`. 403 without a grant that gives `design.restart` on `uiux`; 409 when the run cannot start again (a newer run, or it is running). |
 | `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason?, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 403 if no grant covers the decision. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
 
 `reason` is required for `reject` and `revise`. Send the same `idempotencyKey` on a retry.
