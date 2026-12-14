@@ -1,12 +1,12 @@
 # Spec: "AI agents" page in Org Brain UI
 
-Owner, 2026-12-14. Organisation admins can already delegate gate decisions to AI agents through the API ([agent-delegation.md](agent-delegation.md)). They cannot yet do it from a screen. This spec is for the org-brain-ui repository. It replaces the browser-console steps 1, 2 and 5 of [agent-review-setup.md](agent-review-setup.md). The backend needs no change: every endpoint below exists, including each agent's recent decisions.
+Owner, 2026-12-14. Any member of an organisation can already delegate their own gate decisions to AI agents through the API ([agent-delegation.md](agent-delegation.md)). They cannot yet do it from a screen. This spec is for the org-brain-ui repository. It replaces the browser-console steps 1, 2 and 5 of [agent-review-setup.md](agent-review-setup.md). The backend needs no change: every endpoint below exists, including each agent's recent decisions.
 
 ## Who sees it
 
-- Only people with `agent.manage` (today, organisation admins).
+- Every member of the organisation (`agent.own`). A member sees and manages only their own agents.
+- An organisation admin (`agent.manage`) also sees every other member's agents, and can disable them or take back their grants.
 - Navigation: Settings → **AI agents**.
-- Anyone else gets no link, and a 403 page if they open the address.
 
 ## The page
 
@@ -39,12 +39,12 @@ Owner, 2026-12-14. Organisation admins can already delegate gate decisions to AI
    - Decisions: Approve, Request revision, Reject, Start a stopped design again.
    - An expiry date, required, defaulting to 30 days.
    
-   Show only the projects and phases the admin may decide themselves. If the API refuses, show its reason as returned.
+   Show only the projects and phases the person may decide themselves. If the API refuses, show its reason as returned.
 3. **Take back, issue new key, disable.** Each opens a one-line confirmation that says what stops working at once.
 
 ## API used
 
-All requests use the admin's Clerk session and `?org=<organisation id>`.
+All requests use the person's Clerk session and `?org=<organisation id>`.
 
 | Screen action | Request |
 | --- | --- |
@@ -66,6 +66,6 @@ These are the owner's preferences for karant.ai screens:
 
 ## Done when
 
-- An admin can do every step on the page: register an agent, copy its key, give a standing grant, see a decision appear, take the grant back and disable the agent. No console is needed.
-- A non-admin sees no link and gets 403 at the address.
+- Any member can do every step on the page: register an agent, copy its key, give a standing grant, see a decision appear, take the grant back and disable the agent. No console is needed.
+- A member sees only their own agents; an admin sees everyone's.
 - The key is shown exactly once.
