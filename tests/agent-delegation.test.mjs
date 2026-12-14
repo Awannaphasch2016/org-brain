@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { agentFromKey, agentIdentity, createAgent, disableAgent, grantDecisions, hashAgentKey, issueAgentKey, revokeGrant } from "../lib/agent-delegation.mjs";
 import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant, postAgentRestart } from "../lib/agent-api.mjs";
-import { authorizer } from "../lib/authorize.mjs";
+import { approvalPlanner, authorizer } from "../lib/authorize.mjs";
 import { buildDecision, parseDecisionComment, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
 import { handleWebDecision } from "../lib/slack-gate.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
@@ -171,6 +171,9 @@ test("an agent's approval is recorded as the person's, names the agent and the g
   const { card, gh, decide, calls } = await withCard(w);
   const me = await getAgentMe(w.store, agent);
   assert.deepEqual(me.body.cards.map((entry) => [entry.id, entry.actions]), [[card.id, ["approve", "reject", "revise"]]]);
+  // Where a reviewer reads the card's work: its pull request and its Slack thread.
+  assert.equal(me.body.cards[0].pullRequest, "https://github.com/o/r/pull/12");
+  assert.deepEqual(me.body.cards[0].slack, { channelId: "C1", threadTs: "1.0", messageTs: "2.0", url: "https://slack.com/archives/C1/p20?thread_ts=1.0&cid=C1" });
   const body = { action: "approve", idempotencyKey: "agent-0001", expect: { headSha: HEAD } };
   const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body, key, decide });
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
@@ -261,6 +264,13 @@ test("the web endpoints for agents answer only an admin", async () => {
   const granted = await postAgentGrant(w.store, person(w.anak), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["srs"], actions: ["approve", "reject"] } });
   assert.equal(granted.status, 200, JSON.stringify(granted.body));
   assert.deepEqual(granted.body.grant.actions, ["phase.approve", "phase.reject"]);
+  // Its recent decisions and refusals come with it, newest first, for the AI agents page.
+  assert.deepEqual(listed.body.agents[0].decisions, []);
+  await w.store.audit({ orgId: w.client.id, actorUserId: w.anak.id, action: "agent.decision", target: `agent:${agent.id}`, detail: JSON.stringify({ grant: "g1", card: "c1", project: PROJECT, stage: "tor", action: "approve", status: 200, outcome: "approved" }) });
+  await w.store.audit({ orgId: w.client.id, action: "agent.decision.refused", target: `agent:${agent.id}`, detail: JSON.stringify({ card: "c2", project: PROJECT, stage: "srs", action: "revise", reason: "no grant covers it" }) });
+  await w.store.audit({ orgId: w.client.id, action: "agent.decision", target: "agent:someone-else", detail: "{}" });
+  const decisions = (await listAgents(w.store, person(w.anak), { orgId: w.client.id })).body.agents[0].decisions;
+  assert.deepEqual(decisions.map((entry) => [entry.refused, entry.card, entry.action, entry.outcome ?? entry.reason]).sort(), [[false, "c1", "approve", "approved"], [true, "c2", "revise", "no grant covers it"]]);
 });
 
 // Owner, 2026-12-14: "all new test projects". A standing grant covers every
@@ -348,4 +358,26 @@ test("an agent starts a stopped UI/UX design again only when a grant gives desig
   // Taken back, it is refused again.
   await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: granted.grant.id });
   assert.equal((await ask()).status, 403);
+});
+
+test("the approval plan names the agents that may decide for a named approver, while their grant is in force", async () => {
+  const w = await world();
+  const plan = approvalPlanner(w.store);
+  const at = (phase) => plan({ place: null, projectKey: PROJECT, phase });
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.anak.id] });
+  assert.deepEqual((await at("tor")).agents, [], "no agent yet");
+  const { agent, grant } = await registered(w);
+  assert.deepEqual((await at("tor")).agents, [{ name: "Reviewer bot", forUser: "U0CFRUV378D" }]);
+  assert.deepEqual((await at("srs")).agents, [], "a phase the grant does not name");
+  // An agent acting for someone who is not named for the phase is left out.
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.member.id] });
+  assert.deepEqual((await at("tor")).agents, []);
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.anak.id] });
+  await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: grant.id });
+  assert.deepEqual((await at("tor")).agents, [], "taken back");
+  const again = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id, projectKey: PROJECT, phases: ["tor"], actions: ["phase.approve"] });
+  assert.equal(again.ok, true, again.reason);
+  assert.equal((await at("tor")).agents.length, 1);
+  await disableAgent(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id });
+  assert.deepEqual((await at("tor")).agents, [], "a disabled agent");
 });

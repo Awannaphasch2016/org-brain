@@ -37,7 +37,7 @@ A person manages agents with their Clerk session. Each request needs `?org=<orga
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agents` | | The organisation's agents and their grants |
+| `GET /web/agents` | | The organisation's agents, each with its grants and its last 20 decisions and refusals (`decisions`) |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
 | `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
@@ -48,7 +48,7 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it. |
+| `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it, its `pullRequest` address and its Slack card (`slack.url`), so a reviewer can read the work. |
 | `POST /web/agent/projects/:project/design-runs/:runId/restart` | | Starts a stopped UI/UX design again for the person who gave the grant. `me` lists the stopped runs under `designRuns`. 403 without a grant that gives `design.restart` on `uiux`; 409 when the run cannot start again (a newer run, or it is running). |
 | `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason?, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 403 if no grant covers the decision. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
 
@@ -58,4 +58,10 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 
 - **Long-lived keys.** The agent uses a long-lived key rather than a short-lived signed token. The key is checked against the database on every request, so taking it back works at once. It should be kept like a password.
 - **Merge allow-list for web decisions.** The merge step's allow-list for web decisions is the decider's own id (an existing weakness). For agent decisions, the recheck before the merge is what stops a merge when the delegation is gone.
-- **No screens yet.** Org Brain UI has no screens for this yet, so the endpoints are called directly.
+- **No screens yet.** Org Brain UI has no screens for this yet, so the endpoints are called directly. The page is specified in [agent-review-ui-spec.md](agent-review-ui-spec.md).
+
+## Using it
+
+- [agent-review-setup.md](agent-review-setup.md): how an admin sets up a Claude session to review their cards.
+- The [gate-reviewer skill](../.claude/skills/gate-reviewer/SKILL.md) and its client, `scripts/agent-review.mjs`: how the session judges and decides each card.
+- In Slack, the next-step line under a card names the AI agents that may decide it first, each with the person it acts for (`lib/next-step.mjs`). Only agents acting for an approver named for the phase are listed.
