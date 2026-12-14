@@ -1275,3 +1275,41 @@ BEGIN
   IF v_id IS NOT NULL THEN PERFORM deliver(v_id, ARRAY[r.requester_agent_id], NULL, 'task'); END IF;
   RETURN v_id;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- For Org Brain UI's Platform agents page (15 Dec 2026). An item on hold can
+-- say it waits for the owner, and a platform agent can record work that did
+-- not come from its queue, so the page shows what it is really working on.
+-- park_work below replaces the three-parameter definition above.
+-- ---------------------------------------------------------------------------
+
+DROP FUNCTION park_work(uuid, bigint, text);
+CREATE FUNCTION park_work(p_session uuid, p_item bigint, p_reason text, p_waits_for text DEFAULT NULL) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  IF length(trim(coalesce(p_reason, ''))) = 0 THEN RAISE EXCEPTION 'say why the item is on hold'; END IF;
+  IF p_waits_for IS NOT NULL AND p_waits_for <> 'owner' THEN RAISE EXCEPTION 'an item can wait for the owner or for nobody in particular'; END IF;
+  UPDATE work_items SET status = 'parked', claimed_session_id = NULL, lease_until = NULL, updated_at = now(),
+    progress = progress || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('at', now(), 'session', p_session, 'note', 'parked: ' || p_reason, 'waits_for', p_waits_for)))
+  WHERE id = p_item AND agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND claimed_session_id = p_session))
+  RETURNING * INTO r;
+  IF NOT FOUND THEN RAISE EXCEPTION 'work item % is not pending in your queue or claimed by this session', p_item; END IF;
+  RETURN r;
+END $$;
+
+CREATE FUNCTION start_own_work(p_session uuid, p_title text, p_url text) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  IF length(trim(coalesce(p_title, ''))) = 0 THEN RAISE EXCEPTION 'say what you are working on'; END IF;
+  INSERT INTO work_items (agent_id, title, url, status, kind, claimed_session_id, lease_until, progress)
+  VALUES (v.agent_id, trim(p_title), nullif(trim(coalesce(p_url, '')), ''), 'claimed', 'task', p_session, now() + interval '15 minutes',
+    jsonb_build_array(jsonb_build_object('at', now(), 'session', p_session, 'note', 'started; this work did not come from the queue')))
+  RETURNING * INTO r;
+  RETURN r;
+END $$;
+
+GRANT EXECUTE ON FUNCTION park_work(uuid, bigint, text, text), start_own_work(uuid, text, text) TO agent_bus_app;
