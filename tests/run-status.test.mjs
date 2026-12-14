@@ -247,3 +247,53 @@ test("a team shows a line per agent: the lead rotates through what it did, subag
   // One agent alone (rule A): no team lines, the stage it is in.
   assert.doesNotMatch(shown(unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START })), /\*Lead\*/);
 });
+
+test("a team's lines say what each subagent was asked and what it found, and Latest keeps the last three (T1)", async () => {
+  const { trackTeamFact, teamList, teamNotes, mergeNotes, readNotesMarker, saidLine } = await import("../lib/run-team.mjs");
+  const state = {};
+  // The lead's own stream: the call that starts a subagent carries the brief, and settles with its report.
+  trackTeamFact({ type: "call.requested", data: { callId: "c1", capability: { kind: "agent", name: "estimator" }, input: { prompt: "3 cycles: **sign-in**, booking.\nPlease estimate each <!channel> <@U0ANAK>." } } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t1", kind: "agent", name: "estimator", startedBy: { callId: "c1" } } }, state);
+  trackTeamFact({ type: "call.requested", data: { callId: "c2", capability: { kind: "agent", name: "risk-analyst" }, input: "List what could stop a 31 January launch." } }, state);
+  trackTeamFact({ type: "task.started", data: { taskId: "t2", kind: "agent", name: "risk-analyst", startedBy: { callId: "c2" } } }, state);
+  trackTeamFact({ type: "call.requested", data: { callId: "c3", capability: { kind: "tool", name: "load_tor" }, input: { prompt: "not an agent" } } }, state);
+  trackTeamFact({ type: "call.settled", data: { callId: "c3", outcome: "completed", output: "a tool's output is never a team line" } }, state);
+  trackTeamFact({ type: "call.settled", data: { callId: "c1", outcome: "completed", output: { summary: "10 person-days: 3, 4 and 3." } } }, state);
+  trackTeamFact({ type: "task.ended", data: { taskId: "t1", outcome: "completed" } }, state);
+  const team = teamList(state.team);
+  const notes = teamNotes(state);
+  assert.deepEqual(notes.lines, {
+    estimator: { asked: "3 cycles: sign-in, booking. Please estimate each.", found: "10 person-days: 3, 4 and 3." },
+    "risk-analyst": { asked: "List what could stop a 31 January launch." },
+  }, "one line of plain words: no markup, mention or broadcast survives");
+  assert.deepEqual(notes.latest.map(({ to, from, text }) => [to ?? null, from ?? null, text]), [
+    ["estimator", null, "3 cycles: sign-in, booking. Please estimate each."],
+    ["risk-analyst", null, "List what could stop a 31 January launch."],
+    [null, "estimator", "10 person-days: 3, 4 and 3."],
+  ]);
+  assert.equal(saidLine("x".repeat(300)).length, 110, "a long brief is cut");
+  assert.equal(saidLine("<https://example.com|a link> `code` ok"), "code ok");
+
+  const notice = unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START, team, notes, recent: ["reading the project documents"] });
+  assert.deepEqual(readNotesMarker(notice.text), notes, "the status keeps the notes for the next refresh");
+  assert.deepEqual(pendingResume([{ bot_id: "B1", text: notice.text }], "s").notes, notes);
+  const card = shown(notice);
+  assert.match(card, /\n⚪ \*Estimator\*  _Found:_ 10 person-days: 3, 4 and 3\.\n🟢 \*Risk analyst\*  _Asked:_ List what could stop a 31 January launch\.\n/);
+  assert.match(card, /\n\*Latest\*\n.*_Lead to Estimator:_ 3 cycles: sign-in, booking\. Please estimate each\.\n.*_Lead to Risk analyst:_ List what could stop a 31 January launch\.\n.*\*Estimator\* found: 10 person-days: 3, 4 and 3\.\n/);
+  assert.doesNotMatch(card, /\(notes /, "the marker is never shown");
+  assert.doesNotMatch(card, /channel|U0ANAK/);
+
+  // A later read sees only the report: the line it completes is the one the status held.
+  const later = {};
+  later.agentCalls = { c2: "risk-analyst" };
+  trackTeamFact({ type: "call.settled", data: { callId: "c2", outcome: "completed", output: "4 risks. Biggest: the LINE business account." } }, later);
+  const merged = mergeNotes(notes, teamNotes(later));
+  assert.deepEqual(merged.lines["risk-analyst"], { asked: "List what could stop a 31 January launch.", found: "4 risks. Biggest: the LINE business account." });
+  assert.equal(merged.latest.length, 3, "Latest keeps three");
+  assert.equal(merged.latest.at(-1).from, "risk-analyst");
+  // Without a team there is nothing to show, and nothing is kept.
+  const alone = unfinishedNotice({ agent: "specification", sessionId: "s", nextIndex: 9, startedAt: START, now: START, notes });
+  assert.doesNotMatch(alone.text, /\(notes /);
+  assert.doesNotMatch(shown(alone), /Latest/);
+  assert.equal(readNotesMarker("(notes not-json)"), null);
+});

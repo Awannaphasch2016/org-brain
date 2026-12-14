@@ -142,11 +142,13 @@ Built (13 December 2026):
 - Every run status is a B2 card in its colour bar (`lib/b2-card.mjs`, `lib/thread-messages.mjs`).
 - The agent's dot: green while it moves, orange when it runs longer than its usual time, red when it may have stopped, with the Check now button.
 - The team (`lib/run-team.mjs`): each subagent the lead starts (`task.started` with kind `agent` in the session stream) gets a line with its dot. The lead's line rotates through its last three activities, one per refresh of the status (about once a minute, by the phase watch).
+- What the team says (14 December 2026, `lib/run-team.mjs`): a running subagent's line shows what the lead asked it (`Asked:`), a finished one what it reported (`Found:`), and **Latest** lists the last three of these exchanges with their times. Both halves come from the lead's own stream: the call that starts a subagent carries the brief, and settles with the report. Each is cut to one plain line of 110 characters, with markup, links and mentions removed. The status keeps them between refreshes in a `(notes …)` marker that is never shown.
 - Chapter headings (`lib/chapters.mjs`), the signal score (`lib/signal-score.mjs`) and the R3 router (`lib/top-router.mjs`).
 
 Not yet built:
 
-- **What subagents say to each other**, the "Latest" lines and T3. A subagent's own messages are in its child session's stream, which karant.ai does not read yet. Until it does, a subagent's line shows only its state.
+- **What a subagent does between its brief and its report**, and messages between two subagents. Those are in the subagent's child session's stream, which karant.ai does not read. A running subagent's line therefore shows what it was asked, not what it is doing now, and does not rotate.
+- **T3** (agents as separate speakers in the thread) and the **Show conversation** button. The owner chose T1 alone on 14 December 2026; the Slack app already holds the `chat:write.customize` permission T3 would need.
 - **The S3 stuck card** with Wait 10 more minutes or Try again. A run that may have stopped still offers Check now.
 - **Signal tiers on other messages.** The score decides the chapter today; other messages keep their current look.
 
