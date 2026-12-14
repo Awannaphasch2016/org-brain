@@ -34,3 +34,5 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 ## Writing to the owner
 
 Before your final reply to the owner, invoke the `self-contained-message` skill and revise the reply with it. A short acknowledgement that asks nothing and reports nothing new is exempt.
+
+A letter's sign-off carries the Bangkok time it was sent, and code supplies that time: post a letter to a GitHub issue or pull request with `node scripts/signoff.mjs post <owner/repo> <number> <your name>` (body on stdin), and take the time for a reply from the hook's "Current time in Bangkok" or `node scripts/signoff.mjs now`. Hooks refuse a sign-off time more than 5 minutes off.
