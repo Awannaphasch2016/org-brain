@@ -615,3 +615,134 @@ BEGIN
   v := live_session(p_session);
   RETURN advance_run_by_name(p_workflow, p_subject, p_step, p_outcome, (SELECT name FROM agents WHERE id = v.agent_id), p_detail);
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Two-stage handoff (14 Dec 2026). The successor first proves it is alive as a
+-- candidate while the previous session stays in charge (stage one), and only
+-- then takes the agent over in one transaction (stage two). Four steps, all
+-- checked by the bus: handoff_prepared, candidate_ready, committed, confirmed.
+-- prepare_handoff (as applied) starts the run as version 2 of the workflow.
+-- accept_handoff is no longer used by agentctl.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE handoffs ADD COLUMN candidate_claude_session_id text, ADD COLUMN candidate_host text, ADD COLUMN candidate_at timestamptz, ADD COLUMN candidate_beats integer NOT NULL DEFAULT 0, ADD COLUMN candidate_last_beat timestamptz;
+
+CREATE OR REPLACE FUNCTION handoff_steps() RETURNS jsonb
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT '[{"name":"handoff_prepared","check":"bus"},{"name":"candidate_ready","check":"bus","deadline_seconds":900},{"name":"committed","check":"bus","deadline_seconds":120},{"name":"confirmed","check":"bus","deadline_seconds":180}]'::jsonb
+$$;
+
+CREATE OR REPLACE FUNCTION prepare_handoff(p_session uuid, p_reason text, p_payload jsonb) RETURNS handoffs
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs; v_agent text; r workflow_runs;
+BEGIN
+  v := live_session(p_session);
+  SELECT name INTO v_agent FROM agents WHERE id = v.agent_id;
+  UPDATE handoffs SET status = 'cancelled' WHERE agent_id = v.agent_id AND status = 'prepared';
+  INSERT INTO handoffs (agent_id, from_session_id, reason, payload)
+  VALUES (v.agent_id, v.id, p_reason, coalesce(p_payload, '{}') || jsonb_build_object(
+    'agent', (SELECT jsonb_build_object('name', name, 'role', role, 'responsibilities', responsibilities) FROM agents WHERE id = v.agent_id),
+    'from', jsonb_build_object('session', v.id, 'called', v.name, 'claude_session_id', v.claude_session_id, 'host', v.host),
+    'work', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'status', status, 'title', title, 'summary', summary, 'url', url, 'progress', progress) ORDER BY id), '[]') FROM work_items WHERE agent_id = v.agent_id AND status IN ('claimed', 'pending')),
+    'subscriptions', (SELECT coalesce(jsonb_agg(jsonb_build_object('source', source, 'repo', repo, 'tag', label, 'kinds', event_kinds) ORDER BY source, label), '[]') FROM subscriptions WHERE agent_id = v.agent_id AND active)))
+  RETURNING * INTO h;
+  r := start_run('handoff', 2, v_agent, handoff_steps(), v_agent, h.id::text);
+  PERFORM advance_run(r.id, 'handoff_prepared', 'passed', 'bus', v_agent, format('by session %s; %s open work item(s), %s subscription(s)', v.claude_session_id, jsonb_array_length(h.payload -> 'work'), jsonb_array_length(h.payload -> 'subscriptions')));
+  RETURN h;
+END $$;
+
+CREATE FUNCTION register_candidate(p_handoff uuid, p_claude_session_id text, p_host text, p_understood text) RETURNS handoffs
+LANGUAGE plpgsql AS $$
+DECLARE h handoffs; v_other text; v_secs integer;
+BEGIN
+  SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF;
+  IF h.status <> 'prepared' THEN RAISE EXCEPTION 'handoff % is already %', p_handoff, h.status; END IF;
+  IF h.created_at < now() - interval '24 hours' THEN RAISE EXCEPTION 'handoff % is more than 24 hours old; prepare a new one', p_handoff; END IF;
+  IF length(trim(coalesce(p_understood, ''))) < 40 THEN RAISE EXCEPTION 'restate the handoff in your own words before accepting it'; END IF;
+  SELECT a.name INTO v_other FROM agent_sessions s JOIN agents a ON a.id = s.agent_id WHERE s.claude_session_id = p_claude_session_id AND s.ended_at IS NULL;
+  IF v_other IS NOT NULL THEN RAISE EXCEPTION 'this Claude session already operates agent %; a handoff needs a new session', v_other; END IF;
+  SELECT b.candidate_seconds INTO v_secs FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.id = h.agent_id;
+  IF h.candidate_claude_session_id IS NOT NULL AND h.candidate_claude_session_id <> p_claude_session_id
+     AND coalesce(h.candidate_last_beat, h.candidate_at) > now() - v_secs * interval '1 second' THEN
+    RAISE EXCEPTION 'another session is already the candidate for this handoff';
+  END IF;
+  UPDATE handoffs SET candidate_claude_session_id = p_claude_session_id, candidate_host = coalesce(p_host, ''), candidate_at = now(), candidate_beats = 0, candidate_last_beat = NULL, understood = p_understood
+  WHERE id = h.id RETURNING * INTO h;
+  RETURN h;
+END $$;
+
+CREATE FUNCTION candidate_heartbeat(p_handoff uuid, p_claude_session_id text) RETURNS integer
+LANGUAGE plpgsql AS $$
+DECLARE h handoffs; v_agent text; v_run uuid; v_live integer;
+BEGIN
+  SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF;
+  IF h.status <> 'prepared' THEN RAISE EXCEPTION 'handoff % is no longer open (it is %)', p_handoff, h.status; END IF;
+  IF h.candidate_claude_session_id IS DISTINCT FROM p_claude_session_id THEN RAISE EXCEPTION 'this session is not the candidate for handoff %', p_handoff; END IF;
+  UPDATE handoffs SET candidate_beats = candidate_beats + 1, candidate_last_beat = now() WHERE id = h.id RETURNING * INTO h;
+  SELECT name INTO v_agent FROM agents WHERE id = h.agent_id;
+  IF h.candidate_beats = 2 THEN
+    SELECT id INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running';
+    SELECT count(*) INTO v_live FROM agent_sessions WHERE id = h.from_session_id AND ended_at IS NULL;
+    IF v_run IS NOT NULL THEN
+      PERFORM advance_run(v_run, 'candidate_ready', 'passed', 'bus', v_agent, format('candidate session %s sent 2 heartbeats, the second %s seconds after registering; the previous session is %s', p_claude_session_id, round(extract(epoch FROM now() - h.candidate_at)), CASE WHEN v_live = 1 THEN 'still live and in charge' ELSE 'no longer live' END));
+    END IF;
+  END IF;
+  RETURN h.candidate_beats;
+END $$;
+
+CREATE FUNCTION commit_takeover(p_handoff uuid, p_claude_session_id text, p_host text) RETURNS agent_sessions
+LANGUAGE plpgsql AS $$
+DECLARE h handoffs; v_name text; v_new agent_sessions; v_old agent_sessions; v_agent text; v_secs integer; v_run uuid; v_live integer; v_stray integer; v_claimed integer; v_subs integer; v_ok boolean;
+BEGIN
+  SELECT * INTO h FROM handoffs WHERE id = p_handoff FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'no handoff %', p_handoff; END IF;
+  IF h.status <> 'prepared' THEN RAISE EXCEPTION 'handoff % is already %', p_handoff, h.status; END IF;
+  IF h.candidate_claude_session_id IS DISTINCT FROM p_claude_session_id THEN RAISE EXCEPTION 'this session is not the candidate for handoff %', p_handoff; END IF;
+  PERFORM 1 FROM agents WHERE id = h.agent_id FOR UPDATE;
+  SELECT a.name, b.candidate_seconds INTO v_agent, v_secs FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.id = h.agent_id;
+  IF h.candidate_beats < 2 OR h.candidate_last_beat IS NULL OR h.candidate_last_beat < now() - v_secs * interval '1 second' THEN
+    RAISE EXCEPTION 'the candidate has not proven it is alive (% heartbeat(s), last at %); the previous session keeps the agent', h.candidate_beats, h.candidate_last_beat;
+  END IF;
+  SELECT name INTO v_name FROM agent_sessions WHERE agent_id = h.agent_id AND name IS NOT NULL ORDER BY started_at DESC LIMIT 1;
+  UPDATE agent_sessions SET ended_at = now(), end_reason = 'handed_off' WHERE agent_id = h.agent_id AND ended_at IS NULL;
+  INSERT INTO agent_sessions (agent_id, claude_session_id, host, name)
+  VALUES (h.agent_id, p_claude_session_id, coalesce(p_host, ''), coalesce(v_name, pick_session_name())) RETURNING * INTO v_new;
+  UPDATE work_items SET claimed_session_id = v_new.id, lease_until = now() + interval '15 minutes', updated_at = now() WHERE agent_id = h.agent_id AND status = 'claimed';
+  UPDATE handoffs SET status = 'accepted', to_session_id = v_new.id, accepted_at = now() WHERE id = h.id;
+  SELECT id INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running';
+  IF v_run IS NOT NULL THEN
+    SELECT * INTO v_old FROM agent_sessions WHERE id = h.from_session_id;
+    SELECT count(*) INTO v_live FROM agent_sessions WHERE agent_id = h.agent_id AND ended_at IS NULL;
+    SELECT count(*) FILTER (WHERE claimed_session_id IS DISTINCT FROM v_new.id), count(*) INTO v_stray, v_claimed FROM work_items WHERE agent_id = h.agent_id AND status = 'claimed';
+    SELECT count(*) INTO v_subs FROM subscriptions WHERE agent_id = h.agent_id AND active;
+    v_ok := v_live = 1 AND v_stray = 0 AND v_old.ended_at IS NOT NULL AND v_subs = jsonb_array_length(h.payload -> 'subscriptions');
+    PERFORM advance_run(v_run, 'committed', CASE WHEN v_ok THEN 'passed' ELSE 'failed' END, 'bus', v_agent,
+      format('session %s is now the live session; previous session %s ended (%s) at %s; %s live session(s); %s claimed item(s) held by the new session, %s left behind; %s subscription(s), %s at handoff',
+        p_claude_session_id, v_old.claude_session_id, v_old.end_reason, to_char(v_old.ended_at AT TIME ZONE 'UTC', 'HH24:MI:SS.MS "UTC"'), v_live, v_claimed - v_stray, v_stray, v_subs, jsonb_array_length(h.payload -> 'subscriptions')));
+  END IF;
+  RETURN v_new;
+END $$;
+
+-- Called by the new session's doorbell after its first heartbeat as the live
+-- session. The bus checks the end state itself before the handoff completes.
+CREATE FUNCTION confirm_handoff(p_session uuid) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; h handoffs; v_run workflow_runs; v_old agent_sessions; v_agent text; v_silent integer; v_live integer; v_stray integer; v_ok boolean;
+BEGIN
+  v := live_session(p_session);
+  SELECT * INTO h FROM handoffs WHERE to_session_id = p_session AND status = 'accepted' ORDER BY accepted_at DESC LIMIT 1;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT * INTO v_run FROM workflow_runs WHERE workflow = 'handoff' AND ref = h.id::text AND status = 'running' AND (steps -> done ->> 'name') = 'confirmed';
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT a.name, b.silent_after_seconds INTO v_agent, v_silent FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.id = h.agent_id;
+  SELECT * INTO v_old FROM agent_sessions WHERE id = h.from_session_id;
+  SELECT count(*) INTO v_live FROM agent_sessions WHERE agent_id = h.agent_id AND ended_at IS NULL;
+  SELECT count(*) INTO v_stray FROM work_items WHERE agent_id = h.agent_id AND status = 'claimed' AND claimed_session_id IS DISTINCT FROM p_session;
+  v_ok := v_live = 1 AND v_stray = 0 AND v_old.ended_at IS NOT NULL AND v.last_heartbeat_at > h.accepted_at AND v.last_heartbeat_at > now() - v_silent * interval '1 second';
+  PERFORM advance_run(v_run.id, 'confirmed', CASE WHEN v_ok THEN 'passed' ELSE 'failed' END, 'bus', v_agent,
+    format('the new session %s sent a heartbeat as the live session %s seconds after the commit; %s live session(s) for the agent; previous session %s is ended (%s); %s claimed item(s) held by any other session',
+      v.claude_session_id, round(extract(epoch FROM v.last_heartbeat_at - h.accepted_at)::numeric, 1), v_live, v_old.claude_session_id, v_old.end_reason, v_stray));
+  RETURN CASE WHEN v_ok THEN 'passed' ELSE 'failed' END;
+END $$;
