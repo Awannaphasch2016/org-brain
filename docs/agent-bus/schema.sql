@@ -433,3 +433,185 @@ BEGIN
   IF v IS NULL THEN v := 'Agent' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 6); END IF;
   RETURN v;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Liveness (14 Dec 2026): the bus acts on heartbeats. A session with no
+-- heartbeat for lost_after_seconds is ended as 'lost' and its claimed work
+-- goes back to the queue. Thresholds are per profile so tests can run on short
+-- ones. sweep() runs inside every heartbeat and can be called on a schedule.
+-- heartbeat (as applied) calls sweep() where it called expire_runs().
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE bus_settings (
+  profile text PRIMARY KEY,
+  heartbeat_seconds integer NOT NULL,
+  silent_after_seconds integer NOT NULL,
+  lost_after_seconds integer NOT NULL,
+  unresponsive_after_seconds integer NOT NULL,
+  stalled_after_seconds integer NOT NULL,
+  candidate_seconds integer NOT NULL,
+  max_attempts integer NOT NULL DEFAULT 3,
+  CHECK (heartbeat_seconds >= 5 AND silent_after_seconds >= 2 * heartbeat_seconds AND lost_after_seconds > silent_after_seconds)
+);
+COMMENT ON TABLE bus_settings IS 'Liveness thresholds per profile. prod = economical; dev = fast failure detection for tests. An agent picks one with agents.profile.';
+INSERT INTO bus_settings (profile, heartbeat_seconds, silent_after_seconds, lost_after_seconds, unresponsive_after_seconds, stalled_after_seconds, candidate_seconds, max_attempts) VALUES
+  ('prod', 30, 120, 900, 300, 1800, 180, 3),
+  ('dev', 10, 30, 60, 60, 120, 60, 3);
+
+ALTER TABLE agents ADD COLUMN profile text NOT NULL DEFAULT 'prod' REFERENCES bus_settings(profile);
+
+ALTER TABLE agent_sessions DROP CONSTRAINT agent_sessions_end_reason_check;
+ALTER TABLE agent_sessions ADD CONSTRAINT agent_sessions_end_reason_check CHECK (end_reason IN ('ended','expired','replaced','handed_off','lost'));
+ALTER TABLE work_items DROP CONSTRAINT work_items_status_check;
+ALTER TABLE work_items ADD CONSTRAINT work_items_status_check CHECK (status IN ('pending','claimed','done','failed','cancelled','parked'));
+ALTER TABLE subscriptions DROP CONSTRAINT subscriptions_source_check;
+ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_source_check CHECK (source IN ('github','slack','agent','workflow','bus'));
+
+CREATE TABLE sweep_state (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id),
+  last_at timestamptz,
+  last_source text,
+  runs bigint NOT NULL DEFAULT 0,
+  last_change_at timestamptz,
+  last_change jsonb
+);
+INSERT INTO sweep_state (id) VALUES (true);
+COMMENT ON TABLE sweep_state IS 'One row: when the sweep last ran, who ran it, and what it last changed. A stale last_at means nothing is monitoring.';
+
+-- An event the bus publishes about an agent or a task (source ''bus'').
+-- p_key makes it once-only: the same key is never published twice.
+CREATE FUNCTION bus_event(p_kind text, p_action text, p_agent text, p_key text, p_title text, p_summary text, p_payload jsonb) RETURNS bigint
+LANGUAGE sql AS $$
+  SELECT event_id FROM ingest_event('bus', format('bus:%s.%s:%s', p_kind, p_action, p_key), p_agent, p_kind, p_action, NULL,
+    ARRAY['agent-lifecycle', p_kind || '-' || p_action], 'agent-bus', p_title, p_summary, NULL, '', coalesce(p_payload, '{}'::jsonb), now());
+$$;
+
+CREATE FUNCTION sweep(p_source text DEFAULT 'manual') RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE s record; v_lost integer := 0; v_released integer := 0; v_parked integer := 0; v_unresponsive integer := 0; v_stalled integer := 0; v_runs integer := 0; v_a integer; v_b integer; v_change jsonb;
+BEGIN
+  -- One sweep at a time; a second caller skips, it does not wait.
+  IF NOT pg_try_advisory_xact_lock(7262871) THEN RETURN jsonb_build_object('skipped', true); END IF;
+
+  -- Lost: no heartbeat for lost_after_seconds. End the session, release its work.
+  FOR s IN
+    SELECT ses.id, ses.claude_session_id, ses.last_heartbeat_at, a.name AS agent, b.max_attempts, b.lost_after_seconds
+    FROM agent_sessions ses JOIN agents a ON a.id = ses.agent_id JOIN bus_settings b ON b.profile = a.profile
+    WHERE ses.ended_at IS NULL AND ses.last_heartbeat_at < now() - b.lost_after_seconds * interval '1 second'
+    FOR UPDATE OF ses SKIP LOCKED
+  LOOP
+    UPDATE agent_sessions SET ended_at = now(), end_reason = 'lost' WHERE id = s.id;
+    WITH rel AS (
+      UPDATE work_items SET status = CASE WHEN attempts >= s.max_attempts THEN 'parked' ELSE 'pending' END,
+        claimed_session_id = NULL, lease_until = NULL, updated_at = now(),
+        progress = progress || jsonb_build_array(jsonb_build_object('at', now(), 'session', s.id, 'note', format('released by the bus: the session holding it (%s) sent no heartbeat for %s seconds', s.claude_session_id, s.lost_after_seconds)))
+      WHERE claimed_session_id = s.id AND status = 'claimed' RETURNING id, status, title)
+    , parked AS (
+      SELECT bus_event('task', 'parked', s.agent, id::text, format('Task #%s of %s is parked', id, s.agent), format('It was released %s time(s) by lost sessions and will not be offered again: %s', s.max_attempts, title), jsonb_build_object('agent', s.agent, 'item', id)) FROM rel WHERE status = 'parked')
+    SELECT (SELECT count(*) FROM rel WHERE status = 'pending'), (SELECT count(*) FROM parked) INTO v_a, v_b;
+    PERFORM bus_event('agent', 'lost', s.agent, s.id::text, format('Agent %s is lost', s.agent),
+      format('Its session %s sent no heartbeat since %s. %s task(s) went back to the queue, %s parked.', s.claude_session_id, to_char(s.last_heartbeat_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS "UTC"'), v_a, v_b),
+      jsonb_build_object('agent', s.agent, 'session', s.id, 'claude_session_id', s.claude_session_id, 'last_heartbeat_at', s.last_heartbeat_at, 'released', v_a, 'parked', v_b));
+    v_lost := v_lost + 1; v_released := v_released + v_a; v_parked := v_parked + v_b;
+  END LOOP;
+
+  -- Unresponsive: the doorbell is alive but work has sat unclaimed.
+  FOR s IN
+    SELECT ses.id, a.name AS agent, w.id AS item, w.title, b.unresponsive_after_seconds
+    FROM agent_sessions ses JOIN agents a ON a.id = ses.agent_id JOIN bus_settings b ON b.profile = a.profile
+    JOIN LATERAL (SELECT id, title, updated_at FROM work_items WHERE agent_id = a.id AND status = 'pending' ORDER BY id LIMIT 1) w ON true
+    WHERE ses.ended_at IS NULL AND ses.last_heartbeat_at > now() - b.silent_after_seconds * interval '1 second'
+      AND w.updated_at < now() - b.unresponsive_after_seconds * interval '1 second'
+  LOOP
+    IF bus_event('agent', 'unresponsive', s.agent, s.id::text || ':' || s.item, format('Agent %s is not picking up work', s.agent),
+      format('Its doorbell is running but task #%s has waited more than %s seconds unclaimed: %s', s.item, s.unresponsive_after_seconds, s.title),
+      jsonb_build_object('agent', s.agent, 'session', s.id, 'item', s.item)) IS NOT NULL THEN v_unresponsive := v_unresponsive + 1; END IF;
+  END LOOP;
+
+  -- Stalled: a claimed task with no progress note, held by a session that is alive.
+  FOR s IN
+    SELECT w.id AS item, w.title, w.updated_at, a.name AS agent, b.stalled_after_seconds
+    FROM work_items w JOIN agent_sessions ses ON ses.id = w.claimed_session_id AND ses.ended_at IS NULL
+    JOIN agents a ON a.id = w.agent_id JOIN bus_settings b ON b.profile = a.profile
+    WHERE w.status = 'claimed' AND w.updated_at < now() - b.stalled_after_seconds * interval '1 second'
+  LOOP
+    IF bus_event('task', 'stalled', s.agent, s.item::text || ':' || extract(epoch FROM s.updated_at)::bigint, format('Task #%s of %s has stalled', s.item, s.agent),
+      format('Claimed, with no progress note for more than %s seconds: %s', s.stalled_after_seconds, s.title),
+      jsonb_build_object('agent', s.agent, 'item', s.item)) IS NOT NULL THEN v_stalled := v_stalled + 1; END IF;
+  END LOOP;
+
+  v_runs := expire_runs();
+  v_change := jsonb_build_object('lost', v_lost, 'released', v_released, 'parked', v_parked, 'unresponsive', v_unresponsive, 'stalled', v_stalled, 'runs_timed_out', v_runs);
+  UPDATE sweep_state SET last_at = now(), last_source = p_source, runs = runs + 1,
+    last_change_at = CASE WHEN v_lost + v_unresponsive + v_stalled + v_runs > 0 THEN now() ELSE last_change_at END,
+    last_change = CASE WHEN v_lost + v_unresponsive + v_stalled + v_runs > 0 THEN v_change || jsonb_build_object('source', p_source) ELSE last_change END;
+  RETURN v_change;
+END $$;
+
+CREATE OR REPLACE FUNCTION heartbeat(p_session uuid) RETURNS TABLE (pending integer, claimed integer)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  UPDATE agent_sessions SET last_heartbeat_at = now() WHERE id = p_session;
+  UPDATE work_items SET lease_until = now() + interval '15 minutes' WHERE claimed_session_id = p_session AND status = 'claimed';
+  PERFORM sweep('heartbeat:' || (SELECT name FROM agents WHERE id = v.agent_id));
+  RETURN QUERY SELECT
+    (SELECT count(*)::integer FROM work_items WHERE agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND lease_until < now()))),
+    (SELECT count(*)::integer FROM work_items WHERE claimed_session_id = p_session AND status = 'claimed');
+END $$;
+
+-- How long a live session may be silent before another session may take its agent.
+CREATE FUNCTION stale_after(p_agent text) RETURNS interval
+LANGUAGE sql STABLE AS $$
+  SELECT coalesce((SELECT b.lost_after_seconds * interval '1 second' FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = p_agent), interval '15 minutes');
+$$;
+
+-- Where every agent stands, decided from heartbeat age and the queue.
+CREATE VIEW agent_status AS
+SELECT a.name AS agent, a.role, a.profile, s.name AS called, s.claude_session_id, s.host, s.started_at, s.last_heartbeat_at,
+  CASE
+    WHEN NOT a.active THEN 'inactive'
+    WHEN s.id IS NULL AND last.end_reason = 'lost' THEN 'lost'
+    WHEN s.id IS NULL THEN 'no session'
+    WHEN s.last_heartbeat_at < now() - b.silent_after_seconds * interval '1 second' THEN 'silent'
+    WHEN q.oldest_pending < now() - b.unresponsive_after_seconds * interval '1 second' THEN 'unresponsive'
+    WHEN q.claimed > 0 THEN 'busy'
+    ELSE 'available'
+  END AS status,
+  round(extract(epoch FROM now() - s.last_heartbeat_at))::integer AS seconds_since_heartbeat,
+  q.pending, q.claimed, q.parked, last.end_reason AS last_session_end, last.ended_at AS last_session_ended_at
+FROM agents a
+JOIN bus_settings b ON b.profile = a.profile
+LEFT JOIN agent_sessions s ON s.agent_id = a.id AND s.ended_at IS NULL
+LEFT JOIN LATERAL (SELECT end_reason, ended_at FROM agent_sessions e WHERE e.agent_id = a.id AND e.ended_at IS NOT NULL ORDER BY e.ended_at DESC LIMIT 1) last ON true
+CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE status = 'pending')::integer AS pending, count(*) FILTER (WHERE status = 'claimed')::integer AS claimed,
+  count(*) FILTER (WHERE status = 'parked')::integer AS parked, min(updated_at) FILTER (WHERE status = 'pending') AS oldest_pending FROM work_items w WHERE w.agent_id = a.id) q;
+
+-- Fencing for the commands that named the sender only by agent: the caller
+-- presents its bus session, and an ended session is refused.
+CREATE FUNCTION send_message_as(p_session uuid, p_to text, p_to_role text, p_delivery_id text, p_tags text[], p_title text, p_summary text, p_url text, p_payload jsonb)
+RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  RETURN QUERY SELECT * FROM send_message((SELECT name FROM agents WHERE id = v.agent_id), p_to, p_to_role, p_delivery_id, p_tags, p_title, p_summary, p_url, p_payload);
+END $$;
+
+CREATE FUNCTION publish_as(p_session uuid, p_delivery_id text, p_tags text[], p_title text, p_summary text, p_url text, p_body text, p_payload jsonb)
+RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  RETURN QUERY SELECT * FROM ingest_event('agent', p_delivery_id, 'agents', 'event', 'published', NULL, p_tags, (SELECT name FROM agents WHERE id = v.agent_id), p_title, p_summary, p_url, p_body, p_payload, now());
+END $$;
+
+CREATE FUNCTION advance_run_as(p_session uuid, p_workflow text, p_subject text, p_step text, p_outcome text, p_detail text DEFAULT NULL) RETURNS workflow_runs
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  RETURN advance_run_by_name(p_workflow, p_subject, p_step, p_outcome, (SELECT name FROM agents WHERE id = v.agent_id), p_detail);
+END $$;
