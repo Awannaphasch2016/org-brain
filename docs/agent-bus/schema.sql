@@ -836,3 +836,13 @@ BEGIN
   IF coalesce(p_status, '') !~* 'archiv' THEN RAISE EXCEPTION 'status "%" does not say archived; archive the session and read its status again, or report --failed', p_status; END IF;
   RETURN advance_run(v_run.id, 'predecessor_archived', 'passed', 'agent', v_agent, format('the successor archived previous cloud session %s and then read its status from Claude: %s', v_old.cloud_session_id, p_status));
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Manual archiving (14 Dec 2026, later the same day). A cloud session's
+-- archive call was refused by its own permission check twice, with and without
+-- an allow rule, so the owner archives old sessions by hand. The handoff is
+-- four steps again (handoff_steps as applied; prepare_handoff starts the run as
+-- version 4). confirm_handoff (as applied) publishes one bus event,
+-- session.archivable, naming the previous cloud session. cloud_session_id and
+-- set_cloud_session stay; report_predecessor_archived is unused.
+-- ---------------------------------------------------------------------------

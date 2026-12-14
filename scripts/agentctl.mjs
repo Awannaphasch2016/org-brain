@@ -474,26 +474,22 @@ async function confirmHandoff(session) {
   }
 }
 
-// Owner, 14 Dec 2026: after a confirmed handoff the successor archives the
-// previous cloud session. Archiving stops it for good (its machine is
-// released), keeps its transcript, and can be undone; deleting is never done.
-export function archiveInstructions(agent, predecessorCloud) {
+// Owner, 14 Dec 2026: old cloud sessions are archived by the person, not by an
+// agent (a cloud session's archive call is refused by its permission check).
+// So the successor tells the person which session can now be archived.
+export function archiveNotice(agent, predecessorCloud) {
   return [
-    `agent-bus: last step, 5/5 predecessor_archived. The owner's standing instruction is that the successor archives the previous cloud session after a confirmed handoff. Do this now, before other work:`,
-    `agent-bus:   1. Read it with your get_session tool: ${predecessorCloud}. Check it is not your own session and that it is the previous session of "${agent}". If not, run \`node scripts/agentctl.mjs predecessor-archived --failed "<why>"\` and tell the person.`,
-    `agent-bus:   2. Archive that one session with your archive_session tool. Never archive any other session, and never delete one.`,
-    `agent-bus:   3. Read it again with get_session and report the status it now shows: \`node scripts/agentctl.mjs predecessor-archived --status "<its session_status>"\`.`,
-    `agent-bus:   If the archive call is refused, do not retry or go around it: run \`node scripts/agentctl.mjs predecessor-archived --failed "<the refusal text>"\` and tell the person.`,
+    `agent-bus: tell the person: the previous cloud session of "${agent}" (${predecessorCloud}, same title as this one) handed the agent over, is locked out of the agent bus, and can now be archived in the Claude app. Do not archive or delete it yourself.`,
   ];
 }
 
 // What the new session is told once its doorbell has taken the agent over.
 export function takeoverNotice(agent, outcome, counts, predecessorCloud = null) {
-  const confirmed = outcome === "passed" ? "The bus confirmed the handoff." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
+  const confirmed = outcome === "passed" ? "The bus confirmed the handoff: it is complete." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
   return [
     `agent-bus: this session now operates agent "${agent}". The previous session is locked out. ${confirmed}`,
     `agent-bus: ${agent} has ${Number(counts?.claimed ?? 0)} claimed and ${Number(counts?.pending ?? 0)} pending work item(s). See them with \`mine\`, take new work with \`claim\` until it prints "none", then start the watch again.`,
-    ...(predecessorCloud && outcome === "passed" ? archiveInstructions(agent, predecessorCloud) : []),
+    ...(predecessorCloud && outcome === "passed" ? archiveNotice(agent, predecessorCloud) : []),
   ];
 }
 
@@ -588,9 +584,9 @@ export function handoffBrief(handoff) {
     "5. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
     "---",
     `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it. You stay in charge, and keep working, until it reports step 3.`,
-    `- When it reports ${stepLabel(4, 5, "confirmed")}: the successor operates the agent and the bus has confirmed it. Stop working as this agent. Your own watch stops by itself, and the successor then archives this session (${stepLabel(5, 5, "predecessor_archived")}), so say anything you still need to say to the person first.`,
-    `- If it reports a failed or timed out step before ${stepLabel(3, 5, "committed")}: nothing changed and you still operate the agent. Say so and carry on.`,
-    `- If ${stepLabel(4, 5, "confirmed")} fails or times out: the successor took over but did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
+    `- When it reports ${stepLabel(4, 4, "confirmed")}: the handoff is complete. The successor operates the agent and the bus has confirmed it. Stop working as this agent; your own watch stops by itself. Tell the person this session can now be archived.`,
+    `- If it reports a failed or timed out step before ${stepLabel(3, 4, "committed")}: nothing changed and you still operate the agent. Say so and carry on.`,
+    `- If ${stepLabel(4, 4, "confirmed")} fails or times out: the successor took over but did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
   ].join("\n");
 }
 
@@ -891,7 +887,7 @@ const commands = {
     const name = handoff.payload?.agent?.name ?? given;
     const { run, reached } = await waitForRun("handoff", name, "confirmed", options.minutes ?? 20);
     if (reached) {
-      print(`The handoff of "${name}" is confirmed: the successor proved it was alive, took over, and the bus confirmed the end state. Stop working as this agent. If this is a cloud session, the successor archives it next; tell the person anything they still need from you now.`);
+      print(`The handoff of "${name}" is complete: the successor proved it was alive, took over, and the bus confirmed the end state. Stop working as this agent, and tell the person this session can now be archived.`);
       return;
     }
     if (run.done < 3) {
@@ -902,7 +898,7 @@ const commands = {
     process.exitCode = 3;
   },
 
-  // predecessor: which cloud session this session replaced, and whether it still has to be archived.
+  // predecessor: which cloud session this session replaced, for the person to archive.
   async predecessor({ options }) {
     const agent = resolveAgent(options);
     const { session } = readState(agent);
@@ -914,20 +910,7 @@ const commands = {
     );
     if (!row) return print("This session did not take its agent over by a handoff, so it has no predecessor.");
     if (!row.cloud) return print(`The previous session (${row.claude}) recorded no cloud session, so there is nothing to archive.`);
-    if (row.waiting_for !== "predecessor_archived") return print(`The previous cloud session is ${row.cloud}. The handoff is not waiting for it to be archived.`);
-    print(archiveInstructions(agent, row.cloud).join("\n"));
-  },
-
-  // predecessor-archived --status "<status read from Claude>" | --failed "<why>"
-  // The successor reports what Claude says about the previous cloud session after archiving it.
-  async "predecessor-archived"({ options }) {
-    const agent = resolveAgent(options);
-    const { session } = readState(agent);
-    const failed = options.failed && options.failed !== true ? String(options.failed) : null;
-    const status = options.status && options.status !== true ? String(options.status) : null;
-    if (!failed && !status) throw new Error('Usage: agentctl predecessor-archived --status "<the session_status get_session shows after archiving>"  or  --failed "<why it was not archived>"');
-    const [run] = await query("SELECT * FROM report_predecessor_archived($1, $2, $3)", [session, status, failed]);
-    print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+    print(archiveNotice(agent, row.cloud).join("\n"));
   },
 
   // handoff-done <agent name>: where the handoff stands (kept for older briefs; it attests nothing).
@@ -1163,7 +1146,7 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
   takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>   read the handoff; --accept makes this session the candidate, and its watch then takes over
   handoff-wait <agent name> [--minutes 20] | handoff-done <agent name>               the leaving session follows the handoff (handoff-done only shows where it stands)
-  predecessor | predecessor-archived --status <status> | --failed <why>              the successor archives the previous cloud session and reports what Claude then shows
+  predecessor                                                                        which cloud session this session replaced, for the person to archive
 
 Progress of any workflow (a run record, plus an event for each step):
   runs [--workflow W] [--subject S] [--status S]                      where each run stands
