@@ -15,6 +15,16 @@ A named AI worker that builds and runs Org Brain itself and takes its work from 
 _Avoid_: agent (alone), bus agent, coding agent, session, bot
 _In code_: the `agents` table of the `agent_bus` database; `scripts/agentctl.mjs`.
 
+**Agent profile**:
+A **platform agent**'s own lasting record of how it works with the owner, the approaches that worked, its lessons and its track record. It lets a new session carry on as the same agent, and lets the owner compare agents before calling one back.
+_Avoid_: resume, CV, agent memory, persona
+_In code_: `docs/agent-bus/profiles/<name>.md`.
+
+**Put to rest**:
+To close a **platform agent**'s session on purpose so that it can be called back later in a new session: first its **agent profile** is brought up to date and its work finished or set aside. Calling it back is rehiring it.
+_Avoid_: retire, sleep, idle, archive (a person archives the Claude session; the agent is put to rest)
+_In code_: `agentctl end`; the "Put an agent to rest" section of `docs/agent-bus/README.md`.
+
 **Phase agent**:
 An AI agent that carries out one phase of a customer's project inside the product, such as the specification or architecture phase, and ends its work with an approval card.
 _Avoid_: agent (alone), step agent, Eve agent, workflow agent

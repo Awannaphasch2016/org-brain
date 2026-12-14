@@ -282,13 +282,24 @@ export function requestText(row) {
   ].join("\n");
 }
 
+// An agent profile: the platform agent's own lasting record (GLOSSARY.md, owner 15 Dec 2026).
+// One Markdown file per agent, read by every session that joins as it.
+export const PROFILE_DIR = "docs/agent-bus/profiles";
+export function profilePath(name, { root = join(dirname(fileURLToPath(import.meta.url)), ".."), exists = existsSync } = {}) {
+  const path = `${PROFILE_DIR}/${name}.md`;
+  return exists(join(root, path)) ? path : null;
+}
+
 // What the session is told about itself (SessionStart hook and join).
-export function sessionContext({ agent, counts, session = null }) {
+export function sessionContext({ agent, counts, session = null, profile = null }) {
   // The session is identified by its id and called by its name (owner, 13 Dec 2026).
   const called = session?.name ? ` This session is called ${session.name} (session id ${session.id}).` : "";
   const title = session?.name ?? agent.name;
   const lines = [
     `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    profile
+      ? `- Agent profile: read \`${profile}\` before other work. It is how you work with the owner, what you learned and what you did, written by your earlier sessions. Keep it up to date, and put this agent to rest before the session closes (docs/agent-bus/README.md, "Put an agent to rest").`
+      : `- Agent profile: none yet. Write \`${PROFILE_DIR}/${agent.name}.md\` before this session closes, when you put this agent to rest (docs/agent-bus/README.md, "Put an agent to rest").`,
     `- One name: your agent name is also this session's name. This session should be titled "${title}". If it is not, rename it if you have a tool for that; otherwise ask the person to rename it.`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
@@ -304,7 +315,7 @@ export function sessionContext({ agent, counts, session = null }) {
 
 // What a session with no agent yet is told: ask the person, then join.
 export function noAgentContext(agents) {
-  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}`);
+  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}${a.profile ? ` (profile: ${a.profile})` : ""}`);
   return [
     "Agent bus: this Claude session has no agent identity yet. Every session in this repository runs as an agent on the agent bus (docs/agent-bus/README.md).",
     "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a role and its responsibilities; the bus gives a new agent a random human name). Then run:",
@@ -369,7 +380,7 @@ async function sessionStartHook(input) {
         writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
         if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null, seen: bound?.seen ?? {} });
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-        print(sessionContext({ agent, counts, session }));
+        print(sessionContext({ agent, counts, session, profile: profilePath(agent.name) }));
         return;
       } catch (error) {
         if (!/already has a live session/.test(String(error?.message))) throw error;
@@ -383,7 +394,7 @@ async function sessionStartHook(input) {
        EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - stale_after(a.name)) AS live
      FROM agents a WHERE a.active ORDER BY a.name`,
   );
-  print(noAgentContext(agents));
+  print(noAgentContext(agents.map((a) => ({ ...a, profile: profilePath(a.name) }))));
 }
 
 async function promptHook(input) {
@@ -903,7 +914,7 @@ const commands = {
     writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-    print(sessionContext({ agent, counts, session }));
+    print(sessionContext({ agent, counts, session, profile: profilePath(agent.name) }));
   },
 
   // new-name: a random human name no agent has, for whoever starts a new agent's session
@@ -1240,7 +1251,7 @@ const commands = {
   },
 
   async agents() {
-    print(await query(
+    print((await query(
       `SELECT a.name, a.role, a.responsibilities, a.active,
               (SELECT name FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS session_name,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS live_session,
@@ -1248,7 +1259,7 @@ const commands = {
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'pending') AS pending,
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'claimed') AS claimed
        FROM agents a ORDER BY a.name`,
-    ));
+    )).map((a) => ({ ...a, profile: profilePath(a.name) })));
   },
 
   async subscribe({ args, options }) {
