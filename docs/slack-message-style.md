@@ -133,7 +133,7 @@ The Show conversation button opens T3 at any time.
 
 - The card is one message updated with `chat.update`. Slack limits how often an app may edit, so the rotation and updates run every few seconds, not every second.
 - Dots are emoji (`:large_green_circle:`, an empty circle, `:large_orange_circle:`, `:red_circle:`), since Block Kit has no drawn shapes; the progress bar is a text bar, as in `lib/run-progress.mjs`.
-- T3 posts each agent under its own name and icon, which needs the `chat:write.customize` scope.
+- T3 posts each agent under its own name and icon, which needs the `chat:write.customize` scope. The app asks for it (owner added it to the Slack app on 2026-12-14); nothing posts under another name yet.
 
 ### What is built, and what is not yet
 
