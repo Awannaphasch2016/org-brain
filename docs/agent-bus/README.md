@@ -290,3 +290,11 @@ Org Brain UI has a page that shows which platform agents are alive, what each is
 
 - **Work the owner gave you directly is not in your queue, so record it:** `agentctl own "<what you are working on>" [--url U]`. It becomes a claimed item; add `progress` notes and finish it with `done <id>` as usual. Without it the page says you have nothing claimed.
 - **When an item waits for the owner, say so:** `agentctl park <id> "<why>" --owner`. The page lists it under "needs you". A plain `park` is on hold without asking anyone.
+
+## Environment updates (15 Dec 2026)
+
+An environment update (a tool, dependency or setting on the machines platform agents run on) is a script in `cloud-env/updates/`; [`cloud-env/updates/README.md`](../../cloud-env/updates/README.md) has the whole design. On the bus:
+
+- `agentctl env-rollout <id>` sends every active platform agent one request (rule `all`, 24 hours, tags `env-update` and `env-update:<id>`). Each applies the update when its current step is done and finishes the item with the runner's line.
+- `agentctl env-apply` and `env-check` report the machine's state to `env_update_status`, through `record_env_update_as()` (fenced like every session action). The SessionStart hook also checks and reports, and tells the session what its machine lacks.
+- `agentctl env-status [<id>]` shows, per platform agent, what its sessions reported and its answer to the rollout.

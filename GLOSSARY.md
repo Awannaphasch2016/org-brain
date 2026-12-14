@@ -15,6 +15,11 @@ A named AI worker that builds and runs Org Brain itself and takes its work from 
 _Avoid_: agent (alone), bus agent, coding agent, session, bot
 _In code_: the `agents` table of the `agent_bus` database; `scripts/agentctl.mjs`.
 
+**Environment update**:
+A change to the machines **platform agents** run on, such as a new tool, dependency or setting. New machines get it when they are built; running ones apply it when their current step is done.
+_Avoid_: environment change, env update, Vercel environment (a different thing), setup change
+_In code_: `cloud-env/updates/`; `agentctl env-*`; the `env_update_status` table of the `agent_bus` database.
+
 **Phase agent**:
 An AI agent that carries out one phase of a customer's project inside the product, such as the specification or architecture phase, and ends its work with an approval card.
 _Avoid_: agent (alone), step agent, Eve agent, workflow agent
