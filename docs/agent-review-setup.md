@@ -11,14 +11,18 @@ What you get:
 
 Today this is done through the web API with your own sign-in. A page in Org Brain UI is planned; see [agent-review-ui-spec.md](agent-review-ui-spec.md).
 
-1. Open Org Brain UI and sign in.
-2. Open the browser console and run these calls with your session token. Replace `<org>` with your organisation id.
+1. Open Org Brain UI (https://org-brain-ui.vercel.app) and sign in.
+2. Open the browser console on that page and paste the lines below.
+   - They call karant.ai through the UI's own `/api` address, the same way the UI does, so no cross-site request is made.
+   - A fresh session token is fetched for each call, because Clerk tokens last about a minute.
+   - The first call finds your organisation; if you belong to more than one, pick it from `me.organizations`.
 
 ```js
-const token = await window.Clerk.session.getToken();
-const base = "https://<karant.ai address>/eve/specification/v1"; // the production address is in README.md
-const call = (path, body) => fetch(`${base}${path}?org=<org>`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: body && JSON.stringify(body) }).then((r) => r.json());
+const me = await fetch("/api/web/me", { headers: { authorization: `Bearer ${await window.Clerk.session.getToken()}` } }).then((r) => r.json());
+const org = me.organizations[0].id; // check me.organizations if you belong to several
+const call = async (path, body) => fetch(`/api${path}?org=${org}`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${await window.Clerk.session.getToken()}`, "content-type": "application/json" }, body: body && JSON.stringify(body) }).then((r) => r.json());
 const made = await call("/web/agents", { name: "My card reviewer" });
+made.agent ?? made; // an error says why, for example that only an organisation admin manages AI agents
 // made.key is shown only once. Copy it straight into step 3. Do not paste it into a chat.
 ```
 
