@@ -7,7 +7,7 @@ import { designerSettings, importNote, startDesignRun } from "../../../../lib/de
 import { slackPlaceFromAuth } from "../../../../lib/phase-actor.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
-import { builderMessage, builderRevisionMessage, isScreensPath, MAIN_SCREENS, screensFixMessage, screensFolderProblems, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
+import { builderMessage, builderRevisionMessage, isScreensPath, JOURNEYS, JOURNEYS_PAGE, MAIN_SCREENS, screensFixMessage, screensFolderProblems, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
 import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
 import { retryDecision } from "../../../../lib/model-test-retry.js";
 import { HARNESS } from "../../../../generated/harness/uiux.js";
@@ -87,7 +87,7 @@ async function buildOnce(ctx: WorkflowToolContext, projectId: string, revisionRe
     await builder.send(builderMessage({ projectId, browser: browser.ready, revisionReason, workflow: start.workflow }), { outputSchema: AUTHOR_SCHEMA, signal: ctx.abortSignal })
   ).result();
   if (first.status !== "completed") return { status: "failed", reason: `the builder did not finish: ${first.error?.message ?? first.status}`, branch: run.branch, pullRequest: null };
-  const built = await checkStepFiles(ctx, { projectId, step: STEP, required: [MAIN_SCREENS, "docs/uiux-design.md"] });
+  const built = await checkStepFiles(ctx, { projectId, step: STEP, required: [MAIN_SCREENS, JOURNEYS, "docs/uiux-design.md"] });
   if (!built.ok) return { status: "failed", reason: `the builder's work is incomplete: ${built.reason}`, branch: run.branch, pullRequest: null };
   // Screens Figma cannot import as they are go back to the builder first.
   let problems = await checkScreens(ctx, projectId);
@@ -261,6 +261,7 @@ function pullRequestBody({ projectId, outcome, report, browser, restored }: { pr
     `Designed in one run from the approved web design specification (\`projects/${projectId}/docs/srs.md\`, approved at the SRS gate). A builder agent designed the screens in \`projects/${projectId}/design/\` and wrote \`projects/${projectId}/docs/uiux-design.md\`. ${outcome.settings.graders} independent design graders scored each version; their scores are decision support for the approver, not the approval.`,
     "",
     `- The screens: \`projects/${projectId}/${MAIN_SCREENS}\` and any other document in \`design/\`, one \`<section class="screen">\` per screen. The kept version is imported into a new Figma file unchanged; the approval card links to it.`,
+    `- The "${JOURNEYS_PAGE}" page: \`projects/${projectId}/${JOURNEYS}\`, the user journeys, one sitemap per journey, one sitemap that joins them, and the pieces they share. It is imported onto a Figma page of its own.`,
     `- Rendering: ${browser.ready ? "the graders rendered every screen in Chromium." : `not run (${browser.reason ?? "no browser"}).`}`,
     `- Grading record: \`projects/${projectId}/docs/uiux-grading.md\`.`,
     ...(restored.length ? [`- The builder changed ${restored.join(", ")} in its workspace; the approved text was put back before grading, and only the screens and the design document are committed.`] : []),

@@ -134,7 +134,8 @@ test("the designer reads the screens at the import's commit, each with its sha25
     ref: REF,
     revised: false,
     selector: "section.screen",
-    documents: DOCUMENTS.map((document) => ({ path: document.path, sha256: sha256(document.html), html: document.html })),
+    // Owner, 2026-12-15: each document names its Figma page and which of its elements become frames.
+    documents: DOCUMENTS.map((document) => ({ path: document.path, page: "Screens", selector: "section.screen", sha256: sha256(document.html), html: document.html })),
   });
   assert.equal((await store.designRun(run.id)).status, "inputs-read");
   // Nothing to import, or the repository cannot be read: refused, and said.
@@ -185,9 +186,10 @@ test("an import's report is stored only when every graded document was sent unch
     commit: REF,
     revised: false,
     selector: "section.screen",
+    journeysSelector: "section.journeys",
     documents: [
-      { path: "design/screens.html", sha256: sha256(SCREENS), nodeIds: ["8:8", "9:8"], importedAt: "2026-12-09T10:03:00Z" },
-      { path: "design/states.html", sha256: sha256(STATES), nodeIds: ["10:8"], importedAt: null },
+      { path: "design/screens.html", page: "Screens", sha256: sha256(SCREENS), nodeIds: ["8:8", "9:8"], importedAt: "2026-12-09T10:03:00Z" },
+      { path: "design/states.html", page: "Screens", sha256: sha256(STATES), nodeIds: ["10:8"], importedAt: null },
     ],
   });
   assert.deepEqual(record.scripts, []);
@@ -250,7 +252,7 @@ test("a phase session knows the Slack thread it works for, as the hop forwarded 
 
 test("the UI/UX v2 run checks its screens, imports the kept version, and lets the import post the card", async () => {
   const tool = await readFile(new URL("../agents/uiux/agent/tools/run_uiux_build.ts", import.meta.url), "utf8");
-  assert.match(tool, /required: \[MAIN_SCREENS, "docs\/uiux-design\.md"\]/);
+  assert.match(tool, /required: \[MAIN_SCREENS, JOURNEYS, "docs\/uiux-design\.md"\]/);
   assert.match(tool, /let problems = await checkScreens\(ctx, projectId\);\n\s+for \(let fix = 1; problems\.length && fix <= SCREENS_FIXES; fix \+= 1\) \{/, "broken screens go back to the builder before grading");
   assert.match(tool, /const keptProblems = await checkScreens\(ctx, projectId\);/, "the kept version is checked before it is imported");
   assert.match(tool, /: await startImport\(\{ projectId, headSha: opened\.headSha, revised: Boolean\(revisionReason\) \|\| Boolean\(run\.pullNumber\), facts, place \}\);/);

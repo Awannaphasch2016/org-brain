@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { JOURNEYS_FORMAT } from "../lib/uiux-step.mjs";
 import {
   DESIGN_RESTART, restartAction, restartDesignRun, stoppedRunNotice, livenessOf, designStatusText, receiveProgress, watchDesignRuns, LIVENESS,
   bearerKey, changedPages, checkReport, designerSettings, designFiles, DESIGN_PATH, DESIGN_PUBLIC_PATH, fireDesigner, keyMatches, newRunKey,
@@ -104,7 +105,7 @@ test("the designer reads the brief and the reviewer's note with its key, and nob
   assert.deepEqual(await runInputs({ store, runId: "not-an-id", key, readBrief }), { status: 404, body: { error: "no such run" } });
   const read = await runInputs({ store, runId: run.id, key, readBrief, figma: { planKey: "team::1" } });
   assert.equal(read.status, 200);
-  assert.deepEqual(read.body, { run: run.id, project: "booking-page", kind: "revision", brief: "# Booking page\n\nCustomers pick a time.", note: "Make the times bigger.", figma: { fileKey: FILE, fileName: "booking-page", planKey: "team::1", projectId: null } });
+  assert.deepEqual(read.body, { run: run.id, project: "booking-page", kind: "revision", brief: "# Booking page\n\nCustomers pick a time.", note: "Make the times bigger.", figma: { fileKey: FILE, fileName: "booking-page", planKey: "team::1", projectId: null }, requiredPages: [{ name: "User Journeys & Sitemaps", format: [...JOURNEYS_FORMAT] }] });
   assert.equal((await store.designRun(run.id)).status, "inputs-read");
   // Reading again is allowed until it reports; a missing brief is said.
   assert.equal((await runInputs({ store, runId: run.id, key, readBrief })).status, 200);

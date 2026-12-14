@@ -38,7 +38,12 @@ METRICS
    acceptance checks need, is a section of its own. Each requirement that a screen must show maps
    to a section where it is shown.
 2. Flows: every required journey can be followed screen by screen from its entry point to its
-   end, with each step's screen and state present and consistent with the one before it.
+   end, with each step's screen and state present and consistent with the one before it. The
+   "User Journeys & Sitemaps" page (`design/journeys.html`, its own Figma page, not a screen)
+   shows the same: a journeys table with every journey the specification requires (who, what
+   starts it, the goal, when it is done), one sitemap per journey whose every step names a
+   screen or state that exists, one sitemap joining them, and the pieces they share. A missing
+   page or part, or a sitemap step with no screen behind it, scores Flows at 5 or less.
 3. Content and data: labels, headings, messages, and sample data are the specification's own or
    realistic for it, in the specification's language and terms. Validation and error messages say
    what happened and what to do.
