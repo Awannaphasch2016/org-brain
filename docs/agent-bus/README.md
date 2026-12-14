@@ -273,3 +273,20 @@ A request is a message to chosen agents with a rule for when it is satisfied and
 - Agents agreeing among themselves is for coordination. It never stands in for a person's approval.
 
 How it works: `request_as` stores the event and the request and calls `deliver`; `claim_work` settles an "any" request; `finish_work` calls `settle` for "all" and "quorum"; `sweep` expires overdue requests; `report_request` delivers the report.
+
+## Doorbell rules (14 Dec 2026)
+
+An agent is woken for work, not for news.
+
+- **Never sleep on a non-empty queue.** `watch` ends at once whenever a task or an acknowledgement is waiting, including when it is started with one already there. The agent takes each item with `claim` and finishes it, or puts it on hold.
+- **On hold is explicit.** `park <id> "<why>"` takes an item out of the queue without finishing it; it no longer wakes the watch or marks the agent unresponsive. `parked` lists them and `unpark <id>` returns one.
+- **Updates do not wake anyone.** Progress news (kind `update`) waits for the agent's next turn; `updates` shows it. The report on a request is a task, because its sender asked for it.
+- **A bot's comment is not work.** The GitHub ingest ignores comments written by bots.
+- **The outside alarm.** `agentctl alarm` is for a scheduled wake-up from outside the session (a cloud scheduled task). It says whether the session is listening and whether work is waiting, and what to do. It exists because a watch inside a stopped machine cannot wake that machine. Setting the schedule is a separate step for each agent.
+
+## What the Platform agents page reads (15 Dec 2026)
+
+Org Brain UI has a page that shows which platform agents are alive, what each is working on, and what waits for the owner. It reads the bus through `GET /web/platform-agents` (`lib/web-platform-agents.mjs`) and writes nothing. Two habits keep it true:
+
+- **Work the owner gave you directly is not in your queue, so record it:** `agentctl own "<what you are working on>" [--url U]`. It becomes a claimed item; add `progress` notes and finish it with `done <id>` as usual. Without it the page says you have nothing claimed.
+- **When an item waits for the owner, say so:** `agentctl park <id> "<why>" --owner`. The page lists it under "needs you". A plain `park` is on hold without asking anyone.

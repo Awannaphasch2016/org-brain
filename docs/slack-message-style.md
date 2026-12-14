@@ -143,6 +143,7 @@ Built (13 December 2026):
 - Every run status is a B2 card in its colour bar (`lib/b2-card.mjs`, `lib/thread-messages.mjs`).
 - The agent's dot: green while it moves, orange when it runs longer than its usual time, red when it may have stopped, with the Check now button.
 - The team (`lib/run-team.mjs`): each subagent the lead starts (`task.started` with kind `agent` in the session stream) gets a line with its dot. The lead's line rotates through its last three activities, one per refresh of the status (about once a minute, by the phase watch).
+- Subagent sessions a step's own tool opens, such as the grading loop's graders, are team members too (`child.opened` in the lead's stream, 14 December 2026). They carry no brief or report, so their line reads working or done, and one that started in an earlier read stays working until the step's status ends.
 - What the team says (14 December 2026, `lib/run-team.mjs`): a running subagent's line shows what the lead asked it (`Asked:`), a finished one what it reported (`Found:`), and **Latest** lists the last three of these exchanges with their times. Both halves come from the lead's own stream: the call that starts a subagent carries the brief, and settles with the report. Each is cut to one plain line of 110 characters, with markup, links and mentions removed. The status keeps them between refreshes in a `(notes …)` marker that is never shown.
 - Chapter headings (`lib/chapters.mjs`), the signal score (`lib/signal-score.mjs`) and the R3 router (`lib/top-router.mjs`).
 

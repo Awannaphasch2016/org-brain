@@ -981,6 +981,28 @@ test("the next agent's gate card from the handoff turn reaches the thread", asyn
   assert.deepEqual(posts.at(-2), { text: "Gate tor", blocks: card.blocks, threadTs: "1.2" });
 });
 
+test("the team the first read saw goes with the handoff, so an early helper is on the status", async () => {
+  // Live 2026-12-14 (new-ui-ux-project): the coder started in the UI/UX step's
+  // first minutes and the working card never showed it.
+  const harness = chainClient({ ci: "success" });
+  const team = [{ name: "sonnet-coder", state: "running" }];
+  const notes = { lines: { "sonnet-coder": { asked: "Draw the dashboard." } }, latest: [{ to: "sonnet-coder", text: "Draw the dashboard.", at: 1 }] };
+  const result = await runApprovedGateChain({
+    client: harness.client,
+    decision: decision("setup"),
+    threadTs: "1.2",
+    startStep: eveStep,
+    startAgent: async ({ agent }) => ({ agent, sessionId: "sess-tor", tool: "load_tor_workspace" }),
+    readReply: async () => ({ reply: "", question: null, cards: [], ended: false, nextIndex: 12, team, recent: ["drawing"], notes }),
+  });
+  assert.deepEqual(result.handoff.team, team);
+  assert.deepEqual(result.handoff.recent, ["drawing"]);
+  assert.deepEqual(result.handoff.notes, notes);
+  // A read that says nothing of a team hands on none.
+  const plain = await runApprovedGateChain({ client: chainClient({ ci: "success" }).client, decision: decision("setup"), threadTs: "1.3", startStep: eveStep, startAgent: async ({ agent }) => ({ agent, sessionId: "sess-2", tool: "load_tor_workspace" }), readReply: async () => "Drafting." });
+  assert.equal(plain.handoff.team, null);
+});
+
 test("a second chain for the same Approve follows the first run's recording instead of failing", async () => {
   // Live 2026-11-29 (#114): one Approve reached the gate twice; the second
   // chain failed on the recording branch, and the thread said "Gate could not

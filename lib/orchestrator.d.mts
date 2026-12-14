@@ -46,6 +46,10 @@ export function deliverPhaseOutput(input: {
   readRegister?: RegisterReader | null;
   failed?: TurnFailure | null;
   activity?: TurnActivity | null;
+  /** The run's team and what it said, as a read saw them (lib/run-team.mjs). */
+  team?: readonly { name: string; state: string }[] | null;
+  recent?: readonly string[] | null;
+  notes?: Record<string, any> | null;
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
@@ -139,3 +143,4 @@ export function isNewProjectRequest(input: {
 export function renderThreadProjectBinding(input: { projectId: string | null; threadTs?: string | null; agent?: string | null; sessionId?: string | null; idempotencyKey?: string | null; pr?: number | null; repo?: string | null }): string;
 export function readBoundTurn(readReply: ((invoked: any) => Promise<any>) | null | undefined, invoked: any): Promise<{ reply: string | null; question: any; cards: any[]; ended: boolean; nextIndex?: number | null; activity?: any; failed?: any; work?: number }>;
 export function routeFor(projectState: Record<string, any> | null | undefined): { phase: string; step: string; agent: string | null; stage: string } | null;
+export function chapterBaseUrl(env?: Record<string, string | undefined>): string;

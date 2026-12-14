@@ -24,3 +24,12 @@ test("a chapter message is the heading image with its words as alt text, then on
   assert.match(message.text, /^Chapter two: Project plan\. Turns the approved TOR/);
   assert.equal(chapterMessage("nope", { baseUrl: "https://karant.example" }), null);
 });
+
+test("the first step after setup opens with its chapter, before its status", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const slack = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  const start = slack.slice(slack.indexOf("async function startFirstStep("), slack.indexOf("async function", slack.indexOf("async function startFirstStep(") + 10));
+  assert.match(start, /const chapter = chapterMessage\(first\.id, \{ baseUrl: chapterBaseUrl\(\) \}\);\s*if \(chapter\) await Promise\.resolve\(at\.post\(chapter\)\)/);
+  assert.ok(start.indexOf("chapterMessage(") < start.indexOf("runPhaseWork("), "the chapter is posted before the status");
+  assert.ok(start.indexOf("chapterMessage(") < start.indexOf("startStepRunner("), "also for a step on the step runner");
+});

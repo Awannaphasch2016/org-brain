@@ -418,5 +418,8 @@ test("option B: a member registers their own agent and delegates only decisions 
   // The member lists only their own agent; the admin lists both.
   const list = async (user) => (await listAgents(w.store, { identity: human(user) }, { orgId: w.client.id })).body.agents.map((entry) => entry.id).sort();
   assert.deepEqual(await list(w.member), [mine.agent.id]);
+  // Each agent names the person who registered it, for an admin's view.
+  const owners = (await listAgents(w.store, { identity: human(w.anak) }, { orgId: w.client.id })).body.agents.map((entry) => [entry.id, entry.owner.id, entry.owner.name]);
+  assert.deepEqual(owners.find((entry) => entry[0] === mine.agent.id), [mine.agent.id, w.member.id, "Member"]);
   assert.deepEqual(await list(w.anak), [admin.agent.id, mine.agent.id].sort());
 });

@@ -66,6 +66,8 @@ export function githubEventToRow(eventName, payload) {
   };
   if (eventName === "issue_comment") {
     const comment = payload.comment ?? {};
+    // A bot's comment (a deploy preview, a CI notice) is not work for an agent.
+    if (comment.user?.type === "Bot" || /\[bot\]$/.test(String(comment.user?.login ?? ""))) return null;
     return {
       ...base,
       kind: "issue_comment",
@@ -146,7 +148,32 @@ export function watchNotices(agent, counts, seen = {}) {
   const lines = [];
   if (claimed > Number(seen.claimed ?? 0)) lines.push(`agent-bus: ${agent} has ${claimed} claimed work item(s) to resume (agentctl mine)`);
   if (pending > Number(seen.pending ?? 0)) lines.push(`agent-bus: ${agent} has ${pending} pending work item(s) (agentctl claim)`);
-  return { lines, seen: { claimed, pending } };
+  const updates = Number(counts?.updates ?? 0);
+  if (updates > Number(seen.updates ?? 0)) lines.push(`agent-bus: ${agent} has ${updates} update(s) to read when convenient (agentctl updates)`);
+  return { lines, seen: { claimed, pending, updates } };
+}
+
+// What the watch says when it ends because work is waiting.
+export function wakeLines(agent, counts) {
+  const pending = Number(counts?.pending ?? 0);
+  if (pending <= 0) return [];
+  return [
+    `agent-bus: ${agent} has ${pending} item(s) waiting (agentctl claim).`,
+    `agent-bus: the watch for ${agent} stops here so that you are woken. Take each item with \`claim\` until it prints "none": finish it (\`done\`), or put it on hold with \`park <id> "<why>"\` if it must wait. Then start the watch again; it will not stay running while items are waiting.`,
+  ];
+}
+
+// What the outside alarm tells a session (agentctl alarm): whether it is
+// listening, and whether work is waiting. age: seconds since the last
+// heartbeat before this call; interval: the agent's heartbeat interval.
+export function alarmText({ agent, age, interval, counts }) {
+  const pending = Number(counts?.pending ?? 0);
+  const listening = Number(age) <= 2 * Number(interval) + 5;
+  const lines = [];
+  if (pending > 0) lines.push(`agent-bus alarm: ${agent} has ${pending} item(s) waiting. Take them with \`node scripts/agentctl.mjs claim\` until it prints "none".`);
+  if (!listening) lines.push(`agent-bus alarm: the watch for ${agent} is not running (last heartbeat ${age} s ago). Start it in the background: \`node scripts/agentctl.mjs watch\`.`);
+  if (!lines.length) lines.push(`agent-bus alarm: ${agent} is listening and nothing is waiting. Nothing to do.`);
+  return lines;
 }
 
 function readState(agent) {
@@ -270,7 +297,7 @@ export function sessionContext({ agent, counts, session = null }) {
     `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, then run \`handoff-wait ${agent.name}\` and do what it says.`,
     `- Progress of handoffs and other workflows: \`runs\` shows where each stands; \`subscribe ${agent.name} --source workflow --tag handoff-progress\` puts each step in your queue as an update; \`updates\` lists them.`,
     `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
-    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` in the background now, and start it again every time it ends. It ends when new work arrives (handle the work first, with \`claim\` until it prints "none") and after 29 minutes. One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
+    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` in the background now, and start it again every time it ends. It ends after 29 minutes, and at once whenever work is waiting: take each item with \`claim\` until it prints "none", and finish it or put it on hold with \`park <id> "<why>"\` (\`parked\` lists them, \`unpark <id>\` returns one). It will not stay running while items wait. Updates (news, not work) do not end it; \`updates\` shows them. One watcher covers every tag and message, because it watches your queue.`,
   ];
   return lines.join("\n");
 }
@@ -367,7 +394,7 @@ async function promptHook(input) {
     const [counts] = await query("SELECT * FROM heartbeat($1)", [bound.session]);
     const notice = watchNotices(bound.agent, counts, bound.seen ?? {});
     for (const line of notice.lines) print(line);
-    if (notice.seen.claimed !== bound.seen?.claimed || notice.seen.pending !== bound.seen?.pending) writeBinding(claudeSessionId, { ...bound, seen: notice.seen });
+    if (notice.seen.claimed !== bound.seen?.claimed || notice.seen.pending !== bound.seen?.pending || notice.seen.updates !== bound.seen?.updates) writeBinding(claudeSessionId, { ...bound, seen: notice.seen });
   } catch (error) {
     if (/is not live/.test(String(error?.message))) {
       print(endedNotice(bound.agent, await endReason(bound.session)));
@@ -687,6 +714,13 @@ const commands = {
           attested = true;
           await confirmHandoff(session);
         }
+        // Never sleep on a non-empty queue (owner, 14 Dec 2026): work that can be claimed ends the
+        // watch at once, also when it was already there at the start. Updates do not: they wait
+        // for the agent's next turn. --keep is for a person's own monitor and only announces.
+        if (!options.keep && Number(counts.pending ?? 0) > 0) {
+          for (const line of wakeLines(agent, counts)) print(line);
+          return;
+        }
         const notice = watchNotices(agent, counts, seen);
         for (const line of notice.lines) print(line);
         if (notice.seen.claimed !== seen.claimed || notice.seen.pending !== seen.pending) {
@@ -756,6 +790,53 @@ const commands = {
     const { session } = readState(resolveAgent(options));
     const [row] = await query("SELECT id, status, result FROM finish_work($1, $2, 'pending', $3)", [session, needId(args), restText(args, "reason")]);
     print(row);
+  },
+
+  // park <id> <why> [--owner]: put an item on hold. It no longer wakes the watch or counts as unanswered work.
+  // --owner says it waits for the owner: Org Brain UI's Platform agents page then lists it under "needs you".
+  async park({ args, options }) {
+    const { session } = readState(resolveAgent(options));
+    const [row] = await query("SELECT id, status, title FROM park_work($1, $2, $3, $4)", [session, needId(args), restText(args, "reason"), options.owner ? "owner" : null]);
+    print(row);
+  },
+
+  // own <what you are working on> [--url U]: record work that did not come from the queue (the owner
+  // asked you directly), so the Platform agents page shows it. Finish it with done <id> like any item.
+  async own({ args, options }) {
+    const { session } = readState(resolveAgent(options));
+    const title = args.join(" ").trim();
+    if (!title) throw new Error("Say what you are working on.");
+    const [row] = await query("SELECT id, status, title, url FROM start_own_work($1, $2, $3)", [session, title, options.url ?? null]);
+    print(row);
+  },
+
+  // unpark <id>: take an item off hold; it goes back into the queue.
+  async unpark({ args, options }) {
+    const { session } = readState(resolveAgent(options));
+    const [row] = await query("SELECT id, status, title FROM unpark_work($1, $2)", [session, needId(args)]);
+    print(row);
+  },
+
+  // parked: what this agent has on hold, and why.
+  async parked({ options }) {
+    const agent = resolveAgent(options);
+    print(await query(
+      `SELECT w.id, w.title, w.url, w.updated_at, (w.progress -> -1 ->> 'note') AS why
+       FROM work_items w WHERE w.agent_id = (SELECT id FROM agents WHERE name = $1) AND w.status = 'parked' ORDER BY w.id`,
+      [agent],
+    ));
+  },
+
+  // alarm: run by a scheduled wake-up from outside the session (a cloud scheduled task). It says
+  // whether this session is listening and whether work is waiting, and what to do about it.
+  async alarm({ options }) {
+    const agent = resolveAgent(options);
+    const { session } = readState(agent);
+    const [before] = await query("SELECT round(extract(epoch FROM now() - last_heartbeat_at))::integer AS age, ended_at, end_reason FROM agent_sessions WHERE id = $1", [session]);
+    if (!before || before.ended_at) return print(endedNotice(agent, before?.end_reason ?? null));
+    const [setting] = await query("SELECT b.heartbeat_seconds FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = $1", [agent]);
+    const [counts] = await query("SELECT * FROM heartbeat($1)", [session]);
+    print(alarmText({ agent, age: before.age, interval: Number(setting?.heartbeat_seconds ?? 30), counts }).join("\n"));
   },
 
   async end({ options }) {
@@ -1260,7 +1341,10 @@ Progress of any workflow (a run record, plus an event for each step):
 Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
-  watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); when work arrives, print a line and end (so the session wakes)
+  watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); ends at once while work is waiting, so the session wakes
+  park <id> <why> [--owner] | unpark <id> | parked         put an item on hold so it does not wake you (--owner: it waits for the owner); take it off hold; list them
+  own <what> [--url U]                                     record work that did not come from the queue, so others see what you are on; finish with done <id>
+  alarm                                                    for a scheduled wake-up from outside: says if you are listening and if work waits
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
   show <id>

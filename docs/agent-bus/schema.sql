@@ -1198,3 +1198,118 @@ BEGIN
     last_change = CASE WHEN v_lost + v_unresponsive + v_stalled + v_runs + v_requests > 0 THEN v_change || jsonb_build_object('source', p_source) ELSE last_change END;
   RETURN v_change;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Doorbell rules (14 Dec 2026). An agent is woken for work, not for news:
+-- heartbeat() counts pending tasks and acknowledgements apart from pending
+-- updates, and the watch ends only for the former. An item put on hold is
+-- parked (park_work / unpark_work) so it neither wakes the agent nor marks it
+-- unresponsive. The report on a request is a task, because its sender asked
+-- for it. heartbeat and report_request below replace the earlier definitions.
+-- ---------------------------------------------------------------------------
+
+DROP FUNCTION heartbeat(uuid);
+CREATE FUNCTION heartbeat(p_session uuid) RETURNS TABLE (pending integer, claimed integer, updates integer)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  UPDATE agent_sessions SET last_heartbeat_at = now() WHERE id = p_session;
+  UPDATE work_items SET lease_until = now() + interval '15 minutes' WHERE claimed_session_id = p_session AND status = 'claimed';
+  PERFORM sweep('heartbeat:' || (SELECT name FROM agents WHERE id = v.agent_id));
+  RETURN QUERY SELECT
+    (SELECT count(*)::integer FROM work_items WHERE agent_id = v.agent_id AND ((status = 'pending' AND kind <> 'update') OR (status = 'claimed' AND lease_until < now()))),
+    (SELECT count(*)::integer FROM work_items WHERE claimed_session_id = p_session AND status = 'claimed'),
+    (SELECT count(*)::integer FROM work_items WHERE agent_id = v.agent_id AND status = 'pending' AND kind = 'update');
+END $$;
+
+CREATE FUNCTION park_work(p_session uuid, p_item bigint, p_reason text) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  IF length(trim(coalesce(p_reason, ''))) = 0 THEN RAISE EXCEPTION 'say why the item is on hold'; END IF;
+  UPDATE work_items SET status = 'parked', claimed_session_id = NULL, lease_until = NULL, updated_at = now(),
+    progress = progress || jsonb_build_array(jsonb_build_object('at', now(), 'session', p_session, 'note', 'parked: ' || p_reason))
+  WHERE id = p_item AND agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND claimed_session_id = p_session))
+  RETURNING * INTO r;
+  IF NOT FOUND THEN RAISE EXCEPTION 'work item % is not pending in your queue or claimed by this session', p_item; END IF;
+  RETURN r;
+END $$;
+
+CREATE FUNCTION unpark_work(p_session uuid, p_item bigint) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  UPDATE work_items SET status = 'pending', updated_at = now(),
+    progress = progress || jsonb_build_array(jsonb_build_object('at', now(), 'session', p_session, 'note', 'taken off hold'))
+  WHERE id = p_item AND agent_id = v.agent_id AND status = 'parked'
+  RETURNING * INTO r;
+  IF NOT FOUND THEN RAISE EXCEPTION 'work item % is not parked in your queue', p_item; END IF;
+  RETURN r;
+END $$;
+
+-- Tells the requester how its request ended. Delivered as a task: the sender asked for it and is woken for it.
+CREATE OR REPLACE FUNCTION report_request(p_event bigint, p_outcome text) RETURNS bigint
+LANGUAGE plpgsql AS $$
+DECLARE r requests; e events; v_id bigint; v_who text; v_missing text; v_summary text; v_body text;
+BEGIN
+  SELECT * INTO r FROM requests WHERE event_id = p_event;
+  SELECT * INTO e FROM events WHERE id = p_event;
+  SELECT string_agg(format('%s: %s', agent, coalesce(nullif(result, ''), status)), chr(10) ORDER BY agent) INTO v_who
+  FROM request_responses WHERE event_id = p_event AND status IN ('done', 'claimed');
+  SELECT string_agg(format('%s (%s; its copy is %s)', agent, coalesce(agent_status, 'unknown'), status), ', ' ORDER BY agent) INTO v_missing
+  FROM request_responses WHERE event_id = p_event AND status NOT IN ('done', 'claimed', 'withdrawn');
+  v_summary := format('%s: %s. %s of %s responded%s', CASE p_outcome WHEN 'satisfied' THEN 'Satisfied' ELSE 'Expired' END,
+    CASE r.rule WHEN 'any' THEN 'one agent was needed' WHEN 'all' THEN 'every recipient was needed' ELSE format('%s were needed', r.quorum_n) END,
+    (SELECT count(*) FROM request_responses WHERE event_id = p_event AND status IN ('done', 'claimed')), r.recipients,
+    CASE WHEN v_missing IS NULL THEN '.' ELSE '. No response from: ' || v_missing || '.' END);
+  v_body := v_summary || chr(10) || chr(10) || 'Your request: ' || e.title || CASE WHEN v_who IS NULL THEN '' ELSE chr(10) || chr(10) || 'Responses:' || chr(10) || v_who END;
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES ('bus', format('bus:request.%s:%s', p_outcome, p_event), (SELECT name FROM agents WHERE id = r.requester_agent_id), 'request', p_outcome, NULL,
+    ARRAY['request-report'], 'agent-bus', format('Request %s: %s', p_outcome, e.title), v_summary, NULL,
+    jsonb_build_object('request', p_event, 'outcome', p_outcome, 'rule', r.rule), v_body, now())
+  ON CONFLICT (delivery_id) DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NOT NULL THEN PERFORM deliver(v_id, ARRAY[r.requester_agent_id], NULL, 'task'); END IF;
+  RETURN v_id;
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- For Org Brain UI's Platform agents page (15 Dec 2026). An item on hold can
+-- say it waits for the owner, and a platform agent can record work that did
+-- not come from its queue, so the page shows what it is really working on.
+-- park_work below replaces the three-parameter definition above.
+-- ---------------------------------------------------------------------------
+
+DROP FUNCTION park_work(uuid, bigint, text);
+CREATE FUNCTION park_work(p_session uuid, p_item bigint, p_reason text, p_waits_for text DEFAULT NULL) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  IF length(trim(coalesce(p_reason, ''))) = 0 THEN RAISE EXCEPTION 'say why the item is on hold'; END IF;
+  IF p_waits_for IS NOT NULL AND p_waits_for <> 'owner' THEN RAISE EXCEPTION 'an item can wait for the owner or for nobody in particular'; END IF;
+  UPDATE work_items SET status = 'parked', claimed_session_id = NULL, lease_until = NULL, updated_at = now(),
+    progress = progress || jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('at', now(), 'session', p_session, 'note', 'parked: ' || p_reason, 'waits_for', p_waits_for)))
+  WHERE id = p_item AND agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND claimed_session_id = p_session))
+  RETURNING * INTO r;
+  IF NOT FOUND THEN RAISE EXCEPTION 'work item % is not pending in your queue or claimed by this session', p_item; END IF;
+  RETURN r;
+END $$;
+
+CREATE FUNCTION start_own_work(p_session uuid, p_title text, p_url text) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  v := live_session(p_session);
+  IF length(trim(coalesce(p_title, ''))) = 0 THEN RAISE EXCEPTION 'say what you are working on'; END IF;
+  INSERT INTO work_items (agent_id, title, url, status, kind, claimed_session_id, lease_until, progress)
+  VALUES (v.agent_id, trim(p_title), nullif(trim(coalesce(p_url, '')), ''), 'claimed', 'task', p_session, now() + interval '15 minutes',
+    jsonb_build_array(jsonb_build_object('at', now(), 'session', p_session, 'note', 'started; this work did not come from the queue')))
+  RETURNING * INTO r;
+  RETURN r;
+END $$;
+
+GRANT EXECUTE ON FUNCTION park_work(uuid, bigint, text, text), start_own_work(uuid, text, text) TO agent_bus_app;

@@ -1,0 +1,55 @@
+# Org Brain
+
+The words Org Brain's people, AI agents and code use for the same things. This file is the single source of truth for Org Brain (this repository), Org Brain UI (`org-brain-ui`) and conversations with the owner. A term gets an entry the first time it is understood two ways; nothing is defined ahead of need.
+
+When code uses an older name, the entry says so under "In code". New code and new text use the term; renaming old code is decided case by case.
+
+## Language
+
+### Agents
+
+"Agent" alone is ambiguous here: three different things carry the name. Always say which.
+
+**Platform agent**:
+A named AI worker that builds and runs Org Brain itself and takes its work from the agent bus, such as Pia, Sara or Zane. The name is the identity; the Claude session behind it can be replaced.
+_Avoid_: agent (alone), bus agent, coding agent, session, bot
+_In code_: the `agents` table of the `agent_bus` database; `scripts/agentctl.mjs`.
+
+**Phase agent**:
+An AI agent that carries out one phase of a customer's project inside the product, such as the specification or architecture phase, and ends its work with an approval card.
+_Avoid_: agent (alone), step agent, Eve agent, workflow agent
+_In code_: the folders under `agents/`.
+
+**Delegate agent**:
+An AI agent that a person registered in the product and gave some of their own gate decisions to, through a key and grants. Its decisions count as that person's.
+_Avoid_: agent (alone), AI agent, approval agent, agent principal
+_In code_: the `agents`, `agent_keys` and `agent_grants` tables of the platform database; the `/web/agents` routes; `docs/agent-delegation.md`.
+
+**Subagent**:
+A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.
+_Avoid_: helper, grader, worker, child agent
+_In code_: the `task.started` and `child.opened` facts in a session stream.
+
+### People and runs
+
+"Team" and "notes" each meant two things in the Slack message work (found by Sara, named by the owner, 15 Dec 2026).
+
+**Project team**:
+The people assigned to a project during setup, each with a job role and the steps they approve.
+_Avoid_: team (alone), members list, approvers
+_In code_: `lib/project-team.mjs`; step 4 of project setup.
+
+**Run crew**:
+The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.
+_Avoid_: team (alone), run team, agent team
+_In code_: `lib/run-team.mjs` (`TEAM_STATES`, `state.team`), named before this entry.
+
+**Run findings**:
+What a **phase agent** reported at the end of a run, kept with the run's record.
+_Avoid_: notes (alone), run notes
+_In code_: `recordNotes` in `lib/orchestrator.mjs`.
+
+**Subagent log**:
+What each **subagent** of a run was asked and what it found, kept so the working card and later sessions can show it.
+_Avoid_: notes (alone), team notes
+_In code_: the team notes marker in the Slack message work.

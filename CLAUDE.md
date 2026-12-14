@@ -31,6 +31,12 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 - Every session here is an agent on the agent bus (`docs/agent-bus/README.md`). The SessionStart hook says which agent you are, or asks you to find out. Do that first: ask the person, then run `node scripts/agentctl.mjs join`.
 - Take work from your queue with `agentctl claim`. Record progress before and after each external action, and finish with `done` or `fail`. End your GitHub comments with your marker, `<!-- agent:<name> -->`.
 
+## Shared vocabulary
+
+- `GLOSSARY.md` at the repository root is the single source of truth for what our words mean. Read it before you name anything: a route, a table, a page, a label, a file, or a term in a message.
+- Use its terms as written, and never a word it lists under "Avoid". In particular, never write "agent" alone: say platform agent, phase agent or delegate agent.
+- When a term you need is missing, or is being used in two ways, stop and settle it with the owner before you build on it. Then add the entry with the `domain-modeling` skill, in the same pull request as the work.
+
 ## Writing to the owner
 
 Before your final reply to the owner, invoke the `self-contained-message` skill and revise the reply with it. A short acknowledgement that asks nothing and reports nothing new is exempt.

@@ -10,7 +10,8 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, chapterBaseUrl, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { chapterMessage } from "../../../../lib/chapters.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
@@ -20,6 +21,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
+import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
 import { optionAnswer, optionNeedsText, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
@@ -231,6 +233,7 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         nextIndex: turn.nextIndex,
         failed: turn.failed ?? null,
         activity: turn.activity ?? null,
+        ...teamOf(turn),
         status,
         agent: started.agent,
         sessionId: started.invoked?.sessionId,
@@ -295,9 +298,21 @@ async function startStepRunner(at: { teamId?: string | null; channelId: string; 
 // Owner, 2026-12-06 (plan #347): Setup made the project, and nobody approves
 // that. The workflow's first step starts at once: its agent is started on
 // the project, as the gate chain starts the next step after an approval.
+// The team a first read saw and what it said (lib/run-team.mjs), for the
+// run's status: without it a helper that starts in the first minutes is
+// never shown, because the watch reads on from where this read stopped.
+function teamOf(turn: unknown) {
+  const seen = (turn ?? {}) as { team?: readonly { name: string; state: string }[] | null; recent?: readonly string[] | null; notes?: Record<string, any> | null };
+  return { team: seen.team ?? null, recent: seen.recent ?? null, notes: seen.notes ?? null };
+}
+
 async function startFirstStep(at: Launch, made: { projectId: string; first: string | null; workflow: string }) {
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
+  // The first step opens with its chapter too, as every later step does when
+  // a gate approval starts it (C3; owner's walkthrough, 2026-12-14).
+  const chapter = chapterMessage(first.id, { baseUrl: chapterBaseUrl() });
+  if (chapter) await Promise.resolve(at.post(chapter)).catch(() => undefined);
   if (await onStepRunner(first.id, made.projectId, made.workflow)) {
     // A project made on the web has a web actor: it is recorded by its web id.
     await startStepRunner({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs, userId: "userId" in at.actor ? at.actor.userId : `web:${at.actor.orgId}:${at.actor.webUserId}`, post: at.post }, { projectId: made.projectId, stage: first.id, workflow: made.workflow });
@@ -335,6 +350,7 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
         nextIndex: turn.nextIndex,
         failed: turn.failed ?? null,
         activity: turn.activity ?? null,
+        ...teamOf(turn),
         status,
         agent,
         sessionId: invoked?.sessionId,
@@ -2111,6 +2127,27 @@ export default slackChannel({
       const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
       if (menu) await postInThread(menu);
       else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
+      return null;
+    }
+    // "import the design" in a project's thread: the approved screens go into
+    // Figma unchanged, as the UI/UX step does when it can (owner's
+    // walkthrough, 2026-12-14: an approved design had no import, and Release
+    // could not hand it over).
+    if (policy && !isTopLevel && projectId && isDesignImportRequest(message.text)) {
+      trace({ ...where, step: "routed", to: "design-import" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const may = await mayAct(asker, "design.restart", projectId);
+      if (!may.allowed) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, `I can't act on that: ${may.reason ?? "you don't have permission here"}.`).catch(() => undefined);
+        return null;
+      }
+      try {
+        const outcome = await requestDesignImport({ client: await createGateGithubClient(projectId), store: await platform(), settings: designerSettings(), projectKey: projectId, place: { ...asker, threadTs } });
+        trace({ ...where, step: "design-run", result: `import-${outcome.status}` });
+        await postInThread({ text: designImportReply(outcome) });
+      } catch (error) {
+        await postInThread({ text: `The import was not started: ${error instanceof Error ? error.message.slice(0, 300) : "it failed"}. Nothing else changed.` });
+      }
       return null;
     }
     // CD-037: a debug run, started by the approver with a top-level message
