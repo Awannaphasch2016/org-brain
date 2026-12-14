@@ -21,6 +21,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
+import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
 import { optionAnswer, optionNeedsText, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
@@ -2126,6 +2127,27 @@ export default slackChannel({
       const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
       if (menu) await postInThread(menu);
       else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
+      return null;
+    }
+    // "import the design" in a project's thread: the approved screens go into
+    // Figma unchanged, as the UI/UX step does when it can (owner's
+    // walkthrough, 2026-12-14: an approved design had no import, and Release
+    // could not hand it over).
+    if (policy && !isTopLevel && projectId && isDesignImportRequest(message.text)) {
+      trace({ ...where, step: "routed", to: "design-import" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const may = await mayAct(asker, "design.restart", projectId);
+      if (!may.allowed) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, `I can't act on that: ${may.reason ?? "you don't have permission here"}.`).catch(() => undefined);
+        return null;
+      }
+      try {
+        const outcome = await requestDesignImport({ client: await createGateGithubClient(projectId), store: await platform(), settings: designerSettings(), projectKey: projectId, place: { ...asker, threadTs } });
+        trace({ ...where, step: "design-run", result: `import-${outcome.status}` });
+        await postInThread({ text: designImportReply(outcome) });
+      } catch (error) {
+        await postInThread({ text: `The import was not started: ${error instanceof Error ? error.message.slice(0, 300) : "it failed"}. Nothing else changed.` });
+      }
       return null;
     }
     // CD-037: a debug run, started by the approver with a top-level message

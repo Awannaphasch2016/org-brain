@@ -68,7 +68,8 @@ test("a screens document Figma can import as it is, and what keeps one from it",
   const many = doc("Many", ...Array.from({ length: 21 }, (_, index) => screen(`Screen ${index + 1}`, 390)));
   assert.match(one(many).join(), /has 21 screens; Figma imports at most 20 from one document/);
   assert.match(screensFolderProblems({ "design/states.html": STATES }).join(), /design\/screens\.html is missing/);
-  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 5 documents; at most 4/);
+  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e", "f", "g", "h", "i"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 9 documents; at most 8/);
+  assert.deepEqual(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e", "f"].map((name) => [`design/${name}.html`, SCREENS]))), [], "six documents import: over a hundred frames need them (live 2026-12-14)");
   assert.deepEqual(screensOrder(["design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html"]);
   // The builder writes the screens and the design document, nothing else.
   assert.equal(assertUiuxPath("/workspace/projects/shop-1/design/screens.html"), "projects/shop-1/design/screens.html");
