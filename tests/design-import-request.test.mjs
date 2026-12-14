@@ -26,7 +26,7 @@ const place = { threadTs: "1.0", channelId: "C1", teamId: "T1", userId: "U0ANAK"
 const store = (latest = null) => ({ latestDesignRun: async () => latest });
 
 test("only the words that ask for the import start it", () => {
-  for (const text of ["import the design", "Import design into Figma.", "<@U0BOT> import the approved design to figma", "please import the design now", "run import the design"]) assert.equal(isDesignImportRequest(text), true, text);
+  for (const text of ["import the design", "Import design into Figma.", "<@U0BOT> import the approved design to figma", "please import the design now", "run import the design", "import the design\n*Sent using* Claude", "import the design\nSent using Claude", "*import the design*", "import the design _Sent using_ Claude"]) assert.equal(isDesignImportRequest(text), true, text);
   for (const text of ["", "import", "can you import the design later, after we talk?", "the design import failed", "Import the six approved design documents into Figma now and record the import, then run Release again."]) assert.equal(isDesignImportRequest(text), false, text);
 });
 
