@@ -159,3 +159,19 @@ test("a step whose agent asks a question is active, though its session was not r
   assert.equal(shown.run.state, "waiting");
   assert.equal(shown.steps.find((step) => step.key === "plan").state, "active");
 });
+
+test("a web reply that picks the open question's option passes the gate lock; any other reply is held (org-brain-ui #125)", async () => {
+  // Live 12 Dec 2026: the Architecture agent asked a question while its card
+  // waited, and the web's answer got 409 card_waiting. Slack's question
+  // button was never held by the lock; a web reply is the web's button.
+  const { readFile } = await import("node:fs/promises");
+  const channel = await readFile(new URL("../agents/specification/agent/channels/slack.ts", import.meta.url), "utf8");
+  assert.match(channel, /if \(pending && !\(await passesGateLock\(at\)\)\) return \{ said: \[gateLockNotice\(pending\)\], started: false, cardWaiting: pending \}/);
+  const passes = channel.slice(channel.indexOf("async function passesGateLock"), channel.indexOf("// The project's current step, when the step runner does it"));
+  assert.match(passes, /if \(at\.files\.length\) return false;/, "a reply with files is a typed message");
+  assert.match(passes, /openAgentQuestion\(at\.projectId, at\.text\)/, "only an option of the agent's open question");
+  // That question must be newer than the card: an older one is not open.
+  const open = channel.slice(channel.indexOf("async function openAgentQuestion"), channel.indexOf("async function passesGateLock"));
+  assert.match(open, /if \(card && Number\(card\.seq\) > Number\(question\.seq\)\) return null;/);
+  assert.match(open, /if \(!option\?\.id\) return null;/);
+});

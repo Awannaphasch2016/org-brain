@@ -1114,11 +1114,16 @@ export const webRuns = {
   },
   // CD-032: while a card waits, a reply reaches no agent; the web is told
   // which card to use. Files are kept as on Slack (lib/reply-files.mjs).
+  // Org-brain-ui #125: one reply passes the lock, the one that picks an
+  // option of a question the agent asked after it posted the card. In Slack
+  // that is a press on the question's button, which the lock never held
+  // (it holds typed messages, TR-X-18); the web has no button, so its reply
+  // is the press. A typed answer is still held, as in Slack.
   async reply(at: WebAt & { text: string; files: { name: string; text: string }[] }) {
     const ctx = webContext(at);
     const request = ctx.slack.request;
     const pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: at.channelId, threadTs: at.threadTs }).catch(() => null);
-    if (pending) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
+    if (pending && !(await passesGateLock(at))) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
     let stored: { path: string; name: string; text: string }[] = [];
     if (at.files.length) {
       const client = await createGateGithubClient(at.projectId);
@@ -1194,6 +1199,13 @@ async function openAgentQuestion(projectId: string, text: string): Promise<{ kin
   const option = ((question.structured?.options ?? []) as { id?: string; label?: string }[]).find((entry) => entry.id === given || entry.label === given);
   if (!option?.id) return null;
   return { kind: "phase-answer", agent: question.agent, sessionId, interactionId, optionId: String(option.id) };
+}
+
+// Org-brain-ui #125: whether a web reply sent while a card waits is a press
+// on the open question's option. Files make it a typed message.
+async function passesGateLock(at: { projectId: string; text: string; files: readonly unknown[] }): Promise<boolean> {
+  if (at.files.length) return false;
+  return Boolean(await openAgentQuestion(at.projectId, at.text).catch(() => null));
 }
 
 // The project's current step, when the step runner does it, or null.
