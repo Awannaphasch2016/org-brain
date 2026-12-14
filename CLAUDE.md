@@ -11,6 +11,17 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 - A merge to `main` deploys production on Vercel. Do not deploy, redeploy, or change Vercel or GitHub settings.
 - Run `pnpm check` before you push. Node must be 24.x and pnpm 10.33.4.
 
+## Verify before you call it done
+
+Before you report an implementation as done, open or update its pull request, or hand it to another agent, have the `verifier` sub-agent check it (`.claude/agents/verifier.md`). It runs in its own context and reports findings with evidence.
+
+- Give it the task's requirements word for word and say where the change is. Do not give it your reasons for thinking the change is right.
+- You own the outcome. Fix what it finds, or say in your report which findings you did not act on and why.
+- A `fail` verdict means the work is not done.
+- Say in your report that the verifier ran and what its verdict was. If you skipped it, say so and why.
+
+It is for code, tests, database functions and scripts. It is not needed for a change that is only prose.
+
 ## Secrets
 
 - Never read, print, or commit secret values: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_TOKEN`.
