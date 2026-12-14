@@ -57,6 +57,20 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 
 `reason` is required for `reject` and `revise`. Send the same `idempotencyKey` on a retry.
 
+## Who decided: the decision record
+
+Since 2026-12-15 (org-brain-ui #138), every gate decision that takes effect is written once to `audit_events`, with the action `gate.decision`. A decision can come from a Slack click, a reason typed in Slack, the Waiting on You page or a delegate agent. Each record holds:
+- the person (`actor_user_id`), which for a delegate agent's decision is the person it acted for;
+- the organisation;
+- the project, the stage, the pull request and the commit;
+- the action and the outcome;
+- `by`: `person` or `delegate-agent`, with the delegate agent and grant when it is one;
+- `via`: `slack`, `web` or `agent`.
+
+A replay (a repeated click, Slack's retry, the same idempotency key) is not written again. The code is in `lib/gate-decision-audit.mjs`.
+
+`GET /web/orgs/:orgId/decisions/summary?since=&until=` (organization admins only) counts them for a period. It returns `total { all, person, delegateAgent }`, `byAction`, and `people` (one entry per person with their own and their delegate agents' counts). Without `since` and `until` it covers the last 30 days. `dataSince` says when the record started: a period before it reads as not recorded, not as no decisions.
+
 ## Known limits (v1)
 
 - **Long-lived keys.** The agent uses a long-lived key rather than a short-lived signed token. The key is checked against the database on every request, so taking it back works at once. It should be kept like a password.
