@@ -232,6 +232,7 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
         nextIndex: turn.nextIndex,
         failed: turn.failed ?? null,
         activity: turn.activity ?? null,
+        ...teamOf(turn),
         status,
         agent: started.agent,
         sessionId: started.invoked?.sessionId,
@@ -296,6 +297,14 @@ async function startStepRunner(at: { teamId?: string | null; channelId: string; 
 // Owner, 2026-12-06 (plan #347): Setup made the project, and nobody approves
 // that. The workflow's first step starts at once: its agent is started on
 // the project, as the gate chain starts the next step after an approval.
+// The team a first read saw and what it said (lib/run-team.mjs), for the
+// run's status: without it a helper that starts in the first minutes is
+// never shown, because the watch reads on from where this read stopped.
+function teamOf(turn: unknown) {
+  const seen = (turn ?? {}) as { team?: readonly { name: string; state: string }[] | null; recent?: readonly string[] | null; notes?: Record<string, any> | null };
+  return { team: seen.team ?? null, recent: seen.recent ?? null, notes: seen.notes ?? null };
+}
+
 async function startFirstStep(at: Launch, made: { projectId: string; first: string | null; workflow: string }) {
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
@@ -340,6 +349,7 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
         nextIndex: turn.nextIndex,
         failed: turn.failed ?? null,
         activity: turn.activity ?? null,
+        ...teamOf(turn),
         status,
         agent,
         sessionId: invoked?.sessionId,
