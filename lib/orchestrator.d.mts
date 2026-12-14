@@ -46,6 +46,10 @@ export function deliverPhaseOutput(input: {
   readRegister?: RegisterReader | null;
   failed?: TurnFailure | null;
   activity?: TurnActivity | null;
+  /** The run's team and what it said, as a read saw them (lib/run-team.mjs). */
+  team?: readonly { name: string; state: string }[] | null;
+  recent?: readonly string[] | null;
+  notes?: Record<string, any> | null;
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
