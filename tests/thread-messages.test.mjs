@@ -149,7 +149,7 @@ test("a run a gate approval starts has one status message from its first moment,
   });
   // C3 (owner, 2026-12-13): the phase opens its chapter, then one status message follows.
   assert.equal(posts.length, 1, "only the chapter heading: no separate 'started' line and no second status message");
-  assert.deepEqual(posts[0].blocks[0], { type: "image", image_url: `${chapterBaseUrl({})}/eve/v1/chapters/testing.png`, alt_text: "Chapter seven: Testing" });
+  assert.deepEqual(posts[0].blocks[0], { type: "image", image_url: `${chapterBaseUrl({})}/eve/specification/v1/chapters/testing.png`, alt_text: "Chapter seven: Testing" });
   assert.match(posts[0].text, /^Chapter seven: Testing\. Tests the build/);
   // The thread's first message is read once, to see whether it is a project's line in the channel.
   assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "conversations.replies", "chat.update", "pins.add"], "one message, updated, then pinned while the run is active");
