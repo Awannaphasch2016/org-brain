@@ -40,7 +40,7 @@ A person manages their own agents with their Clerk session; an admin manages eve
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with its grants and its last 20 decisions and refusals (`decisions`) |
+| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with `owner` ({ id, name }: who registered it), its grants and its last 20 decisions and refusals (`decisions`) |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
 | `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
