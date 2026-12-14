@@ -219,7 +219,7 @@ try {
     "SELECT * FROM request_as($1, $2::text[], $3, $4, $5, $6::interval, $7, $8, '{}', $9, 'summary', 'the whole text', NULL)",
     [s.id, to, role, rule, n, within, ack, `${run}:${key}`, `Request ${key}`],
   ).then((rows) => rows[0]);
-  const reports = async (agentId) => q("SELECT kind, title, summary FROM work_items WHERE agent_id = $1 AND kind = 'update' ORDER BY id", [agentId]);
+  const reports = async (agentId) => q("SELECT kind, title, summary FROM work_items WHERE agent_id = $1 AND title LIKE 'Request %ed: %' ORDER BY id", [agentId]);
   const ackText = "I understood the announcement and will follow the new rule from now on.";
 
   await test("announcement: the sender is told only when every recipient has acknowledged in its own words", async () => {
@@ -237,6 +237,7 @@ try {
     const got = await reports(from.id);
     assert.equal(got.length, 1);
     assert.match(got[0].title, /^Request satisfied: Request announce/);
+    assert.equal(got[0].kind, "task", "the report wakes its sender");
     assert.match(got[0].summary, /3 of 3 responded\./);
   });
 
@@ -295,6 +296,28 @@ try {
     assert.match(await refused(() => ask(s1, { to: [from.name], rule: "all", key: "self" })), /at least one recipient other than yourself/);
     await session(from.name, true);
     assert.match(await refused(() => ask(s1, { to: [x.name], rule: "all", key: "stale" })), /is not live/);
+  });
+
+  await test("the heartbeat counts work and news apart, and a parked item is neither", async () => {
+    const a = await agent("doorbell");
+    const s = await session(a.name);
+    const beat = async () => (await q("SELECT * FROM heartbeat($1)", [s.id]))[0];
+    const zero = await beat();
+    assert.deepEqual([Number(zero.pending), Number(zero.claimed), Number(zero.updates)], [0, 0, 0]);
+    const task = await item(a.id, "a task");
+    await q("INSERT INTO work_items (agent_id, title, kind) VALUES ($1, 'news', 'update')", [a.id]);
+    const one = await beat();
+    assert.deepEqual([Number(one.pending), Number(one.updates)], [1, 1]);
+    assert.match(await refused(() => q("SELECT park_work($1, $2, '')", [s.id, task])), /say why/);
+    assert.equal((await q("SELECT status FROM park_work($1, $2, 'waiting for the owner')", [s.id, task]))[0].status, "parked");
+    const parked = await beat();
+    assert.deepEqual([Number(parked.pending), Number(parked.updates)], [0, 1]);
+    assert.equal(Number((await claim(s)).id) === task, false, "a parked item is not offered");
+    const [note] = await q("SELECT progress -> -1 ->> 'note' AS why FROM work_items WHERE id = $1", [task]);
+    assert.equal(note.why, "parked: waiting for the owner");
+    assert.equal((await q("SELECT status FROM unpark_work($1, $2)", [s.id, task]))[0].status, "pending");
+    assert.equal(Number((await beat()).pending), 1);
+    assert.match(await refused(() => q("SELECT unpark_work($1, $2)", [s.id, task])), /is not parked/);
   });
 
   await test("each step of a run reaches its subscriber once, as an update", async () => {

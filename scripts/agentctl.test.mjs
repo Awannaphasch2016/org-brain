@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { requestText, withinSeconds } from "./agentctl.mjs";
+import { alarmText, requestText, wakeLines, withinSeconds } from "./agentctl.mjs";
 import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
@@ -79,7 +79,7 @@ test("help needs no database", async () => {
 test("watchNotices: announces only counts above what it last announced", () => {
   const first = watchNotices("a", { claimed: 1, pending: 1 }, {});
   assert.equal(first.lines.length, 2);
-  assert.deepEqual(first.seen, { claimed: 1, pending: 1 });
+  assert.deepEqual(first.seen, { claimed: 1, pending: 1, updates: 0 });
   assert.deepEqual(watchNotices("a", { claimed: 1, pending: 1 }, first.seen).lines, []);
   assert.match(watchNotices("a", { claimed: 1, pending: 2 }, first.seen).lines[0], /2 pending/);
   const drained = watchNotices("a", { claimed: 0, pending: 0 }, first.seen);
@@ -314,4 +314,29 @@ test("requests: the sender sees who responded, who has not, and how each agent s
   assert.match(text, /- ivan: no longer needed/);
   assert.match(requestText({ event_id: 1, state: "open", title: "t", rule: "quorum", quorum_n: 2, recipients: 3, respond_by: "2026-12-14T15:00:00.000Z" }), /needs 2 of them;/);
   assert.match(requestText({ event_id: 1, state: "open", title: "t", rule: "any", recipients: 3, respond_by: "2026-12-14T15:00:00.000Z" }), /needs any one of them;/);
+});
+
+test("doorbell: work wakes the session, news does not, and the alarm says what to do", () => {
+  assert.deepEqual(wakeLines("pia", { pending: 0, claimed: 2, updates: 5 }), []);
+  const woke = wakeLines("pia", { pending: 3, claimed: 0, updates: 0 });
+  assert.match(woke[0], /pia has 3 item\(s\) waiting/);
+  assert.match(woke[1], /park <id> "<why>"/);
+  assert.match(woke[1], /will not stay running while items are waiting/);
+  const notice = watchNotices("pia", { pending: 0, claimed: 0, updates: 2 }, {});
+  assert.match(notice.lines[0], /2 update\(s\) to read when convenient/);
+  assert.deepEqual(notice.seen, { claimed: 0, pending: 0, updates: 2 });
+  assert.deepEqual(watchNotices("pia", { pending: 0, claimed: 0, updates: 2 }, notice.seen).lines, []);
+  assert.match(alarmText({ agent: "pia", age: 12, interval: 30, counts: { pending: 0 } })[0], /is listening and nothing is waiting\. Nothing to do\./);
+  const both = alarmText({ agent: "pia", age: 900, interval: 30, counts: { pending: 2 } });
+  assert.equal(both.length, 2);
+  assert.match(both[0], /has 2 item\(s\) waiting/);
+  assert.match(both[1], /watch for pia is not running \(last heartbeat 900 s ago\)/);
+});
+
+test("ingest: a bot's comment is not work", () => {
+  const issue = { number: 5, title: "t", state: "open", labels: [{ name: "x" }], html_url: "u" };
+  const base = { action: "created", repository: { full_name: "o/r" }, issue };
+  assert.equal(githubEventToRow("issue_comment", { ...base, comment: { id: 1, body: "preview ready", user: { login: "vercel[bot]", type: "Bot" } } }), null);
+  assert.equal(githubEventToRow("issue_comment", { ...base, comment: { id: 2, body: "preview ready", user: { login: "some-app[bot]" } } }), null);
+  assert.ok(githubEventToRow("issue_comment", { ...base, comment: { id: 3, body: "a person wrote this", user: { login: "someone", type: "User" } } }));
 });
