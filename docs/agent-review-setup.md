@@ -1,13 +1,13 @@
 # Setting up an AI agent to review your karant.ai cards
 
-Owner, 2026-12-14. This guide lets any organisation admin hand some of their gate decisions to a Claude session. The session reads each card and decides it: approve, reject or request a revision. The rules the backend enforces are in [agent-delegation.md](agent-delegation.md). The steps the session follows are in the [gate-reviewer skill](../.claude/skills/gate-reviewer/SKILL.md).
+Owner, 2026-12-14. This guide lets any member of an organisation hand some of their own gate decisions to a Claude session. The session reads each card and decides it: approve, reject or request a revision. The rules the backend enforces are in [agent-delegation.md](agent-delegation.md). The steps the session follows are in the [gate-reviewer skill](../.claude/skills/gate-reviewer/SKILL.md).
 
 What you get:
 - Cards you delegated are decided without waiting for you, by a reviewer that must justify every decision.
 - Every decision is recorded under your name, with the agent named beside it, and can be traced in the audit trail.
 - You can stop it at any moment: take back the grant or disable the agent.
 
-## 1. Register the agent and get its key (organisation admin)
+## 1. Register the agent and get its key
 
 Today this is done through the web API with your own sign-in. A page in Org Brain UI is planned; see [agent-review-ui-spec.md](agent-review-ui-spec.md).
 
@@ -22,13 +22,13 @@ const me = await fetch("/api/web/me", { headers: { authorization: `Bearer ${awai
 const org = me.organizations[0].id; // check me.organizations if you belong to several
 const call = async (path, body) => fetch(`/api${path}?org=${org}`, { method: body ? "POST" : "GET", headers: { authorization: `Bearer ${await window.Clerk.session.getToken()}`, "content-type": "application/json" }, body: body && JSON.stringify(body) }).then((r) => r.json());
 const made = await call("/web/agents", { name: "My card reviewer" });
-made.agent ?? made; // an error says why, for example that only an organisation admin manages AI agents
+made.agent ?? made; // an error says why
 // made.key is shown only once. Copy it straight into step 3. Do not paste it into a chat.
 ```
 
 ## 2. Give it a grant
 
-Give only the decisions you want it to take. You can delegate only decisions you may take yourself.
+Give only the decisions you want it to take. You can delegate only decisions you may take yourself, for example the steps you are named to approve, and only to an agent you registered.
 
 ```js
 // One project, some phases:

@@ -42,9 +42,8 @@ async function registered(w, { phases = ["tor"], actions = ["phase.approve", "ph
   return { agent: made.agent, key: made.key, grant: granted.grant };
 }
 
-test("only an organisation admin, signed in as a person, registers an agent and delegates to it", async () => {
+test("only a member of the organisation, signed in as a person, registers an agent and delegates to it", async () => {
   const w = await world();
-  assert.equal((await createAgent(w.store, { orgId: w.client.id, identity: human(w.member), name: "Mine" })).ok, false, "a member who is not an admin");
   const outsider = await w.store.createUser({ displayName: "Outsider" });
   assert.equal((await createAgent(w.store, { orgId: w.client.id, identity: human(outsider), name: "Mine" })).ok, false, "a person in no organisation");
   const { agent, key } = await registered(w);
@@ -251,16 +250,18 @@ test("the gate refuses an agent decision without its recheck, and the merge step
   assert.equal(parseDecisionComment(renderDecisionComment(claimed)).ok, false, "a person's record naming an agent");
 });
 
-test("the web endpoints for agents answer only an admin", async () => {
+test("the web endpoints for agents: an admin sees every agent, a member only their own", async () => {
   const w = await world();
   const { agent } = await registered(w);
   const person = (user) => ({ identity: human(user) });
-  assert.equal((await listAgents(w.store, person(w.member), { orgId: w.client.id })).status, 403);
+  const outsider = await w.store.createUser({ displayName: "Outsider" });
+  assert.equal((await listAgents(w.store, person(outsider), { orgId: w.client.id })).status, 403);
+  assert.deepEqual((await listAgents(w.store, person(w.member), { orgId: w.client.id })).body.agents, [], "the admin's agent is not the member's");
   const listed = await listAgents(w.store, person(w.anak), { orgId: w.client.id });
   assert.equal(listed.status, 200);
   assert.equal(listed.body.agents[0].id, agent.id);
   assert.ok(!JSON.stringify(listed.body).includes("key_hash"));
-  assert.equal((await postAgentGrant(w.store, person(w.member), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["tor"], actions: ["approve"] } })).status, 403);
+  assert.equal((await postAgentGrant(w.store, person(w.member), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["tor"], actions: ["approve"] } })).status, 404, "not the member's agent");
   const granted = await postAgentGrant(w.store, person(w.anak), { orgId: w.client.id, agentId: agent.id, body: { project: PROJECT, phases: ["srs"], actions: ["approve", "reject"] } });
   assert.equal(granted.status, 200, JSON.stringify(granted.body));
   assert.deepEqual(granted.body.grant.actions, ["phase.approve", "phase.reject"]);
@@ -380,4 +381,42 @@ test("the approval plan names the agents that may decide for a named approver, w
   assert.equal((await at("tor")).agents.length, 1);
   await disableAgent(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: agent.id });
   assert.deepEqual((await at("tor")).agents, [], "a disabled agent");
+});
+
+test("option B: a member registers their own agent and delegates only decisions they may take, only to it", async () => {
+  const w = await world();
+  const admin = await registered(w);
+  const mine = await createAgent(w.store, { orgId: w.client.id, identity: human(w.member), name: "Member's reviewer" });
+  assert.equal(mine.ok, true, mine.reason);
+  const give = (agentId, phases = ["tor"], identity = human(w.member)) => grantDecisions(w.store, { orgId: w.client.id, identity, agentId, projectKey: PROJECT, phases, actions: ["phase.approve"] });
+  // Not named for the phase: nothing to delegate.
+  const refused = await give(mine.agent.id);
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /you may not take it yourself/);
+  await w.store.setPhaseApprovers({ orgId: w.client.id, projectId: w.project.id, phase: "tor", userIds: [w.member.id] });
+  const granted = await give(mine.agent.id);
+  assert.equal(granted.ok, true, granted.reason);
+  // Never to someone else's agent, in either direction, admins included.
+  assert.equal((await give(admin.agent.id)).ok, false, "the member's decisions to the admin's agent");
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: mine.agent.id, newProjects: true, phases: ["*"], actions: ["phase.approve"] })).ok, false, "the admin's decisions to the member's agent");
+  // The member's agent decides as the member, and only what the member may.
+  assert.equal((await w.asAgent(mine.agent, "phase.approve", "tor")).allowed, true);
+  assert.equal((await w.asAgent(mine.agent, "phase.reject", "tor")).allowed, false, "not delegated");
+  // Keys and disabling: the agent's own person, or an admin; never another member.
+  const other = await w.store.createUser({ displayName: "Other member" });
+  await w.store.addMember({ orgId: w.client.id, userId: other.id });
+  await w.store.assignRole({ userId: other.id, role: "org_member", orgId: w.client.id });
+  assert.equal((await issueAgentKey(w.store, { orgId: w.client.id, identity: human(other), agentId: mine.agent.id })).ok, false);
+  assert.equal((await disableAgent(w.store, { orgId: w.client.id, identity: human(other), agentId: mine.agent.id })).ok, false);
+  assert.equal((await revokeGrant(w.store, { orgId: w.client.id, identity: human(other), grantId: granted.grant.id })).ok, false);
+  assert.equal((await issueAgentKey(w.store, { orgId: w.client.id, identity: human(w.member), agentId: mine.agent.id })).ok, true);
+  assert.equal((await disableAgent(w.store, { orgId: w.client.id, identity: human(w.member), agentId: admin.agent.id })).ok, false, "a member cannot disable the admin's agent");
+  // An admin can take back any grant and disable any agent.
+  assert.equal((await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: granted.grant.id })).ok, true);
+  assert.equal((await w.asAgent(mine.agent, "phase.approve", "tor")).allowed, false, "taken back");
+  assert.equal((await disableAgent(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: mine.agent.id })).ok, true);
+  // The member lists only their own agent; the admin lists both.
+  const list = async (user) => (await listAgents(w.store, { identity: human(user) }, { orgId: w.client.id })).body.agents.map((entry) => entry.id).sort();
+  assert.deepEqual(await list(w.member), [mine.agent.id]);
+  assert.deepEqual(await list(w.anak), [admin.agent.id, mine.agent.id].sort());
 });

@@ -1,15 +1,18 @@
 # Delegating gate decisions to an AI agent
 
-Owner, 2026-12-13. An organisation admin can register an AI agent and give it some of their own gate decisions: approve, reject or request a revision. The agent then decides for that person, and only within what they gave it.
+Owner, 2026-12-13. A person can register an AI agent and give it some of their own gate decisions: approve, reject or request a revision. The agent then decides for that person, and only within what they gave it.
 
 ## The rules
 
 The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs`, `lib/slack-gate.mjs`). They do not depend on the agent's own instructions.
 
-1. **Who can delegate.** Only a person signed in with Clerk who holds `agent.manage` can delegate. Today that is an organisation admin. Delegating covers four things: registering an agent, issuing its key, giving a grant and taking one back. An agent can do none of these, even with its own key.
+1. **Who can delegate.** Any member of the organisation signed in with Clerk (`agent.own`) can register their own agents, issue their keys, give them grants and take grants back. Until 2026-12-14 only organisation admins could; the owner chose to open it to every member ("option B"), with a permissions layer to be added if it is abused.
+   - A person can grant only to an agent they registered, admins included. Nobody's decisions reach a key someone else holds.
+   - An organisation admin (`agent.manage`) sees every agent of the organisation, and can issue keys for any of them, disable any of them and take back any grant.
+   - An agent can do none of this, even with its own key.
 2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. It may also give `design.restart`: pressing "Start the design again" on a stopped UI/UX design (phase `uiux`). The owner asked for this on 2026-12-14. A person can grant only decisions they may take themselves at that moment.
 
-   A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.manage` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
+   A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.own` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
 3. **What the agent can do.** The agent can take only a gate decision covered by a grant that is in force. It cannot read projects, reply in threads, start projects or manage anything else.
 4. **Checks on every request.** Every request is checked again:
    - the agent is active;
@@ -33,11 +36,11 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
 
 The base address is `https://<org-brain>/eve/specification/v1`.
 
-A person manages agents with their Clerk session. Each request needs `?org=<organisation id>`.
+A person manages their own agents with their Clerk session; an admin manages every agent of the organisation. Each request needs `?org=<organisation id>`.
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agents` | | The organisation's agents, each with its grants and its last 20 decisions and refusals (`decisions`) |
+| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with its grants and its last 20 decisions and refusals (`decisions`) |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
 | `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
