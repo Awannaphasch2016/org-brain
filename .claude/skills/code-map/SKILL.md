@@ -9,12 +9,15 @@ Graphify builds a map of the code on this machine: functions, files, imports and
 
 ## Rules
 
-- **The map is incomplete here. Confirm before you act on it.** In a trial on this repository it missed a caller that sits inside an object of command functions (`scripts/agentctl.mjs`), gave nothing for about 400 configuration-style TypeScript files, and does not read the database functions in `docs/agent-bus/schema.sql`. An empty or short answer is not proof that nothing else exists: check with a search.
+- **The map is incomplete here. Confirm before you act on it.** In a trial on this repository it missed a caller that sits inside an object of command functions (`scripts/agentctl.mjs`), gave nothing for about 550 configuration-style TypeScript files, shows calls made inside test files only as "the test file imports it", and does not read the database functions in `docs/agent-bus/schema.sql`. An empty or short answer is not proof that nothing else exists: check with a search.
 - **Never run `graphify install`, `graphify claude install` or `graphify hook install`.** They change Claude's configuration and make every search go through the map. That was not approved.
 - **Do not commit the map.** It is written to `graphify-out/`, which is ignored by git.
 - If installing fails (no Python 3.11.5 or newer, or no access to the package index), skip this skill and search as usual. Do not look for another way to install it.
+- **Ignore the tips the build prints.** It suggests installing `graphifyy[sql]`, setting a Gemini or Google key, and running `/graphify --update`. Do none of them: they were not part of what was approved.
 
-## Set up (once per session, about a minute)
+## Set up (once per session)
+
+Checked in a cloud session on 14 Dec 2026 (Python 3.13): install and build took about 16 seconds together. It uses about 190 MB under `~/.cache` and 15 MB in `graphify-out/`.
 
 Install it outside the repository, at the version that was trialled:
 
