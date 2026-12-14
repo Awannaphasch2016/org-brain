@@ -233,3 +233,12 @@ Owner's standing instruction: after a confirmed handoff, the successor archives 
 - If the archive is refused, the successor reports `--failed "<why>"` and the run ends as failed at step 5. Steps 1 to 4 still stand: the agent has moved and the previous session is locked out of the bus.
 - Archiving releases the old session's machine and keeps its transcript. It can be undone. Sessions are never deleted by agents.
 - `.claude/settings.json` allows `mcp__claude-code-remote__archive_session` without a prompt. That rule covers any session on the account, not only a predecessor; the limit to "the one session you replaced" is in the instructions above.
+
+### Update, later on 14 Dec 2026: old sessions are archived by a person
+
+A cloud session's `archive_session` call was refused by its own automatic permission check in two runs, once without and once with an allow rule in `.claude/settings.json`. The owner decided to archive old sessions by hand, so:
+
+- The handoff is four steps again and completes at `4/4 confirmed`. There is no `predecessor_archived` step.
+- When a handoff is confirmed and the previous session was a cloud session, the bus publishes one `session.archivable` event (source `bus`, tag `agent-lifecycle`) naming it. The successor's doorbell and the leaving session's `handoff-wait` both tell the person that the old session can be archived.
+- Agents never archive or delete sessions. The allow rule for the archive tool is removed.
+- Sessions still record their cloud session id (`agentctl predecessor` prints the one a session replaced).
