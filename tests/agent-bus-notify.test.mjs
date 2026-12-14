@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { publishWaiting, threadUrl, waitingEvent, waitingFromLine } from "../lib/agent-bus-notify.mjs";
+import { publishWaiting, threadUrl, underTest, waitingEvent, waitingFromLine } from "../lib/agent-bus-notify.mjs";
 import { nextStepLine } from "../lib/next-step.mjs";
 
 const now = () => new Date("2026-12-12T16:00:00.000Z");
@@ -62,8 +62,13 @@ test("publishWaiting: off without a database, never throws", async () => {
 
 test("publishWaiting: a test run never publishes to the real bus", async () => {
   const line = nextStepLine({ question: true });
-  const now = new Date("2026-12-14T00:00:00Z");
   // The address is set, as in an agent's cloud session, but this is Node's test runner.
   assert.deepEqual(await publishWaiting({ line, channelId: "C1", now }, { env: { AGENT_BUS_DATABASE_URL: "postgres://unreachable.invalid/db", NODE_TEST_CONTEXT: "child-v8" } }), { status: "off" });
-  assert.ok(process.env.NODE_TEST_CONTEXT, "node --test sets NODE_TEST_CONTEXT, which is what the guard relies on");
+  // Without the runner's variable, as with --test-isolation=none or a test file run directly: this file's own name is enough.
+  assert.deepEqual(await publishWaiting({ line, channelId: "C1", now }, { env: { AGENT_BUS_DATABASE_URL: "postgres://unreachable.invalid/db" } }), { status: "off" });
+  assert.equal(underTest({}, { execArgv: [], script: "/app/lib/server.mjs" }), false, "a real run is not a test run");
+  assert.equal(underTest({ NODE_TEST_CONTEXT: "child-v8" }, { execArgv: [], script: "/app/lib/server.mjs" }), true);
+  assert.equal(underTest({}, { execArgv: ["--test", "--test-isolation=none"], script: undefined }), true);
+  assert.equal(underTest({}, { execArgv: [], script: "/repo/tests/orchestrator.test.mjs" }), true);
+  assert.equal(underTest({}, { execArgv: ["--test-reporter=spec"], script: undefined }), true);
 });
