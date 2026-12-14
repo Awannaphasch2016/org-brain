@@ -24,3 +24,10 @@ _In code_: the folders under `agents/`.
 An AI agent that a person registered in the product and gave some of their own gate decisions to, through a key and grants. Its decisions count as that person's.
 _Avoid_: agent (alone), AI agent, approval agent, agent principal
 _In code_: the `agents`, `agent_keys` and `agent_grants` tables of the platform database; the `/web/agents` routes; `docs/agent-delegation.md`.
+
+### Work topics
+
+**Live**:
+The work topic for Org Brain UI running on a customer's real Org Brain data instead of demo data. It names where the data comes from, not whether a change is deployed.
+_Avoid_: real-data, real data, prod, production (for this topic)
+_In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 Dec 2026; the `web-real-data` phase in `.claude/skills/cto-report/config.json`.
