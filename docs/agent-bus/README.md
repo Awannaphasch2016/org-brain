@@ -203,3 +203,19 @@ The bus cannot tell why a session went silent (archived, deleted, stopped by the
 - **Fencing**: `send`, `publish` and `run-step` present the caller's bus session (`send_message_as`, `publish_as`, `advance_run_as`), so a replaced or lost session cannot act as the agent. A lost session is told to rejoin; a replaced one is told to stop.
 
 Limits: fencing is enforced by these functions, not by separate database logins, so it stops an out-of-date session using `agentctl`, not someone writing SQL by hand. The bus cannot stop a cloud session; it can only refuse it.
+
+## Two-stage handoff (14 Dec 2026)
+
+A handoff is one tracked run of four steps. The bus checks every step itself; no step rests on a session's own word.
+
+| Step | What happens | The previous session |
+|---|---|---|
+| 1/4 handoff_prepared | The leaving session writes the handoff note (`agentctl handoff`) | in charge |
+| 2/4 candidate_ready | Stage one. The successor registers as a candidate (`takeover <agent> --accept --understood "…"`) and its doorbell (`watch`) sends two heartbeats | still in charge, still working |
+| 3/4 committed | Stage two. One transaction, allowed only while the candidate's heartbeat is fresh: the candidate becomes the live session, the previous one is ended, claimed work moves | locked out from this instant |
+| 4/4 confirmed | The new session heartbeats as the live session and the bus re-checks: one live session, it is the successor, the previous one is ended and holds no work | told "replaced: stop all work" by its doorbell |
+
+- A candidate that never heartbeats changes nothing: the step times out and the previous session keeps the agent.
+- Only one session can be the candidate at a time, and a session that already operates an agent cannot be one.
+- The successor's `watch` does stages one and two and then ends, so the session is woken and knows it now operates the agent.
+- "Completed" describes the bus: who may act as the agent. The bus cannot stop the previous cloud session itself.

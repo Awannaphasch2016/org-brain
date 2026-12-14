@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, candidateText, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -186,8 +186,11 @@ test("handoff text and brief carry the task, work, subscriptions and the takeove
   assert.match(brief, /titled "Pia" like this one/);
   assert.match(brief, /do not run `agentctl join`/);
   assert.match(brief, /handoff-wait slack-user/);
-  assert.match(brief, /4\/5 step: successor_listening/);
-  assert.match(brief, /handoff-done slack-user/);
+  assert.match(brief, /Become the candidate/);
+  assert.match(brief, /You stay in charge, and keep working, until it reports step 3/);
+  assert.match(brief, /4\/4 step: confirmed/);
+  assert.match(brief, /before 3\/4 step: committed.*you still operate the agent/);
+  assert.doesNotMatch(brief, /handoff-done|successor_listening|predecessor_stopped/);
   assert.match(brief, /join slack-user --force/);
 });
 
@@ -250,4 +253,21 @@ test("liveness: the commands that act as the agent present the bus session", asy
   assert.match(source, /FROM advance_run_as\(\$1/);
   assert.doesNotMatch(source, /FROM send_message\(\$1/);
   assert.doesNotMatch(source, /interval '5 minutes'/);
+});
+
+test("two-stage handoff: the candidate is told it is not the agent yet, and the doorbell says when it is", async () => {
+  const text = candidateText("emil");
+  assert.match(text, /candidate to take over agent "emil"/);
+  assert.match(text, /previous session is still in charge/);
+  assert.match(text, /do not act as "emil"/);
+  const [first, second] = takeoverNotice("emil", "passed", { claimed: 1, pending: 2 });
+  assert.match(first, /this session now operates agent "emil"\. The previous session is locked out\. The bus confirmed the handoff: it is complete\./);
+  assert.match(second, /1 claimed and 2 pending/);
+  assert.match(takeoverNotice("emil", "failed", {})[0], /could NOT confirm/);
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("./agentctl.mjs", import.meta.url), "utf8");
+  assert.match(source, /register_candidate\(\$1/);
+  assert.match(source, /commit_takeover\(\$1/);
+  assert.doesNotMatch(source, /accept_handoff\(/);
+  assert.doesNotMatch(source, /predecessor_stopped|successor_listening/);
 });

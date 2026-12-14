@@ -442,19 +442,64 @@ async function waitForRun(workflow, subject, target, minutes) {
   }
 }
 
-// The watcher attests that the successor of a handoff is listening.
-async function attestListening(agent, session) {
+// After a heartbeat as the live session, the doorbell asks the bus to confirm
+// the handoff that made it live. The bus checks the end state itself; a session
+// that did not arrive by a handoff gets null. -> "passed" | "failed" | null
+async function confirmHandoff(session) {
   try {
-    const [run] = await query(
-      `SELECT r.id FROM workflow_runs r JOIN handoffs h ON h.id::text = r.ref
-       WHERE r.workflow = 'handoff' AND r.subject = $1 AND r.status = 'running'
-         AND (r.steps -> r.done ->> 'name') = 'successor_listening' AND h.to_session_id = $2`,
-      [agent, session],
-    );
-    if (run) await query("SELECT advance_run($1, 'successor_listening', 'passed', 'agent', $2, $3)", [run.id, agent, "its watcher is running in the new session"]);
+    const [row] = await query("SELECT confirm_handoff($1) AS outcome", [session]);
+    return row?.outcome ?? null;
   } catch {
     // Progress tracking never stops the watcher.
+    return null;
   }
+}
+
+// What the new session is told once its doorbell has taken the agent over.
+export function takeoverNotice(agent, outcome, counts) {
+  const confirmed = outcome === "passed" ? "The bus confirmed the handoff: it is complete." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
+  return [
+    `agent-bus: this session now operates agent "${agent}". The previous session is locked out. ${confirmed}`,
+    `agent-bus: ${agent} has ${Number(counts?.claimed ?? 0)} claimed and ${Number(counts?.pending ?? 0)} pending work item(s). See them with \`mine\`, take new work with \`claim\` until it prints "none", then start the watch again.`,
+  ];
+}
+
+// Stage one and two of a handoff, run by the successor's doorbell (14 Dec 2026).
+// Stage one: heartbeat as a candidate while the previous session stays in charge.
+// Stage two: once the bus has seen two heartbeats, take the agent over in one
+// transaction. Then one heartbeat as the live session, and the bus confirms.
+// -> the new bus session, or null when the handoff is no longer open.
+async function candidateTakeover(agent, state, endAt) {
+  const pauseMs = 5000;
+  let lastError = "";
+  while (Date.now() < endAt) {
+    try {
+      const [beat] = await query("SELECT candidate_heartbeat($1, $2) AS beats", [state.candidate, state.claudeSessionId]);
+      if (Number(beat.beats) >= 2) {
+        const [session] = await query("SELECT * FROM commit_takeover($1, $2, $3)", [state.candidate, state.claudeSessionId, hostname()]);
+        writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, sessionName: session.name ?? null, claudeSessionId: state.claudeSessionId, startedAt: session.started_at }, null, 2));
+        if (state.claudeSessionId) writeBinding(state.claudeSessionId, { agent, session: session.id, sessionName: session.name ?? null });
+        const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+        const outcome = await confirmHandoff(session.id);
+        for (const line of takeoverNotice(agent, outcome, counts)) print(line);
+        return session;
+      }
+      lastError = "";
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (/no longer open|is already|not the candidate|no handoff|has not proven/.test(message)) {
+        print(`agent-bus: the handoff of ${agent} did not go through (${message}). This session does not operate the agent. Tell the person.`);
+        rmSync(stateFile(agent), { force: true });
+        process.exitCode = 2;
+        return null;
+      }
+      if (message !== lastError) print(`agent-bus: error: ${message}`);
+      lastError = message;
+    }
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
+  }
+  print(`agent-bus: the candidate watch for ${agent} ran out of time before the takeover; start it again`);
+  return null;
 }
 
 function tagList(value) {
@@ -482,6 +527,17 @@ export function handoffText(handoff) {
   ].filter(Boolean).join("\n");
 }
 
+// What a session is told after it registers as the candidate of a handoff.
+export function candidateText(name) {
+  return [
+    `This session is now the candidate to take over agent "${name}". The previous session is still in charge and stays so until this session has proven it is alive.`,
+    "Next, start the doorbell in the background: `node scripts/agentctl.mjs watch`.",
+    "- It sends heartbeats as the candidate. Once the bus has seen two, it takes the agent over in one step, sends a heartbeat as the live session, and the bus confirms the handoff.",
+    "- It then prints that this session operates the agent, and ends so that you are woken. That takes about 10 seconds.",
+    `- When it has ended: run \`mine\` and \`claim\` (until "none"), start \`watch\` again in the background, and continue the task. Until it says this session operates the agent, do not act as "${name}".`,
+  ].join("\n");
+}
+
 // What the leaving session gives to whatever launches the replacement.
 export function handoffBrief(handoff) {
   const name = handoff?.payload?.agent?.name;
@@ -491,13 +547,15 @@ export function handoffBrief(handoff) {
     "---",
     `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). You are the same agent in a new session, not a new agent: do not run \`agentctl join\`, whatever the start-up hook says.`,
     `1. Read the handoff: node scripts/agentctl.mjs takeover ${name}`,
-    `2. Accept it, restating the task in your own words: node scripts/agentctl.mjs takeover ${name} --accept --understood "<the task, where it stands and your next step>"`,
-    "3. Start listening: run `node scripts/agentctl.mjs watch` in the background. It ends when new work arrives and after 29 minutes: each time it ends, handle any work (`claim` until it prints \"none\"), then start it again.",
-    "4. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
+    `2. Become the candidate, restating the task in your own words: node scripts/agentctl.mjs takeover ${name} --accept --understood "<the task, where it stands and your next step>"`,
+    "3. Start the doorbell in the background: `node scripts/agentctl.mjs watch`. It proves this session is alive, takes the agent over, and ends within about 10 seconds to wake you. Only then are you the agent.",
+    "4. Each time the watch ends: handle any work (`mine`, then `claim` until it prints \"none\"), then start it again in the background. It also ends when new work arrives and after 29 minutes.",
+    "5. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
     "---",
-    `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it.`,
-    `- When it reports ${stepLabel(4, 5, "successor_listening")}: stop your watcher, run \`node scripts/agentctl.mjs handoff-done ${name}\`, and stop working as this agent.`,
-    `- If it reports a failed or timed out step: the successor is not operating. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
+    `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it. You stay in charge, and keep working, until it reports step 3.`,
+    `- When it reports ${stepLabel(4, 4, "confirmed")}: the successor operates the agent and the bus has confirmed it. Stop working as this agent. Your own watch stops by itself.`,
+    `- If it reports a failed or timed out step before ${stepLabel(3, 4, "committed")}: nothing changed and you still operate the agent. Say so and carry on.`,
+    `- If ${stepLabel(4, 4, "confirmed")} fails or times out: the successor took over but did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
   ].join("\n");
 }
 
@@ -530,7 +588,14 @@ const commands = {
   // costs no turns. Ends after --minutes so the monitor can be re-armed.
   async watch({ options }) {
     const agent = resolveAgent(options);
-    const { session } = readState(agent);
+    const first = readState(agent);
+    const candidateEndAt = Date.now() + Math.max(1, Number(options.minutes ?? 29)) * 60_000;
+    if (first.candidate) {
+      // The successor of a handoff: prove this doorbell is alive, take over, and end so the session wakes.
+      await candidateTakeover(agent, first, candidateEndAt);
+      return;
+    }
+    const { session } = first;
     // The heartbeat interval comes from the agent's profile (dev is short, for tests) unless --interval is given.
     let profileSeconds = 30;
     try {
@@ -550,7 +615,7 @@ const commands = {
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session]);
         if (!attested) {
           attested = true;
-          await attestListening(agent, session);
+          await confirmHandoff(session);
         }
         const notice = watchNotices(agent, counts, seen);
         for (const line of notice.lines) print(line);
@@ -760,7 +825,7 @@ const commands = {
   },
 
   // takeover <agent name>                             read the handoff
-  // takeover <agent name> --accept --understood "…"   become the agent
+  // takeover <agent name> --accept --understood "…"   become the candidate; `watch` then takes over
   async takeover({ args, options }) {
     const given = String(args[0] ?? "").trim();
     if (!given) throw new Error('Usage: agentctl takeover <agent name> [--accept --understood "<the task, where it stands and your next step, in your own words>"]');
@@ -774,38 +839,39 @@ const commands = {
     const understood = String(options.understood === true ? "" : options.understood ?? "").trim();
     if (understood.length < 40) throw new Error('Restate the handoff first: --understood "<the task, where it stands and your next step, in your own words>" (40 characters or more).');
     const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
-    const [session] = await query("SELECT * FROM accept_handoff($1, $2, $3, $4)", [id, claudeSessionId, hostname(), understood]);
+    await query("SELECT id FROM register_candidate($1, $2, $3, $4)", [id, claudeSessionId, hostname(), understood]);
     const name = handoff.payload?.agent?.name;
     mkdirSync(stateDir(), { recursive: true });
-    writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
-    writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
-    const [agent] = await query("SELECT id, name, role, responsibilities, self_marker FROM agents WHERE name = $1", [name]);
-    const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-    print(`Handoff of agent "${name}" accepted. The previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) has ended; this session is now the only one operating the agent.\n${sessionContext({ agent, counts, session })}`);
+    writeFileSync(stateFile(name), JSON.stringify({ agent: name, candidate: id, claudeSessionId }, null, 2));
+    print(candidateText(name));
   },
 
-  // handoff-wait <agent name> [--minutes 10]: follow the handoff until the successor is listening.
+  // handoff-wait <agent name> [--minutes 20]: follow the handoff until the bus has confirmed it.
   async "handoff-wait"({ args, options }) {
     const given = String(args[0] ?? "").trim();
     if (!given) throw new Error("Usage: agentctl handoff-wait <agent name> [--minutes 10]");
     const handoff = await findHandoff(given, { preparedOnly: false });
     const name = handoff.payload?.agent?.name ?? given;
-    const { run, reached } = await waitForRun("handoff", name, "successor_listening", options.minutes ?? 10);
+    const { run, reached } = await waitForRun("handoff", name, "confirmed", options.minutes ?? 20);
     if (reached) {
-      print(`The successor of "${name}" accepted, holds the work and is listening. Stop your watcher, run \`node scripts/agentctl.mjs handoff-done ${name}\`, and stop working as this agent.`);
+      print(`The handoff of "${name}" is complete: the successor proved it was alive, took over, and the bus confirmed the end state. Stop working as this agent.`);
       return;
     }
-    print(`The handoff of "${name}" did not reach ${stepLabel(4, run.steps.length, "successor_listening")} (run is ${run.status}). The successor is not confirmed operating. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and tell the person.`);
+    if (run.done < 3) {
+      print(`The handoff of "${name}" did not reach ${stepLabel(3, run.steps.length, "committed")} (run is ${run.status}). Nothing changed: this session still operates the agent. Tell the person and carry on.`);
+    } else {
+      print(`The handoff of "${name}" was committed but not confirmed (run is ${run.status}): the successor took over and did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and tell the person.`);
+    }
     process.exitCode = 3;
   },
 
-  // handoff-done <agent name>: the leaving session attests that it has stopped.
+  // handoff-done <agent name>: where the handoff stands (kept for older briefs; it attests nothing).
   async "handoff-done"({ args }) {
     const given = String(args[0] ?? "").trim();
     if (!given) throw new Error("Usage: agentctl handoff-done <agent name>");
     const handoff = await findHandoff(given, { preparedOnly: false });
     const name = handoff.payload?.agent?.name ?? given;
-    await query("SELECT advance_run_by_name('handoff', $1, 'predecessor_stopped', 'passed', $1, $2)", [name, `the previous session (${handoff.payload?.from?.claude_session_id ?? "unknown"}) stopped its watcher and its work`]);
+    // Since 14 Dec 2026 the handoff completes on the bus's own check; there is nothing to attest.
     const run = await latestRun("handoff", name);
     print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
   },
@@ -1030,8 +1096,8 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
-  takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>
-  handoff-wait <agent name> [--minutes 10] | handoff-done <agent name>               the leaving session follows the handoff, then attests it stopped
+  takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>   read the handoff; --accept makes this session the candidate, and its watch then takes over
+  handoff-wait <agent name> [--minutes 20] | handoff-done <agent name>               the leaving session follows the handoff (handoff-done only shows where it stands)
 
 Progress of any workflow (a run record, plus an event for each step):
   runs [--workflow W] [--subject S] [--status S]                      where each run stands
