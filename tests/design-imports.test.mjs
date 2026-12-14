@@ -12,7 +12,7 @@ import {
   newRunKey, openDesignPullRequest, PROVENANCE_FILE, provenanceRecord, readImportNote, readScreens, receiveReport, restartDesignRun, runInputs, startDesignRun,
 } from "../lib/design-runs.mjs";
 import { forwardedSlackPrincipal, slackPlaceFromAuth } from "../lib/phase-actor.mjs";
-import { assertUiuxPath, screensFolderProblems, screensOrder, screensProblems } from "../lib/uiux-step.mjs";
+import { assertUiuxPath, figmaPlacement, JOURNEYS_PAGE, journeysProblems, screensFolderProblems, screensOrder, screensProblems } from "../lib/uiux-step.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const FILE = "KWpHnNk3aSqidbvzvc61M3";
@@ -24,6 +24,8 @@ const screen = (name, width, body = "<h1>Pick a time</h1>") => `<section class="
 const doc = (title, ...screens) => `<!doctype html>\n<html><head><title>${title}</title><style>section.screen[data-width="390"] { width: 390px } section.screen[data-width="1280"] { width: 1280px }</style></head>\n<body>\n${screens.join("\n")}\n</body></html>\n`;
 const SCREENS = doc("Booking page screens", screen("Booking – phone", 390), screen("Booking – desktop", 1280));
 const STATES = doc("Booking page states", screen("Booking – error – phone", 390, "<p>That time was just taken. Pick another.</p>"));
+const part = (name, kind) => `<section class="journeys" aria-label="${name}" data-part="${kind}" data-width="1440"><h2>${name}</h2></section>`;
+const JOURNEYS_DOC = doc("Booking page journeys", part("Journeys", "journeys"), part("J1 · Book a cut", "journey-sitemap"), part("Sitemap", "sitemap"), part("Shared pieces", "shared"));
 const DOCUMENTS = [{ path: "design/screens.html", html: SCREENS }, { path: "design/states.html", html: STATES }];
 const readImport = async (project, ref) => (project === "booking-page" && ref === REF ? DOCUMENTS : []);
 
@@ -49,7 +51,8 @@ const imported = (overrides = {}) => [
 
 test("a screens document Figma can import as it is, and what keeps one from it", () => {
   assert.deepEqual(screensProblems(SCREENS), []);
-  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS, "design/states.html": STATES }), []);
+  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS, "design/states.html": STATES, "design/journeys.html": JOURNEYS_DOC }), []);
+  assert.match(screensFolderProblems({ "design/screens.html": SCREENS }).join(), /design\/journeys\.html is missing/);
   const with_ = (extra) => SCREENS.replace("</body>", `${extra}</body>`);
   const one = (html) => screensProblems(html);
   assert.match(one(with_("<script>alert(1)</script>")).join(), /has a <script>/);
@@ -68,8 +71,19 @@ test("a screens document Figma can import as it is, and what keeps one from it",
   const many = doc("Many", ...Array.from({ length: 21 }, (_, index) => screen(`Screen ${index + 1}`, 390)));
   assert.match(one(many).join(), /has 21 screens; Figma imports at most 20 from one document/);
   assert.match(screensFolderProblems({ "design/states.html": STATES }).join(), /design\/screens\.html is missing/);
-  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 5 documents; at most 4/);
-  assert.deepEqual(screensOrder(["design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html"]);
+  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 5 screens documents; at most 4/);
+  assert.deepEqual(screensOrder(["design/journeys.html", "design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html", "design/journeys.html"]);
+  // Owner, 2026-12-15: the journeys document is the "User Journeys & Sitemaps" page.
+  assert.deepEqual(journeysProblems(JOURNEYS_DOC), []);
+  assert.deepEqual(screensProblems(JOURNEYS_DOC, { path: "design/journeys.html" }), [], "the journeys document is checked by its own rules");
+  assert.match(journeysProblems(doc("Empty")).join(), /has no <section class="journeys">/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace(part("Sitemap", "sitemap"), "")).join(), /no section with data-part="sitemap"/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace('data-part="shared"', 'data-part="other"')).join(), /section "Shared pieces" has no data-part/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace('aria-label="Sitemap" data-part="sitemap" data-width="1440"', 'aria-label="Sitemap" data-part="sitemap" data-width="1280"')).join(), /section "Sitemap" has no data-width of 1440/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace("</body>", `${screen("Booking – phone", 390)}</body>`)).join(), /the screens go in the other documents/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace("<script>", "").replace("</body>", "<script></script></body>")).join(), /has a <script>/);
+  assert.deepEqual(figmaPlacement("design/journeys.html"), { page: JOURNEYS_PAGE, selector: "section.journeys" });
+  assert.deepEqual(figmaPlacement("design/screens.html"), { page: "Screens", selector: "section.screen" });
   // The builder writes the screens and the design document, nothing else.
   assert.equal(assertUiuxPath("/workspace/projects/shop-1/design/screens.html"), "projects/shop-1/design/screens.html");
   assert.equal(assertUiuxPath("projects/shop-1/docs/uiux-design.md"), "projects/shop-1/docs/uiux-design.md");
