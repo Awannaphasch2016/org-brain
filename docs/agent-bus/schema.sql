@@ -964,3 +964,237 @@ BEGIN
   PERFORM deliver(v_id, v_agents, v_subs, 'update');
   RETURN v_id;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- Requests (14 Dec 2026): one primitive for coordination between agents. A
+-- request is an event sent to chosen agents with a rule for when it is
+-- satisfied and a deadline. The five patterns are settings of it:
+--   direct         agentctl send (no request row)
+--   any            first agent to claim takes it; the other copies are withdrawn
+--   all            every recipient finishes its copy
+--   quorum         at least quorum_n recipients finish theirs
+--   announcement   rule all, with copies of kind 'ack' that must be finished
+--                  with a restatement
+-- finish_work and claim_work call settle(); sweep() expires overdue requests.
+-- The requester gets one report (an update) when a request is satisfied or
+-- expires. claim_work, finish_work and sweep below replace the earlier ones.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE work_items DROP CONSTRAINT work_items_status_check;
+ALTER TABLE work_items ADD CONSTRAINT work_items_status_check CHECK (status IN ('pending','claimed','done','failed','cancelled','parked','withdrawn'));
+ALTER TABLE work_items DROP CONSTRAINT work_items_kind_check;
+ALTER TABLE work_items ADD CONSTRAINT work_items_kind_check CHECK (kind IN ('task','update','ack'));
+
+CREATE TABLE requests (
+  event_id bigint PRIMARY KEY REFERENCES events(id) ON DELETE CASCADE,
+  requester_agent_id uuid NOT NULL REFERENCES agents(id),
+  rule text NOT NULL CHECK (rule IN ('any','all','quorum')),
+  quorum_n integer,
+  needs_ack boolean NOT NULL DEFAULT false,
+  recipients integer NOT NULL CHECK (recipients >= 1),
+  respond_by timestamptz NOT NULL,
+  state text NOT NULL DEFAULT 'open' CHECK (state IN ('open','satisfied','expired')),
+  settled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (rule <> 'quorum' OR (quorum_n >= 1 AND quorum_n <= recipients))
+);
+CREATE INDEX requests_open ON requests (respond_by) WHERE state = 'open';
+COMMENT ON TABLE requests IS 'A request for a response from chosen agents: who asked, the rule for when it is satisfied (any, all, quorum), and the deadline. One row per requesting event.';
+
+-- One line per recipient of a request: who, what they did, and how they stand.
+CREATE VIEW request_responses AS
+SELECT r.event_id, a.name AS agent, w.id AS item, w.status, w.result, w.updated_at,
+  (SELECT s.status FROM agent_status s WHERE s.agent = a.name) AS agent_status
+FROM requests r JOIN work_items w ON w.event_id = r.event_id JOIN agents a ON a.id = w.agent_id;
+
+-- Tells the requester how its request ended. A plain delivery: it carries no request of its own.
+CREATE FUNCTION report_request(p_event bigint, p_outcome text) RETURNS bigint
+LANGUAGE plpgsql AS $$
+DECLARE r requests; e events; v_id bigint; v_who text; v_missing text; v_summary text; v_body text;
+BEGIN
+  SELECT * INTO r FROM requests WHERE event_id = p_event;
+  SELECT * INTO e FROM events WHERE id = p_event;
+  SELECT string_agg(format('%s: %s', agent, coalesce(nullif(result, ''), status)), chr(10) ORDER BY agent) INTO v_who
+  FROM request_responses WHERE event_id = p_event AND status IN ('done', 'claimed');
+  SELECT string_agg(format('%s (%s; its copy is %s)', agent, coalesce(agent_status, 'unknown'), status), ', ' ORDER BY agent) INTO v_missing
+  FROM request_responses WHERE event_id = p_event AND status NOT IN ('done', 'claimed', 'withdrawn');
+  v_summary := format('%s: %s. %s of %s responded%s', CASE p_outcome WHEN 'satisfied' THEN 'Satisfied' ELSE 'Expired' END,
+    CASE r.rule WHEN 'any' THEN 'one agent was needed' WHEN 'all' THEN 'every recipient was needed' ELSE format('%s were needed', r.quorum_n) END,
+    (SELECT count(*) FROM request_responses WHERE event_id = p_event AND status IN ('done', 'claimed')), r.recipients,
+    CASE WHEN v_missing IS NULL THEN '.' ELSE '. No response from: ' || v_missing || '.' END);
+  v_body := v_summary || chr(10) || chr(10) || 'Your request: ' || e.title || CASE WHEN v_who IS NULL THEN '' ELSE chr(10) || chr(10) || 'Responses:' || chr(10) || v_who END;
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES ('bus', format('bus:request.%s:%s', p_outcome, p_event), (SELECT name FROM agents WHERE id = r.requester_agent_id), 'request', p_outcome, NULL,
+    ARRAY['request-report'], 'agent-bus', format('Request %s: %s', p_outcome, e.title), v_summary, NULL,
+    jsonb_build_object('request', p_event, 'outcome', p_outcome, 'rule', r.rule), v_body, now())
+  ON CONFLICT (delivery_id) DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NOT NULL THEN PERFORM deliver(v_id, ARRAY[r.requester_agent_id], NULL, 'update'); END IF;
+  RETURN v_id;
+END $$;
+
+-- Checks a request's rule after a response and closes it when the rule is met.
+CREATE FUNCTION settle(p_event bigint) RETURNS text
+LANGUAGE plpgsql AS $$
+DECLARE r requests; v_done integer; v_met boolean;
+BEGIN
+  SELECT * INTO r FROM requests WHERE event_id = p_event AND state = 'open' FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  SELECT count(*) INTO v_done FROM work_items WHERE event_id = p_event AND status = 'done';
+  v_met := CASE r.rule WHEN 'all' THEN v_done >= r.recipients WHEN 'quorum' THEN v_done >= r.quorum_n ELSE false END;
+  IF NOT v_met THEN RETURN 'open'; END IF;
+  UPDATE requests SET state = 'satisfied', settled_at = now() WHERE event_id = p_event;
+  UPDATE work_items SET status = 'withdrawn', result = 'withdrawn: enough agents had responded', updated_at = now()
+  WHERE id IN (SELECT id FROM work_items WHERE event_id = p_event AND status = 'pending' FOR UPDATE SKIP LOCKED);
+  PERFORM report_request(p_event, 'satisfied');
+  RETURN 'satisfied';
+END $$;
+
+CREATE FUNCTION request_as(
+  p_session uuid, p_to text[], p_to_role text, p_rule text, p_quorum_n integer, p_within interval, p_needs_ack boolean,
+  p_delivery_id text, p_tags text[], p_title text, p_summary text, p_body text, p_url text
+) RETURNS TABLE (event_id bigint, recipients integer, respond_by timestamptz)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; v_from text; v_agents uuid[]; v_unknown text; v_id bigint; v_n integer; v_by timestamptz := now() + coalesce(p_within, interval '60 minutes');
+BEGIN
+  v := live_session(p_session);
+  SELECT name INTO v_from FROM agents WHERE id = v.agent_id;
+  IF p_rule NOT IN ('any', 'all', 'quorum') THEN RAISE EXCEPTION 'rule is any, all or quorum'; END IF;
+  IF p_to IS NOT NULL THEN
+    SELECT string_agg(n, ', ') INTO v_unknown FROM unnest(p_to) AS n WHERE NOT EXISTS (SELECT 1 FROM agents a WHERE a.active AND a.name = n);
+    IF v_unknown IS NOT NULL THEN RAISE EXCEPTION 'no active agent named: %', v_unknown; END IF;
+  END IF;
+  SELECT array_agg(a.id) INTO v_agents FROM agents a
+  WHERE a.active AND a.id <> v.agent_id AND ((p_to IS NOT NULL AND a.name = ANY (p_to)) OR (p_to_role IS NOT NULL AND a.role = p_to_role));
+  v_n := coalesce(array_length(v_agents, 1), 0);
+  IF v_n = 0 THEN RAISE EXCEPTION 'a request needs at least one recipient other than yourself'; END IF;
+  IF p_rule = 'quorum' AND (p_quorum_n IS NULL OR p_quorum_n < 1 OR p_quorum_n > v_n) THEN RAISE EXCEPTION 'quorum needs a number between 1 and % (the recipients)', v_n; END IF;
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES ('agent', p_delivery_id, 'agents', 'request', p_rule, NULL, coalesce(p_tags, '{}'), v_from, coalesce(p_title, ''), coalesce(p_summary, ''), p_url,
+    jsonb_build_object('from', v_from, 'rule', p_rule, 'quorum', p_quorum_n, 'needs_ack', coalesce(p_needs_ack, false), 'respond_by', v_by), coalesce(nullif(p_body, ''), p_summary), now())
+  RETURNING id INTO v_id;
+  INSERT INTO requests (event_id, requester_agent_id, rule, quorum_n, needs_ack, recipients, respond_by)
+  VALUES (v_id, v.agent_id, p_rule, CASE WHEN p_rule = 'quorum' THEN p_quorum_n END, coalesce(p_needs_ack, false), v_n, v_by);
+  PERFORM deliver(v_id, v_agents, NULL, CASE WHEN coalesce(p_needs_ack, false) THEN 'ack' ELSE 'task' END);
+  RETURN QUERY SELECT v_id, v_n, v_by;
+END $$;
+
+-- Claim. For a request with rule 'any' the first claimer takes it: the request
+-- row is locked first, so two agents claiming their copies at the same moment
+-- cannot both win; the loser's copy is withdrawn and it is offered its next item.
+CREATE OR REPLACE FUNCTION claim_work(p_session uuid) RETURNS SETOF work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; w work_items; r requests;
+BEGIN
+  v := live_session(p_session);
+  LOOP
+    SELECT * INTO w FROM work_items
+    WHERE agent_id = v.agent_id AND (status = 'pending' OR (status = 'claimed' AND lease_until < now()))
+    ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1;
+    IF NOT FOUND THEN RETURN; END IF;
+    r := NULL;
+    IF w.event_id IS NOT NULL THEN
+      SELECT * INTO r FROM requests WHERE event_id = w.event_id AND rule = 'any' FOR UPDATE;
+    END IF;
+    IF r.event_id IS NOT NULL AND r.state <> 'open' AND w.status = 'pending' THEN
+      UPDATE work_items SET status = 'withdrawn', result = 'withdrawn: another agent took this request', updated_at = now() WHERE id = w.id;
+      CONTINUE;
+    END IF;
+    UPDATE work_items SET status = 'claimed', claimed_session_id = p_session,
+      lease_until = now() + interval '15 minutes', attempts = attempts + 1, updated_at = now()
+    WHERE id = w.id RETURNING * INTO w;
+    IF r.event_id IS NOT NULL AND r.state = 'open' THEN
+      UPDATE requests SET state = 'satisfied', settled_at = now() WHERE event_id = r.event_id;
+      UPDATE work_items SET status = 'withdrawn', result = 'withdrawn: another agent took this request', updated_at = now()
+      WHERE id IN (SELECT id FROM work_items WHERE event_id = r.event_id AND status = 'pending' AND id <> w.id FOR UPDATE SKIP LOCKED);
+      PERFORM report_request(r.event_id, 'satisfied');
+    END IF;
+    RETURN NEXT w;
+    RETURN;
+  END LOOP;
+END $$;
+
+CREATE OR REPLACE FUNCTION finish_work(p_session uuid, p_item bigint, p_status text, p_result text) RETURNS work_items
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r work_items;
+BEGIN
+  IF p_status NOT IN ('done', 'failed', 'cancelled', 'pending') THEN RAISE EXCEPTION 'invalid status %', p_status; END IF;
+  v := live_session(p_session);
+  IF p_status = 'done' AND length(trim(coalesce(p_result, ''))) < 40
+     AND EXISTS (SELECT 1 FROM work_items WHERE id = p_item AND claimed_session_id = p_session AND status = 'claimed' AND kind = 'ack') THEN
+    RAISE EXCEPTION 'this item needs an acknowledgement: say in your own words what you understood and what changes for you (40 characters or more)';
+  END IF;
+  UPDATE work_items SET status = p_status, result = p_result, updated_at = now(),
+    claimed_session_id = CASE WHEN p_status = 'pending' THEN NULL ELSE claimed_session_id END,
+    lease_until = NULL
+  WHERE id = p_item AND claimed_session_id = p_session AND status = 'claimed'
+  RETURNING * INTO r;
+  IF NOT FOUND THEN RAISE EXCEPTION 'work item % is not claimed by session %', p_item, p_session; END IF;
+  IF p_status = 'done' AND r.event_id IS NOT NULL THEN PERFORM settle(r.event_id); END IF;
+  RETURN r;
+END $$;
+
+CREATE OR REPLACE FUNCTION sweep(p_source text DEFAULT 'manual') RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE s record; v_lost integer := 0; v_released integer := 0; v_parked integer := 0; v_unresponsive integer := 0; v_stalled integer := 0; v_runs integer := 0; v_requests integer := 0; v_a integer; v_b integer; v_change jsonb;
+BEGIN
+  IF NOT pg_try_advisory_xact_lock(7262871) THEN RETURN jsonb_build_object('skipped', true); END IF;
+
+  FOR s IN
+    SELECT ses.id, ses.claude_session_id, ses.last_heartbeat_at, a.name AS agent, b.max_attempts, b.lost_after_seconds
+    FROM agent_sessions ses JOIN agents a ON a.id = ses.agent_id JOIN bus_settings b ON b.profile = a.profile
+    WHERE ses.ended_at IS NULL AND ses.last_heartbeat_at < now() - b.lost_after_seconds * interval '1 second'
+    FOR UPDATE OF ses SKIP LOCKED
+  LOOP
+    UPDATE agent_sessions SET ended_at = now(), end_reason = 'lost' WHERE id = s.id;
+    WITH rel AS (
+      UPDATE work_items SET status = CASE WHEN attempts >= s.max_attempts THEN 'parked' ELSE 'pending' END,
+        claimed_session_id = NULL, lease_until = NULL, updated_at = now(),
+        progress = progress || jsonb_build_array(jsonb_build_object('at', now(), 'session', s.id, 'note', format('released by the bus: the session holding it (%s) sent no heartbeat for %s seconds', s.claude_session_id, s.lost_after_seconds)))
+      WHERE claimed_session_id = s.id AND status = 'claimed' RETURNING id, status, title)
+    , parked AS (
+      SELECT bus_event('task', 'parked', s.agent, id::text, format('Task #%s of %s is parked', id, s.agent), format('It was released %s time(s) by lost sessions and will not be offered again: %s', s.max_attempts, title), jsonb_build_object('agent', s.agent, 'item', id)) FROM rel WHERE status = 'parked')
+    SELECT (SELECT count(*) FROM rel WHERE status = 'pending'), (SELECT count(*) FROM parked) INTO v_a, v_b;
+    PERFORM bus_event('agent', 'lost', s.agent, s.id::text, format('Agent %s is lost', s.agent),
+      format('Its session %s sent no heartbeat since %s. %s task(s) went back to the queue, %s parked.', s.claude_session_id, to_char(s.last_heartbeat_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS "UTC"'), v_a, v_b),
+      jsonb_build_object('agent', s.agent, 'session', s.id, 'claude_session_id', s.claude_session_id, 'last_heartbeat_at', s.last_heartbeat_at, 'released', v_a, 'parked', v_b));
+    v_lost := v_lost + 1; v_released := v_released + v_a; v_parked := v_parked + v_b;
+  END LOOP;
+
+  FOR s IN
+    SELECT ses.id, a.name AS agent, w.id AS item, w.title, b.unresponsive_after_seconds
+    FROM agent_sessions ses JOIN agents a ON a.id = ses.agent_id JOIN bus_settings b ON b.profile = a.profile
+    JOIN LATERAL (SELECT id, title, updated_at FROM work_items WHERE agent_id = a.id AND status = 'pending' ORDER BY id LIMIT 1) w ON true
+    WHERE ses.ended_at IS NULL AND ses.last_heartbeat_at > now() - b.silent_after_seconds * interval '1 second'
+      AND w.updated_at < now() - b.unresponsive_after_seconds * interval '1 second'
+  LOOP
+    IF bus_event('agent', 'unresponsive', s.agent, s.id::text || ':' || s.item, format('Agent %s is not picking up work', s.agent),
+      format('Its doorbell is running but task #%s has waited more than %s seconds unclaimed: %s', s.item, s.unresponsive_after_seconds, s.title),
+      jsonb_build_object('agent', s.agent, 'session', s.id, 'item', s.item)) IS NOT NULL THEN v_unresponsive := v_unresponsive + 1; END IF;
+  END LOOP;
+
+  FOR s IN
+    SELECT w.id AS item, w.title, w.updated_at, a.name AS agent, b.stalled_after_seconds
+    FROM work_items w JOIN agent_sessions ses ON ses.id = w.claimed_session_id AND ses.ended_at IS NULL
+    JOIN agents a ON a.id = w.agent_id JOIN bus_settings b ON b.profile = a.profile
+    WHERE w.status = 'claimed' AND w.updated_at < now() - b.stalled_after_seconds * interval '1 second'
+  LOOP
+    IF bus_event('task', 'stalled', s.agent, s.item::text || ':' || extract(epoch FROM s.updated_at)::bigint, format('Task #%s of %s has stalled', s.item, s.agent),
+      format('Claimed, with no progress note for more than %s seconds: %s', s.stalled_after_seconds, s.title),
+      jsonb_build_object('agent', s.agent, 'item', s.item)) IS NOT NULL THEN v_stalled := v_stalled + 1; END IF;
+  END LOOP;
+
+  FOR s IN SELECT event_id FROM requests WHERE state = 'open' AND respond_by < now() FOR UPDATE SKIP LOCKED
+  LOOP
+    UPDATE requests SET state = 'expired', settled_at = now() WHERE event_id = s.event_id;
+    PERFORM report_request(s.event_id, 'expired');
+    v_requests := v_requests + 1;
+  END LOOP;
+
+  v_runs := expire_runs();
+  v_change := jsonb_build_object('lost', v_lost, 'released', v_released, 'parked', v_parked, 'unresponsive', v_unresponsive, 'stalled', v_stalled, 'runs_timed_out', v_runs, 'requests_expired', v_requests);
+  UPDATE sweep_state SET last_at = now(), last_source = p_source, runs = runs + 1,
+    last_change_at = CASE WHEN v_lost + v_unresponsive + v_stalled + v_runs + v_requests > 0 THEN now() ELSE last_change_at END,
+    last_change = CASE WHEN v_lost + v_unresponsive + v_stalled + v_runs + v_requests > 0 THEN v_change || jsonb_build_object('source', p_source) ELSE last_change END;
+  RETURN v_change;
+END $$;

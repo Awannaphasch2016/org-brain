@@ -232,6 +232,29 @@ export function agentMessageRow({ from, fromCalled = null, to = null, toRole = n
   };
 }
 
+// "60m", "2h", "90s" or a bare number of minutes -> seconds. null when not given.
+export function withinSeconds(value) {
+  if (value === undefined || value === null || value === true || value === "") return null;
+  const match = /^(\d+(?:\.\d+)?)\s*(s|m|h)?$/i.exec(String(value).trim());
+  if (!match) throw new Error(`Cannot read "${value}" as a time. Use for example 30m, 2h or 90s.`);
+  const unit = (match[2] ?? "m").toLowerCase();
+  return Math.round(Number(match[1]) * (unit === "h" ? 3600 : unit === "m" ? 60 : 1));
+}
+
+// One request, as its sender sees it (agentctl requests).
+export function requestText(row) {
+  const need = row.rule === "any" ? "any one of them" : row.rule === "all" ? "all of them" : `${row.quorum_n} of them`;
+  const responses = (row.responses ?? []).map((r) => {
+    const said = r.status === "done" ? `responded${r.result ? `: ${truncate(r.result, 160)}` : ""}` : r.status === "claimed" ? "has taken it" : r.status === "withdrawn" ? "no longer needed" : `has not responded (agent is ${r.agent_status ?? "unknown"})`;
+    return `  - ${r.agent}: ${said}`;
+  });
+  return [
+    `#${row.event_id} ${row.state}: ${row.title}`,
+    `  to ${row.recipients} agent(s), needs ${need}${row.needs_ack ? ", each with an acknowledgement" : ""}; respond by ${new Date(row.respond_by).toISOString()}`,
+    ...responses,
+  ].join("\n");
+}
+
 // What the session is told about itself (SessionStart hook and join).
 export function sessionContext({ agent, counts, session = null }) {
   // The session is identified by its id and called by its name (owner, 13 Dec 2026).
@@ -242,6 +265,7 @@ export function sessionContext({ agent, counts, session = null }) {
     `- One name: your agent name is also this session's name. This session should be titled "${title}". If it is not, rename it if you have a tool for that; otherwise ask the person to rename it.`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
+    `- When you need to know the others took it in, use a request: \`announce --to a,b <text>\` (every one must acknowledge), or \`request --to a,b --rule all|quorum|any [--n N] <text>\`. You get one report when it is satisfied or its time is up; \`requests\` shows where yours stand. An item of kind "ack" in your queue is someone's announcement: finish it with \`done <id> "<what you understood and what changes for you>"\`.`,
     `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
     `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, then run \`handoff-wait ${agent.name}\` and do what it says.`,
     `- Progress of handoffs and other workflows: \`runs\` shows where each stands; \`subscribe ${agent.name} --source workflow --tag handoff-progress\` puts each step in your queue as an update; \`updates\` lists them.`,
@@ -696,6 +720,7 @@ const commands = {
   async claim({ options }) {
     const { session } = readState(resolveAgent(options));
     const rows = await query("SELECT * FROM claim_work($1)", [session]);
+    if (rows[0]?.kind === "ack") rows[0].how_to_finish = `This is an announcement that needs your acknowledgement. Read the body, then: node scripts/agentctl.mjs done ${rows[0].id} "<what you understood and what changes for you, 40 characters or more>"`;
     print(rows[0] ? await withBody(rows[0]) : "none");
   },
 
@@ -841,6 +866,64 @@ const commands = {
     // The whole text goes with it (events.body); the summary is only the short line for listings.
     const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb, $10)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload), text]);
     print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
+  },
+
+  // request --to a,b | --role R  --rule any|all|quorum [--n N] [--ack] [--within 60m] <text...>
+  // One message to several agents, with a rule for when it is satisfied and a
+  // deadline. The sender gets one report when the rule is met or the time is up.
+  async request({ args, options }) {
+    const from = resolveAgent(options);
+    // "--ack some text" would read "some" as the option's value; give it back to the text.
+    const words = typeof options.ack === "string" ? [options.ack, ...args] : args;
+    const text = words.join(" ").trim();
+    const rule = String(options.rule ?? "").toLowerCase();
+    const role = options.role && options.role !== true ? String(options.role) : null;
+    const given = options.to && options.to !== true ? String(options.to).split(",").map((name) => name.trim()).filter(Boolean) : [];
+    if (!text || !["any", "all", "quorum"].includes(rule) || (!role && !given.length)) {
+      throw new Error('Usage: agentctl request --to <agent,agent> | --role <role>  --rule any|all|quorum [--n N] [--ack] [--within 60m] <text...>');
+    }
+    const names = [];
+    for (const name of given) {
+      const [target] = await query(
+        `SELECT a.name FROM agents a
+         WHERE a.active AND (a.name = lower($1) OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = lower($1)))
+         ORDER BY (a.name = lower($1)) DESC LIMIT 1`,
+        [name],
+      );
+      if (!target) throw new Error(`No agent is named or called "${name}". Run: agentctl agents`);
+      names.push(target.name);
+    }
+    const state = readState(from);
+    const called = state.sessionName ?? from;
+    const seconds = withinSeconds(options.within);
+    const needsAck = Boolean(options.ack);
+    const title = `${needsAck ? "Announcement" : "Request"} from ${called}: ${truncate(text, 90)}`;
+    const [row] = await query(
+      "SELECT * FROM request_as($1, $2::text[], $3, $4, $5, $6::interval, $7, $8, $9::text[], $10, $11, $12, $13)",
+      [state.session, names.length ? names : null, role, rule, options.n && options.n !== true ? Number(options.n) : null, seconds === null ? null : `${seconds} seconds`, needsAck,
+        `agent:${from}:${randomUUID()}`, tagList(options.tag), title, truncate(text), text, options.url ?? null],
+    );
+    print({ request: row.event_id, to: names.length ? names : `role ${role}`, recipients: row.recipients, rule, needs_ack: needsAck, respond_by: row.respond_by });
+  },
+
+  // announce --to a,b <text...>: every named agent must acknowledge, in its own words.
+  async announce({ args, options }) {
+    return commands.request({ args, options: { ...options, rule: "all", ack: true } });
+  },
+
+  // requests [--open]: where the requests I sent stand, and who has responded.
+  async requests({ options }) {
+    const agent = resolveAgent(options);
+    const rows = await query(
+      `SELECT r.event_id, e.title, r.rule, r.quorum_n, r.needs_ack, r.state, r.respond_by, r.recipients,
+              (SELECT jsonb_agg(jsonb_build_object('agent', x.agent, 'status', x.status, 'agent_status', x.agent_status, 'result', x.result) ORDER BY x.agent)
+               FROM request_responses x WHERE x.event_id = r.event_id) AS responses
+       FROM requests r JOIN events e ON e.id = r.event_id
+       WHERE r.requester_agent_id = (SELECT id FROM agents WHERE name = $1) AND ($2::boolean IS FALSE OR r.state = 'open')
+       ORDER BY r.created_at DESC LIMIT 20`,
+      [agent, Boolean(options.open)],
+    );
+    print(rows.length ? rows.map(requestText).join("\n\n") : "No requests.");
   },
 
   // publish --tag a,b --title T [--summary S] [--url U]
@@ -1158,6 +1241,9 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   new-name                                                            a random unused human name, to title a new agent's session before it joins
   send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
+  announce --to <a,b> <text...>                                       tell several agents; each must acknowledge in its own words
+  request --to <a,b> | --role <role> --rule any|all|quorum [--n N] [--ack] [--within 60m] <text...>   ask several agents; one report back
+  requests [--open]                                                   where my requests stand
   handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
   takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>   read the handoff; --accept makes this session the candidate, and its watch then takes over
   handoff-wait <agent name> [--minutes 20] | handoff-done <agent name>               the leaving session follows the handoff (handoff-done only shows where it stands)

@@ -214,6 +214,89 @@ try {
     assert.ok(rows.every((row) => row.kind === "task" && row.status === "pending"));
   });
 
+  // ---- requests: one primitive, five coordination patterns ----
+  const ask = (s, { to = null, role = null, rule, n = null, within = null, ack = false, key }) => q(
+    "SELECT * FROM request_as($1, $2::text[], $3, $4, $5, $6::interval, $7, $8, '{}', $9, 'summary', 'the whole text', NULL)",
+    [s.id, to, role, rule, n, within, ack, `${run}:${key}`, `Request ${key}`],
+  ).then((rows) => rows[0]);
+  const reports = async (agentId) => q("SELECT kind, title, summary FROM work_items WHERE agent_id = $1 AND kind = 'update' ORDER BY id", [agentId]);
+  const ackText = "I understood the announcement and will follow the new rule from now on.";
+
+  await test("announcement: the sender is told only when every recipient has acknowledged in its own words", async () => {
+    const [from, x, y, z] = [await agent("ann-from"), await agent("ann-x"), await agent("ann-y"), await agent("ann-z")];
+    const [sf, sx, sy, sz] = [await session(from.name), await session(x.name), await session(y.name), await session(z.name)];
+    const sent = await ask(sf, { to: [x.name, y.name, z.name], rule: "all", ack: true, key: "announce" });
+    assert.equal(Number(sent.recipients), 3);
+    const first = await claim(sx);
+    assert.equal(first.kind, "ack");
+    assert.match(await refused(() => q("SELECT finish_work($1, $2, 'done', 'ok')", [sx.id, first.id])), /needs an acknowledgement/);
+    await q("SELECT finish_work($1, $2, 'done', $3)", [sx.id, first.id, ackText]);
+    await q("SELECT finish_work($1, $2, 'done', $3)", [sy.id, (await claim(sy)).id, ackText]);
+    assert.equal((await reports(from.id)).length, 0);
+    await q("SELECT finish_work($1, $2, 'done', $3)", [sz.id, (await claim(sz)).id, ackText]);
+    const got = await reports(from.id);
+    assert.equal(got.length, 1);
+    assert.match(got[0].title, /^Request satisfied: Request announce/);
+    assert.match(got[0].summary, /3 of 3 responded\./);
+  });
+
+  await test("all, with one agent gone: it expires at the deadline and the report names who did not answer", async () => {
+    const [from, x, gone] = [await agent("all-from"), await agent("all-x"), await agent("all-gone")];
+    const [sf, sx] = [await session(from.name), await session(x.name)];
+    const sent = await ask(sf, { to: [x.name, gone.name], rule: "all", within: "-1 minute", key: "overdue" });
+    await q("SELECT finish_work($1, $2, 'done', 'done by x')", [sx.id, (await claim(sx)).id]);
+    assert.equal((await q("SELECT state FROM requests WHERE event_id = $1", [sent.event_id]))[0].state, "open");
+    await q("SELECT sweep($1)", [`live-test:${run}`]);
+    assert.equal((await q("SELECT state FROM requests WHERE event_id = $1", [sent.event_id]))[0].state, "expired");
+    const got = await reports(from.id);
+    assert.equal(got.length, 1);
+    assert.match(got[0].summary, /^Expired: every recipient was needed\. 1 of 2 responded\. No response from: /);
+    assert.ok(got[0].summary.includes(`${gone.name} (no session; its copy is pending)`), got[0].summary);
+  });
+
+  await test("quorum: satisfied at the second of three responses, and the third copy is withdrawn", async () => {
+    const role = `${run}-quorum`;
+    const [from, x, y, z] = [await agent("q-from"), await agent("q-x", { role }), await agent("q-y", { role }), await agent("q-z", { role })];
+    const [sf, sx, sy, sz] = [await session(from.name), await session(x.name), await session(y.name), await session(z.name)];
+    const sent = await ask(sf, { role, rule: "quorum", n: 2, key: "quorum" });
+    assert.equal(Number(sent.recipients), 3);
+    await q("SELECT finish_work($1, $2, 'done', 'yes')", [sx.id, (await claim(sx)).id]);
+    assert.equal((await reports(from.id)).length, 0);
+    await q("SELECT finish_work($1, $2, 'done', 'yes')", [sy.id, (await claim(sy)).id]);
+    assert.equal((await q("SELECT state FROM requests WHERE event_id = $1", [sent.event_id]))[0].state, "satisfied");
+    assert.equal(await claim(sz), null);
+    assert.equal((await q("SELECT status FROM work_items WHERE agent_id = $1", [z.id]))[0].status, "withdrawn");
+    assert.match((await reports(from.id))[0].summary, /^Satisfied: 2 were needed\. 2 of 3 responded\./);
+    assert.match(await refused(() => ask(sf, { role, rule: "quorum", n: 4, key: "too-many" })), /quorum needs a number between 1 and 3/);
+  });
+
+  await test("any: three agents race for one request and exactly one takes it", async () => {
+    const role = `${run}-pool`;
+    const from = await agent("any-from");
+    const pool = [await agent("any-x", { role }), await agent("any-y", { role }), await agent("any-z", { role })];
+    const sf = await session(from.name);
+    const sessions = [];
+    for (const member of pool) sessions.push(await session(member.name));
+    const sent = await ask(sf, { role, rule: "any", key: "any" });
+    const took = (await Promise.all([...sessions, ...sessions, ...sessions].map((s) => claim(s).catch(() => "error")))).filter(Boolean);
+    assert.deepEqual(took.filter((row) => row === "error"), []);
+    assert.equal(took.length, 1);
+    const rows = await q("SELECT status FROM work_items WHERE event_id = $1 ORDER BY status", [sent.event_id]);
+    assert.deepEqual(rows.map((row) => row.status), ["claimed", "withdrawn", "withdrawn"]);
+    const got = await reports(from.id);
+    assert.equal(got.length, 1);
+    assert.match(got[0].summary, /^Satisfied: one agent was needed\. 1 of 3 responded\./);
+  });
+
+  await test("a request needs a live sender, a known recipient, and someone other than the sender", async () => {
+    const [from, x] = [await agent("rq-from"), await agent("rq-x")];
+    const s1 = await session(from.name);
+    assert.match(await refused(() => ask(s1, { to: [`${run}-nobody`], rule: "all", key: "unknown" })), /no active agent named/);
+    assert.match(await refused(() => ask(s1, { to: [from.name], rule: "all", key: "self" })), /at least one recipient other than yourself/);
+    await session(from.name, true);
+    assert.match(await refused(() => ask(s1, { to: [x.name], rule: "all", key: "stale" })), /is not live/);
+  });
+
   await test("each step of a run reaches its subscriber once, as an update", async () => {
     const watcher = await agent("run-watcher");
     const workflow = `${run}-flow`;
@@ -235,6 +318,7 @@ try {
   const like = `${run}%`;
   await q("DELETE FROM work_items WHERE agent_id = ANY($1::uuid[])", [ids]);
   await q("DELETE FROM subscriptions WHERE agent_id = ANY($1::uuid[])", [ids]);
+  await q("DELETE FROM requests WHERE requester_agent_id = ANY($1::uuid[])", [ids]);
   await q("DELETE FROM workflow_steps WHERE run_id IN (SELECT id FROM workflow_runs WHERE workflow LIKE $1)", [like]);
   await q("DELETE FROM workflow_runs WHERE workflow LIKE $1", [like]);
   await q("DELETE FROM events WHERE repo LIKE $1 OR actor LIKE $1 OR delivery_id LIKE $1", [like]);
