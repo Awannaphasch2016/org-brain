@@ -262,7 +262,7 @@ test("two-stage handoff: the candidate is told it is not the agent yet, and the 
   assert.match(text, /previous session is still in charge/);
   assert.match(text, /do not act as "emil"/);
   const [first, second] = takeoverNotice("emil", "passed", { claimed: 1, pending: 2 });
-  assert.match(first, /this session now operates agent "emil"\. The previous session is locked out\. The bus confirmed the handoff: it is complete\./);
+  assert.match(first, /this session now operates agent "emil"\. The previous session is locked out\. The bus confirmed the handoff\./);
   assert.match(second, /1 claimed and 2 pending/);
   assert.match(takeoverNotice("emil", "failed", {})[0], /could NOT confirm/);
   assert.equal(takeoverNotice("emil", "passed", {}).length, 2);

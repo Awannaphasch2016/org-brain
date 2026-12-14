@@ -489,7 +489,7 @@ export function archiveInstructions(agent, predecessorCloud) {
 
 // What the new session is told once its doorbell has taken the agent over.
 export function takeoverNotice(agent, outcome, counts, predecessorCloud = null) {
-  const confirmed = outcome === "passed" ? "The bus confirmed the handoff: it is complete." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
+  const confirmed = outcome === "passed" ? "The bus confirmed the handoff." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
   return [
     `agent-bus: this session now operates agent "${agent}". The previous session is locked out. ${confirmed}`,
     `agent-bus: ${agent} has ${Number(counts?.claimed ?? 0)} claimed and ${Number(counts?.pending ?? 0)} pending work item(s). See them with \`mine\`, take new work with \`claim\` until it prints "none", then start the watch again.`,
