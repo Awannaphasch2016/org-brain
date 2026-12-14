@@ -173,6 +173,33 @@ try {
     assert.deepEqual([by[a.name], by[b.name], by[c.name]], [1, 2, 0]);
   });
 
+  await test("an agent with two matching subscriptions gets one copy", async () => {
+    const a = await agent("twice");
+    const repo = `${run}/twice`;
+    for (const tag of [`${run}-one`, `${run}-two`]) await q("INSERT INTO subscriptions (agent_id, source, repo, label) VALUES ($1, 'github', $2, $3)", [a.id, repo, tag]);
+    const [sent] = await q(
+      "SELECT * FROM ingest_event('github', $1, $2, 'issues', 'labeled', 1, $3::text[], 'someone', 'title', 'summary', NULL, 'body', '{}'::jsonb, now())",
+      [`${run}:twice`, repo, [`${run}-one`, `${run}-two`]],
+    );
+    assert.equal(Number(sent.work_items_created), 1);
+    assert.equal(Number((await q("SELECT count(*)::int AS n FROM work_items WHERE agent_id = $1", [a.id]))[0].n), 1);
+  });
+
+  await test("a long message arrives whole", async () => {
+    const [from, to] = [await agent("long-from"), await agent("long-to")];
+    const s = await session(from.name);
+    const text = `${"A long message with many words. ".repeat(120)}THE END`;
+    const [sent] = await q("SELECT * FROM send_message_as($1, $2, NULL, $3, '{}', 'Message', $4, NULL, '{}', $5)", [s.id, to.name, `${run}:long`, text.slice(0, 200), text]);
+    assert.equal(Number(sent.work_items_created), 1);
+    const [got] = await q("SELECT w.summary, e.body FROM work_items w JOIN events e ON e.id = w.event_id WHERE w.agent_id = $1", [to.id]);
+    assert.equal(got.body, text);
+    assert.ok(got.body.endsWith("THE END"));
+    assert.equal(got.summary.length, 200);
+    // A caller that sends no body (an older agentctl) still works: the summary is kept as the body.
+    const [old] = await q("SELECT * FROM send_message_as($1, $2, NULL, $3, '{}', 'Message', 'short text', NULL, '{}')", [s.id, to.name, `${run}:old`]);
+    assert.equal((await q("SELECT body FROM events WHERE id = $1", [old.event_id]))[0].body, "short text");
+  });
+
   await test("a message goes to the named agent, or to everyone with the role except the sender", async () => {
     const role = `${run}-crew`;
     const [from, x, y] = [await agent("msg-from", { role }), await agent("msg-x", { role }), await agent("msg-y", { role })];

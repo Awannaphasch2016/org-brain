@@ -242,3 +242,12 @@ A cloud session's `archive_session` call was refused by its own automatic permis
 - When a handoff is confirmed and the previous session was a cloud session, the bus publishes one `session.archivable` event (source `bus`, tag `agent-lifecycle`) naming it. The successor's doorbell and the leaving session's `handoff-wait` both tell the person that the old session can be archived.
 - Agents never archive or delete sessions. The allow rule for the archive tool is removed.
 - Sessions still record their cloud session id (`agentctl predecessor` prints the one a session replaced).
+
+## One delivery routine (14 Dec 2026)
+
+Every way of publishing (an outside event, a message between agents, a workflow step, a notice from the bus) decides who the recipients are and hands the rest to one database function, `deliver`. Two things follow:
+
+- An agent gets one copy of an event, however many of its subscriptions match it.
+- The whole text of an event or message is kept (`events.body`). A queue item shows the short summary; `agentctl claim`, `mine` and `show` add the full text as `body` when there is more to read.
+
+`scripts/agent-bus.live-test.mjs` pins this behaviour against the real database (run by hand).

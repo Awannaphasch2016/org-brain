@@ -176,6 +176,20 @@ function print(value) {
   console.log(typeof value === "string" ? value : JSON.stringify(value, null, 2));
 }
 
+// A work item carries a short summary; the event keeps the whole text. Adds it
+// as "body" when there is more to read than the summary shows.
+async function withBody(rows) {
+  const list = (Array.isArray(rows) ? rows : [rows]).filter(Boolean);
+  const ids = [...new Set(list.map((row) => row.event_id).filter((id) => id != null))];
+  if (!ids.length) return rows;
+  const bodies = new Map((await query("SELECT id, body FROM events WHERE id = ANY($1::bigint[])", [ids])).map((event) => [String(event.id), event.body]));
+  for (const row of list) {
+    const body = bodies.get(String(row.event_id));
+    if (body && body !== row.summary) row.body = body;
+  }
+  return rows;
+}
+
 function needId(args) {
   const id = Number(args[0]);
   if (!Number.isInteger(id) || id <= 0) throw new Error("Give the work item id first.");
@@ -682,17 +696,17 @@ const commands = {
   async claim({ options }) {
     const { session } = readState(resolveAgent(options));
     const rows = await query("SELECT * FROM claim_work($1)", [session]);
-    print(rows[0] ?? "none");
+    print(rows[0] ? await withBody(rows[0]) : "none");
   },
 
   async mine({ options }) {
     const { session } = readState(resolveAgent(options));
-    print(await query("SELECT id, title, summary, url, attempts, progress, lease_until FROM work_items WHERE claimed_session_id = $1 AND status = 'claimed' ORDER BY id", [session]));
+    print(await withBody(await query("SELECT id, event_id, title, summary, url, attempts, progress, lease_until FROM work_items WHERE claimed_session_id = $1 AND status = 'claimed' ORDER BY id", [session])));
   },
 
   async show({ args }) {
     const rows = await query("SELECT * FROM work_items WHERE id = $1", [needId(args)]);
-    print(rows[0] ?? "none");
+    print(rows[0] ? await withBody(rows[0]) : "none");
   },
 
   async progress({ args, options }) {
@@ -824,7 +838,8 @@ const commands = {
     }
     const row = agentMessageRow({ from, fromCalled, to, toRole, tags: tagList(options.tag), text, url: options.url ?? null, id: randomUUID(), now: new Date() });
     // The sender presents its bus session: a replaced or lost session cannot send as the agent.
-    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload)]);
+    // The whole text goes with it (events.body); the summary is only the short line for listings.
+    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb, $10)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload), text]);
     print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
   },
 
