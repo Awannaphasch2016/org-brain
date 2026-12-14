@@ -10,7 +10,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { carryRunRecord, chapterBaseUrl, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
 import { chapterMessage } from "../../../../lib/chapters.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
@@ -310,8 +310,8 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
   // The first step opens with its chapter too, as every later step does when
-  // a gate approval starts it (C3; owner's walkthrough, 2026-12-14).
-  const chapter = chapterMessage(first.id, { baseUrl: chapterBaseUrl() });
+  // a gate approval starts it (owner's walkthrough, 2026-12-14).
+  const chapter = chapterMessage(first.id, { workflow: made.workflow });
   if (chapter) await Promise.resolve(at.post(chapter)).catch(() => undefined);
   if (await onStepRunner(first.id, made.projectId, made.workflow)) {
     // A project made on the web has a web actor: it is recorded by its web id.

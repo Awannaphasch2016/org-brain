@@ -392,6 +392,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
             team: chain.handoff?.team ?? null,
             recent: chain.handoff?.recent ?? null,
             notes: chain.handoff?.notes ?? null,
+            workflow: chain.handoff?.workflow ?? null,
             actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
             agent: chain.handoff?.invoked?.agent,
             sessionId: chain.handoff?.invoked?.sessionId,

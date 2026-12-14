@@ -109,6 +109,21 @@ The agent is the identity, the session is its current execution instance, and th
 
 A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
 
+### Put an agent to rest, and rehire it (15 Dec 2026)
+
+A handoff needs a successor session waiting. Often there is none: the owner wants to close a session and call the same agent back days later. For that, the agent is put to rest, and its **agent profile** carries what made it that agent (`GLOSSARY.md`).
+
+**The agent profile** is one Markdown file per agent, `docs/agent-bus/profiles/<name>.md`, kept in git so the owner reviews every change in a pull request. Start from [`profiles/TEMPLATE.md`](profiles/TEMPLATE.md). Write what a new session needs to work the same way and nothing it can read elsewhere: no secrets, no copies of memory notes, and only what the owner would be content to see in the repository.
+
+**Put an agent to rest** (the session that operates it, when the owner asks or before the session is archived):
+
+1. Bring the profile up to date: what was done, with links; approaches the owner liked; lessons, mistakes included; open threads. Open a pull request with it.
+2. Finish each claimed item (`done`), or `park` it with the reason.
+3. Stop the watch, then run `node scripts/agentctl.mjs end`. The agent keeps its name, subscriptions and queue; new work waits for it.
+4. Tell the owner the session can be archived. A person archives it.
+
+**Rehire it:** start a new session in this repository and tell it which agent it is ("you are Mei"), or start it with `node scripts/agentctl.mjs join <name>`. The start-up message points the session at the agent's profile, and it reads that before other work. `agentctl agents` and the start-up list show each agent's profile path, so the owner can read profiles before choosing.
+
 ### Progress tracking: a run record and step events
 
 A workflow with several steps tracks its progress the same way, whatever it is (owner, 13 Dec 2026). The handoff is the first one.

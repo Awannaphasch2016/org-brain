@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { alarmText, requestText, wakeLines, withinSeconds } from "./agentctl.mjs";
-import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, PROFILE_DIR, profilePath, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -116,6 +116,18 @@ test("session context: who the session is, or how to become an agent", () => {
   assert.match(unknown, /ask the person which agent this session is/);
   assert.match(unknown, /slack-user \(tester\), live in another session/);
   assert.match(noAgentContext([]), /No agents are registered yet/);
+});
+
+test("agent profile: a joining session is told to read it, or to write one", () => {
+  const agent = { name: "mei", role: "video-editor", responsibilities: null, self_marker: null };
+  assert.equal(profilePath("mei", { root: "/r", exists: (f) => f === "/r/docs/agent-bus/profiles/mei.md" }), "docs/agent-bus/profiles/mei.md");
+  assert.equal(profilePath("zane", { root: "/r", exists: () => false }), null);
+  const withProfile = sessionContext({ agent, counts: {}, profile: `${PROFILE_DIR}/mei.md` });
+  assert.match(withProfile, /Agent profile: read `docs\/agent-bus\/profiles\/mei\.md` before other work/);
+  assert.match(withProfile, /Put an agent to rest/);
+  const without = sessionContext({ agent, counts: {} });
+  assert.match(without, /Agent profile: none yet\. Write `docs\/agent-bus\/profiles\/mei\.md`/);
+  assert.match(noAgentContext([{ name: "mei", role: "video-editor", profile: "docs/agent-bus/profiles/mei.md" }]), /mei \(video-editor\) \(profile: docs\/agent-bus\/profiles\/mei\.md\)/);
 });
 
 test("hook commands never fail the session", async () => {
