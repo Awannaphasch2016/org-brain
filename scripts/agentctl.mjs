@@ -390,12 +390,12 @@ export function envUpdateNotice(results) {
 }
 
 // The text every platform agent receives in a rollout.
-export function rolloutText(update) {
+export function rolloutText(update, ref = "main") {
   return [
     `Environment update ${update.id}: ${update.title}.`,
     "Please apply it to your machine when your current step is finished; do not break off work in progress. It does not restart your session.",
-    "1. If your org-brain checkout has `cloud-env/updates/` and the env-apply command (main from today on): `node scripts/agentctl.mjs env-apply`. It installs the update and records the result on the bus.",
-    `   Otherwise, from your org-brain checkout: \`d=$(mktemp -d) && git fetch -q origin main && git archive origin/main cloud-env | tar -x -C "$d" && bash "$d/cloud-env/apply-updates.sh" --only ${update.id}\`.`,
+    `1. If your org-brain checkout already has cloud-env/updates/${update.id}.sh and the env-apply command: \`node scripts/agentctl.mjs env-apply\`. It installs the update and records the result on the bus.`,
+    `   Otherwise, from your org-brain checkout (your branch is not touched): \`d=$(mktemp -d) && git fetch -q origin ${ref} && git archive FETCH_HEAD cloud-env | tar -x -C "$d" && bash "$d/cloud-env/apply-updates.sh" --only ${update.id}\`.`,
     "2. If your cloud environment is not the one named org-brain, its setup script needs the environment-updates line once (cloud-env/updates/README.md, \"Setup script\"). Call get_environment; if the script lacks the line, propose it with update_environment (the owner approves it). Skip this if the line is there.",
     `3. Finish this item with \`done <id> "<the line the runner printed for ${update.id}>"\`, or \`fail <id> "<why>"\` if it failed.`,
     "Your session keeps running. A plugin such as Claude-Mem loads its hooks from your next session start or resume.",
@@ -1407,7 +1407,9 @@ const commands = {
     const to = rows.map((r) => r.name);
     if (!to.length) throw new Error("No platform agents to send it to.");
     const seconds = withinSeconds(options.within ?? "24h");
-    const text = rolloutText(update);
+    const ref = options.ref && options.ref !== true ? String(options.ref) : "main";
+    if (!/^[A-Za-z0-9._\/-]+$/.test(ref)) throw new Error(`Cannot use "${ref}" as a git ref.`);
+    const text = rolloutText(update, ref);
     const state = readState(from);
     const [row] = await query(
       "SELECT * FROM request_as($1, $2::text[], $3, $4, $5, $6::interval, $7, $8, $9::text[], $10, $11, $12, $13)",
@@ -1505,7 +1507,7 @@ Session (run inside the agent's Claude Code session):
 Environment updates (cloud-env/updates/README.md):
   env-apply [--only <id>]                                  apply the updates this machine lacks and report them to the bus
   env-check                                                report what this machine has, installing nothing
-  env-rollout <id> [--within 24h] [--to a,b]               ask every platform agent to apply an update to its running machine
+  env-rollout <id> [--within 24h] [--to a,b] [--ref main] ask every platform agent to apply an update to its running machine
   env-status [<id>]                                        which platform agents have each update
 
 Liveness (the bus acts on heartbeats; thresholds per profile in bus_settings):
