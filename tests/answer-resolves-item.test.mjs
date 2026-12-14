@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { toAnswerWithResponder, webDeciderFromResponder } from "../lib/ask-answer.mjs";
+import { srsUnitInput, revisionDecisionLine } from "../lib/srs-unit-core.mjs";
 import { addOpenItem, itemsDueAt, parseOpenItems, renderOpenItems, resolveOpenItem } from "../lib/open-items.mjs";
 
 const ORG = "11111111-1111-1111-1111-111111111111";
@@ -25,7 +26,39 @@ test("a web user's answer resolves an item, and the register stays valid", () =>
 test("the SRS writer's ask_question resolves the item it settles", async () => {
   const tool = await readFile(new URL("../agents/specification/agent/subagents/srs-writer/tools/ask_question.ts", import.meta.url), "utf8");
   assert.match(tool, /openItem:/);
-  assert.match(tool, /resolveOpenItem\(/);
+  assert.match(tool, /resolveAnsweredItem\(ctx, input\.openItem/);
   const instructions = await readFile(new URL("../agents/specification/agent/subagents/srs-writer/instructions.md", import.meta.url), "utf8");
   assert.match(instructions, /pass it to `ask_question` as `openItem`/);
+});
+
+test("every phase agent's ask_question resolves the item it settles", async () => {
+  // The shared tool, which each phase agent and the Architecture writer re-export.
+  const tool = await readFile(new URL("../lib/tools/ask_question.ts", import.meta.url), "utf8");
+  assert.match(tool, /openItem:/);
+  assert.match(tool, /resolveAnsweredItem\(ctx, input\.openItem/);
+  const step = await readFile(new URL("../lib/tools/resolve-open-item.ts", import.meta.url), "utf8");
+  assert.match(step, /"use step"/);
+  assert.match(step, /resolveOpenItem\(/);
+  const instructions = await readFile(new URL("../agents/architecture/agent/subagents/architecture-writer/instructions.md", import.meta.url), "utf8");
+  assert.match(instructions, /pass it to `ask_question` as `openItem`/);
+});
+
+test("a revision tells the writer who the approver is, so a decision in the reason is recorded", async () => {
+  // Live 12 Dec 2026 (org-brain-ui #122): "Amend OI-027" in a Request revision
+  // reason changed the document, but the item stayed open and blocked Approve.
+  const web = `web:${ORG}:${USER}`;
+  assert.match(revisionDecisionLine("U0CFRUV378D"), /open_items resolve and decidedBy U0CFRUV378D/);
+  assert.match(revisionDecisionLine(web), new RegExp(`decidedBy ${web}`));
+  assert.equal(revisionDecisionLine(null), "");
+  assert.equal(revisionDecisionLine("someone"), "", "an id the register would refuse is never offered");
+  const input = srsUnitInput({ projectId: "plants", branch: "b", revisionReason: "OI-019: the delivery team resets it", pullNumber: 6, approver: "U0CFRUV378D" });
+  assert.match(input, /requested a revision of the SRS: OI-019[^\n]*\nThe approver who requested it is U0CFRUV378D\./);
+  assert.doesNotMatch(srsUnitInput({ projectId: "plants", branch: "b", approver: "U0CFRUV378D" }), /approver who requested/, "only on a revision");
+  for (const file of ["agents/specification/agent/tools/run_srs_unit.ts", "agents/architecture/agent/tools/run_architecture_unit.ts"]) {
+    const tool = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.match(tool, /approver: actorIdFromAuth\(ctx\.session\.auth\.current\)/, file);
+  }
+  for (const writer of ["agents/specification/agent/subagents/srs-writer", "agents/architecture/agent/subagents/architecture-writer"]) {
+    assert.match(await readFile(new URL(`../${writer}/instructions.md`, import.meta.url), "utf8"), /the reason itself decides a register item/, writer);
+  }
 });

@@ -16,3 +16,5 @@ export function toAnswerWithResponder(answer: unknown, now?: Date):
   | { status: "answered"; answer: string; responder: string | null; responderPrincipal: string | null; decider: string | null; answeredAt: string }
   | { interrupted: true }
   | { status: "unavailable" };
+
+export const OPEN_ITEM_HINT: string;
