@@ -846,3 +846,121 @@ END $$;
 -- session.archivable, naming the previous cloud session. cloud_session_id and
 -- set_cloud_session stay; report_predecessor_archived is unused.
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- One delivery routine (14 Dec 2026). The three publishers (ingest_event,
+-- send_message, publish_run_step) each decide who the recipients are and hand
+-- the fan-out to deliver(). Behaviour is the same, with two fixes: an agent
+-- gets one copy of an event however many of its subscriptions match, and the
+-- full text of an event is kept in events.body (summary stays the short line
+-- for listings). send_message and send_message_as gain an optional p_body.
+-- The definitions below replace the earlier ones in this file.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE events ADD COLUMN body text;
+COMMENT ON COLUMN events.body IS 'The full text of the event or message. summary is the shortened line for listings.';
+
+CREATE FUNCTION deliver(p_event bigint, p_agents uuid[], p_subscriptions uuid[] DEFAULT NULL, p_kind text DEFAULT 'task') RETURNS integer
+LANGUAGE plpgsql AS $$
+DECLARE e events; v_n integer;
+BEGIN
+  SELECT * INTO e FROM events WHERE id = p_event;
+  IF NOT FOUND THEN RAISE EXCEPTION 'no event %', p_event; END IF;
+  INSERT INTO work_items (agent_id, subscription_id, event_id, title, summary, url, kind)
+  SELECT DISTINCT ON (r.agent) r.agent, r.sub, e.id, e.title, e.summary, e.url, p_kind
+  FROM unnest(coalesce(p_agents, '{}'::uuid[]), coalesce(p_subscriptions, '{}'::uuid[])) WITH ORDINALITY AS r(agent, sub, ord)
+  WHERE r.agent IS NOT NULL
+  ORDER BY r.agent, r.ord
+  ON CONFLICT DO NOTHING;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END $$;
+COMMENT ON FUNCTION deliver IS 'The one place that puts an event into agents'' queues: one work item per agent, however it was chosen.';
+
+CREATE OR REPLACE FUNCTION ingest_event(
+  p_source text, p_delivery_id text, p_repo text, p_kind text, p_action text,
+  p_subject integer, p_labels text[], p_actor text, p_title text, p_summary text,
+  p_url text, p_body text, p_payload jsonb, p_occurred_at timestamptz
+) RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v_id bigint; v_n integer; v_agents uuid[]; v_subs uuid[];
+BEGIN
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES (p_source, p_delivery_id, p_repo, p_kind, p_action, p_subject, coalesce(p_labels, '{}'), p_actor, coalesce(p_title, ''), coalesce(p_summary, ''), p_url, coalesce(p_payload, '{}'), nullif(p_body, ''), p_occurred_at)
+  ON CONFLICT (delivery_id) DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NULL THEN
+    RETURN QUERY SELECT NULL::bigint, 0;
+    RETURN;
+  END IF;
+  SELECT array_agg(x.agent_id ORDER BY x.agent_id), array_agg(x.id ORDER BY x.agent_id) INTO v_agents, v_subs
+  FROM (
+    SELECT DISTINCT ON (s.agent_id) s.agent_id, s.id
+    FROM subscriptions s JOIN agents a ON a.id = s.agent_id
+    WHERE s.active AND a.active
+      AND s.source = p_source
+      AND (s.repo IS NULL OR s.repo = p_repo)
+      AND s.label = ANY (coalesce(p_labels, '{}'))
+      AND (s.event_kinds IS NULL OR (p_kind || '.' || p_action) = ANY (s.event_kinds))
+      AND (a.self_marker IS NULL OR position(a.self_marker IN coalesce(p_body, '')) = 0)
+    ORDER BY s.agent_id, s.created_at
+  ) x;
+  v_n := deliver(v_id, v_agents, v_subs, 'task');
+  RETURN QUERY SELECT v_id, v_n;
+END $$;
+
+DROP FUNCTION send_message_as(uuid, text, text, text, text[], text, text, text, jsonb);
+DROP FUNCTION send_message(text, text, text, text, text[], text, text, text, jsonb);
+
+CREATE FUNCTION send_message(
+  p_from text, p_to text, p_to_role text, p_delivery_id text, p_tags text[],
+  p_title text, p_summary text, p_url text, p_payload jsonb, p_body text DEFAULT NULL
+) RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v_id bigint; v_n integer; v_agents uuid[];
+BEGIN
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES ('agent', p_delivery_id, 'agents', 'message', CASE WHEN p_to_role IS NOT NULL THEN 'broadcast' ELSE 'direct' END, NULL,
+          coalesce(p_tags, '{}'), p_from, coalesce(p_title, ''), coalesce(p_summary, ''), p_url, coalesce(p_payload, '{}'), coalesce(nullif(p_body, ''), p_summary), now())
+  RETURNING id INTO v_id;
+  SELECT array_agg(a.id) INTO v_agents FROM agents a
+  WHERE a.active AND a.name <> p_from AND ((p_to IS NOT NULL AND a.name = p_to) OR (p_to_role IS NOT NULL AND a.role = p_to_role));
+  v_n := deliver(v_id, v_agents, NULL, 'task');
+  RETURN QUERY SELECT v_id, v_n;
+END $$;
+
+CREATE FUNCTION send_message_as(
+  p_session uuid, p_to text, p_to_role text, p_delivery_id text, p_tags text[],
+  p_title text, p_summary text, p_url text, p_payload jsonb, p_body text DEFAULT NULL
+) RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions;
+BEGIN
+  v := live_session(p_session);
+  RETURN QUERY SELECT * FROM send_message((SELECT name FROM agents WHERE id = v.agent_id), p_to, p_to_role, p_delivery_id, p_tags, p_title, p_summary, p_url, p_payload, p_body);
+END $$;
+
+CREATE OR REPLACE FUNCTION publish_run_step(r workflow_runs, p_n integer, p_name text, p_outcome text, p_verified_by text, p_actor text, p_detail text) RETURNS bigint
+LANGUAGE plpgsql AS $$
+DECLARE v_id bigint; v_total integer := jsonb_array_length(r.steps); v_title text; v_summary text; v_labels text[] := ARRAY['workflow-progress', r.workflow || '-progress']; v_agents uuid[]; v_subs uuid[];
+BEGIN
+  v_title := format('%s of %s: %s/%s step: %s', r.workflow, r.subject, p_n, v_total, p_name);
+  v_summary := format('%s/%s step: %s, %s (%s)%s', p_n, v_total, p_name, replace(p_outcome, '_', ' '),
+    CASE p_verified_by WHEN 'bus' THEN 'verified by the bus' ELSE 'attested by ' || coalesce(p_actor, 'an agent') END,
+    CASE WHEN p_detail IS NULL OR p_detail = '' THEN '' ELSE '. ' || p_detail END);
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES ('workflow', format('workflow:%s:%s:%s', r.id, p_n, p_outcome), r.subject, r.workflow, 'step_' || p_outcome, NULL, v_labels, coalesce(p_actor, 'agent-bus'), v_title, v_summary, NULL,
+    jsonb_build_object('run', r.id, 'workflow', r.workflow, 'version', r.version, 'subject', r.subject, 'n', p_n, 'total', v_total, 'step', p_name, 'outcome', p_outcome, 'verified_by', p_verified_by, 'run_status', r.status), v_summary, now())
+  RETURNING id INTO v_id;
+  SELECT array_agg(x.agent_id ORDER BY x.agent_id), array_agg(x.id ORDER BY x.agent_id) INTO v_agents, v_subs
+  FROM (
+    SELECT DISTINCT ON (s.agent_id) s.agent_id, s.id
+    FROM subscriptions s JOIN agents a ON a.id = s.agent_id
+    WHERE s.active AND a.active AND s.source = 'workflow' AND s.label = ANY (v_labels)
+      AND (s.repo IS NULL OR s.repo = r.subject)
+      AND (s.event_kinds IS NULL OR (r.workflow || '.step_' || p_outcome) = ANY (s.event_kinds))
+    ORDER BY s.agent_id, s.created_at
+  ) x;
+  PERFORM deliver(v_id, v_agents, v_subs, 'update');
+  RETURN v_id;
+END $$;

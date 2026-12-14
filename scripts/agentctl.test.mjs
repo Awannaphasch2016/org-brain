@@ -250,6 +250,7 @@ test("liveness: the commands that act as the agent present the bus session", asy
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("./agentctl.mjs", import.meta.url), "utf8");
   assert.match(source, /FROM send_message_as\(\$1/);
+  assert.match(source, /send_message_as\(\$1, \$2, \$3, \$4, \$5::text\[\], \$6, \$7, \$8, \$9::jsonb, \$10\)/, "the whole message text is sent, not only its summary");
   assert.match(source, /FROM publish_as\(\$1/);
   assert.match(source, /FROM advance_run_as\(\$1/);
   assert.doesNotMatch(source, /FROM send_message\(\$1/);
