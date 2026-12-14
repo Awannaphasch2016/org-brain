@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(node scripts/agentctl.mjs)",
-      "Bash(node scripts/agentctl.mjs *)"
+      "Bash(node scripts/agentctl.mjs *)",
+      "mcp__claude-code-remote__archive_session"
     ]
   },
   "hooks": {

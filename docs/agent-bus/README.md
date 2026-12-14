@@ -219,3 +219,17 @@ A handoff is one tracked run of four steps. The bus checks every step itself; no
 - Only one session can be the candidate at a time, and a session that already operates an agent cannot be one.
 - The successor's `watch` does stages one and two and then ends, so the session is woken and knows it now operates the agent.
 - "Completed" describes the bus: who may act as the agent. The bus cannot stop the previous cloud session itself.
+
+## Archiving the predecessor (14 Dec 2026)
+
+Owner's standing instruction: after a confirmed handoff, the successor archives the previous cloud session. The handoff run has a fifth step for it.
+
+| Step | Who confirms |
+|---|---|
+| 5/5 predecessor_archived | The successor: it archives the previous cloud session with `archive_session`, reads the status back with `get_session`, and reports it with `agentctl predecessor-archived --status "<status>"`. The bus accepts the report only from the live successor and only when the status says archived |
+
+- A cloud session records its own cloud session id on the bus when it starts (from `CLAUDE_CODE_REMOTE_SESSION_ID`), so the successor knows which session to archive. `agentctl predecessor` prints it.
+- A previous session that ran on a computer has no cloud session; the bus then passes step 5 itself with "nothing to archive".
+- If the archive is refused, the successor reports `--failed "<why>"` and the run ends as failed at step 5. Steps 1 to 4 still stand: the agent has moved and the previous session is locked out of the bus.
+- Archiving releases the old session's machine and keeps its transcript. It can be undone. Sessions are never deleted by agents.
+- `.claude/settings.json` allows `mcp__claude-code-remote__archive_session` without a prompt. That rule covers any session on the account, not only a predecessor; the limit to "the one session you replaced" is in the instructions above.

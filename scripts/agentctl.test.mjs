@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agentMessageRow, candidateText, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, archiveInstructions, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -188,8 +188,9 @@ test("handoff text and brief carry the task, work, subscriptions and the takeove
   assert.match(brief, /handoff-wait slack-user/);
   assert.match(brief, /Become the candidate/);
   assert.match(brief, /You stay in charge, and keep working, until it reports step 3/);
-  assert.match(brief, /4\/4 step: confirmed/);
-  assert.match(brief, /before 3\/4 step: committed.*you still operate the agent/);
+  assert.match(brief, /4\/5 step: confirmed/);
+  assert.match(brief, /the successor then archives this session \(5\/5 step: predecessor_archived\)/);
+  assert.match(brief, /before 3\/5 step: committed.*you still operate the agent/);
   assert.doesNotMatch(brief, /handoff-done|successor_listening|predecessor_stopped/);
   assert.match(brief, /join slack-user --force/);
 });
@@ -264,6 +265,16 @@ test("two-stage handoff: the candidate is told it is not the agent yet, and the 
   assert.match(first, /this session now operates agent "emil"\. The previous session is locked out\. The bus confirmed the handoff: it is complete\./);
   assert.match(second, /1 claimed and 2 pending/);
   assert.match(takeoverNotice("emil", "failed", {})[0], /could NOT confirm/);
+  assert.equal(takeoverNotice("emil", "passed", {}).length, 2);
+  assert.equal(takeoverNotice("emil", "failed", {}, "session_01abcdefgh").length, 2);
+  const withArchive = takeoverNotice("emil", "passed", {}, "session_01abcdefgh");
+  assert.match(withArchive.join("\n"), /5\/5 predecessor_archived/);
+  assert.match(withArchive.join("\n"), /get_session tool: session_01abcdefgh/);
+  assert.match(withArchive.join("\n"), /Never archive any other session, and never delete one/);
+  assert.match(archiveInstructions("emil", "session_01abcdefgh").join("\n"), /predecessor-archived --failed/);
+  assert.equal(cloudSessionId({ CLAUDE_CODE_REMOTE_SESSION_ID: "session_01AcBo5kH93KXUdE1U9JLeGG" }), "session_01AcBo5kH93KXUdE1U9JLeGG");
+  assert.equal(cloudSessionId({}), null);
+  assert.equal(cloudSessionId({ CLAUDE_CODE_REMOTE_SESSION_ID: "has spaces; rm" }), null);
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("./agentctl.mjs", import.meta.url), "utf8");
   assert.match(source, /register_candidate\(\$1/);
