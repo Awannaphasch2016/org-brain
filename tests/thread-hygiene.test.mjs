@@ -14,7 +14,8 @@ import { stepTitle } from "../lib/phases.mjs";
 const PLUMBING = /```|"kind"|\(ref |\(resume |wrun_|sess-/;
 
 function shown(payload) {
-  return (payload.blocks ?? [])
+  // A sent B2 card: its title is the message's own block, the rest is in its colour bar.
+  return (payload.attachments?.length ? [...(payload.blocks ?? []), ...(payload.attachments[0].blocks ?? [])] : payload.blocks ?? [])
     .flatMap((block) => [block.text?.text, ...(block.elements ?? []).map((element) => element.text)])
     .filter(Boolean)
     .join("\n");
@@ -23,11 +24,11 @@ function shown(payload) {
 test("notices show text without run markers, and keep the markers in the text", () => {
   const working = workingNotice("a:wrun_1-ask-1");
   assert.match(working.text, /\(ref a:wrun_1-ask-1\)$/);
-  assert.equal(shown(working), "⏳ 🔵 Working on it. This can take a few minutes.");
+  assert.equal(shown(working), "*⏳ 🟢 Working on it*\nThis can take a few minutes.\n*Waiting on   Nobody: the agent is working*");
   const unfinished = unfinishedNotice({ agent: "implementation", sessionId: "wrun_9", nextIndex: 9072, lastActivity: Date.UTC(2026, 10, 30, 16, 5) });
   assert.match(unfinished.text, /\(resume implementation wrun_9 9072\)$/);
   assert.doesNotMatch(shown(unfinished), PLUMBING);
-  assert.match(shown(unfinished), /^⏳ 🔵 \*Build running\*\n⬜⬜⬜ · last activity <!date\^1796054700\^\{time\}\|16:05 UTC>/);
+  assert.match(shown(unfinished), /^\*⏳ 🟢 Build · working\*\nProgress   ⬜⬜⬜\nLast activity   <!date\^1796054700\^\{time\}\|16:05 UTC>/);
   assert.doesNotMatch(shown(FINISHED_NOTICE), PLUMBING);
   assert.equal(visibleText("a (ref x) b (resume tester s 1)"), "a b");
 });
@@ -83,10 +84,15 @@ test("the watch rewrites a notice with its blocks, so the old text does not stay
   const moved = await watchThread({ slack, channelId: "C", teamId: "T", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], question: null, ended: false, nextIndex: 20 }) });
   assert.equal(moved.status, "advanced");
   const update = calls.find((call) => call.method === "chat.update");
-  assert.ok(update.body.blocks?.length, "update carries blocks");
+  assert.ok(update.body.attachments?.[0]?.blocks?.length, "update carries blocks, in the colour bar");
+  // Slack shows a message's text when the message has no blocks of its own:
+  // the title is that block, so the readers' text is never on screen.
+  assert.equal(update.body.blocks.length, 1);
+  assert.match(update.body.blocks[0].text.text, /^\*.*Build · .*\*$/);
+  assert.match(update.body.text, /\(resume implementation wrun_5 20\)/, "the readers' text is unchanged");
   assert.doesNotMatch(shown(update.body), PLUMBING);
   calls.length = 0;
   const ended = await watchThread({ slack, channelId: "C", teamId: "T", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], question: null, ended: true, nextIndex: 20 }) });
   assert.equal(ended.status, "finished");
-  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "✅ Build: done. The reply is below.\n🟩🟩🟩");
+  assert.equal(shown(calls.find((call) => call.method === "chat.update").body), "*✅ Build · done*\nThe reply is below.\nProgress   🟩🟩🟩\n*Waiting on   Nobody*");
 });

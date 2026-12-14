@@ -114,6 +114,7 @@ test("the install address sends the browser to Slack with the app's permissions 
   assert.equal(location.searchParams.get("redirect_uri"), CALLBACK_URL);
   assert.deepEqual(location.searchParams.get("scope").split(","), [...BOT_SCOPES]);
   assert.ok(BOT_SCOPES.includes("channels:manage") && BOT_SCOPES.includes("pins:write"));
+  assert.ok(BOT_SCOPES.includes("chat:write.customize"));
   assert.match(response.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Lax/);
   assert.ok(!response.headers.get("location").includes("client-secret"));
   // The redirect address follows the request, unless the deployment fixes it.

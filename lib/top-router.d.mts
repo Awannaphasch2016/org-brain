@@ -1,0 +1,11 @@
+export type RouteDecision = "start" | "out_of_scope" | "not_allowed" | "wrong_place" | "unclear" | "failed";
+export type Routed = { decision: RouteDecision; reason: string; project?: string | null; via: "keywords" | "model" };
+export declare const ROUTE_DECISIONS: readonly RouteDecision[];
+export declare const MODEL_DECISIONS: readonly RouteDecision[];
+export declare const ROUTE_ACTIONS: Readonly<{ menu: string; help: string; retry: string }>;
+export declare const MAX_REASON_WORDS: number;
+export declare const ROUTER_TIMEOUT_MS: number;
+export declare function routerPrompt(text: string): string;
+export declare function readRouterAnswer(raw: unknown): { decision: RouteDecision; reason: string; project: string | null } | null;
+export declare function routeTopLevel(input: { text: string; projectRequest: boolean; mayCreate: { allowed: boolean; reason?: string | null }; classify?: ((prompt: string) => Promise<unknown>) | null; timeoutMs?: number }): Promise<Routed>;
+export declare function routeReply(routed: { decision: string; reason: string; project?: string | null }, options?: { text?: string; ref?: string | null }): { text: string; blocks: Record<string, unknown>[] } | null;

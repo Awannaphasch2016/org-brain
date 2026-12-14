@@ -1,0 +1,70 @@
+# Delegating gate decisions to an AI agent
+
+Owner, 2026-12-13. A person can register an AI agent and give it some of their own gate decisions: approve, reject or request a revision. The agent then decides for that person, and only within what they gave it.
+
+## The rules
+
+The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs`, `lib/slack-gate.mjs`). They do not depend on the agent's own instructions.
+
+1. **Who can delegate.** Any member of the organisation signed in with Clerk (`agent.own`) can register their own agents, issue their keys, give them grants and take grants back. Until 2026-12-14 only organisation admins could; the owner chose to open it to every member ("option B"), with a permissions layer to be added if it is abused.
+   - A person can grant only to an agent they registered, admins included. Nobody's decisions reach a key someone else holds.
+   - An organisation admin (`agent.manage`) sees every agent of the organisation, and can issue keys for any of them, disable any of them and take back any grant.
+   - An agent can do none of this, even with its own key.
+2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. It may also give `design.restart`: pressing "Start the design again" on a stopped UI/UX design (phase `uiux`). The owner asked for this on 2026-12-14. A person can grant only decisions they may take themselves at that moment.
+
+   A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.own` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
+3. **What the agent can do.** The agent can take only a gate decision covered by a grant that is in force. It cannot read projects, reply in threads, start projects or manage anything else.
+4. **Checks on every request.** Every request is checked again:
+   - the agent is active;
+   - its key is neither revoked nor expired;
+   - a grant in force covers the request;
+   - the person who gave the grant is still allowed the same decision by the same check their own click would get.
+
+   The checks run when the request arrives. They run again right before the decision is written, and again before the merge. A grant taken back, a key revoked, an agent disabled, or a person who lost the right stops the agent on its next request. It also stops a merge that has not happened yet.
+5. **How the decision is recorded.** The decision counts as the person's. The signed record on the pull request (`factory-gate-decision`) has `decidedBy: web:<org>:<person>` and `web.verification: "agent-key"`, and `web.agent` names the agent and the grant. The agent and the grant are part of the signature.
+6. **The key.** The key is shown once. Only its SHA-256 is stored. Issuing a new key replaces the old ones.
+7. **The audit trail.** Every change and every decision goes into the audit trail (`audit_events`):
+   - `agent.create`
+   - `agent.key`
+   - `agent.grant`
+   - `agent.revoke`
+   - `agent.disable`
+   - `agent.decision`
+   - `agent.decision.refused`
+
+## The API
+
+The base address is `https://<org-brain>/eve/specification/v1`.
+
+A person manages their own agents with their Clerk session; an admin manages every agent of the organisation. Each request needs `?org=<organisation id>`.
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with its grants and its last 20 decisions and refusals (`decisions`) |
+| `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
+| `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
+| `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
+| `POST /web/agent-grants/:grantId/revoke` | | `{ grant }` |
+| `POST /web/agents/:agentId/disable` | | Revokes the agent's keys and takes back its grants |
+
+The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. Use `X-Agent-Key` when the key is saved as a network credential, so it never replaces a person's sign-in.
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it, its `pullRequest` address and its Slack card (`slack.url`), so a reviewer can read the work. |
+| `POST /web/agent/projects/:project/design-runs/:runId/restart` | | Starts a stopped UI/UX design again for the person who gave the grant. `me` lists the stopped runs under `designRuns`. 403 without a grant that gives `design.restart` on `uiux`; 409 when the run cannot start again (a newer run, or it is running). |
+| `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason?, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 403 if no grant covers the decision. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
+
+`reason` is required for `reject` and `revise`. Send the same `idempotencyKey` on a retry.
+
+## Known limits (v1)
+
+- **Long-lived keys.** The agent uses a long-lived key rather than a short-lived signed token. The key is checked against the database on every request, so taking it back works at once. It should be kept like a password.
+- **Merge allow-list for web decisions.** The merge step's allow-list for web decisions is the decider's own id (an existing weakness). For agent decisions, the recheck before the merge is what stops a merge when the delegation is gone.
+- **No screens yet.** Org Brain UI has no screens for this yet, so the endpoints are called directly. The page is specified in [agent-review-ui-spec.md](agent-review-ui-spec.md).
+
+## Using it
+
+- [agent-review-setup.md](agent-review-setup.md): how an admin sets up a Claude session to review their cards.
+- The [gate-reviewer skill](../.claude/skills/gate-reviewer/SKILL.md) and its client, `scripts/agent-review.mjs`: how the session judges and decides each card.
+- In Slack, the next-step line under a card names the AI agents that may decide it first, each with the person it acts for (`lib/next-step.mjs`). Only agents acting for an approver named for the phase are listed.

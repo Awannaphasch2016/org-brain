@@ -282,8 +282,9 @@ test("questions are asked one at a time; the first answer counts, and the last o
   assert.match(slack.posted[0].text, /TOR: the step runner needs 2 answers before it can go on/);
   const card = slack.posted[1];
   assert.match(card.text, /TOR: question 1 of 2: Who hosts it\?/);
-  const buttons = card.blocks.find((block) => block.type === "actions").elements;
-  assert.deepEqual(buttons.map((button) => [button.action_id, button.text.text, button.style ?? null]), [["step_answer_0", "The client (Recommended)", "primary"], ["step_answer_1", "Us", null]]);
+  const buttons = card.blocks.filter((block) => block.accessory?.type === "button").map((block) => block.accessory);
+  assert.deepEqual(buttons.map((button) => [button.action_id, button.text.text, button.style ?? null]), [["step_answer_0", "Choose this", "primary"], ["step_answer_1", "Choose this", null]]);
+  assert.match(JSON.stringify(card.blocks), /1\. The client\*  ·  _Recommended_\\nTheir servers\./);
   const [first, second] = await store.stepQuestionsOfRun(run.id);
   assert.deepEqual(stepAnswerAction({ actionId: buttons[1].action_id, value: buttons[1].value }), { question: first.id, option: 1 });
   assert.equal(stepAnswerAction({ actionId: "approve", value: "{}" }), null);
@@ -672,4 +673,37 @@ test("a report refused twice stops the step at the next watch, with Start the st
 test("the runner is told the question limits before it reports", () => {
   const guide = stepRunGuide("tor", "tor");
   assert.match(guide, /each has 2 or 3 options, or none when the person types the answer; each option label is at most 80 characters/);
+});
+
+// Owner, 12 Dec 2026 (docs/slack-message-style.md, style V2): a decision's
+// options are never equally weighted. Each stands on its own line with the
+// agent's verdict, its case and any warning, and a button beside it.
+test("a decision's options show the agent's verdict, case and warning, one under the other", () => {
+  const checked = checkStepReport({ status: "questions", questions: [{ question: "How should a booking be secured?", options: [
+    { label: "Reminders now, a deposit later", verdict: "recommended", description: "Keeps your approved 10 person-days." },
+    { label: "20% deposit now", verdict: "good_if", description: "Better if the salon means paid up front." },
+    { label: "Fixed 200 baht deposit", verdict: "not_recommended", description: "Same cost, less fair.", warning: "Too small for a colour treatment." },
+  ] }] }, { writable: torWritable(PROJECT) });
+  assert.ok(checked.ok, checked.error);
+  const row = { id: "q1", stage: "srs", position: 1, question: "How should a booking be secured?", options: JSON.stringify(checked.report.questions[0].options) };
+  const card = questionCard(row, { total: 1 });
+  const sections = card.blocks.filter((block) => block.accessory?.type === "button");
+  assert.equal(sections.length, 3, "one section with its own button per option");
+  assert.equal(card.blocks.some((block) => block.type === "actions"), false, "no row of buttons side by side");
+  assert.match(sections[0].text.text, /^\*1\. Reminders now, a deposit later\*  ·  _Recommended_\nKeeps your approved/);
+  assert.equal(sections[0].accessory.style, "primary");
+  assert.match(sections[1].text.text, /_Good if_/);
+  assert.match(sections[2].text.text, /_Not recommended_\nSame cost, less fair\.\n:warning: Too small/);
+  assert.deepEqual(stepAnswerAction({ actionId: sections[2].accessory.action_id, value: sections[2].accessory.value }), { question: "q1", option: 2 });
+});
+
+test("a recommended option comes first, only one is recommended, and verdicts are known words", () => {
+  const ask = (options) => checkStepReport({ status: "questions", questions: [{ question: "Which?", options }] });
+  assert.match(ask([{ label: "A" }, { label: "B", verdict: "recommended" }]).error, /the recommended option comes first/);
+  assert.match(ask([{ label: "A", verdict: "recommended" }, { label: "B (Recommended)" }]).error, /only one option is recommended/);
+  assert.match(ask([{ label: "A", verdict: "best" }, { label: "B" }]).error, /verdict is one of recommended, good_if, not_recommended/);
+  assert.match(ask([{ label: "A", warning: "w".repeat(STEP_LIMITS.warningChars + 1) }, { label: "B" }]).error, /warning is at most/);
+  const legacy = ask([{ label: "Keep it (Recommended)" }, { label: "Change it" }]);
+  assert.ok(legacy.ok, legacy.error);
+  assert.equal(legacy.report.questions[0].options[0].verdict, "recommended", "a label ending (Recommended) still counts");
 });

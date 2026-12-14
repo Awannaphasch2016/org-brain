@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
-import { deliverPhaseOutput, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
+import { chapterBaseUrl, deliverPhaseOutput, phaseSessionFromThread, renderThreadProjectBinding } from "../lib/orchestrator.mjs";
 import { watchThread } from "../lib/phase-watch.mjs";
 import {
   LONG_STALL_MS,
@@ -147,7 +147,10 @@ test("a run a gate approval starts has one status message from its first moment,
     startStatus: (payload, extra) => startRunStatus(slack, { channelId: "C", threadTs: "1.0" }, payload, extra),
     review: null,
   });
-  assert.equal(posts.length, 0, "no separate 'started' line and no second status message");
+  // C3 (owner, 2026-12-13): the phase opens its chapter, then one status message follows.
+  assert.equal(posts.length, 1, "only the chapter heading: no separate 'started' line and no second status message");
+  assert.deepEqual(posts[0].blocks[0], { type: "image", image_url: `${chapterBaseUrl({})}/eve/specification/v1/chapters/testing.png`, alt_text: "Chapter seven: Testing" });
+  assert.match(posts[0].text, /^Chapter seven: Testing\. Tests the build/);
   // The thread's first message is read once, to see whether it is a project's line in the channel.
   assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "conversations.replies", "chat.update", "pins.add"], "one message, updated, then pinned while the run is active");
   assert.equal(visibleText(calls[0].body.text), "Testing started for `demo`.");
@@ -203,4 +206,19 @@ test("notMemberNotice says how to get added", async () => {
   assert.match(text, /not a member of Acme/);
   assert.match(text, /Organization settings, then Members and roles, then Add a person/);
   assert.equal(notMemberNotice({ reason: "this place is not connected to an organisation" }), "I can't act on that: this place is not connected to an organisation.");
+});
+
+test("a coloured card keeps its title as the message's own block, so Slack never shows the readers' text", async () => {
+  const { b2Card, sentBlocks, shownText, slackLayout } = await import("../lib/b2-card.mjs");
+  const card = b2Card({ kind: "done", title: "Build · done", intro: "The reply is below.", rows: [["So far", "3 min"]], waitingOn: "Nobody", footer: "A footer." });
+  const sent = slackLayout(card, { edit: true });
+  assert.deepEqual(sent.blocks, [{ type: "section", text: { type: "mrkdwn", text: "*Build · done*" } }], "one block of its own: a message with none shows its text");
+  assert.equal(sent.attachments.length, 1);
+  assert.equal(sent.attachments[0].color, "#2eb67d");
+  assert.equal(sent.attachments[0].blocks[0].text.text, "The reply is below.\nSo far   3 min\n*Waiting on   Nobody*");
+  assert.equal(shownText(sentBlocks(sent)), shownText(card.blocks), "people read the same lines, top to bottom");
+  // A one-line card has nothing for the bar: the title alone, and no empty attachment.
+  assert.deepEqual(slackLayout(b2Card({ title: "Only a title" }), { edit: true }), { blocks: [{ type: "section", text: { type: "mrkdwn", text: "*Only a title*" } }], attachments: [] });
+  // Without a colour nothing changes.
+  assert.deepEqual(slackLayout({ blocks: card.blocks }), { blocks: card.blocks });
 });

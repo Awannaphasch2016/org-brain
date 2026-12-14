@@ -132,7 +132,8 @@ test("a run that may have stopped has a Check now button, and no other status ha
   const button = stalled.blocks.find((block) => block.type === "actions")?.elements?.[0];
   assert.deepEqual({ id: button.action_id, label: button.text.text }, { id: RUN_CHECK, label: "Check now" });
   assert.equal(RUN_CHECK, "run_check");
-  assert.match(stalled.blocks[0].elements[0].text, /🟠 \*Build may have stopped\.\* .*Press Check now, or reply "continue" in this thread, to check again\./);
+  assert.match(stalled.blocks[0].text.text, /^\*🔴 Build · may have stopped\*\n_.*Press Check now, or reply "continue" in this thread, to check again\./);
+  assert.match(stalled.blocks[0].text.text, /\*Waiting on   You: press Check now\*/);
   // What the watch reads from the text is unchanged: the button is only shown.
   assert.match(stalled.text, /Reply "continue" in this thread to check again\./);
   assert.equal(pendingResume([{ bot_id: "B", ts: "2.0", text: stalled.text }], "s").stalled, true);
@@ -151,19 +152,19 @@ test("a run that moved again after it may have stopped says since when, until it
   const moved = refreshedRunStatus({ pending, turn: { nextIndex: 12 }, startedAt: START, now });
   assert.equal(moved.state, "advanced");
   assert.match(moved.notice.text, new RegExp(`\\(resumed ${Math.floor(now / 1000)}\\)`));
-  assert.match(moved.notice.blocks[0].elements[0].text, new RegExp(`\\*Build running again since <!date\\^${Math.floor(now / 1000)}\\^\\{time\\}\\|12:12 UTC>\\*`));
+  assert.match(moved.notice.blocks[0].text.text, new RegExp(`Build · running again since <!date\\^${Math.floor(now / 1000)}\\^\\{time\\}\\|12:12 UTC>\\*`));
   assert.equal(moved.notice.blocks.some((block) => block.type === "actions"), false, "the button goes when the run moves");
   assert.doesNotMatch(visibleText(moved.notice.text), /resumed/, "the marker is never shown");
   // The time is kept through later refreshes of the same run.
   const later = pendingResume([{ bot_id: "B", ts: "2.0", text: moved.notice.text }], "s");
   assert.equal(later.resumedAt, Math.floor(now / 1000) * 1000);
   const again = refreshedRunStatus({ pending: later, turn: { nextIndex: 20 }, startedAt: START, now: now + 120_000 });
-  assert.match(again.notice.blocks[0].elements[0].text, new RegExp(`running again since <!date\\^${Math.floor(now / 1000)}\\^`));
+  assert.match(again.notice.blocks[0].text.text, new RegExp(`running again since <!date\\^${Math.floor(now / 1000)}\\^`));
   // A run that never stopped says nothing of the kind, and a run that stops again shows that instead.
-  assert.doesNotMatch(unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 7, startedAt: START, now: START + 60_000 }).blocks[0].elements[0].text, /running again/);
+  assert.doesNotMatch(unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 7, startedAt: START, now: START + 60_000 }).blocks[0].text.text, /running again/);
   const stoppedAgain = unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 20, startedAt: START, now: now + STALL_MS, stalled: true, resumedAt: now });
   assert.doesNotMatch(stoppedAgain.text, /resumed/);
-  assert.match(stoppedAgain.blocks[0].elements[0].text, /may have stopped/);
+  assert.match(stoppedAgain.blocks[0].text.text, /may have stopped/);
 });
 
 test("whoever presses Check now is told what the check found", () => {
@@ -191,5 +192,5 @@ test("in Slack, Check now asks the permission first, and a decision moves the ch
   assert.match(gate, /status === "approved" \? \(outlook\.next === null \? "complete" : "approved"\) : status === "rejected" \? "rejected" : "revision"/);
   // Every run status knows its thread, so every start, refresh and end can move the line.
   assert.match(await readFile(new URL("../lib/thread-work.mjs", import.meta.url), "utf8"), /statusHandle\(\{ slack, channelId, ts: posted\?\.ts \?\? null, ref, threadTs \}\)/);
-  assert.match(await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8"), /work: pending\.work, threadTs, resumedAt: pending\.resumedAt \?\? null, stalledFrom: pending\.stalled \? pending\.startIndex : null \}\)/);
+  assert.match(await readFile(new URL("../lib/phase-watch.mjs", import.meta.url), "utf8"), /work: pending\.work, threadTs, resumedAt: pending\.resumedAt \?\? null, stalledFrom: pending\.stalled \? pending\.startIndex : null, team: pending\.team \?\? null, notes: pending\.notes \?\? null \}\)/);
 });
