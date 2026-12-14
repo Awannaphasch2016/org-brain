@@ -56,7 +56,7 @@ Waiting on  @User
 
 ## Visual hierarchy: reading like a book
 
-Owner, 12 and 13 December 2026: not every message carries the same weight. The thread should read like a high-end book, where the reader knows without thinking when a chapter begins, when a decision is needed, and when something is only a note. Style H2 (native blocks, minimal), with C3 chapter headings.
+Owner, 12 and 13 December 2026: not every message carries the same weight. The thread should read like a high-end book, where the reader knows without thinking when a chapter begins, when a decision is needed, and when something is only a note. Style H2 (native blocks, minimal), with C2 chapter headings.
 
 ### The signal score
 
@@ -72,7 +72,7 @@ Score = 3 × decision impact + 2 × urgency + 3 × relevance + 2 × new informat
 
 | Tier | When | How it looks | Notifies |
 |---|---|---|---|
-| 1 Chapter | transition is 3 | Coloured image heading, italic opening line, the most space above | Posted to the channel too |
+| 1 Chapter | transition is 3 | Text heading with a coloured square, italic opening line, the most space above | Posted to the channel too |
 | 2 Act now | score 18 or more | Card with the decision or question colour bar, bold title, underlined words to act on | @mention of whoever acts |
 | 3 Notable | score 9 to 17 | One plain line | No |
 | 4 Ambient | under 9 | Small italic grey line, no name or picture | No |
@@ -81,16 +81,23 @@ Score = 3 × decision impact + 2 × urgency + 3 × relevance + 2 × new informat
 
 Each tool has one job, so emphasis always means the same thing:
 
-- **Colour**: the chapter heading, drawn in its phase colour, and the bar on decision and question cards. Other text is never coloured (Slack cannot colour text).
-- **Size**: two sizes. The chapter heading is the larger one, inside its image; everything else is body size.
+- **Colour**: the square before a chapter's number, in its phase colour, and the bar on decision and question cards. Other text is never coloured (Slack cannot colour text).
+- **Size**: two sizes. The chapter heading is the larger one; everything else is body size.
 - **Bold**: titles only, never inside a sentence.
 - **Italic**: the quiet voice: a chapter's opening line, reasons, assumptions, progress notes.
 - **Underline**: at most once per message, on the words the reader must act on ("needs your decision", "@person").
 - **Space**: the most space before a chapter; progress lines sit close together.
 
-### Chapter headings (C3)
+### Chapter headings (C2)
 
-A chapter's heading is an image block: "Chapter two" in italic and the phase name, large, both in the phase colour, on white. Its `alt_text` is the same words ("Chapter two: Project plan"), so screen readers and notifications still read it. The opening line under it is real text, in italic.
+Owner, 15 December 2026, after reading a real thread: an image heading (C3, chosen 13 December) does not look clean in Slack, where an image sits in a frame. A chapter's heading is text (C2, coloured marker):
+
+1. A thin rule.
+2. One small line: a square in the phase's colour, then the chapter's number, for example `Chapter three of four`. Chapters are numbered by the phase's position in the project's workflow, not by a fixed order, so Release in a four-phase workflow is chapter three.
+3. The heading: the phase name and "begins", for example `Release begins`.
+4. The opening line, in italic.
+
+Slack cannot colour text, so the phase colour appears only as the square: the nearest of Slack's nine square emoji to the phase colour below.
 
 Phase colours: TOR `#3a5ba0`, Project plan `#0b7a75`, SRS `#5243c2`, Architecture `#b5541c`, Planning `#8a6d00`, Build `#2e7d32`, Release `#a3093f`.
 

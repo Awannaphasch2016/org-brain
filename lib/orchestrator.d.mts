@@ -50,6 +50,7 @@ export function deliverPhaseOutput(input: {
   team?: readonly { name: string; state: string }[] | null;
   recent?: readonly string[] | null;
   notes?: Record<string, any> | null;
+  workflow?: string | null;
   status?: StatusHandle | null;
   recordNotes?: NotesRecorder | null;
   attachDocument?: DocumentAttacher | null;
