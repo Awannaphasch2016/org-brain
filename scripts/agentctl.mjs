@@ -15,11 +15,12 @@
 //
 // Single file on purpose: the ingest workflow copies it next to a fresh install
 // of @neondatabase/serverless instead of installing the whole repository.
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SUMMARY_LIMIT = 600;
 
@@ -105,8 +106,30 @@ function stateFile(agent) {
   return join(stateDir(), `${agent}.json`);
 }
 
+// The Claude session this process runs in: set by the SessionStart hook
+// (AGENTCTL_CLAUDE_SESSION via CLAUDE_ENV_FILE), or Claude Code's own.
+function claudeSession() {
+  return process.env.AGENTCTL_CLAUDE_SESSION || process.env.CLAUDE_CODE_SESSION_ID || process.env.CLAUDE_SESSION_ID || "";
+}
+
+// Which agent a Claude session operates (written by agentctl join).
+function bindingFile(claudeSessionId) {
+  return join(stateDir(), "sessions", `${String(claudeSessionId).replace(/[^A-Za-z0-9_.-]/g, "_")}.json`);
+}
+
+function readBinding(claudeSessionId) {
+  if (!claudeSessionId) return null;
+  const file = bindingFile(claudeSessionId);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+}
+
+function writeBinding(claudeSessionId, value) {
+  mkdirSync(join(stateDir(), "sessions"), { recursive: true });
+  writeFileSync(bindingFile(claudeSessionId), JSON.stringify(value, null, 2));
+}
+
 function resolveAgent(options) {
-  const named = options.agent || process.env.AGENTCTL_AGENT;
+  const named = options.agent || process.env.AGENTCTL_AGENT || readBinding(claudeSession())?.agent;
   if (named) return String(named);
   const dir = stateDir();
   const files = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : [];
@@ -165,16 +188,419 @@ function restText(args, label) {
   return text;
 }
 
+// ---- agent identity, messages and hooks ----
+
+const AGENT_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+export function selfMarker(name) {
+  return `<!-- agent:${name} -->`;
+}
+
+// An agent-to-agent message. Owner, 13 Dec 2026: an event's tags say what the
+// event is about, never who is involved. The recipient is an address
+// (send_message delivers to it directly), and the tags are optional topics.
+export function agentMessageRow({ from, fromCalled = null, to = null, toRole = null, tags = [], text, url = null, id, now }) {
+  return {
+    source: "agent",
+    deliveryId: `agent:${from}:${id}`,
+    repo: "agents",
+    kind: "message",
+    action: toRole ? "broadcast" : "direct",
+    subject: null,
+    labels: [...new Set((tags ?? []).map((tag) => String(tag).trim()).filter(Boolean))],
+    actor: from,
+    title: `Message from ${fromCalled ? `${fromCalled} (${from})` : from}${toRole ? ` to role ${toRole}` : ""}`,
+    summary: truncate(text),
+    url,
+    body: `${text}\n${selfMarker(from)}`,
+    payload: { from, fromCalled, to, toRole },
+    occurredAt: now.toISOString(),
+  };
+}
+
+// What the session is told about itself (SessionStart hook and join).
+export function sessionContext({ agent, counts, session = null }) {
+  // The session is identified by its id and called by its name (owner, 13 Dec 2026).
+  const called = session?.name ? ` This session is called ${session.name} (session id ${session.id}).` : "";
+  const title = session?.name ?? agent.name;
+  const lines = [
+    `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    `- One name: your agent name is also this session's name. This session should be titled "${title}". If it is not, rename it if you have a tool for that; otherwise ask the person to rename it.`,
+    `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
+    `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
+    `- Events: \`subscribe ${agent.name} --tag <tag>\` and \`unsubscribe ${agent.name} --tag <tag>\` choose what reaches you; \`subscriptions ${agent.name}\` lists them. Tags describe the event, not an agent.`,
+    `- If this session must be replaced (new environment, tools or permissions): \`handoff --task "<task>" --context "<context>" --decisions "<decisions>" --outstanding "<what is left>"\`, start the new session with the brief it prints, then run \`handoff-wait ${agent.name}\` and do what it says.`,
+    `- Progress of handoffs and other workflows: \`runs\` shows where each stands; \`subscribe ${agent.name} --source workflow --tag handoff-progress\` puts each step in your queue as an update; \`updates\` lists them.`,
+    `- Mark your own GitHub comments with ${agent.self_marker ?? selfMarker(agent.name)} so they never come back to you as work.`,
+    `- Always listen while you run: start \`node scripts/agentctl.mjs watch\` in the background now, and start it again every time it ends. It ends when new work arrives (handle the work first, with \`claim\` until it prints "none") and after 29 minutes. One watcher covers every tag and message, because it watches your queue. New work is also reported at each prompt.`,
+  ];
+  return lines.join("\n");
+}
+
+// What a session with no agent yet is told: ask the person, then join.
+export function noAgentContext(agents) {
+  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}`);
+  return [
+    "Agent bus: this Claude session has no agent identity yet. Every session in this repository runs as an agent on the agent bus (docs/agent-bus/README.md).",
+    "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a role and its responsibilities; the bus gives a new agent a random human name). Then run:",
+    "  node scripts/agentctl.mjs join <name>                                    (existing agent)",
+    "  node scripts/agentctl.mjs join --role <role> --responsibilities \"<text>\"   (new agent; it prints the agent's name)",
+    "An agent has one name: this session must be titled with it. After joining, rename this session to the agent's name if you can, or ask the person to.",
+    "Joining an agent that is live in another session is refused; add --force only if the person says to take it over.",
+    listed.length ? "Existing agents:" : "No agents are registered yet.",
+    ...listed,
+  ].join("\n");
+}
+
+// Owner, 13 Dec 2026: a fresh machine (a new cloud session) has no installed
+// packages, so the hook installs them itself and no environment needs a setup
+// script. Tries the repository's own install first, then the driver alone.
+// run: (command, args, cwd) -> exit status; replaced in tests.
+export const INSTALL_STEPS = [
+  ["pnpm", ["install", "--frozen-lockfile"]],
+  ["corepack", ["pnpm", "install", "--frozen-lockfile"]],
+  ["npm", ["install", "--no-save", "--no-package-lock", "--no-audit", "--no-fund", "@neondatabase/serverless@1.2.2"]],
+];
+
+function runQuiet(command, args, cwd) {
+  // Windows needs a shell for pnpm.cmd / npm.cmd; the arguments are fixed text.
+  const options = { cwd, stdio: "ignore", timeout: 150_000 };
+  const done = process.platform === "win32" ? spawnSync([command, ...args].join(" "), { ...options, shell: true }) : spawnSync(command, args, options);
+  return done.error ? 1 : done.status ?? 1;
+}
+
+export function ensureDriver({ root = join(dirname(fileURLToPath(import.meta.url)), ".."), present = null, run = runQuiet } = {}) {
+  const has = present ?? (() => existsSync(join(root, "node_modules", "@neondatabase", "serverless", "package.json")));
+  if (has()) return "present";
+  for (const [command, args] of INSTALL_STEPS) {
+    if (run(command, args, root) === 0 && has()) return "installed";
+  }
+  return "missing";
+}
+
+async function sessionStartHook(input) {
+  const claudeSessionId = String(input?.session_id ?? "");
+  if (claudeSessionId && process.env.CLAUDE_ENV_FILE) {
+    appendFileSync(process.env.CLAUDE_ENV_FILE, `export AGENTCTL_CLAUDE_SESSION=${JSON.stringify(claudeSessionId)}\n`);
+  }
+  if (!process.env.AGENT_BUS_DATABASE_URL) {
+    print("Agent bus: not configured here (AGENT_BUS_DATABASE_URL is not set), so this session runs without an agent identity.");
+    return;
+  }
+  if (ensureDriver() === "missing") {
+    print("Agent bus: not available in this session (the database driver is not installed and could not be installed; run `pnpm install`).");
+    return;
+  }
+  const bound = readBinding(claudeSessionId);
+  const preset = process.env.AGENTCTL_AGENT;
+  const name = bound?.agent ?? preset ?? null;
+  if (name) {
+    const [agent] = await query("SELECT name, role, responsibilities, self_marker FROM agents WHERE name = $1 AND active", [name]);
+    if (agent) {
+      try {
+        const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), false)", [name, claudeSessionId || `local-${randomUUID()}`, hostname()]);
+        await recordCloudSession(session.id);
+        mkdirSync(stateDir(), { recursive: true });
+        writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
+        if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null, seen: bound?.seen ?? {} });
+        const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+        print(sessionContext({ agent, counts, session }));
+        return;
+      } catch (error) {
+        if (!/already has a live session/.test(String(error?.message))) throw error;
+        print(`Agent bus: agent "${name}" is live in another session, so this session did not attach. Ask the person whether to take it over (node scripts/agentctl.mjs join ${name} --force) or to run as a different agent.`);
+        return;
+      }
+    }
+  }
+  const agents = await query(
+    `SELECT a.name, a.role, a.responsibilities,
+       EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - stale_after(a.name)) AS live
+     FROM agents a WHERE a.active ORDER BY a.name`,
+  );
+  print(noAgentContext(agents));
+}
+
+async function promptHook(input) {
+  const claudeSessionId = String(input?.session_id ?? "");
+  const bound = readBinding(claudeSessionId);
+  if (!bound?.session || !process.env.AGENT_BUS_DATABASE_URL) return;
+  try {
+    const [counts] = await query("SELECT * FROM heartbeat($1)", [bound.session]);
+    const notice = watchNotices(bound.agent, counts, bound.seen ?? {});
+    for (const line of notice.lines) print(line);
+    if (notice.seen.claimed !== bound.seen?.claimed || notice.seen.pending !== bound.seen?.pending) writeBinding(claudeSessionId, { ...bound, seen: notice.seen });
+  } catch (error) {
+    if (/is not live/.test(String(error?.message))) {
+      print(endedNotice(bound.agent, await endReason(bound.session)));
+      return;
+    }
+    throw error;
+  }
+}
+
+// What a session is told when the bus no longer accepts it (14 Dec 2026).
+// lost: the bus ended it after too long without a heartbeat, and it may rejoin.
+// Anything else: another session operates the agent, so this one must stop.
+export function endedNotice(agent, reason) {
+  if (reason === "lost") return `agent-bus: the bus marked this session of "${agent}" as lost (no heartbeat for too long) and returned its claimed work to the queue. If you are still the session for this agent, rejoin with \`node scripts/agentctl.mjs join ${agent}\`, then \`claim\`.`;
+  if (reason === "handed_off") return `agent-bus: replaced. This session handed agent "${agent}" to a replacement session, which has taken over. Stop all work as this agent: claim nothing, send nothing and post nothing as it, and tell the person the handoff is complete.`;
+  return `agent-bus: replaced. This session no longer operates agent "${agent}"; another session took it over. Stop all work as this agent, tell the person, and run \`node scripts/agentctl.mjs join ${agent} --force\` only if they say to take it back.`;
+}
+
+async function endReason(session) {
+  try {
+    const [ended] = await query("SELECT end_reason FROM agent_sessions WHERE id = $1", [session]);
+    return ended?.end_reason ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// How one agent stands, in a line (agentctl status).
+export function statusLine(row) {
+  const beat = row.seconds_since_heartbeat == null ? "" : `, heartbeat ${row.seconds_since_heartbeat} s ago`;
+  const ended = (row.status === "lost" || row.status === "no session") && row.last_session_ended_at ? `, last session ${row.last_session_end} at ${new Date(row.last_session_ended_at).toISOString()}` : "";
+  const parked = Number(row.parked ?? 0) ? `, ${row.parked} parked` : "";
+  return `${row.agent} (${row.role}, ${row.profile}): ${row.status}${beat}${ended}; ${row.pending} pending, ${row.claimed} claimed${parked}`;
+}
+
+// When the sweep last ran. Nothing sweeping for 30 minutes means the picture may be stale.
+export function sweepLine(sweep) {
+  if (!sweep?.last_at) return "sweep: has never run";
+  const stale = Number(sweep.seconds_ago) > 1800 ? " WARNING: nothing has swept for over 30 minutes, so the statuses above may be stale." : "";
+  const change = sweep.last_change_at ? ` Last change ${new Date(sweep.last_change_at).toISOString()}: ${JSON.stringify(sweep.last_change)}` : "";
+  return `sweep: last ran ${sweep.seconds_ago} s ago (${sweep.last_source}).${stale}${change}`;
+}
+
+// Owner, 13 Dec 2026: agents are addressed by name, never by an id. A handoff
+// is found by the agent's name (or the name it is called): the open one, or
+// for a status check the latest. A handoff id still works.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function findHandoff(given, { preparedOnly }) {
+  if (UUID.test(given)) {
+    const [byId] = await query("SELECT * FROM handoffs WHERE id = $1", [given]);
+    if (!byId) throw new Error(`No handoff ${given}.`);
+    return byId;
+  }
+  const [found] = await query(
+    `SELECT h.* FROM handoffs h JOIN agents a ON a.id = h.agent_id
+     WHERE (a.name = lower($1) OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = lower($1)))
+       AND ($2::boolean IS FALSE OR h.status = 'prepared')
+     ORDER BY (h.status = 'prepared') DESC, h.created_at DESC LIMIT 1`,
+    [given, preparedOnly],
+  );
+  if (!found) throw new Error(preparedOnly ? `No handoff is waiting for an agent named or called "${given}".` : `No handoff found for an agent named or called "${given}".`);
+  return found;
+}
+
+// ---- progress tracking: a run record (the scoreboard) and its step events ----
+
+// "3/5 step: successor_accepted" (owner, 13 Dec 2026).
+export function stepLabel(n, total, name) {
+  return `${n}/${total} step: ${name}`;
+}
+
+export function stepLine(run, step) {
+  const how = step.verified_by === "bus" ? "verified by the bus" : `attested by ${step.actor ?? "an agent"}`;
+  return `${run.workflow} of ${run.subject}: ${stepLabel(step.n, run.steps.length, step.name)}, ${String(step.outcome).replace("_", " ")} (${how})${step.detail ? `. ${step.detail}` : ""}`;
+}
+
+// Where a run stands, for people and agents.
+export function runText(run, steps) {
+  const total = run.steps.length;
+  const next = run.status === "running" ? run.steps[run.done] : null;
+  return [
+    `${run.workflow} of ${run.subject} (version ${run.version}): ${run.status}, ${run.done}/${total} steps passed.`,
+    ...steps.map((step) => `  ${stepLine(run, step)}`),
+    next ? `  now: ${stepLabel(run.done + 1, total, next.name)}, in progress${next.deadline_seconds ? ` (must pass within ${next.deadline_seconds} seconds)` : ""}` : null,
+  ].filter(Boolean).join("\n");
+}
+
+async function latestRun(workflow, subject) {
+  const [run] = await query("SELECT * FROM workflow_runs WHERE workflow = $1 AND subject = $2 ORDER BY (status = 'running') DESC, started_at DESC LIMIT 1", [workflow, subject]);
+  if (!run) throw new Error(`No run of ${workflow} for ${subject}.`);
+  return run;
+}
+
+// Follows a run, printing each step once, until the target step has passed,
+// the run has ended, or the time is up. -> { run, reached }
+async function waitForRun(workflow, subject, target, minutes) {
+  const endAt = Date.now() + Math.max(0.1, Number(minutes ?? 10)) * 60_000;
+  let printed = 0;
+  for (;;) {
+    await query("SELECT expire_runs()");
+    const run = await latestRun(workflow, subject);
+    const steps = await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id]);
+    for (const step of steps.slice(printed)) print(stepLine(run, step));
+    printed = steps.length;
+    const index = run.steps.findIndex((step) => step.name === target);
+    const targetN = target == null ? run.steps.length : index >= 0 ? index + 1 : Number(target);
+    if (!Number.isInteger(targetN) || targetN < 1 || targetN > run.steps.length) throw new Error(`Run of ${workflow} has no step "${target}".`);
+    if (run.done >= targetN) return { run, reached: true };
+    if (run.status !== "running" || Date.now() > endAt) return { run, reached: false };
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+}
+
+// A Claude Code cloud session knows its own cloud session id from its
+// environment. Recording it lets a successor archive this session after a
+// handoff, and lets anyone compare the bus with Claude's own session list.
+export function cloudSessionId(env = process.env) {
+  const id = String(env.CLAUDE_CODE_REMOTE_SESSION_ID ?? "").trim();
+  return /^[A-Za-z0-9_-]{8,80}$/.test(id) ? id : null;
+}
+
+async function recordCloudSession(session) {
+  const id = cloudSessionId();
+  if (!id || !session) return;
+  try {
+    await query("SELECT id FROM set_cloud_session($1, $2)", [session, id]);
+  } catch {
+    // Never stops a session from starting.
+  }
+}
+
+// After a heartbeat as the live session, the doorbell asks the bus to confirm
+// the handoff that made it live. The bus checks the end state itself; a session
+// that did not arrive by a handoff gets null. -> "passed" | "failed" | null
+async function confirmHandoff(session) {
+  try {
+    const [row] = await query("SELECT confirm_handoff($1) AS outcome", [session]);
+    return row?.outcome ?? null;
+  } catch {
+    // Progress tracking never stops the watcher.
+    return null;
+  }
+}
+
+// Owner, 14 Dec 2026: old cloud sessions are archived by the person, not by an
+// agent (a cloud session's archive call is refused by its permission check).
+// So the successor tells the person which session can now be archived.
+export function archiveNotice(agent, predecessorCloud) {
+  return [
+    `agent-bus: tell the person: the previous cloud session of "${agent}" (${predecessorCloud}, same title as this one) handed the agent over, is locked out of the agent bus, and can now be archived in the Claude app. Do not archive or delete it yourself.`,
+  ];
+}
+
+// What the new session is told once its doorbell has taken the agent over.
+export function takeoverNotice(agent, outcome, counts, predecessorCloud = null) {
+  const confirmed = outcome === "passed" ? "The bus confirmed the handoff: it is complete." : outcome === "failed" ? "The bus could NOT confirm the end state: run `node scripts/agentctl.mjs runs --workflow handoff --subject " + agent + "` and tell the person." : "The handoff is committed; confirmation was not recorded.";
+  return [
+    `agent-bus: this session now operates agent "${agent}". The previous session is locked out. ${confirmed}`,
+    `agent-bus: ${agent} has ${Number(counts?.claimed ?? 0)} claimed and ${Number(counts?.pending ?? 0)} pending work item(s). See them with \`mine\`, take new work with \`claim\` until it prints "none", then start the watch again.`,
+    ...(predecessorCloud && outcome === "passed" ? archiveNotice(agent, predecessorCloud) : []),
+  ];
+}
+
+// Stage one and two of a handoff, run by the successor's doorbell (14 Dec 2026).
+// Stage one: heartbeat as a candidate while the previous session stays in charge.
+// Stage two: once the bus has seen two heartbeats, take the agent over in one
+// transaction. Then one heartbeat as the live session, and the bus confirms.
+// -> the new bus session, or null when the handoff is no longer open.
+async function candidateTakeover(agent, state, endAt) {
+  const pauseMs = 5000;
+  let lastError = "";
+  while (Date.now() < endAt) {
+    try {
+      const [beat] = await query("SELECT candidate_heartbeat($1, $2) AS beats", [state.candidate, state.claudeSessionId]);
+      if (Number(beat.beats) >= 2) {
+        const [session] = await query("SELECT * FROM commit_takeover($1, $2, $3)", [state.candidate, state.claudeSessionId, hostname()]);
+        writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, sessionName: session.name ?? null, claudeSessionId: state.claudeSessionId, startedAt: session.started_at }, null, 2));
+        if (state.claudeSessionId) writeBinding(state.claudeSessionId, { agent, session: session.id, sessionName: session.name ?? null });
+        await recordCloudSession(session.id);
+        const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+        const outcome = await confirmHandoff(session.id);
+        const [from] = await query("SELECT payload -> 'from' ->> 'cloud_session_id' AS cloud FROM handoffs WHERE id = $1", [state.candidate]);
+        for (const line of takeoverNotice(agent, outcome, counts, from?.cloud ?? null)) print(line);
+        return session;
+      }
+      lastError = "";
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (/no longer open|is already|not the candidate|no handoff|has not proven/.test(message)) {
+        print(`agent-bus: the handoff of ${agent} did not go through (${message}). This session does not operate the agent. Tell the person.`);
+        rmSync(stateFile(agent), { force: true });
+        process.exitCode = 2;
+        return null;
+      }
+      if (message !== lastError) print(`agent-bus: error: ${message}`);
+      lastError = message;
+    }
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
+  }
+  print(`agent-bus: the candidate watch for ${agent} ran out of time before the takeover; start it again`);
+  return null;
+}
+
+function tagList(value) {
+  return value && value !== true ? String(value).split(",").map((tag) => tag.trim()).filter(Boolean) : [];
+}
+
+// The handoff as the replacement session reads it.
+export function handoffText(handoff) {
+  const p = handoff?.payload ?? {};
+  const work = (p.work ?? []).map((item) => {
+    const notes = (item.progress ?? []).map((note) => `      - ${typeof note === "string" ? note : note?.note ?? JSON.stringify(note)}`);
+    return [`  - #${item.id} [${item.status}] ${item.title}${item.url ? ` (${item.url})` : ""}`, ...(item.summary ? [`      ${truncate(item.summary, 300)}`] : []), ...notes].join("\n");
+  });
+  const subscriptions = (p.subscriptions ?? []).map((sub) => `  - ${sub.source}: ${sub.tag}${sub.repo ? ` in ${sub.repo}` : ""}${sub.kinds ? ` (${sub.kinds.join(", ")})` : ""}`);
+  return [
+    `Handoff ${handoff.id} (${handoff.status}) for agent "${p.agent?.name}" (role: ${p.agent?.role})${p.from?.called ? `, called ${p.from.called}` : ""}.`,
+    `From session ${p.from?.claude_session_id ?? "unknown"} on ${p.from?.host || "unknown host"}.${handoff.reason ? ` Reason: ${handoff.reason}` : ""}`,
+    p.agent?.responsibilities ? `Responsibilities: ${p.agent.responsibilities}` : null,
+    `Current task: ${p.task ?? "(not given)"}`,
+    p.context ? `Context: ${p.context}` : null,
+    p.decisions ? `Decisions so far: ${p.decisions}` : null,
+    p.outstanding ? `Outstanding: ${p.outstanding}` : null,
+    work.length ? `Work items that move with the agent:\n${work.join("\n")}` : "Work items: none open.",
+    subscriptions.length ? `Event subscriptions (they belong to the agent and stay as they are):\n${subscriptions.join("\n")}` : "Event subscriptions: none.",
+  ].filter(Boolean).join("\n");
+}
+
+// What a session is told after it registers as the candidate of a handoff.
+export function candidateText(name) {
+  return [
+    `This session is now the candidate to take over agent "${name}". The previous session is still in charge and stays so until this session has proven it is alive.`,
+    "Next, start the doorbell in the background: `node scripts/agentctl.mjs watch`.",
+    "- It sends heartbeats as the candidate. Once the bus has seen two, it takes the agent over in one step, sends a heartbeat as the live session, and the bus confirms the handoff.",
+    "- It then prints that this session operates the agent, and ends so that you are woken. That takes about 10 seconds.",
+    `- When it has ended: run \`mine\` and \`claim\` (until "none"), start \`watch\` again in the background, and continue the task. Until it says this session operates the agent, do not act as "${name}".`,
+  ].join("\n");
+}
+
+// What the leaving session gives to whatever launches the replacement.
+export function handoffBrief(handoff) {
+  const name = handoff?.payload?.agent?.name;
+  return [
+    `A handoff is prepared for agent "${name}". This session keeps operating the agent until the replacement accepts.`,
+    `Start the replacement session, titled "${handoff?.payload?.from?.called ?? name}" like this one (the agent keeps its name; never give the successor a new one), with this brief:`,
+    "---",
+    `You are the replacement session for agent "${name}" on the agent bus (docs/agent-bus/README.md). You are the same agent in a new session, not a new agent: do not run \`agentctl join\`, whatever the start-up hook says.`,
+    `1. Read the handoff: node scripts/agentctl.mjs takeover ${name}`,
+    `2. Become the candidate, restating the task in your own words: node scripts/agentctl.mjs takeover ${name} --accept --understood "<the task, where it stands and your next step>"`,
+    "3. Start the doorbell in the background: `node scripts/agentctl.mjs watch`. It proves this session is alive, takes the agent over, and ends within about 10 seconds to wake you. Only then are you the agent.",
+    "4. Each time the watch ends: handle any work (`mine`, then `claim` until it prints \"none\"), then start it again in the background. It also ends when new work arrives and after 29 minutes.",
+    "5. Continue the task. The agent's name, role, work items and event subscriptions are yours; other agents keep addressing you by the same name.",
+    "---",
+    `Then follow the handoff: node scripts/agentctl.mjs handoff-wait ${name}. It prints each step as the bus records it. You stay in charge, and keep working, until it reports step 3.`,
+    `- When it reports ${stepLabel(4, 4, "confirmed")}: the handoff is complete. The successor operates the agent and the bus has confirmed it. Stop working as this agent; your own watch stops by itself. Tell the person this session can now be archived.`,
+    `- If it reports a failed or timed out step before ${stepLabel(3, 4, "committed")}: nothing changed and you still operate the agent. Say so and carry on.`,
+    `- If ${stepLabel(4, 4, "confirmed")} fails or times out: the successor took over but did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and say so.`,
+  ].join("\n");
+}
+
 // ---- commands ----
 
 const commands = {
   async start({ options }) {
     const agent = options.agent || process.env.AGENTCTL_AGENT;
     if (!agent) throw new Error("Pass --agent <name>.");
-    const claudeSessionId = String(options["claude-session"] || process.env.CLAUDE_CODE_SESSION_ID || process.env.CLAUDE_SESSION_ID || `local-${randomUUID()}`);
-    const [session] = await query("SELECT * FROM start_session($1, $2, $3, interval '5 minutes', $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
+    const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
+    const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), $4)", [agent, claudeSessionId, hostname(), Boolean(options.force)]);
+    await recordCloudSession(session.id);
     mkdirSync(stateDir(), { recursive: true });
-    writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, claudeSessionId, startedAt: session.started_at }, null, 2));
+    writeFileSync(stateFile(agent), JSON.stringify({ agent, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
     print({ agent, session: session.id, claudeSessionId, pending: counts.pending, claimed: counts.claimed });
   },
@@ -194,15 +620,35 @@ const commands = {
   // costs no turns. Ends after --minutes so the monitor can be re-armed.
   async watch({ options }) {
     const agent = resolveAgent(options);
-    const { session } = readState(agent);
-    const intervalMs = Math.max(5, Number(options.interval ?? 30)) * 1000;
+    const first = readState(agent);
+    const candidateEndAt = Date.now() + Math.max(1, Number(options.minutes ?? 29)) * 60_000;
+    if (first.candidate) {
+      // The successor of a handoff: prove this doorbell is alive, take over, and end so the session wakes.
+      await candidateTakeover(agent, first, candidateEndAt);
+      return;
+    }
+    const { session } = first;
+    // The heartbeat interval comes from the agent's profile (dev is short, for tests) unless --interval is given.
+    let profileSeconds = 30;
+    try {
+      const [setting] = await query("SELECT b.heartbeat_seconds FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = $1", [agent]);
+      profileSeconds = Number(setting?.heartbeat_seconds ?? 30);
+    } catch {
+      profileSeconds = 30;
+    }
+    const intervalMs = Math.max(5, Number(options.interval ?? profileSeconds)) * 1000;
     const endAt = Date.now() + Math.max(1, Number(options.minutes ?? 29)) * 60_000;
     const state = readState(agent);
     let seen = state.seen ?? {};
     let lastError = "";
+    let attested = false;
     while (Date.now() < endAt) {
       try {
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session]);
+        if (!attested) {
+          attested = true;
+          await confirmHandoff(session);
+        }
         const notice = watchNotices(agent, counts, seen);
         for (const line of notice.lines) print(line);
         if (notice.seen.claimed !== seen.claimed || notice.seen.pending !== seen.pending) {
@@ -210,10 +656,18 @@ const commands = {
         }
         seen = notice.seen;
         lastError = "";
+        // Cloud test, 13 Dec 2026: a successor ran the watch as a plain background
+        // command, whose output does not wake the session, and left work unseen.
+        // Ending the watch does wake it, however it was started. --keep keeps it running.
+        if (notice.lines.length && !options.keep) {
+          print(`agent-bus: the watch for ${agent} stops here so that you are woken. Handle the work (agentctl claim until "none"), then start the watch again.`);
+          return;
+        }
       } catch (error) {
         const message = String(error?.message ?? error);
         if (/is not live/.test(message)) {
-          print(`agent-bus: session for ${agent} was replaced or ended; stopping the watch`);
+          print(endedNotice(agent, await endReason(session)));
+          print(`agent-bus: the watch for ${agent} has stopped`);
           process.exitCode = 2;
           return;
         }
@@ -287,6 +741,313 @@ const commands = {
     print({ delivery: row.deliveryId, event: result.event_id, workItemsCreated: result.work_items_created, purgedOldEvents: purged.purged });
   },
 
+  // ---- every Claude session is an agent (owner, 13 Dec 2026) ----
+
+  // join [<name>] [--role R] [--responsibilities T] [--force]
+  // Registers the agent if it is new (a role is then required), attaches this
+  // Claude session to it, and subscribes it to messages for its name and role.
+  async join({ args, options }) {
+    // Owner, 13 Dec 2026: an agent has one name, a human first name, used for
+    // the agent and for every session that runs it. A new agent gets a random
+    // one; a session that joins or takes over an existing agent inherits it.
+    const given = String(args[0] ?? options.agent ?? "").trim().toLowerCase();
+    if (given && !AGENT_NAME.test(given)) throw new Error("Usage: agentctl join [<name>] [--role <role>] [--responsibilities <text>] [--force]. Leave the name out for a new agent: it is given a random human name.");
+    const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
+    let agent = null;
+    if (given) {
+      [agent] = await query(
+        `SELECT a.id, a.name, a.role, a.responsibilities, a.self_marker FROM agents a
+         WHERE a.name = $1 OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = $1)
+         ORDER BY (a.name = $1) DESC LIMIT 1`,
+        [given],
+      );
+    }
+    if (!given && !options.role) throw new Error('A new agent needs a role: agentctl join --role <role> --responsibilities "<text>". To join an existing agent, give its name: agentctl join <name>.');
+    const name = agent?.name ?? (given || String((await query("SELECT pick_agent_name() AS name"))[0].name).toLowerCase());
+    if (!agent) {
+      if (!options.role) throw new Error(`Agent ${name} is new. Pass --role <role> (and --responsibilities <text>) to register it.`);
+      [agent] = await query(
+        "INSERT INTO agents (name, role, responsibilities, self_marker) VALUES ($1, $2, $3, $4) RETURNING id, name, role, responsibilities, self_marker",
+        [name, String(options.role), options.responsibilities ?? null, selfMarker(name)],
+      );
+    } else if (options.role || options.responsibilities) {
+      [agent] = await query(
+        "UPDATE agents SET role = coalesce($2, role), responsibilities = coalesce($3, responsibilities), updated_at = now() WHERE id = $1 RETURNING id, name, role, responsibilities, self_marker",
+        [agent.id, options.role ?? null, options.responsibilities ?? null],
+      );
+    }
+    if (!agent.self_marker) [agent] = await query("UPDATE agents SET self_marker = $2 WHERE id = $1 RETURNING id, name, role, responsibilities, self_marker", [agent.id, selfMarker(name)]);
+    const [session] = await query("SELECT * FROM start_session($1, $2, $3, stale_after($1), $4)", [name, claudeSessionId, hostname(), Boolean(options.force)]);
+    await recordCloudSession(session.id);
+    mkdirSync(stateDir(), { recursive: true });
+    writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
+    writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
+    const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
+    print(sessionContext({ agent, counts, session }));
+  },
+
+  // new-name: a random human name no agent has, for whoever starts a new agent's session
+  // and must title it before the agent exists. Then: agentctl join <that name> --role ...
+  async "new-name"() {
+    const [row] = await query("SELECT pick_agent_name() AS name");
+    print(row.name);
+  },
+
+  // send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>
+  async send({ args, options }) {
+    const from = resolveAgent(options);
+    const toRole = options.role ? String(options.role) : null;
+    const given = toRole ? null : String(args[0] ?? "");
+    const text = (toRole ? args : args.slice(1)).join(" ").trim();
+    if ((!given && !toRole) || !text) throw new Error("Usage: agentctl send <agent or its human name> <text...> [--url U]  or  agentctl send --role <role> <text...>");
+    // Owner, 13 Dec 2026: work is addressed by the name a person remembers.
+    // "Pia" and "slack-user" reach the same agent; an unknown name is an error.
+    let to = null;
+    let toCalled = null;
+    if (given) {
+      const [target] = await query(
+        `SELECT a.name, (SELECT s.name FROM agent_sessions s WHERE s.agent_id = a.id AND s.name IS NOT NULL ORDER BY s.started_at DESC LIMIT 1) AS called
+         FROM agents a
+         WHERE a.active AND (a.name = lower($1) OR EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND lower(s.name) = lower($1)))
+         ORDER BY (a.name = lower($1)) DESC LIMIT 1`,
+        [given],
+      );
+      if (!target) throw new Error(`No agent is named or called "${given}". Run: agentctl agents`);
+      to = target.name;
+      toCalled = target.called;
+    }
+    let fromCalled = null;
+    try {
+      fromCalled = readState(from).sessionName ?? null;
+    } catch {
+      fromCalled = null;
+    }
+    const row = agentMessageRow({ from, fromCalled, to, toRole, tags: tagList(options.tag), text, url: options.url ?? null, id: randomUUID(), now: new Date() });
+    // The sender presents its bus session: a replaced or lost session cannot send as the agent.
+    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload)]);
+    print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
+  },
+
+  // publish --tag a,b --title T [--summary S] [--url U]
+  // An event about something that happened, for whoever subscribed to its tags.
+  async publish({ options }) {
+    const from = resolveAgent(options);
+    const tags = tagList(options.tag);
+    if (!tags.length || !options.title) throw new Error('Usage: agentctl publish --tag <tag,tag> --title "<what happened>" [--summary "<detail>"] [--url U]');
+    const [me] = await query("SELECT self_marker FROM agents WHERE name = $1", [from]);
+    const summary = String(options.summary ?? "");
+    const [result] = await query(
+      "SELECT * FROM publish_as($1, $2, $3::text[], $4, $5, $6, $7, $8::jsonb)",
+      [readState(from).session, `agent:${from}:${randomUUID()}`, tags, String(options.title), truncate(summary), options.url ?? null, `${summary}\n${me?.self_marker ?? selfMarker(from)}`, JSON.stringify({ from })],
+    );
+    print({ published: tags, event: result.event_id, delivered: result.work_items_created });
+  },
+
+  // ---- handoff: a replacement session takes the agent over (owner, 13 Dec 2026) ----
+
+  // handoff --task T [--context C] [--decisions D] [--outstanding O] [--reason R]
+  // Run by the session that is leaving. It keeps operating until the
+  // replacement accepts.
+  async handoff({ options }) {
+    const agent = resolveAgent(options);
+    const { session } = readState(agent);
+    if (!options.task) throw new Error('Usage: agentctl handoff --task "<the current task>" [--context "<what the next session must know>"] [--decisions "<what is decided>"] [--outstanding "<what is left>"] [--reason "<why a new session>"]');
+    const payload = { task: String(options.task), context: options.context ?? null, decisions: options.decisions ?? null, outstanding: options.outstanding ?? null };
+    const [handoff] = await query("SELECT * FROM prepare_handoff($1, $2, $3::jsonb)", [session, options.reason ?? null, JSON.stringify(payload)]);
+    print(handoffBrief(handoff));
+  },
+
+  // takeover <agent name>                             read the handoff
+  // takeover <agent name> --accept --understood "…"   become the candidate; `watch` then takes over
+  async takeover({ args, options }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error('Usage: agentctl takeover <agent name> [--accept --understood "<the task, where it stands and your next step, in your own words>"]');
+    const handoff = await findHandoff(given, { preparedOnly: true });
+    const id = handoff.id;
+    const who = handoff.payload?.agent?.name ?? given;
+    if (!options.accept) {
+      print(`${handoffText(handoff)}\n\nTo take over, restate it and accept:\n  node scripts/agentctl.mjs takeover ${who} --accept --understood "<the task, where it stands and your next step, in your own words>"`);
+      return;
+    }
+    const understood = String(options.understood === true ? "" : options.understood ?? "").trim();
+    if (understood.length < 40) throw new Error('Restate the handoff first: --understood "<the task, where it stands and your next step, in your own words>" (40 characters or more).');
+    const claudeSessionId = String(options["claude-session"] || claudeSession() || `local-${randomUUID()}`);
+    await query("SELECT id FROM register_candidate($1, $2, $3, $4)", [id, claudeSessionId, hostname(), understood]);
+    const name = handoff.payload?.agent?.name;
+    mkdirSync(stateDir(), { recursive: true });
+    writeFileSync(stateFile(name), JSON.stringify({ agent: name, candidate: id, claudeSessionId }, null, 2));
+    print(candidateText(name));
+  },
+
+  // handoff-wait <agent name> [--minutes 20]: follow the handoff until the bus has confirmed it.
+  async "handoff-wait"({ args, options }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-wait <agent name> [--minutes 10]");
+    const handoff = await findHandoff(given, { preparedOnly: false });
+    const name = handoff.payload?.agent?.name ?? given;
+    const { run, reached } = await waitForRun("handoff", name, "confirmed", options.minutes ?? 20);
+    if (reached) {
+      print(`The handoff of "${name}" is complete: the successor proved it was alive, took over, and the bus confirmed the end state. Stop working as this agent, and tell the person this session can now be archived.`);
+      return;
+    }
+    if (run.done < 3) {
+      print(`The handoff of "${name}" did not reach ${stepLabel(3, run.steps.length, "committed")} (run is ${run.status}). Nothing changed: this session still operates the agent. Tell the person and carry on.`);
+    } else {
+      print(`The handoff of "${name}" was committed but not confirmed (run is ${run.status}): the successor took over and did not start listening. Take the agent back with \`node scripts/agentctl.mjs join ${name} --force\` and tell the person.`);
+    }
+    process.exitCode = 3;
+  },
+
+  // predecessor: which cloud session this session replaced, for the person to archive.
+  async predecessor({ options }) {
+    const agent = resolveAgent(options);
+    const { session } = readState(agent);
+    const [row] = await query(
+      `SELECT h.payload -> 'from' ->> 'cloud_session_id' AS cloud, h.payload -> 'from' ->> 'claude_session_id' AS claude, h.accepted_at,
+              (SELECT r.steps -> r.done ->> 'name' FROM workflow_runs r WHERE r.workflow = 'handoff' AND r.ref = h.id::text AND r.status = 'running') AS waiting_for
+       FROM handoffs h WHERE h.to_session_id = $1 AND h.status = 'accepted' ORDER BY h.accepted_at DESC LIMIT 1`,
+      [session],
+    );
+    if (!row) return print("This session did not take its agent over by a handoff, so it has no predecessor.");
+    if (!row.cloud) return print(`The previous session (${row.claude}) recorded no cloud session, so there is nothing to archive.`);
+    print(archiveNotice(agent, row.cloud).join("\n"));
+  },
+
+  // handoff-done <agent name>: where the handoff stands (kept for older briefs; it attests nothing).
+  async "handoff-done"({ args }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-done <agent name>");
+    const handoff = await findHandoff(given, { preparedOnly: false });
+    const name = handoff.payload?.agent?.name ?? given;
+    // Since 14 Dec 2026 the handoff completes on the bus's own check; there is nothing to attest.
+    const run = await latestRun("handoff", name);
+    print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+  },
+
+  // ---- any workflow can track its progress the same way ----
+
+  // runs [--workflow W] [--subject S] [--status running|completed|failed|timed_out]
+  async runs({ options }) {
+    await query("SELECT expire_runs()");
+    const runs = await query(
+      `SELECT * FROM workflow_runs WHERE ($1::text IS NULL OR workflow = $1) AND ($2::text IS NULL OR subject = $2) AND ($3::text IS NULL OR status = $3)
+       ORDER BY started_at DESC LIMIT 20`,
+      [options.workflow ?? null, options.subject ?? null, options.status ?? null],
+    );
+    if (!runs.length) return print("No runs.");
+    const texts = [];
+    for (const run of runs) texts.push(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+    print(texts.join("\n\n"));
+  },
+
+  // run-start <workflow> --subject S --steps a,b,c [--deadline-minutes N]
+  async "run-start"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    const names = tagList(options.steps);
+    if (!workflow || !options.subject || !names.length) throw new Error("Usage: agentctl run-start <workflow> --subject <what it is about> --steps <step,step,step> [--deadline-minutes N]");
+    const deadline = options["deadline-minutes"] ? Math.round(Number(options["deadline-minutes"]) * 60) : null;
+    const steps = names.map((name) => ({ name, check: "agent", ...(deadline ? { deadline_seconds: deadline } : {}) }));
+    const starter = resolveAgent(options);
+    await query("SELECT (live_session($1)).id", [readState(starter).session]);
+    const [run] = await query("SELECT * FROM start_run($1, 1, $2, $3::jsonb, $4, NULL)", [workflow, String(options.subject), JSON.stringify(steps), starter]);
+    print(runText(run, []));
+  },
+
+  // run-step <workflow> --subject S --step <name> [--failed] [--detail D]: attest the next step.
+  async "run-step"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    if (!workflow || !options.subject || !options.step) throw new Error('Usage: agentctl run-step <workflow> --subject <what it is about> --step <step name> [--failed] [--detail "<what was checked>"]');
+    const [run] = await query("SELECT * FROM advance_run_as($1, $2, $3, $4, $5, $6)", [readState(resolveAgent(options)).session, workflow, String(options.subject), String(options.step), options.failed ? "failed" : "passed", options.detail && options.detail !== true ? String(options.detail) : null]);
+    print(runText(run, await query("SELECT * FROM workflow_steps WHERE run_id = $1 ORDER BY n", [run.id])));
+  },
+
+  // run-wait <workflow> --subject S [--step <name or number>] [--minutes 10]
+  async "run-wait"({ args, options }) {
+    const workflow = String(args[0] ?? "").trim();
+    if (!workflow || !options.subject) throw new Error("Usage: agentctl run-wait <workflow> --subject <what it is about> [--step <name or number>] [--minutes 10]");
+    const { run, reached } = await waitForRun(workflow, String(options.subject), options.step && options.step !== true ? String(options.step) : null, options.minutes ?? 10);
+    print(reached ? `Reached. The run is ${run.status}.` : `Not reached. The run is ${run.status}.`);
+    if (!reached) process.exitCode = 3;
+  },
+
+  // updates [--status passed|failed|timed_out] [--subject S] [--clear]
+  // The progress announcements in this agent's queue. --clear marks them read.
+  async updates({ options }) {
+    const agent = resolveAgent(options);
+    const filter = [agent, options.status && options.status !== true ? String(options.status) : null, options.subject && options.subject !== true ? String(options.subject) : null];
+    const where = `w.agent_id = (SELECT id FROM agents WHERE name = $1) AND w.kind = 'update' AND w.status IN ('pending', 'claimed')
+         AND ($2::text IS NULL OR e.payload ->> 'outcome' = $2) AND ($3::text IS NULL OR e.repo = $3)`;
+    const rows = await query(`SELECT w.id, e.payload ->> 'outcome' AS status, w.title, w.summary, w.created_at FROM work_items w JOIN events e ON e.id = w.event_id WHERE ${where} ORDER BY w.id`, filter);
+    print(rows);
+    if (options.clear && rows.length) {
+      await query(`UPDATE work_items w SET status = 'done', result = 'read', updated_at = now() FROM events e WHERE e.id = w.event_id AND ${where}`, filter);
+      print(`Marked ${rows.length} update(s) as read.`);
+    }
+  },
+
+  async "handoff-status"({ args }) {
+    const given = String(args[0] ?? "").trim();
+    if (!given) throw new Error("Usage: agentctl handoff-status <agent name>");
+    const handoff = await findHandoff(given, { preparedOnly: false });
+    const [row] = await query(
+      `SELECT a.name AS agent, h.status, h.reason, h.created_at, h.accepted_at, h.understood,
+              (SELECT claude_session_id FROM agent_sessions s WHERE s.id = h.to_session_id) AS taken_over_by
+       FROM handoffs h JOIN agents a ON a.id = h.agent_id WHERE h.id = $1`,
+      [handoff.id],
+    );
+    print(row);
+  },
+
+  // Claude Code hooks (.claude/settings.json). They never fail a session:
+  // any problem becomes one line of context.
+  async hook({ args, options }) {
+    const which = args[0];
+    let input = {};
+    try {
+      // --input is for tests; Claude Code sends the hook JSON on stdin.
+      input = JSON.parse(options.input !== undefined ? String(options.input) : readFileSync(0, "utf8") || "{}");
+    } catch {
+      input = {};
+    }
+    try {
+      if (which === "session-start") return await sessionStartHook(input);
+      if (which === "prompt") return await promptHook(input);
+      throw new Error(`unknown hook ${which}`);
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (which === "session-start") print(`Agent bus: not available in this session (${message.slice(0, 200)}).`);
+    }
+  },
+
+  // ---- liveness (14 Dec 2026) ----
+
+  // status [<agent>]: where each agent stands by heartbeat age, and when the sweep last ran.
+  async status({ args }) {
+    const rows = await query("SELECT * FROM agent_status WHERE $1::text IS NULL OR agent = lower($1) ORDER BY agent", [args[0] ?? null]);
+    const [sweep] = await query("SELECT last_at, last_source, runs, last_change_at, last_change, round(extract(epoch FROM now() - last_at))::integer AS seconds_ago FROM sweep_state");
+    print([...rows.map(statusLine), sweepLine(sweep)].join("\n"));
+  },
+
+  // sweep [--source S]: end lost sessions, return their work, report unresponsive agents and stalled tasks.
+  // Every heartbeat runs it too; a scheduler calls this when no agent may be alive.
+  async sweep({ options }) {
+    const [row] = await query("SELECT sweep($1) AS result", [options.source && options.source !== true ? String(options.source) : "manual"]);
+    print(row.result);
+  },
+
+  // profile <agent> [dev|prod]: which liveness thresholds an agent runs on.
+  async profile({ args }) {
+    const name = String(args[0] ?? "").trim().toLowerCase();
+    if (!name) throw new Error("Usage: agentctl profile <agent> [dev|prod]");
+    if (args[1]) {
+      const [changed] = await query("UPDATE agents SET profile = $2, updated_at = now() WHERE name = $1 RETURNING name", [name, String(args[1])]);
+      if (!changed) throw new Error(`Unknown agent ${name}.`);
+    }
+    const [row] = await query("SELECT a.name AS agent, b.* FROM agents a JOIN bus_settings b ON b.profile = a.profile WHERE a.name = $1", [name]);
+    if (!row) throw new Error(`Unknown agent ${name}.`);
+    print(row);
+  },
+
   // ---- administration ----
 
   async "agent-add"({ args, options }) {
@@ -301,7 +1062,8 @@ const commands = {
 
   async agents() {
     print(await query(
-      `SELECT a.name, a.role, a.active,
+      `SELECT a.name, a.role, a.responsibilities, a.active,
+              (SELECT name FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS session_name,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS live_session,
               (SELECT max(last_heartbeat_at) FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS last_heartbeat,
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'pending') AS pending,
@@ -312,16 +1074,35 @@ const commands = {
 
   async subscribe({ args, options }) {
     const name = args[0];
-    if (!name || !options.label) throw new Error("Usage: agentctl subscribe <agent> --label <label> [--source github|slack] [--repo owner/name or Slack channel id] [--kinds issue_comment.created,karant_waiting.question]");
+    const tag = options.tag ?? options.label;
+    if (!name || !tag || tag === true) throw new Error("Usage: agentctl subscribe <agent> --tag <event tag> [--source github|slack|agent] [--repo owner/name or Slack channel id] [--kinds issue_comment.created,karant_waiting.question]");
     const kinds = options.kinds ? String(options.kinds).split(",").map((kind) => kind.trim()).filter(Boolean) : null;
     const [row] = await query(
       `INSERT INTO subscriptions (agent_id, source, repo, label, event_kinds)
        SELECT id, $5, $2, $3, $4::text[] FROM agents WHERE name = $1
-       RETURNING id, source, repo, label, event_kinds`,
-      [name, options.repo ?? null, options.label, kinds, options.source ?? "github"],
+       ON CONFLICT (agent_id, source, repo, label) DO UPDATE SET active = true, event_kinds = EXCLUDED.event_kinds
+       RETURNING id, source, repo, label AS tag, event_kinds, active`,
+      [name, options.repo ?? (options.subject && options.subject !== true ? String(options.subject) : null), String(tag), kinds, options.source ?? "github"],
     );
     if (!row) throw new Error(`Unknown agent ${name}.`);
     print(row);
+  },
+
+  // unsubscribe <agent> --tag T [--source S] [--repo R]
+  // The subscription is switched off, not deleted: work it already delivered keeps its origin.
+  async unsubscribe({ args, options }) {
+    const name = args[0];
+    const tag = options.tag ?? options.label;
+    if (!name || !tag || tag === true) throw new Error("Usage: agentctl unsubscribe <agent> --tag <event tag> [--source github|slack|agent] [--repo owner/name or Slack channel id]");
+    const rows = await query(
+      `UPDATE subscriptions s SET active = false FROM agents a
+       WHERE a.id = s.agent_id AND a.name = $1 AND s.label = $2 AND s.active
+         AND ($3::text IS NULL OR s.source = $3) AND ($4::text IS NULL OR s.repo = $4)
+       RETURNING s.source, s.repo, s.label AS tag`,
+      [name, String(tag), options.source ?? null, options.repo ?? null],
+    );
+    if (!rows.length) throw new Error(`Agent ${name} has no active subscription to "${tag}". Run: agentctl subscriptions ${name}`);
+    print({ unsubscribed: rows });
   },
 
   async subscriptions({ args }) {
@@ -357,15 +1138,38 @@ const commands = {
 
 const HELP = `agentctl: agent identities, subscriptions and work items on the agent bus.
 
+Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
+  join [<name>] [--role <role>] [--responsibilities <text>] [--force]   become an agent; without a name, a new agent with a random human name
+  new-name                                                            a random unused human name, to title a new agent's session before it joins
+  send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
+  publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
+  handoff --task <text> [--context C] [--decisions D] [--outstanding O] [--reason R]   hand the agent to a new session
+  takeover <agent name> [--accept --understood <text>] | handoff-status <agent name>   read the handoff; --accept makes this session the candidate, and its watch then takes over
+  handoff-wait <agent name> [--minutes 20] | handoff-done <agent name>               the leaving session follows the handoff (handoff-done only shows where it stands)
+  predecessor                                                                        which cloud session this session replaced, for the person to archive
+
+Progress of any workflow (a run record, plus an event for each step):
+  runs [--workflow W] [--subject S] [--status S]                      where each run stands
+  run-start <workflow> --subject S --steps a,b,c [--deadline-minutes N]
+  run-step <workflow> --subject S --step <name> [--failed] [--detail D]
+  run-wait <workflow> --subject S [--step <name or number>] [--minutes 10]
+  updates [--status passed|failed|timed_out] [--subject S] [--clear]  progress announcements in your queue
+  hook session-start | hook prompt                                    Claude Code hooks (read the hook JSON on stdin)
+
 Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
-  watch [--interval 30] [--minutes 29]                     heartbeat; print a line only when work arrives
+  watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); when work arrives, print a line and end (so the session wakes)
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
   show <id>
   progress <id> <note>                                     checkpoint before/after every external action
   done <id> <result> | fail <id> <reason> | release <id> <reason>
+
+Liveness (the bus acts on heartbeats; thresholds per profile in bus_settings):
+  status [<agent>]                                         available, busy, silent, unresponsive or lost, and when the sweep last ran
+  sweep [--source S]                                       end lost sessions, return their work, report unresponsive agents and stalled tasks
+  profile <agent> [dev|prod]                               show or set an agent's thresholds (dev = fast detection for tests)
 
 Ingest (GitHub Actions):
   ingest-github --event-name <name> --event-path <path>
@@ -373,10 +1177,11 @@ Ingest (GitHub Actions):
 Administration:
   agent-add <name> --role <role> [--self-marker <text>] [--setup-path <path>]
   agents | subscriptions [agent] | queue <agent>
-  subscribe <agent> --label <label> [--source github|slack] [--repo R] [--kinds a.b,c.d]
+  subscribe <agent> --tag <tag> [--source github|slack|agent|workflow|bus] [--repo R | --subject S] [--kinds a.b,c.d]
+  unsubscribe <agent> --tag <tag> [--source S] [--repo R]
   work-add <agent> --title <text> [--summary <text>] [--url <url>]
 
-Environment: AGENT_BUS_DATABASE_URL (required), AGENTCTL_AGENT, AGENTCTL_STATE_DIR.`;
+Environment: AGENT_BUS_DATABASE_URL (required), AGENTCTL_AGENT (preset agent for every session here), AGENTCTL_STATE_DIR, AGENTCTL_CLAUDE_SESSION (set by the hook).`;
 
 export async function main(argv) {
   const parsed = parseArgs(argv);

@@ -1,0 +1,10 @@
+type Answer = { status: number; body: unknown };
+export function agentOf(request: Request, store: any): Promise<{ agent: any; key: string } | { failure: Answer }>;
+export function getAgentMe(store: any, agent: any): Promise<Answer>;
+export function postAgentDecision(store: any, agent: any, options: { projectKey: string; cardId: string; body: any; key?: string | null; decide: (input: any) => Promise<{ result: Record<string, any>; follow: Promise<unknown> }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function listAgents(store: any, person: any, options: { orgId: string }): Promise<Answer>;
+export function postAgent(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
+export function postAgentKey(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
+export function postAgentDisable(store: any, person: any, options: { orgId: string; agentId: string }): Promise<Answer>;
+export function postAgentGrant(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
+export function postGrantRevoke(store: any, person: any, options: { orgId: string; grantId: string }): Promise<Answer>;
