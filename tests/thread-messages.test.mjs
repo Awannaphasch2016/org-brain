@@ -207,3 +207,18 @@ test("notMemberNotice says how to get added", async () => {
   assert.match(text, /Organization settings, then Members and roles, then Add a person/);
   assert.equal(notMemberNotice({ reason: "this place is not connected to an organisation" }), "I can't act on that: this place is not connected to an organisation.");
 });
+
+test("a coloured card keeps its title as the message's own block, so Slack never shows the readers' text", async () => {
+  const { b2Card, sentBlocks, shownText, slackLayout } = await import("../lib/b2-card.mjs");
+  const card = b2Card({ kind: "done", title: "Build · done", intro: "The reply is below.", rows: [["So far", "3 min"]], waitingOn: "Nobody", footer: "A footer." });
+  const sent = slackLayout(card, { edit: true });
+  assert.deepEqual(sent.blocks, [{ type: "section", text: { type: "mrkdwn", text: "*Build · done*" } }], "one block of its own: a message with none shows its text");
+  assert.equal(sent.attachments.length, 1);
+  assert.equal(sent.attachments[0].color, "#2eb67d");
+  assert.equal(sent.attachments[0].blocks[0].text.text, "The reply is below.\nSo far   3 min\n*Waiting on   Nobody*");
+  assert.equal(shownText(sentBlocks(sent)), shownText(card.blocks), "people read the same lines, top to bottom");
+  // A one-line card has nothing for the bar: the title alone, and no empty attachment.
+  assert.deepEqual(slackLayout(b2Card({ title: "Only a title" }), { edit: true }), { blocks: [{ type: "section", text: { type: "mrkdwn", text: "*Only a title*" } }], attachments: [] });
+  // Without a colour nothing changes.
+  assert.deepEqual(slackLayout({ blocks: card.blocks }), { blocks: card.blocks });
+});
