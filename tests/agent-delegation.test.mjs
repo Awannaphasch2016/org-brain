@@ -609,6 +609,12 @@ test("a run can be narrowed when it starts, never widened", async () => {
   assert.match(outOfScope(agent, { project: "acme", phase: "uiux", action: "phase.approve" }), /steps srs/);
   assert.match(outOfScope(agent, { project: "acme", phase: "srs", action: "phase.reject" }), /phase\.approve/);
   assert.equal(outOfScope({}, { project: "acme", phase: "uiux", action: "phase.reject" }), null, "no scope: the grants decide");
+  // Review of #601: a run narrowed to some projects does not finish a setup
+  // (a project not made yet) unless it names that action itself.
+  assert.match(outOfScope({ run_scope: { projects: ["acme"] } }, { action: "project.create" }), /limited to acme/);
+  assert.match(outOfScope({ run_scope: { phases: ["srs"] } }, { action: "project.create" }), /steps srs/);
+  assert.equal(outOfScope({ run_scope: { projects: ["acme"], actions: ["project.create"] } }, { action: "project.create" }), null);
+  assert.equal(outOfScope({ run_scope: { actions: ["project.create"] } }, { action: "project.create" }), null);
 });
 
 test("a narrowed run is refused outside its scope even where its grant allows", async () => {

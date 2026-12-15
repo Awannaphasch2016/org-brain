@@ -1127,7 +1127,7 @@ export const agentSetup = {
         const pressed = press(SETUP.useTor);
         if (pressed) await handleSetup(pressed, action, ctx);
       } else if (step === "team") {
-        // Owner's choice A (2026-12-15, pending): a team with no approvers
+        // Owner, 2026-12-15 ("use delegate agent to do this decide, click, answer"): a team with no approvers
         // gets the person the agent acts for as approver of every step their
         // role allows, as they would tick it themselves. Approvers someone
         // already chose are left as they are.
