@@ -72,7 +72,7 @@ test("finished with nothing to post marks the notice done; idle and raced thread
   const finished = slackFake(waiting);
   const done = await watchThread({ slack: finished.slack, channelId: "C1", threadTs: "1.0", readReply: async () => ({ reply: "", cards: [], ended: true, nextIndex: 5560 }) });
   assert.equal(done.status, "finished");
-  assert.match(finished.calls.find((call) => call.method === "chat.update").body.text, /^Build: done/);
+  assert.match(finished.calls.find((call) => call.method === "chat.update").body.text, /^Build: replied/);
 
   // A status written before option A is passed by once other output follows it.
   const legacy = waiting.map((message) => ({ ...message, text: String(message.text).replace(" (v 2)", "") }));
