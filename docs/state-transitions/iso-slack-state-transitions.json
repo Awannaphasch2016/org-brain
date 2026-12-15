@@ -487,7 +487,7 @@
       "phase": "shared",
       "name": "Agent replied, no card",
       "kind": "op",
-      "sees": "\"✅ <Step>: done. The reply is below.\" and the reply.",
+      "sees": "\"<Step>: replied. The reply is below; no approval card was posted.\" and the reply.",
       "actions": "Reply in the thread with an instruction"
     },
     {
@@ -527,7 +527,7 @@
       "phase": "PH-TOR",
       "name": "TOR refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a TOR pull request while intake fails: …\". Status: \"✅ TOR: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a TOR pull request while intake fails: …\". Status: \"TOR: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -583,7 +583,7 @@
       "phase": "PH-PLN",
       "name": "Project plan refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a project plan pull request while validation fails: …\". Status: \"✅ Project plan: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a project plan pull request while validation fails: …\". Status: \"Project plan: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -631,7 +631,7 @@
       "phase": "PH-SRS",
       "name": "Requirements (SRS) refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"The unit fails without opening a pull request; the agent says why\". Status: \"✅ Requirements (SRS): done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"The unit fails without opening a pull request; the agent says why\". Status: \"Requirements (SRS): replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -687,7 +687,7 @@
       "phase": "PH-ARC",
       "name": "Architecture refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the architecture pull request: …\". Status: \"✅ Architecture: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the architecture pull request: …\". Status: \"Architecture: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -743,7 +743,7 @@
       "phase": "PH-ISS",
       "name": "Feature-issue plan refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a feature-issue plan pull request while validation fails: …\". Status: \"✅ Feature-issue plan: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open a feature-issue plan pull request while validation fails: …\". Status: \"Feature-issue plan: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -799,7 +799,7 @@
       "phase": "PH-BLD",
       "name": "Build refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the build pull request while tests fail / before every issue is built: …\". Status: \"✅ Build: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the build pull request while tests fail / before every issue is built: …\". Status: \"Build: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -855,7 +855,7 @@
       "phase": "PH-TST",
       "name": "Testing refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the test pull request: … (an uncovered requirement, a system test that did not run or failed, failing tests)\". Status: \"✅ Testing: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the test pull request: … (an uncovered requirement, a system test that did not run or failed, failing tests)\". Status: \"Testing: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -911,7 +911,7 @@
       "phase": "PH-UAT",
       "name": "User acceptance (UAT) refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the UAT pull request: … (for example an open Critical defect)\". Status: \"✅ User acceptance (UAT): done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the UAT pull request: … (for example an open Critical defect)\". Status: \"User acceptance (UAT): replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -967,7 +967,7 @@
       "phase": "PH-REL",
       "name": "Release refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the delivery pull request: … (a baseline not approved or not matching, missing notes, unnamed limitations, an open Critical defect, failing tests)\". Status: \"✅ Release: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the delivery pull request: … (a baseline not approved or not matching, missing notes, unnamed limitations, an open Critical defect, failing tests)\". Status: \"Release: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {
@@ -1023,7 +1023,7 @@
       "phase": "PH-CLS",
       "name": "Closure refused (no card)",
       "kind": "op",
-      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the closure pull request: … (a hand-over without an owner, findings not cited)\". Status: \"✅ Closure: done. The reply is below.\"",
+      "sees": "The agent's reply says why no pull request was opened: \"Refusing to open the closure pull request: … (a hand-over without an owner, findings not cited)\". Status: \"Closure: replied. The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread with what is missing"
     },
     {

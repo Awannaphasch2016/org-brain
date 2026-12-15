@@ -169,7 +169,7 @@ test("a run a gate approval starts has one status message from its first moment,
   assert.deepEqual(more.map((payload) => payload.text.split("\n")[0]), ["Done.", "Next step for you: nothing is waiting for you. karant.ai posts here when something needs you. To give the agent an instruction, reply in this thread."]);
   const edits = typed.calls.filter((call) => call.method === "chat.update");
   assert.equal(edits.every((call) => call.body.ts === "200.000000" && carriedRecord(call.body.text) === binding), true);
-  assert.match(visibleText(edits.at(-1).body.text), /^Testing: done.*The reply is below\.$/);
+  assert.match(visibleText(edits.at(-1).body.text), /^Testing: replied.*no approval card was posted\.$/);
   assert.equal(pendingResume([{ bot_id: "B", ts: "200.000000", text: edits.at(-1).body.text }], "sess-test"), null, "an ended run is never refreshed again");
 
   const gate = await readFile(new URL("lib/slack-gate.ts", root), "utf8");
