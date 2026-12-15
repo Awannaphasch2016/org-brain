@@ -36,7 +36,7 @@ From a Claude Code cloud session in the Brain environment, using only free, read
 | HyperFrames | `npx hyperframes@0.10.45 doctor` passes every required check here: Node 24, Chrome, FFmpeg 6.1.1, fonts. Not yet used in either repository. It sends usage telemetry unless turned off. |
 | FFmpeg, ffprobe | Installed. |
 | Figma | Connected (the connector platform agents already use for storyboards). |
-| Doppler | Not referenced in `org-brain` or `org-brain-ui`, no CLI here, and `api.doppler.com` is blocked by this environment's network rules. |
+| Doppler | The owner's source of truth for secrets since 15 Dec 2026 (`docs/secrets/README.md`). Not connected to this environment yet. |
 | fal.ai, Runway | Hosts blocked by this environment's network rules, no keys. Not needed. |
 
 What I did not verify: output quality, since judging it needs paid generation. The quality notes below come from the providers' descriptions and general knowledge, and the pilot is where they get tested.
@@ -221,7 +221,7 @@ Each step needs the owner's approval, and none has been done.
 2. **HyperFrames.** Add `hyperframes` as a pinned dev dependency, and run `hyperframes telemetry disable` in the environment's setup so no usage data leaves.
 3. **Media storage.** Create the store chosen in question 3.
 4. **Skills.** Add a `video-production` skill under `.claude/skills/` that carries this workflow, and install the HyperFrames and `openrouter-video` skills after reading them.
-5. **Doppler.** No step. I found no use of Doppler in either repository, so the key goes where the other platform secrets go. Tell me if Doppler should be the source of truth.
+5. **Doppler.** The OpenRouter key is recorded in Doppler and listed in `secrets/registry.json` (`docs/secrets/README.md`).
 
 ## Proposed implementation
 

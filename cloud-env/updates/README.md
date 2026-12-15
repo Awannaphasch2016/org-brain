@@ -43,6 +43,13 @@ A setup script runs only when a machine is built, not when a session resumes. A 
 - `scripts/agentctl.mjs`: `env-apply`, `env-check`, `env-rollout`, `env-status`.
 - `docs/agent-bus/schema.sql`: the `env_update_status` table and `record_env_update_as()`.
 
+## Doppler CLI (0003)
+
+- The official `doppler` CLI 3.77.1, from Doppler's signed package at `cli.doppler.com`, and the `secrets` skill from `cloud-env/claude/skills/secrets/`.
+- The Doppler token stays a network secret on `api.doppler.com`. The machine only gets the placeholder `DOPPLER_TOKEN=proxy-injected`.
+- The environment's network rules must allow `cli.doppler.com` and `api.doppler.com`.
+- What it is for, and the `secrets` command: `docs/secrets/README.md`.
+
 ## AgentMail CLI (0002)
 
 - The official `agentmail` CLI 1.10.3 (npm `agentmail-cli`), and the `agentmail` skill from `cloud-env/claude/skills/agentmail/`, which tells each session when and how to use it.

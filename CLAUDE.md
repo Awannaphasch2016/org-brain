@@ -15,6 +15,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 - Never read, print, or commit secret values: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_TOKEN`.
 - Do not pull Vercel environment variables. Tests and builds need none.
+- Secrets are managed in Doppler (`docs/secrets/README.md`). When a step needs a credential, follow the `secrets` skill: look it up with `node scripts/secrets.mjs where <NAME or host>` before asking the owner for anything, and never ask for a value in chat.
 
 ## Slack
 
