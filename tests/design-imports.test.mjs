@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
-  checkReport, designCommitMessage, designFiles, designGateSummary, designStatusText, FIGMA_LINK_LABEL, importFileName, importMatches, importNote,
+  checkReport, designCommitMessage, designCompliance, DESIGNER_PROMPT_VERSION, designFiles, designGateSummary, designStatusText, FIGMA_LINK_LABEL, importFileName, importMatches, importNote,
   newRunKey, openDesignPullRequest, PROVENANCE_FILE, provenanceRecord, readImportNote, readScreens, receiveReport, restartDesignRun, runInputs, startDesignRun,
 } from "../lib/design-runs.mjs";
 import { forwardedSlackPrincipal, slackPlaceFromAuth } from "../lib/phase-actor.mjs";
@@ -30,15 +30,16 @@ const DOCUMENTS = [{ path: "design/screens.html", html: SCREENS }, { path: "desi
 const readImport = async (project, ref) => (project === "booking-page" && ref === REF ? DOCUMENTS : []);
 
 // Figma's interface and Claude Code's start address, in memory.
-function services() {
+// figmaPages: the file's pages, each { id, name, children } (frames with ids).
+function services({ figmaPages = null } = {}) {
   const calls = [];
-  const page = { id: "0:1", name: "Page 1", children: [{ id: "8:8", name: "Section - Booking – phone (Booking page screens)" }] };
+  const pages = figmaPages ?? [{ id: "0:1", name: "Screens", children: [{ id: "8:8", name: "Section - Booking – phone (Booking page screens)" }, { id: "9:8" }, { id: "10:8" }] }];
   const fetchImpl = async (url, init = {}) => {
     calls.push({ url: String(url), init });
     const respond = (status, body) => ({ ok: status < 400, status, json: async () => body });
     if (String(url).startsWith("https://api.anthropic.com/")) return respond(200, { claude_code_session_url: "https://claude.ai/code/session_2" });
-    if (/\/v1\/files\/[^/]+\?depth=1$/.test(url)) return respond(200, { name: "booking-page", version: "77", lastModified: "2026-12-09T10:04:00Z", document: { children: [{ id: page.id, name: page.name }] } });
-    if (/\/v1\/files\/[^/]+\/nodes\?ids=/.test(url)) return respond(200, { nodes: { [page.id]: { document: page } } });
+    if (/\/v1\/files\/[^/]+\?depth=1$/.test(url)) return respond(200, { name: "booking-page", version: "77", lastModified: "2026-12-09T10:04:00Z", document: { children: pages.map((page) => ({ id: page.id, name: page.name })) } });
+    if (/\/v1\/files\/[^/]+\/nodes\?ids=/.test(url)) return respond(200, { nodes: Object.fromEntries(pages.map((page) => [page.id, { document: page }])) });
     return respond(404, {});
   };
   return { calls, fetchImpl };
@@ -185,7 +186,7 @@ test("an import's report is stored only when every graded document was sent unch
   assert.equal(unreadable.status, 502);
   assert.match(unreadable.body.error, /cannot be checked\. Send it again\.$/);
   assert.equal((await store.designRun(run.id)).status, "started", "nothing was stored");
-  const stored = await send({ fileKey: FILE, imported: imported() });
+  const stored = await send({ fileKey: FILE, promptVersion: DESIGNER_PROMPT_VERSION, imported: imported() });
   assert.equal(stored.status, 202);
   assert.deepEqual(stored.result.import, { ref: REF, revised: false, facts });
   assert.equal((await store.designRun(run.id)).figma_file_key, FILE);
@@ -276,4 +277,42 @@ test("the UI/UX v2 run checks its screens, imports the kept version, and lets th
   const design = await readFile(new URL("../agents/specification/agent/channels/design.ts", import.meta.url), "utf8");
   assert.match(design, /runInputs\(\{ store: await platform\(\), runId: params\.runId, key: bearerKey\(request\), readBrief, readImport \}\)/);
   assert.match(design, /figmaToken: designerSettings\(\)\?\.figmaToken \?\? process\.env\.FIGMA_TOKEN \?\? null, readImport \}\)/);
+});
+
+// Owner, 2026-12-15: karant.ai checks that the designer followed its
+// instructions, from its own reading of the Figma file, and the approval card
+// says first what was not followed.
+test("an import that did not follow the designer's instructions is kept, and the card says what was not followed", async () => {
+  const { store } = await platformFixture();
+  const { key, hash } = newRunKey();
+  const withJourneys = [...DOCUMENTS, { path: "design/journeys.html", html: JOURNEYS_DOC }];
+  const run = await store.createDesignRun({ projectKey: "booking-page", kind: "import", note: importNote({ ref: REF, facts: ["Graded"] }), keyHash: hash, threadTs: "1.0", channelId: "C1" });
+  // An old prompt: no version, every frame on Figma's first page, no journeys page.
+  const { fetchImpl } = services({ figmaPages: [{ id: "0:1", name: "Page 1", children: [{ id: "8:8" }, { id: "9:8" }] }] });
+  const stored = await receiveReport({ store, runId: run.id, key, body: { fileKey: FILE, imported: imported() }, figmaToken: "t", readImport: async () => withJourneys, fetchImpl });
+  assert.equal(stored.status, 202, "the design is kept");
+  const { compliance } = stored.result;
+  assert.equal(compliance.followed, false);
+  assert.deepEqual(compliance.deviations.map((deviation) => deviation.rule), ["prompt-version", "wrong-page", "frames-missing", "document-not-imported"]);
+  assert.match(compliance.deviations.find((deviation) => deviation.rule === "wrong-page").detail, /design\/screens\.html: 2 of 2 frames are on "Page 1", not on "Screens"/);
+  assert.match(compliance.deviations.at(-1).detail, /design\/journeys\.html was not imported, so the "User Journeys & Sitemaps" page is not in the file/);
+  const summary = designGateSummary({ run: await store.designRun(run.id), result: stored.result });
+  assert.match(summary, /^The designer did not follow 4 of its instructions:\n- the designer's prompt states no version/, "deviations come first on the card");
+  assert.doesNotMatch(summary, /prompt does not place it yet/);
+  const record = provenanceRecord({ projectKey: "booking-page", run: await store.designRun(run.id), result: stored.result });
+  assert.equal(record.compliance.deviations.length, 4, "the provenance record keeps them");
+});
+
+test("a design drawn from the brief needs its Screens and User Journeys & Sitemaps pages and the current prompt version", () => {
+  const figma = (...names) => ({ pages: names.map((name, index) => ({ id: `0:${index}`, name })) });
+  const ok = designCompliance({ kind: "first", report: { promptVersion: DESIGNER_PROMPT_VERSION }, figma: figma("Screens", JOURNEYS_PAGE) });
+  assert.deepEqual(ok.deviations, []);
+  assert.equal(ok.followed, true);
+  const off = designCompliance({ kind: "revision", report: { promptVersion: "karant-designer/2026-12-01" }, figma: figma("Page 1") });
+  assert.deepEqual(off.deviations.map((deviation) => deviation.detail), [
+    `the designer's prompt is version karant-designer/2026-12-01, not ${DESIGNER_PROMPT_VERSION}`,
+    'the Figma file has no "Screens" page',
+    `the Figma file has no "${JOURNEYS_PAGE}" page`,
+  ]);
+  assert.deepEqual(checkReport({ fileKey: FILE, promptVersion: ` ${DESIGNER_PROMPT_VERSION} `, designDocument: "# D", scripts: [{ code: "x" }] }).report.promptVersion, DESIGNER_PROMPT_VERSION);
 });

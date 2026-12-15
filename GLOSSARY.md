@@ -91,6 +91,16 @@ A map of the pages a person moves through and how they get from one to the next:
 _Avoid_: site map, navigation map, flow diagram
 _In code_: `design/journeys.html` and `JOURNEYS_PAGE` in `lib/uiux-step.mjs`.
 
+**Prompt version**:
+The version of the instructions a Claude Code routine runs with, named in the routine's prompt and sent back in every report it makes. karant.ai knows which version it expects, so a routine still running older instructions is noticed on its first run.
+_Avoid_: prompt revision, contract
+_In code_: `DESIGNER_PROMPT_VERSION` in `lib/design-runs.mjs`; the prompt itself in `docs/routines/karant-designer.md`.
+
+**Deviation**:
+One instruction a routine did not follow, as karant.ai finds it from its own reading of the result (for the designer, the Figma file), not from the routine's report. A deviation does not throw the work away: it is shown first on the approval card, so the approver decides with it.
+_Avoid_: violation, compliance failure, error
+_In code_: `designCompliance` and `complianceLines` in `lib/design-runs.mjs`; `compliance` in `docs/figma/provenance.json`.
+
 ### Work topics
 
 **Live**:
