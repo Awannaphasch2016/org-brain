@@ -12,7 +12,7 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
-import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
@@ -144,6 +144,8 @@ async function projectAnswer(request: Request, id: string) {
 
 // The agent bus, read for the Platform agents page (org-brain GLOSSARY.md: platform agent).
 import { busReader, getPlatformAgents } from "../../../../lib/web-platform-agents.mjs";
+import { getSpend } from "../../../../lib/web-spend.mjs";
+import { authorizer } from "../../../../lib/authorize.mjs";
 
 export default defineChannel({
   routes: [
@@ -178,6 +180,18 @@ export default defineChannel({
         return answer;
       });
     }),
+    // Owner, 2026-12-15: Check now and Try again, by an agent a grant allows.
+    ...(["check", "retry"] as const).map((kind) =>
+      POST(`/eve/v1/web/agent/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
+        const parsed = await jsonBody(request);
+        if ("failure" in parsed) return parsed.failure;
+        return withAgent(request, async (store, agent, key) => {
+          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : webRuns.retry(at)) });
+          if (follow) waitUntil(follow);
+          return answer;
+        });
+      }),
+    ),
     // Owner, 2026-12-14: Start the design again, by an agent a grant allows.
     // The new run takes over the stopped run's notice; the thread is told who.
     POST("/eve/v1/web/agent/projects/:id/design-runs/:runId/restart", (request, { params }) =>
@@ -199,6 +213,7 @@ export default defineChannel({
       ),
     ),
     // A person (an organisation admin) managing agents and their grants.
+    GET("/eve/v1/web/spend", (request) => withPerson(request, (store, person) => getSpend(store, person, { readVercel: vercelUsageReader(), authorize: authorizer(store) }))),
     GET("/eve/v1/web/platform-agents", (request) => withPerson(request, async (store, person) => getPlatformAgents(store, person, { sql: await busReader() }))),
     GET("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId) => listAgents(store, person, { orgId }), false)),
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),

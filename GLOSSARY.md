@@ -15,6 +15,11 @@ A named AI worker that builds and runs Org Brain itself and takes its work from 
 _Avoid_: agent (alone), bus agent, coding agent, session, bot
 _In code_: the `agents` table of the `agent_bus` database; `scripts/agentctl.mjs`.
 
+**Environment update**:
+A change to the machines **platform agents** run on, such as a new tool, dependency or setting. New machines get it when they are built; running ones apply it when their current step is done.
+_Avoid_: environment change, env update, Vercel environment (a different thing), setup change
+_In code_: `cloud-env/updates/`; `agentctl env-*`; the `env_update_status` table of the `agent_bus` database.
+
 **Agent profile**:
 A **platform agent**'s own lasting record of how it works with the owner, the approaches that worked, its lessons and its track record. It lets a new session carry on as the same agent, and lets the owner compare agents before calling one back.
 _Avoid_: resume, CV, agent memory, persona

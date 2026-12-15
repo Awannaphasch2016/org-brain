@@ -1,0 +1,15 @@
+type Answer = { status: number; body: any };
+export const MONTHLY_BUDGET_USD: number;
+export const VERCEL_INCLUDED_CREDIT_USD: number;
+export const SAVINGS: ReadonlyArray<{ vendorId: string; service: string; title: string; monthly: number; proposalUrl: string }>;
+export function spendView(input: {
+  vercel?: Array<{ day: string; service: string; usd: number }>;
+  models?: Array<{ day: string; model: string; usd: number; unpriced: number }>;
+  period: { start: string; end: string } | null;
+  now: string;
+  budget?: number;
+  vercelConnected?: boolean;
+}): any;
+export function getSpend(store: any, person: any, options: { now?: string; readVercel?: ((input: { now: string }) => Promise<any>) | null; authorize: (request: any) => Promise<{ allowed: boolean }> }): Promise<Answer>;
+export const VERCEL_GROUPS: ReadonlyArray<[string, RegExp]>;
+export function vercelGroupOf(service: string): string;

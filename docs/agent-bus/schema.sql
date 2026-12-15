@@ -1313,3 +1313,38 @@ BEGIN
 END $$;
 
 GRANT EXECUTE ON FUNCTION park_work(uuid, bigint, text, text), start_own_work(uuid, text, text) TO agent_bus_app;
+
+-- ---------------------------------------------------------------------------
+-- Environment updates (15 Dec 2026). A change to the machines platform agents
+-- run on (a tool, a dependency, a setting) is a script in cloud-env/updates/.
+-- Each agent's session reports, per update, what its machine has; the latest
+-- report per agent is kept. `agentctl env-status` reads it. Design:
+-- cloud-env/updates/README.md.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE env_update_status (
+  update_id text NOT NULL CHECK (update_id ~ '^[0-9]{4}-[a-z0-9-]+$'),
+  agent_id uuid NOT NULL REFERENCES agents(id),
+  status text NOT NULL CHECK (status IN ('present', 'applied', 'missing', 'failed')),
+  detail text,
+  host text NOT NULL DEFAULT '',
+  session_id uuid REFERENCES agent_sessions(id),
+  recorded_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (update_id, agent_id)
+);
+COMMENT ON TABLE env_update_status IS 'Latest report, per platform agent, of whether its machine has each environment update (cloud-env/updates).';
+
+CREATE FUNCTION record_env_update_as(p_session uuid, p_update text, p_status text, p_detail text, p_host text) RETURNS env_update_status
+LANGUAGE plpgsql AS $$
+DECLARE v agent_sessions; r env_update_status;
+BEGIN
+  v := live_session(p_session);
+  INSERT INTO env_update_status (update_id, agent_id, status, detail, host, session_id)
+  VALUES (p_update, v.agent_id, p_status, left(p_detail, 500), coalesce(p_host, ''), p_session)
+  ON CONFLICT (update_id, agent_id) DO UPDATE SET status = EXCLUDED.status, detail = EXCLUDED.detail, host = EXCLUDED.host, session_id = EXCLUDED.session_id, recorded_at = now()
+  RETURNING * INTO r;
+  RETURN r;
+END $$;
+
+GRANT SELECT ON env_update_status TO agent_bus_app;
+GRANT EXECUTE ON FUNCTION record_env_update_as(uuid, text, text, text, text) TO agent_bus_app;
