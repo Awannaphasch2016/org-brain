@@ -76,7 +76,7 @@ async function audit(agentId, action, detail = {}) {
 
 async function identity(name) {
   const [row] = await q(
-    `SELECT a.id AS agent_id, a.name, a.active, i.* FROM agents a LEFT JOIN agent_identities i ON i.agent_id = a.id WHERE a.name = $1`,
+    `SELECT i.*, a.id AS agent_id, a.name, a.active FROM agents a LEFT JOIN agent_identities i ON i.agent_id = a.id WHERE a.name = $1`,
     [name],
   );
   if (!row) throw new Error(`No agent named ${name} on the agent bus.`);
@@ -253,7 +253,10 @@ const commands = {
       row = await identity(name);
     }
     if (row.status && row.status !== "retired") return { agent: name, status: row.status, email: row.email, note: "already has an identity" };
-    const inbox = await mail("/inboxes", { method: "POST", body: JSON.stringify({ username: o.username || `karant-${name}`, display_name: `${name} (agent)` }) });
+    const username = o.username || `karant-${name}`;
+    // An inbox left from an earlier, interrupted create is reused.
+    const inbox = await mail(`/inboxes/${encodeURIComponent(`${username}@agentmail.to`)}`).catch(() =>
+      mail("/inboxes", { method: "POST", body: JSON.stringify({ username, display_name: `${name} agent` }) }));
     const email = inbox.email || inbox.inbox_id;
     await q(
       `INSERT INTO agent_identities (agent_id, status, email, inbox_id, slack_client_id) VALUES ($1, 'pending', $2, $3, $4)

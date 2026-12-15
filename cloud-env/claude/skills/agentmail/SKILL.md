@@ -30,7 +30,7 @@ Do not use it to mail people outside the company unless the task says so. Every 
 
 ```bash
 agentmail inboxes list --format json
-agentmail inboxes create --username karant-<agent> --display-name "<Agent> (agent)" --format json
+agentmail inboxes create --username karant-<agent> --display-name "<Agent> agent" --format json   # display name: no brackets
 agentmail inboxes messages list --inbox-id <inbox> --after <ISO time> --include-spam true --format json
 agentmail inboxes messages get --inbox-id <inbox> --message-id <id> --format json      # text, html, extracted_text
 agentmail inboxes messages send --inbox-id <inbox> --json '{"to":["a@b.c"],"subject":"…","text":"…"}'
