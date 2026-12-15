@@ -146,7 +146,7 @@ async function deliverRevision(
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
-    threadMessages: (await threadOf(ctx)).map((entry) => ({ text: entry.text, botId: entry.botId })),
+    threadMessages: (await threadOf(ctx)).map((entry) => ({ ts: entry.ts, text: entry.text, botId: entry.botId })),
     decision,
     createClient,
     attachDocument,
