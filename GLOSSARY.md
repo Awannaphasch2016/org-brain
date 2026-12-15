@@ -30,6 +30,16 @@ To close a **platform agent**'s session on purpose so that it can be called back
 _Avoid_: retire, sleep, idle, archive (a person archives the Claude session; the agent is put to rest)
 _In code_: `agentctl end`; the "Put an agent to rest" section of `docs/agent-bus/README.md`.
 
+**Agent identity**:
+A **platform agent**'s own accounts outside Org Brain: its email inbox and its genuine member account in the company Slack workspace, through which it signs in and acts as itself. It belongs to the platform agent, not to a session, so a new session uses the same identity. It is a member of the workspace, not an app or a bot.
+_Avoid_: bot account, service account, agent user, Slack bot
+_In code_: the `agent_identities` table of the `agent_bus` database; `scripts/agent-identity.mjs`; `docs/agent-identity/README.md`.
+
+**Suspend / reactivate / retire (an agent identity)**:
+To suspend an **agent identity** is to stop it acting anywhere at once, keeping its accounts. To reactivate it is to let it act again as the same member. To retire it is to end it for good. Retiring ends the identity's accounts; putting a platform agent to rest only closes its session, and the agent can be called back.
+_Avoid_: put to rest (for an identity), delete (Slack keeps members), disable, deactivate (Slack's own word for what the owner does in Slack admin)
+_In code_: `scripts/agent-identity.mjs suspend|reactivate|retire`.
+
 **Phase agent**:
 An AI agent that carries out one phase of a customer's project inside the product, such as the specification or architecture phase, and ends its work with an approval card.
 _Avoid_: agent (alone), step agent, Eve agent, workflow agent

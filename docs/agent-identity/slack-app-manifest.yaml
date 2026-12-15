@@ -1,0 +1,30 @@
+# Slack app for platform agents' own Slack user accounts (agent identity PoC).
+# One internal app, installed by each agent member for itself: it holds no bot,
+# asks only user scopes, and uses PKCE so no client secret exists anywhere.
+# Create it at https://api.slack.com/apps -> Create New App -> From a manifest.
+display_information:
+  name: Karant Agent Identity
+  description: Lets a platform agent act in Slack as its own member account.
+  background_color: "#0d7680"
+oauth_config:
+  pkce_enabled: true
+  redirect_urls:
+    - http://localhost:8765/callback
+  scopes:
+    user:
+      - chat:write
+      - channels:read
+      - channels:history
+      - channels:write
+      - groups:read
+      - groups:history
+      - im:read
+      - im:write
+      - im:history
+      - reactions:write
+      - users:read
+      - users.profile:write
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: true
