@@ -83,6 +83,20 @@ node scripts/agent-review.mjs run <project> retry <phase>
 
 Press Try again at most twice for the same cause. After that, report the cause instead. A 409 `card_waiting` means a card is waiting: decide the card instead (section 2).
 
+## 4c. A question the phase agent asked
+
+A run that asked a question waits for its answer, and Try again does not answer it: it sends "continue", which is none of the choices. When the thread shows a phase agent's question with choices, and your grant gives `run.answer` on that step, choose one:
+
+```bash
+node scripts/agent-review.mjs run <project> answer <phase> "<choice>"
+```
+
+Copy the choice exactly as the question shows it. Choose only when the answer is clear:
+- the person already gave it in the thread (for example as typed text);
+- or it is the choice marked (Recommended) and nothing in the project's documents speaks against it.
+
+When the question needs the person's own knowledge (a name, a figure, an organisation, a check nobody ran), answer nothing and tell the person what is asked. A 409 `not_started` means no open question has that choice: read the thread again.
+
 ## 5. Report
 
 For each action, tell the person in one short note:

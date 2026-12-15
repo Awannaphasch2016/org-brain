@@ -181,13 +181,14 @@ export default defineChannel({
         return answer;
       });
     }),
-    // Owner, 2026-12-15: Check now and Try again, by an agent a grant allows.
-    ...(["check", "retry"] as const).map((kind) =>
+    // Owner, 2026-12-15: Check now, Try again and answering a phase agent's
+    // question with one of its choices, by an agent a grant allows.
+    ...(["check", "retry", "answer"] as const).map((kind) =>
       POST(`/eve/v1/web/agent/projects/:id/runs/${kind}`, async (request, { params, waitUntil }) => {
         const parsed = await jsonBody(request);
         if ("failure" in parsed) return parsed.failure;
         return withAgent(request, async (store, agent, key) => {
-          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : webRuns.retry(at)) });
+          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)) });
           if (follow) waitUntil(follow);
           return answer;
         });

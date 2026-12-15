@@ -400,6 +400,45 @@ test("an agent presses Check now and Try again only when a grant gives them, for
   assert.equal((await press("check")).answer.status, 403);
 });
 
+// Owner, 2026-12-15: "use the auto approval agent to move it until Release
+// is approved". A run paused on a phase agent's question needs an answer; a
+// grant may give run.answer, and the agent then chooses one of the question's
+// choices, never a typed answer.
+test("an agent answers a phase agent's question only with a grant that gives run.answer, and only with a choice", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
+  const store = Object.assign(Object.create(w.store), { projectThread: async () => ({ workspace_id: "T1", channel_id: "C1", thread_ts: "1.0" }) });
+  const calls = [];
+  const act = async (kind, at) => {
+    calls.push({ kind, at });
+    return at.choice === "pnpm (Recommended)" ? { said: [], started: true, work: Promise.resolve() } : { said: ["No open question of this step has that choice."], started: false };
+  };
+  const answer = (body) => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "answer", body, act });
+  // Check now and Try again are not answering.
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.check", "run.retry"] })).ok, true);
+  assert.equal((await answer({ phase: "architecture", choice: "pnpm (Recommended)" })).answer.status, 403);
+  assert.equal(calls.length, 0);
+  const granted = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.answer"] });
+  assert.equal(granted.ok, true, granted.reason);
+  // No choice, or one too long, is refused before anything is sent.
+  assert.equal((await answer({ phase: "architecture" })).answer.status, 400);
+  assert.equal((await answer({ phase: "architecture", choice: "x".repeat(201) })).answer.status, 400);
+  assert.equal(calls.length, 0);
+  const given = await answer({ phase: "architecture", choice: "pnpm (Recommended)" });
+  assert.equal(given.answer.status, 202, JSON.stringify(given.answer.body));
+  assert.equal(calls[0].at.choice, "pnpm (Recommended)");
+  assert.match(calls[0].at.name, /Runner \(AI agent for /);
+  // A choice the open question does not have starts nothing.
+  const wrong = await answer({ phase: "architecture", choice: "yarn" });
+  assert.equal(wrong.answer.status, 409);
+  assert.equal(wrong.answer.body.error.reason, "not_started");
+  // Another step than the grant covers is refused.
+  assert.equal((await answer({ phase: "testing", choice: "pnpm (Recommended)" })).answer.status, 403);
+  const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run.answer"));
+  assert.equal(trail.length, 2);
+  assert.match(trail.find((row) => row.detail.includes('"status":202')).detail, /"choice":"pnpm \(Recommended\)"/);
+});
+
 test("the approval plan names the agents that may decide for a named approver, while their grant is in force", async () => {
   const w = await world();
   const plan = approvalPlanner(w.store);
