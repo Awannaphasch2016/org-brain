@@ -1085,6 +1085,69 @@ type WebAt = { teamId: string | null; channelId: string; threadTs: string; slack
 function webContext(at: WebAt): CardContext {
   return { slack: { request: isWebChannel(at.channelId) ? webThreadRequest : slackWebApi(fetch, at.teamId), teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs } };
 }
+// Owner, 2026-12-15: a delegate agent finishes a project's setup in its
+// thread, for the person who gave it project.create (lib/agent-api.mjs
+// postAgentSetup). Each step is the press that person would make on the
+// step's card, through the handlers above, so every check they make holds:
+// who may start a project, the starting input, the team's approvers, the
+// name. The thread is told once that an AI agent made the presses.
+//   -> { status: "creating" | "created" | "stuck" | "unknown" | "cancelled", steps, reason?, project?, work? }
+// work: the Create press, which also starts the first step; for waitUntil.
+export const agentSetup = {
+  async complete(at: WebAt, given: { workflow: string }) {
+    const ctx = webContext(at);
+    const me = at.slackUserId;
+    const where = { teamId: at.teamId ?? "", channelId: at.channelId, userId: me };
+    const press = (kind: string, more: Record<string, unknown> = {}) => setupAction({ actionId: kind, value: JSON.stringify({ asker: me, mode: "setup", key: at.threadTs, ...more }) });
+    // The card a person would press now: the thread's newest message with buttons.
+    const openCard = async () => {
+      const found = (await ctx.slack.request("conversations.replies", { channel: at.channelId, ts: at.threadTs, limit: 200 })) as { messages?: { ts?: string; blocks?: Record<string, any>[] }[] } | null;
+      return (found?.messages ?? []).filter((message) => (message.blocks ?? []).some((block) => block?.type === "actions" || block?.accessory)).at(-1)?.ts ?? null;
+    };
+    const steps: string[] = [];
+    let told = false;
+    for (let turn = 0; turn < 6; turn += 1) {
+      const view = await projectSetup.view(where, at.threadTs);
+      if (!view?.setup) return { status: "unknown", steps, reason: "No project is being set up in this thread." };
+      const { step, status } = view.setup;
+      if (status === "done" || step === "done") return { status: "created", steps, project: view.setup.project_name ?? null };
+      if (status === "cancelled") return { status: "cancelled", steps, reason: "This setup was cancelled." };
+      if (status !== "open") return { status: "creating", steps, project: view.setup.project_name ?? null };
+      const card = await openCard();
+      if (!card) return { status: "stuck", steps, reason: `The setup is at "${step}" and its card was not found in the thread.` };
+      if (!told) {
+        told = true;
+        await postRecord(ctx.slack.request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `_${at.name} is finishing this setup, with the ${WORKFLOW_DEFINITIONS[given.workflow]?.title ?? given.workflow} workflow._` }).catch(() => undefined);
+      }
+      const action = { messageTs: card, user: { id: me } };
+      if (step === "workflow") {
+        if (!WORKFLOW_DEFINITIONS[given.workflow]) return { status: "stuck", steps, reason: `There is no workflow "${given.workflow}".` };
+        await handleOnboarding({ kind: "continue", definition: given.workflow }, action, ctx);
+      } else if (step === "input") {
+        const pressed = press(SETUP.useTor);
+        if (pressed) await handleSetup(pressed, action, ctx);
+      } else if (step === "team") {
+        const blocker = setupBlocker(view);
+        if (blocker) return { status: "stuck", steps, reason: blocker };
+        const pressed = press(SETUP.done);
+        if (pressed) await handleSetup(pressed, action, ctx);
+      } else if (step === "create") {
+        const plan = await createPlan(ctx, view, me);
+        const pressed = press(SETUP.create, { name: plan.name });
+        if (!pressed) return { status: "stuck", steps, reason: "The Create press could not be made." };
+        // Create also starts the first step, which outlasts this request.
+        steps.push(step);
+        return { status: "creating", steps, project: plan.name, work: handleSetup(pressed, action, ctx) };
+      } else {
+        return { status: "stuck", steps, reason: `The setup is at "${step}", which an AI agent does not do.` };
+      }
+      const after = await projectSetup.view(where, at.threadTs);
+      if (after?.setup?.step === step && after?.setup?.status === status) return { status: "stuck", steps, reason: `The setup did not move past "${step}". The thread says why to the person this agent acts for.` };
+      steps.push(step);
+    }
+    return { status: "stuck", steps, reason: "The setup did not finish in the expected number of steps." };
+  },
+};
 // Org-brain-ui #84: after the web changed a project's approvers, its
 // waiting Slack card shows the new ones, as after Slack's own Project
 // approvals. A web thread's card is read live and needs nothing.

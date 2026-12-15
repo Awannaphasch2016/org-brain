@@ -83,6 +83,16 @@ node scripts/agent-review.mjs run <project> retry <phase>
 
 Press Try again at most twice for the same cause. After that, report the cause instead. A 409 `card_waiting` means a card is waiting: decide the card instead (section 2).
 
+## 4c. A project's setup (only when asked)
+
+When the person asks you to finish a project's setup, and your grant for new projects gives `project.create`:
+
+```
+node scripts/agent-review.mjs setup "<Slack link of the project's message>" <workflow key>
+```
+
+It chooses the workflow, uses the starting input already in the thread, keeps the team the setup proposes, and creates the project, as the person who gave the grant. Never start it on your own: a setup creates a repository. If the answer is `409`, report its message and stop; do not try another workflow.
+
 ## 5. Report
 
 For each action, tell the person in one short note:

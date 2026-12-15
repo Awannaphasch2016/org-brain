@@ -10,3 +10,4 @@ export function grantDecisions(store: any, input: { orgId: string; identity: Ide
 export function revokeGrant(store: any, input: { orgId: string; identity: Identity; grantId: string }): Promise<{ ok: true; grant: any } | Refused>;
 export function agentFromKey(store: any, key: string): Promise<any | null>;
 export const AUDIT: Readonly<Record<string, string>>;
+export const SETUP_ACTION: string;

@@ -7,6 +7,7 @@
 //   node scripts/agent-review.mjs decide <project> <cardId> <approve|reject|revise> <headSha> [reason]
 //   node scripts/agent-review.mjs restart <project> <runId>
 //   node scripts/agent-review.mjs run <project> <check|retry> <phase>   Check now / Try again
+//   node scripts/agent-review.mjs setup <thread link> <workflow>        finish a project's setup
 //
 // The key comes from KARANT_AGENT_KEY, or from the file named by
 // KARANT_AGENT_KEY_FILE. When the key is saved as a network credential that
@@ -72,7 +73,12 @@ async function main([command, ...args]) {
     if (!project || !["check", "retry"].includes(kind) || !phase) throw new Error("run <project> <check|retry> <phase>");
     return call(`/projects/${encodeURIComponent(project)}/runs/${kind}`, { method: "POST", body: { phase } });
   }
-  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> [reason] | restart <project> <runId> | run <project> <check|retry> <phase>");
+  if (command === "setup") {
+    const [thread, workflow] = args;
+    if (!thread || !workflow) throw new Error("setup <Slack link of the project's message> <workflow key, e.g. uiux>");
+    return call("/setups/complete", { method: "POST", body: { thread, workflow } });
+  }
+  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> [reason] | restart <project> <runId> | run <project> <check|retry> <phase> | setup <thread link> <workflow>");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -1,5 +1,5 @@
 import { defineChannel, GET, POST, PUT } from "eve/channels";
-import { gate, webApprovals, webRuns, webSetup } from "./slack.js";
+import { agentSetup, gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { fail, getCard, getCosts, getDecisionSummary, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
@@ -12,7 +12,7 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
-import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
@@ -178,6 +178,16 @@ export default defineChannel({
       return withAgent(request, async (store, agent, key) => {
         const { answer, follow } = await postAgentDecision(store, agent, { projectKey: params.id, cardId: params.cardId, body: parsed.body, key, decide: (input: any) => gate.onWebDecision(input) });
         if (follow) waitUntil(follow);
+        return answer;
+      });
+    }),
+    // Owner, 2026-12-15: a project's setup finished by an agent a grant allows.
+    POST("/eve/v1/web/agent/setups/complete", async (request, { waitUntil }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withAgent(request, async (store, agent, key) => {
+        const { answer, follow } = await postAgentSetup(store, agent, { body: parsed.body, key, complete: (at: any, given: { workflow: string }) => agentSetup.complete(at, given) });
+        if (follow) waitUntil(Promise.resolve(follow).catch(() => undefined));
         return answer;
       });
     }),

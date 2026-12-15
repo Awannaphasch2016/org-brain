@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { agentFromKey, agentIdentity, createAgent, disableAgent, grantDecisions, hashAgentKey, issueAgentKey, revokeGrant } from "../lib/agent-delegation.mjs";
-import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant, postAgentRestart, postAgentRunAction } from "../lib/agent-api.mjs";
+import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant, postAgentRestart, postAgentRunAction, postAgentSetup, setupThreadOf } from "../lib/agent-api.mjs";
 import { approvalPlanner, authorizer } from "../lib/authorize.mjs";
 import { buildDecision, parseDecisionComment, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
 import { handleWebDecision } from "../lib/slack-gate.mjs";
@@ -461,4 +461,61 @@ test("option B: a member registers their own agent and delegates only decisions 
   const owners = (await listAgents(w.store, { identity: human(w.anak) }, { orgId: w.client.id })).body.agents.map((entry) => [entry.id, entry.owner.id, entry.owner.name]);
   assert.deepEqual(owners.find((entry) => entry[0] === mine.agent.id), [mine.agent.id, w.member.id, "Member"]);
   assert.deepEqual(await list(w.anak), [admin.agent.id, mine.agent.id].sort());
+});
+
+// Owner, 2026-12-15: "add project setup action to the approval agent". A
+// standing grant (every new project) may give project.create; the agent then
+// finishes a setup in its Slack thread as the person who gave it.
+test("an agent finishes a project's setup only with a standing grant of project.create, as the person who gave it", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Setter" });
+  const store = Object.assign(Object.create(w.store), {
+    placesOf: async () => [{ kind: "slack", workspace_id: "T1" }],
+    organizationForPlace: async ({ channelId }) => (channelId === "C0CG6SG8PNW" ? w.client : null),
+    identitiesOf: async (userId) => (userId === w.anak.id ? ["U_ANAK"] : []),
+  });
+  const calls = [];
+  const complete = async (at, given) => {
+    calls.push({ at, given });
+    return { status: "creating", steps: ["workflow", "input", "team", "create"], project: "team-lunch-rsvp-page", work: Promise.resolve() };
+  };
+  const link = "https://wewebplus-workspace.slack.com/archives/C0CG6SG8PNW/p1797292236790249";
+  assert.deepEqual(setupThreadOf(link), { channelId: "C0CG6SG8PNW", threadTs: "1797292236.790249" });
+  assert.deepEqual(setupThreadOf("C0CG6SG8PNW/1797292236.790249"), { channelId: "C0CG6SG8PNW", threadTs: "1797292236.790249" });
+  assert.equal(setupThreadOf("somewhere"), null);
+  const finish = (body = { thread: link, workflow: "uiux" }) => postAgentSetup(store, made.agent, { body, complete });
+  // No grant: refused, and nothing is pressed.
+  assert.equal((await finish()).answer.status, 403);
+  // A project being set up does not exist yet: the action is given only for new projects.
+  const onProject = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["tor"], actions: ["project.create"] });
+  assert.equal(onProject.ok, false);
+  // A standing grant of gate decisions alone does not include it.
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, newProjects: true, phases: ["*"], actions: ["phase.approve"] })).ok, true);
+  assert.equal((await finish()).answer.status, 403);
+  assert.equal(calls.length, 0);
+  const granted = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, newProjects: true, phases: ["*"], actions: ["project.create"] });
+  assert.equal(granted.ok, true, granted.reason);
+  const done = await finish();
+  assert.equal(done.answer.status, 202, JSON.stringify(done.answer.body));
+  assert.equal(done.answer.body.project, "team-lunch-rsvp-page");
+  assert.ok(done.follow, "the Create press is handed back for waitUntil");
+  assert.deepEqual(calls[0].given, { workflow: "uiux" });
+  assert.equal(calls[0].at.slackUserId, "U_ANAK", "the presses are made as the person who gave the grant");
+  assert.equal(calls[0].at.threadTs, "1797292236.790249");
+  assert.match(calls[0].at.name, /Setter \(AI agent for /);
+  // A thread outside the organisation's Slack, a thread not named, or no workflow: nothing is pressed.
+  assert.equal((await finish({ thread: "https://x.slack.com/archives/C0OTHER/p1797292236790249", workflow: "uiux" })).answer.status, 404);
+  assert.equal((await finish({ workflow: "uiux" })).answer.status, 400);
+  assert.equal((await finish({ thread: link })).answer.status, 400);
+  // A setup that does not finish is said, with where it stopped.
+  const stuck = await postAgentSetup(store, made.agent, { body: { thread: link, workflow: "uiux" }, complete: async () => ({ status: "stuck", steps: ["workflow"], reason: "A step has no approver." }) });
+  assert.equal(stuck.answer.status, 409);
+  assert.equal(stuck.answer.body.error.message, "A step has no approver.");
+  assert.equal(calls.length, 1);
+  const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.detail.includes("project.create") && row.action.startsWith("agent.decision"));
+  assert.ok(trail.some((row) => row.action === "agent.decision" && row.actor_user_id === w.anak.id));
+  assert.ok(trail.some((row) => row.action === "agent.decision.refused"));
+  // The grant taken back, or the agent of a person who may no longer start a project: refused.
+  await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: granted.grant.id });
+  assert.equal((await finish()).answer.status, 403);
 });
