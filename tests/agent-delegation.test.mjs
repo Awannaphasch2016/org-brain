@@ -276,6 +276,18 @@ test("the web endpoints for agents: an admin sees every agent, a member only the
   assert.deepEqual(decisions.map((entry) => [entry.refused, entry.card, entry.action, entry.outcome ?? entry.reason]).sort(), [[false, "c1", "approve", "approved"], [true, "c2", "revise", "no grant covers it"]]);
 });
 
+// Owner, 2026-12-15: the web's "Every step" on one project sends phases ["*"].
+// It is given, and each use is still checked against what the person may decide.
+test("a grant may give every step on one project", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Every step" });
+  const everyStep = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["*"], actions: ["phase.approve"] });
+  assert.equal(everyStep.ok, true, everyStep.reason);
+  assert.deepEqual(everyStep.grant.phases, ["*"]);
+  const onProject = await w.asAgent(made.agent, "phase.approve");
+  assert.equal(onProject.allowed, true, onProject.reason);
+});
+
 // Owner, 2026-12-14: "all new test projects". A standing grant covers every
 // project of the organisation created from the grant on, never one before it,
 // and each use is still checked against what the person may decide there.
@@ -283,7 +295,6 @@ test("a standing grant covers projects created after it, not before, and only wh
   const w = await world();
   const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Auto approver" });
   const standing = (input) => grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, newProjects: true, phases: ["*"], actions: ["phase.approve"], ...input });
-  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["*"], actions: ["phase.approve"] })).code, "validation", "every phase only on a standing grant");
   assert.equal((await standing({ phases: ["*", "tor"] })).code, "validation");
   assert.equal((await standing({ identity: human(w.member) })).ok, false, "a member who is not an admin");
   const granted = await standing({});
