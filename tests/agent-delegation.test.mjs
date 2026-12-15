@@ -283,7 +283,9 @@ test("a standing grant covers projects created after it, not before, and only wh
   const w = await world();
   const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Auto approver" });
   const standing = (input) => grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, newProjects: true, phases: ["*"], actions: ["phase.approve"], ...input });
-  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["*"], actions: ["phase.approve"] })).code, "validation", "every phase only on a standing grant");
+  const everyStep = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["*"], actions: ["phase.approve"] });
+  assert.equal(everyStep.ok, true, "every phase on one project (the web's 'Every step')");
+  assert.deepEqual(everyStep.grant.phases, ["*"]);
   assert.equal((await standing({ phases: ["*", "tor"] })).code, "validation");
   assert.equal((await standing({ identity: human(w.member) })).ok, false, "a member who is not an admin");
   const granted = await standing({});
