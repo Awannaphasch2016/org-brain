@@ -12,7 +12,7 @@ import {
   newRunKey, openDesignPullRequest, PROVENANCE_FILE, provenanceRecord, readImportNote, readScreens, receiveReport, restartDesignRun, runInputs, startDesignRun,
 } from "../lib/design-runs.mjs";
 import { forwardedSlackPrincipal, slackPlaceFromAuth } from "../lib/phase-actor.mjs";
-import { assertUiuxPath, screensFolderProblems, screensOrder, screensProblems } from "../lib/uiux-step.mjs";
+import { assertUiuxPath, figmaPlacement, JOURNEYS_PAGE, journeysProblems, screensFolderProblems, screensOrder, screensProblems } from "../lib/uiux-step.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const FILE = "KWpHnNk3aSqidbvzvc61M3";
@@ -24,6 +24,8 @@ const screen = (name, width, body = "<h1>Pick a time</h1>") => `<section class="
 const doc = (title, ...screens) => `<!doctype html>\n<html><head><title>${title}</title><style>section.screen[data-width="390"] { width: 390px } section.screen[data-width="1280"] { width: 1280px }</style></head>\n<body>\n${screens.join("\n")}\n</body></html>\n`;
 const SCREENS = doc("Booking page screens", screen("Booking – phone", 390), screen("Booking – desktop", 1280));
 const STATES = doc("Booking page states", screen("Booking – error – phone", 390, "<p>That time was just taken. Pick another.</p>"));
+const part = (name, kind) => `<section class="journeys" aria-label="${name}" data-part="${kind}" data-width="1440"><h2>${name}</h2></section>`;
+const JOURNEYS_DOC = doc("Booking page journeys", part("Journeys", "journeys"), part("J1 · Book a cut", "journey-sitemap"), part("Sitemap", "sitemap"), part("Shared pieces", "shared"));
 const DOCUMENTS = [{ path: "design/screens.html", html: SCREENS }, { path: "design/states.html", html: STATES }];
 const readImport = async (project, ref) => (project === "booking-page" && ref === REF ? DOCUMENTS : []);
 
@@ -49,7 +51,8 @@ const imported = (overrides = {}) => [
 
 test("a screens document Figma can import as it is, and what keeps one from it", () => {
   assert.deepEqual(screensProblems(SCREENS), []);
-  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS, "design/states.html": STATES }), []);
+  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS, "design/states.html": STATES, "design/journeys.html": JOURNEYS_DOC }), []);
+  assert.match(screensFolderProblems({ "design/screens.html": SCREENS }).join(), /design\/journeys\.html is missing/);
   const with_ = (extra) => SCREENS.replace("</body>", `${extra}</body>`);
   const one = (html) => screensProblems(html);
   assert.match(one(with_("<script>alert(1)</script>")).join(), /has a <script>/);
@@ -68,9 +71,23 @@ test("a screens document Figma can import as it is, and what keeps one from it",
   const many = doc("Many", ...Array.from({ length: 21 }, (_, index) => screen(`Screen ${index + 1}`, 390)));
   assert.match(one(many).join(), /has 21 screens; Figma imports at most 20 from one document/);
   assert.match(screensFolderProblems({ "design/states.html": STATES }).join(), /design\/screens\.html is missing/);
-  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e", "f", "g", "h", "i"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 9 documents; at most 8/);
-  assert.deepEqual(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e", "f"].map((name) => [`design/${name}.html`, SCREENS]))), [], "six documents import: over a hundred frames need them (live 2026-12-14)");
-  assert.deepEqual(screensOrder(["design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html"]);
+  const folder = (names) => ({ ...Object.fromEntries(names.map((name) => [`design/${name}.html`, SCREENS])), "design/journeys.html": JOURNEYS_DOC });
+  assert.match(screensFolderProblems(folder(["screens", "b", "c", "d", "e", "f", "g", "h", "i"])).join(), /design\/ has 9 screens documents; at most 8, besides design\/journeys\.html/);
+  assert.deepEqual(screensFolderProblems(folder(["screens", "b", "c", "d", "e", "f"])), [], "six documents import: over a hundred frames need them (live 2026-12-14)");
+  assert.match(screensFolderProblems(Object.fromEntries(["screens"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/journeys\.html is missing/);
+  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS }, { requireJourneys: false }), [], "a design approved before the journeys page still imports");
+  assert.deepEqual(screensOrder(["design/journeys.html", "design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html", "design/journeys.html"]);
+  // Owner, 2026-12-15: the journeys document is the "User Journeys & Sitemaps" page.
+  assert.deepEqual(journeysProblems(JOURNEYS_DOC), []);
+  assert.deepEqual(screensProblems(JOURNEYS_DOC, { path: "design/journeys.html" }), [], "the journeys document is checked by its own rules");
+  assert.match(journeysProblems(doc("Empty")).join(), /has no <section class="journeys">/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace(part("Sitemap", "sitemap"), "")).join(), /no section with data-part="sitemap"/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace('data-part="shared"', 'data-part="other"')).join(), /section "Shared pieces" has no data-part/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace('aria-label="Sitemap" data-part="sitemap" data-width="1440"', 'aria-label="Sitemap" data-part="sitemap" data-width="1280"')).join(), /section "Sitemap" has no data-width of 1440/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace("</body>", `${screen("Booking – phone", 390)}</body>`)).join(), /the screens go in the other documents/);
+  assert.match(journeysProblems(JOURNEYS_DOC.replace("<script>", "").replace("</body>", "<script></script></body>")).join(), /has a <script>/);
+  assert.deepEqual(figmaPlacement("design/journeys.html"), { page: JOURNEYS_PAGE, selector: "section.journeys" });
+  assert.deepEqual(figmaPlacement("design/screens.html"), { page: "Screens", selector: "section.screen" });
   // The builder writes the screens and the design document, nothing else.
   assert.equal(assertUiuxPath("/workspace/projects/shop-1/design/screens.html"), "projects/shop-1/design/screens.html");
   assert.equal(assertUiuxPath("projects/shop-1/docs/uiux-design.md"), "projects/shop-1/docs/uiux-design.md");
@@ -121,7 +138,8 @@ test("the designer reads the screens at the import's commit, each with its sha25
     ref: REF,
     revised: false,
     selector: "section.screen",
-    documents: DOCUMENTS.map((document) => ({ path: document.path, sha256: sha256(document.html), html: document.html })),
+    // Owner, 2026-12-15: each document names its Figma page and which of its elements become frames.
+    documents: DOCUMENTS.map((document) => ({ path: document.path, page: "Screens", selector: "section.screen", sha256: sha256(document.html), html: document.html })),
   });
   assert.equal((await store.designRun(run.id)).status, "inputs-read");
   // Nothing to import, or the repository cannot be read: refused, and said.
@@ -141,7 +159,17 @@ test("an import's report is stored only when every graded document was sent unch
   assert.match(checkReport({ fileKey: FILE, imported: imported({ "design/states.html": { nodeIds: [] } }) }, { kind: "import" }).error, /imported 2: nodeIds is empty/);
   assert.match(checkReport({ fileKey: FILE, imported: imported() }).error, /designDocument is empty/, "a drawing still needs its design document");
   // Against the graded documents.
-  assert.deepEqual(importMatches(DOCUMENTS, imported()), { ok: true });
+  assert.deepEqual(importMatches(DOCUMENTS, imported()), { ok: true, journeysImported: null });
+  // A designer whose prompt does not yet place the journeys document: the import goes on without that page, and says so.
+  const withJourneys = [...DOCUMENTS, { path: "design/journeys.html", html: JOURNEYS_DOC }];
+  const journeysEntry = (nodeIds) => ({ path: "design/journeys.html", sha256: sha256(JOURNEYS_DOC), nodeIds });
+  assert.deepEqual(importMatches(withJourneys, imported()), { ok: true, journeysImported: false });
+  assert.deepEqual(importMatches(withJourneys, [...imported(), journeysEntry(["9:1"])]), { ok: true, journeysImported: true });
+  const oldDesigner = checkReport({ fileKey: FILE, imported: [...imported(), journeysEntry([])] }, { kind: "import" });
+  assert.equal(oldDesigner.ok, true);
+  assert.deepEqual(oldDesigner.report.imported.map((entry) => entry.path), imported().map((entry) => entry.path), "a journeys document with no frames counts as not imported");
+  const withoutJourneys = designGateSummary({ run: { kind: "import" }, result: { figma: { version: "7", pages: [] }, imported: oldDesigner.report.imported, import: { ref: REF, journeysImported: false } } });
+  assert.match(withoutJourneys, /"User Journeys & Sitemaps" page was not imported/);
   assert.match(importMatches(DOCUMENTS, imported({ "design/screens.html": { sha256: sha256(`${SCREENS}<!-- tidied -->`) } })).error, /design\/screens\.html was changed before it was sent to Figma/);
   assert.match(importMatches(DOCUMENTS, imported().slice(0, 1)).error, /not imported: design\/states\.html/);
   assert.match(importMatches(DOCUMENTS.slice(0, 1), imported()).error, /design\/states\.html is not one of the screens of this import/);
@@ -172,9 +200,10 @@ test("an import's report is stored only when every graded document was sent unch
     commit: REF,
     revised: false,
     selector: "section.screen",
+    journeysSelector: "section.journeys",
     documents: [
-      { path: "design/screens.html", sha256: sha256(SCREENS), nodeIds: ["8:8", "9:8"], importedAt: "2026-12-09T10:03:00Z" },
-      { path: "design/states.html", sha256: sha256(STATES), nodeIds: ["10:8"], importedAt: null },
+      { path: "design/screens.html", page: "Screens", sha256: sha256(SCREENS), nodeIds: ["8:8", "9:8"], importedAt: "2026-12-09T10:03:00Z" },
+      { path: "design/states.html", page: "Screens", sha256: sha256(STATES), nodeIds: ["10:8"], importedAt: null },
     ],
   });
   assert.deepEqual(record.scripts, []);
@@ -237,7 +266,7 @@ test("a phase session knows the Slack thread it works for, as the hop forwarded 
 
 test("the UI/UX v2 run checks its screens, imports the kept version, and lets the import post the card", async () => {
   const tool = await readFile(new URL("../agents/uiux/agent/tools/run_uiux_build.ts", import.meta.url), "utf8");
-  assert.match(tool, /required: \[MAIN_SCREENS, "docs\/uiux-design\.md"\]/);
+  assert.match(tool, /required: \[MAIN_SCREENS, JOURNEYS, "docs\/uiux-design\.md"\]/);
   assert.match(tool, /let problems = await checkScreens\(ctx, projectId\);\n\s+for \(let fix = 1; problems\.length && fix <= SCREENS_FIXES; fix \+= 1\) \{/, "broken screens go back to the builder before grading");
   assert.match(tool, /const keptProblems = await checkScreens\(ctx, projectId\);/, "the kept version is checked before it is imported");
   assert.match(tool, /: await startImport\(\{ projectId, headSha: opened\.headSha, revised: Boolean\(revisionReason\) \|\| Boolean\(run\.pullNumber\), facts, place \}\);/);

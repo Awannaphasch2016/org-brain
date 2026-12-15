@@ -32,7 +32,7 @@ Every step after Setup ends with a **gate card** in the thread. Nothing moves on
 | Step | Who does the work | What it produces | Your decision | Expected time (estimate) |
 |---|---|---|---|---|
 | 0. Setup | karant.ai itself | the repository, `docs/brief.md` (your brief, unchanged), `project.yaml` | **Create project** (nobody approves Setup) | your 2-5 minutes |
-| 1. UI/UX design | the designer, a Claude Code routine with Figma's tools | a Figma file with the screens; in the repository, `docs/uiux-design.md` (the design document), `docs/figma/provenance.json` (the Figma file, its version, and a fingerprint of each page) and `docs/figma/scripts/` (what was run in Figma to draw it) | Approve, Request revision, or Reject | usually within 15 minutes; a designer still working after 60 minutes is stopped |
+| 1. UI/UX design | the designer, a Claude Code routine with Figma's tools | a Figma file with the screens and a "User Journeys & Sitemaps" page; in the repository, `docs/uiux-design.md` (the design document), `docs/figma/provenance.json` (the Figma file, its version, and a fingerprint of each page) and `docs/figma/scripts/` (what was run in Figma to draw it) | Approve, Request revision, or Reject | usually within 15 minutes; a designer still working after 60 minutes is stopped |
 | 2. Release | Release agent | `docs/release-notes.md`, `docs/release-verification.md` | Approve, Request revision, or Reject | about 6 minutes |
 | 3. Closure | Closure agent | `docs/closure-report.md` | Approve closes the project | about 5 minutes |
 
@@ -42,9 +42,20 @@ Every step after Setup ends with a **gate card** in the thread. Nothing moves on
 |---|---|---|---|---|
 | 0. Setup | karant.ai itself | as in v1 | **Create project** | your 2-5 minutes |
 | 1. SRS | Specification agent: an Opus lead at high reasoning effort, with a Haiku coder and a Sonnet coder; 3 independent web design specification graders (Opus, high) | `docs/srs.md`, the web design specification; `docs/srs-grading.md`, every round's scores | Approve, Request revision, or Reject | 15-45 minutes |
-| 2. UI/UX design | UI/UX agent: an Opus builder at high reasoning effort, with the same coders; 3 independent Figma design graders (Opus, high); then the designer imports the kept screens into Figma | `design/screens.html` and up to three more screens documents; `docs/uiux-design.md`; `docs/uiux-grading.md`; a new Figma file; `docs/figma/provenance.json`, which also gives the sha256 of each document imported | Approve, Request revision, or Reject | 30-60 minutes, then a few minutes for the import |
+| 2. UI/UX design | UI/UX agent: an Opus builder at high reasoning effort, with the same coders; 3 independent Figma design graders (Opus, high); then the designer imports the kept screens into Figma | `design/screens.html` and up to three more screens documents; `design/journeys.html`, the "User Journeys & Sitemaps" page; `docs/uiux-design.md`; `docs/uiux-grading.md`; a new Figma file; `docs/figma/provenance.json`, which also gives the sha256 of each document imported | Approve, Request revision, or Reject | 30-60 minutes, then a few minutes for the import |
 | 3. Release | Release agent | as in v1 | Approve, Request revision, or Reject | about 6 minutes |
 | 4. Closure | Closure agent | as in v1 | Approve closes the project | about 5 minutes |
+
+### The User Journeys & Sitemaps page
+
+Every Figma file a UI/UX workflow makes has a page named "User Journeys & Sitemaps" next to the screens (owner, 15 Dec 2026). It shows the design as one experience, not as separate pages:
+
+- a table of the user journeys: who, what starts each one, what the person wants to get done, when it is done, and how often;
+- one sitemap per journey, from where the person comes in to where the goal is met, with what they click at each step;
+- one sitemap that joins every journey, so you can see where they share pages;
+- the pieces the journeys share, so each is designed once.
+
+On v2 the UI/UX agent draws it as `design/journeys.html`, the graders check it against the specification's journeys and the screens, and the import puts it on its own page. On v1 the designer draws it in Figma from the brief.
 
 ### Who can approve each step
 

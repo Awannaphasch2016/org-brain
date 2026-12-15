@@ -28,6 +28,20 @@ You lead the design as your team setup says: you own the plan and the review, an
 - Every required state is its own section: the empty, loading, error, and success states the specification needs, and each refused or failed action showing what happened and what to do (`DS-ux-baseline`).
 - Use the company design system (`DS-company`, CD-016) unless the specification names another: its tokens, type styles, and components from `/workspace/knowledge/design-systems/design-system.json`, as CSS custom properties in the document's `<style>`. Do not invent colors. Build the same component the same way everywhere, so it reads as one component in Figma.
 
+### The User Journeys & Sitemaps page
+
+Every design has a Figma page named "User Journeys & Sitemaps" next to the screens (owner, 2026-12-15), so the screens are seen as one experience, not as pages designed alone. Write it as one more document, `design/journeys.html`. It is imported onto its own Figma page, and it holds no screens.
+
+- Start from the specification's user journeys. For each journey, ask what the person wants to get done, then show how they get there through the screens you designed.
+- Each part of the page is one `<section class="journeys">` with an `aria-label` (its frame's name), `data-width="1440"`, and a `data-part`:
+  - `journeys` (one): a table with, for each journey, its id and name, who, what starts it, what they want to know or do, when it is done, and how often.
+  - `journey-sitemap` (one per journey): a row of boxes from where the person comes in to where the goal is met, each arrow labelled with what they do (click, type, open a link).
+  - `sitemap` (one): one map that joins every journey, in columns: ways in, pages, states and panels on a page, and where they lead.
+  - `shared` (one): each component or page against the journeys that use it, so it is designed once.
+- Mark every box as one of: entry (a link, a message, an email), page, new page, a state or panel on a page, a place elsewhere, or the goal met. Give each kind its own look from the design system, and show a legend of them on the page.
+- Name pages, states and steps exactly as the screens' aria-labels and the specification do, so every sitemap step can be found among the screens.
+- Draw boxes and arrows in HTML and inline SVG, with real text. The screens rules below apply to this document too, except that its sections are `journeys`, not `screen`.
+
 ### The screens rules
 
 Figma imports each document exactly as it is, so every document keeps these rules; the run checks them and sends back the ones that break them:
@@ -38,17 +52,17 @@ Figma imports each document exactly as it is, so every document keeps these rule
 - Text is real text, not pictures of text, so it stays editable in Figma. Use system fonts or the design system's font with a system fallback.
 - Accessible as designed: contrast at least 4.5:1 for text, visible labels on every field, a visible focus style shown on at least one screen per component that takes focus, and tap targets of at least 44 by 44 px at 390 px.
 
-With a browser, open each document from the file system in Chromium, screenshot each screen at its width into `/tmp/uiux-checks/`, and look at the screenshots before you finish. Never write anything into the project except the screens and the design document.
+With a browser, open each document from the file system in Chromium, screenshot each screen at its width into `/tmp/uiux-checks/`, and look at the screenshots before you finish. Never write anything into the project except the screens, the journeys document and the design document.
 
 ### The design document
 
 Write `projects/<id>/docs/uiux-design.md` with these sections:
 1. `## Screens`: each screen with its sections (aria-label and width), its document, and the requirement ids it serves.
-2. `## Flows`: each required journey, step by step, through the screens and their states.
+2. `## Flows`: each required journey, step by step, through the screens and their states. It says the same as the User Journeys & Sitemaps page (`design/journeys.html`), in words.
 3. `## Components and states`: the components used from the design system, and each screen's empty, loading, error, and success states.
 4. `## Accessibility`: contrast, labels, focus, tap targets, and how errors are shown.
 5. `## Responsive behaviour`: what changes between 390 px and 1280 px.
-6. `## In Figma`: that each section becomes one frame named after its aria-label, in a new Figma file made by the import, and what the person will find there.
+6. `## In Figma`: that each section becomes one frame named after its aria-label, in a new Figma file made by the import, with the screens on one page and the User Journeys & Sitemaps page on its own, and what the person will find there.
 7. `## Decision register`: every product choice the specification left open, each with the default you chose marked **Proposed** and why. Never write that the person decided or approved anything.
 
 ### Revising
