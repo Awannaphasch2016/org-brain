@@ -36,7 +36,7 @@ import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition
 import { isHelpRequest, isProjectRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
-import { stepById } from "../../../../lib/phases.mjs";
+import { askedByStep, stepById } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, startsWithDesigner, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { sessionScopeGuidance } from "../../../../lib/harness.mjs";
@@ -1159,30 +1159,57 @@ export const webRuns = {
     // so the agent's follow-up turn is read; any other reply goes on as a
     // typed answer (TR-AR-04).
     const asked = await openAgentQuestion(at.projectId, at.text);
-    if (asked) {
-      const post: Post = (payload) => postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
-      const actor = actorFor(at.slackUserId, { teamId: at.teamId ?? null, channelId: at.channelId, threadTs: at.threadTs });
-      const begun = started(report);
-      const done = runPhaseWork({
-        slack: ctx.slack,
-        channelId: at.channelId,
-        threadTs: at.threadTs,
-        ref: workRef("a", asked.interactionId),
-        post,
-        ack: null,
-        work: async (status: StatusHandle | null) => {
-          report.started = true;
-          report.onStart?.();
-          return deliverAnsweredPhase({ answer: asked, threadTs: at.threadTs, actor, post, readRegister: registerReader(createGateGithubClient), recordNotes: notesRecorder(createGateGithubClient), attachDocument: documentsIn({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs }), findPreview, status });
-        },
-      }).then(() => undefined);
-      return settle(report, begun, done);
-    }
+    if (asked) return answerOpenQuestion(at, asked, report);
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
     return settle(report, begun, done);
   },
+  // Owner, 2026-12-15 ("use the auto approval agent to move it until Release
+  // is approved"): a delegate agent answers the phase agent's open question
+  // by picking one of its choices, as the choice's button does. Only a
+  // choice: no typed answer, no files, and nothing when no question is open.
+  async answer(at: WebAt & { choice: string; phase: string }) {
+    const report: RunReport = { said: [], started: false };
+    const asked = await openAgentQuestion(at.projectId, at.choice);
+    // The grant was checked for at.phase: only a question that step's phase
+    // agent asked may be answered (review of #592).
+    if (asked && !askedByStep(asked.agent, at.phase)) {
+      report.said.push(`The open question was asked by another step than ${at.phase}, which this answer was given for. Nothing was answered.`);
+      return report;
+    }
+    if (!asked) {
+      report.said.push("No open question of this step has that choice. Read the thread for the question and copy one of its choices exactly.");
+      return report;
+    }
+    const request = webContext(at).slack.request;
+    await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${at.name} answered the question: *${at.choice}*` }).catch(() => undefined);
+    return answerOpenQuestion(at, asked, report);
+  },
 };
+
+// org-brain-ui #118: a reply that picks an option of the agent's open
+// question answers it as the option's button does in Slack (TR-AR-03), so the
+// agent's follow-up turn is read. Shared by a web reply and a delegate agent's answer.
+async function answerOpenQuestion(at: WebAt, asked: NonNullable<Awaited<ReturnType<typeof openAgentQuestion>>>, report: RunReport) {
+  const ctx = webContext(at);
+  const post: Post = (payload) => postRecord(ctx.slack.request, { channelId: at.channelId, threadTs: at.threadTs }, payload);
+  const actor = actorFor(at.slackUserId, { teamId: at.teamId ?? null, channelId: at.channelId, threadTs: at.threadTs });
+  const begun = started(report);
+  const done = runPhaseWork({
+    slack: ctx.slack,
+    channelId: at.channelId,
+    threadTs: at.threadTs,
+    ref: workRef("a", asked.interactionId),
+    post,
+    ack: null,
+    work: async (status: StatusHandle | null) => {
+      report.started = true;
+      report.onStart?.();
+      return deliverAnsweredPhase({ answer: asked, threadTs: at.threadTs, actor, post, readRegister: registerReader(createGateGithubClient), recordNotes: notesRecorder(createGateGithubClient), attachDocument: documentsIn({ teamId: at.teamId, channelId: at.channelId, threadTs: at.threadTs }), findPreview, status });
+    },
+  }).then(() => undefined);
+  return settle(report, begun, done);
+}
 
 // The project's newest agent question, as a button answer, when the reply
 // is one of its options and no card came after it; otherwise null.

@@ -7,6 +7,7 @@
 //   node scripts/agent-review.mjs decide <project> <cardId> <approve|reject|revise> <headSha> [reason]
 //   node scripts/agent-review.mjs restart <project> <runId>
 //   node scripts/agent-review.mjs run <project> <check|retry> <phase>   Check now / Try again
+//   node scripts/agent-review.mjs run <project> answer <phase> "<choice>"   answer the open question
 //
 // The key comes from KARANT_AGENT_KEY, or from the file named by
 // KARANT_AGENT_KEY_FILE. When the key is saved as a network credential that
@@ -68,11 +69,11 @@ async function main([command, ...args]) {
     return call(`/projects/${encodeURIComponent(project)}/design-runs/${encodeURIComponent(runId)}/restart`, { method: "POST", body: {} });
   }
   if (command === "run") {
-    const [project, kind, phase] = args;
-    if (!project || !["check", "retry"].includes(kind) || !phase) throw new Error("run <project> <check|retry> <phase>");
-    return call(`/projects/${encodeURIComponent(project)}/runs/${kind}`, { method: "POST", body: { phase } });
+    const [project, kind, phase, choice] = args;
+    if (!project || !["check", "retry", "answer"].includes(kind) || !phase || (kind === "answer" && !choice)) throw new Error('run <project> <check|retry> <phase> | run <project> answer <phase> "<choice>"');
+    return call(`/projects/${encodeURIComponent(project)}/runs/${kind}`, { method: "POST", body: kind === "answer" ? { phase, choice } : { phase } });
   }
-  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> [reason] | restart <project> <runId> | run <project> <check|retry> <phase>");
+  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> [reason] | restart <project> <runId> | run <project> <check|retry> <phase> | run <project> answer <phase> \"<choice>\"");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
