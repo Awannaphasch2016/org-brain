@@ -138,7 +138,7 @@ test("a 'continue' reads on from the run's own status, and a later watch run pos
   const posts = [];
   await deliverPhaseOutput({ reply: outcome.reply, ended: true, agent: "tester", sessionId: "sess-test", post: async (payload) => posts.push(payload), status: run, review: null, pendingDecision: null });
   const final = calls.filter((call) => call.method === "chat.update" && call.body.ts === posted).at(-1);
-  assert.match(visibleText(final.body.text), /^Testing: done.*The reply is below\.$/);
+  assert.match(visibleText(final.body.text), /^Testing: replied.*no approval card was posted\.$/);
   assert.equal(calls.at(-1).method, "pins.remove");
 
   // The thread as it is now: S1 is final, with no marker. The watch passes it by.

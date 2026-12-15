@@ -68,3 +68,10 @@ _In code_: `recordNotes` in `lib/orchestrator.mjs`.
 What each **subagent** of a run was asked and what it found, kept so the working card and later sessions can show it.
 _Avoid_: notes (alone), team notes
 _In code_: the team notes marker in the Slack message work.
+
+### Work topics
+
+**Live**:
+The work topic for Org Brain UI running on a customer's real Org Brain data instead of demo data. It names where the data comes from, not whether a change is deployed.
+_Avoid_: real-data, real data, prod, production (for this topic)
+_In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 Dec 2026; the `web-real-data` phase in `.claude/skills/cto-report/config.json`.

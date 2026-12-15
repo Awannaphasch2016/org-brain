@@ -29,6 +29,7 @@ Slack space is expensive, so every message is one compact card:
 | Working | blue `#1d6fe0` | Project plan · working | Nobody: the agent is working |
 | Question | purple `#8a4fd8` | Project plan · question 1 of 3 | @person |
 | Done / answered | green `#2eb67d` | Project plan · 3 of 3 answered | Nobody |
+| Replied, no card | blue `#1d6fe0` | Release · replied, no card | Nobody |
 | Needs a decision | orange `#e8912d` | Project plan · needs your decision | @deciders |
 | Stopped with an error | red `#e01e5a` | Project plan · stopped | You: press Try again |
 
