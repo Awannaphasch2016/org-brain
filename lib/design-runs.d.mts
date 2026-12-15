@@ -21,7 +21,7 @@ export function importNote(input: { ref: string; revised?: boolean; facts?: read
 export function readImportNote(note: string | null | undefined): { ref: string; revised: boolean; facts: string[] } | null;
 export function importFileName(run: Record<string, any>): string;
 export function readScreens(client: any, input: { projectKey: string; ref: string; read?: (client: any, path: string, ref: string) => Promise<string | null> }): Promise<ScreensDocument[]>;
-export function importMatches(documents: readonly ScreensDocument[], imported: readonly { path: string; sha256: string }[]): { ok: true } | { ok: false; error: string };
+export function importMatches(documents: readonly ScreensDocument[], imported: readonly { path: string; sha256: string }[]): { ok: true; journeysImported: boolean | null } | { ok: false; error: string };
 export type ImportedDocument = { path: string; sha256: string; nodeIds: string[]; importedAt: string | null };
 export function checkReport(body: unknown, options?: { kind?: string }): { ok: true; report: { fileKey: string; fileUrl: string; document: string | null; scripts: { description: string; code: string; ranAt: string | null }[]; imported?: ImportedDocument[] } } | { ok: false; error: string };
 export function nodeFingerprint(node: unknown): string;

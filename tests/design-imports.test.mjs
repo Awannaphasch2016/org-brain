@@ -159,7 +159,17 @@ test("an import's report is stored only when every graded document was sent unch
   assert.match(checkReport({ fileKey: FILE, imported: imported({ "design/states.html": { nodeIds: [] } }) }, { kind: "import" }).error, /imported 2: nodeIds is empty/);
   assert.match(checkReport({ fileKey: FILE, imported: imported() }).error, /designDocument is empty/, "a drawing still needs its design document");
   // Against the graded documents.
-  assert.deepEqual(importMatches(DOCUMENTS, imported()), { ok: true });
+  assert.deepEqual(importMatches(DOCUMENTS, imported()), { ok: true, journeysImported: null });
+  // A designer whose prompt does not yet place the journeys document: the import goes on without that page, and says so.
+  const withJourneys = [...DOCUMENTS, { path: "design/journeys.html", html: JOURNEYS_DOC }];
+  const journeysEntry = (nodeIds) => ({ path: "design/journeys.html", sha256: sha256(JOURNEYS_DOC), nodeIds });
+  assert.deepEqual(importMatches(withJourneys, imported()), { ok: true, journeysImported: false });
+  assert.deepEqual(importMatches(withJourneys, [...imported(), journeysEntry(["9:1"])]), { ok: true, journeysImported: true });
+  const oldDesigner = checkReport({ fileKey: FILE, imported: [...imported(), journeysEntry([])] }, { kind: "import" });
+  assert.equal(oldDesigner.ok, true);
+  assert.deepEqual(oldDesigner.report.imported.map((entry) => entry.path), imported().map((entry) => entry.path), "a journeys document with no frames counts as not imported");
+  const withoutJourneys = designGateSummary({ run: { kind: "import" }, result: { figma: { version: "7", pages: [] }, imported: oldDesigner.report.imported, import: { ref: REF, journeysImported: false } } });
+  assert.match(withoutJourneys, /"User Journeys & Sitemaps" page was not imported/);
   assert.match(importMatches(DOCUMENTS, imported({ "design/screens.html": { sha256: sha256(`${SCREENS}<!-- tidied -->`) } })).error, /design\/screens\.html was changed before it was sent to Figma/);
   assert.match(importMatches(DOCUMENTS, imported().slice(0, 1)).error, /not imported: design\/states\.html/);
   assert.match(importMatches(DOCUMENTS.slice(0, 1), imported()).error, /design\/states\.html is not one of the screens of this import/);
