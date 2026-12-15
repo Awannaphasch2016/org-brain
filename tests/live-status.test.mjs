@@ -96,7 +96,7 @@ test("finished work turns the status message into done, or waiting when there is
   const posts = [];
   await deliverPhaseOutput({ reply: "PR opened.", ended: true, agent: "planning", sessionId: "s", post: async (payload) => posts.push(payload), status: done.status, review: null });
   assert.deepEqual(posts.map((post) => post.text), ["PR opened.", "Next step for you: nothing is waiting for you. karant.ai posts here when something needs you. To give the agent an instruction, reply in this thread."]);
-  assert.match(done.updates[0].text, /^Feature-issue plan: done \(3 min\)\. The reply is below\./);
+  assert.match(done.updates[0].text, /^Feature-issue plan: replied \(3 min\)\. The reply is below; no approval card was posted\./);
 
   const waiting = fakeStatus();
   await deliverPhaseOutput({ ended: true, question: { interactionId: "i", prompt: "Which?", options: [{ id: "a", label: "A" }] }, agent: "tester", sessionId: "s", post: async () => undefined, status: waiting.status });
@@ -140,7 +140,7 @@ test("runPhaseWork turns its working notice into the run's status message", asyn
   assert.equal(calls.filter((entry) => entry.method === "chat.postMessage").length, 1);
   const update = calls.find((entry) => entry.method === "chat.update");
   assert.equal(update.body.ts, "1796050000.000100");
-  assert.match(update.body.text, /^TOR: done.*\(ref m:1\.0\)$/);
+  assert.match(update.body.text, /^TOR: replied.*\(ref m:1\.0\)$/);
 });
 
 test("the watch reports a failed run on its status message", async () => {

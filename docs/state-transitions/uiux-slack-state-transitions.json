@@ -744,7 +744,7 @@
       "phase": "shared",
       "name": "Agent replied, no card",
       "kind": "op",
-      "sees": "\"✅ <Step>: done. The reply is below.\" and the reply.",
+      "sees": "\"<Step>: replied. The reply is below; no approval card was posted.\" and the reply.",
       "actions": "Reply in the thread with an instruction",
       "workflows": "v1, v2"
     },
@@ -808,7 +808,7 @@
       "name": "SRS stopped without a card",
       "kind": "op",
       "workflows": "v2",
-      "sees": "The agent's reply says what failed and that nothing went to the gate (brief missing or changed, workflow not recorded, no grader, no specification to grade, no round could be judged…). Status: \"✅ Requirements (SRS): done (N min). The reply is below.\"",
+      "sees": "The agent's reply says what failed and that nothing went to the gate (brief missing or changed, workflow not recorded, no grader, no specification to grade, no round could be judged…). Status: \"Requirements (SRS): replied (N min). The reply is below; no approval card was posted.\"",
       "actions": "Reply or mention in the thread to ask for another run"
     },
     {
@@ -889,7 +889,7 @@
       "name": "Build stopped without a card",
       "kind": "op",
       "workflows": "v2",
-      "sees": "The agent's reply says what failed and that nothing went to the gate (specification not approved, workflow not recorded, builder did not finish, screens incomplete or not importable, no round judged); it offers to run again. Status: \"✅ UI/UX design: done (N min). The reply is below.\"",
+      "sees": "The agent's reply says what failed and that nothing went to the gate (specification not approved, workflow not recorded, builder did not finish, screens incomplete or not importable, no round judged); it offers to run again. Status: \"UI/UX design: replied (N min). The reply is below; no approval card was posted.\"",
       "actions": "Reply in the thread to ask for another run"
     },
     {
