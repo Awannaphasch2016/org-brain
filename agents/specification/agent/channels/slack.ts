@@ -18,7 +18,7 @@ import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/d
 import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
 import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
 import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
-import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
+import { memberSteps, setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
 import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
@@ -1127,7 +1127,19 @@ export const agentSetup = {
         const pressed = press(SETUP.useTor);
         if (pressed) await handleSetup(pressed, action, ctx);
       } else if (step === "team") {
-        const blocker = setupBlocker(view);
+        // Owner's choice A (2026-12-15, pending): a team with no approvers
+        // gets the person the agent acts for as approver of every step their
+        // role allows, as they would tick it themselves. Approvers someone
+        // already chose are left as they are.
+        if (setupBlocker(view) && !view.team.some((member) => member.stages.length > 0)) {
+          const self = view.team.find((member) => member.slackId === me) ?? view.candidates.find((member) => member.slackId === me) ?? null;
+          const allowed = self ? memberSteps(view, self).filter((entry) => entry.state === "allowed" || entry.state === "open").map((entry) => entry.stage) : [];
+          if (allowed.length) {
+            const named = await projectSetup.setMember(where, at.threadTs, me, allowed);
+            await postRecord(ctx.slack.request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `_${at.name} made <@${me}> the approver of ${allowed.length === named.steps.length ? "every step" : `${allowed.length} of ${named.steps.length} steps`}, as their role allows._` }).catch(() => undefined);
+          }
+        }
+        const blocker = setupBlocker((await projectSetup.view(where, at.threadTs)) ?? view);
         if (blocker) return { status: "stuck", steps, reason: blocker };
         const pressed = press(SETUP.done);
         if (pressed) await handleSetup(pressed, action, ctx);
