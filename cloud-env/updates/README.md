@@ -43,6 +43,13 @@ A setup script runs only when a machine is built, not when a session resumes. A 
 - `scripts/agentctl.mjs`: `env-apply`, `env-check`, `env-rollout`, `env-status`.
 - `docs/agent-bus/schema.sql`: the `env_update_status` table and `record_env_update_as()`.
 
+## AgentMail CLI (0002)
+
+- The official `agentmail` CLI 1.10.3 (npm `agentmail-cli`), and the `agentmail` skill from `cloud-env/claude/skills/agentmail/`, which tells each session when and how to use it.
+- The API key stays a network secret on `api.agentmail.to`. The machine only gets the placeholder `AGENTMAIL_API_KEY=proxy-injected`, in `~/.claude/settings.json` (`env`) and `~/.bashrc`.
+- A running session gets the skill at its next start; the CLI works at once.
+- What it is for: `docs/agent-identity/README.md`.
+
 ## Claude-Mem (0001)
 
 - Version 17.6.0, for Claude Code only, local worker, no cloud sync, anonymous telemetry off.
