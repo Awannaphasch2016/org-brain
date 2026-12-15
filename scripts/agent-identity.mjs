@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS agent_identity_events (
   action text NOT NULL,
   detail jsonb,
   at timestamptz NOT NULL DEFAULT now()
-);`;
+);
+ALTER TABLE agent_identities ADD COLUMN IF NOT EXISTS oauth_verifier text`;
 
 async function ensureSchema() {
   for (const stmt of SCHEMA.split(";").map((s) => s.trim()).filter(Boolean)) await q(stmt);
@@ -173,11 +174,41 @@ async function shot(page, label) {
   return file;
 }
 
+// The authorize link for this member, with a fresh PKCE verifier (S256).
+function authorizeUrl(row) {
+  const verifier = randomBytes(48).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const url = new URL("https://slack.com/oauth/v2/authorize");
+  url.search = new URLSearchParams({
+    client_id: row.slack_client_id, scope: "", user_scope: USER_SCOPES.join(","), redirect_uri: REDIRECT,
+    code_challenge: challenge, code_challenge_method: "S256", team: row.slack_team_id || "",
+  }).toString();
+  return { verifier, url };
+}
+
+// Trade the code from the redirect for the member's tokens and mark the identity active.
+async function exchange(name, row, redirected, verifier) {
+  const authCode = new URL(redirected).searchParams.get("code");
+  if (!authCode) throw new Error("The redirect has no code; was Allow clicked?");
+  const r = await oauthForm({ client_id: row.slack_client_id, code: authCode, code_verifier: verifier, redirect_uri: REDIRECT });
+  if (!r.ok) throw new Error(`oauth.v2.access: ${r.error}`);
+  const au = r.authed_user;
+  await update(row.agent_id, { ...saveTokens(au), status: "active", slack_user_id: au.id, slack_team_id: r.team?.id || null, oauth_verifier: null });
+  await audit(row.agent_id, "slack.authorize", { user: au.id, team: r.team?.id, scopes: au.scope, rotating: Boolean(au.refresh_token) });
+  return { agent: name, slackUser: au.id, team: r.team?.id, scopes: au.scope, expiresIn: au.expires_in || null };
+}
+
 async function onboard(name, { headed = false } = {}) {
   const row = await identity(name);
   if (!row.email) throw new Error(`${name} has no identity yet; run create first.`);
   if (!row.slack_client_id) throw new Error("No Slack client id; pass --client-id to create.");
-  const { chromium } = await import("playwright");
+  // Playwright is not a repository dependency; cloud sessions have it installed globally.
+  const { chromium } = await import("playwright").catch(async () => {
+    const { createRequire } = await import("node:module");
+    const { execSync } = await import("node:child_process");
+    const root = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return createRequire(`${root}/`)("playwright");
+  });
   const browser = await chromium.launch({ headless: !headed });
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   try {
@@ -200,13 +231,7 @@ async function onboard(name, { headed = false } = {}) {
     await audit(row.agent_id, "slack.signin", { url: page.url().split("?")[0] });
 
     // 2. Authorize the internal app as this member (PKCE: no client secret).
-    const verifier = randomBytes(48).toString("base64url");
-    const challenge = createHash("sha256").update(verifier).digest("base64url");
-    const authorize = new URL("https://slack.com/oauth/v2/authorize");
-    authorize.search = new URLSearchParams({
-      client_id: row.slack_client_id, scope: "", user_scope: USER_SCOPES.join(","), redirect_uri: REDIRECT,
-      code_challenge: challenge, code_challenge_method: "S256", team: row.slack_team_id || "",
-    }).toString();
+    const { verifier, url: authorize } = authorizeUrl(row);
     let redirected;
     await page.route("http://localhost:8765/**", (route) => { redirected = route.request().url(); route.fulfill({ status: 200, body: "ok" }); });
     await page.goto(authorize.toString(), { waitUntil: "domcontentloaded" });
@@ -216,13 +241,7 @@ async function onboard(name, { headed = false } = {}) {
       for (let i = 0; i < 30 && !redirected; i++) await page.waitForTimeout(500);
     }
     if (!redirected) throw new Error(`No redirect after Allow; see ${await shot(page, "no-redirect")}`);
-    const authCode = new URL(redirected).searchParams.get("code");
-    const r = await oauthForm({ client_id: row.slack_client_id, code: authCode, code_verifier: verifier, redirect_uri: REDIRECT });
-    if (!r.ok) throw new Error(`oauth.v2.access: ${r.error}`);
-    const au = r.authed_user;
-    await update(row.agent_id, { ...saveTokens(au), status: "active", slack_user_id: au.id, slack_team_id: r.team?.id || null });
-    await audit(row.agent_id, "slack.authorize", { user: au.id, team: r.team?.id, scopes: au.scope, rotating: Boolean(au.refresh_token) });
-    return { agent: name, slackUser: au.id, team: r.team?.id, scopes: au.scope, expiresIn: au.expires_in || null };
+    return await exchange(name, row, redirected, verifier);
   } catch (err) {
     err.message += ` (last screenshot: ${await shot(page, "error")})`;
     throw err;
@@ -252,7 +271,11 @@ const commands = {
       await q("INSERT INTO agents (name, role, responsibilities) VALUES ($1, $2, $3)", [name, o.role || "test", o.responsibilities || "Agent identity test member"]);
       row = await identity(name);
     }
-    if (row.status && row.status !== "retired") return { agent: name, status: row.status, email: row.email, note: "already has an identity" };
+    if (row.status && row.status !== "retired") {
+      // A client id given later (the app is often made after the inbox) is stored on the existing identity.
+      if (o["client-id"]) await q("UPDATE agent_identities SET slack_client_id = $2, updated_at = now() WHERE agent_id = $1", [row.agent_id, o["client-id"]]);
+      return { agent: name, status: row.status, email: row.email, note: "already has an identity" };
+    }
     const username = o.username || `karant-${name}`;
     // An inbox left from an earlier, interrupted create is reused.
     const inbox = await mail(`/inboxes/${encodeURIComponent(`${username}@agentmail.to`)}`).catch(() =>
@@ -267,6 +290,21 @@ const commands = {
     return { agent: name, status: "pending", email, next: `Invite ${email} to ${WORKSPACE} (owner, Free plan), then: onboard ${name}` };
   },
   async onboard([name], o) { return onboard(name, { headed: Boolean(o.headed) }); },
+  // Slack shows a CAPTCHA on sign-in to headless browsers. Then a person who is
+  // signed in as the member opens this link and clicks Allow; the page it lands on
+  // (localhost, which does not load) is passed to "authorize". The verifier stays here.
+  async "authorize-url"([name]) {
+    const row = await identity(name);
+    if (!row.slack_client_id) throw new Error("No Slack client id; pass --client-id to create.");
+    const { verifier, url } = authorizeUrl(row);
+    await update(row.agent_id, { oauth_verifier: verifier });
+    return { agent: name, open: url.toString(), then: `node scripts/agent-identity.mjs authorize ${name} '<the localhost address it lands on>'` };
+  },
+  async authorize([name, redirected]) {
+    const row = await identity(name);
+    if (!row.oauth_verifier) throw new Error(`Run authorize-url ${name} first.`);
+    return exchange(name, row, redirected, row.oauth_verifier);
+  },
   async slack([name, method, json]) {
     const row = await identity(name);
     return slackApi(method, await liveToken(row), json ? JSON.parse(json) : {});
@@ -307,10 +345,10 @@ const commands = {
 const { args, options } = parse(process.argv.slice(2));
 const command = commands[args.shift()];
 if (!command) {
-  console.error("Usage: agent-identity.mjs create|onboard|slack|suspend|reactivate|retire|status <agent> ...");
+  console.error("Usage: agent-identity.mjs create|onboard|authorize-url|authorize|slack|suspend|reactivate|retire|status <agent> ...");
   process.exit(2);
 }
-command(args, options).then(
+ensureSchema().then(() => command(args, options)).then(
   (out) => console.log(JSON.stringify(out, null, 2)),
   (err) => { console.error(err.message); process.exit(1); },
 );
