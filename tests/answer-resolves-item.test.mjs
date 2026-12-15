@@ -62,3 +62,14 @@ test("a revision tells the writer who the approver is, so a decision in the reas
     assert.match(await readFile(new URL(`../${writer}/instructions.md`, import.meta.url), "utf8"), /the reason itself decides a register item/, writer);
   }
 });
+
+test("the SRS writer asks material decisions one by one and minor details as one list of defaults (owner, 15 Dec)", async () => {
+  // Live 12 Dec: office-plant-watering-tracker's SRS asked 21 questions.
+  const instructions = await readFile(new URL("../agents/specification/agent/subagents/srs-writer/instructions.md", import.meta.url), "utf8");
+  assert.match(instructions, /A material decision changes what the product does for its users, its scope, who may do what, what data is kept, or how acceptance is proven/);
+  assert.match(instructions, /Do not ask minor details one by one\. Choose a default for each and put them all in one question per round/);
+  assert.match(instructions, /the recommended option to accept them all and an option to change some/);
+  assert.match(instructions, /A default the person accepted this way is their decision/, "a person still makes every decision");
+  assert.match(instructions, /SRS section "Constraints, assumptions and dependencies"/);
+  assert.match(instructions, /do not decide it yourself/, "the writer still never decides an open item itself");
+});
