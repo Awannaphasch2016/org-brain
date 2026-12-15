@@ -96,6 +96,15 @@ Copy the choice exactly as the question shows it. Choose only when the answer is
 - or it is the choice marked (Recommended) and nothing in the project's documents speaks against it.
 
 When the question needs the person's own knowledge (a name, a figure, an organisation, a check nobody ran), answer nothing and tell the person what is asked. A 409 `not_started` means no open question has that choice: read the thread again.
+## 4d. A project's setup (only when asked)
+
+When the person asks you to finish a project's setup, and your grant for new projects gives `project.create`:
+
+```
+node scripts/agent-review.mjs setup "<Slack link of the project's message>" <workflow key>
+```
+
+It chooses the workflow, uses the starting input already in the thread, keeps the team the setup proposes, and creates the project, as the person who gave the grant. Never start it on your own: a setup creates a repository. If the answer is `409`, report its message and stop; do not try another workflow.
 
 ## 5. Report
 
