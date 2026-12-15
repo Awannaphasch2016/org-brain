@@ -41,29 +41,17 @@ Names only. No value was read or printed.
 
 ## Design
 
-```
-                    Doppler (the owner edits here, and only here)
-   ┌───────────────┬────────────────┬──────────────────┬──────────────┐
-   │ karant-platform│ org-brain-ui   │ platform-agents  │ github-ci    │
-   │ prd · stg      │ prd · stg      │ prd              │ ci           │
-   └──────┬────────┴───────┬────────┴────────┬─────────┴──────┬───────┘
-     Vercel sync       Vercel sync     read at run time    GitHub sync
-          │                │           (Doppler CLI)            │
-   the product's       org-brain-ui   Claude cloud        Actions secrets of
-   Vercel project                      environments of     org-brain and
-   (Eve phase agents)                  platform agents     org-brain-ui
-```
+One Doppler project, `karant`, with three environments split by who reads them, not by stage (owner, 15 Dec 2026). There is no staging or development environment: the product is tested in production and deployed straight to it.
 
-Four Doppler projects, split by who may read them:
-
-| Project / config | Holds | Reaches | Who can read the values |
+| Environment | Holds | Reaches | Who can read the values |
 |---|---|---|---|
-| `karant-platform` / `prd`, `stg` | The product's runtime secrets | The product's Vercel project, production and preview, by Doppler's Vercel sync | Vercel only. No platform agent. |
-| `org-brain-ui` / `prd`, `stg` | The web app's secrets | Vercel project `org-brain-ui`, by sync | Vercel only |
-| `github-ci` / `ci` | What workflows need | Actions secrets of both repositories, by Doppler's GitHub sync | GitHub Actions only |
-| `platform-agents` / `prd` | What platform agents use from their machines | Read at run time with a read-only service token | Sessions in the `org-brain` cloud environment |
+| `prd` | The product's and the web app's runtime secrets | Both Vercel projects, production and preview, by Doppler's Vercel sync | Vercel only. No platform agent. |
+| `github` | What workflows need | Actions secrets of `org-brain` and `org-brain-ui`, by Doppler's GitHub sync | GitHub Actions only |
+| `agents` | What platform agents use from their machines | Read at run time with a read-only token for this environment | Sessions in the `org-brain` cloud environment |
 
-A value held in several places lives in one config and the others point at it with a Doppler reference (`${platform-agents.prd.AGENT_BUS_DATABASE_URL}`), so it is edited once.
+A value needed in two environments lives in one and the other points at it with a Doppler reference (`${karant.agents.AGENT_BUS_DATABASE_URL}`), so it is edited once.
+
+Everything is not put in one environment, because a token or a sync reads a whole environment: platform agents would then read the Slack bot token and the GitHub App key, and every product secret would be copied into GitHub.
 
 Choices, and why:
 
@@ -75,7 +63,7 @@ Choices, and why:
 
 ### Limits to know
 
-1. **Least privilege is per cloud environment, not per platform agent.** Every session in one environment shares its network secrets, so shares one Doppler token. `platform-agents/prd` must hold only what every platform agent in `org-brain` may use. A credential for one role only needs its own environment and its own config.
+1. **Least privilege is per cloud environment, not per platform agent.** Every session in one environment shares its network secrets, so shares one Doppler token. `karant/agents` must hold only what every platform agent in `org-brain` may use. A credential for one role only needs its own environment and its own config.
 2. **Doppler cannot write into a Claude cloud environment.** A new environment needs one step by the owner: save its Doppler token as a network secret. After that it needs nothing more.
 3. **Synced copies outlive a revoked Doppler token.** Revoking access to Doppler does not remove what was already synced to Vercel or GitHub. To kill a credential, rotate it at the service that issued it and update Doppler; sync carries the new value everywhere.
 4. **Vercel picks up a synced change at the next deployment**, not in running functions.
@@ -109,10 +97,10 @@ New machines get the CLI from the environment's setup script, through the enviro
 
 All in one sitting. Doppler dashboard: https://dashboard.doppler.com
 
-1. **Let one session set Doppler up.** Create a short-lived Doppler token that can manage projects, configs and integrations, and save it as a network secret for `api.doppler.com` on the `org-brain` cloud environment (header `Authorization`, prefix `Bearer`). With it a platform agent creates the four projects, fills in every non-sensitive value, sets the references, and lists exactly which sensitive values are missing, by name.
-2. **Connect the two syncs in Doppler** (Integrations): Vercel, which is already authorized, for `karant-platform` and `org-brain-ui`; GitHub, for `github-ci` to the Actions secrets of `org-brain` and `org-brain-ui`. Authorizing Doppler on the GitHub account is the owner's click.
+1. **Let one session set Doppler up.** Create a service account with access to the `karant` project only, and a token for it,, and save it as a network secret for `api.doppler.com` on the `org-brain` cloud environment (header `Authorization`, prefix `Bearer`). With it a platform agent creates the three environments, fills in every non-sensitive value, sets the references, and lists exactly which sensitive values are missing, by name.
+2. **Connect the two syncs in Doppler** (Integrations): Vercel, which is already authorized, for the `prd` environment; GitHub, for the `github` environment to the Actions secrets of `org-brain` and `org-brain-ui`. Authorizing Doppler on the GitHub account is the owner's click.
 3. **Enter the sensitive values that cannot be read back**, from the list step 1 produces, in the Doppler dashboard. None needs to be regenerated if the owner still has it; one that is lost has to be reissued at its service.
-4. **Swap the setup token** for a read-only service token of `platform-agents/prd`, in the same network secret. From then on platform agents read and cannot change.
+4. **Swap the setup token** for a read-only token of `karant/agents`, in the same network secret. From then on platform agents read and cannot change.
 
 ## Test results
 

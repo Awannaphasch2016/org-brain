@@ -32,10 +32,10 @@ test("the registry holds names and purposes, and nothing that looks like a value
 });
 
 test("a machine's project and config come from its environment, else the registry", () => {
-  assert.deepEqual(target(registry, {}), { project: "platform-agents", config: "prd" });
-  assert.deepEqual(target(registry, { DOPPLER_PROJECT: "github-ci", DOPPLER_CONFIG: "ci" }), { project: "github-ci", config: "ci" });
-  assert.ok(expectedNames(registry, { project: "platform-agents", config: "prd" }).includes("AGENT_BUS_DATABASE_URL"));
-  assert.ok(!expectedNames(registry, { project: "platform-agents", config: "prd" }).includes("SLACK_BOT_TOKEN"), "a platform agent's config does not hold the product's secrets");
+  assert.deepEqual(target(registry, {}), { project: "karant", config: "agents" });
+  assert.deepEqual(target(registry, { DOPPLER_PROJECT: "karant", DOPPLER_CONFIG: "github" }), { project: "karant", config: "github" });
+  assert.ok(expectedNames(registry, { project: "karant", config: "agents" }).includes("AGENT_BUS_DATABASE_URL"));
+  assert.ok(!expectedNames(registry, { project: "karant", config: "agents" }).includes("SLACK_BOT_TOKEN"), "a platform agent's config does not hold the product's secrets");
 });
 
 test("missing and unregistered names are reported without Doppler's own names", () => {
@@ -73,7 +73,7 @@ test("check says who can fix it when the network or the token is the problem, an
 });
 
 test("run injects into the command only, keeps nothing on disk, and can be narrowed", () => {
-  assert.deepEqual(runArgs(registry, { command: ["node", "x.mjs"] }, {}), ["run", "--no-fallback", "--project", "platform-agents", "--config", "prd", "--", "node", "x.mjs"]);
+  assert.deepEqual(runArgs(registry, { command: ["node", "x.mjs"] }, {}), ["run", "--no-fallback", "--project", "karant", "--config", "agents", "--", "node", "x.mjs"]);
   assert.deepEqual(runArgs(registry, { only: ["A", "B"], command: ["env"] }, {}).slice(6, 8), ["--only-secrets", "A,B"]);
 });
 
@@ -81,6 +81,6 @@ test("where tells a platform agent how a credential reaches it", () => {
   const [figma] = where(registry, "api.figma.com");
   assert.equal(figma.delivery, "network-secret");
   const [bus] = where(registry, "AGENT_BUS_DATABASE_URL");
-  assert.ok(bus.doppler.includes("platform-agents/prd"));
+  assert.ok(bus.doppler.includes("karant/agents"));
   assert.deepEqual(where(registry, "NO_SUCH_THING"), []);
 });
