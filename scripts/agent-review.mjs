@@ -43,7 +43,9 @@ export function decisionBody({ cardId, action, headSha, reason = "" }) {
 async function call(path, { method = "GET", body = null } = {}) {
   const response = await fetch(`${base()}${path}`, {
     method,
-    headers: { "x-agent-key": key(), ...(body ? { "content-type": "application/json" } : {}) },
+    // KARANT_AGENT_SCOPE (owner, 2026-12-15): narrows this run, as JSON:
+    // {"projects":[...],"phases":[...],"actions":[...]}. Unset: the grants decide.
+    headers: { "x-agent-key": key(), ...(process.env.KARANT_AGENT_SCOPE ? { "x-agent-scope": process.env.KARANT_AGENT_SCOPE } : {}), ...(body ? { "content-type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(method === "GET" ? 60_000 : 290_000),
   });

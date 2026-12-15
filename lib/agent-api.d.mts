@@ -13,3 +13,5 @@ export declare const RUN_ACTIONS: Readonly<{ check: "run.check"; retry: "run.ret
 export function postAgentRunAction(store: any, agent: any, options: { projectKey: string; kind: string; body?: unknown; key?: string | null; act: (kind: string, at: any) => Promise<any> }): Promise<{ answer: Answer; follow: Promise<unknown> | null }>;
 export function setupThreadOf(thread: unknown): { channelId: string; threadTs: string } | null;
 export function postAgentSetup(store: any, agent: any, options: { body?: unknown; key?: string | null; complete: (at: any, given: { workflow: string }) => Promise<any> }): Promise<{ answer: { status: number; body: unknown }; follow?: Promise<unknown> | null }>;
+export function runScopeOf(request: unknown): { projects?: string[]; phases?: string[]; actions?: string[]; invalid?: string } | null;
+export function outOfScope(agent: unknown, at: { project?: string | null; phase?: string | null; action?: string | null }): string | null;
