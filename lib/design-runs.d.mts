@@ -34,7 +34,9 @@ export function designFiles(input: { projectKey: string; run: Record<string, any
 export function runTimedOut(run: Record<string, any> | null | undefined, now?: number): boolean;
 export const FIGMA_LINK_LABEL: string;
 export function designCommitMessage(input: { projectKey: string; run: Record<string, any>; result: Record<string, any> }): string;
-export function designGateSummary(input: { run: Record<string, any>; result: Record<string, any> }): string;
+export const CARD_NOTE_LIMIT: number;
+export function shortNote(note: string | null | undefined, limit?: number): { text: string; cut: boolean };
+export function designGateSummary(input: { run: Record<string, any>; result: Record<string, any>; pullRequest?: { number: number; url?: string } | null }): string;
 export function openDesignPullRequest(client: any, input: { projectKey: string; baseBranch: string; stamp: string; run: Record<string, any>; result: Record<string, any>; commit?: (client: any, input: Record<string, any>) => Promise<Record<string, any>> }): Promise<Record<string, any> & { card: { text: string; blocks: Record<string, any>[] } }>;
 export function designStamp(date: Date): string;
 export function handOverDesign(input: { run: Record<string, any>; result: unknown; createClient: (projectKey: string) => Promise<any>; post: (payload: Record<string, any>) => Promise<unknown>; deliver: (input: Record<string, any>) => Promise<unknown>; now?: () => Date; open?: (client: any, input: Record<string, any>) => Promise<Record<string, any>> }): Promise<Record<string, any>>;
