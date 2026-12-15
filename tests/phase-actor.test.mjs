@@ -215,7 +215,8 @@ test("a phase answer click delivers the next turn after the Slack ack", async ()
   assert.equal(calls[0].body.forwardedPrincipal.current.attributes.user_id, clicker);
   assert.notEqual(calls[0].body.forwardedPrincipal.current.attributes.user_id, starter);
   assert.equal(posts[0].threadTs, "1.2");
-  assert.equal(posts[0].blocks[0].text.text, "How large is the team?");
+  assert.equal(posts[0].blocks[0].text.text, "*TOR · question*\nHow large is the team?");
+  assert.equal(posts[0].text, "How large is the team?", "the readers' text is the question alone");
   assert.equal(calls.some((call) => call.method === "GET" && call.url.endsWith("/sess-tor/stream")), true);
 
   transcript = interviewTranscript("settled");
@@ -311,7 +312,8 @@ test("an ask_question posts to the bound thread and its answer returns to the sa
     post: async (payload) => posts.push(payload),
   });
   assert.equal(posts[0].threadTs, "1.2");
-  assert.equal(posts[0].blocks[0].text.text, "What is the objective?");
+  assert.equal(posts[0].blocks[0].text.text, "*TOR · question*\nWhat is the objective?");
+  assert.equal(posts[0].color, "#8a4fd8", "a question is a purple card");
   assert.equal(posts[0].blocks[1].elements[0].type, "button");
   const answer = phaseAnswerFromAction({ actionId: posts[0].blocks[1].elements[0].action_id, value: posts[0].blocks[1].elements[0].value });
   assert.equal(answer.sessionId, "sess-tor");
@@ -322,7 +324,15 @@ test("an ask_question posts to the bound thread and its answer returns to the sa
   assert.deepEqual(calls.at(-1).body.answers, [{ interactionId: "ask-1", optionId: "track" }]);
   assert.equal(calls.at(-1).body.forwardedPrincipal.current.attributes.user_id, ANAK);
   assert.equal(calls.at(-1).body.message, undefined);
-  assert.equal(card.blocks[1].elements.length, 2);
+  // docs/slack-message-style.md: one choice per line, the first one primary,
+  // and a choice's reason on the small line under its button.
+  assert.deepEqual(card.blocks.map((block) => block.type), ["section", "actions", "actions", "context"]);
+  assert.equal(card.blocks[1].elements[0].style, "primary");
+  assert.equal(card.blocks[2].elements[0].style, undefined);
+  const reasoned = renderPhaseQuestion({ agent: "release", sessionId: "s", question: { interactionId: "s-ask-1", prompt: "How should the design reach the client?", options: [{ id: "a", label: "Import into Figma", description: "Recommended: the client reviews in Figma, and Release checks it has not changed." }, { id: "b", label: "Documents only" }] } });
+  assert.deepEqual(reasoned.blocks.map((block) => block.type), ["section", "actions", "context", "actions", "context"]);
+  assert.equal(reasoned.blocks[2].elements[0].text, "Recommended: the client reviews in Figma, and Release checks it has not changed.");
+  assert.equal(reasoned.blocks[0].text.text, "*Release · question*\nHow should the design reach the client?");
   assert.equal(actorFromDecision({ decidedBy: "slack:T1:U0CFRUV378D", slack: { channel: "C1" } }, { threadTs: "1.2" }).userId, ANAK);
 });
 
