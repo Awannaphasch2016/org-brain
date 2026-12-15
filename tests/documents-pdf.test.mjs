@@ -102,6 +102,19 @@ test("share false uploads without sharing and posts one link line in the thread 
   assert.equal(result.permalink, "https://example.slack.com/files/U/F1/doc.pdf");
 });
 
+test("share false with no link from Slack fails, naming the file, instead of posting a line without the PDF", async () => {
+  const calls = [];
+  const slack = async (method, body) => {
+    calls.push(method);
+    if (method === "files.getUploadURLExternal") return { ok: true, upload_url: "https://files.slack.com/upload/v1/abc", file_id: "F9" };
+    if (method === "files.completeUploadExternal") return { ok: true, files: [{ id: "F9" }] };
+    if (method === "files.info") return { ok: false, error: "file_not_found" };
+    return { ok: true };
+  };
+  await assert.rejects(uploadToSlack({ slack, fetchImpl: async () => ({ ok: true }), channelId: "C1", threadTs: "1.0", filename: "X.pdf", title: "X", bytes: Buffer.from("%PDF-1"), share: false }), /F9/);
+  assert.equal(calls.includes("chat.postMessage"), false);
+});
+
 test("a project with pdf_delivery: link gets the link line; others keep the shared file", async () => {
   for (const [yaml, shared] of [['id: demo\npdf_delivery: link\n', false], ['id: demo\n', true]]) {
     const { calls, slack } = slackFake();
