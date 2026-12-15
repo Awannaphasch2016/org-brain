@@ -434,6 +434,13 @@ test("an agent answers a phase agent's question only with a grant that gives run
   assert.equal(wrong.answer.body.error.reason, "not_started");
   // Another step than the grant covers is refused.
   assert.equal((await answer({ phase: "testing", choice: "pnpm (Recommended)" })).answer.status, 403);
+  assert.equal(calls[0].at.phase, "architecture", "the step the grant was checked for goes with the answer");
+  // That step must be the one whose phase agent asked (review of #592).
+  const { askedByStep } = await import("../lib/phases.mjs");
+  assert.equal(askedByStep("architecture", "architecture"), true);
+  assert.equal(askedByStep("tester", "architecture"), false, "a Testing question is not answered on an Architecture grant");
+  assert.equal(askedByStep("specification", "srs"), true);
+  assert.equal(askedByStep("tester", "testing"), true);
   const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run.answer"));
   assert.equal(trail.length, 2);
   assert.match(trail.find((row) => row.detail.includes('"status":202')).detail, /"choice":"pnpm \(Recommended\)"/);

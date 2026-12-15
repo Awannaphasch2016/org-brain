@@ -36,7 +36,7 @@ import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition
 import { isHelpRequest, isProjectRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
-import { stepById } from "../../../../lib/phases.mjs";
+import { askedByStep, stepById } from "../../../../lib/phases.mjs";
 import { parseAdminCommand, withoutMentions } from "../../../../lib/slack-install.mjs";
 import { definitionOf, startsWithDesigner, unassignedText, WORKFLOW_DEFINITIONS } from "../../../../lib/workflows.mjs";
 import { sessionScopeGuidance } from "../../../../lib/harness.mjs";
@@ -1168,9 +1168,15 @@ export const webRuns = {
   // is approved"): a delegate agent answers the phase agent's open question
   // by picking one of its choices, as the choice's button does. Only a
   // choice: no typed answer, no files, and nothing when no question is open.
-  async answer(at: WebAt & { choice: string }) {
+  async answer(at: WebAt & { choice: string; phase: string }) {
     const report: RunReport = { said: [], started: false };
     const asked = await openAgentQuestion(at.projectId, at.choice);
+    // The grant was checked for at.phase: only a question that step's phase
+    // agent asked may be answered (review of #592).
+    if (asked && !askedByStep(asked.agent, at.phase)) {
+      report.said.push(`The open question was asked by another step than ${at.phase}, which this answer was given for. Nothing was answered.`);
+      return report;
+    }
     if (!asked) {
       report.said.push("No open question of this step has that choice. Read the thread for the question and copy one of its choices exactly.");
       return report;
