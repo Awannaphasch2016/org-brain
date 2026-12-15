@@ -1,6 +1,6 @@
 # Secrets: managed once, in Doppler
 
-Status, 15 Dec 2026: the audit, the design, the Doppler CLI on platform agent machines, the `secrets` command, the registry and the skill are done. **Doppler itself is not connected yet**: no session has a Doppler token, so nothing was created in Doppler, nothing was migrated and no end-to-end test has run. What the owner has to do, once, is in [Owner's steps](#owners-steps).
+Status, 15 Dec 2026: the audit, the design, the Doppler CLI on platform agent machines, the `secrets` command, the registry and the skill are done. Doppler is connected for platform agents: the `karant` project has its three environments and the first secret is in it. The Vercel and GitHub syncs are not connected yet, and the product's secrets are not in Doppler yet. What the owner has to do, once, is in [Owner's steps](#owners-steps).
 
 ## Audit: where secrets are today
 
@@ -109,4 +109,8 @@ All in one sitting. Doppler dashboard: https://dashboard.doppler.com
 | CLI install on a machine, signature verified | Passed: `0003-doppler-cli applied`, then `present` |
 | `tests/secrets.test.mjs` (8 tests, a stand-in for the CLI) | Passed |
 | `secrets check` on this machine | CLI and token placeholder pass. Doppler connectivity fails as expected: `api.doppler.com` is not allowed and no token is saved. |
-| Read a secret from Doppler; add one and see it arrive in GitHub and Vercel; revoke and see it gone | **Not run.** Needs step 1. |
+| Doppler reachable with the `karant-setup` service account, limited to the `karant` project | Passed: `secrets check` all ok |
+| Store the agent bus database URL in `agents`, reference it from `prd` and `github`, read all three back | Passed |
+| Add a test secret and read it in the next command; delete it and see the next command refuse; no cache file on disk | Passed |
+| Vercel and GitHub syncs; a change arriving in a workflow and a deployment | **Not run.** The syncs are not connected yet. |
+| Copy the product's readable Vercel variables into Doppler by code | **Not done.** This session is not allowed to read Vercel variable values. Doppler's own Vercel import does it. |
