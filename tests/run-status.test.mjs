@@ -326,3 +326,11 @@ test("subagent sessions a step's tool opens are team members too, until the tool
   trackTeamFact({ type: "child.opened", data: { sessionId: "s1", owner: { callId: "c" }, name: "not a name!" } }, odd);
   assert.deepEqual(teamList(odd.team), []);
 });
+
+test("a subagent the framework names only 'agent' is shown as Subagent", async () => {
+  const { memberName } = await import("../lib/run-team.mjs");
+  assert.equal(memberName("agent"), "Subagent");
+  assert.equal(memberName("Agent"), "Subagent");
+  assert.equal(memberName("subagent"), "Subagent");
+  assert.equal(memberName("srs-writer"), "Srs writer");
+});
