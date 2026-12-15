@@ -21,3 +21,4 @@ export function loaderForAgent(agent: string | null | undefined): string | null;
 export function nextAgentAfter(stage: string | null | undefined): string | null | undefined;
 export function isLastPhaseStage(stage: string | null | undefined): boolean;
 export function emptyProjectState(projectId: string): Record<string, any>;
+export function askedByStep(agent: string, stage: string): boolean;
