@@ -1,4 +1,4 @@
-export type RouteDecision = "start" | "out_of_scope" | "not_allowed" | "wrong_place" | "unclear" | "failed";
+export type RouteDecision = "start" | "answer" | "out_of_scope" | "not_allowed" | "wrong_place" | "unclear" | "failed";
 export type Routed = { decision: RouteDecision; reason: string; project?: string | null; via: "keywords" | "model" };
 export declare const ROUTE_DECISIONS: readonly RouteDecision[];
 export declare const MODEL_DECISIONS: readonly RouteDecision[];
@@ -9,3 +9,9 @@ export declare function routerPrompt(text: string): string;
 export declare function readRouterAnswer(raw: unknown): { decision: RouteDecision; reason: string; project: string | null } | null;
 export declare function routeTopLevel(input: { text: string; projectRequest: boolean; mayCreate: { allowed: boolean; reason?: string | null }; classify?: ((prompt: string) => Promise<unknown>) | null; timeoutMs?: number }): Promise<Routed>;
 export declare function routeReply(routed: { decision: string; reason: string; project?: string | null }, options?: { text?: string; ref?: string | null }): { text: string; blocks: Record<string, unknown>[] } | null;
+export declare const HELP_ANSWER_TIMEOUT_MS: number;
+export declare const HELP_ANSWER_MAX_CHARS: number;
+export declare const HELP_ANSWER_UNKNOWN: string;
+export declare function helpAnswerPrompt(input: { question: string; facts?: readonly string[] }): string;
+export declare function answerQuestion(input: { question: string; facts: readonly string[]; answer?: ((prompt: string) => Promise<string>) | null; timeoutMs?: number }): Promise<{ ok: true; text: string } | { ok: false; reason: string }>;
+export declare function answerReply(text: string): { text: string; blocks: Record<string, unknown>[] };

@@ -1,6 +1,6 @@
 import { generateText } from "ai";
 import { DEFAULT_MODEL } from "../../../../lib/harness-runtime.js";
-import { ROUTE_ACTIONS, routeReply, routeTopLevel } from "../../../../lib/top-router.mjs";
+import { ROUTE_ACTIONS, answerQuestion, answerReply, routeReply, routeTopLevel } from "../../../../lib/top-router.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { randomUUID } from "node:crypto";
 import { isWebChannel, projectOfWebChannel, webChannelOf } from "../../../../lib/web-thread.mjs";
@@ -33,7 +33,7 @@ import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
 import { definitionsFor, isDefinitionOffered, namedDefinition, proposeDefinition, requestFrom, setupRequestFrom } from "../../../../lib/onboarding.mjs";
-import { isHelpRequest, isProjectRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
+import { helpFacts, isHelpRequest, isProjectRequest, projectHelp, setupHelp, topLevelHelp } from "../../../../lib/help.mjs";
 import { choiceCard, chosenRecord, onboardingAction, readMessage, readThread, startedRecord, stepCard } from "../../../../lib/onboarding-slack.mjs";
 import { projectIdFrom, startsFromBrief } from "../../../../lib/brief-start.mjs";
 import { askedByStep, stepById } from "../../../../lib/phases.mjs";
@@ -1460,6 +1460,37 @@ async function answerRouted(ctx: CardContext, message: { channelId: string; ts: 
   await Promise.resolve(whisperCard((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: message.channelId, threadTs: isTopLevel ? null : message.threadTs ?? null }, message.author?.userId ?? "", reply)).catch((error: unknown) => console.error(`[router] reply ${error instanceof Error ? error.message : "failed"}`));
 }
 
+// R3's seventh decision, answer (owner, 2026-12-15): a question about
+// karant.ai, answered privately from the help texts and the organization's
+// member list. It reads only; a failed answer is the Failed reply.
+async function helpAnswerModelCall(prompt: string): Promise<string> {
+  const result = await generateText({ model: process.env.KARANT_ROUTER_MODEL ?? DEFAULT_MODEL.id, prompt, maxOutputTokens: 500 });
+  return result.text;
+}
+async function answerQuestionPrivately(ctx: CardContext, message: { channelId: string; ts: string; threadTs?: string | null; text?: string; author?: { userId?: string | null } }) {
+  const me = message.author?.userId ?? "";
+  const where = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: me };
+  let outcome: Awaited<ReturnType<typeof answerQuestion>>;
+  try {
+    const overview = await orgSettings.overview(where);
+    const mine = overview.members.find((member: { slackId: string }) => member.slackId === me) ?? null;
+    const admin = (await mayAct(where, "org.manage_members")).allowed;
+    const help = topLevelHelp({
+      organization: overview.organization.name,
+      role: mine?.role ?? null,
+      admin,
+      canStart: (await mayAct(where, "project.create")).allowed,
+      workflows: definitionsFor({ admin: (await mayAct(where, "debug.start")).allowed }).filter((definition) => definition.available).map((definition) => ({ title: definition.title, summary: definition.summary })),
+    });
+    outcome = await answerQuestion({ question: String(message.text ?? ""), facts: helpFacts({ help, asker: me, members: overview.members }), answer: helpAnswerModelCall });
+  } catch (error) {
+    outcome = { ok: false, reason: error instanceof Error ? error.message.split(" ").slice(0, 15).join(" ") : "the answer did not finish" };
+  }
+  if (!outcome.ok) return answerRouted(ctx, message, { decision: "failed", reason: outcome.reason });
+  const isTopLevel = !message.threadTs || message.threadTs === message.ts;
+  await Promise.resolve(whisperCard((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: message.channelId, threadTs: isTopLevel ? null : message.threadTs ?? null }, me, answerReply(outcome.text))).catch((error: unknown) => console.error(`[router] answer ${error instanceof Error ? error.message : "failed"}`));
+}
+
 // The R3 buttons: Start a project shows the menu, Help the top-level help,
 // Try again routes the same message once more.
 async function handleRouteAction(action: { actionId?: string; value?: string; user: { id: string } }, ctx: CardContext & { thread: { refresh: () => Promise<unknown>; recentMessages?: readonly Record<string, any>[] } }) {
@@ -1481,6 +1512,7 @@ async function handleRouteAction(action: { actionId?: string; value?: string; us
     const routed = await routeTopLevel({ text: message.text, projectRequest: isProjectRequest(message.text, { hasFile: false, named: Boolean(namedDefinition(message.text)) }), mayCreate, classify: routerModelCall });
     trace({ thread: "top", step: "routed", to: `r3:${routed.decision}`, via: routed.via, retry: true });
     if (routed.decision === "start") return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: null }, me, "This one is a project request. Mention me again with it in the channel to start the setup.").catch(() => undefined));
+    if (routed.decision === "answer") return void (await answerQuestionPrivately(ctx, message));
     await answerRouted(ctx, message, routed);
   } catch (error) {
     console.error(`[router] action ${error instanceof Error ? error.message : "failed"}`);
@@ -2328,7 +2360,7 @@ export default slackChannel({
     if (isNewProjectRequest({ projectId, botMentioned: ctx.isBotMentioned(), threadMessages, isTopLevel })) {
       // Owner, 2026-12-09 (#362): only a request for a project starts a
       // setup. Anything else is answered with the top-level help, privately.
-      // R3 (owner, 2026-12-12): every other top-level mention gets one of six
+      // R3 (owner, 2026-12-12): every other top-level mention gets one of seven
       // decisions, in one line with a reason, seen only by the person who
       // asked (lib/top-router.mjs). Keyword rules first, then one model call.
       const mayCreate = await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "project.create");
@@ -2336,6 +2368,10 @@ export default slackChannel({
         const projectRequest = isProjectRequest(message.text, { hasFile: (message.attachments ?? []).length > 0, named: Boolean(namedDefinition(message.text)) });
         const routed = await routeTopLevel({ text: message.text, projectRequest, mayCreate, classify: routerModelCall });
         trace({ ...where, step: "routed", to: `r3:${routed.decision}`, via: routed.via });
+        if (routed.decision === "answer") {
+          await answerQuestionPrivately(ctx, message);
+          return null;
+        }
         if (routed.decision !== "start") {
           await answerRouted(ctx, message, routed);
           return null;

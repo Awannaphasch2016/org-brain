@@ -195,11 +195,12 @@ In a step's report, an option carries `label`, `description` (its case, at most 
 
 ## R3: replies to a top-level mention
 
-Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules`, admin or debug commands) gets exactly one of six decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
+Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules`, admin or debug commands) gets exactly one of seven decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
 
 | Decision | When | Reply, for example | Buttons |
 |---|---|---|---|
 | Start | It asks for something to be built, names a workflow, or carries a brief | Starting a project setup. You asked for something to be built. | Continue setup in the thread |
+| Answer | It asks a question about karant.ai itself: how to use it, its steps, or the organization's roles and members (owner, 15 December 2026) | Natthapon is Dev. `roles` lists everyone's role; an organization admin changes one in Organization settings. | Help |
 | Out of scope | Not about software projects | Can't help: out of scope. karant.ai only runs software projects (TOR, plan, SRS, build, tests). | Start a project · Help |
 | Not allowed | In scope, but the person's role does not allow it | Can't do this: your role doesn't allow it. Starting a project needs the PM role or organisation admin. You are Dev. | (none) Ask an organisation admin. |
 | Wrong place | It is about a project that already has a thread | This belongs in the salon-booking thread. Changes to a project are made in its own thread. | Open the salon-booking thread |
@@ -211,3 +212,5 @@ Each reason is at most 15 words. Each decision is traced with its reason.
 ### How the router decides
 
 Keyword rules decide the obvious cases. A message they cannot place goes to one short model call with a fixed prompt that answers only with a decision and a reason (owner, 12 December 2026). If that call fails, the reply is the Failed decision; the router never switches to another model provider.
+
+An Answer takes a second model call, with up to 20 seconds. It is given only the top-level help as the asker sees it, what each step produces, and the organization's member list (what `roles` already shows every member), and it answers from those alone: when they do not hold the answer it says so. It only reads: it starts, changes and approves nothing. If that call fails, the reply is the Failed decision too.
