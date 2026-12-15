@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-manifest.schema.json",
+  "title": "Asset manifest (manifest.json)",
+  "description": "Written by code only. One entry per generated or rendered file. A stage skips an asset whose key is unchanged and whose file still matches its sha256.",
+  "type": "object",
+  "required": ["video", "assets"],
+  "additionalProperties": false,
+  "properties": {
+    "video": { "type": "string" },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "kind", "key", "status", "createdAt"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "description": "Stable name, e.g. s03.take2, s03.firstFrame, vo.n02, storyboard.s03, final." },
+          "stage": { "enum": ["moodboard", "storyboard", "animatic", "assets", "shots", "post", "qa", "delivery"] },
+          "kind": { "enum": ["image", "video", "voice", "music", "sfx", "render", "report"] },
+          "shot": { "type": "string" },
+          "take": { "type": "integer", "minimum": 1 },
+          "key": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of everything that decides the result: prompt with style, model, parameters, seed, and the sha256 of every input file." },
+          "inputs": { "type": "array", "items": { "type": "string" }, "description": "Asset ids this one was made from." },
+          "status": { "enum": ["planned", "running", "done", "failed", "rejected"] },
+          "path": { "type": "string", "description": "Path inside the production folder. Media files are not committed." },
+          "storageUrl": { "type": "string", "description": "Where the durable copy is." },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer" },
+          "seconds": { "type": "number" },
+          "width": { "type": "integer" },
+          "height": { "type": "integer" },
+          "route": { "enum": ["openrouter", "gateway", "elevenlabs", "local"] },
+          "model": { "type": "string" },
+          "request": { "type": "object", "description": "The request body as sent, without file contents, so the call can be repeated." },
+          "providerJobId": { "type": "string" },
+          "estimatedUsd": { "type": "number" },
+          "costUsd": { "type": "number", "description": "What the provider reported for this call." },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

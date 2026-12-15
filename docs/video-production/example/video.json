@@ -1,0 +1,39 @@
+{
+  "id": "launch-teaser-30s",
+  "campaign": "example-campaign",
+  "title": "Example: 30-second teaser",
+  "format": { "aspectRatio": "16:9", "resolution": "1080p", "fps": 24, "targetSeconds": 30, "language": "en" },
+  "budget": { "limitUsd": 40, "maxTakesPerShot": 3 },
+  "defaults": {
+    "route": "openrouter",
+    "imageModel": "google/gemini-nano-banana-3",
+    "draftVideoModel": "google/veo-3.1-lite",
+    "finalVideoModel": "google/veo-3.1-fast",
+    "voiceModel": "eleven_v3",
+    "musicModel": "google/lyria-3-pro-preview"
+  },
+  "artDirection": {
+    "style": "Warm late-afternoon light, 35 mm anamorphic look, shallow depth of field, soft film grain, teal and amber palette.",
+    "negative": "text, watermark, logo, distorted hands",
+    "palette": ["#0f3d3e", "#e2a550", "#f5efe6"],
+    "references": [
+      { "id": "founder", "kind": "character", "description": "A shop owner in their thirties, linen shirt, short dark hair.", "sheetPrompt": "Character sheet, front, three-quarter and profile views, neutral background." },
+      { "id": "shop", "kind": "environment", "description": "A small street-corner cafe with a wooden counter and a large window.", "sheetPrompt": "Wide establishing still of the cafe interior, empty, late afternoon." }
+    ]
+  },
+  "script": {
+    "logline": "A shop owner describes what they need once, and it gets built.",
+    "narration": [
+      { "id": "n01", "text": "You know what your business needs.", "shot": "s01" },
+      { "id": "n02", "text": "Say it once. Watch it get built.", "shot": "s03" }
+    ],
+    "music": { "prompt": "Gentle, hopeful acoustic bed, 30 seconds, no vocals." }
+  },
+  "shots": [
+    { "id": "s01", "seconds": 6, "kind": "generated", "description": "The owner looks over a full cafe from behind the counter.", "camera": "Slow push-in, eye level.", "prompt": "The owner looks up from the counter and exhales as customers move past in soft focus.", "references": ["founder", "shop"], "firstFrame": { "prompt": "The owner behind the wooden counter, cafe full, window light from the left." }, "seed": 11 },
+    { "id": "s02", "seconds": 4, "kind": "generated", "description": "Close on the owner's phone as they type a message.", "camera": "Macro, static.", "prompt": "Thumbs type on a phone held over the counter, light flickers across the screen.", "references": ["founder"], "firstFrame": { "fromShot": "s01" }, "seed": 12 },
+    { "id": "s03", "seconds": 8, "kind": "composed", "description": "The product screen: the request becomes approved steps.", "composition": "product-steps" },
+    { "id": "s04", "seconds": 6, "kind": "generated", "description": "The owner smiles as the first customer uses the new booking page.", "camera": "Handheld, medium shot.", "prompt": "The owner turns the phone toward a customer, both smile.", "references": ["founder", "shop"], "firstFrame": { "prompt": "The owner and one customer at the counter, phone between them." }, "lastFrame": { "prompt": "Wide still of the cafe at dusk, lights on, the owner in the doorway." }, "seed": 14 },
+    { "id": "s05", "seconds": 6, "kind": "composed", "description": "End card with the product name and call to action.", "composition": "end-card", "transitionIn": "dissolve" }
+  ]
+}

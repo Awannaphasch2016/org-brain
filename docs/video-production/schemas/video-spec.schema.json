@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "video-spec.schema.json",
+  "title": "Video spec (video.json)",
+  "description": "The one hand-edited file of a video production: script, art direction and shots. Everything generated is recorded in manifest.json, never here.",
+  "type": "object",
+  "required": ["id", "campaign", "title", "format", "budget", "artDirection", "shots"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "campaign": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "title": { "type": "string" },
+    "format": {
+      "type": "object",
+      "required": ["aspectRatio", "resolution", "fps", "targetSeconds"],
+      "additionalProperties": false,
+      "properties": {
+        "aspectRatio": { "enum": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"] },
+        "resolution": { "enum": ["720p", "1080p", "2K", "4K"] },
+        "fps": { "enum": [24, 25, 30, 60] },
+        "targetSeconds": { "type": "number", "exclusiveMinimum": 0 },
+        "language": { "type": "string", "description": "BCP 47 tag of the narration, e.g. th or en." }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Hard limits in US dollars. A stage refuses to start when its estimate would pass the limit.",
+      "required": ["limitUsd"],
+      "additionalProperties": false,
+      "properties": {
+        "limitUsd": { "type": "number", "minimum": 0 },
+        "maxTakesPerShot": { "type": "integer", "minimum": 1, "default": 3 },
+        "approvedAtGate": { "type": "string", "description": "Set by the animatic gate: the budget the owner approved." }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "description": "Model per kind of asset, used when a shot or cue names none. Model ids are the provider's own.",
+      "additionalProperties": false,
+      "properties": {
+        "route": { "enum": ["openrouter", "gateway"], "description": "One model platform per production. There is no automatic switch between them." },
+        "imageModel": { "type": "string" },
+        "draftVideoModel": { "type": "string" },
+        "finalVideoModel": { "type": "string" },
+        "voiceModel": { "type": "string" },
+        "voiceId": { "type": "string" },
+        "musicModel": { "type": "string" }
+      }
+    },
+    "artDirection": {
+      "type": "object",
+      "required": ["style"],
+      "additionalProperties": false,
+      "properties": {
+        "style": { "type": "string", "description": "The look in one paragraph: lens, light, palette, grain. Added to every image and shot prompt." },
+        "negative": { "type": "string" },
+        "palette": { "type": "array", "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } },
+        "references": {
+          "type": "array",
+          "description": "Characters, environments and props that must look the same in every shot. Each has reference images that are passed to the image and video models.",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "kind": { "enum": ["character", "environment", "prop", "style"] },
+              "description": { "type": "string" },
+              "sheetPrompt": { "type": "string", "description": "Prompt for the reference sheet image, when it is generated and not supplied." },
+              "images": { "type": "array", "items": { "type": "string" }, "description": "Supplied files, relative to the production folder." }
+            }
+          }
+        }
+      }
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logline": { "type": "string" },
+        "narration": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "shot": { "type": "string", "description": "The shot this line is spoken over." },
+              "voiceId": { "type": "string" }
+            }
+          }
+        },
+        "music": { "type": "object", "additionalProperties": false, "properties": { "prompt": { "type": "string" }, "file": { "type": "string" } } },
+        "sfx": { "type": "array", "items": { "type": "object", "required": ["id", "prompt", "shot"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "prompt": { "type": "string" }, "shot": { "type": "string" }, "atSeconds": { "type": "number" } } } }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/shot" }
+    }
+  },
+  "$defs": {
+    "shot": {
+      "type": "object",
+      "required": ["id", "seconds", "kind", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^s[0-9]{2,3}$" },
+        "seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "kind": {
+          "enum": ["generated", "composed", "footage"],
+          "description": "generated: a video model makes the clip. composed: HyperFrames draws it (titles, product UI, charts), at no model cost. footage: a supplied file."
+        },
+        "description": { "type": "string", "description": "What the viewer sees, in plain words. This is what the storyboard gate shows." },
+        "camera": { "type": "string", "description": "Framing and movement, e.g. slow push-in, 35 mm, eye level." },
+        "prompt": { "type": "string", "description": "The motion prompt for the video model. The art direction style is added by code." },
+        "references": { "type": "array", "items": { "type": "string" }, "description": "Ids from artDirection.references that appear in this shot." },
+        "firstFrame": { "$ref": "#/$defs/frame" },
+        "lastFrame": { "$ref": "#/$defs/frame" },
+        "model": { "type": "string", "description": "Overrides defaults.finalVideoModel for this shot." },
+        "seed": { "type": "integer" },
+        "generateAudio": { "type": "boolean", "default": false },
+        "file": { "type": "string", "description": "For kind footage: the supplied clip." },
+        "composition": { "type": "string", "description": "For kind composed: the HyperFrames composition id." },
+        "transitionIn": { "enum": ["cut", "dissolve", "match"], "default": "cut" },
+        "selectedTake": { "type": "integer", "minimum": 1, "description": "Which take the edit uses. Set at review; a new take never replaces an old one." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "generated" } } }, "then": { "required": ["prompt"] } },
+        { "if": { "properties": { "kind": { "const": "footage" } } }, "then": { "required": ["file"] } },
+        { "if": { "properties": { "kind": { "const": "composed" } } }, "then": { "required": ["composition"] } }
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "description": "A still that pins the start or end of a shot. Exactly one source.",
+      "additionalProperties": false,
+      "properties": {
+        "prompt": { "type": "string", "description": "Generate the still with the image model, with the shot's references attached." },
+        "file": { "type": "string", "description": "Use a supplied image." },
+        "fromShot": { "type": "string", "description": "Use the last frame of another shot's selected take, extracted with FFmpeg, so two shots join without a jump." }
+      },
+      "minProperties": 1,
+      "maxProperties": 1
+    }
+  }
+}
