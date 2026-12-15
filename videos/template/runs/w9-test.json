@@ -1,0 +1,340 @@
+{
+ "title": "Walkthrough 9 (template test)",
+ "client": "ลูกค้า · NRCT",
+ "thread": "#karant-ai · nrct-ecert-agent-check",
+ "date": "14 Dec 2026",
+ "scenes": [
+  {
+   "id": "title",
+   "dur": 6,
+   "kind": "title",
+   "title": "Walkthrough 9",
+   "sub": "ครั้งแรกที่ทุกการ์ดตัดสินโดย delegate agent ของผม",
+   "meta": "UI/UX v1 · nrct-ecert-agent-check · 14 ธ.ค. 2026",
+   "narr": "นี่คือการรันครั้งแรก ที่ผมไม่ได้กดอนุมัติการ์ดเองเลยสักใบ"
+  },
+  {
+   "id": "setup",
+   "dur": 13,
+   "chap": "ตั้งโปรเจกต์",
+   "clock": "08:24–08:28 UTC",
+   "narr": "ลูกค้าส่ง brief ระบบใบประกาศนียบัตรออนไลน์มา ผมเปิดโปรเจกต์ใน การัน ดอด เอไอ ภายในห้านาที แล้วนักออกแบบก็เริ่มวาดหน้าจอใน Figma",
+   "events": [
+    {
+     "t": 0.6,
+     "pane": "L",
+     "side": "c",
+     "text": "ส่ง brief ระบบใบประกาศนียบัตรออนไลน์ไปแล้วนะคะ ขอเห็นดีไซน์ก่อนค่ะ",
+     "link": null
+    },
+    {
+     "t": 3.0,
+     "pane": "L",
+     "side": "me",
+     "text": "รับครับ เปิดโปรเจกต์ให้แล้ว นักออกแบบเริ่มวาดหน้าจอเลย",
+     "link": "p"
+    },
+    {
+     "t": 3.6,
+     "pane": "S",
+     "clock": "08:24",
+     "kind": "step",
+     "link": null,
+     "text": "✅ Step 1 · Connections: Slack, GitHub (<company>-ai), Knowledge (<company>-knowledge-base) all work."
+    },
+    {
+     "t": 4.2,
+     "pane": "S",
+     "clock": "08:24",
+     "kind": "step",
+     "link": null,
+     "text": "✅ Step 2 · Workflow: <b>UI/UX v1 (Claude routine)</b>. It has 3 approval steps."
+    },
+    {
+     "t": 4.8,
+     "pane": "S",
+     "clock": "08:25",
+     "kind": "step",
+     "link": null,
+     "text": "✅ Step 4 · Team: 1 person. All 3 steps have an approver."
+    },
+    {
+     "t": 5.6,
+     "pane": "S",
+     "clock": "08:28",
+     "kind": "plain",
+     "link": "p",
+     "text": "✅ <b>NRCT E-Certificate: requirements brief</b> · <code>nrct-ecert-agent-check</code> · UI/UX v1 (Claude routine) workflow.<br>Setup is complete. The first step, <b>UI/UX design</b>, starts now."
+    }
+   ]
+  },
+  {
+   "id": "stopped",
+   "dur": 17,
+   "chap": "ดีไซน์หยุด · ความผิดฝั่งผม",
+   "clock": "08:28–10:53 UTC",
+   "narr": "แต่ดีไซน์หยุดไปสองรอบ เพราะระบบกันบอทของ Vercel ฝั่งผมเอง บล็อกนักออกแบบไว้ ระหว่างรอ ผมแก้ระบบ และมอบอำนาจตัดสินการ์ดให้ delegate agent",
+   "events": [
+    {
+     "t": 0.3,
+     "pane": "S",
+     "clock": "08:28",
+     "kind": "plain",
+     "link": null,
+     "text": "✅ UI/UX design: the designer finished. karant.ai is putting the design in the project's repository; the approval card follows."
+    },
+    {
+     "t": 2.0,
+     "pane": "L",
+     "side": "c",
+     "text": "ดีไซน์ไปถึงไหนแล้วคะ? ผ่านมาสองชั่วโมงแล้ว",
+     "link": null
+    },
+    {
+     "t": 3.0,
+     "pane": "S",
+     "clock": null,
+     "kind": "gap",
+     "link": null,
+     "text": "ไม่มีความเคลื่อนไหว 2 ชม. 25 นาที · นักออกแบบหยุด 2 รอบ"
+    },
+    {
+     "t": 5.0,
+     "pane": "L",
+     "side": "me",
+     "text": "ขอโทษครับ เป็นความผิดฝั่งผม ระบบกันบอทของ Vercel บล็อกนักออกแบบไว้ กำลังแก้อยู่",
+     "link": null
+    },
+    {
+     "t": 9.5,
+     "pane": "L",
+     "side": "me",
+     "text": "แก้แล้วครับ ต่อจากนี้ delegate agent ของผมจะตรวจและตัดสินการ์ดแทนผม",
+     "link": "r"
+    },
+    {
+     "t": 10.5,
+     "pane": "S",
+     "clock": "10:53",
+     "kind": "plain",
+     "link": "r",
+     "text": "UI/UX design started again by Claude approval agent (AI agent for Anak). Its result is posted in this thread."
+    }
+   ]
+  },
+  {
+   "id": "design",
+   "dur": 15,
+   "chap": "UI/UX design",
+   "clock": "10:53–11:00 UTC",
+   "narr": "สามนาทีต่อมา นักออกแบบส่งงาน delegate agent ตรวจทั้งเจ็ดหน้าจอใน Figma ก่อน แล้วจึงอนุมัติ ผมไม่ได้กดอะไรเลย",
+   "events": [
+    {
+     "t": 0.5,
+     "pane": "S",
+     "clock": "10:56",
+     "kind": "card",
+     "link": "d",
+     "color": "#e8912d",
+     "title": "UI/UX design: ready for your decision",
+     "rows": [
+      [
+       "Figma",
+       "version 2432805391797306764"
+      ],
+      [
+       "Pages",
+       "2: Screens, Components"
+      ],
+      [
+       "Scripts",
+       "10 Figma scripts and the provenance record"
+      ],
+      [
+       "Checks",
+       "1 of 1 passed: Repository layout"
+      ]
+     ],
+     "approved": true
+    },
+    {
+     "t": 1.5,
+     "pane": "L",
+     "side": "c",
+     "text": "เห็นใน Figma แล้วค่ะ มีครบ 7 หน้าจอ",
+     "link": null
+    },
+    {
+     "t": 4.0,
+     "pane": "L",
+     "side": "me",
+     "text": "delegate agent ของผมตรวจทั้ง 7 หน้าจอแล้วอนุมัติครับ ผมไม่ได้กดเอง",
+     "link": "d"
+    },
+    {
+     "t": 8.0,
+     "pane": "S",
+     "clock": "11:00",
+     "kind": "plain",
+     "link": null,
+     "text": "Approved: UI/UX design (pull request #1). Recording it as the new baseline. Release starts next."
+    }
+   ]
+  },
+  {
+   "id": "release",
+   "dur": 15,
+   "chap": "Release",
+   "clock": "11:02–11:05 UTC",
+   "narr": "ขั้นส่งมอบ delegate agent อ่าน release notes เห็นว่าแบรนด์และบางสถานะยังไม่ได้ออกแบบ แต่ระบุไว้ครบ จึงอนุมัติ พร้อมบันทึกเหตุผล",
+   "events": [
+    {
+     "t": 0.3,
+     "pane": "S",
+     "clock": "11:02",
+     "kind": "chapter",
+     "link": null,
+     "text": "Chapter nine: Release",
+     "it": "Ships the accepted build and writes the release notes."
+    },
+    {
+     "t": 1.2,
+     "pane": "L",
+     "side": "c",
+     "text": "ดีไซน์พร้อมส่งมอบแล้วเหรอคะ? เรายังไม่ได้ให้แบรนด์เลยนะ",
+     "link": null
+    },
+    {
+     "t": 2.0,
+     "pane": "S",
+     "clock": "11:02",
+     "kind": "card",
+     "link": "rl",
+     "color": "#e8912d",
+     "title": "Release: ready for your decision",
+     "rows": [
+      [
+       "Revision",
+       "1 · pull request #3 · commit a0fad87"
+      ],
+      [
+       "Validation",
+       "pass"
+      ],
+      [
+       "Baselines",
+       "verified 1/1"
+      ],
+      [
+       "Figma pages",
+       "unchanged since approval: 2/2"
+      ]
+     ],
+     "approved": true
+    },
+    {
+     "t": 4.5,
+     "pane": "L",
+     "side": "me",
+     "text": "delegate agent ของผมตรวจ release notes แทนผมครับ ดูผลทางขวาได้เลย",
+     "link": "rl"
+    },
+    {
+     "t": 8.5,
+     "pane": "S",
+     "clock": "11:05",
+     "kind": "plain",
+     "link": null,
+     "text": "Approved: Release (pull request #3). Recording it as the new baseline. Closure starts next."
+    },
+    {
+     "t": 10.0,
+     "pane": "L",
+     "side": "c",
+     "text": "โอเคค่ะ เรื่องแบรนด์ค่อยคุยก่อนเริ่มสร้างนะคะ",
+     "link": null
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "dur": 14,
+   "chap": "Closure",
+   "clock": "11:07–11:09 UTC",
+   "narr": "สุดท้าย delegate agent อ่านรายงานปิดโปรเจกต์แล้วอนุมัติ จากเริ่มดีไซน์ใหม่จนจบ ใช้เวลาสิบหกนาที",
+   "events": [
+    {
+     "t": 0.3,
+     "pane": "S",
+     "clock": "11:07",
+     "kind": "chapter",
+     "link": null,
+     "text": "Chapter ten: Closure",
+     "it": "Closes the project: what was delivered, and what was learned."
+    },
+    {
+     "t": 1.0,
+     "pane": "L",
+     "side": "c",
+     "text": "ปิดโปรเจกต์ได้เลยไหมคะ?",
+     "link": null
+    },
+    {
+     "t": 1.8,
+     "pane": "S",
+     "clock": "11:07",
+     "kind": "card",
+     "link": "c",
+     "color": "#e8912d",
+     "title": "Closure: ready for your decision",
+     "rows": [
+      [
+       "Revision",
+       "1 · pull request #5 · commit 685d4a7"
+      ],
+      [
+       "Validation",
+       "pass"
+      ],
+      [
+       "Baselines",
+       "verified 2/2"
+      ],
+      [
+       "Open items",
+       "handed over open: none"
+      ]
+     ],
+     "approved": true
+    },
+    {
+     "t": 3.5,
+     "pane": "L",
+     "side": "me",
+     "text": "delegate agent อ่านรายงานปิดโปรเจกต์แล้วอนุมัติครับ ครบทุกขั้น",
+     "link": "c"
+    },
+    {
+     "t": 7.5,
+     "pane": "S",
+     "clock": "11:09",
+     "kind": "plain",
+     "link": null,
+     "text": "UI/UX v1 (Claude routine) workflow complete: UI/UX design, then Release, then Closure. No further step starts."
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "dur": 10,
+   "kind": "end",
+   "big": "อำนาจในการตัดสิน ไม่ใช่คำสั่งให้กด Approve",
+   "stats": [
+    "3 การ์ด · ตัดสินโดย delegate agent ทั้งหมด",
+    "16 นาที จากเริ่มดีไซน์ใหม่ถึงปิดโปรเจกต์",
+    "ค่าโมเดลทั้งรัน $7.31"
+   ],
+   "narr": "ผมมอบอำนาจให้ delegate agent ตัดสิน ไม่ได้สั่งให้กดอนุมัติ ทุกการ์ดจึงถูกอ่านก่อนเสมอ"
+  }
+ ]
+}
