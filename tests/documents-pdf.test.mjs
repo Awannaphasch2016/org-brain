@@ -93,6 +93,39 @@ test("the upload asks for a URL, sends the bytes, and shares the file in the thr
   assert.equal(result.permalink, "https://example.slack.com/files/U/F1/doc.pdf");
 });
 
+test("share false uploads without sharing and posts one link line in the thread (option A)", async () => {
+  const { calls, slack } = slackFake();
+  const result = await uploadToSlack({ slack, fetchImpl: async () => ({ ok: true }), channelId: "C1", threadTs: "1.0", filename: "X.pdf", title: "X", bytes: Buffer.from("%PDF-1"), comment: "For your decision: X (draft PDF).", share: false });
+  assert.deepEqual(calls.map((call) => call.method), ["files.getUploadURLExternal", "files.completeUploadExternal", "files.info", "chat.postMessage"]);
+  assert.deepEqual(calls[1].body, { files: [{ id: "F1", title: "X" }] }, "no channel, so Slack shows no preview");
+  assert.deepEqual(calls[3].body, { channel: "C1", thread_ts: "1.0", text: "For your decision: X (draft PDF). <https://example.slack.com/files/U/F1/doc.pdf|Open the PDF>" });
+  assert.equal(result.permalink, "https://example.slack.com/files/U/F1/doc.pdf");
+});
+
+test("share false with no link from Slack fails, naming the file, instead of posting a line without the PDF", async () => {
+  const calls = [];
+  const slack = async (method, body) => {
+    calls.push(method);
+    if (method === "files.getUploadURLExternal") return { ok: true, upload_url: "https://files.slack.com/upload/v1/abc", file_id: "F9" };
+    if (method === "files.completeUploadExternal") return { ok: true, files: [{ id: "F9" }] };
+    if (method === "files.info") return { ok: false, error: "file_not_found" };
+    return { ok: true };
+  };
+  await assert.rejects(uploadToSlack({ slack, fetchImpl: async () => ({ ok: true }), channelId: "C1", threadTs: "1.0", filename: "X.pdf", title: "X", bytes: Buffer.from("%PDF-1"), share: false }), /F9/);
+  assert.equal(calls.includes("chat.postMessage"), false);
+});
+
+test("a project with pdf_delivery: link gets the link line; others keep the shared file", async () => {
+  for (const [yaml, shared] of [['id: demo\npdf_delivery: link\n', false], ['id: demo\n', true]]) {
+    const { calls, slack } = slackFake();
+    const client = githubClient({ [`projects/demo/docs/uat-report.md@${HEAD}`]: "# UAT report", [`projects/demo/project.yaml@${HEAD}`]: yaml });
+    const attach = documentAttacher({ createClient: async () => client, slack, channelId: "C1", threadTs: "1.0", fetchImpl: async () => ({ ok: true }), render: async () => ({ bytes: Buffer.from("%PDF-"), documentId: "D", title: "T" }) });
+    await attach({ target: { projectId: "demo", stage: "uat", pr: 1, headSha: HEAD } });
+    assert.equal("channel_id" in calls.find((call) => call.method === "files.completeUploadExternal").body, shared);
+    assert.equal(calls.some((call) => call.method === "chat.postMessage"), !shared);
+  }
+});
+
 function githubClient(files) {
   return {
     owner: "o",

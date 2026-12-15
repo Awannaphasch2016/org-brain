@@ -214,3 +214,9 @@ Each reason is at most 15 words. Each decision is traced with its reason.
 Keyword rules decide the obvious cases. A message they cannot place goes to one short model call with a fixed prompt that answers only with a decision and a reason (owner, 12 December 2026). If that call fails, the reply is the Failed decision; the router never switches to another model provider.
 
 An Answer takes a second model call, with up to 20 seconds. It is given only the top-level help as the asker sees it, what each step produces, and the organization's member list (what `roles` already shows every member), and it answers from those alone: when they do not hold the answer it says so. It only reads: it starts, changes and approves nothing. If that call fails, the reply is the Failed decision too.
+
+## Document PDFs
+
+Each card's document (the draft for a decision, and the approved baseline copy) is a PDF in the thread. Today it is shared as a file, so Slack shows a large preview. The owner asked for one compact link line instead (15 December 2026, option A): the PDF is uploaded without being shared into the channel, and karant.ai posts `For your decision: <title> (draft PDF). Open the PDF` with the link.
+
+This is tried first on a test project, which sets `pdf_delivery: link` in its `project.yaml`. The test passes when a channel member other than the bot opens the link and sees the PDF. Then the link line becomes the default for every project.
