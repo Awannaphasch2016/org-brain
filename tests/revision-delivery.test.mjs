@@ -61,7 +61,7 @@ test("a revision is always sent, even when an old 'still working' notice is in t
   await handleSpecificationInbound({ ...common, threadMessages: messages.map((message) => ({ text: message.text })) });
   assert.equal(sent.length, 0);
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  assert.match(gate, /threadMessages: \(await threadOf\(ctx\)\)\.map\(\(entry\) => \(\{ text: entry\.text, botId: entry\.botId \}\)\)/);
+  assert.match(gate, /threadMessages: \(await threadOf\(ctx\)\)\.map\(\(entry\) => \(\{ ts: entry\.ts, text: entry\.text, botId: entry\.botId \}\)\)/);
   assert.match(gate, /await deliverRecordedRevision\(\{/);
 });
 
@@ -226,3 +226,33 @@ test("a closure revision passes the project's workflow from its project file to 
   assert.equal(await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: uiux-v1\n" }), "uiux-v1");
   assert.equal(await run({}), null, "the project file cannot be read: the platform's record decides");
 });
+
+// Live 2026-12-15 (lunch-poll-runner-3): the thread's record named the SRS
+// session, and the newer UAT run was named only by its status. The gate
+// handed the revision over without the messages' ts, so the newer status could
+// not be told apart and the UAT revision went to the SRS agent.
+test("a revision goes to the run the newest status names, not to an older recorded session", async () => {
+  const srsBinding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "specification", sessionId: "sess-srs" });
+  const uatStatus = unfinishedNotice({ agent: "tester", sessionId: "sess-uat", nextIndex: 40, ref: "m:uat" });
+  const { slack } = fakeSlack();
+  const { client } = fakeGithub();
+  const sent = [];
+  const result = await deliverRecordedRevision({
+    slack,
+    channelId: "C1",
+    threadTs: "1.1",
+    threadMessages: [{ ts: "10.0", text: srsBinding, botId: "B1" }, { ts: "20.0", text: uatStatus.text, botId: "B1" }],
+    decision: decision(),
+    createClient: async () => client,
+    continueAgent: async (input) => (sent.push(input), { agent: input.agent, sessionId: input.sessionId, tool: "load_test_workspace" }),
+    readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+    readTail: async () => 60,
+    reviseStep: async () => ({ status: "not-step-runner" }),
+    now: () => "2026-12-15T15:00:00.000Z",
+  });
+  assert.equal(result.status, "sent");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].sessionId, "sess-uat");
+  assert.equal(sent[0].agent, "tester");
+});
+
