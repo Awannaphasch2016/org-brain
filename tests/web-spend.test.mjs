@@ -57,6 +57,13 @@ test("the forecast is spent so far plus the days left at two rates, low first", 
   assert.equal(low.rule, "today's rate holds");
 });
 
+test("in the first 6 hours of a billing day, today's rate is yesterday's total", () => {
+  const view = spendView({ ...rows(), period: PERIOD, now: "2026-12-14T09:00:00.000Z" });
+  // One hour in: $0.75 would be $18 a day. Yesterday was $5, so the high rule uses $5 a day.
+  const rule = [view.total.forecast.low, view.total.forecast.high].find((f) => f.rule === "today's rate holds");
+  assert.equal(rule.amount, Math.round(20.75 + 5 * (23 / 24) + 5 * 21));
+});
+
 test("what changed names a service that jumped on the last complete day", () => {
   const view = spendView({ ...rows(), period: PERIOD, now: NOW });
   const found = view.changes.filter((change) => change.status === "info");
