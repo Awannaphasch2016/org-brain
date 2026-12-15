@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { readCiConfig } from "../scripts/project-ci.mjs";
-import { checkPassed, renderSummary, scenarioEnv, scenarioFiles, scenarioTime, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
+import { checkPassed, commandEnv, renderSummary, scenarioEnv, scenarioFiles, scenarioTime, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
 import { assertTestingPath } from "../lib/testing.mjs";
 import { parseVerificationComment, renderVerificationComment, verificationFor, verificationNote } from "../lib/verification.mjs";
 
@@ -145,4 +145,22 @@ test("with a fixed time, the product and the browser both see it", { skip: playw
   const report = await verifyProject("verify-clock-app", { outDir, source, playwright: playwrightIfAvailable(), log: () => {} });
   assert.equal(report.status, "passed", JSON.stringify(report.results.map((result) => [result.checks, result.error])));
   assert.equal(report.results[0].now, "2026-12-14T09:00:00+07:00");
+});
+
+test("the project's installed commands are on PATH for install, build and start (lunch-poll-runner-3, 15 Dec)", async () => {
+  const env = commandEnv("/work/project", { PATH: "/usr/bin:/bin", KEEP: "1" });
+  assert.equal(env.PATH, "/work/project/node_modules/.bin:/usr/bin:/bin");
+  assert.equal(env.KEEP, "1");
+  assert.equal(commandEnv("/w", {}).PATH, "/w/node_modules/.bin");
+  // A ci.json build of "next build" runs the project's own next, as Vercel does.
+  const { spawnSync } = await import("node:child_process");
+  const { mkdirSync, writeFileSync, chmodSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "verify-bin-"));
+  mkdirSync(join(dir, "node_modules", ".bin"), { recursive: true });
+  const tool = join(dir, "node_modules", ".bin", "next");
+  writeFileSync(tool, "#!/bin/sh\necho built\n");
+  chmodSync(tool, 0o755);
+  const run = spawnSync("bash", ["-c", "next build"], { cwd: dir, env: commandEnv(dir, process.env), encoding: "utf8" });
+  assert.equal(run.status, 0);
+  assert.equal(run.stdout.trim(), "built");
 });
