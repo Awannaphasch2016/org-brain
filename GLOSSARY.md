@@ -69,6 +69,18 @@ What each **subagent** of a run was asked and what it found, kept so the working
 _Avoid_: notes (alone), team notes
 _In code_: the team notes marker in the Slack message work.
 
+### Design
+
+**User journey**:
+The path one kind of person takes through the product to get one thing done: who they are, what starts it, what they want to know or do, and when it is done. A project's specification lists its journeys; its design shows each one through the screens.
+_Avoid_: flow (alone), user flow, scenario
+_In code_: section 4 "User journeys" of the web design specification (`harness/formats/web-design-spec.mjs`); the older "## Flows" section of `docs/uiux-design.md`.
+
+**Sitemap**:
+A map of the pages a person moves through and how they get from one to the next: where they come in, the pages and the states or panels on them, what they click, and where it leads. A design has one sitemap per user journey and one that joins them all, on its "User Journeys & Sitemaps" page in Figma.
+_Avoid_: site map, navigation map, flow diagram
+_In code_: `design/journeys.html` and `JOURNEYS_PAGE` in `lib/uiux-step.mjs`.
+
 ### Work topics
 
 **Live**:
