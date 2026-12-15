@@ -13,3 +13,4 @@ export function spendView(input: {
 export function getSpend(store: any, person: any, options: { now?: string; readVercel?: ((input: { now: string }) => Promise<any>) | null; authorize: (request: any) => Promise<{ allowed: boolean }> }): Promise<Answer>;
 export const VERCEL_GROUPS: ReadonlyArray<[string, RegExp]>;
 export function vercelGroupOf(service: string): string;
+export const NOTES: ReadonlyArray<{ date: string; vendorId: string; text: string; status: "in_progress" | "done" | "info"; url?: string }>;

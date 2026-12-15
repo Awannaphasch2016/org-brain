@@ -59,10 +59,10 @@ test("the forecast is spent so far plus the days left at two rates, low first", 
 
 test("what changed names a service that jumped on the last complete day", () => {
   const view = spendView({ ...rows(), period: PERIOD, now: NOW });
-  assert.equal(view.changes.length, 1);
-  assert.equal(view.changes[0].vendorId, "vercel");
-  assert.equal(view.changes[0].status, "info");
-  assert.match(view.changes[0].text, /Monitoring \(Observability Plus\): \$4\.00 on 2026-12-13, against \$0\.50 a day before/);
+  const found = view.changes.filter((change) => change.status === "info");
+  assert.equal(found.length, 1);
+  assert.equal(found[0].vendorId, "vercel");
+  assert.match(found[0].text, /Monitoring \(Observability Plus\): \$4\.00 on 2026-12-13, against \$0\.50 a day before/);
 });
 
 test("the Vercel credit is used up on the first day the running total reaches it", () => {
@@ -101,4 +101,13 @@ test("Vercel services fall into the design's driver groups", async () => {
   assert.equal(vercelGroupOf("Snapshot Storage"), "Saved snapshots");
   assert.equal(vercelGroupOf("Fluid Active CPU"), "Servers");
   assert.equal(vercelGroupOf("Something New"), "Other");
+});
+
+test("what changed lists written notes and the day the credit ran out, newest first", () => {
+  const vercel = [5, 6, 7].map((d) => ({ day: day(`2026-12-0${d}`), service: "Builds", usd: 8 }));
+  const view = spendView({ vercel, models: [], period: PERIOD, now: NOW });
+  const dates = view.changes.map((change) => change.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.ok(view.changes.some((change) => change.status === "in_progress" && change.date === "2026-12-12" && change.url));
+  assert.ok(view.changes.some((change) => change.text === "Vercel's $20 included credit ran out." && change.date === "2026-12-07"));
 });
