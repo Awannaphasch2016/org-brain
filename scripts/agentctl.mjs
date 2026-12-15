@@ -282,13 +282,24 @@ export function requestText(row) {
   ].join("\n");
 }
 
+// An agent profile: the platform agent's own lasting record (GLOSSARY.md, owner 15 Dec 2026).
+// One Markdown file per agent, read by every session that joins as it.
+export const PROFILE_DIR = "docs/agent-bus/profiles";
+export function profilePath(name, { root = join(dirname(fileURLToPath(import.meta.url)), ".."), exists = existsSync } = {}) {
+  const path = `${PROFILE_DIR}/${name}.md`;
+  return exists(join(root, path)) ? path : null;
+}
+
 // What the session is told about itself (SessionStart hook and join).
-export function sessionContext({ agent, counts, session = null }) {
+export function sessionContext({ agent, counts, session = null, profile = null }) {
   // The session is identified by its id and called by its name (owner, 13 Dec 2026).
   const called = session?.name ? ` This session is called ${session.name} (session id ${session.id}).` : "";
   const title = session?.name ?? agent.name;
   const lines = [
     `Agent bus: this Claude session is agent "${agent.name}" (role: ${agent.role}).${called}${agent.responsibilities ? ` Responsibilities: ${agent.responsibilities}` : ""}`,
+    profile
+      ? `- Agent profile: read \`${profile}\` before other work. It is how you work with the owner, what you learned and what you did, written by your earlier sessions. Keep it up to date, and put this agent to rest before the session closes (docs/agent-bus/README.md, "Put an agent to rest").`
+      : `- Agent profile: none yet. Write \`${PROFILE_DIR}/${agent.name}.md\` before this session closes, when you put this agent to rest (docs/agent-bus/README.md, "Put an agent to rest").`,
     `- One name: your agent name is also this session's name. This session should be titled "${title}". If it is not, rename it if you have a tool for that; otherwise ask the person to rename it.`,
     `- Queue: ${Number(counts?.pending ?? 0)} pending, ${Number(counts?.claimed ?? 0)} claimed by this session. Take work with \`node scripts/agentctl.mjs claim\`; record progress with \`progress <id> <note>\`; finish with \`done <id> <note>\` or \`fail <id> <note>\`. See resumed work with \`mine\`.`,
     `- Message another agent by its name or the name it is called: \`node scripts/agentctl.mjs send <agent> <text>\` (or \`send --role <role> <text>\`). Messages to you arrive as work items.`,
@@ -304,7 +315,7 @@ export function sessionContext({ agent, counts, session = null }) {
 
 // What a session with no agent yet is told: ask the person, then join.
 export function noAgentContext(agents) {
-  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}`);
+  const listed = (agents ?? []).map((a) => `  - ${a.name} (${a.role})${a.live ? ", live in another session" : ""}${a.responsibilities ? `: ${a.responsibilities}` : ""}${a.profile ? ` (profile: ${a.profile})` : ""}`);
   return [
     "Agent bus: this Claude session has no agent identity yet. Every session in this repository runs as an agent on the agent bus (docs/agent-bus/README.md).",
     "Before other work, ask the person which agent this session is: one of the existing agents below, or a new one (a role and its responsibilities; the bus gives a new agent a random human name). Then run:",
@@ -343,6 +354,78 @@ export function ensureDriver({ root = join(dirname(fileURLToPath(import.meta.url
   return "missing";
 }
 
+
+// ---- environment updates (15 Dec 2026, cloud-env/updates/README.md) ----
+// A change to the machines platform agents run on is a script in
+// cloud-env/updates/. The setup script applies them on every new machine; a
+// running session applies them with env-apply; each session reports what its
+// machine has (env_update_status), and env-status shows every agent.
+
+const ENV_UPDATE_ID = /^[0-9]{4}-[a-z0-9-]+$/;
+export const ENV_UPDATE_TAG = "env-update";
+
+function repoRoot() {
+  return join(dirname(fileURLToPath(import.meta.url)), "..");
+}
+
+// The updates this checkout knows: [{ id, title }], in order.
+export function listEnvUpdates(root = repoRoot()) {
+  const dir = join(root, "cloud-env", "updates");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".sh") && ENV_UPDATE_ID.test(name.slice(0, -3)))
+    .sort()
+    .map((name) => {
+      const title = /^# title: (.+)$/m.exec(readFileSync(join(dir, name), "utf8"))?.[1]?.trim() ?? name.slice(0, -3);
+      return { id: name.slice(0, -3), title };
+    });
+}
+
+// The runner's output ("<id> <status> <detail>" per line) -> [{ id, status, detail }].
+export function parseEnvUpdateLines(text) {
+  return String(text ?? "")
+    .split("\n")
+    .map((line) => /^(\d{4}-[a-z0-9-]+) (present|applied|missing|failed)(?: (.*))?$/.exec(line.trim()))
+    .filter(Boolean)
+    .map(([, id, status, detail]) => ({ id, status, detail: detail ?? "" }));
+}
+
+// What the SessionStart hook tells a session whose machine lacks updates.
+export function envUpdateNotice(results) {
+  const missing = (results ?? []).filter((r) => r.status === "missing" || r.status === "failed");
+  if (!missing.length) return [];
+  return [
+    `Environment updates: this machine lacks ${missing.map((r) => `${r.id}${r.status === "failed" ? " (failed before)" : ""}`).join(", ")}.`,
+    "When your current step is finished (do not break off work in progress), run `node scripts/agentctl.mjs env-apply`. It installs them and reports to the bus.",
+  ];
+}
+
+// The text every platform agent receives in a rollout.
+export function rolloutText(update, ref = "main") {
+  return [
+    `Environment update ${update.id}: ${update.title}.`,
+    "Please apply it to your machine when your current step is finished; do not break off work in progress. It does not restart your session.",
+    `1. If your org-brain checkout already has cloud-env/updates/${update.id}.sh and the env-apply command: \`node scripts/agentctl.mjs env-apply\`. It installs the update and records the result on the bus.`,
+    `   Otherwise, from your org-brain checkout (your branch is not touched): \`d=$(mktemp -d) && git fetch -q origin ${ref} && git archive FETCH_HEAD cloud-env | tar -x -C "$d" && bash "$d/cloud-env/apply-updates.sh" --only ${update.id}\`.`,
+    "2. If your cloud environment is not the one named org-brain, its setup script needs the environment-updates line once (cloud-env/updates/README.md, \"Setup script\"). Call get_environment; if the script lacks the line, propose it with update_environment (the owner approves it). Skip this if the line is there.",
+    `3. Finish this item with \`done <id> "<the line the runner printed for ${update.id}>"\`, or \`fail <id> "<why>"\` if it failed.`,
+    "Your session keeps running. A plugin such as Claude-Mem loads its hooks from your next session start or resume.",
+  ].join("\n");
+}
+
+function runEnvUpdates(extra = []) {
+  const runner = join(repoRoot(), "cloud-env", "apply-updates.sh");
+  if (!existsSync(runner)) throw new Error("This checkout has no cloud-env/apply-updates.sh. Update it from main first.");
+  const done = spawnSync("bash", [runner, ...extra], { encoding: "utf8", timeout: 900_000 });
+  return { results: parseEnvUpdateLines(done.stdout), stdout: done.stdout ?? "", stderr: done.stderr ?? "", status: done.status ?? 1 };
+}
+
+async function recordEnvUpdates(session, results) {
+  for (const r of results) {
+    await query("SELECT * FROM record_env_update_as($1, $2, $3, $4, $5)", [session, r.id, r.status, r.detail, hostname()]);
+  }
+}
+
 async function sessionStartHook(input) {
   const claudeSessionId = String(input?.session_id ?? "");
   if (claudeSessionId && process.env.CLAUDE_ENV_FILE) {
@@ -369,7 +452,17 @@ async function sessionStartHook(input) {
         writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
         if (claudeSessionId) writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null, seen: bound?.seen ?? {} });
         const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-        print(sessionContext({ agent, counts, session }));
+        print(sessionContext({ agent, counts, session, profile: profilePath(agent.name) }));
+        // Environment updates: only checks (fast); never installs inside the hook.
+        try {
+          if (listEnvUpdates().length) {
+            const { results } = runEnvUpdates(["--check"]);
+            await recordEnvUpdates(session.id, results);
+            for (const line of envUpdateNotice(results)) print(line);
+          }
+        } catch (error) {
+          print(`Environment updates: could not be checked (${error?.message ?? error}).`);
+        }
         return;
       } catch (error) {
         if (!/already has a live session/.test(String(error?.message))) throw error;
@@ -383,7 +476,7 @@ async function sessionStartHook(input) {
        EXISTS (SELECT 1 FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL AND s.last_heartbeat_at > now() - stale_after(a.name)) AS live
      FROM agents a WHERE a.active ORDER BY a.name`,
   );
-  print(noAgentContext(agents));
+  print(noAgentContext(agents.map((a) => ({ ...a, profile: profilePath(a.name) }))));
 }
 
 async function promptHook(input) {
@@ -792,10 +885,21 @@ const commands = {
     print(row);
   },
 
-  // park <id> <why>: put an item on hold. It no longer wakes the watch or counts as unanswered work.
+  // park <id> <why> [--owner]: put an item on hold. It no longer wakes the watch or counts as unanswered work.
+  // --owner says it waits for the owner: Org Brain UI's Platform agents page then lists it under "needs you".
   async park({ args, options }) {
     const { session } = readState(resolveAgent(options));
-    const [row] = await query("SELECT id, status, title FROM park_work($1, $2, $3)", [session, needId(args), restText(args, "reason")]);
+    const [row] = await query("SELECT id, status, title FROM park_work($1, $2, $3, $4)", [session, needId(args), restText(args, "reason"), options.owner ? "owner" : null]);
+    print(row);
+  },
+
+  // own <what you are working on> [--url U]: record work that did not come from the queue (the owner
+  // asked you directly), so the Platform agents page shows it. Finish it with done <id> like any item.
+  async own({ args, options }) {
+    const { session } = readState(resolveAgent(options));
+    const title = args.join(" ").trim();
+    if (!title) throw new Error("Say what you are working on.");
+    const [row] = await query("SELECT id, status, title, url FROM start_own_work($1, $2, $3)", [session, title, options.url ?? null]);
     print(row);
   },
 
@@ -892,7 +996,7 @@ const commands = {
     writeFileSync(stateFile(name), JSON.stringify({ agent: name, session: session.id, sessionName: session.name ?? null, claudeSessionId, startedAt: session.started_at }, null, 2));
     writeBinding(claudeSessionId, { agent: name, session: session.id, sessionName: session.name ?? null });
     const [counts] = await query("SELECT * FROM heartbeat($1)", [session.id]);
-    print(sessionContext({ agent, counts, session }));
+    print(sessionContext({ agent, counts, session, profile: profilePath(agent.name) }));
   },
 
   // new-name: a random human name no agent has, for whoever starts a new agent's session
@@ -1229,7 +1333,7 @@ const commands = {
   },
 
   async agents() {
-    print(await query(
+    print((await query(
       `SELECT a.name, a.role, a.responsibilities, a.active,
               (SELECT name FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS session_name,
               (SELECT claude_session_id FROM agent_sessions s WHERE s.agent_id = a.id AND s.ended_at IS NULL) AS live_session,
@@ -1237,7 +1341,7 @@ const commands = {
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'pending') AS pending,
               (SELECT count(*) FROM work_items w WHERE w.agent_id = a.id AND w.status = 'claimed') AS claimed
        FROM agents a ORDER BY a.name`,
-    ));
+    )).map((a) => ({ ...a, profile: profilePath(a.name) })));
   },
 
   async subscribe({ args, options }) {
@@ -1279,6 +1383,77 @@ const commands = {
        WHERE $1::text IS NULL OR a.name = $1 ORDER BY a.name, s.label`,
       [args[0] ?? null],
     ));
+  },
+
+  // env-apply [--only <id>]: apply the environment updates this machine lacks,
+  // and report every update's state to the bus.
+  async "env-apply"({ options }) {
+    const agent = resolveAgent(options);
+    const extra = options.only && options.only !== true ? ["--only", String(options.only)] : [];
+    const run = runEnvUpdates(extra);
+    await recordEnvUpdates(readState(agent).session, run.results);
+    process.stdout.write(run.stdout);
+    if (run.status !== 0) process.exitCode = 1;
+  },
+
+  // env-check: report what this machine has, without installing anything.
+  async "env-check"({ options }) {
+    const agent = resolveAgent(options);
+    const run = runEnvUpdates(["--check"]);
+    await recordEnvUpdates(readState(agent).session, run.results);
+    process.stdout.write(run.stdout);
+  },
+
+  // env-rollout <id> [--within 24h] [--to a,b]: ask every platform agent (or the
+  // named ones) to apply an update to its running machine; one report comes back.
+  async "env-rollout"({ args, options }) {
+    const from = resolveAgent(options);
+    const update = listEnvUpdates().find((u) => u.id === args[0]);
+    if (!update) throw new Error(`Usage: agentctl env-rollout <id> [--within 24h] [--to a,b]. Known updates: ${listEnvUpdates().map((u) => u.id).join(", ") || "none"}`);
+    const named = options.to && options.to !== true ? String(options.to).split(",").map((n) => n.trim()).filter(Boolean) : null;
+    const rows = await query(
+      `SELECT name FROM agents WHERE active AND name <> $1 AND role <> 'lifecycle-test' AND ($2::text[] IS NULL OR name = ANY ($2::text[])) ORDER BY name`,
+      [from, named],
+    );
+    const to = rows.map((r) => r.name);
+    if (!to.length) throw new Error("No platform agents to send it to.");
+    const seconds = withinSeconds(options.within ?? "24h");
+    const ref = options.ref && options.ref !== true ? String(options.ref) : "main";
+    if (!/^[A-Za-z0-9._\/-]+$/.test(ref)) throw new Error(`Cannot use "${ref}" as a git ref.`);
+    const text = rolloutText(update, ref);
+    const state = readState(from);
+    const [row] = await query(
+      "SELECT * FROM request_as($1, $2::text[], $3, $4, $5, $6::interval, $7, $8, $9::text[], $10, $11, $12, $13)",
+      [state.session, to, null, "all", null, `${seconds} seconds`, false, `agent:${from}:${randomUUID()}`, [ENV_UPDATE_TAG, `${ENV_UPDATE_TAG}:${update.id}`],
+        `Environment update from ${state.sessionName ?? from}: ${update.id}, ${update.title}`, truncate(text), text,
+        `https://github.com/Awannaphasch2016/org-brain/blob/main/cloud-env/updates/${update.id}.sh`],
+    );
+    print({ rollout: update.id, request: row.event_id, to, respond_by: row.respond_by });
+  },
+
+  // env-status [<id>]: every platform agent's state for each update, from what
+  // its sessions reported and its answer to the rollout.
+  async "env-status"({ args }) {
+    const updates = listEnvUpdates().filter((u) => !args[0] || u.id === args[0]);
+    const lines = [];
+    for (const update of updates) {
+      const rows = await query(
+        `SELECT a.name, s.status, s.detail, s.host, s.recorded_at,
+           (SELECT x.status || coalesce(': ' || x.result, '') FROM request_responses x JOIN events e ON e.id = x.event_id
+             WHERE x.agent = a.name AND $1 = ANY (e.labels) ORDER BY x.event_id DESC LIMIT 1) AS rollout,
+           (SELECT st.status FROM agent_status st WHERE st.agent = a.name) AS agent_status
+         FROM agents a LEFT JOIN env_update_status s ON s.agent_id = a.id AND s.update_id = $2
+         WHERE a.active AND a.role <> 'lifecycle-test' ORDER BY a.name`,
+        [`${ENV_UPDATE_TAG}:${update.id}`, update.id],
+      );
+      const have = rows.filter((r) => r.status === "present" || r.status === "applied").length;
+      lines.push(`${update.id}: ${update.title} (${have} of ${rows.length} platform agents have it)`);
+      for (const r of rows) {
+        const state = r.status ? `${r.status} on ${r.host || "?"} at ${new Date(r.recorded_at).toISOString()}` : "not reported";
+        lines.push(`  - ${r.name} (${r.agent_status ?? "no session"}): ${state}${r.rollout ? `; rollout item ${truncate(r.rollout, 120)}` : ""}`);
+      }
+    }
+    print(lines.length ? lines.join("\n") : "No environment updates in this checkout.");
   },
 
   // Work that did not arrive as an event (for example, carried over from before
@@ -1331,13 +1506,20 @@ Session (run inside the agent's Claude Code session):
   start --agent <name> [--claude-session <id>] [--force]   register this session (takes over a stale one)
   whoami | heartbeat | end
   watch [--interval N] [--minutes 29] [--keep]             heartbeat (interval from the agent's profile); ends at once while work is waiting, so the session wakes
-  park <id> <why> | unpark <id> | parked                   put an item on hold so it does not wake you; take it off hold; list them
+  park <id> <why> [--owner] | unpark <id> | parked         put an item on hold so it does not wake you (--owner: it waits for the owner); take it off hold; list them
+  own <what> [--url U]                                     record work that did not come from the queue, so others see what you are on; finish with done <id>
   alarm                                                    for a scheduled wake-up from outside: says if you are listening and if work waits
   claim                                                    take the next work item (leased 15 min)
   mine                                                     claimed items, with progress checkpoints
   show <id>
   progress <id> <note>                                     checkpoint before/after every external action
   done <id> <result> | fail <id> <reason> | release <id> <reason>
+
+Environment updates (cloud-env/updates/README.md):
+  env-apply [--only <id>]                                  apply the updates this machine lacks and report them to the bus
+  env-check                                                report what this machine has, installing nothing
+  env-rollout <id> [--within 24h] [--to a,b] [--ref main] ask every platform agent to apply an update to its running machine
+  env-status [<id>]                                        which platform agents have each update
 
 Liveness (the bus acts on heartbeats; thresholds per profile in bus_settings):
   status [<agent>]                                         available, busy, silent, unresponsive or lost, and when the sweep last ran

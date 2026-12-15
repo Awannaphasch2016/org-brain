@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { agentFromKey, agentIdentity, createAgent, disableAgent, grantDecisions, hashAgentKey, issueAgentKey, revokeGrant } from "../lib/agent-delegation.mjs";
-import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant, postAgentRestart } from "../lib/agent-api.mjs";
+import { agentOf, getAgentMe, listAgents, postAgentDecision, postAgentGrant, postAgentRestart, postAgentRunAction } from "../lib/agent-api.mjs";
 import { approvalPlanner, authorizer } from "../lib/authorize.mjs";
 import { buildDecision, parseDecisionComment, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
 import { handleWebDecision } from "../lib/slack-gate.mjs";
@@ -361,6 +361,43 @@ test("an agent starts a stopped UI/UX design again only when a grant gives desig
   assert.equal((await ask()).status, 403);
 });
 
+// Owner, 2026-12-15: "use the approval agent to press it [Check now] and
+// automate until Closure is approved". A grant may give run.check and
+// run.retry; the agent then presses them for the person who gave it, on the
+// steps the grant covers.
+test("an agent presses Check now and Try again only when a grant gives them, for the step it covers", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
+  const store = Object.assign(Object.create(w.store), { projectThread: async () => ({ workspace_id: "T1", channel_id: "C1", thread_ts: "1.0" }) });
+  const calls = [];
+  const act = async (kind, at) => {
+    calls.push({ kind, at });
+    return kind === "check" ? { said: ["The run is still working."] } : { started: true, work: Promise.resolve() };
+  };
+  const press = (kind, phase = "architecture") => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind, body: { phase }, act });
+  // Deciding a step's card is not pressing its run's buttons.
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["phase.approve"] })).ok, true);
+  assert.equal((await press("check")).answer.status, 403);
+  assert.equal(calls.length, 0);
+  const granted = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.check", "run.retry"] });
+  assert.equal(granted.ok, true, granted.reason);
+  const checked = await press("check");
+  assert.equal(checked.answer.status, 200, JSON.stringify(checked.answer.body));
+  assert.equal(checked.answer.body.message, "The run is still working.");
+  assert.match(calls[0].at.name, /Runner \(AI agent for /);
+  assert.equal((await press("retry")).answer.status, 202);
+  // Another step than the grant covers, an unknown action, or no step named, is refused.
+  assert.equal((await press("check", "testing")).answer.status, 403);
+  assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "merge", body: { phase: "architecture" }, act })).answer.status, 404);
+  assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "check", body: {}, act })).answer.status, 400);
+  assert.equal(calls.length, 2);
+  const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run."));
+  assert.equal(trail.length, 2);
+  assert.equal(trail[0].actor_user_id, w.anak.id);
+  await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: granted.grant.id });
+  assert.equal((await press("check")).answer.status, 403);
+});
+
 test("the approval plan names the agents that may decide for a named approver, while their grant is in force", async () => {
   const w = await world();
   const plan = approvalPlanner(w.store);
@@ -418,5 +455,8 @@ test("option B: a member registers their own agent and delegates only decisions 
   // The member lists only their own agent; the admin lists both.
   const list = async (user) => (await listAgents(w.store, { identity: human(user) }, { orgId: w.client.id })).body.agents.map((entry) => entry.id).sort();
   assert.deepEqual(await list(w.member), [mine.agent.id]);
+  // Each agent names the person who registered it, for an admin's view.
+  const owners = (await listAgents(w.store, { identity: human(w.anak) }, { orgId: w.client.id })).body.agents.map((entry) => [entry.id, entry.owner.id, entry.owner.name]);
+  assert.deepEqual(owners.find((entry) => entry[0] === mine.agent.id), [mine.agent.id, w.member.id, "Member"]);
   assert.deepEqual(await list(w.anak), [admin.agent.id, mine.agent.id].sort());
 });

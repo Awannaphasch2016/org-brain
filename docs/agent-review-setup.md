@@ -1,4 +1,4 @@
-# Setting up an AI agent to review your karant.ai cards
+# Setting up a delegate agent to review your karant.ai cards
 
 Owner, 2026-12-14. This guide lets any member of an organisation hand some of their own gate decisions to a Claude session. The session reads each card and decides it: approve, reject or request a revision. The rules the backend enforces are in [agent-delegation.md](agent-delegation.md). The steps the session follows are in the [gate-reviewer skill](../.claude/skills/gate-reviewer/SKILL.md).
 
@@ -7,9 +7,17 @@ What you get:
 - Every decision is recorded under your name, with the agent named beside it, and can be traced in the audit trail.
 - You can stop it at any moment: take back the grant or disable the agent.
 
+A **delegate agent** is an AI agent you register and give some of your own gate decisions to (see GLOSSARY.md).
+
 ## 1. Register the agent and get its key
 
-Today this is done through the web API with your own sign-in. A page in Org Brain UI is planned; see [agent-review-ui-spec.md](agent-review-ui-spec.md).
+**On the page (recommended):** open https://org-brain-ui.vercel.app/delegate-agents, signed in. Then:
+1. Under **Register a delegate agent**, name it and choose **Register**.
+2. Copy the key from the panel that opens. It is shown only once, so take it straight to step 3, not into a chat.
+3. Under **Grants**, give it the decisions you want (step 2 below explains the choices).
+4. To stop it later, take a grant back or choose **Disable** (step 5).
+
+**In the browser console (fallback, if the page is unavailable):**
 
 1. Open Org Brain UI (https://org-brain-ui.vercel.app) and sign in.
 2. Open the browser console on that page and paste the lines below.

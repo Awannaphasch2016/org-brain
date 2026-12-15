@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { alarmText, requestText, wakeLines, withinSeconds } from "./agentctl.mjs";
-import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
+import { agentMessageRow, archiveNotice, candidateText, cloudSessionId, endedNotice, ensureDriver, INSTALL_STEPS, githubEventToRow, handoffBrief, handoffText, main, noAgentContext, parseArgs, PROFILE_DIR, profilePath, runText, selfMarker, sessionContext, statusLine, stepLabel, stepLine, sweepLine, takeoverNotice, truncate, watchNotices } from "./agentctl.mjs";
 
 const repository = { full_name: "Awannaphasch2016/org-brain" };
 const issue = {
@@ -116,6 +116,18 @@ test("session context: who the session is, or how to become an agent", () => {
   assert.match(unknown, /ask the person which agent this session is/);
   assert.match(unknown, /slack-user \(tester\), live in another session/);
   assert.match(noAgentContext([]), /No agents are registered yet/);
+});
+
+test("agent profile: a joining session is told to read it, or to write one", () => {
+  const agent = { name: "mei", role: "video-editor", responsibilities: null, self_marker: null };
+  assert.equal(profilePath("mei", { root: "/r", exists: (f) => f === "/r/docs/agent-bus/profiles/mei.md" }), "docs/agent-bus/profiles/mei.md");
+  assert.equal(profilePath("zane", { root: "/r", exists: () => false }), null);
+  const withProfile = sessionContext({ agent, counts: {}, profile: `${PROFILE_DIR}/mei.md` });
+  assert.match(withProfile, /Agent profile: read `docs\/agent-bus\/profiles\/mei\.md` before other work/);
+  assert.match(withProfile, /Put an agent to rest/);
+  const without = sessionContext({ agent, counts: {} });
+  assert.match(without, /Agent profile: none yet\. Write `docs\/agent-bus\/profiles\/mei\.md`/);
+  assert.match(noAgentContext([{ name: "mei", role: "video-editor", profile: "docs/agent-bus/profiles/mei.md" }]), /mei \(video-editor\) \(profile: docs\/agent-bus\/profiles\/mei\.md\)/);
 });
 
 test("hook commands never fail the session", async () => {
@@ -339,4 +351,33 @@ test("ingest: a bot's comment is not work", () => {
   assert.equal(githubEventToRow("issue_comment", { ...base, comment: { id: 1, body: "preview ready", user: { login: "vercel[bot]", type: "Bot" } } }), null);
   assert.equal(githubEventToRow("issue_comment", { ...base, comment: { id: 2, body: "preview ready", user: { login: "some-app[bot]" } } }), null);
   assert.ok(githubEventToRow("issue_comment", { ...base, comment: { id: 3, body: "a person wrote this", user: { login: "someone", type: "User" } } }));
+});
+
+import { envUpdateNotice, listEnvUpdates, parseEnvUpdateLines, rolloutText } from "./agentctl.mjs";
+
+test("environment updates: the runner's lines are read, other output is ignored", () => {
+  const out = "npm notice x\n0001-claude-mem present already in place\n0002-foo failed bun: not found\n0003-bar missing not applied on this machine\n";
+  assert.deepEqual(parseEnvUpdateLines(out), [
+    { id: "0001-claude-mem", status: "present", detail: "already in place" },
+    { id: "0002-foo", status: "failed", detail: "bun: not found" },
+    { id: "0003-bar", status: "missing", detail: "not applied on this machine" },
+  ]);
+});
+
+test("environment updates: a session is told only about what its machine lacks", () => {
+  assert.deepEqual(envUpdateNotice([{ id: "0001-claude-mem", status: "present" }]), []);
+  const lines = envUpdateNotice([{ id: "0001-claude-mem", status: "missing" }, { id: "0002-foo", status: "failed" }]);
+  assert.match(lines[0], /0001-claude-mem, 0002-foo \(failed before\)/);
+  assert.match(lines[1], /env-apply/);
+  assert.match(lines[1], /current step is finished/);
+});
+
+test("environment updates: the checkout lists Claude-Mem as the first update, and the rollout says how to apply it", () => {
+  const [first] = listEnvUpdates();
+  assert.equal(first.id, "0001-claude-mem");
+  assert.match(first.title, /Claude-Mem/);
+  const text = rolloutText(first);
+  assert.match(text, /env-apply/);
+  assert.match(text, /--only 0001-claude-mem/);
+  assert.match(text, /do not break off work in progress/);
 });

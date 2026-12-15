@@ -10,7 +10,7 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
    - A person can grant only to an agent they registered, admins included. Nobody's decisions reach a key someone else holds.
    - An organisation admin (`agent.manage`) sees every agent of the organisation, and can issue keys for any of them, disable any of them and take back any grant.
    - An agent can do none of this, even with its own key.
-2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. It may also give `design.restart`: pressing "Start the design again" on a stopped UI/UX design (phase `uiux`). The owner asked for this on 2026-12-14. A person can grant only decisions they may take themselves at that moment.
+2. **What a grant covers.** A grant belongs to the person who gives it. It names that person, one project of the organisation, some phases and some of the three decisions. It may also give `design.restart`: pressing "Start the design again" on a stopped UI/UX design (phase `uiux`). The owner asked for this on 2026-12-14. Since 2026-12-15 a grant may also give `run.check` and `run.retry`: pressing "Check now" and "Try again" on a project's run, on the phases the grant names. A person can grant only decisions they may take themselves at that moment.
 
    A **standing grant** names no project. It covers every project of the organisation created at or after the grant, and never one from before it. Its phases may be `["*"]`, every phase. Nobody can be named on a project that does not exist yet, so it is checked only for `agent.own` when it is given. Every use is checked as in rule 4, against the project it is used on. The owner asked for this on 2026-12-14 ("all new test projects").
 3. **What the agent can do.** The agent can take only a gate decision covered by a grant that is in force. It cannot read projects, reply in threads, start projects or manage anything else.
@@ -40,7 +40,7 @@ A person manages their own agents with their Clerk session; an admin manages eve
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with its grants and its last 20 decisions and refusals (`decisions`) |
+| `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with `owner` ({ id, name }: who registered it), its grants and its last 20 decisions and refusals (`decisions`) |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
 | `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
@@ -52,10 +52,25 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 | Request | Body | Answer |
 | --- | --- | --- |
 | `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it, its `pullRequest` address and its Slack card (`slack.url`), so a reviewer can read the work. |
+| `POST /web/agent/projects/:project/runs/check` and `/runs/retry` | `{ phase }` | Check now and Try again on the project's run, for the person who gave the grant. `phase` is the step the run is on, as the thread's status line shows it. Check now answers `{ checked, message }`; Try again answers 202 `{ started: true }`. 403 without a grant that gives `run.check` or `run.retry` on that phase; 409 `card_waiting` when a card is waiting for a decision instead. |
 | `POST /web/agent/projects/:project/design-runs/:runId/restart` | | Starts a stopped UI/UX design again for the person who gave the grant. `me` lists the stopped runs under `designRuns`. 403 without a grant that gives `design.restart` on `uiux`; 409 when the run cannot start again (a newer run, or it is running). |
 | `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason?, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 403 if no grant covers the decision. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
 
 `reason` is required for `reject` and `revise`. Send the same `idempotencyKey` on a retry.
+
+## Who decided: the decision record
+
+Since 2026-12-15 (org-brain-ui #138), every gate decision that takes effect is written once to `audit_events`, with the action `gate.decision`. A decision can come from a Slack click, a reason typed in Slack, the Waiting on You page or a delegate agent. Each record holds:
+- the person (`actor_user_id`), which for a delegate agent's decision is the person it acted for;
+- the organisation;
+- the project, the stage, the pull request and the commit;
+- the action and the outcome;
+- `by`: `person` or `delegate-agent`, with the delegate agent and grant when it is one;
+- `via`: `slack`, `web` or `agent`.
+
+A replay (a repeated click, Slack's retry, the same idempotency key) is not written again. The code is in `lib/gate-decision-audit.mjs`.
+
+`GET /web/orgs/:orgId/decisions/summary?since=&until=` (organization admins only) counts them for a period. It returns `total { all, person, delegateAgent }`, `byAction`, and `people` (one entry per person with their own and their delegate agents' counts). Without `since` and `until` it covers the last 30 days. `dataSince` says when the record started: a period before it reads as not recorded, not as no decisions.
 
 ## Known limits (v1)
 

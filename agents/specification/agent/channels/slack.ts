@@ -10,7 +10,7 @@ import { defaultSlackAuth, slackChannel } from "eve/channels/slack";
 import { specificationConfig } from "../../../../generated/config.js";
 import { createSlackGate } from "../../../../lib/slack-gate.js";
 import { rememberPhaseSession } from "../../../../lib/gate-chain.mjs";
-import { carryRunRecord, chapterBaseUrl, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
+import { carryRunRecord, deliverAnsweredPhase, readBoundTurn, renderThreadProjectBinding, deliverPhaseOutput, registerReader, notesRecorder, dispatchSpecificationInbound, handleSpecificationInbound, isNewProjectRequest, loadOrchestratorProject, phaseSessionFromThread, routeFor, projectIdFromSlackText, projectIdFromThread } from "../../../../lib/orchestrator.mjs";
 import { chapterMessage } from "../../../../lib/chapters.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
@@ -21,6 +21,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
+import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
 import { optionAnswer, optionNeedsText, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
@@ -309,8 +310,8 @@ async function startFirstStep(at: Launch, made: { projectId: string; first: stri
   const first = stepById(made.first ?? "");
   if (!first?.agent) return;
   // The first step opens with its chapter too, as every later step does when
-  // a gate approval starts it (C3; owner's walkthrough, 2026-12-14).
-  const chapter = chapterMessage(first.id, { baseUrl: chapterBaseUrl() });
+  // a gate approval starts it (owner's walkthrough, 2026-12-14).
+  const chapter = chapterMessage(first.id, { workflow: made.workflow });
   if (chapter) await Promise.resolve(at.post(chapter)).catch(() => undefined);
   if (await onStepRunner(first.id, made.projectId, made.workflow)) {
     // A project made on the web has a web actor: it is recorded by its web id.
@@ -1113,11 +1114,16 @@ export const webRuns = {
   },
   // CD-032: while a card waits, a reply reaches no agent; the web is told
   // which card to use. Files are kept as on Slack (lib/reply-files.mjs).
+  // Org-brain-ui #125: one reply passes the lock, the one that picks an
+  // option of a question the agent asked after it posted the card. In Slack
+  // that is a press on the question's button, which the lock never held
+  // (it holds typed messages, TR-X-18); the web has no button, so its reply
+  // is the press. A typed answer is still held, as in Slack.
   async reply(at: WebAt & { text: string; files: { name: string; text: string }[] }) {
     const ctx = webContext(at);
     const request = ctx.slack.request;
     const pending = await waitingCard({ registry: cardRegistry(), createClient: createGateGithubClient, channelId: at.channelId, threadTs: at.threadTs }).catch(() => null);
-    if (pending) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
+    if (pending && !(await passesGateLock(at))) return { said: [gateLockNotice(pending)], started: false, cardWaiting: pending } as RunReport & { cardWaiting: unknown };
     let stored: { path: string; name: string; text: string }[] = [];
     if (at.files.length) {
       const client = await createGateGithubClient(at.projectId);
@@ -1193,6 +1199,13 @@ async function openAgentQuestion(projectId: string, text: string): Promise<{ kin
   const option = ((question.structured?.options ?? []) as { id?: string; label?: string }[]).find((entry) => entry.id === given || entry.label === given);
   if (!option?.id) return null;
   return { kind: "phase-answer", agent: question.agent, sessionId, interactionId, optionId: String(option.id) };
+}
+
+// Org-brain-ui #125: whether a web reply sent while a card waits is a press
+// on the open question's option. Files make it a typed message.
+async function passesGateLock(at: { projectId: string; text: string; files: readonly unknown[] }): Promise<boolean> {
+  if (at.files.length) return false;
+  return Boolean(await openAgentQuestion(at.projectId, at.text).catch(() => null));
 }
 
 // The project's current step, when the step runner does it, or null.
@@ -2126,6 +2139,27 @@ export default slackChannel({
       const menu = projectMenuCard({ asker: asker.userId, projectId, canApprovals: (await mayAct(asker, "project.manage_access", projectId)).allowed });
       if (menu) await postInThread(menu);
       else await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "There is nothing to choose in this project for you. To answer the agent, reply in this thread.").catch(() => undefined);
+      return null;
+    }
+    // "import the design" in a project's thread: the approved screens go into
+    // Figma unchanged, as the UI/UX step does when it can (owner's
+    // walkthrough, 2026-12-14: an approved design had no import, and Release
+    // could not hand it over).
+    if (policy && !isTopLevel && projectId && isDesignImportRequest(message.text)) {
+      trace({ ...where, step: "routed", to: "design-import" });
+      const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
+      const may = await mayAct(asker, "design.restart", projectId);
+      if (!may.allowed) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, `I can't act on that: ${may.reason ?? "you don't have permission here"}.`).catch(() => undefined);
+        return null;
+      }
+      try {
+        const outcome = await requestDesignImport({ client: await createGateGithubClient(projectId), store: await platform(), settings: designerSettings(), projectKey: projectId, place: { ...asker, threadTs } });
+        trace({ ...where, step: "design-run", result: `import-${outcome.status}` });
+        await postInThread({ text: designImportReply(outcome) });
+      } catch (error) {
+        await postInThread({ text: `The import was not started: ${error instanceof Error ? error.message.slice(0, 300) : "it failed"}. Nothing else changed.` });
+      }
       return null;
     }
     // CD-037: a debug run, started by the approver with a top-level message
