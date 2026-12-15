@@ -96,6 +96,39 @@ test("the writer and the verifier must be separate, and a failed agent turn fail
   assert.match(result.reason, /writer failed: boom/);
 });
 
+test("a writer turn without its structured work is asked once more before the unit fails", async () => {
+  // Live 12 Dec: SRS round 2's writer missed the schema once and the unit stopped.
+  const log = [];
+  let writes = 0;
+  const openAgent = (name) => ({
+    async send(message) {
+      log.push({ name, message });
+      return {
+        async result() {
+          if (name === "writer") {
+            writes += 1;
+            return writes === 1
+              ? { status: "failed", error: { message: "The agent could not produce a result matching the requested schema" } }
+              : { status: "completed", data: { work: "draft", decisions: [] } };
+          }
+          return { status: "completed", data: verdict(9, 9) };
+        },
+      };
+    },
+  });
+  const result = await runUnit({ unit: UNIT, openAgent });
+  assert.equal(result.status, "accepted");
+  assert.match(log.filter((entry) => entry.name === "writer")[1].message, /did not arrive in the required structure/);
+
+  // Work written as JSON text is read without another turn.
+  const texted = (name) => ({
+    async send() {
+      return { async result() { return name === "writer" ? { status: "failed", reply: JSON.stringify({ work: "draft", decisions: [] }) } : { status: "completed", data: verdict(9, 9) }; } };
+    },
+  });
+  assert.equal((await runUnit({ unit: UNIT, openAgent: texted })).status, "accepted");
+});
+
 test("a question for a person keeps the unit going even when every criterion is met", async () => {
   // Live 2026-11-30: round 2 met every criterion and the unit stopped. The
   // verifier's one question for the person was never asked.
