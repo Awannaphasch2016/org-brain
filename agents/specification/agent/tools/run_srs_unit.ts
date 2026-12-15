@@ -4,6 +4,7 @@ import rubric from "../../../../knowledge/guidelines/srs-verification-rubric.md?
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
 import { draftForGate, srsUnit, srsUnitInput, srsVerifierMaterial } from "../../../../lib/srs-unit-core.mjs";
 import { openVerifiedSrsPullRequest, readSrsDraft, srsStepRun } from "../../../../lib/srs-unit.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
@@ -43,7 +44,7 @@ export default defineWorkflowTool({
     const unit = srsUnit(rubric);
     const result = await runUnit({
       unit,
-      input: srsUnitInput({ projectId, branch, revisionReason, pullNumber: start.pullNumber, requirements: start.told.writer }),
+      input: srsUnitInput({ projectId, branch, revisionReason, pullNumber: start.pullNumber, requirements: start.told.writer, approver: start.approver }),
       openAgent: (name) => ctx.agent(name),
       check: (work) => checkDraft(ctx, projectId, work, start.told),
       signal: ctx.abortSignal,
@@ -91,7 +92,7 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await srsStepRun(client, { projectId, stamp });
   const told: Told = { writer: toldDocument(variant, "agent"), grader: toldDocument(variant, "grader") };
-  return { brief: false as const, stop: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, told };
+  return { brief: false as const, stop: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, told, approver: actorIdFromAuth(ctx.session.auth.current) };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string, told: Told) {

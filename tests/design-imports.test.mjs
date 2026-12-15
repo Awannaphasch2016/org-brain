@@ -71,7 +71,11 @@ test("a screens document Figma can import as it is, and what keeps one from it",
   const many = doc("Many", ...Array.from({ length: 21 }, (_, index) => screen(`Screen ${index + 1}`, 390)));
   assert.match(one(many).join(), /has 21 screens; Figma imports at most 20 from one document/);
   assert.match(screensFolderProblems({ "design/states.html": STATES }).join(), /design\/screens\.html is missing/);
-  assert.match(screensFolderProblems(Object.fromEntries(["screens", "b", "c", "d", "e"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/ has 5 screens documents; at most 4/);
+  const folder = (names) => ({ ...Object.fromEntries(names.map((name) => [`design/${name}.html`, SCREENS])), "design/journeys.html": JOURNEYS_DOC });
+  assert.match(screensFolderProblems(folder(["screens", "b", "c", "d", "e", "f", "g", "h", "i"])).join(), /design\/ has 9 screens documents; at most 8, besides design\/journeys\.html/);
+  assert.deepEqual(screensFolderProblems(folder(["screens", "b", "c", "d", "e", "f"])), [], "six documents import: over a hundred frames need them (live 2026-12-14)");
+  assert.match(screensFolderProblems(Object.fromEntries(["screens"].map((name) => [`design/${name}.html`, SCREENS]))).join(), /design\/journeys\.html is missing/);
+  assert.deepEqual(screensFolderProblems({ "design/screens.html": SCREENS }, { requireJourneys: false }), [], "a design approved before the journeys page still imports");
   assert.deepEqual(screensOrder(["design/journeys.html", "design/b.html", "design/screens.html", "design/a.html", "design/notes.md"]), ["design/screens.html", "design/a.html", "design/b.html", "design/journeys.html"]);
   // Owner, 2026-12-15: the journeys document is the "User Journeys & Sitemaps" page.
   assert.deepEqual(journeysProblems(JOURNEYS_DOC), []);

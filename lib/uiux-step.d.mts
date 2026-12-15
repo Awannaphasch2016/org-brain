@@ -18,7 +18,7 @@ export function figmaPlacement(inside: string): { page: string; selector: string
 export function journeysProblems(html: string, options?: { path?: string }): string[];
 export function assertUiuxPath(path: string): string;
 export function screensProblems(html: string, options?: { path?: string }): string[];
-export function screensFolderProblems(documents: Record<string, string>): string[];
+export function screensFolderProblems(documents: Record<string, string>, options?: { requireJourneys?: boolean }): string[];
 export function screensOrder(paths: readonly string[]): string[];
 export function builderMessage(input: { projectId: string; browser: boolean; revisionReason?: string; proposedBefore?: readonly string[]; workflow?: string | null }): string;
 export function screensFixMessage(input: { projectId: string; problems: readonly string[] }): string;

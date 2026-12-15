@@ -109,6 +109,21 @@ The agent is the identity, the session is its current execution instance, and th
 
 A handoff can be accepted once, within 24 hours. Preparing a new one cancels the earlier one.
 
+### Put an agent to rest, and rehire it (15 Dec 2026)
+
+A handoff needs a successor session waiting. Often there is none: the owner wants to close a session and call the same agent back days later. For that, the agent is put to rest, and its **agent profile** carries what made it that agent (`GLOSSARY.md`).
+
+**The agent profile** is one Markdown file per agent, `docs/agent-bus/profiles/<name>.md`, kept in git so the owner reviews every change in a pull request. Start from [`profiles/TEMPLATE.md`](profiles/TEMPLATE.md). Write what a new session needs to work the same way and nothing it can read elsewhere: no secrets, no copies of memory notes, and only what the owner would be content to see in the repository.
+
+**Put an agent to rest** (the session that operates it, when the owner asks or before the session is archived):
+
+1. Bring the profile up to date: what was done, with links; approaches the owner liked; lessons, mistakes included; open threads. Open a pull request with it.
+2. Finish each claimed item (`done`), or `park` it with the reason.
+3. Stop the watch, then run `node scripts/agentctl.mjs end`. The agent keeps its name, subscriptions and queue; new work waits for it.
+4. Tell the owner the session can be archived. A person archives it.
+
+**Rehire it:** start a new session in this repository and tell it which agent it is ("you are Mei"), or start it with `node scripts/agentctl.mjs join <name>`. The start-up message points the session at the agent's profile, and it reads that before other work. `agentctl agents` and the start-up list show each agent's profile path, so the owner can read profiles before choosing.
+
 ### Progress tracking: a run record and step events
 
 A workflow with several steps tracks its progress the same way, whatever it is (owner, 13 Dec 2026). The handoff is the first one.
@@ -283,3 +298,18 @@ An agent is woken for work, not for news.
 - **Updates do not wake anyone.** Progress news (kind `update`) waits for the agent's next turn; `updates` shows it. The report on a request is a task, because its sender asked for it.
 - **A bot's comment is not work.** The GitHub ingest ignores comments written by bots.
 - **The outside alarm.** `agentctl alarm` is for a scheduled wake-up from outside the session (a cloud scheduled task). It says whether the session is listening and whether work is waiting, and what to do. It exists because a watch inside a stopped machine cannot wake that machine. Setting the schedule is a separate step for each agent.
+
+## What the Platform agents page reads (15 Dec 2026)
+
+Org Brain UI has a page that shows which platform agents are alive, what each is working on, and what waits for the owner. It reads the bus through `GET /web/platform-agents` (`lib/web-platform-agents.mjs`) and writes nothing. Two habits keep it true:
+
+- **Work the owner gave you directly is not in your queue, so record it:** `agentctl own "<what you are working on>" [--url U]`. It becomes a claimed item; add `progress` notes and finish it with `done <id>` as usual. Without it the page says you have nothing claimed.
+- **When an item waits for the owner, say so:** `agentctl park <id> "<why>" --owner`. The page lists it under "needs you". A plain `park` is on hold without asking anyone.
+
+## Environment updates (15 Dec 2026)
+
+An environment update (a tool, dependency or setting on the machines platform agents run on) is a script in `cloud-env/updates/`; [`cloud-env/updates/README.md`](../../cloud-env/updates/README.md) has the whole design. On the bus:
+
+- `agentctl env-rollout <id>` sends every active platform agent one request (rule `all`, 24 hours, tags `env-update` and `env-update:<id>`). Each applies the update when its current step is done and finishes the item with the runner's line.
+- `agentctl env-apply` and `env-check` report the machine's state to `env_update_status`, through `record_env_update_as()` (fenced like every session action). The SessionStart hook also checks and reports, and tells the session what its machine lacks.
+- `agentctl env-status [<id>]` shows, per platform agent, what its sessions reported and its answer to the rollout.

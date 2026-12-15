@@ -4,6 +4,8 @@ import rubric from "../../../../knowledge/guidelines/architecture-verification-r
 import { architectureUnit, draftForGate } from "../../../../lib/architecture-unit-core.mjs";
 import { architectureStepRun, openVerifiedArchitecturePullRequest, readArchitectureDraft } from "../../../../lib/architecture-unit.mjs";
 import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intelligent-unit.mjs";
+import { actorIdFromAuth } from "../../../../lib/authz.mjs";
+import { revisionDecisionLine } from "../../../../lib/srs-unit-core.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 
 // The architecture unit (docs/agent-architecture/architecture.md): the writer
@@ -32,6 +34,7 @@ export default defineWorkflowTool({
         `Project id: ${projectId}.`,
         `Draft branch for submit_architecture_draft: ${branch}.`,
         revisionReason ? `The approver requested a revision of the architecture: ${revisionReason}` : "",
+        revisionReason ? revisionDecisionLine(start.approver) : "",
         start.pullNumber ? `Start from the draft the approver reviewed: call load_previous_draft with pull request ${start.pullNumber}, then read docs/architecture-verification.md for the findings that were still open.` : "",
       ]
         .filter(Boolean)
@@ -58,7 +61,8 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await architectureStepRun(client, { projectId, stamp });
-  return { baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber };
+  // The person this turn acts for: on a revision, the approver who asked.
+  return { baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, approver: actorIdFromAuth(ctx.session.auth.current) };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {

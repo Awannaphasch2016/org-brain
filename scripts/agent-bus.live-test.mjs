@@ -320,6 +320,22 @@ try {
     assert.match(await refused(() => q("SELECT unpark_work($1, $2)", [s.id, task])), /is not parked/);
   });
 
+  await test("an agent records its own work, and can mark an item as waiting for the owner", async () => {
+    const a = await agent("own");
+    const s = await session(a.name);
+    assert.match(await refused(() => q("SELECT start_own_work($1, '  ', NULL)", [s.id])), /say what you are working on/);
+    const [own] = await q("SELECT id, status, title, claimed_session_id FROM start_own_work($1, 'asked directly by the owner', NULL)", [s.id]);
+    assert.deepEqual([own.status, own.title, own.claimed_session_id], ["claimed", "asked directly by the owner", s.id]);
+    assert.equal(Number((await q("SELECT * FROM heartbeat($1)", [s.id]))[0].claimed), 1);
+    assert.match(await refused(() => q("SELECT park_work($1, $2, 'waits', 'somebody')", [s.id, own.id])), /the owner or for nobody/);
+    await q("SELECT park_work($1, $2, 'only a person can answer', 'owner')", [s.id, own.id]);
+    const [parked] = await q("SELECT status, progress -> -1 ->> 'waits_for' AS waits_for, progress -> -1 ->> 'note' AS note FROM work_items WHERE id = $1", [own.id]);
+    assert.deepEqual([parked.status, parked.waits_for, parked.note], ["parked", "owner", "parked: only a person can answer"]);
+    const plain = await item(a.id, "plain");
+    await q("SELECT park_work($1, $2, 'later')", [s.id, plain]);
+    assert.equal((await q("SELECT progress -> -1 ->> 'waits_for' AS waits_for FROM work_items WHERE id = $1", [plain]))[0].waits_for, null);
+  });
+
   await test("each step of a run reaches its subscriber once, as an update", async () => {
     const watcher = await agent("run-watcher");
     const workflow = `${run}-flow`;
