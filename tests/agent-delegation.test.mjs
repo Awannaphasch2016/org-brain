@@ -479,7 +479,7 @@ test("an agent finishes a project's setup only with a standing grant of project.
     calls.push({ at, given });
     return { status: "creating", steps: ["workflow", "input", "team", "create"], project: "team-lunch-rsvp-page", work: Promise.resolve() };
   };
-  const link = "https://wewebplus-workspace.slack.com/archives/C0CG6SG8PNW/p1797292236790249";
+  const link = "https://acme.slack.com/archives/C0CG6SG8PNW/p1797292236790249";
   assert.deepEqual(setupThreadOf(link), { channelId: "C0CG6SG8PNW", threadTs: "1797292236.790249" });
   assert.deepEqual(setupThreadOf("C0CG6SG8PNW/1797292236.790249"), { channelId: "C0CG6SG8PNW", threadTs: "1797292236.790249" });
   assert.equal(setupThreadOf("somewhere"), null);
