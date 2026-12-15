@@ -80,3 +80,10 @@ _In code_: section 4 "User journeys" of the web design specification (`harness/f
 A map of the pages a person moves through and how they get from one to the next: where they come in, the pages and the states or panels on them, what they click, and where it leads. A design has one sitemap per user journey and one that joins them all, on its "User Journeys & Sitemaps" page in Figma.
 _Avoid_: site map, navigation map, flow diagram
 _In code_: `design/journeys.html` and `JOURNEYS_PAGE` in `lib/uiux-step.mjs`.
+
+### Work topics
+
+**Live**:
+The work topic for Org Brain UI running on a customer's real Org Brain data instead of demo data. It names where the data comes from, not whether a change is deployed.
+_Avoid_: real-data, real data, prod, production (for this topic)
+_In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 Dec 2026; the `web-real-data` phase in `.claude/skills/cto-report/config.json`.

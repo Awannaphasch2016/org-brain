@@ -144,6 +144,9 @@ async function projectAnswer(request: Request, id: string) {
 
 // The agent bus, read for the Platform agents page (org-brain GLOSSARY.md: platform agent).
 import { busReader, getPlatformAgents } from "../../../../lib/web-platform-agents.mjs";
+import { getReport } from "../../../../lib/web-report.mjs";
+import { getSpend } from "../../../../lib/web-spend.mjs";
+import { authorizer } from "../../../../lib/authorize.mjs";
 
 export default defineChannel({
   routes: [
@@ -211,7 +214,11 @@ export default defineChannel({
       ),
     ),
     // A person (an organisation admin) managing agents and their grants.
+    GET("/eve/v1/web/spend", (request) => withPerson(request, (store, person) => getSpend(store, person, { readVercel: vercelUsageReader(), authorize: authorizer(store) }))),
     GET("/eve/v1/web/platform-agents", (request) => withPerson(request, async (store, person) => getPlatformAgents(store, person, { sql: await busReader() }))),
+    GET("/eve/v1/web/report", (request) =>
+      withPerson(request, async (store, person, url) => getReport(store, person, { sql: await busReader(), since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
+    ),
     GET("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId) => listAgents(store, person, { orgId }), false)),
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),
     POST("/eve/v1/web/agents/:agentId/keys", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentKey(store, person, { orgId, agentId: params.agentId, body }))),

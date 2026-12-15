@@ -42,3 +42,13 @@ test("a turn that continues a session is recorded for the thread's project, with
   const { store } = await platformFixture();
   assert.equal(await projectOfThreadRef({ channelId: "web:plants", threadTs: "1.1" }, { store }), "plants", "a web thread names its project");
 });
+
+test("a question's options keep their description, verdict and warning for the web (parity with Slack's question style V2)", async () => {
+  const { webOption } = await import("../lib/run-log.mjs");
+  assert.deepEqual(webOption({ label: "Vercel" }, "a"), { id: "a", label: "Vercel" }, "nothing is added that the agent did not give");
+  assert.deepEqual(webOption({ label: "SQLite (Recommended)", description: "One file, no server." }, "0"), { id: "0", label: "SQLite (Recommended)", description: "One file, no server.", verdict: "recommended" });
+  assert.deepEqual(webOption({ label: "Postgres", description: "Good if several writers.", verdict: "good_if", warning: "Needs a host." }, "1"), { id: "1", label: "Postgres", description: "Good if several writers.", verdict: "good_if", warning: "Needs a host." });
+  assert.equal(webOption({ label: "X", verdict: "best" }, "2").verdict, undefined, "an unknown verdict is dropped");
+  const question = turnEntries({ binding: { projectId: "demo", agent: "architecture", sessionId: "s-1" }, reply: "Draft.", question: { interactionId: "q1", prompt: "Which storage?", options: [{ id: "SQLite (Recommended)", label: "SQLite (Recommended)", description: "One file." }] } }).find((entry) => entry.kind === "question");
+  assert.deepEqual(question.structured.options, [{ id: "SQLite (Recommended)", label: "SQLite (Recommended)", description: "One file.", verdict: "recommended" }]);
+});

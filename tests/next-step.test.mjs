@@ -119,7 +119,7 @@ test("deliverPhaseOutput posts the next step last, and the status line says what
   assert.equal(posts[0].text, "I marked OI-015 resolved.");
   assert.equal(posts.at(-1).text, "Next step for you: the Testing card for pull request #302, earlier in this thread, is waiting for your decision: Approve, Reject, or Request revision. Nothing else is needed from you before that.");
   assert.equal(posts.at(-1).blocks[0].type, "context");
-  assert.match(updates[0].text, /^Testing: done\. The reply is below\./);
+  assert.match(updates[0].text, /^Testing: replied\. The reply is below; no approval card was posted\./);
   assert.equal(updates[0].line.state, "done", "a pending card without its step keeps the plain line");
 
   // Owner, 2026-12-09 (#386): with the waiting card known, the project's

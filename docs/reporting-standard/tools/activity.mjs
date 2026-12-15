@@ -162,7 +162,7 @@ const activity = {
   t0: iso(T0), t1: iso(T1), built_at: iso(Date.now()), events: ev.length,
   rows: phaseRows.map((r) => {
     const segs = r.active.map((s) => ({ s: s.s, e: s.e, cause: 'active', note: `${s.n} actions on GitHub by ${s.agents.join(', ')}.`, link: null }));
-    const given = (causes.phase_stops || []).filter((c) => c.phase === r.id).map((c) => ({ s: iso(ms(c.start)), e: iso(ms(c.end || cfg.window.end || Date.now())), cause: c.cause, note: c.note, link: c.link || null }));
+    const given = (causes.phase_stops || []).filter((c) => c.phase === r.id).map((c) => ({ s: iso(ms(c.start)), e: iso(c.end ? Math.min(ms(c.end), T1) : T1), cause: c.cause, note: c.note, link: c.link || null }));
     segs.push(...given);
     // Any stop of an hour or more that the reporter did not classify shows as "cause not visible".
     for (const [a, b] of holes(segs, segs.length ? Math.min(...segs.map((s) => ms(s.s))) : T1)) {
