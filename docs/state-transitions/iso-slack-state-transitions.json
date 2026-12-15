@@ -551,7 +551,7 @@
       "phase": "PH-TOR",
       "name": "TOR approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: TOR (pull request #N). Recording it as the new baseline. Project plan starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"TOR approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: TOR (pull request #N). Recording it as the new baseline. Project plan starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"TOR approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -607,7 +607,7 @@
       "phase": "PH-PLN",
       "name": "Project plan approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Project plan (pull request #N). Recording it as the new baseline. Requirements (SRS) starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Project plan approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Project plan (pull request #N). Recording it as the new baseline. Requirements (SRS) starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Project plan approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -655,7 +655,7 @@
       "phase": "PH-SRS",
       "name": "Requirements (SRS) approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Requirements (SRS) (pull request #N). Recording it as the new baseline. Architecture starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Requirements (SRS) approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Requirements (SRS) (pull request #N). Recording it as the new baseline. Architecture starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Requirements (SRS) approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -711,7 +711,7 @@
       "phase": "PH-ARC",
       "name": "Architecture approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Architecture (pull request #N). Recording it as the new baseline. Feature-issue plan starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Architecture approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Architecture (pull request #N). Recording it as the new baseline. Feature-issue plan starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Architecture approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -767,7 +767,7 @@
       "phase": "PH-ISS",
       "name": "Feature-issue plan approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Feature-issue plan (pull request #N). Recording it as the new baseline. Build starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Feature-issue plan approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Feature-issue plan (pull request #N). Recording it as the new baseline. Build starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Feature-issue plan approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -823,7 +823,7 @@
       "phase": "PH-BLD",
       "name": "Build approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Build (pull request #N). Recording it as the new baseline. Testing starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Build approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Build (pull request #N). Recording it as the new baseline. Testing starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Build approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -879,7 +879,7 @@
       "phase": "PH-TST",
       "name": "Testing approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Testing (pull request #N). Recording it as the new baseline. User acceptance (UAT) starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Testing approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Testing (pull request #N). Recording it as the new baseline. User acceptance (UAT) starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Testing approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -935,7 +935,7 @@
       "phase": "PH-UAT",
       "name": "User acceptance (UAT) approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: User acceptance (UAT) (pull request #N). Recording it as the new baseline. Release starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"User acceptance (UAT) approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: User acceptance (UAT) (pull request #N). Recording it as the new baseline. Release starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"User acceptance (UAT) approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -991,7 +991,7 @@
       "phase": "PH-REL",
       "name": "Release approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Release (pull request #N). Recording it as the new baseline. Closure starts next.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Release approved · the next step is starting.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Release (pull request #N). Recording it as the new baseline. Closure starts next.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Release approved · the next step is starting.\"",
       "actions": "None"
     },
     {
@@ -1047,7 +1047,7 @@
       "phase": "PH-CLS",
       "name": "Closure approved, recording",
       "kind": "op",
-      "sees": "\"✅ Approved by @X.\"; \"Approved: Closure (pull request #N). Recording it as the new baseline.\" The approved PDF: \"Approved: <title>. This is the version recorded as the baseline.\" Channel line: \"Closure approved · every step of this project is approved.\"",
+      "sees": "\"✅ Approved by @X.\"; \"Approved: Closure (pull request #N). Recording it as the new baseline.\" The approved PDF: \"Baseline copy (PDF) of the approved <title>. It may arrive after the next step has started.\" Channel line: \"Closure approved · every step of this project is approved.\"",
       "actions": "None"
     },
     {

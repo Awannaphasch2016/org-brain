@@ -58,7 +58,9 @@ test("only a member of the organisation, signed in as a person, registers an age
   assert.match(key, /^kag_[0-9a-f-]{36}_[A-Za-z0-9_-]{43}$/);
   const rows = (await w.db.query("select key_hash from agent_keys where agent_id = $1", [agent.id])).rows;
   assert.deepEqual(rows.map((row) => row.key_hash), [hashAgentKey(key)]);
-  assert.ok(!JSON.stringify(rows).includes(key.split("_").at(-1)));
+  // The secret is everything after "kag_<agent id>_". It may itself hold "_",
+  // so it is not the last "_" piece (that piece can be empty: check failed on #582).
+  assert.ok(!JSON.stringify(rows).includes(key.slice(`kag_${agent.id}_`.length)));
   // Every change is in the audit trail, by the person.
   const trail = await w.store.auditTrail(w.client.id);
   assert.deepEqual(trail.filter((row) => row.action.startsWith("agent.")).map((row) => [row.action, row.actor_user_id]).sort(), [["agent.create", w.anak.id], ["agent.grant", w.anak.id]]);

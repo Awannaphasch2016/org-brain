@@ -92,3 +92,23 @@ test("a reply given on the web is the person's own message in a web thread", asy
   assert.ok(mine && !mine.botId, "read as a person's message, not the app's");
   assert.equal((await store.runMessages("acme", { limit: 10 })).find((row) => row.body === "Please add the export screen.").kind, "person");
 });
+
+test("a coloured card keeps all its blocks on the web: a question stays a question, with its buttons", async () => {
+  // Review of #588: a coloured card is sent as its title block plus a colour
+  // bar, and the web stored only the title, so a phase agent's question lost
+  // its choices and was filed as a reply.
+  const { renderPhaseQuestion } = await import("../lib/phase-actor.mjs");
+  const { request, store } = await setup();
+  const root = await postRecord(request, { channelId: channel }, { text: "Project acme · Release" });
+  const card = renderPhaseQuestion({ agent: "release", sessionId: "sess-9", question: { interactionId: "sess-9-ask-1", prompt: "How should the design reach the client?", options: [{ id: "a", label: "Import into Figma (Recommended)", description: "The client reviews in Figma." }, { id: "b", label: "Documents only", description: "Faster, nothing is checked afterwards." }] } });
+  const posted = await postRecord(request, { channelId: channel, threadTs: root.ts }, card);
+  const find = async () => (await request("conversations.replies", { channel, ts: root.ts })).messages.find((message) => message.ts === posted.ts);
+  const stored = await find();
+  assert.deepEqual(stored.blocks.map((block) => block.type), ["section", "section", "actions", "context", "actions", "context", "context"]);
+  assert.equal(stored.blocks.filter((block) => String(block.block_id ?? "").startsWith("phase:")).length, 2, "both choices, as buttons");
+  const rows = await store.webThread({ projectKey: "acme", threadTs: root.ts, limit: 10 });
+  assert.equal(rows.find((row) => row.ts === posted.ts).kind, "question");
+  // Answering replaces the card: the buttons go.
+  await reviseRecord(request, { channelId: channel }, posted.ts, { text: "Answered: Documents only", blocks: [{ type: "section", text: { type: "mrkdwn", text: "How should the design reach the client?" } }], color: null });
+  assert.deepEqual((await find()).blocks.map((block) => block.type), ["section"]);
+});
