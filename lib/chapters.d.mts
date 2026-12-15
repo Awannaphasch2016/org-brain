@@ -6,3 +6,4 @@ export declare function chapterTitle(phaseId: string): string | null;
 export declare function chapterWords(phaseId: string, workflow?: string | null): string | null;
 export declare function chapterMessage(phaseId: string, options?: { workflow?: string | null; baseUrl?: string }): { text: string; blocks: Record<string, unknown>[] } | null;
 export declare function chapterCount(phaseId: string, workflow?: string | null): string | null;
+export declare function chapterOpening(phaseId: string, workflow?: string | null): string | null;

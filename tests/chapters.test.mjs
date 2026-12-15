@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CHAPTER_IMAGES } from "../lib/chapter-images.generated.mjs";
-import { CHAPTERS, chapterMessage, chapterWords } from "../lib/chapters.mjs";
+import { CHAPTERS, chapterMessage, chapterOpening, chapterWords } from "../lib/chapters.mjs";
 import { ALL_STEPS } from "../lib/phases.mjs";
 
 test("every step has a chapter, a colour and a drawn heading", () => {
@@ -26,7 +26,7 @@ test("a chapter message is a rule, a small numbered line, a text heading and one
   assert.equal(message.blocks[1].elements[0].text, ":large_red_square:  *Chapter three of four*");
   assert.equal(message.blocks[2].text.text, "Release begins");
   assert.deepEqual(message.blocks[3].elements[0].elements[0].style, { italic: true });
-  assert.match(message.text, /^Chapter three of four: Release\. Ships the accepted build/);
+  assert.match(message.text, /^Chapter three of four: Release\. Hands over the approved design/);
   assert.equal(chapterMessage("nope"), null);
 });
 
@@ -37,4 +37,13 @@ test("the first step after setup opens with its chapter, before its status", asy
   assert.match(start, /const chapter = chapterMessage\(first\.id, \{ workflow: made\.workflow \}\);\s*if \(chapter\) await Promise\.resolve\(at\.post\(chapter\)\)/);
   assert.ok(start.indexOf("chapterMessage(") < start.indexOf("runPhaseWork("), "the chapter is posted before the status");
   assert.ok(start.indexOf("chapterMessage(") < start.indexOf("startStepRunner("), "also for a step on the step runner");
+});
+
+test("a phase opens with what it does in its own workflow", () => {
+  // Owner's walkthrough, 15 December 2026: UI/UX v2 has no plan and ships no build.
+  assert.match(chapterOpening("srs", "uiux"), /from the brief/);
+  assert.match(chapterOpening("release", "uiux"), /approved design/);
+  assert.equal(chapterOpening("srs", "iso"), CHAPTERS.srs.opening);
+  assert.equal(chapterOpening("srs"), CHAPTERS.srs.opening);
+  assert.match(chapterMessage("srs", { workflow: "uiux" }).text, /^Chapter one of four: Requirements \(SRS\)\. Writes the web design specification/);
 });
