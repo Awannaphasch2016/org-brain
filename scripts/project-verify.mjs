@@ -115,6 +115,15 @@ export function renderSummary({ project, commit, status, results, reason = "", r
   return lines.join("\n");
 }
 
+// The project's installed commands (next, vite, tsc...) are on PATH for the
+// install, build, start and reset commands, as they are when Vercel or a
+// package script runs them. Without it a ci.json build of "next build" stops
+// with "next: command not found" (exit 127; lunch-poll-runner-3, 2026-12-15).
+export function commandEnv(cwd, env) {
+  const bin = join(cwd, "node_modules", ".bin");
+  return { ...env, PATH: env.PATH ? `${bin}:${env.PATH}` : bin };
+}
+
 function sh(command, { cwd, env, label }) {
   console.log(`# ${label}: ${command}`);
   const result = spawnSync("bash", ["-c", command], { cwd, env, stdio: "inherit" });
@@ -294,7 +303,7 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
   const app = { current: null };
   try {
     database = ci.services.includes("postgres") ? startPostgres(work) : null;
-    const env = { ...process.env, ...ci.env, ...(database?.env ?? {}), PORT: String(ci.port), NEXT_TELEMETRY_DISABLED: "1" };
+    const env = commandEnv(cwd, { ...process.env, ...ci.env, ...(database?.env ?? {}), PORT: String(ci.port), NEXT_TELEMETRY_DISABLED: "1" });
     front = await startHttpsFront(work, { appPort: ci.port, port: ci.port + 1000 });
     const appContext = { cwd, env, baseUrl, browserUrl: front.url, ciEnv: ci.env };
     if (ci.install) sh(ci.install, { ...appContext, label: "install" });
