@@ -69,7 +69,7 @@ test("a state record is posted once, revised only on an event, and can be shown 
   await reviseRecord(slack, { channelId: "C" }, "5.0", { text: "Answered: yes", blocks: [] });
   await whisper(slack, { channelId: "C", threadTs: "1.0" }, "U1", "Use the card's buttons.");
   assert.deepEqual(calls.map((call) => call.method), ["chat.postMessage", "chat.postMessage", "chat.update", "chat.postEphemeral"]);
-  assert.deepEqual(calls[0].body, { channel: "C", text: "Request received.", thread_ts: "1.0", blocks: [{ type: "context" }] });
+  assert.deepEqual(calls[0].body, { channel: "C", text: "Request received.", unfurl_links: false, unfurl_media: false, thread_ts: "1.0", blocks: [{ type: "context" }] });
   assert.equal("thread_ts" in calls[1].body, false);
   assert.deepEqual(calls[2].body, { channel: "C", ts: "5.0", text: "Answered: yes", blocks: [] });
   assert.deepEqual(calls[3].body, { channel: "C", user: "U1", text: "Use the card's buttons.", thread_ts: "1.0" });
@@ -194,7 +194,7 @@ test("tellOnePerson whispers, and posts under the message when Slack refuses the
   calls.length = 0;
   const refusing = async (method, body) => (calls.push({ method, body }), method === "chat.postEphemeral" ? { ok: false, error: "user_not_in_channel" } : { ok: true });
   assert.equal(await tellOnePerson(refusing, { channelId: "C", replyTs: "9.0" }, "U2", "Hi."), "posted");
-  assert.deepEqual(calls[1], { method: "chat.postMessage", body: { channel: "C", text: "<@U2> Hi.", thread_ts: "9.0" } });
+  assert.deepEqual(calls[1], { method: "chat.postMessage", body: { channel: "C", text: "<@U2> Hi.", unfurl_links: false, unfurl_media: false, thread_ts: "9.0" } });
 
   const throwing = async () => { throw new Error("slack down"); };
   assert.equal(await tellOnePerson(throwing, { channelId: "C" }, "U2", "Hi."), "failed");
