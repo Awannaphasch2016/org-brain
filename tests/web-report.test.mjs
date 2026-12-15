@@ -6,6 +6,7 @@ import { AGENTS_SQL, NEEDS_OWNER_SQL, UNCLAIMED_SQL } from "../lib/web-platform-
 import { getMe } from "../lib/web-api.mjs";
 import { getReport, goalsView, parentOf, spendView, SUBAGENT_PARENTS } from "../lib/web-report.mjs";
 import { platformFixture } from "./platform-harness.mjs";
+import { PERMISSIONS } from "../lib/permissions.mjs";
 
 const NOW = new Date("2026-12-15T10:00:00.000Z");
 const person = (externalId) => ({ identity: { provider: "clerk", tenant: "https://clerk.example.test", externalId } });
@@ -96,4 +97,20 @@ test("only a platform owner may read the report; it reads the bus and the store"
   assert.ok(me.body.capabilities.includes("report.read"), "a platform owner's session says the Report page is theirs");
   const bad = await getReport(store, person("user_anak"), { sql: null, since: "yesterday", now: NOW });
   assert.equal(bad.status, 400);
+});
+
+test("a platform viewer (the test account) reads Report and Spend, and nothing else of the platform's", async () => {
+  const { store, client } = await platformFixture();
+  const viewer = await store.createUser({ displayName: "Test account" });
+  await store.addMember({ orgId: client.id, userId: viewer.id });
+  await store.linkIdentity({ userId: viewer.id, provider: "clerk", tenant: "https://clerk.example.test", externalId: "user_viewer" });
+  await store.assignRole({ userId: viewer.id, role: "platform_viewer" });
+  const answer = await getReport(store, person("user_viewer"), { sql: null, now: NOW });
+  assert.equal(answer.status, 200);
+  const me = await getMe(store, person("user_viewer"));
+  assert.ok(me.body.capabilities.includes("report.read"));
+  assert.ok(me.body.capabilities.includes("spend.view"));
+  for (const [action, entry] of Object.entries(PERMISSIONS)) {
+    if (entry.roles.includes("platform_viewer")) assert.ok(["platform.read_report", "platform.view_spend"].includes(action), `${action} must stay owner-only`);
+  }
 });
