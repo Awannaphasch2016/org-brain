@@ -68,3 +68,12 @@ test("an answer pressed on a Slack question button is kept as the person's reply
   assert.equal(kept[0].body, "Confirm all five as proposed");
   assert.equal(kept[0].authorRef, "slack:T1:U1");
 });
+
+test("a delegate agent's answer is kept as a reply in the question's step, under the name the thread shows (org-brain-ui #159)", () => {
+  const entry = pressedAnswerEntry({ projectId: "demo", label: "Close them as proposed (Recommended)", agent: "tester", channel: "web", authorRef: "web:org1:user1", name: "Claude approval agent (AI agent for Ada)" });
+  assert.deepEqual(entry, { kind: "person", projectKey: "demo", channel: "web", authorRef: "web:org1:user1", body: "Close them as proposed (Recommended)", structured: { name: "Claude approval agent (AI agent for Ada)", stage: "testing" } });
+  const message = webMessage({ created_at: "2026-12-16T09:50:00Z", seq: 3, kind: "person", channel: "web", author_ref: entry.authorRef, body: entry.body, structured: entry.structured });
+  assert.equal(message.kind, "reply");
+  assert.equal(message.author.name, "Claude approval agent (AI agent for Ada)");
+  assert.equal(message.step, webMessage({ created_at: "2026-12-16T09:36:00Z", seq: 1, kind: "question", agent: "tester", body: "?" }).step);
+});
