@@ -1,4 +1,6 @@
 type Answer = { status: number; body: any };
+/** One "What changed" line. amount is null on written notes and the credit line. */
+export type SpendChange = { date: string; vendorId: string; text: string; amount: number | null; status: "in_progress" | "done" | "info"; url?: string };
 export const MONTHLY_BUDGET_USD: number;
 export const VERCEL_INCLUDED_CREDIT_USD: number;
 export const SAVINGS: ReadonlyArray<{ vendorId: string; service: string; title: string; monthly: number; proposalUrl: string }>;

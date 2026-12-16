@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getSpend, spendView, MONTHLY_BUDGET_USD } from "../lib/web-spend.mjs";
+import { getSpend, spendView, MONTHLY_BUDGET_USD, NOTES } from "../lib/web-spend.mjs";
 import { usageFromCharges } from "../lib/vercel-usage.mjs";
 
 // Billing days start 08:00 UTC. "Now" is 14 Dec 2026, 20:00 UTC: 12 hours into the day that started 14 Dec 08:00.
@@ -117,4 +117,16 @@ test("what changed lists written notes and the day the credit ran out, newest fi
   assert.deepEqual(dates, [...dates].sort().reverse());
   assert.ok(view.changes.some((change) => change.status === "in_progress" && change.date === "2026-12-12" && change.url));
   assert.ok(view.changes.some((change) => change.text === "Vercel's $20 included credit ran out." && change.date === "2026-12-07"));
+});
+
+test("a written note replaces a found line for the same day and vendor", () => {
+  const note = NOTES[0];
+  // A Vercel jump on the noted day, with that day as the last complete day.
+  const vercel = [];
+  for (let d = 5; d <= 12; d++) vercel.push({ day: day(`2026-12-${String(d).padStart(2, "0")}`), service: "Observability Events", usd: d === 12 ? 9 : 0.5 });
+  const view = spendView({ vercel, models: [], period: PERIOD, now: "2026-12-13T20:00:00.000Z" });
+  const sameDay = view.changes.filter((change) => change.date === note.date && change.vendorId === note.vendorId);
+  assert.equal(sameDay.length, 1);
+  assert.equal(sameDay[0].status, note.status);
+  assert.equal(sameDay[0].amount, null);
 });
