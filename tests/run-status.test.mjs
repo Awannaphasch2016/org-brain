@@ -61,7 +61,7 @@ test("a running status shows the marker, the stage, the work count, the bar, and
   const stalled = unfinishedNotice({ agent: "implementation", sessionId: "s", nextIndex: 9, stalled: true, stage: 2, startedAt: START, lastActivity: START, now: START + 11 * 60_000 });
   assert.match(shown(stalled), /^\*🔴 Build · may have stopped\*/);
 
-  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "*✅ Build · needs your decision*\nDone (14 min). Your decision is needed on the card below.\nProgress   🟩🟩🟩\n*Waiting on   The deciders, on the card below*");
+  assert.equal(shown(finalNotice({ agent: "implementation", state: "decision", startedAt: START, now: START + 14 * 60_000 })), "*Build · needs your decision*\nDone (14 min). Your decision is needed on the card below.\nProgress   🟩🟩🟩\n*Waiting on   The deciders, on the card below*");
   const failed = finalNotice({ agent: "implementation", state: "failed", failed: { outcome: "failed", message: "model call failed" } });
   assert.equal(failed.color, "#e01e5a");
   assert.match(shown(failed), /^\*🔴 Build · stopped\*\nStopped with an error: model call failed\.\n\*Waiting on   You: press Try again\*/);
@@ -325,4 +325,12 @@ test("subagent sessions a step's tool opens are team members too, until the tool
   const odd = {};
   trackTeamFact({ type: "child.opened", data: { sessionId: "s1", owner: { callId: "c" }, name: "not a name!" } }, odd);
   assert.deepEqual(teamList(odd.team), []);
+});
+
+test("a subagent the framework names only 'agent' is shown as Subagent", async () => {
+  const { memberName } = await import("../lib/run-team.mjs");
+  assert.equal(memberName("agent"), "Subagent");
+  assert.equal(memberName("Agent"), "Subagent");
+  assert.equal(memberName("subagent"), "Subagent");
+  assert.equal(memberName("srs-writer"), "Srs writer");
 });

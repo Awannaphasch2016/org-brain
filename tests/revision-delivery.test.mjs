@@ -61,7 +61,7 @@ test("a revision is always sent, even when an old 'still working' notice is in t
   await handleSpecificationInbound({ ...common, threadMessages: messages.map((message) => ({ text: message.text })) });
   assert.equal(sent.length, 0);
   const gate = await readFile(new URL("../lib/slack-gate.ts", import.meta.url), "utf8");
-  assert.match(gate, /threadMessages: \(await threadOf\(ctx\)\)\.map\(\(entry\) => \(\{ text: entry\.text, botId: entry\.botId \}\)\)/);
+  assert.match(gate, /threadMessages: \(await threadOf\(ctx\)\)\.map\(\(entry\) => \(\{ ts: entry\.ts, text: entry\.text, botId: entry\.botId \}\)\)/);
   assert.match(gate, /await deliverRecordedRevision\(\{/);
 });
 
@@ -225,4 +225,87 @@ test("a closure revision passes the project's workflow from its project file to 
   assert.equal(await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: iso\n" }), "iso");
   assert.equal(await run({ [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: uiux-v1\n" }), "uiux-v1");
   assert.equal(await run({}), null, "the project file cannot be read: the platform's record decides");
+});
+
+// Live 2026-12-15 (lunch-poll-runner-3): the thread's record named the SRS
+// session, and the newer UAT run was named only by its status. The gate
+// handed the revision over without the messages' ts, so the newer status could
+// not be told apart and the UAT revision went to the SRS agent.
+test("a revision goes to the run the newest status names, not to an older recorded session", async () => {
+  const srsBinding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "specification", sessionId: "sess-srs" });
+  const uatStatus = unfinishedNotice({ agent: "tester", sessionId: "sess-uat", nextIndex: 40, ref: "m:uat" });
+  const { slack } = fakeSlack();
+  const { client } = fakeGithub();
+  const sent = [];
+  const result = await deliverRecordedRevision({
+    slack,
+    channelId: "C1",
+    threadTs: "1.1",
+    threadMessages: [{ ts: "10.0", text: srsBinding, botId: "B1" }, { ts: "20.0", text: uatStatus.text, botId: "B1" }],
+    decision: decision(),
+    createClient: async () => client,
+    continueAgent: async (input) => (sent.push(input), { agent: input.agent, sessionId: input.sessionId, tool: "load_test_workspace" }),
+    readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+    readTail: async () => 60,
+    reviseStep: async () => ({ status: "not-step-runner" }),
+    now: () => "2026-12-15T15:00:00.000Z",
+  });
+  assert.equal(result.status, "sent");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].sessionId, "sess-uat");
+  assert.equal(sent[0].agent, "tester");
+});
+
+
+// Live 2026-12-15 (lunch-poll-runner-3): a finished UAT run left no marker in
+// the thread, so the only record there, the SRS agent's, took a UAT revision
+// twice. The step's own agent session (agent_sessions) is bound instead.
+test("a UAT revision goes to the acceptance agent's newest session when the thread only names another agent", async () => {
+  const srsBinding = renderThreadProjectBinding({ projectId: "demo", threadTs: "1.1", agent: "specification", sessionId: "sess-srs" });
+  const { slack } = fakeSlack();
+  const { client } = fakeGithub();
+  const sent = [];
+  const asked = [];
+  const result = await deliverRecordedRevision({
+    slack,
+    channelId: "C1",
+    threadTs: "1.1",
+    threadMessages: [{ ts: "10.0", text: srsBinding, botId: "B1" }],
+    decision: decision({ stage: "uat" }),
+    createClient: async () => client,
+    continueAgent: async (input) => (sent.push(input), { agent: input.agent, sessionId: input.sessionId, tool: "load_test_workspace" }),
+    readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+    readTail: async () => 60,
+    reviseStep: async () => ({ status: "not-step-runner" }),
+    stageSession: async (input) => (asked.push(input), { agent: "acceptance", sessionId: "sess-uat" }),
+    now: () => "2026-12-15T15:30:00.000Z",
+  });
+  assert.equal(result.status, "sent");
+  assert.deepEqual(asked, [{ projectKey: "demo", agent: "acceptance" }]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].agent, "acceptance");
+  assert.equal(sent[0].sessionId, "sess-uat");
+});
+
+test("a revision whose thread already names the step's agent does not look the session up", async () => {
+  const { slack } = fakeSlack();
+  const { client } = fakeGithub();
+  const sent = [];
+  let looked = false;
+  await deliverRecordedRevision({
+    slack,
+    channelId: "C1",
+    threadTs: "1.1",
+    threadMessages: [{ ts: "10.0", text: binding, botId: "B1" }],
+    decision: decision({ stage: "testing" }),
+    createClient: async () => client,
+    continueAgent: async (input) => (sent.push(input), { agent: input.agent, sessionId: input.sessionId, tool: "load_test_workspace" }),
+    readReply: async () => ({ reply: null, question: null, cards: [], ended: false, nextIndex: 70 }),
+    readTail: async () => 60,
+    reviseStep: async () => ({ status: "not-step-runner" }),
+    stageSession: async () => ((looked = true), null),
+    now: () => "2026-12-15T15:30:00.000Z",
+  });
+  assert.equal(looked, false);
+  assert.equal(sent[0].sessionId, "sess-test");
 });
