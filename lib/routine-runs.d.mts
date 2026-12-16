@@ -13,5 +13,12 @@ export type Routine<S extends RoutineSettings = RoutineSettings> = Readonly<{
   notSetUp: string;
   settings(env?: Record<string, string | undefined>): S | null;
   fire(input: { settings: S; text: string; fetchImpl?: typeof fetch }): Promise<{ sessionUrl: string }>;
+  promptVersion: string | null;
+  compliance(reported: string | null | undefined, deviations?: Deviation[]): Compliance;
 }>;
-export function defineRoutine<E extends object = {}>(input: { name: string; envPrefix: string; regenerate?: string; extra?: ((env: Record<string, string | undefined>) => E) | null }): Routine<RoutineSettings & E>;
+export type Deviation = { rule: string; detail: string };
+export type Compliance = { promptVersion: string | null; reported: string | null; followed: boolean; deviations: Deviation[] };
+export function reportedPromptVersion(body: unknown): string | null;
+export function promptCompliance(input: { name: string; expected: string | null; reported: string | null | undefined; deviations?: Deviation[] }): Compliance;
+export function complianceLines(compliance: Compliance | null | undefined, options?: { name?: string; where?: string }): string[];
+export function defineRoutine<E extends object = {}>(input: { name: string; envPrefix: string; regenerate?: string; extra?: ((env: Record<string, string | undefined>) => E) | null; promptVersion?: string | null }): Routine<RoutineSettings & E>;

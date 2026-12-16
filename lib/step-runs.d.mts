@@ -4,12 +4,14 @@ export type StepRun = Record<string, any>;
 export type StepPayload = { text: string; blocks?: Record<string, unknown>[] };
 export type StepResult = {
   status: "done" | "questions";
+  promptVersion?: string | null;
   files: StepFile[];
   questions: { question: string; options: { label: string; description: string }[] }[];
   register: ({ op: "add"; neededBy: string; summary: string; proposed: string | null } | { op: "resolve"; id: string; decision: string; question: string })[];
   commits: { issue: number | null; message: string; paths: string[] }[];
   summary: string;
   problems: string[];
+  compliance?: import("./routine-runs.mjs").Compliance;
   readAt: string;
 };
 // What a step does for the step runner, with the functions its Eve tools use.
@@ -49,6 +51,7 @@ export function projectStepRoutine(input: { store?: any; stage: string; projectK
 export function stepMayUseRunner(stage: string): boolean;
 export function stepStartText(input: { runId: string; key: string; base: string; projectKey: string; stage: string; kind: string }): string;
 export const STEP_RUNNER_ROUTINE: import("./routine-runs.mjs").Routine<StepSettings>;
+export const STEP_RUNNER_PROMPT_VERSION: string;
 export function fireStepRunner(input: { settings: StepSettings; text: string; fetchImpl?: typeof fetch }): Promise<{ sessionUrl: string }>;
 export function startStepRun(input: { store: any; settings: StepSettings | null; projectKey: string; stage: string; agent?: string | null; workflow?: string | null; kind?: "first" | "continue" | "revision" | "fix"; note?: string; round?: number; fixes?: number; draft?: string; threadTs?: string; channelId?: string; workspaceId?: string; startedBy?: string; autoRestart?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<StepRun>;
 export function draftFilesOf(run: StepRun | null | undefined): StepFile[];
