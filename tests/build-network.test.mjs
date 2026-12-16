@@ -84,7 +84,11 @@ test("the build runs the decided test command and refuses anything else", () => 
     assert.equal(assertTestCommand(command), command);
     assert.match(command, BUILD_TEST_COMMAND);
   }
-  for (const command of ["pnpm run deploy", "npm test && git push", "vercel deploy", "curl https://example.com", "npx next build", "pnpm exec vitest", "node --test; rm -rf /"]) {
+  // A test file is named after what it tests: a refused word in its path is only a name (live 2026-12-16).
+  for (const path of ["tests/system/deploy-migration.test.mjs", "projects/demo/tests/system/vercel-preview.test.mjs", "tests/system/ssh-keys.test.mjs", "tests/system/curl-headers.test.mjs"]) {
+    assert.equal(assertTestCommand(`node --test ${path}`), `node --test ${path}`);
+  }
+  for (const command of ["node --test a b", "node --test a;curl x", "node --test $(curl x)", "node --test --import ./x.mjs", "node --test a && vercel deploy", "pnpm run deploy", "npm test && git push", "vercel deploy", "curl https://example.com", "npx next build", "pnpm exec vitest", "node --test; rm -rf /"]) {
     assert.throws(() => assertTestCommand(command), /test command is not allowlisted/, command);
   }
 });
