@@ -1258,6 +1258,9 @@ export const webRuns = {
     }
     const request = webContext(at).slack.request;
     await postRecord(request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${at.name} answered the question: *${at.choice}*` }).catch(() => undefined);
+    // org-brain-ui #159: the web reads the question as answered from the reply after it.
+    const kept = pressedAnswerEntry({ projectId: at.projectId, label: at.choice, agent: asked.agent, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, name: at.name });
+    if (kept) await recordRun(kept);
     return answerOpenQuestion(at, asked, report);
   },
 };
