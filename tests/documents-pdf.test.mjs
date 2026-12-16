@@ -98,7 +98,7 @@ test("share false uploads without sharing and posts one link line in the thread 
   const result = await uploadToSlack({ slack, fetchImpl: async () => ({ ok: true }), channelId: "C1", threadTs: "1.0", filename: "X.pdf", title: "X", bytes: Buffer.from("%PDF-1"), comment: "For your decision: X (draft PDF).", share: false });
   assert.deepEqual(calls.map((call) => call.method), ["files.getUploadURLExternal", "files.completeUploadExternal", "files.info", "chat.postMessage"]);
   assert.deepEqual(calls[1].body, { files: [{ id: "F1", title: "X" }] }, "no channel, so Slack shows no preview");
-  assert.deepEqual(calls[3].body, { channel: "C1", thread_ts: "1.0", text: "For your decision: X (draft PDF). <https://example.slack.com/files/U/F1/doc.pdf|Open the PDF>" });
+  assert.deepEqual(calls[3].body, { channel: "C1", thread_ts: "1.0", text: "For your decision: X (draft PDF). <https://example.slack.com/files/U/F1/doc.pdf|Open the PDF>", unfurl_links: false, unfurl_media: false });
   assert.equal(result.permalink, "https://example.slack.com/files/U/F1/doc.pdf");
 });
 
