@@ -45,7 +45,7 @@ import { RUN_CHECK, RUN_RETRY, adoptRunStatus, pendingResume, postRecord, revise
 import { checkedWords, watchThread } from "../../../../lib/phase-watch.mjs";
 import { slackBotToken, slackCredentials, slackWebApi } from "../../../../lib/slack-token.js";
 import { downloadReplyFile, pickReplyFiles, refusedFilesNotice, storeReplyFiles, withReplyFiles } from "../../../../lib/reply-files.mjs";
-import { recordRun } from "../../../../lib/run-log.mjs";
+import { pressedAnswerEntry, recordRun } from "../../../../lib/run-log.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
@@ -2033,6 +2033,10 @@ export default slackChannel({
           source: "button",
           ref: answer.interactionId,
         });
+        // org-brain-ui #159: the web reads a question as answered from the
+        // person's reply after it, so a pressed answer is kept as one too.
+        const pressedReply = pressedAnswerEntry({ projectId: context.projectId, label: action.label ?? answer.optionId, userId: action.user.id, teamId: ctx.slack.teamId ?? null, agent: answer.agent });
+        if (pressedReply) await recordRun(pressedReply);
         if (action.messageTs) {
           await reviseRecord((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId }, action.messageTs, answeredCard(record));
         }

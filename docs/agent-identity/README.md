@@ -18,14 +18,29 @@ The code is `scripts/agent-identity.mjs`.
 
 | Step | Command | On Slack Free |
 |---|---|---|
-| Create | `create <agent>` makes the inbox and records the identity as `pending` | The owner invites the address in Slack (Slack has no member API below Business+, and its terms forbid scripted sign-up) |
-| Onboard | `onboard <agent>` signs in by emailed code, authorizes the app and stores the token: `active` | Automatic |
-| Use | `slack <agent> <method> [json]` calls the Slack API as the member, refreshing the token when needed | Automatic |
-| Suspend | `suspend <agent>` revokes the token (`auth.revoke`); no token is handed out: `suspended` | Automatic. The member still exists but can do nothing through us. |
-| Reactivate | `reactivate <agent>` signs in again: new token, same Slack member | Automatic |
-| Retire | `retire <agent> [--delete-inbox]` revokes the token and marks it `retired` | The owner deactivates the member in Slack admin to free the seat at once |
+| Create | `create <agent> [--client-id <id>]` makes the inbox and records the identity as `pending` | The owner invites the address in Slack (Slack has no member API below Business+, and its terms forbid scripted sign-up) |
+| Join | A person opens the invite link from the inbox and ticks Slack's "I'm not a robot" check | Once per member. The emailed code is read from the inbox. |
+| Authorize | `authorize-url <agent>` prints the app's Allow link; a person signed in as the member clicks Allow and passes the address it lands on to `authorize <agent> '<address>'`: `active` | Once per member. `onboard <agent>` does both in a headless browser, but Slack shows a CAPTCHA there, so today a person does it. |
+| Use | `slack <agent> <method> [json]` calls the Slack API as the member, refreshing the 12-hour token when needed | Automatic |
+| Suspend | `suspend <agent>` locks the tokens in the database; no token is handed out: `suspended` | Automatic. `--revoke` also cancels them at Slack, for a leaked token; reactivating after that needs Authorize again. |
+| Reactivate | `reactivate <agent>` unlocks the tokens and checks them with `auth.test`: same member, `active` | Automatic. If Slack rejects the tokens, it prints the Allow link. |
+| Retire | `retire <agent> [--delete-inbox]` revokes the tokens and marks it `retired` | The owner deactivates the member in Slack admin to free the seat at once |
 
 Slack never deletes members; deactivated ones can be reactivated. On Business+, SCIM (`POST /Users`, `active` false/true) would make create and retire automatic too.
+
+Slack shows Google reCAPTCHA on its join and sign-in pages, so the environment allows `www.google.com`, `www.gstatic.com` and `www.recaptcha.net` as well as the Slack hosts. The platform never ticks or bypasses a CAPTCHA.
+
+## Proof of concept, 16 Dec 2026
+
+Run with the test member `agent-test` (`karant-agent-test@agentmail.to`, issue #603):
+
+1. Created the identity and its inbox by script.
+2. The inbox received the Slack invite and the join code; the owner ticked the CAPTCHA and joined.
+3. The owner clicked Allow as the member; `authorize` stored rotating user tokens (12 hours).
+4. As the member, by script: created `#agent-identity-test`, posted, reacted and sent a direct message.
+5. Every call ran in a fresh process from the database; the identity outlived two container restarts.
+6. `suspend` made every call fail with "no token is handed out"; `reactivate` restored the same member (`auth.test`), and it posted again.
+7. A forced refresh renewed the access token without a person.
 
 ## Security notes (proof of concept)
 
