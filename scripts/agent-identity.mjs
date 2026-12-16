@@ -309,20 +309,39 @@ const commands = {
     const row = await identity(name);
     return slackApi(method, await liveToken(row), json ? JSON.parse(json) : {});
   },
-  async suspend([name]) {
+  // Suspend locks the member's tokens in the database: no token is handed out while
+  // suspended. Reactivating then needs nobody. --revoke also cancels the tokens at
+  // Slack, and reactivating after that needs a person to click Allow again (Slack
+  // shows a CAPTCHA on sign-in), so it is for a leaked token, not routine use.
+  async suspend([name], o) {
     const row = await identity(name);
+    if (row.status === "retired") throw new Error(`${name} is retired.`);
     let revoke = null;
-    if (row.access_token) revoke = await slackApi("auth.revoke", row.access_token);
-    await update(row.agent_id, { status: "suspended", access_token: null, refresh_token: null, token_expires_at: null });
-    await audit(row.agent_id, "identity.suspend", { revoked: revoke?.revoked ?? false });
-    return { agent: name, status: "suspended", revoked: revoke };
+    if (o.revoke) {
+      if (row.access_token) revoke = await slackApi("auth.revoke", row.access_token);
+      await update(row.agent_id, { status: "suspended", access_token: null, refresh_token: null, token_expires_at: null });
+    } else await update(row.agent_id, { status: "suspended" });
+    await audit(row.agent_id, "identity.suspend", { revoked: Boolean(o.revoke), slack: revoke?.revoked ?? null });
+    return { agent: name, status: "suspended", tokens: o.revoke ? "revoked at Slack" : "locked in the database" };
   },
   async reactivate([name], o) {
     const row = await identity(name);
     if (row.status === "retired") throw new Error(`${name} is retired.`);
-    await update(row.agent_id, { status: "pending" });
-    await audit(row.agent_id, "identity.reactivate", {});
-    return onboard(name, { headed: Boolean(o.headed) });
+    if (row.refresh_token || row.access_token) {
+      await update(row.agent_id, { status: "active" });
+      const check = await slackApi("auth.test", await liveToken({ ...row, status: "active" }));
+      if (check.ok) {
+        await audit(row.agent_id, "identity.reactivate", { tokens: "unlocked" });
+        return { agent: name, status: "active", slackUser: check.user_id, user: check.user };
+      }
+      await update(row.agent_id, { status: "pending" });
+      await audit(row.agent_id, "identity.reactivate", { tokens: "rejected", error: check.error });
+    } else {
+      await update(row.agent_id, { status: "pending" });
+      await audit(row.agent_id, "identity.reactivate", { tokens: "none" });
+    }
+    if (o.browser) return onboard(name, { headed: Boolean(o.headed) });
+    return commands["authorize-url"]([name]);
   },
   async retire([name], o) {
     const row = await identity(name);
