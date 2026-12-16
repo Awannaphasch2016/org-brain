@@ -2,7 +2,8 @@
 // channel: its agent sessions and what was said, beside the Slack thread.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { projectOfThreadRef, recordRun, turnEntries } from "../lib/run-log.mjs";
+import { webMessage } from "../lib/web-api.mjs";
+import { pressedAnswerEntry, projectOfThreadRef, recordRun, turnEntries } from "../lib/run-log.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -51,4 +52,19 @@ test("a question's options keep their description, verdict and warning for the w
   assert.equal(webOption({ label: "X", verdict: "best" }, "2").verdict, undefined, "an unknown verdict is dropped");
   const question = turnEntries({ binding: { projectId: "demo", agent: "architecture", sessionId: "s-1" }, reply: "Draft.", question: { interactionId: "q1", prompt: "Which storage?", options: [{ id: "SQLite (Recommended)", label: "SQLite (Recommended)", description: "One file." }] } }).find((entry) => entry.kind === "question");
   assert.deepEqual(question.structured.options, [{ id: "SQLite (Recommended)", label: "SQLite (Recommended)", description: "One file.", verdict: "recommended" }]);
+});
+
+test("an answer pressed on a Slack question button is kept as the person's reply (org-brain-ui #159)", async () => {
+  const entry = pressedAnswerEntry({ projectId: "demo", label: " Confirm all five as proposed ", userId: "U1", teamId: "T1", agent: "tester" });
+  assert.deepEqual(entry, { kind: "person", projectKey: "demo", channel: "slack", authorRef: "slack:T1:U1", body: "Confirm all five as proposed", structured: { stage: "testing" } });
+  // The web gives the reply the question's step, so the question reads as answered.
+  assert.equal(webMessage({ created_at: "2026-12-16T07:17:00Z", seq: 2, kind: "person", channel: "slack", author_ref: "slack:T1:U1", body: entry.body, structured: entry.structured }).step, webMessage({ created_at: "2026-12-16T07:00:00Z", seq: 1, kind: "question", agent: "tester", body: "?" }).step);
+  assert.equal(webMessage({ created_at: "2026-12-16T07:17:00Z", seq: 2, kind: "person", channel: "slack", body: entry.body, structured: entry.structured }).kind, "reply");
+  assert.equal(pressedAnswerEntry({ projectId: null, label: "Yes", userId: "U1" }), null);
+  assert.equal(pressedAnswerEntry({ projectId: "demo", label: "  ", userId: "U1" }), null);
+  const kept = [];
+  assert.equal(await recordRun(entry, { store: { addRunMessage: async (message) => void kept.push(message) } }), true);
+  assert.equal(kept[0].kind, "person");
+  assert.equal(kept[0].body, "Confirm all five as proposed");
+  assert.equal(kept[0].authorRef, "slack:T1:U1");
 });
