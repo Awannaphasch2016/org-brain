@@ -36,11 +36,20 @@ export async function runAllTests(sandbox: Sandbox, projectId: string) {
 }
 
 // Each system test file runs on its own, so a project's test loader cannot
-// leave it out (F-016).
+// leave it out (F-016). A file whose path the allowlist refuses is recorded as
+// a failed run with the reason, so one file name cannot stop the test pull
+// request from opening.
 export async function runSystemTests(sandbox: Sandbox, files: readonly { path: string }[]) {
   const runs = [];
   for (const file of files) {
-    const result = await sandbox.run({ command: assertTestCommand(`node --test ${file.path}`) });
+    let command: string;
+    try {
+      command = assertTestCommand(`node --test ${file.path}`);
+    } catch (error) {
+      runs.push({ file: file.path, ok: false, output: `not run: ${error instanceof Error ? error.message : String(error)}. Rename the file to letters, digits, dots, hyphens and underscores.` });
+      continue;
+    }
+    const result = await sandbox.run({ command });
     runs.push({ file: file.path, ok: result.exitCode === 0, output: `${result.stdout}\n${result.stderr}`.slice(-8000) });
   }
   return runs;
