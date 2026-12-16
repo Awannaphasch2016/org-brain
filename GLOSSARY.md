@@ -91,6 +91,16 @@ A map of the pages a person moves through and how they get from one to the next:
 _Avoid_: site map, navigation map, flow diagram
 _In code_: `design/journeys.html` and `JOURNEYS_PAGE` in `lib/uiux-step.mjs`.
 
+**Brand**:
+An organization's visual identity in Org Brain UI: the values for colour, typefaces, corner radius and rules that every page reads. Each organization has exactly one. A brand changes how pages look, never what they do or what a colour means.
+_Avoid_: theme, skin, design system (for one organization's values)
+_In code_: `Brand` and `Organization.brand` in Org Brain UI (`src/domain/types.ts`, `src/brand/`); Karant.ai is the first brand, and the default brand serves pages outside any organization.
+
+**Waiting on you**:
+Everything that waits on one person, in every organization they belong to, each item labelled with its organization: cards on steps they approve, phase agents' questions a run waits on, and, for a platform owner, platform agents' work parked for the owner. It is about the person, not an organization; the page looks like the organization chosen in the switcher.
+_Avoid_: inbox, notifications, to-do
+_In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`. The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
+
 ### Work topics
 
 **Live**:
