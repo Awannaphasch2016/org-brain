@@ -50,3 +50,14 @@ test("when Chromium still does not start, the reason names the OS and the skippe
   assert.match(result.reason, /does not start/);
   assert.match(result.reason, /os: Debian GNU\/Linux 12; skipped: fonts-wqy-zenhei libnss3/);
 });
+
+test("Thai fonts: Loma missing tries the other Thai font package, and when neither is there the run says Thai text may not render", async () => {
+  assert.match(DEPS, /fonts-thai-tlwg/);
+  const { sandbox } = sandboxFake({ installStdout: "os: Debian GNU/Linux 12; skipped: fonts-tlwg-loma-otf; Thai fonts missing: Thai text may not render\n" });
+  assert.deepEqual(await ensureBrowser(sandbox), { ready: true, reason: "Thai fonts are missing, so Thai text may not render in the screenshots" });
+});
+
+test("one package at a time only when apt could not find some packages; any other failure is reported once", () => {
+  assert.match(DEPS, /Unable to locate package/);
+  assert.match(DEPS, /packages failed:/);
+});

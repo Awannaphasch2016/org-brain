@@ -246,7 +246,7 @@ function gateFacts(outcome: LoopOutcome, { browser, restored, decisions }: { bro
   return [
     ...scoreLines(outcome),
     `Stopped: ${outcome.stop}`,
-    browser.ready ? "The graders rendered every screen in Chromium at its width (390 or 1280 px)." : `The screens could not be rendered: ${browser.reason ?? "no browser"}. The metrics that need it are at most 7.`,
+    browser.ready ? `The graders rendered every screen in Chromium at its width (390 or 1280 px).${browser.reason ? ` Note: ${browser.reason}.` : ""}` : `The screens could not be rendered: ${browser.reason ?? "no browser"}. The metrics that need it are at most 7.`,
     decisions.length
       ? `${decisions.length} decision${decisions.length === 1 ? "" : "s"} marked Proposed in the design document: Approve accepts them; Request revision to change one.`
       : "No decision is marked Proposed in the design document.",
@@ -262,7 +262,7 @@ function pullRequestBody({ projectId, outcome, report, browser, restored }: { pr
     "",
     `- The screens: \`projects/${projectId}/${MAIN_SCREENS}\` and any other document in \`design/\`, one \`<section class="screen">\` per screen. The kept version is imported into a new Figma file unchanged; the approval card links to it.`,
     `- The "${JOURNEYS_PAGE}" page: \`projects/${projectId}/${JOURNEYS}\`, the user journeys, one sitemap per journey, one sitemap that joins them, and the pieces they share. It is imported onto a Figma page of its own.`,
-    `- Rendering: ${browser.ready ? "the graders rendered every screen in Chromium." : `not run (${browser.reason ?? "no browser"}).`}`,
+    `- Rendering: ${browser.ready ? `the graders rendered every screen in Chromium.${browser.reason ? ` Note: ${browser.reason}.` : ""}` : `not run (${browser.reason ?? "no browser"}).`}`,
     `- Grading record: \`projects/${projectId}/docs/uiux-grading.md\`.`,
     ...(restored.length ? [`- The builder changed ${restored.join(", ")} in its workspace; the approved text was put back before grading, and only the screens and the design document are committed.`] : []),
     "",

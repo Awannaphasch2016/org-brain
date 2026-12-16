@@ -33,12 +33,18 @@ export const DEPS = [
   // and sudo commands instead of installed.
   'mkdir -p fakebin && printf \'#!/bin/sh\\necho "$@" >> "$PW_APT_LOG"\\nexit 0\\n\' > fakebin/apt-get && printf \'#!/bin/sh\\n[ "$1" = "--" ] && shift\\nexec "$@"\\n\' > fakebin/sudo && chmod +x fakebin/apt-get fakebin/sudo',
   'rm -f apt.log; PW_APT_LOG="$PWD/apt.log" PATH="$PWD/fakebin:$PATH" npx playwright install-deps chromium >/dev/null 2>&1 || true',
-  "pkgs=$(grep -o 'no-install-recommends.*' apt.log 2>/dev/null | head -1 | sed 's/no-install-recommends//')",
+  "pkgs=$(grep -o 'no-install-recommends.*' apt.log 2>/dev/null | sed 's/no-install-recommends//' | tr '\\n' ' ')",
   'if [ -z "$pkgs" ]; then echo "os: $(. /etc/os-release 2>/dev/null; echo ${PRETTY_NAME:-unknown}); no package list"; exit 0; fi',
   "$SUDO apt-get update -qq >/dev/null 2>&1 || true",
-  'if $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $pkgs >/dev/null 2>&1; then exit 0; fi',
+  'if $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $pkgs >whole.log 2>&1; then exit 0; fi',
+  // Zane's review (#619): one at a time only when apt could not find some
+  // packages; any other failure would repeat for every package.
+  'if ! grep -q "Unable to locate package" whole.log; then echo "os: $(. /etc/os-release 2>/dev/null; echo ${PRETTY_NAME:-unknown}); packages failed: $(tail -1 whole.log)"; exit 0; fi',
   'skipped=""; for p in $pkgs; do $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$p" >/dev/null 2>&1 || skipped="$skipped $p"; done',
-  'echo "os: $(. /etc/os-release 2>/dev/null; echo ${PRETTY_NAME:-unknown}); skipped:${skipped:- none}"',
+  // Client screens are often in Thai: when Loma is missing, try the other
+  // Thai font package, and say so when neither is there.
+  'thai=""; case "$skipped" in *fonts-tlwg*) $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fonts-thai-tlwg >/dev/null 2>&1 || thai="; Thai fonts missing: Thai text may not render";; esac',
+  'echo "os: $(. /etc/os-release 2>/dev/null; echo ${PRETTY_NAME:-unknown}); skipped:${skipped:- none}$thai"',
 ].join("\n");
 const INSTALL = [
   `mkdir -p ${BROWSER_DIR} && cd ${BROWSER_DIR} && (test -f package.json || npm init -y >/dev/null) && timeout 420 npm install --no-audit --no-fund --loglevel=error playwright@1 && timeout 420 npx playwright install chromium || exit 1`,
@@ -58,7 +64,8 @@ export async function ensureBrowser(sandbox: Sandbox): Promise<{ ready: boolean;
   const install = await withPackageNetwork(sandbox, INSTALL_POLICY, () => sandbox.run({ command: INSTALL }));
   if (install.exitCode !== 0) return { ready: false, reason: `the browser install failed: ${tail(install.stderr || install.stdout)}` };
   const checked = await sandbox.run({ command: CHECK });
-  if (checked.exitCode === 0) return { ready: true, reason: null };
   const packages = install.stdout.match(/os: .*/)?.[0];
+  // Chromium starts, but the graders should know Thai text may show as boxes.
+  if (checked.exitCode === 0) return { ready: true, reason: packages?.includes("Thai fonts missing") ? "Thai fonts are missing, so Thai text may not render in the screenshots" : null };
   return { ready: false, reason: `Chromium was installed but does not start: ${tail(checked.stderr)}${packages ? ` (${packages})` : ""}` };
 }
