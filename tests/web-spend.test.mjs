@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getSpend, spendView, MONTHLY_BUDGET_USD } from "../lib/web-spend.mjs";
+import { getSpend, spendView, MONTHLY_BUDGET_USD, NOTES } from "../lib/web-spend.mjs";
 import { usageFromCharges } from "../lib/vercel-usage.mjs";
 
 // Billing days start 08:00 UTC. "Now" is 14 Dec 2026, 20:00 UTC: 12 hours into the day that started 14 Dec 08:00.
@@ -57,12 +57,19 @@ test("the forecast is spent so far plus the days left at two rates, low first", 
   assert.equal(low.rule, "today's rate holds");
 });
 
+test("in the first 6 hours of a billing day, today's rate is yesterday's total", () => {
+  const view = spendView({ ...rows(), period: PERIOD, now: "2026-12-14T09:00:00.000Z" });
+  // One hour in: $0.75 would be $18 a day. Yesterday was $5, so the high rule uses $5 a day.
+  const rule = [view.total.forecast.low, view.total.forecast.high].find((f) => f.rule === "today's rate holds");
+  assert.equal(rule.amount, Math.round(20.75 + 5 * (23 / 24) + 5 * 21));
+});
+
 test("what changed names a service that jumped on the last complete day", () => {
   const view = spendView({ ...rows(), period: PERIOD, now: NOW });
-  assert.equal(view.changes.length, 1);
-  assert.equal(view.changes[0].vendorId, "vercel");
-  assert.equal(view.changes[0].status, "info");
-  assert.match(view.changes[0].text, /Monitoring \(Observability Plus\): \$4\.00 on 2026-12-13, against \$0\.50 a day before/);
+  const found = view.changes.filter((change) => change.status === "info");
+  assert.equal(found.length, 1);
+  assert.equal(found[0].vendorId, "vercel");
+  assert.match(found[0].text, /Monitoring \(Observability Plus\): \$4\.00 on 2026-12-13, against \$0\.50 a day before/);
 });
 
 test("the Vercel credit is used up on the first day the running total reaches it", () => {
@@ -101,4 +108,25 @@ test("Vercel services fall into the design's driver groups", async () => {
   assert.equal(vercelGroupOf("Snapshot Storage"), "Saved snapshots");
   assert.equal(vercelGroupOf("Fluid Active CPU"), "Servers");
   assert.equal(vercelGroupOf("Something New"), "Other");
+});
+
+test("what changed lists written notes and the day the credit ran out, newest first", () => {
+  const vercel = [5, 6, 7].map((d) => ({ day: day(`2026-12-0${d}`), service: "Builds", usd: 8 }));
+  const view = spendView({ vercel, models: [], period: PERIOD, now: NOW });
+  const dates = view.changes.map((change) => change.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.ok(view.changes.some((change) => change.status === "in_progress" && change.date === "2026-12-12" && change.url));
+  assert.ok(view.changes.some((change) => change.text === "Vercel's $20 included credit ran out." && change.date === "2026-12-07"));
+});
+
+test("a written note replaces a found line for the same day and vendor", () => {
+  const note = NOTES[0];
+  // A Vercel jump on the noted day, with that day as the last complete day.
+  const vercel = [];
+  for (let d = 5; d <= 12; d++) vercel.push({ day: day(`2026-12-${String(d).padStart(2, "0")}`), service: "Observability Events", usd: d === 12 ? 9 : 0.5 });
+  const view = spendView({ vercel, models: [], period: PERIOD, now: "2026-12-13T20:00:00.000Z" });
+  const sameDay = view.changes.filter((change) => change.date === note.date && change.vendorId === note.vendorId);
+  assert.equal(sameDay.length, 1);
+  assert.equal(sameDay[0].status, note.status);
+  assert.equal(sameDay[0].amount, null);
 });
