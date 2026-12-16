@@ -80,12 +80,12 @@ test("an agent installs the project's packages or named registry packages, nothi
 });
 
 test("the build runs the decided test command and refuses anything else", () => {
-  for (const command of ["node --test", "node --test tests/unit", "pnpm test", "npm test"]) {
+  for (const command of ["node --test", "node --test tests/unit", "pnpm test", "npm test", "node --test projects/office-plant-watering-tracker/tests/system/vercel-deploy.test.mjs", "node --test tests/system/ssh-free-curl-sudo.test.js"]) {
     assert.equal(assertTestCommand(command), command);
     assert.match(command, BUILD_TEST_COMMAND);
   }
   for (const command of ["pnpm run deploy", "npm test && git push", "vercel deploy", "curl https://example.com", "npx next build", "pnpm exec vitest", "node --test; rm -rf /"]) {
-    assert.throws(() => assertTestCommand(command), /test command is not allowlisted/, command);
+    assert.throws(() => assertTestCommand(command), /test command is not allowlisted: "/, command);
   }
 });
 
