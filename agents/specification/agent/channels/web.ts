@@ -143,7 +143,7 @@ async function projectAnswer(request: Request, id: string) {
 }
 
 // The agent bus, read for the Platform agents page (org-brain GLOSSARY.md: platform agent).
-import { busReader, getPlatformAgents } from "../../../../lib/web-platform-agents.mjs";
+import { busReader, getPlatformAgents, postPlatformAgentMessage } from "../../../../lib/web-platform-agents.mjs";
 import { getReport } from "../../../../lib/web-report.mjs";
 import { getWaiting } from "../../../../lib/web-waiting.mjs";
 import { getSpend } from "../../../../lib/web-spend.mjs";
@@ -230,6 +230,12 @@ export default defineChannel({
     // Everything waiting on the signed-in person, in every organization (first release, Step 2).
     GET("/eve/v1/web/waiting", (request) => withPerson(request, async (store, person) => getWaiting(store, person, { busSql: await busReader() }))),
     GET("/eve/v1/web/platform-agents", (request) => withPerson(request, async (store, person) => getPlatformAgents(store, person, { sql: await busReader() }))),
+    // The owner's message to a platform agent, which counts as the owner's own words (owner, 17 Dec 2026).
+    POST("/eve/v1/web/platform-agents/:name/messages", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, async (store, person) => postPlatformAgentMessage(store, person, { sql: await busReader(), agent: params.name, body: parsed.body }));
+    }),
     GET("/eve/v1/web/report", (request) =>
       withPerson(request, async (store, person, url) => getReport(store, person, { sql: await busReader(), since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),

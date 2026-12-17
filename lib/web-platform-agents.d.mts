@@ -8,3 +8,6 @@ export function stateOf(row: Record<string, any>): "working" | "idle" | "silent"
 export function platformAgentsView(rows: { agents?: Record<string, any>[]; needsOwner?: Record<string, any>[]; unclaimed?: Record<string, any> | null }, now?: Date): Record<string, any>;
 export function getPlatformAgents(store: any, person: any, options: { sql: BusSql | null; now?: Date }): Promise<Answer>;
 export function busReader(env?: Record<string, string | undefined>): Promise<BusSql | null>;
+export const OWNER_SENDER: string;
+export const MESSAGE_LIMIT: number;
+export function postPlatformAgentMessage(store: any, person: any, options: { sql: BusSql | null; agent: string; body: unknown; now?: Date; deliveryId?: string | null }): Promise<Answer>;
