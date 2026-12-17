@@ -130,3 +130,26 @@ test("a written note replaces a found line for the same day and vendor", () => {
   assert.equal(sameDay[0].status, note.status);
   assert.equal(sameDay[0].amount, null);
 });
+
+// Owner, 17 Dec 2026: the 75th and 90th percentile lines, over the same window.
+test("the 75th and 90th percentiles of the daily total cover the same 30 complete days", async () => {
+  const { percentile, PERCENTILE_WINDOW_DAYS } = await import("../lib/web-spend.mjs");
+  assert.equal(PERCENTILE_WINDOW_DAYS, 30);
+  assert.equal(percentile([1, 2, 3, 4, 5], 75), 4);
+  assert.equal(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 90), 9.1);
+  assert.equal(percentile([], 90), null);
+
+  // 30 complete days before 14 Dec 08:00: 14 Nov to 13 Dec. Day n of them costs $n, across vendors.
+  const vercel = [];
+  const models = [];
+  for (let n = 1; n <= 30; n++) {
+    const date = new Date(Date.parse("2026-11-13T08:00:00.000Z") + n * 86_400_000).toISOString();
+    vercel.push({ day: date, service: "Build CPU Minutes", usd: n - 0.5 });
+    models.push({ day: date, model: "anthropic/claude", usd: 0.5, unpriced: 0 });
+  }
+  // Today is open and does not count; nor does a day before the window.
+  vercel.push({ day: "2026-12-14T08:00:00.000Z", service: "Build CPU Minutes", usd: 500 });
+  vercel.push({ day: "2026-11-13T08:00:00.000Z", service: "Build CPU Minutes", usd: 500 });
+  const view = spendView({ vercel, models, period: { start: "2026-12-05T08:00:00.000Z", end: "2027-01-05T08:00:00.000Z" }, now: "2026-12-14T20:00:00.000Z" });
+  assert.deepEqual(view.total.percentiles, { days: 30, from: "2026-11-14", to: "2026-12-13", p75: 22.75, p90: 27.1 });
+});
