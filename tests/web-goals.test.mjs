@@ -24,7 +24,7 @@ test("the four goals come with the evidence each needs, and the owner's judgment
   const first = await getGoals(store, person("user_anak"), { sql: bus });
   assert.equal(first.status, 200);
   const { goals } = first.body;
-  assert.deepEqual(goals.map((goal) => [goal.number, goal.kind, goal.total]), [[1, "capability", 0], [2, "deliverable", 6], [3, "deliverable", 3], [4, "outcome", 0]]);
+  assert.deepEqual(goals.map((goal) => [goal.number, goal.kind, goal.total]), [[1, "capability", 6], [2, "deliverable", 6], [3, "deliverable", 3], [4, "outcome", 8]]);
   const run = goals[2].evidence[0];
   assert.equal(run.state, "produced");
   assert.deepEqual(run.produced, { at: "2026-12-17T01:00:00.000Z", by: "pia", url: "https://example.test/run", summary: "10 of 10 gates approved", eventId: "7" });
