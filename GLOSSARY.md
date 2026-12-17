@@ -101,6 +101,16 @@ Everything that waits on one person, in every organization they belong to, each 
 _Avoid_: inbox, notifications, to-do
 _In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`. The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
 
+**Goal**:
+Something the owner wants to be true, of one kind (capability, deliverable or outcome), defined by the evidence that would show it is done. A goal may span several projects, or none.
+_Avoid_: objective, OKR, milestone, project (for a goal)
+_In code_: the `goals` table and `GET /eve/v1/web/goals` (`lib/web-goals.mjs`). The Report page's goal readings (`report_goal_readings`) are an older count of GitHub issues per topic, not goals in this sense.
+
+**Evidence**:
+One fact that shows progress toward a goal. Each piece has a type (run result, artifact or human judgment), who produces it, who checks it, and a state: nothing yet, produced (not yet checked), verified or rejected. Finished work is not evidence until someone checks that it shows what the goal needs.
+_Avoid_: proof (alone), deliverable (for a piece of evidence), task, done
+_In code_: `goal_evidence` and `evidence_judgments`; a platform agent produces evidence with `agentctl publish --tag evidence --title "goal-<n>.<m> …"`.
+
 ### Work topics
 
 **Live**:
