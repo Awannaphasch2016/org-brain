@@ -133,6 +133,7 @@ test("starting a run records it, replaces the step's older runs, and starts the 
     `Progress: POST ${at}/progress`,
     `Check: POST ${at}/check`,
     `Report: POST ${at}/report`,
+    `Send the run key in a second header on every call as well, "X-Run-Key: <key>". Some environments drop the Authorization header on the way out, and karant.ai then answers "no such run".`,
     `Run key (send as "Authorization: Bearer <key>" on every call): ${first.key}`,
   ].join("\n"));
   assert.equal(call.text, stepStartText({ runId: first.run.id, key: first.key, base: settings.base, projectKey: PROJECT, stage: "tor", kind: "first" }));

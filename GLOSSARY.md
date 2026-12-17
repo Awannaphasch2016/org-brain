@@ -55,6 +55,12 @@ A child session that a **phase agent** starts to do part of its work, such as a 
 _Avoid_: helper, grader, worker, child agent
 _In code_: the `task.started` and `child.opened` facts in a session stream.
 
+
+**Routine**:
+A Claude Code task kept on the owner's Claude account that karant.ai starts for one run of work, such as the designer (draws or imports a design in Figma) or the step runner (does one workflow step). Each run starts a fresh Claude session, which reads its inputs from karant.ai with a key for that run only, checks in while it works, and reports back. A routine is not a **platform agent**: it has no name on the agent bus and keeps nothing between runs.
+_Avoid_: scheduled task, trigger, cron job, agent (alone), runner (alone)
+_In code_: `defineRoutine` in `lib/routine-runs.mjs`; `DESIGNER` in `lib/design-runs.mjs`; `STEP_RUNNER_ROUTINE` in `lib/step-runs.mjs`.
+
 ### People and runs
 
 "Team" and "notes" each meant two things in the Slack message work (found by Sara, named by the owner, 15 Dec 2026).
