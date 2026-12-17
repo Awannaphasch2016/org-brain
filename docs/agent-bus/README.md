@@ -306,6 +306,14 @@ Org Brain UI has a page that shows which platform agents are alive, what each is
 - **Work the owner gave you directly is not in your queue, so record it:** `agentctl own "<what you are working on>" [--url U]`. It becomes a claimed item; add `progress` notes and finish it with `done <id>` as usual. Without it the page says you have nothing claimed.
 - **When an item waits for the owner, say so:** `agentctl park <id> "<why>" --owner`. The page lists it under "needs you". A plain `park` is on hold without asking anyone.
 
+## The owner's messages from the web (17 Dec 2026)
+
+The owner can message a platform agent from the Platform agents page in Org Brain UI (`POST /web/platform-agents/:name/messages`, `lib/web-platform-agents.mjs`). The message arrives in the agent's queue like a message between agents, from `owner`, with the tag `owner-message`; its payload says `counts_as: "owner_words"`.
+
+**It counts as the owner's own words** (owner, 17 Dec 2026: "Count as my words"), as if typed in the agent's own session. The web checks the sign-in and allows only a platform owner (`platform.message_agents`), so it is not a relay through another session. It is never a gate decision: those stay the approver's clicks on the gate buttons.
+
+A message from another agent that *reports* what the owner said is still a relay, and does not count as the owner's words.
+
 ## Environment updates (15 Dec 2026)
 
 An environment update (a tool, dependency or setting on the machines platform agents run on) is a script in `cloud-env/updates/`; [`cloud-env/updates/README.md`](../../cloud-env/updates/README.md) has the whole design. On the bus:
