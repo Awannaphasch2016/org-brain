@@ -106,6 +106,11 @@ Something the owner wants to be true, of one kind (capability, deliverable or ou
 _Avoid_: objective, OKR, milestone, project (for a goal)
 _In code_: the `goals` table and `GET /eve/v1/web/goals` (`lib/web-goals.mjs`). The Report page's goal readings (`report_goal_readings`) are an older count of GitHub issues per topic, not goals in this sense.
 
+**Decision**:
+A recorded choice that changes what happens next in an organization: who may decide (authority), whether a step's work is accepted (acceptance), getting a stopped run going again (recovery), who is on a project or approves its steps (people), or an answer to a phase agent's question (product). Each says who made it (you, another person, a delegate agent or Claude Code), what it covers, and whether it still holds. The Decisions page lists them so the owner sees which were made without them.
+_Avoid_: action (for a decision), event, log entry, approval (for every kind of decision)
+_In code_: `GET /eve/v1/web/orgs/:orgId/decisions` (`lib/web-decisions.mjs`), read from `audit_events`. Decisions that phase agents write in their documents are not listed yet.
+
 **Evidence**:
 One fact that shows progress toward a goal. Each piece has a type (run result, artifact or human judgment), who produces it, who checks it, and a state: nothing yet, produced (not yet checked), verified or rejected. Finished work is not evidence until someone checks that it shows what the goal needs.
 _Avoid_: proof (alone), deliverable (for a piece of evidence), task, done
