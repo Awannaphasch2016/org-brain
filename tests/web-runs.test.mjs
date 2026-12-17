@@ -171,7 +171,9 @@ test("a web reply that picks the open question's option passes the gate lock; an
   assert.match(passes, /if \(at\.files\.length\) return false;/, "a reply with files is a typed message");
   assert.match(passes, /openAgentQuestion\(at\.projectId, at\.text\)/, "only an option of the agent's open question");
   // That question must be newer than the card: an older one is not open.
-  const open = channel.slice(channel.indexOf("async function openAgentQuestion"), channel.indexOf("async function passesGateLock"));
+  // (openQuestionRow reads it; openAgentQuestion and a typed answer use it, owner 17 Dec 2026.)
+  const open = channel.slice(channel.indexOf("async function openQuestionRow"), channel.indexOf("async function passesGateLock"));
+  assert.match(open, /async function openAgentQuestion[^]*const open = await openQuestionRow\(projectId\);/);
   assert.match(open, /if \(card && Number\(card\.seq\) > Number\(question\.seq\)\) return null;/);
   assert.match(open, /if \(!option\?\.id\) return null;/);
 });

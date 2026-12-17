@@ -1241,10 +1241,14 @@ export const webRuns = {
   },
   // Owner, 2026-12-15 ("use the auto approval agent to move it until Release
   // is approved"): a delegate agent answers the phase agent's open question
-  // by picking one of its choices, as the choice's button does. Only a
-  // choice: no typed answer, no files, and nothing when no question is open.
-  async answer(at: WebAt & { choice: string; phase: string }) {
+  // by picking one of its choices, as the choice's button does. Owner,
+  // 17 Dec 2026 ("Allow typed answers"): when the open question offers no
+  // choices, the agent types the answer (at.typed), which goes on as the
+  // person's typed answer does (TR-AR-04). No files, and nothing when no
+  // question is open.
+  async answer(at: WebAt & { choice: string; typed?: string; phase: string }) {
     const report: RunReport = { said: [], started: false };
+    if (at.typed) return typedAnswer(at as WebAt & { typed: string; phase: string }, report);
     const asked = await openAgentQuestion(at.projectId, at.choice);
     // The grant was checked for at.phase: only a question that step's phase
     // agent asked may be answered (review of #592).
@@ -1264,6 +1268,32 @@ export const webRuns = {
     return answerOpenQuestion(at, asked, report);
   },
 };
+
+// Owner, 17 Dec 2026: a delegate agent's typed answer to a phase agent's open
+// question that offers no choices. Only that step's phase agent's question,
+// and only while no card is newer than it.
+async function typedAnswer(at: WebAt & { typed: string; phase: string }, report: RunReport): Promise<RunReport> {
+  const open = await openQuestionRow(at.projectId);
+  if (!open) {
+    report.said.push("No question of a phase agent is open in this project. Nothing was answered.");
+    return report;
+  }
+  if (!askedByStep(open.agent, at.phase)) {
+    report.said.push(`The open question was asked by another step than ${at.phase}, which this answer was given for. Nothing was answered.`);
+    return report;
+  }
+  if (open.options.length) {
+    report.said.push("The open question offers choices: answer with one of them, copied exactly, as choice. Nothing was answered.");
+    return report;
+  }
+  const ctx = webContext(at);
+  await postRecord(ctx.slack.request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${at.name} answered the question:\n>${at.typed.replace(/\n/g, "\n>")}` }).catch(() => undefined);
+  // The web reads the question as answered from the person row after it, as for the person's own reply.
+  await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: at.typed, structured: { name: at.name, stage: at.phase } });
+  const begun = started(report);
+  const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text: at.typed, answer: at.typed.slice(0, 500), report });
+  return settle(report, begun, done);
+}
 
 // org-brain-ui #118: a reply that picks an option of the agent's open
 // question answers it as the option's button does in Slack (TR-AR-03), so the
@@ -1291,7 +1321,9 @@ async function answerOpenQuestion(at: WebAt, asked: NonNullable<Awaited<ReturnTy
 
 // The project's newest agent question, as a button answer, when the reply
 // is one of its options and no card came after it; otherwise null.
-async function openAgentQuestion(projectId: string, text: string): Promise<{ kind: "phase-answer"; agent: string; sessionId: string; interactionId: string; optionId: string } | null> {
+// A phase agent's open question in the project: its latest question, while
+// no card is newer than it; null otherwise.
+async function openQuestionRow(projectId: string): Promise<{ agent: string; sessionId: string; interactionId: string; options: { id?: string; label?: string }[] } | null> {
   if (!databaseConfigured()) return null;
   const store = await platform();
   const question = await store.latestRunMessageOfKind(projectId, "question");
@@ -1300,10 +1332,16 @@ async function openAgentQuestion(projectId: string, text: string): Promise<{ kin
   if (!question || !question.agent || question.agent === STEP_RUNNER || !interactionId || !sessionId) return null;
   const card = await store.latestRunMessageOfKind(projectId, "card");
   if (card && Number(card.seq) > Number(question.seq)) return null;
+  return { agent: question.agent, sessionId, interactionId, options: (question.structured?.options ?? []) as { id?: string; label?: string }[] };
+}
+
+async function openAgentQuestion(projectId: string, text: string): Promise<{ kind: "phase-answer"; agent: string; sessionId: string; interactionId: string; optionId: string } | null> {
+  const open = await openQuestionRow(projectId);
+  if (!open) return null;
   const given = text.trim();
-  const option = ((question.structured?.options ?? []) as { id?: string; label?: string }[]).find((entry) => entry.id === given || entry.label === given);
+  const option = open.options.find((entry) => entry.id === given || entry.label === given);
   if (!option?.id) return null;
-  return { kind: "phase-answer", agent: question.agent, sessionId, interactionId, optionId: String(option.id) };
+  return { kind: "phase-answer", agent: open.agent, sessionId: open.sessionId, interactionId: open.interactionId, optionId: String(option.id) };
 }
 
 // Org-brain-ui #125: whether a web reply sent while a card waits is a press
