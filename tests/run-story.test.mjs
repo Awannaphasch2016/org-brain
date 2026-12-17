@@ -44,6 +44,12 @@ test("without run events, context growth is found from the model calls of each a
   assert.match(findings[0].evidence[0], /3 calls, 130000 input tokens on average/);
 });
 
+test("a sandbox the phase watch had to stop is named as an orphaned resource", () => {
+  const findings = diagnose({ events: [{ at: at(1), name: "sandbox.reconciled", outcome: "stopped", attrs: { sandbox: "eve-sbx-1", reason: "not updated for 40 minutes" } }] });
+  assert.equal(findings[0].label, "orphaned-resource");
+  assert.match(findings[0].evidence[0], /eve-sbx-1 stopped: not updated for 40 minutes/);
+});
+
 test("the story is one timeline, oldest first, with repeated running statuses folded", () => {
   const status = (seq, current) => ({ seq, kind: "event", agent: "implementation", body: "running", created_at: at(seq), structured: { type: "run_status", state: "running", progress: { label: "building", current } } });
   const entries = storyOf({

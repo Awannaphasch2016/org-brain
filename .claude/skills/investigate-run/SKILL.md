@@ -25,6 +25,7 @@ It merges `run_events`, the run record (`run_messages`), gate cards, step runs a
 | `rounds-exhausted` | The unit used every round below the threshold. | Read the last scores. The gate still gets the draft. |
 | `waiting-on-person` | A gate card, a question or an agent's ask is open. | Nothing is broken. Say who is waiting and on what. |
 | `step-runner-silent` | A step run has sent no signal for 20 minutes or more. | Open its `session_url`. A routine marked "Succeeded" can still have stopped. |
+| `orphaned-resource` | The phase watch stopped a sandbox nothing kept alive. | Check which session left it. A `stop-failed` needs a person. |
 
 The rules can miss things. If no label fits, read the timeline from the end backwards to the first event that went wrong.
 

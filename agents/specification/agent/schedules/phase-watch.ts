@@ -22,6 +22,9 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
 import { restartStepRun, stepRunActive, stepRunnerSettings, watchStepRuns } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
+import { reconcileSandboxes } from "../../../../lib/resources.mjs";
+import { vercelResources } from "../../../../lib/resources-vercel.mjs";
+import { emit } from "../../../../lib/obs.mjs";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -70,6 +73,23 @@ export default defineSchedule({
             if (results.length) console.log(`[phase-watch] web threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
           } catch (error) {
             console.error(`[phase-watch] web failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        })(),
+      );
+    }
+    // Owner, 18 Dec 2026: no orphaned paid resources. Every 10 minutes, a
+    // running eve sandbox that nothing keeps alive is stopped, and each stop
+    // is recorded in run_events (lib/resources.mjs).
+    if (new Date().getUTCMinutes() % 10 < 2) {
+      waitUntil(
+        (async () => {
+          try {
+            const vercel = vercelResources();
+            const ended = databaseConfigured() ? await (await platform()).endedSessions({ sinceHours: 24 }) : new Map();
+            const results = await reconcileSandboxes({ sandboxes: await vercel.listSandboxes(), stop: vercel.stop, record: emit, endedSessions: ended });
+            console.log(`[phase-watch] sandboxes reconciled=${results.length} ${results.map((result) => `${result.name}:${result.outcome}`).join(" ")}`);
+          } catch (error) {
+            console.error(`[phase-watch] sandboxes: ${error instanceof Error ? error.message : String(error)}`);
           }
         })(),
       );
