@@ -348,6 +348,11 @@ test("the watch sends the missing card of an open pull request again", async () 
   assert.match(bodies[1].text, /^Next step for you: decide on the User acceptance \(UAT\) card above/);
   // Not while a run is active, and not for a closed pull request.
   assert.equal(await retry({ slack, channelId: "C1", threadTs: "10.1", messages: [app(NEXT)], projectId: TARGET.projectId, idle: false }), null);
+  // Nor while the step runner is still on the step (live 2026-12-17).
+  const asked = [];
+  const busy = cardRetrier({ createClient: hub.createClient, readRegister: async () => null, stepRunning: (step) => (asked.push(step), true) });
+  assert.equal(await busy({ slack, channelId: "C1", threadTs: "10.1", messages: [app(NEXT)], projectId: TARGET.projectId, idle: true }), null);
+  assert.deepEqual(asked, [{ projectId: TARGET.projectId, stage: "uat" }]);
   const closed = github({ pull: { number: 339, state: "closed", head: { sha: SHA } } });
   assert.equal(await cardRetrier({ createClient: closed.createClient })({ slack, channelId: "C1", threadTs: "10.1", messages: [app(NEXT)], projectId: TARGET.projectId }), null);
 });

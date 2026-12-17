@@ -79,6 +79,7 @@ export function stepStatusText(run: StepRun, liveness: { state: string; started:
 export function stoppedStepNotice(run: StepRun, reason: string, options?: { started?: boolean }): { text: string; blocks: Record<string, unknown>[] };
 export function stepRestartAction(action: { actionId?: string; value?: string } | null | undefined): { run: string; project: string } | null;
 export function stepRunTimedOut(run: StepRun | null | undefined, now?: number): boolean;
+export function stepRunActive(store: any, projectKey: string, stage: string, now?: number): Promise<boolean>;
 export function watchStepRuns(input: { store: any; post: Poster; edit: Editor; restart?: ((run: StepRun) => Promise<StepRun>) | null; now?: number }): Promise<{ run: string; state: string }[]>;
 export function restartStepRun(input: { store: any; settings: StepSettings | null; runId: string; startedBy?: string; auto?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<StepRun>;
 export function stepRunGuide(agent: string, stage: string): string;
