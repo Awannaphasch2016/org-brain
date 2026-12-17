@@ -20,7 +20,7 @@ import { cardRetrier } from "../../../../lib/card-delivery.mjs";
 import { designerSettings, restartDesignRun, watchDesignRuns } from "../../../../lib/design-runs.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { postRecord, reviseRecord } from "../../../../lib/thread-messages.mjs";
-import { restartStepRun, stepRunnerSettings, watchStepRuns } from "../../../../lib/step-runs.mjs";
+import { restartStepRun, stepRunActive, stepRunnerSettings, watchStepRuns } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
@@ -39,6 +39,11 @@ const catchUpDatabase = vercelSettings && neonSettings
       }),
     })
   : null;
+
+// Whether the step runner is still on a project's step: no card is sent
+// again for it meanwhile (lib/card-delivery.mjs).
+const stepRunning = async ({ projectId, stage }: { projectId: string; stage: string }) =>
+  databaseConfigured() ? stepRunActive(await platform(), projectId, stage) : false;
 
 // Every 2 minutes: deliver long agent turns that ran past a read, so nobody
 // has to reply "continue" (owner's request, 2026-11-29). A Vercel cron this
@@ -59,7 +64,7 @@ export default defineSchedule({
               recordNotes: notesRecorder(createGateGithubClient),
               findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
               readinessWatch: readinessWatcher({ createClient: createGateGithubClient, documentsFor: null, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
-              cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report }),
+              cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report, stepRunning }),
               redeliver: revisionRedeliverer({ createClient: createGateGithubClient, documentsFor: null, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
             });
             if (results.length) console.log(`[phase-watch] web threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
@@ -96,7 +101,7 @@ export default defineSchedule({
             findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null,
             readinessWatch: readinessWatcher({ createClient: createGateGithubClient, documentsFor, findPreview: vercelSettings ? previewFinder({ vercel: vercelClient(vercelSettings) }) : null }),
             // L-111: the second attempt for a gate card that did not reach Slack.
-            cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report }),
+            cardRetry: cardRetrier({ createClient: createGateGithubClient, readRegister: registerReader(createGateGithubClient), report: notesRecorder(createGateGithubClient).report, stepRunning }),
             catchUpDatabase,
             // The build's feature issues, for the status's work count.
             workTotal: async ({ agent, projectId }: { agent: string; projectId: string }) => {

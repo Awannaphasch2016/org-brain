@@ -16,7 +16,7 @@ import { stepKnowledge, stepKnowledgePaths } from "../lib/step-knowledge.mjs";
 import {
   answersForRun, applyRegisterOps, checkStepReport, fireStepRunner, handOverStepRun, livenessLimits, MAX_FIXES, NOT_SET_UP, optionAnswer, optionNeedsText, typedLabel,
   projectStepRoutine, questionCard, readReportedFiles, receiveStepCheck, receiveStepProgress, receiveStepReport, recordStepAnswer,
-  resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepMayUseRunner, stepRestartAction,
+  resolvedStep, restartStepRun, reviseStepRun, STEP_PATH, STEP_PUBLIC_PATH, STEP_RESTART, STEP_RUNNER, stepAnswerAction, stepRunActive, stepMayUseRunner, stepRestartAction,
   stepRoutineOf, stepRunGuide, stepRunInputs, stepRunKnowledge, stepRunnerSettings, stepStartText, stepTeam, startingStepText, startNextStepRun, startStepRun,
   REPORT_REFUSED, STEP_LIMITS, stoppedStepNotice, watchStepRuns,
 } from "../lib/step-runs.mjs";
@@ -706,4 +706,16 @@ test("a recommended option comes first, only one is recommended, and verdicts ar
   const legacy = ask([{ label: "Keep it (Recommended)" }, { label: "Change it" }]);
   assert.ok(legacy.ok, legacy.error);
   assert.equal(legacy.report.questions[0].options[0].verdict, "recommended", "a label ending (Recommended) still counts");
+});
+
+test("the step runner is still on a step while its newest run works or waits for an answer", async () => {
+  const at = Date.parse("2026-12-17T06:28:44Z");
+  const run = (status, started = "2026-12-17T06:28:24Z") => ({ latestStepRun: async () => ({ status, stage: "closure", started_at: started }) });
+  assert.equal(await stepRunActive(run("started"), "p", "closure", at), true);
+  assert.equal(await stepRunActive(run("inputs-read"), "p", "closure", at), true);
+  assert.equal(await stepRunActive(run("questions"), "p", "closure", at), true);
+  assert.equal(await stepRunActive(run("handed-over"), "p", "closure", at), false);
+  assert.equal(await stepRunActive(run("started", "2026-12-16T00:00:00Z"), "p", "closure", at), false);
+  assert.equal(await stepRunActive({ latestStepRun: async () => null }, "p", "closure", at), false);
+  assert.equal(await stepRunActive(null, "p", "closure", at), false);
 });
