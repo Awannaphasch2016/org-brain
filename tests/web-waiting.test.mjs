@@ -63,6 +63,21 @@ test("the person sees open questions and their cards across every organization, 
   assert.deepEqual(items.map((item) => item.waitingSince), [...items.map((item) => item.waitingSince)].sort());
 });
 
+test("a question the run moved past is not waiting, and a card names its step (org-brain-ui #177)", async () => {
+  const { store, anak, internal, plants, portal } = await setUp();
+  // TOR asked on 12 Dec; the run then went on to Testing, so it no longer waits.
+  await store.addRunMessage({ projectKey: plants.key, kind: "question", agent: "tor", body: "TOR: question 2 of 5" });
+  await store.addRunMessage({ projectKey: plants.key, kind: "event", agent: "tester", body: "running", structured: { type: "run_status", state: "running" } });
+  await store.addRunMessage({ projectKey: plants.key, kind: "question", agent: "acceptance", body: "Which link do I walk?", structured: { interactionId: "wrun_2-ask-1", options: [] } });
+  await store.addRunMessage({ projectKey: plants.key, kind: "event", agent: "acceptance", body: "waiting", structured: { type: "run_status", state: "waiting" } });
+  await store.setPhaseApprovers({ orgId: internal.id, projectId: portal.id, phase: "srs", userIds: [anak.id] });
+  await store.recordGateCard({ projectKey: portal.key, stage: "srs", pr: 12, headSha: "abc", channelId: "C1", threadTs: "1.0", messageTs: "2.0" });
+
+  const { items } = (await getWaiting(store, personFor("user_anak"), { now: NOW })).body;
+  assert.deepEqual(items.filter((item) => item.kind === "question").map((item) => item.summary), ["Which link do I walk?"]);
+  assert.equal(items.find((item) => item.kind === "approval").summary, "Decide on the Requirements (SRS) card (pull request #12).");
+});
+
 test("platform agents' requests reach platform owners only", async () => {
   const { store, client } = await setUp();
   const busSql = { query: async () => [{ id: 603, title: "Platform agents page", reason: "open it signed in", url: null, agent: "pia", since: "2026-12-15T00:00:00Z" }] };
