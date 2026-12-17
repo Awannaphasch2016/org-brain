@@ -27,6 +27,11 @@ test("Neon's metrics are priced by its own formulas, per project", () => {
   assert.deepEqual(projects.map((project) => project.name), ["org-brain", "cold"]);
 });
 
+test("an hour before 08:00 UTC is on the billing day that began the day before", () => {
+  const { rows } = neonCosts(answerOf(["p", [{ timeframe_start: "2026-12-17T05:00:00Z", timeframe_end: "2026-12-17T06:00:00Z", metrics: [{ metric_name: "compute_unit_seconds", value: 3600 }] }]]));
+  assert.equal(rows[0].day, "2026-12-16T08:00:00.000Z");
+});
+
 test("data transfer is charged only past 500 GB in a project's month", () => {
   const { rows } = neonCosts(answerOf(["p", [frame("2026-12-17", { public_network_transfer_bytes: 499e9 }), frame("2026-12-18", { public_network_transfer_bytes: 11e9 })]]));
   const transfer = rows.filter((row) => row.service === "Data transfer");
@@ -40,15 +45,21 @@ test("the reader asks for every page and the project names, and never shows the 
   const fetchImpl = async (url, init) => {
     calls.push({ url, auth: init.headers.Authorization });
     if (url.includes("/api/v2/projects?")) return { ok: true, json: async () => ({ projects: [{ id: "frosty", name: "org-brain" }] }) };
-    return { ok: true, json: async () => ({ projects: [{ project_id: "frosty", periods: [{ consumption: [frame("2026-12-17", { compute_unit_seconds: 3600 })] }] }], pagination: { cursor: "frosty" } }) };
+    const hourly = url.includes("granularity=hourly");
+    const read = hourly ? { timeframe_start: "2026-12-17T05:00:00Z", timeframe_end: "2026-12-17T06:00:00Z", metrics: [{ metric_name: "compute_unit_seconds", value: 3600 }] } : frame("2026-12-17", { compute_unit_seconds: 7200 });
+    return { ok: true, json: async () => ({ projects: [{ project_id: "frosty", periods: [{ consumption: [read] }] }], pagination: { cursor: "frosty" } }) };
   };
-  const usage = await fetchNeonUsage({ apiKey: "key-1", orgId: "org-1", from: "2026-11-12T00:00:00Z", to: "2026-12-18T00:00:00Z", fetchImpl });
+  const usage = await fetchNeonUsage({ apiKey: "key-1", orgId: "org-1", from: "2026-11-12T00:00:00Z", hourlyFrom: "2026-12-11T00:00:00Z", to: "2026-12-18T00:00:00Z", fetchImpl });
   assert.equal(usage.projects[0].name, "org-brain");
-  const consumption = new URL(calls[0].url);
-  assert.equal(consumption.pathname, "/api/v2/consumption_history/v2/projects");
-  assert.equal(consumption.searchParams.get("granularity"), "daily");
-  assert.equal(consumption.searchParams.get("metrics"), NEON_METRICS.join(","));
-  assert.equal(calls.length, 2, "a page shorter than the limit is the last");
+  assert.equal(usage.projects.length, 1, "one project read by the day and by the hour is one project");
+  const [daily, hourly] = calls.slice(0, 2).map((call) => new URL(call.url));
+  assert.equal(daily.pathname, "/api/v2/consumption_history/v2/projects");
+  assert.deepEqual([daily.searchParams.get("granularity"), daily.searchParams.get("to")], ["daily", "2026-12-11T00:00:00Z"]);
+  assert.deepEqual([hourly.searchParams.get("granularity"), hourly.searchParams.get("from")], ["hourly", "2026-12-11T00:00:00Z"]);
+  assert.equal(daily.searchParams.get("metrics"), NEON_METRICS.join(","));
+  // The daily frame of 17 Dec falls after hourlyFrom, so only what the hourly read gave counts.
+  assert.equal(Math.round(usage.usage.computeHours), 1);
+  assert.equal(calls.length, 3, "a page shorter than the limit is the last");
   assert.ok(calls.every((call) => call.auth === "Bearer key-1"));
 
   const failing = async () => ({ ok: false, status: 403 });
