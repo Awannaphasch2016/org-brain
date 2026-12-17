@@ -97,3 +97,8 @@ test("an organization admin reads the decisions; a member does not", async () =>
   assert.equal((await getDecisions(store, as("user_pat"), { orgId: internal.id })).status, 403);
   assert.equal((await getDecisions(store, as("user_anak"), { orgId: internal.id, since: "yesterday" })).status, 400);
 });
+
+test("an older grant row that holds its actions as one string still reads (live 17 Dec: the page answered 503)", () => {
+  const feed = decisionFeed({ rows: [row("agent.grant", "2026-12-14T08:30:12Z", { project: "nrct", phases: "uiux, release", actions: "phase.approve, phase.reject", expires: "7 days" }, { target: `agent:${AGENT}` })], youId: "you", agents: new Map([[AGENT, "Approval agent"]]) });
+  assert.equal(feed[0].text, "Let Approval agent approve and reject on UI/UX design and Release of nrct for 7 days.");
+});
