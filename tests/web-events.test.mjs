@@ -30,6 +30,7 @@ test("the stream sends new run entries after Last-Event-ID, then step and run ch
     view: async () => views[Math.min(tick, views.length - 1)],
     duration: 5_000,
     every: 2_000,
+    viewEvery: 2_000,
     heartbeat: 100_000,
     now: () => clock,
     sleep: async (ms) => { clock += ms; tick += 1; },
@@ -46,4 +47,21 @@ test("a quiet stream sends a heartbeat comment", async () => {
   let clock = 0;
   const text = await collect(projectEvents({ store, projectKey: "quiet", view: async () => null, duration: 40_000, every: 10_000, heartbeat: 15_000, now: () => clock, sleep: async (ms) => { clock += ms; } }));
   assert.match(text, /^: still here$/m);
+});
+
+test("a quiet stream rebuilds the project view only every viewEvery, and at once after a new entry", async () => {
+  const { store } = await platformFixture();
+  let clock = 0;
+  let views = 0;
+  const stream = projectEvents({
+    store, projectKey: "acme",
+    view: async () => { views += 1; return null; },
+    duration: 60_000, every: 2_000, viewEvery: 30_000, heartbeat: 100_000,
+    now: () => clock,
+    sleep: async (ms) => { clock += ms; if (clock === 10_000) await store.addRunMessage({ projectKey: "acme", kind: "reply", agent: "specification", body: "new" }); },
+  });
+  await collect(stream);
+  // 30 ticks of 2 s: the first, the one after the new entry at 10 s, then every 30 s after that.
+  assert.ok(views <= 4, `views: ${views}`);
+  assert.ok(views >= 3, `views: ${views}`);
 });
