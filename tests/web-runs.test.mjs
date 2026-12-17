@@ -164,6 +164,16 @@ test("an approved card after the last run status ends the run (org-brain-ui #182
   assert.deepEqual([sentBack.state, sentBack.final], ["waiting", false]);
 });
 
+test("a step-runner question with no run status at all still says the step is waiting (nrct-ecert, 17 Dec)", async () => {
+  const { store, internal, person } = await setup();
+  const view = async () => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register: null }) })).body;
+  assert.equal((await view()).run, null);
+  await store.addRunMessage({ projectKey: "acme", channel: "slack", kind: "question", agent: "project-planner", body: "Project plan: question 1 of 5", structured: { interactionId: "q1", options: [] } });
+  const shown = await view();
+  assert.deepEqual([shown.run.state, shown.run.step, shown.run.final], ["waiting", "plan", false]);
+  assert.equal(shown.steps.find((step) => step.key === "plan").state, "active");
+});
+
 test("a step whose agent asks a question is active, though its session was not recorded (org-brain-ui #113)", async () => {
   const { store, internal, person } = await setup();
   const view = async () => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register: { tor: { status: "approved" } } }) })).body;

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { webMessage } from "../lib/web-api.mjs";
-import { pressedAnswerEntry, projectOfThreadRef, recordRun, turnEntries } from "../lib/run-log.mjs";
+import { pressedAnswerEntry, projectOfThreadRef, recordRun, turnEntries, webOption } from "../lib/run-log.mjs";
 import { deliverPhaseOutput } from "../lib/orchestrator.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -76,4 +76,9 @@ test("a delegate agent's answer is kept as a reply in the question's step, under
   assert.equal(message.kind, "reply");
   assert.equal(message.author.name, "Claude approval agent (AI agent for Ada)");
   assert.equal(message.step, webMessage({ created_at: "2026-12-16T09:36:00Z", seq: 1, kind: "question", agent: "tester", body: "?" }).step);
+});
+
+test("a typed option stays typed for the web, so it shows an answer box (nrct-ecert, 17 Dec)", () => {
+  assert.deepEqual(webOption({ label: "Change some", verdict: "good_if", typed: true }, "1"), { id: "1", label: "Change some", verdict: "good_if", typed: true });
+  assert.equal("typed" in webOption({ label: "Accept all (Recommended)" }, "0"), false);
 });
