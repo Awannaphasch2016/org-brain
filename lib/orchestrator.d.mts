@@ -106,6 +106,7 @@ export function handleSpecificationInbound(input: {
   now?: number;
   tailSleep?: (ms: number) => Promise<unknown>;
   mustSend?: boolean;
+  startOverWhenUnreadable?: boolean;
 }): Promise<{
   agent: string | null;
   advanced: boolean;

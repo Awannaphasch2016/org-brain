@@ -375,3 +375,41 @@ test("issue #404: the first step's run is recorded on its status before the firs
     assert.ok(carried > 0 && carried < body.indexOf(read), `${name} carries the record before its first read`);
   }
 });
+
+test("Try again on a stopped session that can't be read starts the step in a new session (nrct-ecert, 17 Dec)", async () => {
+  // Live 2026-12-17: the SRS session failed on its first model call (expired
+  // key), so its output had no tail. Each Try again tried to continue it and
+  // stopped with "could not find where specification's output ends".
+  const projectState = { id: "nrct-ecert", status: "active", workflowDefinition: "iso", tor: { status: "approved" }, projectPlan: { status: "approved" }, srs: { status: "none" } };
+  const binding = renderThreadProjectBinding({ projectId: "nrct-ecert", threadTs: "1.1", agent: "specification", sessionId: "wrun-stopped" });
+  const sent = [];
+  const started = [];
+  const outcome = await handleSpecificationInbound({
+    projectState,
+    text: "continue",
+    threadMessages: [{ text: binding }],
+    startOverWhenUnreadable: true,
+    startAgent: async (input) => (started.push(input), { agent: input.agent, sessionId: "wrun-new" }),
+    continueAgent: async (input) => (sent.push(input), { agent: "specification", sessionId: "wrun-stopped" }),
+    readReply: async () => ({ reply: "Started the SRS.", question: null, cards: [] }),
+    readTail: async () => null,
+    tailSleep: async () => undefined,
+  });
+  assert.deepEqual(sent, [], "nothing is sent to the stopped session");
+  assert.equal(started.length, 1);
+  assert.equal(started[0].agent, "specification");
+  assert.equal(outcome.resumed, false);
+  assert.equal(outcome.invoked.sessionId, "wrun-new");
+  assert.match(outcome.binding, /wrun-new/, "the thread is bound to the new session");
+  // Without the flag (a typed reply), the same thread still refuses.
+  await assert.rejects(handleSpecificationInbound({
+    projectState,
+    text: "continue",
+    threadMessages: [{ text: binding }],
+    startAgent: async () => assert.fail("no new session for a reply"),
+    continueAgent: async () => assert.fail("nothing sent"),
+    readReply: async () => ({ reply: null, question: null, cards: [] }),
+    readTail: async () => null,
+    tailSleep: async () => undefined,
+  }), /could not find where specification's output ends/);
+});
