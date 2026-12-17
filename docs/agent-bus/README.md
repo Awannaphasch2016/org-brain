@@ -314,6 +314,16 @@ The owner can message a platform agent from the Platform agents page in Org Brai
 
 A message from another agent that *reports* what the owner said is still a relay, and does not count as the owner's words.
 
+## Evidence for the owner's goals (17 Dec 2026)
+
+The Goals page in Org Brain UI lists the owner's goals and the evidence each needs, numbered `goal-<n>.<m>` (`GET /web/goals`, `lib/web-goals.mjs`). When a platform agent produces a piece of it, such as a run result or a recording, it publishes that on the bus:
+
+```
+node scripts/agentctl.mjs publish --tag evidence --title "goal-3.2 Walkthrough recording" --url <link> --summary "<what it shows>"
+```
+
+The page shows the newest one as produced until the owner verifies or rejects it there. Something published after the owner's judgment shows as produced again. Human-judgment evidence needs nothing published: the owner verifies it.
+
 ## Environment updates (15 Dec 2026)
 
 An environment update (a tool, dependency or setting on the machines platform agents run on) is a script in `cloud-env/updates/`; [`cloud-env/updates/README.md`](../../cloud-env/updates/README.md) has the whole design. On the bus:

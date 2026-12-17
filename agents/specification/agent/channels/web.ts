@@ -145,6 +145,7 @@ async function projectAnswer(request: Request, id: string) {
 // The agent bus, read for the Platform agents page (org-brain GLOSSARY.md: platform agent).
 import { busReader, getPlatformAgents, postPlatformAgentMessage } from "../../../../lib/web-platform-agents.mjs";
 import { getReport } from "../../../../lib/web-report.mjs";
+import { getGoals, postEvidenceJudgment } from "../../../../lib/web-goals.mjs";
 import { getWaiting } from "../../../../lib/web-waiting.mjs";
 import { getSpend } from "../../../../lib/web-spend.mjs";
 import { authorizer } from "../../../../lib/authorize.mjs";
@@ -235,6 +236,13 @@ export default defineChannel({
       const parsed = await jsonBody(request);
       if ("failure" in parsed) return parsed.failure;
       return withPerson(request, async (store, person) => postPlatformAgentMessage(store, person, { sql: await busReader(), agent: params.name, body: parsed.body }));
+    }),
+    // The owner's goals and the evidence each needs; the owner's judgment on it (first release, Step 4).
+    GET("/eve/v1/web/goals", (request) => withPerson(request, async (store, person) => getGoals(store, person, { sql: await busReader() }))),
+    POST("/eve/v1/web/goals/:goal/evidence/:position/judgment", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) => postEvidenceJudgment(store, person, { goalKey: params.goal, position: params.position, body: parsed.body }));
     }),
     GET("/eve/v1/web/report", (request) =>
       withPerson(request, async (store, person, url) => getReport(store, person, { sql: await busReader(), since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
