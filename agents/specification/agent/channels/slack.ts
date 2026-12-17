@@ -922,7 +922,9 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
     } catch {
       record = null;
     }
-    const hop = phaseHop({ ctx, projectState, text: given.text ?? "continue", threadMessages, actor, threadTs, postInThread });
+    // A Try again press (no text) starts the step over when the stopped
+    // session can't be read (lib/orchestrator.mjs, live 2026-12-17).
+    const hop = phaseHop({ ctx, projectState, text: given.text ?? "continue", threadMessages, actor, threadTs, postInThread, startOverWhenUnreadable: given.text === undefined });
     if (given.report) {
       given.report.started = true;
       given.report.onStart?.();
@@ -1469,7 +1471,7 @@ async function replyWithFiles(ctx: CardContext, at: { message: { text?: string |
 // step's agent session and posts what comes back. A typed reply and Try again
 // on a failed run (owner, 2026-12-09, #364) both use it.
 type HopInput = Parameters<typeof handleSpecificationInbound>[0];
-function phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, postInThread }: { ctx: CardContext; projectState: HopInput["projectState"]; text: string; threadMessages: HopInput["threadMessages"]; actor: HopInput["actor"]; threadTs: string; postInThread: (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => Promise<unknown> }) {
+function phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, postInThread, startOverWhenUnreadable = false }: { ctx: CardContext; projectState: HopInput["projectState"]; text: string; threadMessages: HopInput["threadMessages"]; actor: HopInput["actor"]; threadTs: string; postInThread: (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => Promise<unknown>; startOverWhenUnreadable?: boolean }) {
   return async (status: StatusHandle | null) => {
     const outcome = await handleSpecificationInbound({
       projectState,
@@ -1479,6 +1481,7 @@ function phaseHop({ ctx, projectState, text, threadMessages, actor, threadTs, po
       startAgent: startPhaseAgent,
       continueAgent: continuePhaseSession,
       readReply: readPhaseReply,
+      startOverWhenUnreadable,
       recordSession: async (record: { pr?: number; projectId?: string | null; repo?: string | null }) => rememberPhaseSession(await createGateGithubClient({ projectId: record.projectId ?? null, repo: record.repo ?? null }), Number(record.pr), record),
     });
     // Owner, 2026-12-04 (option A): a "continue" reads on from the
