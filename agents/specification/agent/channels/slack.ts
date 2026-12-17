@@ -22,7 +22,7 @@ import { memberSteps, setupBlocker, workflowSteps, type TeamView } from "../../.
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
 import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
-import { optionAnswer, optionNeedsText, projectStepRoutine, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
+import { optionAnswer, optionNeedsText, projectStepRoutine, stepAnswerFor, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
@@ -1248,6 +1248,15 @@ export const webRuns = {
   // question is open.
   async answer(at: WebAt & { choice: string; typed?: string; phase: string }) {
     const report: RunReport = { said: [], started: false };
+    // Owner, 17 Dec 2026: a step the step runner does (Closure of the plant
+    // tracker) asks its own questions; they are answered as the person's
+    // button or reply in the thread answers them.
+    const stepQuestion = await (await platform()).openStepQuestion({ channelId: at.channelId, threadTs: at.threadTs }).catch(() => null);
+    if (stepQuestion && stepQuestion.project_key === at.projectId) return stepRunnerAnswer(at, stepQuestion, report);
+    if (at.typed && at.choice) {
+      report.said.push("A phase agent's question takes either one of its choices or, when it offers none, a typed answer: send one of the two. Nothing was answered.");
+      return report;
+    }
     if (at.typed) return typedAnswer(at as WebAt & { typed: string; phase: string }, report);
     const asked = await openAgentQuestion(at.projectId, at.choice);
     // The grant was checked for at.phase: only a question that step's phase
@@ -1268,6 +1277,27 @@ export const webRuns = {
     return answerOpenQuestion(at, asked, report);
   },
 };
+
+// Owner, 17 Dec 2026: a delegate agent's answer to the step runner's open
+// question, only on the step its grant was checked for.
+async function stepRunnerAnswer(at: WebAt & { choice: string; typed?: string; phase: string }, question: Record<string, any>, report: RunReport): Promise<RunReport> {
+  if (question.stage !== at.phase) {
+    report.said.push(`The open question is of the ${stepTitle(question.stage)} step, not ${at.phase}, which this answer was given for. Nothing was answered.`);
+    return report;
+  }
+  const given = stepAnswerFor(question, { choice: at.choice, typed: at.typed ?? "" });
+  if (given.error !== undefined) {
+    report.said.push(`${given.error} Nothing was answered.`);
+    return report;
+  }
+  const ctx = webContext(at);
+  await postRecord(ctx.slack.request, { channelId: at.channelId, threadTs: at.threadTs }, { text: `${at.name} answered the question:\n>${given.answer.replace(/\n/g, "\n>")}` }).catch(() => undefined);
+  await recordRun({ kind: "person", projectKey: at.projectId, channel: "web", authorRef: isWebId(at.slackUserId) ? at.slackUserId : `slack:${at.teamId ?? ""}:${at.slackUserId}`, body: given.answer, structured: { name: at.name, stage: at.phase } });
+  await answerStepQuestion(question, { answer: given.answer, userId: at.slackUserId, teamId: at.teamId, source: "reply", ref: null }, async (text) => void report.said.push(text));
+  // A refusal ("already answered", "empty") is said; anything else went on.
+  report.started = report.said.length === 0;
+  return report;
+}
 
 // Owner, 17 Dec 2026: a delegate agent's typed answer to a phase agent's open
 // question that offers no choices. Only that step's phase agent's question,

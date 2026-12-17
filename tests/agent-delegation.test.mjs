@@ -470,8 +470,7 @@ test("an agent types its answer to a question that offers no choices", async () 
   };
   const answer = (body) => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "answer", body, act });
   assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.answer"] })).ok, true);
-  // A choice and a typed answer together, or a typed answer too long, are refused before anything is sent.
-  assert.equal((await answer({ phase: "architecture", choice: "pnpm", typed: "pnpm please" })).answer.status, 400);
+  // A typed answer too long, or blank, is refused before anything is sent (a choice and a typed answer may go together: next tests).
   assert.equal((await answer({ phase: "architecture", typed: "x".repeat(2001) })).answer.status, 400);
   assert.equal((await answer({ phase: "architecture", typed: "   " })).answer.status, 400);
   assert.equal(calls.length, 0);
@@ -669,4 +668,34 @@ test("a narrowed run is refused outside its scope even where its grant allows", 
   assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "retry", body: { phase: "architecture" }, act })).answer.status, 403);
   assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "check", body: { phase: "architecture" }, act })).answer.status, 200);
   assert.deepEqual(calls, ["check"]);
+});
+
+// Owner, 17 Dec 2026: a step the step runner does (the plant tracker's
+// Closure) is answered as the person's button or reply in the thread answers it.
+test("a delegate agent's answer to a step-runner question is read as the person's", async () => {
+  const { stepAnswerFor } = await import("../lib/step-runs.mjs");
+  const question = { options: JSON.stringify([{ id: "0", label: "Paste the live (production) address (Recommended)", typed: true }, { id: "1", label: "It is not deployed: say why" }]) };
+  assert.deepEqual(stepAnswerFor(question, { choice: "Paste the live (production) address (Recommended)", typed: "https://example.test" }), { answer: "https://example.test" });
+  assert.deepEqual(stepAnswerFor(question, { choice: "0", typed: "https://example.test" }), { answer: "https://example.test" }, "the position works as the button's value does");
+  assert.match(stepAnswerFor(question, { choice: "0" }).error, /needs the answer typed/);
+  assert.deepEqual(stepAnswerFor(question, { choice: "It is not deployed: say why", typed: "Not deployed yet." }), { answer: "Not deployed yet." }, "a label that asks to say why asks for typing");
+  assert.deepEqual(stepAnswerFor(question, { typed: "https://example.test" }), { answer: "https://example.test" }, "a question with a typing choice takes a typed answer, as a reply does");
+  assert.match(stepAnswerFor(question, { choice: "Something else" }).error, /no such choice/);
+  const plain = { options: JSON.stringify([{ label: "Write the notes into the closure report (Recommended)" }, { label: "Leave them out" }]) };
+  assert.deepEqual(stepAnswerFor(plain, { choice: "Write the notes into the closure report (Recommended)" }), { answer: "Write the notes into the closure report (Recommended)" });
+  assert.match(stepAnswerFor(plain, { typed: "anything" }).error, /offers choices/);
+  assert.match(stepAnswerFor(plain, { choice: "Leave them out", typed: "x" }).error, /takes no typed text/);
+  assert.deepEqual(stepAnswerFor({ options: "[]" }, { typed: "free text" }), { answer: "free text" });
+});
+
+test("a choice and a typed answer may go together, and are sent on as given", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
+  const store = Object.assign(Object.create(w.store), { projectThread: async () => ({ workspace_id: "T1", channel_id: "C1", thread_ts: "1.0" }) });
+  const calls = [];
+  const act = async (kind, at) => (calls.push(at), { said: [], started: true, work: Promise.resolve() });
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.answer"] })).ok, true);
+  const given = await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "answer", body: { phase: "architecture", choice: "0", typed: "https://example.test" }, act });
+  assert.equal(given.answer.status, 202, JSON.stringify(given.answer.body));
+  assert.deepEqual([calls[0].choice, calls[0].typed], ["0", "https://example.test"]);
 });
