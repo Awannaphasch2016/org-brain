@@ -37,6 +37,8 @@ test("the person sees open questions and their cards across every organization, 
   const { store, anak, client, internal, plants, portal } = await setUp();
   await store.addRunMessage({ projectKey: plants.key, kind: "question", agent: "acceptance", body: "Did the walk pass?", structured: { interactionId: "wrun_1-ask-1", options: [] } });
   await store.addRunMessage({ projectKey: plants.key, kind: "event", agent: "acceptance", body: "waiting", structured: { type: "run_status", state: "waiting" } });
+  // An event that is not a run status (Hugo's review of #624) leaves the question waiting.
+  await store.addRunMessage({ projectKey: plants.key, kind: "event", agent: "acceptance", body: "Gate could not finish the recording.", structured: { type: "recording_blocked" } });
   // An answered question is not waiting.
   await store.addRunMessage({ projectKey: portal.key, kind: "question", agent: "specification", body: "Old question" });
   await store.addRunMessage({ projectKey: portal.key, kind: "event", agent: "specification", body: "waiting" });
