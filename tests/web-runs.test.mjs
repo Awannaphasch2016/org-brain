@@ -150,6 +150,20 @@ test("a question or card after a failed run status says where the step is now (o
   assert.deepEqual([asking.state, asking.step, asking.canRetry, asking.error], ["waiting", "tor", false, null]);
 });
 
+test("an approved card after the last run status ends the run (org-brain-ui #182)", async () => {
+  const { store, internal, person } = await setup();
+  const view = async (register) => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register }) })).body.run;
+  await recordRunStatus({ channelId: "C1", threadTs: "1.0", line: { agent: "tor", state: "failed" }, final: true, run: { error: "the run was cancelled" } }, { store });
+  await store.addRunMessage({ projectKey: "acme", channel: "slack", kind: "card", agent: "", body: "TOR: ready for your decision (pull request #2)", structured: { stage: "tor" } });
+  const approved = await view({ tor: { status: "approved" } });
+  assert.deepEqual([approved.state, approved.step, approved.final], ["done", "tor", true]);
+  // A card sent back for revision is not the end: the step waits.
+  await store.recordGateCard({ projectKey: "acme", stage: "tor", pr: 2, headSha: "b".repeat(40), channelId: "C1", threadTs: "1.0", messageTs: "3.0" });
+  await store.decideGateCard({ channelId: "C1", messageTs: "3.0", decision: "revise" });
+  const sentBack = await view(null);
+  assert.deepEqual([sentBack.state, sentBack.final], ["waiting", false]);
+});
+
 test("a step whose agent asks a question is active, though its session was not recorded (org-brain-ui #113)", async () => {
   const { store, internal, person } = await setup();
   const view = async () => (await getProject(store, person, { orgId: internal.id, projectKey: "acme", readRegister: async () => ({ sha: "s", register: { tor: { status: "approved" } } }) })).body;
