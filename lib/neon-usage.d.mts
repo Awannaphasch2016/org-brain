@@ -1,0 +1,10 @@
+export const NEON_LAUNCH_RATES: Readonly<{ cuHour: number; storageGbMonth: number; instantRestoreGbMonth: number; snapshotGbMonth: number; transferGb: number; extraBranchMonth: number }>;
+export const NEON_TRANSFER_ALLOWANCE_GB: number;
+export const NEON_FREE_CHILD_BRANCHES: number;
+export const NEON_METRICS: readonly string[];
+export type NeonUsage = { rows: Array<{ day: string; project: string; service: string; usd: number }>; usage: { computeHours: number; storageGbMonth: number; transferGb: number }; projects: Array<{ id: string; name: string; usd: number; transferGb: number }> };
+export function neonCosts(answer: any, names?: Map<string, string>, rates?: typeof NEON_LAUNCH_RATES): NeonUsage;
+export function fetchNeonUsage(input: { apiKey: string; orgId: string; from: string; to: string; fetchImpl?: typeof fetch }): Promise<NeonUsage>;
+export function cachedNeonUsage(input: { apiKey: string; orgId: string; now?: number; fetchImpl?: typeof fetch; maxAgeMs?: number }): Promise<NeonUsage>;
+export function clearNeonUsageCache(): void;
+export function neonUsageReader(env?: Record<string, string | undefined>, fetchImpl?: typeof fetch): ((input: { now: string }) => Promise<NeonUsage>) | null;

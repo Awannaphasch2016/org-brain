@@ -148,6 +148,7 @@ import { getReport } from "../../../../lib/web-report.mjs";
 import { getGoals, postEvidenceJudgment } from "../../../../lib/web-goals.mjs";
 import { getWaiting } from "../../../../lib/web-waiting.mjs";
 import { getSpend } from "../../../../lib/web-spend.mjs";
+import { neonUsageReader } from "../../../../lib/neon-usage.mjs";
 import { authorizer } from "../../../../lib/authorize.mjs";
 
 export default defineChannel({
@@ -227,7 +228,7 @@ export default defineChannel({
       ),
     ),
     // A person (an organisation admin) managing agents and their grants.
-    GET("/eve/v1/web/spend", (request) => withPerson(request, (store, person) => getSpend(store, person, { readVercel: vercelUsageReader(), authorize: authorizer(store) }))),
+    GET("/eve/v1/web/spend", (request) => withPerson(request, (store, person) => getSpend(store, person, { readVercel: vercelUsageReader(), readNeon: neonUsageReader(), authorize: authorizer(store) }))),
     // Everything waiting on the signed-in person, in every organization (first release, Step 2).
     GET("/eve/v1/web/waiting", (request) => withPerson(request, async (store, person) => getWaiting(store, person, { busSql: await busReader() }))),
     GET("/eve/v1/web/platform-agents", (request) => withPerson(request, async (store, person) => getPlatformAgents(store, person, { sql: await busReader() }))),
