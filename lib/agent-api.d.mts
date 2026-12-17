@@ -10,6 +10,7 @@ export function postAgentDisable(store: any, person: any, options: { orgId: stri
 export function postAgentGrant(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postGrantRevoke(store: any, person: any, options: { orgId: string; grantId: string }): Promise<Answer>;
 export declare const RUN_ACTIONS: Readonly<{ check: "run.check"; retry: "run.retry"; answer: "run.answer" }>;
+export declare const TYPED_ANSWER_LIMIT: number;
 export function postAgentRunAction(store: any, agent: any, options: { projectKey: string; kind: string; body?: unknown; key?: string | null; act: (kind: string, at: any) => Promise<any> }): Promise<{ answer: Answer; follow: Promise<unknown> | null }>;
 export function setupThreadOf(thread: unknown): { channelId: string; threadTs: string } | null;
 export function postAgentSetup(store: any, agent: any, options: { body?: unknown; key?: string | null; complete: (at: any, given: { workflow: string }) => Promise<any> }): Promise<{ answer: { status: number; body: unknown }; follow?: Promise<unknown> | null }>;

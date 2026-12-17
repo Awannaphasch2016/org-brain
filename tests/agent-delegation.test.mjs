@@ -414,7 +414,7 @@ test("an agent presses Check now and Try again only when a grant gives them, for
 // Owner, 2026-12-15: "use the auto approval agent to move it until Release
 // is approved". A run paused on a phase agent's question needs an answer; a
 // grant may give run.answer, and the agent then chooses one of the question's
-// choices, never a typed answer.
+// choices (a typed answer only when it offers none: next test).
 test("an agent answers a phase agent's question only with a grant that gives run.answer, and only with a choice", async () => {
   const w = await world();
   const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
@@ -455,6 +455,33 @@ test("an agent answers a phase agent's question only with a grant that gives run
   const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run.answer"));
   assert.equal(trail.length, 2);
   assert.match(trail.find((row) => row.detail.includes('"status":202')).detail, /"choice":"pnpm \(Recommended\)"/);
+});
+
+// Owner, 17 Dec 2026 ("Allow typed answers"): when the phase agent's question
+// offers no choices, the agent types the answer instead.
+test("an agent types its answer to a question that offers no choices", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
+  const store = Object.assign(Object.create(w.store), { projectThread: async () => ({ workspace_id: "T1", channel_id: "C1", thread_ts: "1.0" }) });
+  const calls = [];
+  const act = async (kind, at) => {
+    calls.push({ kind, at });
+    return at.typed ? { said: [], started: true, work: Promise.resolve() } : { said: ["No open question of this step has that choice."], started: false };
+  };
+  const answer = (body) => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "answer", body, act });
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.answer"] })).ok, true);
+  // A choice and a typed answer together, or a typed answer too long, are refused before anything is sent.
+  assert.equal((await answer({ phase: "architecture", choice: "pnpm", typed: "pnpm please" })).answer.status, 400);
+  assert.equal((await answer({ phase: "architecture", typed: "x".repeat(2001) })).answer.status, 400);
+  assert.equal((await answer({ phase: "architecture", typed: "   " })).answer.status, 400);
+  assert.equal(calls.length, 0);
+  const given = await answer({ phase: "architecture", typed: "The walkthrough link is https://example.test/uat" });
+  assert.equal(given.answer.status, 202, JSON.stringify(given.answer.body));
+  assert.equal(calls[0].at.typed, "The walkthrough link is https://example.test/uat");
+  assert.equal(calls[0].at.choice, "");
+  assert.equal(calls[0].at.phase, "architecture");
+  const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run.answer"));
+  assert.match(trail[0].detail, /"typed":"The walkthrough link/);
 });
 
 test("the approval plan names the agents that may decide for a named approver, while their grant is in force", async () => {
