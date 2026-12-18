@@ -3,7 +3,7 @@
 // as "PM" are read as keys, and a person sets their own name and email.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acceptInvite, createInviteLink, getMembers, putMe } from "../lib/web-api.mjs";
+import { acceptInvite, createInviteLink, getMe, getMembers, putMe } from "../lib/web-api.mjs";
 import { cleanEmail } from "../lib/web-identity.mjs";
 import { ensureSchema } from "../lib/platform-schema.mjs";
 import { platformFixture } from "./platform-harness.mjs";
@@ -50,6 +50,9 @@ test("a person sets their own name and email, and only their own", async () => {
   assert.equal((await putMe(store, web("user_lee"), { body: { displayName: "Lee Chen", email: "lee@example.com" } })).status, 200);
   const after = (await getMembers(store, owner, { orgId: client.id })).body.members.find((member) => member.userId === accepted.body.userId);
   assert.deepEqual({ name: after.displayName, email: after.email }, { name: "Lee Chen", email: "lee@example.com" });
+  // GET /web/me returns what is stored, so the web sends a change only when it differs.
+  const me = (await getMe(store, web("user_lee"), { orgId: client.id })).body.user;
+  assert.deepEqual({ name: me.name, email: me.email }, { name: "Lee Chen", email: "lee@example.com" });
   assert.equal((await putMe(store, web("user_lee"), { body: { email: "not an email" } })).status, 400);
   assert.equal((await putMe(store, web("user_lee"), { body: { displayName: "" } })).status, 400);
   assert.equal((await putMe(store, web("user_lee"), { body: {} })).status, 400);
