@@ -276,3 +276,16 @@ test("every fixed subagent names the agent it belongs to, so its calls are count
   assert.ok(found >= 5, "the fixed subagents are found");
   assert.deepEqual(missing, []);
 });
+
+// Zoe, 18 Dec 2026: Agent Playground runs are no customer's project, so
+// their calls never show in the cost report as a run, a step or a user's.
+test("the cost report leaves out Agent Playground calls", async () => {
+  const { store, anak, internal } = await platformFixture();
+  await store.createProject({ orgId: internal.id, key: "lunch-poll", workflowDefinition: "iso-29110", repository: "org/lunch-poll", createdBy: anak.id });
+  await store.recordModelCall({ agent: "specification", model: "m", costUsd: 1, projectKey: "lunch-poll", organization: internal.key, workflow: "iso-29110", at: "2026-12-10T10:00:00Z" });
+  await store.recordModelCall({ agent: "srs-writer", model: "m", costUsd: 0.2, projectKey: "agent-playground", workflow: "agent-playground", architecture: "playground", at: "2026-12-10T10:01:00Z" });
+  const report = await store.costReport({ since: "2026-12-01T00:00:00Z", until: "2026-12-11T00:00:00Z", now: "2026-12-11T00:00:00Z" });
+  assert.deepEqual(report.runs.map((run) => run.project_key), ["lunch-poll"]);
+  assert.ok(report.steps.every((step) => step.project_key !== "agent-playground"));
+  assert.deepEqual(report.unattributed, []);
+});
