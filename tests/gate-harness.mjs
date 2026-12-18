@@ -73,7 +73,10 @@ export function gateGithub({
     if (method === "GET" && /\/pulls\/\d+\/reviews$/.test(pathname)) return http([]);
     if (method === "GET" && /\/pulls\/\d+\/comments$/.test(pathname)) return http([]);
     if (method === "GET" && /\/issues\/\d+\/comments$/.test(pathname)) {
-      return http(state.comments[pullNumber(/\/issues\/(\d+)\/comments$/)] ?? []);
+      // GitHub's default page: 30 comments, oldest first.
+      const page = Number(parsed.searchParams.get("page") ?? 1);
+      const all = state.comments[pullNumber(/\/issues\/(\d+)\/comments$/)] ?? [];
+      return http(all.slice((page - 1) * 30, page * 30));
     }
     if (method === "GET" && /\/pulls\/\d+\/commits$/.test(pathname)) {
       return http(commits[pullNumber(/\/pulls\/(\d+)\/commits$/)] ?? []);
