@@ -70,7 +70,9 @@ jobs:
   # their own sandboxes, which have no network (F-037, F-042).
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Scenarios run one after another in every browser; a 14-scenario walk
+    # took about 28 minutes plus setup, so 30 cut it off before its report.
+    timeout-minutes: 45
     permissions:
       contents: read
       pull-requests: write
