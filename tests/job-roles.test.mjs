@@ -159,11 +159,11 @@ test("the card, the merge step's list and the click all read the same rule", asy
 });
 
 test("nobody can be allowed a step their role is not eligible for, the PM included", async () => {
-  const { store, decide } = await world();
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "implementation", slackIds: ["U0AE"] }), /<@U0AE> is AE, and that role is not eligible to approve Build/);
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "closure", slackIds: ["U0SA"] }), /only the PM can approve Closure, and <@U0SA> is SA/);
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "uat", slackIds: ["U0NONE"] }), /<@U0NONE> has no role in .+ yet\. An organization admin gives them one first/);
-  const view = await nameApprovers(store, { ...on, stage: "implementation", slackIds: ["U0DEV", "U0PM"], rule: "all" });
+  const { store, decide, anak } = await world();
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "implementation", slackIds: ["U0AE"] }), /<@U0AE> is AE, and that role is not eligible to approve Build/);
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "closure", slackIds: ["U0SA"] }), /only the PM can approve Closure, and <@U0SA> is SA/);
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "uat", slackIds: ["U0NONE"] }), /<@U0NONE> has no role in .+ yet\. An organization admin gives them one first/);
+  const view = await nameApprovers(store, { ...on, actorUserId: anak.id, stage: "implementation", slackIds: ["U0DEV", "U0PM"], rule: "all" });
   assert.deepEqual([...view.stages.find((stage) => stage.stage === "implementation").approvers].sort(), ["U0DEV", "U0PM"]);
   assert.equal((await decide("U0PM", "implementation")).allowed, true);
   // The approver card offers only the eligible, and says who is left out and why.

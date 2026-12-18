@@ -373,10 +373,10 @@ test("on a project that exists, one person's steps are changed and everyone else
   done = await setMemberApprovals(store, { place, projectKey: key, slackId: "U0DEV", stages: ["implementation"], actorUserId: anak.id });
   assert.deepEqual({ added: done.added, removed: done.removed, joined: done.joined }, { added: [], removed: ["Testing"], joined: false });
   // The role is the limit here as well, and a refusal changes nothing, not even the membership.
-  await assert.rejects(() => setMemberApprovals(store, { place, projectKey: key, slackId: "U0AE", stages: ["implementation"] }), /<@U0AE> is AE, and that role is not eligible to approve Build/);
+  await assert.rejects(() => setMemberApprovals(store, { place, projectKey: key, slackId: "U0AE", stages: ["implementation"], actorUserId: anak.id }), /<@U0AE> is AE, and that role is not eligible to approve Build/);
   assert.equal((await projectTeamView(store, { place, projectKey: key })).team.some((member) => member.slackId === "U0AE"), false);
   // Taking the owner off a step leaves the other approver, and the last tick can be taken away too.
-  done = await setMemberApprovals(store, { place, projectKey: key, slackId: OWNER, stages: (await projectTeamView(store, { place, projectKey: key })).team.find((member) => member.slackId === OWNER).stages.filter((stage) => stage !== "implementation" && stage !== "uat") });
+  done = await setMemberApprovals(store, { place, projectKey: key, slackId: OWNER, stages: (await projectTeamView(store, { place, projectKey: key })).team.find((member) => member.slackId === OWNER).stages.filter((stage) => stage !== "implementation" && stage !== "uat"), actorUserId: anak.id });
   assert.deepEqual(done.removed, ["Build", "User acceptance (UAT)"]);
   assert.deepEqual(done.view.uncovered, ["User acceptance (UAT)"]);
   const record = approvalsRecord({ by: OWNER, slackId: "U0DEV", role: "dev", projectId: key, added: ["Build"], removed: [], joined: false });

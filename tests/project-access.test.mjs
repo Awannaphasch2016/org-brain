@@ -92,29 +92,29 @@ test("approvers are named per phase from the project's members, with all or any 
   assert.equal(await approve(OWNER, "uat"), false, "the admin is no longer named for UAT");
   assert.equal(await approve(OWNER, "release"), true, "other phases are unchanged");
   // One approver has no rule to choose.
-  const single = await nameApprovers(store, { ...on, stage: "uat", slackIds: ["U0LEE"], rule: "all" });
+  const single = await nameApprovers(store, { ...on, actorUserId: anak.id, stage: "uat", slackIds: ["U0LEE"], rule: "all" });
   assert.equal(single.stages.find((stage) => stage.stage === "uat").rule, "any");
   // Not a project member, no approver at all, or no such phase: refused, nothing changes.
-  await removeProjectMember(store, { ...on, slackId: "U0SAM" });
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "uat", slackIds: ["U0SAM"] }), /is not a member of task-tracker-lite-1675\. Add them to the project first/);
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "uat", slackIds: [] }), /name at least one approver for User acceptance \(UAT\)/);
-  await assert.rejects(() => nameApprovers(store, { ...on, stage: "marketing", slackIds: ["U0LEE"] }), /has no phase "marketing"/);
+  await removeProjectMember(store, { ...on, actorUserId: anak.id, slackId: "U0SAM" });
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "uat", slackIds: ["U0SAM"] }), /is not a member of task-tracker-lite-1675\. Add them to the project first/);
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "uat", slackIds: [] }), /name at least one approver for User acceptance \(UAT\)/);
+  await assert.rejects(() => nameApprovers(store, { ...on, actorUserId: anak.id, stage: "marketing", slackIds: ["U0LEE"] }), /has no phase "marketing"/);
   assert.deepEqual((await accessView(store, on)).stages.find((stage) => stage.stage === "uat").approvers, ["U0LEE"]);
   assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === "uat: U0SAM, U0LEE (all)"));
 });
 
 test("a member who is the only approver of a phase cannot be removed; one of several stops being an approver", async () => {
-  const { store, on } = await world();
+  const { store, on, anak } = await world();
   await addProjectMember(store, { ...on, slackId: "U0SAM" });
   await addProjectMember(store, { ...on, slackId: "U0LEE" });
-  await nameApprovers(store, { ...on, stage: "implementation", slackIds: ["U0LEE"] });
-  await nameApprovers(store, { ...on, stage: "uat", slackIds: ["U0SAM", "U0LEE"], rule: "all" });
-  await assert.rejects(() => removeProjectMember(store, { ...on, slackId: "U0LEE" }), /<@U0LEE> is the only approver of Build\. Name another approver there first/);
+  await nameApprovers(store, { ...on, actorUserId: anak.id, stage: "implementation", slackIds: ["U0LEE"] });
+  await nameApprovers(store, { ...on, actorUserId: anak.id, stage: "uat", slackIds: ["U0SAM", "U0LEE"], rule: "all" });
+  await assert.rejects(() => removeProjectMember(store, { ...on, actorUserId: anak.id, slackId: "U0LEE" }), /<@U0LEE> is the only approver of Build\. Name another approver there first/);
   assert.equal((await accessView(store, on)).members.length, 3);
-  const view = await removeProjectMember(store, { ...on, slackId: "U0SAM" });
+  const view = await removeProjectMember(store, { ...on, actorUserId: anak.id, slackId: "U0SAM" });
   assert.deepEqual(view.members.map((member) => member.slackId).sort(), [OWNER, "U0LEE"].sort());
   assert.deepEqual(view.stages.find((stage) => stage.stage === "uat"), { stage: "uat", title: "User acceptance (UAT)", approvers: ["U0LEE"], userIds: view.stages.find((stage) => stage.stage === "uat").userIds, rule: "any", stopped: [] });
-  await assert.rejects(() => removeProjectMember(store, { ...on, slackId: "U0SAM" }), /is not a member of/);
+  await assert.rejects(() => removeProjectMember(store, { ...on, actorUserId: anak.id, slackId: "U0SAM" }), /is not a member of/);
 });
 
 test("the member cards offer only the right people, and Save carries the choice", async () => {
