@@ -287,6 +287,16 @@ async function runScenario({ playwright, plan, ci, app, appContext, outDir }) {
   return result;
 }
 
+// What sets a run's database up before it starts: the project's reset
+// command before every run, the first one included; without one, the build
+// again for every run after the first (the first run follows the build that
+// ran just before it). null: nothing to run.
+export function setupBeforeRun(ci, { first }) {
+  if (ci.reset) return { command: ci.reset, label: "reset" };
+  if (!first && ci.build) return { command: ci.build, label: "build (fresh database)" };
+  return null;
+}
+
 export async function verifyProject(id, { outDir, playwright, source = join(root, "projects", id), log = console.log }) {
   const ci = readCiConfig(source);
   const files = scenarioFiles(source);
@@ -322,10 +332,13 @@ export async function verifyProject(id, { outDir, playwright, source = join(root
       // Each run starts as a person opening a fresh deployment would: an
       // empty database, set up again by the project's reset command (or its
       // build command), and a newly started app.
-      if (!first && database) {
+      // The first run too (nrct-ecert, 18 Dec 2026): its database is empty
+      // after the build, so without the reset its seed is missing and the
+      // first scenario's sign-in failed.
+      const prepare = database ? setupBeforeRun(ci, { first }) : null;
+      if (prepare) {
         database.reset();
-        const again = ci.reset || ci.build;
-        if (again) sh(again, { ...appContext, label: ci.reset ? "reset" : "build (fresh database)" });
+        sh(prepare.command, { ...appContext, label: prepare.label });
       }
       first = false;
       const runContext = { ...appContext, env: scenarioEnv(appContext.env, plan.scenario.meta) };

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { readCiConfig } from "../scripts/project-ci.mjs";
-import { checkPassed, commandEnv, renderSummary, scenarioEnv, scenarioFiles, scenarioTime, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
+import { checkPassed, commandEnv, renderSummary, scenarioEnv, scenarioFiles, scenarioTime, setupBeforeRun, verificationPlan, verifyProject } from "../scripts/project-verify.mjs";
 import { assertTestingPath } from "../lib/testing.mjs";
 import { parseVerificationComment, renderVerificationComment, verificationFor, verificationNote } from "../lib/verification.mjs";
 
@@ -163,4 +163,19 @@ test("the project's installed commands are on PATH for install, build and start 
   const run = spawnSync("bash", ["-c", "next build"], { cwd: dir, env: commandEnv(dir, process.env), encoding: "utf8" });
   assert.equal(run.status, 0);
   assert.equal(run.stdout.trim(), "built");
+});
+
+// nrct-ecert, 18 Dec 2026: the first run met a database the reset had never
+// seeded, and its first scenario's sign-in failed ("wrong details").
+test("every run, the first included, starts from a freshly reset database", async () => {
+  const withReset = { reset: "npm run db:reset", build: "npm run build" };
+  assert.deepEqual(setupBeforeRun(withReset, { first: true }), { command: "npm run db:reset", label: "reset" }, "run 1 gets the reset");
+  assert.deepEqual(setupBeforeRun(withReset, { first: false }), { command: "npm run db:reset", label: "reset" });
+  const buildOnly = { reset: "", build: "npm run build" };
+  assert.equal(setupBeforeRun(buildOnly, { first: true }), null, "run 1 follows the build that just ran");
+  assert.deepEqual(setupBeforeRun(buildOnly, { first: false }), { command: "npm run build", label: "build (fresh database)" });
+  assert.equal(setupBeforeRun({ reset: "", build: "" }, { first: false }), null);
+  const source = (await import("node:fs")).readFileSync(new URL("../scripts/project-verify.mjs", import.meta.url), "utf8");
+  assert.match(source, /const prepare = database \? setupBeforeRun\(ci, \{ first \}\) : null;/, "verifyProject asks setupBeforeRun before every run");
+  assert.doesNotMatch(source, /if \(!first && database\)/);
 });
