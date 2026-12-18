@@ -32,6 +32,18 @@ test("merge is refused when the head SHA moved after approval", async () => {
   assert.equal(harness.state.merges.length, 0);
 });
 
+test("an approval posted after the first 30 comments is still found", async () => {
+  const filler = Array.from({ length: 53 }, (_, index) => ({ id: index + 1, body: `note ${index + 1}`, user: { login: IDENTITY.botLogin } }));
+  const approval = decisionComment();
+  const harness = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: BASE }) },
+    comments: { 12: [...filler, { id: 54, body: approval.body, user: { login: approval.login } }] },
+  });
+  await merge(harness);
+  assert.equal(harness.state.merges.length, 1);
+  assert.ok(harness.calls.some((call) => call.url.includes("/issues/12/comments?page=2")));
+});
+
 test("merge is refused for a decision comment not authored by the bot", async () => {
   const harness = harnessFor({ comment: decisionComment({ login: "Awannaphasch2016" }) });
   await assert.rejects(() => merge(harness), /not authored by the gate identity/);
