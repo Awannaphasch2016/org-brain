@@ -3,7 +3,8 @@
 // 200k tokens, and each review raised new blocking items.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { diagnose, renderStory, storyOf } from "../lib/run-story.mjs";
+import { readFileSync, readdirSync } from "node:fs";
+import { SUBAGENT_PARENTS, diagnose, renderStory, runCost, storyOf } from "../lib/run-story.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const at = (minute) => `2026-12-17T17:${String(minute).padStart(2, "0")}:00.000Z`;
@@ -72,4 +73,73 @@ test("the store gives the story every source of one project", async () => {
   assert.equal(rows.stepRuns.length, 1);
   assert.equal(rows.events.length, 1);
   assert.match(renderStory({ project: "p1", entries: storyOf(rows), findings: diagnose(rows) }), /step\.signal check-in/);
+});
+
+test("runCost totals OpenRouter's reported cost per agent and says how each call was counted to the run", () => {
+  const cost = runCost([
+    { agent: "implementation", cost_usd: 0.25, input_tokens: 400_000, attributed_by: "session" },
+    { agent: "build-reviewer", cost_usd: "0.5", input_tokens: 30_000, attributed_by: "parent" },
+    { agent: "srs-writer", cost_usd: 0.125, input_tokens: 200_000, attributed_by: "window" },
+    { agent: "implementation", cost_usd: null, input_tokens: 10 },
+  ]);
+  assert.equal(cost.calls, 4);
+  assert.equal(cost.unpriced, 1);
+  assert.equal(cost.usd, 0.875);
+  assert.deepEqual(cost.byAgent.map((row) => [row.agent, row.calls, row.usd, row.maxInput]), [
+    ["build-reviewer", 1, 0.5, 30_000],
+    ["implementation", 2, 0.25, 400_000],
+    ["srs-writer", 1, 0.125, 200_000],
+  ]);
+  assert.deepEqual(cost.byAttribution, { session: 0.25, parent: 0.5, window: 0.125 });
+  const story = renderStory({ project: "p1", entries: [], findings: [], cost });
+  assert.match(story, /## Cost\n\n\$0\.8750 over 4 model calls \(1 calls had no reported cost\)/);
+  assert.match(story, /Counted to the project by: session \$0\.2500, parent \$0\.5000, window \$0\.1250\./);
+});
+
+test("SUBAGENT_PARENTS names every fixed subagent with the parent its agent.ts gives routedModel", () => {
+  const found = {};
+  for (const agent of readdirSync("agents")) {
+    let names = [];
+    try {
+      names = readdirSync(`agents/${agent}/agent/subagents`);
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      let source = "";
+      try {
+        source = readFileSync(`agents/${agent}/agent/subagents/${name}/agent.ts`, "utf8");
+      } catch {
+        continue;
+      }
+      const owner = source.match(/routedModel\([^]*?\{\s*subagent:\s*"([^"]+)",\s*parent:\s*"([^"]+)"\s*\}/);
+      if (owner) found[owner[1]] = owner[2];
+    }
+  }
+  assert.deepEqual(found, { ...SUBAGENT_PARENTS });
+});
+
+test("a subagent's call with no project counts to the run made while its parent agent worked on it, and no other", async () => {
+  const { store } = await platformFixture();
+  const t = (minute) => new Date(Date.UTC(2026, 11, 17, 16, 0) + minute * 60_000).toISOString();
+  await store.recordModelCall({ agent: "specification", costUsd: 0.01, at: t(0), projectKey: "p1" });
+  await store.recordModelCall({ agent: "specification", costUsd: 0.01, at: t(50), projectKey: "p1" });
+  // Matched by model_calls itself: its parent's calls of the hour before.
+  await store.recordModelCall({ agent: "srs-writer", costUsd: 0.5, at: t(20), parentAgent: "specification" });
+  // Stored without a project; inside the parent's window, so counted.
+  await store.recordModelCall({ agent: "srs-writer", costUsd: 0.25, at: t(54) });
+  // After the parent's last call plus 5 minutes: not counted.
+  await store.recordModelCall({ agent: "srs-writer", costUsd: 3, at: t(56) });
+  // Another subagent whose parent never worked on p1: not counted.
+  await store.recordModelCall({ agent: "build-reviewer", costUsd: 9, at: t(30) });
+  const rows = await store.runStoryRows({ projectKey: "p1", since: t(0), subagentParents: SUBAGENT_PARENTS });
+  assert.deepEqual(rows.modelCalls.map((row) => [row.agent, row.attributed_by]), [
+    ["specification", "session"],
+    ["srs-writer", "parent"],
+    ["specification", "session"],
+    ["srs-writer", "window"],
+  ]);
+  const cost = runCost(rows.modelCalls);
+  assert.equal(Math.round(cost.usd * 100) / 100, 0.77);
+  assert.equal(cost.byAttribution.window, 0.25);
 });
