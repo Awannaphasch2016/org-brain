@@ -16,6 +16,17 @@ test("a trace line never carries message text or a token", () => {
   assert.ok(traceLine({ id: "a".repeat(200) }).length < 100);
 });
 
+test("a reason, error, or cause keeps its text, quoted, with tokens removed", () => {
+  assert.equal(
+    traceLine({ step: "srs-unit", error: "writer failed: The agent could not produce a result matching the requested schema." }),
+    '[trace] step=srs-unit error="writer failed: The agent could not produce a result matching the requested schema."',
+  );
+  assert.equal(traceLine({ reason: "key ghs_abc123def failed for Bearer xyz.abc" }), '[trace] reason="key [redacted] failed for [redacted]"');
+  assert.equal(traceLine({ reason: new Error("spend limit reached") }), '[trace] reason="spend limit reached"');
+  assert.ok(traceLine({ reason: "x ".repeat(400) }).length < 330);
+  assert.equal(traceLine({ text: "a person's words" }), "[trace] text=[unsafe]");
+});
+
 test("trace writes one line and never throws", () => {
   const lines = [];
   trace({ step: "received" }, (line) => lines.push(line));

@@ -42,6 +42,7 @@ export default defineWorkflowTool({
       openAgent: (name) => ctx.agent(name),
       check: (work) => checkDraft(ctx, projectId, work),
       signal: ctx.abortSignal,
+      record: (event) => recordUnitEvent({ ...event, projectKey: projectId, stage: "architecture" }),
     });
     const summary = unitSummary(result);
     const gate = draftForGate(result);
@@ -52,6 +53,14 @@ export default defineWorkflowTool({
     return { status: result.status === "accepted" ? "all-criteria-met" : "criteria-below-threshold", rounds: result.rounds.length, summary, scores: result.scores ?? [], outstanding: result.outstanding ?? [], ...opened };
   },
 });
+
+// One event of the unit's loop, stored by lib/obs.mjs (run_events). A step,
+// because the workflow body may not reach the database.
+async function recordUnitEvent(event: Record<string, unknown>) {
+  "use step";
+  const { emit } = await import("../../../../lib/obs.mjs");
+  await emit(event);
+}
 
 // CD-029: the workflow chooses the run's branch. A revision drafts on the
 // step's open pull request, so its commits land on that pull request.
