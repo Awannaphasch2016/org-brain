@@ -14,7 +14,7 @@ export function slackApi(token: string, fetchImpl?: typeof fetch): (method: stri
 export function pendingNotice(installed: { workspaceId: string; workspaceName: string; installedBy: string }, organizations: readonly { key: string; name: string }[]): string;
 export function setupGuide(organization: { name: string }): string;
 export function approveInstallation(input: Record<string, any>): Promise<{ workspaceId: string; organization: { id: string; key: string; name: string }; channel: { id: string; name: string }; admin: string | null }>;
-export function addMember(store: any, input: { organization: { id: string; name: string }; workspaceId: string; slackUserId: string; role?: string; displayName?: string | null }): Promise<{ id: string }>;
+export function addMember(store: any, input: { organization: { id: string; name: string }; workspaceId: string; slackUserId: string; role?: string; displayName?: string | null; nameOf?: ((slackId: string) => Promise<string | null>) | null }): Promise<{ id: string }>;
 export function removeMember(store: any, input: { organization: { id: string; name: string }; workspaceId: string; slackUserId: string }): Promise<{ id: string }>;
 export type AdminCommand =
   | { kind: "approve-workspace"; workspaceId: string; organizationKey: string }

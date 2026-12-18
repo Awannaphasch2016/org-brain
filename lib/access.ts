@@ -6,7 +6,11 @@ import { accessView, addProjectMember, defineRole, nameApprovers, removeProjectM
 import { openSetup, projectTeamView, removeSetupMember, setMemberApprovals, setSetupMember, setupView } from "./project-team.mjs";
 import { addPerson, liveChecks, organizationConnections, removePerson, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
-import { slackBotToken } from "./slack-token.js";
+import { slackBotToken, slackWebApi } from "./slack-token.js";
+import { repairSlackNames, slackNameOf } from "./slack-names.mjs";
+
+// A Slack user's name, as Slack gives it, in one workspace (lib/slack-names.mjs).
+const slackNames = (teamId: string) => (slackId: string) => slackNameOf(slackWebApi(fetch, teamId), slackId);
 
 // CD-039: the platform's permission check for a Slack event. null when the
 // platform has no database connected: the caller then keeps the earlier
@@ -50,6 +54,7 @@ export async function adminCommand(command: AdminCommand, where: { teamId: strin
     identity: { provider: "slack", tenant: where.teamId, externalId: where.userId },
     key,
     checks: liveChecks({ slackToken: () => slackBotToken(where.teamId) }),
+    nameOf: slackNames(where.teamId),
   });
 }
 
@@ -116,7 +121,19 @@ export const projectAccess = {
 // acting in a Slack place. Who may do it is asked by the caller first.
 export const orgSettings = {
   async overview(where: Where) {
-    return rolesOverview(await platform(), { place: placeOf(where) });
+    const store = await platform();
+    const place = placeOf(where);
+    // Owner, 18 Dec 2026: members still named "Slack U…" get their Slack
+    // names when an admin opens Organization settings. Never in the way.
+    if (place.kind === "slack") {
+      try {
+        const org = await store.organizationForPlace(place);
+        if (org) await repairSlackNames(store, { orgId: org.id, tenant: where.teamId, nameOf: slackNames(where.teamId) });
+      } catch (error) {
+        console.error(`[org-settings] names: ${error instanceof Error ? error.message : "failed"}`);
+      }
+    }
+    return rolesOverview(store, { place });
   },
   async setRole(where: Where, slackId: string, role: string) {
     const { store, actorUserId } = await acting(where);
@@ -128,7 +145,8 @@ export const orgSettings = {
   },
   async add(where: Where, slackId: string, role: string) {
     const { store, actorUserId } = await acting(where);
-    return addPerson(store, { place: placeOf(where), slackId, role, actorUserId });
+    const place = placeOf(where);
+    return addPerson(store, { place, slackId, role, actorUserId, nameOf: place.kind === "slack" ? slackNames(where.teamId) : null });
   },
   async remove(where: Where, slackId: string) {
     const { store, actorUserId } = await acting(where);
