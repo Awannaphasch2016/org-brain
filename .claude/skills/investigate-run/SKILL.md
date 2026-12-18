@@ -29,9 +29,13 @@ It merges `run_events`, the run record (`run_messages`), gate cards, step runs a
 
 The rules can miss things. If no label fits, read the timeline from the end backwards to the first event that went wrong.
 
+## Cost of a run
+
+The story's **Cost** section totals `model_calls`: one row per model call, with the cost OpenRouter reported. `run_events` has a `cost_usd` column too, but eve does not pass OpenRouter's cost to its lifecycle events, so it is empty; take cost from the Cost section, not from events. Each call is counted to the run in one of three ways: `session` (the call carried the project), `parent` (a subagent's call matched to its parent agent's calls of the hour before, when it was stored) or `window` (a subagent's call stored without a project, counted because it came while its parent agent worked on this run). A large `window` share means the stored attribution missed; say so in the report.
+
 ## 2. Go deeper only where the story points
 
-- **The whole trace of a session**: `vercel traces search` / `vercel traces inspect` for the platform's Vercel project (the one this repository deploys to). Search by the session or root-session id that the story shows. Traces keep model and tool inputs and outputs.
+- **The whole trace of a session**: `vercel traces search` / `vercel traces inspect` for the platform's Vercel project (the one this repository deploys to). Search by the session or root-session id that the story shows. Traces show each model call's tokens and finish reason and each tool call, but not their inputs or outputs: eve drops content for a non-public audience (checked 18 Dec). The text a model or tool returned is in `run_events.payload`.
 - **Logs around a time**: `vercel logs -p <platform project> --since <ISO> --json`. Search for `"event":"karant.run-event"` and `[trace] project=<project>`.
 - **Rows the story leaves out**: `select * from run_events where project_key = '<project>' order by at desc limit 50`. Read only: never update or delete `run_events`; history is appended.
 

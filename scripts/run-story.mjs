@@ -5,7 +5,7 @@
 //
 //   node scripts/run-story.mjs <project> [--stage <stage>] [--since <ISO time>]
 import { platform } from "../lib/platform-db.mjs";
-import { diagnose, renderStory, storyOf } from "../lib/run-story.mjs";
+import { SUBAGENT_PARENTS, diagnose, renderStory, runCost, storyOf } from "../lib/run-story.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -19,6 +19,6 @@ if (!project) {
 }
 const stage = option("--stage");
 const store = await platform();
-const rows = await store.runStoryRows({ projectKey: project, since: option("--since") });
+const rows = await store.runStoryRows({ projectKey: project, since: option("--since"), subagentParents: SUBAGENT_PARENTS });
 const entries = storyOf(rows).filter((entry) => !stage || !entry.stage || entry.stage === stage);
-process.stdout.write(renderStory({ project, entries, findings: diagnose(rows) }));
+process.stdout.write(renderStory({ project, entries, findings: diagnose(rows), cost: runCost(rows.modelCalls) }));
