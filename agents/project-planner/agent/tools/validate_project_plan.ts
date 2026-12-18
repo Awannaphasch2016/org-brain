@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { validateProjectPlan } from "../../../../lib/project-plan-validate.mjs";
 import { assessWrite } from "../../../../lib/write-policy.mjs";
-import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
+import { decidersOf } from "../../../../lib/actors.js";
 
 async function readOptional(
   sandbox: { readTextFile: (input: { path: string }) => PromiseLike<string | null> },
@@ -27,7 +27,7 @@ export default defineTool({
       plan: await readOptional(sandbox, `${root}/docs/project-plan.md`),
       tor: await readOptional(sandbox, `${root}/docs/tor.md`),
       elicitationLog: await readOptional(sandbox, `${root}/docs/plan-elicitation-log.md`),
-      approverIds: gateApproverIds(),
+      approverIds: [...(await decidersOf(ctx, projectId, "project-plan"))],
     });
     const reportPath = `${root}/docs/project-plan-validation.md`;
     const decision = assessWrite(reportPath, {

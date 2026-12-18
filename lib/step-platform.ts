@@ -8,7 +8,7 @@ import { HARNESS as CLOSURE_HARNESS } from "../generated/harness/closure.js";
 import { HARNESS as PLANNING_HARNESS } from "../generated/harness/planning.js";
 import { HARNESS as PLAN_HARNESS } from "../generated/harness/project-planner.js";
 import { HARNESS as TOR_HARNESS } from "../generated/harness/tor.js";
-import { projectActors } from "./authorize.mjs";
+import { phaseDeciders, projectActors } from "./authorize.mjs";
 import { platformActors } from "./authz.mjs";
 import { documentAttacher } from "./document-delivery.mjs";
 import { createGateGithubClient } from "./github-token.js";
@@ -33,10 +33,14 @@ type Store = any;
 export function stepPlatform(store: Store) {
   const workersOf = async (run: StepRun) => platformActors(await projectActors(store)({ projectKey: run.project_key, tenant: run.workspace_id || "" }));
   const knowledgeOf = (agent: string) => async (path: string) => (await stepKnowledge(agent))?.find((file) => file.path === path)?.content ?? null;
+  // Who may approve a project plan's final durations: the people named for
+  // its project-plan phase whose role is eligible (owner, 2026-12-18:
+  // members approve within their role; no fixed approver).
+  const planApprovers = async ({ run, projectId }: { run?: StepRun; projectId: string }) => platformActors(await phaseDeciders(store)({ projectKey: projectId, phase: "project-plan", tenant: run?.workspace_id || "" }));
   const deps = { createClient: createGateGithubClient, workersOf };
   const adapters: Record<string, StepAdapter> = {
     tor: torStepAdapter({ ...deps, knowledgeText: knowledgeOf("tor") }),
-    "project-plan": documentStepAdapter(planStep(), deps),
+    "project-plan": documentStepAdapter(planStep({ approvers: planApprovers }), deps),
     planning: documentStepAdapter(planningStep(), deps),
     closure: documentStepAdapter(closureStep(), deps),
   };

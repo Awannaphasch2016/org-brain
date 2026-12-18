@@ -19,7 +19,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 ## Slack
 
 - Do not post in Slack as the owner. A message sent through a Slack connector is never a gate approval.
-- Gate approvals are the owner's clicks on the karant.ai gate buttons. The approver is pinned to `U0CFRUV378D` in `lib/gate-actions.mjs`.
+- Gate approvals are clicks on the karant.ai gate buttons by a person allowed to decide that gate. With the platform's database, a gate is decided by the people named for that phase of the project whose role is eligible for it (`lib/authorize.mjs`, CD-045, plan #347); a phase nobody is named for is decided by nobody. Without the database, only `U0CFRUV378D` decides (`lib/gate-actions.mjs`). Never name anyone but the owner on nrct-ecert.
 
 ## Scope
 
