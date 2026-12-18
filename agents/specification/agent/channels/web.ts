@@ -1,7 +1,7 @@
-import { defineChannel, GET, POST, PUT } from "eve/channels";
+import { defineChannel, DELETE, GET, PATCH, POST, PUT } from "eve/channels";
 import { agentSetup, gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
@@ -402,6 +402,18 @@ export default defineChannel({
         }),
       ),
     ),
+    // Org-brain-ui #206: the Members page.
+    GET("/eve/v1/web/orgs/:orgId/members", (request, { params }) => withPerson(request, (store, person) => getMembers(store, person, { orgId: params.orgId }))),
+    PATCH("/eve/v1/web/orgs/:orgId/members/:userId", async (request, { params }) => {
+      let body: { jobRole?: unknown; admin?: unknown } | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send the change as JSON: { jobRole?, admin? }."));
+      }
+      return withPerson(request, (store, person) => patchMember(store, person, { orgId: params.orgId, userId: params.userId, body }));
+    }),
+    DELETE("/eve/v1/web/orgs/:orgId/members/:userId", (request, { params }) => withPerson(request, (store, person) => deleteMember(store, person, { orgId: params.orgId, userId: params.userId }))),
     GET("/eve/v1/web/orgs/:orgId/costs", (request, { params }) =>
       withPerson(request, (store, person, url) => getCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
