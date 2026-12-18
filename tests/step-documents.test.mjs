@@ -142,5 +142,5 @@ test("each document step's tools have a line in the run's tool table, and its co
   assert.match(stepRunGuide("closure", "closure"), /karant\/load_closure_workspace\.json/);
   assert.match(stepRunGuide("planning", "planning"), /\| `create_github_issues` \| Not for this run/);
   const platform = await read("lib/step-platform.ts");
-  for (const wired of ['"project-plan": documentStepAdapter(planStep(), deps)', "planning: documentStepAdapter(planningStep(), deps)", "closure: documentStepAdapter(closureStep(), deps)"]) assert.ok(platform.includes(wired), wired);
+  for (const wired of ['"project-plan": documentStepAdapter(planStep({ approvers: planApprovers }), deps)', "planning: documentStepAdapter(planningStep(), deps)", "closure: documentStepAdapter(closureStep(), deps)"]) assert.ok(platform.includes(wired), wired);
 });

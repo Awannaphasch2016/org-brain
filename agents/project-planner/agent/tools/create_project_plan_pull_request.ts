@@ -1,6 +1,6 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
+import { decidersOf } from "../../../../lib/actors.js";
 import { issuePlanWriteGrant } from "../../../../lib/plan-guard.mjs";
 import { openPlanDraft } from "../../../../lib/plan-draft.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
@@ -40,7 +40,7 @@ export default defineTool({
       branch: `project-plan/${projectId}/${stamp}`,
       grant: issued.grant,
       baseBranch: repository.default_branch,
-      approverIds: gateApproverIds(),
+      approverIds: [...(await decidersOf(ctx, projectId, "project-plan"))],
       plan: await readOptional(sandbox, `${root}/docs/project-plan.md`),
       tor: await readOptional(sandbox, `${root}/docs/tor.md`),
       elicitationLog: await readOptional(sandbox, `${root}/docs/plan-elicitation-log.md`),

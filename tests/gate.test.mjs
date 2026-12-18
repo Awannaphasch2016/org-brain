@@ -93,7 +93,7 @@ test("the SRS card offers Reject, Approve, and Revise and each routes to its han
   }
 });
 
-test("FACTORY_GATE_APPROVER_IDS cannot widen the pinned gate approver", async () => {
+test("FACTORY_GATE_APPROVER_IDS cannot widen the approver used without the platform database", async () => {
   assert.deepEqual(gateApproverIds({ FACTORY_GATE_APPROVER_IDS: "U0OTHER" }), [ANAK]);
   const harness = openHarness();
   const result = await handleGateClick(click(harness, {
