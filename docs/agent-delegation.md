@@ -57,6 +57,63 @@ The code reads them: `DELEGABLE_ACTIONS`, `SETUP_ACTION` and `GATE_DECISION_ACTI
 - Starting a project from nothing: the person's web setup is several requests (start, starting input, team, Create) whose thread messages name the person as the one who acted; a delegate agent would also write the project's starting input, which needs the owner's decision on who answers for it.
 - `debug.start`: a person starts a debug run only by a message in Slack (no web route to reuse), it is an organisation action on an existing project, which a grant (one project's steps, or new projects) cannot name, and the run needs an actor of its own.
 
+## Acted-for records (owner, 19 December 2026, W1-3)
+
+A control record describes a kind of action. Each time one is taken, karant.ai writes an **acted-for record** (`lib/acted-for.mjs`, table `acted_for_records`): the same four parts filled in with values, and who acted for whom.
+
+- **Authority**: `own_right` (a person acting for themselves), `grant` with the grant's id (a delegate agent), or `none` (a refusal that found no grant).
+- **Responsibility**: for whom (`for_user_id`): the person themselves, or the person who gave the grant. On a refusal that found no grant, the person who registered the delegate agent. Where known, the step and run the action is about (`produced_step`, `produced_run`).
+- **Access**: who acted (`actor_kind` `person` with the user id, or `delegate_agent` with the agent id and the id of the key it used) and the channel: `web`, `slack` or `agent-api`.
+- **Execution**: what karant.ai does as a result, the check it made and the guard (`execution`).
+- Also: the control record's key (`action`), the organisation and project, the subject (card, step, run, design run, thread, choice), the reason, the outcome (`allowed`, or `refused` with `refusal_code`) and `created_at`.
+
+The reason is kept for a delegate agent, which gives one with every gate decision. A person's typed reason is not kept, following the rule in `lib/gate-decision-audit.mjs` ("ids and outcomes only, never a reason a person typed").
+
+**Written before the effect, fail closed.** The record is written before karant.ai acts, as the record of who decided is (W0-5). If it cannot be written, or misses a value the control record's `occurrence` asks for, the action is refused and nothing happens: a delegate agent or the web gets 503 (`acted_for_not_written`, or `audit_not_written` for a gate decision), and a Slack press is told "Nothing was done". A delegate agent's refusal (every `agent.decision.refused` path, and the step checks of Check now and Try again) writes a `refused` record; the action is refused whether or not that record is written. Without the platform's database nothing is written, and actions go ahead as before.
+
+**Effects.** An effect that completes later is its own row (`kind` `effect`) that `follows` the decision row, with `effect_state` `confirmed` or `failed`: the merge after an approval and the close after a rejection. It cannot undo the effect, so a failed write is logged.
+
+**Append-only.** The database refuses every UPDATE, DELETE and TRUNCATE of `acted_for_records` (a trigger), not only the code. `audit_events` rows are written as before (the Decisions page reads them); history before this change is not copied.
+
+**Where it is written.**
+- Gate decisions (approve, reject, request revision): inside the gate, in the same required write as the `gate.decision` audit row (`recordGateDecision`, `lib/gate-decision-audit.mjs`), for a Slack click, a reason typed in Slack, the web page and a delegate agent.
+- Check now, Try again: the web (`postRunAction`), a Slack press (Check now, Try again, Start the step again), a delegate agent (`postAgentRunAction`).
+- Answering a phase agent's question with a choice: a Slack press on the question's button or on a step runner's question, the web's reply that picks a choice, a delegate agent.
+- Starting a design again: a Slack press, a delegate agent.
+- Finishing a setup with Create: a Slack press, the web's Create, a delegate agent (written before the setup's presses begin).
+
+**A phase agent never decides its own gate.** An acted-for record names the actor (a person or a delegate agent and its key), never a phase agent, and a delegate agent's request names no run. So there is still no reliable signal to check this per action; the pilot's structural tests stay as the check.
+
+### Reading them
+
+`GET /eve/v1/web/orgs/:orgId/acted-for-records?project=<key>&limit=<1-200>&before=<next>` with the person's Clerk session. Organisation admins only (`org.manage_members`, as the Decisions page); anyone else 403. Newest first, 50 by default.
+
+```json
+{
+  "organization": { "id": "…", "name": "…" },
+  "project": null,
+  "records": [
+    {
+      "id": "…", "seq": 42, "kind": "decision", "follows": null,
+      "action": "phase.approve", "project": "task-tracker-lite-1675",
+      "subject": { "card": "…", "step": "tor", "pr": 12, "head": "aaaaaaaaaaaa", "decision": "approved" },
+      "actor": { "kind": "delegate_agent", "agentId": "…", "agentKeyId": "…" },
+      "channel": "agent-api",
+      "forWhom": { "userId": "…" },
+      "authority": { "kind": "grant", "grantId": "…" },
+      "producedBy": { "step": "tor", "run": null },
+      "reason": "The ToR is complete, its checks pass and it matches the brief.",
+      "execution": { "by": "karant.ai", "effect": "the pull request is merged with the GitHub App, and the next step starts", "check": "agentAuthority, again right before the decision is written", "guard": "assertMergeAuthorized" },
+      "outcome": "allowed", "refusalCode": null, "effectState": null,
+      "createdAt": "2026-12-19T12:00:00.000Z"
+    }
+  ],
+  "next": null
+}
+```
+
+`next` is the `before` of the next page; `null` on the last. 400 for a `limit` or `before` that is not a whole number in range.
+
 ## The API
 
 The base address is `https://<org-brain>/eve/specification/v1`.

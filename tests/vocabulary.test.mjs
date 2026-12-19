@@ -58,6 +58,18 @@ test("delegable actions match the schema", () => {
   assert.deepEqual(known("grantAction"), lastList(/agent_grants_actions_check check \(cardinality\(actions\) > 0 and actions <@ array\[([^\]]*)\]/g));
 });
 
+// W1-3 (owner, 19 Dec 2026): the acted-for record's closed sets.
+test("acted-for record kinds, actors, channels, authorities, outcomes and effect states match the schema", () => {
+  assert.deepEqual(known("actedForKind"), lastList(/kind text not null check \(kind in \(('decision'[^)]*)\)\)/g));
+  assert.deepEqual(known("actorKind"), lastList(/actor_kind text not null check \(actor_kind in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("actedForChannel"), lastList(/channel text not null check \(channel in \(('web'[^)]*)\)\)/g));
+  assert.deepEqual(known("actedForAuthority"), lastList(/authority text not null check \(authority in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("actedForOutcome"), lastList(/outcome text not null check \(outcome in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("effectState"), lastList(/effect_state text check \(effect_state in \(([^)]*)\)\)/g));
+  // Every control record's action may be stored, and nothing else.
+  assert.deepEqual(known("grantAction"), lastList(/action text not null check \(action in \(([^)]*)\)\)/g));
+});
+
 test("gate actions match the permission table", () => {
   assert.deepEqual([...known("gateAction")].sort(), Object.keys(PERMISSION_GATE_ACTIONS).sort());
 });

@@ -15,6 +15,9 @@ import { GATE_ACTIONS, PERMISSIONS } from "../lib/permissions.mjs";
 import { continuePhaseSession, startPhaseAgent } from "../lib/phase-hop.mjs";
 import { CLOSED_NETWORK } from "../lib/run-config.mjs";
 import { VOCABULARY, UNKNOWN } from "../lib/vocabulary.mjs";
+import { missingValues } from "../lib/acted-for.mjs";
+import { OCCURRENCE_CARRIES } from "../lib/control-records.mjs";
+import { delegate, inputOfRow, take, world } from "./acted-for-harness.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const records = Object.entries(CONTROL_RECORDS);
@@ -40,7 +43,9 @@ test("the pilot holds a record for every action a delegate agent can be given, a
 
 test("every record has the four parts, each with its fields", () => {
   for (const [action, record] of records) {
-    assert.deepEqual(Object.keys(record).sort(), ["access", "authority", "execution", "responsibility"], action);
+    // The four parts, and what each occurrence (an acted-for record, W1-3) carries.
+    assert.deepEqual(Object.keys(record).sort(), ["access", "authority", "execution", "occurrence", "responsibility"], action);
+    assert.deepEqual(Object.keys(record.occurrence).sort(), ["carries", "reasonRequiredFor", "subject"], action);
     // Who holds the permission is read from the catalogue, never copied.
     assert.deepEqual(Object.keys(record.authority).sort(), ["delegable", "limits", "permission"], `${action}: authority names no holders of its own`);
     assert.deepEqual(Object.keys(record.authority.limits).sort(), ["onlyNewProjects", "personOnlySteps"], action);
@@ -192,4 +197,34 @@ test("responsibility: no phase agent run is given a delegate agent key", async (
   assert.equal(sent.length, 2);
   for (const request of sent) assert.ok(!request.includes(key) && !/kag_|x-agent-key/i.test(request), "a phase agent session never receives a delegate agent key");
   assert.deepEqual(Object.keys(JSON.parse(JSON.parse(sent[0]).body)), ["message"]);
+});
+
+// W1-3 (owner, 19 Dec 2026): the cross-dimension rule. Each record says what
+// every occurrence carries; for every record, the code that carries the
+// action out writes an acted-for record with all of it, by a person and by a
+// delegate agent (each action here can be taken by both).
+test("occurrence: every record asks for the same values, and a delegate agent's reason on every gate decision", () => {
+  for (const [action, record] of records) {
+    assert.deepEqual(record.occurrence.carries, [...OCCURRENCE_CARRIES], action);
+    assert.ok(record.occurrence.subject.length > 0, `${action}: names its subject`);
+    for (const kind of record.occurrence.reasonRequiredFor) assert.ok(VOCABULARY.actorKind.values.includes(kind) && kind !== UNKNOWN, `${action}: ${kind}`);
+    assert.equal(record.occurrence.reasonRequiredFor.includes("delegate_agent"), Object.values(GATE_ACTIONS).includes(action), `${action}: a reason exactly for the gate decisions`);
+  }
+});
+
+test("occurrence: for every record, the code carrying it out writes an acted-for record with every value it asks for", async () => {
+  const w = await world();
+  const d = await delegate(w);
+  for (const [action, record] of records) {
+    for (const by of ["person", "delegate_agent"]) {
+      const before = Number((await w.db.query("select coalesce(max(seq), 0) as n from acted_for_records", [])).rows[0].n);
+      const { answer } = await take({ w, d }, action, by);
+      assert.ok(answer.status < 300, `${action} by ${by}: ${JSON.stringify(answer.body)}`);
+      const rows = (await w.db.query("select * from acted_for_records where seq > $1 and kind = 'decision' order by seq", [before])).rows;
+      assert.equal(rows.length, 1, `${action} by ${by}: one record`);
+      assert.equal(rows[0].action, action);
+      assert.equal(rows[0].actor_kind, by);
+      assert.deepEqual(missingValues(record, inputOfRow(rows[0])), [], `${action} by ${by}`);
+    }
+  }
 });
