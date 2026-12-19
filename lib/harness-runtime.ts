@@ -17,9 +17,10 @@ import { defineDynamic as defineDynamicModel } from "eve/models";
 import { defineDynamic as defineDynamicSkills, defineSkill } from "eve/skills";
 import { DEFAULT_MODEL, harnessScopeFromText, isSlackTurn, parseSubagent, skillDescription, splitFrontMatter, variantIndex, variantInstructionText, variantKnown, type HarnessTable, type HarnessVariant, type Reasoning } from "./harness.mjs";
 import { installModelRoute } from "./model-route.mjs";
-import { setCallScope, setSubagentParent } from "./model-usage.mjs";
+import { callScope, setCallScope, setSubagentParent } from "./model-usage.mjs";
 import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
+import { reservedModel, reservingProvider, spendLedger } from "./spend-reservation.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
 
@@ -40,20 +41,21 @@ installModelRoute();
 // AI_SDK_DEFAULT_PROVIDER (or AI Gateway). This wraps that provider, keeping
 // every other id and property as it was, and turns a test id into its capped
 // OpenRouter model (resolvedModel) where the call is made.
-const TEST_MODELS = Symbol.for("karant.testModels");
-function installTestModels() {
+// W2-3 (foundations plan, 19 Dec 2026): the same wrap is the one place every
+// paid model call passes, so it also gives every language model it resolves a
+// spend reservation (lib/spend-reservation.mjs): no call is sent without one,
+// and none once the spend cap is reached.
+const SPEND_LEDGER = spendLedger({ store: platform, databaseConfigured });
+function installReservedModels() {
   const g = globalThis as Record<PropertyKey, unknown>;
   const base = (g.AI_SDK_DEFAULT_PROVIDER ?? gateway) as { languageModel(id: string): unknown };
-  if ((base as Record<PropertyKey, unknown>)[TEST_MODELS]) return;
-  g.AI_SDK_DEFAULT_PROVIDER = new Proxy(base, {
-    get(target, prop, receiver) {
-      if (prop === TEST_MODELS) return true;
-      if (prop === "languageModel") return (id: string) => (isTestModelId(id) ? resolvedModel(id) : target.languageModel(id));
-      return Reflect.get(target, prop, receiver);
-    },
+  g.AI_SDK_DEFAULT_PROVIDER = reservingProvider(base, {
+    ledger: SPEND_LEDGER,
+    scope: callScope,
+    resolve: (id: string) => (isTestModelId(id) ? testModel(id) : null),
   });
 }
-installTestModels();
+installReservedModels();
 
 export type AgentHarness = {
   agent: string;
@@ -190,8 +192,14 @@ export function modelSelection(id: string, reasoning: string | null = null) {
 // ("openrouter:...", lib/model-test.mjs) becomes its OpenRouter model, which
 // keeps the test's spending cap, whatever KARANT_MODEL_ROUTE says; any other
 // id stays a string, served by the route (lib/model-route.mjs).
+// The test model comes back with its spend reservation (W2-3), on top of the
+// test's own cap.
 export function resolvedModel(id: string) {
   if (!isTestModelId(id)) return id;
+  return reservedModel(testModel(id), { modelId: id, ledger: SPEND_LEDGER, scope: callScope });
+}
+
+function testModel(id: string) {
   const model = createTestModel(id, { projectKey: scopeNow()?.project ?? "", ledger: platformLedger({ platform, databaseConfigured }) });
   if (!model) throw new Error(`Model "${id}" is not one of the UI/UX model test's models (lib/model-test.mjs), so no call is sent.`);
   return model;
@@ -233,7 +241,7 @@ export function harnessSubagent(harness: AgentHarness, name: string) {
     return defineAgent({
       description: definition.description,
       // A test model stays its id string, with its host's context window;
-      // installTestModels resolves it where the call is made.
+      // installReservedModels resolves it where the call is made.
       model: id,
       ...(isTestModelId(id) ? { modelContextWindowTokens: armOfModelId(id)?.contextWindow } : {}),
       ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),

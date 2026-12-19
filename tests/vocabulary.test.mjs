@@ -43,7 +43,7 @@ test("gate card states match the schema", () => {
 });
 
 test("phase agent run statuses match the schema", () => {
-  assert.deepEqual(known("stepRunStatus"), lastList(/status text not null default 'started' check \(status in \(('started', 'inputs-read', 'questions'[^)]*)\)\)/g));
+  assert.deepEqual(known("stepRunStatus"), lastList(/(?:status text not null default 'started'|step_runs_status_check) check \(status in \(('started', 'inputs-read', 'questions'[^)]*)\)\)/g));
 });
 
 test("design run statuses match the schema", () => {

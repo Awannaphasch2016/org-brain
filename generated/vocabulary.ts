@@ -21,12 +21,12 @@ export type WebStepState = "waiting" | "active" | "in_review" | "recording" | "a
 export const WEB_STEP_STATE_VALUES = ["waiting","active","in_review","recording","approved","needs_review","rejected","unknown"] as const;
 
 /** A phase agent run's lifecycle status (step_runs.status). */
-export type StepRunStatus = "started" | "inputs-read" | "questions" | "reported" | "handed-over" | "failed" | "timed-out" | "not-started" | "disconnected" | "replaced" | "unknown";
-export const STEP_RUN_STATUS_VALUES = ["started","inputs-read","questions","reported","handed-over","failed","timed-out","not-started","disconnected","replaced","unknown"] as const;
+export type StepRunStatus = "started" | "inputs-read" | "questions" | "reported" | "handed-over" | "failed" | "timed-out" | "not-started" | "disconnected" | "replaced" | "over-budget" | "unknown";
+export const STEP_RUN_STATUS_VALUES = ["started","inputs-read","questions","reported","handed-over","failed","timed-out","not-started","disconnected","replaced","over-budget","unknown"] as const;
 
 /** A design run's lifecycle status (design_runs.status). */
-export type DesignRunStatus = "started" | "inputs-read" | "reported" | "failed" | "timed-out" | "not-started" | "disconnected" | "unknown";
-export const DESIGN_RUN_STATUS_VALUES = ["started","inputs-read","reported","failed","timed-out","not-started","disconnected","unknown"] as const;
+export type DesignRunStatus = "started" | "inputs-read" | "reported" | "failed" | "timed-out" | "not-started" | "disconnected" | "over-budget" | "unknown";
+export const DESIGN_RUN_STATUS_VALUES = ["started","inputs-read","reported","failed","timed-out","not-started","disconnected","over-budget","unknown"] as const;
 
 /** A member's job role on a project, lowercase on the wire. */
 export type JobRole = "pm" | "sa" | "ae" | "dev" | "unknown";
