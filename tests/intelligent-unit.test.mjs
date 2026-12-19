@@ -58,6 +58,7 @@ test("findings go back to the writer until the verifier accepts", async () => {
   assert.equal(result.status, "accepted");
   assert.equal(result.rounds.length, 2);
   assert.equal(result.work, "draft 2");
+  assert.equal(result.stopReason, "verified", "W2-1: the loop says why it stopped");
   const second = log.filter((entry) => entry.name === "writer")[1].message;
   assert.match(second, /Round 2 of 3/);
   assert.match(second, /accuracy: 6\/10/);
@@ -75,6 +76,7 @@ test("when three rounds are spent the unit reports which criteria are not met", 
   assert.equal(result.status, "escalated");
   assert.equal(result.rounds.length, 3);
   assert.deepEqual(result.outstanding, ["clarity: 7/10", "[writer] Still unclear."]);
+  assert.equal(result.stopReason, "budget_exhausted");
   assert.match(unitSummary(result), /Not every criterion was met: 3 rounds ended before every criterion reached 8\/10/);
 });
 
@@ -94,6 +96,7 @@ test("the writer and the verifier must be separate, and a failed agent turn fail
   const result = await runUnit({ unit: UNIT, openAgent });
   assert.equal(result.status, "failed");
   assert.match(result.reason, /writer failed: boom/);
+  assert.equal(result.stopReason, "incomplete");
 });
 
 test("a question for a person keeps the unit going even when every criterion is met", async () => {
@@ -121,6 +124,7 @@ test("a question still waiting after the last round is reported, never dropped",
   assert.equal(result.rounds.length, 3);
   assert.match(result.reason, /3 rounds ended with 1 question\(s\) still waiting for a person/);
   assert.deepEqual(result.outstanding, ["[person] Who signs off?"]);
+  assert.equal(result.stopReason, "needs_answer");
 });
 
 test("something already on record for a person blocks acceptance too", async () => {
@@ -137,6 +141,7 @@ test("the unit stops when the writer returns the same work", async () => {
   const unchanged = await runUnit({ unit: UNIT, openAgent: same.openAgent });
   assert.equal(unchanged.status, "escalated");
   assert.match(unchanged.reason, /returned the same work in round 2/);
+  assert.equal(unchanged.stopReason, "stagnated");
   assert.equal(same.log.filter((entry) => entry.name === "verifier").length, 1);
 });
 
@@ -174,6 +179,7 @@ test("a verifier turn without a structured verdict is asked again, and JSON text
   const failed = await runUnit({ unit: UNIT, openAgent: never });
   assert.equal(failed.status, "failed");
   assert.match(failed.reason, /verifier failed: boom/);
+  assert.equal(failed.stopReason, "cannot_judge", "no judge other than the writer could judge it");
 });
 
 test("a unit that stopped early says in which round and why, without links, and only then (live 10 Dec, #435)", () => {

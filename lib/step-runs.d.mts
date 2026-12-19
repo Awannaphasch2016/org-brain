@@ -33,6 +33,8 @@ export const STEP_LIVENESS: Readonly<{ notStartedMs: number; quietMs: number; di
 export function livenessLimits(stage: string): Readonly<{ notStartedMs: number; quietMs: number; disconnectedMs: number; maxMs: number }>;
 export const STEP_LIMITS: Readonly<{ reportBytes: number; files: number; questionsPerRound: number; questionChars: number; labelChars: number; descriptionChars: number; noteChars: number; summaryChars: number }>;
 export const MAX_FIXES: number;
+export function fixHistory(fixes: number, problems: readonly unknown[] | null | undefined): { passed: boolean }[];
+export function fixDecision(fixes: number, problems: readonly unknown[] | null | undefined): { stop: boolean; reason: string | null; detail: string };
 export const NOT_SET_UP: string;
 export const STEP_ANSWER: string;
 export const REPORT_REFUSED: string;
