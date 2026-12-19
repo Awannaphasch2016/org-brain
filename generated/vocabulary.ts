@@ -1,0 +1,53 @@
+// Generated from org-brain lib/vocabulary.mjs. Do not edit by hand.
+
+/** A gate card's state (gate_cards.state). */
+export type GateCardState = "open" | "decided" | "replaced" | "unknown";
+export const GATE_CARD_STATE_VALUES = ["open","decided","replaced","unknown"] as const;
+
+/** What a person or delegate agent does on a gate card. reject-draft exists on the project plan only. */
+export type GateAction = "approve" | "revise" | "reject" | "reject-draft" | "unknown";
+export const GATE_ACTION_VALUES = ["approve","revise","reject","reject-draft","unknown"] as const;
+
+/** A decided gate card's decision as stored (gate_cards.decision; empty while open). Mixed tense is historical: revise and reject-draft are action words. */
+export type GateDecision = "approved" | "rejected" | "revise" | "reject-draft" | "unknown";
+export const GATE_DECISION_VALUES = ["approved","rejected","revise","reject-draft","unknown"] as const;
+
+/** A project's status in the web API's project list. */
+export type WebProjectStatus = "running" | "in_review" | "unknown";
+export const WEB_PROJECT_STATUS_VALUES = ["running","in_review","unknown"] as const;
+
+/** One step's state in the web API's project view. */
+export type WebStepState = "waiting" | "active" | "in_review" | "recording" | "approved" | "needs_review" | "rejected" | "unknown";
+export const WEB_STEP_STATE_VALUES = ["waiting","active","in_review","recording","approved","needs_review","rejected","unknown"] as const;
+
+/** A phase agent run's lifecycle status (step_runs.status). */
+export type StepRunStatus = "started" | "inputs-read" | "questions" | "reported" | "handed-over" | "failed" | "timed-out" | "not-started" | "disconnected" | "replaced" | "unknown";
+export const STEP_RUN_STATUS_VALUES = ["started","inputs-read","questions","reported","handed-over","failed","timed-out","not-started","disconnected","replaced","unknown"] as const;
+
+/** A design run's lifecycle status (design_runs.status). */
+export type DesignRunStatus = "started" | "inputs-read" | "reported" | "failed" | "timed-out" | "not-started" | "disconnected" | "unknown";
+export const DESIGN_RUN_STATUS_VALUES = ["started","inputs-read","reported","failed","timed-out","not-started","disconnected","unknown"] as const;
+
+/** A member's job role on a project, lowercase on the wire. */
+export type JobRole = "pm" | "sa" | "ae" | "dev" | "unknown";
+export const JOB_ROLE_VALUES = ["pm","sa","ae","dev","unknown"] as const;
+
+/** An action a person may delegate to a delegate agent (agent_grants.actions). `*` is every action the person may take. */
+export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "*" | "unknown";
+export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","*","unknown"] as const;
+
+/** Why a run or loop stopped (foundations F5). Ending is not finishing: only `verified` means done. */
+export type StopReason = "verified" | "cannot_judge" | "blocked" | "needs_decision" | "needs_answer" | "regressed" | "oscillating" | "stagnated" | "budget_exhausted" | "incomplete" | "interrupted" | "outdated" | "unknown";
+export const STOP_REASON_VALUES = ["verified","cannot_judge","blocked","needs_decision","needs_answer","regressed","oscillating","stagnated","budget_exhausted","incomplete","interrupted","outdated","unknown"] as const;
+
+/** A non-claimant's verdict on evidence (foundations F1). */
+export type Judgment = "pass" | "fail" | "not_addressed" | "input_missing" | "input_pending" | "cannot_judge" | "unknown";
+export const JUDGMENT_VALUES = ["pass","fail","not_addressed","input_missing","input_pending","cannot_judge","unknown"] as const;
+
+/** Whether something the platform did because of a decision actually happened. */
+export type EffectState = "pending" | "confirmed" | "failed" | "unknown";
+export const EFFECT_STATE_VALUES = ["pending","confirmed","failed","unknown"] as const;
+
+/** Where an obligation stands. */
+export type ObligationState = "open" | "discharged" | "expired" | "waived" | "unknown";
+export const OBLIGATION_STATE_VALUES = ["open","discharged","expired","waived","unknown"] as const;
