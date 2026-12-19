@@ -250,8 +250,10 @@ test("test subagents get a static model id that the default provider resolves", 
   const subagent = runtime.slice(runtime.indexOf("export function harnessSubagent"));
   assert.doesNotMatch(subagent.slice(0, subagent.indexOf("\n}\n")), /routedModel\(/);
   assert.match(subagent, /modelContextWindowTokens: armOfModelId\(id\)\?\.contextWindow/);
-  assert.match(runtime, /isTestModelId\(id\) \? resolvedModel\(id\) : target\.languageModel\(id\)/);
-  assert.ok(runtime.indexOf("installTestModels();") > runtime.indexOf("const TEST_MODELS"), "installed after its symbol exists");
+  // W2-3: the default provider resolves a test id to its capped model, with a
+  // spend reservation on top (lib/spend-reservation.mjs reservingProvider).
+  assert.match(runtime, /resolve: \(id: string\) => \(isTestModelId\(id\) \? testModel\(id\) : null\)/);
+  assert.ok(runtime.indexOf("installReservedModels();") > runtime.indexOf("const SPEND_LEDGER"), "installed after its ledger exists");
 });
 
 // Live #426: at 32,000 the Haiku SRS step's last call was cut off and the

@@ -99,11 +99,13 @@ test("the migration copies every step run and design run into runs once, with no
              (select id from projects where key = $1)) returning id`,
     [key, kind, status, new Date(Date.UTC(2026, 11, 1, 10, minute)).toISOString()],
   )).rows[0].id;
-  const statuses = known("stepRunStatus");
+  // over-budget comes with migration 042 (W2-3), after this one.
+  const before041 = (status) => status !== "over-budget";
+  const statuses = known("stepRunStatus").filter(before041);
   const stepIds = [];
   for (const [index, status] of statuses.entries()) stepIds.push(await step(status, index === 0 ? "first" : "revision", index));
   await step("reported", "first", 30, "gone");
-  for (const status of known("designRunStatus")) {
+  for (const status of known("designRunStatus").filter(before041)) {
     await db.query("insert into design_runs (project_key, kind, key_hash, status, project_id) values ('shop', 'first', 'h', $1, $2)", [status, project.id]);
   }
   await db.query("insert into run_events (project_key, step_run_id) values ('shop', $1)", [stepIds[2]]);

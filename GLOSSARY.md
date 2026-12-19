@@ -99,6 +99,16 @@ Why a **run** or a loop stopped, one word of a closed set, such as needs decisio
 _Avoid_: result, end status, outcome (alone), success, done
 _In code_: `runs.stop_reason`; `stopReason` in `lib/vocabulary.mjs`; the six older end vocabularies are mapped in `RUN_END_VOCABULARIES` (`lib/run-outcome.mjs`).
 
+**Spend cap**:
+The most karant.ai's paid model calls may cost together in one calendar month (UTC): $20, the owner's decision in the foundations plan (W2-3, 19 Dec 2026). Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own.
+_Avoid_: budget (alone), spend limit, kill switch, quota
+_In code_: `SPEND_CAP_USD` and `SPEND_CAP_SCOPE` in `lib/spend-reservation.mjs`; the `spend_periods` table (migration 042). The UI/UX model test's own cap (`CAP_USD`, `lib/model-test-arms.mjs`) is older and separate; the Spend page's monthly budget (`MONTHLY_BUDGET_USD`) is a figure to compare with, not a cap.
+
+**Spend reservation**:
+What one paid model call holds against the **spend cap** before it is sent: the most it could cost. It is refused when it would pass the cap, and the call is then not sent. Afterwards it is settled with what the call cost, or released when the call failed before the provider answered. A cost the provider did not report is **unknown** (null), never 0, and is charged against the cap at an estimate. Every reservation, refusal, settlement and release is a row of its own, written once. Named in the owner-approved foundations plan (W2-3, 19 Dec 2026).
+_Avoid_: budget hold, credit, ledger entry (alone), pre-authorisation
+_In code_: the `spend_reservations` table (migration 042); `lib/spend-reservation.mjs` (`reserve`, `settle`, `release`); generalised from the UI/UX model test's reserve-then-settle (`lib/model-test.mjs`).
+
 **Run crew**:
 The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.
 _Avoid_: team (alone), run team, agent team
@@ -141,9 +151,9 @@ _Avoid_: theme, skin, design system (for one organization's values)
 _In code_: `Brand` and `Organization.brand` in Org Brain UI (`src/domain/types.ts`, `src/brand/`); Karant.ai is the first brand, and the default brand serves pages outside any organization.
 
 **Waiting on you**:
-Everything that waits on one person, in every organization they belong to, each item labelled with its organization: cards on steps they approve, phase agents' questions a run waits on, and, for a platform owner, platform agents' work parked for the owner. It is about the person, not an organization; the page looks like the organization chosen in the switcher.
+Everything that waits on one person, in every organization they belong to, each item labelled with its organization: cards on steps they approve, phase agents' questions a run waits on, and, for a platform owner, platform agents' work parked for the owner and the **spend cap** once it is reached. It is about the person, not an organization; the page looks like the organization chosen in the switcher.
 _Avoid_: inbox, notifications, to-do
-_In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`. The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
+_In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`, and `spend_cap` (the **spend cap** reached, for a platform owner; W2-3). The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
 
 **Goal**:
 Something the owner wants to be true, of one kind (capability, deliverable or outcome), defined by the evidence that would show it is done. A goal may span several projects, or none.
