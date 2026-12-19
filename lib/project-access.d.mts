@@ -6,16 +6,13 @@ export interface AccessView {
   members: { userId: string; slackId: string | null; name: string; starter: boolean; role: string | null }[];
   candidates: { userId: string; slackId: string }[];
   stages: AccessStage[];
-  rules: "on" | "off";
   definitions: Record<string, { stages: string[]; actions: string[] }>;
 }
-export interface RulesView { organization: { id: string; key: string; name: string }; state: "on" | "off"; setAt: string | Date | null; setBy: string | null; projects: number; changed?: boolean }
 export function accessView(store: any, input: { place: AccessPlace; projectKey: string }): Promise<AccessView>;
 export function addProjectMember(store: any, input: { place: AccessPlace; projectKey: string; slackId: string; actorUserId?: string | null }): Promise<AccessView>;
 export function removeProjectMember(store: any, input: { place: AccessPlace; projectKey: string; slackId: string; actorUserId?: string | null }): Promise<AccessView>;
-export function nameApprovers(store: any, input: { place: AccessPlace; projectKey: string; stage: string; slackIds: readonly string[]; rule?: string; actorUserId?: string | null }): Promise<AccessView>;
-export function rulesView(store: any, input: { place: AccessPlace }): Promise<RulesView>;
-export function switchApprovalRules(store: any, input: { place: AccessPlace; state: string; actorUserId?: string | null }): Promise<RulesView>;
+export function nameApprovers(store: any, input: { place: AccessPlace; projectKey: string; stage: string; slackIds: readonly string[]; rule?: string; actorUserId?: string | null }): Promise<AccessView & { removed: string[] }>;
+export function openCardRefusal(store: any, input: { organization: { id: string; name: string }; project: { id: string; key: string }; stage: string; title?: string }): Promise<string | null>;
 export interface RoleDefinitionView { role: string; title: string | null; stages: string[]; actions: string[]; changed: boolean }
 export interface RolesOverview { organization: { id: string; key: string; name: string }; members: { userId: string; slackId: string; role: string | null; admin: boolean }[]; definitions: RoleDefinitionView[] }
 export function rolesOverview(store: any, input: { place: AccessPlace }): Promise<RolesOverview>;
