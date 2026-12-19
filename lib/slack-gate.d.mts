@@ -2,6 +2,7 @@ export function revisionInstruction(decision: Record<string, unknown> | null | u
 export function revisionToolVaries(stage: string): boolean;
 
 export function gateFailureText(message: string): string;
+export const AUDIT_REFUSED: string;
 
 export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined, options?: { codeFixes?: { id: string }[] | null; next?: string | null }): { text: string };
 
