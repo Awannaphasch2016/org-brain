@@ -253,6 +253,7 @@ test("the loop stops as soon as every metric's median is at 8 or more", async ()
   assert.equal(log.revisions.length, 0, "nothing to revise");
   assert.equal(log.restored.length, 0);
   assert.equal(outcome.stop, "All medians ≥ 8 at Round 1.");
+  assert.equal(outcome.stopReason, "verified", "W2-1: the loop says why it stopped");
   assert.deepEqual(outcome.selected.result.medians.map((entry) => entry.median), [8, 8]);
   assert.deepEqual(log.messages, ["round 1 grader 1 at commit-1", "round 1 grader 2 at commit-1", "round 1 grader 3 at commit-1"], "three independent graders, each sent the round's version");
 });
@@ -278,6 +279,7 @@ test("the loop runs at most three rounds, keeps the best total, puts it back, an
   assert.match(report, /\| 2\. Two \| 7 \| 7 \| 7 \|/);
   assert.match(report, /\| \*\*Total\*\* \| 13 \/ 20 \| 15 \/ 20 \| 14 \/ 20 \|/);
   assert.match(report, /Rounds run: 3\. Revisions made: 2\./);
+  assert.equal(outcome.stopReason, "budget_exhausted", "W2-1: the round cap is the loop's budget");
   assert.match(report, /Round 2 \(commit commit-2\), total 15 \/ 20: One 8, Two 7\. It is on branch spec\/demo\/srs\/x\. No later round scored a higher total/);
   assert.match(report, /Not met: Two \(7\) is below 8\./);
   assert.match(report, /- \*\*Proposed:\*\* D-1 Dark theme: Proposed/);
@@ -301,6 +303,7 @@ test("a round the graders cannot judge stops the loop, and the graded version be
   ]);
   const outcome = await runGradeRefineLoop(input);
   assert.equal(outcome.rounds.length, 2);
+  assert.equal(outcome.stopReason, "cannot_judge");
   assert.match(outcome.stop, /^Round 2 could not be judged: sandbox gone; sandbox gone\.$/);
   assert.equal(outcome.selected.round, 1);
   assert.deepEqual(log.restored, [1], "round 2's ungraded version is replaced by round 1's");

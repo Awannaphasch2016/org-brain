@@ -636,6 +636,11 @@ export function createSlackGate(options: SlackGateOptions) {
           await post(ctx, { text: gateFailureText(AUDIT_REFUSED) }).catch(() => undefined);
           return true;
         }
+        // W2-1: a Request revision past the step's send-back cap is said too.
+        if (error instanceof Error && error.message.startsWith("send-back refused")) {
+          await post(ctx, { text: gateFailureText(error.message) }).catch(() => undefined);
+          return true;
+        }
         return false;
       }
     },

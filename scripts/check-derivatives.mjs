@@ -214,17 +214,18 @@ export function numberOf(word) {
 
 // Each rule: a file, and the numbers its text states with the code value
 // each must equal. Every pattern must match at least once, so text that is
-// reworded is noticed and its rule updated. W2-1 (lib/loop-policy.mjs) may
-// move these constants; the rules then read them from there.
+// reworded is noticed and its rule updated. The grade-refine loop's
+// numbers are read from their one place, lib/loop-policy.mjs (W2-1).
 export async function parameterRules(root = ROOT) {
   const load = (path) => import(pathToFileURL(join(root, path)).href);
-  const { LOOP_DEFAULTS } = await load("lib/harness.mjs");
+  const { LOOP_POLICIES } = await load("lib/loop-policy.mjs");
   const { srsUnit } = await load("lib/srs-unit-core.mjs");
   const { architectureUnit } = await load("lib/architecture-unit-core.mjs");
   const { SCREENS_LIMITS } = await load("lib/uiux-step.mjs");
   const srs = srsUnit("");
   const architecture = architectureUnit("");
-  const loop = { source: "LOOP_DEFAULTS (lib/harness.mjs)", ...LOOP_DEFAULTS };
+  const { graders, threshold, maxRounds } = LOOP_POLICIES.gradeRefine;
+  const loop = { source: "LOOP_POLICIES.gradeRefine (lib/loop-policy.mjs)", graders, threshold, maxRounds };
   return [
     {
       file: "harness/skills/grade-refine-loop/SKILL.md",

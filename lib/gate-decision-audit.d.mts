@@ -13,5 +13,7 @@ export declare function gateAuditHooks(decider: Decider, options?: { store?: any
   audit: (input: { status: string; card: Record<string, unknown> }) => Promise<Record<string, any> | null>;
   auditEffect: (input: { decision: Record<string, any>; state: "pending" | "confirmed" | "failed"; what: string; detail?: string | null }) => Promise<Record<string, any> | null>;
   gateEvidence: (input: { card: Card; register: string | null; readiness: Record<string, any> | null }) => Promise<void>;
+  sendBack: (input: { card: Card }) => Promise<void>;
 };
+export declare function checkSendBack(input: { card?: Card; decider?: Decider }, options?: { store?: any; enabled?: boolean; log?: (line: string) => void }): Promise<void>;
 export declare function checkGateEvidence(input: { card?: Card; register?: string | null; readiness?: Record<string, any> | null; decider?: Decider }, options?: { store?: any; enabled?: boolean }): Promise<void>;
