@@ -1173,6 +1173,14 @@ export const webApprovals = {
   },
 };
 export const webRuns = {
+  // Owner, 19 Dec 2026: the step the project's run is on now, read from the
+  // project's state (lib/orchestrator.mjs routeFor), or null when it cannot
+  // be read. A delegate agent's Check now and Try again are checked against
+  // this step, not the one it names (lib/agent-api.mjs postAgentRunAction).
+  async currentStep(projectId: string): Promise<string | null> {
+    const projectState = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
+    return projectState ? routeFor(projectState)?.stage ?? null : null;
+  },
   async check(at: WebAt) {
     const report: RunReport = { said: [], started: false };
     await handleRunCheck({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });

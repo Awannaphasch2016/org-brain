@@ -202,7 +202,7 @@ export default defineChannel({
         const parsed = await jsonBody(request);
         if ("failure" in parsed) return parsed.failure;
         return withAgent(request, async (store, agent, key) => {
-          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)) });
+          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)), currentStep: (projectKey: string) => webRuns.currentStep(projectKey) });
           if (follow) waitUntil(follow);
           return answer;
         });

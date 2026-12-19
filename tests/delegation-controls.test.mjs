@@ -104,8 +104,8 @@ test("the stop switch: while paused every delegate agent action is refused and n
   const actions = {
     decision: async () => (await postAgentDecision(store, agent, { projectKey: PROJECT, cardId: card.id, body: { action: "approve", reason: REASON, idempotencyKey: "agent-pause-1", expect: { headSha: HEAD } }, key, decide })).answer,
     answer: async () => (await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "answer", body: { phase: "architecture", choice: "Yes" }, act, key })).answer,
-    check: async () => (await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "check", body: { phase: "architecture" }, act, key })).answer,
-    retry: async () => (await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "retry", body: { phase: "architecture" }, act, key })).answer,
+    check: async () => (await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "check", body: { phase: "architecture" }, act, key, currentStep: async () => "architecture" })).answer,
+    retry: async () => (await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "retry", body: { phase: "architecture" }, act, key, currentStep: async () => "architecture" })).answer,
     restart: async () => postAgentRestart(store, agent, { projectKey: PROJECT, runId: run.id, restart, key }),
     setup: async () => (await postAgentSetup(store, agent, { body: { thread: link, workflow: "uiux" }, complete, key })).answer,
   };
@@ -245,7 +245,7 @@ test("a step decided by a person only: a delegate agent's gate decision is refus
   assert.equal((tor.gh.state.comments[12] ?? []).length, 0);
   // Answering the step's question, and Check now, stay allowed.
   assert.equal((await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "answer", body: { phase: "tor", choice: "Yes" }, act, key })).answer.status, 202);
-  assert.equal((await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "check", body: { phase: "tor" }, act, key })).answer.status, 200);
+  assert.equal((await postAgentRunAction(store, agent, { projectKey: PROJECT, kind: "check", body: { phase: "tor" }, act, key, currentStep: async () => "tor" })).answer.status, 200);
   assert.equal(pressed.length, 2);
   // The person's own decision on that step goes through.
   const own = await postDecision(w.store, person(w.anak), { orgId: w.client.id, projectKey: PROJECT, cardId: tor.card.id, body: { action: "approve", idempotencyKey: "person-0002" }, decide: tor.decide });
