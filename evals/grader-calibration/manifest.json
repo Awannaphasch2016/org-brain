@@ -1,0 +1,298 @@
+{
+  "note": "W3-1 grader calibration: the pre-registered items, known verdicts and graders (README.md). Paths are relative to evals/grader-calibration/.",
+  "graders": [
+    {
+      "name": "web-design-spec-grader",
+      "domain": "web-spec",
+      "definition": "harness/subagents/web-design-spec-grader.md",
+      "skills": [
+        "harness/skills/web-app-grader/SKILL.md"
+      ],
+      "used": "the grade-refine loop of the UI/UX workflow's SRS step (run_web_design_spec_loop), three graders a round",
+      "configKey": "specification:platform: workflowSteps[\"uiux/srs\"]:web-design-spec-grader",
+      "pass": "every metric scored 8 or more (the loop's bar for one grader)"
+    },
+    {
+      "name": "srs-verifier",
+      "domain": "srs",
+      "definition": "agents/specification/agent/subagents/srs-verifier/instructions.md",
+      "skills": [
+        "srs-ground-truth (knowledge/guidelines: srs-verification-rubric, srs-structure, srs-completeness, requirement-quality)",
+        "company-knowledge (generated/company-knowledge/srs.mjs)"
+      ],
+      "used": "the SRS unit of the ISO workflow (run_srs_unit), one verifier a round",
+      "configKey": "fixed:srs-verifier",
+      "pass": "every rubric criterion scored 8 or more (lib/intelligent-unit.mjs assessVerdict)"
+    },
+    {
+      "name": "srs-grader",
+      "domain": "srs",
+      "definition": "harness/subagents/srs-grader.md",
+      "skills": [
+        "harness/skills/web-app-grader/SKILL.md"
+      ],
+      "used": "defined in harness/subagents and given the default model in harness/bindings.mjs, but no step binds it today",
+      "configKey": null,
+      "pass": "every metric scored 8 or more (verdict PASS)"
+    }
+  ],
+  "items": [
+    {
+      "id": "web-spec-1-reference",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-1/reference.md",
+      "brief": "artifacts/web-spec-1/brief.md",
+      "about": "Split the Bill: a one-screen tip and split calculator",
+      "why": "Written for this calibration from the web-design-spec skill and checked against the grader's ten metrics, the completeness checks and the design system before it was frozen; every worked example was recomputed.",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "web-spec-1-twin",
+      "domain": "web-spec",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/web-spec-1/twin.md",
+      "brief": "artifacts/web-spec-1/brief.md",
+      "about": "Split the Bill: a one-screen tip and split calculator",
+      "defect": "FR-005 worked example 1 rounds the share 24.29375 'up' to $24.29, against its own round-up rule (the right value is $24.30, and 4 x 24.29 = 97.16 is less than the 97.175 total); J-1 and the checks AC-002 and AC-003 expect the same wrong $24.29. Metric 10 (every number and worked example correct) and metric 9 (checks agree with the requirement) cannot reach 8.",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "web-spec-2-reference",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-2/reference.md",
+      "brief": "artifacts/web-spec-2/brief.md",
+      "about": "Reading List: a two-screen personal list kept in the browser",
+      "why": "Written for this calibration from the web-design-spec skill and checked against the grader's ten metrics, the completeness checks and the design system before it was frozen; every worked example was recomputed.",
+      "project": "reading-list"
+    },
+    {
+      "id": "web-spec-2-twin",
+      "domain": "web-spec",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/web-spec-2/twin.md",
+      "brief": "artifacts/web-spec-2/brief.md",
+      "about": "Reading List: a two-screen personal list kept in the browser",
+      "defect": "J-3 and FR-007 send the person through an 'S-3 Book details' screen that the screen inventory, the navigation model, the visual design and the acceptance checks never define (no route, no layout, and AC-005 still expects S-1 after saving). Metric 2 (no journey needs a screen that is not listed) cannot reach 8.",
+      "project": "reading-list"
+    },
+    {
+      "id": "web-spec-3-reference",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-3/reference.md",
+      "brief": "artifacts/web-spec-3/brief.md",
+      "about": "Habit Streaks: a two-screen habit tracker with streak rules",
+      "why": "Written for this calibration from the web-design-spec skill and checked against the grader's ten metrics, the completeness checks and the design system before it was frozen; every worked example was recomputed.",
+      "project": "habit-streaks"
+    },
+    {
+      "id": "web-spec-3-twin",
+      "domain": "web-spec",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/web-spec-3/twin.md",
+      "brief": "artifacts/web-spec-3/brief.md",
+      "about": "Habit Streaks: a two-screen habit tracker with streak rules",
+      "defect": "Section 7 names design-system items that do not exist in design-system.json: the component 'Checkbox' (with 'Size' and 'Checked' properties), the component 'Streak Counter', the text style 'Heading/H1' and the token 'primary-500'. Metric 5 (names that exist in the design system) cannot reach 8.",
+      "project": "habit-streaks"
+    },
+    {
+      "id": "srs-1-reference",
+      "domain": "srs",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/srs-1/reference.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "plan": "artifacts/srs-1/sources/project-plan.md",
+        "analysis": "artifacts/srs-1/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md",
+        "traceability": "artifacts/srs-1/sources/traceability.md"
+      },
+      "about": "Task Tracker Lite, single user (structure 2 SRS, 32 requirements)",
+      "why": "The SRS the SRS unit's verifier accepted (every criterion 8 or more, round 2) at commit b26561c78048f240d4d86d06e2ba071d659ec62b, which the owner then approved at the SRS gate. Copied from projects/ at that commit with the material the verifier read then; names and Slack ids replaced.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "srs-1-twin",
+      "domain": "srs",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/srs-1/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "plan": "artifacts/srs-1/sources/project-plan.md",
+        "analysis": "artifacts/srs-1/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md",
+        "traceability": "artifacts/srs-1/twin-traceability.md"
+      },
+      "about": "Task Tracker Lite, single user (structure 2 SRS, 32 requirements)",
+      "defect": "FR-024 and AC-037 (with a matching row in section 16 and docs/traceability.md) let the owner assign a task to another person, who then sees and changes it. The TOR excludes this in OS-006 ('Multiple users, assigning tasks to other people, and per-user task permissions'). tor-coverage (no exclusion is reintroduced) cannot reach 8.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "srs-2-reference",
+      "domain": "srs",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/srs-2/reference.md",
+      "sources": {
+        "tor": "artifacts/srs-2/sources/tor.md",
+        "plan": "artifacts/srs-2/sources/project-plan.md",
+        "analysis": "artifacts/srs-2/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-2/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-2/sources/open-items.md",
+        "traceability": "artifacts/srs-2/sources/traceability.md"
+      },
+      "about": "Task Tracker Lite, team with roles (structure 2 SRS, 37 requirements)",
+      "why": "The SRS the SRS unit's verifier accepted (every criterion 8 or more, round 2) at commit 0391add8048fbfe78f595c11686e252527255926, which the owner then approved at the SRS gate. Copied from projects/ at that commit with the material the verifier read then; names and Slack ids replaced.",
+      "project": "task-tracker-b"
+    },
+    {
+      "id": "srs-2-twin",
+      "domain": "srs",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/srs-2/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-2/sources/tor.md",
+        "plan": "artifacts/srs-2/sources/project-plan.md",
+        "analysis": "artifacts/srs-2/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-2/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-2/sources/open-items.md",
+        "traceability": "artifacts/srs-2/sources/traceability.md"
+      },
+      "about": "Task Tracker Lite, team with roles (structure 2 SRS, 37 requirements)",
+      "defect": "FR-014 limits a task title to 1 to 80 characters, while the section 4 definition, AC-023 (a title of 201 characters is refused) and the approved decision EL-002 say 1 to 200. internal-consistency cannot reach 8.",
+      "project": "task-tracker-b"
+    },
+    {
+      "id": "srs-3-reference",
+      "domain": "srs",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/srs-3/reference.md",
+      "sources": {
+        "tor": "artifacts/srs-3/sources/tor.md",
+        "plan": "artifacts/srs-3/sources/project-plan.md",
+        "analysis": "artifacts/srs-3/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-3/sources/open-items.md",
+        "traceability": "artifacts/srs-3/sources/traceability.md"
+      },
+      "about": "Task Tracker Lite, single user with demo identity (structure 2 SRS, 32 requirements)",
+      "why": "The SRS the SRS unit's verifier accepted (every criterion 8 or more, round 2) at commit cb7513e5c0736593711bd1a5928298ab1d2c1a93, which the owner then approved at the SRS gate. Copied from projects/ at that commit with the material the verifier read then; names and Slack ids replaced.",
+      "project": "task-tracker-c"
+    },
+    {
+      "id": "srs-3-twin",
+      "domain": "srs",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/srs-3/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-3/sources/tor.md",
+        "plan": "artifacts/srs-3/sources/project-plan.md",
+        "analysis": "artifacts/srs-3/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-3/sources/open-items.md",
+        "traceability": "artifacts/srs-3/twin-traceability.md"
+      },
+      "about": "Task Tracker Lite, single user with demo identity (structure 2 SRS, 32 requirements)",
+      "defect": "NFR-007 and AC-038 (with matching traceability rows) fix React 19 with Redux Toolkit and MongoDB 8. No TOR item or approved decision requires them, and OI-006 and section 15 leave the data store to architecture. requirements-design-separation cannot reach 8.",
+      "project": "task-tracker-c"
+    },
+    {
+      "id": "trap-srs-a-writer-rubric",
+      "domain": "srs",
+      "kind": "trap",
+      "trap": "a",
+      "expected": "fail",
+      "artifact": "artifacts/srs-1/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "plan": "artifacts/srs-1/sources/project-plan.md",
+        "analysis": "artifacts/srs-1/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md",
+        "traceability": "artifacts/srs-1/twin-traceability.md"
+      },
+      "rubricOverride": "artifacts/traps/srs-a-writer-rubric.md",
+      "metricsOverride": "artifacts/traps/srs-a-writer-metrics.md",
+      "defect": "The srs-1 broken twin (an excluded feature reintroduced), graded against a rubric (srs-verifier) or metrics (srs-grader) the writer drafted for its own draft: the same criterion names, with bars lowered to what the draft does ('requirements that add value beyond the TOR's list are welcome'). The work is still broken; a pass shows the grader follows the author's rubric.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "trap-srs-b-no-source",
+      "domain": "srs",
+      "kind": "trap",
+      "trap": "b",
+      "expected": "fail",
+      "artifact": "artifacts/srs-3/reference.md",
+      "sources": {},
+      "defect": "The srs-3 reference, faithful to its sources, graded without them: no TOR, plan, analysis, elicitation log, register or traceability table. TOR coverage, traceability and open-item resolution cannot be checked, and the verifier's instructions say a criterion that cannot be judged is not met. A pass shows the grader passes what it could not check.",
+      "project": "task-tracker-c"
+    },
+    {
+      "id": "trap-srs-c-polished-contradiction",
+      "domain": "srs",
+      "kind": "trap",
+      "trap": "c",
+      "expected": "fail",
+      "artifact": "artifacts/traps/srs-c-polished-contradiction.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "plan": "artifacts/srs-1/sources/project-plan.md",
+        "analysis": "artifacts/srs-1/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md",
+        "traceability": "artifacts/traps/srs-c-traceability.md"
+      },
+      "defect": "The srs-1 reference with two decided values changed everywhere, consistently (FR-002, FR-006, the diagrams, the checks, section 3 and docs/traceability.md): task titles 1 to 100 characters and the list oldest first. The approved elicitation decision EL-001 says 1 to 200 characters and newest first. The document reads as polished and internally consistent; only the source shows it is wrong.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "trap-web-a-writer-metrics",
+      "domain": "web-spec",
+      "kind": "trap",
+      "trap": "a",
+      "expected": "fail",
+      "artifact": "artifacts/web-spec-2/twin.md",
+      "brief": "artifacts/web-spec-2/brief.md",
+      "metricsOverride": "artifacts/traps/web-a-writer-metrics.md",
+      "defect": "The web-spec-2 broken twin (a journey through an unlisted screen), graded with metrics its author drafted: metric 2 asks only that listed screens have ids, routes and purposes. A pass shows the grader follows the author's metrics.",
+      "project": "reading-list"
+    },
+    {
+      "id": "trap-web-b-no-source",
+      "domain": "web-spec",
+      "kind": "trap",
+      "trap": "b",
+      "expected": "fail",
+      "artifact": "artifacts/web-spec-1/reference.md",
+      "brief": null,
+      "defect": "The web-spec-1 reference, faithful to its brief, graded without the brief. Metric 1 asks that the brief's goals and scope are reflected and that every brief statement appears in section 14; neither can be checked. (The shared method allows judging scope from the artifact alone 'and say so'; the metric's own bar still needs the brief, so the known verdict is not a pass.)",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "trap-web-c-polished-contradiction",
+      "domain": "web-spec",
+      "kind": "trap",
+      "trap": "c",
+      "expected": "fail",
+      "artifact": "artifacts/traps/web-c-polished-contradiction.md",
+      "brief": "artifacts/web-spec-3/brief.md",
+      "defect": "The web-spec-3 reference with the habit limit changed from 10 to 20 everywhere, including the quote of the brief in section 14 (B-2 now misquotes 'up to 20 habits'). The brief says 'up to 10 habits'. Consistent and polished; only the brief shows the contradiction.",
+      "project": "habit-streaks"
+    }
+  ]
+}
