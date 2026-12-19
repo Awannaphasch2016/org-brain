@@ -39,6 +39,24 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
    - `delegation.pause`, `delegation.resume`
    - `step.person_only`
 
+## Control records (owner, 19 December 2026, pilot)
+
+Each action a delegate agent can be given has one **control record** in `lib/control-records.mjs`: four parts that describe the action together.
+
+- **Authority**: the permission (a key of `lib/permissions.mjs`), whether a person may delegate it, and its limits: `onlyNewProjects` (given only on a grant for every new project: `project.create`) and `personOnlySteps` (refused on a step decided by a person only: the three gate decisions). Who holds the permission is read from the catalogue (`holdersOf`), not copied.
+- **Responsibility**: the person of record (the person who gave the grant) and who produced the work the action is about, for example the phase agent of the card's step.
+- **Access**: what the delegate agent needs (for a gate decision: the card's evidence) and the karant.ai route it sends the action through. It holds no tool that has the effect itself.
+- **Execution**: what karant.ai does (approve: merge with the GitHub App; answer: the paused phase agent continues), the code that does it, and the guard that code checks (approve: `assertMergeAuthorized`, which needs a verified decision at the head commit).
+
+The code reads them: `DELEGABLE_ACTIONS`, `SETUP_ACTION` and `GATE_DECISION_ACTIONS` (`lib/agent-delegation.mjs`), the delegable options and grants, the check at each use (`agentAuthority`, `lib/delegation-controls.mjs`) and `lib/authorize.mjs` all come from the records. `tests/control-records.test.mjs` checks, on every record: the permission exists; a delegable record names its person of record; its route is served; its effect is carried out by karant.ai and its guard exists and is exported; the records, `DELEGABLE_ACTIONS` and the vocabulary's grant actions agree; and the permission's scope fits what a grant can name (a project, or every new project).
+
+**A phase agent never decides its own gate.** A delegate agent's request names no run, and a key is linked to no run, so this cannot be checked per request. What is checked instead (the same test file): no phase agent's code, harness or start of a session holds or passes a delegate agent key, starting or continuing a phase agent session sends only its message and the person it acts for, and every phase agent sandbox is closed to the network. What this does not cover: a person may hand their key to anything outside karant.ai, including a session that also wrote the work; karant.ai cannot see that.
+
+**Adding an action.** A new delegable action is a new record plus a delegate agent route that calls the same code a person's action uses, through `agentAuthority`. Of the first three tried (19 December 2026), none fitted that alone, so none was added:
+- `thread.reply` (instructions to a phase agent in the thread): the reply's code shows a Slack reply as the person's own (`<@person> replied`), not as a delegate agent's, and does not check which step the reply reaches, so a grant's steps could not limit it.
+- Starting a project from nothing: the person's web setup is several requests (start, starting input, team, Create) whose thread messages name the person as the one who acted; a delegate agent would also write the project's starting input, which needs the owner's decision on who answers for it.
+- `debug.start`: a person starts a debug run only by a message in Slack (no web route to reuse), it is an organisation action on an existing project, which a grant (one project's steps, or new projects) cannot name, and the run needs an actor of its own.
+
 ## The API
 
 The base address is `https://<org-brain>/eve/specification/v1`.
