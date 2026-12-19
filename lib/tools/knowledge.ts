@@ -44,7 +44,8 @@ export default defineTool({
       if (action === "sources") return { available: true, sources: await sources.sources({ projectKey: projectId, actor }) };
       if (action === "search") return { available: true, ...(await sources.search({ projectKey: projectId, actor, query: query ?? "" })) };
       if (!documentId) return { available: true, read: false, reason: "read needs a documentId from search" };
-      return { available: true, ...(await sources.read({ projectKey: projectId, actor, documentId })) };
+      const sessionId = String((ctx as { session?: { id?: unknown } }).session?.id ?? "");
+      return { available: true, ...(await sources.read({ projectKey: projectId, actor, documentId, sessionId })) };
     } catch (error) {
       // A refusal is an answer the agent can act on, not a crash.
       return { available: false, reason: error instanceof Error ? error.message : "the knowledge source could not be read" };

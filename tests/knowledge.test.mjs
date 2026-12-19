@@ -101,8 +101,11 @@ test("knowledge does not cross organisations, although one Google account sees b
 });
 
 test("the person the agent works for must be a member of the project's organisation", async () => {
-  const { kb, store, anak, client } = await world();
-  assert.equal((await kb.read({ projectKey: CLIENT_PROJECT, actor: ANAK, documentId: "c-readme" })).read, true);
+  const { kb, store, db, anak, client } = await world();
+  assert.equal((await kb.read({ projectKey: CLIENT_PROJECT, actor: ANAK, documentId: "c-readme", sessionId: "sess-spec-1" })).read, true);
+  // The read is on record with who it was for and the phase agent's session (K2).
+  const [row] = (await db.query("select actor_user_id, session_id, document_path from knowledge_retrievals where document_id = 'c-readme'", [])).rows;
+  assert.deepEqual({ ...row, actor_user_id: String(row.actor_user_id) }, { actor_user_id: String(anak.id), session_id: "sess-spec-1", document_path: "readme" });
   await assert.rejects(() => kb.search({ projectKey: CLIENT_PROJECT, actor: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0STRANGER" } }), /not a member of the project's organisation/);
   await store.revokeMember({ orgId: client.id, userId: anak.id });
   await assert.rejects(() => kb.read({ projectKey: CLIENT_PROJECT, actor: ANAK, documentId: "c-readme" }), /not a member of the project's organisation/);
