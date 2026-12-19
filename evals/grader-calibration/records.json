@@ -1,0 +1,167 @@
+{
+  "note": "Which graders are calibrated against known answers (W3-1, evals/grader-calibration/README.md). status: calibrated, uncalibrated or unknown. Nothing reads this to gate work yet. sameModelAsWriter lists every grader that, by configuration, grades with the same model as the writer whose work it grades; tests/grader-calibration.test.mjs fails when a pair is added to the configuration without being listed here, or when a listed pair no longer holds.",
+  "graders": {
+    "web-design-spec-grader": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not yet run. The pre-registered run (evals/grader-calibration/README.md) needs AI Gateway credit; on 2026-12-20 the gateway refused every call with HTTP 402 insufficient_funds.",
+      "inCalibration": true,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "run_web_design_spec_loop (UI/UX workflow, SRS step)",
+      "record": "evals/grader-calibration/results/2026-12-20.json"
+    },
+    "srs-verifier": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not yet run. The pre-registered run (evals/grader-calibration/README.md) needs AI Gateway credit; on 2026-12-20 the gateway refused every call with HTTP 402 insufficient_funds.",
+      "inCalibration": true,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "run_srs_unit (ISO workflow, SRS step)",
+      "record": "evals/grader-calibration/results/2026-12-20.json"
+    },
+    "srs-grader": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not yet run. The pre-registered run (evals/grader-calibration/README.md) needs AI Gateway credit; on 2026-12-20 the gateway refused every call with HTTP 402 insufficient_funds.",
+      "inCalibration": true,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "no step binds it",
+      "record": "evals/grader-calibration/results/2026-12-20.json"
+    },
+    "figma-design-grader": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not in this calibration. Its artifacts (screens designs, architectures, builds) have no reference set yet.",
+      "inCalibration": false,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "run_uiux_build (UI/UX workflow, UI/UX step)",
+      "record": null
+    },
+    "architecture-verifier": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not in this calibration. Its artifacts (screens designs, architectures, builds) have no reference set yet.",
+      "inCalibration": false,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "run_architecture_unit (architecture step)",
+      "record": null
+    },
+    "build-reviewer": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not in this calibration. Its artifacts (screens designs, architectures, builds) have no reference set yet.",
+      "inCalibration": false,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "open_reviewed_build (implementation step)",
+      "record": null
+    },
+    "code-grader": {
+      "status": "uncalibrated",
+      "reason": "uncalibrated: not in this calibration. Its artifacts (screens designs, architectures, builds) have no reference set yet.",
+      "inCalibration": false,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "usedBy": "no step binds it",
+      "record": null
+    }
+  },
+  "sameModelAsWriter": [
+    {
+      "key": "specification:platform: workflowSteps[\"uiux/srs\"]:web-design-spec-grader",
+      "grader": "web-design-spec-grader",
+      "writer": "specification (author)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "Owner, 2026-12-11: one default model for every step agent and subagent (harness/models.mjs). Moving graders to another model is the owner's decision."
+    },
+    {
+      "key": "specification:platform: workflowSteps[\"uiux-test-deepseek/srs\"]:web-design-spec-grader",
+      "grader": "web-design-spec-grader",
+      "writer": "specification (author)",
+      "model": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "specification:platform: workflowSteps[\"uiux-test-muse-spark/srs\"]:web-design-spec-grader",
+      "grader": "web-design-spec-grader",
+      "writer": "specification (author)",
+      "model": "openrouter:meta/muse-spark-1.3-contributor",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "specification:platform: workflowSteps[\"uiux-test-muse-ember/srs\"]:web-design-spec-grader",
+      "grader": "web-design-spec-grader",
+      "writer": "specification (author)",
+      "model": "openrouter:meta/muse-ember",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "specification:platform: workflowSteps[\"uiux-test-haiku/srs\"]:web-design-spec-grader",
+      "grader": "web-design-spec-grader",
+      "writer": "specification (author)",
+      "model": "openrouter:anthropic/claude-haiku-5.5",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "uiux:platform: steps.uiux:figma-design-grader",
+      "grader": "figma-design-grader",
+      "writer": "uiux (author)",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "Owner, 2026-12-11: one default model for every step agent and subagent (harness/models.mjs). Moving graders to another model is the owner's decision."
+    },
+    {
+      "key": "uiux:platform: workflowSteps[\"uiux-test-deepseek/uiux\"]:figma-design-grader",
+      "grader": "figma-design-grader",
+      "writer": "uiux (author)",
+      "model": "openrouter:deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "uiux:platform: workflowSteps[\"uiux-test-muse-spark/uiux\"]:figma-design-grader",
+      "grader": "figma-design-grader",
+      "writer": "uiux (author)",
+      "model": "openrouter:meta/muse-spark-1.3-contributor",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "uiux:platform: workflowSteps[\"uiux-test-muse-ember/uiux\"]:figma-design-grader",
+      "grader": "figma-design-grader",
+      "writer": "uiux (author)",
+      "model": "openrouter:meta/muse-ember",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "uiux:platform: workflowSteps[\"uiux-test-haiku/uiux\"]:figma-design-grader",
+      "grader": "figma-design-grader",
+      "writer": "uiux (author)",
+      "model": "openrouter:anthropic/claude-haiku-5.5",
+      "listed": "2026-12-20",
+      "why": "UI/UX model test: one model runs every role of its arm by design (lib/model-test.mjs)."
+    },
+    {
+      "key": "fixed:srs-verifier",
+      "grader": "srs-verifier",
+      "writer": "srs-writer",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "Owner, 2026-12-11: one default model for every step agent and subagent (harness/models.mjs). Moving graders to another model is the owner's decision."
+    },
+    {
+      "key": "fixed:architecture-verifier",
+      "grader": "architecture-verifier",
+      "writer": "architecture-writer",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "Owner, 2026-12-11: one default model for every step agent and subagent (harness/models.mjs). Moving graders to another model is the owner's decision."
+    },
+    {
+      "key": "fixed:build-reviewer",
+      "grader": "build-reviewer",
+      "writer": "implementation",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "listed": "2026-12-20",
+      "why": "Owner, 2026-12-11: one default model for every step agent and subagent (harness/models.mjs). Moving graders to another model is the owner's decision."
+    }
+  ]
+}

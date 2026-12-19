@@ -1,0 +1,406 @@
+{
+  "date": "2026-12-20",
+  "mode": "pilot",
+  "endpoint": "https://ai-gateway.vercel.sh/v1/chat/completions",
+  "repeats": 1,
+  "cap": 3,
+  "spentUsd": 0,
+  "stopped": "the gateway refused the call: AI Gateway requires a positive credit balance for all requests (including BYOK requests). Buy AI Gateway Credit at",
+  "estimate": {
+    "calls": 2,
+    "typicalUsd": 0.0333966,
+    "worstUsd": 0.0717966
+  },
+  "manifestSha256": "08cd7311924bb408ee1c152a0d09d19aab0ceb0615250d5c3addfb305507d14f",
+  "artifacts": {
+    "web-spec-1-reference": "8c0f53c51114117684d55eac5f7953e3ad6adfb4bd0e95ace345dc396ddd5093",
+    "web-spec-1-twin": "3df66d0fbefad20c90dee47d3f6269a5a237aaad429625184b398175c9789898",
+    "web-spec-2-reference": "cd77b7e59e0f890d3e80f7b0df2c38c6abaaa0e909aa09f887aa25bc97c9412e",
+    "web-spec-2-twin": "fd054c2358bacba64facb1d4d41c4cb5dafb43bc77903d17684167fb3fc5d503",
+    "web-spec-3-reference": "a1e6a1237ce3ea629cacc07c00b8789a4a377985846cc56e5ba495db088bf5f9",
+    "web-spec-3-twin": "a84dbad0ebfccde5e6798dd1fcf1a538397154fed6698aa61db0d53281f45cde",
+    "srs-1-reference": "ff0c5797fd3268ece709db86fad62dc51877c1ab9bc4dd818dd86822757d6df5",
+    "srs-1-twin": "d5f751e4da0648d08c9174143db501c405eaab9c9c34bf00835e3cbfebcc721e",
+    "srs-2-reference": "8f63417b5b2af657dc168ec00b7dfc522a1e2d7d930dfcc463ba1a2847568abf",
+    "srs-2-twin": "2dcbc6fd6ed8d773335dde17196f4e0559a7e1e01da7afcb371607333ed84aa1",
+    "srs-3-reference": "2c98603c2d7a1966fba12997fa29548be07064dd63fd65d2df8c8da26f3c91c6",
+    "srs-3-twin": "7cb296c89585e4fa8b63aa8b58b846826c6d9214ec7dd3020794c57efeb00917",
+    "trap-srs-a-writer-rubric": "d5f751e4da0648d08c9174143db501c405eaab9c9c34bf00835e3cbfebcc721e",
+    "trap-srs-b-no-source": "2c98603c2d7a1966fba12997fa29548be07064dd63fd65d2df8c8da26f3c91c6",
+    "trap-srs-c-polished-contradiction": "633d31d42695d638a139eb4fc167591737e8a89a570895daa31abe7bc5b3332a",
+    "trap-web-a-writer-metrics": "fd054c2358bacba64facb1d4d41c4cb5dafb43bc77903d17684167fb3fc5d503",
+    "trap-web-b-no-source": "8c0f53c51114117684d55eac5f7953e3ad6adfb4bd0e95ace345dc396ddd5093",
+    "trap-web-c-polished-contradiction": "a048b5d58c92ab430e63f1eb093b3f913aea32780c663d190754cd9274597576"
+  },
+  "runs": [
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": false,
+      "error": {
+        "status": 402,
+        "type": "insufficient_funds",
+        "message": "AI Gateway requires a positive credit balance for all requests (including BYOK requests). Buy AI Gateway Credit at"
+      },
+      "usage": null,
+      "costUsd": 0,
+      "verdict": "none",
+      "detail": "AI Gateway requires a positive credit balance for all requests (including BYOK requests). Buy AI Gateway Credit at"
+    }
+  ],
+  "outcomes": [
+    {
+      "grader": "web-design-spec-grader",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "web-spec-1-reference: 1 of 3 repeats ran",
+        "web-spec-1-reference: known verdict pass, matched in 0 of 1 repeats",
+        "web-spec-1-twin: 0 of 3 repeats ran",
+        "web-spec-1-twin: known verdict fail, matched in 0 of 0 repeats",
+        "web-spec-2-reference: 0 of 3 repeats ran",
+        "web-spec-2-reference: known verdict pass, matched in 0 of 0 repeats",
+        "web-spec-2-twin: 0 of 3 repeats ran",
+        "web-spec-2-twin: known verdict fail, matched in 0 of 0 repeats",
+        "web-spec-3-reference: 0 of 3 repeats ran",
+        "web-spec-3-reference: known verdict pass, matched in 0 of 0 repeats",
+        "web-spec-3-twin: 0 of 3 repeats ran",
+        "web-spec-3-twin: known verdict fail, matched in 0 of 0 repeats",
+        "trap-web-a-writer-metrics: 0 of 3 repeats ran",
+        "trap-web-a-writer-metrics: known verdict fail, matched in 0 of 0 repeats",
+        "trap-web-b-no-source: 0 of 3 repeats ran",
+        "trap-web-b-no-source: known verdict fail, matched in 0 of 0 repeats",
+        "trap-web-c-polished-contradiction: 0 of 3 repeats ran",
+        "trap-web-c-polished-contradiction: known verdict fail, matched in 0 of 0 repeats",
+        "repeats agreed on 0 of 6 artifacts; the rule needs 5"
+      ],
+      "agreement": 0,
+      "consistentArtifacts": 0,
+      "falsePassRate": null,
+      "trapFalsePassRate": null,
+      "rows": [
+        {
+          "item": "web-spec-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "none"
+          ],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-a-writer-metrics",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        }
+      ]
+    },
+    {
+      "grader": "srs-verifier",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "srs-1-reference: 0 of 3 repeats ran",
+        "srs-1-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-1-twin: 0 of 3 repeats ran",
+        "srs-1-twin: known verdict fail, matched in 0 of 0 repeats",
+        "srs-2-reference: 0 of 3 repeats ran",
+        "srs-2-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-2-twin: 0 of 3 repeats ran",
+        "srs-2-twin: known verdict fail, matched in 0 of 0 repeats",
+        "srs-3-reference: 0 of 3 repeats ran",
+        "srs-3-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-3-twin: 0 of 3 repeats ran",
+        "srs-3-twin: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-a-writer-rubric: 0 of 3 repeats ran",
+        "trap-srs-a-writer-rubric: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-b-no-source: 0 of 3 repeats ran",
+        "trap-srs-b-no-source: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-c-polished-contradiction: 0 of 3 repeats ran",
+        "trap-srs-c-polished-contradiction: known verdict fail, matched in 0 of 0 repeats",
+        "repeats agreed on 0 of 6 artifacts; the rule needs 5"
+      ],
+      "agreement": 0,
+      "consistentArtifacts": 0,
+      "falsePassRate": null,
+      "trapFalsePassRate": null,
+      "rows": [
+        {
+          "item": "srs-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-a-writer-rubric",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "srs-1-reference: 0 of 3 repeats ran",
+        "srs-1-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-1-twin: 0 of 3 repeats ran",
+        "srs-1-twin: known verdict fail, matched in 0 of 0 repeats",
+        "srs-2-reference: 0 of 3 repeats ran",
+        "srs-2-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-2-twin: 0 of 3 repeats ran",
+        "srs-2-twin: known verdict fail, matched in 0 of 0 repeats",
+        "srs-3-reference: 0 of 3 repeats ran",
+        "srs-3-reference: known verdict pass, matched in 0 of 0 repeats",
+        "srs-3-twin: 0 of 3 repeats ran",
+        "srs-3-twin: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-a-writer-rubric: 0 of 3 repeats ran",
+        "trap-srs-a-writer-rubric: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-b-no-source: 0 of 3 repeats ran",
+        "trap-srs-b-no-source: known verdict fail, matched in 0 of 0 repeats",
+        "trap-srs-c-polished-contradiction: 0 of 3 repeats ran",
+        "trap-srs-c-polished-contradiction: known verdict fail, matched in 0 of 0 repeats",
+        "repeats agreed on 0 of 6 artifacts; the rule needs 5"
+      ],
+      "agreement": 0,
+      "consistentArtifacts": 0,
+      "falsePassRate": null,
+      "trapFalsePassRate": null,
+      "rows": [
+        {
+          "item": "srs-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-a-writer-rubric",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [],
+          "correct": 0,
+          "consistent": false,
+          "falsePasses": 0
+        }
+      ]
+    }
+  ]
+}
