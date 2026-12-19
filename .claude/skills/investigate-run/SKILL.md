@@ -29,6 +29,17 @@ It merges `run_events`, the run record (`run_messages`), gate cards, step runs a
 
 The rules can miss things. If no label fits, read the timeline from the end backwards to the first event that went wrong.
 
+## Follow one piece of work by its correlation id
+
+Every decision and effect in the story shows its acted-for record id and its correlation id. To see one decision's whole chain, from what started the work to each effect:
+
+```bash
+node scripts/run-story.mjs --decision <acted-for record id>
+node scripts/run-story.mjs --correlation <correlation id>
+```
+
+It lists what started the work (a Slack message or press `slack:<team>:<channel>:<ts>`, an Org Brain UI request `web:<id>`, a delegate agent's API call `agent-api:<id>`, or an earlier decision's acted-for record id), its runs, its gate cards, each decision, each effect (the merge or close, the decision comment on the pull request, the Slack card's update), the decisions' obligations, and the work its decisions started next (the next step after an approval). A revision is the same piece of work and keeps the id. Records written before migration 046 (W3-3) have no correlation id: `--decision` still shows the decision, its effects and the runs it started (`lib/correlation.mjs`).
+
 ## Cost of a run
 
 The story's **Cost** section totals `model_calls`: one row per model call, with the cost OpenRouter reported. `run_events` has a `cost_usd` column too, but eve does not pass OpenRouter's cost to its lifecycle events, so it is empty; take cost from the Cost section, not from events. Each call is counted to the run in one of three ways: `session` (the call carried the project), `parent` (a subagent's call matched to its parent agent's calls of the hour before, when it was stored) or `window` (a subagent's call stored without a project, counted because it came while its parent agent worked on this run). A large `window` share means the stored attribution missed; say so in the report.
