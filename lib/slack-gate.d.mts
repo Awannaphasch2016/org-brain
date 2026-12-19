@@ -2,6 +2,7 @@ export function revisionInstruction(decision: Record<string, unknown> | null | u
 export function revisionToolVaries(stage: string): boolean;
 
 export function gateFailureText(message: string): string;
+export const AUDIT_REFUSED: string;
 
 export function decisionNotice(status: string, decision: { stage?: string; pr?: number } | null | undefined, options?: { codeFixes?: { id: string }[] | null; next?: string | null }): { text: string };
 
@@ -73,3 +74,4 @@ export interface GateApprovalPlan { mode: "off" | "named"; rule: "all" | "any"; 
 export function approversText(input: { plan: GateApprovalPlan | null | undefined; approvals?: readonly { userId: string; at: string }[]; approved?: boolean; stage?: string | null }): string | null;
 export function withApprovers(blocks: readonly Record<string, any>[] | null | undefined, input: { plan: GateApprovalPlan | null | undefined; approvals?: readonly { userId: string; at: string }[]; approved?: boolean; projectId?: string | null; stage?: string | null }): Record<string, any>[];
 export function approvalsOn(comments: readonly { authorLogin?: string | null; body?: string }[] | null | undefined, botLogin: string | null, pr: number, headSha: string): { userId: string; at: string }[];
+export function renderSrsReviewNotice(input: { projectId: string }): { text: string; blocks: any[] };

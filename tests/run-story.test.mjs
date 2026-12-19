@@ -96,6 +96,22 @@ test("runCost totals OpenRouter's reported cost per agent and says how each call
   assert.match(story, /Counted to the project by: session \$0\.2500, parent \$0\.5000, window \$0\.1250\./);
 });
 
+// W0-4: a call stored without tokens is unknown, not a call of 0 tokens.
+test("runCost counts calls with unknown tokens apart and never reads them as 0", () => {
+  const cost = runCost([
+    { agent: "srs-writer", cost_usd: 0.5, input_tokens: null },
+    { agent: "srs-writer", cost_usd: null, input_tokens: 1_000 },
+    { agent: "tor", cost_usd: 0.25, input_tokens: null },
+  ]);
+  assert.equal(cost.untokened, 2);
+  assert.deepEqual(cost.byAgent.map((row) => [row.agent, row.calls, row.untokened, row.maxInput]), [["srs-writer", 2, 1, 1_000], ["tor", 1, 1, null]]);
+  const story = renderStory({ project: "p1", entries: [], findings: [], cost });
+  assert.match(story, /over 3 model calls \(1 calls had no reported cost\); 2 calls had unknown tokens\./);
+  assert.match(story, /- tor: \$0\.2500, 1 calls, largest input unknown \(1 with unknown tokens\)/);
+  const quiet = diagnose({ modelCalls: [{ agent: "tor", input_tokens: null }, { agent: "tor", input_tokens: 10 }] });
+  assert.deepEqual(quiet.filter((finding) => finding.label === "context-growth"), []);
+});
+
 test("SUBAGENT_PARENTS names every fixed subagent with the parent its agent.ts gives routedModel", () => {
   const found = {};
   for (const agent of readdirSync("agents")) {

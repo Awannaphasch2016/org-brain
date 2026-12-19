@@ -1,0 +1,12 @@
+export type LoopPolicy = { readonly name: string; readonly maxRounds: number; readonly atCap: "budget_exhausted" | "needs_decision"; readonly threshold?: number; readonly graders?: number; readonly maxFixes?: number };
+export type LoopRoundEntry = { interrupted?: boolean; failed?: boolean | string; unchanged?: boolean; judged?: boolean; passed?: boolean; waitingOnPerson?: boolean };
+export type StopDecision = { readonly stop: boolean; readonly reason: string | null; readonly detail: string };
+export const UNIT_THRESHOLD: number;
+export const UNIT_MAX_ROUNDS: number;
+export const GRADE_REFINE_GRADERS: number;
+export const STEP_RUN_MAX_FIXES: number;
+export const AUTO_REVISION_LIMIT: number;
+export const HUMAN_SEND_BACK_LIMIT: number;
+export const LOOP_POLICIES: Readonly<Record<"intelligentUnit" | "gradeRefine" | "stepRunFixes" | "autoRevision" | "humanSendBack", LoopPolicy>>;
+export function decideStop(history: readonly LoopRoundEntry[] | null | undefined, policy: LoopPolicy): StopDecision;
+export function withMaxRounds(policy: LoopPolicy, maxRounds: number | null | undefined): LoopPolicy;

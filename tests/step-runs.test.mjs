@@ -315,7 +315,7 @@ test("questions are asked one at a time; the first answer counts, and the last o
 });
 
 test("a done report goes through karant.ai's checks: problems start a fix run, at most twice; a clean draft is opened and its card delivered", async () => {
-  const { store } = await platformFixture();
+  const { store, db } = await platformFixture();
   const service = routine();
   const slack = thread();
   const problems = ["tor.md: the scope is TBD"];
@@ -337,6 +337,8 @@ test("a done report goes through karant.ai's checks: problems start a fix run, a
   const stuck = await receiveStepReport({ store, runId: run.id, key, adapter, body: doneReport({ files: [{ path: `${DOCS}/tor.md`, content: "Scope: TBD" }] }) });
   assert.equal((await handOverStepRun({ store, settings, run: stuck.run, result: stuck.result, adapter, post: slack.post, edit: slack.edit, deliver, startRun: service.startRun })).status, "checks-failed");
   assert.equal((await store.stepRun(run.id)).status, "failed");
+  // W2-1: the fix loop's cap ended the run, and its run record says so.
+  assert.deepEqual((await db.query("select status, stop_reason from runs where id = $1", [run.id])).rows[0], { status: "stopped", stop_reason: "budget_exhausted" });
   const notice = slack.posted.at(-1) ?? slack.edited.at(-1);
   assert.ok([...slack.posted, ...slack.edited].some((message) => /still found problems after 2 fixes/.test(message.text)), JSON.stringify(notice));
   // A clean report is opened with the step's own opener, and its card delivered.

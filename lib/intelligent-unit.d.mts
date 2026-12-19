@@ -4,7 +4,7 @@ export type Finding = { text: string; kind: "writer" | "person" | "unit"; record
 export type Decision = { question: string; answer: string; decidedBy: string };
 export type Score = { criterion: string; score: number | null; evidence: string; passed: boolean };
 export type Round = { round: number; work: string; check: { ok: boolean; errors: string[] }; accepted: boolean; scores: Score[]; findings: Finding[]; decisions?: Decision[] };
-export type UnitResult = { status: "accepted" | "escalated" | "failed"; unit: string; rounds: Round[]; work?: string; decisions?: Decision[]; scores?: Score[]; outstanding?: string[]; reason?: string };
+export type UnitResult = { status: "accepted" | "escalated" | "failed"; stopReason?: string; unit: string; rounds: Round[]; work?: string; decisions?: Decision[]; scores?: Score[]; outstanding?: string[]; reason?: string };
 type Turn = { status: string; reply?: string; data?: any; error?: { message: string } };
 type AgentSession = { send(message: string, options?: { outputSchema?: unknown; signal?: AbortSignal }): PromiseLike<{ result(): Promise<Turn> }> | { result(): Promise<Turn> } };
 export const DEFAULT_THRESHOLD: number;

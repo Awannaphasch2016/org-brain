@@ -77,7 +77,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.uiux"
       ],
-      "fingerprint": "sha256:324cb2ff31e0bf0c"
+      "fingerprint": "sha256:3230e1ef79ede875"
     },
     {
       "core": "@step",
@@ -128,7 +128,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.uiux",
         "platform: workflowSteps[\"uiux-test-deepseek/uiux\"]"
       ],
-      "fingerprint": "sha256:a40bdf16ad78cf3a"
+      "fingerprint": "sha256:f59a61a1310b9b20"
     },
     {
       "core": "@step",
@@ -179,7 +179,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.uiux",
         "platform: workflowSteps[\"uiux-test-muse-spark/uiux\"]"
       ],
-      "fingerprint": "sha256:3a37cc705587a638"
+      "fingerprint": "sha256:d2b1f9b8561c1bf3"
     },
     {
       "core": "@step",
@@ -230,7 +230,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.uiux",
         "platform: workflowSteps[\"uiux-test-muse-ember/uiux\"]"
       ],
-      "fingerprint": "sha256:6dc2a1049eb48b47"
+      "fingerprint": "sha256:55d2b67c3e0740ca"
     },
     {
       "core": "@step",
@@ -281,7 +281,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.uiux",
         "platform: workflowSteps[\"uiux-test-haiku/uiux\"]"
       ],
-      "fingerprint": "sha256:0a3d0370aad46702"
+      "fingerprint": "sha256:4b3ee394ebe3c02e"
     }
   ],
   table: {

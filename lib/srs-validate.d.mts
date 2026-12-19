@@ -30,3 +30,6 @@ export function validateSrs(input: {
 };
 export const ACCOUNT_TYPES: readonly string[];
 export function accountProvisioningErrors(srs: string, blocks?: readonly { id: string; body: string }[]): string[];
+export const REQUIRED_SECTIONS: string[];
+export function parseGapRegister(analysis: string, options?: { prefix?: string }): { id: string; blocking: boolean; resolved: boolean; summary: string }[];
+export function parseElicitationItems(log: string, options?: { prefix?: string }): { id: string; className: string; resolution: string }[];

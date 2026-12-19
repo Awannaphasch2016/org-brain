@@ -195,7 +195,7 @@ In a step's report, an option carries `label`, `description` (its case, at most 
 
 ## R3: replies to a top-level mention
 
-Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules`, admin or debug commands) gets exactly one of seven decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
+Every top-level mention that is not a fixed command (menu, `/help`, `access`, `approval rules` (which only says there is no switch: CD-049), admin or debug commands) gets exactly one of seven decisions. The reply is one line: the decision, then one reason. Buttons offer the alternatives. Only the person who asked sees it.
 
 | Decision | When | Reply, for example | Buttons |
 |---|---|---|---|

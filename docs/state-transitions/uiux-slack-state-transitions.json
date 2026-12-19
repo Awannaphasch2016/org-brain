@@ -61,7 +61,7 @@
     },
     {
       "key": "approve <step>",
-      "who": "People named on the project's team for that step; the organization says which roles may be named (Closure: PM only; Requirements (SRS): not Dev). With approval rules off, anyone on the project.",
+      "who": "People named on the project's team for that step; the organization says which roles may be named (Closure: PM only; Requirements (SRS): not Dev).",
       "allows": "Approve, Request revision, Reject on that step's card"
     },
     {
@@ -72,7 +72,7 @@
     {
       "key": "org.manage_*",
       "who": "Organization admins",
-      "allows": "Organization settings: members and roles, connections, approval rules"
+      "allows": "Organization settings: members and roles, connections"
     }
   ],
   "gates": [

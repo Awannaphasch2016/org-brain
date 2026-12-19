@@ -66,7 +66,7 @@ test("roles stored as 'PM' are written as keys by the migration", async () => {
   const pat = await store.createUser({ displayName: "Pat" });
   await store.addMember({ orgId: client.id, userId: pat.id });
   await db.query("update memberships set job_role = 'PM' where user_id = $1", [pat.id]);
-  await db.query("delete from schema_migrations where id = '035-member-email-and-role-keys'");
+  await db.query("delete from schema_migrations where id = '043-member-email-and-role-keys'");
   await ensureSchema(db);
   assert.equal(await store.jobRole(client.id, pat.id), "pm");
 });

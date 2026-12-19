@@ -22,6 +22,8 @@ The answer lists:
 - `cards`: the open cards, each with `project`, `stage`, `pr`, `headSha`, the `actions` you may take, `pullRequest`, and `slack.url`, the card in its thread;
 - `designRuns`: stopped UI/UX designs you may start again.
 
+If `paused` is `true`, the organisation's delegate agents are paused (owner, 19 Dec 2026): stop at once and do nothing more in this run. Every action is refused with 423 `delegation_paused` until a person resumes them; tell the person who asked, quoting `message`.
+
 If `cards` and `designRuns` are both empty, stop. Say nothing unless the person asked for a report.
 
 ## 2. Judge each card
@@ -39,7 +41,7 @@ Ask yourself:
 
 | Choose | When | Reason |
 | --- | --- | --- |
-| `approve` | The work is complete and fit for the next phase. | Optional |
+| `approve` | The work is complete and fit for the next phase. | Required (owner, 19 Dec 2026): say what you checked and why it is good enough. |
 | `revise` | The work is mostly right but has specific gaps the agent can fix (an open issue, a missing section, a wrong figure). | Required: name each gap and what done looks like. |
 | `reject` | The work is wrong at its core or not this phase's work. | Required: say what is wrong and why it can't be fixed by revision. |
 
@@ -54,7 +56,8 @@ node scripts/agent-review.mjs decide <project> <cardId> <approve|reject|revise> 
 Always pass the `headSha` you reviewed. If the card moved to a new commit, the answer is 409 `head_moved`: run `me` again and review the new commit. The command is safe to retry: the same decision on the same commit sends the same retry key.
 
 Other answers:
-- **403**: the grant no longer covers this decision, or the person who gave it lost the right. Stop and tell the person.
+- **403**: the grant no longer covers this decision, or the person who gave it lost the right. Stop and tell the person. With reason `person_only`, the step is marked "decided by a person only": leave the card for the person.
+- **423** `delegation_paused`: the organisation's delegate agents are paused. Stop the whole run.
 - **Anything else that is not 200**: report it and do not loop.
 
 ## 4. Stopped designs

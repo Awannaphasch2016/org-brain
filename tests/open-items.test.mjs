@@ -192,17 +192,24 @@ test("the Specification agent reads the register; only the SRS Writer changes it
   assert.equal(writer, shared.replaceAll('"../../../../lib/', '"../../../../../../lib/'));
 });
 
-test("the SRS Writer's questions are limited per run, and the limit fails open", async () => {
-  const { admitQuestion, capReachedResult, QUESTION_CAP } = await import("../lib/question-budget.mjs");
+test("the SRS Writer's questions are limited per run, and an unknown count fails closed", async () => {
+  const { admitQuestion, capReachedResult, countUnknownResult, QUESTION_CAP } = await import("../lib/question-budget.mjs");
   assert.equal(QUESTION_CAP, 24);
   assert.deepEqual(admitQuestion(0), { ok: true, asked: 1, remaining: 23 });
   assert.deepEqual(admitQuestion(23), { ok: true, asked: 24, remaining: 0 });
-  assert.deepEqual(admitQuestion(24), { ok: false, asked: 24, remaining: 0 });
-  assert.equal(admitQuestion(Number.NaN).ok, true);
+  assert.deepEqual(admitQuestion(24), { ok: false, asked: 24, remaining: 0, reason: "cap-reached" });
+  // W0-4: a count that is missing or not a whole number is unknown, never 0.
+  for (const unknown of [Number.NaN, undefined, null, -1, 2.5, "3"]) {
+    assert.deepEqual(admitQuestion(unknown), { ok: false, asked: null, remaining: 0, reason: "count-unknown" }, String(unknown));
+  }
   assert.match(capReachedResult().message, /Do not ask again\. Record each decision you still need with open_items add/);
+  assert.match(countUnknownResult().message, /cannot be read, so whether you are still under the limit of 24 is unknown, and the question was not sent\. Do not ask again\. Record each decision/);
+  assert.equal(countUnknownResult().status, "limit-reached");
   const tool = await readFile("agents/specification/agent/subagents/srs-writer/tools/ask_question.ts", "utf8");
-  assert.match(tool, /if \(!\(await admit\(ctx\)\)\) return capReachedResult\(\);/);
-  assert.match(tool, /\} catch \{\n    return true;\n  \}/);
+  assert.match(tool, /if \(!admitted\.ok\) return admitted\.reason === "count-unknown" \? countUnknownResult\(\) : capReachedResult\(\);/);
+  assert.match(tool, /text === null \? 0 :/, "only a counter file that does not exist yet counts as no question");
+  assert.match(tool, /\} catch \{\n    return unknown;\n  \}/, "a count that cannot be read or written refuses the question");
+  assert.doesNotMatch(tool, /return true;/);
 });
 
 test("a pull request may add and resolve items, never drop or replace the project's existing ones", async () => {

@@ -24,9 +24,9 @@ It is the reference for keeping Org Brain UI at the same workflow logic: the sam
 | `member` | Every member of the organization in an allowed channel | Use karant.ai at all; help |
 | `project.create` | Roles the organization allows (PM by default) | Start a project and continue anyone's setup, including Create project |
 | `thread.reply` | Project members and organization admins | Answer an agent, give it an instruction, Check now, Try again, Start the design again |
-| `approve <step>` | People named on the project's team for that step. Defaults: PM all ten; SA TOR, Project plan, SRS, Architecture, UAT, Release; AE TOR, Project plan, SRS, UAT, Release; Dev Feature-issue plan, Build, Testing, UAT, Release. Closure: PM only, always. With approval rules off, anyone on the project. | Approve, Request revision, Reject on that step's card |
+| `approve <step>` | People named on the project's team for that step. Defaults: PM all ten; SA TOR, Project plan, SRS, Architecture, UAT, Release; AE TOR, Project plan, SRS, UAT, Release; Dev Feature-issue plan, Build, Testing, UAT, Release. Closure: PM only, always. | Approve, Request revision, Reject on that step's card |
 | `project.manage_access` | Organization admins, and PMs on their own projects | Project approvals: change who is on the project and who approves each step |
-| `org.manage_*` | Organization admins | Organization settings: members and roles, connections, approval rules |
+| `org.manage_*` | Organization admins | Organization settings: members and roles, connections |
 
 ## Approval gates
 

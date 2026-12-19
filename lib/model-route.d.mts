@@ -11,3 +11,4 @@ export const openRouterMiddleware: LanguageModelMiddleware;
 export function createModelRoute(options?: { route?: string; apiKey?: string; fetch?: typeof fetch }): Provider | null;
 export function routeFromEnv(env?: Record<string, string | undefined>): string;
 export function installModelRoute(options?: { env?: Record<string, string | undefined>; fetch?: typeof fetch }): string;
+export const OPENROUTER_HOSTS: Readonly<Record<string, Readonly<{ only: string[]; quantizations?: string[] }>>>;

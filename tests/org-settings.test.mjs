@@ -41,7 +41,7 @@ test("the menu holds only what the person may do, and says who it is for", () =>
 
 test("Organization settings is one card with everything that applies across projects", () => {
   const card = settingsCard({ asker: "U1", organization });
-  assert.deepEqual(labels(card, "settings_home"), ["Members and roles", "Role definitions", "Connections", "Approval rules", "Close"]);
+  assert.deepEqual(labels(card, "settings_home"), ["Members and roles", "Role definitions", "Connections", "Close"]);
   assert.match(text(card), /\*Organization settings · Example Org\*\\nThese apply to every project\./);
   assert.match(text(card), /Only an organization admin can open or use this\. Opened by <@U1>\./);
   assert.deepEqual(settingsRecord("Done.", "A note.").blocks.map((block) => block.type), ["section", "context"]);

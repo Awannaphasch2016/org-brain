@@ -1,7 +1,7 @@
 import { defineChannel, DELETE, GET, PATCH, POST, PUT } from "eve/channels";
 import { agentSetup, gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember, putMe } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getActedForRecords, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember, putMe } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
@@ -12,8 +12,9 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
-import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
+import { getDelegation, getPersonOnlySteps, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -211,7 +212,7 @@ export default defineChannel({
         const parsed = await jsonBody(request);
         if ("failure" in parsed) return parsed.failure;
         return withAgent(request, async (store, agent, key) => {
-          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)) });
+          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)), currentStep: (projectKey: string) => webRuns.currentStep(projectKey) });
           if (follow) waitUntil(follow);
           return answer;
         });
@@ -262,6 +263,8 @@ export default defineChannel({
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),
     POST("/eve/v1/web/agents/:agentId/keys", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentKey(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agents/:agentId/disable", (request, { params }) => agentAdmin(request, (store, person, orgId) => postAgentDisable(store, person, { orgId, agentId: params.agentId }), false)),
+    // What the person may delegate to their own agent (owner, 19 Dec 2026): "Select all" ticks the eligible ones.
+    GET("/eve/v1/web/agents/:agentId/delegable", (request, { params }) => withPerson(request, async (store, person, url) => (orgOf(url) ? getDelegable(store, person, { orgId: orgOf(url) as string, agentId: params.agentId, query: url.searchParams }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
     // Settings → Approvals (org-brain-ui #84): who approves each step.
@@ -329,6 +332,7 @@ export default defineChannel({
             kind,
             body,
             act: (what, at) => (what === "reply" ? webRuns.reply(at) : what === "check" ? webRuns.check(at) : webRuns.retry(at)),
+            currentStep: (projectKey: string) => webRuns.currentStep(projectKey),
           });
           if (follow) waitUntil(follow);
           return answer;
@@ -355,7 +359,7 @@ export default defineChannel({
       };
       const encoder = new TextEncoder();
       const viewer = await held.store.userByIdentity(held.person.identity);
-      const events = projectEvents({ store: held.store, projectKey: params.id, after, view, visible: visibleTo(held.orgId, viewer?.id) });
+      const events = projectEvents({ store: held.store, projectKey: params.id, orgId: held.orgId, after, view, visible: visibleTo(held.orgId, viewer?.id) });
       const body = new ReadableStream({
         async pull(controller) {
           try {
@@ -430,9 +434,28 @@ export default defineChannel({
     GET("/eve/v1/web/orgs/:orgId/decisions", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisions(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
+    // W1-3 (owner, 19 Dec 2026): the organisation's acted-for records,
+    // newest first, paged (lib/web-api.mjs getActedForRecords).
+    GET("/eve/v1/web/orgs/:orgId/acted-for-records", (request, { params }) =>
+      withPerson(request, (store, person, url) => getActedForRecords(store, person, { orgId: params.orgId, projectKey: url.searchParams.get("project"), before: url.searchParams.get("before"), limit: url.searchParams.get("limit") })),
+    ),
     GET("/eve/v1/web/orgs/:orgId/decisions/summary", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisionSummary(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
+    // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
+    // stop switch for delegate agents, and steps a person must decide.
+    GET("/eve/v1/web/orgs/:orgId/delegation", (request, { params }) => withPerson(request, (store, person) => getDelegation(store, person, { orgId: params.orgId }))),
+    PUT("/eve/v1/web/orgs/:orgId/delegation", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) => putDelegation(store, person, { orgId: params.orgId, body: parsed.body }));
+    }),
+    GET("/eve/v1/web/orgs/:orgId/projects/:project/person-only", (request, { params }) => withPerson(request, (store, person) => getPersonOnlySteps(store, person, { orgId: params.orgId, projectKey: params.project }))),
+    PUT("/eve/v1/web/orgs/:orgId/projects/:project/steps/:step/person-only", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) => putPersonOnlyStep(store, person, { orgId: params.orgId, projectKey: params.project, step: params.step, body: parsed.body }));
+    }),
     GET("/eve/v1/web/orgs/:orgId/infra-costs", (request, { params }) =>
       withPerson(request, (store, person, url) => getInfraCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until"), readVercel: vercelUsageReader() })),
     ),

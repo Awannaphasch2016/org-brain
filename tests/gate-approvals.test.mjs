@@ -44,8 +44,8 @@ function click(github, userId, { action = "approve", plan = ALL, at = "2026-12-0
     now,
     env: { SLACK_SIGNING_SECRET: SECRET },
     client: github.client,
-    // The merge step's list: everyone named for the phase; with the rules
-    // off or without a plan, whoever the policy allows (here, the clicker).
+    // The merge step's list: everyone named for the phase; without a plan,
+    // whoever the policy allows (here, the clicker).
     allowedUserIds: plan?.approvers?.length ? plan.approvers : [userId],
     allowedChannelIds: [],
     policy: async () => ({ allowed: true }),
@@ -92,11 +92,6 @@ test("when any one is enough, or one person is named, the first click approves",
     assert.equal(approvalComments(github).length, 0);
     assert.deepEqual(result.approvals.map((entry) => entry.userId), [SAM]);
   }
-  // Rules switched off: one click by whoever the policy allowed, as before.
-  const off = harness();
-  const decided = await click(off, MIA, { plan: { mode: "off", rule: "any", approvers: [] } });
-  assert.equal(decided.status, "approved");
-  assert.equal(decided.plan.mode, "off");
   // No plan at all (the platform has no database): the gate works as it always did.
   const none = harness();
   const plain = await click(none, SAM, { plan: null });
@@ -132,7 +127,7 @@ test("only approvals of people who are named now count", async () => {
   assert.deepEqual(approvalsOn(comments, github.state.comments[12][0].user.login, 12, "c".repeat(40)), [], "another commit starts again");
 });
 
-test("the card says who decides: the approvers and their rule, who approved and who is awaited, blocked, or rules off", () => {
+test("the card says who decides: the approvers and their rule, who approved and who is awaited, or blocked", () => {
   const approvals = [{ userId: SAM, at: "2026-12-05T10:02:00.000Z" }];
   assert.equal(approversText({ plan: null }), null);
   assert.equal(approversText({ plan: { mode: "named", rule: "any", approvers: [SAM] } }), `*Approver:* <@${SAM}>`);
@@ -143,7 +138,6 @@ test("the card says who decides: the approvers and their rule, who approved and 
   const done = approversText({ plan: ALL, approvals: [...approvals, { userId: LEE, at: "2026-12-05T11:15:00.000Z" }], approved: true });
   assert.match(done, /^\*Approved: 2 of 2\*\n:white_check_mark: <@U0SAM>[^\n]+\n:white_check_mark: <@U0LEE>[^\n]+$/);
   assert.match(approversText({ plan: { mode: "named", rule: "any", approvers: [] }, stage: "implementation" }), /\*Blocked:\* nobody is allowed to approve Build on this project\. A PM on the project, or an organization admin, can allow someone whose role is eligible\./);
-  assert.match(approversText({ plan: { mode: "off", rule: "any", approvers: [] } }), /Approval rules are off:\* any organisation admin can decide/);
   // Someone who is no longer named is not shown as having approved.
   assert.match(approversText({ plan: ALL, approvals: [{ userId: MIA, at: "2026-12-05T09:00:00.000Z" }] }), /^\*Approvals: 0 of 2\*/);
 });

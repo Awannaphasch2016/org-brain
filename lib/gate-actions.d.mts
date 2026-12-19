@@ -7,3 +7,4 @@ export function gateDenyIds(env?: NodeJS.ProcessEnv): string[];
 export function actionsForStage(stage: string, state: string): string[];
 export function actionNeedsReason(action: string): boolean;
 export function stageIsKnown(stage: string): boolean;
+export const HUMAN_GATE_ACTIONS: Record<string, string[]>;

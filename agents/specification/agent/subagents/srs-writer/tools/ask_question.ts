@@ -1,7 +1,7 @@
 import { defineWorkflowTool, type WorkflowStepToolContext } from "eve/tools";
 import { z } from "zod";
 import { OPEN_ITEM_HINT, toAnswerWithResponder, toAskQuestionRequest } from "../../../../../../lib/ask-answer.mjs";
-import { admitQuestion, capReachedResult, QUESTION_CAP } from "../../../../../../lib/question-budget.mjs";
+import { admitQuestion, capReachedResult, countUnknownResult, QUESTION_CAP } from "../../../../../../lib/question-budget.mjs";
 import { resolveAnsweredItem } from "../../../../../../lib/tools/resolve-open-item.js";
 
 // The Specification agent's ask_question, with a limit on how many questions
@@ -34,7 +34,8 @@ export default defineWorkflowTool({
   }),
   async execute(input, ctx) {
     "use workflow";
-    if (!(await admit(ctx))) return capReachedResult();
+    const admitted = await admit(ctx);
+    if (!admitted.ok) return admitted.reason === "count-unknown" ? countUnknownResult() : capReachedResult();
     const answer = await ctx.ask(toAskQuestionRequest(input));
     const result = toAnswerWithResponder(answer);
     if (input.openItem && "status" in result && result.status === "answered" && result.decider && result.answer) {
@@ -49,23 +50,22 @@ export default defineWorkflowTool({
 // shared between a workflow tool's runs (tried locally: a counter kept with
 // defineState never reached the limit). A new run of the unit opens a new
 // writer session, so the count starts again.
-// Counting must never stop the writer from asking: if the count cannot be
-// read or written, the question goes through.
+// No file yet means no question yet: eve's readTextFile resolves to null only
+// when the path does not exist. A count that cannot be read, is not a whole
+// number, or cannot be written back is unknown, and an unknown count is not
+// 0: the question is refused (W0-4, unknown stays unknown).
 async function admit(ctx: WorkflowStepToolContext) {
   "use step";
+  const unknown = { ok: false, reason: "count-unknown" } as const;
   try {
     const sandbox = await ctx.getSandbox();
     const path = `.questions-asked-${String(ctx.session.id).replace(/[^A-Za-z0-9_-]/g, "")}`;
-    let count = 0;
-    try {
-      count = Number.parseInt(String((await sandbox.readTextFile({ path })) ?? "0"), 10) || 0;
-    } catch {
-      count = 0;
-    }
+    const text = await sandbox.readTextFile({ path });
+    const count = text === null ? 0 : /^\d+$/.test(text.trim()) ? Number(text.trim()) : Number.NaN;
     const admitted = admitQuestion(count);
     if (admitted.ok) await sandbox.writeTextFile({ path, content: String(admitted.asked) });
-    return admitted.ok;
+    return admitted;
   } catch {
-    return true;
+    return unknown;
   }
 }

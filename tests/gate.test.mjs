@@ -106,6 +106,18 @@ test("FACTORY_GATE_APPROVER_IDS cannot widen the approver used without the platf
   assert.equal(harness.calls.some((call) => call.method === "PUT" || call.method === "POST"), false);
 });
 
+test("W0-7: an eve-connect click is refused when its decision could not be signed", async () => {
+  const harness = openHarness();
+  const input = click(harness, { env: { SLACK_CONNECTOR: "connector" } });
+  delete input.rawBody;
+  delete input.signature;
+  const result = await handleGateClick({ ...input, trustedWebhook: "eve" });
+  assert.equal(result.status, "ignored");
+  assert.match(result.reason, /cannot be signed/);
+  assert.equal(harness.state.merges.length, 0);
+  assert.equal(harness.calls.some((call) => call.method === "PUT" || call.method === "POST"), false, "no unsigned decision is written");
+});
+
 test("Slack signatures accept the fixture and reject a bad, missing, or stale signature", async () => {
   const raw = await readFile(new URL("fixtures/test/gate/block_actions.raw.txt", root), "utf8");
   const now = Date.parse("2026-11-14T08:00:00.000Z");

@@ -1,0 +1,12 @@
+type Answer = { status: number; body: unknown };
+export declare const CONTROL_AUDIT: Readonly<{ pause: "delegation.pause"; resume: "delegation.resume"; personOnly: "step.person_only" }>;
+export declare const PAUSED: "delegation_paused";
+export declare const PERSON_ONLY: "person_only";
+export function pauseView(state: any): { paused: boolean; by: { id: string; name: string | null } | null; at: string | null };
+export function pausedRefusal(state: any): Answer;
+export function personOnlyRefusal(phase: string): Answer;
+export function agentAuthority(store: any, agent: any, input: { action: string; projectKey?: string | null; phase?: string | null; identity: any }): Promise<any>;
+export function getDelegation(store: any, person: any, options: { orgId: string }): Promise<Answer>;
+export function putDelegation(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
+export function getPersonOnlySteps(store: any, person: any, options: { orgId: string; projectKey: string }): Promise<Answer>;
+export function putPersonOnlyStep(store: any, person: any, options: { orgId: string; projectKey: string; step: string; body: any }): Promise<Answer>;

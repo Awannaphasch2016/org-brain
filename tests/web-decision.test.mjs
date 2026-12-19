@@ -144,3 +144,48 @@ test("POST decision: a person with no Slack account decides as an Org Brain user
   assert.equal(seen[0].person.slackUserId, null, "no Slack account: the work runs for the Org Brain user");
   assert.equal(seen[0].person.userId, user.id);
 });
+
+// W0-1: a project key is unique within an organisation, not across them. A
+// card of another organisation's project with the same key is not decided,
+// or read, from this one.
+test("POST decision: a card of another organisation's project with the same key is refused", async () => {
+  const { db, store, anak, internal, client } = await platformFixture();
+  const one = (rows) => rows[0];
+  const { getCard } = await import("../lib/web-api.mjs");
+  const ISSUER = "https://clerk.example.test";
+  await store.linkIdentity({ userId: anak.id, provider: "clerk", tenant: ISSUER, externalId: "user_anak" });
+  const person = { identity: { provider: "clerk", tenant: ISSUER, externalId: "user_anak" } };
+  const ours = await store.createProject({ orgId: internal.id, key: "shared", workflowDefinition: "iso", repository: "org/shared", createdBy: anak.id });
+  const theirs = await store.createProject({ orgId: client.id, key: "shared", workflowDefinition: "iso", repository: "client/shared", createdBy: anak.id });
+  await store.connectPlace({ orgId: internal.id, kind: "slack", workspaceId: "T0CFZ4ZT20Z", channelId: "C1" });
+  await store.connectPlace({ orgId: client.id, kind: "slack", workspaceId: "T0SECOND", channelId: "C9" });
+  await store.setPhaseApprovers({ orgId: internal.id, projectId: ours.id, phase: "srs", userIds: [anak.id] });
+  await store.setPhaseApprovers({ orgId: client.id, projectId: theirs.id, phase: "srs", userIds: [anak.id] });
+  const ourCard = await store.recordGateCard({ projectKey: "shared", stage: "srs", pr: 4, headSha: HEAD, channelId: "C1", threadTs: "1.0", messageTs: "2.0" });
+  const theirCard = await store.recordGateCard({ projectKey: "shared", stage: "srs", pr: 7, headSha: HEAD, channelId: "C9", threadTs: "1.0", messageTs: "2.0" });
+  const seen = [];
+  const decide = async (input) => { seen.push(input); return { result: { status: "approved" }, follow: Promise.resolve() }; };
+  const call = (orgId, cardId) => postDecision(store, person, { orgId, projectKey: "shared", cardId, body: { action: "approve", idempotencyKey: "key-00000001" }, decide });
+
+  const across = (await call(internal.id, theirCard.id)).answer;
+  assert.equal(across.status, 404, "the other organisation's card is answered as missing");
+  assert.equal((await call(client.id, ourCard.id)).answer.status, 404);
+  assert.equal(seen.length, 0, "nothing was decided across organisations");
+  const readFacts = async () => ({ repo: null, readiness: null, registerText: null });
+  assert.equal((await getCard(store, person, { orgId: internal.id, projectKey: "shared", cardId: theirCard.id, readFacts })).status, 404);
+
+  // Each organisation still decides its own card.
+  assert.equal((await call(internal.id, ourCard.id)).answer.status, 200);
+  assert.equal(seen.at(-1).card.id, ourCard.id);
+  assert.equal((await call(client.id, theirCard.id)).answer.status, 200);
+  assert.equal(seen.at(-1).card.id, theirCard.id);
+
+  // A web thread's card names only the key: it cannot be told apart, so
+  // recording it is refused (W1-2), and a card recorded before W1-2 with no
+  // project of its own is refused when decided (W0-1).
+  const { AmbiguousProjectKeyError } = await import("../lib/platform-store.mjs");
+  await assert.rejects(store.recordGateCard({ projectKey: "shared", stage: "srs", pr: 8, headSha: HEAD, channelId: "web:shared", threadTs: "1.0", messageTs: "2.0" }), AmbiguousProjectKeyError);
+  const webCard = one((await db.query("insert into gate_cards (project_key, stage, pr, head_sha, channel_id, thread_ts, message_ts) values ('shared', 'srs', 8, $1, 'web:shared', '1.0', '2.0') returning *", [HEAD])).rows);
+  assert.equal((await call(internal.id, webCard.id)).answer.status, 409);
+  assert.equal(seen.length, 2);
+});

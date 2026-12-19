@@ -1,6 +1,7 @@
 // GET /web/waiting (first release, Step 2 "Waiting on you"; owner, 17 Dec 2026).
 import assert from "node:assert/strict";
 import test from "node:test";
+import { ASK_DUE_MS } from "../lib/obligations.mjs";
 import { getWaiting, openQuestions } from "../lib/web-waiting.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
@@ -56,6 +57,12 @@ test("the person sees open questions and their cards across every organization, 
   assert.equal(question.project.id, plants.key);
   assert.equal(question.step, "uat");
   assert.deepEqual(question.question, { id: "wrun_1-ask-1", prompt: "Did the walk pass?", options: [], askedBy: "acceptance" });
+  // W1-4: an ask has a due point and a state; past due it is shown as expired, still listed.
+  assert.equal(question.dueAt, new Date(Date.parse(question.waitingSince) + ASK_DUE_MS).toISOString());
+  assert.equal(question.state, NOW.getTime() > Date.parse(question.dueAt) ? "expired" : "open");
+  const later = (await getWaiting(store, personFor("user_anak"), { now: new Date(Date.parse(question.dueAt) + 1), since: new Date(0).toISOString() })).body.items.find((item) => item.kind === "question");
+  assert.equal(later.state, "expired");
+  assert.equal(later.id, question.id, "an expired question is still waiting, never answered for anyone");
   assert.equal(items.filter((item) => item.kind === "question").length, 1, "the answered question is gone");
   const cards = items.filter((item) => item.kind === "approval");
   assert.deepEqual(cards.map((card) => card.step), ["srs"], "only the card on a step the person approves");

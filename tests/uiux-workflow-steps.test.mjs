@@ -253,6 +253,7 @@ test("the loop stops as soon as every metric's median is at 8 or more", async ()
   assert.equal(log.revisions.length, 0, "nothing to revise");
   assert.equal(log.restored.length, 0);
   assert.equal(outcome.stop, "All medians ≥ 8 at Round 1.");
+  assert.equal(outcome.stopReason, "verified", "W2-1: the loop says why it stopped");
   assert.deepEqual(outcome.selected.result.medians.map((entry) => entry.median), [8, 8]);
   assert.deepEqual(log.messages, ["round 1 grader 1 at commit-1", "round 1 grader 2 at commit-1", "round 1 grader 3 at commit-1"], "three independent graders, each sent the round's version");
 });
@@ -278,6 +279,7 @@ test("the loop runs at most three rounds, keeps the best total, puts it back, an
   assert.match(report, /\| 2\. Two \| 7 \| 7 \| 7 \|/);
   assert.match(report, /\| \*\*Total\*\* \| 13 \/ 20 \| 15 \/ 20 \| 14 \/ 20 \|/);
   assert.match(report, /Rounds run: 3\. Revisions made: 2\./);
+  assert.equal(outcome.stopReason, "budget_exhausted", "W2-1: the round cap is the loop's budget");
   assert.match(report, /Round 2 \(commit commit-2\), total 15 \/ 20: One 8, Two 7\. It is on branch spec\/demo\/srs\/x\. No later round scored a higher total/);
   assert.match(report, /Not met: Two \(7\) is below 8\./);
   assert.match(report, /- \*\*Proposed:\*\* D-1 Dark theme: Proposed/);
@@ -301,6 +303,7 @@ test("a round the graders cannot judge stops the loop, and the graded version be
   ]);
   const outcome = await runGradeRefineLoop(input);
   assert.equal(outcome.rounds.length, 2);
+  assert.equal(outcome.stopReason, "cannot_judge");
   assert.match(outcome.stop, /^Round 2 could not be judged: sandbox gone; sandbox gone\.$/);
   assert.equal(outcome.selected.round, 1);
   assert.deepEqual(log.restored, [1], "round 2's ungraded version is replaced by round 1's");
@@ -327,6 +330,36 @@ test("a metric two graders mark not applicable is left out of the bar and the to
   assert.equal(result.total, 8);
   assert.equal(result.max, 10);
   assert.equal(result.medians[1].notApplicable, true);
+});
+
+// W0-4, unknown stays unknown: a metric a grader left out was counted as 0.
+test("a metric a grader did not score is unknown, not 0; fewer than two judgements make the round cannot_judge", async () => {
+  const without = (turn, metric) => ({ ok: true, data: { ...turn.data, scores: turn.data.scores.filter((entry) => entry.metric !== metric) } });
+  // Two of three graders scored metric 2: its median is theirs, and the missing score is no 0.
+  const two = roundResult(METRICS, [verdict([9, 9]), verdict([9, 8]), verdict([9, 8])].map((turn, index) => (index === 0 ? without(turn, 2) : { ok: true, data: turn.data })));
+  assert.equal(two.judged, true);
+  assert.equal(two.medians[1].median, 8, "the median of 8 and 8, not of 0, 8 and 8");
+  assert.equal(two.medians[1].unscored, 1);
+  assert.equal(two.passed, true);
+  // A score that is not a whole number is no score either.
+  const garbled = { ok: true, data: { ...verdict([9, 9]).data, scores: [{ metric: 1, score: 9, applicable: true }, { metric: 2, score: "8", applicable: true }] } };
+  assert.equal(roundResult(METRICS, [garbled, verdict([9, 8]), verdict([9, 8])].map((grade, index) => (index === 0 ? grade : { ok: true, data: grade.data }))).medians[1].unscored, 1);
+  // Only one grader scored metric 2: the round cannot be judged, and says why.
+  const one = roundResult(METRICS, [verdict([9, 9]), verdict([9, 9]), verdict([9, 9])].map((turn, index) => (index === 2 ? { ok: true, data: turn.data } : without(turn, 2))));
+  assert.equal(one.judged, false);
+  assert.equal(one.passed, false);
+  assert.deepEqual(one.cannotJudge, [2]);
+  assert.match(one.reason, /^cannot_judge: fewer than two graders judged Two \(2 of 3 graders gave no score\)$/);
+  // One N/A and one score are two judgements: judged on the one score, as before.
+  const mixed = roundResult(METRICS, [verdict([9, 0], { applicable: { 2: false } }), verdict([9, 8]), verdict([9, 9])].map((turn, index) => (index === 2 ? without(turn, 2) : { ok: true, data: turn.data })));
+  assert.equal(mixed.judged, true);
+  assert.equal(mixed.medians[1].median, 8);
+  // In the loop, a cannot_judge round stops it with that reason; the run is not passed.
+  const { input } = fakeLoop([[verdict([9, 9]), { ...verdict([9]), data: { ...verdict([9]).data } }, { ...verdict([9]), data: { ...verdict([9]).data } }]]);
+  const outcome = await runGradeRefineLoop(input);
+  assert.match(outcome.stop, /^Round 1 could not be judged: cannot_judge: fewer than two graders judged Two/);
+  assert.equal(outcome.status, "failed");
+  assert.match(roundLines(outcome)[0], /not judged \(cannot_judge:/);
 });
 
 // --- What the runs commit and read ------------------------------------------

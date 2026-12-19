@@ -7,12 +7,15 @@ export function listAgents(store: any, person: any, options: { orgId: string }):
 export function postAgent(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
 export function postAgentKey(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postAgentDisable(store: any, person: any, options: { orgId: string; agentId: string }): Promise<Answer>;
+export function getDelegable(store: any, person: any, options: { orgId: string; agentId: string; query: URLSearchParams | Record<string, string | null | undefined> }): Promise<Answer>;
 export function postAgentGrant(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postGrantRevoke(store: any, person: any, options: { orgId: string; grantId: string }): Promise<Answer>;
 export declare const RUN_ACTIONS: Readonly<{ check: "run.check"; retry: "run.retry"; answer: "run.answer" }>;
 export declare const TYPED_ANSWER_LIMIT: number;
-export function postAgentRunAction(store: any, agent: any, options: { projectKey: string; kind: string; body?: unknown; key?: string | null; act: (kind: string, at: any) => Promise<any> }): Promise<{ answer: Answer; follow: Promise<unknown> | null }>;
+export function postAgentRunAction(store: any, agent: any, options: { projectKey: string; kind: string; body?: unknown; key?: string | null; act: (kind: string, at: any) => Promise<any>; currentStep?: ((projectKey: string) => Promise<string | null>) | null }): Promise<{ answer: Answer; follow: Promise<unknown> | null }>;
 export function setupThreadOf(thread: unknown): { channelId: string; threadTs: string } | null;
 export function postAgentSetup(store: any, agent: any, options: { body?: unknown; key?: string | null; complete: (at: any, given: { workflow: string }) => Promise<any> }): Promise<{ answer: { status: number; body: unknown }; follow?: Promise<unknown> | null }>;
 export function runScopeOf(request: unknown): { projects?: string[]; phases?: string[]; actions?: string[]; invalid?: string } | null;
 export function outOfScope(agent: unknown, at: { project?: string | null; phase?: string | null; action?: string | null }): string | null;
+export declare const DECISION_REASON_LIMIT: number;
+export const ACTED_FOR_NOT_WRITTEN: "acted_for_not_written";

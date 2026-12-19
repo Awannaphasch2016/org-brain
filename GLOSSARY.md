@@ -50,6 +50,31 @@ An AI agent that a person registered in the product and gave some of their own g
 _Avoid_: agent (alone), AI agent, approval agent, agent principal
 _In code_: the `agents`, `agent_keys` and `agent_grants` tables of the platform database; the `/web/agents` routes; `docs/agent-delegation.md`.
 
+**Stop switch (for delegate agents)**:
+An organisation's switch that pauses every **delegate agent** of the organisation at once: while it is on, none of them may act, and people decide as before. It only takes authority away. Named by the owner, 19 Dec 2026.
+_Avoid_: rules-off switch, kill switch, delegation mode, approval rules (a different switch)
+_In code_: `delegation_paused` on `organization_settings`; `/web/orgs/:orgId/delegation`; `lib/delegation-controls.mjs`.
+
+**Decided by a person only (a step)**:
+A mark on one step of a project: a **delegate agent** may not approve, revise or reject that step's card, though it may still answer the step's questions and press Check now or Try again. Named by the owner, 19 Dec 2026.
+_Avoid_: human-only, manual step, locked step
+_In code_: `person_only` on `phase_settings`; `/web/orgs/:orgId/projects/:project/steps/:step/person-only`; `lib/delegation-controls.mjs`.
+
+**Control record**:
+The four-part description of one controlled action that the code reads: authority (which permission, whether a person may give it to a **delegate agent**, and the limits), responsibility (the person who answers for it, and who produced the work it is about), access (what the actor needs and the karant.ai route it sends the action through) and execution (what karant.ai does, which code does it, and the guard that code checks). The four parts are read together, not as layers. A control record describes a kind of action; each time the action is taken, karant.ai writes an **acted-for record** with the same four parts filled in, and the control record says what every acted-for record of it must carry. Named by the owner, 19 Dec 2026 (pilot: the actions a delegate agent can be given).
+_Avoid_: policy, permission tuple, control layer(s)
+_In code_: `CONTROL_RECORDS` in `lib/control-records.mjs` (`occurrence`: what each acted-for record carries); `tests/control-records.test.mjs`.
+
+**Acted-for record**:
+The record of one time a controlled action was taken: under which **control record**, who acted (a person, or a **delegate agent** and its key), for whom (the person of record), on what authority (their own right or a grant), why, what it was about, and what karant.ai did. A class of record: every controlled action writes one, by a person or a delegate agent, refused or allowed. Written once, never changed. Named by the owner, 19 Dec 2026.
+_Avoid_: ledger entry, action ledger entry, control act, audit row, event
+_In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
+
+**Obligation**:
+Something that must be done by someone other than the one who claimed it is needed: a check the platform runs, an answer to a phase agent's question, a person's **decision**, a confirmation that a decision took effect, or a piece of **evidence**. Each names its subject, its claimant, who may discharge it (a person, a **delegate agent**, the platform or a **phase agent**), its due point (a time, a step's gate, or both), whether it blocks that gate, and its state: open, discharged, expired, waived or **unknown**. The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open. An open item of a project's register is an obligation of kind decision; the merge after an approval is confirmed by one of kind confirmation, which expires and is said if it is not confirmed in time. Named in the owner-approved foundations plan (W1-4, 19 Dec 2026).
+_Avoid_: task, to-do, requirement, open item (for every obligation: an open item is one kind), commitment
+_In code_: the `obligations` and `obligation_events` tables (migration 040); `lib/obligations.mjs`; `obligationKind`, `dischargerKind` and `obligationState` in `lib/vocabulary.mjs`.
+
 **Subagent**:
 A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.
 _Avoid_: helper, grader, worker, child agent
@@ -63,6 +88,26 @@ _In code_: the `task.started` and `child.opened` facts in a session stream.
 The people assigned to a project during setup, each with a job role and the steps they approve.
 _Avoid_: team (alone), members list, approvers
 _In code_: `lib/project-team.mjs`; step 4 of project setup.
+
+**Run**:
+One attempt at a piece of work by the platform, from its start until it stops, kept as one record with why it stopped. It has a kind: a step run (the Karant step runner doing one step of a project) or a design run (the designer drawing a project's UI/UX design). A revision, a continue, a fix or a restart is a new run that names the run it follows (its parent run); it carries the correlation id of what started it, such as the gate decision's acted-for record, or the parent run's.
+_Avoid_: job, execution, attempt (for the record), session (a Claude session is not a run)
+_In code_: the `runs` table and `lib/run-outcome.mjs`; the older `step_runs` and `design_runs` tables still hold each run's working details (W1-5, 19 Dec 2026).
+
+**Stop reason**:
+Why a **run** or a loop stopped, one word of a closed set, such as needs decision, needs answer, interrupted or budget exhausted. Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done. A run that is still going has none; a word nobody mapped is **unknown**.
+_Avoid_: result, end status, outcome (alone), success, done
+_In code_: `runs.stop_reason`; `stopReason` in `lib/vocabulary.mjs`; the six older end vocabularies are mapped in `RUN_END_VOCABULARIES` (`lib/run-outcome.mjs`).
+
+**Spend cap**:
+The most karant.ai's paid model calls may cost together in one calendar month (UTC): $40, the owner's decision (W2-3, 19 Dec 2026). Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own.
+_Avoid_: budget (alone), spend limit, kill switch, quota
+_In code_: `SPEND_CAP_USD` and `SPEND_CAP_SCOPE` in `lib/spend-reservation.mjs`; the `spend_periods` table (migration 042). The UI/UX model test's own cap (`CAP_USD`, `lib/model-test-arms.mjs`) is older and separate; the Spend page's monthly budget (`MONTHLY_BUDGET_USD`) is a figure to compare with, not a cap.
+
+**Spend reservation**:
+What one paid model call holds against the **spend cap** before it is sent: the most it could cost. It is refused when it would pass the cap, and the call is then not sent. Afterwards it is settled with what the call cost, or released when the call failed before the provider answered. A cost the provider did not report is **unknown** (null), never 0, and is charged against the cap at an estimate. Every reservation, refusal, settlement and release is a row of its own, written once. Named in the owner-approved foundations plan (W2-3, 19 Dec 2026).
+_Avoid_: budget hold, credit, ledger entry (alone), pre-authorisation
+_In code_: the `spend_reservations` table (migration 042); `lib/spend-reservation.mjs` (`reserve`, `settle`, `release`); generalised from the UI/UX model test's reserve-then-settle (`lib/model-test.mjs`).
 
 **Run crew**:
 The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.
@@ -78,6 +123,15 @@ _In code_: `recordNotes` in `lib/orchestrator.mjs`.
 What each **subagent** of a run was asked and what it found, kept so the working card and later sessions can show it.
 _Avoid_: notes (alone), team notes
 _In code_: the team notes marker in the Slack message work.
+
+### Status words
+
+A value nobody recognised was shown as success: an unknown decision as approved, an unscored metric as 0 (foundations review, 19 Dec 2026).
+
+**Unknown**:
+The value a status, decision or outcome takes when Org Brain was not told it or does not recognise it. Every closed set of status words has it, and it is shown as "Unknown", never replaced by a guess such as approved, running, ok or 0.
+_Avoid_: default, n/a (for something not known), empty string as a status, 1970 as a date
+_In code_: `UNKNOWN` and the closed sets in `lib/vocabulary.mjs`; `generated/vocabulary.ts` for Org Brain UI.
 
 ### Design
 
@@ -97,9 +151,9 @@ _Avoid_: theme, skin, design system (for one organization's values)
 _In code_: `Brand` and `Organization.brand` in Org Brain UI (`src/domain/types.ts`, `src/brand/`); Karant.ai is the first brand, and the default brand serves pages outside any organization.
 
 **Waiting on you**:
-Everything that waits on one person, in every organization they belong to, each item labelled with its organization: cards on steps they approve, phase agents' questions a run waits on, and, for a platform owner, platform agents' work parked for the owner. It is about the person, not an organization; the page looks like the organization chosen in the switcher.
+Everything that waits on one person, in every organization they belong to, each item labelled with its organization: cards on steps they approve, phase agents' questions a run waits on, and, for a platform owner, platform agents' work parked for the owner and the **spend cap** once it is reached. It is about the person, not an organization; the page looks like the organization chosen in the switcher.
 _Avoid_: inbox, notifications, to-do
-_In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`. The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
+_In code_: `GET /eve/v1/web/waiting` (`lib/web-waiting.mjs`); item kinds `approval`, `question`, `platform_agent_request`, and `spend_cap` (the **spend cap** reached, for a platform owner; W2-3). The older `waitingOnYou` of `GET /web/projects` lists one organization's cards only.
 
 **Goal**:
 Something the owner wants to be true, of one kind (capability, deliverable or outcome), defined by the evidence that would show it is done. A goal may span several projects, or none.

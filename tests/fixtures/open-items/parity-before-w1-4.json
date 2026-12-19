@@ -1,0 +1,419 @@
+{
+ "note": "Generated from the open-items code before W1-4 (origin/main af27bd5). Do not edit: tests/obligations.test.mjs compares the code after W1-4 with it.",
+ "cases": [
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "tor",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "project-plan",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013).\n*Decisions for this gate: 3*  ·  3 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "srs",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013).\n*Decisions for this gate: 1*  ·  1 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "architecture",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013).\n*Decisions for this gate: 7*  ·  7 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "planning",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "implementation",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "testing",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "uat",
+   "due": [
+    "OI-012"
+   ],
+   "refusal": "open items due by the uat gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)",
+   "section": "*Open items due by this gate: 1.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\nOpen for later gates: 1: OI-013."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "release",
+   "due": [
+    "OI-012"
+   ],
+   "refusal": "open items due by the release gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)",
+   "section": "*Open items due by this gate: 1.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\nOpen for later gates: 1: OI-013."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "closure",
+   "due": [
+    "OI-012",
+    "OI-013"
+   ],
+   "refusal": "open items due by the closure gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2); OI-013 The link to the production deployment; or why this project has none (D-2)",
+   "section": "*Open items due by this gate: 2.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\n• OI-013 The link to the production deployment; or why this project has none (D-2)\nOpen for later gates: 0."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "nowhere",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1506/open-items.md",
+   "stage": "",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (2 for later gates: OI-012, OI-013)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "tor",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "project-plan",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\n*Decisions for this gate: 3*  ·  3 had no default\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "srs",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\n*Decisions for this gate: 1*  ·  1 had no default\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "architecture",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\n*Decisions for this gate: 7*  ·  7 had no default\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "planning",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "implementation",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "testing",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\n*Decisions for this gate: 2*  ·  1 recorded as changed from the company default  ·  1 confirmed the company default\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "uat",
+   "due": [
+    "OI-012",
+    "OI-017",
+    "OI-019",
+    "OI-020",
+    "OI-022"
+   ],
+   "refusal": "open items due by the uat gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2); OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make; OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result; OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006); OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run",
+   "section": "*Open items due by this gate: 5.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\n• OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make (proposed: The project owner (or ISO Workflows when it creates the Vercel project) sets Next.js preset, Root Directory projects/task-tracker-lite-1675 and deployment protection on previews)\n• OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result (proposed: The project owner checks that the checks.yml run on the test pull request passed and records its link in the UAT report)\n• OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006) (proposed: Recorded in the UAT report by the gate approver during UAT)\n• OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run (proposed: The project owner copies tests/checks/workflow/checks.yml to .github/workflows/checks.yml after testing; its run for the tested commit is linked before the UAT gate (with OI-019))\nOpen for later gates: 3: OI-013, OI-014, OI-021.\n*Decisions for this gate: 1*  ·  1 recorded as changed from the company default\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "release",
+   "due": [
+    "OI-012",
+    "OI-014",
+    "OI-017",
+    "OI-019",
+    "OI-020",
+    "OI-021",
+    "OI-022"
+   ],
+   "refusal": "open items due by the release gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2); OI-014 Create the Google OAuth client and set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, AUTH_SECRET, FIRST_ADMIN_EMAIL and FIRST_ADMIN_NAME on the Vercel production project; OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make; OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result; OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006); OI-021 Evidence on production: the requester signs in with Google as first Administrator and a non-provisioned Google account is refused (AC-005, P-003), plain HTTP is refused or moved to HTTPS (AC-047, P-004), and the release build log shows the first-Administrator seed (P-005); OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run",
+   "section": "*Open items due by this gate: 7.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\n• OI-014 Create the Google OAuth client and set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, AUTH_SECRET, FIRST_ADMIN_EMAIL and FIRST_ADMIN_NAME on the Vercel production project (proposed: The project owner sets them before the first production deployment)\n• OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make (proposed: The project owner (or ISO Workflows when it creates the Vercel project) sets Next.js preset, Root Directory projects/task-tracker-lite-1675 and deployment protection on previews)\n• OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result (proposed: The project owner checks that the checks.yml run on the test pull request passed and records its link in the UAT report)\n• OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006) (proposed: Recorded in the UAT report by the gate approver during UAT)\n• OI-021 Evidence on production: the requester signs in with Google as first Administrator and a non-provisioned Google account is refused (AC-005, P-003), plain HTTP is refused or moved to HTTPS (AC-047, P-004), and the release build log shows the first-Administrator seed (P-005) (proposed: Recorded in the release verification record after the first production deployment)\n• OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run (proposed: The project owner copies tests/checks/workflow/checks.yml to .github/workflows/checks.yml after testing; its run for the tested commit is linked before the UAT gate (with OI-019))\nOpen for later gates: 1: OI-013.\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "closure",
+   "due": [
+    "OI-012",
+    "OI-013",
+    "OI-014",
+    "OI-017",
+    "OI-019",
+    "OI-020",
+    "OI-021",
+    "OI-022"
+   ],
+   "refusal": "open items due by the closure gate are not resolved: OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2); OI-013 The link to the production deployment; or why this project has none (D-2); OI-014 Create the Google OAuth client and set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, AUTH_SECRET, FIRST_ADMIN_EMAIL and FIRST_ADMIN_NAME on the Vercel production project; OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make; OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result; OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006); OI-021 Evidence on production: the requester signs in with Google as first Administrator and a non-provisioned Google account is refused (AC-005, P-003), plain HTTP is refused or moved to HTTPS (AC-047, P-004), and the release build log shows the first-Administrator seed (P-005); OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run",
+   "section": "*Open items due by this gate: 8.* Approve is refused until they are resolved.\n• OI-012 The link where the UAT build can be walked through, and how to sign in there; or why this project has none (D-2)\n• OI-013 The link to the production deployment; or why this project has none (D-2)\n• OI-014 Create the Google OAuth client and set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, AUTH_SECRET, FIRST_ADMIN_EMAIL and FIRST_ADMIN_NAME on the Vercel production project (proposed: The project owner sets them before the first production deployment)\n• OI-017 The Vercel project for this product must use the Next.js preset with Root Directory projects/task-tracker-lite-1675 and previews behind deployment protection; this is a hosting setting the build cannot make (proposed: The project owner (or ISO Workflows when it creates the Vercel project) sets Next.js preset, Root Directory projects/task-tracker-lite-1675 and deployment protection on previews)\n• OI-019 Link the .github/workflows/checks.yml run for the tested commit (P-002 last-Administrator on Postgres, P-006 axe WCAG scan and keyboard walkthrough, P-007 Auth.js under npm run start); the testing agent cannot read that workflow's result (proposed: The project owner checks that the checks.yml run on the test pull request passed and records its link in the UAT report)\n• OI-020 Evidence on the UAT preview: the preview build log shows the demo seed on the Neon preview branch (P-005), and a person reviews the task and account screens against WCAG 2.1 AA (AC-055, P-006) (proposed: Recorded in the UAT report by the gate approver during UAT)\n• OI-021 Evidence on production: the requester signs in with Google as first Administrator and a non-provisioned Google account is refused (AC-005, P-003), plain HTTP is refused or moved to HTTPS (AC-047, P-004), and the release build log shows the first-Administrator seed (P-005) (proposed: Recorded in the release verification record after the first production deployment)\n• OI-022 Carries OI-018 forward (answered by mistake): the proof workflow is not in .github/workflows, so P-002, P-006 and P-007 were not run in testing. Copy tests/checks/workflow/checks.yml there, run it and link the run (proposed: The project owner copies tests/checks/workflow/checks.yml to .github/workflows/checks.yml after testing; its run for the tested commit is linked before the UAT gate (with OI-019))\nOpen for later gates: 0.\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "nowhere",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-1675/open-items.md",
+   "stage": "",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (8 for later gates).\nCompany defaults changed in this project so far: 2 (OI-015, OI-018)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "tor",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "project-plan",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "srs",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "architecture",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates).\n*Decisions for this gate: 4*  ·  4 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "planning",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "implementation",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "testing",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates).\n*Decisions for this gate: 1*  ·  1 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "uat",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates).\n*Decisions for this gate: 1*  ·  1 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "release",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "closure",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates).\n*Decisions for this gate: 1*  ·  1 had no default"
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "nowhere",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "projects/task-tracker-lite-7655/open-items.md",
+   "stage": "",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (0 for later gates)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "tor",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (9 for later gates).\n*Decisions for this gate: 1*  ·  1 had no default\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "project-plan",
+   "due": [
+    "OI-002"
+   ],
+   "refusal": "open items due by the project-plan gate are not resolved: OI-002 Hosting for UAT",
+   "section": "*Open items due by this gate: 1.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\nOpen for later gates: 8.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "srs",
+   "due": [
+    "OI-002",
+    "OI-003"
+   ],
+   "refusal": "open items due by the srs gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method",
+   "section": "*Open items due by this gate: 2.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\nOpen for later gates: 7.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "architecture",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005"
+   ],
+   "refusal": "open items due by the architecture gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule",
+   "section": "*Open items due by this gate: 3.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\nOpen for later gates: 6.\n*Decisions for this gate: 1*  ·  1 confirmed the company default\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "planning",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005"
+   ],
+   "refusal": "open items due by the planning gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule",
+   "section": "*Open items due by this gate: 3.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\nOpen for later gates: 6.\n*Decisions for this gate: 1*  ·  1 recorded as changed from the company default\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "implementation",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005",
+    "OI-007"
+   ],
+   "refusal": "open items due by the implementation gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule; OI-007 Feature flag tool",
+   "section": "*Open items due by this gate: 4.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\n• OI-007 Feature flag tool\nOpen for later gates: 5: OI-008, OI-009, OI-010, OI-011, OI-012.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "testing",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005",
+    "OI-007",
+    "OI-008"
+   ],
+   "refusal": "open items due by the testing gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule; OI-007 Feature flag tool; OI-008 Browsers to test",
+   "section": "*Open items due by this gate: 5.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\n• OI-007 Feature flag tool\n• OI-008 Browsers to test (proposed: Chrome and Safari)\nOpen for later gates: 4: OI-009, OI-010, OI-011, OI-012.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "uat",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005",
+    "OI-007",
+    "OI-008",
+    "OI-009"
+   ],
+   "refusal": "open items due by the uat gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule; OI-007 Feature flag tool; OI-008 Browsers to test; OI-009 Walkthrough link",
+   "section": "*Open items due by this gate: 6.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\n• OI-007 Feature flag tool\n• OI-008 Browsers to test (proposed: Chrome and Safari)\n• OI-009 Walkthrough link\nOpen for later gates: 3: OI-010, OI-011, OI-012.\n*Decisions for this gate: 1*  ·  1 had no default\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "release",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005",
+    "OI-007",
+    "OI-008",
+    "OI-009",
+    "OI-010"
+   ],
+   "refusal": "open items due by the release gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule; OI-007 Feature flag tool; OI-008 Browsers to test; OI-009 Walkthrough link; OI-010 Release window",
+   "section": "*Open items due by this gate: 7.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\n• OI-007 Feature flag tool\n• OI-008 Browsers to test (proposed: Chrome and Safari)\n• OI-009 Walkthrough link\n• OI-010 Release window\nOpen for later gates: 2: OI-011, OI-012.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "closure",
+   "due": [
+    "OI-002",
+    "OI-003",
+    "OI-005",
+    "OI-007",
+    "OI-008",
+    "OI-009",
+    "OI-010",
+    "OI-011"
+   ],
+   "refusal": "open items due by the closure gate are not resolved: OI-002 Hosting for UAT; OI-003 Sign-in method; OI-005 Backup schedule; OI-007 Feature flag tool; OI-008 Browsers to test; OI-009 Walkthrough link; OI-010 Release window; OI-011 Owner of open work",
+   "section": "*Open items due by this gate: 8.* Approve is refused until they are resolved.\n• OI-002 Hosting for UAT (proposed: Vercel)\n• OI-003 Sign-in method\n• OI-005 Backup schedule\n• OI-007 Feature flag tool\n• OI-008 Browsers to test (proposed: Chrome and Safari)\n• OI-009 Walkthrough link\n• OI-010 Release window\n• OI-011 Owner of open work\nOpen for later gates: 1: OI-012.\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "nowhere",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (9 for later gates).\nCompany defaults changed in this project so far: 1 (OI-006)."
+  },
+  {
+   "register": "tests/fixtures/open-items/mixed.md",
+   "stage": "",
+   "due": [],
+   "refusal": null,
+   "section": "*Open items:* none due at this gate (9 for later gates).\nCompany defaults changed in this project so far: 1 (OI-006)."
+  }
+ ]
+}
