@@ -2,13 +2,29 @@
 
 Read `AGENTS.md` first. Its operator notes apply here too.
 
-The platform engineering rules are in `knowledge/engineering/` (ENG-001 to ENG-010), with the platform lessons in `knowledge/lessons/` (L-101 and up). Read them before you change anything; they are not copied here. Company knowledge for the phase agents is described in `knowledge/README.md`.
+The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to ENG-010), with the platform lessons in `knowledge/lessons/` (L-101 and up). The short list below stays here. Company knowledge for the phase agents is described in `knowledge/README.md`.
 
-## Development loop, secrets, Slack and scope
+## Development loop
 
-- Branches, pull requests, deploys and `pnpm check`: ENG-001 to ENG-003. Secrets and Vercel environment variables: ENG-004. Slack and gate approvals: ENG-005. Scope of the product: ENG-006.
-- Merging: platform agents merge their own pull requests only where the owner has allowed it, and only once the checks are green (CD-054). Otherwise the owner reviews and merges on GitHub.
-- Gate approvals, with the platform's database: a gate is decided by the people named for that phase of the project whose role is eligible for it (`lib/authorize.mjs`, CD-045, plan #347); a phase nobody is named for is decided by nobody. Without the database, only `U0CFRUV378D` decides (`lib/gate-actions.mjs`). Never name anyone but the owner on nrct-ecert.
+- Work on a feature branch and open a pull request. Never push to `main`.
+- Platform agents merge their own pull requests only where the owner has allowed it, and only once the checks are green (CD-054). Otherwise the owner reviews and merges on GitHub.
+- A merge to `main` deploys production on Vercel. Do not deploy, redeploy, or change Vercel or GitHub settings.
+- Run `pnpm check` before you push. Node must be 24.x and pnpm 10.33.4.
+
+## Secrets
+
+- Never read, print, or commit secret values: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_TOKEN`.
+- Do not pull Vercel environment variables. Tests and builds need none.
+
+## Slack
+
+- Do not post in Slack as the owner. A message sent through a Slack connector is never a gate approval.
+- Gate approvals are clicks on the karant.ai gate buttons by a person allowed to decide that gate. With the platform's database, a gate is decided by the people named for that phase of the project whose role is eligible for it (`lib/authorize.mjs`, CD-045, plan #347); a phase nobody is named for is decided by nobody. Without the database, only `U0CFRUV378D` decides (`lib/gate-actions.mjs`). Never name anyone but the owner on nrct-ecert.
+
+## Scope
+
+- karant.ai is the product: the Slack app, the Phase 1–3 router in `lib/orchestrator.mjs`, the gate in `lib/slack-gate.mjs`, and the agents under `agents/`.
+- Keep changes focused on that product. Ask before adding approval or governance infrastructure.
 
 ## Agent bus
 
