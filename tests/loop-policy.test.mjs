@@ -75,7 +75,7 @@ test("one policy object per loop, in one place, with the caps the loops always h
   assert.equal(STEP_RUN_MAX_FIXES, MAX_FIXES);
   assert.equal(AUTO_REVISION_LIMIT, 2);
   assert.equal(READINESS_LIMIT, AUTO_REVISION_LIMIT);
-  assert.equal(HUMAN_SEND_BACK_LIMIT, 5);
+  assert.equal(HUMAN_SEND_BACK_LIMIT, 3);
   assert.equal(SEND_BACK_LIMIT, HUMAN_SEND_BACK_LIMIT);
 });
 
@@ -233,9 +233,9 @@ test("human send-back: Request revision runs HUMAN_SEND_BACK_LIMIT times in a ro
   const table = [
     [[], 0, false],
     [["revise"], 1, false],
-    [["revise", "revise", "revise", "revise"], 4, false],
-    [["revise", "revise", "revise", "revise", "revise"], 5, true],
-    [["revise", "revise", "revise", "revise", "revise", "revise"], 6, true],
+    [["revise", "revise"], 2, false],
+    [["revise", "revise", "revise"], 3, true],
+    [["revise", "revise", "revise", "revise"], 4, true],
     [["revise", "revise", "revise", "approved", "revise"], 1, false],
     [["revise", "revise", "revise", "revise", "rejected", "revise", "revise"], 2, false],
     [["revise", "revise", "revise", "revise", "reject-draft"], 0, false],
@@ -249,8 +249,8 @@ test("human send-back: Request revision runs HUMAN_SEND_BACK_LIMIT times in a ro
     assert.equal(decided.reason, stop ? "needs_decision" : null, decisions.join(","));
   }
   assert.equal(sendBackHistory([{ decision: "revise" }, { decision: "revise" }]).length, 2, "plain entries are read too");
-  const said = gateFailureText("send-back refused: the srs step has been sent back 5 times in a row, the most a step may be. Approve it or reject it; if neither is right, ask the project's owner to name another approver for the step");
-  assert.match(said, /^Gate did not record the Request revision: the srs step has been sent back 5 times in a row.*Approve it or reject it.*name another approver.*Nothing was changed\.$/);
+  const said = gateFailureText("send-back refused: the srs step has been sent back 3 times in a row, the most a step may be. Approve it or reject it; if neither is right, ask the project's owner to name another approver for the step");
+  assert.match(said, /^Gate did not record the Request revision: the srs step has been sent back 3 times in a row.*Approve it or reject it.*name another approver.*Nothing was changed\.$/);
 });
 
 test("human send-back: at the cap the next Request revision is refused and recorded as refused; each send-back is an answer obligation discharged when revised work is back at the gate", async () => {
@@ -291,7 +291,7 @@ test("human send-back: at the cap the next Request revision is refused and recor
   // refusal is an acted-for record of its own.
   const next = card(HUMAN_SEND_BACK_LIMIT + 1);
   await post(HUMAN_SEND_BACK_LIMIT + 1);
-  await assert.rejects(checkSendBack({ card: next, decider }, { store, log: quiet }), /^Error: send-back refused: the srs step has been sent back 5 times in a row.*Approve it or reject it/);
+  await assert.rejects(checkSendBack({ card: next, decider }, { store, log: quiet }), /^Error: send-back refused: the srs step has been sent back 3 times in a row.*Approve it or reject it/);
   const refused = (await db.query("select action, outcome, refusal_code, actor_kind from acted_for_records where org_id = $1 and outcome = 'refused'", [internal.id])).rows;
   assert.deepEqual(refused, [{ action: "phase.request_revision", outcome: "refused", refusal_code: SEND_BACK_REFUSAL_CODE, actor_kind: "person" }]);
   // The revised work discharged the last send-back.
@@ -318,7 +318,7 @@ test("human send-back: the gate checks the cap before a Request revision is reco
   const comments = () => (github.state.comments[12] ?? []).length;
   const asked = [];
   const audited = [];
-  const refusal = "send-back refused: the tor step has been sent back 5 times in a row, the most a step may be. Approve it or reject it; if neither is right, ask the project's owner to name another approver for the step";
+  const refusal = "send-back refused: the tor step has been sent back 3 times in a row, the most a step may be. Approve it or reject it; if neither is right, ask the project's owner to name another approver for the step";
   const before = comments();
   await assert.rejects(handleWebDecision(web({ sendBack: async (input) => { asked.push(input.card); throw new Error(refusal); }, audit: async (entry) => audited.push(entry) })), { message: refusal });
   assert.deepEqual(asked.map((entry) => entry.stage), ["tor"]);
