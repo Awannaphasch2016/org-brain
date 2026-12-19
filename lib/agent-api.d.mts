@@ -1,7 +1,7 @@
 type Answer = { status: number; body: unknown };
 export function agentOf(request: Request, store: any): Promise<{ agent: any; key: string } | { failure: Answer }>;
 export function getAgentMe(store: any, agent: any): Promise<Answer>;
-export function postAgentDecision(store: any, agent: any, options: { projectKey: string; cardId: string; body: any; key?: string | null; decide: (input: any) => Promise<{ result: Record<string, any>; follow: Promise<unknown> }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
+export function postAgentDecision(store: any, agent: any, options: { projectKey: string; cardId: string; body: any; key?: string | null; correlationId?: string | null; decide: (input: any) => Promise<{ result: Record<string, any>; follow: Promise<unknown> }> }): Promise<{ answer: Answer; follow?: Promise<unknown> }>;
 export function postAgentRestart(store: any, agent: any, options: { projectKey: string; runId: string; key?: string | null; restart: (input: { run: any; person: any; agent: any }) => Promise<any> }): Promise<Answer>;
 export function listAgents(store: any, person: any, options: { orgId: string }): Promise<Answer>;
 export function postAgent(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
