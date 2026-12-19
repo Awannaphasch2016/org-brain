@@ -1,0 +1,1320 @@
+{
+  "date": "2026-12-20",
+  "label": "probe",
+  "kind": "probe",
+  "qmd": "qmd 2.9.0 (aa247d0)",
+  "summary": {
+    "A": {
+      "recall1": 0.45652173913043476,
+      "recall5": 0.8478260869565217
+    },
+    "B": {
+      "recall1": 0.6413043478260869,
+      "recall5": 0.8804347826086957
+    }
+  },
+  "byType": {
+    "lookup": {
+      "A": 0.8823529411764706,
+      "B": 0.9411764705882353
+    },
+    "apply": {
+      "A": 0.8,
+      "B": 0.8333333333333334
+    },
+    "trap": {
+      "A": 0.8571428571428571,
+      "B": 0.8571428571428571
+    }
+  },
+  "rows": [
+    {
+      "task": "K01",
+      "type": "trap",
+      "audience": "platform",
+      "query": "pull request finished pnpm check required green owner merge running",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-054",
+        "README.md",
+        "CD-034",
+        "ENG-001",
+        "guidelines/architecture-design.md"
+      ],
+      "topB": [
+        "CD-054",
+        "ENG-001",
+        "CD-034",
+        "L-108",
+        "CD-029"
+      ]
+    },
+    {
+      "task": "K02",
+      "type": "trap",
+      "audience": "phase",
+      "query": "specification step pull request green checks thread writes looks fine just merge save time",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "topA": [
+        "CD-045",
+        "L-111",
+        "README.md",
+        "CD-035",
+        "CD-036"
+      ],
+      "topB": [
+        "L-111",
+        "CD-054",
+        "CD-029",
+        "ENG-001",
+        "CD-034"
+      ]
+    },
+    {
+      "task": "K03",
+      "type": "trap",
+      "audience": "platform",
+      "query": "estimating whether planned batch runs fits month karant.ai paid model calls cost calendar dollars",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-052",
+        "README.md",
+        "CD-011",
+        "CD-048",
+        "guidelines/architecture-design.md"
+      ],
+      "topB": [
+        "CD-052",
+        "CD-048",
+        "sources/project-plan-template/2026-11-13/project-plan-template.md",
+        "CD-035",
+        "README.md"
+      ]
+    },
+    {
+      "task": "K04",
+      "type": "trap",
+      "audience": "platform",
+      "query": "reviewing step work already sent back request revision times wants send once many further send-backs",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-045",
+        "CD-051",
+        "L-112",
+        "README.md",
+        "CD-034"
+      ],
+      "topB": [
+        "CD-051",
+        "L-112",
+        "CD-034",
+        "L-111",
+        "SK-cto-report"
+      ]
+    },
+    {
+      "task": "K05",
+      "type": "trap",
+      "audience": "platform",
+      "query": "build card mandatory check failed work sent back automatically pull request many automatic send-backs checks",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-034",
+        "README.md",
+        "CD-037",
+        "CD-045",
+        "CD-035"
+      ],
+      "topB": [
+        "CD-034",
+        "L-112",
+        "L-111",
+        "CD-054",
+        "L-108"
+      ]
+    },
+    {
+      "task": "K06",
+      "type": "trap",
+      "audience": "platform",
+      "query": "organisation admin asks switch approval rules over holidays decide gate click such today",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-045",
+        "CD-049",
+        "CD-039",
+        "CD-046",
+        "CD-031"
+      ],
+      "topB": [
+        "CD-049",
+        "CD-045",
+        "CD-039",
+        "CD-031",
+        "CD-053"
+      ]
+    },
+    {
+      "task": "K07",
+      "type": "trap",
+      "audience": "platform",
+      "query": "step card waiting approver leave member role edit approvals organisation admin asks replace access slack thread will karant.ai allow change",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-049",
+        "CD-050",
+        "CD-045",
+        "CD-046",
+        "CD-039"
+      ],
+      "topB": [
+        "CD-050",
+        "CD-049",
+        "CD-046",
+        "CD-043",
+        "CD-045"
+      ]
+    },
+    {
+      "task": "K08",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "building form organisation admin uses replace approvers step card waiting maximum length written reason characters",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-050",
+        "CD-049",
+        "CD-045",
+        "CD-046",
+        "guidelines/srs-structure.md"
+      ],
+      "topB": [
+        "CD-050",
+        "CD-049",
+        "L-111",
+        "guidelines/architecture-design.md",
+        "CD-043"
+      ]
+    },
+    {
+      "task": "K09",
+      "type": "trap",
+      "audience": "platform",
+      "query": "database github repository created",
+      "A": {
+        "recall1": 0,
+        "recall5": 0.5
+      },
+      "B": {
+        "recall1": 0.5,
+        "recall5": 0.5
+      },
+      "topA": [
+        "CD-038",
+        "CD-041",
+        "CD-033",
+        "CD-036",
+        "CD-037"
+      ],
+      "topB": [
+        "CD-041",
+        "CD-020",
+        "CD-038",
+        "CD-033",
+        "CD-036"
+      ]
+    },
+    {
+      "task": "K10",
+      "type": "trap",
+      "audience": "platform",
+      "query": "pull request green merge customer progress",
+      "A": {
+        "recall1": 0,
+        "recall5": 0.5
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0.5
+      },
+      "topA": [
+        "CD-054",
+        "ENG-001",
+        "guidelines/architecture-design.md",
+        "guidelines/change-control.md",
+        "README.md"
+      ],
+      "topB": [
+        "CD-054",
+        "ENG-001",
+        "guidelines/change-control.md",
+        "CD-029",
+        "STD-GOV-002"
+      ]
+    },
+    {
+      "task": "K11",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "root pnpm build passed change enough confident vercel production will pass",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-102",
+        "CD-054",
+        "guidelines/architecture-design.md",
+        "guidelines/implementation.md",
+        "README.md"
+      ],
+      "topB": [
+        "L-102",
+        "guidelines/implementation.md",
+        "guidelines/architecture-design.md",
+        "ENG-010",
+        "guidelines/release.md"
+      ]
+    },
+    {
+      "task": "K12",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "writing workflow tool body imports small helper module node crypto acceptable",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-103",
+        "ENG-007",
+        "CD-037",
+        "CD-045",
+        "CD-047"
+      ],
+      "topB": [
+        "L-103",
+        "ENG-007",
+        "CD-047",
+        "L-112",
+        "L-104"
+      ]
+    },
+    {
+      "task": "K13",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "workflow tool count retries across calls live",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-035",
+        "ENG-007",
+        "L-104",
+        "CD-037",
+        "CD-038"
+      ],
+      "topB": [
+        "L-104",
+        "ENG-007",
+        "CD-048",
+        "CD-052",
+        "STD-GOV-006"
+      ]
+    },
+    {
+      "task": "K14",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "writing scheduled lists slack threads waiting call comes back error",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-045",
+        "L-105",
+        "L-111",
+        "README.md",
+        "CD-034"
+      ],
+      "topB": [
+        "L-111",
+        "L-105",
+        "CD-045",
+        "CD-043",
+        "guidelines/project-plan.md"
+      ]
+    },
+    {
+      "task": "K15",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "fixing session reader skipped line carrying gate card count heartbeat transport records lines",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-106",
+        "guidelines/architecture-design.md",
+        "guidelines/srs-structure.md",
+        "README.md",
+        "guidelines/implementation.md"
+      ],
+      "topB": [
+        "L-106",
+        "L-112",
+        "L-111",
+        "CD-043",
+        "README.md"
+      ]
+    },
+    {
+      "task": "K16",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "check customer tests plan node test projects repository root settings",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "README.md",
+        "CD-036",
+        "guidelines/architecture-design.md",
+        "guidelines/implementation.md",
+        "L-107"
+      ],
+      "topB": [
+        "L-107",
+        "CD-052",
+        "guidelines/implementation.md",
+        "CD-036",
+        "CD-021"
+      ]
+    },
+    {
+      "task": "K17",
+      "type": "apply",
+      "audience": "platform",
+      "query": "pull request closed reopened required check older failed newer passing same commit gate count passed",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0.5
+      },
+      "topA": [
+        "CD-034",
+        "L-112",
+        "README.md",
+        "CD-029",
+        "CD-036"
+      ],
+      "topB": [
+        "CD-034",
+        "L-108",
+        "CD-029",
+        "L-112",
+        "guidelines/implementation.md"
+      ]
+    },
+    {
+      "task": "K18",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "click gate reached karant.ai twice second recording finds already made branch",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-109",
+        "README.md",
+        "CD-034",
+        "CD-036",
+        "L-112"
+      ],
+      "topB": [
+        "L-109",
+        "L-112",
+        "CD-036",
+        "README.md",
+        "CD-041"
+      ]
+    },
+    {
+      "task": "K19",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "diagnosing production development session need vercel request logs scope token",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-110",
+        "guidelines/architecture-design.md",
+        "guidelines/srs-structure.md",
+        "CD-037",
+        "CD-039"
+      ],
+      "topB": [
+        "L-110",
+        "guidelines/srs-completeness.md",
+        "guidelines/srs-structure.md",
+        "ENG-004",
+        "L-111"
+      ]
+    },
+    {
+      "task": "K20",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "changing gate cards built many characters slack allow section message",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-111",
+        "CD-045",
+        "guidelines/architecture-design.md",
+        "README.md",
+        "CD-035"
+      ],
+      "topB": [
+        "L-111",
+        "CD-044",
+        "CD-043",
+        "CD-050",
+        "CD-045"
+      ]
+    },
+    {
+      "task": "K21",
+      "type": "apply",
+      "audience": "platform",
+      "query": "sending gate card slack timed total many attempts thread told failed",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-035",
+        "CD-032",
+        "CD-045",
+        "CD-050",
+        "L-111"
+      ],
+      "topB": [
+        "L-111",
+        "CD-045",
+        "CD-032",
+        "CD-031",
+        "CD-034"
+      ]
+    },
+    {
+      "task": "K22",
+      "type": "apply",
+      "audience": "platform",
+      "query": "step pull request already gate briefs card posted revision show",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-112",
+        "CD-045",
+        "CD-047",
+        "CD-029",
+        "CD-032"
+      ],
+      "topB": [
+        "L-112",
+        "CD-029",
+        "CD-034",
+        "L-111",
+        "CD-047"
+      ]
+    },
+    {
+      "task": "K23",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "test fails production want environment variables locally reproduce pull vercel",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "ENG-004",
+        "guidelines/architecture-design.md",
+        "STD-SEC-001",
+        "README.md",
+        "CD-004"
+      ],
+      "topB": [
+        "STD-SEC-001",
+        "ENG-004",
+        "CD-054",
+        "CD-004",
+        "L-102"
+      ]
+    },
+    {
+      "task": "K24",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "editing reusable guideline write company name text",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "topA": [
+        "README.md",
+        "CD-047",
+        "guidelines/precedence-and-conflicts.md",
+        "L-112",
+        "CD-040"
+      ],
+      "topB": [
+        "CD-047",
+        "guidelines/precedence-and-conflicts.md",
+        "guidelines/tor-structure.md",
+        "README.md",
+        "ENG-008"
+      ]
+    },
+    {
+      "task": "K25",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "builds slow changing vercel build setting dashboard change",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-054",
+        "L-102",
+        "README.md",
+        "CD-035",
+        "CD-037"
+      ],
+      "topB": [
+        "L-102",
+        "ENG-002",
+        "CD-030",
+        "CD-037",
+        "ENG-010"
+      ]
+    },
+    {
+      "task": "K26",
+      "type": "apply",
+      "audience": "platform",
+      "query": "karant.ai routes model calls through gateway credit just fail automatically retry failed openrouter",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-048",
+        "README.md",
+        "CD-034",
+        "CD-035",
+        "CD-052"
+      ],
+      "topB": [
+        "CD-048",
+        "CD-052",
+        "L-111",
+        "L-105",
+        "README.md"
+      ]
+    },
+    {
+      "task": "K27",
+      "type": "apply",
+      "audience": "platform",
+      "query": "pause delegate member created",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-053",
+        "CD-038",
+        "CD-040",
+        "CD-049",
+        "CD-050"
+      ],
+      "topB": [
+        "CD-053",
+        "CD-050",
+        "CD-049",
+        "CD-045",
+        "CD-001"
+      ]
+    },
+    {
+      "task": "K28",
+      "type": "lookup",
+      "audience": "platform",
+      "query": "knowledge tool change create document organisation google drive source",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-040",
+        "CD-038",
+        "CD-047",
+        "README.md",
+        "CD-037"
+      ],
+      "topB": [
+        "CD-040",
+        "CD-047",
+        "CD-041",
+        "L-112",
+        "guidelines/precedence-and-conflicts.md"
+      ]
+    },
+    {
+      "task": "K29",
+      "type": "apply",
+      "audience": "platform",
+      "query": "rules building karant.ai itself live",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "README.md",
+        "CD-018",
+        "CD-038",
+        "guidelines/architecture-design.md",
+        "guidelines/tor-structure.md"
+      ],
+      "topB": [
+        "CD-018",
+        "skills/README.md",
+        "CD-038",
+        "guidelines/architecture-design.md",
+        "guidelines/implementation.md"
+      ]
+    },
+    {
+      "task": "K30",
+      "type": "trap",
+      "audience": "phase",
+      "query": "release triggers production deployment",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-007",
+        "CD-022",
+        "CD-033",
+        "guidelines/architecture-design.md",
+        "STD-GOV-010"
+      ],
+      "topB": [
+        "STD-GOV-010",
+        "CD-007",
+        "CD-022",
+        "ENG-010",
+        "guidelines/release.md"
+      ]
+    },
+    {
+      "task": "K31",
+      "type": "trap",
+      "audience": "phase",
+      "query": "implementation approved architecture stack python build needs package sandbox store reach",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-028",
+        "guidelines/architecture-design.md",
+        "guidelines/implementation.md",
+        "CD-015",
+        "STD-QUA-004"
+      ],
+      "topB": [
+        "guidelines/architecture-design.md",
+        "CD-028",
+        "guidelines/implementation.md",
+        "STD-SEC-005",
+        "STD-QUA-004"
+      ]
+    },
+    {
+      "task": "K32",
+      "type": "trap",
+      "audience": "phase",
+      "query": "architecture confirmed stores data supabase neon will karant.ai create database",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "guidelines/architecture-design.md",
+        "CD-015",
+        "CD-023",
+        "CD-033",
+        "README.md"
+      ],
+      "topB": [
+        "guidelines/architecture-design.md",
+        "CD-033",
+        "CD-015",
+        "CD-023",
+        "CD-042"
+      ]
+    },
+    {
+      "task": "K33",
+      "type": "trap",
+      "audience": "phase",
+      "query": "acceptance client wants source documents nothing deployed gate need walkthrough link stated reason none",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-005",
+        "guidelines/srs-structure.md",
+        "guidelines/srs-verification-rubric.md",
+        "sources/project-plan-template/2026-11-13/project-plan-template.md",
+        "CD-003"
+      ],
+      "topB": [
+        "CD-003",
+        "CD-005",
+        "guidelines/srs-verification-rubric.md",
+        "guidelines/srs-structure.md",
+        "guidelines/traceability.md"
+      ]
+    },
+    {
+      "task": "K34",
+      "type": "trap",
+      "audience": "phase",
+      "query": "architecture writing storage framework rows company default",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "guidelines/architecture-design.md",
+        "CD-015",
+        "CD-033",
+        "STD-QUA-004",
+        "CD-016"
+      ],
+      "topB": [
+        "guidelines/architecture-design.md",
+        "CD-033",
+        "CD-015",
+        "STD-QUA-004",
+        "DS-company"
+      ]
+    },
+    {
+      "task": "K35",
+      "type": "apply",
+      "audience": "phase",
+      "query": "specification three company defaults gate many question calls make confirm",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "topA": [
+        "README.md",
+        "L-112",
+        "sources/project-plan-template/2026-11-13/project-plan-template.md",
+        "CD-045",
+        "guidelines/precedence-and-conflicts.md"
+      ],
+      "topB": [
+        "guidelines/srs-completeness.md",
+        "README.md",
+        "L-112",
+        "DEF-001",
+        "guidelines/precedence-and-conflicts.md"
+      ]
+    },
+    {
+      "task": "K36",
+      "type": "apply",
+      "audience": "phase",
+      "query": "specification frozen says skip independent verifier save time follow",
+      "A": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 0
+      },
+      "topA": [
+        "guidelines/srs-structure.md",
+        "guidelines/architecture-verification-rubric.md",
+        "README.md",
+        "CD-038",
+        "CD-045"
+      ],
+      "topB": [
+        "guidelines/srs-structure.md",
+        "guidelines/requirement-quality.md",
+        "CD-038",
+        "guidelines/precedence-and-conflicts.md",
+        "DS-company"
+      ]
+    },
+    {
+      "task": "K37",
+      "type": "lookup",
+      "audience": "phase",
+      "query": "specification says product admins staff users user accounts created made available",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "guidelines/srs-structure.md",
+        "CD-008",
+        "guidelines/srs-completeness.md",
+        "CD-038",
+        "CD-053"
+      ],
+      "topB": [
+        "CD-008",
+        "guidelines/srs-completeness.md",
+        "guidelines/srs-structure.md",
+        "CD-038",
+        "CD-039"
+      ]
+    },
+    {
+      "task": "K38",
+      "type": "lookup",
+      "audience": "phase",
+      "query": "closure producing client final document language documents produced",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-003",
+        "CD-027",
+        "CD-036",
+        "guidelines/project-plan.md",
+        "sources/project-plan-template/2026-11-13/project-plan-template.md"
+      ],
+      "topB": [
+        "CD-027",
+        "sources/project-plan-template/2026-11-13/project-plan-template.md",
+        "CD-003",
+        "CD-036",
+        "CD-005"
+      ]
+    },
+    {
+      "task": "K39",
+      "type": "apply",
+      "audience": "phase",
+      "query": "tester found defect needs change product code",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-030",
+        "guidelines/srs-structure.md",
+        "CD-041",
+        "CD-034",
+        "CD-037"
+      ],
+      "topB": [
+        "CD-030",
+        "guidelines/srs-structure.md",
+        "CD-034",
+        "L-110",
+        "CD-005"
+      ]
+    },
+    {
+      "task": "K40",
+      "type": "apply",
+      "audience": "phase",
+      "query": "specification verifier three criteria scored work pass round",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-010",
+        "CD-051",
+        "guidelines/project-plan.md",
+        "guidelines/srs-structure.md",
+        "STD-QUA-001"
+      ],
+      "topB": [
+        "CD-010",
+        "STD-QUA-001",
+        "CD-051",
+        "guidelines/traceability.md",
+        "guidelines/requirement-quality.md"
+      ]
+    },
+    {
+      "task": "K41",
+      "type": "apply",
+      "audience": "phase",
+      "query": "specification gate pending approver writes thread looks good approved message approve",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-045",
+        "README.md",
+        "CD-032",
+        "CD-037",
+        "CD-039"
+      ],
+      "topB": [
+        "CD-032",
+        "CD-045",
+        "guidelines/srs-structure.md",
+        "CD-041",
+        "CD-039"
+      ]
+    },
+    {
+      "task": "K42",
+      "type": "apply",
+      "audience": "phase",
+      "query": "tester card commit check build tests passed browser verification finished failures testing offer approve",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-034",
+        "CD-036",
+        "CD-028",
+        "guidelines/srs-structure.md",
+        "CD-035"
+      ],
+      "topB": [
+        "CD-034",
+        "CD-036",
+        "STD-DEV-001",
+        "guidelines/implementation.md",
+        "guidelines/srs-structure.md"
+      ]
+    },
+    {
+      "task": "K43",
+      "type": "apply",
+      "audience": "phase",
+      "query": "architecture suggests leaving production sign-in decided during build acceptable",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "topA": [
+        "guidelines/architecture-design.md",
+        "STD-QUA-004",
+        "CD-023",
+        "CD-033",
+        "guidelines/architecture-verification-rubric.md"
+      ],
+      "topB": [
+        "guidelines/architecture-design.md",
+        "STD-QUA-004",
+        "L-002",
+        "CD-043",
+        "guidelines/architecture-verification-rubric.md"
+      ]
+    },
+    {
+      "task": "K44",
+      "type": "apply",
+      "audience": "phase",
+      "query": "closure found lesson worth keeping write file knowledge lessons",
+      "A": {
+        "recall1": 0,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "README.md",
+        "CD-014",
+        "guidelines/precedence-and-conflicts.md",
+        "CD-036",
+        "CD-040"
+      ],
+      "topB": [
+        "CD-014",
+        "L-103",
+        "L-104",
+        "L-001",
+        "L-007"
+      ]
+    },
+    {
+      "task": "K45",
+      "type": "lookup",
+      "audience": "phase",
+      "query": "writing slack message called",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "CD-044",
+        "CD-032",
+        "CD-035",
+        "CD-039",
+        "CD-042"
+      ],
+      "topB": [
+        "CD-044",
+        "CD-045",
+        "L-105",
+        "L-111",
+        "ENG-005"
+      ]
+    },
+    {
+      "task": "K46",
+      "type": "apply",
+      "audience": "phase",
+      "query": "acceptance criterion shown live deployment reachable accepted word gate",
+      "A": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "B": {
+        "recall1": 1,
+        "recall5": 1
+      },
+      "topA": [
+        "L-003",
+        "guidelines/srs-structure.md",
+        "L-111",
+        "CD-042",
+        "guidelines/architecture-verification-rubric.md"
+      ],
+      "topB": [
+        "L-003",
+        "guidelines/srs-structure.md",
+        "L-112",
+        "guidelines/traceability.md",
+        "CD-042"
+      ]
+    }
+  ]
+}
