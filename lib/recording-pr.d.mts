@@ -44,3 +44,4 @@ export function evaluateRecordingPullRequest(input: {
   paths?: string[];
   authorization?: { kind: "recording"; repo: string; pr: number; headSha: string };
 };
+export const PLAN_BLOCK: "planning";

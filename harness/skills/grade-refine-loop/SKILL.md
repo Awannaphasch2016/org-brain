@@ -1,6 +1,6 @@
 ---
 name: grade-refine-loop
-description: Iteratively grade and revise an artifact with three independent copies of a named grader agent per round (for example srs-grader), for at most 5 rounds or until every metric's median score is at least 8, then keep the highest-scoring version and report the score progression. Use when asked to improve, refine or iterate an SRS, design or other artifact until it passes a grader's metrics.
+description: Iteratively grade and revise an artifact with three independent copies of a named grader agent per round (for example srs-grader), for at most 3 rounds or until every metric's median score is at least 8, then keep the highest-scoring version and report the score progression. Use when asked to improve, refine or iterate an SRS, design or other artifact until it passes a grader's metrics.
 ---
 
 # Grade-refine loop
@@ -20,7 +20,7 @@ the metrics or how a single grade is scored, and it uses one grader for the whol
   `ARTIFACT` section says. If there is not exactly one candidate, ask.
 - **Approved sources:** any brief, scope or decision records the caller provides. Pass them to
   every grader. If none exist, say so to the graders.
-- **Max rounds:** 5 unless the caller sets another number.
+- **Max rounds:** 3 unless the caller sets another number. 3 is karant.ai's default (`LOOP_DEFAULTS` in `lib/harness.mjs`); a step's `loop` in `harness/bindings.mjs` may set another.
 
 ## Definitions
 

@@ -14,3 +14,4 @@ export function agentFromKey(store: any, key: string): Promise<any | null>;
 export const AUDIT: Readonly<Record<string, string>>;
 export const SETUP_ACTION: string;
 export declare const GATE_DECISION_ACTIONS: readonly string[];
+export function mayManageAgent(who: { admin: boolean; user: { id: string } }, agent: { created_by?: string | null }): boolean;

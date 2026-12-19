@@ -253,7 +253,7 @@ A step whose `requirementsTo` names someone is told the requirements it answers 
 | `karant-team` | instructions | karant.ai: how the imported team setup runs inside a step |
 | `web-design-spec-lead` | instructions (a core) | karant.ai: the Specification agent's core in the UI/UX workflow |
 | `self-contained-message` | skill | karant.ai, moved from `packages/iso-agent-shared` |
-| `grade-refine-loop`, `web-app-grader` | skills | `uiux-workflow-experiments`, unchanged |
+| `grade-refine-loop`, `web-app-grader` | skills | `uiux-workflow-experiments`; the round cap set to karant.ai's (`LOOP_DEFAULTS`, checked by `scripts/check-derivatives.mjs`) |
 | `web-design-spec` | skill | karant.ai: the web design specification's structure and rules |
 | step skills (`generate-srs`, `draft-tor`, ...) | skills | karant.ai, moved from each agent's `skills/` |
 | `haiku-coder`, `sonnet-coder`, `code-grader`, `srs-grader` | subagents | `uiux-workflow-experiments`, unchanged |

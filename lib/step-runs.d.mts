@@ -84,3 +84,4 @@ export function watchStepRuns(input: { store: any; post: Poster; edit: Editor; r
 export function restartStepRun(input: { store: any; settings: StepSettings | null; runId: string; startedBy?: string; auto?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<StepRun>;
 export function stepRunGuide(agent: string, stage: string): string;
 export function stepTeam(input: { harness: { agent: string; core: string; instructions: Record<string, string>; skills: Record<string, { source: string; files: Record<string, string> }>; subagents: Record<string, string> }; variant: HarnessVariant; stage: string; agentSkills?: Record<string, { description: string; content: string }> }): StepTeam;
+export const VERDICTS: readonly string[];

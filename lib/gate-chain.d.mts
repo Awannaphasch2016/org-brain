@@ -22,3 +22,7 @@ export function defectBuildStart(
 export function approvedCodeDefects(client: any, decision: Record<string, any> | null | undefined): Promise<{ id: string; severity: string }[] | null | undefined>;
 export function workflowOutlook(client: any, decision: Record<string, any> | null | undefined): Promise<{ next?: string | null }>;
 export function completionText(project: unknown): string;
+export const STEP_RUN_KIND: "factory-step-run";
+export function renderPhaseSession(record: any): string;
+export function renderStepRunRecord(record: any): string;
+export function repositoryNotice(projectId: string, provisioned: any): { text: string; blocks: any[] };

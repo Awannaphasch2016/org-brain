@@ -146,3 +146,16 @@ export function renderThreadProjectBinding(input: { projectId: string | null; th
 export function readBoundTurn(readReply: ((invoked: any) => Promise<any>) | null | undefined, invoked: any): Promise<{ reply: string | null; question: any; cards: any[]; ended: boolean; nextIndex?: number | null; activity?: any; failed?: any; work?: number }>;
 export function routeFor(projectState: Record<string, any> | null | undefined): { phase: string; step: string; agent: string | null; stage: string } | null;
 export function chapterBaseUrl(env?: Record<string, string | undefined>): string;
+export const THREAD_PROJECT_KIND: "factory-thread-project";
+export function phaseRecordFromThread(messages: any): { record: Record<string, any>; ts: any } | null;
+export function newerStatusRun(found: any, messages: any): { agent: string; sessionId: string; messageTs: string | null } | null;
+export function recordForRun(recorded: any, named: any, threadTs?: string | null): { bound: any; carry: string };
+export const BOT_IDENTITY: string;
+export const PHASE_REQUEST_URL: string;
+export const PHASE_SEQUENCE: { phase: string; step: string; agent: string }[];
+export function createWorkflowThread(projectState: any): { bot: string; requestUrl: string; projectState: any; messages: any[] };
+export function postSlackMessage(thread: any, text: string): { agent: any; advanced: boolean; posted: boolean; requestUrl: any; projectState: any };
+export function transitionStartsNext(projectState: any, event: any): boolean;
+export function applyGateEvent(thread: any, event: any): { advanced: boolean; agent: any; posted: boolean; requestUrl: any };
+export function startFromTransition(projectState: any, event: any, startAgent?: (input: any) => Promise<any>, actor?: any): Promise<{ advanced: boolean; agent: any; invoked: any; event: any; messages: any[] }>;
+export const TAIL_ATTEMPTS: number;

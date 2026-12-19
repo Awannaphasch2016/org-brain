@@ -20,3 +20,4 @@ export function renderAutoRevision(input: { projectId: string; stage: string; pr
 export const CARD_FAILURES: number;
 export function failureLines(result: { items?: ReadinessItem[] } | null): string[];
 export function autoRevisionReason(input: { pr: number; headSha: string; failed: string[]; attempt: number; result?: (Readiness & { items: ReadinessItem[] }) | null }): string;
+export const EVIDENCE_STAGES: Set<string>;
