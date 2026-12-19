@@ -1,7 +1,7 @@
 import { defineChannel, DELETE, GET, PATCH, POST, PUT } from "eve/channels";
 import { agentSetup, gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getActedForRecords, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
@@ -202,7 +202,7 @@ export default defineChannel({
         const parsed = await jsonBody(request);
         if ("failure" in parsed) return parsed.failure;
         return withAgent(request, async (store, agent, key) => {
-          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)) });
+          const { answer, follow } = await postAgentRunAction(store, agent, { projectKey: params.id, kind, body: parsed.body, key, act: (what: string, at: any) => (what === "check" ? webRuns.check(at) : what === "answer" ? webRuns.answer(at) : webRuns.retry(at)), currentStep: (projectKey: string) => webRuns.currentStep(projectKey) });
           if (follow) waitUntil(follow);
           return answer;
         });
@@ -322,6 +322,7 @@ export default defineChannel({
             kind,
             body,
             act: (what, at) => (what === "reply" ? webRuns.reply(at) : what === "check" ? webRuns.check(at) : webRuns.retry(at)),
+            currentStep: (projectKey: string) => webRuns.currentStep(projectKey),
           });
           if (follow) waitUntil(follow);
           return answer;
@@ -422,6 +423,11 @@ export default defineChannel({
     ),
     GET("/eve/v1/web/orgs/:orgId/decisions", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisions(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
+    ),
+    // W1-3 (owner, 19 Dec 2026): the organisation's acted-for records,
+    // newest first, paged (lib/web-api.mjs getActedForRecords).
+    GET("/eve/v1/web/orgs/:orgId/acted-for-records", (request, { params }) =>
+      withPerson(request, (store, person, url) => getActedForRecords(store, person, { orgId: params.orgId, projectKey: url.searchParams.get("project"), before: url.searchParams.get("before"), limit: url.searchParams.get("limit") })),
     ),
     GET("/eve/v1/web/orgs/:orgId/decisions/summary", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisionSummary(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),

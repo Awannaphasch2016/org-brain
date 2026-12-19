@@ -23,7 +23,7 @@ import { readThread, type ThreadMessage } from "./thread-reader.mjs";
 import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.mjs";
 import { gateCardTarget } from "./gate-card-target.mjs";
 import { notifyDevelopers } from "./developer-notice.mjs";
-import { recordDecision } from "./gate-decision-audit.mjs";
+import { gateAuditHooks } from "./gate-decision-audit.mjs";
 import type { SlackPolicy } from "./authorize.mjs";
 
 // CD-036: a client is made for a project and, for a card or a decision, the
@@ -280,17 +280,18 @@ type FollowAt = {
   // decision): agent sessions work for a Slack user (lib/phase-actor.mjs).
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
 };
-type Decider = { via: "slack" | "web" | "agent"; orgId?: string | null; userId?: string | null; slackUserId?: string | null; teamId?: string | null; channelId?: string | null; agent?: { id: string; name: string; grant: string } | null; reason?: string | null };
+type Decider = { via: "slack" | "web" | "agent"; orgId?: string | null; userId?: string | null; slackUserId?: string | null; teamId?: string | null; channelId?: string | null; cardId?: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reason?: string | null };
 
 // Owner, 2026-12-15 (org-brain-ui #138): every decision that takes effect is
 // written once with who made it; a replay is not a new decision.
 // W0-5: the gate calls this inside the decision, before anything is commented,
 // merged or closed (lib/slack-gate.mjs input.audit). A write that fails throws,
 // and the decision is refused.
+// W1-3 (owner, 19 Dec 2026): the same write also keeps the decision's
+// acted-for record (lib/acted-for.mjs), and auditEffect the merge or close
+// that follows it.
 function decisionAudit(decider: Decider) {
-  return async ({ status, card }: { status: string; card: Record<string, unknown> }) => {
-    await recordDecision({ status, card, decider }, { required: true });
-  };
+  return gateAuditHooks(decider);
 }
 async function followGateResult(options: SlackGateOptions, ctx: SlackInteractionContext, result: GateResult, at: FollowAt) {
   const { client, here, clicked, cards } = at;
@@ -517,7 +518,7 @@ export function createSlackGate(options: SlackGateOptions) {
           policy: options.policy ?? undefined,
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
-          audit: decisionAudit({ via: "slack", slackUserId: action.user.id, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId }),
+          ...decisionAudit({ via: "slack", slackUserId: action.user.id, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId }),
         });
         // Owner, 2026-12-08: what became of the press, including a refusal the
         // person is not shown (lib/interaction-log.mjs).
@@ -554,14 +555,14 @@ export function createSlackGate(options: SlackGateOptions) {
     // Owner, 2026-12-13: agent and reauthorize: an AI agent deciding for the
     // person under a grant (lib/agent-api.mjs). It is followed as the
     // person's own decision, and the thread names the agent.
-    async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null; agent?: { id: string; name: string; grant: string } | null; reauthorize?: (() => Promise<{ allowed: boolean; reason?: string }>) | null }) {
+    async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reauthorize?: (() => Promise<{ allowed: boolean; reason?: string }>) | null }) {
       const { card, person } = input;
       // Org brain #449: a card of a web thread is followed in that thread.
       const request = isWebChannel(card.channel_id) ? webThreadRequest : slackWebApi(fetch, input.teamId);
       const ctx = { slack: { channelId: card.channel_id, threadTs: card.thread_ts, teamId: input.teamId ?? undefined, request }, send: async () => undefined } as unknown as SlackInteractionContext;
       const clicked = { projectId: card.project_key, stage: card.stage, repo: card.repo || null, pr: Number(card.pr), headSha: card.head_sha };
       const client = await clientFor(options.createClient, { projectId: card.project_key, repo: card.repo || null });
-      const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload), agent: input.agent ?? null, reauthorize: input.reauthorize ?? undefined, audit: decisionAudit({ via: input.agent ? "agent" : "web", orgId: person.orgId, userId: person.userId, slackUserId: person.slackUserId ?? null, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null }) })) as GateResult;
+      const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload), agent: input.agent ?? null, reauthorize: input.reauthorize ?? undefined, ...decisionAudit({ via: input.agent ? "agent" : "web", orgId: person.orgId, userId: person.userId, slackUserId: person.slackUserId ?? null, cardId: card.id, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null }) })) as GateResult;
       const cards = options.cards === undefined ? cardRegistry() : options.cards;
       const follow = ["approved", "rejected", "revise", "reject-draft", "approval-recorded"].includes(String(result.status))
         ? followGateResult(options, ctx, result, { client, here: { teamId: input.teamId, channelId: card.channel_id }, clicked, messageTs: card.message_ts, userId: input.agent ? null : person.slackUserId ?? null, name: input.agent ? `${input.agent.name} (AI agent for ${person.name})` : person.name, cards, allowedUserIds: [`web:${person.orgId}:${person.userId}`], actor: person.slackUserId ? { userId: person.slackUserId, teamId: input.teamId, channelId: card.channel_id, threadTs: card.thread_ts } : null }).catch((error) => console.error(`[slack-gate] agent=${options.agent} web follow ${scrub(error)}`))
@@ -602,7 +603,7 @@ export function createSlackGate(options: SlackGateOptions) {
           allowedChannelIds: options.allowedChannelIds,
           policy: options.policy ?? undefined,
           post: (payload: GatePost) => post(ctx, payload),
-          audit: decisionAudit({ via: "slack", slackUserId: message.author?.userId ?? null, teamId: message.teamId ?? ctx.slack.teamId ?? null, channelId: message.channelId }),
+          ...decisionAudit({ via: "slack", slackUserId: message.author?.userId ?? null, teamId: message.teamId ?? ctx.slack.teamId ?? null, channelId: message.channelId }),
         });
         trace({ ...traced, step: "gate-reason", pending: true, result: String(result.status ?? ""), reason: result.reason ? String(result.reason).replace(/\s+/g, "-") : null, consumed: result.status !== "ignored" });
         if (result.status === "ignored") return false;

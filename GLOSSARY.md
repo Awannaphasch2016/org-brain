@@ -61,9 +61,14 @@ _Avoid_: human-only, manual step, locked step
 _In code_: `person_only` on `phase_settings`; `/web/orgs/:orgId/projects/:project/steps/:step/person-only`; `lib/delegation-controls.mjs`.
 
 **Control record**:
-The four-part description of one controlled action that the code reads: authority (which permission, whether a person may give it to a **delegate agent**, and the limits), responsibility (the person who answers for it, and who produced the work it is about), access (what the actor needs and the karant.ai route it sends the action through) and execution (what karant.ai does, which code does it, and the guard that code checks). The four parts are read together, not as layers. Named by the owner, 19 Dec 2026 (pilot: the actions a delegate agent can be given).
+The four-part description of one controlled action that the code reads: authority (which permission, whether a person may give it to a **delegate agent**, and the limits), responsibility (the person who answers for it, and who produced the work it is about), access (what the actor needs and the karant.ai route it sends the action through) and execution (what karant.ai does, which code does it, and the guard that code checks). The four parts are read together, not as layers. A control record describes a kind of action; each time the action is taken, karant.ai writes an **acted-for record** with the same four parts filled in, and the control record says what every acted-for record of it must carry. Named by the owner, 19 Dec 2026 (pilot: the actions a delegate agent can be given).
 _Avoid_: policy, permission tuple, control layer(s)
-_In code_: `CONTROL_RECORDS` in `lib/control-records.mjs`; `tests/control-records.test.mjs`.
+_In code_: `CONTROL_RECORDS` in `lib/control-records.mjs` (`occurrence`: what each acted-for record carries); `tests/control-records.test.mjs`.
+
+**Acted-for record**:
+The record of one time a controlled action was taken: under which **control record**, who acted (a person, or a **delegate agent** and its key), for whom (the person of record), on what authority (their own right or a grant), why, what it was about, and what karant.ai did. A class of record: every controlled action writes one, by a person or a delegate agent, refused or allowed. Written once, never changed. Named by the owner, 19 Dec 2026.
+_Avoid_: ledger entry, action ledger entry, control act, audit row, event
+_In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
 
 **Subagent**:
 A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.

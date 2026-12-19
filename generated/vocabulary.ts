@@ -32,6 +32,30 @@ export const DESIGN_RUN_STATUS_VALUES = ["started","inputs-read","reported","fai
 export type JobRole = "pm" | "sa" | "ae" | "dev" | "unknown";
 export const JOB_ROLE_VALUES = ["pm","sa","ae","dev","unknown"] as const;
 
+/** An acted-for record's kind: the controlled action itself, or an effect of it that completed later (acted_for_records.kind). */
+export type ActedForKind = "decision" | "effect" | "unknown";
+export const ACTED_FOR_KIND_VALUES = ["decision","effect","unknown"] as const;
+
+/** Who acted in an acted-for record: a person, or a delegate agent with its key (acted_for_records.actor_kind). */
+export type ActorKind = "person" | "delegate_agent" | "unknown";
+export const ACTOR_KIND_VALUES = ["person","delegate_agent","unknown"] as const;
+
+/** Where the action came from (acted_for_records.channel). */
+export type ActedForChannel = "web" | "slack" | "agent-api" | "unknown";
+export const ACTED_FOR_CHANNEL_VALUES = ["web","slack","agent-api","unknown"] as const;
+
+/** On what authority: the person's own right, a grant, or none found (a refusal) (acted_for_records.authority). */
+export type ActedForAuthority = "own_right" | "grant" | "none" | "unknown";
+export const ACTED_FOR_AUTHORITY_VALUES = ["own_right","grant","none","unknown"] as const;
+
+/** Whether karant.ai allowed the action or refused it (acted_for_records.outcome). */
+export type ActedForOutcome = "allowed" | "refused" | "unknown";
+export const ACTED_FOR_OUTCOME_VALUES = ["allowed","refused","unknown"] as const;
+
+/** Whether something the platform did because of a decision actually happened (acted_for_records.effect_state). */
+export type EffectState = "pending" | "confirmed" | "failed" | "unknown";
+export const EFFECT_STATE_VALUES = ["pending","confirmed","failed","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
@@ -43,10 +67,6 @@ export const STOP_REASON_VALUES = ["verified","cannot_judge","blocked","needs_de
 /** A non-claimant's verdict on evidence (foundations F1). */
 export type Judgment = "pass" | "fail" | "not_addressed" | "input_missing" | "input_pending" | "cannot_judge" | "unknown";
 export const JUDGMENT_VALUES = ["pass","fail","not_addressed","input_missing","input_pending","cannot_judge","unknown"] as const;
-
-/** Whether something the platform did because of a decision actually happened. */
-export type EffectState = "pending" | "confirmed" | "failed" | "unknown";
-export const EFFECT_STATE_VALUES = ["pending","confirmed","failed","unknown"] as const;
 
 /** Where an obligation stands. */
 export type ObligationState = "open" | "discharged" | "expired" | "waived" | "unknown";

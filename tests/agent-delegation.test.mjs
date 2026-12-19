@@ -387,7 +387,7 @@ test("an agent presses Check now and Try again only when a grant gives them, for
     calls.push({ kind, at });
     return kind === "check" ? { said: ["The run is still working."] } : { started: true, work: Promise.resolve() };
   };
-  const press = (kind, phase = "architecture") => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind, body: { phase }, act });
+  const press = (kind, phase = "architecture") => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind, body: { phase }, act, currentStep: async () => phase });
   // Deciding a step's card is not pressing its run's buttons.
   assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["phase.approve"] })).ok, true);
   assert.equal((await press("check")).answer.status, 403);
@@ -402,13 +402,53 @@ test("an agent presses Check now and Try again only when a grant gives them, for
   // Another step than the grant covers, an unknown action, or no step named, is refused.
   assert.equal((await press("check", "testing")).answer.status, 403);
   assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "merge", body: { phase: "architecture" }, act })).answer.status, 404);
-  assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "check", body: {}, act })).answer.status, 400);
+  assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind: "check", body: { phase: "Not a step!" }, act, currentStep: async () => "architecture" })).answer.status, 400);
   assert.equal(calls.length, 2);
   const trail = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision" && row.detail.includes("run."));
   assert.equal(trail.length, 2);
   assert.equal(trail[0].actor_user_id, w.anak.id);
   await revokeGrant(w.store, { orgId: w.client.id, identity: human(w.anak), grantId: granted.grant.id });
   assert.equal((await press("check")).answer.status, 403);
+});
+
+// Owner, 19 Dec 2026 (found by the control record pilot): Check now and Try
+// again are checked against the step the run is actually on, read by
+// karant.ai, never against the step the delegate agent says it is on.
+test("Check now and Try again are checked against the step the run is actually on, not the one the delegate agent names", async () => {
+  const w = await world();
+  const made = await createAgent(w.store, { orgId: w.client.id, identity: human(w.anak), name: "Runner" });
+  const store = Object.assign(Object.create(w.store), { projectThread: async () => ({ workspace_id: "T1", channel_id: "C1", thread_ts: "1.0" }) });
+  const calls = [];
+  const act = async (kind) => {
+    calls.push(kind);
+    return kind === "check" ? { said: ["Still working."] } : { started: true, work: Promise.resolve() };
+  };
+  // The grant covers step A (architecture); the run is actually on step B (testing).
+  const onA = await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["architecture"], actions: ["run.check", "run.retry"] });
+  assert.equal(onA.ok, true, onA.reason);
+  const press = (kind, body, actual = "testing") => postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind, body, act, currentStep: async () => actual });
+  for (const kind of ["check", "retry"]) {
+    // It claims A, the step its grant covers: refused, the run is not on A.
+    const claimsA = await press(kind, { phase: "architecture" });
+    assert.equal(claimsA.answer.status, 409, `${kind}: ${JSON.stringify(claimsA.answer.body)}`);
+    assert.equal(claimsA.answer.body.error.reason, "step_mismatch");
+    assert.equal(claimsA.answer.body.error.stage, "testing");
+    // It claims B, the real step: refused, B is not granted.
+    assert.equal((await press(kind, { phase: "testing" })).answer.status, 403, kind);
+    // It names no step: the real step is checked, and B is not granted.
+    assert.equal((await press(kind, {})).answer.status, 403, kind);
+    // A step that cannot be read: refused, nothing pressed on a guess.
+    assert.equal((await press(kind, { phase: "architecture" }, null)).answer.body.error.reason, "step_unknown");
+    assert.equal((await postAgentRunAction(store, made.agent, { projectKey: PROJECT, kind, body: { phase: "architecture" }, act })).answer.body.error.reason, "step_unknown", "no reader: refused");
+  }
+  assert.deepEqual(calls, [], "nothing was pressed");
+  const refused = (await w.store.auditTrail(w.client.id)).filter((row) => row.action === "agent.decision.refused");
+  assert.ok(refused.some((row) => JSON.parse(row.detail).reason === "step_mismatch"));
+  // With a grant for B, the run's real step: allowed, named or not.
+  assert.equal((await grantDecisions(w.store, { orgId: w.client.id, identity: human(w.anak), agentId: made.agent.id, projectKey: PROJECT, phases: ["testing"], actions: ["run.check", "run.retry"] })).ok, true);
+  assert.equal((await press("check", { phase: "testing" })).answer.status, 200);
+  assert.equal((await press("retry", {})).answer.status, 202);
+  assert.deepEqual(calls, ["check", "retry"]);
 });
 
 // Owner, 2026-12-15: "use the auto approval agent to move it until Release
@@ -745,8 +785,8 @@ test("a narrowed run is refused outside its scope even where its grant allows", 
     return { said: ["ok"], started: true };
   };
   const narrowed = { ...made.agent, run_scope: { actions: ["run.check"] } };
-  assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "retry", body: { phase: "architecture" }, act })).answer.status, 403);
-  assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "check", body: { phase: "architecture" }, act })).answer.status, 200);
+  assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "retry", body: { phase: "architecture" }, act, currentStep: async () => "architecture" })).answer.status, 403);
+  assert.equal((await postAgentRunAction(store, narrowed, { projectKey: PROJECT, kind: "check", body: { phase: "architecture" }, act, currentStep: async () => "architecture" })).answer.status, 200);
   assert.deepEqual(calls, ["check"]);
 });
 

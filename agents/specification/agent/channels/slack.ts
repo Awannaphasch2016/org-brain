@@ -25,6 +25,7 @@ import { designImportReply, isDesignImportRequest, requestDesignImport } from ".
 import { optionAnswer, optionNeedsText, projectStepRoutine, stepAnswerFor, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
+import { recordPersonAct } from "../../../../lib/acted-for.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
@@ -612,11 +613,33 @@ async function createPlan(ctx: CardContext, view: TeamView, me: string, named: s
 // at.input: the starting input given on the web (org-brain-ui #40), in place
 // of the thread's messages; at.card: "" when the setup has no Slack card.
 type GivenInput = { ok: true; text: string; source: string; ref: string; mediaType: string };
-async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean; input?: GivenInput | null }) {
+// W1-3 (owner, 19 Dec 2026): a person's own press of a controlled action
+// (lib/control-records.mjs) writes its acted-for record before it takes
+// effect (lib/acted-for.mjs). Without the platform's database there is
+// nothing to write and the press goes ahead. If the record cannot be written,
+// the press does nothing and the person is told (ACTED_FOR_TOLD).
+const ACTED_FOR_TOLD = "Nothing was done: the record of who acted could not be saved. Try again in a minute.";
+async function actedForPress(input: Parameters<typeof recordPersonAct>[1]): Promise<boolean> {
+  if (!databaseConfigured()) return true;
+  try {
+    await recordPersonAct(await platform(), input);
+    return true;
+  } catch (error) {
+    console.error(`[acted-for] ${input.action} not written: ${error instanceof Error ? error.message : "failed"}`);
+    return false;
+  }
+}
+
+// actedFor: false when the caller wrote the acted-for record of the Create
+// press itself (the web's setup, a delegate agent's setup).
+async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: string; key: string; card: string; name: string; again: boolean; input?: GivenInput | null; actedFor?: boolean }) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const definition = view.workflow ?? "";
   const about = startingInput(definition);
   if (!about || !view.setup) return;
+  if (at.actedFor !== false && !(await actedForPress({ action: "project.create", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: at.me, subject: { thread: `${ctx.slack.channelId}/${at.key}`, name: at.name, workflow: definition } }))) {
+    return void (await whisper(request, { channelId: ctx.slack.channelId, threadTs: at.key }, at.me, ACTED_FOR_TOLD).catch(() => undefined));
+  }
   const workflow = WORKFLOW_DEFINITIONS[definition].title;
   const post: Post = (payload) => postRecord(request, { channelId: ctx.slack.channelId, threadTs: at.key }, payload);
   const root = (line: { text: string; blocks: Record<string, unknown>[] }) => reviseRecord(request, { channelId: ctx.slack.channelId }, at.key, line).catch(() => undefined);
@@ -682,7 +705,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
 // Plan #347: a click on a setup card, or on "Project approvals" in the
 // thread of a project. Only the person the card was posted for can use it,
 // and what they may do is asked again at every click.
-async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext) {
+async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, action: { messageTs?: string; user: { id: string } }, ctx: CardContext, given: { byDelegateAgent?: boolean } = {}) {
   const request = (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body);
   const me = action.user.id;
   const where = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userId: me };
@@ -753,7 +776,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
     // A creation that did not finish is tried again from its own card, under the same name.
     if (step.kind === SETUP.create && view.setup.status !== "open" && view.setup.status !== "cancelled" && step.name && step.name === view.setup.project_name) {
       if (!(await mayAct(where, "project.create")).allowed) return void (await tell("Only a member whose role includes starting a project can do this. Ask an organization admin. Nothing was changed."));
-      return void (await createFromSetup(ctx, view, { me, key, card, name: step.name, again: true }));
+      return void (await createFromSetup(ctx, view, { me, key, card, name: step.name, again: true, actedFor: !given.byDelegateAgent }));
     }
     if (view.setup.status !== "open") return void (await tell("This step is closed: the project is being created, was created, or its setup was cancelled."));
     const may = await mayAct(where, "project.create");
@@ -836,7 +859,7 @@ async function handleSetup(step: NonNullable<ReturnType<typeof setupAction>>, ac
           await show(createCard(view, { asker: me, plan }));
           return void (await tell(step.name ? `\`${step.name}\` is not free any more. The card now shows \`${plan.name}\`; press Create project to use it, or Change name.` : "Press Create project again."));
         }
-        return void (await createFromSetup(ctx, view, { me, key, card, name: step.name, again: false }));
+        return void (await createFromSetup(ctx, view, { me, key, card, name: step.name, again: false, actedFor: !given.byDelegateAgent }));
       }
       default:
         return;
@@ -864,6 +887,9 @@ async function handleRunCheck(action: { messageTs?: string; user: { id: string }
     const projectId = projectIdFromThread((found?.messages ?? []).map((message) => ({ text: message.text ?? "" })));
     const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", projectId);
     if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    // W1-3: a press in Slack writes its acted-for record here; the web's and a
+    // delegate agent's (given.report) were written by their routes.
+    if (!given.report && !(await actedForPress({ action: "run.check", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: me, projectKey: projectId }))) return void (await tell(ACTED_FOR_TOLD));
     trace({ thread: threadTs, project: projectId, step: "run-check" });
     const result = await watchThread({
       slack: request,
@@ -906,6 +932,10 @@ async function handleRunRetry(action: { messageTs?: string; user: { id: string }
     const projectId = projectIdFromThread([...threadMessages]);
     const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", projectId);
     if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+    // W1-3: a Try again press in Slack writes its acted-for record here; a web
+    // reply, the web's Try again and a delegate agent's (given.report) were
+    // written by their routes, or are replies (thread.reply), not presses.
+    if (!given.report && !(await actedForPress({ action: "run.retry", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: me, projectKey: projectId }))) return void (await tell(ACTED_FOR_TOLD));
     const projectState = projectId ? await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null) : null;
     if (!projectState && !phaseSessionFromThread(threadMessages)?.sessionId) return void (await tell("There is nothing to try again in this thread. Write `@karant.ai /help` here to see where it is."));
     const postInThread = (payload: { text: string; blocks?: readonly Record<string, unknown>[]; threadTs?: string | null }) => postRecord(request, { channelId: ctx.slack.channelId, threadTs }, payload);
@@ -1064,7 +1094,9 @@ export const webSetup = {
     if (!failedBefore && (plan.taken || plan.name !== name)) return { taken: true, plan };
     if (!failedBefore) await projectSetup.update(view.setup.id, { step: "create" });
     const input: GivenInput = { ok: true, text: String(view.setup.web_input), source: String(view.setup.web_input_source || "Org Brain UI"), ref: `web:${view.setup.id}`, mediaType: "text/markdown" };
-    const work = createFromSetup(ctx, view, { me: at.slackUserId, key: threadTs, card: "", name, again: failedBefore, input });
+    // W1-3: the person's Create on the web, written before anything is created.
+    if (!(await actedForPress({ action: "project.create", channel: "web", teamId: at.teamId ?? "", channelId: ctx.slack.channelId, userRef: at.slackUserId, subject: { thread: `${ctx.slack.channelId}/${threadTs}`, name, workflow: view.workflow ?? "" } }))) return { problem: ACTED_FOR_TOLD };
+    const work = createFromSetup(ctx, view, { me: at.slackUserId, key: threadTs, card: "", name, again: failedBefore, input, actedFor: false });
     return { started: true, work };
   },
   async cancel(at: SetupAt, threadTs: string) {
@@ -1127,7 +1159,7 @@ export const agentSetup = {
         await handleOnboarding({ kind: "continue", definition: given.workflow }, action, ctx);
       } else if (step === "input") {
         const pressed = press(SETUP.useTor);
-        if (pressed) await handleSetup(pressed, action, ctx);
+        if (pressed) await handleSetup(pressed, action, ctx, { byDelegateAgent: true });
       } else if (step === "team") {
         // Owner, 2026-12-15 ("use delegate agent to do this decide, click, answer"): a team with no approvers
         // gets the person the agent acts for as approver of every step their
@@ -1144,14 +1176,15 @@ export const agentSetup = {
         const blocker = setupBlocker((await projectSetup.view(where, at.threadTs)) ?? view);
         if (blocker) return { status: "stuck", steps, reason: blocker };
         const pressed = press(SETUP.done);
-        if (pressed) await handleSetup(pressed, action, ctx);
+        if (pressed) await handleSetup(pressed, action, ctx, { byDelegateAgent: true });
       } else if (step === "create") {
         const plan = await createPlan(ctx, view, me);
         const pressed = press(SETUP.create, { name: plan.name });
         if (!pressed) return { status: "stuck", steps, reason: "The Create press could not be made." };
         // Create also starts the first step, which outlasts this request.
         steps.push(step);
-        return { status: "creating", steps, project: plan.name, work: handleSetup(pressed, action, ctx) };
+        // The delegate agent's acted-for record was written before the setup began (lib/agent-api.mjs).
+        return { status: "creating", steps, project: plan.name, work: handleSetup(pressed, action, ctx, { byDelegateAgent: true }) };
       } else {
         return { status: "stuck", steps, reason: `The setup is at "${step}", which an AI agent does not do.` };
       }
@@ -1173,6 +1206,14 @@ export const webApprovals = {
   },
 };
 export const webRuns = {
+  // Owner, 19 Dec 2026: the step the project's run is on now, read from the
+  // project's state (lib/orchestrator.mjs routeFor), or null when it cannot
+  // be read. A delegate agent's Check now and Try again are checked against
+  // this step, not the one it names (lib/agent-api.mjs postAgentRunAction).
+  async currentStep(projectId: string): Promise<string | null> {
+    const projectState = await loadOrchestratorProject(await createGateGithubClient(projectId), projectId).catch(() => null);
+    return projectState ? routeFor(projectState)?.stage ?? null : null;
+  },
   async check(at: WebAt) {
     const report: RunReport = { said: [], started: false };
     await handleRunCheck({ messageTs: at.threadTs, user: { id: at.slackUserId } }, webContext(at), { report });
@@ -1236,7 +1277,14 @@ export const webRuns = {
     // so the agent's follow-up turn is read; any other reply goes on as a
     // typed answer (TR-AR-04).
     const asked = await openAgentQuestion(at.projectId, at.text);
-    if (asked) return answerOpenQuestion(at, asked, report);
+    if (asked) {
+      // W1-3: picking a phase agent's choice on the web is the person's run.answer.
+      if (!(await actedForPress({ action: "run.answer", channel: "web", teamId: at.teamId ?? "", channelId: at.channelId, userRef: at.slackUserId, projectKey: at.projectId, subject: { question: asked.interactionId, askedBy: asked.agent, choice: asked.optionId } }))) {
+        report.said.push(ACTED_FOR_TOLD);
+        return report;
+      }
+      return answerOpenQuestion(at, asked, report);
+    }
     const begun = started(report);
     const done = handleRunRetry({ messageTs: at.threadTs, user: { id: at.slackUserId } }, ctx, { text, answer: text.slice(0, 500), report });
     return settle(report, begun, done);
@@ -1678,6 +1726,7 @@ async function handleDesignRestart(restart: { run: string; project: string }, ac
   const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
   const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", restart.project);
   if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+  if (!(await actedForPress({ action: "design.restart", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: me, projectKey: restart.project, subject: { designRun: restart.run, step: "uiux" }, producedRun: restart.run }))) return void (await tell(ACTED_FOR_TOLD));
   try {
     const store = await platform();
     const again = await restartDesignRun({ store, settings: designerSettings(), runId: restart.run, startedBy: me });
@@ -1724,6 +1773,7 @@ async function handleStepAnswer(choice: { question: string; option: number }, ac
     if (!answer) return void (await tell("That option is not one of the question's options. Nothing was recorded."));
     const typeIt = optionNeedsText(question, choice.option);
     if (typeIt) return void (await tell(typeIt));
+    if (!(await actedForPress({ action: "run.answer", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: me, projectKey: question.project_key, subject: { question: String(question.id ?? choice.question), step: question.stage ?? null, choice: answer }, producedStep: question.stage ?? null }))) return void (await tell(ACTED_FOR_TOLD));
     await answerStepQuestion(question, { answer, userId: me, teamId: ctx.slack.teamId ?? null, source: "button", ref: action.messageTs ?? null }, tell);
   } catch (error) {
     await tell(`Your answer was not recorded: ${error instanceof Error ? error.message : "it failed"}. Press it again in a minute.`);
@@ -1739,6 +1789,8 @@ async function handleStepRestart(restart: { run: string; project: string }, acti
   const tell = (text: string) => whisper(request, { channelId: ctx.slack.channelId, threadTs }, me, text).catch(() => undefined);
   const may = await mayAct({ teamId: ctx.slack.teamId, channelId: ctx.slack.channelId, userId: me }, "thread.reply", restart.project);
   if (!may.allowed) return void (await tell(`I can't act on that: ${may.reason ?? "you don't have permission here"}.`));
+  // W1-3: Start the step again is Try again on a step the step runner does.
+  if (!(await actedForPress({ action: "run.retry", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: me, projectKey: restart.project, subject: { stepRun: restart.run }, producedRun: restart.run }))) return void (await tell(ACTED_FOR_TOLD));
   try {
     const store = await platform();
     const again = await restartStepRun({ store, settings: stepRunnerSettings(), runId: restart.run, startedBy: me });
@@ -2074,6 +2126,9 @@ export default slackChannel({
       // decided and cannot be clicked again.
       let record: DecisionRecord | null = null;
       let knownLog: number | null = null;
+      // W1-3: the answer's acted-for record is written before the phase agent
+      // gets it; without it the answer is not passed on (fail closed).
+      let actedFor = !databaseConfigured();
       try {
         const context = await threadDecisionContext({
           slack: ctx.slack,
@@ -2083,6 +2138,8 @@ export default slackChannel({
           projectIdFrom: (messages) => projectIdFromThread(messages),
         });
         knownLog = context.logIssue;
+        actedFor = await actedForPress({ action: "run.answer", channel: "slack", teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, userRef: action.user.id, projectKey: context.projectId, subject: { question: answer.interactionId, askedBy: answer.agent, choice: answer.optionId } });
+        if (!actedFor) throw new Error("the acted-for record was not written");
         record = decisionRecord({
           projectId: context.projectId,
           step: answer.agent,
@@ -2102,6 +2159,10 @@ export default slackChannel({
         }
       } catch {
         trace({ thread: ctx.slack.threadTs ?? null, step: "decision-ack", result: "failed", source: "button" });
+      }
+      if (!actedFor) {
+        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }, action.user.id, ACTED_FOR_TOLD).catch(() => undefined);
+        return;
       }
       return runPhaseWork({
         slack: ctx.slack,
