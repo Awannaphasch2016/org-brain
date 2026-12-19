@@ -84,6 +84,16 @@ The people assigned to a project during setup, each with a job role and the step
 _Avoid_: team (alone), members list, approvers
 _In code_: `lib/project-team.mjs`; step 4 of project setup.
 
+**Run**:
+One attempt at a piece of work by the platform, from its start until it stops, kept as one record with why it stopped. It has a kind: a step run (the Karant step runner doing one step of a project) or a design run (the designer drawing a project's UI/UX design). A revision, a continue, a fix or a restart is a new run that names the run it follows (its parent run); it carries the correlation id of what started it, such as the gate decision's acted-for record, or the parent run's.
+_Avoid_: job, execution, attempt (for the record), session (a Claude session is not a run)
+_In code_: the `runs` table and `lib/run-outcome.mjs`; the older `step_runs` and `design_runs` tables still hold each run's working details (W1-5, 19 Dec 2026).
+
+**Stop reason**:
+Why a **run** or a loop stopped, one word of a closed set, such as needs decision, needs answer, interrupted or budget exhausted. Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done. A run that is still going has none; a word nobody mapped is **unknown**.
+_Avoid_: result, end status, outcome (alone), success, done
+_In code_: `runs.stop_reason`; `stopReason` in `lib/vocabulary.mjs`; the six older end vocabularies are mapped in `RUN_END_VOCABULARIES` (`lib/run-outcome.mjs`).
+
 **Run crew**:
 The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.
 _Avoid_: team (alone), run team, agent team

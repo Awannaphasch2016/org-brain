@@ -38,7 +38,11 @@ test("the migration fills in each run-time row's project where its key names exa
   const db = await emptyDatabase();
   // The schema as it was before W1-2.
   await db.query("create table if not exists schema_migrations (id text primary key, applied_at timestamptz not null default now())", []);
-  for (const migration of MIGRATIONS.filter((entry) => entry.id !== MIGRATION)) {
+  // Later migrations build on this one (W1-5's runs reads project_id), so
+  // they run after it, as they did in production.
+  const at = MIGRATIONS.findIndex((entry) => entry.id === MIGRATION);
+  const later = MIGRATIONS.slice(at).map((entry) => entry.id);
+  for (const migration of MIGRATIONS.slice(0, at)) {
     for (const statement of migration.statements) await db.query(statement, []);
     await db.query("insert into schema_migrations (id) values ($1)", [migration.id]);
   }
@@ -50,7 +54,7 @@ test("the migration fills in each run-time row's project where its key names exa
   await store.createProject({ orgId: second.id, key: "twin", workflowDefinition: "prototype", repository: "b/twin" });
   for (const table of RUN_RECORD_TABLES) for (const key of ["solo", "twin", "gone"]) await legacyRow(db, table, key);
 
-  assert.deepEqual(await ensureSchema(db), [MIGRATION]);
+  assert.deepEqual(await ensureSchema(db), later);
   assert.deepEqual(await ensureSchema(db), []);
   for (const table of RUN_RECORD_TABLES) {
     const rows = (await db.query(`select project_key, project_id from ${table} order by project_key`, [])).rows;

@@ -140,9 +140,11 @@ async function deliverRevision(
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
   actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null = null,
+  correlationId: string | null = null,
 ) {
   await deliverRecordedRevision({
     actor,
+    correlationId,
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
@@ -427,7 +429,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
     // org-brain-ui #15). A rejected Project plan draft goes to the planner
     // the same way, for a fresh attempt (it was dropped before).
     if ((result.status === "revise" || result.status === "reject-draft") && result.decision && !(result as { replay?: boolean }).replay) {
-      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null);
+      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null, (result as { actedForId?: string | null }).actedForId ?? null);
     }
 }
 
@@ -622,7 +624,7 @@ export function createSlackGate(options: SlackGateOptions) {
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if ((result.status === "revise" || result.status === "reject-draft") && result.decision) {
-          await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null);
+          await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, null, (result as { actedForId?: string | null }).actedForId ?? null);
         }
         return true;
       } catch (error) {
