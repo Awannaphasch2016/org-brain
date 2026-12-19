@@ -25,6 +25,7 @@ import { editInRun, postToRun } from "../../../../lib/step-platform.js";
 import { reconcileSandboxes } from "../../../../lib/resources.mjs";
 import { vercelResources } from "../../../../lib/resources-vercel.mjs";
 import { emit } from "../../../../lib/obs.mjs";
+import { sweepObligations } from "../../../../lib/obligations.mjs";
 
 // CD-033: a project that chose Neon and runs UAT on Vercel gets its missing
 // database once, when the platform has both a Vercel token and a Neon key.
@@ -73,6 +74,21 @@ export default defineSchedule({
             if (results.length) console.log(`[phase-watch] web threads=${results.length} ${results.map((result) => `${result.threadTs}:${result.status}`).join(" ")}`);
           } catch (error) {
             console.error(`[phase-watch] web failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        })(),
+      );
+    }
+    // W1-4: an obligation past its due time, such as a decision karant.ai
+    // has not confirmed took effect, becomes expired and is said: a log line
+    // "[obligation] EXPIRED" and a notice in the project's run record.
+    if (databaseConfigured()) {
+      waitUntil(
+        (async () => {
+          try {
+            const expired = await sweepObligations({ store: await platform() });
+            if (expired.length) console.log(`[phase-watch] obligations expired=${expired.length}`);
+          } catch (error) {
+            console.error(`[phase-watch] obligations: ${error instanceof Error ? error.message : String(error)}`);
           }
         })(),
       );

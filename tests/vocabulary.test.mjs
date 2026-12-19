@@ -70,6 +70,14 @@ test("acted-for record kinds, actors, channels, authorities, outcomes and effect
   assert.deepEqual(known("grantAction"), lastList(/action text not null check \(action in \(([^)]*)\)\)/g));
 });
 
+// W1-4 (owner-approved plan, 19 Dec 2026): the obligation's closed sets.
+test("obligation kinds, discharger kinds and states match the schema", () => {
+  assert.deepEqual(known("obligationKind"), lastList(/obligations_kind_check check \(kind in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("dischargerKind"), lastList(/discharger_kind text not null check \(discharger_kind in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("obligationState"), lastList(/obligations_state_check check \(state in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("obligationState"), lastList(/obligation_events_state_check check \(state in \(([^)]*)\)\)/g));
+});
+
 test("gate actions match the permission table", () => {
   assert.deepEqual([...known("gateAction")].sort(), Object.keys(PERMISSION_GATE_ACTIONS).sort());
 });

@@ -64,6 +64,18 @@ export const RUN_KIND_VALUES = ["step","design","unknown"] as const;
 export type RunStatus = "running" | "stopped" | "unknown";
 export const RUN_STATUS_VALUES = ["running","stopped","unknown"] as const;
 
+/** What an obligation asks for (obligations.kind): a check the platform runs, an answer to a question, a person's decision, a confirmation that an effect happened, or a piece of evidence. */
+export type ObligationKind = "check" | "answer" | "decision" | "confirmation" | "evidence" | "unknown";
+export const OBLIGATION_KIND_VALUES = ["check","answer","decision","confirmation","evidence","unknown"] as const;
+
+/** Who may discharge an obligation (obligations.discharger_kind). */
+export type DischargerKind = "person" | "delegate_agent" | "platform" | "phase_agent" | "unknown";
+export const DISCHARGER_KIND_VALUES = ["person","delegate_agent","platform","phase_agent","unknown"] as const;
+
+/** Where an obligation stands (obligations.state, the projection of obligation_events.state). */
+export type ObligationState = "open" | "discharged" | "expired" | "waived" | "unknown";
+export const OBLIGATION_STATE_VALUES = ["open","discharged","expired","waived","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
@@ -75,7 +87,3 @@ export const STOP_REASON_VALUES = ["verified","cannot_judge","blocked","needs_de
 /** A non-claimant's verdict on evidence (foundations F1). */
 export type Judgment = "pass" | "fail" | "not_addressed" | "input_missing" | "input_pending" | "cannot_judge" | "unknown";
 export const JUDGMENT_VALUES = ["pass","fail","not_addressed","input_missing","input_pending","cannot_judge","unknown"] as const;
-
-/** Where an obligation stands. */
-export type ObligationState = "open" | "discharged" | "expired" | "waived" | "unknown";
-export const OBLIGATION_STATE_VALUES = ["open","discharged","expired","waived","unknown"] as const;

@@ -59,11 +59,12 @@ export async function delegate(w) {
 // An open card on a pull request, and the gate as lib/slack-gate.ts
 // onWebDecision runs it: with the record of who decided and its acted-for
 // record (audit), and the effect that follows (auditEffect).
-export async function withCard(w, { stage = "tor", pr = 12, store = w.store } = {}) {
+export async function withCard(w, { stage = "tor", pr = 12, store = w.store, contents = {} } = {}) {
   const card = await w.store.recordGateCard({ projectKey: PROJECT, stage, pr, headSha: HEAD, repo: "o/r", channelId: "C1", threadTs: "1.0", messageTs: `${pr}.0` });
   const gh = gateGithub({
     pulls: { [pr]: pullFixture({ number: pr, headSha: HEAD, baseSha: BASE }) },
     commits: { [pr]: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "draft" }, files: [] }] },
+    contents,
   });
   const calls = [];
   const decide = async (input) => {
