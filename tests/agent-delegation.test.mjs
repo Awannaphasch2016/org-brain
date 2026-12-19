@@ -175,7 +175,7 @@ test("an agent's approval is recorded as the person's, names the agent and the g
   // Where a reviewer reads the card's work: its pull request and its Slack thread.
   assert.equal(me.body.cards[0].pullRequest, "https://github.com/o/r/pull/12");
   assert.deepEqual(me.body.cards[0].slack, { channelId: "C1", threadTs: "1.0", messageTs: "2.0", url: "https://slack.com/archives/C1/p20?thread_ts=1.0&cid=C1" });
-  const body = { action: "approve", idempotencyKey: "agent-0001", expect: { headSha: HEAD } };
+  const body = { action: "approve", reason: "The ToR is complete and its checks pass.", idempotencyKey: "agent-0001", expect: { headSha: HEAD } };
   const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body, key, decide });
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
   assert.equal(answer.body.status, "approved");
@@ -201,7 +201,7 @@ test("an agent's decision is refused before anything is written when it is not d
   const { agent, key } = await registered(w, { actions: ["phase.request_revision"] });
   const { card, gh, decide } = await withCard(w);
   const ask = (body) => postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body: { idempotencyKey: "agent-0002", ...body }, key, decide });
-  assert.equal((await ask({ action: "approve" })).answer.status, 403);
+  assert.equal((await ask({ action: "approve", reason: "Looks complete." })).answer.status, 403);
   assert.equal((await ask({ action: "revise", reason: "Fix the scope.", expect: { headSha: "b".repeat(40) } })).answer.body.error.reason, "head_moved");
   assert.equal((await ask({ action: "merge" })).answer.status, 400);
   assert.equal((gh.state.comments[12] ?? []).length, 0, "nothing written");
@@ -224,7 +224,7 @@ test("a delegation taken back between the check and the merge stops the merge", 
     const result = await handleWebDecision({ ...input, client: gh.client, env: { SLACK_SIGNING_SECRET: SECRET }, now: Date.parse("2026-12-13T12:00:00Z"), ciWait: { timeoutMs: 0 } });
     return { result, follow: Promise.resolve() };
   };
-  const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body: { action: "approve", idempotencyKey: "agent-0004" }, key, decide });
+  const { answer } = await postAgentDecision(w.store, agent, { projectKey: PROJECT, cardId: card.id, body: { action: "approve", reason: "Looks complete.", idempotencyKey: "agent-0004" }, key, decide });
   assert.equal(answer.status, 409);
   assert.match(answer.body.error.message, /delegation is no longer in force/);
   assert.equal(gh.state.merges.length, 0);

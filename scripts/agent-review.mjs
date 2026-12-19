@@ -4,7 +4,7 @@
 // in .claude/skills/gate-reviewer). It never prints the agent key.
 //
 //   node scripts/agent-review.mjs me
-//   node scripts/agent-review.mjs decide <project> <cardId> <approve|reject|revise> <headSha> [reason]
+//   node scripts/agent-review.mjs decide <project> <cardId> <approve|reject|revise> <headSha> <reason>
 //   node scripts/agent-review.mjs restart <project> <runId>
 //   node scripts/agent-review.mjs run <project> <check|retry> <phase>   Check now / Try again
 //   node scripts/agent-review.mjs run <project> answer <phase> "<choice>"   answer the open question
@@ -34,10 +34,11 @@ export function decisionBody({ cardId, action, headSha, reason = "" }) {
   if (!ACTIONS.includes(action)) throw new Error(`action must be one of ${ACTIONS.join(", ")}`);
   if (!/^[0-9a-f]{40}$/i.test(String(headSha ?? ""))) throw new Error("headSha must be the card's 40-character commit SHA, from `me`");
   const why = String(reason ?? "").trim();
-  if (action !== "approve" && !why) throw new Error(`${action} needs a reason the agent's author can act on`);
+  // Owner, 19 Dec 2026: every decision says why, approve included.
+  if (!why) throw new Error(action === "approve" ? "approve needs a reason: what was checked and why it is good enough" : `${action} needs a reason the agent's author can act on`);
   // The same key on a retry of the same decision on the same commit.
   const idempotencyKey = `review-${String(cardId).replace(/[^A-Za-z0-9]/g, "").slice(0, 12)}-${headSha.slice(0, 12)}-${action}`;
-  return { action, idempotencyKey, expect: { headSha }, ...(why ? { reason: why } : {}) };
+  return { action, idempotencyKey, expect: { headSha }, reason: why };
 }
 
 async function call(path, { method = "GET", body = null } = {}) {
@@ -63,7 +64,7 @@ async function main([command, ...args]) {
   if (command === "me") return call("/me");
   if (command === "decide") {
     const [project, cardId, action, headSha, ...reason] = args;
-    if (!project || !cardId) throw new Error("decide <project> <cardId> <approve|reject|revise> <headSha> [reason]");
+    if (!project || !cardId) throw new Error("decide <project> <cardId> <approve|reject|revise> <headSha> <reason>");
     return call(`/projects/${encodeURIComponent(project)}/cards/${encodeURIComponent(cardId)}/decision`, { method: "POST", body: decisionBody({ cardId, action, headSha, reason: reason.join(" ") }) });
   }
   if (command === "restart") {
@@ -81,7 +82,7 @@ async function main([command, ...args]) {
     if (!thread || !workflow) throw new Error("setup <Slack link of the project's message> <workflow key, e.g. uiux>");
     return call("/setups/complete", { method: "POST", body: { thread, workflow } });
   }
-  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> [reason] | restart <project> <runId> | run <project> <check|retry> <phase> | run <project> answer <phase> \"<choice>\" | setup <thread link> <workflow>");
+  throw new Error("Use: me | decide <project> <cardId> <approve|reject|revise> <headSha> <reason> | restart <project> <runId> | run <project> <check|retry> <phase> | run <project> answer <phase> \"<choice>\" | setup <thread link> <workflow>");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -21,9 +21,14 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
    - the person who gave the grant is still allowed the same decision by the same check their own click would get.
 
    The checks run when the request arrives. They run again right before the decision is written, and again before the merge. A grant taken back, a key revoked, an agent disabled, or a person who lost the right stops the agent on its next request. It also stops a merge that has not happened yet.
-5. **How the decision is recorded.** The decision counts as the person's. The signed record on the pull request (`factory-gate-decision`) has `decidedBy: web:<org>:<person>` and `web.verification: "agent-key"`, and `web.agent` names the agent and the grant. The agent and the grant are part of the signature.
-6. **The key.** The key is shown once. Only its SHA-256 is stored. Issuing a new key replaces the old ones.
-7. **The audit trail.** Every change and every decision goes into the audit trail (`audit_events`):
+5. **Two controls that only take authority away (owner, 19 December 2026).** Neither can give a delegate agent anything; both are checked in one place (`agentAuthority` in `lib/delegation-controls.mjs`), which every delegate agent action goes through, including the recheck right before a decision is written and merged.
+   - **The stop switch.** An organisation admin (`agent.pause`) or the platform owner (`platform.pause_delegation`) can pause every delegate agent of the organisation at once. While it is paused, every delegate agent action is refused before it has any effect: gate decisions, answering a question, Check now, Try again, starting a design again and finishing a setup. The answer is 423 with reason `delegation_paused` and a message naming who paused it and when. `GET /web/agent/me` answers `paused: true` with no cards and no design runs, so a running delegate agent session knows to stop. A person's own decisions are unaffected. Resuming restores the grants as they were. An organisation that never used the switch is not paused.
+   - **Steps decided by a person only.** On a project, a step can be marked "decided by a person only". A delegate agent's gate decision (approve, revise or reject) on that step is then refused with 403, reason `person_only`, and `me` no longer offers its cards. Answering that step's questions, Check now and Try again stay allowed: the concern is decisions. Such a step cannot be delegated either: a grant that names it with a gate decision is refused (400, "a person must decide ..."). A grant of every step (`["*"]`) on the project is given, and leaves the marked steps out: the grant's `excludedPersonOnly` lists them in `GET /web/agents` and in the answer to `POST /web/agents/:agentId/grants`. A step marked after a grant was given is left out from then on, because the mark is checked at every use. Whoever may change the project's approvers (`project.manage_access`, organisation admins included) marks and unmarks a step. Nothing is marked until someone marks it.
+   - Every pause, resume, mark and unmark is written to `audit_events` (`delegation.pause`, `delegation.resume`, `step.person_only`) with the person who made it.
+6. **Every decision says why (owner, 19 December 2026).** A delegate agent sends a non-empty `reason` with every gate decision, approve included; without one the request is refused with 400. The reason is kept in the signed decision record on the pull request, in the `agent.decision` audit row and in the `gate.decision` audit row (`reason`, at most 500 characters), so a decision can be traced to the person who authorised it, the delegate agent that took it, and why.
+7. **How the decision is recorded.** The decision counts as the person's. The signed record on the pull request (`factory-gate-decision`) has `decidedBy: web:<org>:<person>` and `web.verification: "agent-key"`, and `web.agent` names the agent and the grant. The agent and the grant are part of the signature.
+8. **The key.** The key is shown once. Only its SHA-256 is stored. Issuing a new key replaces the old ones.
+9. **The audit trail.** Every change and every decision goes into the audit trail (`audit_events`):
    - `agent.create`
    - `agent.key`
    - `agent.grant`
@@ -31,6 +36,8 @@ The backend enforces these rules (`lib/agent-delegation.mjs`, `lib/authorize.mjs
    - `agent.disable`
    - `agent.decision`
    - `agent.decision.refused`
+   - `delegation.pause`, `delegation.resume`
+   - `step.person_only`
 
 ## The API
 
@@ -43,7 +50,7 @@ A person manages their own agents with their Clerk session; an admin manages eve
 | `GET /web/agents` | | The person's own agents (an admin: every agent of the organisation), each with `owner` ({ id, name }: who registered it), its grants and its last 20 decisions and refusals (`decisions`) |
 | `POST /web/agents` | `{ name, keyExpiresAt? }` | `{ agent, key }`. The key is shown only here. |
 | `POST /web/agents/:agentId/keys` | `{ expiresAt?, replace? }` | A new key. It replaces the old ones unless `replace` is `false`. |
-| `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }` |
+| `POST /web/agents/:agentId/grants` | `{ project, phases: [...], actions: ["approve", "reject", "revise"], expiresAt? }`, or for a standing grant `{ newProjects: true, phases: ["*"], actions, expiresAt? }` | `{ grant }`. A grant on one project also has `excludedPersonOnly`: the steps it would cover that are decided by a person only. 400 when it names such a step with a gate decision. |
 | `POST /web/agents/:agentId/grants` (everything) | `{ everything: true, expiresAt? }` | Everything, chosen deliberately (owner, 15 December 2026; not the default since 19 December 2026): the agent may do whatever the person may do, on every project and step, gate decisions included. Each use is checked against the person's own right then. |
 | `POST /web/agent-grants/:grantId/revoke` | | `{ grant }` |
 | `POST /web/agents/:agentId/disable` | | Revokes the agent's keys and takes back its grants |
@@ -52,14 +59,25 @@ The agent calls with `X-Agent-Key: kag_...` or `Authorization: Bearer kag_...`. 
 
 | Request | Body | Answer |
 | --- | --- | --- |
-| `GET /web/agent/me` | | The agent, the grants it holds now, and the open cards those grants cover. Each card lists the decisions the agent may take on it, its `pullRequest` address and its Slack card (`slack.url`), so a reviewer can read the work. |
+| `GET /web/agent/me` | | `paused`: whether the organisation's delegate agents are paused; while `true`, also `pausedBy`, `pausedAt` and `message`, and no cards or design runs. Otherwise the agent, the grants it holds now, and the open cards those grants cover (not those on a step decided by a person only). Each card lists the decisions the agent may take on it, its `pullRequest` address and its Slack card (`slack.url`), so a reviewer can read the work. |
 | `POST /web/agent/projects/:project/runs/check` and `/runs/retry` | `{ phase }` | Check now and Try again on the project's run, for the person who gave the grant. `phase` is the step the run is on, as the thread's status line shows it. Check now answers `{ checked, message }`; Try again answers 202 `{ started: true }`. 403 without a grant that gives `run.check` or `run.retry` on that phase; 409 `card_waiting` when a card is waiting for a decision instead. |
 | `POST /web/agent/projects/:project/runs/answer` | `{ phase, choice }` or `{ phase, typed }` | Answers the phase agent's open question with one of its choices, copied exactly, as that choice's button does. When the question offers no choices, send `typed` instead (at most 2000 characters; owner, 17 Dec 2026): it goes on as the person's typed answer does. Send one of the two, except on a step the step runner does (owner, 17 Dec 2026): there a choice that asks for typing (for example "Paste the live address") takes both, `{ phase, choice, typed }`, and the typed text is the answer, as the person's reply in the thread would be. The thread is told "<agent> (AI agent for <person>) answered the question: <answer>". 202 `{ started: true }`; 403 without a grant that gives `run.answer` on that phase; 409 `not_started` when no open question has that choice, or a `typed` answer is sent to a question that offers choices. |
 | `POST /web/agent/setups/complete` | `{ thread, workflow }` | Finishes a project's setup in its Slack thread, for the person who gave the grant (owner, 15 December 2026). `thread` is the Slack link of the project's message; `workflow` is the workflow's key, for example `uiux`. The agent makes the presses that person would make, in order: the workflow, "Use this text" for the starting input already in the thread, the team as the setup proposes it, and Create. Each is checked as that person's own press. It needs `project.create`, which is given only on a grant for every new project, because a project being set up does not exist yet. `202` when Create was pressed; `409` with the reason when the setup stopped, for example a step with no approver. The thread says once that an AI agent finished the setup. |
 | `POST /web/agent/projects/:project/design-runs/:runId/restart` | | Starts a stopped UI/UX design again for the person who gave the grant. `me` lists the stopped runs under `designRuns`. 403 without a grant that gives `design.restart` on `uiux`; 409 when the run cannot start again (a newer run, or it is running). |
-| `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason?, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 403 if no grant covers the decision. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
+| `POST /web/agent/projects/:project/cards/:cardId/decision` | `{ action, reason, idempotencyKey, expect?: { headSha } }` | The same answers as a person's decision. 400 without a `reason`. 403 if no grant covers the decision; 403 `person_only` on a step decided by a person only. 409 `head_moved` if the card is on another commit than `expect.headSha`. |
 
-`reason` is required for `reject` and `revise`. Send the same `idempotencyKey` on a retry.
+`reason` is required for every decision, approve included (owner, 19 December 2026). Send the same `idempotencyKey` on a retry. While the organisation's delegate agents are paused, every request above except `me` is answered 423 `delegation_paused`.
+
+### The two controls (owner, 19 December 2026)
+
+A person calls these with their Clerk session.
+
+| Request | Body | Answer |
+| --- | --- | --- |
+| `GET /web/orgs/:orgId/delegation` | | `{ organization: { id, name }, paused, by: { id, name } or null, at, mayChange }`. `by` and `at`: who last paused or resumed, and when. Any member who may have delegate agents. |
+| `PUT /web/orgs/:orgId/delegation` | `{ paused: true or false }` | As `GET`. Organisation admins and the platform owner only (403 otherwise). The same state again changes nothing and writes nothing. |
+| `GET /web/orgs/:orgId/projects/:project/person-only` | | `{ project, steps: [...], mayChange }`: the steps decided by a person only. Whoever may read the project. |
+| `PUT /web/orgs/:orgId/projects/:project/steps/:step/person-only` | `{ personOnly: true or false }` | `{ project, step, personOnly, steps }`. Whoever may change the project's approvers (403 otherwise). |
 
 ## Who decided: the decision record
 

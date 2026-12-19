@@ -11,3 +11,4 @@ export function revokeGrant(store: any, input: { orgId: string; identity: Identi
 export function agentFromKey(store: any, key: string): Promise<any | null>;
 export const AUDIT: Readonly<Record<string, string>>;
 export const SETUP_ACTION: string;
+export declare const GATE_DECISION_ACTIONS: readonly string[];

@@ -16,3 +16,4 @@ export function setupThreadOf(thread: unknown): { channelId: string; threadTs: s
 export function postAgentSetup(store: any, agent: any, options: { body?: unknown; key?: string | null; complete: (at: any, given: { workflow: string }) => Promise<any> }): Promise<{ answer: { status: number; body: unknown }; follow?: Promise<unknown> | null }>;
 export function runScopeOf(request: unknown): { projects?: string[]; phases?: string[]; actions?: string[]; invalid?: string } | null;
 export function outOfScope(agent: unknown, at: { project?: string | null; phase?: string | null; action?: string | null }): string | null;
+export declare const DECISION_REASON_LIMIT: number;
