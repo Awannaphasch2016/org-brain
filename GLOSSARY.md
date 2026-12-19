@@ -55,6 +55,11 @@ An organisation's switch that pauses every **delegate agent** of the organisatio
 _Avoid_: rules-off switch, kill switch, delegation mode, approval rules (a different switch)
 _In code_: `delegation_paused` on `organization_settings`; `/web/orgs/:orgId/delegation`; `lib/delegation-controls.mjs`.
 
+**Pause / resume (a delegate agent)**:
+To pause is to stop **delegate agents** from acting until someone resumes them, keeping their keys and grants; to resume is to let them act again exactly as before. A pause names one delegate agent, one project, the person who created the delegate agents, or a combination, and stops every delegate agent action that matches everything it names. A person pauses their own delegate agents; an organisation admin may pause any, or every delegate agent on a project. Unlike disabling, a pause is undone by resuming; unlike the **stop switch**, it reaches only what it names. Named by the owner, 19 Dec 2026.
+_Avoid_: suspend (an **agent identity**'s word), disable (permanent: keys and grants are taken back), freeze, hold, stop (for one delegate agent)
+_In code_: the `delegation_pauses` and `delegation_pause_resumes` tables (migration 043); `/web/agent-pauses`; `agent_paused`; `lib/delegation-controls.mjs`.
+
 **Decided by a person only (a step)**:
 A mark on one step of a project: a **delegate agent** may not approve, revise or reject that step's card, though it may still answer the step's questions and press Check now or Try again. Named by the owner, 19 Dec 2026.
 _Avoid_: human-only, manual step, locked step
