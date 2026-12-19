@@ -100,7 +100,7 @@ _Avoid_: result, end status, outcome (alone), success, done
 _In code_: `runs.stop_reason`; `stopReason` in `lib/vocabulary.mjs`; the six older end vocabularies are mapped in `RUN_END_VOCABULARIES` (`lib/run-outcome.mjs`).
 
 **Spend cap**:
-The most karant.ai's paid model calls may cost together in one calendar month (UTC): $20, the owner's decision in the foundations plan (W2-3, 19 Dec 2026). Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own.
+The most karant.ai's paid model calls may cost together in one calendar month (UTC): $40, the owner's decision (W2-3, 19 Dec 2026). Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own.
 _Avoid_: budget (alone), spend limit, kill switch, quota
 _In code_: `SPEND_CAP_USD` and `SPEND_CAP_SCOPE` in `lib/spend-reservation.mjs`; the `spend_periods` table (migration 042). The UI/UX model test's own cap (`CAP_USD`, `lib/model-test-arms.mjs`) is older and separate; the Spend page's monthly budget (`MONTHLY_BUDGET_USD`) is a figure to compare with, not a cap.
 

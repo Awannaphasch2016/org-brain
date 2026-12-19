@@ -71,13 +71,13 @@ const rows = async (db, sql, params = []) => (await db.query(sql, params)).rows;
 
 // --- the rules -----------------------------------------------------------------
 
-test("the cap is the owner's $20 per calendar month (UTC), one number", () => {
-  assert.equal(SPEND_CAP_USD, 20);
+test("the cap is the owner's $40 per calendar month (UTC), one number", () => {
+  assert.equal(SPEND_CAP_USD, 40);
   assert.equal(spendPeriodOf(new Date("2026-12-31T23:59:59Z")), "2026-12");
   assert.equal(spendPeriodOf(new Date("2027-01-01T00:00:00Z")), "2027-01");
   assert.equal(periodEnd("2026-12"), "2027-01-01T00:00:00.000Z");
-  assert.equal(capReached({ opening_usd: 5, charged_usd: 10, held_usd: 4.99 }), false);
-  assert.equal(capReached({ opening_usd: 5, charged_usd: 10, held_usd: 5 }), true);
+  assert.equal(capReached({ opening_usd: 5, charged_usd: 30, held_usd: 4.99 }), false);
+  assert.equal(capReached({ opening_usd: 5, charged_usd: 30, held_usd: 5 }), true);
 });
 
 test("a call reserves every token it may write at the price table, or the unknown-cost amount, never 0", () => {
@@ -106,16 +106,16 @@ test("unknown cost is null, not 0: it is charged at an estimate from tokens, els
 
 test("the ledger holds reservations within the cap, refuses past it, and settles each once", async () => {
   const { db, ledger } = await setUp();
-  const first = await ledger.reserve({ model: OPUS, estimateUsd: 12, basis: "default", projectKey: "p1", orgKey: "acme" });
+  const first = await ledger.reserve({ model: OPUS, estimateUsd: 24, basis: "default", projectKey: "p1", orgKey: "acme" });
   assert.equal(first.ok, true);
   assert.match(first.reservationId, /^[0-9a-f-]{36}$/);
-  const second = await ledger.reserve({ model: OPUS, estimateUsd: 8, basis: "default" });
+  const second = await ledger.reserve({ model: OPUS, estimateUsd: 16, basis: "default" });
   assert.equal(second.ok, true, "exactly the cap is allowed");
   const third = await ledger.reserve({ model: DEEPSEEK, estimateUsd: 0.01, basis: "price_table" });
   assert.equal(third.ok, false);
   assert.equal(third.capReached, true);
-  assert.match(third.reason, /spend cap is reached.*\$20\.00 in 2026-12/);
-  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 0, opening_unpriced_calls: 0, held_usd: 20, charged_usd: 0 });
+  assert.match(third.reason, /spend cap is reached.*\$40\.00 in 2026-12/);
+  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 0, opening_unpriced_calls: 0, held_usd: 40, charged_usd: 0 });
 
   // Settled with a known cost, then with an unknown one, then released.
   assert.equal(await ledger.settle(first.reservationId, { actualUsd: 3, chargedUsd: 3, basis: "reported" }), true);
@@ -123,21 +123,21 @@ test("the ledger holds reservations within the cap, refuses past it, and settles
   assert.equal(await ledger.release(first.reservationId), false);
   const fourth = await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "default" });
   assert.equal(fourth.ok, true, "settling for less frees the rest");
-  assert.equal(await ledger.settle(second.reservationId, { actualUsd: null, chargedUsd: 8, basis: "reservation" }), true);
+  assert.equal(await ledger.settle(second.reservationId, { actualUsd: null, chargedUsd: 16, basis: "reservation" }), true);
   assert.equal(await ledger.release(fourth.reservationId, "failed"), true);
-  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 0, opening_unpriced_calls: 0, held_usd: 0, charged_usd: 11 });
+  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 0, opening_unpriced_calls: 0, held_usd: 0, charged_usd: 19 });
 
   const ledgerRows = await rows(db, "select kind, follows is not null as follows, estimate_usd::float8 as estimate, actual_usd::float8 as actual, charged_usd::float8 as charged, charge_basis from spend_reservations order by seq");
   assert.deepEqual(ledgerRows.map((row) => row.kind), ["reserve", "reserve", "refuse", "settle", "reserve", "settle", "release"]);
   const unknown = ledgerRows.find((row) => row.kind === "settle" && row.charge_basis === "reservation");
   assert.equal(unknown.actual, null, "an unknown cost is stored as null, never 0");
-  assert.equal(unknown.charged, 8);
+  assert.equal(unknown.charged, 16);
   // The running figures are the ledger's sums.
   const sums = (await rows(db, `select
       coalesce(sum(r.estimate_usd) filter (where r.kind = 'reserve' and not exists (select 1 from spend_reservations c where c.follows = r.id)), 0)::float8 as held,
       coalesce(sum(r.charged_usd) filter (where r.kind in ('settle', 'release')), 0)::float8 as charged
     from spend_reservations r where r.period = $1`, [PERIOD]))[0];
-  assert.deepEqual(sums, { held: 0, charged: 11 });
+  assert.deepEqual(sums, { held: 0, charged: 19 });
 });
 
 test("the ledger is append-only", async () => {
@@ -152,12 +152,12 @@ test("the ledger is append-only", async () => {
 
 test("the first period opens with the month's model calls recorded before the ledger, unpriced ones counted, not priced at 0", async () => {
   const { store, ledger } = await setUp();
-  await store.recordModelCall({ agent: "specification", model: DEEPSEEK, status: "ok", costUsd: 15, at: "2026-12-03T00:00:00Z" });
+  await store.recordModelCall({ agent: "specification", model: DEEPSEEK, status: "ok", costUsd: 35, at: "2026-12-03T00:00:00Z" });
   await store.recordModelCall({ agent: "specification", model: OPUS, status: "ok", costUsd: null, at: "2026-12-04T00:00:00Z" });
   await store.recordModelCall({ agent: "specification", model: DEEPSEEK, status: "ok", costUsd: 30, at: "2026-11-30T23:00:00Z" });
   const refused = await ledger.reserve({ model: OPUS, estimateUsd: 6, basis: "default" });
-  assert.equal(refused.ok, false, "$15 spent before the ledger + $6 would pass $20");
-  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 15, opening_unpriced_calls: 1, held_usd: 0, charged_usd: 0 });
+  assert.equal(refused.ok, false, "$35 spent before the ledger + $6 would pass $40");
+  assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 35, opening_unpriced_calls: 1, held_usd: 0, charged_usd: 0 });
   assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 5, basis: "default" })).ok, true);
 });
 
@@ -213,7 +213,7 @@ test("a call that fails before the provider answers releases its reservation", a
 
 test("at the cap no call is sent: it fails with budget_exhausted, and the owner is asked once", async () => {
   const { store, db, ledger, internal } = await setUp();
-  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 19.99, basis: "default" })).ok, true);
+  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 39.99, basis: "default" })).ok, true);
   const fake = openRouterFake();
   const model = reservedModel(openRouterModel(OPUS, fake), { modelId: OPUS, ledger });
   for (let i = 0; i < 2; i++) {
@@ -329,14 +329,14 @@ test("with room under the cap a step run starts as before", async () => {
 test("the owner's Waiting on you lists the spend cap; a member does not see it", async () => {
   const { store, ledger, client } = await setUp();
   await store.linkIdentity({ userId: (await store.userByIdentity({ provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0CFRUV378D" })).id, provider: "clerk", tenant: "https://clerk.example", externalId: "user_owner" });
-  await ledger.reserve({ model: OPUS, estimateUsd: 20, basis: "default" });
+  await ledger.reserve({ model: OPUS, estimateUsd: 40, basis: "default" });
   await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "default" });
   const person = (id) => ({ identity: { provider: "clerk", tenant: "https://clerk.example", externalId: id } });
   const owner = await getWaiting(store, person("user_owner"), { now: NOW });
   assert.equal(owner.status, 200);
   const items = owner.body.items.filter((item) => item.kind === "spend_cap");
   assert.equal(items.length, 1);
-  assert.match(items[0].summary, /spend cap of \$20 for 2026-12 is reached/);
+  assert.match(items[0].summary, /spend cap of \$40 for 2026-12 is reached/);
   assert.equal(items[0].state, "open");
   const member = await store.createUser({ displayName: "Mali" });
   await store.linkIdentity({ userId: member.id, provider: "clerk", tenant: "https://clerk.example", externalId: "user_mali" });
