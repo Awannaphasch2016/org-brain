@@ -61,8 +61,8 @@
       "key": "uat-sign-in",
       "neededBy": "architecture",
       "summary": "How people sign in on the UAT walkthrough link",
-      "proposed": "Named demo identities behind deployment protection (D-3)",
-      "decision": "CD-006"
+      "proposed": "Public walkthrough link, no deployment protection; the project's own sign-in with the first admin account (CD-051)",
+      "decision": "CD-051"
     },
     {
       "key": "release-hosting",
