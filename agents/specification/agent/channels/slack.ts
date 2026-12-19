@@ -2038,7 +2038,7 @@ async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, 
   if (!policy || !card) return;
   trace({ thread: threadTs, step: "access", kind: step.kind });
   try {
-    // Owner, 19 Dec 2026: the approval rules switch is gone. A click on one
+    // CD-049 (owner, 19 Dec 2026): the approval rules switch is gone. A click on one
     // of its old cards changes nothing and says so.
     if (step.kind === RULES_RETIRED) return void (await show(accessRecord(RULES_GONE)));
 
@@ -2091,7 +2091,7 @@ async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, 
         const after = await projectAccess.nameApprovers(where, projectId, step.stage, step.picked ?? [], step.rule ?? "any");
         const named = after.stages.find((stage) => stage.stage === step.stage);
         const people = (named?.approvers ?? []).map((id) => `<@${id}>`).join(" and ");
-        // Owner, 19 Dec 2026: the people taken off the step are told, by name.
+        // CD-049 (owner, 19 Dec 2026): the people taken off the step are told, by name.
         const off = (after.removed ?? []).map((id) => `<@${id}>`).join(", ");
         await show(accessRecord(`<@${action.user.id}> named ${people} approver${(named?.approvers.length ?? 0) === 1 ? "" : "s"} of ${named?.title ?? step.stage} for ${projectId}${(named?.approvers.length ?? 0) > 1 ? (named?.rule === "all" ? "; all must approve" : "; any one is enough") : ""}.${off ? ` ${off}: you no longer approve ${named?.title ?? step.stage}.` : ""}`));
         await refreshGateCard(ctx, threadTs, projectId, step.stage).catch(() => undefined);
@@ -2425,7 +2425,7 @@ export default slackChannel({
     // ("debug implementation from <project id>"). It names its source
     // project, so it is recognised before the message is routed to that project.
     // CD-045: "access" in a project's thread shows that project's members
-    // and approvers. Answered at once; no agent runs. Owner, 19 Dec 2026:
+    // and approvers. Answered at once; no agent runs. CD-049 (owner, 19 Dec 2026):
     // "approval rules" no longer has a switch to show; it is answered, to the
     // asker only, with where approvers are changed instead.
     if (policy && ctx.isBotMentioned() && isRulesCommand(message.text)) {

@@ -1,4 +1,4 @@
-// W2-3: spend reservation in production (lib/spend-reservation.mjs).
+// W2-3: spend reservation in production (lib/spend-reservation.mjs); the cap is CD-052.
 // Acceptance: no paid call without a reservation id; unknown cost is null,
 // not 0. The ledger is a real Postgres in the process (PGlite); model calls
 // go to a fake OpenRouter through its real AI SDK provider.

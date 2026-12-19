@@ -5,6 +5,8 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 
 # Domain Modeling
 
+> **In this repository:** decisions are not written to `docs/adr/`. Write each one as a decision record in `knowledge/decisions/` (`CD-nnn.md`, the next free id), with the front matter and format of the records there and of `knowledge/README.md`. Records are appended, never deleted: a new decision that changes an old one says so and names it. Wherever this skill says ADR or `docs/adr/`, read decision record and `knowledge/decisions/`.
+
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
 ## File structure

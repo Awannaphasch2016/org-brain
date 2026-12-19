@@ -1,4 +1,4 @@
-// Owner, 19 Dec 2026 (W2-7): "Add pause and resume per delegate agent per
+// CD-053 (owner, 19 Dec 2026, W2-7): "Add pause and resume per delegate agent per
 // project per creator." A pause names a delegate agent, a project, the person
 // who created the delegate agents, or several of them; while an active pause
 // matches a delegate agent's action, the action is refused (423 agent_paused)

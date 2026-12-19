@@ -180,6 +180,38 @@ One fact that shows progress toward a goal. Each piece has a type (run result, a
 _Avoid_: proof (alone), deliverable (for a piece of evidence), task, done
 _In code_: `goal_evidence` and `evidence_judgments`; a platform agent produces evidence with `agentctl publish --tag evidence --title "goal-<n>.<m> …"`.
 
+### Knowledge
+
+**Knowledge record**:
+One entry of the organizational brain (`knowledge/`): a standard, default, **decision record**, lesson, design system or skill, with front matter that says what it is and where it came from. Records are appended, never rewritten: a changed rule is a new record that supersedes the old one.
+_Avoid_: doc, note, memory (a Claude session's memory is a different thing)
+_In code_: `knowledge/<class>/*.md`; `scripts/knowledge-entries.mjs`; `knowledge/README.md`.
+
+**Decision record**:
+A **knowledge record** of a dated owner decision that creates or changes a rule, with an id `CD-nnn`. It is not a **decision** on the Decisions page, which is a choice taken in a running organization.
+_Avoid_: decision (alone, for a record), ADR
+_In code_: `knowledge/decisions/CD-nnn.md`.
+
+**Mechanism**:
+The code, tests or instructions that make a **knowledge record**'s rule hold, named by file and, where useful, by symbol. A rule and its mechanism point at each other: the record lists the files, and each file cites the record's id.
+_Avoid_: enforcement (alone), implementation
+_In code_: the `mechanism` front matter field; `enforcedBy` is the older field that standards still use; `scripts/check-knowledge.mjs`.
+
+**Grade**:
+How strongly the repository holds a **knowledge record**'s rule, one word of a closed set: tested (a test fails when it is broken), coded (code carries it, no test pins it), prompted (only instructions carry it), or debt (**knowledge debt**).
+_Avoid_: strength, level, status (a record's status is proposed, approved or superseded)
+_In code_: `GRADES` in `scripts/check-knowledge.mjs`; the `grade` front matter field.
+
+**Knowledge debt**:
+A rule the owner decided that no **mechanism** carries yet, or an owner decision that exists only in a code comment with no **decision record**. It is declared, never hidden: the record says `mechanism: debt`, and an uncited owner comment stays on a list that only shrinks.
+_Avoid_: tech debt (for this), TODO, backlog (alone)
+_In code_: `grade: debt`; `scripts/check-knowledge.baseline.json`.
+
+**Retirement trigger**:
+The condition, written on a **knowledge record**, that would make its rule unnecessary, so the rule is retired by a new **decision record** instead of lingering unenforced.
+_Avoid_: expiry, sunset, end date
+_In code_: the `retireWhen` front matter field.
+
 ### Work topics
 
 **Live**:

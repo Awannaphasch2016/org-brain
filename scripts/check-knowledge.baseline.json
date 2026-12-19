@@ -1,0 +1,830 @@
+{
+  "about": "Code comments that record an owner decision but cite no decision record (CD-nnn), as they stood when scripts/check-knowledge.mjs was added (plan W2-6). This list only shrinks: cite the record in the comment, or write the record, then run node scripts/check-knowledge.mjs --shrink-baseline.",
+  "uncitedOwnerComments": {
+    "agents/implementation/agent/tools/load_build_workspace.ts": [
+      "// architecture's install and build commands (owner, 2026-12-02). Written"
+    ],
+    "agents/specification/agent/channels/design.ts": [
+      "// Owner, 2026-12-09 (UI/UX v2): the screens an import brings into Figma,",
+      "// Plan #347 (owner, 2026-12-07): the designer checks in while it works,",
+      "// Plan #347 (owner, 2026-12-08): the two addresses the designer, a Claude"
+    ],
+    "agents/specification/agent/channels/slack.ts": [
+      "// Owner, 17 Dec 2026: a delegate agent's answer to the step runner's open",
+      "// Owner, 17 Dec 2026: a delegate agent's typed answer to a phase agent's open",
+      "// Owner, 17 Dec 2026: a step the step runner does (Closure of the plant",
+      "// Owner, 19 Dec 2026: the step the project's run is on now, read from the",
+      "// Owner, 2026-12-04 (option A): a \"continue\" reads on from the",
+      "// Owner, 2026-12-06 (plan #347): Setup made the project, and nobody approves",
+      "// Owner, 2026-12-06 and 2026-12-07: a request written in the channel",
+      "// Owner, 2026-12-06: the UI/UX and Prototype workflows start from a brief.",
+      "// Owner, 2026-12-07 (plan #347): \"@karant.ai /help\". The answer is fixed",
+      "// Owner, 2026-12-08 (#379): anyone whose role allows starting a project",
+      "// Owner, 2026-12-08 (#379): who may continue a project setup.",
+      "// Owner, 2026-12-08 (D-01): in a project that started from a brief, a",
+      "// Owner, 2026-12-08 (plan #347) and 2026-12-09: a UI/UX v1 project's design",
+      "// Owner, 2026-12-08: every press is kept, so a test in Slack can be",
+      "// Owner, 2026-12-09 (#362): only a request for a project starts a",
+      "// Owner, 2026-12-09 (#364): Try again on a run that stopped with an error",
+      "// Owner, 2026-12-09: the waiting card is found in the card registry",
+      "// Owner, 2026-12-09: the whole thread, every page, with each message's own",
+      "// Owner, 2026-12-09: the whole thread, with each message's own text.",
+      "// Owner, 2026-12-10 (org-brain-ui #16): the files on a reply in a project's",
+      "// Owner, 2026-12-10 (org-brain-ui #39): a reply on the web continues the run",
+      "// Owner, 2026-12-10 (org-brain-ui #39): what the web does in a project's",
+      "// Owner, 2026-12-10 (org-brain-ui #40): a project's setup on the web. It",
+      "// Owner, 2026-12-10: Start the step again, under a step run that stopped.",
+      "// Owner, 2026-12-10: a failure is said in the thread, never silent.",
+      "// Owner, 2026-12-10: a message in the thread of a step the step runner",
+      "// Owner, 2026-12-10: a reply can carry files (lib/reply-files.mjs).",
+      "// Owner, 2026-12-10: a step the step runner does takes no message to a",
+      "// Owner, 2026-12-10: an ISO step whose harness sets execution",
+      "// Owner, 2026-12-15 (\"use delegate agent to do this decide, click, answer\"): a team with no approvers",
+      "// Owner, 2026-12-15 (\"use the auto approval agent to move it until Release",
+      "// Owner, 2026-12-15: a delegate agent finishes a project's setup in its",
+      "// R3 (owner, 2026-12-12): every other top-level mention gets one of seven",
+      "// R3's seventh decision, answer (owner, 2026-12-15): a question about",
+      "// Slack, GitHub and the knowledge base must all work (owner, 2026-12-06).",
+      "// W1-3 (owner, 19 Dec 2026): a person's own press of a controlled action",
+      "// call to another provider (owner, 2026-12-10).",
+      "// gets a number added (owner, 2026-12-06). named: a name to check instead.",
+      "// never a default (owner, 2026-12-10; live 2026-12-09, issue #404: a",
+      "// on a failed run (owner, 2026-12-09, #364) both use it."
+    ],
+    "agents/specification/agent/channels/steps.ts": [
+      "// Owner, 2026-12-10: the ISO steps run on the Karant step runner, a Claude"
+    ],
+    "agents/specification/agent/channels/web.ts": [
+      "// Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's",
+      "// Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from",
+      "// Owner, 2026-12-13: AI agents acting for a person (lib/agent-api.mjs).",
+      "// Owner, 2026-12-13: a request from an AI agent, with its key in place of a",
+      "// Owner, 2026-12-14: Start the design again, by an agent a grant allows.",
+      "// Owner, 2026-12-15: Check now, Try again and answering a phase agent's",
+      "// Owner, 2026-12-15: a project's setup finished by an agent a grant allows.",
+      "// The owner's message to a platform agent, which counts as the owner's own words (owner, 17 Dec 2026).",
+      "// W1-3 (owner, 19 Dec 2026): the organisation's acted-for records,",
+      "// What the person may delegate to their own agent (owner, 19 Dec 2026): \"Select all\" ticks the eligible ones."
+    ],
+    "agents/specification/agent/schedules/phase-watch.ts": [
+      "// Owner, 18 Dec 2026: no orphaned paid resources. Every 10 minutes, a",
+      "// Owner, 2026-12-10: each open step run of the step runner is read",
+      "// Plan #347 (owner, 2026-12-07): each open UI/UX design run is read"
+    ],
+    "agents/specification/agent/tools/run_srs_unit.ts": [
+      "// Owner, 2026-12-10: no default settings for a project whose workflow is"
+    ],
+    "agents/specification/agent/tools/run_web_design_spec_loop.ts": [
+      "// Owner, 2026-12-10: in a UI/UX model test workflow (lib/model-test.mjs)",
+      "// Owner, 2026-12-10: no default settings for a project whose workflow is"
+    ],
+    "agents/uiux/agent/agent.ts": [
+      "// UI/UX design on the UI/UX workflow (owner, 2026-12-08): the screens are"
+    ],
+    "agents/uiux/agent/tools/run_uiux_build.ts": [
+      "// Owner, 2026-12-09: the kept screens go into Figma unchanged; the",
+      "// Owner, 2026-12-10: in a UI/UX model test workflow (lib/model-test.mjs)",
+      "// workflow: never an assumed one (owner, 2026-12-10)."
+    ],
+    "cloud-env/updates/0001-claude-mem.sh": [
+      "# Owner, 15 Dec 2026: every platform agent's machine has Claude-Mem by default."
+    ],
+    "cloud-env/updates/0002-agentmail-cli.sh": [
+      "# Owner, 15 Dec 2026: AgentMail is a standard capability every platform agent can"
+    ],
+    "harness/baseline.mjs": [
+      "// Owner, 2026-12-09: only the ISO workflow claims ISO/IEC 29110; the other"
+    ],
+    "harness/bindings.mjs": [
+      "// Owner, 2026-12-10: DeepSeek V4.1 Flash at high reasoning effort runs",
+      "// Owner, 2026-12-10: the ISO steps that need agentic work run on the",
+      "// Owner, 2026-12-10: the UI/UX model test (lib/model-test.mjs). Each of its",
+      "// Owner, 2026-12-11: the default model of harness/models.mjs, DeepSeek V4.1",
+      "// The pilot (owner, 2026-12-09): once the standard is approved, the SRS",
+      "// graders (run_uiux_build). Owner, 2026-12-09: the screens are a Figma",
+      "// point (owner, 2026-12-09), to be checked with the catalogue."
+    ],
+    "harness/models.mjs": [
+      "// Owner, 2026-12-10: the UI/UX design step's model, chosen by the UI/UX",
+      "// The default model and its reasoning effort. Owner, 2026-12-11: DeepSeek"
+    ],
+    "harness/profiles.mjs": [
+      "// Moved here from packages/iso-agent-shared (owner, 2026-12-08)."
+    ],
+    "harness/standards/iso-29110-basic.mjs": [
+      "// the standard (owner, 2026-12-09: \"doesn't need to be correct; make sure"
+    ],
+    "lib/acted-for.mjs": [
+      "// Owner, 19 Dec 2026 (W1-3): the acted-for record."
+    ],
+    "lib/agent-api.mjs": [
+      "// (owner, 2026-12-19): \"Select all\" sends every eligible action instead.",
+      "// (owner, 2026-12-19): what the person may delegate to their own agent, each",
+      "// (the web channel's webRuns.currentStep). Owner, 19 Dec 2026 (found by the",
+      "// --- acted-for records (W1-3, owner 19 Dec 2026) ------------------------------",
+      "// Owner, 19 Dec 2026: a delegate agent says why, for every decision,",
+      "// Owner, 19 Dec 2026: paused says whether the organisation's delegate agents",
+      "// Owner, 19 Dec 2026: the steps of a grant's project marked \"decided by a",
+      "// Owner, 19 Dec 2026: the stop switch and person-only steps are checked",
+      "// Owner, 2026-12-13: the HTTP side of agent delegation (lib/agent-delegation.mjs).",
+      "// Owner, 2026-12-14 (option B): an admin sees every agent; anyone else their own.",
+      "// Owner, 2026-12-14: Start the design again, for the person who gave the",
+      "// Owner, 2026-12-14: stopped UI/UX designs the agent may start again.",
+      "// Owner, 2026-12-14: where a reviewer finds the card and its work, so an",
+      "// Owner, 2026-12-15: a delegate agent finishes a project's setup in its",
+      "// Owner, 2026-12-15: a delegate agent presses Check now or Try again on a",
+      "// Owner, 2026-12-15: a run of the agent may be narrowed when it starts. The",
+      "// The grant's view, with the person-only steps it leaves out (owner, 19 Dec 2026).",
+      "// Who registered it (owner 2026-12-14, the Delegate agents page): an",
+      "// X-Agent-Key (Owner, 2026-12-14): a key saved as a network credential is",
+      "// answer (owner, 2026-12-15): choose one of the choices of the phase agent's",
+      "// open question, exactly as written. Owner, 17 Dec 2026 (\"Allow typed"
+    ],
+    "lib/agent-bus-notify.mjs": [
+      "// Owner, 2026-12-12: when karant.ai stops to wait for a person (a card to"
+    ],
+    "lib/agent-delegation.mjs": [
+      "//     run.retry and run.answer (Owner, 2026-12-15); and project.create.",
+      "//     the gate decisions; design.restart (Owner, 2026-12-14); run.check,",
+      "//   - Owner, 2026-12-14 (option B): any member of the organisation, signed",
+      "//   DELEGABLE_ACTIONS, named (never \"*\": owner, 2026-12-19).",
+      "//   SETUP_ACTION: project.create (Owner, 2026-12-15), finishing a project's",
+      "// A step marked \"decided by a person only\" (owner, 19 Dec 2026): its",
+      "// Owner, 19 Dec 2026: a step marked \"decided by a person only\" cannot be",
+      "// Owner, 2026-12-13: an organisation admin registers an AI agent and",
+      "// Owner, 2026-12-19: \"Approve All\" / everything is not a permission of its",
+      "// key_id (W1-3, owner 19 Dec 2026): which key acted, for the acted-for record.",
+      "// newProjects (Owner, 2026-12-14, \"all new test projects\"): in place of one",
+      "// the control records (lib/control-records.mjs, owner, 19 Dec 2026):"
+    ],
+    "lib/authority.mjs": [
+      "// Owner, 2026-12-13: a delegate agent acting for a person. It may only take",
+      "// Owner, 2026-12-15: finishing a project's setup. The project does not"
+    ],
+    "lib/authorize.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): the web names its organisation",
+      "// Owner, 2026-12-14: the AI agents that may decide for a named approver"
+    ],
+    "lib/authz.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449): the person an agent works for is a"
+    ],
+    "lib/brief-start.mjs": [
+      "// Owner, 2026-12-06 (plan #347): a project of the UI/UX or the Prototype"
+    ],
+    "lib/card-delivery.mjs": [
+      "// L-111 (owner, 2026-12-06): a gate card is checked against Slack's limits",
+      "// Owner, 2026-12-09: the card carries its identity as message metadata."
+    ],
+    "lib/chapters.mjs": [
+      "// Chapter headings (C2, docs/slack-message-style.md, owner 2026-12-15): when",
+      "// The phase's place in its project's workflow, as a word (owner, 2026-12-15:"
+    ],
+    "lib/check-failures.mjs": [
+      "// (owner, 2026-12-04, option C). A test job's last step"
+    ],
+    "lib/control-records.mjs": [
+      "// Owner, 19 Dec 2026 (W1-3): a control record describes a KIND of action.",
+      "// Owner, 19 Dec 2026 (pilot): one control record per controlled action. A",
+      "// Owner, 19 Dec 2026: the grant is checked against the step karant.ai",
+      "// Owner, 19 Dec 2026: the grant is checked against the step karant.ai",
+      "// agent gives its reason with every gate decision (owner, 19 Dec 2026); a"
+    ],
+    "lib/database-catch-up.mjs": [
+      "// Owner, 2026-12-04: a notice from the phase watch is not an agent run, so"
+    ],
+    "lib/design-runs.mjs": [
+      "// Owner, 2026-12-06 (plan #347): the commit says which Figma file and which",
+      "// Owner, 2026-12-07 (plan #347): how a run's signs of life are read. A sign",
+      "// Owner, 2026-12-07: a run that never started is started once more by",
+      "// Owner, 2026-12-09 (UI/UX v2): the designer also imports screens that eve",
+      "// Owner, 2026-12-15: every design has a \"User Journeys & Sitemaps\" page. A",
+      "// Plan #347 (owner, 2026-12-08): a project's UI/UX design is drawn in Figma"
+    ],
+    "lib/developer-notice.mjs": [
+      "// Owner, 2026-12-06: the destination is a placeholder for now. Until the"
+    ],
+    "lib/document-delivery.mjs": [
+      "// The approver as the PDF names them (owner, 2026-11-30): their real name and",
+      "// approved copy is one line in the thread with the link (owner, 2026-12-15:",
+      "// share = false (owner, 2026-12-15, option A): the file is uploaded but not"
+    ],
+    "lib/document-links.mjs": [
+      "// A gate's document PDF as a link in Slack (owner, 2026-12-15): \"keep the"
+    ],
+    "lib/document-pdf.mjs": [
+      "// organisation (owner, 2026-11-30: client sign-off names the individual)."
+    ],
+    "lib/documents.mjs": [
+      "// Plan #347 (owner, 2026-12-08): the UI/UX design. On the UI/UX workflow"
+    ],
+    "lib/eve-observability.ts": [
+      "// What every phase agent records about its own work (owner, 18 Dec 2026:"
+    ],
+    "lib/gate-cards.mjs": [
+      "// Owner, 2026-12-09: a gate card's identity is kept apart from how it looks."
+    ],
+    "lib/gate-chain.mjs": [
+      "// Owner, 2026-12-10: a step its harness gives to the Karant step runner",
+      "// place in it (owner, 2026-12-15).",
+      "// place in it (owner, 2026-12-15).",
+      "// place in it (owner, 2026-12-15)."
+    ],
+    "lib/gate-decision-audit.mjs": [
+      "// --- the acted-for record of a gate decision (W1-3, owner 19 Dec 2026) -------",
+      "// Owner, 2026-12-15 (org-brain-ui #138): every gate decision that takes effect",
+      "// outcomes only, never a reason a person typed. Owner, 19 Dec 2026: a"
+    ],
+    "lib/gate-decision.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #38): a decision taken on Org Brain UI is",
+      "// Owner, 2026-12-13: a decision an AI agent took for the person also"
+    ],
+    "lib/gate-lock.mjs": [
+      "// Owner, 2026-12-09: the card waiting in a thread, found in the card registry"
+    ],
+    "lib/grade-refine-loop.mjs": [
+      "// owner 2026-12-01): every metric must reach 8 of 10 within three rounds;"
+    ],
+    "lib/graded-step.mjs": [
+      "// Owner, 2026-12-09 (UI/UX v2): the screens are HTML documents in design/,"
+    ],
+    "lib/harness-runtime.ts": [
+      "// (owner, 2026-12-10: no default settings in place of the workflow's).",
+      "// Owner, 2026-12-10: a step its harness gives to a Claude Code",
+      "// cancelled turn in Slack (owner, 2026-12-10: \"Fail honestly and response to"
+    ],
+    "lib/harness.mjs": [
+      "// grade-refine loop each workflow step's agent runs with. Owner, 2026-12-08:",
+      "// named. Owner, 2026-12-10: a default \"is harmful if it doesn't align with",
+      "// owner, 2026-12-09), set per step like any other part of its harness:",
+      "// owner, 2026-12-09): the responsibilities it holds, its domain, the output"
+    ],
+    "lib/help.mjs": [
+      "// Owner, 2026-12-07 (plan #347): help by place. The app has no reliable way",
+      "// Owner, 2026-12-09 (#362, option 1): a top-level message starts a project",
+      "// answerQuestion; owner, 2026-12-15): the top-level help as the asker sees"
+    ],
+    "lib/interaction-log.mjs": [
+      "// Owner, 2026-12-08: every press on a karant.ai card, what became of a press"
+    ],
+    "lib/job-roles.mjs": [
+      "// The definitions an organisation starts with (owner, 2026-12-06):",
+      "// one: nobody approves it (owner, 2026-12-06)."
+    ],
+    "lib/loop-policy.mjs": [
+      "// Karant's iteration and escalation policy (owner, 2026-12-01): every"
+    ],
+    "lib/model-route.mjs": [
+      "// Owner, 2026-12-10: the UI/UX design step's model, chosen by the UI/UX"
+    ],
+    "lib/model-test-arms.mjs": [
+      "// Owner, 2026-12-10 18:25 UTC: raised from $2 to $5, after $1.97 was spent"
+    ],
+    "lib/model-test-retry.ts": [
+      "// (owner, 2026-12-10; lib/model-test.mjs). Called from a workflow step of"
+    ],
+    "lib/model-test.mjs": [
+      "// The UI/UX model test (owner, 2026-12-10): can a model far cheaper than"
+    ],
+    "lib/neon-usage.mjs": [
+      "// What Neon charges the company, for the Spend page (owner, 17 Dec 2026:"
+    ],
+    "lib/next-step.mjs": [
+      "// Owner, 2026-12-04: every agent turn ends with what the person does next.",
+      "// Owner, 2026-12-04: the line says what the card says now. A failed card",
+      "// Owner, 2026-12-04: when a card changes (its checks finish, fail, or its",
+      "// Owner, 2026-12-14: when an AI agent may decide the card for a named"
+    ],
+    "lib/obs.mjs": [
+      "// have to find out why a run failed (owner, 18 Dec 2026: \"every failure"
+    ],
+    "lib/onboarding.mjs": [
+      "// Owner, 2026-12-06: it starts from a brief, which is saved as the",
+      "// Owner, 2026-12-09: the two UI/UX workflows, offered side by side so the",
+      "// Owner, 2026-12-09: two UI/UX workflows are offered; a message that asks",
+      "// Owner, 2026-12-10: the UI/UX model test (lib/model-test.mjs), offered",
+      "// user: one person, or the people whose messages count (owner, 2026-12-08,"
+    ],
+    "lib/orchestrator.mjs": [
+      "// Owner, 2026-12-04 (option A): the run's one status holds its position,",
+      "// Owner, 2026-12-04: the turn ends with the person's next step, worked out",
+      "// Owner, 2026-12-06 and 2026-12-08: a project that starts from a brief",
+      "// Owner, 2026-12-09: a card posted earlier and still waiting is found in the",
+      "// Owner, 2026-12-10: the run is also written down for every channel",
+      "// Owner, 2026-12-12: a wait on a person is published to the agent bus.",
+      "// Q-9 (owner, 2026-11-30): when the turn ends with a gate card, the card is",
+      "// The run's team so far (T1, owner 2026-12-13): what the status held, then what this read saw.",
+      "// and never runs with another workflow's settings (owner, 2026-12-10)."
+    ],
+    "lib/org-settings-slack.mjs": [
+      "// Plan #347 (owner, 2026-12-06): the top-level menu and Organization"
+    ],
+    "lib/people.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449): every person is an Org Brain user. In a"
+    ],
+    "lib/permissions.mjs": [
+      "// Owner, 19 Dec 2026: the organisation's stop switch for delegate agents",
+      "// Owner, 19 Dec 2026: the platform owner may also pause and resume the",
+      "// Owner, 2026-12-13: register an AI agent and give it some of one's own",
+      "// Owner, 2026-12-14 (option B): any member may register their own AI agents",
+      "// Owner, 2026-12-14: Start the design again, under a UI/UX design run that",
+      "// Owner, 2026-12-15 (org-brain#584): the Report page covers the whole",
+      "// Owner, 2026-12-15: Check now and Try again on a project's run, which a",
+      "// Owner, 2026-12-17 (first release, Step 3): a message the owner sends a",
+      "// Owner, 2026-12-17 (first release, Step 4): the owner checks the evidence"
+    ],
+    "lib/phase-actor.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449): an agent run can work for an Org Brain",
+      "// or the thread is missing. Owner, 2026-12-09: the UI/UX v2 run uses it to"
+    ],
+    "lib/phase-watch.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 3): the projects used only from the"
+    ],
+    "lib/phases.mjs": [
+      "// UI/UX design (owner, 2026-12-08): the uiux agent builds the screens as a",
+      "// under, owner 2026-12-06: plan #347), deliverable (the document a person reviews"
+    ],
+    "lib/platform-schema.mjs": [
+      "// Owner, 17 Dec 2026 (\"Approve both\"): the evidence for goals 1 and 4,",
+      "// Owner, 19 Dec 2026 (W1-3): the acted-for record. A control record",
+      "// Owner, 19 Dec 2026: two controls that only take authority away from",
+      "// Owner, 2026-12-09 (UI/UX v2): the screens the uiux agent designed are",
+      "// Owner, 2026-12-09: a gate card's identity is kept apart from how it looks.",
+      "// Owner, 2026-12-10 (org-brain #449, step 2): a project with no Slack",
+      "// Owner, 2026-12-10 (org-brain #449, step 6): a personal sign-in link for an",
+      "// Owner, 2026-12-10 (org-brain-ui #16): Org Brain UI is a channel of its",
+      "// Owner, 2026-12-10 (org-brain-ui #16): a run no longer lives only in its",
+      "// Owner, 2026-12-10 (org-brain-ui #40): a setup continued on the web keeps",
+      "// Owner, 2026-12-10: an ISO step whose harness sets execution",
+      "// Owner, 2026-12-10: the UI/UX model test (lib/model-test.mjs) may spend",
+      "// Owner, 2026-12-13: an organisation admin registers an AI agent and",
+      "// Owner, 2026-12-14: \"make Start the design again part of your permitted",
+      "// Owner, 2026-12-14: a standing grant. \"All new test projects\": one grant",
+      "// Owner, 2026-12-15 (\"use the auto approval agent to move it until Release",
+      "// Owner, 2026-12-15: \"add project setup action to the approval agent\". A",
+      "// Owner, 2026-12-15: \"by default the delegate agent should inherit the",
+      "// Owner, 2026-12-15: \"use the approval agent to press it [Check now] and",
+      "// Owner, 2026-12-15: a gate's document PDF goes to Slack as a link, not an",
+      "// Owner, 2026-12-15: the Report page (org-brain#584, goal 5). Each row is one",
+      "// Owner, 2026-12-17 (first release, Step 4: \"Yes\" to the four goals and the",
+      "// Owner, 2026-12-19: \"Approve All\" means selecting every action the person",
+      "// Plan #347 (owner, 2026-12-07): a design run's signs of life, so an",
+      "// Plan #347 (owner, 2026-12-08): a project's UI/UX design is drawn by a",
+      "// The platform's own data (owner, 2026-12-05): who the people are, which",
+      "// updated (lib/obs.mjs; owner, 18 Dec 2026: \"history must never be"
+    ],
+    "lib/platform-store.mjs": [
+      "// --- gate cards (owner, 2026-12-09) -------------------------------------",
+      "// --- invitations (owner, 2026-12-10, org-brain-ui #16) --------------------",
+      "// --- run record (owner, 2026-12-10, org-brain-ui #16) ----------------------",
+      "// --- the web's reads (owner, 2026-12-10, org-brain-ui #16) -----------------",
+      "// Owner, 19 Dec 2026 (lib/delegation-controls.mjs): an organisation's stop",
+      "// Owner, 19 Dec 2026: the steps of a project that a person must decide",
+      "// Owner, 2026-12-10 (org-brain-ui #40): setups as the web lists them.",
+      "// W1-3 (owner, 19 Dec 2026): one acted-for record (lib/acted-for.mjs),",
+      "// and not only the last (owner, 18 Dec 2026: history is never overwritten)."
+    ],
+    "lib/project-line.mjs": [
+      "// Plan #347 (owner, 2026-12-06): a project's message in the channel says"
+    ],
+    "lib/project-team.mjs": [
+      "// Plan #347 (owner, 2026-12-06): a project's team, and which steps each"
+    ],
+    "lib/readiness-watch.mjs": [
+      "// (owner, 2026-12-04).",
+      "// that thread (lib/document-delivery.mjs). Owner, 2026-12-06: the card that"
+    ],
+    "lib/readiness.mjs": [
+      "// Owner, 2026-12-04: the card names at most this many failed tests per check,"
+    ],
+    "lib/release.mjs": [
+      "// Owner, 2026-12-09: every UI/UX workflow ends with its design in Figma,"
+    ],
+    "lib/reply-files.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): a reply to an agent can carry files,"
+    ],
+    "lib/revision-delivery.mjs": [
+      "// Owner, 2026-12-10: a step the step runner does (its harness's execution",
+      "// Owner, 2026-12-10: a step the step runner does has no agent session: its"
+    ],
+    "lib/run-log.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): a project's run is kept for every",
+      "// Owner, 2026-12-10 (org-brain-ui #21, #39): a run's state, as its status"
+    ],
+    "lib/run-progress.mjs": [
+      "// What a run status shows about progress (owner, 2026-12-04, idea 4): the"
+    ],
+    "lib/run-story.mjs": [
+      "// person or a fresh session act (owner, 18 Dec 2026: \"every failure should"
+    ],
+    "lib/run-team.mjs": [
+      "// --- What the team says (T1 \"Latest\", owner 2026-12-14) ---------------------",
+      "// docs/slack-message-style.md, owner 2026-12-13). The step's agent leads;"
+    ],
+    "lib/sign-in-links.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 6): every non-bot member of the"
+    ],
+    "lib/slack-gate.mjs": [
+      "// Owner, 19 Dec 2026: a delegate agent's approval keeps its reason in the",
+      "// Owner, 2026-12-10 (org-brain-ui #38): a decision taken on Org Brain UI,",
+      "// Owner, 2026-12-13: a decision an AI agent takes for a person is checked",
+      "// Owner, 2026-12-13: an AI agent deciding for the person (input.agent:",
+      "// W1-3 (owner, 19 Dec 2026): input.audit also writes the decision's"
+    ],
+    "lib/slack-gate.ts": [
+      "// Owner, 2026-12-08: a person whose press is not recorded is told, whatever",
+      "// Owner, 2026-12-08: what became of the press, including a refusal the",
+      "// Owner, 2026-12-09: a decision is taken only on a card karant.ai",
+      "// Owner, 2026-12-09: registered gate cards (lib/gate-cards.mjs). Defaults to",
+      "// Owner, 2026-12-09: the thread as Slack holds it, every page of it, with each",
+      "// Owner, 2026-12-10 (org-brain-ui #38): a decision taken on Org Brain UI.",
+      "// Owner, 2026-12-13: agent and reauthorize: an AI agent deciding for the",
+      "// Owner, 2026-12-15 (org-brain-ui #138): every decision that takes effect is",
+      "// The next-step line under the card follows it (owner, 2026-12-04).",
+      "// W1-3 (owner, 19 Dec 2026): the same write also keeps the decision's"
+    ],
+    "lib/standards.mjs": [
+      "// \"Standards and output formats\"). Owner, 2026-12-09: a standard and a",
+      "// once the baseline standard's status is \"approved\" (owner, 2026-12-09:",
+      "// tailored out by an owner decision (CD-nnn), and every output requirement"
+    ],
+    "lib/step-execution.mjs": [
+      "// (docs/agent-architecture/subagent-execution.md; owner, 2026-12-09). The"
+    ],
+    "lib/step-platform.ts": [
+      "// its project-plan phase whose role is eligible (owner, 2026-12-18:"
+    ],
+    "lib/step-runs.mjs": [
+      "// A delegate agent's answer to a step-runner question (owner, 17 Dec 2026),",
+      "// A question in the thread (owner, 12 Dec 2026: style V2). Each option is its",
+      "// Owner, 2026-12-10: \"Apply the V1 approach, which uses Claude Routines for"
+    ],
+    "lib/testing.mjs": [
+      "// An open Critical defect no longer stops the report (owner, 2026-12-11)."
+    ],
+    "lib/thread-messages.mjs": [
+      "// A run that has ended is unpinned (owner, 2026-12-04).",
+      "// Owner, 2026-12-04: \"Ready for you below\" was shown when no card came.",
+      "// Owner, 2026-12-09 (#364): a run that stopped with an error offers Try",
+      "// Owner, 2026-12-09: a gate card carries its identity as message metadata.",
+      "// Owner, 2026-12-09: every page of the thread (lib/thread-reader.mjs).",
+      "// Owner, 2026-12-10: a session that does not know its project's",
+      "// Owner, 2026-12-15: no link or file previews under karant.ai's messages;",
+      "// Rule A (owner, 2026-12-13): one agent shows the stage it is in; a team",
+      "// it may have stopped (S3, owner 2026-12-13). Returns { blocks, color }.",
+      "// notice, so one message holds the run's position (owner, 2026-12-04,",
+      "// owner 2026-12-14).",
+      "// whether or not the agent did anything (owner, 2026-12-04: a status showed"
+    ],
+    "lib/thread-reader.mjs": [
+      "// Owner, 2026-12-09: karant.ai reads a project's whole Slack thread, and"
+    ],
+    "lib/thread-work.mjs": [
+      "// Owner, 2026-12-09: every page of the thread (lib/thread-reader.mjs)."
+    ],
+    "lib/top-router.mjs": [
+      "// The seventh decision, answer (owner, 2026-12-15): a question about",
+      "// The seventh, answer (owner, 2026-12-15, #596), is a question about"
+    ],
+    "lib/trace.mjs": [
+      "// step failed or stopped (owner, 18 Dec 2026: an error logged as \"[unsafe]\""
+    ],
+    "lib/uiux-step.mjs": [
+      "// Owner, 2026-12-09 (UI/UX v2): the screens are a Figma design, not a",
+      "// Owner, 2026-12-15: every Figma design a workflow makes has a page called",
+      "// UI/UX design on the UI/UX workflow (owner, 2026-12-08): what the uiux agent"
+    ],
+    "lib/vocabulary.mjs": [
+      "// Owner, 19 Dec 2026 (W1-3): the acted-for record (acted_for_records, lib/acted-for.mjs)."
+    ],
+    "lib/web-api.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from",
+      "// W1-3 (owner, 19 Dec 2026): Check now and Try again write their acted-for",
+      "// owner 19 Dec 2026): the organisation's acted-for records, newest first"
+    ],
+    "lib/web-events.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #41): live updates for the web, as"
+    ],
+    "lib/web-goals.mjs": [
+      "// (first release, Step 4; owner, 17 Dec 2026: \"Yes\")."
+    ],
+    "lib/web-identity.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): Org Brain UI is a channel of its own,"
+    ],
+    "lib/web-platform-agents.mjs": [
+      "// Owner, 2026-12-15: one page in Org Brain UI that shows which platform agents",
+      "// Owner, 2026-12-17 (first release, Step 3): a platform owner messages a"
+    ],
+    "lib/web-project.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #37): one card as the web shows it, with",
+      "// Owner, 2026-12-10 (org-brain-ui #37): the project view of the web. Each"
+    ],
+    "lib/web-report.mjs": [
+      "// Owner, 2026-12-15 (org-brain#584, goal 5): the Report page in Org Brain UI,"
+    ],
+    "lib/web-spec-step.mjs": [
+      "// The web design specification on the UI/UX workflow (owner, 2026-12-08):"
+    ],
+    "lib/web-spend.mjs": [
+      "// - Neon (owner, 17 Dec 2026): the organization's usage from Neon's",
+      "// Owner, 17 Dec 2026: the daily chart's upper reference lines, the 75th and"
+    ],
+    "lib/web-thread.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 2): a project used only from the"
+    ],
+    "lib/web-waiting.mjs": [
+      "// GET /web/waiting (first release, Step 2 \"Waiting on you\"; owner, 17 Dec 2026):"
+    ],
+    "lib/workflows.mjs": [
+      "// Owner, 2026-12-06 and 2026-12-08 (plan #347): the first UI/UX workflow",
+      "// Owner, 2026-12-08: Setup, then the SRS (a web design specification",
+      "// Owner, 2026-12-09: most project threads stay under 200 messages.",
+      "// Owner, 2026-12-09: two UI/UX workflows are offered side by side, so the",
+      "// Owner, 2026-12-10: the UI/UX model test (lib/model-test.mjs). Each runs",
+      "// merged (owner, 2026-12-05: \"record it in the pull request; my merge is the",
+      "// within three rounds (harness/bindings.mjs). Owner, 2026-12-09: the"
+    ],
+    "scripts/agent-review.mjs": [
+      "// KARANT_AGENT_SCOPE (owner, 2026-12-15): narrows this run, as JSON:",
+      "// Owner, 19 Dec 2026: every decision says why, approve included.",
+      "// Owner, 2026-12-14: a small client for an AI agent that reviews karant.ai"
+    ],
+    "scripts/agent-review.test.mjs": [
+      "// Owner, 19 Dec 2026: approve too says why."
+    ],
+    "scripts/agentctl.mjs": [
+      "// \"3/5 step: successor_accepted\" (owner, 13 Dec 2026).",
+      "// ---- every Claude session is an agent (owner, 13 Dec 2026) ----",
+      "// ---- handoff: a replacement session takes the agent over (owner, 13 Dec 2026) ----",
+      "// An agent profile: the platform agent's own lasting record (GLOSSARY.md, owner 15 Dec 2026).",
+      "// An agent-to-agent message. Owner, 13 Dec 2026: an event's tags say what the",
+      "// Never sleep on a non-empty queue (owner, 14 Dec 2026): work that can be claimed ends the",
+      "// Owner, 13 Dec 2026: a fresh machine (a new cloud session) has no installed",
+      "// Owner, 13 Dec 2026: agents are addressed by name, never by an id. A handoff",
+      "// Owner, 13 Dec 2026: an agent has one name, a human first name, used for",
+      "// Owner, 13 Dec 2026: work is addressed by the name a person remembers.",
+      "// Owner, 14 Dec 2026: old cloud sessions are archived by the person, not by an",
+      "// The session is identified by its id and called by its name (owner, 13 Dec 2026).",
+      "// repeat itself (owner, 13 Dec 2026). -> { lines, seen }"
+    ],
+    "scripts/embed-fonts.mjs": [
+      "// Client documents are written in Thai (owner, 2026-11-30); Sarabun is the"
+    ],
+    "scripts/knowledge-entries.mjs": [
+      "//   decision       a dated owner decision that creates or changes the above",
+      "// Other references a source may name: an owner decision of the improvement"
+    ],
+    "scripts/report-test-failures.mjs": [
+      "// The last step of a test job (owner, 2026-12-04, option C): reads the test"
+    ],
+    "tests/acted-for-harness.mjs": [
+      "// W1-3 (owner, 19 Dec 2026): drives each controlled action through its entry"
+    ],
+    "tests/acted-for.test.mjs": [
+      "// W1-3 (owner, 19 Dec 2026): the acted-for record. Each time a controlled"
+    ],
+    "tests/agent-delegation.test.mjs": [
+      "// Owner, 17 Dec 2026 (\"Allow typed answers\"): when the phase agent's question",
+      "// Owner, 17 Dec 2026: a step the step runner does (the plant tracker's",
+      "// Owner, 19 Dec 2026 (found by the control record pilot): Check now and Try",
+      "// Owner, 2026-12-13: an organisation admin registers an AI agent and",
+      "// Owner, 2026-12-14: \"all new test projects\". A standing grant covers every",
+      "// Owner, 2026-12-14: \"make Start the design again part of your permitted",
+      "// Owner, 2026-12-15: \"add project setup action to the approval agent\". A",
+      "// Owner, 2026-12-15: \"use the approval agent to press it [Check now] and",
+      "// Owner, 2026-12-15: \"use the auto approval agent to move it until Release",
+      "// Owner, 2026-12-15: the web's \"Every step\" on one project sends phases [\"*\"].",
+      "// Owner, 2026-12-19: \"Approve All\" is selecting every action the person may"
+    ],
+    "tests/brief-start.test.mjs": [
+      "// Owner, 2026-12-06 (plan #347): a project of the UI/UX or the Prototype",
+      "// Owner, 2026-12-08 (D-01): a typed message goes on to the step that runs",
+      "// Owner, 2026-12-08: the UI/UX workflow is Setup, SRS, UI/UX design,",
+      "// Owner, 2026-12-09: UI/UX v1 is that first revision, offered beside v2 as",
+      "// Owner, 2026-12-09: UI/UX v1 starts the designer instead of a first step.",
+      "// Owner, 2026-12-10: the UI/UX model test's workflows start from a brief too."
+    ],
+    "tests/chapters.test.mjs": [
+      "// C3 chapter headings (docs/slack-message-style.md, owner 2026-12-13).",
+      "// Owner, 2026-12-15: numbered by position in the project's workflow."
+    ],
+    "tests/control-records.test.mjs": [
+      "// Owner, 19 Dec 2026 (pilot): control records (lib/control-records.mjs).",
+      "// W1-3 (owner, 19 Dec 2026): the cross-dimension rule. Each record says what"
+    ],
+    "tests/default-model.test.mjs": [
+      "// The default model (owner, 2026-12-11): every step's agent and every fixed"
+    ],
+    "tests/defect-run.test.mjs": [
+      "// An open critical defect is a code fix too (owner, 2026-12-11)."
+    ],
+    "tests/delegation-controls.test.mjs": [
+      "// Owner, 19 Dec 2026: two controls that only take authority away from"
+    ],
+    "tests/design-imports.test.mjs": [
+      "// Owner, 2026-12-09 (UI/UX v2): the screens eve agents designed and graders",
+      "// Owner, 2026-12-15: each document names its Figma page and which of its elements become frames.",
+      "// Owner, 2026-12-15: the journeys document is the \"User Journeys & Sitemaps\" page."
+    ],
+    "tests/design-runs.test.mjs": [
+      "// Owner, 2026-12-08: a new UI/UX v2 project starts its SRS, not the",
+      "// Plan #347 (owner, 2026-12-08): the UI/UX design is drawn by a Claude Code",
+      "// designer. Owner, 2026-12-09: a new UI/UX v1 project starts the designer,"
+    ],
+    "tests/failure-reporting.test.mjs": [
+      "// Owner, 2026-12-04: four fixes after the Task Tracker Lite 1675 build card"
+    ],
+    "tests/gate-cards.test.mjs": [
+      "// Owner, 2026-12-09: a gate card's identity is kept apart from how it looks."
+    ],
+    "tests/gate-chain.test.mjs": [
+      "// Owner, 2026-12-10: the TOR's harness gives it to the Karant step runner",
+      "// harness/bindings.mjs (owner, 2026-12-10): closure moves only in the ISO",
+      "// that lost them finds them again (owner, 2026-12-10)."
+    ],
+    "tests/gate-decision-audit.test.mjs": [
+      "// Owner, 2026-12-15 (org-brain-ui #138): every gate decision that takes"
+    ],
+    "tests/gate-lock.test.mjs": [
+      "// Owner, 2026-12-09 (#386): the card waiting in a thread is the registry's"
+    ],
+    "tests/gate.test.mjs": [
+      "// Owner, 2026-12-08: the UI/UX workflow's SRS is the web design"
+    ],
+    "tests/harness.test.mjs": [
+      "// Owner, 2026-12-10: a session that does not know its workflow gets no",
+      "// Owner, 2026-12-10: the ISO steps move to the step runner as their",
+      "// Owner, 2026-12-11: every Eve step runs on DeepSeek at high effort by",
+      "// The agent harness registry (harness/README.md; owner, 2026-12-08): each"
+    ],
+    "tests/help.test.mjs": [
+      "// Owner, 2026-12-07 (plan #347): \"@karant.ai /help\" is answered with fixed"
+    ],
+    "tests/interaction-log.test.mjs": [
+      "// Owner, 2026-12-08: every card press, what became of an approval-card press,",
+      "// Owner, 2026-12-09: the check reads the card registry, and says so."
+    ],
+    "tests/live-status.test.mjs": [
+      "// Owner, 2026-12-04 (option A): no second \"still working\" notice below the"
+    ],
+    "tests/member-gate-approvals.test.mjs": [
+      "// Owner, 2026-12-18 (decision 2 = B): members approve gates within their"
+    ],
+    "tests/model-route.test.mjs": [
+      "// Owner, 2026-12-10: DeepSeek V4.1 Flash runs the UI/UX design step (#426)."
+    ],
+    "tests/model-test.test.mjs": [
+      "// (owner, 2026-12-10), on the platform's route, not the test's.",
+      "// Owner, 2026-12-11: DeepSeek is the default of every step.",
+      "// The UI/UX model test (owner, 2026-12-10; lib/model-test.mjs): four UI/UX"
+    ],
+    "tests/neon-projects.test.mjs": [
+      "// A Neon database per project (owner, 2026-12-01): one Neon project in the"
+    ],
+    "tests/neon-usage.test.mjs": [
+      "// Owner, 17 Dec 2026: Neon on the Spend page, at Launch list prices."
+    ],
+    "tests/next-step.test.mjs": [
+      "// Owner, 2026-12-04: every agent turn ends with the person's next step,",
+      "// Owner, 2026-12-09 (#386): the thread's text is not read at all.",
+      "// Owner, 2026-12-09 (#386): with the waiting card known, the project's"
+    ],
+    "tests/onboarding.test.mjs": [
+      "// Owner, 2026-12-06: Prototype and UI/UX start from a brief, so both are proposed.",
+      "// Owner, 2026-12-06: the brief is the starting input. Owner, 2026-12-08:",
+      "// Owner, 2026-12-09: UI/UX v1 starts the designer instead.",
+      "// Owner, 2026-12-09: both UI/UX workflows are offered, v1 first.",
+      "// Owner, 2026-12-09: screens are offered UI/UX v1, unless the message names",
+      "// Owner, 2026-12-10: the UI/UX model test's workflows are offered to admins only."
+    ],
+    "tests/org-brain-actor.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 1): an agent run can work for an"
+    ],
+    "tests/org-settings.test.mjs": [
+      "// Plan #347 (owner, 2026-12-06): the top-level menu shows a person only what"
+    ],
+    "tests/platform-store.test.mjs": [
+      "// The platform's data (owner, 2026-12-05): two independent organisations, one"
+    ],
+    "tests/project-line.test.mjs": [
+      "// Plan #347 (owner, 2026-12-06): three things a person sees about a run."
+    ],
+    "tests/project-setup-flow.test.mjs": [
+      "// The UI/UX workflow has four approval steps (owner, 2026-12-08); its first,",
+      "// The app posts the project's own message first, and the setup runs under that one (owner, 2026-12-07)."
+    ],
+    "tests/project-start.test.mjs": [
+      "// Owner, 2026-12-09: UI/UX v1 starts from the same brief; its first step"
+    ],
+    "tests/readiness.test.mjs": [
+      "// Owner, 2026-12-06: the card that follows an automatic send-back gets its draft document.",
+      "// Testing (owner, 2026-12-04): the same failures are the test report's"
+    ],
+    "tests/reply-files.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): replies to an agent can carry files;"
+    ],
+    "tests/review-card.test.mjs": [
+      "// Owner, 2026-12-06: the label says what the reviewer will see; the file's format is left out."
+    ],
+    "tests/revision-delivery.test.mjs": [
+      "// Owner, 2026-12-02: a recorded Request revision reaches its agent exactly",
+      "// Owner, 2026-12-06: a revision sent late, and the card after an automatic",
+      "// Owner, 2026-12-08: the SRS of a UI/UX project is the web design",
+      "// Owner, 2026-12-10: closure runs on the step runner only in the ISO"
+    ],
+    "tests/run-log.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): a run is written down for every"
+    ],
+    "tests/run-status.test.mjs": [
+      "// Owner, 2026-12-04. Option A: a run's one status message holds the run's",
+      "// Owner, 2026-12-12: the B2 card, with the blue bar and the agent's green dot.",
+      "// S3 (owner, 2026-12-13): an agent that runs longer than usual turns orange."
+    ],
+    "tests/shared-agent-context.test.mjs": [
+      "// Owner, 2026-12-04: context shared by the phase agents has one source of",
+      "// truth (DRY). Owner, 2026-12-08: it moved from the eve workspace extension"
+    ],
+    "tests/sign-in-links.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 6): every Slack member gets a"
+    ],
+    "tests/standards.test.mjs": [
+      "// harness/README.md \"Standards and output formats\"). Owner, 2026-12-09:",
+      "// requirements\"). Owner, 2026-12-09: the SRS agent is given its requirements,"
+    ],
+    "tests/step-execution.test.mjs": [
+      "// (docs/agent-architecture/subagent-execution.md; owner, 2026-12-09): the"
+    ],
+    "tests/step-runs.test.mjs": [
+      "// Owner, 12 Dec 2026 (docs/slack-message-style.md, style V2): a decision's",
+      "// Owner, 2026-12-10: \"Apply the V1 approach, which uses Claude Routines for",
+      "// Owner, 2026-12-10: the ISO steps with a built adapter run on the step"
+    ],
+    "tests/thread-messages.test.mjs": [
+      "// C3 (owner, 2026-12-13): the phase opens its chapter, then one status message follows."
+    ],
+    "tests/thread-reader.test.mjs": [
+      "// Owner, 2026-12-09: karant.ai reads a project's whole Slack thread, page by"
+    ],
+    "tests/top-router.test.mjs": [
+      "// Owner, 2026-12-15 (#596): a question about karant.ai gets an answer."
+    ],
+    "tests/uiux-release.test.mjs": [
+      "// Owner, 2026-12-09: both UI/UX versions end with the design in Figma."
+    ],
+    "tests/uiux-workflow-steps.test.mjs": [
+      "// Owner, 2026-12-09: the UI/UX v2 screens are HTML documents in design/.",
+      "// Owner, 2026-12-09: the screens are a Figma design, graded as a design.",
+      "// Owner, 2026-12-10 (#426): the design step runs on DeepSeek V4.1 Flash.",
+      "// Owner, 2026-12-11: every subagent of every step runs on DeepSeek.",
+      "// The UI/UX workflow's two graded steps (owner, 2026-12-08): the SRS is a"
+    ],
+    "tests/vocabulary.test.mjs": [
+      "// W1-3 (owner, 19 Dec 2026): the acted-for record's closed sets."
+    ],
+    "tests/web-api.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): the web's reads answer with the same"
+    ],
+    "tests/web-decision.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #38): a decision taken on Org Brain UI is"
+    ],
+    "tests/web-events.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #41): the web's live updates."
+    ],
+    "tests/web-goals.test.mjs": [
+      "// GET /web/goals and the owner's judgment on evidence (first release, Step 4; owner, 17 Dec 2026)."
+    ],
+    "tests/web-identity.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #16): Org Brain UI signs people in with"
+    ],
+    "tests/web-platform-agent-message.test.mjs": [
+      "// POST /web/platform-agents/:name/messages (first release, Step 3; owner, 17 Dec 2026:"
+    ],
+    "tests/web-platform-agents.test.mjs": [
+      "// Owner, 2026-12-15: the read behind Org Brain UI's Platform agents page."
+    ],
+    "tests/web-project.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #37): the web's project view, derived from"
+    ],
+    "tests/web-report.test.mjs": [
+      "// Owner, 2026-12-15 (org-brain#584, goal 5): the read behind Org Brain UI's Report page."
+    ],
+    "tests/web-runs.test.mjs": [
+      "// (openQuestionRow reads it; openAgentQuestion and a typed answer use it, owner 17 Dec 2026.)",
+      "// Owner, 2026-12-10 (org-brain-ui #21, #39): the web replies to the agent,"
+    ],
+    "tests/web-setup.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain-ui #40): a project's setup on the web is"
+    ],
+    "tests/web-spend.test.mjs": [
+      "// Owner, 17 Dec 2026: the 75th and 90th percentile lines, over the same window."
+    ],
+    "tests/web-thread.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 2): a project with no Slack thread"
+    ],
+    "tests/web-waiting.test.mjs": [
+      "// GET /web/waiting (first release, Step 2 \"Waiting on you\"; owner, 17 Dec 2026)."
+    ],
+    "tests/web-watch.test.mjs": [
+      "// Owner, 2026-12-10 (org-brain #449, step 3): the phase watch also follows"
+    ]
+  }
+}

@@ -62,6 +62,37 @@ The rule, in plain sentences.
 | `supersedes`, `supersededBy` | no | Both ends must name each other. A superseded entry has `status: superseded`. |
 | `files` | no | Data files in the same folder that belong to this entry. Every non-Markdown file in a class folder belongs to exactly one entry. |
 | `date`, `decidedBy` | decisions | `YYYY-MM-DD` and the deciding person's Slack user id |
+| `grade`, `mechanism`, `origin`, `retireWhen` | all four or none; decisions first | See "The write path" below |
+
+## The write path: grade, mechanism, origin, retirement
+
+Plan W2-6 (principles F6, rules are enforced or retired, and F7, records are appended): a record says how strongly its rule is held, what holds it, where it came from, and what would retire it. Four fields, all or none. Decision records carry them first; the backlog gets them in batches the owner reviews (the first batch is CD-045 to CD-050).
+
+```
+grade: tested
+mechanism: [lib/project-access.mjs#reasonOf, lib/web-approvals.mjs#putApprovals, tests/web-approvals.test.mjs]
+origin: owner, 2026-12-19, #669
+retireWhen: A waiting card can no longer be held by an absent approver
+```
+
+| Field | Rule |
+| --- | --- |
+| `grade` | One of four, strongest first. `tested`: code carries the rule and a test fails when it is broken; the mechanism names at least one test. `coded`: code carries it but no test pins it; the mechanism names no test. `prompted`: only instructions carry it (a prompt, a skill, a `core.md`); nothing fails when it is broken. `debt`: nothing carries it yet (knowledge debt). |
+| `mechanism` | The files that make the rule hold, as tracked repository paths, each optionally with a symbol the file declares (`path#symbol`); or the word `debt`, exactly when the grade is `debt`. Each file named cites the record's id: a code file in a comment (`// CD-050: ...`), any other file anywhere in its text. |
+| `origin` | `<who>, <YYYY-MM-DD>, <where>`. who: `owner` or a Slack user id. The date is the record's `date`. where: the pull request, plan or thread the decision was made or recorded in (`#669`, `plan #347 (recorded in #348)`). |
+| `retireWhen` | In words, the condition that would make the rule unnecessary. When it holds, a new decision retires the rule; the rule does not stay on unenforced. |
+
+`enforcedBy` stays on standards as it is. Moving standards to `mechanism` is a later batch.
+
+`pnpm check` runs `node scripts/check-knowledge.mjs`, which fails on:
+
+1. a record with some but not all four fields, a grade outside the four, an origin not in the form above, or a grade that disagrees with its mechanism;
+2. a mechanism path that is not a tracked file, or a symbol its file does not declare (dangling);
+3. a mechanism file that does not cite the record's id;
+4. a code comment that cites a `CD-nnn` with no record, or a record with these fields whose mechanism does not list the citing file;
+5. a code comment that records an owner decision (`Owner, 2026-12-10`, `(owner, 19 Dec 2026)`, `owner decision`) with no `CD-nnn` in the same comment, unless `scripts/check-knowledge.baseline.json` lists it. That list holds the comments that predate the check. It only shrinks: an entry that no longer matches a comment fails until it is removed (`node scripts/check-knowledge.mjs --shrink-baseline`), and an entry the main branch's list does not have fails.
+
+So a new owner decision in code reaches `knowledge/`: write its record (or find it) and cite its id in the comment, then list the file in the record's mechanism.
 
 `company.json` records the company's name, its owner, and the gate approver. The company name is data: platform code, guidelines, and entries do not spell it out (`tests/orchestrator.test.mjs`). The gate approver stays pinned in code (`lib/gate-actions.mjs`); this file never widens what code allows.
 

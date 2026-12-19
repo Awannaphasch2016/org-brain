@@ -1,4 +1,4 @@
-// Owner, 2026-12-06 (plan #347): Setup is step 0 of every workflow, run by
+// CD-047 (owner, 2026-12-06, plan #347): Setup is step 0 of every workflow, run by
 // the platform's own code. It makes the project's repository, saves the
 // starting input (the terms of reference, or a brief) and the project file
 // there, and records the project. Nobody approves it, and no later step

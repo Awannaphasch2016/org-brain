@@ -268,7 +268,7 @@ export default defineChannel({
     GET("/eve/v1/web/agents/:agentId/delegable", (request, { params }) => withPerson(request, async (store, person, url) => (orgOf(url) ? getDelegable(store, person, { orgId: orgOf(url) as string, agentId: params.agentId, query: url.searchParams }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
-    // Owner, 19 Dec 2026 (W2-7): pause and resume per delegate agent, per
+    // CD-053 (owner, 19 Dec 2026, W2-7): pause and resume per delegate agent, per
     // project and per creator (lib/delegation-controls.mjs).
     GET("/eve/v1/web/agent-pauses", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? listAgentPauses(store, person, { orgId: orgOf(url) as string, activeOnly: ["1", "true"].includes(url.searchParams.get("active") ?? "") }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agent-pauses", (request) => agentAdmin(request, (store, person, orgId, body) => postAgentPause(store, person, { orgId, body }))),

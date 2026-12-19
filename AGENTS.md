@@ -3,7 +3,7 @@
 - Read `node_modules/eve/docs/` before changing Eve APIs. This agent targets eve `1.0.0-rc.7`.
 - Do not add a root `agent/` directory. The Specification Agent lives at `agents/specification/agent/`.
 - Do not commit PDF binaries, tokens, or `{ auth: null }`.
-- Do not merge pull requests from agent tools. The GitHub client rejects any `/merge` request.
+- Phase agents' and delegate agents' tools do not merge pull requests: the GitHub client (`lib/github.mjs`) refuses any `/merge` request without the merge authorization of a verified gate decision. Platform agents merge only where the owner has allowed it (CD-054).
 - Reusable guidelines stay project-agnostic. Project requirements live under `projects/`.
 - `pnpm prepare:knowledge` packages approved knowledge into the sandbox seed. It does not copy `projects/`.
 - Each step agent's instructions, skills, subagents, model and reasoning effort come from the harness registry (`harness/README.md`). An agent's own rules are in `agents/<agent>/agent/core.md`; do not add an `agent/instructions.md` or an agent-local skill. After changing `harness/` or a `core.md`, run `pnpm prepare:harness` and commit what it writes.
