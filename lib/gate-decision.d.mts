@@ -1,5 +1,6 @@
 export const DECISION_SCHEMA: number;
 export const DECISION_KIND: string;
+export const UNSIGNED_DECISION: string;
 export const PENDING_KIND: string;
 export const REASON_PROMPT: string;
 
@@ -35,7 +36,6 @@ export function verifyGateDecision(input: {
   allowedUserIds: readonly string[];
   projectId?: string;
   signingSecret?: string;
-  requireMac?: boolean;
   ciGreen?: boolean;
   requireCi?: boolean;
   expectedAction?: "approve" | "reject" | "revise";

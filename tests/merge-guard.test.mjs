@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildDecision, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
+import { UNSIGNED_DECISION, buildDecision, renderDecisionComment, verifyGateDecision } from "../lib/gate-decision.mjs";
 import { MERGE_REFUSED, githubRepoFromEnv, mergeApprovedPullRequest } from "../lib/github.mjs";
 import { IDENTITY, gateGithub, pullFixture } from "./gate-harness.mjs";
 
@@ -232,4 +232,70 @@ test("only the newest run of a check counts, so a re-run can replace a failure",
   assert.equal(ciState({ checkRuns: [rerun, old], requiredChecks: ["check"] }), "success");
   assert.equal(ciState({ checkRuns: [old, { ...rerun, status: "in_progress", conclusion: null }], requiredChecks: ["check"] }), "pending");
   assert.equal(ciState({ checkRuns: [{ ...rerun, conclusion: "success", startedAt: "2026-11-29T15:00:00Z" }, old], requiredChecks: ["check"] }), "failure", "an older success does not hide a newer failure");
+});
+
+// W0-7: a decision record must be signed on every channel. An eve-connect
+// (Slack connector) record used to count on the GitHub App's authorship alone.
+test("an eve-connect decision counts only with a valid signature", () => {
+  const record = (signingSecret) => buildDecision({
+    projectId: "demo",
+    stage: "tor",
+    repo: "o/r",
+    pr: 12,
+    headSha: HEAD,
+    baseSha: BASE,
+    action: "approve",
+    decidedBy: `slack:T0TEAM:${ANAK}`,
+    decidedAt: "2026-12-19T08:00:00.000Z",
+    slack: { channel: "C0CG6SG8PNW", ts: "1700000000.000100", permalink: null, verification: "eve-connect", requestTimestamp: "1700000000" },
+    reason: null,
+    humanCommits: [],
+    idempotencyKey: "decision-key",
+    signingSecret,
+  });
+  const verify = (decision) => verifyGateDecision({
+    comment: { body: renderDecisionComment(decision, IDENTITY.label), authorLogin: IDENTITY.botLogin },
+    expectedAuthorLogin: IDENTITY.botLogin,
+    repo: "o/r",
+    pullNumber: 12,
+    liveHeadSha: HEAD,
+    allowedUserIds: [ANAK],
+    projectId: "demo",
+    signingSecret: SECRET,
+    requireCi: false,
+  });
+  assert.ok(IDENTITY.botLogin.endsWith("[bot]"), "the record is authored by the GitHub App");
+
+  const unsigned = record(undefined);
+  assert.equal(unsigned.slack.mac, undefined);
+  const refused = verify(unsigned);
+  assert.equal(refused.ok, false, "authorship alone does not make a decision");
+  assert.equal(refused.reason, UNSIGNED_DECISION);
+  assert.match(refused.reason, /karant\.ai/, "the owner is told to decide again");
+
+  assert.equal(verify(record(SECRET)).ok, true, "a signed record counts");
+
+  const signed = record(SECRET);
+  const tampered = { ...signed, slack: { ...signed.slack, mac: signed.slack.mac.replace(/^./, (c) => (c === "0" ? "1" : "0")) } };
+  assert.match(verify(tampered).reason, /not bound/, "a changed signature is refused");
+  assert.match(verify(record("another-key")).reason, /not bound/, "a record signed with another key is refused");
+  assert.match(verify({ ...signed, reason: "edited after signing" }).reason, /not bound/, "a changed record is refused");
+});
+
+test("an unsigned hmac record is refused too, whatever the GitHub identity", () => {
+  const { body } = decisionComment();
+  const decision = JSON.parse(body.match(/```json\n([\s\S]*?)\n```/)[1]);
+  delete decision.slack.mac;
+  const result = verifyGateDecision({
+    comment: { body: renderDecisionComment(decision, IDENTITY.label), authorLogin: IDENTITY.botLogin },
+    expectedAuthorLogin: IDENTITY.botLogin,
+    repo: "o/r",
+    pullNumber: 12,
+    liveHeadSha: HEAD,
+    allowedUserIds: [ANAK],
+    projectId: "demo",
+    signingSecret: SECRET,
+    requireCi: false,
+  });
+  assert.equal(result.reason, UNSIGNED_DECISION);
 });
