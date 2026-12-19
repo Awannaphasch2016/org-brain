@@ -18,6 +18,7 @@ export type LoopOutcome = {
   revisions: { number: number; summary: string[]; proposed: string[] }[];
   selected: LoopRound | null;
   stop: string;
+  stopReason: string | null;
   proposed: string[];
   report: (options?: { location?: string | null; proposed?: readonly string[] | null }) => string;
 };

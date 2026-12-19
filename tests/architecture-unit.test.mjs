@@ -264,7 +264,9 @@ test("a requested revision runs the unit again for the SRS and for the architect
 test("the modules the run_architecture_unit workflow body uses reach no Node.js builtin", async () => {
   for (const file of ["lib/architecture-unit-core.mjs", "lib/srs-unit-core.mjs", "lib/intelligent-unit.mjs", "lib/run-config.mjs"]) {
     const text = await read(file);
-    for (const [, from] of text.matchAll(/^\s*import\s[^;]*?from\s+"([^"]+)";/gm)) assert.equal(from, "./srs-unit-core.mjs", `${file} imports ${from}`);
+    // W2-1: the caps come from lib/loop-policy.mjs (which imports only
+    // lib/vocabulary.mjs, which imports nothing: tests/srs-unit.test.mjs).
+    for (const [, from] of text.matchAll(/^\s*import\s[^;]*?from\s+"([^"]+)";/gm)) assert.ok(["./srs-unit-core.mjs", "./loop-policy.mjs"].includes(from), `${file} imports ${from}`);
   }
   const tool = await read("agents/architecture/agent/tools/run_architecture_unit.ts");
   const body = tool.slice(tool.indexOf('"use workflow"'), tool.indexOf("async function prepare"));

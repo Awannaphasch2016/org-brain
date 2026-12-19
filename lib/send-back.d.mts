@@ -1,0 +1,13 @@
+import type { LoopPolicy, StopDecision } from "./loop-policy.mjs";
+export const SEND_BACK_POLICY: LoopPolicy;
+export const SEND_BACK_LIMIT: number;
+export const SEND_BACK_REFUSED: "send-back refused";
+export const SEND_BACK_REFUSAL_CODE: "send_back_limit";
+export function sendBackHistory(decisions: readonly Record<string, any>[] | null | undefined): { passed: boolean }[];
+export function sendBackDecision(decisions: readonly Record<string, any>[] | null | undefined, policy?: LoopPolicy): StopDecision;
+export function sendBackRefusal(stage: string, count?: number): string;
+export function assertSendBackAllowed(store: any, input: { orgId: string | null; projectId: string | null; stage: string | null }): Promise<StopDecision | null>;
+export function sendBackPrefix(projectId: string, stage: string): string;
+export function sendBackKey(projectId: string, stage: string, actedForId: string): string;
+export function openSendBack(store: any, actedFor: Record<string, any> | null): Promise<Record<string, any> | null>;
+export function dischargeSendBacks(store: any, input: { orgId: string | null; card: Record<string, any> | null }): Promise<(Record<string, any> | null)[]>;

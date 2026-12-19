@@ -285,9 +285,14 @@ test("the modules the run_srs_unit workflow body uses import nothing", async () 
   // workflow body reached node:crypto through lib/srs-unit.mjs. Vercel builds
   // check this; a local `eve build` does not.
   const { readFile } = await import("node:fs/promises");
-  for (const file of ["lib/srs-unit-core.mjs", "lib/intelligent-unit.mjs"]) {
+  // W2-1: the unit's caps come from lib/loop-policy.mjs, which imports only
+  // lib/vocabulary.mjs; neither reaches anything else.
+  const pure = { "lib/srs-unit-core.mjs": [], "lib/intelligent-unit.mjs": ["./loop-policy.mjs"], "lib/loop-policy.mjs": ["./vocabulary.mjs"], "lib/vocabulary.mjs": [] };
+  for (const [file, allowed] of Object.entries(pure)) {
     const text = await readFile(new URL(`../${file}`, import.meta.url), "utf8");
-    assert.doesNotMatch(text, /^\s*import\s/m, file);
+    const imported = [...text.matchAll(/^\s*import\s[^;]*?from\s+"([^"]+)";/gm)].map(([, from]) => from);
+    assert.equal(imported.length, (text.match(/^\s*import\s/gm) ?? []).length, `${file}: every import is read`);
+    assert.deepEqual(imported, allowed, file);
   }
   const tool = await readFile(new URL("../agents/specification/agent/tools/run_srs_unit.ts", import.meta.url), "utf8");
   const body = tool.slice(tool.indexOf('"use workflow"'), tool.indexOf("async function prepare"));
