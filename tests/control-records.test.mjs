@@ -100,6 +100,7 @@ test("authority: the check at each use refuses a person-only step exactly for th
   // grant check, which refuses it for another reason.
   const store = {
     delegationPause: async () => ({ paused: false }),
+    delegationPausesOf: async () => [],
     projectByKey: async () => ({ id: "p1", key: "demo" }),
     isPersonOnly: async () => true,
     organizationById: async () => null,

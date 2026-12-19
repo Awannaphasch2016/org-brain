@@ -22,7 +22,7 @@ The answer lists:
 - `cards`: the open cards, each with `project`, `stage`, `pr`, `headSha`, the `actions` you may take, `pullRequest`, and `slack.url`, the card in its thread;
 - `designRuns`: stopped UI/UX designs you may start again.
 
-If `paused` is `true`, the organisation's delegate agents are paused (owner, 19 Dec 2026): stop at once and do nothing more in this run. Every action is refused with 423 `delegation_paused` until a person resumes them; tell the person who asked, quoting `message`.
+If `paused` is `true`, you are paused (owner, 19 Dec 2026): stop at once and do nothing more in this run. `pausedReason` says why: `delegation_paused` (the organisation's stop switch) or `agent_paused` (a person paused you, or every delegate agent they created). Every action is refused with 423 until a person resumes it; tell the person who asked, quoting `message`. `pausedProjects` lists projects you are paused on while you may still act elsewhere; their cards are already left out.
 
 If `cards` and `designRuns` are both empty, stop. Say nothing unless the person asked for a report.
 
@@ -58,6 +58,7 @@ Always pass the `headSha` you reviewed. If the card moved to a new commit, the a
 Other answers:
 - **403**: the grant no longer covers this decision, or the person who gave it lost the right. Stop and tell the person. With reason `person_only`, the step is marked "decided by a person only": leave the card for the person.
 - **423** `delegation_paused`: the organisation's delegate agents are paused. Stop the whole run.
+- **423** `agent_paused`: a pause matches this action (`error.pause` names it: you, your creator's delegate agents, or a project). Leave everything it covers for the person; if it covers no project, stop the whole run.
 - **Anything else that is not 200**: report it and do not loop.
 
 ## 4. Stopped designs

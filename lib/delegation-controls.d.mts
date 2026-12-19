@@ -1,6 +1,17 @@
 type Answer = { status: number; body: unknown };
-export declare const CONTROL_AUDIT: Readonly<{ pause: "delegation.pause"; resume: "delegation.resume"; personOnly: "step.person_only" }>;
+export declare const CONTROL_AUDIT: Readonly<{ pause: "delegation.pause"; resume: "delegation.resume"; personOnly: "step.person_only"; agentPause: "agent.pause.create"; agentResume: "agent.pause.resume" }>;
 export declare const PAUSED: "delegation_paused";
+export declare const AGENT_PAUSED: "agent_paused";
+export declare const PAUSE_REASON_LIMIT: number;
+export function pauseMatches(pause: any, scope: { agentId: string; creatorUserId: string | null; projectId?: string | null }): boolean;
+export function pauseTouches(pause: any, agent: any): boolean;
+export function activePausesOf(store: any, agent: any): Promise<any[]>;
+export function agentPauseView(row: any): any;
+export function pauseScopeText(row: any): string;
+export function agentPausedRefusal(row: any): Answer;
+export function listAgentPauses(store: any, person: any, options: { orgId: string; activeOnly?: boolean }): Promise<Answer>;
+export function postAgentPause(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
+export function postAgentPauseResume(store: any, person: any, options: { orgId: string; pauseId: string }): Promise<Answer>;
 export declare const PERSON_ONLY: "person_only";
 export function pauseView(state: any): { paused: boolean; by: { id: string; name: string | null } | null; at: string | null };
 export function pausedRefusal(state: any): Answer;
