@@ -32,9 +32,9 @@ export const DESIGN_RUN_STATUS_VALUES = ["started","inputs-read","reported","fai
 export type JobRole = "pm" | "sa" | "ae" | "dev" | "unknown";
 export const JOB_ROLE_VALUES = ["pm","sa","ae","dev","unknown"] as const;
 
-/** An action a person may delegate to a delegate agent (agent_grants.actions). `*` is every action the person may take. */
-export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "*" | "unknown";
-export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","*","unknown"] as const;
+/** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
+export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
+export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
 
 /** Why a run or loop stopped (foundations F5). Ending is not finishing: only `verified` means done. */
 export type StopReason = "verified" | "cannot_judge" | "blocked" | "needs_decision" | "needs_answer" | "regressed" | "oscillating" | "stagnated" | "budget_exhausted" | "incomplete" | "interrupted" | "outdated" | "unknown";

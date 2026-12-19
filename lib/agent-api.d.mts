@@ -7,6 +7,7 @@ export function listAgents(store: any, person: any, options: { orgId: string }):
 export function postAgent(store: any, person: any, options: { orgId: string; body: any }): Promise<Answer>;
 export function postAgentKey(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postAgentDisable(store: any, person: any, options: { orgId: string; agentId: string }): Promise<Answer>;
+export function getDelegable(store: any, person: any, options: { orgId: string; agentId: string; query: URLSearchParams | Record<string, string | null | undefined> }): Promise<Answer>;
 export function postAgentGrant(store: any, person: any, options: { orgId: string; agentId: string; body: any }): Promise<Answer>;
 export function postGrantRevoke(store: any, person: any, options: { orgId: string; grantId: string }): Promise<Answer>;
 export declare const RUN_ACTIONS: Readonly<{ check: "run.check"; retry: "run.retry"; answer: "run.answer" }>;

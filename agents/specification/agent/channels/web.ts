@@ -12,7 +12,7 @@ import { projectEvents } from "../../../../lib/web-events.mjs";
 import { createGateGithubClient } from "../../../../lib/github-token.js";
 import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/vercel-previews.mjs";
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
-import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
+import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
 import { getDelegation, getPersonOnlySteps, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 
@@ -253,6 +253,8 @@ export default defineChannel({
     POST("/eve/v1/web/agents", (request) => agentAdmin(request, (store, person, orgId, body) => postAgent(store, person, { orgId, body }))),
     POST("/eve/v1/web/agents/:agentId/keys", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentKey(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agents/:agentId/disable", (request, { params }) => agentAdmin(request, (store, person, orgId) => postAgentDisable(store, person, { orgId, agentId: params.agentId }), false)),
+    // What the person may delegate to their own agent (owner, 19 Dec 2026): "Select all" ticks the eligible ones.
+    GET("/eve/v1/web/agents/:agentId/delegable", (request, { params }) => withPerson(request, async (store, person, url) => (orgOf(url) ? getDelegable(store, person, { orgId: orgOf(url) as string, agentId: params.agentId, query: url.searchParams }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
     // Settings → Approvals (org-brain-ui #84): who approves each step.
