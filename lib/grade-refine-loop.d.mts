@@ -8,8 +8,8 @@ export type GraderVerdict = {
   revisions: { metric: number; gap: string; fix: string; ownerDecision: boolean }[];
   nextLevel: { metric: number; need: string }[];
 };
-export type MetricMedian = Metric & { median: number | null; scores: (number | null)[]; notApplicable: boolean };
-export type RoundResult = { judged: boolean; reason?: string; verdicts: Record<string, number>; medians: MetricMedian[]; total: number; max: number; passed: boolean };
+export type MetricMedian = Metric & { median: number | null; scores: (number | null)[]; missing: boolean[]; unscored: number; notApplicable: boolean; cannotJudge?: true };
+export type RoundResult = { judged: boolean; reason?: string; cannotJudge?: number[]; verdicts: Record<string, number>; medians: MetricMedian[]; total: number; max: number; passed: boolean };
 export type LoopRound = { round: number; snapshot: string | null; result: RoundResult; grades: unknown[] };
 export type LoopOutcome = {
   status: "passed" | "below-threshold" | "failed";
