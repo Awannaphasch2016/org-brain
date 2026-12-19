@@ -8,14 +8,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { postAgentDecision } from "../lib/agent-api.mjs";
-import { recordGateDecision, recordGateEffect } from "../lib/gate-decision-audit.mjs";
+import { checkGateEvidence, recordGateDecision, recordGateEffect } from "../lib/gate-decision-audit.mjs";
 import {
   ASK_DUE_MS,
   EFFECT_CONFIRMATION_DUE_MS,
   OBLIGATION_EXPIRED,
   ObligationRefused,
+  REGISTER_SYNC_REF,
   askObligation,
   assertDischargerNotClaimant,
+  assertNoBlockingObligations,
+  checkKey,
+  openItemKey,
+  recordGateChecks,
   dischargeObligation,
   effectKey,
   openObligation,
@@ -196,7 +201,7 @@ test("a gate does not open while an open blocking obligation is due by it; nothi
   assert.equal((gh.state.comments[card.pr] ?? []).length, 0);
   assert.equal((await records(w)).filter((row) => row.kind === "decision" && row.outcome === "allowed").length, 0, "no decision recorded");
   // The step's required checks were recorded as an obligation the platform's check discharged.
-  const checks = await w.store.obligationByKey(w.client.id, `check:tor:${HEAD}`);
+  const checks = await w.store.obligationByKey(w.client.id, checkKey(w.project.id, "tor", HEAD));
   assert.deepEqual([checks.kind, checks.claimant, checks.state, checks.discharged_by, checks.blocks_gate], ["check", "phase_agent:tor", "discharged", "platform:required-checks", true]);
   // Discharged by someone other than its claimant: the gate opens.
   await dischargeObligation(w.store, { orgId: w.client.id, key: blocking.key, by: `user:${w.anak.id}` });
@@ -219,8 +224,8 @@ test("the gate mirrors the register at the card's commit: open items become obli
   const { answer } = await approve(w, d, card, decide, "oblig-00004");
   assert.equal(answer.status, 200, JSON.stringify(answer.body));
   assert.equal(gh.state.merges.length, 1);
-  const one = await w.store.obligationByKey(w.client.id, "open-item:OI-001");
-  const two = await w.store.obligationByKey(w.client.id, "open-item:OI-002");
+  const one = await w.store.obligationByKey(w.client.id, openItemKey(w.project.id, "OI-001"));
+  const two = await w.store.obligationByKey(w.client.id, openItemKey(w.project.id, "OI-002"));
   assert.deepEqual([one.kind, one.step, one.claimant, one.discharger_kind, one.state, one.discharged_by, one.blocks_gate], ["decision", "tor", "platform:setup", "person", "discharged", `person:${OWNER_SLACK}`, true]);
   assert.equal(one.discharge_evidence.ref, HEAD);
   assert.deepEqual([two.claimant, two.state, two.step], ["phase_agent:tor", "open", "srs"]);
@@ -250,4 +255,94 @@ test("every ask has a due point and expires: shown as expired, never answered fo
   assert.equal(askObligation({ createdAt: asked }, { now: new Date(Date.parse(asked) + ASK_DUE_MS + 1) }).state, "expired");
   // An ask with no time it was asked: its state is unknown, not open.
   assert.deepEqual(askObligation({ createdAt: null }), { kind: "answer", step: null, claimant: null, dueAt: null, state: "unknown" });
+});
+
+// --- review of #671: keys per project, nothing stale blocks ---------------------
+
+let made = 0;
+async function anotherProject(w) {
+  made += 1;
+  return w.store.createProject({ orgId: w.client.id, key: `obligations-extra-${made}`, workflowDefinition: "iso", repository: `extra-${made}`, createdBy: w.anak.id });
+}
+const gate = (w, project, stage, register, headSha = HEAD) => checkGateEvidence({ card: { projectId: project.key, stage, pr: 1, headSha }, register, decider: { via: "web", orgId: w.client.id } }, { store: w.store });
+
+test("two projects of one organisation with the same item id keep separate obligations; resolving in one does not touch the other", async () => {
+  const w = await world();
+  const other = await anotherProject(w);
+  const open = register(["- OI-001 | needed-by: srs | open | Sign-in method | raised-in: tor"]);
+  const resolved = register([`- OI-001 | needed-by: srs | resolved | Sign-in method | decision: Email | decided-by: ${OWNER_SLACK} 2026-12-19 | raised-in: tor`]);
+  await syncOpenItems(w.store, { orgId: w.client.id, projectId: w.project.id, projectKey: PROJECT, items: parseOpenItems(open), ref: "a" });
+  await syncOpenItems(w.store, { orgId: w.client.id, projectId: other.id, projectKey: other.key, items: parseOpenItems(resolved), ref: "b" });
+  const a = await w.store.obligationByKey(w.client.id, openItemKey(w.project.id, "OI-001"));
+  const b = await w.store.obligationByKey(w.client.id, openItemKey(other.id, "OI-001"));
+  assert.notEqual(a.id, b.id);
+  assert.deepEqual([a.project_id, a.state], [w.project.id, "open"]);
+  assert.deepEqual([b.project_id, b.state], [other.id, "discharged"]);
+  await assert.rejects(gate(w, w.project, "srs", open), /approval blocked/);
+  await gate(w, other, "srs", resolved);
+});
+
+test("an item no longer open in the register at this commit is waived, so it never blocks where the register allows", async () => {
+  const w = await world();
+  const first = register(["- OI-005 | needed-by: architecture | open | Backup schedule | raised-in: srs", "- OI-006 | needed-by: architecture | open | Hosting | raised-in: srs"]);
+  await gate(w, w.project, "tor", first, "1".repeat(40));
+  // The next commit drops OI-005 and renames OI-006 to OI-007, resolved.
+  const second = register([`- OI-007 | needed-by: architecture | resolved | Hosting | decision: Vercel | decided-by: ${OWNER_SLACK} 2026-12-19 | raised-in: srs`]);
+  assert.equal(openItemsRefusal(second, "architecture"), null, "the register allows the gate");
+  await gate(w, w.project, "architecture", second, "2".repeat(40));
+  for (const id of ["OI-005", "OI-006"]) {
+    const row = await w.store.obligationByKey(w.client.id, openItemKey(w.project.id, id));
+    assert.equal(row.state, "waived", id);
+    const last = (await w.store.obligationEvents(row.id)).at(-1);
+    assert.deepEqual([last.state, last.by_ref, last.evidence.ref, last.evidence.reason], ["waived", REGISTER_SYNC_REF, "2".repeat(40), "not open in the register"]);
+  }
+  // A commit with no register: the register check checks nothing, and nothing blocks.
+  const third = register(["- OI-008 | needed-by: uat | open | Walkthrough link | raised-in: setup"]);
+  await gate(w, w.project, "testing", third, "3".repeat(40));
+  await gate(w, w.project, "uat", null, "4".repeat(40));
+  assert.equal((await w.store.obligationByKey(w.client.id, openItemKey(w.project.id, "OI-008"))).state, "waived");
+});
+
+test("parity with the register check: the gate's obligations refuse exactly where the old check refuses, for every fixture case, and never refuse where it allows as registers change between commits", async () => {
+  const w = await world();
+  const fixture = JSON.parse(readFileSync(new URL("tests/fixtures/open-items/parity-before-w1-4.json", root), "utf8"));
+  const byRegister = new Map();
+  for (const c of fixture.cases) byRegister.set(c.register, [...(byRegister.get(c.register) ?? []), c]);
+  // One project per register: refused iff the old check refused.
+  for (const [file, cases] of byRegister) {
+    const project = await anotherProject(w);
+    const text = readFileSync(new URL(file, root), "utf8");
+    for (const c of cases) {
+      const outcome = await gate(w, project, c.stage, text).then(() => null, (error) => error.message);
+      assert.equal(outcome !== null, c.refusal !== null, `${file} at ${c.stage || "(none)"}: ${outcome}`);
+    }
+  }
+  // One project whose register changes at every commit: allowed wherever the old check allows.
+  let allowed = 0;
+  for (const [index, c] of fixture.cases.entries()) {
+    const text = readFileSync(new URL(c.register, root), "utf8");
+    const outcome = await gate(w, w.project, c.stage, text, String(index).padStart(40, "0")).then(() => null, (error) => error.message);
+    if (c.refusal === null) {
+      assert.equal(outcome, null, `${c.register} at ${c.stage || "(none)"} after other registers`);
+      allowed += 1;
+    }
+  }
+  assert.ok(allowed > 20);
+});
+
+test("a check obligation of an older commit of the step never blocks a newer card", async () => {
+  const w = await world();
+  const at = { orgId: w.client.id, projectId: w.project.id, projectKey: PROJECT, stage: "srs", pr: 3 };
+  const old = await recordGateChecks(w.store, { ...at, headSha: "1".repeat(40), readiness: { state: "failed", items: [] } });
+  assert.equal(old.state, "open");
+  await assert.rejects(assertNoBlockingObligations(w.store, { orgId: w.client.id, projectId: w.project.id, stage: "srs" }), /approval blocked/);
+  const now = await recordGateChecks(w.store, { ...at, headSha: "2".repeat(40), readiness: { state: "passed", items: [{ name: "check", state: "passed" }] } });
+  assert.equal(now.state, "discharged");
+  assert.equal((await w.store.obligationByKey(w.client.id, old.key)).state, "waived");
+  await assertNoBlockingObligations(w.store, { orgId: w.client.id, projectId: w.project.id, stage: "srs" });
+  // Another project's check with the same step and commit is its own obligation.
+  const other = await anotherProject(w);
+  const theirs = await recordGateChecks(w.store, { ...at, projectId: other.id, projectKey: other.key, headSha: "2".repeat(40), readiness: { state: "failed", items: [] } });
+  assert.notEqual(theirs.id, now.id);
+  assert.equal(theirs.state, "open");
 });

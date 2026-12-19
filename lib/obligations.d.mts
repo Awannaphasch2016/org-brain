@@ -44,8 +44,11 @@ export declare function sweepObligations(input: { store: any; now?: Date; log?: 
 export declare function blockingAt<T extends { state: string; step?: string | null }>(obligations: T[], stage: string): T[];
 export declare function assertNoBlockingObligations(store: any, input: { orgId: string | null; projectId: string | null; stage: string }): Promise<void>;
 export declare function recordGateChecks(store: any, input: { orgId: string; projectId: string; projectKey?: string | null; stage: string; pr: unknown; headSha: string; readiness: Record<string, any> | null }): Promise<Record<string, any> | null>;
-export declare function openItemObligation(item: Record<string, any>, options?: { projectKey?: string | null }): Record<string, any>;
-export declare function obligationsOfOpenItems(items: Record<string, any>[], options?: { projectKey?: string | null }): Record<string, any>[];
+export declare const REGISTER_SYNC_REF: string;
+export declare function checkKey(projectId: string, stage: string, headSha: string): string;
+export declare function openItemKey(projectId: string | null, id: string): string;
+export declare function openItemObligation(item: Record<string, any>, options?: { projectKey?: string | null; projectId?: string | null }): Record<string, any>;
+export declare function obligationsOfOpenItems(items: Record<string, any>[], options?: { projectKey?: string | null; projectId?: string | null }): Record<string, any>[];
 export declare function itemsOfObligations(obligations: Record<string, any>[]): Record<string, any>[];
 export declare function syncOpenItems(store: any, input: { orgId: string; projectId: string; projectKey?: string | null; items: Record<string, any>[]; ref?: string | null }): Promise<Record<string, any>[]>;
 export declare function effectExpected(status: string): boolean;
