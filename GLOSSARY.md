@@ -60,6 +60,11 @@ A mark on one step of a project: a **delegate agent** may not approve, revise or
 _Avoid_: human-only, manual step, locked step
 _In code_: `person_only` on `phase_settings`; `/web/orgs/:orgId/projects/:project/steps/:step/person-only`; `lib/delegation-controls.mjs`.
 
+**Control record**:
+The four-part description of one controlled action that the code reads: authority (which permission, whether a person may give it to a **delegate agent**, and the limits), responsibility (the person who answers for it, and who produced the work it is about), access (what the actor needs and the karant.ai route it sends the action through) and execution (what karant.ai does, which code does it, and the guard that code checks). The four parts are read together, not as layers. Named by the owner, 19 Dec 2026 (pilot: the actions a delegate agent can be given).
+_Avoid_: policy, permission tuple, control layer(s)
+_In code_: `CONTROL_RECORDS` in `lib/control-records.mjs`; `tests/control-records.test.mjs`.
+
 **Subagent**:
 A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.
 _Avoid_: helper, grader, worker, child agent
