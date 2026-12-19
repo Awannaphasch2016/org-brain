@@ -345,7 +345,7 @@ export default defineChannel({
       };
       const encoder = new TextEncoder();
       const viewer = await held.store.userByIdentity(held.person.identity);
-      const events = projectEvents({ store: held.store, projectKey: params.id, after, view, visible: visibleTo(held.orgId, viewer?.id) });
+      const events = projectEvents({ store: held.store, projectKey: params.id, orgId: held.orgId, after, view, visible: visibleTo(held.orgId, viewer?.id) });
       const body = new ReadableStream({
         async pull(controller) {
           try {
