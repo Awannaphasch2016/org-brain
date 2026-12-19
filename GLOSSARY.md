@@ -79,6 +79,15 @@ What each **subagent** of a run was asked and what it found, kept so the working
 _Avoid_: notes (alone), team notes
 _In code_: the team notes marker in the Slack message work.
 
+### Status words
+
+A value nobody recognised was shown as success: an unknown decision as approved, an unscored metric as 0 (foundations review, 19 Dec 2026).
+
+**Unknown**:
+The value a status, decision or outcome takes when Org Brain was not told it or does not recognise it. Every closed set of status words has it, and it is shown as "Unknown", never replaced by a guess such as approved, running, ok or 0.
+_Avoid_: default, n/a (for something not known), empty string as a status, 1970 as a date
+_In code_: `UNKNOWN` and the closed sets in `lib/vocabulary.mjs`; `generated/vocabulary.ts` for Org Brain UI.
+
 ### Design
 
 **User journey**:
