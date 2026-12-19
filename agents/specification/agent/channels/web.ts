@@ -14,7 +14,7 @@ import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/verce
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
-import { getDelegation, getPersonOnlySteps, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
+import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -267,6 +267,11 @@ export default defineChannel({
     GET("/eve/v1/web/agents/:agentId/delegable", (request, { params }) => withPerson(request, async (store, person, url) => (orgOf(url) ? getDelegable(store, person, { orgId: orgOf(url) as string, agentId: params.agentId, query: url.searchParams }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
+    // Owner, 19 Dec 2026 (W2-7): pause and resume per delegate agent, per
+    // project and per creator (lib/delegation-controls.mjs).
+    GET("/eve/v1/web/agent-pauses", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? listAgentPauses(store, person, { orgId: orgOf(url) as string, activeOnly: ["1", "true"].includes(url.searchParams.get("active") ?? "") }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    POST("/eve/v1/web/agent-pauses", (request) => agentAdmin(request, (store, person, orgId, body) => postAgentPause(store, person, { orgId, body }))),
+    POST("/eve/v1/web/agent-pauses/:pauseId/resume", (request, { params }) => agentAdmin(request, (store, person, orgId) => postAgentPauseResume(store, person, { orgId, pauseId: params.pauseId }), false)),
     // Settings → Approvals (org-brain-ui #84): who approves each step.
     PUT("/eve/v1/web/projects/:id/approvals", async (request, { params, waitUntil }) => {
       let body: unknown = null;
