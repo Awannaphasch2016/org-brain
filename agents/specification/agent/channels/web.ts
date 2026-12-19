@@ -1,7 +1,7 @@
 import { defineChannel, DELETE, GET, PATCH, POST, PUT } from "eve/channels";
 import { agentSetup, gate, webApprovals, webRuns, webSetup } from "./slack.js";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
-import { fail, getCard, getCosts, getActedForRecords, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember } from "../../../../lib/web-api.mjs";
+import { fail, getCard, getCosts, getActedForRecords, getDecisionSummary, getDecisions, getInfraCosts, getMe, getMessages, getProject, getProjects, personOf, postDecision, postRunAction, saveApprovals, setupAction, visibleTo, acceptInvite, createInviteLink, sendOrgSignInLinks, vercelUsageReader, getMembers, patchMember, deleteMember, putMe } from "../../../../lib/web-api.mjs";
 import { sendSignInLinks } from "../../../../lib/sign-in-links.mjs";
 import { postRecord } from "../../../../lib/thread-messages.mjs";
 import { stageDocumentPath } from "../../../../lib/slack-gate.mjs";
@@ -14,7 +14,8 @@ import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/verce
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
-import { getDelegation, getPersonOnlySteps, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
+import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
+import { getCapabilities } from "../../../../lib/web-capabilities.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -155,6 +156,16 @@ import { authorizer } from "../../../../lib/authorize.mjs";
 export default defineChannel({
   routes: [
     GET("/eve/v1/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
+    // Org-brain-ui #211: the signed-in person's own name and email.
+    PUT("/eve/v1/web/me", async (request) => {
+      let body: Record<string, unknown> | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send { displayName?, email? } as JSON."));
+      }
+      return withPerson(request, (store, person) => putMe(store, person, { body }));
+    }),
     GET("/eve/v1/web/projects", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? getProjects(store, person, { orgId: orgOf(url) as string }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     GET("/eve/v1/web/projects/:id", (request, { params }) => projectAnswer(request, params.id)),
     // A decision on a review card (org-brain-ui #38). The answer comes once
@@ -257,6 +268,11 @@ export default defineChannel({
     GET("/eve/v1/web/agents/:agentId/delegable", (request, { params }) => withPerson(request, async (store, person, url) => (orgOf(url) ? getDelegable(store, person, { orgId: orgOf(url) as string, agentId: params.agentId, query: url.searchParams }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
     POST("/eve/v1/web/agents/:agentId/grants", (request, { params }) => agentAdmin(request, (store, person, orgId, body) => postAgentGrant(store, person, { orgId, agentId: params.agentId, body }))),
     POST("/eve/v1/web/agent-grants/:grantId/revoke", (request, { params }) => agentAdmin(request, (store, person, orgId) => postGrantRevoke(store, person, { orgId, grantId: params.grantId }), false)),
+    // CD-053 (owner, 19 Dec 2026, W2-7): pause and resume per delegate agent, per
+    // project and per creator (lib/delegation-controls.mjs).
+    GET("/eve/v1/web/agent-pauses", (request) => withPerson(request, async (store, person, url) => (orgOf(url) ? listAgentPauses(store, person, { orgId: orgOf(url) as string, activeOnly: ["1", "true"].includes(url.searchParams.get("active") ?? "") }) : fail(400, "validation", "Name the organization: ?org=<id>.")))),
+    POST("/eve/v1/web/agent-pauses", (request) => agentAdmin(request, (store, person, orgId, body) => postAgentPause(store, person, { orgId, body }))),
+    POST("/eve/v1/web/agent-pauses/:pauseId/resume", (request, { params }) => agentAdmin(request, (store, person, orgId) => postAgentPauseResume(store, person, { orgId, pauseId: params.pauseId }), false)),
     // Settings → Approvals (org-brain-ui #84): who approves each step.
     PUT("/eve/v1/web/projects/:id/approvals", async (request, { params, waitUntil }) => {
       let body: unknown = null;
@@ -380,13 +396,13 @@ export default defineChannel({
     // Invitations and sign-in links (org-brain-ui #36; org-brain #449, step 6).
     // Accepting needs only a signed-in person: they may not be a member yet.
     POST("/eve/v1/web/invitations/accept", async (request) => {
-      let body: { token?: string; name?: string } | null = null;
+      let body: { token?: string; name?: string; email?: string } | null = null;
       try {
         body = await request.json();
       } catch {
         return json(fail(400, "validation", "Send the link's token as JSON."));
       }
-      return withPerson(request, async (store, person) => acceptInvite(store, person, { token: String(body?.token ?? ""), displayName: String(body?.name ?? "") }));
+      return withPerson(request, async (store, person) => acceptInvite(store, person, { token: String(body?.token ?? ""), displayName: String(body?.name ?? ""), email: String(body?.email ?? "") }));
     }),
     POST("/eve/v1/web/orgs/:orgId/invitations", async (request, { params }) => {
       let body: { jobRole?: string } | null = null;
@@ -434,6 +450,12 @@ export default defineChannel({
     ),
     // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
     // stop switch for delegate agents, and steps a person must decide.
+    // W2-2 (lib/web-capabilities.mjs): what the signed-in person may do in
+    // the organisation, on a project and on one of its steps, as the server
+    // decides it, so Org Brain UI asks instead of computing roles itself.
+    GET("/eve/v1/web/orgs/:orgId/capabilities", (request, { params }) =>
+      withPerson(request, (store, person, url) => getCapabilities(store, person, { orgId: params.orgId, projectKey: url.searchParams.get("project"), step: url.searchParams.get("step"), asOf: url.searchParams.get("asOf") })),
+    ),
     GET("/eve/v1/web/orgs/:orgId/delegation", (request, { params }) => withPerson(request, (store, person) => getDelegation(store, person, { orgId: params.orgId }))),
     PUT("/eve/v1/web/orgs/:orgId/delegation", async (request, { params }) => {
       const parsed = await jsonBody(request);

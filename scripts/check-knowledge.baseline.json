@@ -157,13 +157,13 @@
       "// newProjects (Owner, 2026-12-14, \"all new test projects\"): in place of one",
       "// the control records (lib/control-records.mjs, owner, 19 Dec 2026):"
     ],
+    "lib/authority.mjs": [
+      "// Owner, 2026-12-13: a delegate agent acting for a person. It may only take",
+      "// Owner, 2026-12-15: finishing a project's setup. The project does not"
+    ],
     "lib/authorize.mjs": [
-      "// (lib/control-records.mjs): the gate decisions, (Owner, 2026-12-14)",
       "// Owner, 2026-12-10 (org-brain-ui #16): the web names its organisation",
-      "// Owner, 2026-12-13: an AI agent acting for a person. It may only take",
-      "// Owner, 2026-12-14: the AI agents that may decide for a named approver",
-      "// Owner, 2026-12-15: finishing a project's setup. The project does not",
-      "// starting a stopped UI/UX design again, (Owner, 2026-12-15) Check now, Try"
+      "// Owner, 2026-12-14: the AI agents that may decide for a named approver"
     ],
     "lib/authz.mjs": [
       "// Owner, 2026-12-10 (org-brain #449): the person an agent works for is a"
@@ -191,9 +191,6 @@
     ],
     "lib/database-catch-up.mjs": [
       "// Owner, 2026-12-04: a notice from the phase watch is not an agent run, so"
-    ],
-    "lib/delegation-controls.mjs": [
-      "// Owner, 19 Dec 2026: two controls over delegate agents that can only take"
     ],
     "lib/design-runs.mjs": [
       "// Owner, 2026-12-06 (plan #347): the commit says which Figma file and which",

@@ -1,5 +1,7 @@
 # ADR Format
 
+> **In this repository:** decisions are not written to `docs/adr/`. Write each one as a decision record in `knowledge/decisions/` (`CD-nnn.md`, the next free id), with the front matter and format of the records there and of `knowledge/README.md`. Records are appended, never deleted: a new decision that changes an old one says so and names it. Wherever this skill says ADR or `docs/adr/`, read decision record and `knowledge/decisions/`.
+
 ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.

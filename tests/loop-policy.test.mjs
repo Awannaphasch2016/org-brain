@@ -4,7 +4,7 @@
 // each loop decides exactly as it did before W2-1 (the "before" functions
 // below are the old stop rules, copied from the code they replaced), and
 // that it now says why it stopped. The human send-back loop is new: its cap
-// and its obligation are checked against the platform database.
+// and its obligation are checked against the platform database (CD-051).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runGradeRefineLoop } from "../lib/grade-refine-loop.mjs";

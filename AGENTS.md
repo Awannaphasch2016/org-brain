@@ -1,13 +1,8 @@
 # Operator notes
 
-- Read `node_modules/eve/docs/` before changing Eve APIs. This agent targets eve `1.0.0-rc.7`.
-- Do not add a root `agent/` directory. The Specification Agent lives at `agents/specification/agent/`.
-- Do not commit PDF binaries, tokens, or `{ auth: null }`.
-- Do not merge pull requests from agent tools. The GitHub client rejects any `/merge` request.
-- Reusable guidelines stay project-agnostic. Project requirements live under `projects/`.
-- `pnpm prepare:knowledge` packages approved knowledge into the sandbox seed. It does not copy `projects/`.
+- The platform engineering rules are ENG-001 to ENG-010 in `knowledge/engineering/`; they are not copied here. Eve APIs and where an agent lives: ENG-007. Secrets, PDF binaries and `{ auth: null }`: ENG-004. Project-agnostic guidelines and `pnpm prepare:knowledge`: ENG-008. `pnpm build` and a deployable build: ENG-010.
+- Phase agents' and delegate agents' tools do not merge pull requests: the GitHub client (`lib/github.mjs`) refuses any `/merge` request without the merge authorization of a verified gate decision. Platform agents merge only where the owner has allowed it (CD-054).
 - Each step agent's instructions, skills, subagents, model and reasoning effort come from the harness registry (`harness/README.md`). An agent's own rules are in `agents/<agent>/agent/core.md`; do not add an `agent/instructions.md` or an agent-local skill. After changing `harness/` or a `core.md`, run `pnpm prepare:harness` and commit what it writes.
-- `pnpm build` skips sandbox prewarm so it runs without Vercel credentials. Deploy with `pnpm build:release` or the `vercel.json` build command.
 - Vercel builds a preview of the app only when the commit message contains `[preview]` (`scripts/vercel-ignore-build.sh`, issue #441). Production builds of `main` are unchanged. Vercel cost work is tracked in issues labelled `cost-optimizer` (#440); comment there before changing `vercel.json`, the ignore script or Vercel build settings.
 - `pnpm build:agents` (part of `pnpm check`) also builds each agent as Vercel does, up to its sandbox templates, with Vercel's token set empty. Eve checks the agent's sandbox graph there, so a graph Vercel would refuse fails the check. It never makes a sandbox.
 - The organizational brain is `knowledge/` (`knowledge/README.md`). Platform rules: `knowledge/engineering/`. Platform lessons: `knowledge/lessons/` L-101 and up. `pnpm knowledge:report` lists the standards no code enforces.

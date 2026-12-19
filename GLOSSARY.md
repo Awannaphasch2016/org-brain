@@ -55,6 +55,11 @@ An organisation's switch that pauses every **delegate agent** of the organisatio
 _Avoid_: rules-off switch, kill switch, delegation mode, approval rules (a different switch)
 _In code_: `delegation_paused` on `organization_settings`; `/web/orgs/:orgId/delegation`; `lib/delegation-controls.mjs`.
 
+**Pause / resume (a delegate agent)**:
+To pause is to stop **delegate agents** from acting until someone resumes them, keeping their keys and grants; to resume is to let them act again exactly as before. A pause names one delegate agent, one project, the person who created the delegate agents, or a combination, and stops every delegate agent action that matches everything it names. A person pauses their own delegate agents; an organisation admin may pause any, or every delegate agent on a project. Unlike disabling, a pause is undone by resuming; unlike the **stop switch**, it reaches only what it names. Named by the owner, 19 Dec 2026.
+_Avoid_: suspend (an **agent identity**'s word), disable (permanent: keys and grants are taken back), freeze, hold, stop (for one delegate agent)
+_In code_: the `delegation_pauses` and `delegation_pause_resumes` tables (migration 044); `/web/agent-pauses`; `agent_paused`; `lib/delegation-controls.mjs`.
+
 **Decided by a person only (a step)**:
 A mark on one step of a project: a **delegate agent** may not approve, revise or reject that step's card, though it may still answer the step's questions and press Check now or Try again. Named by the owner, 19 Dec 2026.
 _Avoid_: human-only, manual step, locked step
@@ -69,6 +74,11 @@ _In code_: `CONTROL_RECORDS` in `lib/control-records.mjs` (`occurrence`: what ea
 The record of one time a controlled action was taken: under which **control record**, who acted (a person, or a **delegate agent** and its key), for whom (the person of record), on what authority (their own right or a grant), why, what it was about, and what karant.ai did. A class of record: every controlled action writes one, by a person or a delegate agent, refused or allowed. Written once, never changed. Named by the owner, 19 Dec 2026.
 _Avoid_: ledger entry, action ledger entry, control act, audit row, event
 _In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
+
+**Authority record**:
+A record that gives someone authority: a person's membership of an organisation, their role or job role, what a job role is eligible for, being named to approve a step of a project, or a **delegate agent** and the grant it acts under. Every allowed action names the authority record that allowed it, and each one is kept with when it started and ended, so who could decide can be read as of any time after the history began; before that it is **unknown**. Named in the owner-approved foundations plan (W2-2, 19 Dec 2026).
+_Avoid_: permission (the catalogue's word for an action), policy, rule (a step's all-or-any rule), ACL
+_In code_: the `authority_records` table and the `authority_periods` view (migration 045); `mayDecide` and `via` in `lib/authority.mjs`.
 
 **Obligation**:
 Something that must be done by someone other than the one who claimed it is needed: a check the platform runs, an answer to a phase agent's question, a person's **decision**, a confirmation that a decision took effect, or a piece of **evidence**. Each names its subject, its claimant, who may discharge it (a person, a **delegate agent**, the platform or a **phase agent**), its due point (a time, a step's gate, or both), whether it blocks that gate, and its state: open, discharged, expired, waived or **unknown**. The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open. An open item of a project's register is an obligation of kind decision; the merge after an approval is confirmed by one of kind confirmation, which expires and is said if it is not confirmed in time. Named in the owner-approved foundations plan (W1-4, 19 Dec 2026).
