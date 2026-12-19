@@ -33,7 +33,7 @@ test("an organization admin lists the members with role, admin and web sign-in",
   const listed = await getMembers(store, owner, { orgId: client.id });
   assert.equal(listed.status, 200);
   const byId = new Map(listed.body.members.map((member) => [member.userId, member]));
-  assert.deepEqual({ ...byId.get(pat.id) }, { userId: pat.id, displayName: "Pat", jobRole: "dev", admin: false, webSignIn: true, slackUserId: null });
+  assert.deepEqual({ ...byId.get(pat.id) }, { userId: pat.id, displayName: "Pat", email: null, jobRole: "dev", admin: false, webSignIn: true, slackUserId: null });
   assert.equal(byId.get(kim.id).webSignIn, false);
   assert.equal(byId.get(kim.id).jobRole, "sa");
   assert.equal(byId.has(other.id), false, "a member of another organisation is not listed");
