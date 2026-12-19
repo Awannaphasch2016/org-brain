@@ -271,3 +271,71 @@ test("in Slack, the permission is asked at every click, and the two commands sta
   assert.ok(message.indexOf("isRulesCommand(message.text)") < message.indexOf("parseAdminCommand(message.text)"));
   assert.match(message, /RULES_GONE/);
 });
+
+// CD-050 (owner, 19 Dec 2026): an organisation admin replaces an approver of
+// a step whose card waits, with a reason (on the web). Slack has no place
+// for the reason, so Slack keeps refusing and says where to do it.
+test("Slack keeps refusing a change of a step whose card waits, and points an organisation admin to the web", async () => {
+  const { store, on, client, anak } = await world();
+  const project = await store.projectByKey(client.id, PROJECT);
+  await addProjectMember(store, { ...on, slackId: "U0LEE", actorUserId: anak.id });
+  await card(store, client, project, "uat", "1700000000.000200");
+  await assert.rejects(() => nameApprovers(store, { ...on, stage: "uat", slackIds: ["U0LEE"], actorUserId: anak.id }), /Nothing was changed\. An organisation admin can replace them on the web, in Settings → Approvals, with a written reason/);
+});
+
+test("rule \"all\": after an admin replaces an approver on a waiting card, the approval the person taken off gave stops counting; the new approver is needed", async () => {
+  const { store, on, client, anak, sam } = await world();
+  const { approvalPlanner, slackPolicy } = await import("../lib/authorize.mjs");
+  const { APPROVAL_KIND, handleGateClick } = await import("../lib/slack-gate.mjs");
+  const { signSlackRequest } = await import("../lib/slack-signature.mjs");
+  const { putApprovals } = await import("../lib/web-approvals.mjs");
+  const { gateGithub, pullFixture } = await import("./gate-harness.mjs");
+  const project = await store.projectByKey(client.id, PROJECT);
+  // TOR is approved by all of Lee (PM) and Sam (an SA here); Anak, the admin, is on the project.
+  await store.setJobRole({ orgId: client.id, userId: sam.id, role: "sa" });
+  for (const slackId of ["U0LEE", "U0SAM"]) await addProjectMember(store, { ...on, slackId, actorUserId: anak.id });
+  await nameApprovers(store, { ...on, stage: "tor", slackIds: ["U0LEE", "U0SAM"], rule: "all", actorUserId: anak.id });
+  const HEAD = "a".repeat(40);
+  const github = gateGithub({
+    pulls: { 12: pullFixture({ number: 12, headSha: HEAD, baseSha: "b".repeat(40) }) },
+    commits: { 12: [{ sha: HEAD, author: { login: "factory[bot]" }, commit: { message: "draft" }, files: [] }] },
+  });
+  const repo = `${github.client.owner}/${github.client.repo}`;
+  const SECRET = "test-signing-secret";
+  const authorize = authorizer(store);
+  const policy = slackPolicy(authorize, () => undefined);
+  const plan = ({ projectId, stage }) => approvalPlanner(store)({ place, projectKey: projectId, phase: stage });
+  const click = async (userId, at) => {
+    const now = Date.parse(at);
+    const value = JSON.stringify({ projectId: PROJECT, stage: "tor", pr: 12, headSha: HEAD, action: "approve", repo });
+    const timestamp = String(Math.floor(now / 1000));
+    const current = await plan({ projectId: PROJECT, stage: "tor" });
+    return handleGateClick({ actionId: "gate:approve", value, actor: { id: userId, isBot: false, teamId: WORKSPACE }, channelId: place.channelId, messageTs: "1700000000.000200", threadTs: "1700000000.000100", ciWait: { timeoutMs: 0 }, rawBody: value, requestTimestamp: timestamp, signature: signSlackRequest({ signingSecret: SECRET, timestamp, rawBody: value }), now, env: { SLACK_SIGNING_SECRET: SECRET }, client: github.client, allowedUserIds: current.approvers, allowedChannelIds: [], policy, approvalPlan: plan });
+  };
+  await card(store, client, project, "tor", "1700000000.000200");
+  // Lee approves first: recorded, waiting for Sam.
+  const first = await click("U0LEE", "2026-12-19T03:00:00.000Z");
+  assert.deepEqual({ status: first.status, waiting: first.waiting }, { status: "approval-recorded", waiting: ["U0SAM"] });
+  // Lee is away from then on; Anak, an organisation admin, replaces Lee with himself on the web, with a reason.
+  const person = { identity: { provider: "slack", tenant: WORKSPACE, externalId: OWNER } };
+  const saved = await putApprovals(store, person, { orgId: client.id, projectKey: PROJECT, body: { approvers: (await accessView(store, on)).members.map((member) => ({ userId: member.userId, approverFor: member.userId === anak.id ? ["tor", "plan", "srs", "arc", "iss", "bld", "tst", "uat", "rel", "cls"] : member.userId === sam.id ? ["tor"] : [] })), policies: { tor: "all" }, reason: "Lee is on leave; Anak signs off the TOR." } });
+  assert.equal(saved.answer, null, JSON.stringify(saved.answer));
+  assert.deepEqual(saved.changed, ["tor"]);
+  const now = await plan({ projectId: PROJECT, stage: "tor" });
+  assert.deepEqual({ rule: now.rule, approvers: [...now.approvers].sort() }, { rule: "all", approvers: [OWNER, "U0SAM"].sort() });
+  // Sam approves: Lee's earlier approval no longer counts, so the card waits for Anak.
+  const second = await click("U0SAM", "2026-12-19T04:00:00.000Z");
+  assert.deepEqual({ status: second.status, waiting: second.waiting, given: second.approvals.map((entry) => entry.userId) }, { status: "approval-recorded", waiting: [OWNER], given: ["U0SAM"] });
+  assert.equal(github.state.merges.length, 0);
+  // Lee, taken off, is refused at the click.
+  const late = await click("U0LEE", "2026-12-19T04:30:00.000Z");
+  assert.equal(late.status, "ignored");
+  assert.match(late.reason, /decided by the approvers named for it/);
+  // Lee's approval record stays on the pull request (the audit trail): two approval records, Lee's and Sam's.
+  assert.equal((github.state.comments[12] ?? []).filter((comment) => comment.body.includes(APPROVAL_KIND)).length, 2);
+  // Anak's approval completes it.
+  const last = await click(OWNER, "2026-12-19T05:00:00.000Z");
+  assert.equal(last.status, "approved");
+  assert.deepEqual(last.approvals.map((entry) => entry.userId), ["U0SAM", OWNER]);
+  assert.equal(github.state.merges.length, 1);
+});
