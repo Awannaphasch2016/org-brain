@@ -149,7 +149,8 @@ test("POST decision: a person with no Slack account decides as an Org Brain user
 // card of another organisation's project with the same key is not decided,
 // or read, from this one.
 test("POST decision: a card of another organisation's project with the same key is refused", async () => {
-  const { store, anak, internal, client } = await platformFixture();
+  const { db, store, anak, internal, client } = await platformFixture();
+  const one = (rows) => rows[0];
   const { getCard } = await import("../lib/web-api.mjs");
   const ISSUER = "https://clerk.example.test";
   await store.linkIdentity({ userId: anak.id, provider: "clerk", tenant: ISSUER, externalId: "user_anak" });
@@ -179,8 +180,12 @@ test("POST decision: a card of another organisation's project with the same key 
   assert.equal((await call(client.id, theirCard.id)).answer.status, 200);
   assert.equal(seen.at(-1).card.id, theirCard.id);
 
-  // A web thread's card names only the key: it cannot be told apart, so it is refused.
-  const webCard = await store.recordGateCard({ projectKey: "shared", stage: "srs", pr: 8, headSha: HEAD, channelId: "web:shared", threadTs: "1.0", messageTs: "2.0" });
+  // A web thread's card names only the key: it cannot be told apart, so
+  // recording it is refused (W1-2), and a card recorded before W1-2 with no
+  // project of its own is refused when decided (W0-1).
+  const { AmbiguousProjectKeyError } = await import("../lib/platform-store.mjs");
+  await assert.rejects(store.recordGateCard({ projectKey: "shared", stage: "srs", pr: 8, headSha: HEAD, channelId: "web:shared", threadTs: "1.0", messageTs: "2.0" }), AmbiguousProjectKeyError);
+  const webCard = one((await db.query("insert into gate_cards (project_key, stage, pr, head_sha, channel_id, thread_ts, message_ts) values ('shared', 'srs', 8, $1, 'web:shared', '1.0', '2.0') returning *", [HEAD])).rows);
   assert.equal((await call(internal.id, webCard.id)).answer.status, 409);
   assert.equal(seen.length, 2);
 });

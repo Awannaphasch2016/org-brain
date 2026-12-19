@@ -657,7 +657,7 @@ async function createFromSetup(ctx: CardContext, view: TeamView, at: { me: strin
   // Org brain #449: a setup in a web thread kept its thread under the setup's
   // own key; from now on it is the project's thread (lib/web-thread.mjs).
   if (isWebChannel(ctx.slack.channelId) && projectOfWebChannel(ctx.slack.channelId) !== made.projectId) {
-    await (await platform()).renameWebThread({ from: projectOfWebChannel(ctx.slack.channelId) as string, to: made.projectId });
+    await (await platform()).renameWebThread({ from: projectOfWebChannel(ctx.slack.channelId) as string, to: made.projectId, orgId: view.setup.org_id ?? null });
     ctx = { slack: { ...ctx.slack, channelId: webChannelOf(made.projectId) } };
   }
   // A project that starts from a brief starts its first step only when that

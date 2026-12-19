@@ -13,7 +13,7 @@ export function bearerKey(request: { headers?: { get?: (name: string) => string 
 export function startText(input: { runId: string; key: string; base: string; projectKey: string; kind: string }): string;
 export function fireDesigner(input: { settings: DesignerSettings; text: string; fetchImpl?: typeof fetch }): Promise<{ sessionUrl: string }>;
 export const DESIGN_KINDS: readonly ("first" | "revision" | "import")[];
-export function startDesignRun(input: { store: any; settings: DesignerSettings | null; projectKey: string; kind?: "first" | "revision" | "import"; note?: string; figmaFileKey?: string; threadTs?: string; channelId?: string; workspaceId?: string; startedBy?: string; autoRestart?: boolean; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
+export function startDesignRun(input: { store: any; settings: DesignerSettings | null; projectKey: string; kind?: "first" | "revision" | "import"; note?: string; figmaFileKey?: string; threadTs?: string; channelId?: string; workspaceId?: string; startedBy?: string; autoRestart?: boolean; orgId?: string | null; projectId?: string | null; fetchImpl?: typeof fetch; random?: (size: number) => Buffer }): Promise<Record<string, any>>;
 export type ScreensDocument = { path: string; html: string };
 export type ReadImport = (projectKey: string, ref: string) => Promise<ScreensDocument[]>;
 export function runInputs(input: { store: any; runId: string; key: string | null; readBrief: (projectKey: string) => Promise<string | null>; readImport?: ReadImport | null; figma?: { planKey?: string | null; projectId?: string | null } }): Promise<{ status: number; body: Record<string, any> }>;
