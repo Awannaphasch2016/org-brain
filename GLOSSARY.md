@@ -124,6 +124,15 @@ What each **subagent** of a run was asked and what it found, kept so the working
 _Avoid_: notes (alone), team notes
 _In code_: the team notes marker in the Slack message work.
 
+### Generated projects
+
+The owner chose a word for the account a generated project starts with, so the platform can create it without stopping the run (19 Dec 2026).
+
+**First admin account**:
+The first account of a project the platform generates: the one with full rights in that project's own sign-in, made by the platform when the project is first deployed, with a random temporary password that is given once to the person who started the run and must be changed at first sign-in. It is made only when the project has no admin yet; after that its owner can change its email and password like any account.
+_Avoid_: super admin (a role inside one project, not the account the platform starts it with), bootstrap admin, root account, default admin
+_In code_: not built yet; the plan is `docs/first-admin-account-plan.md`. nrct-ecert's older name is the Super Admin made by `pnpm run bootstrap`.
+
 ### Status words
 
 A value nobody recognised was shown as success: an unknown decision as approved, an unscored metric as 0 (foundations review, 19 Dec 2026).
