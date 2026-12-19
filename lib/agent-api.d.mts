@@ -18,3 +18,4 @@ export function postAgentSetup(store: any, agent: any, options: { body?: unknown
 export function runScopeOf(request: unknown): { projects?: string[]; phases?: string[]; actions?: string[]; invalid?: string } | null;
 export function outOfScope(agent: unknown, at: { project?: string | null; phase?: string | null; action?: string | null }): string | null;
 export declare const DECISION_REASON_LIMIT: number;
+export const ACTED_FOR_NOT_WRITTEN: "acted_for_not_written";

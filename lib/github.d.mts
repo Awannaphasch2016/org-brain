@@ -213,3 +213,4 @@ export function openPullRequestForBranch(
 ): Promise<{ url: string; number: number; branch: string; headSha: string }>;
 export function openItemsFile(projectId: string, openItems: string | null | undefined): { path: string; content: string }[];
 export function keptOpenItemsFile(client: any, input: { projectId: string; baseBranch: string; openItems: string | null | undefined }): Promise<{ path: string; content: string }[]>;
+export function assertCommitLeavesTorUntouched(files: readonly { path: string }[], options?: { torGrant?: any; planGrant?: any; branch?: string }): void;

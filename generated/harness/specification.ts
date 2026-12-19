@@ -117,7 +117,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux/srs\"]"
       ],
-      "fingerprint": "sha256:ccd6633b800a48f5"
+      "fingerprint": "sha256:cc680e5f76d3b0b0"
     },
     {
       "core": "web-design-spec-lead",
@@ -169,7 +169,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux-test-deepseek/srs\"]"
       ],
-      "fingerprint": "sha256:c6f51bc172c3206f"
+      "fingerprint": "sha256:27a525a6b6f2aa85"
     },
     {
       "core": "web-design-spec-lead",
@@ -221,7 +221,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux-test-muse-spark/srs\"]"
       ],
-      "fingerprint": "sha256:2e05aa4d366eb9c9"
+      "fingerprint": "sha256:5354f4f632d6a971"
     },
     {
       "core": "web-design-spec-lead",
@@ -273,7 +273,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux-test-muse-ember/srs\"]"
       ],
-      "fingerprint": "sha256:5e04cf5e394327a6"
+      "fingerprint": "sha256:4b1db84a602dbcd6"
     },
     {
       "core": "web-design-spec-lead",
@@ -325,7 +325,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.srs",
         "platform: workflowSteps[\"uiux-test-haiku/srs\"]"
       ],
-      "fingerprint": "sha256:c8ce911af67bc679"
+      "fingerprint": "sha256:a84b727ecfb33d17"
     }
   ],
   table: {

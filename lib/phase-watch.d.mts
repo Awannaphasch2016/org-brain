@@ -46,3 +46,7 @@ export function inTimeOrder<T extends { ts?: string }>(messages: readonly T[] | 
 export function adoptedRun(recorded: Record<string, any> | null | undefined, messages: readonly Record<string, any>[] | null | undefined, threadTs?: string | null): { bound: Record<string, any>; carry: string; statusTs: string | null } | null;
 export function checkedWords(result: { status?: string; minutes?: number } | null | undefined): string;
 export function runWebPhaseWatch(input: Record<string, any> & { store: any }): Promise<any[]>;
+export { STALL_MS } from "./thread-messages.mjs";
+export const PROJECT_RECENT_MS: number;
+export function watchActor(input: { rootUser?: string | null; allowedUserIds?: readonly string[]; teamId?: string | null; channelId?: string | null; threadTs?: string | null }): { webUserId: string; orgId: string; channelId: string | null; threadTs: string | null } | { userId: string; teamId: string | null; channelId: string | null; threadTs: string | null } | null;
+export function skippedRunDetail(messages: readonly Record<string, any>[] | null | undefined, named: { messageTs?: string | null } | null | undefined): Record<string, string | number>;

@@ -12,3 +12,4 @@ export function validateProjectPlan(input?: {
   elicitationLog?: string;
   approverIds?: readonly string[];
 }): { ok: boolean; errors: string[]; details: string[] };
+export function bundledPlanGuideline(): string;

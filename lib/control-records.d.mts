@@ -14,3 +14,4 @@ export declare const DELEGABLE_ACTIONS: readonly string[];
 export function isNewProjectsOnly(action: string): boolean;
 export function isPersonOnlyLimited(action: string): boolean;
 export function isNamedForStep(action: string): boolean;
+export const OCCURRENCE_CARRIES: readonly string[];
