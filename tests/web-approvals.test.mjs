@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { approvalsFor, putApprovals } from "../lib/web-approvals.mjs";
-import { getProject, saveApprovals } from "../lib/web-api.mjs";
+import { getProject, saveApprovals, webMessage } from "../lib/web-api.mjs";
 import { platformFixture } from "./platform-harness.mjs";
 
 const ISSUER = "https://clerk.example.test";
@@ -98,4 +98,40 @@ test("the project view lists what the person may do, as Slack checks it (org-bra
   assert.ok(dev.includes("run.reply"), "a project member may reply");
   assert.ok(!dev.includes("stage.review"), "approving no step, so no review");
   assert.ok(!dev.includes("project.manage"));
+});
+
+// Owner, 19 Dec 2026: replacing an absent approver of one step from the web.
+test("an admin replaces one step's approver from the web: recorded before and after, and the person taken off is told", async () => {
+  const { store, internal, anak, dev, person } = await setup();
+  const first = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body: { approvers: [{ userId: anak.id, approverFor: every }] } });
+  assert.equal(first.answer, null);
+  const body = { approvers: [{ userId: anak.id, approverFor: every.filter((key) => key !== "bld") }, { userId: dev.id, approverFor: ["bld"] }] };
+  const saved = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body });
+  assert.equal(saved.answer, null);
+  assert.deepEqual(saved.changed, ["implementation"]);
+  const row = (await store.auditTrail(internal.id)).find((event) => event.action === "project.approvers" && String(event.detail).startsWith("implementation: was web:"));
+  assert.equal(row.actor_user_id, anak.id);
+  assert.match(row.detail, /^implementation: was web:[0-9a-f-]+:[0-9a-f-]+; now web:[0-9a-f-]+:[0-9a-f-]+ \(web\)$/);
+  const notices = (await store.runMessages("acme", { orgId: internal.id })).filter((entry) => entry.kind === "reply" && entry.structured?.type === "approvers_changed");
+  assert.equal(notices.length, 1);
+  assert.match(notices[0].body, /: you no longer approve Build of acme\. .+ changed its approvers to Dee Dev\./);
+  assert.equal(notices[0].structured.removed.length, 1);
+  // The conversation shows it from karant.ai, on no step, so no question reads it as the run moving on.
+  assert.deepEqual({ kind: webMessage(notices[0]).kind, step: webMessage(notices[0]).step, author: webMessage(notices[0]).author.kind }, { kind: "text", step: null, author: "agent" });
+});
+
+test("from the web, a step whose card waits keeps its approvers (409), and nothing is written", async () => {
+  const { store, internal, anak, dev, project, person } = await setup();
+  await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body: { approvers: [{ userId: anak.id, approverFor: every }] } });
+  await store.recordGateCard({ projectKey: "acme", stage: "implementation", pr: 1, headSha: "abc", channelId: "web:acme", threadTs: "1.1", messageTs: "1.2", orgId: internal.id, projectId: project.id });
+  const body = { approvers: [{ userId: anak.id, approverFor: every.filter((key) => key !== "bld") }, { userId: dev.id, approverFor: ["bld", "tst"] }] };
+  const refused = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body });
+  assert.equal(refused.answer.status, 409);
+  assert.equal(refused.answer.body.error.reason, "card_waiting");
+  assert.equal(refused.answer.body.error.step, "bld");
+  assert.deepEqual((await store.phaseApprovers({ projectId: project.id, phase: "testing" })).map((row) => row.user_id), [anak.id], "Testing was not written either");
+  // Another step can change while Build's card waits.
+  const other = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body: { approvers: [{ userId: anak.id, approverFor: every }, { userId: dev.id, approverFor: ["tst"] }] } });
+  assert.equal(other.answer, null);
+  assert.deepEqual(other.changed, ["testing"]);
 });

@@ -2,7 +2,7 @@ import { isWebChannel } from "./web-thread.mjs";
 import { allowedIdentities, authorizer, slackPolicy, type SlackPolicy } from "./authorize.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 import { ASSIGNED_BEFORE_DEFINITIONS } from "./workflows.mjs";
-import { accessView, addProjectMember, defineRole, nameApprovers, removeProjectMember, rolesOverview, rulesView, setMemberAdmin, setMemberRole, switchApprovalRules } from "./project-access.mjs";
+import { accessView, addProjectMember, defineRole, nameApprovers, removeProjectMember, rolesOverview, setMemberAdmin, setMemberRole } from "./project-access.mjs";
 import { openSetup, projectTeamView, removeSetupMember, setMemberApprovals, setSetupMember, setupView } from "./project-team.mjs";
 import { addPerson, liveChecks, organizationConnections, removePerson, runAdminCommand } from "./slack-admin.mjs";
 import { installSettings, type AdminCommand } from "./slack-install.mjs";
@@ -69,7 +69,7 @@ export async function debugSources(where: { teamId: string; channelId: string })
   }
 }
 
-// CD-045: the access card's and the approval rules switch's reads and
+// CD-045: the access card's reads and
 // changes, for the person acting in a Slack place. Who may make a change is
 // asked by the caller first (accessPolicy).
 // Org brain #449: a place is a Slack channel, or a web thread
@@ -102,13 +102,6 @@ export const projectAccess = {
   async nameApprovers(where: Where, projectKey: string, stage: string, slackIds: readonly string[], rule: string) {
     const { store, actorUserId } = await acting(where);
     return nameApprovers(store, { place: placeOf(where), projectKey, stage, slackIds, rule, actorUserId });
-  },
-  async rules(where: Where) {
-    return rulesView(await platform(), { place: placeOf(where) });
-  },
-  async switchRules(where: Where, state: "on" | "off") {
-    const { store, actorUserId } = await acting(where);
-    return switchApprovalRules(store, { place: placeOf(where), state, actorUserId });
   },
 };
 

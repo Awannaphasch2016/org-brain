@@ -69,8 +69,8 @@ test("in a project's thread, help names the step, its state, and what this perso
   // Live 9 Dec (#386 Part F): help names the approver, not only "You can".
   assert.match(approver, /You are an approver of this step \(<@U[A-Z0-9]+>\)\./);
   assert.match(projectHelp({ ...base, state: "decision", approvers: [], asker: "U9" }), /Nobody is allowed yet\./);
-  // With the organization's approval rules off, anyone on the project decides.
-  assert.match(projectHelp({ ...base, state: "decision", approvers: [], rulesOff: true, asker: "U9" }), /• \*You can:\*/);
+  // Owner, 19 Dec 2026: no setting lets someone not named decide.
+  assert.doesNotMatch(projectHelp({ ...base, state: "decision", approvers: [], asker: "U9" }), /You can:/);
   // A run in progress, a run that may have stopped, and nothing running.
   assert.match(projectHelp({ ...base, state: "running", asker: "U1" }), /karant\.ai is working\.\n[\s\S]*• \*Nothing to do yet\.\* The result is posted here when it is ready\. Reply `continue` to check now\./);
   assert.match(projectHelp({ ...base, state: "stalled", asker: "U1" }), /the run may have stopped\.\n[\s\S]*• \*Press Check now\* on the status message, or reply `continue`\./);

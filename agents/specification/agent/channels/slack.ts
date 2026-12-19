@@ -28,7 +28,7 @@ import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { INTERACTION, pressFields, recordInteraction } from "../../../../lib/interaction-log.mjs";
 import { MENU, NOTHING_TO_START, SETTINGS, addPersonCard, checkingCard, connectionsCard, definitionCard, definitionWords, definitionsCard, memberCard, membersCard, menuCard, notYours, removeConfirmCard, settingsAction, settingsCard, settingsRecord, settingsState } from "../../../../lib/org-settings-slack.mjs";
 import { jobRoleTitle } from "../../../../lib/job-roles.mjs";
-import { ACCESS, RULES, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard, rulesCard, rulesConfirmCard, rulesNotice } from "../../../../lib/project-access-slack.mjs";
+import { ACCESS, RULES_GONE, RULES_RETIRED, accessAction, accessCard, accessRecord, addMemberCard, approverState, approversCard, cardProject, isAccessCommand, isRulesCommand, phaseCard, removeMemberCard } from "../../../../lib/project-access-slack.mjs";
 import { approvalPlanFor } from "../../../../lib/approval-plan.mjs";
 import { gateCardTarget } from "../../../../lib/gate-card-target.mjs";
 import { withApprovers } from "../../../../lib/slack-gate.mjs";
@@ -1662,7 +1662,6 @@ async function answerHelp(ctx: CardContext & { thread: { refresh: () => Promise<
         stage,
         state: waiting ? "decision" : designState ?? (run ? (run.stalled ? "stalled" : "running") : "idle"),
         approvers: plan?.approvers ?? [],
-        rulesOff: plan?.mode === "off",
         asker: me,
       });
     }
@@ -1839,7 +1838,6 @@ async function refreshGateCard(ctx: CardContext, threadTs: string, projectId: st
 const ADDING: string[] = [SETTINGS.add, SETTINGS.pickPerson, SETTINGS.pickNewRole, SETTINGS.saveAdd];
 function settingsPermission(kind: string) {
   if (kind === SETTINGS.connections) return "org.manage_integrations";
-  if (kind === SETTINGS.rules) return "org.manage_approval_rules";
   if (([SETTINGS.pickRole, SETTINGS.saveRole, SETTINGS.definitions, SETTINGS.pickDefinition, SETTINGS.toggleStage, SETTINGS.toggleAction, SETTINGS.saveDefinition] as string[]).includes(kind)) return "org.manage_roles";
   return "org.manage_members";
 }
@@ -1970,8 +1968,6 @@ async function handleSettings(step: NonNullable<ReturnType<typeof settingsAction
         const checked = await orgSettings.connections(where);
         return void (await show(connectionsCard({ asker, organization, lines: checked.lines })));
       }
-      case SETTINGS.rules:
-        return void (await show(rulesCard(await projectAccess.rules(where), { manage: true })));
       default:
         return;
     }
@@ -1990,21 +1986,9 @@ async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, 
   if (!policy || !card) return;
   trace({ thread: threadTs, step: "access", kind: step.kind });
   try {
-    // The approval rules switch.
-    if ((Object.values(RULES) as string[]).includes(step.kind)) {
-      const may = await mayAct(where, "org.manage_approval_rules");
-      if (!may.allowed) return void (await tell("Only an organisation admin can change the approval rules. Nothing was changed."));
-      if (step.kind === RULES.off) return void (await show(rulesConfirmCard(await projectAccess.rules(where))));
-      if (step.kind === RULES.done) {
-        const view = await projectAccess.rules(where);
-        return void (await show(accessRecord(`Approval rules for ${view.organization.name}: ${view.state === "on" ? "on" : "off"}. Nothing was changed.`)));
-      }
-      const view = await projectAccess.switchRules(where, step.kind === RULES.on ? "on" : "off");
-      await show(accessRecord(`<@${action.user.id}> turned approval rules ${view.state} for ${view.organization.name}.`));
-      // Everyone is told, at the top level of the channel.
-      if (view.changed) await postRecord(request, { channelId: ctx.slack.channelId, threadTs: null }, rulesNotice(view, { userId: action.user.id }));
-      return;
-    }
+    // Owner, 19 Dec 2026: the approval rules switch is gone. A click on one
+    // of its old cards changes nothing and says so.
+    if (step.kind === RULES_RETIRED) return void (await show(accessRecord(RULES_GONE)));
 
     // The access cards. A dropdown or radio click carries only its own
     // value, so the project and the open choices are read from its card.
@@ -2055,7 +2039,9 @@ async function handleAccess(step: NonNullable<ReturnType<typeof accessAction>>, 
         const after = await projectAccess.nameApprovers(where, projectId, step.stage, step.picked ?? [], step.rule ?? "any");
         const named = after.stages.find((stage) => stage.stage === step.stage);
         const people = (named?.approvers ?? []).map((id) => `<@${id}>`).join(" and ");
-        await show(accessRecord(`<@${action.user.id}> named ${people} approver${(named?.approvers.length ?? 0) === 1 ? "" : "s"} of ${named?.title ?? step.stage} for ${projectId}${(named?.approvers.length ?? 0) > 1 ? (named?.rule === "all" ? "; all must approve" : "; any one is enough") : ""}.`));
+        // Owner, 19 Dec 2026: the people taken off the step are told, by name.
+        const off = (after.removed ?? []).map((id) => `<@${id}>`).join(", ");
+        await show(accessRecord(`<@${action.user.id}> named ${people} approver${(named?.approvers.length ?? 0) === 1 ? "" : "s"} of ${named?.title ?? step.stage} for ${projectId}${(named?.approvers.length ?? 0) > 1 ? (named?.rule === "all" ? "; all must approve" : "; any one is enough") : ""}.${off ? ` ${off}: you no longer approve ${named?.title ?? step.stage}.` : ""}`));
         await refreshGateCard(ctx, threadTs, projectId, step.stage).catch(() => undefined);
         return void (await post(accessCard(after, { manage: true })));
       }
@@ -2377,17 +2363,14 @@ export default slackChannel({
     // CD-037: a debug run, started by the approver with a top-level message
     // ("debug implementation from <project id>"). It names its source
     // project, so it is recognised before the message is routed to that project.
-    // CD-045: "approval rules" at the top level of the channel shows the
-    // organisation's switch; "access" in a project's thread shows that
-    // project's members and approvers. Answered at once; no agent runs.
+    // CD-045: "access" in a project's thread shows that project's members
+    // and approvers. Answered at once; no agent runs. Owner, 19 Dec 2026:
+    // "approval rules" no longer has a switch to show; it is answered, to the
+    // asker only, with where approvers are changed instead.
     if (policy && ctx.isBotMentioned() && isRulesCommand(message.text)) {
       trace({ ...where, step: "routed", to: "approval-rules" });
       const asker = { teamId: ctx.slack.teamId ?? "", channelId: message.channelId, userId: message.author.userId ?? "" };
-      if (!isTopLevel) {
-        await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, "Write this at the top level of the channel. It applies to the whole organisation, not to one project.").catch(() => undefined);
-        return null;
-      }
-      await postInThread(rulesCard(await projectAccess.rules(asker), { manage: (await mayAct(asker, "org.manage_approval_rules")).allowed }));
+      await whisper((method: string, body: Record<string, unknown>) => ctx.slack.request(method, body), { channelId: ctx.slack.channelId, threadTs }, asker.userId, RULES_GONE).catch(() => undefined);
       return null;
     }
     if (policy && ctx.isBotMentioned() && isAccessCommand(message.text)) {
