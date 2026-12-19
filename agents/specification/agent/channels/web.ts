@@ -146,6 +146,11 @@ async function projectAnswer(request: Request, id: string) {
 import { busReader, getPlatformAgents, postPlatformAgentMessage } from "../../../../lib/web-platform-agents.mjs";
 import { getReport } from "../../../../lib/web-report.mjs";
 import { getGoals, postEvidenceJudgment } from "../../../../lib/web-goals.mjs";
+import { getPlaygroundCatalog, getPlaygroundRuns, postPlaygroundRun } from "../../../../lib/web-playground.mjs";
+import { runPlayground } from "../../../../lib/agent-playground.mjs";
+import { openRouterCallModel } from "../../../../lib/agent-playground-model.mjs";
+import { SRS_PAIR } from "../../../../generated/playground-srs-pair.mjs";
+import { emit } from "../../../../lib/obs.mjs";
 import { getWaiting } from "../../../../lib/web-waiting.mjs";
 import { getSpend } from "../../../../lib/web-spend.mjs";
 import { neonUsageReader } from "../../../../lib/neon-usage.mjs";
@@ -244,6 +249,25 @@ export default defineChannel({
       const parsed = await jsonBody(request);
       if ("failure" in parsed) return parsed.failure;
       return withPerson(request, (store, person) => postEvidenceJudgment(store, person, { goalKey: params.goal, position: params.position, body: parsed.body }));
+    }),
+    // The Agent Playground (Ivy, 18 Dec 2026): the catalog of phase agents and
+    // subagents, and a writer/verifier pair run alone (lib/agent-playground.mjs).
+    GET("/eve/v1/web/playground/catalog", (request) => withPerson(request, (store, person) => getPlaygroundCatalog(store, person))),
+    GET("/eve/v1/web/playground/runs", (request) => withPerson(request, (store, person, url) => getPlaygroundRuns(store, person, { ids: url.searchParams.get("ids") }))),
+    POST("/eve/v1/web/playground/runs", async (request, { waitUntil }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) =>
+        postPlaygroundRun(store, person, {
+          body: parsed.body,
+          start: ({ input, settings, runId }) =>
+            waitUntil(
+              runPlayground({ input, settings, runId, texts: SRS_PAIR, callModel: openRouterCallModel({ store }), record: emit }).catch((error) =>
+                console.error(`[playground] run ${runId} failed: ${error instanceof Error ? error.message : error}`),
+              ),
+            ),
+        }),
+      );
     }),
     GET("/eve/v1/web/report", (request) =>
       withPerson(request, async (store, person, url) => getReport(store, person, { sql: await busReader(), since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
