@@ -85,6 +85,8 @@ test("an organization admin reads the decisions; a member does not", async () =>
   const card = { projectId: "lunch-poll", stage: "srs", pr: 4, headSha: "0123456789abcdef0123" };
   await store.createProject({ orgId: internal.id, key: "lunch-poll", workflowDefinition: "iso-29110", repository: "org/lunch-poll", createdBy: anak.id });
   await recordDecision({ status: "approved", card, decider: { via: "web", orgId: internal.id, userId: anak.id } }, { store, log: () => {} });
+  // The feed orders by time alone: give the second decision a later one, or the two can tie.
+  await new Promise((resolve) => setTimeout(resolve, 20));
   await recordDecision({ status: "revise", card, decider: { via: "agent", orgId: internal.id, userId: anak.id, agent: { id: "a1", name: "Review assistant", grant: "g1" } } }, { store, log: () => {} });
 
   const answer = await getDecisions(store, as("user_anak"), { orgId: internal.id, since: "2000-01-01T00:00:00Z", until: "2100-01-01T00:00:00Z" });
