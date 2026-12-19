@@ -1,0 +1,1412 @@
+{
+  "experiment": "E1 stop-policy replay (W3-2)",
+  "fixture": "2026-12-20 (Bangkok), from the production platform database, SELECT only",
+  "policy": {
+    "humanSendBack": {
+      "name": "send-back by Request revision",
+      "maxRounds": 3,
+      "atCap": "needs_decision"
+    },
+    "HUMAN_SEND_BACK_LIMIT": 3
+  },
+  "data": {
+    "gateCards": 161,
+    "decidedCards": 107,
+    "revise": 39,
+    "approved": 68,
+    "rejected": 0,
+    "replacedWithoutDecision": 44,
+    "openCards": 10,
+    "projects": 20,
+    "steps": 72,
+    "decidedFrom": "2026-12-09T11:59:08Z",
+    "decidedTo": "2026-12-18T09:53:12Z",
+    "deciders": {
+      "person": 40,
+      "delegate_agent": 47,
+      "unknown": 20
+    },
+    "reviseDeciders": {
+      "person": 9,
+      "delegate_agent": 24,
+      "unknown": 6
+    }
+  },
+  "humanSendBack": {
+    "primary": {
+      "episodes": 79,
+      "closed": 68,
+      "approved": 68,
+      "rejected": 0,
+      "open": 11,
+      "passWithin3Rounds": {
+        "count": 66,
+        "ofClosed": 0.971,
+        "ofAll": 0.835
+      },
+      "passWithinCap": {
+        "count": 68,
+        "ofClosed": 1
+      },
+      "roundsUsed": {
+        "mean": 1.397,
+        "median": 1,
+        "max": 4,
+        "distribution": {
+          "1": 50,
+          "2": 11,
+          "3": 5,
+          "4": 2
+        }
+      },
+      "sendBacksTotal": 39,
+      "stoppedEarlier": 1,
+      "stoppedEarlierCases": [
+        {
+          "project": "P20",
+          "step": "implementation",
+          "outcome": "open",
+          "sendBacks": 9,
+          "refusedSendBack": 4,
+          "deciders": [
+            "delegate_agent"
+          ]
+        }
+      ],
+      "stoppedLater": 0,
+      "lostPasses": 0,
+      "lostPassRate": 0,
+      "lostPassRateUpper95": 0.053
+    },
+    "secondaryKnownDecidersOnly": {
+      "episodes": 79,
+      "closed": 68,
+      "approved": 68,
+      "rejected": 0,
+      "open": 11,
+      "passWithin3Rounds": {
+        "count": 67,
+        "ofClosed": 0.985,
+        "ofAll": 0.848
+      },
+      "passWithinCap": {
+        "count": 68,
+        "ofClosed": 1
+      },
+      "roundsUsed": {
+        "mean": 1.309,
+        "median": 1,
+        "max": 4,
+        "distribution": {
+          "1": 53,
+          "2": 10,
+          "3": 4,
+          "4": 1
+        }
+      },
+      "sendBacksTotal": 33,
+      "stoppedEarlier": 1,
+      "stoppedEarlierCases": [
+        {
+          "project": "P20",
+          "step": "implementation",
+          "outcome": "open",
+          "sendBacks": 9,
+          "refusedSendBack": 4,
+          "deciders": [
+            "delegate_agent"
+          ]
+        }
+      ],
+      "stoppedLater": 0,
+      "lostPasses": 0,
+      "lostPassRate": 0,
+      "lostPassRateUpper95": 0.053
+    },
+    "episodes": [
+      {
+        "project": "P01",
+        "step": "release",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P01",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P02",
+        "step": "uiux",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P03",
+        "step": "uiux",
+        "outcome": "open",
+        "sendBacks": 1,
+        "cardsDecided": 1,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P04",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P04",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P04",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P05",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P05",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P05",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P06",
+        "step": "srs",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P07",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P07",
+        "step": "uiux",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P08",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P08",
+        "step": "uiux",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P09",
+        "step": "srs",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P10",
+        "step": "architecture",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "planning",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "project-plan",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 2,
+        "cardsDecided": 3,
+        "roundsUsed": 3,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P10",
+        "step": "uat",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P11",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P11",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P11",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P12",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "architecture",
+        "outcome": "approved",
+        "sendBacks": 3,
+        "cardsDecided": 4,
+        "roundsUsed": 4,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "planning",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "project-plan",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 2,
+        "cardsDecided": 3,
+        "roundsUsed": 3,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P13",
+        "step": "uat",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "architecture",
+        "outcome": "approved",
+        "sendBacks": 2,
+        "cardsDecided": 3,
+        "roundsUsed": 3,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "planning",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "project-plan",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 2,
+        "cardsDecided": 3,
+        "roundsUsed": 3,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person",
+          "unknown"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P14",
+        "step": "uat",
+        "outcome": "open",
+        "sendBacks": 2,
+        "cardsDecided": 2,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P15",
+        "step": "project-plan",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      },
+      {
+        "project": "P15",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P16",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P16",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P16",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "person"
+        ]
+      },
+      {
+        "project": "P17",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P17",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P17",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P18",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P18",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P18",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P18",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P18",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "unknown"
+        ]
+      },
+      {
+        "project": "P19",
+        "step": "closure",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P19",
+        "step": "release",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P19",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P19",
+        "step": "uiux",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "architecture",
+        "outcome": "approved",
+        "sendBacks": 2,
+        "cardsDecided": 3,
+        "roundsUsed": 3,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "implementation",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "implementation",
+        "outcome": "open",
+        "sendBacks": 9,
+        "cardsDecided": 9,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": true,
+        "refusedSendBack": 4,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "planning",
+        "outcome": "approved",
+        "sendBacks": 1,
+        "cardsDecided": 2,
+        "roundsUsed": 2,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "project-plan",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "srs",
+        "outcome": "approved",
+        "sendBacks": 3,
+        "cardsDecided": 4,
+        "roundsUsed": 4,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "testing",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "tor",
+        "outcome": "approved",
+        "sendBacks": 0,
+        "cardsDecided": 1,
+        "roundsUsed": 1,
+        "passedWithin3Rounds": true,
+        "passedWithinCap": true,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": [
+          "delegate_agent"
+        ]
+      },
+      {
+        "project": "P20",
+        "step": "uat",
+        "outcome": "open",
+        "sendBacks": 0,
+        "cardsDecided": 0,
+        "roundsUsed": null,
+        "passedWithin3Rounds": false,
+        "passedWithinCap": false,
+        "stoppedEarlier": false,
+        "refusedSendBack": null,
+        "lostPass": false,
+        "deciders": []
+      }
+    ]
+  },
+  "decisionRule": {
+    "primary": {
+      "outcome": "keep",
+      "detail": "0 lost passes of 68 eventually approved (0.0%) ≤ 5%"
+    },
+    "secondary": {
+      "outcome": "keep",
+      "detail": "0 lost passes of 68 eventually approved (0.0%) ≤ 5%"
+    }
+  },
+  "otherLoops": {
+    "stepRunFixes": {
+      "runs": 39,
+      "runsWithAFix": 0,
+      "disagree": 0
+    },
+    "autoRevision": {
+      "histories": 0,
+      "why": "stored only as pull request comments on GitHub; not exported"
+    },
+    "intelligentUnit": {
+      "histories": 0,
+      "why": "no unit.round.started or unit.stopped events in run_events"
+    },
+    "gradeRefine": {
+      "histories": 0,
+      "why": "no per-round grades stored in the platform database"
+    },
+    "costOfExtraRounds": {
+      "recorded": false,
+      "modelCalls": 8164,
+      "why": "model_calls rows linked to a step run: 0"
+    }
+  }
+}
