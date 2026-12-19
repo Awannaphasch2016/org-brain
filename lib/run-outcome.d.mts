@@ -1,0 +1,10 @@
+export type RunEndVocabulary = { where: string; running: readonly string[]; ends: Readonly<Record<string, string>>; verdicts: Readonly<Record<string, string>> };
+export const RUN_END_VOCABULARIES: Readonly<Record<"stepRun" | "designRun" | "intelligentUnit" | "gradeRefineLoop" | "phaseToolResult" | "runCrewMember", RunEndVocabulary>>;
+export const RUN_SOURCES: Readonly<Record<"step_runs" | "design_runs", { kind: "step" | "design"; vocabulary: string }>>;
+export function isRunning(vocabulary: string, word: string): boolean;
+export function stopReasonOf(vocabulary: string, word: string): string | null;
+export function verdictOf(vocabulary: string, word: string): string | null;
+export function runStatusOf(vocabulary: string, word: string): "running" | "stopped";
+export function stopReasonSql(vocabulary: string, column: string): string;
+export function runStatusSql(vocabulary: string, column: string): string;
+export function syncRunSql(table: "step_runs" | "design_runs", options?: { ended?: string; live?: boolean }): string;

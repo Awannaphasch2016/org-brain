@@ -56,6 +56,14 @@ export const ACTED_FOR_OUTCOME_VALUES = ["allowed","refused","unknown"] as const
 export type EffectState = "pending" | "confirmed" | "failed" | "unknown";
 export const EFFECT_STATE_VALUES = ["pending","confirmed","failed","unknown"] as const;
 
+/** Which kind of run a runs row is: a step run of the step runner, or a design run of the designer (runs.kind). */
+export type RunKind = "step" | "design" | "unknown";
+export const RUN_KIND_VALUES = ["step","design","unknown"] as const;
+
+/** Whether a run is still going or has stopped; why it stopped is its stop reason (runs.status). */
+export type RunStatus = "running" | "stopped" | "unknown";
+export const RUN_STATUS_VALUES = ["running","stopped","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
