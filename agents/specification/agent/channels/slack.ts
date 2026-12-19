@@ -15,7 +15,7 @@ import { chapterMessage } from "../../../../lib/chapters.mjs";
 import { phaseAnswerFromAction } from "../../../../lib/phase-actor.mjs";
 import { continuePhaseSession, phaseTaskMessage, readPhaseReply, startPhaseAgent } from "../../../../lib/phase-hop.mjs";
 import { DEBUG_USAGE, parseDebugCommand, startDebugRun } from "../../../../lib/debug-workflow.mjs";
-import { gateApproverIds } from "../../../../lib/gate-actions.mjs";
+import { decideWithoutDatabase } from "../../../../lib/authority.mjs";
 import { accessPolicy, adminCommand, debugSources, decidersFor, orgSettings, projectAccess, projectSetup } from "../../../../lib/access.js";
 import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionProblems, connectionsStepCard, createCard, createFailedCard, inputStepCard, memberCard as teamMemberCard, projectCreatedRecord, projectLine, projectMenuCard, projectNamedLine, renameCard, requestPointer, setupAction, setupRecord, setupState, stepHead, stepRecord, teamCard, teamSummary } from "../../../../lib/project-setup-slack.mjs";
 import { memberSteps, setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
@@ -373,7 +373,7 @@ async function handleOnboarding(step: NonNullable<ReturnType<typeof onboardingAc
   if (!card) return;
   const mayCreate = await mayAct(where, "project.create");
   if (!mayCreate.allowed) return void (await tell(`I can't act on that: ${mayCreate.reason ?? "you don't have permission here"}.`));
-  const admin = policy ? (await mayAct(where, "debug.start")).allowed : gateApproverIds().includes(action.user.id);
+  const admin = policy ? (await mayAct(where, "debug.start")).allowed : decideWithoutDatabase(action.user.id, "debug.start").allowed;
   const place = { teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId };
   trace({ thread: threadTs, step: "onboarding", kind: step.kind });
 
@@ -2477,7 +2477,7 @@ export default slackChannel({
     const debugCommand = isTopLevel && ctx.isBotMentioned() && !phaseSessionFromThread(threadMessages) ? parseDebugCommand(message.text) : null;
     if (debugCommand) {
       trace({ ...where, step: "routed", to: "debug-run" });
-      const mayDebug = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : gateApproverIds().includes(message.author.userId ?? "");
+      const mayDebug = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : decideWithoutDatabase(message.author.userId ?? "", "debug.start").allowed;
       if (!mayDebug) {
         await postInThread({ text: "Only an organisation admin can start a debug run. Nothing was started." });
         return null;
@@ -2513,7 +2513,7 @@ export default slackChannel({
       } else if (!mayCreate.allowed) return refuse(mayCreate.reason);
       // CD-043: a request becomes a project through Setup, which ends at
       // Create project. Nothing is created here.
-      const admin = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : gateApproverIds().includes(message.author.userId ?? "");
+      const admin = policy ? (await mayAct({ teamId: ctx.slack.teamId, channelId: message.channelId, userId: message.author.userId }, "debug.start")).allowed : decideWithoutDatabase(message.author.userId ?? "", "debug.start").allowed;
       const named = namedDefinition(message.text);
       const offered = named && isDefinitionOffered(named, { admin }) ? named : null;
       // Prototype and Debug keep their own card (they are not part of the shared Setup yet).

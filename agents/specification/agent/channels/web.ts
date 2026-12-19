@@ -15,6 +15,7 @@ import { fetchJwks } from "../../../../lib/web-identity.mjs";
 import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
 import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
+import { getCapabilities } from "../../../../lib/web-capabilities.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -449,6 +450,12 @@ export default defineChannel({
     ),
     // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
     // stop switch for delegate agents, and steps a person must decide.
+    // W2-2 (lib/web-capabilities.mjs): what the signed-in person may do in
+    // the organisation, on a project and on one of its steps, as the server
+    // decides it, so Org Brain UI asks instead of computing roles itself.
+    GET("/eve/v1/web/orgs/:orgId/capabilities", (request, { params }) =>
+      withPerson(request, (store, person, url) => getCapabilities(store, person, { orgId: params.orgId, projectKey: url.searchParams.get("project"), step: url.searchParams.get("step"), asOf: url.searchParams.get("asOf") })),
+    ),
     GET("/eve/v1/web/orgs/:orgId/delegation", (request, { params }) => withPerson(request, (store, person) => getDelegation(store, person, { orgId: params.orgId }))),
     PUT("/eve/v1/web/orgs/:orgId/delegation", async (request, { params }) => {
       const parsed = await jsonBody(request);

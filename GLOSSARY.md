@@ -75,6 +75,11 @@ The record of one time a controlled action was taken: under which **control reco
 _Avoid_: ledger entry, action ledger entry, control act, audit row, event
 _In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
 
+**Authority record**:
+A record that gives someone authority: a person's membership of an organisation, their role or job role, what a job role is eligible for, being named to approve a step of a project, or a **delegate agent** and the grant it acts under. Every allowed action names the authority record that allowed it, and each one is kept with when it started and ended, so who could decide can be read as of any time after the history began; before that it is **unknown**. Named in the owner-approved foundations plan (W2-2, 19 Dec 2026).
+_Avoid_: permission (the catalogue's word for an action), policy, rule (a step's all-or-any rule), ACL
+_In code_: the `authority_records` table and the `authority_periods` view (migration 045); `mayDecide` and `via` in `lib/authority.mjs`.
+
 **Obligation**:
 Something that must be done by someone other than the one who claimed it is needed: a check the platform runs, an answer to a phase agent's question, a person's **decision**, a confirmation that a decision took effect, or a piece of **evidence**. Each names its subject, its claimant, who may discharge it (a person, a **delegate agent**, the platform or a **phase agent**), its due point (a time, a step's gate, or both), whether it blocks that gate, and its state: open, discharged, expired, waived or **unknown**. The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open. An open item of a project's register is an obligation of kind decision; the merge after an approval is confirmed by one of kind confirmation, which expires and is said if it is not confirmed in time. Named in the owner-approved foundations plan (W1-4, 19 Dec 2026).
 _Avoid_: task, to-do, requirement, open item (for every obligation: an open item is one kind), commitment

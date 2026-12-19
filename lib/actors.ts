@@ -1,7 +1,7 @@
 import { factoryConfig } from "../generated/config.js";
 import { phaseDeciders, projectActors, projectStarters } from "./authorize.mjs";
 import { orgBrainUserFromAuth, platformActors } from "./authz.mjs";
-import { gateApproverIds } from "./gate-actions.mjs";
+import { noDatabaseDeciders } from "./authority.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
 
 // CD-045: the lists the agents' tools check the person they work for
@@ -39,5 +39,5 @@ export async function startersHere(ctx: ToolContext): Promise<readonly string[]>
 
 // Who may decide one phase of a project: the people named for it.
 export async function decidersOf(ctx: ToolContext, projectId: string, stage: string): Promise<readonly string[]> {
-  return fromPlatformOr(() => gateApproverIds(), (store) => phaseDeciders(store)({ projectKey: projectId, phase: stage, tenant: workspaceOf(ctx) }), `deciders of ${projectId} ${stage}`);
+  return fromPlatformOr(() => noDatabaseDeciders(), (store) => phaseDeciders(store)({ projectKey: projectId, phase: stage, tenant: workspaceOf(ctx) }), `deciders of ${projectId} ${stage}`);
 }
