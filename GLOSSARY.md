@@ -70,6 +70,11 @@ The record of one time a controlled action was taken: under which **control reco
 _Avoid_: ledger entry, action ledger entry, control act, audit row, event
 _In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
 
+**Obligation**:
+Something that must be done by someone other than the one who claimed it is needed: a check the platform runs, an answer to a phase agent's question, a person's **decision**, a confirmation that a decision took effect, or a piece of **evidence**. Each names its subject, its claimant, who may discharge it (a person, a **delegate agent**, the platform or a **phase agent**), its due point (a time, a step's gate, or both), whether it blocks that gate, and its state: open, discharged, expired, waived or **unknown**. The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open. An open item of a project's register is an obligation of kind decision; the merge after an approval is confirmed by one of kind confirmation, which expires and is said if it is not confirmed in time. Named in the owner-approved foundations plan (W1-4, 19 Dec 2026).
+_Avoid_: task, to-do, requirement, open item (for every obligation: an open item is one kind), commitment
+_In code_: the `obligations` and `obligation_events` tables (migration 040); `lib/obligations.mjs`; `obligationKind`, `dischargerKind` and `obligationState` in `lib/vocabulary.mjs`.
+
 **Subagent**:
 A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.
 _Avoid_: helper, grader, worker, child agent
