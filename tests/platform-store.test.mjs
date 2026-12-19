@@ -142,3 +142,27 @@ test("nothing in the platform's code names an organisation", async () => {
     for (const name of names) assert.equal(text.includes(name), false, `${file} names ${name}`);
   }
 });
+
+test("recording a gate card again for the same Slack message never reopens a decided card", async () => {
+  const { store } = await platformFixture();
+  const card = { projectKey: "acme", stage: "srs", pr: 4, headSha: "a".repeat(40), repo: "org/acme", channelId: "C1", threadTs: "1.0", messageTs: "2.0" };
+  // An open card can still be updated in place.
+  await store.recordGateCard(card);
+  const updated = await store.recordGateCard({ ...card, headSha: "b".repeat(40), metadataKept: true });
+  assert.equal(updated.state, "open");
+  assert.equal(updated.head_sha, "b".repeat(40));
+  assert.equal(updated.metadata_kept, true);
+  // Once decided, recording it again keeps the decision.
+  const decided = await store.decideGateCard({ channelId: "C1", messageTs: "2.0", decision: "approved" });
+  // A newer open card for the same step must not be replaced on the decided card's account.
+  await store.recordGateCard({ ...card, messageTs: "3.0" });
+  const again = await store.recordGateCard({ ...card, headSha: "c".repeat(40) });
+  assert.equal(again.state, "decided");
+  assert.equal(again.decision, "approved");
+  assert.equal(again.head_sha, "b".repeat(40));
+  assert.equal(String(again.updated_at), String(decided.updated_at));
+  const stored = await store.gateCardByMessage({ channelId: "C1", messageTs: "2.0" });
+  assert.equal(stored.state, "decided");
+  assert.equal(stored.decision, "approved");
+  assert.equal((await store.gateCardByMessage({ channelId: "C1", messageTs: "3.0" })).state, "open");
+});
