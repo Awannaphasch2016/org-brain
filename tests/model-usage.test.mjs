@@ -98,7 +98,10 @@ test("a sink that fails never fails the call", async () => {
 
 test("usage without a reported cost keeps the cost unknown; the agent comes only from x-title", () => {
   assert.deepEqual(callUsage({ usage: { inputTokens: { total: 5, cacheRead: 2 }, outputTokens: { total: 3 } } }), { inputTokens: 5, outputTokens: 3, cachedTokens: 2, costUsd: null });
-  assert.deepEqual(callUsage(), { inputTokens: 0, outputTokens: 0, cachedTokens: 0, costUsd: null });
+  // W0-4: tokens nobody reported are unknown (null), not 0.
+  assert.deepEqual(callUsage(), { inputTokens: null, outputTokens: null, cachedTokens: null, costUsd: null });
+  assert.deepEqual(callUsage({ usage: { inputTokens: { total: undefined }, outputTokens: { total: 0 } }, providerMetadata: { openrouter: { usage: { promptTokens: 7 } } } }), { inputTokens: 7, outputTokens: 0, cachedTokens: null, costUsd: null }, "a reported 0 stays 0; a missing count falls through to OpenRouter's");
+  assert.equal(modelCallRecord({ startedAt: Date.now() }).status, "unknown", "a record whose caller gave no status is not a success");
   assert.equal(callingAgent({ "user-agent": "eve" }), "");
   assert.equal(callingAgent(undefined), "");
   assert.equal(modelCallRecord({ startedAt: Number.NaN }).durationMs, null);
@@ -160,7 +163,7 @@ test("the cost report sums cost per run, step, user and architecture, and says w
   await gate("lunch-poll", "srs", "revise", 2);
   await gate("lunch-poll", "srs", "approved", 3);
   await gate("lunch-poll", "closure", "approved", 4);
-  const call = (fields) => store.recordModelCall({ model: "anthropic/claude-sonnet-5.5", inputTokens: 100, outputTokens: 10, organization: internal.key, workflow: "iso-29110", ...fields });
+  const call = (fields) => store.recordModelCall({ model: "anthropic/claude-sonnet-5.5", status: "ok", basis: "measured", inputTokens: 100, outputTokens: 10, organization: internal.key, workflow: "iso-29110", ...fields });
   await call({ projectKey: "old-idea", agent: "tor", costUsd: 0.1, at: "2026-11-01T10:00:00Z" });
   await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 1, durationMs: 1000, at: "2026-12-10T10:00:00Z" });
   await call({ projectKey: "lunch-poll", agent: "specification", costUsd: 2, durationMs: 1000, at: "2026-12-10T10:05:00Z" });
@@ -196,6 +199,29 @@ test("the cost report sums cost per run, step, user and architecture, and says w
     ["v2-eve", 1, 6, 6, 0, 6, 6, "measured"],
   ], "statistics count complete runs only");
   assert.equal((await store.costReport({ since: "2999-01-01T00:00:00Z" })).runs.length, 0);
+});
+
+// W0-4, unknown stays unknown: a call whose writer did not know its outcome,
+// basis or tokens is stored and reported as unknown, not as a success with 0
+// tokens.
+test("a model call stored without status, basis or tokens stays unknown, and the reports count it", async () => {
+  const { db, store, internal } = await platformFixture();
+  await store.recordModelCall({ agent: "specification", model: "m", projectKey: "p1", organization: internal.key, costUsd: 1, at: "2026-12-10T10:00:00Z" });
+  await store.recordModelCall({ agent: "specification", model: "m", projectKey: "p1", organization: internal.key, status: "ok", basis: "measured", inputTokens: 100, outputTokens: 10, cachedTokens: 0, costUsd: 2, at: "2026-12-10T10:01:00Z" });
+  await store.recordModelCall({ agent: "specification", model: "m", projectKey: "p1", organization: internal.key, status: "failed", basis: "bogus", inputTokens: Number.NaN, outputTokens: 5, costUsd: 0, at: "2026-12-10T10:02:00Z" });
+  const rows = (await db.query("select status, basis, input_tokens, output_tokens, cached_tokens from model_calls order by at")).rows;
+  assert.deepEqual(rows, [
+    { status: "unknown", basis: "unknown", input_tokens: null, output_tokens: null, cached_tokens: null },
+    { status: "ok", basis: "measured", input_tokens: 100, output_tokens: 10, cached_tokens: 0 },
+    { status: "failed", basis: "unknown", input_tokens: null, output_tokens: 5, cached_tokens: null },
+  ]);
+  const [summary] = await store.modelCallSummary({ since: "2026-12-01T00:00:00Z" });
+  assert.deepEqual([summary.calls, summary.input_tokens, summary.output_tokens, summary.calls_without_tokens, summary.failed_calls, summary.calls_unknown_status], [3, 100, 15, 2, 1, 1], "unknown is counted apart, never as 0 tokens or a failure");
+  const report = await store.costReport({ since: "2026-12-01T00:00:00Z", until: "2026-12-11T00:00:00Z", now: "2026-12-11T00:00:00Z" });
+  const run = report.runs.find((entry) => entry.project_key === "p1");
+  assert.deepEqual([run.calls, run.input_tokens, run.calls_without_tokens, run.failed_calls, run.calls_unknown_status, run.basis], [3, 100, 2, 1, 1, "estimated"], "unknown basis is never shown as measured");
+  const [byAgent] = await store.modelSpendByAgent({ since: "2026-12-01T00:00:00Z", until: "2026-12-11T00:00:00Z" });
+  assert.equal(byAgent.calls_without_tokens, 2);
 });
 
 test("a subagent's call takes its parent agent's project when that is the only one of the last hour (issue #465)", async () => {
