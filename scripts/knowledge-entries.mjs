@@ -49,6 +49,11 @@ const FIELDS = new Set([
   "files",
   "date",
   "decidedBy",
+  // The write path (plan W2-6, knowledge/README.md); scripts/check-knowledge.mjs checks them.
+  "grade",
+  "mechanism",
+  "origin",
+  "retireWhen",
 ]);
 const REQUIRED = ["id", "title", "class", "status", "audience", "phases", "sources"];
 const LIST_FIELDS = new Set(["phases", "sources", "enforcedBy", "files"]);

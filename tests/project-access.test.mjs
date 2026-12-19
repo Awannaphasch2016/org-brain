@@ -1,6 +1,6 @@
 // CD-045 (owner, 2026-12-05): a project's members and the approvers of each
 // phase are set from Slack cards by an organisation admin or the project
-// manager who started the project. Owner, 19 Dec 2026: there is no
+// manager who started the project. CD-049 (owner, 19 Dec 2026): there is no
 // organisation switch; an absent approver is replaced for one step.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -112,7 +112,7 @@ test("a member who is the only approver of a phase cannot be removed; one of sev
   await assert.rejects(() => removeProjectMember(store, { ...on, slackId: "U0LEE", actorUserId: anak.id }), /<@U0LEE> is the only approver of Build\. Name another approver there first/);
   assert.equal((await accessView(store, on)).members.length, 3);
   const view = await removeProjectMember(store, { ...on, slackId: "U0SAM", actorUserId: anak.id });
-  // Owner, 19 Dec 2026: taking an approver off is recorded and they are told.
+  // CD-049 (owner, 19 Dec 2026): taking an approver off is recorded and they are told.
   assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === "uat: was U0LEE, U0SAM; now U0LEE"));
   assert.ok((await notices(store, client)).some((row) => row.structured.phase === "uat" && row.structured.removed.join() === "U0SAM"));
   assert.deepEqual(view.members.map((member) => member.slackId).sort(), [OWNER, "U0LEE"].sort());
@@ -180,7 +180,7 @@ test("the approver cards: pick the phase, tick people, choose all or any, and Sa
   assert.deepEqual(approverState(approversCard(view, { stage: "uat", picked: ["U0KIM", "U0LEE"] }).blocks).picked, ["U0LEE"]);
 });
 
-// Owner, 19 Dec 2026: one authorisation model. The way through an absent
+// CD-049 (owner, 19 Dec 2026): one authorisation model. The way through an absent
 // approver is to replace the approvers of one step of one project.
 const card = (store, client, project, stage, messageTs) => store.recordGateCard({ projectKey: PROJECT, stage, pr: 7, headSha: "abc123", channelId: "C0CG6SG8PNW", threadTs: "1700000000.000100", messageTs, orgId: client.id, projectId: project.id });
 const notices = async (store, client) => (await store.runMessages(PROJECT, { orgId: client.id })).filter((row) => row.kind === "reply" && row.structured?.type === "approvers_changed");
@@ -248,7 +248,7 @@ test("the two commands are whole messages, and other clicks are not access click
   assert.equal(isAccessCommand("<@U0BOT> who has access to this?"), false);
   assert.equal(isRulesCommand("<@U0BOT> approval rules"), true);
   assert.equal(isRulesCommand("<@U0BOT> change the approval rules of the SRS"), false);
-  // Owner, 19 Dec 2026: a click on an old switch card changes nothing and says so.
+  // CD-049 (owner, 19 Dec 2026): a click on an old switch card changes nothing and says so.
   for (const id of ["rules_off", "rules_off_yes", "rules_on", "rules_done"]) assert.deepEqual(accessAction({ actionId: id, value: "{}" }), { kind: RULES_RETIRED });
   assert.match(RULES_GONE, /no organisation switch for approvals/);
   assert.match(RULES_GONE, /Nothing was changed\./);

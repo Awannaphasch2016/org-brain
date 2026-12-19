@@ -1,4 +1,4 @@
-// Plan #347 (owner, 2026-12-06): every member has one role (PM, SA, AE or
+// CD-046 (plan #347, owner, 2026-12-06): every member has one role (PM, SA, AE or
 // Dev). The organisation says which steps a role is eligible for; on a
 // project a person approves a step only when their role is eligible for it
 // and the step was allowed for them there. The role is the limit, also for

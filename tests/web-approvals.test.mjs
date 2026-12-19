@@ -101,7 +101,7 @@ test("the project view lists what the person may do, as Slack checks it (org-bra
   assert.ok(!dev.includes("project.manage"));
 });
 
-// Owner, 19 Dec 2026: replacing an absent approver of one step from the web.
+// CD-049 (owner, 19 Dec 2026): replacing an absent approver of one step from the web.
 test("an admin replaces one step's approver from the web: recorded before and after, and the person taken off is told", async () => {
   const { store, internal, anak, dev, person } = await setup();
   const first = await putApprovals(store, person, { orgId: internal.id, projectKey: "acme", body: { approvers: [{ userId: anak.id, approverFor: every }] } });

@@ -1,4 +1,4 @@
-// Plan #347 (owner, 2026-12-06): a project is set up in its own thread:
+// CD-047 (plan #347, owner, 2026-12-06): a project is set up in its own thread:
 // connections first, then the workflow, the terms of reference, and the
 // team, one card per person, with every step of the workflow ticked, open, or
 // out of reach of the person's role. The project takes the team over when it
@@ -69,7 +69,7 @@ test("step 1: a failed connection is named with how to fix it, and Slack, GitHub
   assert.equal(SETUP_STEPS, 5);
   const ok = [{ label: "Slack", ok: true, detail: "answers" }, { label: "GitHub (example-org)", ok: true, detail: "works" }];
   const knowledge = { label: "Knowledge (example-knowledge)", ok: false, detail: "Google Drive GET /files failed (403)", advice: "Google Drive refused the request." };
-  // Owner, 2026-12-06: a project is not created while its knowledge base cannot be read.
+  // CD-047 (owner, 2026-12-06): a project is not created while its knowledge base cannot be read.
   assert.deepEqual(connectionProblems([...ok, knowledge]), { blocked: [knowledge], optional: [] });
   assert.deepEqual(connectionProblems([...ok, { label: "Knowledge", ok: false, detail: "no knowledge source is registered" }]).blocked.length, 1, "no knowledge base at all stops it too");
   assert.deepEqual(connectionProblems([...ok, { ...knowledge, ok: true }]), { blocked: [], optional: [] });

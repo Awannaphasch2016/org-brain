@@ -188,6 +188,7 @@ test("the starting data names the owner for every phase of the five existing pro
   assert.deepEqual(approvableStages("debug"), ["implementation"]);
 });
 
+// CD-049: no switch hands an organisation's gates to its admins.
 test("no setting makes organisation admins decide gates: one authorisation model (owner, 19 Dec 2026)", async () => {
   const { store, db, inClient, inInternal, client } = await world();
   // No switch is left in the store or the catalogue.
