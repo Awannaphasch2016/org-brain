@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-20",
+  "label": "baseline",
+  "status": "model runs not made",
+  "reason": "AI Gateway refused every model call with HTTP 402 insufficient_funds: the team credit balance was -0.05 USD (GET /v1/credits, checked 00:59, 01:11 and 01:24 Bangkok, 20 Dec). No other model route has a credential in this environment (OpenRouter and the Anthropic API answer 401).",
+  "model": "deepseek/deepseek-v4.1-flash-1017 (the phase agents default, harness/models.mjs), reasoning high",
+  "plannedProcedure": "Pilot: --setup A,B --tasks K01,K03,K30 --runs 1 --label pilot; then k chosen so the projected total stays under $5 (target 3); then --setup A,B --runs k --label baseline.",
+  "spend": 0.0001,
+  "setups": {
+    "A": "list/grep/read: ready",
+    "B": "qmd 2.9.0 keyword-only (BM25) search + read: ready; hybrid search impossible here (huggingface.co refused by the network proxy)"
+  },
+  "probe": {
+    "file": "2026-12-20-probe.json",
+    "what": "No model. For each task, the words of the question are used as the query. A: files ranked by how many of the words they contain (grep). B: one qmd BM25 search per word, scores summed. Recall@1 and @5 of the required gold records.",
+    "summary": {
+      "A": {
+        "recall1": 0.45652173913043476,
+        "recall5": 0.8478260869565217
+      },
+      "B": {
+        "recall1": 0.6413043478260869,
+        "recall5": 0.8804347826086957
+      }
+    },
+    "byType": {
+      "lookup": {
+        "A": 0.8823529411764706,
+        "B": 0.9411764705882353
+      },
+      "apply": {
+        "A": 0.8,
+        "B": 0.8333333333333334
+      },
+      "trap": {
+        "A": 0.8571428571428571,
+        "B": 0.8571428571428571
+      }
+    }
+  }
+}

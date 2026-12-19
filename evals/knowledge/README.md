@@ -23,7 +23,7 @@ It is step 2 of the knowledge architecture study's adoption sequence: measure be
 | `id` | `K01`… |
 | `audience` | `platform` (a platform agent building karant.ai) or `phase` (a phase agent running a project); `phase` names the phase for a phase task |
 | `type` | `lookup` (one record answers it), `apply` (a situation the record decides), `trap` (an older or superseded record says something else, and the current one must win) |
-| `prompt` | The question or small task, as the agent would meet it |
+| `prompt` | The question or small task, as the platform agent or phase agent would meet it |
 | `value` | The form of the short answer the model must give: `yesno`, `number`, `choice` (a letter), or `text` |
 | `expect` | A regular expression the short answer must match (case-insensitive). This is the deterministic check |
 | `expected` | The expected answer in words, with its reason |
@@ -50,7 +50,7 @@ Every task is run `k` times per setup (target `k = 3`; lower if the budget requi
 4. **Retrieval recall**: of the gold records, the share the model cited.
 5. **Tokens spent on knowledge**: the tokens of the tool results (the knowledge the model was shown), and the total input and output tokens of the run.
 6. **Cost per task**: the model cost of all runs of a setup divided by the number of runs, from the token usage and the AI Gateway's listed prices.
-7. **Gold never opened**: the share of runs in which at least one `required` record was never opened (read in full, or returned as a search hit with the record's text).
+7. **Gold never opened**: the share of runs in which at least one `required` record was never opened with `read`. A grep line or a search snippet does not count as opening a record.
 
 Each failure is read and put in one class: **wrong record** (a required record was not cited, others were), **superseded record used** (an older record from `superseded` was relied on instead of the current one), **record never opened** (a required record was never opened), **right record but not followed** (every required record was cited and the answer is still wrong), or **no answer** (the run ended without a parseable answer, or hit its turn limit).
 
@@ -73,7 +73,7 @@ node evals/knowledge/run.mjs --setup A --tasks K01,K03,K30 --runs 1 --label pilo
 node evals/knowledge/run.mjs --setup A,B --runs 3 --budget 4.50 --label baseline
 ```
 
-Model calls go to AI Gateway (`https://ai-gateway.vercel.sh/v1/chat/completions`); the network proxy supplies the credential, and the harness sends a placeholder key. The model is the phase agents' default model from `harness/models.mjs` (`--model` changes it). The harness reads prices from the Gateway's model list, adds up the cost of every call, and stops before `--budget` would be passed; every batch is appended to `results/spend-ledger.jsonl`. Setup B needs qmd: `npm install -g @tobilu/qmd@2.9.0`, or `QMD_BIN=<path to qmd>`.
+Model calls go to AI Gateway (`https://ai-gateway.vercel.sh/v1/chat/completions`); the network proxy supplies the credential, and the harness sends a placeholder key. `K2_GATEWAY=<url>` points the harness at another OpenAI-compatible endpoint, such as a local scripted fake, to test it without spending anything. A Gateway refusal for credit (HTTP 402) stops the batch at once. The model is the phase agents' default model from `harness/models.mjs` (`--model` changes it). The harness reads prices from the Gateway's model list, adds up the cost of every call, and stops before `--budget` would be passed; every batch is appended to `results/spend-ledger.jsonl`. Setup B needs qmd: `npm install -g @tobilu/qmd@2.9.0`, or `QMD_BIN=<path to qmd>`.
 
 ## Read logging
 
