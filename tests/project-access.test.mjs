@@ -100,7 +100,7 @@ test("approvers are named per phase from the project's members, with all or any 
   await assert.rejects(() => nameApprovers(store, { ...on, stage: "uat", slackIds: [] }), /name at least one approver for User acceptance \(UAT\)/);
   await assert.rejects(() => nameApprovers(store, { ...on, stage: "marketing", slackIds: ["U0LEE"] }), /has no phase "marketing"/);
   assert.deepEqual((await accessView(store, on)).stages.find((stage) => stage.stage === "uat").approvers, ["U0LEE"]);
-  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === `uat: was ${OWNER}; now U0SAM, U0LEE (all)` && event.actor_user_id === anak.id));
+  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === `uat: was ${OWNER}; now U0LEE, U0SAM (all)` && event.actor_user_id === anak.id));
 });
 
 test("a member who is the only approver of a phase cannot be removed; one of several stops being an approver", async () => {
@@ -113,7 +113,7 @@ test("a member who is the only approver of a phase cannot be removed; one of sev
   assert.equal((await accessView(store, on)).members.length, 3);
   const view = await removeProjectMember(store, { ...on, slackId: "U0SAM", actorUserId: anak.id });
   // Owner, 19 Dec 2026: taking an approver off is recorded and they are told.
-  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === "uat: was U0SAM, U0LEE; now U0LEE"));
+  assert.ok((await store.auditTrail(client.id)).some((event) => event.action === "project.approvers" && event.detail === "uat: was U0LEE, U0SAM; now U0LEE"));
   assert.ok((await notices(store, client)).some((row) => row.structured.phase === "uat" && row.structured.removed.join() === "U0SAM"));
   assert.deepEqual(view.members.map((member) => member.slackId).sort(), [OWNER, "U0LEE"].sort());
   assert.deepEqual(view.stages.find((stage) => stage.stage === "uat"), { stage: "uat", title: "User acceptance (UAT)", approvers: ["U0LEE"], userIds: view.stages.find((stage) => stage.stage === "uat").userIds, rule: "any", stopped: [] });
