@@ -14,6 +14,7 @@ import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/verce
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 import { agentOf, getAgentMe, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
+import { getDelegation, getPersonOnlySteps, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -423,6 +424,20 @@ export default defineChannel({
     GET("/eve/v1/web/orgs/:orgId/decisions/summary", (request, { params }) =>
       withPerson(request, (store, person, url) => getDecisionSummary(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until") })),
     ),
+    // Owner, 19 Dec 2026 (lib/delegation-controls.mjs): the organisation's
+    // stop switch for delegate agents, and steps a person must decide.
+    GET("/eve/v1/web/orgs/:orgId/delegation", (request, { params }) => withPerson(request, (store, person) => getDelegation(store, person, { orgId: params.orgId }))),
+    PUT("/eve/v1/web/orgs/:orgId/delegation", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) => putDelegation(store, person, { orgId: params.orgId, body: parsed.body }));
+    }),
+    GET("/eve/v1/web/orgs/:orgId/projects/:project/person-only", (request, { params }) => withPerson(request, (store, person) => getPersonOnlySteps(store, person, { orgId: params.orgId, projectKey: params.project }))),
+    PUT("/eve/v1/web/orgs/:orgId/projects/:project/steps/:step/person-only", async (request, { params }) => {
+      const parsed = await jsonBody(request);
+      if ("failure" in parsed) return parsed.failure;
+      return withPerson(request, (store, person) => putPersonOnlyStep(store, person, { orgId: params.orgId, projectKey: params.project, step: params.step, body: parsed.body }));
+    }),
     GET("/eve/v1/web/orgs/:orgId/infra-costs", (request, { params }) =>
       withPerson(request, (store, person, url) => getInfraCosts(store, person, { orgId: params.orgId, since: url.searchParams.get("since"), until: url.searchParams.get("until"), readVercel: vercelUsageReader() })),
     ),

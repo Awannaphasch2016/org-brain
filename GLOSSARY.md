@@ -50,6 +50,16 @@ An AI agent that a person registered in the product and gave some of their own g
 _Avoid_: agent (alone), AI agent, approval agent, agent principal
 _In code_: the `agents`, `agent_keys` and `agent_grants` tables of the platform database; the `/web/agents` routes; `docs/agent-delegation.md`.
 
+**Stop switch (for delegate agents)**:
+An organisation's switch that pauses every **delegate agent** of the organisation at once: while it is on, none of them may act, and people decide as before. It only takes authority away. Named by the owner, 19 Dec 2026.
+_Avoid_: rules-off switch, kill switch, delegation mode, approval rules (a different switch)
+_In code_: `delegation_paused` on `organization_settings`; `/web/orgs/:orgId/delegation`; `lib/delegation-controls.mjs`.
+
+**Decided by a person only (a step)**:
+A mark on one step of a project: a **delegate agent** may not approve, revise or reject that step's card, though it may still answer the step's questions and press Check now or Try again. Named by the owner, 19 Dec 2026.
+_Avoid_: human-only, manual step, locked step
+_In code_: `person_only` on `phase_settings`; `/web/orgs/:orgId/projects/:project/steps/:step/person-only`; `lib/delegation-controls.mjs`.
+
 **Subagent**:
 A child session that a **phase agent** starts to do part of its work, such as a writer or a verifier. It exists only inside that phase agent's run.
 _Avoid_: helper, grader, worker, child agent
