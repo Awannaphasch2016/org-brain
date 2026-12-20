@@ -1,9 +1,9 @@
 export const REQUEST_TRACE_MAX: number;
 export function slackRequestTrace(at?: { teamId?: string | null; channelId?: string | null; ts?: string | null }): string | null;
-export function channelRequestTrace(channel: "web" | "agent-api", id?: string | null): string;
+export function channelRequestTrace(channel: "web" | "agent-api" | "cli", id?: string | null): string;
 export type StartedBy =
   | { kind: "slack"; teamId: string | null; channelId: string; ts: string }
-  | { kind: "web" | "agent-api"; request: string }
+  | { kind: "web" | "agent-api" | "cli"; request: string }
   | { kind: "decision"; actedFor: string }
   | { kind: "unknown" };
 export function startedBy(requestTraceId: string | null | undefined): StartedBy;

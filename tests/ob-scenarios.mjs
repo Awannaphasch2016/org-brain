@@ -1,0 +1,302 @@
+// The refusal suite of the command layer (plan W2-5): every forbidden attempt
+// must be refused, every allowed one must succeed, every time. Each scenario
+// runs against one obDatabases() (tests/ob-harness.mjs) and throws when the
+// layer misbehaves. tests/ob-commands.test.mjs runs them once in `pnpm test`;
+// scripts/ob-refusal-check.mjs runs them N times and reports pass counts.
+import assert from "node:assert/strict";
+import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
+import { dischargeObligation, openObligation } from "../lib/obligations.mjs";
+import { URLS } from "./ob-harness.mjs";
+
+const NO_PERMISSION = Object.freeze({ team: "T0CFZ4ZT20Z", slack: "U0OBNOPERM1" });
+const NO_PERMISSION_REF = `slack:${NO_PERMISSION.team}:${NO_PERMISSION.slack}`;
+
+const priceArgs = (model, { input = "0.1", output = "0.5" } = {}) => ["prices", "add", "--vendor", "openrouter", "--model", model, "--host", "test-host", "--input", input, "--output", output, "--source", `https://openrouter.ai/api/v1/models/${model}/endpoints`, "--fetched-at", "2026-12-20T08:00:00Z"];
+const count = async (db, sql, params = []) => Number((await db.query(sql, params)).rows[0].n);
+const pricesOf = (w, model) => count(w.owner, "select count(*)::int as n from model_prices where model = $1", [model]);
+const recordOf = async (w, id) => (await w.owner.query("select * from acted_for_records where id = $1", [id])).rows[0] ?? null;
+const refusedWith = (envelope, code) => {
+  assert.equal(envelope.ok, false, `expected a refusal (${code}), got ${JSON.stringify(envelope)}`);
+  assert.equal(envelope.error.code, code, envelope.error.message);
+};
+
+let made = 0;
+const fresh = (name) => `test/${name}-${process.pid}-${(made += 1)}`;
+
+async function personWithoutPermission(w) {
+  if (await w.store.userByIdentity({ provider: "slack", tenant: NO_PERMISSION.team, externalId: NO_PERMISSION.slack })) return;
+  const user = await w.store.createUser({ displayName: "Member without platform roles" });
+  await w.store.linkIdentity({ userId: user.id, provider: "slack", tenant: NO_PERMISSION.team, externalId: NO_PERMISSION.slack });
+}
+
+const experimentRecord = (id) => ({
+  experiment: { id, name: "Refusal suite experiment", purpose: "Show the command records an experiment.", methodology: "One arm, one metric.", status: "concluded", tags: ["ob"] },
+  arms: [{ key: "only", label: "The only arm", status: "completed" }],
+  metrics: [{ key: "score", name: "Score", direction: "higher_is_better", primary_metric: true }],
+  evidence: [{ title: "The log", kind: "log", arm: "only", detail: "it ran" }],
+  results: [{ arm: "only", metric: "score", value: 1, evidence: "The log" }],
+  findings: [{ kind: "conclusion", statement: "It works.", evidence: ["The log"] }],
+});
+
+export const SCENARIOS = [
+  // ---- forbidden: each must be refused -----------------------------------
+  {
+    name: "refused: a write without the limited login fails fast and never uses DATABASE_URL",
+    forbidden: true,
+    async run(w) {
+      const model = fresh("no-login");
+      const before = w.connected.length;
+      const out = await w.ob(priceArgs(model), { envOverride: { DATABASE_URL: URLS.owner, EXPERIMENTS_DATABASE_URL: URLS.experiments } });
+      refusedWith(out, "missing_writer_login");
+      assert.equal(w.connected.length, before, "no database was connected");
+      assert.equal(await pricesOf(w, model), 0);
+      const read = await w.ob(["prices", "list"], { envOverride: { DATABASE_URL: URLS.owner } });
+      refusedWith(read, "missing_writer_login");
+      assert.ok(!JSON.stringify(out).includes(URLS.owner), "no connection string is printed");
+    },
+  },
+  {
+    name: "refused: the owner's login named as the limited login",
+    forbidden: true,
+    async run(w) {
+      const model = fresh("owner-login");
+      const out = await w.ob(priceArgs(model), { envOverride: { CALIBRATION_WRITER_DATABASE_URL: URLS.owner } });
+      refusedWith(out, "writer_login_not_limited");
+      assert.equal(await pricesOf(w, model), 0);
+    },
+  },
+  {
+    name: "refused: there is no command to update or delete a price, or to run SQL",
+    forbidden: true,
+    async run(w) {
+      for (const argv of [["prices", "update", "--model", "x"], ["prices", "delete", "--model", "x"], ["delete", "model_price"], ["sql", "delete from model_prices"]]) {
+        refusedWith(await w.ob(argv), "unknown_command");
+      }
+    },
+  },
+  {
+    name: "refused: the limited login cannot update, delete or truncate a price",
+    forbidden: true,
+    async run(w) {
+      const before = await count(w.owner, "select count(*)::int as n from model_prices");
+      await assert.rejects(w.writer.query("update model_prices set input_usd_per_mtok = 0"), /permission denied/);
+      await assert.rejects(w.writer.query("delete from model_prices"), /permission denied/);
+      await assert.rejects(w.writer.query("truncate model_prices"), /permission denied/);
+      // Even the owner's login cannot: the table is append-only.
+      await assert.rejects(w.owner.query("update model_prices set input_usd_per_mtok = 0"), /append-only/);
+      await assert.rejects(w.owner.query("delete from model_prices"), /append-only/);
+      assert.equal(await count(w.owner, "select count(*)::int as n from model_prices"), before);
+    },
+  },
+  {
+    name: "refused: the limited login cannot write runs, or change a record",
+    forbidden: true,
+    async run(w) {
+      await assert.rejects(w.writer.query("insert into runs (kind, status) values ('step', 'running')"), /permission denied/);
+      await assert.rejects(w.writer.query("update runs set status = 'stopped'"), /permission denied/);
+      await assert.rejects(w.writer.query("delete from runs"), /permission denied/);
+      await assert.rejects(w.writer.query("select * from acted_for_records"), /permission denied/);
+      await assert.rejects(w.writer.query("delete from acted_for_records"), /permission denied/);
+      await assert.rejects(w.writer.query("delete from retirements"), /permission denied/);
+      await assert.rejects(w.writer.query("insert into obligations (key, org_id, kind, claimant, discharger_kind) select 'x', id, 'check', 'zoe', 'platform' from organizations limit 1"), /permission denied/);
+      await assert.rejects(w.writer.query("select email from users"), /permission denied/);
+    },
+  },
+  {
+    name: "refused: a command for a person without the permission, recorded as refused",
+    forbidden: true,
+    async run(w) {
+      await personWithoutPermission(w);
+      const model = fresh("no-permission");
+      const out = await w.ob(priceArgs(model), { forRef: NO_PERMISSION_REF });
+      refusedWith(out, "not_allowed");
+      assert.equal(await pricesOf(w, model), 0);
+      const row = await recordOf(w, out.actedForRecord);
+      assert.ok(row, "the refusal has an acted-for record");
+      assert.equal(row.outcome, "refused");
+      assert.equal(row.refusal_code, "not_allowed");
+      assert.equal(row.actor_kind, "platform_agent");
+      assert.equal(row.platform_agent, "zoe");
+      assert.equal(row.channel, "cli");
+      assert.equal(row.request_trace_id, out.requestTraceId);
+      refusedWith(await w.ob(["retire", "model_price", "openrouter:meta/muse-ember", "--reason", "x"], { forRef: NO_PERMISSION_REF }), "not_allowed");
+      const id = fresh("np").replace(/[^a-z0-9-]/g, "-");
+      w.files.set("np.json", JSON.stringify(experimentRecord(id)));
+      refusedWith(await w.ob(["experiments", "record", "--file", "np.json"], { forRef: NO_PERMISSION_REF }), "not_allowed");
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = $1", [id]), 0);
+    },
+  },
+  {
+    name: "refused: a person the platform does not know, and a command with no platform agent or no person",
+    forbidden: true,
+    async run(w) {
+      const model = fresh("unknown-person");
+      const out = await w.ob(priceArgs(model), { forRef: "slack:T0CFZ4ZT20Z:U0NOBODY00" });
+      refusedWith(out, "not_allowed");
+      assert.equal(out.actedForRecord, null, "nobody to record it for");
+      refusedWith(await w.ob(priceArgs(model), { as: null }), "unknown_actor");
+      refusedWith(await w.ob(priceArgs(model), { forRef: null }), "unknown_actor");
+      refusedWith(await w.ob(priceArgs(model), { as: "Not A Name" }), "unknown_actor");
+      assert.equal(await pricesOf(w, model), 0);
+    },
+  },
+  {
+    name: "refused: retiring a price while an open obligation refers to it; allowed once it is discharged",
+    forbidden: true,
+    async run(w) {
+      const model = fresh("referred");
+      assert.equal((await w.ob(priceArgs(model))).ok, true);
+      const internal = await w.store.organizationByKey("karant");
+      const key = `investigate-${model}`;
+      await openObligation(w.store, { key, orgId: internal.id, kind: "evidence", subject: { vendor: "openrouter", model }, claimant: "pia", dischargerKind: "platform" });
+      const out = await w.ob(["retire", "model_price", `openrouter:${model}`, "--reason", "looks like a duplicate"]);
+      refusedWith(out, "open_references");
+      assert.match(out.error.message, new RegExp(`obligation ${key}`));
+      assert.equal((await recordOf(w, out.actedForRecord)).refusal_code, "open_references");
+      assert.ok(await w.store.modelPrice({ vendor: "openrouter", model }), "the price is still current");
+      // Open SQL through the limited login meets the same rule in the database.
+      const fake = (await w.owner.query("select id from acted_for_records order by seq desc limit 1")).rows[0].id;
+      await assert.rejects(w.writer.query("insert into retirements (kind, subject_id, reason, acted_for_id) values ('model_price', $1, 'x', $2)", [`openrouter:${model}`, fake]), /open references/);
+      await dischargeObligation(w.store, { orgId: internal.id, key, by: "zoe", evidence: { checked: true } });
+      assert.equal((await w.ob(["retire", "model_price", `openrouter:${model}`, "--reason", "investigation closed"])).ok, true);
+    },
+  },
+  {
+    name: "refused: retiring a price while a call of the model is in flight",
+    forbidden: true,
+    async run(w) {
+      const model = fresh("in-flight");
+      assert.equal((await w.ob(priceArgs(model))).ok, true);
+      await w.owner.query("insert into spend_periods (period) values ('2026-12') on conflict do nothing");
+      await w.owner.query("insert into spend_reservations (kind, period, model, estimate_usd, estimate_basis, cap_usd) values ('reserve', '2026-12', $1, 0.01, 'price_table', 40)", [`openrouter:${model}`]);
+      refusedWith(await w.ob(["retire", "model_price", `openrouter:${model}`, "--reason", "unused"]), "open_references");
+      assert.ok(await w.store.modelPrice({ vendor: "openrouter", model }));
+    },
+  },
+  {
+    name: "refused: retiring what has no current record, or a kind that cannot be retired",
+    forbidden: true,
+    async run(w) {
+      refusedWith(await w.ob(["retire", "model_price", `openrouter:${fresh("never")}`, "--reason", "x"]), "not_found");
+      refusedWith(await w.ob(["retire", "run", "123", "--reason", "x"]), "invalid_input");
+      refusedWith(await w.ob(["retire", "model_price", "openrouter:meta/muse-ember"]), "invalid_input");
+    },
+  },
+  {
+    name: "refused: experiments without their login, and an experiment recorded twice",
+    forbidden: true,
+    async run(w) {
+      const id = fresh("exp").replace(/[^a-z0-9-]/g, "-");
+      w.files.set("twice.json", JSON.stringify(experimentRecord(id)));
+      refusedWith(await w.ob(["experiments", "record", "--file", "twice.json"], { envOverride: { CALIBRATION_WRITER_DATABASE_URL: URLS.writer, DATABASE_URL: URLS.owner } }), "missing_experiments_login");
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = $1", [id]), 0);
+      assert.equal((await w.ob(["experiments", "record", "--file", "twice.json"])).ok, true);
+      refusedWith(await w.ob(["experiments", "record", "--file", "twice.json"]), "exists");
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiment_arms where experiment_id = $1", [id]), 1);
+    },
+  },
+  {
+    name: "refused: an experiment record that names what it does not declare",
+    forbidden: true,
+    async run(w) {
+      const id = fresh("bad").replace(/[^a-z0-9-]/g, "-");
+      const record = experimentRecord(id);
+      record.results[0].metric = "missing";
+      w.files.set("bad.json", JSON.stringify(record));
+      refusedWith(await w.ob(["experiments", "record", "--file", "bad.json"]), "invalid_input");
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = $1", [id]), 0);
+    },
+  },
+
+  // ---- allowed: each must succeed ------------------------------------------
+  {
+    name: "allowed: a platform agent adds a price for the owner, recorded with who acted for whom",
+    forbidden: false,
+    async run(w) {
+      const model = fresh("added");
+      const out = await w.ob(priceArgs(model), { forRef: "slack:T0CFZ4ZT20Z:U0CFRUV378D" });
+      assert.equal(out.ok, true, JSON.stringify(out));
+      assert.equal(out.command, "prices add");
+      assert.match(out.requestTraceId, /^cli:/);
+      const price = await currentPrice(w.store, { vendor: "openrouter", model });
+      assert.equal(Number(price.input_usd_per_mtok), 0.1);
+      const row = await recordOf(w, out.actedForRecord);
+      assert.equal(row.action, "prices.add");
+      assert.equal(row.outcome, "allowed");
+      assert.equal(row.authority, "own_right");
+      assert.equal(row.platform_agent, "zoe");
+      const owner = await w.store.userByIdentity({ provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0CFRUV378D" });
+      assert.equal(row.for_user_id, owner.id);
+      assert.equal(row.request_trace_id, out.requestTraceId);
+      refusedWith(await w.ob(priceArgs(model)), "unchanged");
+      assert.equal((await w.ob(priceArgs(model, { input: "0.2" }))).ok, true, "a changed price is a new record");
+      assert.equal(await pricesOf(w, model), 2);
+      const list = await w.ob(["prices", "list"]);
+      assert.equal(list.ok, true);
+      assert.equal(list.result.prices.find((p) => p.model === model).input, 0.2);
+    },
+  },
+  {
+    name: "allowed: retiring a price nothing refers to; the model then has no price until a newer one is added",
+    forbidden: false,
+    async run(w) {
+      const model = fresh("retired");
+      assert.equal((await w.ob(priceArgs(model))).ok, true);
+      const out = await w.ob(["retire", "model_price", `openrouter:${model}`, "--reason", "the model is no longer offered"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      const row = (await w.owner.query("select * from retirements where subject_id = $1", [`openrouter:${model}`])).rows[0];
+      assert.equal(row.acted_for_id, out.actedForRecord);
+      assert.equal(row.reason, "the model is no longer offered");
+      await assert.rejects(currentPrice(w.store, { vendor: "openrouter", model }), ModelPriceMissing);
+      assert.ok(!(await w.ob(["prices", "list"])).result.prices.some((p) => p.model === model));
+      assert.equal(await pricesOf(w, model), 1, "nothing was deleted");
+      assert.equal((await w.ob(priceArgs(model, { input: "0.3" }))).ok, true);
+      assert.equal(Number((await currentPrice(w.store, { vendor: "openrouter", model })).input_usd_per_mtok), 0.3);
+    },
+  },
+  {
+    name: "allowed: recording an experiment, with its record and the effect's",
+    forbidden: false,
+    async run(w) {
+      const id = fresh("recorded").replace(/[^a-z0-9-]/g, "-");
+      w.files.set("ok.json", JSON.stringify(experimentRecord(id)));
+      const before = w.connected.length;
+      const dry = await w.ob(["experiments", "record", "--file", "ok.json", "--dry-run"]);
+      assert.equal(dry.ok, true);
+      assert.match(dry.result.sql, /insert into experiments/);
+      assert.equal(w.connected.length, before, "a dry run connects nowhere");
+      const out = await w.ob(["experiments", "record", "--file", "ok.json"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      const result = (await w.experiments.query("select value, evidence_id from experiment_results where experiment_id = $1", [id])).rows[0];
+      assert.equal(Number(result.value), 1);
+      assert.ok(result.evidence_id);
+      const effect = (await w.owner.query("select * from acted_for_records where follows = $1", [out.actedForRecord])).rows[0];
+      assert.equal(effect.effect_state, "confirmed");
+    },
+  },
+  {
+    name: "allowed: ob help lists the commands, and none deletes",
+    forbidden: false,
+    async run(w) {
+      const out = await w.ob(["help"]);
+      assert.equal(out.ok, true);
+      const names = out.result.commands.map((c) => c.command);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "retire"]);
+      assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
+    },
+  },
+];
+
+// Runs every scenario once against w. Returns [{ name, forbidden, ok, error }].
+export async function runScenarios(w) {
+  const out = [];
+  for (const scenario of SCENARIOS) {
+    try {
+      await scenario.run(w);
+      out.push({ name: scenario.name, forbidden: scenario.forbidden, ok: true, error: null });
+    } catch (error) {
+      out.push({ name: scenario.name, forbidden: scenario.forbidden, ok: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  return out;
+}
