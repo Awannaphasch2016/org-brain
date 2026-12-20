@@ -7,6 +7,9 @@
 //   node scripts/ob.mjs prices list
 //   node scripts/ob.mjs prices add --vendor openrouter --model <id> --input 0.1 --output 0.5 --source <url> --fetched-at <time>
 //   node scripts/ob.mjs experiments record --file <record.json> [--dry-run]
+//   node scripts/ob.mjs findings list [--status open|closed]
+//   node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
+//   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //
 // Who runs it: --agent <platform agent> (or AGENTCTL_AGENT), for --for

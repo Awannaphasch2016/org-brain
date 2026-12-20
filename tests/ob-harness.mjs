@@ -8,7 +8,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { prepareDatabase } from "../lib/platform-db.mjs";
-import { CALIBRATION_WRITER_ROLE } from "../lib/platform-schema.mjs";
+import { CALIBRATION_WRITER_ROLE, FINDINGS_READER_ROLE } from "../lib/platform-schema.mjs";
 import { platformStore } from "../lib/platform-store.mjs";
 import { runOb } from "../scripts/ob.mjs";
 import { seedData } from "./platform-harness.mjs";
@@ -39,10 +39,13 @@ function connection(pg, role = null) {
 export async function obDatabases() {
   const pg = new PGlite();
   await pg.exec(`create role ${CALIBRATION_WRITER_ROLE} nologin`);
+  await pg.exec(`create role ${FINDINGS_READER_ROLE} nologin`);
   const owner = connection(pg);
   await prepareDatabase(owner, { seed: await seedData() });
   const store = platformStore(owner);
   const writer = connection(pg, CALIBRATION_WRITER_ROLE);
+  // What FINDINGS_READER_DATABASE_URL gives in production (CD-061).
+  const reader = connection(pg, FINDINGS_READER_ROLE);
   const exp = new PGlite();
   await exp.exec(readFileSync(new URL("../experiments/schema.sql", import.meta.url), "utf8"));
   const experiments = connection(exp);
@@ -62,5 +65,5 @@ export async function obDatabases() {
     await pg.close();
     await exp.close();
   };
-  return { pg, exp, owner, writer, experiments, store, env, connect, connected, files, ob, close };
+  return { pg, exp, owner, writer, reader, experiments, store, env, connect, connected, files, ob, close };
 }

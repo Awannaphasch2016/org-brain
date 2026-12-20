@@ -8,5 +8,9 @@ export const SEED_CALIBRATION_ITEMS: readonly { id: string; domain: string; kind
 export const CALIBRATION_WRITER_ROLE: string;
 export const CALIBRATION_TABLES: readonly string[];
 export const COMMAND_ACTIONS: readonly string[];
+export const FINDINGS_READER_ROLE: string;
+export const FINDING_KINDS: readonly string[];
+export const FINDING_DISPOSITIONS: readonly string[];
+export const FINDING_STATUSES: readonly string[];
 export const RETIREMENT_KINDS: readonly string[];
 export const COMMAND_AUTHORITY_FUNCTIONS: readonly string[];
