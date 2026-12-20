@@ -5,8 +5,8 @@
 //   node scripts/agent-playground.mjs runs                 the recorded runs, newest first
 //   node scripts/agent-playground.mjs compare <id> <id>    two runs side by side: settings, scores, findings, cost
 // With DATABASE_URL the runs are recorded in the platform's run_events and
-// model_calls and the calls go through OpenRouter (OPENROUTER_API_KEY), within
-// the playground's $2 cap. --fake answers with a stand-in model and keeps the
+// model_calls and the calls go through the platform's reserved model provider,
+// within the platform's spend cap and the playground's $2 cap. --fake answers with a stand-in model and keeps the
 // records in a local file (--store, default .playground-local.json), for
 // trying it without a database or model keys.
 import { readFileSync } from "node:fs";
@@ -31,10 +31,10 @@ async function setup() {
   const { databaseConfigured, platform } = await import("../lib/platform-db.mjs");
   if (!databaseConfigured()) throw new Error("No DATABASE_URL: the playground keeps its cap and its runs in the platform's database. Use --fake to try it locally.");
   const store = await platform();
-  const { openRouterCallModel } = await import("../lib/agent-playground-model.mjs");
+  const { reservedCallModel } = await import("../lib/agent-playground-model.ts");
   const { emit, setEventSink, defaultEventSink } = await import("../lib/obs.mjs");
   setEventSink(defaultEventSink({ store }));
-  return { store, callModel: openRouterCallModel({ store }), record: emit };
+  return { store, callModel: reservedCallModel({ store }), record: emit };
 }
 
 const money = (value) => (value === null || value === undefined ? "-" : `$${Number(value).toFixed(4)}`);

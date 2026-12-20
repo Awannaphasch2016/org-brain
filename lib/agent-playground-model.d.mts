@@ -1,1 +1,0 @@
-export declare function openRouterCallModel(options?: { store?: any; apiKey?: string; fetch?: typeof fetch }): (call: any) => Promise<{ text: string; costUsd: number; inputTokens: number; outputTokens: number }>;

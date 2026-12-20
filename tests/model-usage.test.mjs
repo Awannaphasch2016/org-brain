@@ -284,6 +284,7 @@ test("the cost report leaves out Agent Playground calls", async () => {
   await store.createProject({ orgId: internal.id, key: "lunch-poll", workflowDefinition: "iso-29110", repository: "org/lunch-poll", createdBy: anak.id });
   await store.recordModelCall({ agent: "specification", model: "m", costUsd: 1, projectKey: "lunch-poll", organization: internal.key, workflow: "iso-29110", at: "2026-12-10T10:00:00Z" });
   await store.recordModelCall({ agent: "srs-writer", model: "m", costUsd: 0.2, projectKey: "agent-playground", workflow: "agent-playground", architecture: "playground", at: "2026-12-10T10:01:00Z" });
+  await store.recordModelCall({ agent: "playground:srs-verifier", model: "m", costUsd: 0.1, at: "2026-12-10T10:02:00Z" });
   const report = await store.costReport({ since: "2026-12-01T00:00:00Z", until: "2026-12-11T00:00:00Z", now: "2026-12-11T00:00:00Z" });
   assert.deepEqual(report.runs.map((run) => run.project_key), ["lunch-poll"]);
   assert.ok(report.steps.every((step) => step.project_key !== "agent-playground"));

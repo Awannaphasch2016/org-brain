@@ -7,6 +7,7 @@ export declare const MAX_ROUNDS: number;
 export declare const PAIRS: readonly string[];
 export declare const PLAYGROUND_MODELS: Readonly<Record<string, any>>;
 export declare const DEFAULT_PLAYGROUND_MODEL: string;
+export declare const PLAYGROUND_AGENT_PREFIX: string;
 export declare const PLAYGROUND_NOTE: string;
 export declare function playgroundSettings(raw?: any): { ok: true; settings: any } | { ok: false; error: string };
 export declare function checkInput(input: unknown): { ok: true; input: string } | { ok: false; error: string };

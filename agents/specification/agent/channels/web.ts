@@ -151,7 +151,7 @@ import { getReport } from "../../../../lib/web-report.mjs";
 import { getGoals, postEvidenceJudgment } from "../../../../lib/web-goals.mjs";
 import { getPlaygroundCatalog, getPlaygroundRuns, postPlaygroundRun } from "../../../../lib/web-playground.mjs";
 import { runPlayground } from "../../../../lib/agent-playground.mjs";
-import { openRouterCallModel } from "../../../../lib/agent-playground-model.mjs";
+import { reservedCallModel } from "../../../../lib/agent-playground-model.js";
 import { SRS_PAIR } from "../../../../generated/playground-srs-pair.mjs";
 import { emit } from "../../../../lib/obs.mjs";
 import { getWaiting } from "../../../../lib/web-waiting.mjs";
@@ -275,7 +275,7 @@ export default defineChannel({
           body: parsed.body,
           start: ({ input, settings, runId }) =>
             waitUntil(
-              runPlayground({ input, settings, runId, texts: SRS_PAIR, callModel: openRouterCallModel({ store }), record: emit }).catch((error) =>
+              runPlayground({ input, settings, runId, texts: SRS_PAIR, callModel: reservedCallModel({ store }), record: emit }).catch((error) =>
                 console.error(`[playground] run ${runId} failed: ${error instanceof Error ? error.message : error}`),
               ),
             ),
