@@ -952,8 +952,9 @@ const commands = {
       "SELECT * FROM ingest_event($1, $2, $3, $4, $5, $6, $7::text[], $8, $9, $10, $11, $12, $13::jsonb, $14::timestamptz)",
       [row.source, row.deliveryId, row.repo, row.kind, row.action, row.subject, row.labels, row.actor, row.title, row.summary, row.url, row.body, JSON.stringify(row.payload), row.occurredAt],
     );
-    const [purged] = await query("SELECT purge_old_events() AS purged");
-    print({ delivery: row.deliveryId, event: result.event_id, workItemsCreated: result.work_items_created, purgedOldEvents: purged.purged });
+    // CD-055 (owner, 20 Dec 2026): every agent bus event is kept, so ingest
+    // no longer calls purge_old_events(). Storage cost is managed later.
+    print({ delivery: row.deliveryId, event: result.event_id, workItemsCreated: result.work_items_created });
   },
 
   // ---- every Claude session is an agent (owner, 13 Dec 2026) ----
