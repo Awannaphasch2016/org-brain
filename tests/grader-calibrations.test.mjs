@@ -357,7 +357,7 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   assert.equal((await store.calibrationItems()).length, manifest.items.length);
   const grants = (await pg.query("select table_name, privilege_type from information_schema.role_table_grants where grantee = $1 order by table_name, privilege_type", [CALIBRATION_WRITER_ROLE])).rows;
   // Migration 050's grants, and 051's for the command layer: INSERT on
-  // acted_for_records, SELECT and INSERT on retirements (owner, 20 Dec 2026).
+  // acted_for_records, SELECT and INSERT on retirements (CD-059).
   const expected = ["model_prices", "retirements", ...CALIBRATION_TABLES].flatMap((table) => [{ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" }]);
   expected.push({ table_name: "acted_for_records", privilege_type: "INSERT" });
   assert.deepEqual(grants, expected.sort((a, b) => a.table_name.localeCompare(b.table_name) || a.privilege_type.localeCompare(b.privilege_type)));

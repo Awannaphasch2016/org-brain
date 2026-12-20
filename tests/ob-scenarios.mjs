@@ -100,7 +100,7 @@ export const SCENARIOS = [
       await assert.rejects(w.writer.query("delete from retirements"), /permission denied/);
       await assert.rejects(w.writer.query("insert into obligations (key, org_id, kind, claimant, discharger_kind) select 'x', id, 'check', 'zoe', 'platform' from organizations limit 1"), /permission denied/);
       await assert.rejects(w.writer.query("select email from users"), /permission denied/);
-      // Owner, 20 Dec 2026: the limited login reads no identity, role or
+      // CD-059: the limited login reads no identity, role or
       // organisation table; it may only call the four authority functions.
       for (const read of ["select id from users", "select display_name from users", "select external_id from external_identities", "select role from role_assignments", "select id from organizations"]) {
         await assert.rejects(w.writer.query(read), /permission denied/, read);

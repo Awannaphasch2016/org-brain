@@ -35,7 +35,7 @@ Each write also needs `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--fo
 
 ## The limited login
 
-Migration `051-guarded-writes` gives `calibration_price_writer`, where it exists, exactly what the commands need: INSERT on `acted_for_records` and `retirements`, SELECT and INSERT on `model_prices`, SELECT on `retirements`, and EXECUTE on four narrow functions that answer what `mayDecide` asks for a platform action: whose account an identity is, whether an account exists, which platform roles it holds, and which organisation is the platform's own (`COMMAND_AUTHORITY_FUNCTIONS`). It reads no identity, role or organisation table itself (owner, 20 Dec 2026). It has no UPDATE, DELETE or TRUNCATE anywhere, and cannot touch `runs`, obligations or gate cards. Migration 050 creates the role where it is missing.
+Migration `051-guarded-writes` gives `calibration_price_writer`, where it exists, exactly what the commands need: INSERT on `acted_for_records` and `retirements`, SELECT and INSERT on `model_prices`, SELECT on `retirements`, and EXECUTE on four narrow functions that answer what `mayDecide` asks for a platform action: whose account an identity is, whether an account exists, which platform roles it holds, and which organisation is the platform's own (`COMMAND_AUTHORITY_FUNCTIONS`). It reads no identity, role or organisation table itself (CD-059). It has no UPDATE, DELETE or TRUNCATE anywhere, and cannot touch `runs`, obligations or gate cards. Migration 050 creates the role where it is missing.
 
 ## Shown to hold, many times
 
