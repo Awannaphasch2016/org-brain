@@ -42,7 +42,8 @@ export function stepPlatform(store: Store) {
     tor: torStepAdapter({ ...deps, knowledgeText: knowledgeOf("tor") }),
     "project-plan": documentStepAdapter(planStep({ approvers: planApprovers }), deps),
     planning: documentStepAdapter(planningStep(), deps),
-    closure: documentStepAdapter(closureStep(), deps),
+    // CD-063: the closure checks cite the project's findings from the database.
+    closure: documentStepAdapter(closureStep({ findingsOf: (projectId: string) => store.projectFindings(projectId) }), deps),
   };
   const notBuilt = (run: StepRun) => `the step runner cannot do the ${stepTitle(run.stage)} step yet`;
   const pick = (run: StepRun) => {

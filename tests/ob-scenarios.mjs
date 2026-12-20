@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
 import { dischargeObligation, openObligation } from "../lib/obligations.mjs";
-import { URLS } from "./ob-harness.mjs";
+import { OWNER_REF, URLS } from "./ob-harness.mjs";
 
 const NO_PERMISSION = Object.freeze({ team: "T0CFZ4ZT20Z", slack: "U0OBNOPERM1" });
 const NO_PERMISSION_REF = `slack:${NO_PERMISSION.team}:${NO_PERMISSION.slack}`;
@@ -352,6 +352,42 @@ export const SCENARIOS = [
       assert.equal(shown[a].disposition, "fixed");
     },
   },
+  // CD-063: a finding is tied to its project, and a Closure proposal becomes a
+  // finding only through `ob findings record`, once.
+  {
+    name: "allowed: a Closure proposal recorded as a project's finding, and an older finding tied to a project (CD-063)",
+    forbidden: false,
+    async run(w) {
+      const project = `p-${process.pid}-${(made += 1)}`;
+      const proposal = (await w.owner.query(
+        `insert into workflow_finding_proposals (project_key, title, found_in, kind, what_happened, caught_in, proposed_by, for_principal)
+         values ($1, 'Proposed', 'Closure', 'process gap', 'w', 'c', 'closure', $2) returning id::text as id`,
+        [project, OWNER_REF],
+      )).rows[0].id;
+      const open = await w.ob(["findings", "proposals", "--project", project]);
+      assert.equal(open.ok, true, JSON.stringify(open));
+      assert.deepEqual(open.result.proposals.map((p) => p.id), [proposal]);
+      const [a, b, c] = [freshFinding(), freshFinding(), freshFinding()];
+      w.files.set("elsewhere.json", JSON.stringify(findingRecord(c, { project: "other-project", proposal })));
+      refusedWith(await w.ob(["findings", "record", "--file", "elsewhere.json"]), "invalid_input");
+      w.files.set("proposed.json", JSON.stringify(findingRecord(a, { project, proposal })));
+      const out = await w.ob(["findings", "record", "--file", "proposed.json"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      assert.deepEqual((await w.ob(["findings", "proposals", "--project", project])).result.proposals, []);
+      w.files.set("again.json", JSON.stringify(findingRecord(c, { project, proposal })));
+      refusedWith(await w.ob(["findings", "record", "--file", "again.json"]), "invalid_input");
+      w.files.set("plain.json", JSON.stringify(findingRecord(b)));
+      assert.equal((await w.ob(["findings", "record", "--file", "plain.json"])).ok, true);
+      const linked = await w.ob(["findings", "link", b, "--project", project]);
+      assert.equal(linked.ok, true, JSON.stringify(linked));
+      assert.equal((await recordOf(w, linked.actedForRecord)).action, "findings.record");
+      refusedWith(await w.ob(["findings", "link", b, "--project", project]), "exists");
+      refusedWith(await w.ob(["findings", "link", freshFinding(), "--project", project]), "not_found");
+      const listed = await w.ob(["findings", "list", "--project", project]);
+      assert.deepEqual(listed.result.findings.map((f) => f.id).sort(), [a, b].sort());
+      assert.equal(await findingCount(w, "workflow_findings", c), 0);
+    },
+  },
   {
     name: "allowed: ob help lists the commands, and none deletes",
     forbidden: false,
@@ -359,7 +395,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "findings list", "findings record", "findings mark", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },

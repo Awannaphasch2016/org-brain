@@ -42,7 +42,7 @@ export const HARNESS: AgentHarness = {
         "platform: all",
         "platform: steps.closure"
       ],
-      "fingerprint": "sha256:a4ad224e344cb7fd"
+      "fingerprint": "sha256:1bd9d0f164c2e198"
     },
     {
       "core": "@step",
@@ -68,7 +68,7 @@ export const HARNESS: AgentHarness = {
         "platform: steps.closure",
         "platform: workflowSteps[\"iso/closure\"]"
       ],
-      "fingerprint": "sha256:8daa7c0a445b6524"
+      "fingerprint": "sha256:9ee48e5a264e9242"
     }
   ],
   table: {

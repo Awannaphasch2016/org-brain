@@ -1,6 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import { openClosurePullRequest } from "../../../../lib/closure.mjs";
+import { projectFindingsOrUndefined } from "../../../../lib/project-findings.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRegisterFrom } from "../../../../lib/open-items.mjs";
@@ -48,6 +49,7 @@ export default defineTool({
       project: parseSimpleYaml(files[`${root}/project.yaml`] ?? ""),
       files,
       report: await readOptional(sandbox, `${root}/docs/closure-report.md`),
+      findings: await projectFindingsOrUndefined(projectId),
     });
   },
 });

@@ -364,6 +364,9 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   // view of their current state.
   for (const table of ["workflow_findings", "workflow_finding_events"]) expected.push({ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" });
   expected.push({ table_name: "workflow_findings_current", privilege_type: "SELECT" });
+  // CD-063 (migration 053): a finding's project is added, never changed; the
+  // Closure Agent's proposals are only read.
+  expected.push({ table_name: "workflow_finding_projects", privilege_type: "INSERT" }, { table_name: "workflow_finding_projects", privilege_type: "SELECT" }, { table_name: "workflow_finding_proposals", privilege_type: "SELECT" });
   assert.deepEqual(grants, expected.sort((a, b) => a.table_name.localeCompare(b.table_name) || a.privilege_type.localeCompare(b.privilege_type)));
   // Through the role: inserting works, changing does not.
   await applySql(pg, labelSql([ownerLabel("srs-1-reference", "pass")]));
@@ -392,7 +395,7 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   const [made] = (await bare.pg.query("select rolcanlogin from pg_roles where rolname = $1", [CALIBRATION_WRITER_ROLE])).rows;
   assert.equal(made.rolcanlogin, false);
   const granted = (await bare.pg.query("select table_name || ':' || privilege_type as g from information_schema.role_table_grants where grantee = $1 order by 1", [CALIBRATION_WRITER_ROLE])).rows.map((row) => row.g);
-  assert.deepEqual(granted, ["acted_for_records:INSERT", "workflow_findings_current:SELECT", ...["model_prices", "retirements", "workflow_findings", "workflow_finding_events", ...CALIBRATION_TABLES].flatMap((table) => [`${table}:INSERT`, `${table}:SELECT`])].sort());
+  assert.deepEqual(granted, ["acted_for_records:INSERT", "workflow_findings_current:SELECT", "workflow_finding_proposals:SELECT", "workflow_finding_projects:INSERT", "workflow_finding_projects:SELECT", ...["model_prices", "retirements", "workflow_findings", "workflow_finding_events", ...CALIBRATION_TABLES].flatMap((table) => [`${table}:INSERT`, `${table}:SELECT`])].sort());
   await bare.pg.exec(`begin; set local role ${CALIBRATION_WRITER_ROLE};`);
   await assert.rejects(bare.pg.query("select 1 from runs limit 1"));
   await bare.pg.exec("rollback");

@@ -9,4 +9,4 @@ sources: [README.md]
 enforcedBy: [tests/findings.test.mjs, lib/closure.mjs]
 ---
 
-Every project records what its run taught about the workflow in `findings.md`, in the fixed format. The closure report cites every finding.
+Every project's workflow findings, what its run taught about the workflow, are recorded in the platform's database and tied to the project (CD-061, CD-063). The Closure Agent proposes the findings it notices there; the owner or a platform agent records them. The closure report cites every finding recorded for the project.
