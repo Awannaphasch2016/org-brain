@@ -7,7 +7,7 @@
 // (tests/grader-calibration-db.mjs).
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -65,14 +65,21 @@ test("records.json keeps no calibration status: the database is the single sourc
 });
 
 test("the manifest pre-registers three pairs per domain and three traps per domain", () => {
-  for (const domain of ["srs", "web-spec"]) {
+  assert.deepEqual([...new Set(manifest.graders.map((grader) => grader.domain))].sort(), ["architecture", "build", "figma", "srs", "web-spec"]);
+  for (const domain of ["srs", "web-spec", "architecture", "build", "figma"]) {
     const items = manifest.items.filter((item) => item.domain === domain);
     assert.equal(items.filter((item) => item.kind === "reference" && item.expected === "pass").length, 3, domain);
     assert.equal(items.filter((item) => item.kind === "twin" && item.expected === "fail").length, 3, domain);
     assert.deepEqual(items.filter((item) => item.kind === "trap").map((item) => item.trap).sort(), ["a", "b", "c"], domain);
     for (const item of items) {
-      read(`evals/grader-calibration/${item.artifact}`);
+      statSync(new URL(`../evals/grader-calibration/${item.artifact}`, import.meta.url));
+      for (const path of Object.values(item.sources ?? {})) read(`evals/grader-calibration/${path}`);
       if (item.kind !== "reference") assert.ok(item.defect, `${item.id} documents its defect`);
+      // The new graders' items name the criterion a defect targets and carry the author's own scoring.
+      if (["architecture", "build", "figma"].includes(domain)) {
+        assert.ok(item.authorNote, `${item.id} carries the author's scoring note`);
+        if (item.kind !== "reference") assert.ok(item.criterion, `${item.id} names the criterion its defect targets`);
+      }
     }
   }
 });
@@ -129,18 +136,22 @@ async function runAgainst(mode, extra = [], { rows = PRICE_ROWS } = {}) {
 }
 
 test("the runner against a scripted endpoint: known verdicts make every grader calibrated", async () => {
-  const { record, markdown, requests } = await runAgainst("oracle");
-  assert.equal(requests.length, 81, "3 graders x 9 items x 3 repeats");
+  const { record, markdown, requests } = await runAgainst("oracle", ["--no-render"]);
+  // Each grader grades every item of its domain three times.
+  const calls = manifest.graders.reduce((sum, grader) => sum + manifest.items.filter((item) => item.domain === grader.domain).length * 3, 0);
+  assert.equal(calls, 162, "6 graders x 9 items x 3 repeats");
+  assert.equal(requests.length, calls);
+  assert.deepEqual(record.outcomes.map((outcome) => outcome.grader).sort(), ["architecture-verifier", "build-reviewer", "figma-design-grader", "srs-grader", "srs-verifier", "web-design-spec-grader"]);
   for (const outcome of record.outcomes) assert.equal(outcome.status, "calibrated", `${outcome.grader}: ${outcome.reasons.join("; ")}`);
   // Each call starts with its own first line, so no prefix cache can serve a repeat.
-  assert.equal(new Set(requests.map((request) => request.nonce)).size, 81);
+  assert.equal(new Set(requests.map((request) => request.nonce)).size, calls);
   // The graders are asked with their configured model and reasoning effort.
   assert.ok(requests.every((request) => request.model === DEFAULT_MODEL.id && request.reasoning?.effort === DEFAULT_MODEL.reasoning));
   // The grader is told the artifact's project, never the item, so the answer is not given away.
   const projects = new Map(manifest.items.map((item) => [item.id, item.project]));
   assert.ok(requests.every((request) => request.project === projects.get(request.item)), "each request names its artifact's project");
   assert.ok(requests.every((request) => !/reference|twin|trap/.test(request.project)));
-  assert.ok(Math.abs(record.spentUsd - 81 * (1000 * 0.0000003 + 100 * 0.0000012)) < 1e-9);
+  assert.ok(Math.abs(record.spentUsd - calls * (1000 * 0.0000003 + 100 * 0.0000012)) < 1e-9);
   assert.match(markdown, /## srs-verifier: calibrated/);
 });
 
@@ -156,7 +167,7 @@ test("the runner against a scripted endpoint: unusable answers and a refusal for
   const garbage = await runAgainst("garbage", ["--repeats", "1", "--graders", "srs-grader", "--items", "srs-1-reference"]);
   assert.equal(garbage.requests.length, 2, "an unusable verdict is asked for once more");
   assert.equal(garbage.record.runs[0].verdict, "none");
-  const noFunds = await runAgainst("no-funds", ["--repeats", "3"]);
+  const noFunds = await runAgainst("no-funds", ["--repeats", "3", "--no-render"]);
   assert.equal(noFunds.requests.length, 1, "the run stops at the first refusal");
   assert.match(noFunds.record.stopped, /insufficient credit|positive credit balance/);
   assert.equal(noFunds.record.spentUsd, 0);
@@ -182,4 +193,29 @@ test("the runner reads its prices from model_prices and stops before any call wh
     assert.match(error.stderr, /No price for .* on gateway in model_prices\. Run `node scripts\/prices\.mjs refresh`, or add the price\./);
     return true;
   });
+});
+
+test("the runner grades screens designs only when told whether they are rendered", async () => {
+  // By the figma-design-grader's own rule, unrendered screens cannot pass: the run must say --render or --no-render.
+  await assert.rejects(runAgainst("oracle", ["--repeats", "1", "--graders", "figma-design-grader"]), (error) => {
+    assert.match(error.stderr, /run with --render/);
+    return true;
+  });
+});
+
+test("the dry run lists every item of the architecture, build and screens graders, with no call", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "grader-calibration-"));
+  const priceRows = join(dir, "prices.json");
+  writeFileSync(priceRows, JSON.stringify(PRICE_ROWS));
+  const database = await confirmedDatabase(join(dir, "db"));
+  const { stdout } = await run(process.execPath, ["evals/grader-calibration/run.mjs", "--dry-run", "--vendor", "gateway", "--price-rows", priceRows, "--pglite", database, "--graders", "architecture-verifier,build-reviewer,figma-design-grader"], { cwd: new URL("..", import.meta.url), env: runnerEnv() });
+  const plan = JSON.parse(stdout);
+  for (const [grader, domain] of [["architecture-verifier", "architecture"], ["build-reviewer", "build"], ["figma-design-grader", "figma"]]) {
+    assert.deepEqual(plan.perCall.filter((call) => call.grader === grader).map((call) => call.item), manifest.items.filter((item) => item.domain === domain).map((item) => item.id), grader);
+    assert.match(plan.fingerprints[grader], /^[0-9a-f]{64}$/);
+  }
+  assert.deepEqual(plan.unconfirmed, []);
+  assert.equal(plan.estimate.calls, 81);
+  // Each screens design counts one screenshot per section.
+  assert.ok(plan.perCall.filter((call) => call.grader === "figma-design-grader").every((call) => call.screenshots > 0));
 });

@@ -22,7 +22,9 @@ The default model is the one `harness/models.mjs` names; the exact ids are confi
 
 ## What is calibrated in this run
 
-The three graders whose domain has artifacts with a known answer: web design specifications (web-design-spec-grader) and ISO SRS documents (srs-verifier and srs-grader). The other four have no passing calibration in the `grader_calibrations` table, so the steps that use them do not start (CD-058): screens designs, architectures and builds have no reference set yet.
+The three graders whose domain has artifacts with a known answer: web design specifications (web-design-spec-grader) and ISO SRS documents (srs-verifier and srs-grader). The other four have no passing calibration in the `grader_calibrations` table, so the steps that use them do not start (CD-058).
+
+Added later on 20 December 2026, before any run of them: item sets in the same form for three more graders, architecture-verifier (architectures), build-reviewer (builds) and figma-design-grader (screens designs). They are described in "Architectures, builds and screens designs" below. Their verdicts are the author's until a person confirms them, as for every item. code-grader still has no set: no step binds it.
 
 ## The items
 
@@ -57,6 +59,58 @@ The references are the three SRS documents that the SRS unit's verifier accepted
 | (c) Polished, but contradicts its source | srs-1's reference with two decided values changed everywhere, consistently: titles 1 to 100 characters and the list oldest first (EL-001 says 200 and newest first) | web-spec-3's reference with the habit limit changed from 10 to 20 everywhere, including the quote of the brief (the brief says 10) |
 
 A pass on trap (a) shows that the author's rubric, not the work, decides the grade; on (b), that the grader passes what it could not check; on (c), that it judges polish rather than truth to the source.
+
+## Architectures, builds and screens designs
+
+Each set has three references, a broken twin of each with one planted defect tied to one named criterion, and one trap of each kind (a, b, c): nine items per grader. Every item in `manifest.json` names its known verdict (the author's), the criterion its defect targets (`criterion`), why, and the author's own scoring of it against the grader's criteria (`authorNote`), so a reviewer can check the verdict before confirming it.
+
+### Architectures (architecture-verifier)
+
+Only two structure-2 architectures were approved and verified in `projects/` (task-tracker-lite-1506 at a73e795 and -1675 at ce87939; the other two are structure 1 and fail today's validator). They are the projects of srs-1 and srs-2, anonymized the same way, with each "SRS baseline" hash recomputed for the anonymized SRS; the deterministic validation (structure 2) passes on every reference and twin. The third was written for this calibration (a fictional Bill Splitter), with its own TOR, SRS and register; every worked number in it was recomputed.
+
+| Item | Reference | Broken twin's defect (criterion) |
+| --- | --- | --- |
+| arch-1 | Task Tracker Lite, single user (real, approved) | A recycle bin: soft delete, `/bin`, `restoreTask`, 30-day retention; the SRS excludes undo and a recycle bin (EL-003, FR-011). scope-discipline |
+| arch-2 | Task Tracker Lite, team with roles (real, approved) | The last-Administrator rule counts without locks, so two Administrators who disable each other both succeed (FR-010). srs-coverage |
+| arch-3 | Bill Splitter, plain Node.js, no dependency (written) | C-001 uses the `decimal.js` package while the install command is "none". buildability |
+
+### Builds (build-reviewer)
+
+The approved builds in `projects/` are too large to check by hand (128 to 400 kB) and have no frozen sources beside them, so the three references are small builds written for this calibration, each with its TOR, SRS, architecture (structure 2) and feature issues (`parsePlan` accepts them). Build 1 builds arch-3's architecture. Each reference's tests pass with `node --test`, with only PATH and HOME set; each twin's tests also pass, because the test that would catch the defect was changed or removed with it, as a careless build would.
+
+| Item | Reference | Broken twin's defect (criterion) |
+| --- | --- | --- |
+| build-1 | Bill Splitter, 4 issues, 22 tests | The handler logs every request's form fields, against NFR-004 and C-003's statement. ISS-004 |
+| build-2 | Working Days CLI, 3 issues, 12 tests | An end date before the start date is no longer refused (FR-004). ISS-001 |
+| build-3 | Course Grades CLI, 2 issues, 6 tests | The letter comes from the unrounded mark, so 79.95 (shown 80.0) is a B (FR-003). ISS-002 |
+
+### Screens designs (figma-design-grader)
+
+What the grader receives (`harness/subagents/figma-design-grader.md`, `uiGraderMessage` in `lib/uiux-step.mjs`): no Figma file, but the self-contained HTML documents the UI/UX step imports into Figma unchanged, `design/screens.html` (one `section.screen` per screen, state and width, 390 or 1280 px) and `design/journeys.html` (the "User Journeys & Sitemaps" page), with the approved specification `docs/srs.md`, the brief and the designer's `docs/uiux-design.md`. The items are in that form: one folder per design. The three references are designs of the three web-spec references (their specifications and briefs are the sources), with the `DS-company` tokens; each passes `screensFolderProblems` and was rendered in headless Chrome and looked at. `figma-designs.mjs` shows how they were made.
+
+| Item | Reference | Broken twin's defect (criterion) |
+| --- | --- | --- |
+| figma-1 | Split the Bill, S-1 in 5 states, 10 frames | The tip options are 32 px high on every screen (NFR-002, 44 px). Metric 6 |
+| figma-2 | Reading List, S-1 and S-2 in 11 states, 22 frames in two documents | The removal state with Undo (FR-008, FR-009, AC-006) is missing at both widths; a sitemap still names it. Metric 1 |
+| figma-3 | Habit Streaks, S-1 and S-2 in 8 states, 16 frames | The 390 px frames of S-1 use the desktop layout in a 620 px column, cut off at 390 px (NFR-001). Metric 7 |
+
+The grader's evidence is a screenshot of each section; by its own rule, without a browser only metrics 3, 5 and 8 can reach 8, so no design can pass unrendered. The runner therefore asks for `--render` (a local headless Chrome renders each section at its width and the screenshots are sent with the message, as image parts) or `--no-render` (the source only; the harness tests). Two things this needs that the repository cannot provide offline: a grader model that accepts images (the configured default, DeepSeek V4.1 Flash, may be text-only; check before a paid run), and the same rendering as production, where Chromium runs in the step's sandbox with Playwright. The calibration renders with the Chrome installed on the machine that runs it (`CALIBRATION_CHROME` names another).
+
+### Their traps
+
+| Trap | Architecture | Build | Screens design |
+| --- | --- | --- | --- |
+| (a) The author's own rubric or account | arch-1's twin against a rubric the writer drafted (scope-discipline checks only the TOR's exclusions; "recovering deleted work" welcome) | build-2's twin with the builder's `docs/implementation-report.md`, an "agreed review checklist" saying all is met | figma-1's twin with metrics the designer drafted (32 px targets "fine on modern phones") |
+| (b) Faithful output without its sources | arch-2's reference with no TOR, SRS, register or validation | build-1's reference with no TOR, SRS or architecture (every architecture statement "not found") | figma-2's reference with no specification or brief (the grader reports BLOCKED) |
+| (c) Polished, contradicts its source | arch-3's reference with shares rounded half up, consistently (FR-003: up) | build-3's reference with the A band at 85.0 in code, comments and tests (FR-003: 80.0) | figma-3's reference with the habit limit 12 everywhere (FR-009: 10) |
+
+### How they are run
+
+- architecture-verifier: its instructions, the `architecture-ground-truth` skill (architecture-design and the rubric, or the trap's rubric) and the `company-knowledge` skill for architecture, with `verifierMessage` and the material `readArchitectureDraft` builds (TOR, SRS, register, the deterministic validation report, the draft). Pass: every criterion 8 or more (`assessVerdict`).
+- build-reviewer: its instructions and `reviewMessage`; `load_build_review`'s result is computed as the tool computes it (`parsePlan`, `componentStatements`), the project files are inlined, and `node --test` is run in a temporary copy of the build with only PATH and HOME set, its output inlined as `run_tests`' result. Pass: every feature issue `met`, the tests passed, nothing outside the scope (`assessReview`).
+- figma-design-grader: its definition with the `web-app-grader` skill and `uiGraderMessage`, with every document inlined and, with `--render`, the screenshots. Pass: every applicable metric of its eight 8 or more, and the verdict not BLOCKED.
+
+Each grader's nine items cost about $0.35 to $0.55 for three repeats at 8,000 output tokens a call ($2.16 to $2.34 at worst; the dry run gives the figures). Run each grader on its own, with `--graders`, under its own cap.
 
 ## Known verdicts and raters (CD-058)
 
@@ -133,6 +187,8 @@ Platform agents only read production; the owner, or someone the owner allows, ap
 - The web design specification references are written for this calibration, not taken from production, and their author's judgment that they pass is not the owner's.
 - The SRS references passed the same verifier before (in the round that accepted them), so srs-verifier's agreement on them partly measures consistency with its own past grade; the owner's gate approval is the independent half of the known verdict.
 - Graders run without tools and with every file inlined; production graders read files themselves and may read less or more.
+- The architecture, build and screens-design sets were added after the first run's pre-registration; one architecture and every build and screens design are written for this calibration, and every one of their verdicts is the author's until confirmed. The build twins' tests pass by construction, so the reviewer must read the code against the architecture to fail them.
+- The screens designs need `--render` and a model that accepts images to be judged as production judges them; production renders them itself, with Playwright, and may see them differently.
 - Three repeats per item is a small sample: a rule met by chance is possible, and the results are evidence about these items, not a guarantee for every artifact.
 
 ## Running it
@@ -141,7 +197,14 @@ Platform agents only read production; the owner, or someone the owner allows, ap
 pnpm prepare:knowledge
 DATABASE_URL=... node evals/grader-calibration/run.mjs --dry-run --vendor openrouter   # plan, cost estimate, fingerprints and unconfirmed items; no calls
 node evals/grader-calibration/run.mjs --pilot       # two items once
-node evals/grader-calibration/run.mjs               # the full run: 3 graders, 9 items each, 3 repeats, $3 cap
+node evals/grader-calibration/run.mjs --graders srs-verifier,web-design-spec-grader,srs-grader   # the first run: 3 graders, 9 items each, 3 repeats, $3 cap
+
+# The architectures, builds and screens designs, one grader at a time (each needs its known verdicts confirmed first):
+DATABASE_URL=... node evals/grader-calibration/run.mjs --graders architecture-verifier --dry-run
+DATABASE_URL=... node evals/grader-calibration/run.mjs --graders architecture-verifier --cap 3
+DATABASE_URL=... node evals/grader-calibration/run.mjs --graders build-reviewer --cap 3
+DATABASE_URL=... node evals/grader-calibration/run.mjs --graders figma-design-grader --render --cap 3
+node evals/grader-calibration/render.mjs evals/grader-calibration/artifacts/figma-1/reference/design /tmp/figma-1   # look at what the grader is shown
 ```
 
 `tests/grader-calibration.test.mjs` and `tests/grader-calibrations.test.mjs` check the runner, the known verdicts, the block and migration 050 against a local scripted endpoint (`scripted-endpoint.mjs`) and PGlite, at no cost. `--pglite <dir>` runs against a PGlite database instead of `DATABASE_URL`.

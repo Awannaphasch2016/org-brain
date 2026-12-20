@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { PGlite } from "@electric-sql/pglite";
 import { DEFAULT_MODEL, splitFrontMatter } from "../lib/harness.mjs";
@@ -22,6 +23,7 @@ import { knownVerdicts, mayConfirm } from "../lib/known-verdicts.mjs";
 import { calibrationSql, labelSql, literal, ROLE_SWITCH } from "../lib/calibration-sql.mjs";
 import { CALIBRATION_TABLES, CALIBRATION_WRITER_ROLE, MIGRATIONS, SEED_CALIBRATION_ITEMS } from "../lib/platform-schema.mjs";
 import { PERMISSIONS } from "../lib/permissions.mjs";
+import { artifactSha256 } from "../lib/calibration-artifact.mjs";
 import { startScriptedEndpoint } from "../evals/grader-calibration/scripted-endpoint.mjs";
 import { labelRow, parseArgs as labelArgs } from "../evals/grader-calibration/label.mjs";
 import { taste } from "../evals/grader-calibration/taste.mjs";
@@ -342,9 +344,10 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   const migration = MIGRATIONS.find((entry) => entry.id === "050-grader-calibrations");
   assert.ok(migration);
   assert.equal(MIGRATIONS.at(-1).id, "050-grader-calibrations");
-  // The seed is the manifest's items, with the sha256 of each artifact file.
+  // The seed is the manifest's items, with the sha256 of each artifact: a
+  // file, or a folder for a build or a screens design (lib/calibration-artifact.mjs).
   assert.deepEqual(SEED_CALIBRATION_ITEMS.map((item) => [item.id, item.domain, item.kind, item.authorVerdict]), manifest.items.map((item) => [item.id, item.domain, item.kind, item.expected]));
-  for (const item of manifest.items) assert.equal(SEED_CALIBRATION_ITEMS.find((entry) => entry.id === item.id).artifactSha256, sha(read(`evals/grader-calibration/${item.artifact}`)), item.id);
+  for (const item of manifest.items) assert.equal(SEED_CALIBRATION_ITEMS.find((entry) => entry.id === item.id).artifactSha256, artifactSha256(fileURLToPath(new URL(`../evals/grader-calibration/${item.artifact}`, import.meta.url))), item.id);
 
   const { pg, store } = await calibrationDatabase();
   assert.equal((await store.calibrationItems()).length, manifest.items.length);

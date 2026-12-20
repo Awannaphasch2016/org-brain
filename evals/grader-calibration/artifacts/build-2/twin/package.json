@@ -1,0 +1,9 @@
+{
+  "name": "working-days",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "test": "node --test"
+  }
+}

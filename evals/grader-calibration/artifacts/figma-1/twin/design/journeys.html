@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Split the Bill: User Journeys &amp; Sitemaps</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e2e5eb;font-family:Geist,system-ui,sans-serif;color:#1b1f2a;padding:24px;display:flex;flex-direction:column;gap:48px}
+section.journeys{width:1440px;background:#ffffff;padding:40px;display:flex;flex-direction:column;gap:24px}
+h2{font-size:24px;line-height:32px;font-weight:600}
+.body{font-size:14px;line-height:20px}
+.muted{color:#5b6272}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{border:1px solid #e2e5eb;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+.flow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.node{border:1px solid #d5d9e1;border-radius:8px;padding:10px 12px;min-width:150px;max-width:210px;font-size:14px;line-height:20px;background:#ffffff}
+.node b{display:block;font-size:12px;line-height:16px;font-weight:600;color:#5b6272;text-transform:uppercase;letter-spacing:0.02em}
+.entry{background:#ebf0fb}
+.page{background:#f9fafb}
+.state{background:#ffffff;border-style:dashed}
+.goal{background:#e3f6ea;border-color:#1e7a4c}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:16px;color:#5b6272;min-width:90px;text-align:center}
+.arrow span{font-size:18px;color:#1b1f2a}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;line-height:16px}
+.legend .node{min-width:0;padding:4px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<section class="journeys" aria-label="Journeys" data-part="journeys" data-width="1440">
+<h2>User journeys</h2><table><tr><th>Journey</th><th>Who</th><th>What starts it</th><th>Goal</th><th>Done when</th><th>How often</th></tr><tr><td>J-1 Split a bill with a preset tip</td><td>Anyone at the table (R-1)</td><td>The bill arrives</td><td>Know the tip, the total and each share</td><td>Each person pays shows the share for the values entered</td><td>Every meal out</td></tr><tr><td>J-2 Split with a custom tip</td><td>Anyone at the table (R-1)</td><td>The group wants a tip other than 10, 15 or 20%</td><td>The split with their own percentage</td><td>Results use the custom percentage</td><td>Sometimes</td></tr><tr><td>J-3 Correct invalid input</td><td>Anyone at the table (R-1)</td><td>A value breaks a rule of section 6</td><td>Get back to a valid split</td><td>The message is gone and the results return</td><td>Now and then</td></tr></table>
+</section>
+<section class="journeys" aria-label="Sitemap J-1 Split a bill with a preset tip" data-part="journey-sitemap" data-width="1440">
+<h2>J-1 Split a bill with a preset tip</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node entry"><b>Entry</b>Link to #/ on a phone</div><div class="arrow">opens<span>→</span></div><div class="node page"><b>Page</b>S-1 Calculator · Opening</div><div class="arrow">types 84.50, sets People 4<span>→</span></div><div class="node state"><b>State</b>S-1 Calculator · Results, 15% and 4 people</div><div class="arrow">reads the share<span>→</span></div><div class="node goal"><b>Goal</b>Each person pays $24.30</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap J-2 Split with a custom tip" data-part="journey-sitemap" data-width="1440">
+<h2>J-2 Split with a custom tip</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node page"><b>Page</b>S-1 Calculator · Results, 15% and 4 people</div><div class="arrow">selects Custom, types 12.5<span>→</span></div><div class="node state"><b>State</b>S-1 Calculator · Custom tip 12.5%</div><div class="arrow">reads the share<span>→</span></div><div class="node goal"><b>Goal</b>Each person pays $23.77</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap J-3 Correct invalid input" data-part="journey-sitemap" data-width="1440">
+<h2>J-3 Correct invalid input</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node page"><b>Page</b>S-1 Calculator · Opening</div><div class="arrow">leaves Bill total empty<span>→</span></div><div class="node state"><b>State</b>S-1 Calculator · Error, empty bill</div><div class="arrow">types a bill, sets People 0<span>→</span></div><div class="node state"><b>State</b>S-1 Calculator · Error, people out of range</div><div class="arrow">corrects People<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Calculator · Results, 15% and 4 people</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap of all journeys" data-part="sitemap" data-width="1440">
+<h2>Sitemap</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><p class="body muted">One page, S-1 Calculator at #/. Any other route shows S-1 (FR-009). Every state below is a state of S-1.</p><div class="flow"><div class="node entry"><b>Entry</b>#/ or any other route</div><div class="arrow">opens<span>→</span></div><div class="node page"><b>Page</b>S-1 Calculator · Opening</div><div class="arrow">enters valid values<span>→</span></div><div class="node state"><b>State</b>Results, 15% and 4 people</div><div class="arrow">selects Custom<span>→</span></div><div class="node state"><b>State</b>Custom tip 12.5%</div></div><div class="flow"><div class="node page"><b>Page</b>S-1 Calculator · Opening</div><div class="arrow">leaves a field invalid<span>→</span></div><div class="node state"><b>State</b>Error, empty bill</div><div class="arrow">or People out of range<span>→</span></div><div class="node state"><b>State</b>Error, people out of range</div><div class="arrow">corrects it<span>→</span></div><div class="node state"><b>State</b>Results, 15% and 4 people</div></div>
+</section>
+<section class="journeys" aria-label="Shared pieces" data-part="shared" data-width="1440">
+<h2>Shared pieces</h2><table><tr><th>Piece</th><th>Design system component or token</th><th>Used by</th></tr><tr><td>Text field (Bill total, Custom tip, People) with error state</td><td>Plain field on input and destructive tokens (spec D-8)</td><td>J-1, J-2, J-3</td></tr><tr><td>Tip choice</td><td>Option Row, Kind Radio, Selected On/Off</td><td>J-1, J-2</td></tr><tr><td>Results panel</td><td>surface panel; Title and Heading/Section amounts</td><td>J-1, J-2, J-3</td></tr><tr><td>Page heading</td><td>Heading/Page</td><td>J-1, J-2, J-3</td></tr></table>
+</section>
+</body>
+</html>

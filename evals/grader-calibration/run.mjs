@@ -25,22 +25,37 @@
 //   --sql-dir <dir>    where the .sql files go (default results/)
 //   --experiment <id>  the experiment this run belongs to (experiments/README.md), recorded with each calibration
 //   --out <file.json>  where to write the record (the .md goes beside it)
+//   --render           render each screens design with a local headless Chrome and send the
+//                      screenshots (render.mjs): the figma-design-grader's evidence, as in production
+//   --no-render        grade the screens designs without screenshots (the harness tests); the
+//                      grader is told it has no browser, so by its own rule it cannot pass them
 //
-// Needs `pnpm prepare:knowledge` first (the srs-verifier's company knowledge).
+// Needs `pnpm prepare:knowledge` first (the srs-verifier's and the
+// architecture-verifier's company knowledge). The build-reviewer's items run
+// `node --test` in a temporary copy of the build, with only PATH and HOME set.
 // Prices come from the platform's database (model_prices, CD-057), the one
 // DATABASE_URL names, read without changing it; a model with no price there
 // stops the run before any call, with no default price.
 // The gateway credential is added by the session's network proxy; the key
 // sent here is a placeholder. Nothing here reads a secret.
+import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DEFAULT_MODEL, splitFrontMatter, withSkillTexts } from "../../lib/harness.mjs";
 import { VERDICT_SCHEMA, assessVerdict, verifierMessage } from "../../lib/intelligent-unit.mjs";
-import { GRADE_SCHEMA } from "../../lib/grade-refine-loop.mjs";
+import { GRADE_SCHEMA, metricsOf } from "../../lib/grade-refine-loop.mjs";
 import { srsUnit, srsUnitInput } from "../../lib/srs-unit-core.mjs";
+import { architectureUnit } from "../../lib/architecture-unit-core.mjs";
+import { validateArchitecture } from "../../lib/architecture-validate.mjs";
+import { parsePlan } from "../../lib/build.mjs";
+import { REVIEW_SCHEMA, assessReview, componentStatements, reviewMessage } from "../../lib/review-core.mjs";
 import { specGraderMessage } from "../../lib/web-spec-step.mjs";
+import { screensOrder, uiGraderMessage } from "../../lib/uiux-step.mjs";
+import { artifactSha256, folderFiles } from "../../lib/calibration-artifact.mjs";
+import { renderDesign } from "./render.mjs";
 import { RULE, evaluateGrader } from "../../lib/grader-calibration.mjs";
 import { graderFingerprint, graderModel, readGraderTexts, shortFingerprint } from "../../lib/grader-fingerprint.mjs";
 import { knownVerdicts, unconfirmedText } from "../../lib/known-verdicts.mjs";
@@ -61,7 +76,7 @@ const manifest = JSON.parse(read("manifest.json"));
 const resolved = JSON.parse(readFileSync(join(ROOT, "harness/resolved.json"), "utf8"));
 
 function parseArgs(argv) {
-  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY, vendor: routeFromEnv(), priceRows: null, pglite: null, sqlDir: null, experiment: null };
+  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY, vendor: routeFromEnv(), priceRows: null, pglite: null, sqlDir: null, experiment: null, render: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dry-run") out.dryRun = true;
@@ -77,6 +92,8 @@ function parseArgs(argv) {
     else if (arg === "--pglite") out.pglite = argv[++i];
     else if (arg === "--sql-dir") out.sqlDir = argv[++i];
     else if (arg === "--experiment") out.experiment = argv[++i];
+    else if (arg === "--render") out.render = true;
+    else if (arg === "--no-render") out.render = false;
     else throw new Error(`unknown argument ${arg}`);
   }
   if (!isVendor(out.vendor)) throw new Error(`--vendor must be gateway or openrouter, not "${out.vendor}"`);
@@ -87,6 +104,8 @@ function read(path) {
   return readFileSync(join(HERE, path), "utf8");
 }
 const sha = (text) => createHash("sha256").update(text).digest("hex");
+// An item's artifact: one file, or a folder (a build, a screens design).
+const artifactSha = (path) => artifactSha256(join(HERE, path));
 
 // The step variant a loop grader is calibrated for (its manifest configKey).
 function variantOf(grader) {
@@ -114,14 +133,16 @@ async function fingerprintOf(grader) {
   return graderFingerprint({ grader: grader.name, texts, model: configuredModel(grader) });
 }
 
-async function companyKnowledge() {
-  const module = await import(pathToFileURL(join(ROOT, "generated/company-knowledge/srs.mjs")).href);
+async function companyKnowledge(phase = "srs") {
+  const module = await import(pathToFileURL(join(ROOT, `generated/company-knowledge/${phase}.mjs`)).href);
   return module.COMPANY_KNOWLEDGE;
 }
 
 function file(path) {
   return path ? read(path) : null;
 }
+
+const repoFile = (path) => readFileSync(join(ROOT, path), "utf8");
 
 function harnessGraderInstructions(grader, metricsOverride) {
   let body = splitFrontMatter(readFileSync(join(ROOT, grader.definition), "utf8")).body;
@@ -147,6 +168,94 @@ function srsMaterial(item, projectId) {
   ].join("\n\n");
 }
 
+
+const ZERO_COMMIT = "0000000000000000000000000000000000000000";
+const NO_TOOLS = "You have no tools in this run: every file you may read is below.";
+
+// The architecture unit's material, as readArchitectureDraft builds it
+// (lib/architecture-unit.mjs), with the deterministic validation computed
+// here. Without sources (trap b) the ground truth is simply not there.
+function architectureMaterial(item, projectId) {
+  const s = item.sources ?? {};
+  const architecture = file(item.artifact);
+  const srs = file(s.srs);
+  const parts = [`Architecture draft for ${projectId} at commit ${ZERO_COMMIT}.`];
+  if (Object.keys(s).length) {
+    parts.push(part("Approved TOR (ground truth)", file(s.tor)), part("Approved SRS (ground truth)", srs), part("Open-items register", file(s.openItems)), part("Deterministic validation (already passed)", validateArchitecture({ architecture, srs, structure: 2 }).report));
+  }
+  parts.push(part("docs/architecture.md (the work to score)", architecture));
+  return parts.join("\n\n");
+}
+
+// What load_build_review returns for the build (the reviewer subagent's
+// tool, agents/reviewer/agent/tools/load_build_review.ts): the approved
+// feature issues with the architecture's statements for their components,
+// every issue built, one commit per issue.
+function buildReviewResult(item, projectId) {
+  const s = item.sources ?? {};
+  const architecture = file(s.architecture) ?? "";
+  const plan = parsePlan(file(s.featureIssues) ?? "", architecture, file(s.srs) ?? "");
+  const statements = componentStatements(architecture);
+  return {
+    stop: false,
+    headSha: ZERO_COMMIT,
+    order: plan.order,
+    issues: plan.issues.map((issue) => ({
+      id: issue.id,
+      title: issue.title,
+      source: issue.source,
+      architectureStatements: (String(issue.source ?? "").match(/C-\d{3}/g) ?? []).map((id) => ({ component: id, statement: statements[id] ?? "not found in the architecture" })),
+      requirements: issue.requirements,
+      acceptance: issue.acceptance,
+      built: true,
+    })),
+    commits: plan.order.map((id) => `${id}: ${plan.issues.find((issue) => issue.id === id)?.title ?? ""}`),
+    testCommand: "node --test",
+    testProjectId: projectId,
+  };
+}
+
+// run_tests: plain `node --test` in a temporary copy of the build, with only
+// PATH and HOME in the environment (no secret, no proxy setting).
+function runBuildTests(folder) {
+  const work = mkdtempSync(join(tmpdir(), "calibration-build-"));
+  try {
+    cpSync(folder, work, { recursive: true });
+    const result = spawnSync(process.execPath, ["--test"], { cwd: work, env: { PATH: process.env.PATH ?? "", HOME: work }, encoding: "utf8", timeout: 120_000 });
+    const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.replace(new RegExp(work.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), "<build>");
+    return { exitCode: result.status, output: output.length > 12000 ? `${output.slice(0, 4000)}\n...\n${output.slice(-8000)}` : output };
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+const buildTestRuns = new Map();
+function buildTests(path) {
+  if (!buildTestRuns.has(path)) buildTestRuns.set(path, runBuildTests(join(HERE, path)));
+  return buildTestRuns.get(path);
+}
+
+// The screens design's documents and the designer's account, as the
+// figma-design-grader finds them in projects/<id>/.
+// The screens documents in import order (design/screens.html first, the
+// journeys page last), then the designer's account.
+function designFiles(item) {
+  const files = folderFiles(join(HERE, item.artifact));
+  const paths = Object.keys(files);
+  const ordered = [...screensOrder(paths), ...paths.filter((path) => !path.startsWith("design/"))];
+  return Object.fromEntries(ordered.map((path) => [path, files[path]]));
+}
+
+const screenshotSets = new Map();
+function screenshots(item) {
+  if (!screenshotSets.has(item.artifact)) {
+    const out = mkdtempSync(join(tmpdir(), "calibration-screens-"));
+    screenshotSets.set(item.artifact, renderDesign(join(HERE, item.artifact, "design"), out));
+  }
+  return screenshotSets.get(item.artifact);
+}
+const sectionCount = (files) => Object.entries(files).filter(([path]) => path.startsWith("design/")).reduce((sum, [, html]) => sum + (html.match(/<section\b/gi) ?? []).length, 0);
+
 const JSON_ONLY = (schema) => `\n\nReturn only one JSON object, with no text before or after it, that matches this JSON schema:\n${JSON.stringify(schema)}`;
 
 // What one grader is sent for one item: the same instructions and message
@@ -165,7 +274,56 @@ async function prompt(grader, item) {
     const user = verifierMessage(unit, { work: srsMaterial(item, projectId), round: 1, input: srsUnitInput({ projectId, branch: `spec/${projectId}/srs/20261220T000000Z` }), decisions: [] });
     return { system, user: user + JSON_ONLY(VERDICT_SCHEMA), unit };
   }
+  if (grader.name === "architecture-verifier") {
+    const instructions = repoFile(grader.definition);
+    const rubricText = item.rubricOverride ? read(item.rubricOverride) : repoFile("knowledge/guidelines/architecture-verification-rubric.md");
+    const groundTruth = ["# Architecture ground truth", repoFile("knowledge/guidelines/architecture-design.md"), rubricText].join("\n\n---\n\n");
+    const system = [instructions, "## The `architecture-ground-truth` skill\n\n" + groundTruth, "## The `company-knowledge` skill\n\n" + (await companyKnowledge("architecture"))].join("\n\n");
+    const unit = architectureUnit(rubricText);
+    const input = [`Project id: ${projectId}.`, `Draft branch for submit_architecture_draft: arch/${projectId}/20261220T000000Z.`].join("\n");
+    const user = verifierMessage(unit, { work: architectureMaterial(item, projectId), round: 1, input, decisions: [] });
+    return { system, user: user + JSON_ONLY(VERDICT_SCHEMA), unit };
+  }
+  if (grader.name === "build-reviewer") {
+    const system = repoFile(grader.definition);
+    const s = item.sources ?? {};
+    const loaded = buildReviewResult(item, projectId);
+    const tests = buildTests(item.artifact);
+    const docs = [["docs/tor.md", s.tor], ["docs/srs.md", s.srs], ["docs/architecture.md", s.architecture], ["docs/feature-issues.md", s.featureIssues]].filter(([, path]) => path).map(([name, path]) => part(`projects/${projectId}/${name}`, file(path)));
+    const code = Object.entries(folderFiles(join(HERE, item.artifact))).map(([inside, text]) => part(`projects/${projectId}/${inside}`, text));
+    const user = [
+      reviewMessage({ projectId, pullNumber: 1 }),
+      "",
+      `${NO_TOOLS} load_build_review was called for you (its result first), the project files at the pull request head follow, and run_tests was called for you with \`node --test\` (its output last).`,
+      "",
+      part("load_build_review result", JSON.stringify(loaded, null, 2)),
+      ...docs,
+      ...code,
+      part("run_tests result", `Command: node --test (project ${projectId})\nExit code: ${tests.exitCode}\n\n${tests.output}`),
+    ].join("\n\n") + JSON_ONLY(REVIEW_SCHEMA);
+    return { system, user, issueIds: loaded.order };
+  }
   const system = harnessGraderInstructions(grader, item.metricsOverride ? read(item.metricsOverride) : null);
+  if (grader.name === "figma-design-grader") {
+    const s = item.sources ?? {};
+    const files = designFiles(item);
+    const render = args.render === true && !args.dryRun;
+    const message = uiGraderMessage({ projectId, round: 1, grader: 1, commit: ZERO_COMMIT, browser: false, workflow: "uiux" });
+    const browserNote = render
+      ? "Browser: in this calibration run you cannot run a browser yourself. Each section was rendered for you in headless Chrome at its data-width, from the file system, exactly as the documents below are; the screenshots are attached after the files, each named by its document, aria-label and width. They are your screenshots: cite the section's aria-label and width as evidence."
+      : null;
+    const sources = [
+      s.spec ? part(`projects/${projectId}/docs/srs.md`, file(s.spec)) : "",
+      s.brief ? part(`projects/${projectId}/docs/brief.md`, file(s.brief)) : "",
+      ...Object.entries(files).map(([inside, text]) => part(`projects/${projectId}/${inside}`, text)),
+      part("/workspace/knowledge/design-systems/DS-company.md", repoFile("knowledge/design-systems/DS-company.md")),
+      part("/workspace/knowledge/design-systems/design-system.json", repoFile("knowledge/design-systems/design-system.json")),
+    ].filter(Boolean);
+    const missing = [s.spec ? "" : `projects/${projectId}/docs/srs.md is not in the repository.`, s.brief ? "" : `projects/${projectId}/docs/brief.md is not in the repository.`].filter(Boolean).join(" ");
+    const text = `${browserNote ? message.replace(/^- Browser: .*$/m, `- ${browserNote}`) : message}\n\n${NO_TOOLS}${missing ? ` ${missing}` : ""}\n\n${sources.join("\n\n")}${JSON_ONLY(GRADE_SCHEMA)}`;
+    const shots = render ? screenshots(item) : [];
+    return { system, user: text, images: shots.map((shot) => ({ caption: `Screenshot: ${shot.document}, "${shot.label}", ${shot.width} px wide.`, png: shot.png })), sections: sectionCount(files), metrics: metricsOf(system).length };
+  }
   if (grader.name === "web-design-spec-grader") {
     const message = specGraderMessage({ projectId, round: 1, commit: "0000000000000000000000000000000000000000", workflow: "uiux" });
     const files = [
@@ -217,19 +375,39 @@ function parseJson(text) {
 }
 
 // pass or fail as the platform would read the grade, or none.
-function verdictOf(grader, data, unit) {
+function verdictOf(grader, data, built) {
+  const unit = built?.unit;
   if (!data) return { verdict: "none", detail: "no JSON verdict" };
-  if (grader.name === "srs-verifier") {
+  if (grader.name === "build-reviewer") {
+    // Every feature issue met, the tests ran and passed, nothing outside the
+    // approved scope (lib/review-core.mjs assessReview; an issue not reported on is not met).
+    const review = assessReview(built.issueIds, data);
+    const passed = review.counts.met === review.issues.length && review.issues.length > 0 && review.tests.ok && review.outOfScope.length === 0;
+    return { verdict: passed ? "pass" : "fail", scores: review.issues.map((issue) => ({ id: issue.id, status: issue.status })), tests: review.tests.ok, outOfScope: review.outOfScope.length };
+  }
+  if (grader.name === "srs-verifier" || grader.name === "architecture-verifier") {
     const assessed = assessVerdict(unit, data);
     return { verdict: assessed.accepted ? "pass" : "fail", scores: assessed.scores.map((entry) => ({ id: entry.criterion, score: entry.score })), findings: assessed.findings.length };
   }
   const scores = Array.isArray(data.scores) ? data.scores : [];
-  const expected = 10;
-  const byMetric = new Map(scores.map((entry) => [entry?.metric, entry?.score]));
-  const all = Array.from({ length: expected }, (_, i) => (Number.isInteger(byMetric.get(i + 1)) ? byMetric.get(i + 1) : null));
-  const passed = all.every((score) => score !== null && score >= 8);
+  // The grader's own METRICS (10 for the specification graders, 8 for the
+  // figma-design-grader). N/A (applicable false) is the grader's to claim
+  // only where its SCORING allows it; it does not block, as in the loop.
+  const expected = built?.metrics ?? 10;
+  const byMetric = new Map(scores.map((entry) => [entry?.metric, entry]));
+  const all = Array.from({ length: expected }, (_, i) => {
+    const entry = byMetric.get(i + 1);
+    if (entry?.applicable === false) return "n/a";
+    return Number.isInteger(entry?.score) ? entry.score : null;
+  });
+  const scored = all.filter((score) => score !== "n/a");
+  const passed = data.verdict !== "BLOCKED" && scored.length > 0 && scored.every((score) => score !== null && score >= 8);
   return { verdict: passed ? "pass" : "fail", statedVerdict: data.verdict ?? null, verdictAgrees: (data.verdict === "PASS") === passed, scores: all.map((score, i) => ({ id: i + 1, score })) };
 }
+
+// What one screenshot is counted as, before a call: a frame of 1280 by 1000
+// px is some 1,700 tokens for most vision models; 390 px frames are fewer.
+const IMAGE_TOKENS = 1600;
 
 function estimateTokens(text) {
   return Math.ceil(String(text).length / 3.5);
@@ -296,7 +474,13 @@ function costOf(model, usage) {
   return prompt * price.input + cached * price.cacheRead + (usage?.completion_tokens ?? 0) * price.output;
 }
 
-async function call(model, system, user, itemId) {
+// The user message: text, then each screenshot with its caption (OpenAI-compatible image parts).
+function userContent(user, images = []) {
+  if (!images.length) return user;
+  return [{ type: "text", text: user }, ...images.flatMap((image) => [{ type: "text", text: image.caption }, { type: "image_url", image_url: { url: `data:image/png;base64,${readFileSync(image.png).toString("base64")}` } }])];
+}
+
+async function call(model, system, user, itemId, images = []) {
   // A fresh first line on every call, so no provider-side prefix cache can
   // serve one repeat from another (prompt caching off).
   const nonce = `Request ${randomUUID()}.`;
@@ -304,7 +488,7 @@ async function call(model, system, user, itemId) {
     method: "POST",
     // x-calibration-item: for the scripted endpoint; the model never sees headers.
     headers: { "content-type": "application/json", authorization: "Bearer placeholder-the-proxy-adds-the-credential", "x-calibration-item": itemId },
-    body: JSON.stringify({ model: model.id, messages: [{ role: "system", content: `${nonce}\n\n${system}` }, { role: "user", content: user }], max_tokens: MAX_OUTPUT_TOKENS, ...(model.reasoning ? { reasoning: { effort: model.reasoning } } : {}) }),
+    body: JSON.stringify({ model: model.id, messages: [{ role: "system", content: `${nonce}\n\n${system}` }, { role: "user", content: userContent(user, images) }], max_tokens: MAX_OUTPUT_TOKENS, ...(model.reasoning ? { reasoning: { effort: model.reasoning } } : {}) }),
   });
   const body = await response.json().catch(() => ({}));
   // Links in an error (an account's billing page) name the account: not kept in the record.
@@ -315,7 +499,7 @@ async function call(model, system, user, itemId) {
 // The items a calibration was run on, with the known verdict and the label
 // each was judged against: a later confirmation gives a new hash.
 function itemSetHash(items, known) {
-  return sha(JSON.stringify(items.map((item) => [item.id, sha(read(item.artifact)), known.get(item.id)?.verdict ?? null, known.get(item.id)?.label?.id ?? null])));
+  return sha(JSON.stringify(items.map((item) => [item.id, artifactSha(item.artifact), known.get(item.id)?.verdict ?? null, known.get(item.id)?.label?.id ?? null])));
 }
 
 function bangkokDate() {
@@ -351,23 +535,32 @@ async function main() {
   if (args.items) plan = plan.filter((entry) => args.items.includes(entry.item.id));
   if (args.pilot) plan = plan.filter((entry) => (entry.grader.name === "web-design-spec-grader" && entry.item.id === "web-spec-1-reference") || (entry.grader.name === "srs-verifier" && entry.item.id === "srs-1-reference"));
   const repeats = args.pilot ? 1 : args.repeats;
-
   await loadPrices([...new Set(graders.map((grader) => configuredModel(grader).id))]);
   const { known, missing } = await confirmedVerdicts([...new Set(plan.map((entry) => entry.item.id))]);
   if (missing.length && !args.dryRun) throw new Error(unconfirmedText(missing));
+  // The figma-design-grader's evidence is a screenshot of each section; by
+  // its own rule, without one only metrics 3, 5 and 8 can reach 8, so no
+  // design could pass. A run asks for screenshots (--render) or says it
+  // grades without them (--no-render, the harness tests).
+  if (!args.dryRun && args.render === null && plan.some((entry) => entry.grader.name === "figma-design-grader")) {
+    throw new Error("The figma-design-grader judges rendered screens: run with --render (a local headless Chrome takes a screenshot of each section, and the grader's model must accept images), or with --no-render to grade the documents' source only, in which case the grader's own rule caps most metrics at 7.");
+  }
+
   const fingerprints = new Map();
   for (const grader of graders) fingerprints.set(grader.name, await fingerprintOf(grader));
   const prepared = [];
   for (const entry of plan) {
     const built = await prompt(entry.grader, entry.item);
     const model = configuredModel(entry.grader);
-    const inputTokens = estimateTokens(built.system) + estimateTokens(built.user) + 20;
+    // A screenshot counts as IMAGE_TOKENS (a dry run counts the sections it would render).
+    const images = built.images?.length ?? (entry.grader.name === "figma-design-grader" && args.render !== false ? built.sections : 0);
+    const inputTokens = estimateTokens(built.system) + estimateTokens(built.user) + 20 + images * IMAGE_TOKENS;
     const price = priceOf(model.id);
     prepared.push({ ...entry, built, model, inputTokens, maxCost: inputTokens * price.input + MAX_OUTPUT_TOKENS * price.output, typicalCost: inputTokens * price.input + 8000 * price.output });
   }
   const estimate = { calls: prepared.length * repeats, typicalUsd: prepared.reduce((sum, entry) => sum + entry.typicalCost, 0) * repeats, worstUsd: prepared.reduce((sum, entry) => sum + entry.maxCost, 0) * repeats };
   if (args.dryRun) {
-    console.log(JSON.stringify({ estimate, fingerprints: Object.fromEntries(fingerprints), unconfirmed: missing, perCall: prepared.map((entry) => ({ grader: entry.grader.name, item: entry.item.id, model: entry.model.id, inputTokens: entry.inputTokens, typicalUsd: Number(entry.typicalCost.toFixed(4)), worstUsd: Number(entry.maxCost.toFixed(4)) })) }, null, 2));
+    console.log(JSON.stringify({ estimate, fingerprints: Object.fromEntries(fingerprints), unconfirmed: missing, perCall: prepared.map((entry) => ({ grader: entry.grader.name, item: entry.item.id, kind: entry.item.kind, authorVerdict: entry.item.expected, model: entry.model.id, inputTokens: entry.inputTokens, ...(entry.grader.name === "figma-design-grader" ? { screenshots: entry.built.sections } : {}), typicalUsd: Number(entry.typicalCost.toFixed(4)), worstUsd: Number(entry.maxCost.toFixed(4)) })) }, null, 2));
     return;
   }
 
@@ -381,13 +574,13 @@ async function main() {
         stopped = `spend cap: $${spent.toFixed(4)} spent, the next call could cost up to $${entry.maxCost.toFixed(4)}, cap $${args.cap}`;
         break;
       }
-      let result = await call(entry.model, entry.built.system, entry.built.user, entry.item.id);
+      let result = await call(entry.model, entry.built.system, entry.built.user, entry.item.id, entry.built.images);
       let cost = result.ok ? Math.max(costOf(entry.model.id, result.usage), Number(result.gatewayCost) || 0) : 0;
       spent += cost;
       let data = result.ok ? parseJson(result.text) : null;
       // As the unit does: a verdict that did not arrive in the structure is asked for once more.
       if (result.ok && !data && spent + entry.maxCost <= args.cap - CAP_MARGIN_USD) {
-        const again = await call(entry.model, entry.built.system, `${entry.built.user}\n\nYour previous answer was not one JSON object. Return the same verdict again as one JSON object only.`, entry.item.id);
+        const again = await call(entry.model, entry.built.system, `${entry.built.user}\n\nYour previous answer was not one JSON object. Return the same verdict again as one JSON object only.`, entry.item.id, entry.built.images);
         const extra = again.ok ? Math.max(costOf(entry.model.id, again.usage), Number(again.gatewayCost) || 0) : 0;
         spent += extra;
         cost += extra;
@@ -396,7 +589,7 @@ async function main() {
           data = parseJson(again.text);
         }
       }
-      const verdict = result.ok ? verdictOf(entry.grader, data, entry.built.unit) : { verdict: "none", detail: result.error };
+      const verdict = result.ok ? verdictOf(entry.grader, data, entry.built) : { verdict: "none", detail: result.error };
       runs.push({ grader: entry.grader.name, item: entry.item.id, repeat, model: entry.model.id, reasoning: entry.model.reasoning ?? null, ok: result.ok, error: result.ok ? null : { status: result.status, type: result.errorType, message: result.error }, usage: result.usage ?? null, costUsd: Number(cost.toFixed(6)), ...verdict });
       console.log(`${entry.grader.name} ${entry.item.id} #${repeat}: ${verdict.verdict}${result.ok ? "" : ` (${result.error})`} $${cost.toFixed(4)} total $${spent.toFixed(4)}`);
       if (!result.ok && (result.status === 401 || result.status === 402 || result.status === 403 || result.errorType === "insufficient_funds")) {
@@ -419,6 +612,9 @@ async function main() {
   const record = {
     date,
     mode: args.pilot ? "pilot" : "full",
+    rendered: plan.some((entry) => entry.grader.name === "figma-design-grader") ? args.render === true : null,
+    // Where each screens design's screenshots were kept, for a person to look at what the grader saw.
+    screenshots: Object.fromEntries([...screenshotSets].map(([artifact, shots]) => [artifact, shots.length ? dirname(shots[0].png) : null])),
     endpoint: args.endpoint,
     vendor: args.vendor,
     repeats,
@@ -428,7 +624,7 @@ async function main() {
     estimate,
     manifestSha256: sha(read("manifest.json")),
     knownVerdicts: Object.fromEntries([...known].map(([id, entry]) => [id, entry.verdict ? { verdict: entry.verdict, label: entry.label.id, rater: `${entry.label.rater_kind}:${entry.label.rater_id}` } : null])),
-    artifacts: Object.fromEntries(manifest.items.map((item) => [item.id, sha(read(item.artifact))])),
+    artifacts: Object.fromEntries(manifest.items.map((item) => [item.id, artifactSha(item.artifact)])),
     runs,
     outcomes: outcomes.map(({ rows, ...rest }) => ({ ...rest, rows: rows.map(({ item, kind, expected, verdicts, correct, consistent, falsePasses }) => ({ item, kind, expected, verdicts, correct, consistent, falsePasses })) })),
   };

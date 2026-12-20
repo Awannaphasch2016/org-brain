@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading List: User Journeys &amp; Sitemaps</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e2e5eb;font-family:Geist,system-ui,sans-serif;color:#1b1f2a;padding:24px;display:flex;flex-direction:column;gap:48px}
+section.journeys{width:1440px;background:#ffffff;padding:40px;display:flex;flex-direction:column;gap:24px}
+h2{font-size:24px;line-height:32px;font-weight:600}
+.body{font-size:14px;line-height:20px}
+.muted{color:#5b6272}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}
+th,td{border:1px solid #e2e5eb;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f9fafb;font-weight:600}
+.flow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.node{border:1px solid #d5d9e1;border-radius:8px;padding:10px 12px;min-width:150px;max-width:210px;font-size:14px;line-height:20px;background:#ffffff}
+.node b{display:block;font-size:12px;line-height:16px;font-weight:600;color:#5b6272;text-transform:uppercase;letter-spacing:0.02em}
+.entry{background:#ebf0fb}
+.page{background:#f9fafb}
+.state{background:#ffffff;border-style:dashed}
+.goal{background:#e3f6ea;border-color:#1e7a4c}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:16px;color:#5b6272;min-width:90px;text-align:center}
+.arrow span{font-size:18px;color:#1b1f2a}
+.legend{display:flex;gap:12px;align-items:center;font-size:12px;line-height:16px}
+.legend .node{min-width:0;padding:4px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<section class="journeys" aria-label="Journeys" data-part="journeys" data-width="1440">
+<h2>User journeys</h2><table><tr><th>Journey</th><th>Who</th><th>What starts it</th><th>Goal</th><th>Done when</th><th>How often</th></tr><tr><td>J-1 Add a book</td><td>The list's owner (R-1)</td><td>They want to remember a book</td><td>The book is on the list</td><td>S-1 shows it among the unread books with “Added”</td><td>A few times a month</td></tr><tr><td>J-2 Mark a book read or unread</td><td>The list's owner (R-1)</td><td>They finish a book, or ticked one by mistake</td><td>The status is right</td><td>The book sits below the unread books, with the Read pill</td><td>A few times a month</td></tr><tr><td>J-3 Fix or remove a book, and take a removal back</td><td>The list's owner (R-1)</td><td>A typo, or a book they no longer want</td><td>The list is correct</td><td>“Saved changes.”, or the book is gone (or back after Undo)</td><td>Now and then</td></tr><tr><td>J-4 Come back tomorrow, and storage failures</td><td>The list's owner (R-1)</td><td>They open the app again</td><td>See the list as it was</td><td>The list is shown; if storage is refused, the banner says so</td><td>Every visit</td></tr></table>
+</section>
+<section class="journeys" aria-label="Sitemap J-1 Add a book" data-part="journey-sitemap" data-width="1440">
+<h2>J-1 Add a book</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node entry"><b>Entry</b>Bookmark of #/</div><div class="arrow">opens<span>→</span></div><div class="node page"><b>Page</b>S-1 Reading list · Empty</div><div class="arrow">Add book<span>→</span></div><div class="node page"><b>Page</b>S-2 Book form · Add, empty</div><div class="arrow">Save without a title<span>→</span></div><div class="node state"><b>State</b>S-2 Book form · Add, title missing</div><div class="arrow">types a title, Save<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Reading list · Books, after adding</div></div><div class="flow"><div class="node page"><b>Page</b>S-2 Book form · Add, empty</div><div class="arrow">Save a book already listed<span>→</span></div><div class="node state"><b>State</b>S-2 Book form · Add, duplicate</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap J-2 Mark a book read or unread" data-part="journey-sitemap" data-width="1440">
+<h2>J-2 Mark a book read or unread</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node page"><b>Page</b>S-1 Reading list · Books, after adding</div><div class="arrow">ticks Read<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Reading list · Read books last</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap J-3 Fix or remove a book" data-part="journey-sitemap" data-width="1440">
+<h2>J-3 Fix or remove a book, and take a removal back</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node page"><b>Page</b>S-1 Reading list · Read books last</div><div class="arrow">Edit on Emma<span>→</span></div><div class="node page"><b>Page</b>S-2 Book form · Edit</div><div class="arrow">Save<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Reading list · Saved changes</div></div><div class="flow"><div class="node page"><b>Page</b>S-1 Reading list · Read books last</div><div class="arrow">Remove on Emma<span>→</span></div><div class="node state"><b>State</b>S-1 Reading list · Removed, with Undo</div><div class="arrow">Undo within 10 s<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Reading list · Read books last</div></div><div class="flow"><div class="node entry"><b>Entry</b>#/edit/&lt;id&gt; of a removed book</div><div class="arrow">opens<span>→</span></div><div class="node state"><b>State</b>S-1 Reading list · Book not found</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap J-4 Come back tomorrow" data-part="journey-sitemap" data-width="1440">
+<h2>J-4 Come back tomorrow, and storage failures</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node entry"><b>Entry</b>Bookmark of #/, next day</div><div class="arrow">opens<span>→</span></div><div class="node goal"><b>Goal</b>S-1 Reading list · Read books last</div></div><div class="flow"><div class="node page"><b>Page</b>S-1 Reading list · Read books last</div><div class="arrow">ticks Read; the browser refuses to store<span>→</span></div><div class="node state"><b>State</b>S-1 Reading list · Storage refused</div></div>
+</section>
+<section class="journeys" aria-label="Sitemap of all journeys" data-part="sitemap" data-width="1440">
+<h2>Sitemap</h2><div class="legend"><span class="muted">Legend:</span><span class="node entry">Entry</span><span class="node page">Page that exists</span><span class="node state">State on a page</span><span class="node goal">Goal met</span><span class="muted">Arrow label: what the person does</span></div><div class="flow"><div class="node entry"><b>Entry</b>#/, an unknown route, or #/edit/&lt;missing id&gt;</div><div class="arrow">opens<span>→</span></div><div class="node page"><b>Page</b>S-1 Reading list (Empty, Books, Read books last, Removed with Undo, Saved changes, Book not found, Storage refused)</div><div class="arrow">Add book<span>→</span></div><div class="node page"><b>Page</b>S-2 Book form · Add (empty, title missing, duplicate)</div><div class="arrow">Save or Back to list<span>→</span></div><div class="node page"><b>Page</b>S-1 Reading list</div></div><div class="flow"><div class="node page"><b>Page</b>S-1 Reading list</div><div class="arrow">Edit on a row<span>→</span></div><div class="node page"><b>Page</b>S-2 Book form · Edit</div><div class="arrow">Save<span>→</span></div><div class="node state"><b>State</b>S-1 Reading list · Saved changes</div></div>
+</section>
+<section class="journeys" aria-label="Shared pieces" data-part="shared" data-width="1440">
+<h2>Shared pieces</h2><table><tr><th>Piece</th><th>Design system component or token</th><th>Used by</th></tr><tr><td>Book row (title, author, Read, Edit, Remove)</td><td>surface row; Option Row Checkbox; Button Ghost Small; Pill Success</td><td>J-2, J-3, J-4</td></tr><tr><td>Notice</td><td>Status Line (info-soft); Undo as Button Outline Small</td><td>J-1, J-3</td></tr><tr><td>Storage banner</td><td>Status Line on warning-soft with the alert icon</td><td>J-4</td></tr><tr><td>Book form</td><td>Plain fields (spec D-9); Button Primary; Button Ghost Back to list</td><td>J-1, J-3</td></tr></table>
+</section>
+</body>
+</html>

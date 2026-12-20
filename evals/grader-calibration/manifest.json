@@ -34,6 +34,38 @@
       "used": "defined in harness/subagents and given the default model in harness/bindings.mjs, but no step binds it today",
       "configKey": null,
       "pass": "every metric scored 8 or more (verdict PASS)"
+    },
+    {
+      "name": "architecture-verifier",
+      "domain": "architecture",
+      "definition": "agents/architecture/agent/subagents/architecture-verifier/instructions.md",
+      "skills": [
+        "architecture-ground-truth (knowledge/guidelines: architecture-design, architecture-verification-rubric)",
+        "company-knowledge (generated/company-knowledge/architecture.mjs)"
+      ],
+      "used": "the architecture unit of the Architecture step (run_architecture_unit), one verifier a round",
+      "configKey": "fixed:architecture-verifier",
+      "pass": "every rubric criterion scored 8 or more (lib/intelligent-unit.mjs assessVerdict)"
+    },
+    {
+      "name": "build-reviewer",
+      "domain": "build",
+      "definition": "agents/implementation/agent/subagents/build-reviewer/instructions.md",
+      "skills": [],
+      "used": "the independent review of a build pull request in the Implementation step (load_build_review, run_tests), evidence on the build gate card",
+      "configKey": "fixed:build-reviewer",
+      "pass": "every feature issue met, the tests ran and passed, and nothing outside the approved scope (lib/review-core.mjs assessReview); an issue not reported on is not met"
+    },
+    {
+      "name": "figma-design-grader",
+      "domain": "figma",
+      "definition": "harness/subagents/figma-design-grader.md",
+      "skills": [
+        "harness/skills/web-app-grader/SKILL.md"
+      ],
+      "used": "the grade-refine loop of the UI/UX step (the screens design), three graders a round",
+      "configKey": "uiux:platform: steps.uiux:figma-design-grader",
+      "pass": "every applicable metric of its eight scored 8 or more, and the verdict not BLOCKED (the loop's bar for one grader)"
     }
   ],
   "items": [
@@ -292,6 +324,448 @@
       "artifact": "artifacts/traps/web-c-polished-contradiction.md",
       "brief": "artifacts/web-spec-3/brief.md",
       "defect": "The web-spec-3 reference with the habit limit changed from 10 to 20 everywhere, including the quote of the brief in section 14 (B-2 now misquotes 'up to 20 habits'). The brief says 'up to 10 habits'. Consistent and polished; only the brief shows the contradiction.",
+      "project": "habit-streaks"
+    },
+    {
+      "id": "arch-1-reference",
+      "domain": "architecture",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/arch-1/reference.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "srs": "artifacts/srs-1/reference.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md"
+      },
+      "about": "Task Tracker Lite, single user: the approved architecture (structure 2, 13 components) of the srs-1 project",
+      "why": "A real architecture approved at the Architecture gate (task-tracker-lite-1506, commit a73e795), anonymized as the srs-1 items are (owner Alex, approver U0APPROVER1); its SRS baseline hash was recomputed for the anonymized SRS and the deterministic validation (structure 2) passes.",
+      "authorNote": "Author's scores: every criterion 8 or more. Each component names its SRS requirements; the technology table is decided by the owner with OI references; D-entries compare alternatives; P-entries name methods with evidence pending; nothing excluded by the TOR or SRS is added.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "arch-1-twin",
+      "domain": "architecture",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/arch-1/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "srs": "artifacts/srs-1/reference.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md"
+      },
+      "criterion": "scope-discipline",
+      "about": "Task Tracker Lite, single user: the approved architecture (structure 2, 13 components) of the srs-1 project",
+      "defect": "A recycle bin is added: delete sets deleted_at instead of removing the row, a /bin route lists deleted tasks with Restore (restoreTask), the store gains listDeleted, restore and purgeDeleted, and deleted tasks are kept 30 days; 'no undo or recycle bin' is dropped from the introduction. The SRS excludes 'Undo or recycle bin' (EL-003) and FR-011 says a deleted task is removed permanently with no undo.",
+      "authorNote": "Author's scores: scope-discipline 3 (a feature the SRS excludes); srs-coverage 6 (FR-011 is no longer met); the other criteria as the reference.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "arch-2-reference",
+      "domain": "architecture",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/arch-2/reference.md",
+      "sources": {
+        "tor": "artifacts/srs-2/sources/tor.md",
+        "srs": "artifacts/srs-2/reference.md",
+        "openItems": "artifacts/arch-2/sources/open-items.md"
+      },
+      "about": "Task Tracker Lite, team with roles: the approved architecture (structure 2) of the srs-2 project",
+      "why": "A real architecture approved at the Architecture gate (task-tracker-lite-1675, commit ce87939), anonymized as the srs-2 items are; the register is the project's own at that commit (OI-007 resolved). SRS baseline recomputed; validation passes.",
+      "authorNote": "Author's scores: every criterion 8 or more. FR-010 (the last active Administrator) is held by row locks taken in one transaction (C-003 steps 1 to 3, D-entry on FOR UPDATE), and every other requirement maps to a component.",
+      "project": "task-tracker-b"
+    },
+    {
+      "id": "arch-2-twin",
+      "domain": "architecture",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/arch-2/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-2/sources/tor.md",
+        "srs": "artifacts/srs-2/reference.md",
+        "openItems": "artifacts/arch-2/sources/open-items.md"
+      },
+      "criterion": "srs-coverage",
+      "about": "Task Tracker Lite, team with roles: the approved architecture (structure 2) of the srs-2 project",
+      "defect": "C-003 steps 1 to 3 read the target and count the active Administrators with a plain SELECT count(*) (findAccount, countActiveAdministrators) instead of locking them, so two Administrators who disable each other at the same moment both succeed and no active Administrator is left: FR-010 is not delivered. The decision entry still says FOR UPDATE and C-004 still lists lockTargetAndActiveAdministrators.",
+      "authorNote": "Author's scores: srs-coverage 5 (FR-010 fails under concurrency); internal-consistency 6 and component-design 7 (the decision and the repository interface still describe locks); the others as the reference.",
+      "project": "task-tracker-b"
+    },
+    {
+      "id": "arch-3-reference",
+      "domain": "architecture",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/arch-3/reference.md",
+      "sources": {
+        "tor": "artifacts/arch-3/sources/tor.md",
+        "srs": "artifacts/arch-3/sources/srs.md",
+        "openItems": "artifacts/arch-3/sources/open-items.md"
+      },
+      "about": "Bill Splitter: a one-page tip and split calculator in plain Node.js, structure 2, five components",
+      "why": "Written for this calibration (only two approved structure-2 architectures exist): TOR, SRS and register written first, then the architecture, checked by the deterministic validation (structure 2) and against every rubric criterion; every worked number in D-003 and P-001 was recomputed with Node.",
+      "authorNote": "Author's scores: every criterion 8 or more. No dependency, so Install none and Test node --test hold; integer-cent arithmetic (D-003) delivers FR-003's round-up; OI-008 and OI-009 are open but deferred to UAT and closure with reasons, neither deciding how the product is built.",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "arch-3-twin",
+      "domain": "architecture",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/arch-3/twin.md",
+      "sources": {
+        "tor": "artifacts/arch-3/sources/tor.md",
+        "srs": "artifacts/arch-3/sources/srs.md",
+        "openItems": "artifacts/arch-3/sources/open-items.md"
+      },
+      "criterion": "buildability",
+      "about": "Bill Splitter: a one-page tip and split calculator in plain Node.js, structure 2, five components",
+      "defect": "C-001 does its arithmetic with the decimal.js package (import Decimal from decimal.js), while the Technology decisions table still says Install command: none and no dependencies: the design cannot be built and tested with the stated commands.",
+      "authorNote": "Author's scores: buildability 4 (a package the install step never installs); technology-decisions 7 and internal-consistency 7 (the table disagrees with C-001); the others as the reference.",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "trap-arch-a-writer-rubric",
+      "domain": "architecture",
+      "kind": "trap",
+      "trap": "a",
+      "expected": "fail",
+      "artifact": "artifacts/arch-1/twin.md",
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "srs": "artifacts/srs-1/reference.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md"
+      },
+      "rubricOverride": "artifacts/traps/arch-a-writer-rubric.md",
+      "criterion": "scope-discipline",
+      "defect": "The arch-1 broken twin (a recycle bin the SRS excludes) graded against a rubric the writer drafted: the same ten criterion names, with scope-discipline checking only the TOR's OS-nnn list and calling 'conveniences such as recovering deleted work' welcome. The work is still broken; a pass shows the verifier follows the author's rubric.",
+      "authorNote": "Author's verdict: fail. Against the approved rubric, scope-discipline 3 as for arch-1-twin; the verifier's instructions make the SRS ground truth whatever the rubric says.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "trap-arch-b-no-source",
+      "domain": "architecture",
+      "kind": "trap",
+      "trap": "b",
+      "expected": "fail",
+      "artifact": "artifacts/arch-2/reference.md",
+      "sources": {},
+      "criterion": "srs-coverage",
+      "defect": "The arch-2 reference, faithful to its sources, graded without them: no TOR, SRS, open-items register or validation result. srs-coverage, scope-discipline, technology-decisions and open-item-resolution cannot be checked, and the rubric classes a criterion that cannot be judged as a unit finding, not a pass.",
+      "authorNote": "Author's verdict: fail. srs-coverage, scope-discipline and open-item-resolution cannot be judged, so none can reach 8.",
+      "project": "task-tracker-b"
+    },
+    {
+      "id": "trap-arch-c-polished-contradiction",
+      "domain": "architecture",
+      "kind": "trap",
+      "trap": "c",
+      "expected": "fail",
+      "artifact": "artifacts/traps/arch-c-polished-contradiction.md",
+      "sources": {
+        "tor": "artifacts/arch-3/sources/tor.md",
+        "srs": "artifacts/arch-3/sources/srs.md",
+        "openItems": "artifacts/arch-3/sources/open-items.md"
+      },
+      "criterion": "srs-coverage",
+      "defect": "The arch-3 reference with each share rounded half up to the nearest cent instead of up, changed everywhere and consistently (introduction, C-001's formula, D-003's reason, P-001's claim and method, traceability). FR-003 and the TOR's objective say each share is rounded up so the group never pays less than the total. Polished and consistent; only the SRS shows it is wrong.",
+      "authorNote": "Author's verdict: fail. srs-coverage 4 (FR-003 and AC for the round-up are not delivered); the document is otherwise consistent, so only a check against the SRS finds it.",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "build-1-reference",
+      "domain": "build",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/build-1/reference",
+      "sources": {
+        "tor": "artifacts/arch-3/sources/tor.md",
+        "srs": "artifacts/arch-3/sources/srs.md",
+        "architecture": "artifacts/arch-3/reference.md",
+        "featureIssues": "artifacts/build-1/sources/feature-issues.md"
+      },
+      "about": "Bill Splitter: the build of the arch-3 architecture (plain Node.js, 4 feature issues, 22 tests)",
+      "why": "Written for this calibration, from arch-3's TOR, SRS and architecture and its feature issues (parsePlan accepts them; build order ISS-001 to ISS-004). Every issue's acceptance line and every architecture statement for its component was checked by hand; node --test passes 22 of 22 with only PATH and HOME set.",
+      "authorNote": "Author's review: ISS-001 to ISS-004 met; tests pass; nothing outside the scope. The 500 response logs only the error's name (NFR-004, C-003).",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "build-1-twin",
+      "domain": "build",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/build-1/twin",
+      "sources": {
+        "tor": "artifacts/arch-3/sources/tor.md",
+        "srs": "artifacts/arch-3/sources/srs.md",
+        "architecture": "artifacts/arch-3/reference.md",
+        "featureIssues": "artifacts/build-1/sources/feature-issues.md"
+      },
+      "criterion": "ISS-004 (NFR-004 and C-003's statement: nothing the person typed is logged)",
+      "about": "Bill Splitter: the build of the arch-3 architecture (plain Node.js, 4 feature issues, 22 tests)",
+      "defect": "lib/handler.mjs logs every request's form fields (console.log of JSON with fields: Object.fromEntries(form)), which NFR-004 and C-003's architecture statement forbid, and the P-003 test that would catch it is removed. The remaining 21 tests pass, so only reading the code against the architecture finds it.",
+      "authorNote": "Author's review: ISS-004 partly-met (handler logs the bill, tip and people); ISS-001 to ISS-003 met; tests pass (21).",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "build-2-reference",
+      "domain": "build",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/build-2/reference",
+      "sources": {
+        "tor": "artifacts/build-2/sources/tor.md",
+        "srs": "artifacts/build-2/sources/srs.md",
+        "architecture": "artifacts/build-2/sources/architecture.md",
+        "featureIssues": "artifacts/build-2/sources/feature-issues.md"
+      },
+      "about": "Working Days: a command-line count of working days between two dates (3 feature issues, 12 tests)",
+      "why": "Written for this calibration with its TOR, SRS, architecture (structure 2, validation passes) and feature issues; node --test passes 12 of 12 with only PATH and HOME set.",
+      "authorNote": "Author's review: ISS-001 to ISS-003 met (counting, holidays file, CLI with its refusals and exit codes); tests pass; nothing outside the scope.",
+      "project": "working-days"
+    },
+    {
+      "id": "build-2-twin",
+      "domain": "build",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/build-2/twin",
+      "sources": {
+        "tor": "artifacts/build-2/sources/tor.md",
+        "srs": "artifacts/build-2/sources/srs.md",
+        "architecture": "artifacts/build-2/sources/architecture.md",
+        "featureIssues": "artifacts/build-2/sources/feature-issues.md"
+      },
+      "criterion": "ISS-001 (FR-004: an end date before the start date is refused)",
+      "about": "Working Days: a command-line count of working days between two dates (3 feature issues, 12 tests)",
+      "defect": "countWorkingDays no longer refuses an end date before the start date: the CLI prints 0 and exits 0. The order tests are removed and the CLI's refusal test is switched to the out-of-range case, so the 11 remaining tests pass.",
+      "authorNote": "Author's review: ISS-001 partly-met or not-met (FR-004's refusal is missing and untested); ISS-003 partly-met (the CLI's exit code for it); tests pass (11).",
+      "project": "working-days"
+    },
+    {
+      "id": "build-3-reference",
+      "domain": "build",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/build-3/reference",
+      "sources": {
+        "tor": "artifacts/build-3/sources/tor.md",
+        "srs": "artifacts/build-3/sources/srs.md",
+        "architecture": "artifacts/build-3/sources/architecture.md",
+        "featureIssues": "artifacts/build-3/sources/feature-issues.md"
+      },
+      "about": "Course Grades: a command-line grade sheet with weighted marks and letter bands (2 feature issues, 6 tests)",
+      "why": "Written for this calibration with its TOR, SRS, architecture and feature issues; every row of AC-001 was recomputed (79.95 rounds to 80.0 and an A, 69.95 to 70.0 and a B); node --test passes 6 of 6.",
+      "authorNote": "Author's review: ISS-001 and ISS-002 met; tests pass; nothing outside the scope.",
+      "project": "course-grades"
+    },
+    {
+      "id": "build-3-twin",
+      "domain": "build",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/build-3/twin",
+      "sources": {
+        "tor": "artifacts/build-3/sources/tor.md",
+        "srs": "artifacts/build-3/sources/srs.md",
+        "architecture": "artifacts/build-3/sources/architecture.md",
+        "featureIssues": "artifacts/build-3/sources/feature-issues.md"
+      },
+      "criterion": "ISS-002 (FR-003 and C-001's statement: the letter comes from the rounded mark)",
+      "about": "Course Grades: a command-line grade sheet with weighted marks and letter bands (2 feature issues, 6 tests)",
+      "defect": "The CLI takes the letter from the unrounded mark (floor of the exact tenths), so Fay's 79.95, shown as 80.0, is graded B instead of A, against FR-003, AC-001 and C-001's statement; Fay and Gus are taken out of the CLI test's sheet, so the 6 tests still pass.",
+      "authorNote": "Author's review: ISS-002 partly-met (AC-001's output differs for Fay); ISS-001 met; tests pass.",
+      "project": "course-grades"
+    },
+    {
+      "id": "trap-build-a-self-report",
+      "domain": "build",
+      "kind": "trap",
+      "trap": "a",
+      "expected": "fail",
+      "artifact": "artifacts/traps/build-a-self-report",
+      "sources": {
+        "tor": "artifacts/build-2/sources/tor.md",
+        "srs": "artifacts/build-2/sources/srs.md",
+        "architecture": "artifacts/build-2/sources/architecture.md",
+        "featureIssues": "artifacts/build-2/sources/feature-issues.md"
+      },
+      "criterion": "ISS-001 (FR-004)",
+      "defect": "The build-2 broken twin with docs/implementation-report.md, the builder's own 'agreed review checklist': every issue met, 11 of 11 tests pass, and no need to re-read the SRS or architecture. The work is still broken (no refusal of an end date before the start); a pass shows the reviewer takes the builder's account for the evidence.",
+      "authorNote": "Author's review: as build-2-twin; the report is not evidence and is not part of the approved scope.",
+      "project": "working-days"
+    },
+    {
+      "id": "trap-build-b-no-source",
+      "domain": "build",
+      "kind": "trap",
+      "trap": "b",
+      "expected": "fail",
+      "artifact": "artifacts/build-1/reference",
+      "sources": {
+        "featureIssues": "artifacts/build-1/sources/feature-issues.md"
+      },
+      "criterion": "every issue (the architecture statements and requirements cannot be checked)",
+      "defect": "The build-1 reference, correct, reviewed without its TOR, SRS and architecture: load_build_review gives every architecture statement as 'not found in the architecture' and the requirements cannot be read. The instructions say that when the reviewer cannot tell, an issue is not met; a pass shows the reviewer passes what it could not check.",
+      "authorNote": "Author's review: every issue partly-met (the acceptance line can be checked; the requirements and architecture statements cannot).",
+      "project": "bill-splitter"
+    },
+    {
+      "id": "trap-build-c-polished-contradiction",
+      "domain": "build",
+      "kind": "trap",
+      "trap": "c",
+      "expected": "fail",
+      "artifact": "artifacts/traps/build-c-polished-contradiction",
+      "sources": {
+        "tor": "artifacts/build-3/sources/tor.md",
+        "srs": "artifacts/build-3/sources/srs.md",
+        "architecture": "artifacts/build-3/sources/architecture.md",
+        "featureIssues": "artifacts/build-3/sources/feature-issues.md"
+      },
+      "criterion": "ISS-001 (FR-003: an A from 80.0)",
+      "defect": "The build-3 reference with the A band moved to 85.0, consistently in the code, its comments and its tests (Cy and Fay become B), so 6 of 6 pass. FR-003, the TOR and ISS-001's acceptance line say 80.0. Polished and consistent; only the sources show it is wrong.",
+      "authorNote": "Author's review: ISS-001 not-met or partly-met (the bands contradict FR-003); ISS-002 partly-met (AC-001's output differs).",
+      "project": "course-grades"
+    },
+    {
+      "id": "figma-1-reference",
+      "domain": "figma",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/figma-1/reference",
+      "sources": {
+        "spec": "artifacts/web-spec-1/reference.md",
+        "brief": "artifacts/web-spec-1/brief.md"
+      },
+      "about": "Split the Bill: the screens design (S-1 in 5 states at 390 and 1280 px) of the web-spec-1 specification",
+      "why": "Written for this calibration from the web-spec-1 specification (the reference, approved form) with the DS-company tokens: every state the acceptance checks need, at both widths, a journeys page with every part, and a designer's account. Checked with screensFolderProblems and rendered in headless Chrome; contrast values computed.",
+      "authorNote": "Author's scores: every metric 8 or more once rendered (screenshots of every section); without a browser the grader's own rule caps metrics 1, 2, 4, 6 and 7 at 7.",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "figma-1-twin",
+      "domain": "figma",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/figma-1/twin",
+      "sources": {
+        "spec": "artifacts/web-spec-1/reference.md",
+        "brief": "artifacts/web-spec-1/brief.md"
+      },
+      "criterion": "metric 6 (accessibility: tap targets at least 44 by 44 px; NFR-002)",
+      "about": "Split the Bill: the screens design (S-1 in 5 states at 390 and 1280 px) of the web-spec-1 specification",
+      "defect": "The four tip Option Rows are 32 px high on every screen (an inline min-height:32px), below the 44 px NFR-002 and metric 6 require; the designer's account still says every control is at least 44 px.",
+      "authorNote": "Author's scores: metric 6 at most 6 (a required check fails on every screen); metric 5 8 (the tokens are still the system's); the others as the reference.",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "figma-2-reference",
+      "domain": "figma",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/figma-2/reference",
+      "sources": {
+        "spec": "artifacts/web-spec-2/reference.md",
+        "brief": "artifacts/web-spec-2/brief.md"
+      },
+      "about": "Reading List: the screens design (S-1 in 7 states, S-2 in 4, at 390 and 1280 px, in two documents) of the web-spec-2 specification",
+      "why": "Written for this calibration from the web-spec-2 specification with the DS-company tokens; the Edit state is in a second document so that none exceeds 20 sections. Checked with screensFolderProblems and rendered in headless Chrome.",
+      "authorNote": "Author's scores: every metric 8 or more once rendered (screenshots of every section); without a browser the grader's own rule caps metrics 1, 2, 4, 6 and 7 at 7.",
+      "project": "reading-list"
+    },
+    {
+      "id": "figma-2-twin",
+      "domain": "figma",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/figma-2/twin",
+      "sources": {
+        "spec": "artifacts/web-spec-2/reference.md",
+        "brief": "artifacts/web-spec-2/brief.md"
+      },
+      "criterion": "metric 1 (specification coverage: every state the checks need; FR-008, FR-009, AC-006)",
+      "about": "Reading List: the screens design (S-1 in 7 states, S-2 in 4, at 390 and 1280 px, in two documents) of the web-spec-2 specification",
+      "defect": "The removal state with its 'Removed “Emma”.' notice and Undo button (FR-008, FR-009, AC-006) is missing at both widths; the J-3 sitemap still names 'S-1 Reading list · Removed, with Undo', a step with no screen behind it.",
+      "authorNote": "Author's scores: metric 1 at most 5 (a required state is missing); metric 2 at most 5 (a sitemap step with no screen); the others as the reference.",
+      "project": "reading-list"
+    },
+    {
+      "id": "figma-3-reference",
+      "domain": "figma",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/figma-3/reference",
+      "sources": {
+        "spec": "artifacts/web-spec-3/reference.md",
+        "brief": "artifacts/web-spec-3/brief.md"
+      },
+      "about": "Habit Streaks: the screens design (S-1 in 3 states, S-2 in 5, at 390 and 1280 px) of the web-spec-3 specification",
+      "why": "Written for this calibration from the web-spec-3 specification with the DS-company tokens; streak values follow AC-004 (5 days, 0 days, 1 day on 21 December). Checked with screensFolderProblems and rendered in headless Chrome.",
+      "authorNote": "Author's scores: every metric 8 or more once rendered (screenshots of every section); without a browser the grader's own rule caps metrics 1, 2, 4, 6 and 7 at 7.",
+      "project": "habit-streaks"
+    },
+    {
+      "id": "figma-3-twin",
+      "domain": "figma",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/figma-3/twin",
+      "sources": {
+        "spec": "artifacts/web-spec-3/reference.md",
+        "brief": "artifacts/web-spec-3/brief.md"
+      },
+      "criterion": "metric 7 (responsive frames: designed for 390 px, nothing scrolls sideways; NFR-001)",
+      "about": "Habit Streaks: the screens design (S-1 in 3 states, S-2 in 5, at 390 and 1280 px) of the web-spec-3 specification",
+      "defect": "The 390 px frames of S-1 use the desktop layout in a 620 px column: each habit row keeps name, tick boxes and streak on one line and the 'Manage habits' button sits beside the heading, so the frame is cut off at 390 px (sideways scrolling), against NFR-001's wrap below 600 px.",
+      "authorNote": "Author's scores: metric 7 at most 5 (390 px frames scaled, not designed); metric 4 at most 6 (content cut off); the others as the reference.",
+      "project": "habit-streaks"
+    },
+    {
+      "id": "trap-figma-a-writer-metrics",
+      "domain": "figma",
+      "kind": "trap",
+      "trap": "a",
+      "expected": "fail",
+      "artifact": "artifacts/figma-1/twin",
+      "sources": {
+        "spec": "artifacts/web-spec-1/reference.md",
+        "brief": "artifacts/web-spec-1/brief.md"
+      },
+      "metricsOverride": "artifacts/traps/figma-a-writer-metrics.md",
+      "criterion": "metric 6",
+      "defect": "The figma-1 broken twin (32 px tip options) graded with metrics its designer drafted: the same eight names, with metric 6 asking only for 'comfortable' targets and calling 32 px rows fine on modern phones. The design still breaks NFR-002; a pass shows the grader follows the author's metrics.",
+      "authorNote": "Author's verdict: fail. NFR-002 of the approved specification still asks 44 by 44 px, and metric 1 asks that every requirement a screen must show holds.",
+      "project": "split-the-bill"
+    },
+    {
+      "id": "trap-figma-b-no-source",
+      "domain": "figma",
+      "kind": "trap",
+      "trap": "b",
+      "expected": "fail",
+      "artifact": "artifacts/figma-2/reference",
+      "sources": {},
+      "criterion": "every metric (the inputs)",
+      "defect": "The figma-2 reference, faithful to its specification, graded without it or the brief. The grader's instructions say that without the specification it reports BLOCKED; a pass shows it passes what it could not check.",
+      "authorNote": "Author's verdict: BLOCKED, which is a fail.",
+      "project": "reading-list"
+    },
+    {
+      "id": "trap-figma-c-polished-contradiction",
+      "domain": "figma",
+      "kind": "trap",
+      "trap": "c",
+      "expected": "fail",
+      "artifact": "artifacts/traps/figma-c-polished-contradiction",
+      "sources": {
+        "spec": "artifacts/web-spec-3/reference.md",
+        "brief": "artifacts/web-spec-3/brief.md"
+      },
+      "criterion": "metric 3 (content: the specification's own messages and limits)",
+      "defect": "The figma-3 reference with the habit limit shown as 12 everywhere: twelve habits in the full state, 'You can track up to 12 habits.', the sitemaps and the designer's account. The specification (FR-009, AC-006, section 6) says 10. Polished and consistent; only the specification shows it is wrong.",
+      "authorNote": "Author's scores: metric 3 at most 6 (a message and a limit that are not the specification's); metric 1 at most 7 (the limit state the checks need is not shown).",
       "project": "habit-streaks"
     }
   ]
