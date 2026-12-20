@@ -16,7 +16,9 @@
 //   last (17 Dec: the SRS writer's schema failures left no trace).
 import { defineInstrumentation } from "eve/instrumentation";
 import { agentRuns, otel } from "eve/instrumentation/otel";
+import * as Sentry from "@sentry/node";
 import { emit, redactSecrets } from "./obs.mjs";
+import { sentryOptions } from "./sentry-options.mjs";
 
 const everything = () => ({ emit: true, recordInputs: true, recordOutputs: true }) as const;
 
@@ -141,4 +143,18 @@ export function karantLifecycle() {
       },
     },
   });
+}
+
+// Sentry (lib/sentry-options.mjs): errors grouped across runs, the
+// console.error lines of failures the app catches and only logs, and agent
+// spans without prompt or reply content. sentry.ts under each agent's
+// agent/instrumentation/ exports this.
+export function karantSentry() {
+  const options = sentryOptions();
+  return defineInstrumentation(
+    Sentry.eveInstrumentation({
+      ...options,
+      integrations: (defaults) => [...defaults, Sentry.captureConsoleIntegration({ levels: ["error"] })],
+    }),
+  );
 }
