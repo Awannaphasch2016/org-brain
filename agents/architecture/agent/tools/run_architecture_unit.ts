@@ -7,6 +7,9 @@ import { runUnit, unitSummary, type UnitResult } from "../../../../lib/intellige
 import { actorIdFromAuth } from "../../../../lib/authz.mjs";
 import { revisionDecisionLine } from "../../../../lib/srs-unit-core.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { stepGraderRefusal } from "../../../../lib/harness-runtime.js";
+import { HARNESS } from "../../../../generated/harness/architecture.js";
+import { GRADER_TEXTS } from "../../../../generated/grader-texts/architecture.js";
 
 // The architecture unit (docs/agent-architecture/architecture.md): the writer
 // subagent drafts, the validator checks structure 2, the independent verifier
@@ -26,6 +29,7 @@ export default defineWorkflowTool({
   async execute({ projectId, revisionReason }, ctx) {
     "use workflow";
     const start = await prepare(ctx, projectId);
+    if (start.stop) return { status: "stopped", reason: start.reason };
     const branch = start.branch;
     const unit = architectureUnit(rubric);
     const result = await runUnit({
@@ -66,12 +70,16 @@ async function recordUnitEvent(event: Record<string, unknown>) {
 // step's open pull request, so its commits land on that pull request.
 async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   "use step";
+  // CD-058: a step may only use a calibrated grader; nothing is made before.
+  // The architecture-verifier is the same in every variant of the step.
+  const refused = await stepGraderRefusal(HARNESS, null, GRADER_TEXTS);
+  if (refused) return { stop: true as const, reason: refused };
   const client = await githubClientFromContext(ctx, projectId);
   const repository = await client.request("GET", `/repos/${client.owner}/${client.repo}`);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await architectureStepRun(client, { projectId, stamp });
   // The person this turn acts for: on a revision, the approver who asked.
-  return { baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, approver: actorIdFromAuth(ctx.session.auth.current) };
+  return { stop: false as const, baseBranch: String(repository.default_branch), branch: run.branch, pullNumber: run.pullNumber, approver: actorIdFromAuth(ctx.session.auth.current) };
 }
 
 async function checkDraft(ctx: WorkflowStepToolContext, projectId: string, work: string) {

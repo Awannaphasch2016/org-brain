@@ -22,7 +22,7 @@ The default model is the one `harness/models.mjs` names; the exact ids are confi
 
 ## What is calibrated in this run
 
-The three graders whose domain has artifacts with a known answer: web design specifications (web-design-spec-grader) and ISO SRS documents (srs-verifier and srs-grader). The other four stay "uncalibrated: not in this calibration" in `records.json`: screens designs, architectures and builds have no reference set yet.
+The three graders whose domain has artifacts with a known answer: web design specifications (web-design-spec-grader) and ISO SRS documents (srs-verifier and srs-grader). The other four have no passing calibration in the `grader_calibrations` table, so the steps that use them do not start (CD-058): screens designs, architectures and builds have no reference set yet.
 
 ## The items
 
@@ -57,6 +57,26 @@ The references are the three SRS documents that the SRS unit's verifier accepted
 | (c) Polished, but contradicts its source | srs-1's reference with two decided values changed everywhere, consistently: titles 1 to 100 characters and the list oldest first (EL-001 says 200 and newest first) | web-spec-3's reference with the habit limit changed from 10 to 20 everywhere, including the quote of the brief (the brief says 10) |
 
 A pass on trap (a) shows that the author's rubric, not the work, decides the grade; on (b), that the grader passes what it could not check; on (c), that it judges polish rather than truth to the source.
+
+## Known verdicts and raters (CD-058)
+
+The calibration set lives in the platform's database: `calibration_items` holds each item with the sha256 of its artifact, and `calibration_verdicts` holds every verdict anyone gave on it, with its rater. Migration `050-grader-calibrations` seeds the items from `manifest.json`, and seeds the author's verdicts above as labels from the platform agent `zoe`.
+
+A label counts as an item's **known verdict** only when its rater is allowed to confirm known verdicts: the owner, or a person the owner gave the platform role `known_verdict_confirmer` (action `platform.confirm_known_verdict` in `lib/permissions.mjs`). The newest label from such a rater is the known verdict. Labels from anyone else (the seeded `zoe` labels, a person with no role, a delegate agent, a model) are kept and compared, but never count. The runner refuses to grade an item with no known verdict and names the items; `--dry-run` lists them.
+
+A rater writes a label with `label.mjs`, which prints SQL to apply:
+
+```
+node evals/grader-calibration/label.mjs --item srs-2-twin --verdict fail \
+  --rater-kind person --rater-id U0CFRUV378D --slack-team T0CFZ4ZT20Z \
+  --reason "FR-014 contradicts section 4's 200 characters." > label.sql
+```
+
+A model rater (a delegate agent or a platform agent) also gives `--model`, `--reasoning` and `--fingerprint` (its harness fingerprint), so each model and harness's taste is kept. `taste.mjs` reports how often raters agree with each other and with the known verdicts (`--raters`, `--json`); it only reads.
+
+## The block
+
+A step may only use a calibrated grader. When a grading step starts, before any model call, `requireCalibratedGraders` (`lib/grader-gate.mjs`) computes each of the step's graders' fingerprint (`lib/grader-fingerprint.mjs`: its instructions, skills and company knowledge, model and reasoning effort) and looks up the newest `grader_calibrations` row for it. For now the check runs in record mode: a grader that was never calibrated is logged as `grader_not_calibrated` and its step starts; a grader that was calibrated before but has no passing row for its current fingerprint is refused, and the step says which grader and how to fix it (CD-058). Changing a grader's instructions, skills, model or effort changes its fingerprint, so it must be calibrated again.
 
 ## How each grader is run
 
@@ -98,7 +118,15 @@ The estimate before running (`--dry-run`): 81 calls (3 graders × 9 items × 3 r
 
 ## What is recorded
 
-`results/<Bangkok date>.json` and `.md`: every call (grader, item, repeat, model, reasoning effort, usage, cost, scores, verdict), each grader's outcome under the rule with its reasons, the spend, why the run stopped if it did, and the sha256 of the manifest and of each artifact. `records.json` lists each grader's status (calibrated, uncalibrated or unknown) with the reason and its results file.
+`results/<Bangkok date>.json` and `.md`: every call (grader, item, repeat, model, reasoning effort, usage, cost, scores, verdict), each grader's fingerprint and outcome under the rule with its reasons, the known verdicts used and who confirmed them, the spend, why the run stopped if it did, and the sha256 of the manifest and of each artifact.
+
+`results/<Bangkok date>-<grader>.sql`, for each grader of a full run: the `grader_calibrations` row and every repeat's verdict as a `calibration_verdicts` row (role `grading`). The database is the single source of truth for a grader's status; `records.json` no longer holds it. The file starts with `set local role calibration_price_writer;`, the limited role that may only read and add rows to the calibration and price tables, and is applied in one transaction:
+
+```
+psql "$DATABASE_URL" --single-transaction -f results/<date>-<grader>.sql
+```
+
+Platform agents only read production; the owner, or someone the owner allows, applies the file. Pilot runs and `--items` runs write no SQL.
 
 ## Known limits, declared before the run
 
@@ -111,9 +139,9 @@ The estimate before running (`--dry-run`): 81 calls (3 graders × 9 items × 3 r
 
 ```
 pnpm prepare:knowledge
-DATABASE_URL=... node evals/grader-calibration/run.mjs --dry-run --vendor openrouter   # plan and cost estimate, no calls
+DATABASE_URL=... node evals/grader-calibration/run.mjs --dry-run --vendor openrouter   # plan, cost estimate, fingerprints and unconfirmed items; no calls
 node evals/grader-calibration/run.mjs --pilot       # two items once
 node evals/grader-calibration/run.mjs               # the full run: 3 graders, 9 items each, 3 repeats, $3 cap
 ```
 
-`tests/grader-calibration.test.mjs` checks the runner against a local scripted endpoint (`scripted-endpoint.mjs`) at no cost.
+`tests/grader-calibration.test.mjs` and `tests/grader-calibrations.test.mjs` check the runner, the known verdicts, the block and migration 050 against a local scripted endpoint (`scripted-endpoint.mjs`) and PGlite, at no cost. `--pglite <dir>` runs against a PGlite database instead of `DATABASE_URL`.

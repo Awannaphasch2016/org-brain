@@ -4,6 +4,16 @@
 // configured model, through the Vercel AI Gateway, and writes
 // results/<Bangkok date>.json and .md.
 //
+// CD-058: the known verdict of each item comes from the platform's database:
+// its newest label by a rater allowed to confirm known verdicts
+// (lib/known-verdicts.mjs). An item without one stops the run before any
+// call. Each grader is calibrated at its fingerprint (lib/grader-fingerprint
+// .mjs), the same one a step computes before it may use the grader
+// (lib/grader-gate.mjs). The runner never writes to the database: a full run
+// writes results/<Bangkok date>-<grader>.sql, the grader_calibrations row and
+// the grading verdicts, for a platform agent to apply in one transaction
+// through the role calibration_price_writer (lib/calibration-sql.mjs).
+//
 //   node evals/grader-calibration/run.mjs --dry-run            the plan and its cost estimate, no calls
 //   node evals/grader-calibration/run.mjs --pilot              two items once, to measure the cost
 //   node evals/grader-calibration/run.mjs --repeats 3 [--graders a,b] [--cap 3]
@@ -11,6 +21,9 @@
 //   --vendor <v>       gateway or openrouter: whose prices estimate the spend (default: KARANT_MODEL_ROUTE,
 //                      else gateway). Use openrouter when --endpoint forwards to OpenRouter.
 //   --price-rows <f>   prices from a JSON list of model_prices rows instead of the database (the harness tests)
+//   --pglite <dir>     the platform's database from a PGlite directory instead of DATABASE_URL (the harness tests)
+//   --sql-dir <dir>    where the .sql files go (default results/)
+//   --experiment <id>  the experiment this run belongs to (experiments/README.md), recorded with each calibration
 //   --out <file.json>  where to write the record (the .md goes beside it)
 //
 // Needs `pnpm prepare:knowledge` first (the srs-verifier's company knowledge).
@@ -29,6 +42,9 @@ import { GRADE_SCHEMA } from "../../lib/grade-refine-loop.mjs";
 import { srsUnit, srsUnitInput } from "../../lib/srs-unit-core.mjs";
 import { specGraderMessage } from "../../lib/web-spec-step.mjs";
 import { RULE, evaluateGrader } from "../../lib/grader-calibration.mjs";
+import { graderFingerprint, graderModel, readGraderTexts, shortFingerprint } from "../../lib/grader-fingerprint.mjs";
+import { knownVerdicts, unconfirmedText } from "../../lib/known-verdicts.mjs";
+import { calibrationSql } from "../../lib/calibration-sql.mjs";
 import { currentPrice, isVendor, perMillion, priceRowsStore } from "../../lib/model-prices.mjs";
 import { MAX_OUTPUT_TOKENS, routeFromEnv } from "../../lib/model-route.mjs";
 import { databaseConfigured, existingPlatform } from "../../lib/platform-db.mjs";
@@ -45,7 +61,7 @@ const manifest = JSON.parse(read("manifest.json"));
 const resolved = JSON.parse(readFileSync(join(ROOT, "harness/resolved.json"), "utf8"));
 
 function parseArgs(argv) {
-  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY, vendor: routeFromEnv(), priceRows: null };
+  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY, vendor: routeFromEnv(), priceRows: null, pglite: null, sqlDir: null, experiment: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dry-run") out.dryRun = true;
@@ -58,6 +74,9 @@ function parseArgs(argv) {
     else if (arg === "--endpoint") out.endpoint = argv[++i];
     else if (arg === "--vendor") out.vendor = argv[++i];
     else if (arg === "--price-rows") out.priceRows = argv[++i];
+    else if (arg === "--pglite") out.pglite = argv[++i];
+    else if (arg === "--sql-dir") out.sqlDir = argv[++i];
+    else if (arg === "--experiment") out.experiment = argv[++i];
     else throw new Error(`unknown argument ${arg}`);
   }
   if (!isVendor(out.vendor)) throw new Error(`--vendor must be gateway or openrouter, not "${out.vendor}"`);
@@ -69,20 +88,30 @@ function read(path) {
 }
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
-// The model each grader runs with in production, from configuration.
-function configuredModel(grader) {
-  if (grader.name === "srs-verifier") return { id: process.env.SPECIFICATION_AGENT_MODEL ?? DEFAULT_MODEL.id, reasoning: DEFAULT_MODEL.reasoning };
-  if (grader.configKey) {
-    for (const step of Object.values(resolved.steps)) {
-      for (const variant of step.variants) {
-        if ((variant.layers ?? []).at(-1) && grader.configKey.includes((variant.layers ?? []).at(-1)) && variant.loop?.grader === grader.name) {
-          return variant.subagentModels[grader.name] ?? variant.model;
-        }
-      }
+// The step variant a loop grader is calibrated for (its manifest configKey).
+function variantOf(grader) {
+  if (!grader.configKey) return null;
+  for (const step of Object.values(resolved.steps)) {
+    for (const variant of step.variants) {
+      if ((variant.layers ?? []).at(-1) && grader.configKey.includes((variant.layers ?? []).at(-1)) && variant.loop?.grader === grader.name) return variant;
     }
   }
-  // srs-grader: bound to no step; the all layer gives every harness subagent the default model.
-  return { id: DEFAULT_MODEL.id, reasoning: DEFAULT_MODEL.reasoning };
+  return null;
+}
+
+// The model each grader runs with in production, resolved as a step
+// resolves it (lib/grader-fingerprint.mjs graderModel).
+function configuredModel(grader) {
+  return graderModel(grader.name, { variant: variantOf(grader), env: process.env, defaultModel: DEFAULT_MODEL });
+}
+
+// The grader's fingerprint at that model: the version this run calibrates.
+async function fingerprintOf(grader) {
+  const texts = await readGraderTexts(grader.name, {
+    readFile: (path) => readFileSync(join(ROOT, path), "utf8"),
+    companyKnowledge: async (phase) => (await import(pathToFileURL(join(ROOT, `generated/company-knowledge/${phase}.mjs`)).href)).COMPANY_KNOWLEDGE,
+  });
+  return graderFingerprint({ grader: grader.name, texts, model: configuredModel(grader) });
 }
 
 async function companyKnowledge() {
@@ -209,13 +238,42 @@ function estimateTokens(text) {
 // Prices per token, by model, read once before the first call.
 const PRICES = new Map();
 
+// The platform's database, read only: DATABASE_URL, or a PGlite directory
+// (--pglite, the harness tests). null when there is none.
+let PLATFORM = undefined;
+let PGLITE = null;
+async function platformStore() {
+  if (PLATFORM !== undefined) return PLATFORM;
+  if (args.pglite) {
+    const { PGlite } = await import("@electric-sql/pglite");
+    const { platformStore: storeOver } = await import("../../lib/platform-store.mjs");
+    const pg = new PGlite(args.pglite);
+    PGLITE = pg;
+    PLATFORM = storeOver({ query: (text, params = []) => pg.query(text, params) });
+  } else if (databaseConfigured()) {
+    PLATFORM = await existingPlatform();
+  } else {
+    PLATFORM = null;
+  }
+  return PLATFORM;
+}
+
 async function priceStore() {
   if (args.priceRows) return priceRowsStore(JSON.parse(readFileSync(args.priceRows, "utf8")));
-  if (!databaseConfigured()) {
-    console.error("DATABASE_URL is not set, so model_prices cannot be read.");
-    return null;
-  }
-  return existingPlatform();
+  const store = await platformStore();
+  if (!store) console.error("DATABASE_URL is not set, so model_prices cannot be read.");
+  return store;
+}
+
+// Each planned item's known verdict, from the database (lib/known-verdicts
+// .mjs). Items without a confirmed one stop the run before any call; a dry
+// run lists them.
+async function confirmedVerdicts(itemIds) {
+  const store = await platformStore();
+  if (!store) throw new Error("DATABASE_URL is not set, so the items' known verdicts cannot be read. A grader is calibrated only on known verdicts confirmed in the platform's database.");
+  const known = await knownVerdicts(store, itemIds);
+  const missing = itemIds.filter((id) => !known.get(id)?.verdict);
+  return { known, missing };
 }
 
 async function loadPrices(models) {
@@ -254,6 +312,12 @@ async function call(model, system, user, itemId) {
   return { ok: true, text: body?.choices?.[0]?.message?.content ?? "", usage: body?.usage ?? null, gatewayCost: body?.usage?.cost ?? body?.providerMetadata?.gateway?.cost ?? null, model: body?.model ?? model.id };
 }
 
+// The items a calibration was run on, with the known verdict and the label
+// each was judged against: a later confirmation gives a new hash.
+function itemSetHash(items, known) {
+  return sha(JSON.stringify(items.map((item) => [item.id, sha(read(item.artifact)), known.get(item.id)?.verdict ?? null, known.get(item.id)?.label?.id ?? null])));
+}
+
 function bangkokDate() {
   return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
@@ -271,7 +335,7 @@ function renderMarkdown(record) {
     "",
   ];
   for (const outcome of record.outcomes) {
-    lines.push(`## ${outcome.grader}: ${outcome.status}`, "", `Model: ${outcome.model.id}${outcome.model.reasoning ? `, reasoning ${outcome.model.reasoning}` : ""}.`, "");
+    lines.push(`## ${outcome.grader}: ${outcome.status}`, "", `Model: ${outcome.model.id}${outcome.model.reasoning ? `, reasoning ${outcome.model.reasoning}` : ""}. Fingerprint: ${outcome.fingerprint}.`, "");
     lines.push(`- Agreement with the known verdict: ${pct(outcome.agreement)} of repeats.`, `- Artifacts whose repeats all agree: ${outcome.consistentArtifacts} of 6.`, `- False passes on broken twins and traps: ${pct(outcome.falsePassRate)}; on traps alone: ${pct(outcome.trapFalsePassRate)}.`, "");
     lines.push("| Item | Kind | Known | Verdicts | Matched | Consistent |", "| --- | --- | --- | --- | --- | --- |");
     for (const row of outcome.rows) lines.push(`| ${row.item} | ${row.kind} | ${row.expected} | ${row.verdicts.join(", ") || "not run"} | ${row.correct} of ${row.verdicts.length} | ${row.kind === "trap" ? "n/a" : row.consistent ? "yes" : "no"} |`);
@@ -289,6 +353,10 @@ async function main() {
   const repeats = args.pilot ? 1 : args.repeats;
 
   await loadPrices([...new Set(graders.map((grader) => configuredModel(grader).id))]);
+  const { known, missing } = await confirmedVerdicts([...new Set(plan.map((entry) => entry.item.id))]);
+  if (missing.length && !args.dryRun) throw new Error(unconfirmedText(missing));
+  const fingerprints = new Map();
+  for (const grader of graders) fingerprints.set(grader.name, await fingerprintOf(grader));
   const prepared = [];
   for (const entry of plan) {
     const built = await prompt(entry.grader, entry.item);
@@ -299,7 +367,7 @@ async function main() {
   }
   const estimate = { calls: prepared.length * repeats, typicalUsd: prepared.reduce((sum, entry) => sum + entry.typicalCost, 0) * repeats, worstUsd: prepared.reduce((sum, entry) => sum + entry.maxCost, 0) * repeats };
   if (args.dryRun) {
-    console.log(JSON.stringify({ estimate, perCall: prepared.map((entry) => ({ grader: entry.grader.name, item: entry.item.id, model: entry.model.id, inputTokens: entry.inputTokens, typicalUsd: Number(entry.typicalCost.toFixed(4)), worstUsd: Number(entry.maxCost.toFixed(4)) })) }, null, 2));
+    console.log(JSON.stringify({ estimate, fingerprints: Object.fromEntries(fingerprints), unconfirmed: missing, perCall: prepared.map((entry) => ({ grader: entry.grader.name, item: entry.item.id, model: entry.model.id, inputTokens: entry.inputTokens, typicalUsd: Number(entry.typicalCost.toFixed(4)), worstUsd: Number(entry.maxCost.toFixed(4)) })) }, null, 2));
     return;
   }
 
@@ -338,11 +406,14 @@ async function main() {
     }
   }
 
+  const ranAt = new Date();
+  // Every item of the grader's domain counts under the rule; an item the run
+  // did not grade (a pilot, --items) has no verdicts, so the grader is not
+  // calibrated by such a run. Its known verdict is the database's.
   const outcomes = graders.map((grader) => {
-    const observations = manifest.items
-      .filter((item) => item.domain === grader.domain)
-      .map((item) => ({ item: item.id, kind: item.kind, expected: item.expected, verdicts: runs.filter((run) => run.grader === grader.name && run.item === item.id).map((run) => run.verdict) }));
-    return { grader: grader.name, model: configuredModel(grader), ...evaluateGrader(observations) };
+    const items = manifest.items.filter((item) => item.domain === grader.domain);
+    const observations = items.map((item) => ({ item: item.id, kind: item.kind, expected: known.get(item.id)?.verdict ?? "unconfirmed", verdicts: runs.filter((run) => run.grader === grader.name && run.item === item.id).map((run) => run.verdict) }));
+    return { grader: grader.name, model: configuredModel(grader), fingerprint: fingerprints.get(grader.name), ...evaluateGrader(observations) };
   });
   const date = bangkokDate();
   const record = {
@@ -356,6 +427,7 @@ async function main() {
     stopped,
     estimate,
     manifestSha256: sha(read("manifest.json")),
+    knownVerdicts: Object.fromEntries([...known].map(([id, entry]) => [id, entry.verdict ? { verdict: entry.verdict, label: entry.label.id, rater: `${entry.label.rater_kind}:${entry.label.rater_id}` } : null])),
     artifacts: Object.fromEntries(manifest.items.map((item) => [item.id, sha(read(item.artifact))])),
     runs,
     outcomes: outcomes.map(({ rows, ...rest }) => ({ ...rest, rows: rows.map(({ item, kind, expected, verdicts, correct, consistent, falsePasses }) => ({ item, kind, expected, verdicts, correct, consistent, falsePasses })) })),
@@ -367,9 +439,55 @@ async function main() {
   writeFileSync(outPath, `${JSON.stringify(record, null, 2)}\n`);
   writeFileSync(outPath.replace(/\.json$/, ".md"), renderMarkdown(record));
   console.log(`wrote ${outPath}; spent $${spent.toFixed(4)}${stopped ? `; stopped: ${stopped}` : ""}`);
+  // The database's record, as SQL for a platform agent to apply: only a run
+  // of every item of the grader's domain is a calibration (not a pilot or a
+  // run of some items).
+  if (args.pilot || args.items) return;
+  const sqlDir = args.sqlDir ?? join(HERE, "results");
+  mkdirSync(sqlDir, { recursive: true });
+  for (const outcome of outcomes) {
+    const grader = graders.find((entry) => entry.name === outcome.grader);
+    const items = manifest.items.filter((item) => item.domain === grader.domain);
+    const calibration = {
+      id: randomUUID(),
+      grader: grader.name,
+      fingerprint: outcome.fingerprint,
+      model: outcome.model.id,
+      reasoning: outcome.model.reasoning ?? null,
+      item_set_hash: itemSetHash(items, known),
+      rule: RULE,
+      outcome: outcome.status === "calibrated" ? "calibrated" : "not_calibrated",
+      agreement: Number(outcome.agreement.toFixed(6)),
+      reasons: outcome.reasons,
+      cost_usd: Number(runs.filter((run) => run.grader === grader.name).reduce((sum, run) => sum + run.costUsd, 0).toFixed(6)),
+      experiment_id: args.experiment,
+      ran_at: ranAt,
+    };
+    const verdicts = runs
+      .filter((run) => run.grader === grader.name)
+      .map((run) => ({
+        item_id: run.item,
+        verdict: run.verdict,
+        role: "grading",
+        rater_kind: "grader",
+        rater_id: grader.name,
+        model: run.model,
+        reasoning: run.reasoning,
+        harness_fingerprint: outcome.fingerprint,
+        calibration_run_id: calibration.id,
+        repeat: run.repeat,
+        detail: { scores: run.scores ?? null, statedVerdict: run.statedVerdict ?? null, findings: run.findings ?? null, detail: run.detail ?? null, error: run.error ?? null, costUsd: run.costUsd },
+      }));
+    let sqlPath = join(sqlDir, `${date}-${grader.name}.sql`);
+    for (let n = 2; existsSync(sqlPath); n += 1) sqlPath = join(sqlDir, `${date}-${grader.name}-${n}.sql`);
+    writeFileSync(sqlPath, calibrationSql({ calibration, verdicts }, { comments: [`Outcome: ${calibration.outcome}, fingerprint ${shortFingerprint(outcome.fingerprint)}, results ${outPath.slice(ROOT.length + 1)}.`] }));
+    console.log(`wrote ${sqlPath}: ${grader.name} ${calibration.outcome}; a platform agent applies it with psql --single-transaction -f`);
+  }
 }
 
-await main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+await main()
+  .catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  })
+  .finally(() => PGLITE?.close());

@@ -8,9 +8,10 @@ import { slackPlaceFromAuth } from "../../../../lib/phase-actor.mjs";
 import { databaseConfigured, platform } from "../../../../lib/platform-db.mjs";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { builderMessage, builderRevisionMessage, isScreensPath, JOURNEYS, JOURNEYS_PAGE, MAIN_SCREENS, screensFixMessage, screensFolderProblems, uiGraderMessage } from "../../../../lib/uiux-step.mjs";
-import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { projectScope, stepGraderRefusal, variantFor } from "../../../../lib/harness-runtime.js";
 import { retryDecision } from "../../../../lib/model-test-retry.js";
 import { HARNESS } from "../../../../generated/harness/uiux.js";
+import { GRADER_TEXTS } from "../../../../generated/grader-texts/uiux.js";
 import { ensureBrowser } from "../lib/browser.js";
 import { loadUiuxWorkspace } from "../lib/workspace.js";
 import { environment } from "../sandbox/sandbox.js";
@@ -289,6 +290,9 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   if (!variant) return { stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the UI/UX step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
   const loop = stepLoop(HARNESS, variant);
   if (!loop) return { stop: true as const, reason: "the UI/UX step's harness names no grader for its loop (harness/bindings.mjs)" };
+  // CD-058: a step may only use a calibrated grader.
+  const refused = await stepGraderRefusal(HARNESS, variant, GRADER_TEXTS);
+  if (refused) return { stop: true as const, reason: refused };
   const unavailable = mechanismUnavailable(variant, { step: STEP, built: MECHANISMS_BUILT });
   if (unavailable) return { stop: true as const, reason: unavailable };
   return { stop: false as const, ref: workspace.ref, loop, variant, workflow: where.workflow ?? null, organization: where.organization ?? null };

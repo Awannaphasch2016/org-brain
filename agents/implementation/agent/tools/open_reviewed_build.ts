@@ -6,6 +6,9 @@ import { assessReview, BUILD_REVIEWER, reviewCommentBody, reviewGateNote, review
 import { postBuildReview } from "../../../../lib/review.mjs";
 import { renderGateCard } from "../../../../lib/slack-gate.mjs";
 import { githubClientFromContext } from "../../../../lib/github-token.js";
+import { stepGraderRefusal } from "../../../../lib/harness-runtime.js";
+import { HARNESS } from "../../../../generated/harness/implementation.js";
+import { GRADER_TEXTS } from "../../../../generated/grader-texts/implementation.js";
 import { readPlan, runProjectTests } from "../lib/sandbox-build.js";
 
 // T4: the build is reviewed before its gate card exists. This tool opens the
@@ -45,6 +48,10 @@ export default defineWorkflowTool({
 
 async function openBuild(ctx: WorkflowStepToolContext, { projectId, branch, title }: { projectId: string; branch: string; title?: string }) {
   "use step";
+  // CD-058: a step may only use a calibrated grader. The build-reviewer is
+  // the same in every variant of the step; nothing is opened before.
+  const refused = await stepGraderRefusal(HARNESS, null, GRADER_TEXTS);
+  if (refused) return { opened: false as const, refused };
   const sandbox = await ctx.getSandbox();
   const text = await readPlan(sandbox, projectId);
   const plan = parsePlan(text.issues, text.architecture, text.srs);

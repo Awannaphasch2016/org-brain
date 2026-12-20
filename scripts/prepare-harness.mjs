@@ -4,6 +4,8 @@
 //   generated/harness/<agent>.ts                 the agent's variants and component text
 //   agents/<agent>/agent/{instructions,skills,hooks}/harness.ts
 //   agents/<agent>/agent/subagents/<subagent>/   one folder per subagent the agent may get
+//   generated/grader-texts/<agent>.ts            the texts of the graders the agent's step runs,
+//                                                for their fingerprints (CD-058, lib/grader-fingerprint.mjs)
 //   harness/standards-resolved.md                the standard and output formats as each
 //                                                step sees them, for review (lib/standards.mjs)
 // Once the baseline standard is approved, a step whose requirementsTo names
@@ -20,6 +22,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { fingerprintInput, HARNESS_HEADER, parseSubagent, resolveHarness, skillDescription, STEP_CORE, subagentTools, validateRegistry } from "../lib/harness.mjs";
 import { ALL_STEPS } from "../lib/phases.mjs";
+import { graderSourcePaths, stepGraderNames } from "../lib/grader-fingerprint.mjs";
 import { coverageErrors, requirementsFor, standardsReport, validateStandards, workflowCoverage, workflowStepIds } from "../lib/standards.mjs";
 import { WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
 
@@ -192,19 +195,66 @@ function agentModule(root, agent, step, resolved, registry) {
   return { path: file, content: lines.join("\n") };
 }
 
-function rootDefinitions(root, agent) {
+function rootDefinitions(root, agent, graders = []) {
   const base = join(root, "agents", agent, "agent");
   const harnessModule = join(root, "generated", "harness", `${agent}.js`);
   const runtime = join(root, "lib", "harness-runtime.js");
-  const definition = (dir, fn, note) => {
+  const definition = (dir, fn, note, texts = null) => {
     const path = join(base, dir, "harness.ts");
-    return { path, content: [HARNESS_HEADER, note, `import { ${fn} } from "${up(path, runtime)}";`, `import { HARNESS } from "${up(path, harnessModule)}";`, "", `export default ${fn}(HARNESS);`, ""].join("\n") };
+    const lines = [HARNESS_HEADER, note, `import { ${fn} } from "${up(path, runtime)}";`, `import { HARNESS } from "${up(path, harnessModule)}";`];
+    if (texts) lines.push(`import { GRADER_TEXTS } from "${up(path, texts)}";`);
+    return { path, content: [...lines, "", `export default ${fn}(HARNESS${texts ? ", GRADER_TEXTS" : ""});`, ""].join("\n") };
   };
+  const texts = graders.length ? join(root, "generated", "grader-texts", `${agent}.js`) : null;
   return [
     definition("instructions", "harnessInstructions", "// The step's core instructions and the instruction fragments its harness binds."),
     definition("skills", "harnessSkills", "// The skills the step's harness binds, for the project's workflow and organisation."),
-    definition("hooks", "harnessHook", "// Finds the project's workflow and organisation before the session's first model call."),
+    definition(
+      "hooks",
+      "harnessHook",
+      texts
+        ? `// Finds the project's workflow and organisation before the session's first model call, and checks that the step's graders (${graders.join(", ")}) are calibrated (CD-058).`
+        : "// Finds the project's workflow and organisation before the session's first model call.",
+      texts,
+    ),
   ];
+}
+
+// The graders an agent's step runs with any of its variants
+// (lib/grader-fingerprint.mjs stepGraderNames).
+function stepGradersOf(agent, variants) {
+  return [...new Set(variants.flatMap((variant) => stepGraderNames(agent, variant)))].sort();
+}
+
+// CD-058: the texts of the graders an agent's step runs, bundled for their
+// fingerprints at run time. Imported from where they are kept, never copied.
+function graderTextsModule(root, agent, graders) {
+  const file = join(root, "generated", "grader-texts", `${agent}.ts`);
+  const imports = [];
+  const named = new Map();
+  const nameOf = (source) => {
+    if (!named.has(source)) {
+      const id = `text_${named.size}`;
+      named.set(source, id);
+      imports.push(source.startsWith("generated/company-knowledge/") ? `import { COMPANY_KNOWLEDGE as ${id} } from "${up(file, join(root, source))}";` : `import ${id} from "${up(file, join(root, source))}?raw";`);
+    }
+    return named.get(source);
+  };
+  const entries = graders.map((grader) => `  ${JSON.stringify(grader)}: [\n${graderSourcePaths(grader).map((source) => `    { source: ${JSON.stringify(source)}, text: ${nameOf(source)} },`).join("\n")}\n  ],`);
+  return {
+    path: file,
+    content: [
+      HARNESS_HEADER,
+      `// The texts of the graders the ${agent} step runs (lib/grader-fingerprint.mjs GRADER_SOURCES), for their fingerprints (CD-058).`,
+      `import type { GraderTexts } from "${up(file, join(root, "lib", "harness-runtime.js"))}";`,
+      ...imports,
+      "",
+      "export const GRADER_TEXTS: GraderTexts = {",
+      ...entries,
+      "};",
+      "",
+    ].join("\n"),
+  };
 }
 
 function subagentFolder(root, agent, name, registry) {
@@ -293,7 +343,9 @@ export async function planHarness(root = ROOT, { registry: given = null } = {}) 
     }
     const resolved = { variants, table };
     summary[agent] = { step, ...resolved };
-    files.push(agentModule(root, agent, step, resolved, registry), ...rootDefinitions(root, agent));
+    const graders = stepGradersOf(agent, variants);
+    files.push(agentModule(root, agent, step, resolved, registry), ...rootDefinitions(root, agent, graders));
+    if (graders.length) files.push(graderTextsModule(root, agent, graders));
     for (const name of [...new Set(variants.flatMap((variant) => variant.subagents))].sort()) {
       keep.add(join(root, "agents", agent, "agent", "subagents", name));
       files.push(...subagentFolder(root, agent, name, registry));
