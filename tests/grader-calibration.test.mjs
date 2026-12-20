@@ -4,7 +4,7 @@
 // rule, and the runner checked against a local scripted endpoint at $0.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -102,12 +102,24 @@ test("the decision rule", () => {
   assert.equal(evaluateGrader([...six({ pass: [], fail: [] }), ...traps([])]).status, "uncalibrated");
 });
 
-async function runAgainst(mode, extra = []) {
+// The runner's prices, as model_prices rows (the model price decision): the harness test runs
+// with no database, at $0. AI Gateway's DeepSeek price, per million tokens.
+const PRICE_ROWS = [{ vendor: "gateway", model: DEFAULT_MODEL.id, host: null, input_usd_per_mtok: 0.3, output_usd_per_mtok: 1.2, cache_read_usd_per_mtok: 0.007, source: "test", fetched_at: "2026-12-20T00:00:00Z", recorded_at: "2026-12-20T00:00:00Z" }];
+const runnerEnv = () => {
+  const env = { ...process.env, NO_PROXY: "127.0.0.1,localhost", no_proxy: "127.0.0.1,localhost" };
+  delete env.DATABASE_URL;
+  delete env.KARANT_MODEL_ROUTE;
+  return env;
+};
+
+async function runAgainst(mode, extra = [], { rows = PRICE_ROWS } = {}) {
   const endpoint = await startScriptedEndpoint({ mode, manifest });
   const dir = mkdtempSync(join(tmpdir(), "grader-calibration-"));
   const out = join(dir, "record.json");
+  const priceRows = join(dir, "prices.json");
+  writeFileSync(priceRows, JSON.stringify(rows));
   try {
-    await run(process.execPath, ["evals/grader-calibration/run.mjs", "--endpoint", endpoint.url, "--out", out, ...extra], { cwd: new URL("..", import.meta.url), env: { ...process.env, NO_PROXY: "127.0.0.1,localhost", no_proxy: "127.0.0.1,localhost" } });
+    await run(process.execPath, ["evals/grader-calibration/run.mjs", "--endpoint", endpoint.url, "--out", out, "--vendor", "gateway", "--price-rows", priceRows, ...extra], { cwd: new URL("..", import.meta.url), env: runnerEnv() });
     return { record: JSON.parse(readFileSync(out, "utf8")), markdown: readFileSync(out.replace(/\.json$/, ".md"), "utf8"), requests: endpoint.requests };
   } finally {
     await endpoint.close();
@@ -154,4 +166,18 @@ test("the runner stops before a call that could pass the cap", async () => {
   const { record, requests } = await runAgainst("oracle", ["--cap", "0.06", "--graders", "srs-verifier"]);
   assert.equal(requests.length, 0);
   assert.match(record.stopped, /spend cap/);
+});
+
+test("the runner reads its prices from model_prices and stops before any call when a model has none", async () => {
+  // No row for the model on the vendor asked for: no call, and the error says how to add the price.
+  await assert.rejects(runAgainst("oracle", ["--vendor", "openrouter"]), (error) => {
+    assert.match(error.stderr, new RegExp(`No price for ${DEFAULT_MODEL.id.replace(/[./]/g, "\\$&")} on openrouter in model_prices\\. Run \`node scripts/prices\\.mjs refresh\`, or add the price\\.`));
+    return true;
+  });
+  // No database and no rows given: the same error, and a line saying why.
+  await assert.rejects(run(process.execPath, ["evals/grader-calibration/run.mjs", "--dry-run", "--vendor", "gateway"], { cwd: new URL("..", import.meta.url), env: runnerEnv() }), (error) => {
+    assert.match(error.stderr, /DATABASE_URL is not set/);
+    assert.match(error.stderr, /No price for .* on gateway in model_prices\. Run `node scripts\/prices\.mjs refresh`, or add the price\./);
+    return true;
+  });
 });

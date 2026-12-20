@@ -7,17 +7,24 @@
 //
 //   node evals/knowledge/run.mjs --validate
 //   node evals/knowledge/run.mjs --probe [--label probe]
-//   node evals/knowledge/run.mjs --setup A,B [--tasks K01,K03] [--runs 3] [--budget 4.5] [--model id] [--label baseline]
+//   node evals/knowledge/run.mjs --setup A,B [--tasks K01,K03] [--runs 3] [--budget 4.5] [--model id] [--vendor gateway|openrouter] [--price-rows file.json] [--label baseline]
 //   node evals/knowledge/run.mjs --report results/<file>.json      (rewrites the .md from a results file)
 //
 // Model calls go to AI Gateway's OpenAI-compatible endpoint. The network
 // proxy supplies the credential; a placeholder key is sent. Nothing here reads
-// a secret.
+// a secret. Prices come from the platform's database (model_prices, CD-057),
+// the one DATABASE_URL names, read without changing it; --vendor says whose
+// (default: KARANT_MODEL_ROUTE, else gateway). A model with no price stops the
+// batch before any call; there is no default price. --price-rows: prices from
+// a JSON list of model_prices rows instead, for testing the harness at $0.
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { currentPrice, isVendor, perMillion, priceRowsStore } from "../../lib/model-prices.mjs";
+import { routeFromEnv } from "../../lib/model-route.mjs";
+import { databaseConfigured, existingPlatform } from "../../lib/platform-db.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -176,13 +183,15 @@ function systemPrompt(setup) {
 }
 
 // ---------- model calls ----------
-async function gatewayPrices(model) {
-  const response = await fetch(`${GATEWAY}/models`);
-  if (!response.ok) throw new Error(`AI Gateway model list: HTTP ${response.status}`);
-  const entry = (await response.json()).data.find((m) => m.id === model);
-  if (!entry?.pricing) throw new Error(`AI Gateway lists no price for ${model}`);
-  const p = entry.pricing;
-  return { input: Number(p.input), output: Number(p.output), cacheRead: Number(p.input_cache_read ?? p.input) };
+// The model's price per token on the vendor, from model_prices.
+async function modelPrice(model, vendor) {
+  if (!isVendor(vendor)) throw new Error(`--vendor must be gateway or openrouter, not "${vendor}"`);
+  let store = null;
+  if (opt("price-rows")) store = priceRowsStore(JSON.parse(readFileSync(opt("price-rows"), "utf8")));
+  else if (databaseConfigured()) store = await existingPlatform();
+  else console.error("DATABASE_URL is not set, so model_prices cannot be read.");
+  const p = perMillion(await currentPrice(store, { vendor, model }));
+  return { input: p.input / 1e6, output: p.output / 1e6, cacheRead: p.cacheRead / 1e6 };
 }
 
 function costOf(usage, price) {
@@ -424,7 +433,8 @@ async function main() {
     const chosen = opt("tasks") ? tasks.filter((task) => opt("tasks").split(",").includes(task.id)) : tasks;
     const k = Number(opt("runs", "3"));
     const budget = Number(opt("budget", "4.5"));
-    const price = await gatewayPrices(model);
+    const vendor = opt("vendor", routeFromEnv());
+    const price = await modelPrice(model, vendor);
     const spentBefore = existsSync(LEDGER) ? readFileSync(LEDGER, "utf8").split("\n").filter(Boolean).reduce((sum, line) => sum + (JSON.parse(line).spend ?? 0), 0) : 0;
     const cap = Number(opt("cap", "5"));
     console.log(`model ${model}; setups ${setups.join(",")}; ${chosen.length} tasks x ${k} runs; batch budget $${budget}; spent before $${spentBefore.toFixed(4)} of $${cap}`);
@@ -461,7 +471,7 @@ async function main() {
     if (stopped) { notes.push(`Stopped early: ${stopped}`); console.error(stopped); }
     if (String(opt("setup", "A")).toUpperCase().includes("B") && !qmd) notes.push("Setup B was asked for but qmd could not be installed or indexed; only setup A ran.");
     if (qmd) notes.push(`Setup B: ${qmd.version}, keyword-only search (BM25); its hybrid search needs models from huggingface.co, which this network does not allow.`);
-    const result = { date, label, model, reasoning, k, setups, tasks: chosen.map((task) => task.id), price, spend, spentBefore, notes, summary: summarize(chosen, runs, k), runs };
+    const result = { date, label, model, vendor, reasoning, k, setups, tasks: chosen.map((task) => task.id), price, spend, spentBefore, notes, summary: summarize(chosen, runs, k), runs };
     appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), label, model, runs: runs.length, spend: Number(spend.toFixed(6)), stopped }) + "\n");
     if (runs.length) {
       writeFileSync(join(RESULTS, `${date}-${label}.json`), JSON.stringify(result, null, 2) + "\n");

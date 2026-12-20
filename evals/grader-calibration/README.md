@@ -86,7 +86,9 @@ Otherwise it is **uncalibrated**, and the record says which condition failed for
 
 ## Budget and scaling
 
-Hard cap: $3 of model spend in total, trial runs included. Before each call the runner reserves the most the call could cost (its input and 24,000 output tokens at list price) and does not send it if that could pass the cap less $0.05. Spend is counted from the usage each answer reports, or from the gateway's reported cost when that is higher.
+Hard cap: $3 of model spend in total, trial runs included. Before each call the runner reserves the most the call could cost (its input and the production output limit, `MAX_OUTPUT_TOKENS` in `lib/model-route.mjs`, 64,000 tokens, at the vendor's price) and does not send it if that could pass the cap less $0.05. Spend is counted from the usage each answer reports, or from the endpoint's reported cost when that is higher.
+
+Prices come from the platform's database (`model_prices`, decision CD-057), the one `DATABASE_URL` names, read without changing it. `--vendor gateway` or `--vendor openrouter` says whose prices (default: `KARANT_MODEL_ROUTE`, else gateway); use `openrouter` when `--endpoint` forwards to OpenRouter. A model with no price stops the run before any call, with the error `No price for <model> on <vendor> in model_prices. Run \`node scripts/prices.mjs refresh\`, or add the price.` There is no default price. The harness test gives its prices as a file of `model_prices` rows (`--price-rows`).
 
 The estimate before running (`--dry-run`): 81 calls (3 graders × 9 items × 3 repeats), about $1.36 at 8,000 output tokens a call, $2.92 at worst. First a pilot grades two items once (web-spec-1's reference with web-design-spec-grader, srs-1's reference with srs-verifier) to measure real cost. If the measured cost projects the full run above $2.60, the scope shrinks in this order, and the results say which step was taken:
 
@@ -109,7 +111,7 @@ The estimate before running (`--dry-run`): 81 calls (3 graders × 9 items × 3 r
 
 ```
 pnpm prepare:knowledge
-node evals/grader-calibration/run.mjs --dry-run     # plan and cost estimate, no calls
+DATABASE_URL=... node evals/grader-calibration/run.mjs --dry-run --vendor openrouter   # plan and cost estimate, no calls
 node evals/grader-calibration/run.mjs --pilot       # two items once
 node evals/grader-calibration/run.mjs               # the full run: 3 graders, 9 items each, 3 repeats, $3 cap
 ```
