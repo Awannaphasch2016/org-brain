@@ -2,7 +2,7 @@
 // A call goes through the one place every paid model call of karant.ai
 // passes: the AI SDK's default provider, which lib/harness-runtime.ts installs
 // with the route (lib/model-route.mjs) and the platform's spend reservation
-// (lib/spend-reservation.mjs, CD-052). On top of that, the call reserves what
+// (lib/spend-reservation.mjs). On top of that, the call reserves what
 // it could cost within the playground's own cap (CAP_USD across all its runs)
 // before it is sent, and settles with what it cost. The route records each
 // call in model_calls with the agent "playground:<subagent>", which the cost
