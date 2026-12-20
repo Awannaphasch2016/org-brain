@@ -105,6 +105,16 @@ To measure how well a setting (a model, a prompt, a tool, a harness or a limit) 
 _Avoid_: calibrate (for a phase agent or a setting), test (alone, for this), benchmark (alone)
 _In code_: `evals/knowledge/`, `evals/stop-policy/`, the UI/UX model test (`lib/model-test.mjs`); recorded in the experiments database (`experiments/README.md`).
 
+**Agent Playground**:
+Where a platform owner looks at each **phase agent** and **subagent** on its own (its model, instructions, skills, tools, and what it takes and returns) and tries it outside a workflow run, to judge and improve it. Named in the brief the owner approved for Ivy, 18 Dec 2026.
+_Avoid_: sandbox (a different thing), agent lab, test bench, evals
+_In code_: `lib/agent-catalog.mjs`, `lib/agent-playground.mjs`, the `/web/playground` routes.
+
+**Playground run**:
+One try in the **Agent Playground**: a subagent pair, such as the SRS writer and verifier, run once on an input and settings someone chose, with its output, scores, findings and cost kept. It belongs to no customer project and leaves nothing in any project.
+_Avoid_: workflow run, step run, test run, experiment
+_In code_: `run_events` rows with project key `agent-playground`, and `model_calls` rows whose agent starts with `playground:`.
+
 ### People and runs
 
 "Team" and "notes" each meant two things in the Slack message work (found by Sara, named by the owner, 15 Dec 2026).
