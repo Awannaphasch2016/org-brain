@@ -131,35 +131,42 @@ test("each grading step's session gets its graders' texts, generated from GRADER
 
 // --- the block ------------------------------------------------------------------
 
-test("the block refuses a step whose grader has no passing calibration for its current fingerprint, and the step makes no model call", async () => {
+test("record mode: a grader never calibrated is recorded and its step starts; once calibrated, a step whose grader has no passing calibration for its current fingerprint is refused before any model call", async () => {
   const { pg, store } = await calibrationDatabase();
   let modelCalls = 0;
+  const lines = [];
+  const log = { warn: (line) => lines.push(JSON.parse(line)) };
   // A step as the hook runs it: the check, then the model.
   const startStep = async (graders) => {
-    await requireCalibratedGraders(store, graders, { agent: "specification" });
+    await requireCalibratedGraders(store, graders, { agent: "specification", log });
     modelCalls += 1;
   };
   const current = { name: "srs-verifier", fingerprint: fp("a") };
+  // Never calibrated: recorded, and the step starts.
+  await startStep([current]);
+  assert.equal(modelCalls, 1);
+  assert.deepEqual(lines.at(-1), { event: "grader_not_calibrated", mode: "record", agent: "specification", graders: [current] });
+  // Without the database, the same: recorded, never a default "calibrated".
+  assert.deepEqual(await requireCalibratedGraders(null, [current], { agent: "specification", log }), []);
+  assert.equal(lines.length, 2);
+  // Once the grader has passed a calibration (here of an older fingerprint), it is enforced.
+  await applySql(pg, calibrationSql({ calibration: calibrationRow({ fingerprint: fp("0") }), verdicts: [] }));
   await assert.rejects(startStep([current]), (error) => {
     assert.ok(error instanceof GraderNotCalibrated);
     assert.equal(error.message, `The Requirements (SRS) step can't start: its grader srs-verifier (fingerprint ${"a".repeat(12)}…) has no passing calibration for its current version. Run its calibration (evals/grader-calibration) or ask the owner.`);
     return true;
   });
-  // Without the database, the same: no default "calibrated".
-  await assert.rejects(requireCalibratedGraders(null, [current], { agent: "specification" }), GraderNotCalibrated);
-  // A passing calibration of an older fingerprint does not count.
-  await applySql(pg, calibrationSql({ calibration: calibrationRow({ fingerprint: fp("0") }), verdicts: [] }));
-  await assert.rejects(startStep([current]), GraderNotCalibrated);
   // A failing calibration of the current fingerprint does not count.
   await applySql(pg, calibrationSql({ calibration: calibrationRow({ outcome: "not_calibrated", agreement: 0.4, reasons: ["srs-1-twin: known verdict fail, matched in 0 of 3 repeats"] }), verdicts: [] }));
   await assert.rejects(startStep([current]), GraderNotCalibrated);
-  assert.equal(modelCalls, 0, "no model call while the grader is not calibrated");
+  assert.equal(modelCalls, 1, "no model call while an enforced grader is not calibrated");
   // A passing calibration of the current fingerprint lets the step start.
   await applySql(pg, calibrationSql({ calibration: calibrationRow({ ran_at: new Date("2026-12-20T11:00:00Z") }), verdicts: [] }));
   await startStep([current]);
-  assert.equal(modelCalls, 1);
-  // Every grader of the step must pass; the message names those that do not.
-  await assert.rejects(startStep([current, { name: "web-design-spec-grader", fingerprint: fp("c") }]), /its grader web-design-spec-grader \(fingerprint c{12}…\)/);
+  assert.equal(modelCalls, 2);
+  // A second grader never calibrated is recorded, not refused.
+  await startStep([current, { name: "web-design-spec-grader", fingerprint: fp("c") }]);
+  assert.deepEqual(lines.at(-1).graders, [{ name: "web-design-spec-grader", fingerprint: fp("c") }]);
   // The newest calibration of the fingerprint decides.
   await applySql(pg, calibrationSql({ calibration: calibrationRow({ outcome: "not_calibrated", agreement: 0.5, reasons: ["repeats agreed on 3 of 6 artifacts; the rule needs 5"], ran_at: new Date("2026-12-20T12:00:00Z") }), verdicts: [] }));
   await assert.rejects(startStep([current]), GraderNotCalibrated);
@@ -276,7 +283,7 @@ test("the runner writes its calibration as SQL that starts with the role switch;
   const pg = new PGlite(database);
   const { platformStore } = await import("../lib/platform-store.mjs");
   const store = platformStore({ query: (text, params = []) => pg.query(text, params) });
-  await assert.rejects(requireCalibratedGraders(store, [{ name: "web-design-spec-grader", fingerprint }]), GraderNotCalibrated);
+  assert.deepEqual(await requireCalibratedGraders(store, [{ name: "web-design-spec-grader", fingerprint }], { log: { warn() {} } }), [], "never calibrated: recorded, not refused");
   await applySql(pg, sql);
   const [row] = await requireCalibratedGraders(store, [{ name: "web-design-spec-grader", fingerprint }]);
   assert.equal(row.outcome, "calibrated");

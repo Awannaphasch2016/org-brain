@@ -76,7 +76,7 @@ A model rater (a delegate agent or a platform agent) also gives `--model`, `--re
 
 ## The block
 
-A step may only use a calibrated grader. When a grading step starts, before any model call, `requireCalibratedGraders` (`lib/grader-gate.mjs`) computes each of the step's graders' fingerprint (`lib/grader-fingerprint.mjs`: its instructions, skills and company knowledge, model and reasoning effort) and looks up the newest `grader_calibrations` row for it. With no row, a failing row, or no database, the step does not start and says which grader and how to fix it. Changing a grader's instructions, skills, model or effort changes its fingerprint, so it must be calibrated again.
+A step may only use a calibrated grader. When a grading step starts, before any model call, `requireCalibratedGraders` (`lib/grader-gate.mjs`) computes each of the step's graders' fingerprint (`lib/grader-fingerprint.mjs`: its instructions, skills and company knowledge, model and reasoning effort) and looks up the newest `grader_calibrations` row for it. For now the check runs in record mode: a grader that was never calibrated is logged as `grader_not_calibrated` and its step starts; a grader that was calibrated before but has no passing row for its current fingerprint is refused, and the step says which grader and how to fix it (CD-058). Changing a grader's instructions, skills, model or effort changes its fingerprint, so it must be calibrated again.
 
 ## How each grader is run
 

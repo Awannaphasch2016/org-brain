@@ -101,7 +101,7 @@ _Avoid_: calibrate an agent, calibrate a model, tune (for this), benchmark
 _In code_: `evals/grader-calibration/` (`run.mjs`); `evaluateGrader` in `lib/grader-calibration.mjs`; results in the `grader_calibrations` table (CD-058).
 
 **Calibrated grader**:
-A **grader** whose newest calibration, for its current version, passed. Its version is its fingerprint: a hash of its instructions, the skills and company knowledge it loads, its model and its reasoning effort, so changing any of these makes it uncalibrated again. A step may only use a calibrated grader; a step whose grader is not calibrated does not start (CD-058).
+A **grader** whose newest calibration, for its current version, passed. Its version is its fingerprint: a hash of its instructions, the skills and company knowledge it loads, its model and its reasoning effort, so changing any of these makes it uncalibrated again. A step may only use a calibrated grader. For now this runs in record mode: a grader never calibrated is logged and its step starts; a grader calibrated before whose current version is not calibrated is refused (CD-058).
 _Avoid_: approved grader, trusted grader, verified grader
 _In code_: `lib/grader-fingerprint.mjs` (the version), `requireCalibratedGraders` in `lib/grader-gate.mjs` (the block), the `grader_calibrations` table.
 
