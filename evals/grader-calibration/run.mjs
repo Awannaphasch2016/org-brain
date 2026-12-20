@@ -8,9 +8,15 @@
 //   node evals/grader-calibration/run.mjs --pilot              two items once, to measure the cost
 //   node evals/grader-calibration/run.mjs --repeats 3 [--graders a,b] [--cap 3]
 //   --endpoint <url>   another OpenAI-compatible endpoint (the harness test uses a local scripted one, at $0)
+//   --vendor <v>       gateway or openrouter: whose prices estimate the spend (default: KARANT_MODEL_ROUTE,
+//                      else gateway). Use openrouter when --endpoint forwards to OpenRouter.
+//   --price-rows <f>   prices from a JSON list of model_prices rows instead of the database (the harness tests)
 //   --out <file.json>  where to write the record (the .md goes beside it)
 //
 // Needs `pnpm prepare:knowledge` first (the srs-verifier's company knowledge).
+// Prices come from the platform's database (model_prices, CD-057), the one
+// DATABASE_URL names, read without changing it; a model with no price there
+// stops the run before any call, with no default price.
 // The gateway credential is added by the session's network proxy; the key
 // sent here is a placeholder. Nothing here reads a secret.
 import { createHash, randomUUID } from "node:crypto";
@@ -23,13 +29,14 @@ import { GRADE_SCHEMA } from "../../lib/grade-refine-loop.mjs";
 import { srsUnit, srsUnitInput } from "../../lib/srs-unit-core.mjs";
 import { specGraderMessage } from "../../lib/web-spec-step.mjs";
 import { RULE, evaluateGrader } from "../../lib/grader-calibration.mjs";
+import { currentPrice, isVendor, perMillion, priceRowsStore } from "../../lib/model-prices.mjs";
+import { MAX_OUTPUT_TOKENS, routeFromEnv } from "../../lib/model-route.mjs";
+import { databaseConfigured, existingPlatform } from "../../lib/platform-db.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const GATEWAY = "https://ai-gateway.vercel.sh/v1/chat/completions";
-// Gateway list prices (USD per token), read from ai-gateway.vercel.sh/v1/models on 2026-12-20.
-const PRICES = { "deepseek/deepseek-v4.1-flash-1017": { input: 0.0000003, output: 0.0000012, cacheRead: 0.000000007 } };
-const MAX_OUTPUT_TOKENS = 24000;
+// Each call may write as much as a production call (MAX_OUTPUT_TOKENS).
 // Spend stops this far below the cap: the next call's reservation must fit.
 const CAP_MARGIN_USD = 0.05;
 
@@ -38,7 +45,7 @@ const manifest = JSON.parse(read("manifest.json"));
 const resolved = JSON.parse(readFileSync(join(ROOT, "harness/resolved.json"), "utf8"));
 
 function parseArgs(argv) {
-  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY };
+  const out = { dryRun: false, pilot: false, repeats: RULE.repeats, graders: null, cap: 3, items: null, out: null, endpoint: GATEWAY, vendor: routeFromEnv(), priceRows: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--dry-run") out.dryRun = true;
@@ -49,8 +56,11 @@ function parseArgs(argv) {
     else if (arg === "--cap") out.cap = Number(argv[++i]);
     else if (arg === "--out") out.out = argv[++i];
     else if (arg === "--endpoint") out.endpoint = argv[++i];
+    else if (arg === "--vendor") out.vendor = argv[++i];
+    else if (arg === "--price-rows") out.priceRows = argv[++i];
     else throw new Error(`unknown argument ${arg}`);
   }
+  if (!isVendor(out.vendor)) throw new Error(`--vendor must be gateway or openrouter, not "${out.vendor}"`);
   return out;
 }
 
@@ -196,10 +206,29 @@ function estimateTokens(text) {
   return Math.ceil(String(text).length / 3.5);
 }
 
+// Prices per token, by model, read once before the first call.
+const PRICES = new Map();
+
+async function priceStore() {
+  if (args.priceRows) return priceRowsStore(JSON.parse(readFileSync(args.priceRows, "utf8")));
+  if (!databaseConfigured()) {
+    console.error("DATABASE_URL is not set, so model_prices cannot be read.");
+    return null;
+  }
+  return existingPlatform();
+}
+
+async function loadPrices(models) {
+  const store = await priceStore();
+  for (const model of models) {
+    if (PRICES.has(model)) continue;
+    const p = perMillion(await currentPrice(store, { vendor: args.vendor, model }));
+    PRICES.set(model, { input: p.input / 1e6, output: p.output / 1e6, cacheRead: p.cacheRead / 1e6 });
+  }
+}
+
 function priceOf(model) {
-  const price = PRICES[model];
-  if (!price) throw new Error(`no price recorded for ${model}; add it to PRICES before running`);
-  return price;
+  return PRICES.get(model);
 }
 
 function costOf(model, usage) {
@@ -236,7 +265,7 @@ function renderMarkdown(record) {
     "",
     `Pre-registration: evals/grader-calibration/README.md. Manifest sha256 ${record.manifestSha256}.`,
     "",
-    `- Mode: ${record.mode}, ${record.repeats} repeat(s) per item, endpoint ${record.endpoint}.`,
+    `- Mode: ${record.mode}, ${record.repeats} repeat(s) per item, endpoint ${record.endpoint}, ${record.vendor} prices (model_prices).`,
     `- Spend: $${record.spentUsd.toFixed(4)} of a $${record.cap} cap (estimate before the run: typical $${record.estimate.typicalUsd.toFixed(2)}, worst $${record.estimate.worstUsd.toFixed(2)}).`,
     `- Stopped early: ${record.stopped ?? "no"}.`,
     "",
@@ -259,6 +288,7 @@ async function main() {
   if (args.pilot) plan = plan.filter((entry) => (entry.grader.name === "web-design-spec-grader" && entry.item.id === "web-spec-1-reference") || (entry.grader.name === "srs-verifier" && entry.item.id === "srs-1-reference"));
   const repeats = args.pilot ? 1 : args.repeats;
 
+  await loadPrices([...new Set(graders.map((grader) => configuredModel(grader).id))]);
   const prepared = [];
   for (const entry of plan) {
     const built = await prompt(entry.grader, entry.item);
@@ -319,6 +349,7 @@ async function main() {
     date,
     mode: args.pilot ? "pilot" : "full",
     endpoint: args.endpoint,
+    vendor: args.vendor,
     repeats,
     cap: args.cap,
     spentUsd: Number(spent.toFixed(6)),
@@ -338,4 +369,7 @@ async function main() {
   console.log(`wrote ${outPath}; spent $${spent.toFixed(4)}${stopped ? `; stopped: ${stopped}` : ""}`);
 }
 
-await main();
+await main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

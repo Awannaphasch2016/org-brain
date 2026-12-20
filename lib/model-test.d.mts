@@ -6,11 +6,12 @@ export type ModelTestArm = {
   readonly label: string;
   readonly model: string;
   readonly provider: { readonly only: readonly string[]; readonly quantizations?: readonly string[] };
-  readonly prices: { readonly input: number; readonly output: number; readonly cacheRead: number };
   readonly reasoning: string;
   readonly contextWindow: number;
 };
+export type ModelTestPrice = { input: number; output: number; cacheRead: number };
 export type ModelTestLedger = {
+  price(arm: ModelTestArm): Promise<ModelTestPrice>;
   reserve(amount: number): Promise<{ ok: true; budget: unknown } | { ok: false; reason: string }>;
   settle(input: { arm: ModelTestArm; projectKey: string; reserved: number; cost: number; estimated: boolean; inputTokens: number; outputTokens: number; detail?: string }): Promise<void>;
 };
@@ -28,10 +29,10 @@ export function armOfModelId(id: unknown): ModelTestArm | null;
 export function armOfWorkflow(workflow: unknown): ModelTestArm | null;
 export function isTestWorkflow(workflow: unknown): boolean;
 export function estimateInputTokens(prompt: unknown): number;
-export function reservationFor(arm: ModelTestArm, input: { inputTokens: number; maxOutputTokens: number }): number;
-export function estimatedCost(arm: ModelTestArm, input: { inputTokens?: number; cachedTokens?: number; outputTokens?: number }): number;
+export function reservationFor(price: ModelTestPrice, input: { inputTokens: number; maxOutputTokens: number }): number;
+export function estimatedCost(price: ModelTestPrice, input: { inputTokens?: number; cachedTokens?: number; outputTokens?: number }): number;
 export function capReachedText(budget: unknown, amount: number): string;
-export function callCost(arm: ModelTestArm, result?: { usage?: unknown; providerMetadata?: unknown }): { cost: number; estimated: boolean; inputTokens: number; outputTokens: number };
+export function callCost(price: ModelTestPrice, result?: { usage?: unknown; providerMetadata?: unknown }): { cost: number; estimated: boolean; inputTokens: number; outputTokens: number };
 export function platformLedger(input: { platform: () => Promise<PlatformStore>; databaseConfigured: () => boolean }): ModelTestLedger;
 export function testModelSettings(arm: ModelTestArm): Record<string, unknown>;
 export function budgetMiddleware(input: { arm: ModelTestArm; projectKey?: string; ledger: ModelTestLedger }): LanguageModelMiddleware;

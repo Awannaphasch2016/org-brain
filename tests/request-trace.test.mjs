@@ -249,7 +249,7 @@ test("migration 048 renames the correlation id to the request trace id and Eve's
   const run = (await db.query("insert into runs (kind, status, correlation_id) values ('step', 'running', 'slack:T1:C1:1.0') returning id", [])).rows[0];
   await db.query("insert into run_events (name, run_id, correlation_id, trace_id, span_id) values ('step.started', $1, 'slack:T1:C1:1.0', 'eve-trace-1', 'eve-span-1')", [run.id]);
 
-  assert.deepEqual(await ensureSchema(db), [migration.id]);
+  assert.deepEqual(await ensureSchema(db), MIGRATIONS.slice(at).map((entry) => entry.id), "048 and every later migration");
   const columns = async (table) => (await db.query("select column_name from information_schema.columns where table_schema = current_schema() and table_name = $1", [table])).rows.map((row) => row.column_name);
   for (const table of REQUEST_TRACE_COLUMNS) {
     const names = await columns(table);

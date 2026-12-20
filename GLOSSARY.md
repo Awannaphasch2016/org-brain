@@ -129,6 +129,11 @@ What one paid model call holds against the **spend cap** before it is sent: the 
 _Avoid_: budget hold, credit, ledger entry (alone), pre-authorisation
 _In code_: the `spend_reservations` table (migration 042); `lib/spend-reservation.mjs` (`reserve`, `settle`, `release`); generalised from the UI/UX model test's reserve-then-settle (`lib/model-test.mjs`).
 
+**Model price**:
+What one model costs per million tokens (input, output and cached input) through one vendor, the platform a call goes through (AI Gateway or OpenRouter), as that vendor publishes it. The platform's database holds the only copy: a model with no price there is not called, and there is no default price. A changed price is a new record; the current price is the newest. Prices are refreshed by hand. The owner's decision, 20 Dec 2026 (CD-057).
+_Avoid_: price table, rate card, list price (alone), cost (a **spend reservation**'s actual or charged amount)
+_In code_: the `model_prices` table (migration 049); `lib/model-prices.mjs` (`currentPrice`); `scripts/prices.mjs refresh`.
+
 **Run crew**:
 The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.
 _Avoid_: team (alone), run team, agent team

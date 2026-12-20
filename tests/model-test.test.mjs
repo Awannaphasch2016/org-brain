@@ -19,6 +19,7 @@ import {
   EXPERIMENT,
   isTestModelId,
   MAX_RETRIES,
+  platformLedger,
   reservationFor,
   TEST_MAX_OUTPUT_TOKENS,
   TEST_WORKFLOWS,
@@ -29,7 +30,15 @@ import { ONBOARDING } from "../lib/onboarding.mjs";
 import { definitionOf, WORKFLOW_DEFINITIONS } from "../lib/workflows.mjs";
 import { authorRevisionMessage, specGraderMessage } from "../lib/web-spec-step.mjs";
 import { builderMessage, uiGraderMessage } from "../lib/uiux-step.mjs";
+import { ModelPriceMissing } from "../lib/model-prices.mjs";
 import { platformFixture } from "./platform-harness.mjs";
+
+// The arms' seeded OpenRouter prices (migration 049), per million tokens.
+const SEEDED = {
+  "deepseek/deepseek-v4.1-flash-1017": { input: 0.098, output: 0.294, cacheRead: 0.00294 },
+  "meta/muse-ember": { input: 0.1, output: 0.5, cacheRead: 0.004 },
+  "anthropic/claude-haiku-5.5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
+};
 
 // replies: one fake OpenRouter answer per call.
 function openRouterFake({ cost = 0.0123, stream = false } = {}) {
@@ -67,6 +76,9 @@ function fakeLedger({ refuse = false } = {}) {
   return {
     reserved,
     settled,
+    async price(arm) {
+      return SEEDED[arm.model] ?? { input: 0.1, output: 0.2, cacheRead: 0.002 };
+    },
     async reserve(amount) {
       reserved.push(amount);
       return refuse ? { ok: false, reason: "The UI/UX model test may spend at most $5.00 on OpenRouter across its four workflows." } : { ok: true, budget: {} };
@@ -140,7 +152,7 @@ test("a test call goes to OpenRouter's model on its one host, with no fallback, 
   assert.deepEqual(sent.reasoning, { effort: "high" });
   assert.equal(sent.max_tokens, TEST_MAX_OUTPUT_TOKENS);
   assert.equal(ledger.reserved.length, 1);
-  assert.ok(ledger.reserved[0] >= reservationFor(arm, { inputTokens: 0, maxOutputTokens: TEST_MAX_OUTPUT_TOKENS }), "every token the call may write is reserved");
+  assert.ok(ledger.reserved[0] >= reservationFor(SEEDED[arm.model], { inputTokens: 0, maxOutputTokens: TEST_MAX_OUTPUT_TOKENS }), "every token the call may write is reserved");
   assert.equal(ledger.settled.length, 1);
   assert.equal(ledger.settled[0].cost, 0.0123);
   assert.equal(ledger.settled[0].estimated, false);
@@ -170,9 +182,23 @@ test("once the cap is reached no call is sent, and the step is told why", async 
 
 test("a response without its cost is priced from its tokens at the host's prices", () => {
   const arm = ARMS[2];
-  const spent = callCost(arm, { usage: { inputTokens: { total: 1_000_000, cacheRead: 500_000 }, outputTokens: { total: 100_000 } }, providerMetadata: {} });
+  const spent = callCost(SEEDED[arm.model], { usage: { inputTokens: { total: 1_000_000, cacheRead: 500_000 }, outputTokens: { total: 100_000 } }, providerMetadata: {} });
   assert.equal(spent.estimated, true);
   assert.ok(Math.abs(spent.cost - (0.5 * 0.1 + 0.5 * 0.004 + 0.1 * 0.5)) < 1e-9);
+});
+
+test("an arm's prices come from model_prices on OpenRouter; an arm whose model has none sends nothing", async () => {
+  for (const arm of ARMS) assert.equal("prices" in arm, false, `${arm.workflow} carries no price of its own`);
+  const { store } = await platformFixture();
+  const ledger = platformLedger({ platform: async () => store, databaseConfigured: () => true });
+  for (const arm of ARMS.filter((entry) => SEEDED[entry.model])) assert.deepEqual(await ledger.price(arm), SEEDED[arm.model], arm.workflow);
+  const spark = ARMS.find((arm) => arm.model === "meta/muse-spark-1.3-contributor");
+  await assert.rejects(ledger.price(spark), (error) => error instanceof ModelPriceMissing && error.message === "No price for meta/muse-spark-1.3-contributor on openrouter in model_prices. Run `node scripts/prices.mjs refresh`, or add the price.");
+  const fake = openRouterFake();
+  const model = createTestModel(testModelId(spark), { ledger, apiKey: "test-key", fetch: fake.fetch });
+  await assert.rejects(generateText({ model, prompt: "Say ok.", maxRetries: 0 }), /No price for meta\/muse-spark-1\.3-contributor on openrouter/);
+  assert.equal(fake.calls.length, 0);
+  await assert.rejects(platformLedger({ platform: async () => assert.fail("no store"), databaseConfigured: () => false }).price(ARMS[0]), /not connected/);
 });
 
 test("the ledger keeps the cap across calls running at once, and settles reservations with real costs", async () => {

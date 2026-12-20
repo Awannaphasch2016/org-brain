@@ -1,6 +1,7 @@
 // W2-3: spend reservation in production (lib/spend-reservation.mjs); the cap is CD-052.
 // Acceptance: no paid call without a reservation id; unknown cost is null,
-// not 0. The ledger is a real Postgres in the process (PGlite); model calls
+// not 0. Model prices: every call is priced from model_prices; a model with no
+// price is refused before it is sent. The ledger is a real Postgres in the process (PGlite); model calls
 // go to a fake OpenRouter through its real AI SDK provider.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -14,7 +15,6 @@ import {
   chargeOf,
   estimateCall,
   isReserved,
-  MODEL_PRICES,
   periodEnd,
   RESERVED_OUTPUT_TOKENS,
   reservedModel,
@@ -25,8 +25,9 @@ import {
   spendLedger,
   spendPeriodOf,
   SpendReservationRefused,
-  UNPRICED_CALL_RESERVATION_USD,
 } from "../lib/spend-reservation.mjs";
+import { MAX_OUTPUT_TOKENS } from "../lib/model-route.mjs";
+import { ModelPriceMissing } from "../lib/model-prices.mjs";
 import { ARMS, testModelId } from "../lib/model-test-arms.mjs";
 import { startStepRun } from "../lib/step-runs.mjs";
 import { startDesignRun } from "../lib/design-runs.mjs";
@@ -38,6 +39,12 @@ const NOW = new Date("2026-12-19T12:00:00Z");
 const PERIOD = "2026-12";
 const DEEPSEEK = "deepseek/deepseek-v4.1-flash-1017";
 const OPUS = "anthropic/claude-opus-5.5";
+const UNPRICED = "acme/unpriced-1";
+// The seeded OpenRouter prices (migration 049), per million tokens.
+const DEEPSEEK_PRICE = { input: 0.098, output: 0.294, cacheRead: 0.00294 };
+const OPUS_PRICE = { input: 4, output: 20, cacheRead: 0.2 };
+// A ledger for tests that do not reach the database: every model priced as DeepSeek.
+const pricedAsDeepseek = async () => DEEPSEEK_PRICE;
 
 // One fake OpenRouter answer per call. cost: what OpenRouter reports, or null for none.
 function openRouterFake({ cost = 0.0123, stream = false, status = 200 } = {}) {
@@ -62,7 +69,7 @@ function openRouterFake({ cost = 0.0123, stream = false, status = 200 } = {}) {
 
 async function setUp() {
   const fixture = await platformFixture();
-  const ledger = spendLedger({ store: async () => fixture.store, databaseConfigured: () => true, now: () => NOW, log: () => {} });
+  const ledger = spendLedger({ store: async () => fixture.store, databaseConfigured: () => true, now: () => NOW, route: () => "openrouter", log: () => {} });
   return { ...fixture, ledger };
 }
 
@@ -80,36 +87,48 @@ test("the cap is the owner's $40 per calendar month (UTC), one number", () => {
   assert.equal(capReached({ opening_usd: 5, charged_usd: 30, held_usd: 5 }), true);
 });
 
-test("a call reserves every token it may write at the price table, or the unknown-cost amount, never 0", () => {
-  const priced = estimateCall(DEEPSEEK, { prompt: "x".repeat(4000) }); // 4,002 characters with its quotes: 1,001 tokens
+test("a call reserves every token it may write at its model's price; there is no estimate without a price", () => {
+  assert.equal(RESERVED_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS, "one number for the most a call may write");
+  const priced = estimateCall(DEEPSEEK_PRICE, { prompt: "x".repeat(4000) }); // 4,002 characters with its quotes: 1,001 tokens
   assert.equal(priced.basis, "price_table");
-  const prices = MODEL_PRICES[DEEPSEEK];
-  assert.ok(Math.abs(priced.estimateUsd - (1001 * prices.input + RESERVED_OUTPUT_TOKENS * prices.output) / 1e6) < 1e-12);
-  assert.equal(estimateCall(testModelId(ARMS[3]), {}).basis, "price_table", "the model test's ids are priced too");
-  const unpriced = estimateCall(OPUS, { prompt: "hi" });
-  assert.deepEqual(unpriced, { estimateUsd: UNPRICED_CALL_RESERVATION_USD, basis: "default" });
-  assert.ok(UNPRICED_CALL_RESERVATION_USD > 0);
+  assert.ok(Math.abs(priced.estimateUsd - (1001 * DEEPSEEK_PRICE.input + RESERVED_OUTPUT_TOKENS * DEEPSEEK_PRICE.output) / 1e6) < 1e-12);
+  assert.throws(() => estimateCall(null, { prompt: "hi" }), /needs its model's price/);
+  assert.throws(() => estimateCall({ input: Number.NaN, output: 1 }, {}), /needs its model's price/);
+});
+
+test("the ledger prices a call from model_prices on the route's vendor; a model test id on OpenRouter", async () => {
+  const { store } = await setUp();
+  const on = (route) => spendLedger({ store: async () => store, databaseConfigured: () => true, route: () => route, log: () => {} });
+  assert.deepEqual(await on("openrouter").price(DEEPSEEK), DEEPSEEK_PRICE);
+  assert.deepEqual(await on("gateway").price(DEEPSEEK), { input: 0.3, output: 1.2, cacheRead: 0.007 });
+  assert.deepEqual(await on("gateway").price(testModelId(ARMS[0])), DEEPSEEK_PRICE, "the model test always goes through OpenRouter");
+  await assert.rejects(on("openrouter").price(UNPRICED), (error) => {
+    assert.ok(error instanceof ModelPriceMissing);
+    assert.equal(error.message, `No price for ${UNPRICED} on openrouter in model_prices. Run \`node scripts/prices.mjs refresh\`, or add the price.`);
+    return true;
+  });
+  await assert.rejects(spendLedger({ store: async () => assert.fail("no store"), databaseConfigured: () => false }).price(DEEPSEEK), SpendReservationRefused);
 });
 
 test("unknown cost is null, not 0: it is charged at an estimate from tokens, else at the whole reservation", () => {
-  assert.deepEqual(chargeOf(DEEPSEEK, { providerMetadata: { openrouter: { usage: { cost: 0.02 } } } }, 1), { actualUsd: 0.02, chargedUsd: 0.02, basis: "reported" });
-  assert.deepEqual(chargeOf(OPUS, { providerMetadata: { gateway: { cost: "0.5" } } }, 1), { actualUsd: 0.5, chargedUsd: 0.5, basis: "reported" });
-  const byTokens = chargeOf(DEEPSEEK, { usage: { inputTokens: { total: 1_000_000 }, outputTokens: { total: 1_000_000 } }, providerMetadata: {} }, 1);
+  assert.deepEqual(chargeOf(DEEPSEEK_PRICE, { providerMetadata: { openrouter: { usage: { cost: 0.02 } } } }, 1), { actualUsd: 0.02, chargedUsd: 0.02, basis: "reported" });
+  assert.deepEqual(chargeOf(OPUS_PRICE, { providerMetadata: { gateway: { cost: "0.5" } } }, 1), { actualUsd: 0.5, chargedUsd: 0.5, basis: "reported" });
+  const byTokens = chargeOf(DEEPSEEK_PRICE, { usage: { inputTokens: { total: 1_000_000 }, outputTokens: { total: 1_000_000 } }, providerMetadata: {} }, 1);
   assert.equal(byTokens.actualUsd, null);
   assert.equal(byTokens.basis, "tokens");
   assert.ok(byTokens.chargedUsd > 0);
-  assert.deepEqual(chargeOf(OPUS, { usage: { inputTokens: { total: 10 }, outputTokens: { total: 10 } } }, 1), { actualUsd: null, chargedUsd: 1, basis: "reservation" });
-  assert.deepEqual(chargeOf(DEEPSEEK, null, 0.07), { actualUsd: null, chargedUsd: 0.07, basis: "reservation" });
+  assert.deepEqual(chargeOf(OPUS_PRICE, { usage: {} }, 1), { actualUsd: null, chargedUsd: 1, basis: "reservation" }, "no tokens reported: the whole reservation");
+  assert.deepEqual(chargeOf(DEEPSEEK_PRICE, null, 0.07), { actualUsd: null, chargedUsd: 0.07, basis: "reservation" });
 });
 
 // --- the ledger ----------------------------------------------------------------
 
 test("the ledger holds reservations within the cap, refuses past it, and settles each once", async () => {
   const { db, ledger } = await setUp();
-  const first = await ledger.reserve({ model: OPUS, estimateUsd: 24, basis: "default", projectKey: "p1", orgKey: "acme" });
+  const first = await ledger.reserve({ model: OPUS, estimateUsd: 24, basis: "price_table", projectKey: "p1", orgKey: "acme" });
   assert.equal(first.ok, true);
   assert.match(first.reservationId, /^[0-9a-f-]{36}$/);
-  const second = await ledger.reserve({ model: OPUS, estimateUsd: 16, basis: "default" });
+  const second = await ledger.reserve({ model: OPUS, estimateUsd: 16, basis: "price_table" });
   assert.equal(second.ok, true, "exactly the cap is allowed");
   const third = await ledger.reserve({ model: DEEPSEEK, estimateUsd: 0.01, basis: "price_table" });
   assert.equal(third.ok, false);
@@ -121,7 +140,7 @@ test("the ledger holds reservations within the cap, refuses past it, and settles
   assert.equal(await ledger.settle(first.reservationId, { actualUsd: 3, chargedUsd: 3, basis: "reported" }), true);
   assert.equal(await ledger.settle(first.reservationId, { actualUsd: 9, chargedUsd: 9, basis: "reported" }), false, "a reservation is settled once");
   assert.equal(await ledger.release(first.reservationId), false);
-  const fourth = await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "default" });
+  const fourth = await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "price_table" });
   assert.equal(fourth.ok, true, "settling for less frees the rest");
   assert.equal(await ledger.settle(second.reservationId, { actualUsd: null, chargedUsd: 16, basis: "reservation" }), true);
   assert.equal(await ledger.release(fourth.reservationId, "failed"), true);
@@ -142,7 +161,7 @@ test("the ledger holds reservations within the cap, refuses past it, and settles
 
 test("the ledger is append-only", async () => {
   const { db, ledger } = await setUp();
-  await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "default" });
+  await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "price_table" });
   await assert.rejects(db.query("update spend_reservations set estimate_usd = 0", []), /append-only/);
   await assert.rejects(db.query("delete from spend_reservations", []), /append-only/);
   await assert.rejects(db.query("truncate spend_reservations cascade", []), /append-only/);
@@ -155,10 +174,10 @@ test("the first period opens with the month's model calls recorded before the le
   await store.recordModelCall({ agent: "specification", model: DEEPSEEK, status: "ok", costUsd: 35, at: "2026-12-03T00:00:00Z" });
   await store.recordModelCall({ agent: "specification", model: OPUS, status: "ok", costUsd: null, at: "2026-12-04T00:00:00Z" });
   await store.recordModelCall({ agent: "specification", model: DEEPSEEK, status: "ok", costUsd: 30, at: "2026-11-30T23:00:00Z" });
-  const refused = await ledger.reserve({ model: OPUS, estimateUsd: 6, basis: "default" });
+  const refused = await ledger.reserve({ model: OPUS, estimateUsd: 6, basis: "price_table" });
   assert.equal(refused.ok, false, "$35 spent before the ledger + $6 would pass $40");
   assert.deepEqual(await ledger.standing(), { period: PERIOD, opening_usd: 35, opening_unpriced_calls: 1, held_usd: 0, charged_usd: 0 });
-  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 5, basis: "default" })).ok, true);
+  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 5, basis: "price_table" })).ok, true);
 });
 
 test("without the platform's database no call gets a reservation (fail closed)", async () => {
@@ -166,7 +185,7 @@ test("without the platform's database no call gets a reservation (fail closed)",
   const held = await ledger.reserve({ model: DEEPSEEK, estimateUsd: 0.01, basis: "price_table" });
   assert.equal(held.ok, false);
   assert.match(held.reason, /not connected/);
-  const refusedAmount = await (await setUp()).ledger.reserve({ model: OPUS, estimateUsd: Number.NaN, basis: "default" });
+  const refusedAmount = await (await setUp()).ledger.reserve({ model: OPUS, estimateUsd: Number.NaN, basis: "price_table" });
   assert.equal(refusedAmount.ok, false, "an unknown amount is not reserved as 0");
 });
 
@@ -198,8 +217,27 @@ test("a streamed call is settled when its stream ends; one with no reported cost
   assert.equal(await result.text, "ok");
   const settled = (await rows(db, "select actual_usd, charged_usd::float8 as charged, charge_basis from spend_reservations where kind = 'settle'"))[0];
   assert.equal(settled.actual_usd, null);
-  assert.equal(settled.charge_basis, "reservation", "an unpriced model with no reported cost is charged its whole reservation");
-  assert.equal(settled.charged, UNPRICED_CALL_RESERVATION_USD);
+  assert.equal(settled.charge_basis, "tokens", "no reported cost: charged its tokens at its price");
+  assert.ok(Math.abs(settled.charged - (1000 * OPUS_PRICE.input + 200 * OPUS_PRICE.output) / 1e6) < 1e-9);
+});
+
+test("a model with no price is refused before it is sent: no reservation, no model call, and the error says how to add the price", async () => {
+  const { db, ledger } = await setUp();
+  const fake = openRouterFake();
+  const model = reservedModel(openRouterModel(UNPRICED, fake), { modelId: UNPRICED, ledger });
+  const expected = `No price for ${UNPRICED} on openrouter in model_prices. Run \`node scripts/prices.mjs refresh\`, or add the price.`;
+  const missing = (error) => [error, error?.cause, error?.lastError, error?.errors?.[0]].find((entry) => entry instanceof ModelPriceMissing);
+  await assert.rejects(generateText({ model, prompt: "Say ok.", maxRetries: 0 }), (error) => {
+    assert.ok(missing(error), `got ${error?.name}: ${error?.message}`);
+    assert.equal(missing(error).message, expected);
+    return true;
+  });
+  // A stream reports its error to onError (eve streams every call).
+  let streamed = null;
+  await streamText({ model, prompt: "Say ok.", maxRetries: 0, onError: ({ error }) => (streamed = error) }).consumeStream();
+  assert.equal(missing(streamed)?.message, expected);
+  assert.equal(fake.calls.length, 0, "nothing was sent");
+  assert.equal((await rows(db, "select count(*)::int as n from spend_reservations"))[0].n, 0, "nothing was reserved, at no default amount");
 });
 
 test("a call that fails before the provider answers releases its reservation", async () => {
@@ -213,7 +251,7 @@ test("a call that fails before the provider answers releases its reservation", a
 
 test("at the cap no call is sent: it fails with budget_exhausted, and the owner is asked once", async () => {
   const { store, db, ledger, internal } = await setUp();
-  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 39.99, basis: "default" })).ok, true);
+  assert.equal((await ledger.reserve({ model: OPUS, estimateUsd: 39.99, basis: "price_table" })).ok, true);
   const fake = openRouterFake();
   const model = reservedModel(openRouterModel(OPUS, fake), { modelId: OPUS, ledger });
   for (let i = 0; i < 2; i++) {
@@ -233,11 +271,13 @@ test("at the cap no call is sent: it fails with budget_exhausted, and the owner 
 
 test("a ledger that cannot reserve refuses the call: it is never sent unchecked", async () => {
   const fake = openRouterFake();
-  const broken = { reserve: async () => { throw new Error("database down"); }, settle: async () => {}, release: async () => {} };
+  const broken = { price: pricedAsDeepseek, reserve: async () => { throw new Error("database down"); }, settle: async () => {}, release: async () => {} };
   const model = reservedModel(openRouterModel(DEEPSEEK, fake), { modelId: DEEPSEEK, ledger: broken });
   await assert.rejects(generateText({ model, prompt: "Say ok.", maxRetries: 0 }), /No spend reservation could be made/);
-  const noId = { reserve: async () => ({ ok: true }), settle: async () => {}, release: async () => {} };
+  const noId = { price: pricedAsDeepseek, reserve: async () => ({ ok: true }), settle: async () => {}, release: async () => {} };
   await assert.rejects(generateText({ model: reservedModel(openRouterModel(DEEPSEEK, fake), { modelId: DEEPSEEK, ledger: noId }), prompt: "Say ok.", maxRetries: 0 }), (error) => (error instanceof SpendReservationRefused || error?.cause instanceof SpendReservationRefused || /No spend reservation was made/.test(String(error?.message))));
+  const unreadable = { price: async () => { throw new Error("database down"); }, reserve: async () => assert.fail("no reservation without a price"), settle: async () => {}, release: async () => {} };
+  await assert.rejects(generateText({ model: reservedModel(openRouterModel(DEEPSEEK, fake), { modelId: DEEPSEEK, ledger: unreadable }), prompt: "Say ok.", maxRetries: 0 }), /price could not be read/);
   assert.equal(fake.calls.length, 0);
 });
 
@@ -245,7 +285,7 @@ test("the default provider gives every model it resolves a reservation, the mode
   const fake = openRouterFake();
   const base = { languageModel: (id) => openRouterModel(id, fake), textEmbeddingModel: () => "embedding" };
   const reserved = [];
-  const ledger = { reserve: async (call) => (reserved.push(call.model), { ok: true, reservationId: "00000000-0000-0000-0000-000000000001" }), settle: async () => true, release: async () => true };
+  const ledger = { price: pricedAsDeepseek, reserve: async (call) => (reserved.push(call.model), { ok: true, reservationId: "00000000-0000-0000-0000-000000000001" }), settle: async () => true, release: async () => true };
   const testId = testModelId(ARMS[0]);
   const provider = reservingProvider(base, { ledger, resolve: (id) => (id === testId ? openRouterModel(ARMS[0].model, fake) : null) });
   assert.equal(reservingProvider(provider, { ledger }), provider, "never wrapped twice");
@@ -305,7 +345,7 @@ const fixedRandom = (size) => Buffer.alloc(size, 9);
 
 test("at the cap no step run or design run starts: each stops with budget_exhausted, and the routine is not fired", async () => {
   const { store, db } = await setUp();
-  await store.reserveSpend({ period: spendPeriodOf(new Date()), capUsd: SPEND_CAP_USD, model: OPUS, estimateUsd: SPEND_CAP_USD, basis: "default" });
+  await store.reserveSpend({ period: spendPeriodOf(new Date()), capUsd: SPEND_CAP_USD, model: OPUS, estimateUsd: SPEND_CAP_USD, basis: "price_table" });
   let fired = 0;
   const fetchImpl = async () => (fired++, { ok: true, status: 200, json: async () => ({ claude_code_session_url: "https://claude.ai/code/session_1" }) });
   await assert.rejects(startStepRun({ store, settings, projectKey: "p1", stage: "srs", fetchImpl, random: fixedRandom }), SpendCapReached);
@@ -329,8 +369,8 @@ test("with room under the cap a step run starts as before", async () => {
 test("the owner's Waiting on you lists the spend cap; a member does not see it", async () => {
   const { store, ledger, client } = await setUp();
   await store.linkIdentity({ userId: (await store.userByIdentity({ provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0CFRUV378D" })).id, provider: "clerk", tenant: "https://clerk.example", externalId: "user_owner" });
-  await ledger.reserve({ model: OPUS, estimateUsd: 40, basis: "default" });
-  await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "default" });
+  await ledger.reserve({ model: OPUS, estimateUsd: 40, basis: "price_table" });
+  await ledger.reserve({ model: OPUS, estimateUsd: 1, basis: "price_table" });
   const person = (id) => ({ identity: { provider: "clerk", tenant: "https://clerk.example", externalId: id } });
   const owner = await getWaiting(store, person("user_owner"), { now: NOW });
   assert.equal(owner.status, 200);

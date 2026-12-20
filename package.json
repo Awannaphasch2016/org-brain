@@ -29,7 +29,8 @@
     "verify:knowledge": "node scripts/verify-knowledge.mjs",
     "verify:source-immutability": "node scripts/verify-source-immutability.mjs",
     "knowledge:report": "node scripts/knowledge-report.mjs",
-    "prepare:harness": "node scripts/prepare-harness.mjs"
+    "prepare:harness": "node scripts/prepare-harness.mjs",
+    "prices:refresh": "node scripts/prices.mjs refresh"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
