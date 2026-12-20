@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { UNKNOWN, VOCABULARY, isWord, parseWord, valuesOf, vocabularyTypeScript } from "../lib/vocabulary.mjs";
+import { VOCABULARY_FILE, vocabularyFile, vocabularyFileIntact } from "../lib/vocabulary-file.mjs";
+import { evidenceState } from "../lib/web-goals.mjs";
 import { GATE_ACTIONS as PERMISSION_GATE_ACTIONS } from "../lib/permissions.mjs";
 
 const schema = readFileSync(new URL("../lib/platform-schema.mjs", import.meta.url), "utf8");
@@ -89,4 +91,37 @@ test("the generated TypeScript declares one union per set, unknown included", ()
     assert.match(ts, new RegExp(`export type ${type} = [^;]*"unknown";`), name);
   }
   assert.match(ts, /export const GATE_CARD_STATE_VALUES = \["open","decided","replaced","unknown"\] as const;/);
+});
+
+// W1-1: the sets Org Brain UI hand-wrote before it imported the generated file.
+test("goal kinds and evidence types match the schema", () => {
+  assert.deepEqual(known("goalKind"), lastList(/kind text not null check \(kind in \(('capability'[^)]*)\)\)/g));
+  assert.deepEqual(known("evidenceType"), lastList(/type text not null check \(type in \(('run_result'[^)]*)\)\)/g));
+});
+
+test("every evidence state the goals view gives is declared", () => {
+  const at = (minute) => `2026-12-20T00:0${minute}:00Z`;
+  const states = [
+    evidenceState(null, null),
+    evidenceState({ at: at(2) }, { verdict: "verified", at: at(1) }),
+    evidenceState(null, { verdict: "verified", at: at(1) }),
+    evidenceState(null, { verdict: "rejected", at: at(1) }),
+  ];
+  assert.deepEqual(states, known("evidenceState"));
+});
+
+test("every step state the web API assigns is declared", () => {
+  const source = readFileSync(new URL("../lib/web-api.mjs", import.meta.url), "utf8");
+  const assigned = [...source.matchAll(/step\??\.state = "([a-z_]+)"/g)].map((match) => match[1]);
+  assert.ok(assigned.includes("recording_blocked"));
+  for (const state of assigned) assert.ok(isWord("webStepState", state), state);
+});
+
+test("the generated file is committed as generated, and catches a hand edit", () => {
+  const committed = readFileSync(new URL(`../${VOCABULARY_FILE}`, import.meta.url), "utf8");
+  assert.equal(committed, vocabularyFile());
+  assert.equal(vocabularyFileIntact(committed), true);
+  assert.equal(vocabularyFileIntact(committed.replace('"decided"', '"done"')), false);
+  assert.equal(vocabularyFileIntact(committed.replace(/sha256 of everything below this line: [0-9a-f]+/, "")), false);
+  assert.match(committed, /export function parseWord<N extends VocabularyName>/);
 });
