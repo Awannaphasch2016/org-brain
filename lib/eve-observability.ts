@@ -145,9 +145,9 @@ export function karantLifecycle() {
   });
 }
 
-// Sentry (lib/sentry-options.mjs): errors grouped across runs, the
+// Sentry (CD-062, lib/sentry-options.mjs): errors grouped across runs, the
 // console.error lines of failures the app catches and only logs, and agent
-// spans without prompt or reply content. sentry.ts under each agent's
+// spans with prompt and reply content. sentry.ts under each phase agent's
 // agent/instrumentation/ exports this.
 export function karantSentry() {
   const options = sentryOptions();

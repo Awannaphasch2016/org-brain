@@ -56,7 +56,7 @@ const stepRunning = async ({ projectId, stage }: { projectId: string; stage: str
 // frequent needs a paid plan.
 export default defineSchedule({
   cron: PHASE_WATCH_MONITOR.config.schedule.value,
-  // A Sentry cron monitor: a run that does not check in, or throws, raises an
+  // A Sentry cron monitor (CD-062): a run that does not check in, or throws, raises an
   // issue (lib/sentry-options.mjs). Without SENTRY_DSN this only runs it.
   run: (context) => Sentry.withMonitor(PHASE_WATCH_MONITOR.slug, () => phaseWatch(context), PHASE_WATCH_MONITOR.config),
 });
