@@ -330,7 +330,7 @@ const usd = (x) => `$${x.toFixed(4)}`;
 function reportMarkdown(result) {
   const lines = [];
   lines.push(`# Knowledge baseline, ${result.date} (${result.label})`, "");
-  lines.push(`Model: \`${result.model}\` through AI Gateway${result.reasoning ? `, reasoning effort ${result.reasoning}` : ""}. Runs per task: k = ${result.k}. Grading: deterministic for every task (no grader model). Spend of this batch: ${usd(result.spend)}.`, "");
+  lines.push(`Model: \`${result.model}\` through ${result.route ?? (result.vendor === "openrouter" ? "OpenRouter" : "AI Gateway")}${result.reasoning ? `, reasoning effort ${result.reasoning}` : ""}. Runs per task: k = ${result.k}. Grading: deterministic for every task (no grader model). Spend of this batch: ${usd(result.spend)}.`, "");
   if (result.notes?.length) lines.push(...result.notes.map((note) => `- ${note}`), "");
   const rows = [["Group", "Setup", "Tasks", "Runs", "pass^k", "pass@1", "Precision", "Recall", "Gold never opened", "Knowledge tokens / run", "Input tokens / run", "Cost / run"]];
   for (const [setup, groups] of Object.entries(result.summary)) {

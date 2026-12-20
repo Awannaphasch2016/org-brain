@@ -1,1 +1,5 @@
 {"at":"2026-12-19T17:59:50Z","label":"gateway-smoke-test","model":"deepseek/deepseek-v4.1-flash-1017","runs":0,"spend":0.0001,"stopped":"one 'Say OK' call (at most 20 output tokens), to check AI Gateway answers; usage was not captured, so the spend is an upper bound. The next call returned HTTP 402: the Gateway's credit balance was below zero."}
+{"at":"2026-12-20T07:30:54.297Z","label":"pilot","model":"deepseek/deepseek-v4.1-flash-1017","runs":3,"spend":0.003138,"stopped":null}
+{"at":"2026-12-20T07:46:14.650Z","label":"baseline","model":"deepseek/deepseek-v4.1-flash-1017","runs":138,"spend":0.121742,"stopped":null}
+{"at":"2026-12-20T07:47:00.496Z","label":"pilot-B","model":"deepseek/deepseek-v4.1-flash-1017","runs":1,"spend":0.000785,"stopped":null}
+{"at":"2026-12-20T08:04:32.437Z","label":"baseline-B","model":"deepseek/deepseek-v4.1-flash-1017","runs":138,"spend":0.09245,"stopped":null}
