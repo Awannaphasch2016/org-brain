@@ -90,6 +90,21 @@ A child session that a **phase agent** starts to do part of its work, such as a 
 _Avoid_: helper, grader, worker, child agent
 _In code_: the `task.started` and `child.opened` facts in a session stream.
 
+**Grader**:
+A **subagent**, or the scoring step it runs, whose job is to judge a **phase agent**'s work against a scoring sheet and say whether it passes, as in the grade-refine loop of a step. Not every subagent is a grader: a writer or a coder produces work, a grader judges it.
+_Avoid_: subagent (for every grader), reviewer (alone), judge, verifier (except as part of a grader's name, such as srs-verifier)
+_In code_: `harness/subagents/*-grader.md`, the `*-verifier` subagents under `agents/`; `lib/grader-calibration.mjs` lists them.
+
+**Calibrate**:
+To check a **grader** against work whose right verdict is already known (good work, the same work with one planted defect, and trick cases), measure how often it gets the verdict right against a rule written before the check, and correct it until it agrees. Used for graders only, because only a grader judges work. The owner's definition, 20 Dec 2026.
+_Avoid_: calibrate an agent, calibrate a model, tune (for this), benchmark
+_In code_: `evals/grader-calibration/` (`run.mjs`, `records.json`); `evaluateGrader` in `lib/grader-calibration.mjs`.
+
+**Evaluate**:
+To measure how well a setting (a model, a prompt, a tool, a harness or a limit) does on tasks with known answers, judged by a calibrated **grader** or by a check a script runs, so that the better setting can be chosen. A **phase agent** or **platform agent** is evaluated, never calibrated. The owner's definition, 20 Dec 2026.
+_Avoid_: calibrate (for a phase agent or a setting), test (alone, for this), benchmark (alone)
+_In code_: `evals/knowledge/`, `evals/stop-policy/`, the UI/UX model test (`lib/model-test.mjs`); recorded in the experiments database (`experiments/README.md`).
+
 ### People and runs
 
 "Team" and "notes" each meant two things in the Slack message work (found by Sara, named by the owner, 15 Dec 2026).
