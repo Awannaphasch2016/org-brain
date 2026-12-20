@@ -9,9 +9,10 @@ import { githubClientFromContext } from "../../../../lib/github-token.js";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { parseSimpleYaml } from "../../../../lib/project-yaml.mjs";
 import { toldDocument } from "../../../../lib/harness.mjs";
-import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { projectScope, stepGraderRefusal, variantFor } from "../../../../lib/harness-runtime.js";
 import { definitionOf } from "../../../../lib/workflows.mjs";
 import { HARNESS } from "../../../../generated/harness/specification.js";
+import { GRADER_TEXTS } from "../../../../generated/grader-texts/specification.js";
 
 type Told = { writer: string | null; grader: string | null };
 
@@ -98,6 +99,9 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   // Owner, 2026-12-10: no default settings for a project whose workflow is
   // not known. The run stops before it makes a branch, and says why.
   if (!variant) return { brief: false as const, stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the SRS step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
+  // CD-058: a step may only use a calibrated grader; nothing is made before.
+  const refused = await stepGraderRefusal(HARNESS, variant, GRADER_TEXTS);
+  if (refused) return { brief: false as const, stop: true as const, reason: refused };
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const run = await srsStepRun(client, { projectId, stamp });
   const told: Told = { writer: toldDocument(variant, "agent"), grader: toldDocument(variant, "grader") };

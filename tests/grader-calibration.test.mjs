@@ -2,9 +2,12 @@
 // config-time check that a grader's model differs from the model of the
 // writer it grades, the calibration record, the pre-registered decision
 // rule, and the runner checked against a local scripted endpoint at $0.
+// Known verdicts come from the platform's database (CD-058): the runner
+// tests give it a PGlite database in which the owner confirmed every item
+// (tests/grader-calibration-db.mjs).
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,6 +15,7 @@ import { promisify } from "node:util";
 import { DEFAULT_MODEL } from "../lib/harness.mjs";
 import { evaluateGrader, fixedGraderPairs, loopGraderPairs, resolveModelExpression, routedModelExpression, sameModel } from "../lib/grader-calibration.mjs";
 import { startScriptedEndpoint } from "../evals/grader-calibration/scripted-endpoint.mjs";
+import { confirmedDatabase } from "./grader-calibration-db.mjs";
 
 const run = promisify(execFile);
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -55,14 +59,9 @@ test("the check reads a fixed subagent's model expression", () => {
   assert.equal(sameModel({ graderModel: "a", writerModel: null }), null);
 });
 
-test("records.json names every grader with a status from the closed set", () => {
-  const names = new Set([...pairs().map((pair) => pair.grader), ...manifest.graders.map((grader) => grader.name)]);
-  for (const name of names) assert.ok(records.graders[name], `${name} has no calibration record`);
-  for (const [name, record] of Object.entries(records.graders)) {
-    assert.ok(["calibrated", "uncalibrated", "unknown"].includes(record.status), `${name}: ${record.status}`);
-    if (record.status !== "calibrated") assert.ok(record.reason, `${name}: an uncalibrated grader says why`);
-    if (record.status === "calibrated") assert.ok(record.record, `${name}: a calibrated grader names its results file`);
-  }
+test("records.json keeps no calibration status: the database is the single source of truth (CD-058)", () => {
+  assert.deepEqual(Object.keys(records).sort(), ["note", "sameModelAsWriter"]);
+  assert.match(records.note, /grader_calibrations/);
 });
 
 test("the manifest pre-registers three pairs per domain and three traps per domain", () => {
@@ -117,10 +116,13 @@ async function runAgainst(mode, extra = [], { rows = PRICE_ROWS } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "grader-calibration-"));
   const out = join(dir, "record.json");
   const priceRows = join(dir, "prices.json");
+  const sqlDir = join(dir, "sql");
   writeFileSync(priceRows, JSON.stringify(rows));
+  const database = await confirmedDatabase(join(dir, "db"));
   try {
-    await run(process.execPath, ["evals/grader-calibration/run.mjs", "--endpoint", endpoint.url, "--out", out, "--vendor", "gateway", "--price-rows", priceRows, ...extra], { cwd: new URL("..", import.meta.url), env: runnerEnv() });
-    return { record: JSON.parse(readFileSync(out, "utf8")), markdown: readFileSync(out.replace(/\.json$/, ".md"), "utf8"), requests: endpoint.requests };
+    await run(process.execPath, ["evals/grader-calibration/run.mjs", "--endpoint", endpoint.url, "--out", out, "--vendor", "gateway", "--price-rows", priceRows, "--pglite", database, "--sql-dir", sqlDir, ...extra], { cwd: new URL("..", import.meta.url), env: runnerEnv() });
+    const sql = Object.fromEntries((() => { try { return readdirSync(sqlDir); } catch { return []; } })().map((name) => [name, readFileSync(join(sqlDir, name), "utf8")]));
+    return { record: JSON.parse(readFileSync(out, "utf8")), markdown: readFileSync(out.replace(/\.json$/, ".md"), "utf8"), requests: endpoint.requests, sql, database };
   } finally {
     await endpoint.close();
   }

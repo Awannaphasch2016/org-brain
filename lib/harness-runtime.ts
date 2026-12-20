@@ -20,6 +20,8 @@ import { installModelRoute } from "./model-route.mjs";
 import { callScope, setCallScope, setSubagentParent } from "./model-usage.mjs";
 import { armOfModelId, createTestModel, isTestModelId, platformLedger } from "./model-test.mjs";
 import { databaseConfigured, platform } from "./platform-db.mjs";
+import { graderFingerprint, graderModel, stepGraderNames } from "./grader-fingerprint.mjs";
+import { requireCalibratedGraders } from "./grader-gate.mjs";
 import { reservedModel, reservingProvider, spendLedger } from "./spend-reservation.mjs";
 
 export type { HarnessVariant } from "./harness.mjs";
@@ -306,6 +308,43 @@ export function turnAction(known: boolean, text: string): "run" | "answer" | "st
   return isSlackTurn(text) ? "answer" : "stop";
 }
 
+// The texts of the graders one agent's step runs, by grader
+// (generated/grader-texts/<agent>.ts, from lib/grader-fingerprint.mjs
+// GRADER_SOURCES).
+export type GraderTexts = Record<string, readonly { source: string; text: string }[]>;
+
+// CD-058: a step may only use a calibrated grader. The graders the step runs
+// with this variant (stepGraderNames), each with its fingerprint at the model
+// it will grade with now; then the database's answer (lib/grader-gate.mjs).
+// Throws GraderNotCalibrated, before any model call of the step, when one of
+// them has no passing calibration for its current fingerprint. variant: the
+// session's variant, or null for a step whose graders do not depend on it.
+export async function requireStepGraders(harness: AgentHarness, variant: HarnessVariant | null, texts: GraderTexts) {
+  const names = stepGraderNames(harness.agent, variant);
+  if (names.length === 0) return [];
+  const graders = names.map((name) => {
+    const model = graderModel(name, { variant, env: process.env, defaultModel: DEFAULT_MODEL });
+    return { name, fingerprint: graderFingerprint({ grader: name, texts: [...(texts[name] ?? [])], model }) };
+  });
+  const store = databaseConfigured() ? await platform() : null;
+  return requireCalibratedGraders(store, graders, { agent: harness.agent });
+}
+
+// The same check for a grading tool (run_srs_unit, run_web_design_spec_loop,
+// run_uiux_build, run_architecture_unit, open_reviewed_build), before its
+// first writer or grader call: the reason the step does not start, or null.
+// A tool may run in a turn the hook does not check (a Slack message the
+// router handed to the agent itself). Any other error is thrown.
+export async function stepGraderRefusal(harness: AgentHarness, variant: HarnessVariant | null, texts: GraderTexts): Promise<string | null> {
+  try {
+    await requireStepGraders(harness, variant, texts);
+    return null;
+  } catch (error) {
+    if (error instanceof Error && error.name === "GraderNotCalibrated") return error.message;
+    throw error;
+  }
+}
+
 // Before each turn's first model call. A turn whose session still does not
 // know what its variant depends on never runs with the default settings in
 // place of its workflow's. In a step's session it is cancelled before the
@@ -315,7 +354,14 @@ export function turnAction(known: boolean, text: string): "run" | "answer" | "st
 // to the agent itself runs with no step loaded and is answered with why
 // (UNKNOWN_SCOPE_INSTRUCTIONS): eve's Slack channel posts nothing for a
 // cancelled turn, and the person would hear nothing.
-export function harnessHook(harness: AgentHarness) {
+//
+// CD-058: in a step's session whose step grades its work (graders: the texts
+// of its graders), the step's graders must be calibrated: requireStepGraders
+// throws before the turn's first model call, so the turn fails with the
+// reason, which the router shows in the thread ("stopped with an error: …").
+// A Slack message the router handed to the agent itself is not a step's
+// session: its grading tool checks the same before its work starts.
+export function harnessHook(harness: AgentHarness, graders: GraderTexts | null = null) {
   return defineHook({
     events: {
       async "turn.started"(_event, ctx) {
@@ -333,7 +379,9 @@ export function harnessHook(harness: AgentHarness) {
           if (variant?.execution?.mechanism === "claude-harness" && !isSlackTurn(text)) {
             console.error(`[harness] ${harness.agent}: the ${harness.step} step runs on the ${variant.execution.claudeHarness?.routine ?? "Claude Code"} routine; the turn is stopped, not run by the Eve agent`);
             ctx.cancel("This step runs on a Claude Code routine, not on its Eve agent.");
+            return;
           }
+          if (graders && !isSlackTurn(text)) await requireStepGraders(harness, variant, graders);
           return;
         }
         const what = turn.scope.project ? `project ${turn.scope.project}: its workflow is not known` : "the session does not know its project";

@@ -4,10 +4,11 @@ import { AUTHOR_SCHEMA, formatScore, roundLines, runGradeRefineLoop, scoreLines,
 import { checkStepFiles, finishStepRun, keepStepVersion, keptDecisions, recordStepRun, saveStepVersion, startStepRun, stepLoop } from "../../../../lib/graded-run.js";
 import { mechanismUnavailable, runStep, stepRunRecord, stepRunRequest } from "../../../../lib/step-execution.mjs";
 import { authorRequestMessage, authorRevisionMessage, specGraderMessage } from "../../../../lib/web-spec-step.mjs";
-import { projectScope, variantFor } from "../../../../lib/harness-runtime.js";
+import { projectScope, stepGraderRefusal, variantFor } from "../../../../lib/harness-runtime.js";
 import { retryDecision } from "../../../../lib/model-test-retry.js";
 import { toldDocument } from "../../../../lib/harness.mjs";
 import { HARNESS } from "../../../../generated/harness/specification.js";
+import { GRADER_TEXTS } from "../../../../generated/grader-texts/specification.js";
 import { loadBriefWorkspace } from "../lib/brief-workspace.js";
 
 const STEP = "srs";
@@ -226,6 +227,9 @@ async function prepare(ctx: WorkflowStepToolContext, projectId: string) {
   if (!variant) return { stop: true as const, reason: `project ${projectId}'s workflow is not recorded, so the SRS step cannot tell which settings to run with. It does not guess, and nothing was changed.` };
   const loop = stepLoop(HARNESS, variant);
   if (!loop) return { stop: true as const, reason: "the SRS step's harness names no grader for this workflow (harness/bindings.mjs)" };
+  // CD-058: a step may only use a calibrated grader.
+  const refused = await stepGraderRefusal(HARNESS, variant, GRADER_TEXTS);
+  if (refused) return { stop: true as const, reason: refused };
   const unavailable = mechanismUnavailable(variant, { step: STEP, built: MECHANISMS_BUILT });
   if (unavailable) return { stop: true as const, reason: unavailable };
   return { stop: false as const, ref: workspace.ref, loop, variant, workflow: workspace.workflow ?? null, organization };

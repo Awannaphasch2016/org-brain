@@ -98,7 +98,22 @@ _In code_: `harness/subagents/*-grader.md`, the `*-verifier` subagents under `ag
 **Calibrate**:
 To check a **grader** against work whose right verdict is already known (good work, the same work with one planted defect, and trick cases), measure how often it gets the verdict right against a rule written before the check, and correct it until it agrees. Used for graders only, because only a grader judges work. The owner's definition, 20 Dec 2026.
 _Avoid_: calibrate an agent, calibrate a model, tune (for this), benchmark
-_In code_: `evals/grader-calibration/` (`run.mjs`, `records.json`); `evaluateGrader` in `lib/grader-calibration.mjs`.
+_In code_: `evals/grader-calibration/` (`run.mjs`); `evaluateGrader` in `lib/grader-calibration.mjs`; results in the `grader_calibrations` table (CD-058).
+
+**Calibrated grader**:
+A **grader** whose newest calibration, for its current version, passed. Its version is its fingerprint: a hash of its instructions, the skills and company knowledge it loads, its model and its reasoning effort, so changing any of these makes it uncalibrated again. A step may only use a calibrated grader; a step whose grader is not calibrated does not start (CD-058).
+_Avoid_: approved grader, trusted grader, verified grader
+_In code_: `lib/grader-fingerprint.mjs` (the version), `requireCalibratedGraders` in `lib/grader-gate.mjs` (the block), the `grader_calibrations` table.
+
+**Known verdict**:
+The pass or fail an example in a calibration set should get, as confirmed by a **rater** allowed to confirm it: the owner, or a person the owner gave the `known_verdict_confirmer` role. A **grader** is calibrated only against known verdicts. A verdict written by anyone else is kept and compared, but it is not a known verdict.
+_Avoid_: expected verdict, ground truth, gold label, right answer
+_In code_: `knownVerdicts` in `lib/known-verdicts.mjs`; `calibration_verdicts` rows with role `label`; the action `platform.confirm_known_verdict`.
+
+**Rater**:
+Whoever gave a verdict on an example in a calibration set: a person, a **delegate agent**, a **platform agent** or a **grader**. Every verdict is recorded with its rater, and a rater that is a model also with its model, reasoning effort and harness fingerprint, so each one's taste can be compared.
+_Avoid_: decider (that word belongs to gate decisions), labeler, annotator, judge
+_In code_: `rater_kind`, `rater_id`, `rater_tenant` in `calibration_verdicts`; `evals/grader-calibration/taste.mjs` compares raters.
 
 **Evaluate**:
 To measure how well a setting (a model, a prompt, a tool, a harness or a limit) does on tasks with known answers, judged by a calibrated **grader** or by a check a script runs, so that the better setting can be chosen. A **phase agent** or **platform agent** is evaluated, never calibrated. The owner's definition, 20 Dec 2026.
