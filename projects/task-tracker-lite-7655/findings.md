@@ -182,5 +182,5 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Kind: process gap
 - What happened: an experiment written to the experiments database with `ob experiments record` was also saved in the repository as the SQL that was applied (`experiments/records/`), because `experiments/README.md` and the `ob` help asked for it. Evaluation runs (`evals/*/results/`) saved their results only as files, which cannot be queried with the rest. The owner asked for an enforced rule, not a guideline: no file that copies what a database holds, with migrations, schemas, seeds and test input still allowed.
 - Should have been caught in: design of the experiments database (it was made the record, but the README kept a second copy)
-- Disposition: fixed. `experiments/records/` and the instructions for it are gone, and `pnpm check` fails on a file that copies database contents (`scripts/check-database-copies.mjs`, L-113). The evaluation results already committed are listed in the check until they are recorded in the database.
+- Disposition: fixed (#702). `experiments/records/` and the instructions for it are gone, and `pnpm check` fails on a file that copies database contents (`scripts/check-database-copies.mjs`, L-113). The evaluation results already committed are listed in the check until they are recorded in the database.
 - Status: closed
