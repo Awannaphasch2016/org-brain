@@ -14,7 +14,7 @@ import { previewFinder, vercelClient, vercelConfig } from "../../../../lib/verce
 import { fetchJwks } from "../../../../lib/web-identity.mjs";
 import { agentOf, getAgentMe, getDelegable, listAgents, postAgent, postAgentDecision, postAgentDisable, postAgentGrant, postAgentKey, postAgentRestart, postAgentRunAction, postAgentSetup, postGrantRevoke } from "../../../../lib/agent-api.mjs";
 import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.mjs";
-import { requestCorrelation } from "../../../../lib/correlation.mjs";
+import { channelRequestTrace } from "../../../../lib/request-trace.mjs";
 import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 import { getCapabilities } from "../../../../lib/web-capabilities.mjs";
 
@@ -180,7 +180,7 @@ export default defineChannel({
       }
       return withPerson(request, async (store, person, url) => {
         if (!orgOf(url)) return fail(400, "validation", "Name the organization: ?org=<id>.");
-        const { answer, follow } = await postDecision(store, person, { orgId: orgOf(url) as string, projectKey: params.id, cardId: params.cardId, body, correlationId: requestCorrelation("web", request.headers.get("x-vercel-id")), decide: (input) => gate.onWebDecision(input) });
+        const { answer, follow } = await postDecision(store, person, { orgId: orgOf(url) as string, projectKey: params.id, cardId: params.cardId, body, requestTraceId: channelRequestTrace("web", request.headers.get("x-vercel-id")), decide: (input) => gate.onWebDecision(input) });
         if (follow) waitUntil(follow);
         return answer;
       });
@@ -192,7 +192,7 @@ export default defineChannel({
       const parsed = await jsonBody(request);
       if ("failure" in parsed) return parsed.failure;
       return withAgent(request, async (store, agent, key) => {
-        const { answer, follow } = await postAgentDecision(store, agent, { projectKey: params.id, cardId: params.cardId, body: parsed.body, key, correlationId: requestCorrelation("agent-api", request.headers.get("x-vercel-id")), decide: (input: any) => gate.onWebDecision(input) });
+        const { answer, follow } = await postAgentDecision(store, agent, { projectKey: params.id, cardId: params.cardId, body: parsed.body, key, requestTraceId: channelRequestTrace("agent-api", request.headers.get("x-vercel-id")), decide: (input: any) => gate.onWebDecision(input) });
         if (follow) waitUntil(follow);
         return answer;
       });

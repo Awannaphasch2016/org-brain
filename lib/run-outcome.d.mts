@@ -7,4 +7,4 @@ export function verdictOf(vocabulary: string, word: string): string | null;
 export function runStatusOf(vocabulary: string, word: string): "running" | "stopped";
 export function stopReasonSql(vocabulary: string, column: string): string;
 export function runStatusSql(vocabulary: string, column: string): string;
-export function syncRunSql(table: "step_runs" | "design_runs", options?: { ended?: string; live?: boolean }): string;
+export function syncRunSql(table: "step_runs" | "design_runs", options?: { ended?: string; live?: boolean; requestTraceColumn?: string }): string;

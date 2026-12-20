@@ -290,7 +290,7 @@ ${cases || "| none | | | | | |"}
 2. Automatic send-back: write a database row per automatic send-back (an acted-for record or an audit event naming the pull request, commit and attempt), so it is separable from Request revision without reading GitHub.
 3. Request revision: the acted-for records (W1-3) give the decider of every gate decision from now on; the export should read them instead of matching audit rows.
 4. Step runner fixes: keep \`step_runs.fixes\` and add, per report, whether Karant's checks passed, so a fix history is a list of rounds and not only a count.
-5. Cost: link \`model_calls\` to the run (\`run_id\` or \`step_run_id\`) that a round belongs to; today none of the ${result.otherLoops.costOfExtraRounds.modelCalls ?? "stored"} model calls is linked to a run (no \`step_run_id\`, \`run_id\` or \`correlation_id\`), so the cost of extra rounds cannot be computed.
+5. Cost: link \`model_calls\` to the run (\`run_id\` or \`step_run_id\`) that a round belongs to; today none of the ${result.otherLoops.costOfExtraRounds.modelCalls ?? "stored"} model calls is linked to a run (no \`step_run_id\`, \`run_id\` or \`request_trace_id\`), so the cost of extra rounds cannot be computed.
 `;
 }
 

@@ -24,7 +24,7 @@ import { NOTIFY_ACTION, reportFailedCard, sendGateCard } from "./card-delivery.m
 import { gateCardTarget } from "./gate-card-target.mjs";
 import { notifyDevelopers } from "./developer-notice.mjs";
 import { gateAuditHooks, recordGateEvent } from "./gate-decision-audit.mjs";
-import { slackCorrelation, startedByDecision } from "./correlation.mjs";
+import { slackRequestTrace, startedByDecision } from "./request-trace.mjs";
 import type { SlackPolicy } from "./authorize.mjs";
 
 // CD-036: a client is made for a project and, for a card or a decision, the
@@ -141,11 +141,11 @@ async function deliverRevision(
   attachDocument: DocumentAttacher | null = null,
   findPreview: PreviewFinder | null = null,
   actor: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null = null,
-  correlationId: string | null = null,
+  requestTraceId: string | null = null,
 ) {
   await deliverRecordedRevision({
     actor,
-    correlationId,
+    requestTraceId,
     slack: (method: string, body: Record<string, unknown>) => ctx.slack.request(method, body),
     channelId: ctx.slack.channelId,
     threadTs: ctx.slack.threadTs ?? null,
@@ -285,11 +285,11 @@ type FollowAt = {
   // decision): agent sessions work for a Slack user (lib/phase-actor.mjs).
   actor?: { userId: string; teamId?: string | null; channelId?: string | null; threadTs?: string | null } | { webUserId: string; orgId: string; channelId?: string | null; threadTs?: string | null } | null;
 };
-// correlationId (W3-3, lib/correlation.mjs): what started this decision (the
+// requestTraceId (W3-3, lib/request-trace.mjs): what started this decision (the
 // Slack press or message, the web request, the delegate agent's call).
-type Decider = { via: "slack" | "web" | "agent"; orgId?: string | null; userId?: string | null; slackUserId?: string | null; teamId?: string | null; channelId?: string | null; cardId?: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reason?: string | null; correlationId?: string | null };
+type Decider = { via: "slack" | "web" | "agent"; orgId?: string | null; userId?: string | null; slackUserId?: string | null; teamId?: string | null; channelId?: string | null; cardId?: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reason?: string | null; requestTraceId?: string | null };
 // W3-3: the decision's acted-for record, as the gate returns it.
-type TracedDecision = { id: string; correlationId: string | null; projectKey?: string | null; subject?: Record<string, unknown> | null };
+type TracedDecision = { id: string; requestTraceId: string | null; projectKey?: string | null; subject?: Record<string, unknown> | null };
 
 // Owner, 2026-12-15 (org-brain-ui #138): every decision that takes effect is
 // written once with who made it; a replay is not a new decision.
@@ -334,7 +334,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
       await followDecision(ctx, result.status, result.decision as { stage?: string } | undefined, outlook);
       await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
       // W3-3: the card's update is an effect of the decision, kept as a run
-      // event with its correlation id (lib/gate-decision-audit.mjs).
+      // event with its request trace id (lib/gate-decision-audit.mjs).
       const traced = (result as { actedFor?: TracedDecision }).actedFor ?? null;
       const closed = await closeDecidedCard(ctx, at.messageTs, result.status, result.decision as { reason?: unknown } | undefined, at.userId, at.name ?? null).then((updated) => ({ updated, error: null as string | null }), (error) => {
         console.error(`[slack-gate] agent=${options.agent} close ${scrub(error)}`);
@@ -361,7 +361,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
             threadTs: ctx.slack.threadTs,
             channelId: ctx.slack.channelId,
             // W3-3: the next step is new work, started by this approval.
-            correlationId: startedByDecision((result as { actedFor?: TracedDecision }).actedFor ?? null),
+            requestTraceId: startedByDecision((result as { actedFor?: TracedDecision }).actedFor ?? null),
             actor: at.actor ?? actorFromDecision(decision, { channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs }),
             readReply: (invoked: { agent: string; sessionId: string }) => readPhaseReply({
               agent: invoked.agent,
@@ -445,7 +445,7 @@ async function followGateResult(options: SlackGateOptions, ctx: SlackInteraction
     // org-brain-ui #15). A rejected Project plan draft goes to the planner
     // the same way, for a fresh attempt (it was dropped before).
     if ((result.status === "revise" || result.status === "reject-draft") && result.decision && !(result as { replay?: boolean }).replay) {
-      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null, (result as { correlationId?: string | null }).correlationId ?? null);
+      await deliverRevision(ctx, result.decision as Record<string, unknown>, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, at.actor ?? null, (result as { requestTraceId?: string | null }).requestTraceId ?? null);
     }
 }
 
@@ -536,7 +536,7 @@ export function createSlackGate(options: SlackGateOptions) {
           policy: options.policy ?? undefined,
           reasonCapture,
           post: (payload: GatePost) => post(ctx, payload),
-          ...decisionAudit({ via: "slack", slackUserId: action.user.id, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, correlationId: slackCorrelation({ teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, ts: action.triggerId ?? action.messageTs ?? "" }) }),
+          ...decisionAudit({ via: "slack", slackUserId: action.user.id, teamId: ctx.slack.teamId ?? null, channelId: ctx.slack.channelId, requestTraceId: slackRequestTrace({ teamId: ctx.slack.teamId ?? "", channelId: ctx.slack.channelId, ts: action.triggerId ?? action.messageTs ?? "" }) }),
         });
         // Owner, 2026-12-08: what became of the press, including a refusal the
         // person is not shown (lib/interaction-log.mjs).
@@ -573,14 +573,14 @@ export function createSlackGate(options: SlackGateOptions) {
     // Owner, 2026-12-13: agent and reauthorize: an AI agent deciding for the
     // person under a grant (lib/agent-api.mjs). It is followed as the
     // person's own decision, and the thread names the agent.
-    async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reauthorize?: (() => Promise<{ allowed: boolean; reason?: string }>) | null; correlationId?: string | null }) {
+    async onWebDecision(input: { card: WebCard; person: { orgId: string; userId: string; name: string; slackUserId?: string | null }; action: string; reason?: string | null; idempotencyKey?: string | null; teamId: string | null; agent?: { id: string; name: string; grant: string; keyId?: string | null } | null; reauthorize?: (() => Promise<{ allowed: boolean; reason?: string }>) | null; requestTraceId?: string | null }) {
       const { card, person } = input;
       // Org brain #449: a card of a web thread is followed in that thread.
       const request = isWebChannel(card.channel_id) ? webThreadRequest : slackWebApi(fetch, input.teamId);
       const ctx = { slack: { channelId: card.channel_id, threadTs: card.thread_ts, teamId: input.teamId ?? undefined, request }, send: async () => undefined } as unknown as SlackInteractionContext;
       const clicked = { projectId: card.project_key, stage: card.stage, repo: card.repo || null, pr: Number(card.pr), headSha: card.head_sha };
       const client = await clientFor(options.createClient, { projectId: card.project_key, repo: card.repo || null });
-      const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload), agent: input.agent ?? null, reauthorize: input.reauthorize ?? undefined, ...decisionAudit({ via: input.agent ? "agent" : "web", orgId: person.orgId, userId: person.userId, slackUserId: person.slackUserId ?? null, cardId: card.id, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null, correlationId: input.correlationId ?? null }) })) as GateResult;
+      const result = (await handleWebDecision({ client, card, person, action: input.action, reason: input.reason ?? undefined, idempotencyKey: input.idempotencyKey ?? null, env: process.env, post: (payload: GatePost) => post(ctx, payload), agent: input.agent ?? null, reauthorize: input.reauthorize ?? undefined, ...decisionAudit({ via: input.agent ? "agent" : "web", orgId: person.orgId, userId: person.userId, slackUserId: person.slackUserId ?? null, cardId: card.id, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null, requestTraceId: input.requestTraceId ?? null }) })) as GateResult;
       const cards = options.cards === undefined ? cardRegistry() : options.cards;
       const follow = ["approved", "rejected", "revise", "reject-draft", "approval-recorded"].includes(String(result.status))
         ? followGateResult(options, ctx, result, { client, here: { teamId: input.teamId, channelId: card.channel_id }, clicked, messageTs: card.message_ts, userId: input.agent ? null : person.slackUserId ?? null, name: input.agent ? `${input.agent.name} (AI agent for ${person.name})` : person.name, cards, allowedUserIds: [`web:${person.orgId}:${person.userId}`], actor: person.slackUserId ? { userId: person.slackUserId, teamId: input.teamId, channelId: card.channel_id, threadTs: card.thread_ts } : null }).catch((error) => console.error(`[slack-gate] agent=${options.agent} web follow ${scrub(error)}`))
@@ -621,7 +621,7 @@ export function createSlackGate(options: SlackGateOptions) {
           allowedChannelIds: options.allowedChannelIds,
           policy: options.policy ?? undefined,
           post: (payload: GatePost) => post(ctx, payload),
-          ...decisionAudit({ via: "slack", slackUserId: message.author?.userId ?? null, teamId: message.teamId ?? ctx.slack.teamId ?? null, channelId: message.channelId, correlationId: slackCorrelation({ teamId: message.teamId ?? ctx.slack.teamId ?? "", channelId: message.channelId, ts: message.ts }) }),
+          ...decisionAudit({ via: "slack", slackUserId: message.author?.userId ?? null, teamId: message.teamId ?? ctx.slack.teamId ?? null, channelId: message.channelId, requestTraceId: slackRequestTrace({ teamId: message.teamId ?? ctx.slack.teamId ?? "", channelId: message.channelId, ts: message.ts }) }),
         });
         trace({ ...traced, step: "gate-reason", pending: true, result: String(result.status ?? ""), reason: result.reason ? String(result.reason).replace(/\s+/g, "-") : null, consumed: result.status !== "ignored" });
         if (result.status === "ignored") return false;
@@ -640,7 +640,7 @@ export function createSlackGate(options: SlackGateOptions) {
           await logGateDecision(options, result.decision as Record<string, unknown> | undefined, ctx);
         }
         if ((result.status === "revise" || result.status === "reject-draft") && result.decision) {
-          await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, null, (result as { correlationId?: string | null }).correlationId ?? null);
+          await deliverRevision(ctx, result.decision, options.createClient, options.documents?.({ channelId: ctx.slack.channelId, threadTs: ctx.slack.threadTs ?? null }) ?? null, options.findPreview ?? null, null, (result as { requestTraceId?: string | null }).requestTraceId ?? null);
         }
         return true;
       } catch (error) {

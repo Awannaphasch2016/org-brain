@@ -311,11 +311,11 @@ test("a revision whose thread already names the step's agent does not look the s
 });
 
 // W1-5: the gate decision's acted-for record started the revision, so the
-// revision's run carries its id as its correlation id. Without one, none is
+// revision's run carries its id as its request trace id. Without one, none is
 // passed (and none is invented).
-test("a revision hands the gate decision's acted-for record id to the step runner's path as the correlation id", async () => {
+test("a revision hands the gate decision's acted-for record id to the step runner's path as the request trace id", async () => {
   const given = [];
-  for (const correlationId of ["acted-for-1", null]) {
+  for (const requestTraceId of ["acted-for-1", null]) {
     const { slack } = fakeSlack();
     const { client } = fakeGithub({ files: { [`${HEAD}:projects/demo/project.yaml`]: "id: demo\nworkflowDefinition: iso\n" } });
     await deliverRecordedRevision({
@@ -330,9 +330,9 @@ test("a revision hands the gate decision's acted-for record id to the step runne
         return { status: "sent", run: { id: "run-1" } };
       },
       now: () => "2026-12-10T10:00:00.000Z",
-      correlationId,
+      requestTraceId,
     });
   }
-  assert.equal(given[0].correlationId, "acted-for-1");
-  assert.equal("correlationId" in given[1], false);
+  assert.equal(given[0].requestTraceId, "acted-for-1");
+  assert.equal("requestTraceId" in given[1], false);
 });

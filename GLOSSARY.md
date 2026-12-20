@@ -100,9 +100,19 @@ _Avoid_: team (alone), members list, approvers
 _In code_: `lib/project-team.mjs`; step 4 of project setup.
 
 **Run**:
-One attempt at a piece of work by the platform, from its start until it stops, kept as one record with why it stopped. It has a kind: a step run (the Karant step runner doing one step of a project) or a design run (the designer drawing a project's UI/UX design). A revision, a continue, a fix or a restart is a new run that names the run it follows (its parent run); it carries the correlation id of what started it, such as the gate decision's acted-for record, or the parent run's.
+One attempt at a piece of work by the platform, from its start until it stops, kept as one record with why it stopped. It has a kind: a step run (the Karant step runner doing one step of a project) or a design run (the designer drawing a project's UI/UX design). A revision, a continue, a fix or a restart is a new run that names the run it follows (its parent run); it carries the **request trace id** of what started it, such as the gate decision's acted-for record, or the parent run's.
 _Avoid_: job, execution, attempt (for the record), session (a Claude session is not a run)
 _In code_: the `runs` table and `lib/run-outcome.mjs`; the older `step_runs` and `design_runs` tables still hold each run's working details (W1-5, 19 Dec 2026).
+
+**Request trace id**:
+The id that follows one request from start to finish (a Slack message or press, an Org Brain UI action, or a **delegate agent**'s API call) through every gate decision, acted-for record, **run**, run event and model call it causes. Work a decision starts with nothing before it carries the decision's acted-for record id. Named by the owner, 20 Dec 2026 (CD-056).
+_Avoid_: correlation id, trace id (alone), request id
+_In code_: `request_trace_id` on `runs`, `run_events`, `model_calls`, `acted_for_records` and `gate_cards` (migration 048); `lib/request-trace.mjs`; `requestTraceId`. The older `correlationId` response field and `--correlation` flag remain as deprecated aliases.
+
+**Eve trace id**:
+The trace id Eve passes when a phase agent's session starts, which karant.ai stores with that session's run events. It traces one Eve session, not a request: a **request trace id** can lead to many Eve trace ids. Named by the owner, 20 Dec 2026 (CD-056).
+_Avoid_: trace id (alone), correlation id, session id (a different thing)
+_In code_: `run_events.eve_trace_id` and `run_events.eve_span_id` (migration 048, renamed from `trace_id` and `span_id`); `eveTraceId` in `lib/obs.mjs` and `lib/eve-observability.ts`.
 
 **Stop reason**:
 Why a **run** or a loop stopped, one word of a closed set, such as needs decision, needs answer, interrupted or budget exhausted. Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done. A run that is still going has none; a word nobody mapped is **unknown**.

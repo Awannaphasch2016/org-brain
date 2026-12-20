@@ -69,7 +69,7 @@ export async function withCard(w, { stage = "tor", pr = 12, store = w.store, con
   const calls = [];
   const decide = async (input) => {
     calls.push(input);
-    const hooks = gateAuditHooks({ via: input.agent ? "agent" : "web", orgId: input.person.orgId, userId: input.person.userId, slackUserId: input.person.slackUserId ?? null, cardId: input.card.id, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null, correlationId: input.correlationId ?? null }, { store, log: quiet });
+    const hooks = gateAuditHooks({ via: input.agent ? "agent" : "web", orgId: input.person.orgId, userId: input.person.userId, slackUserId: input.person.slackUserId ?? null, cardId: input.card.id, agent: input.agent ?? null, reason: input.agent ? input.reason ?? null : null, requestTraceId: input.requestTraceId ?? null }, { store, log: quiet });
     const result = await handleWebDecision({ ...input, client: gh.client, env: { SLACK_SIGNING_SECRET: SECRET }, now: Date.parse("2026-12-19T12:00:00Z"), ciWait: { timeoutMs: 0 }, ...hooks });
     return { result, follow: Promise.resolve() };
   };
