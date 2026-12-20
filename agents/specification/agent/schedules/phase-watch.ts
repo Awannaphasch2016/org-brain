@@ -1,4 +1,6 @@
 import { defineSchedule } from "eve/schedules";
+import * as Sentry from "@sentry/node";
+import { PHASE_WATCH_MONITOR } from "../../../../lib/sentry-options.mjs";
 import { specificationConfig } from "../../../../generated/config.js";
 import { notesRecorder, registerReader } from "../../../../lib/orchestrator.mjs";
 import { runPhaseWatch, runWebPhaseWatch } from "../../../../lib/phase-watch.mjs";
@@ -53,8 +55,13 @@ const stepRunning = async ({ projectId, stage }: { projectId: string; stage: str
 // has to reply "continue" (owner's request, 2026-11-29). A Vercel cron this
 // frequent needs a paid plan.
 export default defineSchedule({
-  cron: "*/2 * * * *",
-  async run({ waitUntil }) {
+  cron: PHASE_WATCH_MONITOR.config.schedule.value,
+  // A Sentry cron monitor (CD-062): a run that does not check in, or throws, raises an
+  // issue (lib/sentry-options.mjs). Without SENTRY_DSN this only runs it.
+  run: (context) => Sentry.withMonitor(PHASE_WATCH_MONITOR.slug, () => phaseWatch(context), PHASE_WATCH_MONITOR.config),
+});
+
+async function phaseWatch({ waitUntil }: { waitUntil: (promise: Promise<unknown>) => void }) {
     const slack = slackWebApi();
     // Org brain #449, step 3: the projects used only from the web, whatever
     // Slack's state. Their documents are not attached as PDFs on the web yet.
@@ -195,5 +202,4 @@ export default defineSchedule({
         }
       })(),
     );
-  },
-});
+}
