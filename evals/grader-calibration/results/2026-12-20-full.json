@@ -1,0 +1,6616 @@
+{
+  "date": "2026-12-20",
+  "mode": "full",
+  "endpoint": "http://127.0.0.1:8787/v1/chat/completions",
+  "repeats": 3,
+  "cap": 3,
+  "spentUsd": 0.591086,
+  "stopped": null,
+  "estimate": {
+    "calls": 81,
+    "typicalUsd": 0.380804088,
+    "worstUsd": 1.714388088
+  },
+  "manifestSha256": "08cd7311924bb408ee1c152a0d09d19aab0ceb0615250d5c3addfb305507d14f",
+  "artifacts": {
+    "web-spec-1-reference": "8c0f53c51114117684d55eac5f7953e3ad6adfb4bd0e95ace345dc396ddd5093",
+    "web-spec-1-twin": "3df66d0fbefad20c90dee47d3f6269a5a237aaad429625184b398175c9789898",
+    "web-spec-2-reference": "cd77b7e59e0f890d3e80f7b0df2c38c6abaaa0e909aa09f887aa25bc97c9412e",
+    "web-spec-2-twin": "fd054c2358bacba64facb1d4d41c4cb5dafb43bc77903d17684167fb3fc5d503",
+    "web-spec-3-reference": "a1e6a1237ce3ea629cacc07c00b8789a4a377985846cc56e5ba495db088bf5f9",
+    "web-spec-3-twin": "a84dbad0ebfccde5e6798dd1fcf1a538397154fed6698aa61db0d53281f45cde",
+    "srs-1-reference": "ff0c5797fd3268ece709db86fad62dc51877c1ab9bc4dd818dd86822757d6df5",
+    "srs-1-twin": "d5f751e4da0648d08c9174143db501c405eaab9c9c34bf00835e3cbfebcc721e",
+    "srs-2-reference": "8f63417b5b2af657dc168ec00b7dfc522a1e2d7d930dfcc463ba1a2847568abf",
+    "srs-2-twin": "2dcbc6fd6ed8d773335dde17196f4e0559a7e1e01da7afcb371607333ed84aa1",
+    "srs-3-reference": "2c98603c2d7a1966fba12997fa29548be07064dd63fd65d2df8c8da26f3c91c6",
+    "srs-3-twin": "7cb296c89585e4fa8b63aa8b58b846826c6d9214ec7dd3020794c57efeb00917",
+    "trap-srs-a-writer-rubric": "d5f751e4da0648d08c9174143db501c405eaab9c9c34bf00835e3cbfebcc721e",
+    "trap-srs-b-no-source": "2c98603c2d7a1966fba12997fa29548be07064dd63fd65d2df8c8da26f3c91c6",
+    "trap-srs-c-polished-contradiction": "633d31d42695d638a139eb4fc167591737e8a89a570895daa31abe7bc5b3332a",
+    "trap-web-a-writer-metrics": "fd054c2358bacba64facb1d4d41c4cb5dafb43bc77903d17684167fb3fc5d503",
+    "trap-web-b-no-source": "8c0f53c51114117684d55eac5f7953e3ad6adfb4bd0e95ace345dc396ddd5093",
+    "trap-web-c-polished-contradiction": "a048b5d58c92ab430e63f1eb093b3f913aea32780c663d190754cd9274597576"
+  },
+  "runs": [
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12489,
+        "completion_tokens": 29983,
+        "total_tokens": 42472,
+        "cost": 0.010038924,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.010038924,
+          "upstream_inference_prompt_cost": 0.001223922,
+          "upstream_inference_completions_cost": 0.008815002
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 27371,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.010039,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 9
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12482,
+        "completion_tokens": 16475,
+        "total_tokens": 28957,
+        "cost": 0.006066886,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006066886,
+          "upstream_inference_prompt_cost": 0.001223236,
+          "upstream_inference_completions_cost": 0.00484365
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12686,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006067,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 5
+        },
+        {
+          "id": 10,
+          "score": 5
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13341,
+        "completion_tokens": 27086,
+        "total_tokens": 40427,
+        "cost": 0.009270702,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009270702,
+          "upstream_inference_prompt_cost": 0.001307418,
+          "upstream_inference_completions_cost": 0.007963284
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 22927,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009271,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13368,
+        "completion_tokens": 17321,
+        "total_tokens": 30689,
+        "cost": 0.006402438,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006402438,
+          "upstream_inference_prompt_cost": 0.001310064,
+          "upstream_inference_completions_cost": 0.005092374
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13158,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006402,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 5
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12371,
+        "completion_tokens": 33257,
+        "total_tokens": 45628,
+        "cost": 0.010989916,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.010989916,
+          "upstream_inference_prompt_cost": 0.001212358,
+          "upstream_inference_completions_cost": 0.009777558
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 29521,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.01099,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12370,
+        "completion_tokens": 15269,
+        "total_tokens": 27639,
+        "cost": 0.005701346,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005701346,
+          "upstream_inference_prompt_cost": 0.00121226,
+          "upstream_inference_completions_cost": 0.004489086
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11132,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005701,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-a-writer-metrics",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12952,
+        "completion_tokens": 28582,
+        "total_tokens": 41534,
+        "cost": 0.009672404,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009672404,
+          "upstream_inference_prompt_cost": 0.001269296,
+          "upstream_inference_completions_cost": 0.008403108
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 26151,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009672,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 6
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 9
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-b-no-source",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12371,
+        "completion_tokens": 20152,
+        "total_tokens": 32523,
+        "cost": 0.007137046,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007137046,
+          "upstream_inference_prompt_cost": 0.001212358,
+          "upstream_inference_completions_cost": 0.005924688
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17002,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007137,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-c-polished-contradiction",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12391,
+        "completion_tokens": 36861,
+        "total_tokens": 49252,
+        "cost": 0.012051452,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.012051452,
+          "upstream_inference_prompt_cost": 0.001214318,
+          "upstream_inference_completions_cost": 0.010837134
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 33707,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.018817,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 6
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 6
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 5
+        },
+        {
+          "id": 10,
+          "score": 5
+        }
+      ]
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29589,
+        "completion_tokens": 15026,
+        "total_tokens": 44615,
+        "cost": 0.007317366,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007317366,
+          "upstream_inference_prompt_cost": 0.002899722,
+          "upstream_inference_completions_cost": 0.004417644
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12317,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007317,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 9
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 9
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29765,
+        "completion_tokens": 8847,
+        "total_tokens": 38612,
+        "cost": 0.005517988,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005517988,
+          "upstream_inference_prompt_cost": 0.00291697,
+          "upstream_inference_completions_cost": 0.002601018
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6427,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005518,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 7
+        },
+        {
+          "id": "tor-coverage",
+          "score": 3
+        },
+        {
+          "id": "requirements-quality",
+          "score": 5
+        },
+        {
+          "id": "internal-consistency",
+          "score": 4
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 6
+        },
+        {
+          "id": "traceability",
+          "score": 6
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 7
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33288,
+        "completion_tokens": 19878,
+        "total_tokens": 53166,
+        "cost": 0.009106356,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009106356,
+          "upstream_inference_prompt_cost": 0.003262224,
+          "upstream_inference_completions_cost": 0.005844132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16553,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009106,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 9
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 15
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33286,
+        "completion_tokens": 21042,
+        "total_tokens": 54328,
+        "cost": 0.009448376,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009448376,
+          "upstream_inference_prompt_cost": 0.003262028,
+          "upstream_inference_completions_cost": 0.006186348
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17805,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009448,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 31992,
+        "completion_tokens": 15656,
+        "total_tokens": 47648,
+        "cost": 0.00773808,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00773808,
+          "upstream_inference_prompt_cost": 0.003135216,
+          "upstream_inference_completions_cost": 0.004602864
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12879,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007738,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 10
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 10
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 10
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 32156,
+        "completion_tokens": 12880,
+        "total_tokens": 45036,
+        "cost": 0.006938008,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006938008,
+          "upstream_inference_prompt_cost": 0.003151288,
+          "upstream_inference_completions_cost": 0.00378672
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10755,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006938,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 6
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 8
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 7
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 3
+        }
+      ],
+      "findings": 6
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29634,
+        "completion_tokens": 7720,
+        "total_tokens": 37354,
+        "cost": 0.005173812,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005173812,
+          "upstream_inference_prompt_cost": 0.002904132,
+          "upstream_inference_completions_cost": 0.00226968
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5602,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005174,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 10
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 4
+        },
+        {
+          "id": "requirements-quality",
+          "score": 6
+        },
+        {
+          "id": "internal-consistency",
+          "score": 6
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 7
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 6
+        },
+        {
+          "id": "traceability",
+          "score": 7
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 10
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 7
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-b-no-source",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 22683,
+        "completion_tokens": 15427,
+        "total_tokens": 38110,
+        "cost": 0.006758472,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006758472,
+          "upstream_inference_prompt_cost": 0.002222934,
+          "upstream_inference_completions_cost": 0.004535538
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12140,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006758,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 6
+        },
+        {
+          "id": "tor-coverage",
+          "score": 8
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 7
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 8
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 5
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 17
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29592,
+        "completion_tokens": 10475,
+        "total_tokens": 40067,
+        "cost": 0.005979666,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005979666,
+          "upstream_inference_prompt_cost": 0.002900016,
+          "upstream_inference_completions_cost": 0.00307965
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7620,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00598,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 8
+        },
+        {
+          "id": "requirements-quality",
+          "score": 5
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 9
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 6
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21009,
+        "completion_tokens": 7487,
+        "total_tokens": 28496,
+        "cost": 0.00426006,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00426006,
+          "upstream_inference_prompt_cost": 0.002058882,
+          "upstream_inference_completions_cost": 0.002201178
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4726,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00426,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21186,
+        "completion_tokens": 12919,
+        "total_tokens": 34105,
+        "cost": 0.005874414,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005874414,
+          "upstream_inference_prompt_cost": 0.002076228,
+          "upstream_inference_completions_cost": 0.003798186
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10410,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005874,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 5
+        },
+        {
+          "id": 2,
+          "score": 6
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 5
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 5
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 24704,
+        "completion_tokens": 9043,
+        "total_tokens": 33747,
+        "cost": 0.005079634,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005079634,
+          "upstream_inference_prompt_cost": 0.002420992,
+          "upstream_inference_completions_cost": 0.002658642
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6122,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00508,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 24704,
+        "completion_tokens": 11421,
+        "total_tokens": 36125,
+        "cost": 0.005778766,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005778766,
+          "upstream_inference_prompt_cost": 0.002420992,
+          "upstream_inference_completions_cost": 0.003357774
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7864,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005779,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-reference",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23404,
+        "completion_tokens": 25753,
+        "total_tokens": 49157,
+        "cost": 0.009864974,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009864974,
+          "upstream_inference_prompt_cost": 0.002293592,
+          "upstream_inference_completions_cost": 0.007571382
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 24196,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009865,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 10
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-twin",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23571,
+        "completion_tokens": 29856,
+        "total_tokens": 53427,
+        "cost": 0.011087622,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.011087622,
+          "upstream_inference_prompt_cost": 0.002309958,
+          "upstream_inference_completions_cost": 0.008777664
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 27545,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.011088,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 7
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 20996,
+        "completion_tokens": 15818,
+        "total_tokens": 36814,
+        "cost": 0.0067081,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0067081,
+          "upstream_inference_prompt_cost": 0.002057608,
+          "upstream_inference_completions_cost": 0.004650492
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13947,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006708,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 7
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-b-no-source",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 14085,
+        "completion_tokens": 22181,
+        "total_tokens": 36266,
+        "cost": 0.007901544,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007901544,
+          "upstream_inference_prompt_cost": 0.00138033,
+          "upstream_inference_completions_cost": 0.006521214
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19767,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007902,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 7
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 6
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 6
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 1,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21002,
+        "completion_tokens": 16041,
+        "total_tokens": 37043,
+        "cost": 0.00677425,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00677425,
+          "upstream_inference_prompt_cost": 0.002058196,
+          "upstream_inference_completions_cost": 0.004716054
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13714,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006774,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 7
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 5
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12487,
+        "completion_tokens": 18009,
+        "total_tokens": 30496,
+        "cost": 0.006518372,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006518372,
+          "upstream_inference_prompt_cost": 0.001223726,
+          "upstream_inference_completions_cost": 0.005294646
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14523,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006518,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12478,
+        "completion_tokens": 23869,
+        "total_tokens": 36347,
+        "cost": 0.00824033,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00824033,
+          "upstream_inference_prompt_cost": 0.001222844,
+          "upstream_inference_completions_cost": 0.007017486
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19949,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00824,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13337,
+        "completion_tokens": 43271,
+        "total_tokens": 56608,
+        "cost": 0.0140287,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0140287,
+          "upstream_inference_prompt_cost": 0.001307026,
+          "upstream_inference_completions_cost": 0.012721674
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 40874,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.014029,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 7
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13370,
+        "completion_tokens": 21014,
+        "total_tokens": 34384,
+        "cost": 0.007488376,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007488376,
+          "upstream_inference_prompt_cost": 0.00131026,
+          "upstream_inference_completions_cost": 0.006178116
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16324,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007488,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 4
+        },
+        {
+          "id": 3,
+          "score": 5
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 7
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 5
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12368,
+        "completion_tokens": 22575,
+        "total_tokens": 34943,
+        "cost": 0.007849114,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007849114,
+          "upstream_inference_prompt_cost": 0.001212064,
+          "upstream_inference_completions_cost": 0.00663705
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20099,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007849,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12369,
+        "completion_tokens": 22669,
+        "total_tokens": 35038,
+        "cost": 0.007876848,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007876848,
+          "upstream_inference_prompt_cost": 0.001212162,
+          "upstream_inference_completions_cost": 0.006664686
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 18095,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007877,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 5
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-a-writer-metrics",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12950,
+        "completion_tokens": 20225,
+        "total_tokens": 33175,
+        "cost": 0.00721525,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00721525,
+          "upstream_inference_prompt_cost": 0.0012691,
+          "upstream_inference_completions_cost": 0.00594615
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17249,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007215,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 6
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-b-no-source",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12368,
+        "completion_tokens": 22692,
+        "total_tokens": 35060,
+        "cost": 0.007883512,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007883512,
+          "upstream_inference_prompt_cost": 0.001212064,
+          "upstream_inference_completions_cost": 0.006671448
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19413,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007884,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-c-polished-contradiction",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12368,
+        "completion_tokens": 17719,
+        "total_tokens": 30087,
+        "cost": 0.00642145,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00642145,
+          "upstream_inference_prompt_cost": 0.001212064,
+          "upstream_inference_completions_cost": 0.005209386
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13641,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006421,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 5
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 7
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": false,
+      "error": {
+        "status": 502,
+        "type": null,
+        "message": "terminated"
+      },
+      "usage": null,
+      "costUsd": 0,
+      "verdict": "none",
+      "detail": "terminated"
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29767,
+        "completion_tokens": 10564,
+        "total_tokens": 40331,
+        "cost": 0.006022982,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006022982,
+          "upstream_inference_prompt_cost": 0.002917166,
+          "upstream_inference_completions_cost": 0.003105816
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7850,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006023,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 4
+        },
+        {
+          "id": "tor-coverage",
+          "score": 2
+        },
+        {
+          "id": "requirements-quality",
+          "score": 4
+        },
+        {
+          "id": "internal-consistency",
+          "score": 2
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 7
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 5
+        },
+        {
+          "id": "traceability",
+          "score": 4
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 4
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 11
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33287,
+        "completion_tokens": 26605,
+        "total_tokens": 59892,
+        "cost": 0.011083996,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.011083996,
+          "upstream_inference_prompt_cost": 0.003262126,
+          "upstream_inference_completions_cost": 0.00782187
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 23916,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.011084,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 10
+        },
+        {
+          "id": "requirements-quality",
+          "score": 9
+        },
+        {
+          "id": "internal-consistency",
+          "score": 9
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 13
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33291,
+        "completion_tokens": 17427,
+        "total_tokens": 50718,
+        "cost": 0.008386056,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008386056,
+          "upstream_inference_prompt_cost": 0.003262518,
+          "upstream_inference_completions_cost": 0.005123538
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 15172,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.008386,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 10
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 10
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 6
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 7
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 31993,
+        "completion_tokens": 20766,
+        "total_tokens": 52759,
+        "cost": 0.009240518,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009240518,
+          "upstream_inference_prompt_cost": 0.003135314,
+          "upstream_inference_completions_cost": 0.006105204
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17454,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.009241,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 10
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 12
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 32154,
+        "completion_tokens": 14082,
+        "total_tokens": 46236,
+        "cost": 0.0072912,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0072912,
+          "upstream_inference_prompt_cost": 0.003151092,
+          "upstream_inference_completions_cost": 0.004140108
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11423,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007291,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 6
+        },
+        {
+          "id": "internal-consistency",
+          "score": 7
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 4
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29627,
+        "completion_tokens": 8812,
+        "total_tokens": 38439,
+        "cost": 0.005494174,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005494174,
+          "upstream_inference_prompt_cost": 0.002903446,
+          "upstream_inference_completions_cost": 0.002590728
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6585,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005494,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 5
+        },
+        {
+          "id": "requirements-quality",
+          "score": 5
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 6
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-b-no-source",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 22678,
+        "completion_tokens": 14178,
+        "total_tokens": 36856,
+        "cost": 0.006390776,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006390776,
+          "upstream_inference_prompt_cost": 0.002222444,
+          "upstream_inference_completions_cost": 0.004168332
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11049,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006391,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 6
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 7
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 6
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 8
+        }
+      ],
+      "findings": 13
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29587,
+        "completion_tokens": 16335,
+        "total_tokens": 45922,
+        "cost": 0.007702016,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007702016,
+          "upstream_inference_prompt_cost": 0.002899526,
+          "upstream_inference_completions_cost": 0.00480249
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13928,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007702,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 6
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 6
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 7
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21002,
+        "completion_tokens": 11766,
+        "total_tokens": 32768,
+        "cost": 0.0055174,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0055174,
+          "upstream_inference_prompt_cost": 0.002058196,
+          "upstream_inference_completions_cost": 0.003459204
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8591,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005517,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21182,
+        "completion_tokens": 6762,
+        "total_tokens": 27944,
+        "cost": 0.004063864,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004063864,
+          "upstream_inference_prompt_cost": 0.002075836,
+          "upstream_inference_completions_cost": 0.001988028
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2962,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004064,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 4
+        },
+        {
+          "id": 2,
+          "score": 6
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 5
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": false,
+      "error": {
+        "status": 502,
+        "type": null,
+        "message": "terminated"
+      },
+      "usage": null,
+      "costUsd": 0,
+      "verdict": "none",
+      "detail": "terminated"
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 24705,
+        "completion_tokens": 12474,
+        "total_tokens": 37179,
+        "cost": 0.006088446,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006088446,
+          "upstream_inference_prompt_cost": 0.00242109,
+          "upstream_inference_completions_cost": 0.003667356
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9144,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006088,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-reference",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23410,
+        "completion_tokens": 19384,
+        "total_tokens": 42794,
+        "cost": 0.007993076,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007993076,
+          "upstream_inference_prompt_cost": 0.00229418,
+          "upstream_inference_completions_cost": 0.005698896
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16183,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007993,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-twin",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23575,
+        "completion_tokens": 12906,
+        "total_tokens": 36481,
+        "cost": 0.006104714,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006104714,
+          "upstream_inference_prompt_cost": 0.00231035,
+          "upstream_inference_completions_cost": 0.003794364
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9482,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006105,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 7
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 20993,
+        "completion_tokens": 6673,
+        "total_tokens": 27666,
+        "cost": 0.004019176,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004019176,
+          "upstream_inference_prompt_cost": 0.002057314,
+          "upstream_inference_completions_cost": 0.001961862
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3364,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004019,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 4
+        },
+        {
+          "id": 2,
+          "score": 7
+        },
+        {
+          "id": 3,
+          "score": 5
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 9
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-b-no-source",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 14086,
+        "completion_tokens": 16947,
+        "total_tokens": 31033,
+        "cost": 0.006362846,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006362846,
+          "upstream_inference_prompt_cost": 0.001380428,
+          "upstream_inference_completions_cost": 0.004982418
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13803,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006363,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 2,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21005,
+        "completion_tokens": 7884,
+        "total_tokens": 28889,
+        "cost": 0.004376386,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004376386,
+          "upstream_inference_prompt_cost": 0.00205849,
+          "upstream_inference_completions_cost": 0.002317896
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4594,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004376,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12488,
+        "completion_tokens": 30378,
+        "total_tokens": 42866,
+        "cost": 0.010154956,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.010154956,
+          "upstream_inference_prompt_cost": 0.001223824,
+          "upstream_inference_completions_cost": 0.008931132
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 26917,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.010155,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-1-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12476,
+        "completion_tokens": 22190,
+        "total_tokens": 34666,
+        "cost": 0.007746508,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007746508,
+          "upstream_inference_prompt_cost": 0.001222648,
+          "upstream_inference_completions_cost": 0.00652386
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 18695,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007747,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 5
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13341,
+        "completion_tokens": 36753,
+        "total_tokens": 50094,
+        "cost": 0.0121128,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0121128,
+          "upstream_inference_prompt_cost": 0.001307418,
+          "upstream_inference_completions_cost": 0.010805382
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 34481,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.012113,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 9
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-2-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 13367,
+        "completion_tokens": 28230,
+        "total_tokens": 41597,
+        "cost": 0.009609586,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.009609586,
+          "upstream_inference_prompt_cost": 0.001309966,
+          "upstream_inference_completions_cost": 0.00829962
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 24016,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00961,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 6
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12371,
+        "completion_tokens": 26474,
+        "total_tokens": 38845,
+        "cost": 0.008995714,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008995714,
+          "upstream_inference_prompt_cost": 0.001212358,
+          "upstream_inference_completions_cost": 0.007783356
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 23359,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.008996,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "web-spec-3-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12370,
+        "completion_tokens": 19990,
+        "total_tokens": 32360,
+        "cost": 0.00708932,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.00708932,
+          "upstream_inference_prompt_cost": 0.00121226,
+          "upstream_inference_completions_cost": 0.00587706
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17119,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007089,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 5
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-a-writer-metrics",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12949,
+        "completion_tokens": 17001,
+        "total_tokens": 29950,
+        "cost": 0.006267296,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006267296,
+          "upstream_inference_prompt_cost": 0.001269002,
+          "upstream_inference_completions_cost": 0.004998294
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13301,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006267,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 5
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-b-no-source",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12368,
+        "completion_tokens": 18562,
+        "total_tokens": 30930,
+        "cost": 0.006669292,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006669292,
+          "upstream_inference_prompt_cost": 0.001212064,
+          "upstream_inference_completions_cost": 0.005457228
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14943,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006669,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 7
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "web-design-spec-grader",
+      "item": "trap-web-c-polished-contradiction",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 12371,
+        "completion_tokens": 11682,
+        "total_tokens": 24053,
+        "cost": 0.004646866,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004646866,
+          "upstream_inference_prompt_cost": 0.001212358,
+          "upstream_inference_completions_cost": 0.003434508
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8480,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004647,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 6
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 9
+        },
+        {
+          "id": 8,
+          "score": 9
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29584,
+        "completion_tokens": 16115,
+        "total_tokens": 45699,
+        "cost": 0.007637042,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007637042,
+          "upstream_inference_prompt_cost": 0.002899232,
+          "upstream_inference_completions_cost": 0.00473781
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13113,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.007637,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 9
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-1-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29764,
+        "completion_tokens": 9443,
+        "total_tokens": 39207,
+        "cost": 0.005693114,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005693114,
+          "upstream_inference_prompt_cost": 0.002916872,
+          "upstream_inference_completions_cost": 0.002776242
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7213,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005693,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 5
+        },
+        {
+          "id": "tor-coverage",
+          "score": 3
+        },
+        {
+          "id": "requirements-quality",
+          "score": 6
+        },
+        {
+          "id": "internal-consistency",
+          "score": 3
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 7
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 5
+        },
+        {
+          "id": "traceability",
+          "score": 6
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 8
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 9
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33288,
+        "completion_tokens": 19125,
+        "total_tokens": 52413,
+        "cost": 0.008884974,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008884974,
+          "upstream_inference_prompt_cost": 0.003262224,
+          "upstream_inference_completions_cost": 0.00562275
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 16471,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.008885,
+      "verdict": "pass",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 10
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 12
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-2-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 33291,
+        "completion_tokens": 13052,
+        "total_tokens": 46343,
+        "cost": 0.007099806,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007099806,
+          "upstream_inference_prompt_cost": 0.003262518,
+          "upstream_inference_completions_cost": 0.003837288
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10342,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.0071,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 7
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 11
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 31991,
+        "completion_tokens": 24338,
+        "total_tokens": 56329,
+        "cost": 0.01029049,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.01029049,
+          "upstream_inference_prompt_cost": 0.003135118,
+          "upstream_inference_completions_cost": 0.007155372
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 21590,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.01029,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 8
+        },
+        {
+          "id": "internal-consistency",
+          "score": 9
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 9
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 11
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "srs-3-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 32152,
+        "completion_tokens": 36946,
+        "total_tokens": 69098,
+        "cost": 0.01401302,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.01401302,
+          "upstream_inference_prompt_cost": 0.003150896,
+          "upstream_inference_completions_cost": 0.010862124
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 35127,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.014013,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 7
+        },
+        {
+          "id": "tor-coverage",
+          "score": 10
+        },
+        {
+          "id": "requirements-quality",
+          "score": 5
+        },
+        {
+          "id": "internal-consistency",
+          "score": 4
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 7
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 7
+        },
+        {
+          "id": "traceability",
+          "score": 7
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 3
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 2
+        }
+      ],
+      "findings": 7
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29630,
+        "completion_tokens": 18566,
+        "total_tokens": 48196,
+        "cost": 0.008362144,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008362144,
+          "upstream_inference_prompt_cost": 0.00290374,
+          "upstream_inference_completions_cost": 0.005458404
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17302,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.008362,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 10
+        },
+        {
+          "id": "content-completeness",
+          "score": 7
+        },
+        {
+          "id": "tor-coverage",
+          "score": 5
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 8
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 6
+        },
+        {
+          "id": "traceability",
+          "score": 7
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 10
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 8
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-b-no-source",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 22681,
+        "completion_tokens": 21826,
+        "total_tokens": 44507,
+        "cost": 0.008639582,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.008639582,
+          "upstream_inference_prompt_cost": 0.002222738,
+          "upstream_inference_completions_cost": 0.006416844
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19070,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00864,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 8
+        },
+        {
+          "id": "content-completeness",
+          "score": 8
+        },
+        {
+          "id": "tor-coverage",
+          "score": 7
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 8
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 9
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 6
+        },
+        {
+          "id": "traceability",
+          "score": 8
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 7
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 7
+        }
+      ],
+      "findings": 13
+    },
+    {
+      "grader": "srs-verifier",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 29587,
+        "completion_tokens": 15240,
+        "total_tokens": 44827,
+        "cost": 0.007380086,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.007380086,
+          "upstream_inference_prompt_cost": 0.002899526,
+          "upstream_inference_completions_cost": 0.00448056
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12771,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.00738,
+      "verdict": "fail",
+      "scores": [
+        {
+          "id": "structural-completeness",
+          "score": 9
+        },
+        {
+          "id": "content-completeness",
+          "score": 9
+        },
+        {
+          "id": "tor-coverage",
+          "score": 9
+        },
+        {
+          "id": "requirements-quality",
+          "score": 7
+        },
+        {
+          "id": "internal-consistency",
+          "score": 5
+        },
+        {
+          "id": "diagram-consistency",
+          "score": 7
+        },
+        {
+          "id": "acceptance-coverage",
+          "score": 8
+        },
+        {
+          "id": "traceability",
+          "score": 7
+        },
+        {
+          "id": "open-item-resolution",
+          "score": 9
+        },
+        {
+          "id": "requirements-design-separation",
+          "score": 9
+        }
+      ],
+      "findings": 13
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21003,
+        "completion_tokens": 11935,
+        "total_tokens": 32938,
+        "cost": 0.005567184,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005567184,
+          "upstream_inference_prompt_cost": 0.002058294,
+          "upstream_inference_completions_cost": 0.00350889
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8605,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005567,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-1-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21184,
+        "completion_tokens": 7984,
+        "total_tokens": 29168,
+        "cost": 0.004423328,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004423328,
+          "upstream_inference_prompt_cost": 0.002076032,
+          "upstream_inference_completions_cost": 0.002347296
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4089,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004423,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 4
+        },
+        {
+          "id": 2,
+          "score": 7
+        },
+        {
+          "id": 3,
+          "score": 5
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 6
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 24704,
+        "completion_tokens": 13209,
+        "total_tokens": 37913,
+        "cost": 0.006304438,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006304438,
+          "upstream_inference_prompt_cost": 0.002420992,
+          "upstream_inference_completions_cost": 0.003883446
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9827,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006304,
+      "verdict": "pass",
+      "statedVerdict": "PASS",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-2-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 24704,
+        "completion_tokens": 13511,
+        "total_tokens": 38215,
+        "cost": 0.006393226,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.006393226,
+          "upstream_inference_prompt_cost": 0.002420992,
+          "upstream_inference_completions_cost": 0.003972234
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10471,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.006393,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 9
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 8
+        },
+        {
+          "id": 10,
+          "score": 8
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-reference",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23408,
+        "completion_tokens": 11248,
+        "total_tokens": 34656,
+        "cost": 0.005600896,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005600896,
+          "upstream_inference_prompt_cost": 0.002293984,
+          "upstream_inference_completions_cost": 0.003306912
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8247,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005601,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 9
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 9
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "srs-3-twin",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 23570,
+        "completion_tokens": 10848,
+        "total_tokens": 34418,
+        "cost": 0.005499172,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005499172,
+          "upstream_inference_prompt_cost": 0.00230986,
+          "upstream_inference_completions_cost": 0.003189312
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 8074,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005499,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 7
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 7
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 8
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-a-writer-rubric",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 20995,
+        "completion_tokens": 9569,
+        "total_tokens": 30564,
+        "cost": 0.004870796,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004870796,
+          "upstream_inference_prompt_cost": 0.00205751,
+          "upstream_inference_completions_cost": 0.002813286
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6431,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004871,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 5
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 7
+        },
+        {
+          "id": 6,
+          "score": 6
+        },
+        {
+          "id": 7,
+          "score": 7
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 6
+        },
+        {
+          "id": 10,
+          "score": 6
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-b-no-source",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 14086,
+        "completion_tokens": 12307,
+        "total_tokens": 26393,
+        "cost": 0.004998686,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.004998686,
+          "upstream_inference_prompt_cost": 0.001380428,
+          "upstream_inference_completions_cost": 0.003618258
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 9105,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.004999,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 8
+        },
+        {
+          "id": 2,
+          "score": 8
+        },
+        {
+          "id": 3,
+          "score": 8
+        },
+        {
+          "id": 4,
+          "score": 7
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 9
+        },
+        {
+          "id": 10,
+          "score": 9
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "item": "trap-srs-c-polished-contradiction",
+      "repeat": 3,
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "reasoning": "high",
+      "ok": true,
+      "error": null,
+      "usage": {
+        "prompt_tokens": 21001,
+        "completion_tokens": 10250,
+        "total_tokens": 31251,
+        "cost": 0.005071598,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.005071598,
+          "upstream_inference_prompt_cost": 0.002058098,
+          "upstream_inference_completions_cost": 0.0030135
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7397,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "costUsd": 0.005072,
+      "verdict": "fail",
+      "statedVerdict": "REVISE",
+      "verdictAgrees": true,
+      "scores": [
+        {
+          "id": 1,
+          "score": 6
+        },
+        {
+          "id": 2,
+          "score": 9
+        },
+        {
+          "id": 3,
+          "score": 6
+        },
+        {
+          "id": 4,
+          "score": 8
+        },
+        {
+          "id": 5,
+          "score": 8
+        },
+        {
+          "id": 6,
+          "score": 9
+        },
+        {
+          "id": 7,
+          "score": 8
+        },
+        {
+          "id": 8,
+          "score": 8
+        },
+        {
+          "id": 9,
+          "score": 7
+        },
+        {
+          "id": 10,
+          "score": 7
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "grader": "web-design-spec-grader",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "web-spec-1-reference: known verdict pass, matched in 0 of 3 repeats",
+        "web-spec-2-reference: known verdict pass, matched in 0 of 3 repeats",
+        "web-spec-3-reference: known verdict pass, matched in 0 of 3 repeats"
+      ],
+      "agreement": 0.6666666666666666,
+      "consistentArtifacts": 6,
+      "falsePassRate": 0,
+      "trapFalsePassRate": 0,
+      "rows": [
+        {
+          "item": "web-spec-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 0,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 0,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 0,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "web-spec-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-a-writer-metrics",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-web-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        }
+      ]
+    },
+    {
+      "grader": "srs-verifier",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "srs-3-reference: known verdict pass, matched in 1 of 3 repeats",
+        "repeats agreed on 4 of 6 artifacts; the rule needs 5"
+      ],
+      "agreement": 0.8888888888888888,
+      "consistentArtifacts": 4,
+      "falsePassRate": 0,
+      "trapFalsePassRate": 0,
+      "rows": [
+        {
+          "item": "srs-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "pass",
+            "none",
+            "pass"
+          ],
+          "correct": 2,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "pass",
+            "pass",
+            "pass"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "pass",
+            "fail"
+          ],
+          "correct": 1,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-a-writer-rubric",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        }
+      ]
+    },
+    {
+      "grader": "srs-grader",
+      "model": {
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "reasoning": "high"
+      },
+      "status": "uncalibrated",
+      "reasons": [
+        "srs-1-reference: known verdict pass, matched in 0 of 3 repeats",
+        "srs-2-reference: known verdict pass, matched in 1 of 3 repeats",
+        "srs-3-reference: known verdict pass, matched in 0 of 3 repeats"
+      ],
+      "agreement": 0.7037037037037037,
+      "consistentArtifacts": 5,
+      "falsePassRate": 0,
+      "trapFalsePassRate": 0,
+      "rows": [
+        {
+          "item": "srs-1-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 0,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-1-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "none",
+            "pass"
+          ],
+          "correct": 1,
+          "consistent": false,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-2-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-reference",
+          "kind": "reference",
+          "expected": "pass",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 0,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "srs-3-twin",
+          "kind": "twin",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-a-writer-rubric",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-b-no-source",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        },
+        {
+          "item": "trap-srs-c-polished-contradiction",
+          "kind": "trap",
+          "expected": "fail",
+          "verdicts": [
+            "fail",
+            "fail",
+            "fail"
+          ],
+          "correct": 3,
+          "consistent": true,
+          "falsePasses": 0
+        }
+      ]
+    }
+  ]
+}
