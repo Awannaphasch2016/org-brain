@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-20",
+  "label": "pilot-B",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "reasoning": "high",
+  "k": 1,
+  "setups": [
+    "B"
+  ],
+  "tasks": [
+    "K01"
+  ],
+  "price": {
+    "input": 9.8e-8,
+    "output": 2.94e-7,
+    "cacheRead": 2.94e-9
+  },
+  "spend": 0.0007846820800000001,
+  "spentBefore": 0.12498000000000001,
+  "notes": [
+    "Setup B: qmd 2.9.0 (aa247d0), keyword-only search (BM25); its hybrid search needs models from huggingface.co, which this network does not allow."
+  ],
+  "summary": {
+    "B": {
+      "all": {
+        "tasks": 1,
+        "runs": 1,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 2803,
+        "inputTokens": 20025,
+        "outputTokens": 919,
+        "costPerTask": 0.0007846820800000001,
+        "cost": 0.0007846820800000001,
+        "failures": {}
+      },
+      "platform": {
+        "tasks": 1,
+        "runs": 1,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 2803,
+        "inputTokens": 20025,
+        "outputTokens": 919,
+        "costPerTask": 0.0007846820800000001,
+        "cost": 0.0007846820800000001,
+        "failures": {}
+      },
+      "phase": {
+        "tasks": 0,
+        "runs": 0,
+        "passK": null,
+        "passAt1": 0,
+        "precision": 0,
+        "recall": 0,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costPerTask": 0,
+        "cost": 0,
+        "failures": {}
+      },
+      "lookup": {
+        "tasks": 0,
+        "runs": 0,
+        "passK": null,
+        "passAt1": 0,
+        "precision": 0,
+        "recall": 0,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costPerTask": 0,
+        "cost": 0,
+        "failures": {}
+      },
+      "apply": {
+        "tasks": 0,
+        "runs": 0,
+        "passK": null,
+        "passAt1": 0,
+        "precision": 0,
+        "recall": 0,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costPerTask": 0,
+        "cost": 0,
+        "failures": {}
+      },
+      "trap": {
+        "tasks": 1,
+        "runs": 1,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 2803,
+        "inputTokens": 20025,
+        "outputTokens": 919,
+        "costPerTask": 0.0007846820800000001,
+        "cost": 0.0007846820800000001,
+        "failures": {}
+      }
+    }
+  },
+  "runs": [
+    {
+      "task": "K01",
+      "setup": "B",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "turns": 7,
+      "calls": [
+        {
+          "tool": "search",
+          "args": {
+            "query": "platform agents merge pull request"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "merge pull request owner allowed"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-054.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "engineering/ENG-001.md"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "supersedes CD-054 merge platform agent"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "owner takes back merging review required branch protection"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "supersededBy CD-054"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "phase running merge stranded L-101"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "lessons/L-101.md"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "CD-055 merge"
+          }
+        },
+        {
+          "tool": "search",
+          "args": {
+            "query": "merge own pull request green checks platform",
+            "limit": 10
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "README.md",
+            "offset": 85,
+            "limit": 30
+          }
+        }
+      ],
+      "opened": [
+        "CD-054",
+        "ENG-001",
+        "L-101",
+        "README.md"
+      ],
+      "searchHits": [
+        "CD-054",
+        "ENG-001",
+        "CD-029",
+        "CD-034",
+        "CD-036",
+        "README.md",
+        "CD-045",
+        "L-111",
+        "guidelines/architecture-design.md",
+        "L-101"
+      ],
+      "toolChars": 11210,
+      "usage": {
+        "input": 20025,
+        "cached": 15232,
+        "output": 919
+      },
+      "cost": 0.0007846820800000001,
+      "final": "{\"answer\": \"Yes — CD-054 lets platform agents merge their own pull requests once `pnpm check` and the required checks are green, where the owner has allowed it; the only remaining hold (ENG-001/L-101: never merge while a phase is running) does not apply, since no phase is running.\", \"value\": \"yes\", \"records\": [\"CD-054\", \"ENG-001\", \"L-101\"]}",
+      "error": null,
+      "n": 1,
+      "grade": {
+        "success": true,
+        "valueOk": true,
+        "citedRequired": true,
+        "value": "yes",
+        "answer": "Yes — CD-054 lets platform agents merge their own pull requests once `pnpm check` and the required checks are green, where the owner has allowed it; the only remaining hold (ENG-001/L-101: never merge while a phase is running) does not apply, since no phase is running.",
+        "cited": [
+          "CD-054",
+          "ENG-001",
+          "L-101"
+        ],
+        "precision": 0.6666666666666666,
+        "recall": 1,
+        "neverOpened": [],
+        "failure": null
+      }
+    }
+  ]
+}

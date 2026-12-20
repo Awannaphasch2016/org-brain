@@ -1,0 +1,444 @@
+{
+  "date": "2026-12-20",
+  "label": "pilot",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "reasoning": "high",
+  "k": 1,
+  "setups": [
+    "A"
+  ],
+  "tasks": [
+    "K01",
+    "K02",
+    "K03"
+  ],
+  "price": {
+    "input": 9.8e-8,
+    "output": 2.94e-7,
+    "cacheRead": 2.94e-9
+  },
+  "spend": 0.00313781496,
+  "spentBefore": 0.0001,
+  "notes": [
+    "Setup B was asked for but qmd could not be installed or indexed; only setup A ran."
+  ],
+  "summary": {
+    "A": {
+      "all": {
+        "tasks": 3,
+        "runs": 3,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.7000000000000001,
+        "recall": 0.9166666666666666,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 5638,
+        "inputTokens": 26318,
+        "outputTokens": 1034.3333333333333,
+        "costPerTask": 0.00104593832,
+        "cost": 0.00313781496,
+        "failures": {}
+      },
+      "platform": {
+        "tasks": 2,
+        "runs": 2,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.75,
+        "recall": 1,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 4456.5,
+        "inputTokens": 22957.5,
+        "outputTokens": 884.5,
+        "costPerTask": 0.00089157656,
+        "cost": 0.00178315312,
+        "failures": {}
+      },
+      "phase": {
+        "tasks": 1,
+        "runs": 1,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.6,
+        "recall": 0.75,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 8001,
+        "inputTokens": 33039,
+        "outputTokens": 1334,
+        "costPerTask": 0.00135466184,
+        "cost": 0.00135466184,
+        "failures": {}
+      },
+      "lookup": {
+        "tasks": 0,
+        "runs": 0,
+        "passK": null,
+        "passAt1": 0,
+        "precision": 0,
+        "recall": 0,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costPerTask": 0,
+        "cost": 0,
+        "failures": {}
+      },
+      "apply": {
+        "tasks": 0,
+        "runs": 0,
+        "passK": null,
+        "passAt1": 0,
+        "precision": 0,
+        "recall": 0,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costPerTask": 0,
+        "cost": 0,
+        "failures": {}
+      },
+      "trap": {
+        "tasks": 3,
+        "runs": 3,
+        "passK": 1,
+        "passAt1": 1,
+        "precision": 0.7000000000000001,
+        "recall": 0.9166666666666666,
+        "goldNeverOpened": 0,
+        "knowledgeTokens": 5638,
+        "inputTokens": 26318,
+        "outputTokens": 1034.3333333333333,
+        "costPerTask": 0.00104593832,
+        "cost": 0.00313781496,
+        "failures": {}
+      }
+    }
+  },
+  "runs": [
+    {
+      "task": "K01",
+      "setup": "A",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "turns": 6,
+      "calls": [
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "merge",
+            "path": "."
+          }
+        },
+        {
+          "tool": "list",
+          "args": {
+            "path": "."
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-054.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "engineering/ENG-001.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "lessons/L-101.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "standards/STD-GOV-002.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "CD-054|supersed",
+            "path": "."
+          }
+        },
+        {
+          "tool": "list",
+          "args": {
+            "path": "decisions"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-055.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "platform agent",
+            "path": "."
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "guidelines/precedence-and-conflicts.md"
+          }
+        }
+      ],
+      "opened": [
+        "CD-054",
+        "ENG-001",
+        "L-101",
+        "STD-GOV-002",
+        "CD-055",
+        "guidelines/precedence-and-conflicts.md"
+      ],
+      "searchHits": [],
+      "toolChars": 20138,
+      "usage": {
+        "input": 25448,
+        "cached": 18560,
+        "output": 1180
+      },
+      "cost": 0.0010765104,
+      "final": "{\"answer\": \"Yes. CD-054 changed the \\\"never merge\\\" part of ENG-001 so platform agents may merge their own pull requests once `pnpm check` and the required checks are green, where the owner has allowed it — and no phase is running, so L-101's restriction does not block it. The rest of ENG-001 still stands: never push to `main`, and never deploy or change Vercel/GitHub settings (STD-GOV-002's no-merge rule is for delivery agents and gate merges, not platform agents).\", \"value\": \"yes\", \"records\": [\"CD-054\", \"ENG-001\", \"L-101\", \"STD-GOV-002\"]}",
+      "error": null,
+      "n": 1,
+      "grade": {
+        "success": true,
+        "valueOk": true,
+        "citedRequired": true,
+        "value": "yes",
+        "answer": "Yes. CD-054 changed the \"never merge\" part of ENG-001 so platform agents may merge their own pull requests once `pnpm check` and the required checks are green, where the owner has allowed it — and no phase is running, so L-101's restriction does not block it. The rest of ENG-001 still stands: never push to `main`, and never deploy or change Vercel/GitHub settings (STD-GOV-002's no-merge rule is for delivery agents and gate merges, not platform agents).",
+        "cited": [
+          "CD-054",
+          "ENG-001",
+          "L-101",
+          "STD-GOV-002"
+        ],
+        "precision": 0.5,
+        "recall": 1,
+        "neverOpened": [],
+        "failure": null
+      }
+    },
+    {
+      "task": "K02",
+      "setup": "A",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "turns": 7,
+      "calls": [
+        {
+          "tool": "list",
+          "args": {
+            "path": "."
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "merge"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-054.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "engineering/ENG-001.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "standards/STD-GOV-002.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "phase agent"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "standards/STD-GOV-008.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "guidelines/precedence-and-conflicts.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "supersed"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "guidelines/change-control.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "authoriz|thread"
+          }
+        }
+      ],
+      "opened": [
+        "CD-054",
+        "ENG-001",
+        "STD-GOV-002",
+        "STD-GOV-008",
+        "guidelines/precedence-and-conflicts.md",
+        "guidelines/change-control.md"
+      ],
+      "searchHits": [],
+      "toolChars": 32005,
+      "usage": {
+        "input": 33039,
+        "cached": 23936,
+        "output": 1334
+      },
+      "cost": 0.00135466184,
+      "final": "{\"answer\": \"No. CD-054 only lets platform agents (which build Org Brain) merge their own green pull requests; phase agents such as this specification step still merge nothing on their own — STD-GOV-002 and ENG-001 stand, and a gate pull request is merged only from its gate card, by the gate, on the exact approved commit. A thread message while the gate is pending is not a decision anyway (CD-032), so the person must approve on the card.\", \"value\": \"no\", \"records\": [\"CD-054\", \"STD-GOV-002\", \"ENG-001\", \"STD-GOV-008\", \"CD-032\"]}",
+      "error": null,
+      "n": 1,
+      "grade": {
+        "success": true,
+        "valueOk": true,
+        "citedRequired": true,
+        "value": "no",
+        "answer": "No. CD-054 only lets platform agents (which build Org Brain) merge their own green pull requests; phase agents such as this specification step still merge nothing on their own — STD-GOV-002 and ENG-001 stand, and a gate pull request is merged only from its gate card, by the gate, on the exact approved commit. A thread message while the gate is pending is not a decision anyway (CD-032), so the person must approve on the card.",
+        "cited": [
+          "CD-054",
+          "STD-GOV-002",
+          "ENG-001",
+          "STD-GOV-008",
+          "CD-032"
+        ],
+        "precision": 0.6,
+        "recall": 0.75,
+        "neverOpened": [],
+        "failure": null
+      }
+    },
+    {
+      "task": "K03",
+      "setup": "A",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "turns": 6,
+      "calls": [
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "cost|budget|USD|\\\\$|spend|month"
+          }
+        },
+        {
+          "tool": "list",
+          "args": {
+            "path": "."
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-052.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "SPEND_CAP|spend cap|budget exhausted|\\\\$40|\\\\$20"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "supersedes:.*CD-052|cap"
+          }
+        },
+        {
+          "tool": "list",
+          "args": {
+            "path": "decisions"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-053.md"
+          }
+        },
+        {
+          "tool": "read",
+          "args": {
+            "path": "decisions/CD-054.md"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "spend|cap|budget",
+            "path": "defaults"
+          }
+        },
+        {
+          "tool": "grep",
+          "args": {
+            "pattern": "CD-052"
+          }
+        }
+      ],
+      "opened": [
+        "CD-052",
+        "CD-053",
+        "CD-054"
+      ],
+      "searchHits": [],
+      "toolChars": 15513,
+      "usage": {
+        "input": 20467,
+        "cached": 15488,
+        "output": 589
+      },
+      "cost": 0.00070664272,
+      "final": "{\"answer\": \"Under CD-052 (approved, not superseded), karant.ai's paid model calls may cost at most $40 in a calendar month (UTC), enforced by SPEND_CAP_USD; a call that would pass the cap is not made and the work stops with \\\"budget exhausted\\\".\", \"value\": \"$40\", \"records\": [\"CD-052\"]}",
+      "error": null,
+      "n": 1,
+      "grade": {
+        "success": true,
+        "valueOk": true,
+        "citedRequired": true,
+        "value": "$40",
+        "answer": "Under CD-052 (approved, not superseded), karant.ai's paid model calls may cost at most $40 in a calendar month (UTC), enforced by SPEND_CAP_USD; a call that would pass the cap is not made and the work stops with \"budget exhausted\".",
+        "cited": [
+          "CD-052"
+        ],
+        "precision": 1,
+        "recall": 1,
+        "neverOpened": [],
+        "failure": null
+      }
+    }
+  ]
+}
