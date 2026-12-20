@@ -242,6 +242,26 @@ The condition, written on a **knowledge record**, that would make its rule unnec
 _Avoid_: expiry, sunset, end date
 _In code_: the `retireWhen` front matter field.
 
+**Knowledge index**:
+The copy of the **knowledge records** in the platform's database that tools search: each version of a record, its sections, what it names, and a build per sync that changed something (the current index is the newest build). Built from `knowledge/` in git by the sync step and never edited: the database refuses every change. `knowledge/` stays the source; a record changes only through a pull request. Step 3 of the approved knowledge plan.
+_Avoid_: knowledge base (the organisation's knowledge sources, such as a Drive folder, are a different thing), search index (alone), cache, RAG
+_In code_: `lib/knowledge-index.mjs` (`syncIndex`, `knowledgeIndex`); the tables `knowledge_records`, `knowledge_sections`, `knowledge_relations`, `knowledge_index_builds` (migration 052); `scripts/kb.mjs` (to be folded into `ob kb`).
+
+**Role catalogue**:
+The short list (id and title) of the **knowledge records** one role reads: the approved platform records for a **platform agent**, or the approved delivery records of one phase for a **phase agent**, as its sandbox gets them.
+_Avoid_: index (alone), table of contents, manifest
+_In code_: `catalogue` in `lib/knowledge-index.mjs`; `catalogueText`; `scopeFor`.
+
+**Matched record**:
+A **knowledge record** put into a prompt before any tool call because the task's text names its id or hits it strongly in the **knowledge index**, with its successor when it is superseded. Setup C of the knowledge evaluation tests it; production prompts do not carry matched records yet.
+_Avoid_: triggered record (a trigger is a database trigger or a **retirement trigger**), injected memory, context (alone)
+_In code_: `match` in `lib/knowledge-index.mjs`; `contextForC` in `evals/knowledge/run.mjs`.
+
+**Knowledge proposal**:
+A suggested new record, change or retirement of a **knowledge record**, written by a **platform agent** or **phase agent** as one row and nothing else. It changes no record: the owner decides, and a record changes only through a pull request that the owner merges.
+_Avoid_: edit, suggestion (alone), draft record
+_In code_: the `knowledge_proposals` table (migration 052); `propose` in `lib/knowledge-index.mjs`; the knowledge tool's `record_propose` action; `node scripts/kb.mjs propose`.
+
 ### Work topics
 
 **Live**:

@@ -63,6 +63,9 @@ The rule, in plain sentences.
 | `files` | no | Data files in the same folder that belong to this entry. Every non-Markdown file in a class folder belongs to exactly one entry. |
 | `date`, `decidedBy` | decisions | `YYYY-MM-DD` and the deciding person's Slack user id |
 | `grade`, `mechanism`, `origin`, `retireWhen` | all four or none; decisions first | See "The write path" below |
+| `owner` | no | Who answers for the record: `owner` or a Slack user id. Without it the knowledge index takes `decidedBy`, then the "who" of `origin` |
+| `reviewBy` | no | `YYYY-MM-DD`: when the record is due for review |
+| `validFrom`, `validUntil` | no | `YYYY-MM-DD`: the dates the rule holds between. `validFrom` defaults to a decision's `date` |
 
 ## The write path: grade, mechanism, origin, retirement
 
@@ -95,6 +98,12 @@ retireWhen: A waiting card can no longer be held by an absent approver
 So a new owner decision in code reaches `knowledge/`: write its record (or find it) and cite its id in the comment, then list the file in the record's mechanism.
 
 `company.json` records the company's name, its owner, and the gate approver. The company name is data: platform code, guidelines, and entries do not spell it out (`tests/orchestrator.test.mjs`). The gate approver stays pinned in code (`lib/gate-actions.mjs`); this file never widens what code allows.
+
+## The knowledge index
+
+Step 3 of the approved knowledge plan. `lib/knowledge-index.mjs` copies every record into the platform's database (migration 052): each version of a record with its status, scope (audience and phases), owner, review date and validity dates; its body split into sections at its headings, with full-text search; what it names (supersedes, its sources, the record ids its text mentions); and a build per sync that changed something. `pnpm prepare:knowledge` writes the snapshot (`generated/knowledge-index.mjs`, not committed), and the phase agents' knowledge tool syncs it the first time an instance uses it, so each deploy with changed knowledge appends a build. `node scripts/kb.mjs sync` does the same by hand. The database refuses every change to these tables: the files here stay the source.
+
+Tools: `search`, `get` (a record or one section), `related` (up to 2 hops), `catalogue` (for a role) and `propose` (a proposal row; never an edit). Phase agents reach them as the knowledge tool's `record_` actions, approved delivery records only; what they read by default is unchanged (their sandbox and the load-knowledge skill). Platform agents use `node scripts/kb.mjs` (to be folded into `ob kb`; `--local` builds an in-memory copy). Every read is logged to `knowledge_retrievals`. Whether the index replaces today's reading is decided by the knowledge evaluation's setup C (`evals/knowledge/README.md`).
 
 ## Changing the brain
 

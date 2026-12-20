@@ -63,6 +63,14 @@ A new setup replaces today's (setup A) only if **it raises pass^k and does not r
 - **A, today**: `list`, `grep` and `read` over the files, as a platform agent works in the repository and a phase agent in its sandbox.
 - **B, qmd**: [qmd](https://github.com/tobi/qmd) as the search tool, plus the same `read`. qmd's hybrid search needs GGUF models from huggingface.co, which this environment's network does not allow (`qmd pull` is refused). Setup B therefore uses qmd's keyword-only mode, `qmd search` (BM25 over SQLite full-text search), which needs no model. A result with qmd's hybrid mode needs a machine that can reach huggingface.co.
 
+### Setup C: the knowledge index (step 3)
+
+Added with step 3 of the knowledge plan, after the baseline above; the rule and the task set are unchanged.
+
+- **C, the index**: the knowledge index (`lib/knowledge-index.mjs`, migration 052) built from the same read-only copy of `knowledge/` into an in-memory Postgres (PGlite), with no production database. The prompt carries the **role catalogue** for the task's role (platform, or the phase agent's phase) and up to 3 **matched records**: the records the question names, its best search hit and the hits scoring at least half of it, a superseded one with its successor, 1200 characters each, with the newer records that name them. The tools are the index's `search` (full-text, any word may match, length-normalised rank), `get` (a record or one section) and `related` (up to 2 hops). The pinned text counts in knowledge tokens. Search hits and pinned records do not count as opening a record; only `get` does.
+- **Gate for adopting step 3** (the approved plan): C beats A on this evaluation with fewer tokens, and is no worse than B (qmd). Read with the rule above: C must raise pass^k over A (87.0%, 40 of 46) without raising cost per task ($0.0009) and with fewer input tokens per run (A: 27,833), and its pass^k must be at least B's (60.9%). Production defaults do not change until it passes: phase agents keep reading their sandbox.
+- **Free probe** (`results/2026-12-20-k3-probe.json`, no model): required-record recall@5 of the search for each task's words is A 84.8%, B 88.0%, C 96.7% (recall@1: 45.7%, 64.1%, 73.9%); C's matched records hold 88.0% of the required records (2.7 records a task). The rank normalisation and the "half of the best" cut were chosen after looking at this probe on the same 46 tasks, so it flatters C a little; the paid run is the test.
+
 ## Running it
 
 ```
@@ -71,7 +79,10 @@ node evals/knowledge/run.mjs --validate                 # check the task set aga
 node evals/knowledge/run.mjs --probe                     # no model: rank records by setup A's grep and setup B's search, recall@5 (free)
 node evals/knowledge/run.mjs --setup A --tasks K01,K03,K30 --runs 1 --label pilot   # measure cost per run
 node evals/knowledge/run.mjs --setup A,B --runs 3 --budget 4.50 --label baseline
+node evals/knowledge/run.mjs --setup C --runs 3 --budget 0.50 --vendor openrouter --label k3-C   # setup C, the same model and route as the baseline
 ```
+
+Setup C needs no network and no database of its own (PGlite is a development dependency). A dry run at $0 with the existing flags: `K2_GATEWAY=<a local fake> node evals/knowledge/run.mjs --setup C --tasks K03,K30 --runs 1 --model <id> --price-rows <rows.json> --label dry` (delete the dry run's results files and its spend-ledger line afterwards).
 
 Model calls go to AI Gateway (`https://ai-gateway.vercel.sh/v1/chat/completions`); the network proxy supplies the credential, and the harness sends a placeholder key. `K2_GATEWAY=<url>` points the harness at another OpenAI-compatible endpoint, such as a local scripted fake, to test it without spending anything. A Gateway refusal for credit (HTTP 402) stops the batch at once. The model is the phase agents' default model from `harness/models.mjs` (`--model` changes it). The harness reads the model's price from the platform's database (`model_prices`, decision CD-057; the one `DATABASE_URL` names, read without changing it), for the vendor `--vendor` names (`gateway` or `openrouter`; default `KARANT_MODEL_ROUTE`, else `gateway`). A model with no price stops the batch before any call with `No price for <model> on <vendor> in model_prices. Run \`node scripts/prices.mjs refresh\`, or add the price.`; there is no default price, and `--price-rows <file>` (a JSON list of `model_prices` rows) is for testing the harness against a fake. It adds up the cost of every call, and stops before `--budget` would be passed; every batch is appended to `results/spend-ledger.jsonl`. Setup B needs qmd: `npm install -g @tobilu/qmd@2.9.0`, or `QMD_BIN=<path to qmd>`.
 

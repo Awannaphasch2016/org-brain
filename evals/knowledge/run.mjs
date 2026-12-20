@@ -4,10 +4,14 @@
 // Runs a model with tools over a read-only copy of knowledge/ and grades each
 // run deterministically against tasks.jsonl. Setup A: list, grep and read
 // over the files (today). Setup B: qmd's keyword search (BM25) plus read.
+// Setup C: the knowledge index of step 3 (lib/knowledge-index.mjs), built
+// from the same read-only copy into an in-memory Postgres (PGlite): the
+// prompt carries the short catalogue for the task's role and the records the
+// question triggers, and the tools are the index's search, get and related.
 //
 //   node evals/knowledge/run.mjs --validate
 //   node evals/knowledge/run.mjs --probe [--label probe]
-//   node evals/knowledge/run.mjs --setup A,B [--tasks K01,K03] [--runs 3] [--budget 4.5] [--model id] [--vendor gateway|openrouter] [--price-rows file.json] [--label baseline]
+//   node evals/knowledge/run.mjs --setup A,B,C [--tasks K01,K03] [--runs 3] [--budget 4.5] [--model id] [--vendor gateway|openrouter] [--price-rows file.json] [--label baseline]
 //   node evals/knowledge/run.mjs --report results/<file>.json      (rewrites the .md from a results file)
 //
 // Model calls go to AI Gateway's OpenAI-compatible endpoint. The network
@@ -161,24 +165,91 @@ function searchTool(qmd, index, { query, limit = 8 }) {
   return { text: cut(JSON.stringify(shown, null, 1) || "[]"), opened: [], hits: shown.map((hit) => hit.record) };
 }
 
+// Setup C's tools over the index. get opens a record (a search snippet does
+// not, as in setups A and B).
+async function indexTool(kb, name, args) {
+  if (name === "search") {
+    const found = await kb.index.search({ query: String(args.query ?? ""), limit: args.limit });
+    return { text: cut(JSON.stringify(found.hits) || "[]"), opened: [], hits: found.hits.map((hit) => hit.id) };
+  }
+  if (name === "get") {
+    const found = await kb.index.get({ id: String(args.id ?? ""), section: args.section ?? null });
+    return { text: cut(JSON.stringify(found)), opened: found.found ? [found.id] : [] };
+  }
+  const found = await kb.index.related({ id: String(args.id ?? ""), hops: args.hops });
+  return { text: cut(JSON.stringify(found)), opened: [] };
+}
+
 const TOOL_SPECS = {
   list: { description: "List the files and folders at a path inside the knowledge folder ('.' is its root).", parameters: { type: "object", properties: { path: { type: "string" } }, required: [] } },
   grep: { description: "Search the knowledge folder's files for an extended regular expression (case-insensitive by default). Returns path:line:text, at most 80 lines.", parameters: { type: "object", properties: { pattern: { type: "string" }, path: { type: "string" }, ignoreCase: { type: "boolean" } }, required: ["pattern"] } },
   search: { description: "Keyword search (BM25) over the knowledge folder's Markdown files. Every word of the query must appear in a file for it to match, so use two to four key words. Returns the best matching files with a snippet, best first.", parameters: { type: "object", properties: { query: { type: "string" }, limit: { type: "integer" } }, required: ["query"] } },
   read: { description: "Read a file of the knowledge folder by its path (for example decisions/CD-054.md), with line numbers. offset and limit select lines.", parameters: { type: "object", properties: { path: { type: "string" }, offset: { type: "integer" }, limit: { type: "integer" } }, required: ["path"] } },
 };
-const SETUP_TOOLS = { A: ["list", "grep", "read"], B: ["search", "read"] };
+// Setup C's tools: the knowledge index's. Same names as the production
+// actions without the record_ prefix.
+const TOOL_SPECS_C = {
+  search: { description: "Full-text search over the sections of the knowledge records. Any word of the query may match; records naming more of the words rank higher. Returns the best sections, best first: record id, title, status (and supersededBy when superseded), section and a snippet.", parameters: { type: "object", properties: { query: { type: "string" }, limit: { type: "integer" } }, required: ["query"] } },
+  get: { description: "Read one knowledge record by its id (for example CD-054), or only one of its sections (section: its name from search or from the record's list of sections). Returns its status, supersedes/supersededBy, the newer records that name it (citedBy) and its text.", parameters: { type: "object", properties: { id: { type: "string" }, section: { type: "string" } }, required: ["id"] } },
+  related: { description: "The records a record names (supersedes, its sources, the ids its text mentions) or is named by, up to 2 hops, with their titles and statuses.", parameters: { type: "object", properties: { id: { type: "string" }, hops: { type: "integer" } }, required: ["id"] } },
+};
+const SETUP_TOOLS = { A: ["list", "grep", "read"], B: ["search", "read"], C: ["search", "get", "related"] };
+const specOf = (setup, name) => (setup === "C" ? TOOL_SPECS_C[name] : TOOL_SPECS[name]);
 
-function systemPrompt(setup) {
+// Setup C: the index over the corpus copy, in an in-memory Postgres.
+async function indexForC(corpus) {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const { ensureSchema } = await import("../../lib/platform-schema.mjs");
+  const { knowledgeIndex, syncIndex } = await import("../../lib/knowledge-index.mjs");
+  const { knowledgeSnapshot } = await import("../../scripts/knowledge-snapshot.mjs");
+  const pg = new PGlite();
+  const db = { query: (text, params = []) => pg.query(text, params) };
+  await ensureSchema(db);
+  const snapshot = await knowledgeSnapshot({ repoRoot: ROOT, knowledgeRoot: corpus });
+  await syncIndex(db, snapshot, { builtBy: "evals/knowledge setup C" });
+  return { db, index: knowledgeIndex(db), records: snapshot.records.length, close: () => pg.close() };
+}
+
+// A task's role: platform, or the phase agent's phase.
+const roleOf = (task) => (task.audience === "platform" ? "platform" : task.phase);
+
+// Setup C's pinned knowledge: the catalogue for the task's role and the
+// records the question triggers. Both audiences search the same corpus, as
+// in setups A and B, so matching runs over every record.
+export const C_MATCH = Object.freeze({ limit: 3, relative: 0.5, chars: 1200 });
+async function contextForC(kb, task) {
+  const { catalogueText, scopeFor } = await import("../../lib/knowledge-index.mjs");
+  const role = roleOf(task);
+  const { records } = await kb.index.catalogue({ scope: scopeFor(role), role });
+  const matched = await kb.index.match({ text: task.prompt, scope: {}, ...C_MATCH });
+  const shown = matched.records.map((r) => [
+    `### ${r.id}: ${r.title}`,
+    `status ${r.status}${r.date ? `, dated ${r.date}` : ""}${r.supersededBy ? `, superseded by ${r.supersededBy}` : ""}${r.citedBy.length ? `; named by ${r.citedBy.join(", ")}` : ""}; section ${r.section}`,
+    r.text,
+  ].join("\n"));
+  const text = [
+    `Catalogue of the approved records for your role (${role}), id and title:`,
+    catalogueText(records),
+    "",
+    "Records this question matched, with the matching section (a record can be cut; get reads it whole):",
+    shown.length ? shown.join("\n\n") : "(none)",
+  ].join("\n");
+  return { text, matched: matched.records.map((r) => r.id) };
+}
+
+function systemPrompt(setup, pinned = null) {
   const how = setup === "A"
     ? "Use list, grep and read to find the records that answer the question."
-    : "Use search to find candidate records and read to read them.";
+    : setup === "B"
+      ? "Use search to find candidate records and read to read them."
+      : "The records below are what the question matched; check that they answer it. Use search to find other records, get to read a record or a section, and related to follow what a record names or is named by. A record named by a newer decision may have been changed by it.";
   return [
     "You answer questions about the company's knowledge, kept as Markdown records in a knowledge folder: decisions (CD-*), engineering rules (ENG-*), standards (STD-*), lessons (L-*), defaults, guidelines and skills.",
     "Each record opens with front matter (id, title, status, supersedes/supersededBy). A record with status superseded no longer holds, and a later decision can change part of an earlier record.",
     how,
     "Answer only from the records. When you are done, reply with one JSON object and nothing else:",
     '{"answer": "<your answer in one or two sentences>", "value": "<the short answer in the form the question asks: yes or no, a number, one letter, or a few words>", "records": ["<id of each record you relied on>"]}',
+    ...(pinned ? ["", pinned] : []),
   ].join("\n");
 }
 
@@ -226,11 +297,13 @@ function parseAnswer(content) {
   return null;
 }
 
-async function runOnce({ task, setup, model, reasoning, price, corpus, index, qmd }) {
+async function runOnce({ task, setup, model, reasoning, price, corpus, index, qmd, kb }) {
   const names = SETUP_TOOLS[setup];
-  const tools = names.map((name) => ({ type: "function", function: { name, ...TOOL_SPECS[name] } }));
-  const messages = [{ role: "system", content: systemPrompt(setup) }, { role: "user", content: task.prompt }];
-  const run = { task: task.id, setup, model, turns: 0, calls: [], opened: new Set(), searchHits: new Set(), toolChars: 0, usage: { input: 0, cached: 0, output: 0 }, cost: 0, final: null, error: null };
+  const tools = names.map((name) => ({ type: "function", function: { name, ...specOf(setup, name) } }));
+  const pinned = setup === "C" ? await contextForC(kb, task) : null;
+  const messages = [{ role: "system", content: systemPrompt(setup, pinned?.text) }, { role: "user", content: task.prompt }];
+  // Setup C's pinned knowledge counts as knowledge shown to the model.
+  const run = { task: task.id, setup, model, turns: 0, calls: [], opened: new Set(), searchHits: new Set(), toolChars: pinned?.text.length ?? 0, ...(pinned ? { pinnedChars: pinned.text.length, matched: pinned.matched } : {}), usage: { input: 0, cached: 0, output: 0 }, cost: 0, final: null, error: null };
   for (let turn = 0; turn < MAX_TURNS; turn += 1) {
     run.turns = turn + 1;
     const reply = await chat({ model, messages, tools, reasoning });
@@ -248,7 +321,8 @@ async function runOnce({ task, setup, model, reasoning, price, corpus, index, qm
       let result;
       try {
         if (!names.includes(call.function?.name)) throw new Error(`no tool ${call.function?.name}`);
-        if (call.function.name === "read") result = readTool(corpus, index, args);
+        if (setup === "C") result = await indexTool(kb, call.function.name, args);
+        else if (call.function.name === "read") result = readTool(corpus, index, args);
         else if (call.function.name === "list") result = listTool(corpus, args);
         else if (call.function.name === "grep") result = grepTool(corpus, args);
         else result = searchTool(qmd, index, args);
@@ -350,7 +424,7 @@ function reportMarkdown(result) {
 // ---------- probe (no model) ----------
 const STOP = new Set("about after again allowed answer before being could every first gate's might other people person phase platform project right should their there these thing those under until which while whose would yourself agent agents number letter one with from that this what when where your have does still into only that them then than more most must also each".split(" "));
 
-function probe(tasks, corpus, index, qmd) {
+async function probe(tasks, corpus, index, qmd, kb) {
   const files = [...index.keys()];
   const texts = new Map(files.map((rel) => [rel, readFileSync(join(corpus, rel), "utf8").toLowerCase()]));
   const rows = [];
@@ -375,9 +449,17 @@ function probe(tasks, corpus, index, qmd) {
       }
       hits = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
     }
+    // Setup C without a model: the index's search for the same words, and
+    // the records its prompt would carry (match over the whole question).
+    let hitsC = [];
+    let pinnedC = [];
+    if (kb) {
+      hitsC = [...new Set((await kb.index.search({ query, limit: 20 })).hits.map((hit) => hit.id))];
+      pinnedC = (await kb.index.match({ text: task.prompt, scope: {}, ...C_MATCH })).records.map((r) => r.id);
+    }
     const required = task.gold.filter((gold) => gold.role === "required").map((gold) => gold.id);
     const at = (list, n) => required.filter((id) => list.slice(0, n).includes(id)).length / required.length;
-    rows.push({ task: task.id, type: task.type, audience: task.audience, query, A: { recall1: at(ranked, 1), recall5: at(ranked, 5) }, B: qmd ? { recall1: at(hits, 1), recall5: at(hits, 5) } : null, topA: ranked.slice(0, 5), topB: hits.slice(0, 5) });
+    rows.push({ task: task.id, type: task.type, audience: task.audience, query, A: { recall1: at(ranked, 1), recall5: at(ranked, 5) }, B: qmd ? { recall1: at(hits, 1), recall5: at(hits, 5) } : null, C: kb ? { recall1: at(hitsC, 1), recall5: at(hitsC, 5), pinned: at(pinnedC, pinnedC.length) } : null, topA: ranked.slice(0, 5), topB: hits.slice(0, 5), topC: hitsC.slice(0, 5), pinnedC });
   }
   return rows;
 }
@@ -404,24 +486,28 @@ async function main() {
 
   const { dir, corpus } = makeCorpus();
   const index = recordIndex(corpus);
+  let kb = null;
   try {
     let qmd = null;
     const wantB = flag("probe") || String(opt("setup", "A")).includes("B");
     if (wantB) {
       try { qmd = qmdIndex(corpus, dir); } catch (error) { console.error(`setup B unavailable: ${error.message}`); }
     }
+    if (flag("probe") || String(opt("setup", "A")).toUpperCase().includes("C")) {
+      try { kb = await indexForC(corpus); } catch (error) { console.error(`setup C unavailable: ${error.message}`); }
+    }
 
     if (flag("probe")) {
-      const rows = probe(tasks, corpus, index, qmd);
+      const rows = await probe(tasks, corpus, index, qmd, kb);
       const mean = (f) => rows.reduce((s, r) => s + f(r), 0) / rows.length;
-      const summary = { A: { recall1: mean((r) => r.A.recall1), recall5: mean((r) => r.A.recall5) }, B: qmd ? { recall1: mean((r) => r.B.recall1), recall5: mean((r) => r.B.recall5) } : null };
+      const summary = { A: { recall1: mean((r) => r.A.recall1), recall5: mean((r) => r.A.recall5) }, B: qmd ? { recall1: mean((r) => r.B.recall1), recall5: mean((r) => r.B.recall5) } : null, C: kb ? { recall1: mean((r) => r.C.recall1), recall5: mean((r) => r.C.recall5), pinned: mean((r) => r.C.pinned) } : null };
       const byType = {};
       for (const type of ["lookup", "apply", "trap"]) {
         const chosen = rows.filter((r) => r.type === type);
         const m = (f) => chosen.reduce((s, r) => s + f(r), 0) / chosen.length;
-        byType[type] = { A: m((r) => r.A.recall5), B: qmd ? m((r) => r.B.recall5) : null };
+        byType[type] = { A: m((r) => r.A.recall5), B: qmd ? m((r) => r.B.recall5) : null, C: kb ? m((r) => r.C.recall5) : null, Cpinned: kb ? m((r) => r.C.pinned) : null };
       }
-      const out = { date, label, kind: "probe", qmd: qmd?.version ?? null, summary, byType, rows };
+      const out = { date, label, kind: "probe", qmd: qmd?.version ?? null, index: kb ? { records: kb.records, match: C_MATCH } : null, summary, byType, rows };
       writeFileSync(join(RESULTS, `${date}-${label}.json`), JSON.stringify(out, null, 2) + "\n");
       console.log(JSON.stringify({ summary, byType }, null, 2));
       return;
@@ -429,7 +515,7 @@ async function main() {
 
     const model = opt("model", (await import(join(ROOT, "harness/models.mjs"))).default.aliases.deepseek);
     const reasoning = opt("reasoning", "high") === "none" ? null : opt("reasoning", "high");
-    const setups = String(opt("setup", "A")).split(",").map((s) => s.trim().toUpperCase()).filter((s) => s === "A" || (s === "B" && qmd));
+    const setups = String(opt("setup", "A")).split(",").map((s) => s.trim().toUpperCase()).filter((s) => s === "A" || (s === "B" && qmd) || (s === "C" && kb));
     const chosen = opt("tasks") ? tasks.filter((task) => opt("tasks").split(",").includes(task.id)) : tasks;
     const k = Number(opt("runs", "3"));
     const budget = Number(opt("budget", "4.5"));
@@ -452,7 +538,7 @@ async function main() {
           if (spend + guard > budget || spentBefore + spend + guard > cap) { stopped = `stopped before ${task.id} run ${n} (${setup}): spend ${usd(spend)} + a run of up to ${usd(guard)} would pass the budget`; break outer; }
           let run;
           try {
-            run = await runOnce({ task, setup, model, reasoning, price, corpus, index, qmd });
+            run = await runOnce({ task, setup, model, reasoning, price, corpus, index, qmd, kb });
           } catch (error) {
             if (error instanceof GatewayError) { stopped = error.message; break outer; }
             run = { task: task.id, setup, model, turns: 0, calls: [], opened: new Set(), searchHits: new Set(), toolChars: 0, usage: { input: 0, cached: 0, output: 0 }, cost: 0, final: null, error: error.message };
@@ -471,6 +557,8 @@ async function main() {
     if (stopped) { notes.push(`Stopped early: ${stopped}`); console.error(stopped); }
     if (String(opt("setup", "A")).toUpperCase().includes("B") && !qmd) notes.push("Setup B was asked for but qmd could not be installed or indexed; only setup A ran.");
     if (qmd) notes.push(`Setup B: ${qmd.version}, keyword-only search (BM25); its hybrid search needs models from huggingface.co, which this network does not allow.`);
+    if (String(opt("setup", "A")).toUpperCase().includes("C") && !kb) notes.push("Setup C was asked for but its index could not be built; it did not run.");
+    if (kb && setups.includes("C")) notes.push(`Setup C: the knowledge index (lib/knowledge-index.mjs, migration 052) over ${kb.records} records in an in-memory Postgres (PGlite); the prompt carries the role's catalogue and up to ${C_MATCH.limit} matched records (the best search hit and those scoring at least ${C_MATCH.relative} of it, ${C_MATCH.chars} characters each), counted in knowledge tokens.`);
     const result = { date, label, model, vendor, reasoning, k, setups, tasks: chosen.map((task) => task.id), price, spend, spentBefore, notes, summary: summarize(chosen, runs, k), runs };
     appendFileSync(LEDGER, JSON.stringify({ at: new Date().toISOString(), label, model, runs: runs.length, spend: Number(spend.toFixed(6)), stopped }) + "\n");
     if (runs.length) {
@@ -480,6 +568,7 @@ async function main() {
     console.log(JSON.stringify(result.summary, null, 1));
     if (stopped && !runs.length) process.exitCode = 1;
   } finally {
+    await kb?.close().catch(() => {});
     rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
   }
 }

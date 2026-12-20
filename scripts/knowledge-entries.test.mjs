@@ -82,7 +82,12 @@ test("an entry with a missing field, a duplicate id, or a bad path is refused", 
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["whatever"] }) }), /is not an entry id/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["MISSING.md"] }) }), /source path MISSING.md does not exist/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, phases: ["deploy"] }) }), /unknown phase deploy/);
-  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, owner: "x" }) }), /unknown front matter field owner/);
+  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, author: "x" }) }), /unknown front matter field author/);
+  // The knowledge index's optional fields: an owner, a review date and validity dates.
+  await load({ "knowledge/standards/a.md": entry({ ...STANDARD, owner: "owner", reviewBy: "2027-06-30", validFrom: "2026-12-20", validUntil: "2027-12-31" }) });
+  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, owner: "x" }) }), /owner must be "owner" or a Slack user id/);
+  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, reviewBy: "soon" }) }), /reviewBy must be a date/);
+  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, validFrom: "2027-01-01", validUntil: "2026-01-01" }) }), /validUntil is before validFrom/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry(STANDARD, "") }), /no body/);
 });
 

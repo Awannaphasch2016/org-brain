@@ -54,6 +54,14 @@ const FIELDS = new Set([
   "mechanism",
   "origin",
   "retireWhen",
+  // Knowledge step 3 (the index, lib/knowledge-index.mjs): optional. owner:
+  // who answers for the record (a Slack user id or "owner"); reviewBy: the
+  // date it is due for review; validFrom and validUntil: the dates it holds
+  // between (validFrom defaults to a decision's date).
+  "owner",
+  "reviewBy",
+  "validFrom",
+  "validUntil",
 ]);
 const REQUIRED = ["id", "title", "class", "status", "audience", "phases", "sources"];
 const LIST_FIELDS = new Set(["phases", "sources", "enforcedBy", "files"]);
@@ -186,6 +194,11 @@ function checkFields(data, path, folder) {
     if (!DATE.test(data.date ?? "")) throw entryError(path, "a decision has date: YYYY-MM-DD");
     if (!SLACK_USER.test(data.decidedBy ?? "")) throw entryError(path, "a decision has decidedBy: the deciding person's Slack user id");
   }
+  for (const key of ["reviewBy", "validFrom", "validUntil"]) {
+    if (data[key] !== undefined && data[key] !== null && !DATE.test(data[key])) throw entryError(path, `${key} must be a date YYYY-MM-DD`);
+  }
+  if (data.validFrom && data.validUntil && data.validUntil < data.validFrom) throw entryError(path, "validUntil is before validFrom");
+  if (data.owner !== undefined && data.owner !== null && data.owner !== "owner" && !SLACK_USER.test(data.owner)) throw entryError(path, 'owner must be "owner" or a Slack user id');
   if (data.status === "superseded" && !data.supersededBy) throw entryError(path, "a superseded entry names supersededBy");
   if (data.supersededBy && data.status !== "superseded") throw entryError(path, "supersededBy is set, so status must be superseded");
 }
