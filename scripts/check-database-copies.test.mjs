@@ -1,3 +1,4 @@
+// CD-060: the check that keeps copies of database contents out of the repository, and what it allows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { copyKind, findCopies, staleGrandfathered, GRANDFATHERED } from "./check-database-copies.mjs";

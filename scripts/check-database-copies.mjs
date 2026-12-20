@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// L-113 (owner, 21 Dec 2026): the database is the record. A file in the
+// CD-060 and L-113 (owner, 21 Dec 2026): the database is the record. A file in the
 // repository that copies what a database holds, or an experiment's results
 // that belong in the experiments database, is a second copy to keep in step,
 // and it drifts. Backups are the database's job (snapshots), not the
