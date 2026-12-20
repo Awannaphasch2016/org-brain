@@ -191,7 +191,7 @@ It only tells. A gate decision still comes from a person's click in Slack. Publi
 
 ## Retention and limits
 
-- Events are deleted after 30 days (`purge_old_events()`, run by every ingest). Agents, subscriptions and work items are kept; a work item keeps its own title, summary and link.
+- Every event is kept (CD-055, owner, 20 Dec 2026). `purge_old_events()` still exists in `schema.sql`, but nothing calls it. Agents, subscriptions and work items are kept too; a work item keeps its own title, summary and link.
 - Routing happens when an event arrives: a subscription added later does not receive older events, and a label added later does not re-route earlier comments. Use `work-add` for anything missed.
 - Latency is the ingest run (about half a minute) plus the watch interval (30 seconds).
 - Nothing starts a session by itself: work for an agent with no live session waits in its queue.
