@@ -35,7 +35,7 @@ All take the person's Clerk token (`Authorization: Bearer`), like the other `/we
   }],
   playground: {
     pairs: [{ pair: "srs", agent: "specification", writer: "srs-writer", verifier: "srs-verifier" }],
-    models: [{ name: "deepseek", model, host, prices: { input, output, cacheRead } }],   // per million tokens, USD
+    models: [{ name: "deepseek", model, host, prices: { input, output, cacheRead } }],   // per million tokens, USD, from model_prices; null when the database has none
     defaults: { model: "deepseek", threshold: 8, maxRounds: 2 },
     capUsd: 2,
     budget: { capUsd, spentUsd, heldUsd, leftUsd }
