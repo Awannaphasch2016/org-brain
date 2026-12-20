@@ -348,7 +348,7 @@ test("the taste report compares raters with each other and with the confirmed kn
 test("migration 050: append-only tables, the seeded items, and grants to the limited role only", async () => {
   const migration = MIGRATIONS.find((entry) => entry.id === "050-grader-calibrations");
   assert.ok(migration);
-  assert.equal(MIGRATIONS.at(-1).id, "050-grader-calibrations");
+  assert.ok(MIGRATIONS.findIndex((entry) => entry.id === "050-grader-calibrations") > MIGRATIONS.findIndex((entry) => entry.id === "049-model-prices"));
   // The seed is the manifest's items, with the sha256 of each artifact file.
   assert.deepEqual(SEED_CALIBRATION_ITEMS.map((item) => [item.id, item.domain, item.kind, item.authorVerdict]), manifest.items.map((item) => [item.id, item.domain, item.kind, item.expected]));
   for (const item of manifest.items) assert.equal(SEED_CALIBRATION_ITEMS.find((entry) => entry.id === item.id).artifactSha256, sha(read(`evals/grader-calibration/${item.artifact}`)), item.id);
@@ -356,7 +356,11 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   const { pg, store } = await calibrationDatabase();
   assert.equal((await store.calibrationItems()).length, manifest.items.length);
   const grants = (await pg.query("select table_name, privilege_type from information_schema.role_table_grants where grantee = $1 order by table_name, privilege_type", [CALIBRATION_WRITER_ROLE])).rows;
-  assert.deepEqual(grants, ["model_prices", ...CALIBRATION_TABLES].flatMap((table) => [{ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" }]).sort((a, b) => a.table_name.localeCompare(b.table_name)));
+  // Migration 050's grants, and 051's for the command layer: INSERT on
+  // acted_for_records, SELECT and INSERT on retirements (owner, 20 Dec 2026).
+  const expected = ["model_prices", "retirements", ...CALIBRATION_TABLES].flatMap((table) => [{ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" }]);
+  expected.push({ table_name: "acted_for_records", privilege_type: "INSERT" });
+  assert.deepEqual(grants, expected.sort((a, b) => a.table_name.localeCompare(b.table_name) || a.privilege_type.localeCompare(b.privilege_type)));
   // Through the role: inserting works, changing does not.
   await applySql(pg, labelSql([ownerLabel("srs-1-reference", "pass")]));
   await assert.rejects(pg.exec(`begin; ${ROLE_SWITCH} update calibration_verdicts set verdict = 'fail'; commit;`), /permission denied/);
@@ -384,7 +388,7 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   const [made] = (await bare.pg.query("select rolcanlogin from pg_roles where rolname = $1", [CALIBRATION_WRITER_ROLE])).rows;
   assert.equal(made.rolcanlogin, false);
   const granted = (await bare.pg.query("select table_name || ':' || privilege_type as g from information_schema.role_table_grants where grantee = $1 order by 1", [CALIBRATION_WRITER_ROLE])).rows.map((row) => row.g);
-  assert.deepEqual(granted, ["model_prices", ...CALIBRATION_TABLES].sort().flatMap((table) => [`${table}:INSERT`, `${table}:SELECT`]));
+  assert.deepEqual(granted, ["acted_for_records:INSERT", ...["model_prices", "retirements", ...CALIBRATION_TABLES].flatMap((table) => [`${table}:INSERT`, `${table}:SELECT`])].sort());
   await bare.pg.exec(`begin; set local role ${CALIBRATION_WRITER_ROLE};`);
   await assert.rejects(bare.pg.query("select 1 from runs limit 1"));
   await bare.pg.exec("rollback");
