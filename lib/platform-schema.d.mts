@@ -7,3 +7,6 @@ export const SEED_MODEL_PRICES: readonly { vendor: string; model: string; host: 
 export const SEED_CALIBRATION_ITEMS: readonly { id: string; domain: string; kind: string; artifactSha256: string; description: string; authorVerdict: "pass" | "fail" }[];
 export const CALIBRATION_WRITER_ROLE: string;
 export const CALIBRATION_TABLES: readonly string[];
+export const COMMAND_ACTIONS: readonly string[];
+export const RETIREMENT_KINDS: readonly string[];
+export const COMMAND_AUTHORITY_FUNCTIONS: readonly string[];

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { UNKNOWN, VOCABULARY, isWord, parseWord, valuesOf, vocabularyTypeScript } from "../lib/vocabulary.mjs";
 import { GATE_ACTIONS as PERMISSION_GATE_ACTIONS } from "../lib/permissions.mjs";
+import { COMMAND_ACTIONS, RETIREMENT_KINDS } from "../lib/platform-schema.mjs";
 
 const schema = readFileSync(new URL("../lib/platform-schema.mjs", import.meta.url), "utf8");
 
@@ -61,13 +62,15 @@ test("delegable actions match the schema", () => {
 // W1-3 (owner, 19 Dec 2026): the acted-for record's closed sets.
 test("acted-for record kinds, actors, channels, authorities, outcomes and effect states match the schema", () => {
   assert.deepEqual(known("actedForKind"), lastList(/kind text not null check \(kind in \(('decision'[^)]*)\)\)/g));
-  assert.deepEqual(known("actorKind"), lastList(/actor_kind text not null check \(actor_kind in \(([^)]*)\)\)/g));
-  assert.deepEqual(known("actedForChannel"), lastList(/channel text not null check \(channel in \(('web'[^)]*)\)\)/g));
+  assert.deepEqual(known("actorKind"), lastList(/(?:actor_kind text not null|acted_for_records_actor_kind_check) check \(actor_kind in \(([^)]*)\)\)/g));
+  assert.deepEqual(known("actedForChannel"), lastList(/(?:channel text not null|acted_for_records_channel_check) check \(channel in \(('web'[^)]*)\)\)/g));
   assert.deepEqual(known("actedForAuthority"), lastList(/authority text not null check \(authority in \(([^)]*)\)\)/g));
   assert.deepEqual(known("actedForOutcome"), lastList(/outcome text not null check \(outcome in \(([^)]*)\)\)/g));
   assert.deepEqual(known("effectState"), lastList(/effect_state text check \(effect_state in \(([^)]*)\)\)/g));
-  // Every control record's action may be stored, and nothing else.
-  assert.deepEqual(known("grantAction"), lastList(/action text not null check \(action in \(([^)]*)\)\)/g));
+  // Every control record's action and every command's action may be stored
+  // (plan W2-5, migration 051), and nothing else.
+  assert.deepEqual(lastList(/(?:action text not null|acted_for_records_action_check) check \(action in \(([^)]*)\)\)/g), [...known("grantAction"), ...COMMAND_ACTIONS]);
+  assert.deepEqual(lastList(/retirements_kind_check check \(kind in \(([^)]*)\)\)/g), [...RETIREMENT_KINDS]);
 });
 
 // W1-4 (owner-approved plan, 19 Dec 2026): the obligation's closed sets.

@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// ob (Org Brain): the command line of the command layer (lib/commands/, plan
+// W2-5). Platform agents change the platform's data through it, never with
+// open SQL. Its commands come from the registry; `ob help` lists them.
+//
+//   node scripts/ob.mjs help
+//   node scripts/ob.mjs prices list
+//   node scripts/ob.mjs prices add --vendor openrouter --model <id> --input 0.1 --output 0.5 --source <url> --fetched-at <time>
+//   node scripts/ob.mjs experiments record --file <record.json> [--dry-run]
+//   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
+//
+// Who runs it: --agent <platform agent> (or AGENTCTL_AGENT), for --for
+// slack:<team>:<user> or orgbrain:<user id> (or OB_FOR), the person whose
+// permission the command needs. --request-trace <id> carries the request
+// trace id of the work it belongs to; without one, a new cli:<id> is made.
+//
+// It connects only with CALIBRATION_WRITER_DATABASE_URL (the limited login),
+// and for experiments EXPERIMENTS_DATABASE_URL; never DATABASE_URL. Neither
+// value is ever printed. Every answer is one JSON envelope on stdout:
+//   { "ok": true, "command": ..., "result": ... }
+//   { "ok": false, "command": ..., "error": { "code": ..., "message": ... } }
+// The exit code is 0 when ok, else 1.
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COMMANDS, commandList, parsePerson, runCommand } from "../lib/commands/index.mjs";
+
+const GLOBAL = new Set(["agent", "for", "request-trace"]);
+
+// argv -> { name, positional, options, global }. The command is the longest
+// run of leading words the registry knows.
+export function parseArgv(argv) {
+  const words = [];
+  let i = 0;
+  while (i < argv.length && !argv[i].startsWith("--")) words.push(argv[i++]);
+  let name = null;
+  for (let n = Math.min(words.length, 2); n >= 1; n -= 1) {
+    const candidate = words.slice(0, n).join(" ");
+    if (Object.hasOwn(COMMANDS, candidate)) {
+      name = candidate;
+      break;
+    }
+  }
+  name ??= words.slice(0, 2).join(" ");
+  const positional = words.slice(name.split(" ").length);
+  const flags = new Set((COMMANDS[name]?.options ?? []).filter((option) => option.flag).map((option) => option.name));
+  const options = {};
+  const global = {};
+  for (; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (!arg.startsWith("--")) {
+      positional.push(arg);
+      continue;
+    }
+    const key = arg.slice(2);
+    if (flags.has(key)) {
+      options[key] = true;
+      continue;
+    }
+    const value = argv[i + 1];
+    if (value === undefined || value.startsWith("--")) {
+      options[key] = "";
+      continue;
+    }
+    i += 1;
+    if (GLOBAL.has(key)) global[key] = value;
+    else options[key] = value;
+  }
+  return { name, positional, options, global };
+}
+
+// Runs one ob command line. Returns the envelope.
+export async function runOb(argv, { env = process.env, connect, now, readFile } = {}) {
+  const parsed = parseArgv(argv);
+  if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
+    return { ok: true, command: "help", result: { commands: commandList(), actor: "--agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
+  }
+  const unknownOption = Object.keys(parsed.options).find((key) => !(COMMANDS[parsed.name]?.options ?? []).some((option) => option.name === key));
+  if (COMMANDS[parsed.name] && unknownOption) return { ok: false, command: parsed.name, error: { code: "invalid_input", message: `--${unknownOption} is not an option of ${parsed.name}` } };
+  const forRef = parsed.global.for ?? env.OB_FOR ?? null;
+  const person = forRef ? parsePerson(forRef) : null;
+  if (forRef && !person) return { ok: false, command: parsed.name, error: { code: "unknown_actor", message: "--for is slack:<team>:<user> or orgbrain:<user id>" } };
+  return runCommand(parsed.name, { positional: parsed.positional, options: parsed.options }, {
+    env,
+    connect,
+    now,
+    readFile,
+    channel: "cli",
+    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person },
+    requestTraceId: parsed.global["request-trace"] ?? null,
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const envelope = await runOb(process.argv.slice(2));
+  console.log(JSON.stringify(envelope, null, 2));
+  process.exitCode = envelope.ok ? 0 : 1;
+}
