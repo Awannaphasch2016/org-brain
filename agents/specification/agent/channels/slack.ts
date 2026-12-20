@@ -50,6 +50,8 @@ import { pressedAnswerEntry, recordRun } from "../../../../lib/run-log.mjs";
 import { documentAttacher } from "../../../../lib/document-delivery.mjs";
 import { previewFinder, vercelClient, vercelConfig, vercelOnApproval, vercelProjectName } from "../../../../lib/vercel-previews.mjs";
 import { neonClient, neonConfig, provisionDatabase } from "../../../../lib/neon-projects.mjs";
+import { firstAdminStep } from "../../../../lib/first-admin-account.mjs";
+import { keyFrom } from "../../../../lib/secret-box.mjs";
 import { readRepoTextFile } from "../../../../lib/github.mjs";
 import { downloadTorFile, pickTorFile } from "../../../../lib/tor-file.mjs";
 import { createGateGithubClient, projectHomeFor, projectLocation } from "../../../../lib/github-token.js";
@@ -136,6 +138,15 @@ const vercelHost = vercel
         ? (projectId: string) => (setVariables: (variables: Record<string, unknown>[]) => Promise<unknown>) =>
             provisionDatabase(neonClient({ apiKey: neonSettings.apiKey }), { name: vercelProjectName(projectId), orgId: neonSettings.orgId, region: neonSettings.region, setVariables })
         : null,
+      // The project's first admin account (CD-051), when the platform has its
+      // database and its encryption key (ORGBRAIN_ENCRYPTION_KEY).
+      firstAdmin:
+        databaseConfigured() && process.env.ORGBRAIN_ENCRYPTION_KEY
+          ? async (projectId: string) => {
+              const store = await platform();
+              return firstAdminStep({ store: store as any, key: keyFrom(process.env.ORGBRAIN_ENCRYPTION_KEY), projectKey: projectId, email: await store.projectStarterEmail(projectId) });
+            }
+          : null,
     })
   : null;
 const onApproved = deploymentOnApproval({

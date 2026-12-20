@@ -108,7 +108,7 @@ test("only a project that stores data in Postgres gets a database", async () => 
   };
   const database = (projectId) => async () => (asked.push(projectId), { summary: "A Neon database was created in aws-ap-southeast-1." });
   const withDb = vercelOnApproval({ vercel, createClient: async () => ({}), readText: async () => table("Neon Postgres"), database, env: { GITHUB_REPOSITORY: "o/r" } });
-  assert.match(await withDb({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: "a".repeat(40) }), /preview link\. A Neon database was created in aws-ap-southeast-1\.$/);
+  assert.match(await withDb({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: "a".repeat(40) }), /preview link, open to anyone who has it\. A Neon database was created in aws-ap-southeast-1\.$/);
   assert.deepEqual(asked, ["demo"]);
   const noDb = vercelOnApproval({ vercel, createClient: async () => ({}), readText: async () => table("A JSON file"), database, env: { GITHUB_REPOSITORY: "o/r" } });
   assert.doesNotMatch(await noDb({ decision: { stage: "planning", projectId: "demo" }, mergeCommit: "a".repeat(40) }), /Neon/);
