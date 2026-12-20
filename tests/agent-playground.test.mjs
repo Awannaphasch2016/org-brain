@@ -1,5 +1,5 @@
 // The Agent Playground (Ivy, 18 Dec 2026): the SRS writer + verifier run alone
-// on a chosen input and settings, within a $2 cap, recorded append-only and
+// on a chosen input and settings, within a $10 cap, recorded append-only and
 // read back side by side.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -76,7 +76,7 @@ test("once the cap is reached no call is sent, and the run fails saying why", as
   const result = await runPlayground({ input: INPUT, settings: {}, texts: SRS_PAIR, callModel: async (call) => inner(call).then((r) => ((sent += 1), r)), record });
   assert.equal(sent, 0);
   assert.equal(result.run.status, "failed");
-  assert.match(result.run.reason, /at most \$2\.00/);
+  assert.match(result.run.reason, /at most \$10\.00/);
   assert.equal(result.run.costUsd, 0);
 });
 
@@ -86,7 +86,7 @@ test("the web API: the owner reads the catalog, starts a run, and reads runs bac
   const catalog = await getPlaygroundCatalog(store, person("user_anak"));
   assert.equal(catalog.status, 200);
   assert.equal(catalog.body.agents.length, 13);
-  assert.equal(catalog.body.playground.capUsd, 2);
+  assert.equal(catalog.body.playground.capUsd, CAP_USD);
   assert.equal((await getPlaygroundCatalog(store, person("user_nobody"))).status, 403);
   assert.equal((await postPlaygroundRun(store, person("user_nobody"), { body: { input: INPUT }, start: () => assert.fail("not started") })).status, 403);
   assert.equal((await postPlaygroundRun(store, person("user_anak"), { body: { input: "" }, start: () => assert.fail("not started") })).status, 400);

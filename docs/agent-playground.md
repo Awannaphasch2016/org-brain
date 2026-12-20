@@ -37,7 +37,7 @@ All take the person's Clerk token (`Authorization: Bearer`), like the other `/we
     pairs: [{ pair: "srs", agent: "specification", writer: "srs-writer", verifier: "srs-verifier" }],
     models: [{ name: "deepseek", model, host, prices: { input, output, cacheRead } }],   // per million tokens, USD, from model_prices; null when the database has none
     defaults: { model: "deepseek", threshold: 8, maxRounds: 2 },
-    capUsd: 2,
+    capUsd: 10,
     budget: { capUsd, spentUsd, heldUsd, leftUsd }
   }
 }
@@ -47,7 +47,7 @@ All take the person's Clerk token (`Authorization: Bearer`), like the other `/we
 
 Body: `{ pair: "srs", input, model?, writerModel?, verifierModel?, threshold? (1-10), maxRounds? (1-3), extraInstructions? (≤4000), verifierInstructions? (≤4000), label? (≤100) }`. `input` is the project material (TOR and plan), at most 60,000 characters.
 
-Answers `202 { run: { id, status: "running", settings }, budget }` at once; the run goes on in the background (a few minutes). `400 validation` with a message to show; `409 cap_reached` when the $2 is spent; `403` for anyone but a platform owner (`platform.run_playground`).
+Answers `202 { run: { id, status: "running", settings }, budget }` at once; the run goes on in the background (a few minutes). `400 validation` with a message to show; `409 cap_reached` when the $10 is spent; `403` for anyone but a platform owner (`platform.run_playground`).
 
 ### `GET /web/playground/runs` and `GET /web/playground/runs?ids=<id>,<id>`
 
@@ -69,7 +69,7 @@ Poll every 10 s while a run you started is `running`.
 
 1. **Catalog** (left list): phase agents, each with its subagents nested. Badge "can run alone" when `unit.playground` is true (today: the SRS pair only).
 2. **Agent detail**: model (environment setting names, default model and reasoning effort, harness variants per workflow), instructions and skills as repository paths (link to GitHub `main`), tools as chips, output schema (collapsible JSON) for unit subagents.
-3. **Try it** (SRS pair only): input textarea, model select (from `playground.models`, with price per million tokens), optional different verifier model, threshold, rounds, extra instructions for the writer and for the verifier, label. Spend meter: "$0.42 of $2.00 spent". Run button disabled when `leftUsd` is 0.
+3. **Try it** (SRS pair only): input textarea, model select (from `playground.models`, with price per million tokens), optional different verifier model, threshold, rounds, extra instructions for the writer and for the verifier, label. Spend meter: "$0.42 of $10.00 spent". Run button disabled when `leftUsd` is 0.
 4. **Runs** table: label, started, models, threshold/rounds, status, lowest score, findings count, cost, duration. Pick two rows → Compare.
 5. **Compare**: two columns. Settings diff highlighted; one row per rubric criterion with both scores (below threshold in the warning colour) and each score's evidence on hover; findings by kind; cost and duration; the two outputs side by side, scrollable.
 
