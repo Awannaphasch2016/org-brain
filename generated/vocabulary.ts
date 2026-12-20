@@ -36,13 +36,13 @@ export const JOB_ROLE_VALUES = ["pm","sa","ae","dev","unknown"] as const;
 export type ActedForKind = "decision" | "effect" | "unknown";
 export const ACTED_FOR_KIND_VALUES = ["decision","effect","unknown"] as const;
 
-/** Who acted in an acted-for record: a person, or a delegate agent with its key (acted_for_records.actor_kind). */
-export type ActorKind = "person" | "delegate_agent" | "unknown";
-export const ACTOR_KIND_VALUES = ["person","delegate_agent","unknown"] as const;
+/** Who acted in an acted-for record: a person, a delegate agent with its key, or a platform agent by name through a command (acted_for_records.actor_kind). */
+export type ActorKind = "person" | "delegate_agent" | "platform_agent" | "unknown";
+export const ACTOR_KIND_VALUES = ["person","delegate_agent","platform_agent","unknown"] as const;
 
-/** Where the action came from (acted_for_records.channel). */
-export type ActedForChannel = "web" | "slack" | "agent-api" | "unknown";
-export const ACTED_FOR_CHANNEL_VALUES = ["web","slack","agent-api","unknown"] as const;
+/** Where the action came from (acted_for_records.channel); cli is the ob command line. */
+export type ActedForChannel = "web" | "slack" | "agent-api" | "cli" | "unknown";
+export const ACTED_FOR_CHANNEL_VALUES = ["web","slack","agent-api","cli","unknown"] as const;
 
 /** On what authority: the person's own right, a grant, or none found (a refusal) (acted_for_records.authority). */
 export type ActedForAuthority = "own_right" | "grant" | "none" | "unknown";

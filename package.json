@@ -9,6 +9,9 @@
     "url": "git+https://github.com/Awannaphasch2016/org-brain.git"
   },
   "type": "module",
+  "bin": {
+    "ob": "scripts/ob.mjs"
+  },
   "engines": {
     "node": "24.x"
   },
@@ -30,7 +33,9 @@
     "verify:source-immutability": "node scripts/verify-source-immutability.mjs",
     "knowledge:report": "node scripts/knowledge-report.mjs",
     "prepare:harness": "node scripts/prepare-harness.mjs",
-    "prices:refresh": "node scripts/prices.mjs refresh"
+    "prices:refresh": "node scripts/prices.mjs refresh",
+    "ob": "node scripts/ob.mjs",
+    "ob:refusal-check": "node scripts/ob-refusal-check.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

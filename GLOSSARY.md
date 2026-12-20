@@ -71,9 +71,19 @@ _Avoid_: policy, permission tuple, control layer(s)
 _In code_: `CONTROL_RECORDS` in `lib/control-records.mjs` (`occurrence`: what each acted-for record carries); `tests/control-records.test.mjs`.
 
 **Acted-for record**:
-The record of one time a controlled action was taken: under which **control record**, who acted (a person, or a **delegate agent** and its key), for whom (the person of record), on what authority (their own right or a grant), why, what it was about, and what karant.ai did. A class of record: every controlled action writes one, by a person or a delegate agent, refused or allowed. Written once, never changed. Named by the owner, 19 Dec 2026.
+The record of one time a controlled action was taken: under which **control record** or **command**, who acted (a person, a **delegate agent** and its key, or a **platform agent** by name through a command), for whom (the person of record), on what authority (their own right or a grant), why, what it was about, and what karant.ai did. A class of record: every controlled action writes one, by a person or a delegate agent, refused or allowed. Written once, never changed. Named by the owner, 19 Dec 2026.
 _Avoid_: ledger entry, action ledger entry, control act, audit row, event
-_In code_: the `acted_for_records` table (migration 039); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
+_In code_: the `acted_for_records` table (migration 039; `platform_agent` and the `cli` channel, migration 051); `lib/acted-for.mjs`; `GET /eve/v1/web/orgs/:orgId/acted-for-records`.
+
+**Command**:
+One named change to Org Brain's data that a **platform agent** (and later Slack and the web) may ask for, such as adding a **model price**. It goes intent, authorise (`mayDecide`, for the person the platform agent acts for), rules, effect, record (an **acted-for record**), and answers with one envelope. There is no command that takes SQL or that deletes. Named in plan W2-5 (20 Dec 2026).
+_Avoid_: tool (an AI tool is a different thing), action (alone; the permission catalogue's word), operation, script
+_In code_: `COMMANDS` and `runCommand` in `lib/commands/index.mjs`; the `ob` command line, `scripts/ob.mjs` (`ob` is short for Org Brain).
+
+**Guarded write**:
+A write to Org Brain's data that can only happen through a **command**, over the limited database login (a member of the role `calibration_price_writer`, named by `CALIBRATION_WRITER_DATABASE_URL`), which may insert into a few tables and change or remove nothing. Missing the login, the command fails at once; it never uses the owner's login. Named in plan W2-5 (20 Dec 2026).
+_Avoid_: safe write, restricted write, protected write
+_In code_: `lib/commands/db.mjs` (`WRITER_DATABASE_URL_ENV`, `writerDatabase`); migration 051; `tests/ob-scenarios.mjs`, `scripts/ob-refusal-check.mjs`.
 
 **Authority record**:
 A record that gives someone authority: a person's membership of an organisation, their role or job role, what a job role is eligible for, being named to approve a step of a project, or a **delegate agent** and the grant it acts under. Every allowed action names the authority record that allowed it, and each one is kept with when it started and ended, so who could decide can be read as of any time after the history began; before that it is **unknown**. Named in the owner-approved foundations plan (W2-2, 19 Dec 2026).
@@ -172,7 +182,7 @@ _In code_: the `spend_reservations` table (migration 042); `lib/spend-reservatio
 **Model price**:
 What one model costs per million tokens (input, output and cached input) through one vendor, the platform a call goes through (AI Gateway or OpenRouter), as that vendor publishes it. The platform's database holds the only copy: a model with no price there is not called, and there is no default price. A changed price is a new record; the current price is the newest. Prices are refreshed by hand. The owner's decision, 20 Dec 2026 (CD-057).
 _Avoid_: price table, rate card, list price (alone), cost (a **spend reservation**'s actual or charged amount)
-_In code_: the `model_prices` table (migration 049); `lib/model-prices.mjs` (`currentPrice`); `scripts/prices.mjs refresh`.
+_In code_: the `model_prices` table (migration 049); `lib/model-prices.mjs` (`currentPrice`); `scripts/prices.mjs refresh`; `ob prices add`. A price recorded before its model's latest row in `retirements` (migration 051, `ob retire model_price`) is not current.
 
 **Run crew**:
 The **phase agent** leading a run together with the **subagents** it has started, as the working card shows them.

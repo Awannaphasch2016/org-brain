@@ -1,0 +1,48 @@
+# Commands and guarded writes (`ob`)
+
+Plan item W2-5. The owner's direction: constrain what platform agents can do, not how they think. Today platform agents can write to the production database with the owner's login, held back only by instructions. Commands are the enforced path that replaces it: once they cover what platform agents need, the owner can take the open write access away.
+
+## What a command is
+
+A **command** is one named change to Org Brain's data, such as adding a model price. It is the only way a platform agent changes that data: there is no command that takes SQL and no command that deletes. Every command goes through the same steps (`lib/commands/index.mjs` `runCommand`):
+
+1. **Intent.** The command and its input are checked. Bad input: `invalid_input`.
+2. **Connect.** A command that writes connects only with the limited login named by `CALIBRATION_WRITER_DATABASE_URL` (one constant, `WRITER_DATABASE_URL_ENV` in `lib/commands/db.mjs`). That login is a member of the no-login role `calibration_price_writer`. If the variable is missing, the command fails at once (`missing_writer_login`); it never falls back to `DATABASE_URL`. If the login it names may update, delete or truncate any table (the owner's login, by mistake), it is refused (`writer_login_not_limited`).
+3. **Authorise.** `mayDecide` (`lib/authority.mjs`) decides for the person the platform agent acts for. The command's permission (`lib/permissions.mjs`) is one that person must hold themselves. There is no second authority system. Refused: `not_allowed`.
+4. **Rules.** The command's own checks (the subject exists; the price is a change). The rules that no writer may skip are in the database: `model_prices`, `acted_for_records` and `retirements` refuse UPDATE, DELETE and TRUNCATE, and a retirement is refused while anything open still refers to its subject.
+5. **Effect.** The command's inserts, in one transaction with its record.
+6. **Record.** An acted-for record (`acted_for_records`): who acted (the platform agent, by name), for whom (the person of record), on what authority, what it was about, what karant.ai did, the outcome and the request trace id (`cli:<id>`, or the one passed with `--request-trace`). A refusal is recorded too whenever the person is known.
+
+Every answer is one JSON envelope: `{ "ok": true, "command", "result" }` or `{ "ok": false, "command", "error": { "code", "message" } }`.
+
+A **guarded write** is a write that can only happen this way: through a command, over the limited login.
+
+## The commands
+
+```
+node scripts/ob.mjs help
+node scripts/ob.mjs prices list
+node scripts/ob.mjs prices add --vendor openrouter --model <id> [--host <host>] --input <usd> --output <usd> [--cache-read <usd>] --source <url> --fetched-at <time>
+node scripts/ob.mjs experiments record --file <record.json> [--dry-run]
+node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
+```
+
+Each write also needs `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--for slack:<team>:<user>` or `--for orgbrain:<user id>` (or `OB_FOR`). All three writes need the person to be a platform owner today.
+
+- `prices add` adds a new row to `model_prices`; the same price twice is refused (`unchanged`).
+- `experiments record` writes one experiment (arms, metrics, evidence, results, findings) to the separate experiments database through `EXPERIMENTS_DATABASE_URL`, in one transaction. It only adds: an experiment already recorded is refused (`exists`). `--dry-run` checks the record and prints its SQL, to keep under `experiments/records/`, without connecting anywhere. Its acted-for record is written to the platform database before the effect, followed by an effect record (confirmed or failed).
+- `retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted. It is implemented for `model_price`: a retired price is no price, so the model is not called until a newer price is added. It is refused while an open obligation names the model, or while a call of the model is in flight (a spend reservation not yet settled or released) (`open_references`). The pattern for a new kind is in `lib/commands/retire.mjs`.
+
+## The limited login
+
+Migration `051-guarded-writes` gives `calibration_price_writer`, where it exists, exactly what the commands need: INSERT on `acted_for_records` and `retirements`, SELECT and INSERT on `model_prices`, SELECT on `retirements`, and EXECUTE on four narrow functions that answer what `mayDecide` asks for a platform action: whose account an identity is, whether an account exists, which platform roles it holds, and which organisation is the platform's own (`COMMAND_AUTHORITY_FUNCTIONS`). It reads no identity, role or organisation table itself (CD-059). It has no UPDATE, DELETE or TRUNCATE anywhere, and cannot touch `runs`, obligations or gate cards. Migration 050 creates the role where it is missing.
+
+## Shown to hold, many times
+
+`node scripts/ob-refusal-check.mjs --runs 20` runs the refusal suite (`tests/ob-scenarios.mjs`) on fresh databases each run and reports how often each scenario passed. `tests/ob-commands.test.mjs` runs it once in `pnpm test`.
+
+## Not done yet
+
+- **Calibration writes.** Pull request #691's `evals/grader-calibration/label.mjs` and `run.mjs` write SQL that is applied with psql. Once #691 merges, wrap them as commands (`calibration label`, `calibration record`); a TODO marks the place in the registry.
+- **Slack and the web.** `runCommand` takes the same input from any channel. To adopt it: pass `actor: { person: identity }` with no platform agent, `channel: "slack"` or `"web"`, and the channel's request trace id (`slackRequestTrace`, `channelRequestTrace`); and give the app a connection over the limited login (the app today uses `DATABASE_URL`). No Slack or web route calls a command yet.
+- **Who the platform agent is.** The command line takes the platform agent's name and the person it acts for as given; nothing authenticates them. The limited login is the boundary that holds whatever the name says. Giving platform agents grants of their own, as delegate agents have, is an owner decision.
