@@ -1,4 +1,5 @@
-// Generated from org-brain lib/vocabulary.mjs. Do not edit by hand.
+// Generated from org-brain lib/vocabulary.mjs by `node scripts/generate-vocabulary.mjs`. Do not edit by hand.
+// sha256 of everything below this line: 78ddc97251868057d9623774f9adc0c6b2341cfdff638f56f6fa28ac2ac24900
 
 /** A gate card's state (gate_cards.state). */
 export type GateCardState = "open" | "decided" | "replaced" | "unknown";
@@ -16,9 +17,9 @@ export const GATE_DECISION_VALUES = ["approved","rejected","revise","reject-draf
 export type WebProjectStatus = "running" | "in_review" | "unknown";
 export const WEB_PROJECT_STATUS_VALUES = ["running","in_review","unknown"] as const;
 
-/** One step's state in the web API's project view. */
-export type WebStepState = "waiting" | "active" | "in_review" | "recording" | "approved" | "needs_review" | "rejected" | "unknown";
-export const WEB_STEP_STATE_VALUES = ["waiting","active","in_review","recording","approved","needs_review","rejected","unknown"] as const;
+/** One step's state in the web API's project view. recording_blocked: the approval could not be recorded (lib/web-api.mjs). */
+export type WebStepState = "waiting" | "active" | "in_review" | "recording" | "recording_blocked" | "approved" | "needs_review" | "rejected" | "unknown";
+export const WEB_STEP_STATE_VALUES = ["waiting","active","in_review","recording","recording_blocked","approved","needs_review","rejected","unknown"] as const;
 
 /** A phase agent run's lifecycle status (step_runs.status). */
 export type StepRunStatus = "started" | "inputs-read" | "questions" | "reported" | "handed-over" | "failed" | "timed-out" | "not-started" | "disconnected" | "replaced" | "over-budget" | "unknown";
@@ -76,6 +77,18 @@ export const DISCHARGER_KIND_VALUES = ["person","delegate_agent","platform","pha
 export type ObligationState = "open" | "discharged" | "expired" | "waived" | "unknown";
 export const OBLIGATION_STATE_VALUES = ["open","discharged","expired","waived","unknown"] as const;
 
+/** What kind of thing a goal wants to be true (goals.kind). */
+export type GoalKind = "capability" | "deliverable" | "outcome" | "unknown";
+export const GOAL_KIND_VALUES = ["capability","deliverable","outcome","unknown"] as const;
+
+/** What kind of fact a piece of evidence is (goal_evidence.type). */
+export type EvidenceType = "run_result" | "artifact" | "human_judgment" | "unknown";
+export const EVIDENCE_TYPE_VALUES = ["run_result","artifact","human_judgment","unknown"] as const;
+
+/** Where a piece of evidence stands: nothing produced, produced and not yet checked, or the owner's newest judgment (evidenceState in lib/web-goals.mjs). */
+export type EvidenceState = "nothing_yet" | "produced" | "verified" | "rejected" | "unknown";
+export const EVIDENCE_STATE_VALUES = ["nothing_yet","produced","verified","rejected","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
@@ -87,3 +100,47 @@ export const STOP_REASON_VALUES = ["verified","cannot_judge","blocked","needs_de
 /** A non-claimant's verdict on evidence (foundations F1). */
 export type Judgment = "pass" | "fail" | "not_addressed" | "input_missing" | "input_pending" | "cannot_judge" | "unknown";
 export const JUDGMENT_VALUES = ["pass","fail","not_addressed","input_missing","input_pending","cannot_judge","unknown"] as const;
+
+export const UNKNOWN = "unknown";
+
+/** Every closed set, by name. */
+export const VOCABULARY = {
+  gateCardState: GATE_CARD_STATE_VALUES,
+  gateAction: GATE_ACTION_VALUES,
+  gateDecision: GATE_DECISION_VALUES,
+  webProjectStatus: WEB_PROJECT_STATUS_VALUES,
+  webStepState: WEB_STEP_STATE_VALUES,
+  stepRunStatus: STEP_RUN_STATUS_VALUES,
+  designRunStatus: DESIGN_RUN_STATUS_VALUES,
+  jobRole: JOB_ROLE_VALUES,
+  actedForKind: ACTED_FOR_KIND_VALUES,
+  actorKind: ACTOR_KIND_VALUES,
+  actedForChannel: ACTED_FOR_CHANNEL_VALUES,
+  actedForAuthority: ACTED_FOR_AUTHORITY_VALUES,
+  actedForOutcome: ACTED_FOR_OUTCOME_VALUES,
+  effectState: EFFECT_STATE_VALUES,
+  runKind: RUN_KIND_VALUES,
+  runStatus: RUN_STATUS_VALUES,
+  obligationKind: OBLIGATION_KIND_VALUES,
+  dischargerKind: DISCHARGER_KIND_VALUES,
+  obligationState: OBLIGATION_STATE_VALUES,
+  goalKind: GOAL_KIND_VALUES,
+  evidenceType: EVIDENCE_TYPE_VALUES,
+  evidenceState: EVIDENCE_STATE_VALUES,
+  grantAction: GRANT_ACTION_VALUES,
+  stopReason: STOP_REASON_VALUES,
+  judgment: JUDGMENT_VALUES,
+} as const;
+
+export type VocabularyName = keyof typeof VOCABULARY;
+export type WordOf<N extends VocabularyName> = (typeof VOCABULARY)[N][number];
+
+/** True when the set has the value (unknown included). */
+export function isWord<N extends VocabularyName>(name: N, value: unknown): value is WordOf<N> {
+  return typeof value === "string" && (VOCABULARY[name] as readonly string[]).includes(value);
+}
+
+/** The value if the set has it, else "unknown". Never a guess. */
+export function parseWord<N extends VocabularyName>(name: N, value: unknown): WordOf<N> {
+  return isWord(name, value) ? value : (UNKNOWN as WordOf<N>);
+}

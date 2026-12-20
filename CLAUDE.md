@@ -35,6 +35,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 - `GLOSSARY.md` at the repository root is the single source of truth for what our words mean. Read it before you name anything: a route, a table, a page, a label, a file, or a term in a message.
 - Use its terms as written, and never a word it lists under "Avoid". In particular, never write "agent" alone: say platform agent, phase agent or delegate agent.
+- `pnpm check` runs the vocabulary lint (`scripts/lint-vocabulary.mjs`): on the lines you add or change, it fails on a phrase the glossary lists under "Avoid", on "agent" alone after a word like "the", and on a status word `lib/vocabulary.mjs` does not declare. `--older` lists the findings on older lines.
 - When a term you need is missing, or is being used in two ways, stop and settle it with the owner before you build on it. Then add the entry with the `domain-modeling` skill, in the same pull request as the work.
 
 ## Writing to the owner
