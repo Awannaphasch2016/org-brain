@@ -175,3 +175,12 @@ Each entry: `Found in`, `Kind` (open question, platform bug, process gap, or dec
 - Should have been caught in: design of the gate card (the card was laid out by what the workflow had, not by what the reviewer asks)
 - Disposition: fixed (#342). The card names its revision, decisions are counted on the card and listed in the document, links are named for what the reviewer wants to do and land on the exact place, the pull request's brief links back to the card, and a decided card shows its outcome (L-112).
 - Status: closed
+
+### F-049 Experiment records were kept twice: in the database and as files
+
+- Found in: platform work on the experiments database (not a project run), 2026-12-20
+- Kind: process gap
+- What happened: an experiment written to the experiments database with `ob experiments record` was also saved in the repository as the SQL that was applied (`experiments/records/`), because `experiments/README.md` and the `ob` help asked for it. Evaluation runs (`evals/*/results/`) saved their results only as files, which cannot be queried with the rest. The owner asked for an enforced rule, not a guideline: no file that copies what a database holds, with migrations, schemas, seeds and test input still allowed.
+- Should have been caught in: design of the experiments database (it was made the record, but the README kept a second copy)
+- Disposition: fixed (#702). `experiments/records/` and the instructions for it are gone, and `pnpm check` fails on a file that copies database contents (`scripts/check-database-copies.mjs`, L-113). The evaluation results already committed are listed in the check until they are recorded in the database.
+- Status: closed
