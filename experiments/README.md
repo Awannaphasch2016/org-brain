@@ -27,14 +27,17 @@ Two views:
 
 ## Recording an experiment
 
+Write each step with `node scripts/ob.mjs experiments record` (see `docs/commands.md`). The database is the record: do not keep a copy of it in the repository. `pnpm check` fails on one (`scripts/check-database-copies.mjs`, lesson L-113).
+
 1. **Before it runs:** insert the experiment (status `planned`, with its hypothesis and methodology), its arms and its metrics. Deciding the metrics first keeps the results honest.
 2. **While it runs:** set the status to `running`, and add evidence as it appears.
 3. **When it ends:** add the results, each pointing to its evidence; the findings (observations, the conclusion, limitations, follow-ups); and link findings to the theses they bear on. Then set the status to `concluded` (or `abandoned`, saying why), and update each thesis's status if the evidence moved it.
-4. **Keep the record in the repository:** save the SQL you applied as `records/<yyyy-mm>-<experiment-id>.sql`.
 
 ## Recorded so far
 
-- `uiux-model-test-2026-12`: cheap models against Claude Haiku 5.5 for the UI/UX workflow ([record](records/2026-12-uiux-model-test.sql), issue #426). DeepSeek V4.1 Flash became the design step's model.
+The list is in the database: `select id, name, status from experiments order by started_at;`. For example:
+
+- `uiux-model-test-2026-12`: cheap models against Claude Haiku 5.5 for the UI/UX workflow (issue #426). DeepSeek V4.1 Flash became the design step's model.
 
 ## Useful queries
 
