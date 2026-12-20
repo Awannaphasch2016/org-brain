@@ -44,4 +44,4 @@ select l.project, c.stage, c.pr, c.state, c.decision,
 -- select count(*) from step_runs where error ilike 'checks failed%';
 -- select kind, stop_reason, count(*) from runs group by 1, 2;
 -- select count(*) from run_events where name like 'unit.%';
--- select count(*), count(cost_usd), count(step_run_id), count(run_id), count(correlation_id), min(at), max(at) from model_calls;
+-- select count(*), count(cost_usd), count(step_run_id), count(run_id), count(request_trace_id), min(at), max(at) from model_calls;

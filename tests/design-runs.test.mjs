@@ -490,7 +490,7 @@ test("in Slack and in the schedule, the silent-run check and the restart button 
   // as the first revision of the UI/UX workflow did; that is the only start.
   assert.equal((slack.match(/\bstartDesignRun\(/g) ?? []).length, 1, "the designer is started in one place");
   const starter = slack.slice(slack.indexOf("async function startDesigner("), slack.indexOf("async function startFirstStep("));
-  assert.match(starter, /startDesignRun\(\{ store, settings: designerSettings\(\), projectKey: projectId, threadTs: at\.threadTs, channelId: at\.channelId, workspaceId: at\.teamId \?\? "", startedBy: at\.userId, correlationId: startedHere\(at\) \}\)/);
+  assert.match(starter, /startDesignRun\(\{ store, settings: designerSettings\(\), projectKey: projectId, threadTs: at\.threadTs, channelId: at\.channelId, workspaceId: at\.teamId \?\? "", startedBy: at\.userId, requestTraceId: startedHere\(at\) \}\)/);
   assert.match(starter, /if \(failed\?\.status === "failed"\) await at\.post\(stoppedRunNotice\(failed, reason, \{ started: false \}\)\);/, "a failed start offers Start again");
   assert.equal((slack.match(/startsWithDesigner\((?:definition|step\.definition)\)/g) ?? []).length, 2, "both ways of creating a project ask the workflow");
   assert.equal((slack.match(/await startDesigner\(/g) ?? []).length, 2);

@@ -21,7 +21,7 @@ import { SETUP, approvalsRecord, cancelSetupButton, cancelledLine, connectionPro
 import { memberSteps, setupBlocker, workflowSteps, type TeamView } from "../../../../lib/project-team.mjs";
 import { inputTitle, nameFrom, setupProject, startingInput, suggestProjectId, type StartingInput } from "../../../../lib/project-start.mjs";
 import { designerSettings, restartAction, restartDesignRun, startDesignRun, stoppedRunNotice } from "../../../../lib/design-runs.mjs";
-import { requestCorrelation, slackCorrelation } from "../../../../lib/correlation.mjs";
+import { channelRequestTrace, slackRequestTrace } from "../../../../lib/request-trace.mjs";
 import { designImportReply, isDesignImportRequest, requestDesignImport } from "../../../../lib/design-import-request.mjs";
 import { optionAnswer, optionNeedsText, projectStepRoutine, stepAnswerFor, recordStepAnswer, restartStepRun, startingStepText, startStepRun, STEP_RUNNER, stepAnswerAction, stepRestartAction, stepRunnerSettings, stepTitle, stoppedStepNotice } from "../../../../lib/step-runs.mjs";
 import { editInRun, postToRun } from "../../../../lib/step-platform.js";
@@ -249,17 +249,17 @@ async function launchDebug(at: Launch, run: { source: string; phases: readonly s
 // is drawn by the designer, a Claude Code routine with the Figma connector.
 // It starts as soon as Setup has made the project. A start that fails is
 // said in the thread, with Start again when a run was recorded.
-// W3-3 (lib/correlation.mjs): a first run carries the id of the message that
+// W3-3 (lib/request-trace.mjs): a first run carries the id of the message that
 // started it: at.ts, else the thread's own (the setup's message). A web
 // thread's message is an Org Brain UI request.
 const startedHere = (at: { teamId?: string | null; channelId: string; threadTs: string; ts?: string | null }) => (isWebChannel(at.channelId)
-  ? requestCorrelation("web", `${at.channelId}-${at.ts || at.threadTs}`)
-  : slackCorrelation({ teamId: at.teamId ?? "", channelId: at.channelId, ts: at.ts || at.threadTs }));
+  ? channelRequestTrace("web", `${at.channelId}-${at.ts || at.threadTs}`)
+  : slackRequestTrace({ teamId: at.teamId ?? "", channelId: at.channelId, ts: at.ts || at.threadTs }));
 
 async function startDesigner(at: { teamId?: string | null; channelId: string; threadTs: string; userId: string; post: Post; ts?: string | null }, projectId: string) {
   try {
     const store = await platform();
-    const run = await startDesignRun({ store, settings: designerSettings(), projectKey: projectId, threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId, correlationId: startedHere(at) });
+    const run = await startDesignRun({ store, settings: designerSettings(), projectKey: projectId, threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId, requestTraceId: startedHere(at) });
     trace({ thread: at.threadTs, project: projectId, step: "design-run", result: "started", run: run.id });
     const sent = (await at.post({ text: "UI/UX design: starting the designer, which draws the screens in Figma from the brief. This message shows how it goes; the approval card is posted in this thread when the design is ready, usually within 15 minutes." })) as { ts?: string } | null;
     // Plan #347: this message is the run's status, edited as the designer works.
@@ -289,7 +289,7 @@ async function startStepRunner(at: { teamId?: string | null; channelId: string; 
   const title = stepTitle(step.stage);
   try {
     const store = await platform();
-    const run = await startStepRun({ store, settings: stepRunnerSettings(), projectKey: step.projectId, stage: step.stage, workflow: step.workflow ?? "", kind: "first", threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId, correlationId: startedHere(at) });
+    const run = await startStepRun({ store, settings: stepRunnerSettings(), projectKey: step.projectId, stage: step.stage, workflow: step.workflow ?? "", kind: "first", threadTs: at.threadTs, channelId: at.channelId, workspaceId: at.teamId ?? "", startedBy: at.userId, requestTraceId: startedHere(at) });
     trace({ thread: at.threadTs, project: step.projectId, step: "step-run", stage: step.stage, result: "started", run: run.id });
     const text = startingStepText(step.stage);
     const sent = (await at.post({ text, blocks: [{ type: "context", elements: [{ type: "mrkdwn", text }] }] })) as { ts?: string } | null;

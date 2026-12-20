@@ -42,7 +42,7 @@ export function karantAgentRuns() {
 
 // What this process knows about each session, from its session.started, so a
 // later event that carries only a session id can say whose it was.
-type Known = { agent: string; root: string; parent: string; parentAgent: string; traceId: string };
+type Known = { agent: string; root: string; parent: string; parentAgent: string; eveTraceId: string };
 const sessions = new Map<string, Known>();
 // The last thing the model said in each session, for a turn that then fails.
 const lastSaid = new Map<string, { text: string; finishReason: string }>();
@@ -62,7 +62,7 @@ function where(sessionId: string, rootSessionId = "") {
     parentSessionId: known?.parent ?? "",
     agent: known?.agent ?? "",
     parentAgent: known?.parentAgent ?? "",
-    traceId: known?.traceId ?? "",
+    eveTraceId: known?.eveTraceId ?? "",
   };
 }
 
@@ -85,7 +85,7 @@ export function karantLifecycle() {
       "session.started": async (event) => {
         const parent = event.parentLineage;
         const parentAgent = parent ? (sessions.get(parent.sessionId)?.agent ?? "") : "";
-        const known = { agent: event.agentName ?? parent?.subagentName ?? "", root: event.rootSessionId, parent: parent?.sessionId ?? "", parentAgent, traceId: event.traceSeed?.traceId ?? "" };
+        const known = { agent: event.agentName ?? parent?.subagentName ?? "", root: event.rootSessionId, parent: parent?.sessionId ?? "", parentAgent, eveTraceId: event.traceSeed?.traceId ?? "" };
         remember(sessions, event.sessionId, known);
         await emit({
           kind: "session", name: "session.started", outcome: "started", ...where(event.sessionId, event.rootSessionId),
