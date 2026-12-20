@@ -1,0 +1,12 @@
+import type { z } from "zod";
+export declare const subagentContract: z.ZodType;
+export declare const variantContract: z.ZodType;
+export declare const agentContract: z.ZodType;
+export declare const budgetContract: z.ZodType;
+export declare const catalogContract: z.ZodType;
+export declare const settingsContract: z.ZodType;
+export declare const runContract: z.ZodType;
+export declare const runsContract: z.ZodType;
+export declare const startContract: z.ZodType;
+export declare const errorContract: z.ZodType;
+export declare function contractJsonSchema(): Record<string, unknown>;
