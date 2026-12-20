@@ -38,6 +38,14 @@ const experimentRecord = (id) => ({
   findings: [{ kind: "conclusion", statement: "It works.", evidence: ["The log"] }],
 });
 
+// CD-061: a workflow finding, as `ob findings record` takes it.
+const findingRecord = (id, extra = {}) => ({
+  id, title: "A test finding", found_in: "the refusal suite", kind: "process gap",
+  what_happened: "Something happened.", caught_in: "a test", disposition: "planned", status: "open", ...extra,
+});
+const freshFinding = () => `F-${9000 + (made += 1)}${process.pid % 1000}`;
+const findingCount = (w, table, id) => count(w.owner, `select count(*)::int as n from ${table} where ${table === "workflow_findings" ? "id" : "finding_id"} = $1`, [id]);
+
 export const SCENARIOS = [
   // ---- forbidden: each must be refused -----------------------------------
   {
@@ -213,6 +221,48 @@ export const SCENARIOS = [
     },
   },
 
+  {
+    name: "refused: a finding recorded twice, a fixed finding with no pull request, and a state for no finding",
+    forbidden: true,
+    async run(w) {
+      const id = freshFinding();
+      w.files.set("finding.json", JSON.stringify(findingRecord(id)));
+      assert.equal((await w.ob(["findings", "record", "--file", "finding.json"])).ok, true);
+      refusedWith(await w.ob(["findings", "record", "--file", "finding.json"]), "exists");
+      assert.equal(await findingCount(w, "workflow_findings", id), 1);
+      const other = freshFinding();
+      w.files.set("fixed.json", JSON.stringify(findingRecord(other, { disposition: "fixed", status: "closed" })));
+      refusedWith(await w.ob(["findings", "record", "--file", "fixed.json"]), "invalid_input");
+      w.files.set("temporary.json", JSON.stringify(findingRecord(other, { disposition: "temporary" })));
+      refusedWith(await w.ob(["findings", "record", "--file", "temporary.json"]), "invalid_input");
+      assert.equal(await findingCount(w, "workflow_findings", other), 0);
+      refusedWith(await w.ob(["findings", "mark", id, "--disposition", "fixed", "--status", "closed"]), "invalid_input");
+      refusedWith(await w.ob(["findings", "mark", other, "--disposition", "accepted", "--status", "closed"]), "not_found");
+      refusedWith(await w.ob(["findings", "mark", id, "--disposition", "done", "--status", "closed"]), "invalid_input");
+      assert.equal(await findingCount(w, "workflow_finding_events", id), 1);
+    },
+  },
+  {
+    name: "refused: nobody changes or deletes a finding or its states, and the reader reads only the current findings",
+    forbidden: true,
+    async run(w) {
+      const id = freshFinding();
+      w.files.set("kept.json", JSON.stringify(findingRecord(id)));
+      assert.equal((await w.ob(["findings", "record", "--file", "kept.json"])).ok, true);
+      for (const table of ["workflow_findings", "workflow_finding_events"]) {
+        await assert.rejects(w.writer.query(`update ${table} set acted_for_id = acted_for_id`), /permission denied/);
+        await assert.rejects(w.writer.query(`delete from ${table}`), /permission denied/);
+        await assert.rejects(w.owner.query(`update ${table} set acted_for_id = acted_for_id`), /append-only/);
+        await assert.rejects(w.owner.query(`delete from ${table}`), /append-only/);
+        await assert.rejects(w.reader.query(`select * from ${table}`), /permission denied/);
+      }
+      await assert.rejects(w.reader.query("insert into workflow_findings (id, title, found_in, kind, what_happened, caught_in, acted_for_id) values ('F-999', 't', 'f', 'decision', 'w', 'c', gen_random_uuid())"), /permission denied/);
+      await assert.rejects(w.reader.query("select * from acted_for_records"), /permission denied/);
+      const seen = (await w.reader.query("select id, status from workflow_findings_current where id = $1", [id])).rows;
+      assert.deepEqual(seen, [{ id, status: "open" }]);
+    },
+  },
+
   // ---- allowed: each must succeed ------------------------------------------
   {
     name: "allowed: a platform agent adds a price for the owner, recorded with who acted for whom",
@@ -280,13 +330,36 @@ export const SCENARIOS = [
     },
   },
   {
+    name: "allowed: recording findings and giving one a new state; the latest state is the finding's",
+    forbidden: false,
+    async run(w) {
+      const [a, b] = [freshFinding(), freshFinding()];
+      w.files.set("two.json", JSON.stringify({ findings: [findingRecord(a), findingRecord(b, { disposition: "fixed", status: "closed", pull_requests: [165, 166], origin: "projects/x/findings.md" })] }));
+      const out = await w.ob(["findings", "record", "--file", "two.json"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      const row = await recordOf(w, out.actedForRecord);
+      assert.equal(row.action, "findings.record");
+      assert.equal(row.outcome, "allowed");
+      const updated = await w.ob(["findings", "mark", a, "--disposition", "fixed", "--status", "closed", "--pull-request", "#702", "--detail", "Done."]);
+      assert.equal(updated.ok, true, JSON.stringify(updated));
+      assert.equal((await recordOf(w, updated.actedForRecord)).action, "findings.mark");
+      assert.equal(await findingCount(w, "workflow_finding_events", a), 2);
+      const list = await w.ob(["findings", "list", "--status", "closed"]);
+      assert.equal(list.ok, true);
+      const shown = Object.fromEntries(list.result.findings.map((finding) => [finding.id, finding]));
+      assert.deepEqual(shown[a].pullRequests, [702]);
+      assert.deepEqual(shown[b].pullRequests, [165, 166]);
+      assert.equal(shown[a].disposition, "fixed");
+    },
+  },
+  {
     name: "allowed: ob help lists the commands, and none deletes",
     forbidden: false,
     async run(w) {
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "findings list", "findings record", "findings mark", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },
