@@ -349,7 +349,7 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   const { pg, store } = await calibrationDatabase();
   assert.equal((await store.calibrationItems()).length, manifest.items.length);
   const grants = (await pg.query("select table_name, privilege_type from information_schema.role_table_grants where grantee = $1 order by table_name, privilege_type", [CALIBRATION_WRITER_ROLE])).rows;
-  assert.deepEqual(grants, CALIBRATION_TABLES.flatMap((table) => [{ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" }]).sort((a, b) => a.table_name.localeCompare(b.table_name)));
+  assert.deepEqual(grants, ["model_prices", ...CALIBRATION_TABLES].flatMap((table) => [{ table_name: table, privilege_type: "INSERT" }, { table_name: table, privilege_type: "SELECT" }]).sort((a, b) => a.table_name.localeCompare(b.table_name)));
   // Through the role: inserting works, changing does not.
   await applySql(pg, labelSql([ownerLabel("srs-1-reference", "pass")]));
   await assert.rejects(pg.exec(`begin; ${ROLE_SWITCH} update calibration_verdicts set verdict = 'fail'; commit;`), /permission denied/);
@@ -371,9 +371,15 @@ test("migration 050: append-only tables, the seeded items, and grants to the lim
   assert.equal((await store.calibrationVerdicts({ role: "label" })).length, SEED_CALIBRATION_ITEMS.length + 1);
   await pg.close();
 
-  // Where the role does not exist, the migration grants nothing and still applies.
+  // Where the role does not exist, the migration creates it, unable to log in,
+  // with read and add on model_prices and the calibration tables only.
   const bare = await calibrationDatabase({ role: false });
-  assert.equal((await bare.pg.query("select count(*)::int as n from information_schema.role_table_grants where table_name = any($1)", [[...CALIBRATION_TABLES]])).rows[0].n > 0, true);
-  assert.equal((await bare.pg.query("select count(*)::int as n from pg_roles where rolname = $1", [CALIBRATION_WRITER_ROLE])).rows[0].n, 0);
+  const [made] = (await bare.pg.query("select rolcanlogin from pg_roles where rolname = $1", [CALIBRATION_WRITER_ROLE])).rows;
+  assert.equal(made.rolcanlogin, false);
+  const granted = (await bare.pg.query("select table_name || ':' || privilege_type as g from information_schema.role_table_grants where grantee = $1 order by 1", [CALIBRATION_WRITER_ROLE])).rows.map((row) => row.g);
+  assert.deepEqual(granted, ["model_prices", ...CALIBRATION_TABLES].sort().flatMap((table) => [`${table}:INSERT`, `${table}:SELECT`]));
+  await bare.pg.exec(`begin; set local role ${CALIBRATION_WRITER_ROLE};`);
+  await assert.rejects(bare.pg.query("select 1 from runs limit 1"));
+  await bare.pg.exec("rollback");
   await bare.pg.close();
 });
