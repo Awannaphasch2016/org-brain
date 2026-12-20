@@ -1,5 +1,5 @@
 // Generated from org-brain lib/vocabulary.mjs by `node scripts/generate-vocabulary.mjs`. Do not edit by hand.
-// sha256 of everything below this line: 78ddc97251868057d9623774f9adc0c6b2341cfdff638f56f6fa28ac2ac24900
+// sha256 of everything below this line: 9a725d3ce07b237b78adfa9d0e7ecfd1e3641a558a1e8e32cf839a4c8f4bd169
 
 /** A gate card's state (gate_cards.state). */
 export type GateCardState = "open" | "decided" | "replaced" | "unknown";
