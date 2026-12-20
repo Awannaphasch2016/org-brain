@@ -34,7 +34,8 @@ test("every project's findings are complete and traceable", () => {
   const files = readdirSync(root, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(root, entry.name, "findings.md")))
     .map((entry) => join(root, entry.name, "findings.md"));
-  assert.ok(files.length >= 1);
+  // CD-061: the platform's findings moved to the database, so a repository
+  // may hold no project findings file; each one there must still be complete.
   for (const file of files) {
     const list = findings(readFileSync(file, "utf8"));
     assert.ok(list.length > 0, file);

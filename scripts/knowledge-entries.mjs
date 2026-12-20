@@ -59,7 +59,8 @@ const REQUIRED = ["id", "title", "class", "status", "audience", "phases", "sourc
 const LIST_FIELDS = new Set(["phases", "sources", "enforcedBy", "files"]);
 // Ids of entries, so a source naming one must point at an existing entry.
 const ENTRY_REFERENCE = /^(STD-[A-Z]{3}-\d{3}|ENG-\d{3}|DEF-\d{3}|CD-\d{3}|L-\d{3}|DS-[a-z0-9-]+|SK-[a-z0-9-]+)$/;
-// Workflow findings, recorded in projects/<id>/findings.md.
+// Workflow findings: a project's own, in projects/<id>/findings.md, and the
+// platform's, in the database (CD-061).
 const FINDING = /^F-\d{3}$/;
 // Other references a source may name: an owner decision of the improvement
 // plan (D-1), an organizational-brain decision (OD-1), an iteration-3 owner
@@ -252,7 +253,11 @@ async function checkReferences(entries, repoRoot, { checkPaths = true } = {}) {
       if (ENTRY_REFERENCE.test(source)) {
         if (!byId.has(source)) throw entryError(where, `source ${source} is not an entry`);
       } else if (FINDING.test(source)) {
-        if (!findings.has(source)) throw entryError(where, `finding ${source} is not in any projects/*/findings.md`);
+        // CD-061: the platform's findings are in the database, which builds
+        // and tests do not reach. A finding that is in no project's
+        // findings.md is checked against the database instead, by
+        // scripts/check-lesson-findings.mjs in GitHub (ci.yml).
+        if (!findings.has(source)) continue;
       } else if (source.includes("/") || /^[\w.-]+\.[a-z]+$/i.test(source)) {
         if (checkPaths && !existsSync(resolve(repoRoot, source))) throw entryError(where, `source path ${source} does not exist`);
       } else if (!OTHER_REFERENCE.test(source)) {

@@ -50,7 +50,7 @@ A project's documents (`project.yaml`, `intake/`, `docs/`) are karant.ai output;
 
 ## Workflow findings
 
-Each project keeps what its run taught about karant.ai itself in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned and proposes lessons for `knowledge/lessons/`, and the next iteration of the workflow is built from it.
+What a project's run teaches about karant.ai itself is a workflow finding, recorded in the platform's database with `ob findings record` (CD-061; `ob findings list` shows them). A client project also keeps its own in `projects/<id>/findings.md`: where the workflow went wrong or asked too late, the phase that should have caught it, and what was done (fixed with its pull request, planned, temporary with a removal condition, or accepted). `tests/findings.test.mjs` checks every project's file. Closure (Phase 9) reads it for lessons learned and proposes lessons for `knowledge/lessons/`, and the next iteration of the workflow is built from it.
 
 ## Environment
 
