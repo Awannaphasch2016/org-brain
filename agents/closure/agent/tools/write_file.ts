@@ -3,7 +3,7 @@ import { writeFile } from "eve/tools/write_file";
 import { assertClosurePath } from "../../../../lib/closure.mjs";
 
 // The Closure Agent writes its closure report only. It never changes product
-// code, tests, earlier documents, or findings.md.
+// code, tests, or earlier documents.
 export default defineTool({
   ...writeFile,
   description: "Write projects/<id>/docs/closure-report.md. Refuses everything else.",

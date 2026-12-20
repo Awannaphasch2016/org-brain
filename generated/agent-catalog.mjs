@@ -478,6 +478,7 @@ export const AGENT_CATALOG = Object.freeze({
         "load_closure_workspace",
         "no_reply",
         "open_items",
+        "propose_finding",
         "record_closure_baseline",
         "web_fetch",
         "web_search",

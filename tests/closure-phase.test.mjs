@@ -81,7 +81,7 @@ test("the report hands over every open item with an owner and cites every findin
   // Live 2026-11-30: closure stopped until the development session wrote the
   // findings file. Without findings, the report says so and the closure goes on.
   const noFindings = { ...base, files: { ...files, "projects/demo/findings.md": "" } };
-  assert.ok(validateClosure({ ...noFindings, report: REPORT }).errors.some((error) => /findings\.md has no findings: say "No workflow findings were recorded\."/.test(error)));
+  assert.ok(validateClosure({ ...noFindings, report: REPORT }).errors.some((error) => /this project has no recorded findings: say "No workflow findings were recorded\."/.test(error)));
   const noLessons = REPORT.replace("## Lessons learned", "## Lessons learned\n\nNo workflow findings were recorded.").replace(/(## Proposed lessons\n\n)[\s\S]*$/, "$1No lessons proposed.\n");
   assert.deepEqual(validateClosure({ ...noFindings, report: noLessons }).errors, []);
 });
@@ -180,7 +180,7 @@ test("the report proposes lessons from this project's findings, or says it propo
   assert.ok(validateClosure({ ...base, report: REPORT.replace(/\n## Proposed lessons[\s\S]*$/, "\n") }).errors.includes('the closure report has no "## Proposed lessons" section'));
   const none = REPORT.replace(/(## Proposed lessons\n\n)[\s\S]*$/, "$1No lessons proposed.\n");
   assert.deepEqual(validateClosure({ ...base, report: none }).errors, []);
-  assert.ok(validateClosure({ ...base, report: REPORT.replace("(F-001).", "(F-404).") }).errors.includes("a proposed lesson cites F-404, which is not in this project's findings.md"));
+  assert.ok(validateClosure({ ...base, report: REPORT.replace("(F-001).", "(F-404).") }).errors.includes("a proposed lesson cites F-404, which is not one of this project's findings"));
   assert.ok(validateClosure({ ...base, report: REPORT.replace(" (F-002).", ".") }).errors.some((error) => error.startsWith("a proposed lesson cites no finding")));
   assert.ok(validateClosure({ ...base, report: REPORT.replace("- New:", "- Lesson:") }).errors.some((error) => error.startsWith("Proposed lessons line is not")));
 });

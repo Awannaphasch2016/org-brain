@@ -9,10 +9,10 @@ export type DocumentStep = {
   writes: readonly string[];
   load: Loader;
   loadTool?: string;
-  loaded?: (input: { projectId: string; project: any; files: Files }) => unknown;
-  check: (input: { run?: Record<string, any>; projectId: string; project: any; files: Files }) => string[] | Promise<string[]>;
+  loaded?: (input: { projectId: string; project: any; files: Files; context?: any }) => unknown;
+  check: (input: { run?: Record<string, any>; projectId: string; project: any; files: Files; context?: any }) => string[] | Promise<string[]>;
   grant?: (client: Client, projectId: string) => Promise<{ ok: boolean; reason?: string; grant?: Record<string, any> }>;
-  open: (client: Client, input: { run?: Record<string, any>; projectId: string; project: any; files: Files; openItems: string; stamp: string; baseBranch: string; grant: Record<string, any> | null; summary: string }) => Promise<Record<string, any>>;
+  open: (client: Client, input: { run?: Record<string, any>; projectId: string; project: any; files: Files; openItems: string; stamp: string; baseBranch: string; grant: Record<string, any> | null; summary: string; context?: any }) => Promise<Record<string, any>>;
 };
 export function loadStopText(reason: string | null | undefined): string;
 export function documentStepAdapter(
@@ -27,4 +27,4 @@ export function documentStepAdapter(
 ): StepAdapter;
 export function planStep(input?: { approvers?: (input: { run?: Record<string, any>; projectId: string }) => readonly string[] | Promise<readonly string[]>; load?: Loader; grant?: DocumentStep["grant"]; open?: Opener }): DocumentStep;
 export function planningStep(input?: { load?: Loader; open?: Opener }): DocumentStep;
-export function closureStep(input?: { load?: Loader; open?: Opener }): DocumentStep;
+export function closureStep(input?: { load?: Loader; open?: Opener; findingsOf?: ((projectId: string) => Promise<readonly { id: string; title: string; status?: string | null }[]>) | null }): DocumentStep;
