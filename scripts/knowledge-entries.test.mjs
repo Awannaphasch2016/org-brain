@@ -77,7 +77,9 @@ test("an entry with a missing field, a duplicate id, or a bad path is refused", 
   );
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, enforcedBy: ["lib/missing.mjs"] }) }), /enforcedBy path lib\/missing.mjs does not exist/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, enforcedBy: [] }) }), /says what enforces it/);
-  await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["F-099"] }) }), /F-099 is not in any/);
+  // CD-061: a finding in no project's findings.md may be in the database,
+  // which this check does not reach; scripts/check-lesson-findings.mjs checks it in GitHub.
+  await load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["F-099"] }) });
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["L-404"] }) }), /L-404 is not an entry/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["whatever"] }) }), /is not an entry id/);
   await assert.rejects(load({ "knowledge/standards/a.md": entry({ ...STANDARD, sources: ["MISSING.md"] }) }), /source path MISSING.md does not exist/);
