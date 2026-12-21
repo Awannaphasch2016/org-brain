@@ -17,9 +17,13 @@
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //
-// Who runs it: --agent <platform agent> (or AGENTCTL_AGENT), for --for
+// Who runs it (CD-072): a delegate agent's key in OB_AGENT_KEY (made on the Delegate
+// agents page, kept in Doppler) says both: the delegate agent's name is the
+// platform agent, and the person who issued the key is the one it acts for.
+// Without a key: --agent <platform agent> (or AGENTCTL_AGENT), for --for
 // slack:<team>:<user> or orgbrain:<user id> (or OB_FOR), the person whose
-// permission the command needs. --request-trace <id> carries the request
+// permission the command needs. The key is read only from the environment,
+// never from the command line, and never printed. --request-trace <id> carries the request
 // trace id of the work it belongs to; without one, a new cli:<id> is made.
 //
 // It connects only with CALIBRATION_WRITER_DATABASE_URL (the limited login),
@@ -80,7 +84,7 @@ export function parseArgv(argv) {
 export async function runOb(argv, { env = process.env, connect, now, readFile } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
-    return { ok: true, command: "help", result: { commands: commandList(), actor: "--agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
+    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_AGENT_KEY=<delegate agent's key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
   }
   const unknownOption = Object.keys(parsed.options).find((key) => !(COMMANDS[parsed.name]?.options ?? []).some((option) => option.name === key));
   if (COMMANDS[parsed.name] && unknownOption) return { ok: false, command: parsed.name, error: { code: "invalid_input", message: `--${unknownOption} is not an option of ${parsed.name}` } };
@@ -93,7 +97,7 @@ export async function runOb(argv, { env = process.env, connect, now, readFile } 
     now,
     readFile,
     channel: "cli",
-    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person },
+    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_AGENT_KEY || null },
     requestTraceId: parsed.global["request-trace"] ?? null,
   });
 }

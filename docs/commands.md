@@ -41,7 +41,12 @@ node scripts/ob.mjs findings proposals [--project <key>]
 node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 ```
 
-Each write also needs `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--for slack:<team>:<user>` or `--for orgbrain:<user id>` (or `OB_FOR`). All three writes need the person to be a platform owner today.
+Each write says who acts and for whom, in one of two ways (CD-072):
+
+- **A key.** `OB_AGENT_KEY` holds a delegate agent's key, made on the Delegate agents page of karant.ai by the person the commands act for, and kept in Doppler. The delegate agent's name is the platform agent's (lowercase letters, digits and dashes, such as `zoe`), and the person who issued the key is the person of record, so that person's permissions decide. Nothing else is needed. A key that is unknown, revoked or expired, or whose delegate agent is disabled, is refused as `unauthenticated` before anything is read or written, reads included. A `--agent` or `--for` given as well must be the key's own. The acted-for record names the delegate agent and the key (`agent_id`, `agent_key_id`). The key is read only from the environment, never from the command line, and is never printed.
+- **Without a key** (for now): `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--for slack:<team>:<user>` or `--for orgbrain:<user id>` (or `OB_FOR`).
+
+The writes need the person to be a platform owner today.
 
 - `prices add` adds a new row to `model_prices`; the same price twice is refused (`unchanged`).
 - `experiments record` writes one experiment (arms, metrics, evidence, results, findings) to the separate experiments database through `EXPERIMENTS_DATABASE_URL`, in one transaction. It only adds: an experiment already recorded is refused (`exists`). `--dry-run` checks the record and prints its SQL without connecting anywhere. The database is the record: the SQL is not committed (L-113). Its acted-for record is written to the platform database before the effect, followed by an effect record (confirmed or failed).
