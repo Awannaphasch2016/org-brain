@@ -429,6 +429,42 @@ export const SCENARIOS = [
       assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = any($1)", [[bad, rerun]]), 2);
     },
   },
+  // CD-065: the single runs under an experiment's results, for routing; added
+  // only, and an invalid arm's runs leave the usable view.
+  {
+    name: "allowed: an experiment's single runs added once, and read through the usable view (CD-065)",
+    forbidden: false,
+    async run(w) {
+      const id = `exp-runs-${process.pid}-${(made += 1)}`;
+      w.files.set(`${id}.json`, JSON.stringify(experimentRecord(id)));
+      assert.equal((await w.ob(["experiments", "record", "--file", `${id}.json`])).ok, true);
+      const run = (extra = {}) => ({ arm: "only", task: "m1", repeat: 1, model: "anthropic/claude-haiku-5.5", vendor: "openrouter", input_tokens: 18, output_tokens: 4736, cost_usd: 0.0079, duration_ms: 29304, turns: 9, score: 0.9, grader: "script: fact match", detail: { tools: { Bash: 7 } }, ...extra });
+      const runs = (list, experiment = id) => JSON.stringify({ experiment, runs: list });
+      w.files.set("bad-score.json", runs([run({ score: 1.5 })]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "bad-score.json"]), "invalid_input");
+      w.files.set("no-grader.json", runs([run({ grader: null })]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "no-grader.json"]), "invalid_input");
+      w.files.set("twice-in-file.json", runs([run(), run()]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "twice-in-file.json"]), "invalid_input");
+      w.files.set("no-arm.json", runs([run({ arm: "nope" })]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "no-arm.json"]), "not_found");
+      w.files.set("no-exp.json", runs([run()], `exp-missing-${process.pid}`));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "no-exp.json"]), "not_found");
+      w.files.set("two.json", runs([run(), run({ repeat: 2, outcome: "failed", score: null, grader: null })]));
+      const out = await w.ob(["experiments", "runs", "--file", "two.json"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      assert.equal(out.result.recorded.runs, 2);
+      assert.equal((await w.ob(["experiments", "runs", "--file", "two.json"])).ok, false);
+      const rows = (await w.experiments.query("select repeat, outcome, score, cost_usd, detail from usable_experiment_runs where experiment_id = $1 order by repeat", [id])).rows;
+      assert.deepEqual(rows.map((r) => [r.repeat, r.outcome, r.score === null ? null : Number(r.score)]), [[1, "completed", 0.9], [2, "failed", null]]);
+      assert.deepEqual(rows[0].detail, { tools: { Bash: 7 } });
+      await assert.rejects(w.experiments.query("update experiment_runs set score = 1 where experiment_id = $1", [id]));
+      await assert.rejects(w.experiments.query("delete from experiment_runs where experiment_id = $1", [id]));
+      assert.equal((await w.ob(["experiments", "invalidate", id, "--reason-kind", "setup", "--reason", "r", "--evidence", "e"])).ok, true);
+      assert.equal(await count(w.experiments, "select count(*)::int as n from usable_experiment_runs where experiment_id = $1", [id]), 0);
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiment_runs where experiment_id = $1", [id]), 2);
+    },
+  },
   {
     name: "allowed: ob help lists the commands, and none deletes",
     forbidden: false,
@@ -436,7 +472,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments invalidate", "experiments reinstate", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },

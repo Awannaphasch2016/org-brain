@@ -154,13 +154,58 @@ create table if not exists experiment_validity_events (
 
 create or replace function experiment_validity_append_only() returns trigger language plpgsql as $$
 begin
-  raise exception 'experiment_validity_events is append-only: give a new verdict instead';
+  raise exception '% is append-only: add a new row instead', tg_table_name;
 end $$;
 drop trigger if exists experiment_validity_no_change on experiment_validity_events;
 create trigger experiment_validity_no_change before update or delete on experiment_validity_events
   for each row execute function experiment_validity_append_only();
 drop trigger if exists experiment_validity_no_truncate on experiment_validity_events;
 create trigger experiment_validity_no_truncate before truncate on experiment_validity_events
+  for each statement execute function experiment_validity_append_only();
+
+-- A single run (owner, 21 Dec 2026, CD-065): one task given once to one arm,
+-- with what it cost and how it was graded. experiment_results holds one value
+-- per arm and metric; routing a task to a model needs the runs underneath,
+-- so the cost and quality of each model on each task can be estimated and
+-- the estimate checked against new runs. Added only, never changed; written
+-- by `ob experiments runs`.
+create table if not exists experiment_runs (
+  id bigint generated always as identity primary key,
+  experiment_id text not null references experiments (id),
+  arm_key text not null,
+  -- The task or question, as the experiment names it (m1, srs-1, ...).
+  task_key text not null check (task_key ~ '^[a-z0-9][a-z0-9_.-]*$'),
+  repeat integer not null check (repeat >= 1),
+  -- The model that served the run, as its vendor names it, and the vendor.
+  model text not null check (length(btrim(model)) between 1 and 200),
+  vendor text,
+  outcome text not null check (outcome in ('completed', 'failed', 'timed_out')),
+  input_tokens bigint check (input_tokens >= 0),
+  output_tokens bigint check (output_tokens >= 0),
+  cache_read_tokens bigint check (cache_read_tokens >= 0),
+  cache_write_tokens bigint check (cache_write_tokens >= 0),
+  cost_usd numeric(14, 8) check (cost_usd >= 0),
+  duration_ms bigint check (duration_ms >= 0),
+  turns integer check (turns >= 0),
+  -- The grade, from 0 to 1, and what gave it (a script, a grader, a person).
+  score numeric check (score between 0 and 1),
+  grader text,
+  -- Anything else the run reported: tool calls, what the grader found missing.
+  detail jsonb not null default '{}'::jsonb,
+  -- Where the run's own output is kept, if anywhere.
+  evidence text,
+  run_at timestamptz,
+  recorded_at timestamptz not null default clock_timestamp(),
+  foreign key (experiment_id, arm_key) references experiment_arms (experiment_id, key),
+  unique (experiment_id, arm_key, task_key, repeat),
+  check (score is null or grader is not null)
+);
+create index if not exists experiment_runs_task on experiment_runs (task_key, model);
+drop trigger if exists experiment_runs_no_change on experiment_runs;
+create trigger experiment_runs_no_change before update or delete on experiment_runs
+  for each row execute function experiment_validity_append_only();
+drop trigger if exists experiment_runs_no_truncate on experiment_runs;
+create trigger experiment_runs_no_truncate before truncate on experiment_runs
   for each statement execute function experiment_validity_append_only();
 
 create index if not exists experiment_results_experiment on experiment_results (experiment_id);
@@ -223,3 +268,12 @@ select t.id as thesis_id, t.statement as thesis, t.status as thesis_status, te.s
   join experiment_findings f on f.id = te.finding_id
   left join lateral unnest(f.evidence_ids) as eid(id) on true
   left join experiment_evidence ev on ev.id = eid.id;
+
+-- What routing and analysis read: each run of a valid arm, with its
+-- experiment and arm.
+create or replace view usable_experiment_runs as
+select r.*, a.label as arm_label, a.role as arm_role
+  from experiment_runs r
+  join experiment_arms a on a.experiment_id = r.experiment_id and a.key = r.arm_key
+  join experiment_arm_validity v on v.experiment_id = r.experiment_id and v.arm = r.arm_key
+ where v.validity = 'valid';
