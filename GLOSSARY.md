@@ -130,6 +130,11 @@ To measure how well a setting (a model, a prompt, a tool, a harness or a limit) 
 _Avoid_: calibrate (for a phase agent or a setting), test (alone, for this), benchmark (alone)
 _In code_: `evals/knowledge/`, `evals/stop-policy/`, the UI/UX model test (`lib/model-test.mjs`); recorded in the experiments database (`experiments/README.md`).
 
+**Invalid experiment**:
+An experiment, or one of its arms, that was run incorrectly (its setup, method, measurement, data or analysis was wrong), so its results count for nothing, whatever they showed. It is kept whole for its lesson and left out of analysis. Not the same as a negative or inconclusive result, which comes from an experiment run correctly and counts. The owner's distinction, 21 Dec 2026 (CD-064).
+_Avoid_: failed experiment (for this), negative result (for this), deleted experiment
+_In code_: `experiment_validity_events`, `experiment_validity` and `usable_experiment_comparison` in `experiments/schema.sql`; `ob experiments invalidate` and `ob experiments reinstate`.
+
 **Agent Playground**:
 Where a platform owner looks at each **phase agent** and **subagent** on its own (its model, instructions, skills, tools, and what it takes and returns) and tries it outside a workflow run, to judge and improve it. Named in the brief the owner approved for Ivy, 18 Dec 2026.
 _Avoid_: sandbox (a different thing), agent lab, test bench, evals

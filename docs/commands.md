@@ -24,9 +24,13 @@ node scripts/ob.mjs help
 node scripts/ob.mjs prices list
 node scripts/ob.mjs prices add --vendor openrouter --model <id> [--host <host>] --input <usd> --output <usd> [--cache-read <usd>] --source <url> --fetched-at <time>
 node scripts/ob.mjs experiments record --file <record.json> [--dry-run]
-node scripts/ob.mjs findings list [--status open|closed]
+node scripts/ob.mjs experiments invalidate <experiment id> [--arm <key>] --reason-kind <setup|methodology|measurement|data|analysis> --reason <why> --evidence <how to see it> [--superseded-by <experiment id>]
+node scripts/ob.mjs experiments reinstate <experiment id> [--arm <key>] --reason <why> --evidence <how to see it>
+node scripts/ob.mjs findings list [--status open|closed] [--project <key>]
 node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 node scripts/ob.mjs findings mark <F-nnn> --disposition <fixed|planned|temporary|accepted> --status <open|closed> [--detail <text>] [--pull-request <n,n>] [--removal <when>]
+node scripts/ob.mjs findings link <F-nnn> --project <key>
+node scripts/ob.mjs findings proposals [--project <key>]
 node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 ```
 
@@ -34,6 +38,7 @@ Each write also needs `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--fo
 
 - `prices add` adds a new row to `model_prices`; the same price twice is refused (`unchanged`).
 - `experiments record` writes one experiment (arms, metrics, evidence, results, findings) to the separate experiments database through `EXPERIMENTS_DATABASE_URL`, in one transaction. It only adds: an experiment already recorded is refused (`exists`). `--dry-run` checks the record and prints its SQL without connecting anywhere. The database is the record: the SQL is not committed (L-113). Its acted-for record is written to the platform database before the effect, followed by an effect record (confirmed or failed).
+- `experiments invalidate` marks an experiment, or one arm, invalid: it was run incorrectly, so its results must not be used, whatever they showed (CD-064). A correctly run experiment with a negative or inconclusive result is not invalid. It adds a verdict to `experiment_validity_events` in the experiments database, with the kind of reason, the reason, the evidence, the experiment that replaces it, the person it was decided for, its acted-for record and when it was given; nothing is deleted or changed. `experiments reinstate` adds a verdict of valid. The latest verdict holds (`experiment_validity`). Analysis and decisions read `usable_experiment_comparison`, which leaves invalid arms out; `experiment_comparison` shows every arm with its validity, and `thesis_trace` marks a finding from an invalid experiment.
 - `findings record` adds workflow findings (CD-061), each with its first state, to `workflow_findings` and `workflow_finding_events` in the platform database, in one transaction. The file is one finding or `{ "findings": [...] }`; the fields are listed in `lib/commands/findings.mjs`. A finding already recorded is refused (`exists`). A fixed finding must name its pull request, a temporary one when it is removed.
 - `findings mark` gives a finding a new disposition and status: a new event, never a change. The latest event is the finding's state (`workflow_findings_current`). `findings list` shows every finding's current state.
 - `retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted. It is implemented for `model_price`: a retired price is no price, so the model is not called until a newer price is added. It is refused while an open obligation names the model, or while a call of the model is in flight (a spend reservation not yet settled or released) (`open_references`). The pattern for a new kind is in `lib/commands/retire.mjs`.

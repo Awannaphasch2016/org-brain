@@ -1,5 +1,5 @@
 // Generated from org-brain lib/vocabulary.mjs by `node scripts/generate-vocabulary.mjs`. Do not edit by hand.
-// sha256 of everything below this line: 9a725d3ce07b237b78adfa9d0e7ecfd1e3641a558a1e8e32cf839a4c8f4bd169
+// sha256 of everything below this line: 04c9821db96222c12add3b2d5616e92f0cc8b1362cf1bd6b5a48d8aa348af830
 
 /** A gate card's state (gate_cards.state). */
 export type GateCardState = "open" | "decided" | "replaced" | "unknown";
@@ -89,6 +89,14 @@ export const EVIDENCE_TYPE_VALUES = ["run_result","artifact","human_judgment","u
 export type EvidenceState = "nothing_yet" | "produced" | "verified" | "rejected" | "unknown";
 export const EVIDENCE_STATE_VALUES = ["nothing_yet","produced","verified","rejected","unknown"] as const;
 
+/** Whether an experiment, or one arm, was run correctly (experiment_validity_events.verdict, CD-064). Separate from what it showed: a negative or inconclusive result from a correct run is valid. */
+export type ExperimentValidity = "valid" | "invalid" | "unknown";
+export const EXPERIMENT_VALIDITY_VALUES = ["valid","invalid","unknown"] as const;
+
+/** What was wrong with an invalid experiment (experiment_validity_events.reason_kind, CD-064). */
+export type ExperimentInvalidReason = "setup" | "methodology" | "measurement" | "data" | "analysis" | "unknown";
+export const EXPERIMENT_INVALID_REASON_VALUES = ["setup","methodology","measurement","data","analysis","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
@@ -127,6 +135,8 @@ export const VOCABULARY = {
   goalKind: GOAL_KIND_VALUES,
   evidenceType: EVIDENCE_TYPE_VALUES,
   evidenceState: EVIDENCE_STATE_VALUES,
+  experimentValidity: EXPERIMENT_VALIDITY_VALUES,
+  experimentInvalidReason: EXPERIMENT_INVALID_REASON_VALUES,
   grantAction: GRANT_ACTION_VALUES,
   stopReason: STOP_REASON_VALUES,
   judgment: JUDGMENT_VALUES,
