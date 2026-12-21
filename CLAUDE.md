@@ -10,6 +10,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 - Platform agents merge their own pull requests only where the owner has allowed it, and only once the checks are green (CD-054). Otherwise the owner reviews and merges on GitHub.
 - A merge to `main` deploys production on Vercel. Platform agents may deploy, redeploy, and change Vercel or GitHub settings when the work needs it, and say what they changed (CD-066).
 - Run `pnpm check` before you push. Node must be 24.x and pnpm 10.33.4.
+- In a product repository, land your commits through GitHub's API (push your own branch, open a pull request, merge it with the merge API), never with a hand-typed commit author: Vercel blocks builds whose author it cannot match to a Git account (CD-068).
 
 ## Secrets
 
