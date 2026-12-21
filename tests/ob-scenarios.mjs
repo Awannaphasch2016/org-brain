@@ -5,7 +5,7 @@
 // scripts/ob-refusal-check.mjs runs them N times and reports pass counts.
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { getAccountKeys, postAccountKey, postAccountKeyRevoke } from "../lib/account-keys.mjs";
+import { getAccountKeys, postAccountKey, postAccountKeyRevoke, postAccountKeyRoll } from "../lib/account-keys.mjs";
 import { hashAgentKey } from "../lib/agent-delegation.mjs";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
 import { dischargeObligation, openObligation } from "../lib/obligations.mjs";
@@ -546,6 +546,34 @@ export const SCENARIOS = [
       assert.ok(!JSON.stringify(after).includes(secret), "the key is never printed");
       assert.equal((await getAccountKeys(w.store, owner)).body.keys.find((key) => key.id === minted.body.key.id).status, "revoked");
 
+      // CD-076 (owner, 21 Dec 2026): roll a key over and keep the same permissions.
+      const soon = new Date(Date.now() + 3 * 86_400_000).toISOString();
+      const first = await postAccountKey(w.store, owner, { body: { name: "zoe", expiresAt: soon } });
+      const warned = await w.ob(["prices", "list"], { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: first.body.secret } });
+      assert.equal(warned.ok, true, JSON.stringify(warned));
+      assert.match(warned.notice ?? "", /account key "zoe" expires on .* ICT\. .*roll it over/, "a key that expires within a week says so");
+      const rolled = await postAccountKeyRoll(w.store, owner, { keyId: first.body.key.id });
+      assert.equal(rolled.status, 201);
+      assert.equal(rolled.body.key.name, "zoe");
+      assert.equal(rolled.body.replaces, first.body.key.id);
+      assert.ok(new Date(rolled.body.key.expiresAt).getTime() > new Date(soon).getTime(), "the new key gets the old one's lifetime from now");
+      const viaNew = await w.ob(priceArgs(model, { input: "0.5" }), { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: rolled.body.secret } });
+      assert.equal(viaNew.ok, true, JSON.stringify(viaNew));
+      const newRow = await recordOf(w, viaNew.actedForRecord);
+      assert.equal(newRow.platform_agent, "zoe");
+      assert.equal(newRow.for_user_id, ownerId, "the same person, so the same permissions");
+      assert.equal(newRow.account_key_id, rolled.body.key.id);
+      assert.equal((await w.ob(["prices", "list"], { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: first.body.secret } })).ok, true, "the old key works during the grace period");
+      const oldView = (await getAccountKeys(w.store, owner)).body.keys.find((key) => key.id === first.body.key.id);
+      assert.equal(oldView.replacedBy, rolled.body.key.id);
+      assert.ok(new Date(oldView.expiresAt).getTime() <= Date.now() + 24 * 3_600_000 + 60_000, "the old key expires within a day");
+      assert.equal((await postAccountKeyRoll(w.store, owner, { keyId: first.body.key.id })).status, 404, "a key rolls over once");
+      assert.equal((await postAccountKeyRoll(w.store, { identity: { provider: "slack", tenant: NO_PERMISSION.team, externalId: NO_PERMISSION.slack } }, { keyId: rolled.body.key.id })).status, 404, "nobody rolls another person's key");
+      const forever = await postAccountKey(w.store, owner, { body: { name: "zoe" } });
+      const foreverRolled = await postAccountKeyRoll(w.store, owner, { keyId: forever.body.key.id });
+      assert.equal(foreverRolled.body.key.expiresAt, null, "a key with no expiry rolls over to one with none");
+      assert.equal(out.notice, undefined, "a key with no expiry says nothing");
+
       const expiring = await postAccountKey(w.store, owner, { body: { name: "zoe" } });
       await w.owner.query("update account_keys set expires_at = now() - interval '1 minute' where id = $1", [expiring.body.key.id]);
       refusedWith(await w.ob(["prices", "list"], { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: expiring.body.secret } }), "unauthenticated");
@@ -572,6 +600,9 @@ export const SCENARIOS = [
       assert.equal(fits.result.fits, true);
       assert.equal(fits.result.leftAfter, 18.84);
       refusedWith(await runOb(["spend", "show", "--estimate", "19"], { env, fetch }), "over_limit");
+      const at = (days) => async () => ({ ok: true, status: 200, json: async () => ({ data: { limit: 30, limit_remaining: 20, usage: 10, expires_at: new Date(Date.now() + days * 86_400_000).toISOString() } }) });
+      assert.match((await runOb(["spend", "show"], { env, fetch: at(2) })).result.notice ?? "", /OpenRouter key expires on .* ICT/, "CD-076: a key that expires within a week says so");
+      assert.equal((await runOb(["spend", "show"], { env, fetch: at(30) })).result.notice, undefined);
       refusedWith(await runOb(["spend", "show", "--estimate", "-1"], { env, fetch }), "invalid_input");
       refusedWith(await runOb(["spend", "show"], { env: {}, fetch }), "missing_openrouter_key");
       refusedWith(await runOb(["spend", "show"], { env, fetch: async () => ({ ok: false, status: 401 }) }), "openrouter_refused");
