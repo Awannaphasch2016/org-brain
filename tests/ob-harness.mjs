@@ -10,6 +10,8 @@ import { readFileSync } from "node:fs";
 import { prepareDatabase } from "../lib/platform-db.mjs";
 import { CALIBRATION_WRITER_ROLE, FINDINGS_READER_ROLE } from "../lib/platform-schema.mjs";
 import { platformStore } from "../lib/platform-store.mjs";
+import { postAccountKey } from "../lib/account-keys.mjs";
+import { parsePerson } from "../lib/commands/index.mjs";
 import { runOb } from "../scripts/ob.mjs";
 import { seedData } from "./platform-harness.mjs";
 
@@ -59,11 +61,30 @@ export async function obDatabases() {
   // Both logins are set, as on a machine that has the owner's too.
   const env = { CALIBRATION_WRITER_DATABASE_URL: URLS.writer, EXPERIMENTS_DATABASE_URL: URLS.experiments, DATABASE_URL: URLS.owner };
   const files = new Map();
-  const ob = (argv, { as = "zoe", forRef = OWNER_REF, envOverride = null } = {}) =>
-    runOb([...argv, ...(as ? ["--agent", as] : []), ...(forRef ? ["--for", forRef] : [])], { env: envOverride ?? env, connect, readFile: (path) => files.get(path) ?? readFileSync(path, "utf8") });
+  // CD-077: ob takes no call without an account key. ob() runs a command the
+  // way a platform agent does: with the account key named `as`, minted on the
+  // account of the person `forRef` names (once per world), in OB_KEY, and no
+  // --agent or --for. A call that brings its own OB_KEY (envOverride) is run
+  // as given, with --agent and --for when named, to test mismatches.
+  const keys = new Map();
+  const key = async (as = "zoe", forRef = OWNER_REF) => {
+    const id = `${as} ${forRef}`;
+    if (!keys.has(id)) {
+      const person = parsePerson(forRef);
+      const minted = person ? await postAccountKey(store, { identity: person }, { body: { name: as } }) : null;
+      if (minted?.status !== 201) throw new Error(`test harness: no account key named ${as} could be minted for ${forRef}: ${JSON.stringify(minted?.body ?? null)}`);
+      keys.set(id, minted.body.secret);
+    }
+    return keys.get(id);
+  };
+  const run = (argv, runEnv) => runOb(argv, { env: runEnv, connect, readFile: (path) => files.get(path) ?? readFileSync(path, "utf8") });
+  const ob = async (argv, { as = "zoe", forRef = OWNER_REF, envOverride = null } = {}) => {
+    if (envOverride?.OB_KEY) return run([...argv, ...(as ? ["--agent", as] : []), ...(forRef ? ["--for", forRef] : [])], envOverride);
+    return run(argv, { ...(envOverride ?? env), OB_KEY: await key(as, forRef) });
+  };
   const close = async () => {
     await pg.close();
     await exp.close();
   };
-  return { pg, exp, owner, writer, reader, experiments, store, env, connect, connected, files, ob, close };
+  return { pg, exp, owner, writer, reader, experiments, store, env, connect, connected, files, ob, key, run, close };
 }

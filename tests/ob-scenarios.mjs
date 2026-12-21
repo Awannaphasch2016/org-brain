@@ -157,18 +157,30 @@ export const SCENARIOS = [
       assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = $1", [id]), 0);
     },
   },
+  // CD-077 (owner, 21 Dec 2026): every platform agent has an account key, so
+  // ob takes no call without one; and no key is minted for a person the
+  // platform does not know or for a name that is not a platform agent's.
   {
-    name: "refused: a person the platform does not know, and a command with no platform agent or no person",
+    name: "refused: any ob call without an account key, reads included, and no key for an unknown person or a name that is not a platform agent's",
     forbidden: true,
     async run(w) {
-      const model = fresh("unknown-person");
-      const out = await w.ob(priceArgs(model), { forRef: "slack:T0CFZ4ZT20Z:U0NOBODY00" });
-      refusedWith(out, "not_allowed");
-      assert.equal(out.actedForRecord, null, "nobody to record it for");
-      refusedWith(await w.ob(priceArgs(model), { as: null }), "unknown_actor");
-      refusedWith(await w.ob(priceArgs(model), { forRef: null }), "unknown_actor");
-      refusedWith(await w.ob(priceArgs(model), { as: "Not A Name" }), "unknown_actor");
+      const model = fresh("keyless");
+      const before = await count(w.owner, "select count(*)::int as n from acted_for_records", []);
+      const connections = w.connected.length;
+      const keyless = (argv, env = w.env) => w.run([...argv, "--agent", "zoe", "--for", OWNER_REF], env);
+      for (const argv of [priceArgs(model), ["prices", "list"], ["decisions", "list"], ["decisions", "import", "--dry-run"], ["spend", "show"]]) {
+        const out = await keyless(argv, { ...w.env, OPENROUTER_API_KEY: "sk-or-test-secret" });
+        refusedWith(out, "unauthenticated");
+        assert.match(out.error.message, /karant-token/);
+        assert.match(out.error.message, /OB_KEY_<YOUR NAME>/);
+      }
+      refusedWith(await keyless(priceArgs(model), { ...w.env, OB_KEY: "  " }), "unauthenticated");
+      assert.equal(w.connected.length, connections, "refused before any database is opened");
+      assert.equal((await keyless(["help"])).ok, true, "help needs no key");
       assert.equal(await pricesOf(w, model), 0);
+      assert.equal(await count(w.owner, "select count(*)::int as n from acted_for_records", []), before, "nothing is recorded for a call nobody is known for");
+      await assert.rejects(w.key("zoe", "slack:T0CFZ4ZT20Z:U0NOBODY00"), /no account key named .* could be minted/);
+      await assert.rejects(w.key("Not A Name"), /no account key named .* could be minted/);
     },
   },
   {
@@ -434,7 +446,7 @@ export const SCENARIOS = [
       const shown = (await w.experiments.query("select validity, invalid_reason_kind, value from experiment_comparison where experiment_id = $1", [bad])).rows[0];
       assert.deepEqual([shown.validity, shown.invalid_reason_kind, Number(shown.value)], ["invalid", "setup", 1]);
       const held = (await w.experiments.query("select verdict, superseded_by, for_principal, acted_for_id::text as acted, recorded_at from experiment_validity where experiment_id = $1", [bad])).rows[0];
-      assert.deepEqual([held.verdict, held.superseded_by, held.for_principal, held.acted], ["invalid", rerun, OWNER_REF, out.actedForRecord]);
+      assert.deepEqual([held.verdict, held.superseded_by, held.for_principal, held.acted], ["invalid", rerun, `orgbrain:${(await w.store.userByIdentity({ provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0CFRUV378D" })).id}`, out.actedForRecord], "the key's person, by their account");
       await assert.rejects(w.experiments.query("delete from experiment_validity_events where experiment_id = $1", [bad]));
       await assert.rejects(w.experiments.query("update experiment_validity_events set reason = 'x' where experiment_id = $1", [bad]));
       const back = await w.ob(["experiments", "reinstate", bad, "--reason", "Wrongly marked.", "--evidence", "rechecked"]);
@@ -583,13 +595,15 @@ export const SCENARIOS = [
   {
     name: "allowed: spend show reads OpenRouter's usage and limit with no database, and refuses a planned spend that does not fit",
     forbidden: false,
-    async run() {
+    async run(w) {
       const asked = [];
       const fetch = async (url, init) => {
         asked.push({ url, auth: init.headers.authorization });
         return { ok: true, status: 200, json: async () => ({ data: { limit: 30, limit_remaining: 19.84, usage: 10.16, usage_daily: 5.68, usage_weekly: 5.68, usage_monthly: 10.16, expires_at: "2026-12-27T06:18:05Z" } }) };
       };
-      const env = { OPENROUTER_API_KEY: "sk-or-test-secret" };
+      // It connects to no database: OB_KEY must be there (CD-077), and is not looked up.
+      const OB_KEY = await w.key();
+      const env = { OPENROUTER_API_KEY: "sk-or-test-secret", OB_KEY };
       const shown = await runOb(["spend", "show"], { env, fetch });
       assert.equal(shown.ok, true, JSON.stringify(shown));
       assert.equal(shown.result.remaining, 19.84);
@@ -604,7 +618,7 @@ export const SCENARIOS = [
       assert.match((await runOb(["spend", "show"], { env, fetch: at(2) })).result.notice ?? "", /OpenRouter key expires on .* ICT/, "CD-076: a key that expires within a week says so");
       assert.equal((await runOb(["spend", "show"], { env, fetch: at(30) })).result.notice, undefined);
       refusedWith(await runOb(["spend", "show", "--estimate", "-1"], { env, fetch }), "invalid_input");
-      refusedWith(await runOb(["spend", "show"], { env: {}, fetch }), "missing_openrouter_key");
+      refusedWith(await runOb(["spend", "show"], { env: { OB_KEY }, fetch }), "missing_openrouter_key");
       refusedWith(await runOb(["spend", "show"], { env, fetch: async () => ({ ok: false, status: 401 }) }), "openrouter_refused");
     },
   },

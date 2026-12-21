@@ -22,7 +22,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 - When an `ob` answer carries a `notice` (a key that expires within 7 days: your account key, or the OpenRouter key in `spend show`), tell the owner in your next reply, with its time and what to do (CD-076).
 - Before any spend on OpenRouter, check what is left with `node scripts/ob.mjs spend show --estimate <most it can cost, in USD>` (with `OPENROUTER_API_KEY` loaded from Doppler). It reads the real usage and limit from OpenRouter; if it answers `over_limit`, do not run: ask the owner. Report the numbers it gives, never a guess (CD-074).
-- Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`. Load your account key from Doppler into `OB_KEY`: the secret `OB_KEY_<YOUR NAME>`, such as `OB_KEY_ZOE`, in config `karant-token` of project `karant` (the owner's place for keys, 21 Dec 2026), when the owner has minted one. It says who you are and whom you act for (CD-073). Without one, set `AGENTCTL_AGENT=<your name>` and `OB_FOR=slack:T0CFZ4ZT20Z:U0CFRUV378D` (the owner). `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
+- Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`. Load your account key from Doppler into `OB_KEY`: the secret `OB_KEY_<YOUR NAME>`, such as `OB_KEY_ZOE`, in config `karant-token` of project `karant` (the owner's place for keys, 21 Dec 2026). It says who you are and whom you act for (CD-073), and `ob` takes no call without it (CD-077). If you have none, ask the owner to mint one. `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
 
 ## Decisions
 
