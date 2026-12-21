@@ -17,7 +17,7 @@ import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.
 import { channelRequestTrace } from "../../../../lib/request-trace.mjs";
 import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 import { getCapabilities } from "../../../../lib/web-capabilities.mjs";
-import { getAccountKeys, postAccountKey, postAccountKeyRevoke } from "../../../../lib/account-keys.mjs";
+import { getAccountKeys, postAccountKey, postAccountKeyRevoke, postAccountKeyRoll } from "../../../../lib/account-keys.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -176,6 +176,8 @@ export default defineChannel({
       return withPerson(request, (store, person) => postAccountKey(store, person, { body }));
     }),
     POST("/eve/v1/web/me/keys/:keyId/revoke", (request, { params }) => withPerson(request, (store, person) => postAccountKeyRevoke(store, person, { keyId: params.keyId }))),
+    // CD-076 (owner, 21 Dec 2026): roll a key over; the old one works for a day more.
+    POST("/eve/v1/web/me/keys/:keyId/roll", (request, { params }) => withPerson(request, (store, person) => postAccountKeyRoll(store, person, { keyId: params.keyId }))),
     PUT("/eve/v1/web/me", async (request) => {
       let body: Record<string, unknown> | null = null;
       try {
