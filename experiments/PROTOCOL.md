@@ -13,7 +13,7 @@ How karant.ai runs an experiment, so its result can be trusted and compared with
   - **Status**: computed from valid findings within its scope, never set by hand (below).
 - **Experiment**: one test of one hypothesis under fixed conditions, recorded in the experiments database.
 - **Arm**: one setting compared in the experiment. Arms differ in exactly one thing; everything else is held fixed.
-- **Case**: one input with a known answer. Repeats of the same case measure consistency; only distinct cases count as evidence.
+- **Case**: one input with a known answer, grounded in a record of what really happened (below). Repeats of the same case measure consistency; only distinct cases count as evidence.
 - **Aspect**: the kind of question a case asks (below). Each case is tagged with one aspect, and results are scored per aspect.
 - **Finding**: what a valid experiment showed, linked to its hypothesis as supports, contradicts or qualifies.
 - **Invalid experiment**: run incorrectly, so it counts for nothing (GLOSSARY.md, CD-064).
@@ -27,6 +27,7 @@ There is no "conjecture" level: an idea that does not yet say what would refute 
 3. **Curate the cases.**
    - Count distinct cases, not runs. Aim for about 20 per aspect before claiming an effect.
    - Stress-test each case before it counts: run the baseline arm on it once. A case every arm passes, or every arm fails, cannot separate them, and is replaced or marked as a floor or ceiling check.
+   - Ground every case (owner, 21 Dec 2026, CD-070): its label rests on a record anyone can open that shows what really happened, such as an incident's pull request, a lesson, a decision record, a deployment record or a database row, and the case names that record. A case invented for the test, or remembered from a session nobody else can read, is not grounded and does not count, however plausible. A sound control is grounded the same way: a real event whose evidence was checked, not a scenario written to look sound.
    - Check each control (a case whose known answer is "this is fine") with a second reader. A control whose evidence is really too thin is a broken control and is fixed or dropped.
 4. **Fix the conditions**: model id and provider, prompt text (stored, or its hash), harness version, parsing rules, the judge, budget. Record them in the experiment's configuration.
 5. **Set the spending limit** and get the owner's go-ahead for any spend.
@@ -105,6 +106,7 @@ What this protocol would have caught:
 - Both arms caught 44 of 45 flawed runs: a ceiling. The flawed cases were too easy to separate the arms.
 - The false-alarm difference (11 vs 7 of 30 runs) came from two cases (S5 and S1); five repeats of a case are one piece of evidence.
 - One control (S2) was rejected by both arms every time, because its evidence really was too thin: a broken control.
+- None of the six controls was grounded: all were written for the test, which is how S2's wrong label got in.
 
 Status: inconclusive. The next experiment tests the step inside the doer, which writes its own conclusion, with the hypothesis written first.
 
