@@ -138,7 +138,7 @@ _In code_: `experiment_validity_events`, `experiment_validity` and `usable_exper
 **Hypothesis**:
 A claim about karant.ai that an experiment can refute: its subject, the scope it is claimed under (model, prompt or harness version), a prediction on one named metric, and the result that would refute it, all written before any run. Its status (untested, supported, contested, refuted, stale) is computed from valid findings within its scope. The owner's definition, 21 Dec 2026 (`experiments/PROTOCOL.md`).
 _Avoid_: thesis (for one testable claim), conjecture, assumption
-_In code_: the `theses` table in `experiments/schema.sql`, to be renamed `hypotheses`.
+_In code_: the `hypotheses`, `hypothesis_evidence` and `hypothesis_scope_events` tables and the `hypothesis_status` view in `experiments/schema.sql`; `ob hypotheses`.
 
 **Agent Playground**:
 Where a platform owner looks at each **phase agent** and **subagent** on its own (its model, instructions, skills, tools, and what it takes and returns) and tries it outside a workflow run, to judge and improve it. Named in the brief the owner approved for Ivy, 18 Dec 2026.

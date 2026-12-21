@@ -472,8 +472,60 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
+    },
+  },
+  // Owner, 21 Dec 2026 (CD-070): a hypothesis is recorded
+  // before its experiment; its status is computed from valid evidence under
+  // its current scope, and a new scope makes it stale until tested again.
+  {
+    name: "allowed: a hypothesis recorded first, tested, linked, invalidated and rescoped; its status follows the evidence",
+    forbidden: false,
+    async run(w) {
+      const h = `hyp-${process.pid}-${(made += 1)}`;
+      const exp = `exp-hyp-${process.pid}-${(made += 1)}`;
+      const scope = JSON.stringify({ model: "deepseek/deepseek-v4.1-flash-1017", prompt: "attack-v1" });
+      const create = (extra = []) => w.ob(["hypotheses", "new", "--id", h, "--statement", "The step helps.", "--subject", "a review prompt", "--scope", scope, "--predicts", "detection rises 10 points", "--refuted-if", "detection rises less than 10 points", ...extra]);
+      refusedWith(await w.ob(["hypotheses", "new", "--id", h, "--statement", "s", "--subject", "s", "--scope", "not json", "--predicts", "p", "--refuted-if", "r"]), "invalid_input");
+      refusedWith(await w.ob(["hypotheses", "new", "--id", h, "--statement", "s", "--subject", "s", "--scope", scope, "--predicts", "p"]), "invalid_input");
+      const made1 = await create();
+      assert.equal(made1.ok, true, JSON.stringify(made1));
+      assert.equal((await recordOf(w, made1.actedForRecord)).action, "experiments.record");
+      refusedWith(await create(), "exists");
+      const status = async () => (await w.ob(["hypotheses", "show", h])).result.hypothesis.status;
+      assert.equal(await status(), "untested");
+
+      // An experiment names a hypothesis that must exist.
+      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: `${h}-missing` } }));
+      refusedWith(await w.ob(["experiments", "record", "--file", `${exp}.json`]), "not_found");
+      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h } }));
+      assert.equal((await w.ob(["experiments", "record", "--file", `${exp}.json`])).ok, true);
+      assert.equal((await w.experiments.query("select hypothesis_id from experiments where id = $1", [exp])).rows[0].hypothesis_id, h);
+      const finding = Number((await w.experiments.query("select id from experiment_findings where experiment_id = $1", [exp])).rows[0].id);
+
+      refusedWith(await w.ob(["hypotheses", "link", h, "--finding", String(finding), "--stance", "proves"]), "invalid_input");
+      refusedWith(await w.ob(["hypotheses", "link", h, "--finding", "999999", "--stance", "supports"]), "not_found");
+      assert.equal((await w.ob(["hypotheses", "link", h, "--finding", String(finding), "--stance", "supports", "--note", "met the prediction"])).ok, true);
+      refusedWith(await w.ob(["hypotheses", "link", h, "--finding", String(finding), "--stance", "supports"]), "exists");
+      assert.equal(await status(), "supported");
+      const listed = await w.ob(["hypotheses", "list", "--status", "supported"]);
+      assert.ok(listed.result.hypotheses.some((row) => row.id === h));
+
+      // An invalid experiment's finding stops counting.
+      assert.equal((await w.ob(["experiments", "invalidate", exp, "--reason-kind", "setup", "--reason", "wrong prompt", "--evidence", "probe"])).ok, true);
+      assert.equal(await status(), "untested");
+      const shown = await w.ob(["hypotheses", "show", h]);
+      assert.equal(shown.result.findings[0].valid, false);
+      assert.equal((await w.ob(["experiments", "reinstate", exp, "--reason", "it was right", "--evidence", "recheck"])).ok, true);
+      assert.equal(await status(), "supported");
+
+      // A new scope: earlier evidence stops counting, so it is stale.
+      refusedWith(await w.ob(["hypotheses", "rescope", `${h}-missing`, "--scope", scope, "--reason", "r"]), "not_found");
+      assert.equal((await w.ob(["hypotheses", "rescope", h, "--scope", JSON.stringify({ model: "deepseek/deepseek-v4.2", prompt: "attack-v1" }), "--reason", "new model version"])).ok, true);
+      assert.equal(await status(), "stale");
+      assert.equal((await w.ob(["hypotheses", "show", h])).result.hypothesis.scope.model, "deepseek/deepseek-v4.2");
+      await assert.rejects(w.experiments.query("select 1 from theses"));
     },
   },
 ];

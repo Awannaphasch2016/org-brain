@@ -18,8 +18,9 @@ The schema is [`schema.sql`](schema.sql). Every statement is idempotent, so it c
 | `experiment_evidence` | Something anyone can open again | A Figma file, pull request, issue comment, query and its output, log |
 | `experiment_results` | One metric's value for one arm | The value (or why there is none) and the evidence it comes from |
 | `experiment_findings` | An observation, conclusion, limitation or follow-up | The statement and the evidence behind it; a follow-up can name the experiment that takes it up |
-| `theses` | A claim karant.ai holds | Its status: proposed, supported, contested, refuted, retired |
-| `thesis_evidence` | How a finding bears on a claim | Supports, contradicts or qualifies |
+| `hypotheses` | A claim an experiment can refute (`experiments/PROTOCOL.md`) | Statement, subject, scope (model, prompt or harness version), prediction, refuted-if. Its status is computed, never stored |
+| `hypothesis_scope_events` | A new scope for a hypothesis | The scope and why. Evidence from before the latest scope no longer counts, so the hypothesis is stale until tested again. Never changed or deleted |
+| `hypothesis_evidence` | How a finding bears on a hypothesis | Supports, contradicts, qualifies or refutes, and when it was linked |
 | `experiment_runs` | One task given once to one arm | Model, tokens, cost, time, turns, outcome, score and its grader: what routing a task to a model is estimated from (CD-065). Never changed or deleted |
 | `experiment_validity_events` | A verdict that an experiment, or one arm, was run incorrectly (or is valid after all) | The kind of reason, the reason, the evidence, the experiment that replaces it, for whom and when. Never changed or deleted (CD-064) |
 
@@ -28,7 +29,8 @@ Views:
 - `usable_experiment_comparison`: the same without invalid arms. **Analysis and decisions read this one.**
 - `usable_experiment_runs`: each single run of a valid arm. **Routing reads this one.**
 - `experiment_validity`: the verdict that holds for each experiment and arm (the latest); none means valid as recorded.
-- `thesis_trace`: each claim, the findings on it, their evidence, and whether the finding is valid.
+- `hypothesis_status`: each hypothesis with its computed status (untested, supported, contested, inconclusive, refuted, stale) from valid findings under its current scope.
+- `hypothesis_trace`: each hypothesis, the findings on it, their evidence, and whether the finding is valid.
 
 ## Invalid is not negative
 
@@ -38,7 +40,7 @@ Two questions are kept apart (owner, 21 Dec 2026, CD-064). **Was it run correctl
 
 Write each step with `node scripts/ob.mjs experiments record` (see `docs/commands.md`). The database is the record: do not keep a copy of it in the repository. `pnpm check` fails on one (`scripts/check-database-copies.mjs`, lesson L-113).
 
-1. **Before it runs:** insert the experiment (status `planned`, with its hypothesis and methodology), its arms and its metrics. Deciding the metrics first keeps the results honest.
+1. **Before it runs:** record its hypothesis with `ob hypotheses new`, then insert the experiment (status `planned`, with `hypothesis_id` and its methodology), its arms and its metrics. Deciding the metrics first keeps the results honest.
 2. **While it runs:** set the status to `running`, and add evidence as it appears.
 3. **When it ends:** add the results, each pointing to its evidence; the findings (observations, the conclusion, limitations, follow-ups); and link findings to the theses they bear on. Then set the status to `concluded` (or `abandoned`, saying why), and update each thesis's status if the evidence moved it.
 
@@ -57,7 +59,7 @@ select arm_label, metric_name, coalesce(value::text, value_text) as result, unit
 
 -- What supports or challenges a claim, down to the evidence.
 select stance, experiment_id, finding, evidence_title, evidence_url
-  from thesis_trace where thesis_id = 'cheap-model-uiux';
+  from hypothesis_trace where hypothesis_id = 'cheap-model-uiux';
 
 -- Open follow-ups across all experiments.
 select experiment_id, statement from experiment_findings
