@@ -15,10 +15,10 @@ import { createGateGithubClient } from "./github-token.js";
 import { variantIndex, variantKnown } from "./harness.mjs";
 import type { AgentHarness } from "./harness-runtime.js";
 import { deliverPhaseOutput, notesRecorder, registerReader } from "./orchestrator.mjs";
-import { LOAD_KNOWLEDGE, loadKnowledgeSkill } from "./skills/load-knowledge.mjs";
+import { LOAD_KNOWLEDGE, loadKnowledgeSkill, phaseForKnowledge } from "./skills/load-knowledge.mjs";
 import { slackWebApi } from "./slack-token.js";
 import { closureStep, documentStepAdapter, planningStep, planStep } from "./step-documents.mjs";
-import { stepKnowledge, stepKnowledgePaths } from "./step-knowledge.mjs";
+import { stepKnowledge } from "./step-knowledge.mjs";
 import { handOverStepRun, projectScopeOf, stepRunnerSettings, stepTeam, stepTitle, type StepAdapter, type StepPayload, type StepResult, type StepRun } from "./step-runs.mjs";
 import { torStepAdapter } from "./step-tor.mjs";
 import { followProjectLine, postRecord, reviseRecord } from "./thread-messages.mjs";
@@ -32,7 +32,17 @@ type Store = any;
 
 export function stepPlatform(store: Store) {
   const workersOf = async (run: StepRun) => platformActors(await projectActors(store)({ projectKey: run.project_key, tenant: run.workspace_id || "" }));
-  const knowledgeOf = (agent: string) => async (path: string) => (await stepKnowledge(agent))?.find((file) => file.path === path)?.content ?? null;
+  // The step's company knowledge: the packaged files, with the decisions
+  // from the database in place of their packaged copies (CD-071 step 2). A
+  // database that cannot be read, or holds no decisions, throws: the run
+  // gets no inputs rather than decisions that may be out of date.
+  const knowledgeFor = async (agent: string): Promise<{ files: { path: string; content: string }[]; decisions: { id: string; version: number }[] } | null> => {
+    const packaged = await stepKnowledge(agent);
+    if (!packaged) return null;
+    return store.knowledgeWithDecisions(packaged, phaseForKnowledge(agent));
+  };
+  const readKnowledge = async (agent: string) => (await knowledgeFor(agent))?.files ?? null;
+  const knowledgeOf = (agent: string) => async (path: string) => (await readKnowledge(agent))?.find((file) => file.path === path)?.content ?? null;
   // Who may approve a project plan's final durations: the people named for
   // its project-plan phase whose role is eligible (owner, 2026-12-18:
   // members approve within their role; no fixed approver).
@@ -67,9 +77,11 @@ export function stepPlatform(store: Store) {
     if (!variantKnown(harness.table, scope)) return { stop: `karant.ai cannot tell which workflow project ${run.project_key} uses, so it does not know the ${stepTitle(run.stage)} step's instructions` };
     const variant = harness.variants[variantIndex(harness.table, scope)];
     const agentSkills: Record<string, { description: string; content: string }> = (LOAD_KNOWLEDGE as Record<string, unknown>)[run.agent] ? { "load-knowledge": loadKnowledgeSkill(run.agent) } : {};
-    return { ...stepTeam({ harness, variant, stage: run.stage, agentSkills }), knowledge: (await stepKnowledgePaths(run.agent)) ?? [] };
+    const knowledge = await knowledgeFor(run.agent);
+    if (knowledge) await store.recordRunDecisions(run.id, knowledge.decisions);
+    return { ...stepTeam({ harness, variant, stage: run.stage, agentSkills }), knowledge: knowledge?.files.map((file) => file.path) ?? [] };
   }
-  return { adapter, team, workersOf, readKnowledge: stepKnowledge };
+  return { adapter, team, workersOf, readKnowledge };
 }
 
 // Posts and edits in a run's thread, as the app.
