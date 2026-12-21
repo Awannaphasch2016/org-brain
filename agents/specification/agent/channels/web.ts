@@ -17,6 +17,7 @@ import { designerSettings, restartDesignRun } from "../../../../lib/design-runs.
 import { channelRequestTrace } from "../../../../lib/request-trace.mjs";
 import { getDelegation, getPersonOnlySteps, listAgentPauses, postAgentPause, postAgentPauseResume, putDelegation, putPersonOnlyStep } from "../../../../lib/delegation-controls.mjs";
 import { getCapabilities } from "../../../../lib/web-capabilities.mjs";
+import { getAccountKeys, postAccountKey, postAccountKeyRevoke } from "../../../../lib/account-keys.mjs";
 
 // Owner, 2026-12-10 (org-brain-ui #16): the web API Org Brain UI calls from
 // its own server. Sign-in is Clerk's; who may do what is Org Brain's
@@ -163,6 +164,18 @@ export default defineChannel({
   routes: [
     GET("/eve/v1/web/me", (request) => withPerson(request, (store, person, url) => getMe(store, person, { orgId: orgOf(url) }))),
     // Org-brain-ui #211: the signed-in person's own name and email.
+    // CD-073 (owner, 21 Dec 2026): the person's account keys, shown once when made.
+    GET("/eve/v1/web/me/keys", (request) => withPerson(request, (store, person) => getAccountKeys(store, person))),
+    POST("/eve/v1/web/me/keys", async (request) => {
+      let body: Record<string, unknown> | null = null;
+      try {
+        body = await request.json();
+      } catch {
+        return json(fail(400, "validation", "Send { name, expiresAt? } as JSON."));
+      }
+      return withPerson(request, (store, person) => postAccountKey(store, person, { body }));
+    }),
+    POST("/eve/v1/web/me/keys/:keyId/revoke", (request, { params }) => withPerson(request, (store, person) => postAccountKeyRevoke(store, person, { keyId: params.keyId }))),
     PUT("/eve/v1/web/me", async (request) => {
       let body: Record<string, unknown> | null = null;
       try {

@@ -15,3 +15,4 @@ export const FINDING_STATUSES: readonly string[];
 export const RETIREMENT_KINDS: readonly string[];
 export const COMMAND_AUTHORITY_FUNCTIONS: readonly string[];
 export const COMMAND_KEY_FUNCTION: string;
+export const COMMAND_ACCOUNT_KEY_FUNCTION: string;
