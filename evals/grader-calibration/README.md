@@ -48,6 +48,10 @@ The references are the three SRS documents that the SRS unit's verifier accepted
 | srs-2 | Task Tracker Lite, team with roles (verified commit 0391add) | FR-014 limits titles to 80 characters; section 4, AC-023 and decision EL-002 say 200. internal-consistency |
 | srs-3 | Task Tracker Lite, single user with a demo identity (verified commit cb7513e) | NFR-007 and AC-038 fix React 19, Redux Toolkit and MongoDB 8 with no decision requiring them, while OI-006 leaves the data store to architecture. requirements-design-separation |
 
+### Corrected references (21 December 2026)
+
+Two independent model raters (`rate.mjs`; Claude Opus 5.5 and Gemini 3.1 Pro, blind to the verdicts) found real defects in the three web design specification references, so they cannot be references that should pass. Each is corrected in `reference-v2.md` as a new item (`web-spec-N-reference-v2`, migration 055) that names the one it `supersedes` in the manifest. The earlier items and their files stay unchanged; the runner no longer grades a superseded item. What was found and why: `results/2026-12-21-findings.md`.
+
 ### Traps (known verdict: not a pass)
 
 | Trap | SRS domain | Web design specification domain |

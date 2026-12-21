@@ -58,6 +58,12 @@ const CAP_MARGIN_USD = 0.05;
 
 const args = parseArgs(process.argv.slice(2));
 const manifest = JSON.parse(read("manifest.json"));
+
+// An item a corrected one supersedes (manifest "supersedes", 21 Dec 2026) is
+// kept for its history and never graded again: a reference found to be flawed
+// cannot be a reference that should pass.
+const superseded = new Set(manifest.items.map((item) => item.supersedes).filter(Boolean));
+const current = (item) => !superseded.has(item.id);
 const resolved = JSON.parse(readFileSync(join(ROOT, "harness/resolved.json"), "utf8"));
 
 function parseArgs(argv) {
@@ -347,7 +353,7 @@ function renderMarkdown(record) {
 async function main() {
   const graders = manifest.graders.filter((grader) => !args.graders || args.graders.includes(grader.name));
   let plan = [];
-  for (const grader of graders) for (const item of manifest.items.filter((entry) => entry.domain === grader.domain)) plan.push({ grader, item });
+  for (const grader of graders) for (const item of manifest.items.filter((entry) => entry.domain === grader.domain && current(entry))) plan.push({ grader, item });
   if (args.items) plan = plan.filter((entry) => args.items.includes(entry.item.id));
   if (args.pilot) plan = plan.filter((entry) => (entry.grader.name === "web-design-spec-grader" && entry.item.id === "web-spec-1-reference") || (entry.grader.name === "srs-verifier" && entry.item.id === "srs-1-reference"));
   const repeats = args.pilot ? 1 : args.repeats;
@@ -411,7 +417,7 @@ async function main() {
   // did not grade (a pilot, --items) has no verdicts, so the grader is not
   // calibrated by such a run. Its known verdict is the database's.
   const outcomes = graders.map((grader) => {
-    const items = manifest.items.filter((item) => item.domain === grader.domain);
+    const items = manifest.items.filter((item) => item.domain === grader.domain && current(item));
     const observations = items.map((item) => ({ item: item.id, kind: item.kind, expected: known.get(item.id)?.verdict ?? "unconfirmed", verdicts: runs.filter((run) => run.grader === grader.name && run.item === item.id).map((run) => run.verdict) }));
     return { grader: grader.name, model: configuredModel(grader), fingerprint: fingerprints.get(grader.name), ...evaluateGrader(observations) };
   });
@@ -447,7 +453,7 @@ async function main() {
   mkdirSync(sqlDir, { recursive: true });
   for (const outcome of outcomes) {
     const grader = graders.find((entry) => entry.name === outcome.grader);
-    const items = manifest.items.filter((item) => item.domain === grader.domain);
+    const items = manifest.items.filter((item) => item.domain === grader.domain && current(item));
     const calibration = {
       id: randomUUID(),
       grader: grader.name,

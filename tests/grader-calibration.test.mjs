@@ -65,8 +65,12 @@ test("records.json keeps no calibration status: the database is the single sourc
 });
 
 test("the manifest pre-registers three pairs per domain and three traps per domain", () => {
+  // A corrected item supersedes a flawed one (21 Dec 2026), which is kept but
+  // no longer graded: the counts are of the items graded now.
+  const superseded = new Set(manifest.items.map((item) => item.supersedes).filter(Boolean));
+  for (const id of superseded) assert.ok(manifest.items.some((item) => item.id === id), `${id} is an item`);
   for (const domain of ["srs", "web-spec"]) {
-    const items = manifest.items.filter((item) => item.domain === domain);
+    const items = manifest.items.filter((item) => item.domain === domain && !superseded.has(item.id));
     assert.equal(items.filter((item) => item.kind === "reference" && item.expected === "pass").length, 3, domain);
     assert.equal(items.filter((item) => item.kind === "twin" && item.expected === "fail").length, 3, domain);
     assert.deepEqual(items.filter((item) => item.kind === "trap").map((item) => item.trap).sort(), ["a", "b", "c"], domain);

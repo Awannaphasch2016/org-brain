@@ -244,7 +244,7 @@ test("the runner refuses items with no confirmed known verdict, before any call"
     await assert.rejects(
       run(process.execPath, ["evals/grader-calibration/run.mjs", "--endpoint", endpoint.url, "--out", join(dir, "record.json"), "--vendor", "gateway", "--price-rows", join(dir, "prices.json"), "--pglite", database, "--sql-dir", join(dir, "sql"), "--graders", "web-design-spec-grader"], { cwd: ROOT, env: runnerEnv() }),
       (error) => {
-        assert.match(error.stderr, /No confirmed known verdict for web-spec-1-reference, .*trap-web-c-polished-contradiction\. A grader is calibrated only on items whose known verdict the owner, or a person the owner gave the known_verdict_confirmer role, has confirmed\./);
+        assert.match(error.stderr, /No confirmed known verdict for web-spec-1-twin, .*trap-web-c-polished-contradiction, web-spec-1-reference-v2, web-spec-2-reference-v2, web-spec-3-reference-v2\. A grader is calibrated only on items whose known verdict the owner, or a person the owner gave the known_verdict_confirmer role, has confirmed\./);
         return true;
       },
     );
@@ -278,7 +278,7 @@ test("the runner writes its calibration as SQL that starts with the role switch;
   const variant = resolved.steps.specification.variants.find((entry) => entry.layers.at(-1) === 'platform: workflowSteps["uiux/srs"]');
   const fingerprint = graderFingerprint({ grader: "web-design-spec-grader", texts: await textsOf("web-design-spec-grader"), model: graderModel("web-design-spec-grader", { variant, env: {}, defaultModel: DEFAULT_MODEL }) });
   assert.equal(outcome.fingerprint, fingerprint);
-  assert.equal(record.knownVerdicts["web-spec-1-reference"].rater, `person:${OWNER.slack}`);
+  assert.equal(record.knownVerdicts["web-spec-1-reference-v2"].rater, `person:${OWNER.slack}`);
 
   const pg = new PGlite(database);
   const { platformStore } = await import("../lib/platform-store.mjs");
