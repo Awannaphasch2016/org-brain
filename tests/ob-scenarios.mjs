@@ -4,7 +4,7 @@
 // layer misbehaves. tests/ob-commands.test.mjs runs them once in `pnpm test`;
 // scripts/ob-refusal-check.mjs runs them N times and reports pass counts.
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { getAccountKeys, postAccountKey, postAccountKeyRevoke } from "../lib/account-keys.mjs";
 import { hashAgentKey } from "../lib/agent-delegation.mjs";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
@@ -45,7 +45,7 @@ async function delegateKey(w, { name = "zoe", issuer = { provider: "slack", tena
   return { key, orgId, agentId: agent.id, keyId: added.id, issuerId: user.id };
 }
 // ob with only the key: no --agent, no --for.
-const withKey = (w, argv, key, extra = {}) => w.ob(argv, { as: null, forRef: null, envOverride: { ...w.env, OB_AGENT_KEY: key }, ...extra });
+const withKey = (w, argv, key, extra = {}) => w.ob(argv, { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: key }, ...extra });
 
 const experimentRecord = (id) => ({
   experiment: { id, name: "Refusal suite experiment", purpose: "Show the command records an experiment.", methodology: "One arm, one metric.", status: "concluded", tags: ["ob"] },
@@ -483,71 +483,25 @@ export const SCENARIOS = [
       assert.equal(await count(w.experiments, "select count(*)::int as n from experiment_runs where experiment_id = $1", [id]), 2);
     },
   },
-  // CD-072 (owner, 21 Dec 2026): "maintain tokens for usage of our different tools
-  // now. OB… CLI". A delegate agent's key says who acts and for whom.
+  // CD-075 (owner, 21 Dec 2026): ob accepts only account keys. A delegate
+  // agent's key, even a live one, is refused before anything is written.
   {
-    name: "refused: a key that is unknown, malformed, revoked, expired or of a disabled delegate agent, and a key used with another name or person",
+    name: "refused: a delegate agent's key, live or not, and a key that is unknown or malformed",
     forbidden: true,
     async run(w) {
-      await personWithoutPermission(w);
       const model = fresh("bad-key");
       const live = await delegateKey(w);
-      const unknown = live.key.slice(0, -4) + "AAAA";
-      refusedWith(await withKey(w, priceArgs(model), unknown), "unauthenticated");
+      const delegate = await withKey(w, priceArgs(model), live.key);
+      refusedWith(delegate, "unauthenticated");
+      assert.match(delegate.error.message, /only account keys/);
+      assert.ok(!JSON.stringify(delegate).includes(live.key), "the key is never printed");
+      refusedWith(await withKey(w, ["prices", "list"], live.key), "unauthenticated");
       refusedWith(await withKey(w, priceArgs(model), "not-a-key"), "unauthenticated");
-      refusedWith(await withKey(w, ["prices", "list"], unknown), "unauthenticated");
-      refusedWith(await withKey(w, priceArgs(model), live.key, { as: "ivy" }), "unknown_actor");
-      refusedWith(await withKey(w, priceArgs(model), live.key, { forRef: NO_PERMISSION_REF }), "unknown_actor");
-      const revoked = await delegateKey(w);
-      await w.store.revokeAgentKeys({ orgId: revoked.orgId, agentId: revoked.agentId });
-      refusedWith(await withKey(w, priceArgs(model), revoked.key), "unauthenticated");
-      const expired = await delegateKey(w);
-      await w.owner.query("update agent_keys set expires_at = now() - interval '1 minute' where id = $1", [expired.keyId]);
-      refusedWith(await withKey(w, priceArgs(model), expired.key), "unauthenticated");
-      const disabled = await delegateKey(w);
-      await w.store.disableAgent({ orgId: disabled.orgId, agentId: disabled.agentId, by: disabled.issuerId });
-      refusedWith(await withKey(w, priceArgs(model), disabled.key), "unauthenticated");
-      refusedWith(await withKey(w, priceArgs(model), (await delegateKey(w, { name: "Zoe the Designer" })).key), "unknown_actor");
+      const unknown = `kob_${randomUUID()}_${randomBytes(32).toString("base64url")}`;
       const out = await withKey(w, priceArgs(model), unknown);
+      refusedWith(out, "unauthenticated");
       assert.ok(!JSON.stringify(out).includes(unknown), "the key is never printed");
       assert.equal(await pricesOf(w, model), 0);
-    },
-  },
-  {
-    name: "refused: a live key issued by a person without the permission, recorded as refused for that person",
-    forbidden: true,
-    async run(w) {
-      await personWithoutPermission(w);
-      const model = fresh("key-no-permission");
-      const issued = await delegateKey(w, { issuer: { provider: "slack", tenant: NO_PERMISSION.team, externalId: NO_PERMISSION.slack } });
-      const out = await withKey(w, priceArgs(model), issued.key);
-      refusedWith(out, "not_allowed");
-      const row = await recordOf(w, out.actedForRecord);
-      assert.equal(row.for_user_id, issued.issuerId);
-      assert.equal(row.agent_key_id, issued.keyId);
-      assert.equal(await pricesOf(w, model), 0);
-    },
-  },
-  {
-    name: "allowed: a key alone runs a command as its delegate agent for the person who issued it, recorded with the key",
-    forbidden: false,
-    async run(w) {
-      const model = fresh("with-key");
-      const issued = await delegateKey(w);
-      const out = await withKey(w, priceArgs(model), issued.key);
-      assert.equal(out.ok, true, JSON.stringify(out));
-      const row = await recordOf(w, out.actedForRecord);
-      assert.equal(row.actor_kind, "platform_agent");
-      assert.equal(row.platform_agent, "zoe");
-      assert.equal(row.agent_id, issued.agentId);
-      assert.equal(row.agent_key_id, issued.keyId);
-      assert.equal(row.for_user_id, issued.issuerId);
-      assert.equal(row.authority, "own_right");
-      assert.equal((await withKey(w, ["prices", "list"], issued.key)).ok, true);
-      assert.equal((await withKey(w, priceArgs(model, { input: "0.3" }), issued.key, { as: "zoe", forRef: OWNER_REF })).ok, true, "the key's own name and person may be given too");
-      const plain = await w.ob(priceArgs(model, { input: "0.4" }));
-      assert.equal(plain.ok, true, "a call without a key still works");
-      assert.equal((await recordOf(w, plain.actedForRecord)).agent_key_id, null);
     },
   },
   // CD-073 (owner, 21 Dec 2026): a person mints an account key on their
@@ -591,6 +545,10 @@ export const SCENARIOS = [
       refusedWith(after, "unauthenticated");
       assert.ok(!JSON.stringify(after).includes(secret), "the key is never printed");
       assert.equal((await getAccountKeys(w.store, owner)).body.keys.find((key) => key.id === minted.body.key.id).status, "revoked");
+
+      const expiring = await postAccountKey(w.store, owner, { body: { name: "zoe" } });
+      await w.owner.query("update account_keys set expires_at = now() - interval '1 minute' where id = $1", [expiring.body.key.id]);
+      refusedWith(await w.ob(["prices", "list"], { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: expiring.body.secret } }), "unauthenticated");
     },
   },
   // CD-074 (owner, 21 Dec 2026): check what the OpenRouter key has left before spending, not guess.
