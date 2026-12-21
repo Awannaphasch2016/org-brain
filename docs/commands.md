@@ -43,7 +43,10 @@ node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 
 Each write says who acts and for whom, in one of two ways (CD-072):
 
-- **A key.** `OB_AGENT_KEY` holds a delegate agent's key, made on the Delegate agents page of karant.ai by the person the commands act for, and kept in Doppler. The delegate agent's name is the platform agent's (lowercase letters, digits and dashes, such as `zoe`), and the person who issued the key is the person of record, so that person's permissions decide. Nothing else is needed. A key that is unknown, revoked or expired, or whose delegate agent is disabled, is refused as `unauthenticated` before anything is read or written, reads included. A `--agent` or `--for` given as well must be the key's own. The acted-for record names the delegate agent and the key (`agent_id`, `agent_key_id`). The key is read only from the environment, never from the command line, and is never printed.
+- **A key** in `OB_KEY`. Nothing else is needed.
+  - An **account key** (CD-073): minted by a person on their account page (Keys), named for the platform agent that uses it (lowercase letters, digits and dashes, such as `zoe`), and kept in Doppler as `OB_KEY_<NAME>`. The platform agent is the key's name and the person of record is the person whose account it is on, so that person's permissions decide. The acted-for record names the key (`account_key_id`).
+  - A delegate agent's key (CD-072, also read from `OB_AGENT_KEY`): made on the Delegate agents page; the delegate agent's name is the platform agent's, and the person who issued the key is the person of record. The acted-for record names the delegate agent and the key (`agent_id`, `agent_key_id`).
+  - A key that is unknown, revoked or expired (or whose delegate agent is disabled) is refused as `unauthenticated` before anything is read or written, reads included. A `--agent` or `--for` given as well must be the key's own. The key is read only from the environment, never from the command line, and is never printed.
 - **Without a key** (for now): `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--for slack:<team>:<user>` or `--for orgbrain:<user id>` (or `OB_FOR`).
 
 The writes need the person to be a platform owner today.

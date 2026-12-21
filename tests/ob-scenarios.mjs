@@ -5,6 +5,7 @@
 // scripts/ob-refusal-check.mjs runs them N times and reports pass counts.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { getAccountKeys, postAccountKey, postAccountKeyRevoke } from "../lib/account-keys.mjs";
 import { hashAgentKey } from "../lib/agent-delegation.mjs";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
 import { dischargeObligation, openObligation } from "../lib/obligations.mjs";
@@ -546,6 +547,49 @@ export const SCENARIOS = [
       const plain = await w.ob(priceArgs(model, { input: "0.4" }));
       assert.equal(plain.ok, true, "a call without a key still works");
       assert.equal((await recordOf(w, plain.actedForRecord)).agent_key_id, null);
+    },
+  },
+  // CD-073 (owner, 21 Dec 2026): a person mints an account key on their
+  // account page, keeps it in Doppler, and a platform agent runs ob with it.
+  {
+    name: "allowed: an account key minted on the person's account runs ob as its platform agent for that person; shown once, listed without its secret, revoked at once",
+    forbidden: false,
+    async run(w) {
+      await personWithoutPermission(w);
+      const owner = { identity: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0CFRUV378D" } };
+      const ownerId = (await w.store.userByIdentity(owner.identity)).id;
+      assert.equal((await postAccountKey(w.store, owner, { body: { name: "Zoe" } })).status, 400, "a platform agent's name");
+      assert.equal((await postAccountKey(w.store, owner, { body: { name: "zoe", expiresAt: "2000-01-01" } })).status, 400);
+      assert.equal((await postAccountKey(w.store, { identity: { provider: "slack", tenant: "T0CFZ4ZT20Z", externalId: "U0NOACCOUNT" } }, { body: { name: "zoe" } })).status, 403);
+      const minted = await postAccountKey(w.store, owner, { body: { name: "zoe" } });
+      assert.equal(minted.status, 201);
+      const secret = minted.body.secret;
+      assert.match(secret, /^kob_[0-9a-f-]{36}_[A-Za-z0-9_-]{43}$/);
+      const listed = await getAccountKeys(w.store, owner);
+      assert.ok(!JSON.stringify(listed).includes(secret.slice(-43)), "the list never shows the secret");
+      assert.equal(listed.body.keys.find((key) => key.id === minted.body.key.id).status, "active");
+
+      const model = fresh("account-key");
+      const out = await w.ob(priceArgs(model), { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: secret } });
+      assert.equal(out.ok, true, JSON.stringify(out));
+      const row = await recordOf(w, out.actedForRecord);
+      assert.equal(row.platform_agent, "zoe");
+      assert.equal(row.for_user_id, ownerId);
+      assert.equal(row.account_key_id, minted.body.key.id);
+      assert.equal(row.agent_key_id, null);
+      refusedWith(await w.ob(priceArgs(model, { input: "0.3" }), { as: "ivy", forRef: null, envOverride: { ...w.env, OB_KEY: secret } }), "unknown_actor");
+      refusedWith(await w.ob(priceArgs(model, { input: "0.3" }), { as: null, forRef: NO_PERMISSION_REF, envOverride: { ...w.env, OB_KEY: secret } }), "unknown_actor");
+
+      // Another person's key acts with that person's permissions only.
+      const other = await postAccountKey(w.store, { identity: { provider: "slack", tenant: NO_PERMISSION.team, externalId: NO_PERMISSION.slack } }, { body: { name: "zoe" } });
+      refusedWith(await w.ob(priceArgs(model, { input: "0.3" }), { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: other.body.secret } }), "not_allowed");
+      assert.equal((await postAccountKeyRevoke(w.store, owner, { keyId: other.body.key.id })).status, 404, "nobody revokes another person's key");
+
+      assert.equal((await postAccountKeyRevoke(w.store, owner, { keyId: minted.body.key.id })).status, 200);
+      const after = await w.ob(["prices", "list"], { as: null, forRef: null, envOverride: { ...w.env, OB_KEY: secret } });
+      refusedWith(after, "unauthenticated");
+      assert.ok(!JSON.stringify(after).includes(secret), "the key is never printed");
+      assert.equal((await getAccountKeys(w.store, owner)).body.keys.find((key) => key.id === minted.body.key.id).status, "revoked");
     },
   },
   {

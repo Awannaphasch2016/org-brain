@@ -50,6 +50,11 @@ An AI agent that a person registered in the product and gave some of their own g
 _Avoid_: agent (alone), AI agent, approval agent, agent principal
 _In code_: the `agents`, `agent_keys` and `agent_grants` tables of the platform database; the `/web/agents` routes; `docs/agent-delegation.md`.
 
+**Account key**:
+A secret a person mints on their own account page for a tool that acts for them, such as a **platform agent** running the ob command line, and keeps themselves (in Doppler). It is named for the platform agent that uses it, acts with its person's own permissions and no more, is shown once when it is made, and is taken back by revoking it. karant.ai keeps only its hash, to match it. Named by the owner ("account level key"), 21 Dec 2026 (CD-073).
+_Avoid_: token (alone), API token, access token (a Slack or GitHub word), password
+_In code_: the `account_keys` table; `/web/me/keys`; `lib/account-keys.mjs`; `OB_KEY` for the ob command line.
+
 **Stop switch (for delegate agents)**:
 An organisation's switch that pauses every **delegate agent** of the organisation at once: while it is on, none of them may act, and people decide as before. It only takes authority away. Named by the owner, 19 Dec 2026.
 _Avoid_: rules-off switch, kill switch, delegation mode, approval rules (a different switch)

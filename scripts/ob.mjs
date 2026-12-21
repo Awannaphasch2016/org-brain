@@ -17,9 +17,12 @@
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //
-// Who runs it (CD-072): a delegate agent's key in OB_AGENT_KEY (made on the Delegate
-// agents page, kept in Doppler) says both: the delegate agent's name is the
-// platform agent, and the person who issued the key is the one it acts for.
+// Who runs it (CD-073, CD-072): a key in OB_KEY says both who acts and for
+// whom. An account key (kob_…, minted on the person's account page under
+// Keys, kept in Doppler) is named for the platform agent that uses it and
+// acts for the person whose account it is on. A delegate agent's key (kag_…,
+// also read from OB_AGENT_KEY) acts as that delegate agent for the person
+// who issued it.
 // Without a key: --agent <platform agent> (or AGENTCTL_AGENT), for --for
 // slack:<team>:<user> or orgbrain:<user id> (or OB_FOR), the person whose
 // permission the command needs. The key is read only from the environment,
@@ -84,7 +87,7 @@ export function parseArgv(argv) {
 export async function runOb(argv, { env = process.env, connect, now, readFile } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
-    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_AGENT_KEY=<delegate agent's key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
+    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
   }
   const unknownOption = Object.keys(parsed.options).find((key) => !(COMMANDS[parsed.name]?.options ?? []).some((option) => option.name === key));
   if (COMMANDS[parsed.name] && unknownOption) return { ok: false, command: parsed.name, error: { code: "invalid_input", message: `--${unknownOption} is not an option of ${parsed.name}` } };
@@ -97,7 +100,7 @@ export async function runOb(argv, { env = process.env, connect, now, readFile } 
     now,
     readFile,
     channel: "cli",
-    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_AGENT_KEY || null },
+    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_KEY || env.OB_AGENT_KEY || null },
     requestTraceId: parsed.global["request-trace"] ?? null,
   });
 }
