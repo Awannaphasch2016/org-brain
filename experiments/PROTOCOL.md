@@ -4,11 +4,12 @@ How karant.ai runs an experiment, so its result can be trusted and compared with
 
 ## Words
 
-- **Hypothesis**: a claim that can fail. It has five parts:
+- **Hypothesis**: a claim that can fail. It has six parts:
   - **Subject**: what it is about: a phase agent, a step, a skill, a prompt, a hook.
   - **Scope**: the conditions it is claimed under: the model and its version, the prompt or harness version, the workflow.
   - **Prediction**: the expected effect on one named metric, with a size ("raises detection by at least 10 points").
   - **Refuted if**: the result that would prove it wrong, written before any run.
+  - **Judge**: who or what decides each case's outcome, written before any run (below).
   - **Status**: computed from valid findings within its scope, never set by hand (below).
 - **Experiment**: one test of one hypothesis under fixed conditions, recorded in the experiments database.
 - **Arm**: one setting compared in the experiment. Arms differ in exactly one thing; everything else is held fixed.
@@ -21,18 +22,31 @@ There is no "conjecture" level: an idea that does not yet say what would refute 
 
 ## Before any run
 
-1. **Write the hypothesis**, all five parts. An experiment is recorded with the hypothesis it tests.
+1. **Write the hypothesis**, all six parts. An experiment is recorded with the hypothesis it tests.
 2. **Name the primary metric and its aspect.** Other metrics are secondary and cannot rescue a refuted prediction.
 3. **Curate the cases.**
    - Count distinct cases, not runs. Aim for about 20 per aspect before claiming an effect.
    - Stress-test each case before it counts: run the baseline arm on it once. A case every arm passes, or every arm fails, cannot separate them, and is replaced or marked as a floor or ceiling check.
    - Check each control (a case whose known answer is "this is fine") with a second reader. A control whose evidence is really too thin is a broken control and is fixed or dropped.
-4. **Fix the conditions**: model id and provider, prompt text (stored, or its hash), harness version, parsing rules, budget. Record them in the experiment's configuration.
+4. **Fix the conditions**: model id and provider, prompt text (stored, or its hash), harness version, parsing rules, the judge, budget. Record them in the experiment's configuration.
 5. **Set the spending limit** and get the owner's go-ahead for any spend.
+
+## The judge
+
+Owner, 21 Dec 2026 (CD-070): every experiment says who judges it, because a result is only as good as whoever scored it. The judge is named before any run and recorded in the experiment's configuration as `judge`: `{ "kind": "code" | "model" | "jev" | "person", "what": "..." }`. `ob experiments record` refuses an experiment that tests a hypothesis and names no judge.
+
+Pick the first that can do the job:
+
+1. **Code** compares the reply with the case's known answer: a verdict word, a number, a list of findings matched against an answer key. Same answer every time, free to run. The answer key is checked by a person before it counts (see "Curate the cases").
+2. **Jev** (TypeSafe, `.claude/skills/typesafe-ai/SKILL.md`) for a yes/no or pick-one judgment code cannot read, such as "does this free-text conclusion say the work is done". It answers with a probability; code decides with fixed lines (yes at 0.7 or above, no at 0.3 or below, in between goes to a person). Its live calls need the owner's go-ahead and a spending limit.
+3. **A model** that grades with a written rubric, only when neither of the above can. It is never the model under test, and its grades are checked against a person's on a sample before the result counts.
+4. **A person**, for anything left, and for every case the other judges send on.
+
+Whatever the judge, it does not know which arm it is judging, and its own errors are reported: how many cases it could not decide, and, for a model or Jev, how often it disagreed with the person on the checked sample.
 
 ## Running
 
-- Every arm sees the same cases in the same conditions. The judge, if any, does not know which arm it is judging.
+- Every arm sees the same cases in the same conditions. The judge does not know which arm it is judging.
 - A reply that cannot be parsed is its own outcome, counted per arm, not dropped.
 - Repeats (the same case several times) are reported as consistency, never added to the case count.
 
@@ -87,6 +101,7 @@ The experiment asked whether adding an "attack the conclusion" step to a review 
 What this protocol would have caught:
 
 - The hypothesis and its 10-point line were written after the results, so the result cannot count as refuted.
+- No judge was named. Code read the verdict word; nobody checked the answer key, which is how the broken control below got through.
 - Both arms caught 44 of 45 flawed runs: a ceiling. The flawed cases were too easy to separate the arms.
 - The false-alarm difference (11 vs 7 of 30 runs) came from two cases (S5 and S1); five repeats of a case are one piece of evidence.
 - One control (S2) was rejected by both arms every time, because its evidence really was too thin: a broken control.
