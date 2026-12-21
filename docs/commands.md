@@ -39,6 +39,7 @@ node scripts/ob.mjs findings mark <F-nnn> --disposition <fixed|planned|temporary
 node scripts/ob.mjs findings link <F-nnn> --project <key>
 node scripts/ob.mjs findings proposals [--project <key>]
 node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
+node scripts/ob.mjs spend show [--estimate <usd>]
 ```
 
 Each write says who acts and for whom, in one of two ways (CD-072):
@@ -51,6 +52,7 @@ Each write says who acts and for whom, in one of two ways (CD-072):
 
 The writes need the person to be a platform owner today.
 
+- `spend show` reads what the OpenRouter key has spent (today, this week, this month, in all), its limit and what is left, from OpenRouter itself (`GET /api/v1/key`), with `OPENROUTER_API_KEY`; it needs no database and no key of its own (CD-074). With `--estimate <usd>`, the most the planned work can cost, it answers `over_limit` when that does not fit in what is left less a $1 margin. Run it before any spend, and report its numbers.
 - `prices add` adds a new row to `model_prices`; the same price twice is refused (`unchanged`).
 - `experiments record` writes one experiment (arms, metrics, evidence, results, findings) to the separate experiments database through `EXPERIMENTS_DATABASE_URL`, in one transaction. It only adds: an experiment already recorded is refused (`exists`). `--dry-run` checks the record and prints its SQL without connecting anywhere. The database is the record: the SQL is not committed (L-113). Its acted-for record is written to the platform database before the effect, followed by an effect record (confirmed or failed).
 - `experiments runs` adds an experiment's single runs (one task, one arm, one repeat each: model, tokens, cost, time, turns, outcome, score and its grader) to `experiment_runs` in the experiments database, in one transaction (CD-065). The file is `{ "experiment": id, "runs": [...] }`; the fields are listed in `lib/commands/experiments.mjs`. A run already recorded is refused (`exists`). Routing and analysis read `usable_experiment_runs`, which leaves invalid arms out.

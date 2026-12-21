@@ -10,6 +10,7 @@ import { hashAgentKey } from "../lib/agent-delegation.mjs";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
 import { dischargeObligation, openObligation } from "../lib/obligations.mjs";
 import { OWNER_REF, URLS } from "./ob-harness.mjs";
+import { runOb } from "../scripts/ob.mjs";
 
 const NO_PERMISSION = Object.freeze({ team: "T0CFZ4ZT20Z", slack: "U0OBNOPERM1" });
 const NO_PERMISSION_REF = `slack:${NO_PERMISSION.team}:${NO_PERMISSION.slack}`;
@@ -592,6 +593,32 @@ export const SCENARIOS = [
       assert.equal((await getAccountKeys(w.store, owner)).body.keys.find((key) => key.id === minted.body.key.id).status, "revoked");
     },
   },
+  // CD-074 (owner, 21 Dec 2026): check what the OpenRouter key has left before spending, not guess.
+  {
+    name: "allowed: spend show reads OpenRouter's usage and limit with no database, and refuses a planned spend that does not fit",
+    forbidden: false,
+    async run() {
+      const asked = [];
+      const fetch = async (url, init) => {
+        asked.push({ url, auth: init.headers.authorization });
+        return { ok: true, status: 200, json: async () => ({ data: { limit: 30, limit_remaining: 19.84, usage: 10.16, usage_daily: 5.68, usage_weekly: 5.68, usage_monthly: 10.16, expires_at: "2026-12-27T06:18:05Z" } }) };
+      };
+      const env = { OPENROUTER_API_KEY: "sk-or-test-secret" };
+      const shown = await runOb(["spend", "show"], { env, fetch });
+      assert.equal(shown.ok, true, JSON.stringify(shown));
+      assert.equal(shown.result.remaining, 19.84);
+      assert.equal(shown.result.usage.today, 5.68);
+      assert.equal(asked[0].url, "https://openrouter.ai/api/v1/key");
+      assert.ok(!JSON.stringify(shown).includes("sk-or-test-secret"), "the key is never printed");
+      const fits = await runOb(["spend", "show", "--estimate", "1"], { env, fetch });
+      assert.equal(fits.result.fits, true);
+      assert.equal(fits.result.leftAfter, 18.84);
+      refusedWith(await runOb(["spend", "show", "--estimate", "19"], { env, fetch }), "over_limit");
+      refusedWith(await runOb(["spend", "show", "--estimate", "-1"], { env, fetch }), "invalid_input");
+      refusedWith(await runOb(["spend", "show"], { env: {}, fetch }), "missing_openrouter_key");
+      refusedWith(await runOb(["spend", "show"], { env, fetch: async () => ({ ok: false, status: 401 }) }), "openrouter_refused");
+    },
+  },
   {
     name: "allowed: ob help lists the commands, and none deletes",
     forbidden: false,
@@ -599,7 +626,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "decisions import", "decisions list", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "decisions import", "decisions list", "spend show", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },
