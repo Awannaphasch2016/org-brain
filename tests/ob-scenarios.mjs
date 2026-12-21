@@ -388,6 +388,47 @@ export const SCENARIOS = [
       assert.equal(await findingCount(w, "workflow_findings", c), 0);
     },
   },
+  // CD-064: an experiment run incorrectly is marked invalid, with its reason
+  // and time, never deleted; analysis reads the usable comparison only.
+  {
+    name: "allowed: an experiment marked invalid and reinstated, kept whole, and left out of the usable comparison (CD-064)",
+    forbidden: false,
+    async run(w) {
+      const [bad, rerun] = [`exp-bad-${process.pid}-${(made += 1)}`, `exp-rerun-${process.pid}-${(made += 1)}`];
+      for (const id of [bad, rerun]) {
+        w.files.set(`${id}.json`, JSON.stringify(experimentRecord(id)));
+        assert.equal((await w.ob(["experiments", "record", "--file", `${id}.json`])).ok, true);
+      }
+      const invalidate = (id, extra = []) => w.ob(["experiments", "invalidate", id, "--reason-kind", "setup", "--reason", "The arm never received its instructions.", "--evidence", "probe: identical first-request tokens", ...extra]);
+      refusedWith(await w.ob(["experiments", "invalidate", bad, "--reason", "r", "--evidence", "e"]), "invalid_input");
+      refusedWith(await invalidate(bad, ["--superseded-by", bad]), "invalid_input");
+      refusedWith(await invalidate(`exp-missing-${process.pid}`), "not_found");
+      refusedWith(await invalidate(bad, ["--arm", "nope"]), "not_found");
+      refusedWith(await invalidate(bad, ["--superseded-by", `exp-missing-${process.pid}`]), "not_found");
+      const out = await invalidate(bad, ["--superseded-by", rerun]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      assert.equal((await recordOf(w, out.actedForRecord)).action, "experiments.invalidate");
+      assert.ok(Date.parse(out.result.invalidated.at) > 0, "the time it was invalidated is recorded");
+      refusedWith(await invalidate(bad), "exists");
+      const usable = async (id) => count(w.experiments, "select count(*)::int as n from usable_experiment_comparison where experiment_id = $1", [id]);
+      assert.equal(await usable(bad), 0);
+      assert.equal(await usable(rerun), 1);
+      const shown = (await w.experiments.query("select validity, invalid_reason_kind, value from experiment_comparison where experiment_id = $1", [bad])).rows[0];
+      assert.deepEqual([shown.validity, shown.invalid_reason_kind, Number(shown.value)], ["invalid", "setup", 1]);
+      const held = (await w.experiments.query("select verdict, superseded_by, for_principal, acted_for_id::text as acted, recorded_at from experiment_validity where experiment_id = $1", [bad])).rows[0];
+      assert.deepEqual([held.verdict, held.superseded_by, held.for_principal, held.acted], ["invalid", rerun, OWNER_REF, out.actedForRecord]);
+      await assert.rejects(w.experiments.query("delete from experiment_validity_events where experiment_id = $1", [bad]));
+      await assert.rejects(w.experiments.query("update experiment_validity_events set reason = 'x' where experiment_id = $1", [bad]));
+      const back = await w.ob(["experiments", "reinstate", bad, "--reason", "Wrongly marked.", "--evidence", "rechecked"]);
+      assert.equal(back.ok, true, JSON.stringify(back));
+      assert.equal(await usable(bad), 1);
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiment_validity_events where experiment_id = $1", [bad]), 2);
+      // One arm only: the experiment stays, that arm leaves the usable comparison.
+      assert.equal((await invalidate(rerun, ["--arm", "only", "--reason-kind", "measurement"])).ok, true);
+      assert.equal(await usable(rerun), 0);
+      assert.equal(await count(w.experiments, "select count(*)::int as n from experiments where id = any($1)", [[bad, rerun]]), 2);
+    },
+  },
   {
     name: "allowed: ob help lists the commands, and none deletes",
     forbidden: false,
@@ -395,7 +436,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments invalidate", "experiments reinstate", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },
