@@ -7,6 +7,9 @@
 //   node scripts/ob.mjs prices list
 //   node scripts/ob.mjs prices add --vendor openrouter --model <id> --input 0.1 --output 0.5 --source <url> --fetched-at <time>
 //   node scripts/ob.mjs experiments record --file <record.json> [--dry-run]
+//   node scripts/ob.mjs hypotheses new --id <id> --statement <claim> --subject <what> --scope '{"model":"<id>"}' --predicts <metric moves> --refuted-if <line>
+//   node scripts/ob.mjs hypotheses link <id> --finding <n> --stance supports
+//   node scripts/ob.mjs hypotheses list [--status stale]
 //   node scripts/ob.mjs findings list [--status open|closed]
 //   node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702

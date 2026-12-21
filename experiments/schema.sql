@@ -100,25 +100,70 @@ create table if not exists experiment_findings (
   created_at timestamptz not null default now()
 );
 
--- The thesis: claims karant.ai holds about how to build software with
--- agents, each tested against findings over time.
-create table if not exists theses (
+-- Hypotheses (owner, 21 Dec 2026; experiments/PROTOCOL.md): claims about
+-- karant.ai that an experiment can refute. This table was first called
+-- "theses"; its claims were testable predictions, so it is renamed here,
+-- keeping its rows. A thesis (a broader stance built from several
+-- hypotheses) comes later, once several hypotheses point the same way.
+do $$
+begin
+  if to_regclass('theses') is not null and to_regclass('hypotheses') is null then
+    alter table theses rename to hypotheses;
+  end if;
+  if to_regclass('thesis_evidence') is not null and to_regclass('hypothesis_evidence') is null then
+    alter table thesis_evidence rename to hypothesis_evidence;
+    alter table hypothesis_evidence rename column thesis_id to hypothesis_id;
+  end if;
+end $$;
+drop view if exists thesis_trace;
+
+-- A hypothesis: its subject, the scope it is claimed under, its prediction,
+-- and the result that would refute it, all written before any run. Its
+-- status is computed (hypothesis_status), never set by hand (CD-070).
+create table if not exists hypotheses (
   id text primary key check (id ~ '^[a-z0-9][a-z0-9-]*$'),
   statement text not null,
-  status text not null default 'proposed' check (status in ('proposed', 'supported', 'contested', 'refuted', 'retired')),
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table hypotheses add column if not exists subject text;
+-- The conditions it is claimed under: model and version, prompt or harness
+-- version, workflow ({ "model": ..., "prompt": ..., ... }).
+alter table hypotheses add column if not exists scope jsonb not null default '{}'::jsonb;
+alter table hypotheses add column if not exists prediction text;
+alter table hypotheses add column if not exists refuted_if text;
+alter table hypotheses drop column if exists status;
 
--- How a finding bears on a claim.
-create table if not exists thesis_evidence (
-  thesis_id text not null references theses (id) on delete cascade,
-  finding_id bigint not null references experiment_findings (id) on delete cascade,
-  stance text not null check (stance in ('supports', 'contradicts', 'qualifies')),
-  note text,
-  primary key (thesis_id, finding_id)
+-- A new scope for a hypothesis (a new model version, a changed prompt): a
+-- new row, never a change. The latest row is its scope; evidence recorded
+-- before it no longer counts as current, so the hypothesis is stale until
+-- it is tested again.
+create table if not exists hypothesis_scope_events (
+  id bigint generated always as identity primary key,
+  hypothesis_id text not null references hypotheses (id) on delete cascade,
+  scope jsonb not null,
+  reason text not null,
+  recorded_at timestamptz not null default now()
 );
+
+-- How a finding bears on a hypothesis. refutes: a valid experiment met the
+-- hypothesis's refuted-if line.
+create table if not exists hypothesis_evidence (
+  hypothesis_id text not null references hypotheses (id) on delete cascade,
+  finding_id bigint not null references experiment_findings (id) on delete cascade,
+  stance text not null,
+  note text,
+  primary key (hypothesis_id, finding_id)
+);
+alter table hypothesis_evidence add column if not exists recorded_at timestamptz not null default now();
+alter table hypothesis_evidence drop constraint if exists thesis_evidence_stance_check;
+alter table hypothesis_evidence drop constraint if exists hypothesis_evidence_stance_check;
+alter table hypothesis_evidence add constraint hypothesis_evidence_stance_check check (stance in ('supports', 'contradicts', 'qualifies', 'refutes'));
+
+-- The hypothesis an experiment tests. The older free-text column
+-- experiments.hypothesis stays for experiments recorded before this.
+alter table experiments add column if not exists hypothesis_id text references hypotheses (id);
 
 -- Validity (owner, 21 Dec 2026, CD-064): whether an experiment, or one of
 -- its arms, was run correctly. A separate question from what it showed: an
@@ -251,11 +296,11 @@ select e.id as experiment_id, e.name as experiment, a.key as arm, a.label as arm
 create or replace view usable_experiment_comparison as
 select * from experiment_comparison where validity = 'valid';
 
--- Trace a claim: each thesis, the findings that bear on it, and their
--- evidence. finding_valid is false for a finding from an invalid experiment
--- or arm: it may not support or contradict anything.
-create or replace view thesis_trace as
-select t.id as thesis_id, t.statement as thesis, t.status as thesis_status, te.stance,
+-- Trace a hypothesis: the findings that bear on it, and their evidence.
+-- finding_valid is false for a finding from an invalid experiment or arm:
+-- it may not support or contradict anything.
+create or replace view hypothesis_trace as
+select h.id as hypothesis_id, h.statement as hypothesis, he.stance, he.recorded_at,
        f.experiment_id, f.kind as finding_kind, f.statement as finding,
        ev.kind as evidence_kind, ev.title as evidence_title, ev.url as evidence_url,
        not exists (
@@ -263,11 +308,61 @@ select t.id as thesis_id, t.statement as thesis, t.status as thesis_status, te.s
           where x.experiment_id = f.experiment_id and x.verdict = 'invalid'
             and (x.arm_key is null or x.arm_key = (select key from experiment_arms where id = f.arm_id))
        ) as finding_valid
-  from theses t
-  join thesis_evidence te on te.thesis_id = t.id
-  join experiment_findings f on f.id = te.finding_id
+  from hypotheses h
+  join hypothesis_evidence he on he.hypothesis_id = h.id
+  join experiment_findings f on f.id = he.finding_id
   left join lateral unnest(f.evidence_ids) as eid(id) on true
   left join experiment_evidence ev on ev.id = eid.id;
+
+-- Each hypothesis's status, computed from its valid evidence under its
+-- current scope (experiments/PROTOCOL.md). Evidence counts only when its
+-- finding is valid and it was recorded after the latest change of scope.
+--   refuted       a current finding met the refuted-if line
+--   stale         it had evidence, but its scope changed since
+--   contested     current findings support and contradict it
+--   supported     current findings support it, none contradict it
+--   inconclusive  only qualifying evidence
+--   untested      no valid evidence yet
+create or replace view hypothesis_status as
+with rescoped as (
+  select distinct on (hypothesis_id) hypothesis_id, scope, recorded_at
+    from hypothesis_scope_events
+   order by hypothesis_id, recorded_at desc, id desc
+), ev as (
+  select he.hypothesis_id, he.stance, he.recorded_at
+    from hypothesis_evidence he
+    join experiment_findings f on f.id = he.finding_id
+   where not exists (
+           select 1 from experiment_validity x
+            where x.experiment_id = f.experiment_id and x.verdict = 'invalid'
+              and (x.arm_key is null or x.arm_key = (select key from experiment_arms where id = f.arm_id)))
+), agg as (
+  select h.id,
+         count(ev.*) filter (where cur and ev.stance = 'supports') as supports,
+         count(ev.*) filter (where cur and ev.stance = 'contradicts') as contradicts,
+         count(ev.*) filter (where cur and ev.stance = 'qualifies') as qualifies,
+         count(ev.*) filter (where cur and ev.stance = 'refutes') as refutes,
+         count(ev.*) filter (where not cur) as before_scope,
+         max(ev.recorded_at) as last_evidence_at
+    from hypotheses h
+    left join rescoped r on r.hypothesis_id = h.id
+    left join lateral (select e.*, (r.recorded_at is null or e.recorded_at >= r.recorded_at) as cur from ev e where e.hypothesis_id = h.id) ev on true
+   group by h.id
+)
+select h.id as hypothesis_id, h.statement, h.subject, coalesce(r.scope, h.scope) as scope, h.prediction, h.refuted_if,
+       a.supports, a.contradicts, a.qualifies, a.refutes, a.last_evidence_at, r.recorded_at as scope_changed_at,
+       case
+         when a.refutes > 0 then 'refuted'
+         when a.supports + a.contradicts + a.qualifies = 0 and a.before_scope > 0 then 'stale'
+         when a.supports > 0 and a.contradicts > 0 then 'contested'
+         when a.supports > 0 then 'supported'
+         when a.contradicts > 0 then 'contested'
+         when a.qualifies > 0 then 'inconclusive'
+         else 'untested'
+       end as status
+  from hypotheses h
+  join agg a on a.id = h.id
+  left join rescoped r on r.hypothesis_id = h.id;
 
 -- What routing and analysis read: each run of a valid arm, with its
 -- experiment and arm.

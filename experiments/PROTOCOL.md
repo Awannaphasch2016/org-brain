@@ -1,6 +1,6 @@
 # Experiment protocol
 
-How karant.ai runs an experiment, so its result can be trusted and compared with later ones. Owner, 21 Dec 2026: every experiment starts from a hypothesis written before any run; the kinds of question it asks follow from that hypothesis; the questions are curated and the setup controlled. `experiments/README.md` covers the database; this covers the method.
+How karant.ai runs an experiment, so its result can be trusted and compared with later ones. Owner, 21 Dec 2026 (CD-070): every experiment starts from a hypothesis written before any run; the kinds of question it asks follow from that hypothesis; the questions are curated and the setup controlled. `experiments/README.md` covers the database; this covers the method.
 
 ## Words
 
@@ -42,7 +42,7 @@ There is no "conjecture" level: an idea that does not yet say what would refute 
 2. **Ceiling and floor.** If every arm scores near 100% or near 0% on the primary metric, the result is inconclusive: the cases were too easy or too hard.
 3. **Compare with the refuted-if line,** not with a line chosen after seeing the numbers.
 4. **State the result at its scope**: supported, refuted or inconclusive for this subject, model and prompt version. Nothing carries over to another model without its own experiment.
-5. **Record it**: `node scripts/ob.mjs experiments record` and `ob experiments runs`, then the findings with their stance.
+5. **Record it**: `ob hypotheses new` before the run; `node scripts/ob.mjs experiments record` with its `hypothesis_id` and `ob experiments runs`; then `ob hypotheses link` for each finding with its stance. `ob hypotheses rescope` records a new model or prompt version.
 
 ## Status of a hypothesis
 
@@ -52,7 +52,8 @@ Computed from the valid findings within its scope:
 |---|---|
 | untested | no valid finding yet |
 | supported | findings support it, none contradict it |
-| contested | findings point both ways |
+| contested | findings point both ways, or only contradict it |
+| inconclusive | findings only qualify it |
 | refuted | a valid experiment met the refuted-if line |
 | stale | its conditions changed after its last evidence (a new model version, a changed prompt), so it must be tested again |
 
@@ -94,6 +95,4 @@ Status: inconclusive. The next experiment tests the step inside the doer, which 
 
 ## Still to build
 
-- Rename the `theses` table to `hypotheses` (its one row is a hypothesis) with subject, scope, prediction, refuted-if and computed status; link each experiment to a hypothesis instead of free text.
-- `ob hypotheses new | show | list`, and `ob experiments record --tests <hypothesis>`.
 - `ob experiments run`: sends an experiment's cases and arms through karant.ai's Playground under its key, cap and logs.
