@@ -26,9 +26,9 @@
 // page under Keys, kept in Doppler): one is named for the platform agent that
 // uses it and acts for the person whose account it is on. A delegate agent's
 // key (kag_…) is refused.
-// Without a key: --agent <platform agent> (or AGENTCTL_AGENT), for --for
-// slack:<team>:<user> or orgbrain:<user id> (or OB_FOR), the person whose
-// permission the command needs. The key is read only from the environment,
+// CD-077: a call without a key is refused as unauthenticated, reads included;
+// only help needs none. --agent (or AGENTCTL_AGENT) and --for (or OB_FOR),
+// when given, must be the key's own. The key is read only from the environment,
 // never from the command line, and never printed. --request-trace <id> carries the request
 // trace id of the work it belongs to; without one, a new cli:<id> is made.
 //
@@ -90,7 +90,7 @@ export function parseArgv(argv) {
 export async function runOb(argv, { env = process.env, connect, now, readFile, writeFile, fetch } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
-    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
+    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key>: it says who acts and for whom, and every command needs it (CD-077). Load yours from Doppler (project karant, config karant-token, secret OB_KEY_<YOUR NAME>)." } };
   }
   const unknownOption = Object.keys(parsed.options).find((key) => !(COMMANDS[parsed.name]?.options ?? []).some((option) => option.name === key));
   if (COMMANDS[parsed.name] && unknownOption) return { ok: false, command: parsed.name, error: { code: "invalid_input", message: `--${unknownOption} is not an option of ${parsed.name}` } };

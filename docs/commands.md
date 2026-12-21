@@ -45,17 +45,17 @@ node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 node scripts/ob.mjs spend show [--estimate <usd>]
 ```
 
-Each write says who acts and for whom, in one of two ways (CD-073, CD-075):
+Every call says who acts and for whom with an account key in `OB_KEY` (CD-073, CD-075, CD-077). A call without one is refused as `unauthenticated` before any database is opened, reads, dry runs and `spend show` included; only `help` needs no key.
 
-- **A key** in `OB_KEY`. Nothing else is needed.
+- **The key** in `OB_KEY`. Nothing else is needed.
   - An **account key** (CD-073): minted by a person on their account page (Keys), named for the platform agent that uses it (lowercase letters, digits and dashes, such as `zoe`), and kept in Doppler as `OB_KEY_<NAME>`. The platform agent is the key's name and the person of record is the person whose account it is on, so that person's permissions decide. The acted-for record names the key (`account_key_id`).
   - Only account keys are accepted (CD-075). A delegate agent's key (`kag_…`, from the Delegate agents page) is refused: platform agents are not delegate agents.
   - A key that is unknown, revoked or expired is refused as `unauthenticated` before anything is read or written, reads included. A `--agent` or `--for` given as well must be the key's own. The key is read only from the environment, never from the command line, and is never printed.
-- **Without a key** (for now): `--agent <platform agent>` (or `AGENTCTL_AGENT`) and `--for slack:<team>:<user>` or `--for orgbrain:<user id>` (or `OB_FOR`).
+- **Without a key**: refused (CD-077). Every platform agent has a key in Doppler, project `karant`, config `karant-token`, as `OB_KEY_<NAME>` (such as `OB_KEY_ZOE`). One without a key asks the owner to mint one. Calls with `--agent`/`--for` (or `AGENTCTL_AGENT`/`OB_FOR`) and no key stopped working on 21 Dec 2026.
 
 The writes need the person to be a platform owner today.
 
-- `spend show` reads what the OpenRouter key has spent (today, this week, this month, in all), its limit and what is left, from OpenRouter itself (`GET /api/v1/key`), with `OPENROUTER_API_KEY`; it needs no database and no key of its own (CD-074). With `--estimate <usd>`, the most the planned work can cost, it answers `over_limit` when that does not fit in what is left less a $1 margin. Run it before any spend, and report its numbers.
+- `spend show` reads what the OpenRouter key has spent (today, this week, this month, in all), its limit and what is left, from OpenRouter itself (`GET /api/v1/key`), with `OPENROUTER_API_KEY`; it connects to no database (CD-074), so `OB_KEY` must be set but is not looked up (CD-077). With `--estimate <usd>`, the most the planned work can cost, it answers `over_limit` when that does not fit in what is left less a $1 margin. Run it before any spend, and report its numbers.
 - `prices add` adds a new row to `model_prices`; the same price twice is refused (`unchanged`).
 - `experiments record` writes one experiment (arms, metrics, evidence, results, findings) to the separate experiments database through `EXPERIMENTS_DATABASE_URL`, in one transaction. It only adds: an experiment already recorded is refused (`exists`). `--dry-run` checks the record and prints its SQL without connecting anywhere. The database is the record: the SQL is not committed (L-113). Its acted-for record is written to the platform database before the effect, followed by an effect record (confirmed or failed).
 - `experiments runs` adds an experiment's single runs (one task, one arm, one repeat each: model, tokens, cost, time, turns, outcome, score and its grader) to `experiment_runs` in the experiments database, in one transaction (CD-065). The file is `{ "experiment": id, "runs": [...] }`; the fields are listed in `lib/commands/experiments.mjs`. A run already recorded is refused (`exists`). Routing and analysis read `usable_experiment_runs`, which leaves invalid arms out.
