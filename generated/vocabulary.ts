@@ -1,5 +1,5 @@
 // Generated from org-brain lib/vocabulary.mjs by `node scripts/generate-vocabulary.mjs`. Do not edit by hand.
-// sha256 of everything below this line: c98e11bdda69f1c02feba462cf574e430fcd5a8d77aea7e9be8e387e4e3d521e
+// sha256 of everything below this line: 04c69a50816813f8513f9962f69f1e0f74172b48ed92677cf46a97981676e496
 
 /** A gate card's state (gate_cards.state). */
 export type GateCardState = "open" | "decided" | "replaced" | "unknown";
@@ -101,6 +101,10 @@ export const EXPERIMENT_VALIDITY_VALUES = ["valid","invalid","unknown"] as const
 export type ExperimentInvalidReason = "setup" | "methodology" | "measurement" | "data" | "analysis" | "unknown";
 export const EXPERIMENT_INVALID_REASON_VALUES = ["setup","methodology","measurement","data","analysis","unknown"] as const;
 
+/** A company decision's status (decision_versions.status, the decision file's status). A superseded decision names the decision that replaced it. */
+export type DecisionStatus = "proposed" | "approved" | "superseded" | "unknown";
+export const DECISION_STATUS_VALUES = ["proposed","approved","superseded","unknown"] as const;
+
 /** An action a person may delegate to a delegate agent (agent_grants.actions). Each is named: "Select all" ticks every one the person may delegate (owner, 2026-12-19). */
 export type GrantAction = "phase.approve" | "phase.reject" | "phase.request_revision" | "design.restart" | "run.check" | "run.retry" | "run.answer" | "project.create" | "unknown";
 export const GRANT_ACTION_VALUES = ["phase.approve","phase.reject","phase.request_revision","design.restart","run.check","run.retry","run.answer","project.create","unknown"] as const;
@@ -142,6 +146,7 @@ export const VOCABULARY = {
   evidenceState: EVIDENCE_STATE_VALUES,
   experimentValidity: EXPERIMENT_VALIDITY_VALUES,
   experimentInvalidReason: EXPERIMENT_INVALID_REASON_VALUES,
+  decisionStatus: DECISION_STATUS_VALUES,
   grantAction: GRANT_ACTION_VALUES,
   stopReason: STOP_REASON_VALUES,
   judgment: JUDGMENT_VALUES,

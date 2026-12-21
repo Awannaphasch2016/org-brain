@@ -101,4 +101,5 @@ So a new owner decision in code reaches `knowledge/`: write its record (or find 
 - An agent proposes a change in a pull request. It never approves its own change.
 - The owner approves by merging. An entry in an unmerged pull request is not company knowledge, whatever its `status` says.
 - A changed rule gets a new decision (`CD-nnn`) that names what it supersedes. Decisions are not rewritten.
+- A decision file is written only with `ob decisions add`, `revise` or `supersede` (CD-071 step 3, `docs/commands.md`), which record it in the platform's database and write the file from it; the files are never edited by hand. `revise` corrects a decision's record without changing its rule; a changed rule is `supersede`.
 - `pnpm verify:knowledge` checks every entry. `pnpm prepare:knowledge` writes `index.json` into each agent sandbox from the front matter. The index is generated, never edited.

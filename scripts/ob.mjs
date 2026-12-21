@@ -12,6 +12,9 @@
 //   node scripts/ob.mjs hypotheses list [--status stale]
 //   node scripts/ob.mjs decisions import [--dry-run]
 //   node scripts/ob.mjs decisions list [--phase planning]
+//   node scripts/ob.mjs decisions add --file <draft.md>                 a new decision, its file written from the database (CD-071)
+//   node scripts/ob.mjs decisions revise --file <draft.md>              a new version of a decision, and its file
+//   node scripts/ob.mjs decisions supersede <CD-nnn> --file <draft.md>  a new decision that replaces CD-nnn, and both files
 //   node scripts/ob.mjs findings list [--status open|closed]
 //   node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
@@ -84,7 +87,7 @@ export function parseArgv(argv) {
 }
 
 // Runs one ob command line. Returns the envelope.
-export async function runOb(argv, { env = process.env, connect, now, readFile, fetch } = {}) {
+export async function runOb(argv, { env = process.env, connect, now, readFile, writeFile, fetch } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
     return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
@@ -99,6 +102,7 @@ export async function runOb(argv, { env = process.env, connect, now, readFile, f
     connect,
     now,
     readFile,
+    writeFile,
     fetch,
     channel: "cli",
     actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_KEY || null },
