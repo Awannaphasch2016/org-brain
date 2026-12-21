@@ -18,12 +18,11 @@
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //   node scripts/ob.mjs spend show [--estimate <usd>]   what the OpenRouter key has spent and has left (CD-074)
 //
-// Who runs it (CD-073, CD-072): a key in OB_KEY says both who acts and for
-// whom. An account key (kob_…, minted on the person's account page under
-// Keys, kept in Doppler) is named for the platform agent that uses it and
-// acts for the person whose account it is on. A delegate agent's key (kag_…,
-// also read from OB_AGENT_KEY) acts as that delegate agent for the person
-// who issued it.
+// Who runs it (CD-073, CD-075): a key in OB_KEY says both who acts and for
+// whom. ob accepts only account keys (kob_…, minted on the person's account
+// page under Keys, kept in Doppler): one is named for the platform agent that
+// uses it and acts for the person whose account it is on. A delegate agent's
+// key (kag_…) is refused.
 // Without a key: --agent <platform agent> (or AGENTCTL_AGENT), for --for
 // slack:<team>:<user> or orgbrain:<user id> (or OB_FOR), the person whose
 // permission the command needs. The key is read only from the environment,
@@ -102,7 +101,7 @@ export async function runOb(argv, { env = process.env, connect, now, readFile, f
     readFile,
     fetch,
     channel: "cli",
-    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_KEY || env.OB_AGENT_KEY || null },
+    actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_KEY || null },
     requestTraceId: parsed.global["request-trace"] ?? null,
   });
 }
