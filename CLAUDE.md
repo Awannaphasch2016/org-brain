@@ -20,7 +20,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 ## Experiments
 
-- Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`, setting `AGENTCTL_AGENT=<your name>` and `OB_FOR=slack:T0CFZ4ZT20Z:U0CFRUV378D` (the owner). `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
+- Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`. Load your key from Doppler into `OB_AGENT_KEY` (the secret `OB_AGENT_KEY_<YOUR NAME>`, such as `OB_AGENT_KEY_ZOE`, when the owner has made one): it says who you are and whom you act for (CD-072). Without one, set `AGENTCTL_AGENT=<your name>` and `OB_FOR=slack:T0CFZ4ZT20Z:U0CFRUV378D` (the owner). `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
 
 ## Slack
 
