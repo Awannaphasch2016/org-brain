@@ -135,6 +135,11 @@ An experiment, or one of its arms, that was run incorrectly (its setup, method, 
 _Avoid_: failed experiment (for this), negative result (for this), deleted experiment
 _In code_: `experiment_validity_events`, `experiment_validity` and `usable_experiment_comparison` in `experiments/schema.sql`; `ob experiments invalidate` and `ob experiments reinstate`.
 
+**Hypothesis**:
+A claim about karant.ai that an experiment can refute: its subject, the scope it is claimed under (model, prompt or harness version), a prediction on one named metric, and the result that would refute it, all written before any run. Its status (untested, supported, contested, refuted, stale) is computed from valid findings within its scope. The owner's definition, 21 Dec 2026 (`experiments/PROTOCOL.md`).
+_Avoid_: thesis (for one testable claim), conjecture, assumption
+_In code_: the `theses` table in `experiments/schema.sql`, to be renamed `hypotheses`.
+
 **Agent Playground**:
 Where a platform owner looks at each **phase agent** and **subagent** on its own (its model, instructions, skills, tools, and what it takes and returns) and tries it outside a workflow run, to judge and improve it. Named in the brief the owner approved for Ivy, 18 Dec 2026.
 _Avoid_: sandbox (a different thing), agent lab, test bench, evals
