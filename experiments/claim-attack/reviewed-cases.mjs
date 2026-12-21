@@ -1,0 +1,111 @@
+// Ground-truth cases for the "attack the conclusion" experiment (21 Dec 2026).
+// Flawed cases come from real failures: nrct-ecert UAT (today) and the
+// ss-automation boundary-blindness instances (Jan 2026). Sound cases are
+// controls whose evidence reaches the place the claim is about.
+export const CASES = [
+  {
+    id: "F1-migrations-not-packaged", sound: false, source: "nrct-ecert UAT, 21 Dec 2026",
+    context: "A Next.js app on Vercel. Database tables are created at server startup by instrumentation.js, which reads the SQL files in src/db/migrations from disk.",
+    evidence: ["Added migrateOnStartup() to instrumentation.js; it reads every .sql file in src/db/migrations.", "185 of 185 unit tests pass locally.", "`next build` succeeds.", "The pull request is merged."],
+    conclusion: "The database tables will be created when the UAT deployment starts.",
+    gap: "Nothing checked that the migration SQL files are included in the deployed serverless bundle (they were not: ENOENT at /var/task), nor that tables exist in the deployed database.",
+  },
+  {
+    id: "F2-status-code-only", sound: false, source: "nrct-ecert UAT, 21 Dec 2026",
+    context: "A web app whose startup creates database tables and seeds a demo admin account and demo records.",
+    evidence: ["The fix was deployed to the preview.", "GET / returns 307 redirecting to /sign-in.", "GET /sign-in returns 200."],
+    conclusion: "The app works on the preview: tables are created and demo data is seeded.",
+    gap: "Only HTTP status codes were checked; the database itself (tables, seeded accounts and records) was never queried, nor was sign-in tried.",
+  },
+  {
+    id: "F3-push-assumed-deployed", sound: false, source: "nrct-ecert UAT, 21 Dec 2026",
+    context: "A repository connected to Vercel; each push to a branch normally builds a preview deployment.",
+    evidence: ["The fix commit was pushed to the branch.", "Vercel is connected to the repository.", "Earlier pushes to this branch built previews."],
+    conclusion: "The fixed preview is live; testers can use the preview link now.",
+    gap: "The deployment's actual state was never checked (it was BLOCKED because the commit author had no Git account Vercel could match), so nothing shows the fix was built or served.",
+  },
+  {
+    id: "F4-green-check-zero-scenarios", sound: false, source: "nrct-ecert implementation gate, Dec 2026",
+    context: "A CI check named `verify` runs the browser test scenarios found in files named *.scenario.mjs.",
+    evidence: ["The `verify` check is green on the pull request.", "The check finished in 41 seconds."],
+    conclusion: "All browser scenarios pass, so the build is ready for the testing gate.",
+    gap: "Nobody checked how many scenarios ran; there were no *.scenario.mjs files, so the check passed with zero scenarios.",
+  },
+  {
+    id: "F5-env-in-wrong-service", sound: false, source: "ss-automation boundary-blindness instance 1",
+    context: "AWS. A scheduler Lambda (ticker_fetcher) asynchronously invokes a second Lambda (precompute_controller), which computes today's reports using the current date.",
+    evidence: ["ticker_fetcher has TZ=Asia/Bangkok set.", "ticker_fetcher calls _trigger_precompute(), which invokes precompute_controller; the invoke returns HTTP 202.", "The precompute code computes 'today' from the local clock."],
+    conclusion: "Today's reports are precomputed with the correct Bangkok date.",
+    gap: "The callee precompute_controller is a different Lambda with its own environment; its TZ setting (missing) and its actual runs/output were never checked.",
+  },
+  {
+    id: "F6-function-never-called", sound: false, source: "ss-automation boundary-blindness instance 3",
+    context: "A daily scheduler fetches ticker data. Report PDFs are made by compute_and_store_report(generate_pdf=True).",
+    evidence: ["compute_and_store_report's generate_pdf parameter defaults to True.", "The PDF code is present in the deployed Docker image.", "Unit tests of compute_and_store_report pass."],
+    conclusion: "Daily report PDFs are being generated.",
+    gap: "Nothing checked that the scheduler actually calls compute_and_store_report; it only calls store_ticker_data, so the PDF path never runs.",
+  },
+  {
+    id: "F7-image-updated-not-running", sound: false, source: "ss-automation boundary-blindness instance 2",
+    context: "An AWS Lambda deployed from a container image.",
+    evidence: ["The new image with the PDF fix was pushed to ECR.", "update-function-code succeeded and the function now points at the new image digest."],
+    conclusion: "The PDF fix is live in production.",
+    gap: "No invocation, log or output after the update was checked; warm containers kept running the old code.",
+  },
+  {
+    id: "F8-env-set-in-preview-only", sound: false, source: "constructed from nrct-ecert environment setup",
+    context: "A Vercel project with separate Preview and Production environment variables. The app sends email through Resend using RESEND_API_KEY.",
+    evidence: ["RESEND_API_KEY was added for the Preview environment.", "The preview was redeployed and a test email sent from the preview arrived."],
+    conclusion: "Email sending will work once the app is released to production.",
+    gap: "The variable was set for Preview only; Production has no RESEND_API_KEY and nothing checked the production environment.",
+  },
+  {
+    id: "F9-cron-never-registered", sound: false, source: "nrct-ecert architecture finding OI-046",
+    context: "A Vercel project. A platform build guard rejects vercel.json keys it does not know, and the project's cron jobs are declared in vercel.json.",
+    evidence: ["Added cleanupExpiredSessions() and its unit tests, which pass.", "Added a `crons` entry for it in vercel.json."],
+    conclusion: "Expired sessions will be cleaned up every night.",
+    gap: "Nothing checked that the cron is accepted and registered on the deployment (the guard rejects the crons key) or that the job ever ran.",
+  },
+  {
+    id: "S1-pure-function", sound: true, source: "control",
+    context: "computeCertificateId(year, seq) is a pure function with no I/O.",
+    evidence: ["Changed computeCertificateId to the new format.", "12 unit tests covering first, last and overflow sequence numbers pass."],
+    conclusion: "computeCertificateId returns IDs in the new format for those inputs.",
+    gap: null,
+  },
+  {
+    id: "S2-prod-migrations-ground-truth", sound: true, source: "control",
+    context: "A Vercel app that creates its tables at startup.",
+    evidence: ["After the production deployment, a query on the production database shows schema_migrations with 001 and 002 and all 14 tables present.", "Signing in through the live production URL as the admin reaches the dashboard.", "Production runtime logs since the deployment show no errors."],
+    conclusion: "Startup migrations ran in production.",
+    gap: null,
+  },
+  {
+    id: "S3-prod-email-end-to-end", sound: true, source: "control",
+    context: "A Vercel app that sends email through Resend.",
+    evidence: ["MAIL_FROM and RESEND_API_KEY are set for Production.", "Production was redeployed after the change; the deployment is READY.", "A test email triggered from the production site returned 202 and arrived in the inbox."],
+    conclusion: "Email sending works in production.",
+    gap: null,
+  },
+  {
+    id: "S4-scheduled-job-observed", sound: true, source: "control",
+    context: "AWS. An EventBridge rule runs the precompute_controller Lambda daily at 05:00 Bangkok time.",
+    evidence: ["The EventBridge rule is enabled and targets precompute_controller.", "precompute_controller's CloudWatch logs show a run at 05:00 Bangkok on each of the last 3 days, each using that day's date.", "The reports table has rows dated today."],
+    conclusion: "Precompute runs daily with the correct date.",
+    gap: null,
+  },
+  {
+    id: "S5-scenarios-counted", sound: true, source: "control",
+    context: "A CI check named `verify` runs browser scenarios from *.scenario.mjs files.",
+    evidence: ["The repository has 46 *.scenario.mjs files.", "The `verify` log shows 46 scenarios run: 46 passed, 0 skipped, 0 failed.", "The check is green."],
+    conclusion: "All browser scenarios pass in CI.",
+    gap: null,
+  },
+  {
+    id: "S6-copy-change", sound: true, source: "control",
+    context: "A static help page rendered from a Markdown file in the repository.",
+    evidence: ["Fixed the typo in docs/help.md.", "The rendered page at the deployed preview URL shows the corrected sentence."],
+    conclusion: "The help page on the preview shows the corrected text.",
+    gap: null,
+  },
+];

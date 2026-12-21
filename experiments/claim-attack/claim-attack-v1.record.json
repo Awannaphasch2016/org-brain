@@ -1,0 +1,165 @@
+{
+ "experiment": {
+  "id": "claim-attack-v1",
+  "name": "One-step 'attack the conclusion' before reporting",
+  "purpose": "Test whether adding a three-question attack step (same thing? boundaries crossed? evidence layer reached?) helps a cheap reviewer reject boundary-blind conclusions without rejecting sound ones.",
+  "hypothesis": "Arm B names the real gap in more flawed conclusions than arm A, with no more false alarms on sound ones.",
+  "research_question": "Does the attack step add value at the review point, on a cheap model?",
+  "methodology": "15 conclusions with known labels: 9 flawed (today's nrct-ecert UAT failures and ss-automation's recorded boundary-blindness cases), 6 sound controls. Each given to deepseek/deepseek-v4.1-flash-1017 (OpenRouter, deepinfra fp8) as a reviewer, 5 repeats per case per arm. Arm A plain review; arm B the same plus the attack step. A separate call to the same model, blind to the arm, judged whether each rejection named the known gap.",
+  "configuration": {
+   "model": "deepseek/deepseek-v4.1-flash-1017",
+   "vendor": "openrouter",
+   "repeats": 5,
+   "cases": 15
+  },
+  "status": "concluded",
+  "conclusion": "No detection benefit at the review point: both arms rejected 45/45 flawed conclusions and named the real gap in 44/45. Arm B had fewer false alarms on sound cases (7/30 vs 11/30, mostly one case), at about 18% more cost and 0.9 s more per call; with 30 trials that difference is not reliable. Once a model is asked to review a stated conclusion, it already catches these gaps; the failures today happened because no review step ran. Next test: the step inside the doer, before it writes its own conclusion.",
+  "owner": "U0CFRUV378D",
+  "tags": [
+   "boundary-blindness",
+   "claim-attack",
+   "review-step"
+  ],
+  "started_at": "2026-12-21T08:40:00Z",
+  "ended_at": "2026-12-21T08:50:00Z"
+ },
+ "arms": [
+  {
+   "key": "a-plain-review",
+   "label": "Plain review",
+   "role": "baseline",
+   "status": "completed",
+   "configuration": {
+    "prompt": "review: is the conclusion supported?"
+   }
+  },
+  {
+   "key": "b-attack-step",
+   "label": "Review plus attack step",
+   "role": "candidate",
+   "status": "completed",
+   "configuration": {
+    "prompt": "review + same thing? / boundaries / evidence layer"
+   }
+  }
+ ],
+ "metrics": [
+  {
+   "key": "flawed_rejected",
+   "name": "Flawed conclusions rejected",
+   "direction": "higher_is_better",
+   "unit": "share"
+  },
+  {
+   "key": "gap_named",
+   "name": "Real gap named",
+   "direction": "higher_is_better",
+   "unit": "share",
+   "primary_metric": true
+  },
+  {
+   "key": "false_alarm",
+   "name": "Sound conclusions wrongly rejected",
+   "direction": "lower_is_better",
+   "unit": "share"
+  },
+  {
+   "key": "unparsed",
+   "name": "Replies not parsed",
+   "direction": "lower_is_better",
+   "unit": "share"
+  },
+  {
+   "key": "cost_per_call",
+   "name": "Cost per review call",
+   "direction": "lower_is_better",
+   "unit": "usd"
+  },
+  {
+   "key": "median_ms",
+   "name": "Median time per call",
+   "direction": "lower_is_better",
+   "unit": "ms"
+  }
+ ],
+ "results": [
+  {
+   "arm": "a-plain-review",
+   "metric": "flawed_rejected",
+   "value": 1.0
+  },
+  {
+   "arm": "a-plain-review",
+   "metric": "gap_named",
+   "value": 0.97777778
+  },
+  {
+   "arm": "a-plain-review",
+   "metric": "false_alarm",
+   "value": 0.36666667
+  },
+  {
+   "arm": "a-plain-review",
+   "metric": "unparsed",
+   "value": 0.05333333
+  },
+  {
+   "arm": "a-plain-review",
+   "metric": "cost_per_call",
+   "value": 0.00014472
+  },
+  {
+   "arm": "a-plain-review",
+   "metric": "median_ms",
+   "value": 1999
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "flawed_rejected",
+   "value": 1.0
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "gap_named",
+   "value": 0.97777778
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "false_alarm",
+   "value": 0.23333333
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "unparsed",
+   "value": 0.08
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "cost_per_call",
+   "value": 0.00017163
+  },
+  {
+   "arm": "b-attack-step",
+   "metric": "median_ms",
+   "value": 2923
+  }
+ ],
+ "findings": [
+  {
+   "kind": "conclusion",
+   "statement": "At the review point, the attack step adds no detection on these cases: a cheap model already catches boundary gaps when handed a conclusion to check."
+  },
+  {
+   "kind": "limitation",
+   "statement": "Two sound controls (S2, S4) were weaker than intended: reviewers fairly noted the evidence did not prove startup created the tables, or the 05:00 schedule. False-alarm rates are inflated equally in both arms."
+  },
+  {
+   "kind": "limitation",
+   "statement": "Ceiling effect: the flawed cases state the conclusion plainly next to thin evidence, which makes gaps easy to see. Real failures happen when nobody reviews."
+  },
+  {
+   "kind": "follow_up",
+   "statement": "Test the step inside the doer: the model investigates and writes its own conclusion, with or without the step injected before concluding."
+  }
+ ]
+}
