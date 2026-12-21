@@ -22,6 +22,7 @@ The schema is [`schema.sql`](schema.sql). Every statement is idempotent, so it c
 | `hypothesis_scope_events` | A new scope for a hypothesis | The scope and why. Evidence from before the latest scope no longer counts, so the hypothesis is stale until tested again. Never changed or deleted |
 | `hypothesis_evidence` | How a finding bears on a hypothesis | Supports, contradicts, qualifies or refutes, and when it was linked |
 | `experiment_runs` | One task given once to one arm | Model, tokens, cost, time, turns, outcome, score and its grader: what routing a task to a model is estimated from (CD-065). Never changed or deleted |
+| `grader_prompts` | The exact text a grader was given (a grader prompt), named by its sha256 | What scored a run: `experiment_runs.grader_prompt` names it, so a result traces to the exact prompt. The hash is checked against the text. Never changed or deleted (`ob prompts record`, `ob prompts show`) |
 | `experiment_validity_events` | A verdict that an experiment, or one arm, was run incorrectly (or is valid after all) | The kind of reason, the reason, the evidence, the experiment that replaces it, for whom and when. Never changed or deleted (CD-064) |
 
 Views:

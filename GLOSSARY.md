@@ -120,6 +120,11 @@ A **grader** whose newest calibration, for its current version, passed. Its vers
 _Avoid_: approved grader, trusted grader, verified grader
 _In code_: `lib/grader-fingerprint.mjs` (the version), `requireCalibratedGraders` in `lib/grader-gate.mjs` (the block), the `grader_calibrations` table.
 
+**Grader prompt**:
+The exact text a **grader** is given to judge with, kept once and named by its own hash, so that a score traces back to the words that produced it. A different text, even by one character, is a different grader prompt. It is only the text: a grader's version (its fingerprint) also covers the model and reasoning effort it grades with. The owner's request, 21 Dec 2026: "store each review (grader) prompt version".
+_Avoid_: review prompt, judge prompt, rubric (for the whole text)
+_In code_: the `grader_prompts` table in the experiments database, `experiment_runs.grader_prompt`, `lib/commands/prompts.mjs` (`ob prompts record`, `ob prompts show`).
+
 **Grounded case**:
 A case in an experiment whose label rests on a record anyone can open that shows what really happened: an incident's pull request, a lesson, a decision record, a deployment record or a database row. The case names its record. A case written for the test, or known only from one session's log, is not grounded and is not counted (CD-070, owner 21 Dec 2026). Grounding says the label is backed by what happened; a **known verdict** says a person allowed to confirm it did.
 _Avoid_: real case, verified case

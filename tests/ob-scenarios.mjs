@@ -4,7 +4,7 @@
 // layer misbehaves. tests/ob-commands.test.mjs runs them once in `pnpm test`;
 // scripts/ob-refusal-check.mjs runs them N times and reports pass counts.
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { getAccountKeys, postAccountKey, postAccountKeyRevoke, postAccountKeyRoll } from "../lib/account-keys.mjs";
 import { hashAgentKey } from "../lib/agent-delegation.mjs";
 import { currentPrice, ModelPriceMissing } from "../lib/model-prices.mjs";
@@ -495,6 +495,59 @@ export const SCENARIOS = [
       assert.equal(await count(w.experiments, "select count(*)::int as n from experiment_runs where experiment_id = $1", [id]), 2);
     },
   },
+  // CD-078 (owner, 21 Dec 2026; docs/grader-prompt-versions.md): each grader prompt
+  // is stored once under its own hash, and a run scored by a model names the
+  // prompt that scored it, so a result traces to the exact prompt.
+  {
+    name: "allowed: a grader prompt stored once under its own hash, shown again, and named by the runs it scored",
+    forbidden: false,
+    async run(w) {
+      const text = `You grade one review.\nSay whether it names the gap. ${process.pid}-${(made += 1)}\n`;
+      const hash = createHash("sha256").update(text, "utf8").digest("hex");
+      w.files.set("gap-grader.txt", text);
+      w.files.set("empty.txt", "");
+      refusedWith(await w.ob(["prompts", "record", "--name", "gap-grader", "--file", "empty.txt"]), "invalid_input");
+      refusedWith(await w.ob(["prompts", "record", "--file", "gap-grader.txt"]), "invalid_input");
+      const dry = await w.ob(["prompts", "record", "--name", "gap-grader", "--file", "gap-grader.txt", "--dry-run"]);
+      assert.equal(dry.result.prompt.hash, hash);
+      assert.equal(await count(w.experiments, "select count(*)::int as n from grader_prompts where hash = $1", [hash]), 0);
+      const stored = await w.ob(["prompts", "record", "--name", "gap-grader", "--file", "gap-grader.txt"]);
+      assert.equal(stored.ok, true, JSON.stringify(stored));
+      assert.equal(stored.result.prompt.hash, hash);
+      assert.equal((await recordOf(w, stored.actedForRecord)).action, "experiments.record");
+      // The same text again is the same row, under the name it was first stored with.
+      assert.equal((await w.ob(["prompts", "record", "--name", "another name", "--file", "gap-grader.txt"])).result.prompt.hash, hash);
+      assert.deepEqual((await w.experiments.query("select name from grader_prompts where hash = $1", [hash])).rows, [{ name: "gap-grader" }]);
+      // The database holds the hash to the text, and keeps the row as written.
+      await assert.rejects(w.experiments.query("insert into grader_prompts (hash, name, text) values ($1, 'forged', 'another text')", ["0".repeat(64)]));
+      await assert.rejects(w.experiments.query("update grader_prompts set text = 'changed' where hash = $1", [hash]));
+      await assert.rejects(w.experiments.query("delete from grader_prompts where hash = $1", [hash]));
+      const shown = await w.ob(["prompts", "show", hash.slice(0, 12)]);
+      assert.equal(shown.ok, true, JSON.stringify(shown));
+      assert.deepEqual({ ...shown.result.prompt, createdAt: null }, { hash, name: "gap-grader", createdAt: null, runs: 0, text });
+      refusedWith(await w.ob(["prompts", "show", "abc"]), "invalid_input");
+      refusedWith(await w.ob(["prompts", "show", "f".repeat(64)]), "not_found");
+
+      // An experiment a model judges: each scored run names a stored grader prompt.
+      const id = `exp-prompt-${process.pid}-${(made += 1)}`;
+      const judged = { judge: { kind: "model", what: "a model says whether the review names the gap" }, protocol_version: 2 };
+      w.files.set(`${id}.json`, JSON.stringify({ ...experimentRecord(id), experiment: { ...experimentRecord(id).experiment, configuration: judged } }));
+      assert.equal((await w.ob(["experiments", "record", "--file", `${id}.json`])).ok, true);
+      const run = (extra = {}) => ({ arm: "only", task: "f1", repeat: 1, model: "deepseek/deepseek-v4.1-flash-1017", score: 1, grader: "model: gap grader", ...extra });
+      const runs = (list) => JSON.stringify({ experiment: id, runs: list });
+      w.files.set("unnamed.json", runs([run()]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "unnamed.json"]), "invalid_input");
+      w.files.set("unknown.json", runs([run({ grader_prompt: "e".repeat(64) })]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "unknown.json"]), "not_found");
+      w.files.set("malformed.json", runs([run({ grader_prompt: "not-a-hash" })]));
+      refusedWith(await w.ob(["experiments", "runs", "--file", "malformed.json"]), "invalid_input");
+      w.files.set("named.json", runs([run({ grader_prompt: hash }), run({ repeat: 2, outcome: "failed", score: null, grader: null })]));
+      const out = await w.ob(["experiments", "runs", "--file", "named.json"]);
+      assert.equal(out.ok, true, JSON.stringify(out));
+      assert.deepEqual((await w.experiments.query("select repeat, grader_prompt from usable_experiment_runs where experiment_id = $1 order by repeat", [id])).rows, [{ repeat: 1, grader_prompt: hash }, { repeat: 2, grader_prompt: null }]);
+      assert.equal((await w.ob(["prompts", "show", hash])).result.prompt.runs, 1);
+    },
+  },
   // CD-075 (owner, 21 Dec 2026): ob accepts only account keys. A delegate
   // agent's key, even a live one, is refused before anything is written.
   {
@@ -629,7 +682,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "decisions import", "decisions list", "decisions add", "decisions revise", "decisions supersede", "spend show", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "prompts record", "prompts show", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "decisions import", "decisions list", "decisions add", "decisions revise", "decisions supersede", "spend show", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },
