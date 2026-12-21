@@ -497,9 +497,15 @@ export const SCENARIOS = [
       assert.equal(await status(), "untested");
 
       // An experiment names a hypothesis that must exist.
-      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: `${h}-missing` } }));
+      const judged = { judge: { kind: "code", what: "compares the verdict word with the answer key" } };
+      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: `${h}-missing`, configuration: judged } }));
       refusedWith(await w.ob(["experiments", "record", "--file", `${exp}.json`]), "not_found");
-      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h } }));
+      // ...and names its judge (experiments/PROTOCOL.md, "The judge").
+      for (const configuration of [{}, { judge: { kind: "vibes", what: "x" } }, { judge: { kind: "model", what: " " } }]) {
+        w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h, configuration } }));
+        refusedWith(await w.ob(["experiments", "record", "--file", `${exp}.json`]), "invalid_input");
+      }
+      w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h, configuration: judged } }));
       assert.equal((await w.ob(["experiments", "record", "--file", `${exp}.json`])).ok, true);
       assert.equal((await w.experiments.query("select hypothesis_id from experiments where id = $1", [exp])).rows[0].hypothesis_id, h);
       const finding = Number((await w.experiments.query("select id from experiment_findings where experiment_id = $1", [exp])).rows[0].id);
