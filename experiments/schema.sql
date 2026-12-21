@@ -261,6 +261,28 @@ drop trigger if exists experiment_runs_no_truncate on experiment_runs;
 create trigger experiment_runs_no_truncate before truncate on experiment_runs
   for each statement execute function experiment_validity_append_only();
 
+-- Each exact text given to a grader (its grader prompt), stored once and
+-- named by its own sha256, so that a result traces to the prompt that
+-- produced it (CD-078; owner, 21 Dec 2026: "store each review (grader) prompt
+-- version"; plan docs/grader-prompt-versions.md). The hash is checked against
+-- the text here, so no writer can store a text under another text's hash.
+-- Added only, never changed; written by `ob prompts record`.
+create table if not exists grader_prompts (
+  hash text primary key check (hash ~ '^[0-9a-f]{64}$'),
+  name text not null check (length(btrim(name)) between 1 and 200),
+  text text not null check (length(text) between 1 and 200000),
+  created_at timestamptz not null default clock_timestamp(),
+  check (hash = encode(sha256(convert_to(text, 'UTF8')), 'hex'))
+);
+drop trigger if exists grader_prompts_no_change on grader_prompts;
+create trigger grader_prompts_no_change before update or delete on grader_prompts
+  for each row execute function experiment_validity_append_only();
+drop trigger if exists grader_prompts_no_truncate on grader_prompts;
+create trigger grader_prompts_no_truncate before truncate on grader_prompts
+  for each statement execute function experiment_validity_append_only();
+-- The grader prompt that scored a run, when a model scored it.
+alter table experiment_runs add column if not exists grader_prompt text references grader_prompts (hash);
+
 create index if not exists experiment_results_experiment on experiment_results (experiment_id);
 create index if not exists experiment_findings_experiment on experiment_findings (experiment_id, kind);
 create index if not exists experiment_evidence_experiment on experiment_evidence (experiment_id);
@@ -403,8 +425,11 @@ select h.id as hypothesis_id, h.statement, h.subject, coalesce(r.scope, h.scope)
   left join rescoped r on r.hypothesis_id = h.id;
 
 -- What routing and analysis read: each run of a valid arm, with its
--- experiment and arm.
-create or replace view usable_experiment_runs as
+-- experiment and arm. Dropped and made again, because r.* gains a column
+-- whenever experiment_runs does, and a view's columns can only be replaced
+-- in place, not inserted before arm_label.
+drop view if exists usable_experiment_runs;
+create view usable_experiment_runs as
 select r.*, a.label as arm_label, a.role as arm_role
   from experiment_runs r
   join experiment_arms a on a.experiment_id = r.experiment_id and a.key = r.arm_key

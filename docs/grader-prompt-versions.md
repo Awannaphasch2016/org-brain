@@ -1,6 +1,8 @@
 # Plan: record each grader prompt version, linked to its runs
 
-Status: plan, for Zoe to see before anything is built (work item 1910, owner's answer on the decisions page, 21 Dec 2026). No code, table or command exists yet.
+Status: the first step is built (work item 1916; Zoe approved the plan on the bus, 22 Dec 2026). The steps under "After the first step" are not.
+
+**One change from the plan.** The plan required every new scored run to name its grader prompt. A run scored by a script has no prompt, so the rule is narrower: when the experiment says a model judges its cases (`configuration.judge.kind` is `model`), each scored run names a stored grader prompt; otherwise naming one is optional. `ob experiments runs` enforces it, not a database constraint. The database also checks that each hash is its text's own sha256.
 
 The owner's request: store each version of a grader's prompt in the database and link it to the runs it graded, so that any result can be traced to the exact prompt that produced it.
 
@@ -40,10 +42,9 @@ The key is the text's own hash, so recording the same text twice is a no-op, and
 
 ```sql
 alter table experiment_runs add column if not exists grader_prompt text references grader_prompts (hash);
-alter table experiment_runs add constraint experiment_runs_grader_prompt check (score is null or grader_prompt is not null) not valid;
 ```
 
-`not valid` leaves the runs already recorded as they are; every new scored run must name its grader prompt. `experiment_runs` is append-only, and adding a column changes no row.
+Runs already recorded keep a null `grader_prompt`. `experiment_runs` is append-only, and adding a column changes no row. The view `usable_experiment_runs` is dropped and made again, so it shows the new column.
 
 ### One `ob` command, and one option
 
