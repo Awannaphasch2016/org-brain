@@ -20,11 +20,13 @@ The schema is [`schema.sql`](schema.sql). Every statement is idempotent, so it c
 | `experiment_findings` | An observation, conclusion, limitation or follow-up | The statement and the evidence behind it; a follow-up can name the experiment that takes it up |
 | `theses` | A claim karant.ai holds | Its status: proposed, supported, contested, refuted, retired |
 | `thesis_evidence` | How a finding bears on a claim | Supports, contradicts or qualifies |
+| `experiment_runs` | One task given once to one arm | Model, tokens, cost, time, turns, outcome, score and its grader: what routing a task to a model is estimated from (CD-065). Never changed or deleted |
 | `experiment_validity_events` | A verdict that an experiment, or one arm, was run incorrectly (or is valid after all) | The kind of reason, the reason, the evidence, the experiment that replaces it, for whom and when. Never changed or deleted (CD-064) |
 
 Views:
 - `experiment_comparison`: one row per arm and metric, with the result, its evidence link and the arm's validity.
 - `usable_experiment_comparison`: the same without invalid arms. **Analysis and decisions read this one.**
+- `usable_experiment_runs`: each single run of a valid arm. **Routing reads this one.**
 - `experiment_validity`: the verdict that holds for each experiment and arm (the latest); none means valid as recorded.
 - `thesis_trace`: each claim, the findings on it, their evidence, and whether the finding is valid.
 
