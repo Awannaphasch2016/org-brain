@@ -472,7 +472,7 @@ export const SCENARIOS = [
       const out = await w.ob(["help"]);
       assert.equal(out.ok, true);
       const names = out.result.commands.map((c) => c.command);
-      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "retire"]);
+      assert.deepEqual(names, ["prices list", "prices add", "experiments record", "experiments runs", "experiments invalidate", "experiments reinstate", "hypotheses new", "hypotheses list", "hypotheses show", "hypotheses link", "hypotheses rescope", "findings list", "findings record", "findings mark", "findings link", "findings proposals", "decisions import", "decisions list", "retire"]);
       assert.ok(!names.some((name) => /delete|update|sql/.test(name)));
     },
   },
