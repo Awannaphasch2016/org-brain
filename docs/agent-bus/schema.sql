@@ -1348,3 +1348,45 @@ END $$;
 
 GRANT SELECT ON env_update_status TO agent_bus_app;
 GRANT EXECUTE ON FUNCTION record_env_update_as(uuid, text, text, text, text) TO agent_bus_app;
+
+-- CD-079 (owner, 21 Dec 2026): a GitHub letter sent with `agentctl send <agent> --github
+-- <owner/repo>#<n>` is posted as a comment and, in the same step, put in the
+-- recipient's queue as a message that carries the comment's link. When the
+-- ingest later sees that comment being created, it gives it to every
+-- subscriber as before, except a platform agent that already holds the letter
+-- as a message with that link: the letter is not queued for it twice. An edit
+-- of the comment is delivered as before.
+CREATE OR REPLACE FUNCTION ingest_event(
+  p_source text, p_delivery_id text, p_repo text, p_kind text, p_action text,
+  p_subject integer, p_labels text[], p_actor text, p_title text, p_summary text,
+  p_url text, p_body text, p_payload jsonb, p_occurred_at timestamptz
+) RETURNS TABLE (event_id bigint, work_items_created integer)
+LANGUAGE plpgsql AS $$
+DECLARE v_id bigint; v_n integer; v_agents uuid[]; v_subs uuid[];
+BEGIN
+  INSERT INTO events (source, delivery_id, repo, kind, action, subject, labels, actor, title, summary, url, payload, body, occurred_at)
+  VALUES (p_source, p_delivery_id, p_repo, p_kind, p_action, p_subject, coalesce(p_labels, '{}'), p_actor, coalesce(p_title, ''), coalesce(p_summary, ''), p_url, coalesce(p_payload, '{}'), nullif(p_body, ''), p_occurred_at)
+  ON CONFLICT (delivery_id) DO NOTHING
+  RETURNING id INTO v_id;
+  IF v_id IS NULL THEN
+    RETURN QUERY SELECT NULL::bigint, 0;
+    RETURN;
+  END IF;
+  SELECT array_agg(x.agent_id ORDER BY x.agent_id), array_agg(x.id ORDER BY x.agent_id) INTO v_agents, v_subs
+  FROM (
+    SELECT DISTINCT ON (s.agent_id) s.agent_id, s.id
+    FROM subscriptions s JOIN agents a ON a.id = s.agent_id
+    WHERE s.active AND a.active
+      AND s.source = p_source
+      AND (s.repo IS NULL OR s.repo = p_repo)
+      AND s.label = ANY (coalesce(p_labels, '{}'))
+      AND (s.event_kinds IS NULL OR (p_kind || '.' || p_action) = ANY (s.event_kinds))
+      AND (a.self_marker IS NULL OR position(a.self_marker IN coalesce(p_body, '')) = 0)
+      AND NOT (p_source = 'github' AND p_kind = 'issue_comment' AND p_action = 'created' AND p_url IS NOT NULL AND EXISTS (
+            SELECT 1 FROM work_items w JOIN events e ON e.id = w.event_id
+            WHERE w.agent_id = s.agent_id AND e.source = 'agent' AND e.url = p_url))
+    ORDER BY s.agent_id, s.created_at
+  ) x;
+  v_n := deliver(v_id, v_agents, v_subs, 'task');
+  RETURN QUERY SELECT v_id, v_n;
+END $$;

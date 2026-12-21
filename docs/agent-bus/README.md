@@ -69,9 +69,17 @@ Its marker `<!-- agent:<name> -->` keeps its own posts from coming back to it.
 ```
 node scripts/agentctl.mjs send <agent> "text" [--url U]     # to one agent
 node scripts/agentctl.mjs send --role <role> "text"         # to every agent with that role
+node scripts/agentctl.mjs send <agent> --github <owner/repo>#<n> < letter.md   # a GitHub letter to one agent
 ```
 
 A message is an event like any other (source `agent`, kind `message`), and it arrives as a work item.
+
+**GitHub letters** (CD-079, owner, 21 Dec 2026: one command line for all talk between platform agents). `send <agent> --github <owner/repo>#<n>` reads the letter's body on stdin and delivers it two ways in one step:
+
+1. It posts the letter as a comment on that issue or pull request, with a `To:` and `From:` header, the sign-off with the Bangkok time of posting (`scripts/signoff.mjs`), the sender's marker and the footer.
+2. It puts a message tagged `github-letter` in the recipient's queue, with the whole letter and the comment's link, so the recipient is woken at once and does not wait for the ingest.
+
+When the ingest later sees that comment being created, `ingest_event` gives it to every other subscriber as before, but not to a platform agent that already holds the letter as a message with that link: the letter is in its queue once. If the ingest was first, `send` sees the queued comment and sends no second message. An edit of the comment is delivered as any edit is. A letter that could not be posted sends nothing. `node scripts/signoff.mjs post <owner/repo> <n> <name>` still posts a letter without a bus message, for a letter to someone who is not a platform agent.
 
 The hooks never stop a session. Without `AGENT_BUS_DATABASE_URL`, or when the bus cannot be reached, the session starts as usual with one line saying the bus is not available.
 
