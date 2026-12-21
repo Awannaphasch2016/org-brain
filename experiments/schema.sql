@@ -134,6 +134,14 @@ alter table hypotheses add column if not exists scope jsonb not null default '{}
 alter table hypotheses add column if not exists prediction text;
 alter table hypotheses add column if not exists refuted_if text;
 alter table hypotheses drop column if exists status;
+-- How many experiments test it, and when they count as a pass (the
+-- acceptance rule, experiments/PROTOCOL.md), both written before any run.
+alter table hypotheses add column if not exists experiments_planned integer not null default 1;
+alter table hypotheses add column if not exists acceptance text not null default 'all';
+alter table hypotheses drop constraint if exists hypotheses_experiments_planned_check;
+alter table hypotheses add constraint hypotheses_experiments_planned_check check (experiments_planned between 1 and 20);
+alter table hypotheses drop constraint if exists hypotheses_acceptance_check;
+alter table hypotheses add constraint hypotheses_acceptance_check check (acceptance in ('all', 'majority'));
 
 -- A new scope for a hypothesis (a new model version, a changed prompt): a
 -- new row, never a change. The latest row is its scope; evidence recorded
@@ -329,9 +337,11 @@ with rescoped as (
     from hypothesis_scope_events
    order by hypothesis_id, recorded_at desc, id desc
 ), ev as (
-  select he.hypothesis_id, he.stance, he.recorded_at
+  select he.hypothesis_id, he.stance, he.recorded_at, f.experiment_id,
+         (r.recorded_at is null or he.recorded_at >= r.recorded_at) as cur
     from hypothesis_evidence he
     join experiment_findings f on f.id = he.finding_id
+    left join rescoped r on r.hypothesis_id = he.hypothesis_id
    where not exists (
            select 1 from experiment_validity x
             where x.experiment_id = f.experiment_id and x.verdict = 'invalid'
@@ -345,23 +355,51 @@ with rescoped as (
          count(ev.*) filter (where not cur) as before_scope,
          max(ev.recorded_at) as last_evidence_at
     from hypotheses h
-    left join rescoped r on r.hypothesis_id = h.id
-    left join lateral (select e.*, (r.recorded_at is null or e.recorded_at >= r.recorded_at) as cur from ev e where e.hypothesis_id = h.id) ev on true
+    left join ev on ev.hypothesis_id = h.id
+   group by h.id
+), per_experiment as (
+  -- What each valid experiment within the scope showed about the
+  -- hypothesis: its strongest stance (refutes, then contradicts, then
+  -- supports; only qualifies is unsettled).
+  select hypothesis_id, experiment_id,
+         case when bool_or(stance = 'refutes') then 'refutes'
+              when bool_or(stance = 'contradicts') then 'contradicts'
+              when bool_or(stance = 'supports') then 'supports'
+              else 'qualifies' end as outcome
+    from ev
+   where cur
+   group by hypothesis_id, experiment_id
+), tested as (
+  select h.id,
+         count(p.*) as experiments,
+         count(p.*) filter (where p.outcome = 'supports') as passed,
+         count(p.*) filter (where p.outcome = 'contradicts') as failed,
+         count(p.*) filter (where p.outcome = 'qualifies') as unsettled,
+         count(p.*) filter (where p.outcome = 'refutes') as refuting
+    from hypotheses h
+    left join per_experiment p on p.hypothesis_id = h.id
    group by h.id
 )
+-- Its acceptance rule (experiments/PROTOCOL.md, "When a hypothesis is
+-- supported"), written before any run: "all", every experiment it planned
+-- has run and passed and none failed or was left unsettled; "majority",
+-- more than half of its experiments (planned or run, whichever is more)
+-- passed. Until the rule is met it is inconclusive.
 select h.id as hypothesis_id, h.statement, h.subject, coalesce(r.scope, h.scope) as scope, h.prediction, h.refuted_if,
        a.supports, a.contradicts, a.qualifies, a.refutes, a.last_evidence_at, r.recorded_at as scope_changed_at,
        case
-         when a.refutes > 0 then 'refuted'
-         when a.supports + a.contradicts + a.qualifies = 0 and a.before_scope > 0 then 'stale'
-         when a.supports > 0 and a.contradicts > 0 then 'contested'
-         when a.supports > 0 then 'supported'
-         when a.contradicts > 0 then 'contested'
-         when a.qualifies > 0 then 'inconclusive'
-         else 'untested'
-       end as status
+         when t.refuting > 0 then 'refuted'
+         when t.experiments = 0 and a.before_scope > 0 then 'stale'
+         when t.experiments = 0 then 'untested'
+         when h.acceptance = 'all' and t.failed = 0 and t.unsettled = 0 and t.passed >= h.experiments_planned then 'supported'
+         when h.acceptance = 'majority' and t.passed * 2 > greatest(h.experiments_planned, t.experiments) then 'supported'
+         when t.failed > 0 then 'contested'
+         else 'inconclusive'
+       end as status,
+       h.experiments_planned, h.acceptance, t.experiments as experiments_tested, t.passed as experiments_passed
   from hypotheses h
   join agg a on a.id = h.id
+  join tested t on t.id = h.id
   left join rescoped r on r.hypothesis_id = h.id;
 
 -- What routing and analysis read: each run of a valid arm, with its
