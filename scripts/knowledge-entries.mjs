@@ -16,6 +16,7 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
+import { readFrontMatter } from "../lib/front-matter.mjs";
 import { PHASES } from "../lib/phases.mjs";
 
 export const PHASE_IDS = Object.freeze(PHASES.map((phase) => phase.id));
@@ -75,46 +76,10 @@ function entryError(path, message) {
   return new EntryError(`${path}: ${message}`);
 }
 
-function parseValue(raw) {
-  const value = raw.trim();
-  if (value === "null" || value === "") return null;
-  if (value.startsWith("[")) {
-    if (!value.endsWith("]")) throw new Error("a list must close with ]");
-    const inner = value.slice(1, -1).trim();
-    if (!inner) return [];
-    return inner.split(",").map((item) => unquote(item.trim()));
-  }
-  return unquote(value);
-}
-
-function unquote(value) {
-  if (value.length >= 2 && ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))) {
-    return value.slice(1, -1);
-  }
-  return value;
-}
-
-// Front matter is a flat list of `key: value` lines. A value is a string, null,
-// or a one-line list `[a, b]`. Nothing nests, so no YAML library is needed.
+// Front matter is read by lib/front-matter.mjs, which the decisions import
+// (lib/decisions.mjs) shares, so the files and the database read it alike.
 export function parseFrontMatter(text, path = "entry") {
-  const source = String(text ?? "").replace(/\r\n/g, "\n");
-  if (!source.startsWith("---\n")) throw entryError(path, "must open with front matter between two lines of ---");
-  const end = source.indexOf("\n---\n", 4);
-  if (end < 0) throw entryError(path, "front matter is not closed with a line of ---");
-  const data = {};
-  for (const line of source.slice(4, end).split("\n")) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const match = line.match(/^([A-Za-z][A-Za-z0-9]*):(.*)$/);
-    if (!match) throw entryError(path, `front matter line is not "key: value": ${line}`);
-    const [, key, raw] = match;
-    if (key in data) throw entryError(path, `front matter repeats ${key}`);
-    try {
-      data[key] = parseValue(raw);
-    } catch (error) {
-      throw entryError(path, `${key}: ${error.message}`);
-    }
-  }
-  return { data, body: source.slice(end + 5) };
+  return readFrontMatter(text, path, entryError);
 }
 
 async function filesUnder(directory) {
