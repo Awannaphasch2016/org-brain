@@ -27,7 +27,7 @@ Refusals use the usual `{ error: { code, message } }`:
 Under the person's own account, as "Keys":
 
 - A list of their keys: name, made, expires, status, and Revoke for an active one (with a confirmation: "Anything using this key stops working at once").
-- "New key": a name field (hint: the platform agent that will use it, such as `zoe`) and an optional expiry. On success, show the secret once, with Copy, and the line: "Copy this key now and save it in Doppler as `OB_KEY_<NAME>` (project karant, config platform-defaults). You won't see it again; if you lose it, revoke it and make a new one." The dialog closes only after the person ticks "I've saved it", as the Delegate agents key panel does.
+- "New key": a name field (hint: the platform agent that will use it, such as `zoe`) and an optional expiry. On success, show the secret once, with Copy, and the line: "Copy this key now and save it in Doppler as `OB_KEY_<NAME>` (project karant, config karant-token). You won't see it again; if you lose it, revoke it and make a new one." The dialog closes only after the person ticks "I've saved it", as the Delegate agents key panel does.
 - Never store the secret in the browser beyond that dialog.
 - Roll over (CD-076), beside Revoke for an active key that has not been rolled over: confirm ("You'll get a new key with the same name and permissions. The old one keeps working for 24 hours."), then show the new secret once, exactly like "New key", with its Doppler line. A replaced key shows "Replaced, works until <time>" and keeps its Revoke.
 - A key that expires within 7 days is marked "Expires soon" with its time, and Roll over is the suggested action. `ob` says the same in every answer that uses such a key (a `notice` in its answer).
