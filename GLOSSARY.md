@@ -115,6 +115,11 @@ A **grader** whose newest calibration, for its current version, passed. Its vers
 _Avoid_: approved grader, trusted grader, verified grader
 _In code_: `lib/grader-fingerprint.mjs` (the version), `requireCalibratedGraders` in `lib/grader-gate.mjs` (the block), the `grader_calibrations` table.
 
+**Grounded case**:
+A case in an experiment whose label rests on a record anyone can open that shows what really happened: an incident's pull request, a lesson, a decision record, a deployment record or a database row. The case names its record. A case written for the test, or known only from one session's log, is not grounded and is not counted (CD-070, owner 21 Dec 2026). Grounding says the label is backed by what happened; a **known verdict** says a person allowed to confirm it did.
+_Avoid_: real case, verified case
+_In code_: not yet; `experiments/PROTOCOL.md` ("Curate the cases").
+
 **Known verdict**:
 The pass or fail an example in a calibration set should get, as confirmed by a **rater** allowed to confirm it: the owner, or a person the owner gave the `known_verdict_confirmer` role. A **grader** is calibrated only against known verdicts. A verdict written by anyone else is kept and compared, but it is not a known verdict.
 _Avoid_: expected verdict, ground truth, gold label, right answer
