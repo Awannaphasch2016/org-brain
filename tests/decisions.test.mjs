@@ -6,7 +6,7 @@
 // from the files (scripts/knowledge-entries.mjs packagedEntries), with the
 // same text, byte for byte.
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
@@ -38,11 +38,11 @@ const refusedWith = (envelope, code) => {
 
 // What the files give a phase agent: the decision entries packaged for its
 // phase, each with its file's text.
-async function fromFiles(phase) {
-  const { entries } = await loadEntries({ repoRoot, knowledgeRoot, checkPaths: false });
+async function fromFiles(phase, root = knowledgeRoot) {
+  const { entries } = await loadEntries({ repoRoot, knowledgeRoot: root, checkPaths: false });
   return packagedEntries(entries, phase)
     .filter((entry) => entry.class === "decision")
-    .map((entry) => ({ id: entry.id, path: entry.path, text: readFileSync(resolve(knowledgeRoot, entry.path), "utf8") }))
+    .map((entry) => ({ id: entry.id, path: entry.path, text: readFileSync(resolve(root, entry.path), "utf8") }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -134,4 +134,85 @@ test("a run of the step runner is given the decisions from the database, equal t
   const given = (await w.owner.query("select decision_id as id, version from step_run_decisions where step_run_id = $1 order by decision_id", [run.id])).rows;
   assert.deepEqual(given, decisions);
   await assert.rejects(w.owner.query("delete from step_run_decisions where step_run_id = $1", [run.id]), /append-only|only added|never/i);
+});
+
+// CD-071 step 3: decisions are written with ob decisions add, revise and
+// supersede. Each records a version with its acted-for record, then writes the
+// file from that version: afterwards the files and the database still give
+// every phase agent the same decisions, byte for byte, and the files still
+// pass the knowledge checks.
+test("add, revise and supersede write the database first and the file from it, byte for byte", async () => {
+  const root = join(scratch, "knowledge");
+  cpSync(knowledgeRoot, root, { recursive: true });
+  const dir = join(root, "decisions");
+  // The database holds the files as they are (the tests above end there).
+  refusedWith(await w.ob(["decisions", "import", "--dir", dir]), "unchanged");
+  const current = async (id) => (await w.owner.query("select version, status, source_text, acted_for_id from decisions_current where decision_id = $1", [id])).rows[0];
+  const action = async (recordId) => (await w.owner.query("select action from acted_for_records where id = $1", [recordId])).rows[0]?.action;
+  const draft = (name, text) => {
+    const path = join(scratch, name);
+    writeFileSync(path, text);
+    return path;
+  };
+  const template = readFileSync(join(dir, "CD-037.md"), "utf8");
+
+  // add: a new decision, its first version, and the file from it.
+  const addText = template.replace("id: CD-037", "id: CD-900").replace(/^title: .*$/m, "title: A decision added by the test");
+  const added = await w.ob(["decisions", "add", "--file", draft("CD-900.draft.md", addText), "--dir", dir]);
+  assert.equal(added.ok, true, JSON.stringify(added));
+  assert.deepEqual(added.result, { id: "CD-900", version: 1, written: [`${dir}/CD-900.md`] });
+  assert.equal(readFileSync(join(dir, "CD-900.md"), "utf8"), addText);
+  assert.equal((await current("CD-900")).source_text, addText);
+  assert.equal((await current("CD-900")).acted_for_id, added.actedForRecord);
+  assert.equal(await action(added.actedForRecord), "decisions.add");
+  refusedWith(await w.ob(["decisions", "add", "--file", draft("CD-900.draft.md", addText), "--dir", dir]), "exists");
+  refusedWith(await w.ob(["decisions", "add", "--file", draft("CD-901.draft.md", addText.replace("id: CD-900", "id: CD-901").replace("phases:", "supersedes: CD-037\nphases:")), "--dir", dir]), "invalid_input");
+
+  // revise: a new version, the old one kept, the file rewritten from it.
+  const reviseText = `${template}\nA line revised by the test.\n`;
+  const before = await current("CD-037");
+  const revised = await w.ob(["decisions", "revise", "--file", draft("CD-037.draft.md", reviseText), "--dir", dir]);
+  assert.equal(revised.ok, true, JSON.stringify(revised));
+  assert.equal(revised.result.version, before.version + 1);
+  assert.equal(readFileSync(join(dir, "CD-037.md"), "utf8"), reviseText);
+  assert.equal((await current("CD-037")).source_text, reviseText);
+  assert.equal(await action(revised.actedForRecord), "decisions.revise");
+  refusedWith(await w.ob(["decisions", "revise", "--file", draft("CD-037.draft.md", reviseText), "--dir", dir]), "unchanged");
+  refusedWith(await w.ob(["decisions", "revise", "--file", draft("CD-037.draft.md", reviseText.replace("status: approved", "status: superseded")), "--dir", dir]), "invalid_input");
+  refusedWith(await w.ob(["decisions", "revise", "--file", draft("CD-950.draft.md", addText.replace("id: CD-900", "id: CD-950")), "--dir", dir]), "not_found");
+  // A file changed by hand is refused, not built on.
+  const handEdited = join(dir, "CD-036.md");
+  const original36 = readFileSync(handEdited, "utf8");
+  writeFileSync(handEdited, `${original36}\nEdited by hand.\n`);
+  refusedWith(await w.ob(["decisions", "revise", "--file", draft("CD-036.draft.md", `${original36}\nRevised.\n`), "--dir", dir]), "out_of_sync");
+  writeFileSync(handEdited, original36);
+
+  // supersede: the new decision and a superseded version of the old one.
+  const newText = template.replace("id: CD-037", "id: CD-901").replace(/^title: .*$/m, "title: A decision that replaces CD-037").replace("decidedBy: U0CFRUV378D", "decidedBy: U0CFRUV378D\nsupersedes: CD-037");
+  refusedWith(await w.ob(["decisions", "supersede", "CD-037", "--file", draft("CD-901.draft.md", addText.replace("id: CD-900", "id: CD-901")), "--dir", dir]), "invalid_input");
+  const superseded = await w.ob(["decisions", "supersede", "CD-037", "--file", draft("CD-901.draft.md", newText), "--dir", dir]);
+  assert.equal(superseded.ok, true, JSON.stringify(superseded));
+  assert.equal(await action(superseded.actedForRecord), "decisions.supersede");
+  assert.equal(readFileSync(join(dir, "CD-901.md"), "utf8"), newText);
+  const old = readFileSync(join(dir, "CD-037.md"), "utf8");
+  assert.equal(old, reviseText.replace("status: approved", "status: superseded").replace("decidedBy: U0CFRUV378D", "decidedBy: U0CFRUV378D\nsupersededBy: CD-901"));
+  assert.equal((await current("CD-037")).source_text, old);
+  assert.equal((await current("CD-037")).status, "superseded");
+  refusedWith(await w.ob(["decisions", "supersede", "CD-037", "--file", draft("CD-902.draft.md", newText.replace("id: CD-901", "id: CD-902")), "--dir", dir]), "invalid_input");
+
+  // A dry run writes nothing, in the database or on disk.
+  const dry = await w.ob(["decisions", "add", "--file", draft("CD-903.draft.md", addText.replace("id: CD-900", "id: CD-903")), "--dir", dir, "--dry-run"]);
+  assert.equal(dry.ok, true);
+  assert.equal(existsSync(join(dir, "CD-903.md")), false);
+  assert.equal(await current("CD-903"), undefined);
+
+  // The files written still pass the knowledge checks, and the database gives
+  // every phase agent exactly what they give it.
+  const phases = [...new Set(Object.values(LOAD_KNOWLEDGE).map((entry) => entry.phase)), null];
+  for (const phase of phases) {
+    const expected = await fromFiles(phase, root);
+    const actual = await decisionsForPhase(w.writer, phase);
+    assert.deepEqual(actual.map((row) => [row.id, row.text]), expected.map((row) => [row.id, row.text]), `the decisions for ${phase ?? "every phase"}`);
+  }
+  refusedWith(await w.ob(["decisions", "import", "--dir", dir]), "unchanged");
 });
