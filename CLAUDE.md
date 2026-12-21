@@ -20,6 +20,7 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 ## Experiments
 
+- Before any spend on OpenRouter, check what is left with `node scripts/ob.mjs spend show --estimate <most it can cost, in USD>` (with `OPENROUTER_API_KEY` loaded from Doppler). It reads the real usage and limit from OpenRouter; if it answers `over_limit`, do not run: ask the owner. Report the numbers it gives, never a guess (CD-074).
 - Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`. Load your account key from Doppler into `OB_KEY` (the secret `OB_KEY_<YOUR NAME>`, such as `OB_KEY_ZOE`, when the owner has minted one): it says who you are and whom you act for (CD-073). Without one, set `AGENTCTL_AGENT=<your name>` and `OB_FOR=slack:T0CFZ4ZT20Z:U0CFRUV378D` (the owner). `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
 
 ## Slack

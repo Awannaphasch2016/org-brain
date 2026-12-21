@@ -16,6 +16,7 @@
 //   node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
+//   node scripts/ob.mjs spend show [--estimate <usd>]   what the OpenRouter key has spent and has left (CD-074)
 //
 // Who runs it (CD-073, CD-072): a key in OB_KEY says both who acts and for
 // whom. An account key (kob_…, minted on the person's account page under
@@ -84,7 +85,7 @@ export function parseArgv(argv) {
 }
 
 // Runs one ob command line. Returns the envelope.
-export async function runOb(argv, { env = process.env, connect, now, readFile } = {}) {
+export async function runOb(argv, { env = process.env, connect, now, readFile, fetch } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
     return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key> (it says who acts and for whom), or --agent <platform agent> (AGENTCTL_AGENT) --for slack:<team>:<user> | orgbrain:<user id> (OB_FOR)" } };
@@ -99,6 +100,7 @@ export async function runOb(argv, { env = process.env, connect, now, readFile } 
     connect,
     now,
     readFile,
+    fetch,
     channel: "cli",
     actor: { platformAgent: parsed.global.agent ?? env.AGENTCTL_AGENT ?? null, person, key: env.OB_KEY || env.OB_AGENT_KEY || null },
     requestTraceId: parsed.global["request-trace"] ?? null,
