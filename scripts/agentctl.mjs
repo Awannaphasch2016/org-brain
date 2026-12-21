@@ -237,6 +237,30 @@ export function selfMarker(name) {
   return `<!-- agent:${name} -->`;
 }
 
+// CD-079 (owner, 21 Dec 2026): one command line for all talk between platform agents;
+// a GitHub letter is one way to deliver a message. "owner/repo#12" -> where
+// the letter is posted, or null.
+export function parseGithubTarget(text) {
+  const match = String(text ?? "").trim().match(/^([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)#(\d+)$/);
+  return match ? { repo: match[1], number: Number(match[2]) } : null;
+}
+
+// The name a person calls a platform agent by, for a letter's header and sign-off.
+const calledName = (name, called) => String(called || `${String(name).charAt(0).toUpperCase()}${String(name).slice(1)}`);
+
+// A letter's body with its To and From header. sign (scripts/signoff.mjs
+// signLetter) adds the sign-off with the Bangkok time of posting, the
+// sender's marker and the footer; a sender whose own marker is another text
+// gets that too, so the letter never comes back to its sender as work.
+export function githubLetter({ to, toCalled = null, from, fromCalled = null, body, ownMarker = null, sign, now = new Date() }) {
+  const text = String(body ?? "").trim();
+  if (!text) throw new Error("The letter has no body. Give it on stdin.");
+  const letter = sign([`To: ${calledName(to, toCalled)}`, `From: ${calledName(from, fromCalled)}`, "", text].join("\n"), calledName(from, fromCalled), now);
+  if (!ownMarker || letter.includes(ownMarker)) return letter;
+  const footer = letter.lastIndexOf("\n\n---\n");
+  return footer < 0 ? `${letter}\n${ownMarker}` : `${letter.slice(0, footer)}\n${ownMarker}${letter.slice(footer)}`;
+}
+
 // An agent-to-agent message. Owner, 13 Dec 2026: an event's tags say what the
 // event is about, never who is involved. The recipient is an address
 // (send_message delivers to it directly), and the tags are optional topics.
@@ -1010,12 +1034,16 @@ const commands = {
   },
 
   // send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>
+  // send <agent or human name> --github <owner/repo>#<n>   (the letter's body on stdin)
   async send({ args, options }) {
     const from = resolveAgent(options);
     const toRole = options.role ? String(options.role) : null;
     const given = toRole ? null : String(args[0] ?? "");
-    const text = (toRole ? args : args.slice(1)).join(" ").trim();
-    if ((!given && !toRole) || !text) throw new Error("Usage: agentctl send <agent or its human name> <text...> [--url U]  or  agentctl send --role <role> <text...>");
+    const github = options.github === undefined ? null : parseGithubTarget(options.github);
+    if (options.github !== undefined && (!github || toRole || !given)) throw new Error("Usage: agentctl send <agent or its human name> --github <owner/repo>#<issue or pull request number>  (the letter's body on stdin)");
+    const typed = (toRole ? args : args.slice(1)).join(" ").trim();
+    const text = github ? typed || readFileSync(0, "utf8").trim() : typed;
+    if ((!given && !toRole) || !text) throw new Error("Usage: agentctl send <agent or its human name> <text...> [--url U]  or  agentctl send --role <role> <text...>  or  agentctl send <agent> --github <owner/repo>#<n> (body on stdin)");
     // Owner, 13 Dec 2026: work is addressed by the name a person remembers.
     // "Pia" and "slack-user" reach the same agent; an unknown name is an error.
     let to = null;
@@ -1038,11 +1066,32 @@ const commands = {
     } catch {
       fromCalled = null;
     }
-    const row = agentMessageRow({ from, fromCalled, to, toRole, tags: tagList(options.tag), text, url: options.url ?? null, id: randomUUID(), now: new Date() });
+    // A GitHub letter: posted as a comment first, with the To and From
+    // header, the sign-off time, the marker and the footer; the message
+    // then carries the comment's link, so the recipient is woken at once
+    // and the ingest does not queue the same comment for it again
+    // (ingest_event, docs/agent-bus/schema.sql). signoff.mjs is loaded only
+    // here: the ingest workflow runs this file alone.
+    let letter = null;
+    let letterUrl = null;
+    if (github) {
+      const session = readState(from).session;
+      const [me] = await query("SELECT a.self_marker FROM agents a JOIN agent_sessions s ON s.agent_id = a.id WHERE a.name = $1 AND s.id = $2 AND s.ended_at IS NULL", [from, session]);
+      if (!me) throw new Error(`This session no longer runs agent "${from}": nothing was posted.`);
+      const { signLetter } = await import(new URL("./signoff.mjs", import.meta.url).href);
+      letter = githubLetter({ to, toCalled, from, fromCalled, body: text, ownMarker: me.self_marker ?? selfMarker(from), sign: signLetter });
+      const posted = spawnSync("gh", ["api", `repos/${github.repo}/issues/${github.number}/comments`, "-F", "body=@-", "--jq", ".html_url"], { input: letter, encoding: "utf8" });
+      letterUrl = posted.status === 0 ? String(posted.stdout).trim() : "";
+      if (!/^https:\/\//.test(letterUrl)) throw new Error(`The letter was not posted to ${github.repo}#${github.number}: ${String(posted.stderr || posted.error?.message || "gh gave no link").trim().slice(0, 300)}`);
+      // The ingest can win the race: then the recipient already has the letter.
+      const [queued] = await query("SELECT w.id FROM work_items w JOIN agents a ON a.id = w.agent_id JOIN events e ON e.id = w.event_id WHERE a.name = $1 AND e.source = 'github' AND e.url = $2 LIMIT 1", [to, letterUrl]);
+      if (queued) return print({ sent: to, ...(toCalled ? { called: toCalled } : {}), letter: letterUrl, delivered: 0, already_queued: queued.id });
+    }
+    const row = agentMessageRow({ from, fromCalled, to, toRole, tags: [...tagList(options.tag), ...(github ? ["github-letter"] : [])], text: letter ?? text, url: letterUrl ?? options.url ?? null, id: randomUUID(), now: new Date() });
     // The sender presents its bus session: a replaced or lost session cannot send as the agent.
     // The whole text goes with it (events.body); the summary is only the short line for listings.
-    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb, $10)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload), text]);
-    print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
+    const [result] = await query("SELECT * FROM send_message_as($1, $2, $3, $4, $5::text[], $6, $7, $8, $9::jsonb, $10)", [readState(from).session, to, toRole, row.deliveryId, row.labels, row.title, row.summary, row.url, JSON.stringify(row.payload), letter ?? text]);
+    print({ sent: toRole ? `role ${toRole}` : to, ...(toCalled ? { called: toCalled } : {}), ...(letterUrl ? { letter: letterUrl } : {}), tags: row.labels, event: result.event_id, delivered: result.work_items_created });
   },
 
   // request --to a,b | --role R  --rule any|all|quorum [--n N] [--ack] [--within 60m] <text...>
@@ -1488,6 +1537,7 @@ Every Claude session in org-brain is an agent (hooks in .claude/settings.json):
   join [<name>] [--role <role>] [--responsibilities <text>] [--force]   become an agent; without a name, a new agent with a random human name
   new-name                                                            a random unused human name, to title a new agent's session before it joins
   send <agent or human name> <text...> [--tag a,b] [--url U] | send --role <role> <text...>   message other agents
+  send <agent or human name> --github <owner/repo>#<n>     post the letter on stdin as a GitHub comment (header, sign-off time, marker) and queue it for that platform agent at once
   publish --tag <a,b> --title <text> [--summary <text>] [--url U]     an event for whoever subscribed to its tags
   announce --to <a,b> <text...>                                       tell several agents; each must acknowledge in its own words
   request --to <a,b> | --role <role> --rule any|all|quorum [--n N] [--ack] [--within 60m] <text...>   ask several agents; one report back
