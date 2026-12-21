@@ -40,7 +40,7 @@ Two questions are kept apart (owner, 21 Dec 2026, CD-064). **Was it run correctl
 
 Write each step with `node scripts/ob.mjs experiments record` (see `docs/commands.md`). The database is the record: do not keep a copy of it in the repository. `pnpm check` fails on one (`scripts/check-database-copies.mjs`, lesson L-113).
 
-1. **Before it runs:** record its hypothesis with `ob hypotheses new`, then insert the experiment (status `planned`, with `hypothesis_id`, its methodology and its judge in `configuration.judge`, `experiments/PROTOCOL.md`), its arms and its metrics. Deciding the metrics first keeps the results honest.
+1. **Before it runs:** record its hypothesis with `ob hypotheses new`, then insert the experiment (status `planned`, with `hypothesis_id`, its methodology, its judge in `configuration.judge` and the protocol version it follows in `configuration.protocol_version`, `experiments/PROTOCOL.md`), its arms and its metrics. Deciding the metrics first keeps the results honest.
 2. **While it runs:** set the status to `running`, and add evidence as it appears.
 3. **When it ends:** add the results, each pointing to its evidence; the findings (observations, the conclusion, limitations, follow-ups); and link findings to the theses they bear on. Then set the status to `concluded` (or `abandoned`, saying why), and update each thesis's status if the evidence moved it.
 

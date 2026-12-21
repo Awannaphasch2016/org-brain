@@ -580,11 +580,12 @@ export const SCENARIOS = [
       assert.equal(await status(), "untested");
 
       // An experiment names a hypothesis that must exist.
-      const judged = { judge: { kind: "code", what: "compares the verdict word with the answer key" } };
+      const judged = { judge: { kind: "code", what: "compares the verdict word with the answer key" }, protocol_version: 2 };
       w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: `${h}-missing`, configuration: judged } }));
       refusedWith(await w.ob(["experiments", "record", "--file", `${exp}.json`]), "not_found");
       // ...and names its judge (experiments/PROTOCOL.md, "The judge").
-      for (const configuration of [{}, { judge: { kind: "vibes", what: "x" } }, { judge: { kind: "model", what: " " } }]) {
+      // ...and the version of the protocol it followed (experiments/PROTOCOL.md, "Versions").
+      for (const configuration of [{}, { judge: { kind: "vibes", what: "x" } }, { judge: { kind: "model", what: " " } }, { judge: judged.judge }, { ...judged, protocol_version: 1 }]) {
         w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h, configuration } }));
         refusedWith(await w.ob(["experiments", "record", "--file", `${exp}.json`]), "invalid_input");
       }
@@ -615,6 +616,42 @@ export const SCENARIOS = [
       assert.equal(await status(), "stale");
       assert.equal((await w.ob(["hypotheses", "show", h])).result.hypothesis.scope.model, "deepseek/deepseek-v4.2");
       await assert.rejects(w.experiments.query("select 1 from theses"));
+    },
+  },
+  // Owner, 21 Dec 2026 (CD-070): an acceptance rule says when several
+  // experiments testing one hypothesis count as a pass, written before any run.
+  {
+    name: "allowed: a hypothesis tested by two experiments is supported only when both pass; a majority rule needs three and a reason",
+    forbidden: false,
+    async run(w) {
+      const h = `hyp-acc-${process.pid}-${(made += 1)}`;
+      const scope = JSON.stringify({ model: "deepseek/deepseek-v4.1-flash-1017" });
+      const base = ["hypotheses", "new", "--id", h, "--statement", "s", "--subject", "s", "--scope", scope, "--predicts", "p", "--refuted-if", "r"];
+      refusedWith(await w.ob([...base, "--experiments", "0"]), "invalid_input");
+      refusedWith(await w.ob([...base, "--acceptance", "most"]), "invalid_input");
+      refusedWith(await w.ob([...base, "--experiments", "2", "--acceptance", "majority", "--notes", "why"]), "invalid_input");
+      refusedWith(await w.ob([...base, "--experiments", "3", "--acceptance", "majority"]), "invalid_input");
+      assert.equal((await w.ob([...base, "--experiments", "2"])).ok, true);
+      const shown = async () => (await w.ob(["hypotheses", "show", h])).result.hypothesis;
+      assert.deepEqual((await shown()).acceptance, { rule: "all", planned: 2, tested: 0, passed: 0 });
+      assert.equal((await shown()).scope.protocol, 2, "the scope records the protocol version");
+      const judged = { judge: { kind: "code", what: "answer key" }, protocol_version: 2 };
+      const test = async (stance) => {
+        const exp = `exp-acc-${process.pid}-${(made += 1)}`;
+        w.files.set(`${exp}.json`, JSON.stringify({ ...experimentRecord(exp), experiment: { ...experimentRecord(exp).experiment, hypothesis_id: h, configuration: judged } }));
+        assert.equal((await w.ob(["experiments", "record", "--file", `${exp}.json`])).ok, true);
+        const finding = Number((await w.experiments.query("select id from experiment_findings where experiment_id = $1", [exp])).rows[0].id);
+        assert.equal((await w.ob(["hypotheses", "link", h, "--finding", String(finding), "--stance", stance])).ok, true);
+      };
+      await test("supports");
+      assert.equal((await shown()).status, "inconclusive", "one of two planned experiments has passed");
+      await test("supports");
+      assert.equal((await shown()).status, "supported");
+      assert.deepEqual((await shown()).acceptance, { rule: "all", planned: 2, tested: 2, passed: 2 });
+      await test("qualifies");
+      assert.equal((await shown()).status, "inconclusive", "under all, an unsettled experiment holds it back");
+      await test("contradicts");
+      assert.equal((await shown()).status, "contested");
     },
   },
 ];
