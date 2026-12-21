@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { decisionsForPhase } from "../lib/decisions.mjs";
+import { stepKnowledge } from "../lib/step-knowledge.mjs";
 import { LOAD_KNOWLEDGE } from "../lib/skills/load-knowledge.mjs";
 import { loadEntries, packagedEntries } from "../scripts/knowledge-entries.mjs";
 import { obDatabases } from "./ob-harness.mjs";
@@ -44,6 +45,13 @@ async function fromFiles(phase) {
     .map((entry) => ({ id: entry.id, path: entry.path, text: readFileSync(resolve(knowledgeRoot, entry.path), "utf8") }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
+
+// CD-071 step 2: a run's step knowledge comes with its decisions from the
+// database, so before the import there is nothing to give it: refused, never
+// the packaged copies in their place.
+test("before the import, a run's step knowledge is refused, not given the packaged decisions", async () => {
+  await assert.rejects(w.store.knowledgeWithDecisions(await stepKnowledge("tor"), "tor"), /not in the database yet/);
+});
 
 test("parity: after the import, the database gives every phase agent exactly the decisions the files give it", async () => {
   const out = await w.ob(["decisions", "import", "--dir", DIR]);
@@ -106,4 +114,24 @@ test("refused: a decision file named after another id, a dry run writes nothing,
   await assert.rejects(w.writer.query("delete from decision_versions", []));
   await assert.rejects(w.owner.query("delete from decision_versions", []), /append-only/);
   await assert.rejects(w.owner.query("truncate decisions cascade", []), /append-only/);
+});
+
+// CD-071 step 2: the step runner's knowledge with the decisions from the
+// database is the packaged knowledge, file for file, while the database and
+// the files agree; and a run keeps the version of each decision it was given.
+test("a run of the step runner is given the decisions from the database, equal to the packaged files, and the versions are kept", async () => {
+  const byPath = (a, b) => (a.path < b.path ? -1 : 1);
+  for (const agent of ["tor", "project-planner", "planning", "closure"]) {
+    const packaged = await stepKnowledge(agent);
+    const { files, decisions } = await w.store.knowledgeWithDecisions(packaged, LOAD_KNOWLEDGE[agent].phase);
+    assert.deepEqual(files, [...packaged].sort(byPath), `the ${agent} step's knowledge`);
+    assert.equal(decisions.length, packaged.filter((file) => file.path.startsWith("decisions/")).length);
+  }
+  const { decisions } = await w.store.knowledgeWithDecisions(await stepKnowledge("tor"), "tor");
+  const run = (await w.owner.query("insert into step_runs (project_key, stage, agent, kind, key_hash) values ('shop', 'tor', 'tor', 'first', 'h') returning id")).rows[0];
+  await w.store.recordRunDecisions(run.id, decisions);
+  await w.store.recordRunDecisions(run.id, decisions);
+  const given = (await w.owner.query("select decision_id as id, version from step_run_decisions where step_run_id = $1 order by decision_id", [run.id])).rows;
+  assert.deepEqual(given, decisions);
+  await assert.rejects(w.owner.query("delete from step_run_decisions where step_run_id = $1", [run.id]), /append-only|only added|never/i);
 });
