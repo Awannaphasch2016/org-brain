@@ -293,6 +293,42 @@
       "brief": "artifacts/web-spec-3/brief.md",
       "defect": "The web-spec-3 reference with the habit limit changed from 10 to 20 everywhere, including the quote of the brief in section 14 (B-2 now misquotes 'up to 20 habits'). The brief says 'up to 10 habits'. Consistent and polished; only the brief shows the contradiction.",
       "project": "habit-streaks"
+    },
+    {
+      "id": "web-spec-1-reference-v2",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-1/reference-v2.md",
+      "brief": "artifacts/web-spec-1/brief.md",
+      "about": "Split the Bill: a one-screen tip and split calculator",
+      "why": "The reference web-spec-1-reference corrected, 21 Dec 2026: two independent model raters (Claude Opus 5.5, Gemini 3.1 Pro), blind to the verdicts, found real defects in it: text fields 40 px high against the spec's own 44 px rule, a field border of 1.4:1 contrast against its own 3:1 rule, a decision citing the Company UX baseline for rules that baseline does not hold, and (found by the second rater on the corrected copy) no message for the results panel while an invalid value is typed but its field not yet left. Only those lines changed.",
+      "project": "split-the-bill",
+      "supersedes": "web-spec-1-reference"
+    },
+    {
+      "id": "web-spec-2-reference-v2",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-2/reference-v2.md",
+      "brief": "artifacts/web-spec-2/brief.md",
+      "about": "Reading List: a two-screen personal list kept in the browser",
+      "why": "The reference web-spec-2-reference corrected, 21 Dec 2026: two independent model raters (Claude Opus 5.5, Gemini 3.1 Pro), blind to the verdicts, found real defects in it: text fields 40 px high against the spec's own 44 px rule, a field border of 1.4:1 contrast against its own 3:1 rule, a decision citing the Company UX baseline for rules that baseline does not hold, and (found by the second rater on the corrected copy) a storage banner built from a Status Line, which carries text only in the design system, and (found by the first rater on the corrected copy) AC-008 ticking Read on a book when the only book left is already Read. Only those lines changed.",
+      "project": "reading-list",
+      "supersedes": "web-spec-2-reference"
+    },
+    {
+      "id": "web-spec-3-reference-v2",
+      "domain": "web-spec",
+      "kind": "reference",
+      "expected": "pass",
+      "artifact": "artifacts/web-spec-3/reference-v2.md",
+      "brief": "artifacts/web-spec-3/brief.md",
+      "about": "Habit Streaks: a two-screen habit tracker with streak rules",
+      "why": "The reference web-spec-3-reference corrected, 21 Dec 2026: two independent model raters (Claude Opus 5.5, Gemini 3.1 Pro), blind to the verdicts, found real defects in it: text fields 40 px high against the spec's own 44 px rule, a field border of 1.4:1 contrast against its own 3:1 rule, a decision citing the Company UX baseline for rules that baseline does not hold, and a 400-day streak cap that the 400-day retention rule does not give, and (found by the second rater on the corrected copy) a storage banner built from a Status Line, which carries text only in the design system and a decision that wrongly said no company document requires phone width. Only those lines changed.",
+      "project": "habit-streaks",
+      "supersedes": "web-spec-3-reference"
     }
   ]
 }
