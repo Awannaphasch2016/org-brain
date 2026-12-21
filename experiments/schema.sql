@@ -435,3 +435,14 @@ select r.*, a.label as arm_label, a.role as arm_role
   join experiment_arms a on a.experiment_id = r.experiment_id and a.key = r.arm_key
   join experiment_arm_validity v on v.experiment_id = r.experiment_id and v.arm = r.arm_key
  where v.validity = 'valid';
+
+-- The limited writer login (made by hand in production, absent in tests) may
+-- read and add grader prompts, and read the runs view, which is made again
+-- above and so loses its grants each time the schema is applied (CD-078).
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'experiments_writer_login') then
+    grant select, insert on grader_prompts to experiments_writer_login;
+    grant select on usable_experiment_runs to experiments_writer_login;
+  end if;
+end $$;

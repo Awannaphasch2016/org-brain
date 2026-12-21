@@ -39,3 +39,16 @@ test("a database from before grader prompts keeps its runs when the schema is ap
   await assert.rejects(pg.query("insert into experiment_runs (experiment_id, arm_key, task_key, repeat, model, outcome, score, grader, grader_prompt) values ('e1', 'a', 't2', 1, 'm', 'completed', 1, 'model', $1)", ["b".repeat(64)]));
   await pg.close();
 });
+
+test("the limited writer login may read and add grader prompts and read the runs view, after every apply", async () => {
+  const pg = new PGlite();
+  await pg.exec("create role experiments_writer_login nologin");
+  await pg.exec(SCHEMA);
+  await pg.exec(SCHEMA);
+  const can = async (object, privilege) => (await pg.query("select has_table_privilege('experiments_writer_login', $1, $2) as ok", [object, privilege])).rows[0].ok;
+  assert.equal(await can("grader_prompts", "INSERT"), true);
+  assert.equal(await can("grader_prompts", "SELECT"), true);
+  assert.equal(await can("grader_prompts", "UPDATE"), false);
+  assert.equal(await can("usable_experiment_runs", "SELECT"), true);
+  await pg.close();
+});
