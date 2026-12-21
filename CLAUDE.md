@@ -16,6 +16,11 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 
 - Never read, print, or commit secret values: `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_TOKEN`.
 - Do not pull Vercel environment variables. Tests and builds need none.
+- Keys for platform work (`OPENROUTER_API_KEY`, `EXPERIMENTS_DATABASE_URL`, `CALIBRATION_WRITER_DATABASE_URL`) are in Doppler, project `karant`, config `platform-defaults`. The session proxy signs requests to `api.doppler.com`, so `curl -s -H "Authorization: Bearer proxyinjected" "https://api.doppler.com/v3/configs/config/secret?project=karant&config=platform-defaults&name=<NAME>"` returns the key in `.value.raw`. Load it straight into an environment variable, never print it. Old session transcripts are blocked by a hook; a blocked read is logged as a tool gap (CD-069).
+
+## Experiments
+
+- Record an experiment with `node scripts/ob.mjs experiments record` and its runs with `ob experiments runs`, setting `AGENTCTL_AGENT=<your name>` and `OB_FOR=slack:T0CFZ4ZT20Z:U0CFRUV378D` (the owner). `node scripts/ob.mjs --help` lists every command; read it before searching anywhere else.
 
 ## Slack
 
