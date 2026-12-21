@@ -1,5 +1,5 @@
 // Generated from org-brain lib/vocabulary.mjs by `node scripts/generate-vocabulary.mjs`. Do not edit by hand.
-// sha256 of everything below this line: 04c9821db96222c12add3b2d5616e92f0cc8b1362cf1bd6b5a48d8aa348af830
+// sha256 of everything below this line: c98e11bdda69f1c02feba462cf574e430fcd5a8d77aea7e9be8e387e4e3d521e
 
 /** A gate card's state (gate_cards.state). */
 export type GateCardState = "open" | "decided" | "replaced" | "unknown";
@@ -12,6 +12,10 @@ export const GATE_ACTION_VALUES = ["approve","revise","reject","reject-draft","u
 /** A decided gate card's decision as stored (gate_cards.decision; empty while open). Mixed tense is historical: revise and reject-draft are action words. */
 export type GateDecision = "approved" | "rejected" | "revise" | "reject-draft" | "unknown";
 export const GATE_DECISION_VALUES = ["approved","rejected","revise","reject-draft","unknown"] as const;
+
+/** Whether a Vercel project's previews open without a Vercel sign-in, as karant.ai left it when it set up or found the project (ensureVercelProject in lib/vercel-previews.mjs): already public, switched to public, or the switch failed. */
+export type PreviewAccess = "public" | "made-public" | "failed" | "unknown";
+export const PREVIEW_ACCESS_VALUES = ["public","made-public","failed","unknown"] as const;
 
 /** A project's status in the web API's project list. */
 export type WebProjectStatus = "running" | "in_review" | "unknown";
@@ -116,6 +120,7 @@ export const VOCABULARY = {
   gateCardState: GATE_CARD_STATE_VALUES,
   gateAction: GATE_ACTION_VALUES,
   gateDecision: GATE_DECISION_VALUES,
+  previewAccess: PREVIEW_ACCESS_VALUES,
   webProjectStatus: WEB_PROJECT_STATUS_VALUES,
   webStepState: WEB_STEP_STATE_VALUES,
   stepRunStatus: STEP_RUN_STATUS_VALUES,

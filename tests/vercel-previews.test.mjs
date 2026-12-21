@@ -87,6 +87,30 @@ test("the Vercel project is created once, linked to the project's folder, with t
   assert.equal(calls.filter((call) => call.path === "/v11/projects").length, 1);
 });
 
+// CD-067: the previews of every project open without a Vercel sign-in.
+test("previews open without a Vercel sign-in: a new project is made public, a protected one is repaired, a failure is reported", async () => {
+  const { calls, vercel, projects } = fakeVercel();
+  const first = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
+  assert.deepEqual(first.access, { status: "made-public" });
+  const patches = calls.filter((call) => call.method === "PATCH");
+  assert.deepEqual(patches, [{ method: "PATCH", path: "/v9/projects/prj_iso-demo", body: { ssoProtection: null, passwordProtection: null } }]);
+  projects["iso-demo"].ssoProtection = null;
+  projects["iso-demo"].passwordProtection = null;
+  const open = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
+  assert.deepEqual(open.access, { status: "public" });
+  assert.equal(calls.filter((call) => call.method === "PATCH").length, 1, "a public project is left alone");
+  projects["iso-demo"].ssoProtection = { deploymentType: "all_except_custom_domains" };
+  const repaired = await ensureVercelProject(vercel, { projectId: "demo", location: projectLocation("demo", ENV) });
+  assert.deepEqual(repaired.access, { status: "made-public" }, "a project made before this, still protected, is switched off");
+  const refusing = async (method, path, body) => {
+    if (method === "PATCH") { const error = new Error("Vercel PATCH /v9/projects/prj_iso-demo failed: 403 forbidden"); error.status = 403; throw error; }
+    return vercel(method, path, body);
+  };
+  const failed = await ensureVercelProject(refusing, { projectId: "demo", location: projectLocation("demo", ENV) });
+  assert.deepEqual(failed.access, { status: "failed", summary: "Vercel PATCH /v9/projects/prj_iso-demo failed: 403 forbidden" });
+  assert.equal(failed.created, false, "the project itself is still found");
+});
+
 function ignoreExit(env) {
   // The guard's production branch, run in a real shell. Previews reach the
   // git diff, which needs a repository; production never does.
