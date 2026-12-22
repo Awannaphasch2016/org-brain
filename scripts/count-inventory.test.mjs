@@ -142,3 +142,13 @@ test("a branch keeps the research record as a tag does: fetched or local, missin
   assert.deepEqual(shallow.problems, []);
   assert.match(shallow.notes[1], /^Research: the branch research\/record is not in this shallow copy/);
 });
+
+test("in a whole copy, a source that cannot be read or holds no heading is a problem, not a note", () => {
+  const missing = sourceHeadings({ record: RECORD, git: fakeGit({ tags: { "research-2026-12": RECORD.commit } }) });
+  assert.deepEqual(missing.notes, []);
+  assert.match(missing.problems.join("\n"), /Org Brain: could not be read\. Commit 9ecfaeb is not in this copy/);
+  assert.match(missing.problems.join("\n"), /Research: could not be read/);
+  const blank = sourceHeadings({ record: null, git: fakeGit({ commits: { [GLOSSARY_COMMIT]: { "GLOSSARY.md": "# Glossary\n" } } }), workingFile: () => "no heading here\n" });
+  assert.match(blank.problems.join("\n"), /Org Brain: was read and holds no heading/);
+  assert.match(blank.problems.join("\n"), /Research: was read and holds no heading/);
+});

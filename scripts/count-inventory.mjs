@@ -177,15 +177,22 @@ export function sourceHeadings({ record = null, git, workingFile = () => null })
     return out;
   };
   const at = (commit) => (file) => git("show", `${commit}:${file}`);
-  const cannot = (source, commit) => notes.push(`${source}: could only count. Commit ${commit.slice(0, 7)} is not in this copy of the repository${shallow ? " (a shallow copy)" : ""}, so the where values were not compared with the headings.`);
+  // A shallow copy is the one case where not reading a source is expected: it is said, and the run goes on.
+  // Anywhere else a source that cannot be read is a problem, and a source read with no heading in it is one too:
+  // counts that were compared with nothing have not passed.
+  const cannot = (source, commit) => {
+    if (shallow) notes.push(`${source}: could only count. Commit ${commit.slice(0, 7)} is not in this copy of the repository${shallow ? " (a shallow copy)" : ""}, so the where values were not compared with the headings.`);
+    else problems.push(`${source}: could not be read. Commit ${commit.slice(0, 7)} is not in this copy of the repository, though the copy is whole, so nothing was compared`);
+  };
+  const empty = (source, list) => list.length === 0 && problems.push(`${source}: was read and holds no heading, so nothing was compared`);
 
   const glossary = linesOf(LOCAL_SOURCES["Org Brain"], at(GLOSSARY_COMMIT));
-  if (glossary) headings["Org Brain"] = glossary;
+  if (glossary) (headings["Org Brain"] = glossary), empty("Org Brain", glossary);
   else cannot("Org Brain", GLOSSARY_COMMIT);
 
   if (!record) {
     const research = linesOf(LOCAL_SOURCES.Research, workingFile);
-    if (research) headings.Research = research;
+    if (research) (headings.Research = research), empty("Research", research);
     else problems.push("Research: the research notes are not in the working tree and INVENTORY.md names no branch or tag for the research record");
     return { headings, problems, notes };
   }
@@ -198,7 +205,7 @@ export function sourceHeadings({ record = null, git, workingFile = () => null })
     else problems.push(`Research: ${called} is missing; INVENTORY.md says it stands at commit ${record.commit.slice(0, 7)}`);
   } else if (head !== record.commit) problems.push(`Research: ${called} points at ${head.slice(0, 7)}, not at ${record.commit.slice(0, 7)} as INVENTORY.md says`);
   const research = linesOf(LOCAL_SOURCES.Research, at(record.commit));
-  if (research) headings.Research = research;
+  if (research) (headings.Research = research), empty("Research", research);
   else cannot("Research", record.commit);
   return { headings, problems, notes };
 }
