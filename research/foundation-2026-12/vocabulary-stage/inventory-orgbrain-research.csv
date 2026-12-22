@@ -97,10 +97,10 @@ Research,MEMBERSHIP,research/foundation-2026-12/notes/B2-actors.md:139,keep,memb
 Research,ROLE,research/foundation-2026-12/notes/B2-actors.md:151,keep,role,,3,config,A position only.,zoe
 Research,ASSIGNMENT,research/foundation-2026-12/notes/B2-actors.md:164,keep,role assignment,grant,3,grant,A grant of a role to an identity for a span.,zoe
 Research,PART,research/foundation-2026-12/notes/B2-actors.md:177,drop,,,,parties,"The position words (requester, doer, rater, decider, sponsor) are entries; no rule is written for them all together.",zoe
-Research,SEAT,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,Karant's own; it stays in Karant's glossary. The research ruled against adopting it.,zoe
-Research,STATION,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,Karant's own; it stays in Karant's glossary. The research ruled against adopting it.,zoe
-Research,LANE,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,Karant's own; it stays in Karant's glossary. The research ruled against adopting it.,zoe
-Research,STREAM,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,Karant's own; it stays in Karant's glossary. The research ruled against adopting it.,zoe
+Research,SEAT,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,STATION,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,LANE,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,STREAM,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
 Research,STANCE,research/foundation-2026-12/notes/B2-actors.md:196,drop,,,,,Karant's own; it stays in Karant's glossary. Nothing in Org Brain uses it.,zoe
 Research,SKILL,research/foundation-2026-12/notes/B2-actors.md:208,merge,skill,,,,SS Automation's word; Org Brain already keeps skills as knowledge records.,zoe
 Research,ADMISSION,research/foundation-2026-12/notes/B2-actors.md:220,drop,,,,fit,Card 15: not added; what an identity is shown able to do is computed from calibration and evaluation records.,zoe
@@ -111,7 +111,7 @@ Research,PERMISSION,research/foundation-2026-12/notes/B2-actors.md:269,keep,perm
 Research,KEY,research/foundation-2026-12/notes/B2-actors.md:281,merge,credential,,,to add,A key is a credential.,zoe
 Research,AUTHORITY,research/foundation-2026-12/notes/B2-actors.md:293,merge,authority,,,,Karant's word.,zoe
 Research,LICENCE,research/foundation-2026-12/notes/B2-actors.md:306,merge,grant,,,grant,The research's word for what the owner's projects call a grant.,zoe
-Research,AUTHORIZER,research/foundation-2026-12/notes/B2-actors.md:319,keep,authorizer,,3,to add,The one place that answers whether an identity may do a thing. Whether a mechanism belongs in the dictionary is for the owner.,zoe
+Research,AUTHORIZER,research/foundation-2026-12/notes/B2-actors.md:319,merge,authorizer,,,to add,Karant's word (CONTEXT.md:449). Whether a mechanism belongs in the dictionary is for the owner.,zoe
 Research,ACTED-FOR RECORD,research/foundation-2026-12/notes/B2-actors.md:331,merge,acted-for record,,,,The same concept as Org Brain's entry.,zoe
 Research,SOVEREIGN,research/foundation-2026-12/notes/B2-actors.md:343,drop,,,,to add,The research's word for the root of authority. Org Brain says owner.,zoe
 Research,SPONSOR,research/foundation-2026-12/notes/B2-actors.md:356,merge,sponsor,,,sponsor,Karant's word.,zoe

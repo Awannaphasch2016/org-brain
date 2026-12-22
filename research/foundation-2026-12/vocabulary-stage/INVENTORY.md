@@ -6,11 +6,13 @@ One row per term, in `inventory.csv`, for every term in the four sources. Nothin
 
 | Source | Where | Entries |
 |---|---|---|
-| Org Brain | `GLOSSARY.md` | 57 |
-| Karant | `CONTEXT.md` in `Awannaphasch2016/karant` | 233 |
-| SS Automation | `.claude/kernel/glossary.yaml` in `Awannaphasch2016/ss-automation` | 49 |
-| Research | `notes/B1-work.md` to `notes/B4-knowledge.md` in this folder | 108 headings: 107 proposed entries and one ruling against adoption |
+| Org Brain | `GLOSSARY.md`, at commit `9ecfaeb` of `main` | 57 |
+| Karant | `CONTEXT.md` in `Awannaphasch2016/karant`, at commit `1738a6a` | 248 |
+| SS Automation | `.claude/kernel/glossary.yaml` in `Awannaphasch2016/ss-automation`, at commit `2850b3d` | 49 |
+| Research | `notes/B1-work.md` to `notes/B4-knowledge.md` in this folder | 108 headings: 107 proposed entries and one block of four Karant words |
 | New | named in the plan, the rulings page or the finalized plan, with no heading in any source | as many as are needed |
+
+Total: 462 headings. The plan and issue 733 say 233 for Karant and 446 in all; Ivy showed on 22 Dec 2026 that the pattern behind 233 counted two wrapped lines that are not entries (`CONTEXT.md:419`, `:3696`) and missed 17 headings that carry a qualifier before the colon (such as `**Watch** (meta-object):`), and Zoe confirmed it by her own count. Karant's entries are the lines, outside code fences, that match `^\*\*[^*]+\*\*.{0,80}:\s*$`.
 
 An entry is one heading in its source. A heading that names several terms ("Met and dropped") gets one row per term, so a source may have more rows than headings. The count that must hold is the number of different `where` values per source.
 
@@ -35,7 +37,7 @@ An entry is one heading in its source. A heading that names several terms ("Met 
 
 Every dictionary entry has exactly one `keep` row. It sits in the source whose definition is adopted, in this order when several have the word: Org Brain, Karant, SS Automation, Research, New. Every other row for the same concept is a `merge` row naming that entry.
 
-`inventory-orgbrain-research.csv` has merge rows that name these entries, expecting the keep row in the other file: from Karant, `authority`, `banked`, `body`, `charter`, `dropped`, `edge`, `event`, `gap`, `handback`, `identity`, `refusal`, `sponsor`, `tripwire`; from SS Automation, `skill`. If the writer of the other file judges that one of these should not be kept, both rows are settled together.
+`inventory-orgbrain-research.csv` has merge rows that name these entries, expecting the keep row in the other file: from Karant, `authority`, `authorizer`, `banked`, `body`, `charter`, `dropped`, `edge`, `event`, `gap`, `handback`, `identity`, `refusal`, `sponsor`, `tripwire`; from SS Automation, `skill`. If the writer of the other file judges that one of these should not be kept, both rows are settled together.
 
 ## The merge test (the owner's, 22 Dec 2026)
 
@@ -53,4 +55,4 @@ No one accepts their own rows.
 
 ## Accepted when
 
-Every entry of the four sources has a row (57, 233, 49 and 108 headings); the script passes; both samples are recorded with what was found; Zoe, Hugo and Ivy each post their own verdict with what they checked themselves.
+Every entry of the four sources has a row (57, 248, 49 and 108 headings); the script passes; both samples are recorded with what was found; Zoe, Hugo and Ivy each post their own verdict with what they checked themselves.

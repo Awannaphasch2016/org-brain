@@ -10,7 +10,7 @@ Nothing here is the source of truth for a word's meaning. That is `GLOSSARY.md`.
 | `handoff/BRIEF-2-workgraph-roles-signals-knowledge.md` | The owner's research brief, word for word. |
 | `handoff/STAGE-B-merge.md` | The merged vocabulary: ten backbone sentences, rulings where the builders met, the core set. |
 | `handoff/STAGE-E-rulings.md` | Rulings after three critics read the vocabulary, the schema and the goal. |
-| `notes/B1-work.md` to `notes/B4-knowledge.md` | The proposed entries (107), each quoting its sources in Karant, SS Automation and Org Brain. |
+| `notes/B1-work.md` to `notes/B4-knowledge.md` | The proposed entries (107, under 108 headings), each quoting its sources in Karant, SS Automation and Org Brain. |
 | `notes/E1-critic-semantics.md` | The critic's findings on the vocabulary. |
 | `notes/C-schema.md`, `notes/E2-critic-schema.md` | The schema design and its critic. For the schema stage. |
 | `notes/W*.md`, `notes/R*.md`, `notes/C1` to `C3` | Readers' notes on the owner's projects and on outside projects. |

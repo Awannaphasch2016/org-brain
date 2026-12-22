@@ -2,6 +2,17 @@
 
 Draft, 22 Dec 2026. It becomes fixed when the owner accepts the sample in milestone 1. The checks in milestone 0 are written against this draft.
 
+## What the owner has decided, and what is only proposed
+
+Decided by the owner (22 Dec 2026): the home is `GLOSSARY.md`; each entry records where it came from; fewest words, furthest apart; fundamentals first; books and a dictionary written separately and joined by one kind of link that is readable and clickable on GitHub; a book on infrastructure; the dictionary must let the map of concepts be rebuilt; a change of meaning must flag everything tied to it, in text and in code. The plan he approved speaks of nine books without naming them.
+
+Proposed by Zoe and not yet answered by the owner. Milestone 1 is accepted only when he has been asked about each of these by name:
+
+1. The **names and questions of the nine books** below. The aspects he named himself were "linguistics, metaphysics, truth, identity, organisation and communication".
+2. The **seven givens** (six, then "can" added for infrastructure).
+3. The **Is a** and **Differs from** lines.
+4. Writing a difference as **by what** or **by who**.
+
 ## Where things live
 
 - **The dictionary** is `GLOSSARY.md`. One entry per concept. Alphabetical, because it is for looking a word up.
@@ -48,7 +59,7 @@ A [unit of work] that its [requester] may not do.
 | **Differs from** | Its nearest neighbour, then `by what:` or `by who:`, then the rule that separates the two. A "by who" rule is written with the position words (requester, doer, rater, decider, sponsor). `nothing` when it has no near neighbour. |
 | **Avoid** | The wrong words for this concept, comma separated, never as links. No word here may be another entry's term. |
 | **In code** | Each name in backticks with its kind in brackets: table, column, file, command, value set. `none yet` when nothing in code uses the word. |
-| **From** | Karant, SS Automation, Org Brain, or new. |
+| **From** | Every project that has the concept, from the closed list Karant, SS Automation, Org Brain, new; the project whose word was taken comes first. File and line are not repeated here: the inventory holds them, at a named commit of each source. |
 | **Tradition** (optional) | Where the idea comes from and where this use departs from it, as Karant's entries do. |
 
 Every value in a labelled line comes from a closed list or is another entry, so a map of concepts can be built from the dictionary alone, and a decision tree could branch on it later. No such tree is built in this stage.
@@ -64,8 +75,9 @@ One kind of link, in standard Markdown, readable as text and clickable on GitHub
 ## What the checks hold (milestone 0 writes them and records today's numbers)
 
 1. Every entry has a heading and every labelled line, with values from the closed lists.
-2. Every link leads to exactly one entry.
-3. No definition links to an entry of a later book.
+2. Every link leads to exactly one entry, and every entry is linked from at least one book.
+3. No definition links to an entry of a later book, and the links between definitions form no circle, so an order of learning exists.
+3a. The map of concepts is built by a script from `GLOSSARY.md` alone. That it can be built, with every labelled value an entry or a member of its closed list, is the test that the dictionary is enough to rebuild the ontology.
 4. One entry per concept: no term twice, no avoided word that is another entry's term, no name in code claimed by two entries.
 5. Every name under "In code" exists; every table, column, command and value set is named by some entry.
 6. No avoided word anywhere in the repository outside `GLOSSARY.md` and `research/` (the existing vocabulary lint, on all lines).

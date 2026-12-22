@@ -47,3 +47,7 @@ Dependencies: M0 -> M1 -> M2 -> M3 -> (M4, M5, M6 in parallel) -> M7 -> M8 -> M9
 - Books live in books/ at the top of the Org Brain repository.
 - Infrastructure means what the company and product run on.
 - After the stage, a new word or a changed meaning needs the owner's ruling, in batches.
+
+## Corrections since approval
+
+- 22 Dec 2026, 16:03 ICT (found by Ivy, confirmed by Zoe): Karant has 248 entries, not 233, so the sources hold 462 headings, not 446. The research notes have 108 headings (107 proposed entries and one block of four Karant words). `INVENTORY.md` has the pattern and the evidence.
