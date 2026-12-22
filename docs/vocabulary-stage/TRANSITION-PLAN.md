@@ -62,3 +62,6 @@ Dependencies: M0 -> M1 -> M2 -> M3 -> (M4, M5, M6 in parallel) -> M7 -> M8 -> M9
 
 The owner's words up to 22 Dec 2026, 17:08 ICT are in `research/foundation-2026-12/handoff/OWNER-INPUTS.md` at the record commit. Later ones are added here, with the time and his words.
 
+- **22 Dec 2026, 17:55 ICT. How much the schema stage builds.** Asked "Should the schema stage build every table now, or reshape what exists and add new tables with their first reader?", he first answered "Yes", and, asked which, "Reshape". So: the whole design is agreed on paper; the schema stage rebuilds the existing tables (91 across four databases on 22 Dec 2026) to match the dictionary; a table for a concept that nothing reads or writes yet is built with its first reader, in the infrastructure stage. The rest of the schema stage's plan is a draft in conversation and is not approved.
+- **22 Dec 2026, 17:52 ICT. Milestone 0 concluded.** Hugo, Ivy and Zoe each posted "agree" on issue 733; pull request 737 merged as `dae05b0`.
+
