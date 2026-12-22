@@ -66,6 +66,18 @@ The owner's rule: do not turn every principle into a required step or a check. S
 - Which of the six names actually occur. A name that never occurs is dropped from the next version.
 - How long one run takes, and how much of it a reader on a cheaper model can do.
 
+## Changed after the first run, 23 Dec 2026
+
+The first run is `REPORT-2026-12-23.md`. Ivy traced five of its proposals to their sources. From the run and her check, for the second run:
+
+- **A seventh name, "cannot tell", with its reason:** no record of what happened next, or too few moments. The reader needed it for 22 of 90 rules. Counting the reasons shows which records are missing, which is itself something to build.
+- **An eighth name, "followed, and it blocked":** rules that each hold and together stop the work. Its proposal is to settle which one yields, not to move up a level.
+- **A ninth name, "text left behind":** a rule changed by a later decision and not in its own text. It is neither better nor worse practice.
+- **"Practice is worse" and "repeated failure" overlap.** Keep "repeated failure" for three or more of one kind, and "practice is worse" for fewer.
+- **"Followed" is counted, not sampled,** where a count is possible: for example, how many merges in the period were green.
+- **The second platform agent samples named rules too,** not only proposals: at least every rule named "practice is better", since that name changes a rule.
+- **Read `main` from GitHub, not from the machine's copy.** The local history was cut short, and the reader found that only by comparing counts.
+
 ## What this version leaves out
 
 A command that runs the loop. A review of this design by the loop itself. Phase agents' own rules and prompts, which the finalized plan's fourth key result already covers through findings and experiments.
