@@ -106,7 +106,7 @@ test("a status word must be declared in lib/vocabulary.mjs", () => {
 
 test("only prompts, docs and scripts are linted: not tests, fixtures, generated files or the glossary", () => {
   for (const path of ["agents/tor/agent/core.md", ".claude/skills/x/SKILL.md", "lib/web-api.mjs", "docs/a.md", "agents/x/agent/tools/t.ts"]) assert.equal(linted(path), true, path);
-  for (const path of ["tests/a.test.mjs", "scripts/x.test.mjs", "generated/vocabulary.ts", "GLOSSARY.md", "projects/p/README.md", "fixtures/a.md", "lib/a.d.mts", "package.json", ".claude/skills/typesafe-ai/SKILL.md"]) assert.equal(linted(path), false, path);
+  for (const path of ["tests/a.test.mjs", "scripts/x.test.mjs", "generated/vocabulary.ts", "GLOSSARY.md", "projects/p/README.md", "fixtures/a.md", "research/foundation-2026-12/notes/B1-work.md", "lib/a.d.mts", "package.json", ".claude/skills/typesafe-ai/SKILL.md"]) assert.equal(linted(path), false, path);
 });
 
 test("new lines are read from git diff -U0", () => {
