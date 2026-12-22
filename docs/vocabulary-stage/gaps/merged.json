@@ -58,9 +58,10 @@
     "I33",
     "H7.3"
    ],
-   "fill": "Entry form gains an Origin line: borrowed (naming the field), narrowed (saying how) or coined. Rule: a borrowed word is never redefined.",
+   "fill": "No new line. The existing \"From\" line carries the project and whether the word is borrowed (naming the field), narrowed (saying how) or coined; the count script already checks that line. Rule: a borrowed word is never redefined.",
    "where": "Book 0; ENTRY-FORM",
-   "who": "owner (already asked: borrow-or-coin)"
+   "who": "us (the owner ruled on 22 Dec that a word's origin goes in the dictionary)",
+   "check": "Hugo's check (issue 738, 21:32): Origin and From should be one line, or the origin is typed twice. Taken."
   },
   {
    "id": "A2",
@@ -94,13 +95,14 @@
    "idea": "A metaphor's word may not become a column or a stored value until its tradition is written down.",
    "quote": "One line of prose before one line of DDL",
    "src": "analogy-register.md L33-60, L451-473; semantic-alignment SKILL.md L156-161",
-   "ob": "Nothing.",
+   "ob": "Partly. Check 5 of the dictionary script already reports every table, view, constrained column, command and value set that no entry names: 277 findings on the whole glossary today, as a report only.",
    "by": [
     "Z4"
    ],
-   "fill": "Schema-stage rule: a word becomes a column or a stored value only when its entry exists.",
-   "where": "Schema stage S2",
-   "who": "Hugo"
+   "fill": "Make that check fail, and extend it to the columns it does not cover. A word becomes a column or a stored value only when its entry exists.",
+   "where": "The opening rule of the database work",
+   "who": "Hugo",
+   "check": "Hugo's check (issue 738, 21:32): \"Nothing\" was wrong; the check exists and only reports."
   },
   {
    "id": "A5",
@@ -113,9 +115,10 @@
     "I33",
     "H7.1"
    ],
-   "fill": "Keep required only the lines every entry truly has (Is a, Differs from, Origin). Tradition, Where we depart and In code become optional.",
+   "fill": "Keep the entry form's lines as they are. \"In code: none yet\" and \"Avoid: nothing\" stay required, because a written \"none\" says \"I looked and there is none\", while a missing line could also mean nobody looked; two checks read those lines. Tradition stays optional. \"Is a\" is not on every entry: the four roots have none.",
    "where": "ENTRY-FORM",
-   "who": "owner (new: our form disagrees with his own earlier rule)"
+   "who": "us (follows the owner's remark of 22 Dec about slots, and Hugo's objection)",
+   "check": "Hugo's check (issue 738, 21:32): he disagrees with making \"In code\" optional, for the reason now in the fill. Taken. With the owner's own remark on a form's slots the same evening, this is no longer a question for him."
   },
   {
    "id": "A6",
@@ -191,7 +194,8 @@
    ],
    "fill": "Each axiom in Book 9 carries its justification and a counter-example. A rule record gains a \"derives from\" line.",
    "where": "Book 9; rule record form",
-   "who": "Hugo and Ivy"
+   "who": "Hugo and Ivy",
+   "check": "Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. \"Derives from\" and \"rests on\" can be one line. Taken: Hugo owns the form."
   },
   {
    "id": "A11",
@@ -258,10 +262,10 @@
     "Z18",
     "H5.13"
    ],
-   "fill": "Dated records keep their old words; the dictionary carries a table from old word to new so they still decode.",
+   "fill": "Dated records keep their old words; the dictionary carries a table from old word to new so they still decode. This contradicts the plan as written: milestone 9's acceptance says \"no alias or mapping left\". One of the two must change, and S2 needs the table.",
    "where": "Milestone 5",
    "who": "owner (new)",
-   "check": "Hugo's list adds a related difference, noted and not reopened: Karant moves a thing only along a path whose every intermediate state works (CONTEXT.md L3470-3496), while the owner ruled on 22 Dec that old command names are removed at once."
+   "check": "Hugo's list adds a related difference, noted and not reopened: Karant moves a thing only along a path whose every intermediate state works (CONTEXT.md L3470-3496), while the owner ruled on 22 Dec that old command names are removed at once. Hugo's check (issue 738, 21:32): the contradiction with milestone 9 goes to the owner with this question."
   },
   {
    "id": "A16",
@@ -320,6 +324,20 @@
    "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
+   "id": "A20",
+   "idea": "One kind of coupling survives every broker and every interface: the receiver still has to understand what the sender meant.",
+   "quote": "the consumer still has to understand what the producer MEANT",
+   "src": "CONTEXT.md L1329-1351",
+   "ob": "Nothing stated. It is the reason this stage exists.",
+   "by": [
+    "H5.4"
+   ],
+   "fill": "Book 0 says it by name, as the reason for a shared dictionary; Book 6 repeats it for messages.",
+   "where": "Book 0; Book 6",
+   "who": "us",
+   "check": "Split out of S6 on Hugo's check: it belongs by name, not inside \"layers\"."
+  },
+  {
    "id": "B1",
    "idea": "Karant avoids the word \"entity\" and uses a narrower idea: a thing is only its finite, named set of properties.",
    "quote": "entity, thing, resource (each drops the finite-set discipline)",
@@ -376,10 +394,10 @@
     "I12",
     "H1.6"
    ],
-   "fill": "Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry.",
+   "fill": "Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry. The bus's event kind is free text today, so a bus event is not yet an Event in this sense; the entry says so until the list is closed.",
    "where": "Book 1",
    "who": "us",
-   "check": "Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed."
+   "check": "Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed. Hugo's check (issue 738, 21:32): under this fill a bus event is not an Event yet. Taken."
   },
   {
    "id": "B5",
@@ -420,10 +438,10 @@
    "by": [
     "I10"
    ],
-   "fill": "Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says \"not known\", written by an act. The second case can be detected only if what is owed, and by when, is declared beforehand (Karant's \"reach\", L3393-3396).",
-   "where": "Book 1; schema stage S2",
-   "who": "Hugo (where \"owed\" is declared)",
-   "check": "Ivy: my first fill (store \"unknown\" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on \"owed\". Agreed."
+   "fill": "Book 1 tells three cases apart and fills none of them in by default: no record and no obligation (nothing was owed); no record and an open obligation past its due point (a fault, detectable today); and a record that says \"not known\", written by an act. \"A record is owed, and by when\" already has a place: the obligation, which has a kind, who must discharge it and a due point. No new table and no new word; what is missing is coverage, which is settled per kind of record.",
+   "where": "Book 1; coverage per kind of record in the database work",
+   "who": "us; Hugo for coverage",
+   "check": "Ivy: my first fill (store \"unknown\" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on \"owed\". Agreed. Hugo's check (issue 738, 21:32): \"owed\" is the obligation table (lib/platform-schema.mjs lines 1089 to 1125). Agreed; this closes Ivy's condition."
   },
   {
    "id": "B8",
@@ -453,16 +471,17 @@
     "I19",
     "H2.7"
    ],
-   "fill": "Every passage that describes how Org Brain behaves is marked built (with its evidence) or planned.",
+   "fill": "Mark only the planned passages. Whatever is unmarked is claimed as built. For entries the mark already exists and is checked: an \"In code\" name that the script finds is built; \"none yet\" is planned. A hand-typed \"built, with its evidence\" on every passage would go stale, because nothing ties book prose to code.",
    "where": "All books",
-   "who": "owner (new: changes book style)"
+   "who": "owner (new: changes book style)",
+   "check": "Hugo's check (issue 738, 21:32): marking every passage by hand would go stale; mark the planned ones only. Taken."
   },
   {
    "id": "B10",
    "idea": "How long a thing must last is decided when it is made, by what it is.",
    "quote": "anything you would re-create was never scratch",
    "src": "storage.md L64-81, L207-224; CONTEXT.md L2997; SS schema.yaml L2980-2983",
-   "ob": "Nothing. Hugo: one store states how long it keeps things, and the statement is out of date: a comment in the bus schema says events are kept 30 days, while decision CD-055 (20 Dec 2026) keeps every event and leaves the delete function unused. So the schema file says one thing and the decision another. A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today.",
+   "ob": "Nothing. Hugo: one store states how long it keeps things, and the statement is out of date: a comment in the bus schema says events are kept 30 days, while decision CD-055 (20 Dec 2026) keeps every event and leaves the delete function unused. So the schema file says one thing and the decision another. A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today. The stale comments are at docs/agent-bus/schema.sql lines 69 and 246. So no store of ours states how long it keeps things. The stale comment is itself a case of gap C6: a decision changed and nothing flagged the text that rested on the old one.",
    "by": [
     "Z42",
     "H1.4",
@@ -471,7 +490,7 @@
    "fill": "The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable. Each kind of record states how long it is kept.",
    "where": "Manual; time book",
    "who": "us",
-   "check": "Corrected after the full read: a reader of Org Brain's own knowledge found CD-055; Zoe verified both files."
+   "check": "Corrected after the full read: a reader of Org Brain's own knowledge found CD-055; Zoe verified both files. Hugo's check (issue 738, 21:32): confirmed in the files by Hugo."
   },
   {
    "id": "B11",
@@ -578,8 +597,9 @@
     "H6.5"
    ],
    "fill": "Rule records and knowledge records gain \"rests on\" links; the tie check extends to them.",
-   "where": "Schema stage",
-   "who": "Hugo"
+   "where": "This stage: knowledge records are files, and the tie check can hold \"rests on\"",
+   "who": "Hugo (rule record form)",
+   "check": "Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. \"Derives from\" and \"rests on\" can be one line. Taken: Hugo owns the form."
   },
   {
    "id": "C7",
@@ -593,10 +613,10 @@
     "H4.10",
     "H6.7"
    ],
-   "fill": "Two parts. Now, in milestone 1: every check of ours fails, or reports that it could not run, when it reads nothing; today the dictionary checks pass on nothing (BASELINE.md line 69). Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.",
+   "fill": "Two parts. Now, in milestone 1: check-dictionary and count-inventory say what they read, and a check that read nothing reports \"could not run\", is counted apart from findings, and fails a strict run; the vocabulary lint already fails on no avoided word. Hugo lists which of the other checks in pnpm check pass on nothing and reports the list, without fixing them unasked. Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.",
    "where": "Milestone 1 (the checks); Book 2",
-   "who": "Hugo (the checks, now)",
-   "check": "Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed."
+   "who": "Hugo (building it now)",
+   "check": "Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed. Hugo's check (issue 738, 21:32): agreed, and he is building it as a pull request. He will not claim \"every check\" and will report the list of the others."
   },
   {
    "id": "C8",
@@ -771,12 +791,12 @@
    "src": "CONTEXT.md L951-952, L253-257; SS thinking-tuple-protocol.md L617-618; SS schema.yaml L2147-2150",
    "ob": "Weaker. A status is read from records; nothing says which record makes \"done\" true.",
    "by": [
-    "I31",
-    "H6.1"
+    "I31"
    ],
    "fill": "The Work book: which record makes \"done\" true.",
    "where": "Book 4",
-   "who": "us"
+   "who": "us",
+   "check": "Hugo's check (issue 738, 21:32): his evidence-layers row was listed here by mistake; it stays in C3."
   },
   {
    "id": "D10",
@@ -920,7 +940,7 @@
   },
   {
    "id": "F1",
-   "idea": "What makes a rule fail when broken sits on a ladder whose top rung makes the error impossible to express. Every rule's rung is recorded; one with none recorded counts as kept by habit only.",
+   "idea": "What makes a rule fail when broken sits on a ladder. Karant has two: what holds a rule (habit, evidence afterwards, a slope that makes the wrong path costly, refusal by code) and how an error is prevented (a warning, check and refuse, impossible to write). Every rule's rung is recorded; one with none recorded counts as kept by habit only.",
    "quote": "warn -> check-and-refuse -> UNREPRESENTABLE",
    "src": "CONTEXT.md L2067-2074, L2740, L2968-2971, L1216, L2708-2736; storage.md L226-239",
    "ob": "Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this. (Karant says both that prose is \"an earlier stage of the same thing — the defect is arrest\", L2085, and that a rule with no check is \"a record wearing a rule's clothes\", storage.md L22-25.) Hugo: Hugo's answer on the two ladders: ours cannot express Karant's top rung. Ours measures where a rule is carried (tested, coded, prompted, debt); Karant's measure what happens to a breach (refused, made costly, findable afterwards, nothing; and above them, unrepresentable). Three different things all grade \"tested\" here. Neither ladder contains the other. Karant also says the lower rungs \"are not debt\", while our lowest grade is named debt. The rule that nothing merges without a verified gate decision is an if in code, where Karant's gate is enforced by the database.",
@@ -932,10 +952,10 @@
     "H4.2",
     "H4.3"
    ],
-   "fill": "A rule's record says two things: where the rule is carried, and what happens when it is broken, with the date that result was last seen on a planted breach. Decided together with F4, as one form.",
+   "fill": "A rule's record says two things. First, where the rule is carried: code or database, instructions, or nowhere. Second, what happens to a breach, on one list of five, worst to best: nothing; findable afterwards; made costly; refused when checked; cannot be written. The second line carries the date that result was last seen on a planted breach, and that date is written by a run, never typed; a rule with no such test has no date and says so. Today's four grades become three carriers plus the second line, and the 36 graded records are graded again. Decided together with F4.",
    "where": "Enforcement book",
    "who": "owner (new: it changes what Grade means)",
-   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; \"what happens when it is broken\" is a claim and counts only once a planted breach has been seen to get that result, so \"last seen failing\" belongs with it. Agreed."
+   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; \"what happens when it is broken\" is a claim and counts only once a planted breach has been seen to get that result, so \"last seen failing\" belongs with it. Agreed. Hugo's check (issue 738, 21:32): the question is right and is the owner's, since 36 knowledge records carry a grade today (30 tested, 3 coded, 3 prompted). He corrected my wording: Karant has two ladders, not one with a fifth rung; \"tested\" splits into carrier and dated result; the date must come from a run. All taken."
   },
   {
    "id": "F2",
@@ -966,7 +986,7 @@
   },
   {
    "id": "F4",
-   "idea": "A rule's record says how its breach is measured, what drives the breach to zero, and when it was last seen failing; one loop defends one rule.",
+   "idea": "Where a rule is defended by a count that should reach zero, its record says how the count is measured and what drives it down. Every rule's record says when its check fires: at a change, on a clock from outside the thing checked, or neither, written out. The checker must not share fate with the checked.",
    "quote": "An invariant without a motor is a wish; a loop without an invariant is motion without a goal",
    "src": "Karant docs/loops/INVARIANTS.md L7-24; CONTEXT.md L1865-1899, L1368-1390",
    "ob": "Weaker. A knowledge record carries a mechanism and a grade; no measure, no driver, no date last seen failing. The dictionary check prints its counts and nothing runs it.",
@@ -975,10 +995,10 @@
     "H4.5",
     "H5.6"
    ],
-   "fill": "Same form as F1: the rule record also says how a breach is measured and what drives it to zero, and whether the check fires at a change or on a clock from outside. \"Last seen failing\" sits with F1's second line.",
+   "fill": "One form with F1, decided once by one owner (Hugo, with Ivy for the planted breach). Every rule record: where it is carried; what happens on a breach; when its check fires, with \"neither\" a value that can be written. Only where a count exists: how it is measured and what drives it down. No line is written to fill a slot.",
    "where": "Enforcement book; rule record form",
-   "who": "Hugo (measure and driver) and Ivy (the planted breach)",
-   "check": "From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed."
+   "who": "Hugo (the form of the rule record), with Ivy",
+   "check": "From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed. Hugo's check (issue 738, 21:32): two sentences of his row had been dropped (\"the checker must not share fate with the checked\"; \"A row with neither is naked and must say so\"); restored. A measure and a driver apply only to rules defended by a count. Agreed."
   },
   {
    "id": "F5",
@@ -999,14 +1019,14 @@
    "idea": "When two rules apply, which one wins is declared.",
    "quote": "principle_merge: last_wins",
    "src": "SS aspects.yaml L377-397",
-   "ob": "Weaker, not nothing. An order is declared for sources: \"Apply sources in this order. A later source never overrides an earlier one\", with a numeric priority among reusable sources and the rule that equal-priority conflicts \"are reported. They are not merged\" (knowledge/guidelines/precedence-and-conflicts.md lines 6 to 13). A phase agent's instructions carry a shorter form. No general statement for any two rules.",
+   "ob": "Weaker, not nothing. An order is declared for sources: \"Apply sources in this order. A later source never overrides an earlier one\", with a numeric priority among reusable sources and the rule that equal-priority conflicts \"are reported. They are not merged\" (knowledge/guidelines/precedence-and-conflicts.md lines 6 to 13). A phase agent's instructions carry a shorter form. No general statement for any two rules. The order is also stated in knowledge/README.md lines 27 to 31. It is declared in text; nothing applies it.",
    "by": [
     "H4.18"
    ],
    "fill": "The law book states the order we already have and generalizes it; no new mechanism.",
    "where": "Book 3",
    "who": "us",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line. Hugo's check (issue 738, 21:32): confirmed by Hugo."
   },
   {
    "id": "F7",
@@ -1017,10 +1037,10 @@
    "by": [
     "H3.14"
    ],
-   "fill": "Remove them from the list; not a dictionary matter.",
+   "fill": "Leave test agents out of the list the session hook prints, by their role; no rows are deleted. Raised as its own issue; not vocabulary work.",
    "where": "The agent bus",
-   "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "who": "Hugo (own issue)",
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): he will not delete rows that belong to others' work. Taken."
   },
   {
    "id": "S1",
@@ -1041,28 +1061,28 @@
    "idea": "An act records which version of the vocabulary and knowledge it was done under.",
    "quote": "two bodies with divergent knowledge bases MEAN DIFFERENT THINGS BY THE SAME WORD, both resolve, and nothing is raised",
    "src": "CONTEXT.md L3574-3603",
-   "ob": "Weaker, not nothing. A run records the versions of the decisions it was given, and \"a run that cannot read them does not start\" (decision CD-071, line 22); each run record carries the harness fingerprint (harness/README.md line 175). No record says which version of the vocabulary an act was done under.",
+   "ob": "Weaker, not nothing. A run records the versions of the decisions it was given, and \"a run that cannot read them does not start\" (decision CD-071, line 22); each run record carries the harness fingerprint (harness/README.md line 175). No record says which version of the vocabulary an act was done under. One table also requires it for a grading row: calibration_verdicts.harness_fingerprint (lib/platform-schema.mjs line 1743).",
    "by": [
     "H1.9"
    ],
-   "fill": "Decide in the schema stage which records carry it; the renames make it matter.",
-   "where": "Schema stage",
-   "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line."
+   "fill": "No new column: a dated table from old word to new, so an act's time decodes its words. Needed before any rename of stored values.",
+   "where": "Before stored values are renamed",
+   "who": "Hugo; tied to the owner's question on renames",
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Hugo's check (issue 738, 21:32): confirmed and extended by Hugo; his cheapest answer is the dated word table."
   },
   {
    "id": "S3",
    "idea": "Which moves between statuses are legal is declared, so an illegal move can be refused.",
    "quote": "There is no DECLARED state machine — the legal transitions live in prose, so no transition can be illegal against them",
    "src": "SS schema.yaml L229-258; CONTEXT.md L1288-1291",
-   "ob": "Weaker, and less so than first written. For two product workflows the legal, failure and prohibited moves are declared with their guards, in prose and in a JSON file (docs/state-transitions/). For the platform's own status lists, the closed lists say which values exist and nothing says which moves are legal.",
+   "ob": "Weaker, and less so than first written. For two product workflows the legal, failure and prohibited moves are declared with their guards, in prose and in a JSON file (docs/state-transitions/). For the platform's own status lists, the closed lists say which values exist and nothing says which moves are legal. One platform table also declares and refuses: the obligations trigger rejects an illegal move (lib/platform-schema.mjs line 1178), which is a pattern to copy.",
    "by": [
     "H2.1"
    ],
    "fill": "Each status list declares its legal moves; Book 1's status section says so.",
    "where": "Book 1; schema stage S2",
    "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read: a reader of Org Brain's own documents found the declared moves in docs/state-transitions/; Zoe verified the file."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read: a reader of Org Brain's own documents found the declared moves in docs/state-transitions/; Zoe verified the file. Hugo's check (issue 738, 21:32): confirmed by Hugo."
   },
   {
    "id": "S4",
@@ -1082,33 +1102,31 @@
    "id": "S5",
    "idea": "A finding distinguishes repairing this instance, removing the cause, and acting where it has not happened yet.",
    "quote": "Correction repairs this instance; corrective action removes the cause; preventive action acts where it has not happened yet",
-   "src": "CONTEXT.md L3877-3893; SS schema.yaml L2398-2417",
+   "src": "CONTEXT.md L3877-3893",
    "ob": "Disagrees in the cut. Our dispositions are fixed, planned, temporary, accepted. The product serves ISO work, where those three words already have this meaning.",
    "by": [
-    "H1.10",
     "H1.11"
    ],
    "fill": "Decide in the schema stage whether dispositions follow the ISO cut.",
    "where": "Schema stage S3",
    "who": "owner at S3",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): his row on what a finding records was a different gap; split out as S9. The disposition values are words, so this is decided before any rename of them, not inside the database work."
   },
   {
    "id": "S6",
    "idea": "Events come in layers: what is watched, the rules that fold events into signals, and the surfaces. An event that crosses a boundary is a different kind from one that stays inside.",
    "quote": "every new capability is therefore a WATCHER PLUS A FOLD",
    "src": "CONTEXT.md L2665-2683, L1329-1366, L3081-3085",
-   "ob": "Partly, under other words. The bus has events, subscriptions and work items; the layers are unnamed; the bus and the platform's records are two stores. Karant routes nothing and lets the reader find the fact; our bus routes.",
+   "ob": "Partly, under other words. The bus has events, subscriptions and work items; the layers are unnamed; the bus and the platform's records are two stores. Karant routes nothing and lets the reader find the fact; our bus routes. For the boundary point alone it is nothing: no event of ours says whether it crosses a boundary or stays inside.",
    "by": [
     "H5.1",
     "H5.2",
-    "H5.3",
-    "H5.4"
+    "H5.3"
    ],
    "fill": "The Communication book names the layers; the bus's design is looked at in milestone 8.",
    "where": "Book 6; milestone 8",
    "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): his row on meaning (H5.4) was lost in the fold; split out as A20. Agreed."
   },
   {
    "id": "S7",
@@ -1137,6 +1155,20 @@
    "where": "Book 4; schema stage",
    "who": "Hugo",
    "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+  },
+  {
+   "id": "S9",
+   "idea": "A report of a fault records how severe it is, where it is, what was expected and what was found.",
+   "quote": "severity [error, warning, info] … location … expected … actual",
+   "src": "SS schema.yaml L2398-2417",
+   "ob": "Weaker. A finding of ours has a kind, a disposition and a status.",
+   "by": [
+    "H1.10"
+   ],
+   "fill": "Decide with S5 what a finding records.",
+   "where": "Schema stage",
+   "who": "Hugo",
+   "check": "Split out of S5 on Hugo's check."
   },
   {
    "id": "M1",
@@ -1241,15 +1273,15 @@
    "idea": "An agent keeps a journal: quick notes taken as the work goes, each of a stated kind with its own short template, and each with a path by which it later graduates into a decision record, a skill or a rule.",
    "quote": "Journals capture knowledge as it emerges during development - before it becomes formal documentation.",
    "src": "SS Automation .claude/journals/README.md L1-245; SS Automation .claude/commands/journal.md L1-70; Karant scripts/mistake.mjs L1-50; Karant scripts/record.mjs L1-60; Karant docs/agents/storage.md L91-173",
-   "ob": "Weaker. We have lesson records and decision records, and a memory note per agent in some sessions. No journal with kinds, templates and a graduation path, and no rule for when a note becomes knowledge.",
+   "ob": "Weaker. We have lesson records and decision records, and a memory note per agent in some sessions. No journal with kinds, templates and a graduation path, and no rule for when a note becomes knowledge. One thing does exist: a bus work item keeps dated progress entries (agentctl progress), a shared, append-only note per piece of work.",
    "by": [
     "Owner, 22 Dec about 21:04",
     "Z"
    ],
-   "fill": "The Knowing book states the difference between a note (what I learned or noticed, good enough to get through) and knowledge (what the dictionary and books hold), and the path from one to the other. The manual gives the journal procedure. The schema stage gives it a store that is shared and append-only, as Karant moved its own from a file to a record.",
-   "where": "Book 2; the manual; schema stage",
-   "who": "us; Hugo for the store",
-   "check": "Raised by the owner at about 21:04 and found by Zoe in the sources. He confirmed at 21:14 that SS Automation's journal command is the tool he meant. Not yet checked by Hugo or Ivy."
+   "fill": "The Knowing book states the difference between a note (what I learned or noticed, good enough to get through) and knowledge (what the dictionary and books hold), and the path from one to the other. The manual gives the journal procedure. A store for it is built with its first reader, per the owner's ruling of 22 Dec about new tables, not as part of reshaping existing ones.",
+   "where": "Book 2; the manual; a store later, with its first reader",
+   "who": "us",
+   "check": "Raised by the owner at about 21:04 and found by Zoe in the sources. He confirmed at 21:14 that SS Automation's journal command is the tool he meant. Not yet checked by Hugo or Ivy. Hugo's check (issue 738, 21:32): a new table in the schema stage would contradict the owner's ruling that a table is built with its first reader. Taken."
   },
   {
    "id": "H1",
@@ -1265,7 +1297,8 @@
    ],
    "fill": "Each book, entry and rule states when it is loaded.",
    "where": "Milestone 2; schema stage",
-   "who": "Hugo"
+   "who": "Hugo",
+   "check": "Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. \"Derives from\" and \"rests on\" can be one line. Taken: Hugo owns the form."
   },
   {
    "id": "H2",
@@ -1383,7 +1416,7 @@
   },
   {
    "id": "W5",
-   "idea": "Invariant: the success condition of a task (SS); a condition that must keep holding, which a loop defends (Karant).",
+   "idea": "Invariant: the success condition of a task (SS Automation), which the inventory merges into criterion; a condition that must keep holding, which a loop defends (Karant), which is a rule.",
    "quote": "",
    "src": "SS glossary.yaml L440-452; CONTEXT.md L1867-1869",
    "ob": "The inventory merges it into criterion.",
@@ -1395,7 +1428,7 @@
    "fill": "Leave as merged.",
    "where": "none",
    "who": "none",
-   "check": "Ivy: corrected the Karant sense."
+   "check": "Ivy: corrected the Karant sense. Hugo's check (issue 738, 21:32): the line now says both."
   },
   {
    "id": "W6",

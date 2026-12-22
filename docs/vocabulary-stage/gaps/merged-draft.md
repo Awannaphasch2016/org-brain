@@ -1,8 +1,8 @@
-# Gaps against Karant and SS Automation: merged draft
+# Gaps against Karant and SS Automation: merged list
 
-Draft by Zoe, 22 Dec 2026, fifth version. Merged from all three lists on issue 738: Zoe's 45 lines, Ivy's 46 lines, and Hugo's 91 rows and 7 word clashes. 95 gaps in eleven groups. Ivy has checked every gap (the first 72 on the bus, the other 23 on issue 738 at 20:55) and her changes are applied. Hugo has not yet checked the merge.
+By Zoe, 22 Dec 2026, sixth version. Merged from the three lists on issue 738 (Zoe 45 lines, Ivy 46, Hugo 91 rows and 7 word clashes), plus one gap raised by the owner. 98 gaps in eleven groups. Checked by Ivy (all, in three rounds) and by Hugo (all, at 21:32); their changes are applied and recorded on each gap. Ten statements of "Org Brain has nothing" were corrected after the full read of Org Brain's own knowledge.
 
-Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's section and row in the order of his post. "Check" records what was said and how it was settled.
+Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's section and row. "Check" records what was said and how it was settled.
 
 
 ## A. How the dictionary works
@@ -13,9 +13,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "A borrowed word carrying a local meaning is worse than an invented one: the reader applies the textbook meaning and is silently wrong"
 - Source: Karant docs/adr/0007-borrowed-vocabulary.md L14-24; CONTEXT.md L11-30
 - Org Brain today: Weaker. An entry records its source project, not which of the three it is, nor the field it came from. No Where-we-depart line.
-- Proposed fill: Entry form gains an Origin line: borrowed (naming the field), narrowed (saying how) or coined. Rule: a borrowed word is never redefined.
+- Proposed fill: No new line. The existing "From" line carries the project and whether the word is borrowed (naming the field), narrowed (saying how) or coined; the count script already checks that line. Rule: a borrowed word is never redefined.
 - Where it would go: Book 0; ENTRY-FORM
-- Who decides: owner (already asked: borrow-or-coin)
+- Who decides: us (the owner ruled on 22 Dec that a word's origin goes in the dictionary)
+- Check: Hugo's check (issue 738, 21:32): Origin and From should be one line, or the origin is typed twice. Taken.
 
 ### A2. A borrowed word brings its whole field with it, so the fields in use are listed and watched, not only the words.
 
@@ -43,10 +44,11 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: Z4
 - In the source's words: "One line of prose before one line of DDL"
 - Source: analogy-register.md L33-60, L451-473; semantic-alignment SKILL.md L156-161
-- Org Brain today: Nothing.
-- Proposed fill: Schema-stage rule: a word becomes a column or a stored value only when its entry exists.
-- Where it would go: Schema stage S2
+- Org Brain today: Partly. Check 5 of the dictionary script already reports every table, view, constrained column, command and value set that no entry names: 277 findings on the whole glossary today, as a report only.
+- Proposed fill: Make that check fail, and extend it to the columns it does not cover. A word becomes a column or a stored value only when its entry exists.
+- Where it would go: The opening rule of the database work
 - Who decides: Hugo
+- Check: Hugo's check (issue 738, 21:32): "Nothing" was wrong; the check exists and only reports.
 
 ### A5. The form of an entry is left open on purpose. Every marker is optional, and none is written to fill a slot.
 
@@ -54,9 +56,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "Every marker is optional, permanently … A departure written to fill a slot is worse than an absent one"
 - Source: CONTEXT.md L43-74; adr/0007 L66-81
 - Org Brain today: Disagrees. ENTRY-FORM.md fixes the lines of an entry and a check requires them. Hugo: check 1 requires all six labelled lines on every entry.
-- Proposed fill: Keep required only the lines every entry truly has (Is a, Differs from, Origin). Tradition, Where we depart and In code become optional.
+- Proposed fill: Keep the entry form's lines as they are. "In code: none yet" and "Avoid: nothing" stay required, because a written "none" says "I looked and there is none", while a missing line could also mean nobody looked; two checks read those lines. Tradition stays optional. "Is a" is not on every entry: the four roots have none.
 - Where it would go: ENTRY-FORM
-- Who decides: owner (new: our form disagrees with his own earlier rule)
+- Who decides: us (follows the owner's remark of 22 Dec about slots, and Hugo's objection)
+- Check: Hugo's check (issue 738, 21:32): he disagrees with making "In code" optional, for the reason now in the fill. Taken. With the owner's own remark on a form's slots the same evening, this is no longer a question for him.
 
 ### A6. A definition says what the thing is. What carries it today is kept apart, so it can change without re-deciding the term.
 
@@ -108,6 +111,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Each axiom in Book 9 carries its justification and a counter-example. A rule record gains a "derives from" line.
 - Where it would go: Book 9; rule record form
 - Who decides: Hugo and Ivy
+- Check: Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. "Derives from" and "rests on" can be one line. Taken: Hugo owns the form.
 
 ### A11. Why naming matters and why names alone do not let people find things.
 
@@ -155,10 +159,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "A record is not repaired."
 - Source: semantic-alignment SKILL.md L206-208, L255-257; adr/0007 L26-31
 - Org Brain today: Differs. Decision 3 of 22 Dec renames everything now, live databases included.
-- Proposed fill: Dated records keep their old words; the dictionary carries a table from old word to new so they still decode.
+- Proposed fill: Dated records keep their old words; the dictionary carries a table from old word to new so they still decode. This contradicts the plan as written: milestone 9's acceptance says "no alias or mapping left". One of the two must change, and S2 needs the table.
 - Where it would go: Milestone 5
 - Who decides: owner (new)
-- Check: Hugo's list adds a related difference, noted and not reopened: Karant moves a thing only along a path whose every intermediate state works (CONTEXT.md L3470-3496), while the owner ruled on 22 Dec that old command names are removed at once.
+- Check: Hugo's list adds a related difference, noted and not reopened: Karant moves a thing only along a path whose every intermediate state works (CONTEXT.md L3470-3496), while the owner ruled on 22 Dec that old command names are removed at once. Hugo's check (issue 738, 21:32): the contradiction with milestone 9 goes to the owner with this question.
 
 ### A16. Content has a level (why, how in general, how here, what to do), and content at the wrong level is a fault with a name.
 
@@ -204,6 +208,17 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Who decides: none
 - Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
+### A20. One kind of coupling survives every broker and every interface: the receiver still has to understand what the sender meant.
+
+- Found by: H5.4
+- In the source's words: "the consumer still has to understand what the producer MEANT"
+- Source: CONTEXT.md L1329-1351
+- Org Brain today: Nothing stated. It is the reason this stage exists.
+- Proposed fill: Book 0 says it by name, as the reason for a shared dictionary; Book 6 repeats it for messages.
+- Where it would go: Book 0; Book 6
+- Who decides: us
+- Check: Split out of S6 on Hugo's check: it belongs by name, not inside "layers".
+
 
 ## B. Identity, record and time
 
@@ -244,10 +259,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "Occurrence: Something that happened. Most are never recorded"
 - Source: CONTEXT.md L3055-3066; SS glossary.yaml L584-607
 - Org Brain today: Nothing. "Happen" is taken for granted in Book 1. (The inventory drops Occurrence.) Hugo: the bus's event kind is free text with no closed list, and no event carries a trust grade.
-- Proposed fill: Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry.
+- Proposed fill: Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry. The bus's event kind is free text today, so a bus event is not yet an Event in this sense; the entry says so until the list is closed.
 - Where it would go: Book 1
 - Who decides: us
-- Check: Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed.
+- Check: Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed. Hugo's check (issue 738, 21:32): under this fill a bus event is not an Event yet. Taken.
 
 ### B5. A stored row is about a standing thing or a completed happening, and that one answer fixes who may write it, how often it changes, how it is read and how long it lives.
 
@@ -275,10 +290,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "a missing label is a detectable violation, not a meaning"
 - Source: CONTEXT.md L150-153
 - Org Brain today: A different statement. For us a missing record gives the status "unknown".
-- Proposed fill: Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says "not known", written by an act. The second case can be detected only if what is owed, and by when, is declared beforehand (Karant's "reach", L3393-3396).
-- Where it would go: Book 1; schema stage S2
-- Who decides: Hugo (where "owed" is declared)
-- Check: Ivy: my first fill (store "unknown" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on "owed". Agreed.
+- Proposed fill: Book 1 tells three cases apart and fills none of them in by default: no record and no obligation (nothing was owed); no record and an open obligation past its due point (a fault, detectable today); and a record that says "not known", written by an act. "A record is owed, and by when" already has a place: the obligation, which has a kind, who must discharge it and a due point. No new table and no new word; what is missing is coverage, which is settled per kind of record.
+- Where it would go: Book 1; coverage per kind of record in the database work
+- Who decides: us; Hugo for coverage
+- Check: Ivy: my first fill (store "unknown" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on "owed". Agreed. Hugo's check (issue 738, 21:32): "owed" is the obligation table (lib/platform-schema.mjs lines 1089 to 1125). Agreed; this closes Ivy's condition.
 
 ### B8. Some facts perish. A perishable fact carries the check that re-reads it; a relative time is never stored; a frozen view pins the function that made it.
 
@@ -296,19 +311,21 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "a document where the two are indistinguishable asserts as built what was only planned"
 - Source: CONTEXT.md L3929-3934, L3895
 - Org Brain today: Nothing. Our books describe Org Brain partly as it is and partly as planned, unmarked. Hugo: two places already mark it (the WIRE and TARGET groups of lib/vocabulary.mjs; "In code: none yet" on an entry).
-- Proposed fill: Every passage that describes how Org Brain behaves is marked built (with its evidence) or planned.
+- Proposed fill: Mark only the planned passages. Whatever is unmarked is claimed as built. For entries the mark already exists and is checked: an "In code" name that the script finds is built; "none yet" is planned. A hand-typed "built, with its evidence" on every passage would go stale, because nothing ties book prose to code.
 - Where it would go: All books
 - Who decides: owner (new: changes book style)
+- Check: Hugo's check (issue 738, 21:32): marking every passage by hand would go stale; mark the planned ones only. Taken.
 
 ### B10. How long a thing must last is decided when it is made, by what it is.
 
 - Found by: Z42, H1.4, H1.7
 - In the source's words: "anything you would re-create was never scratch"
 - Source: storage.md L64-81, L207-224; CONTEXT.md L2997; SS schema.yaml L2980-2983
-- Org Brain today: Nothing. Hugo: one store states how long it keeps things (bus events, 30 days). A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today.
+- Org Brain today: Nothing. Hugo: one store states how long it keeps things, and the statement is out of date: a comment in the bus schema says events are kept 30 days, while decision CD-055 (20 Dec 2026) keeps every event and leaves the delete function unused. So the schema file says one thing and the decision another. A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today. The stale comments are at docs/agent-bus/schema.sql lines 69 and 246. So no store of ours states how long it keeps things. The stale comment is itself a case of gap C6: a decision changed and nothing flagged the text that rested on the old one.
 - Proposed fill: The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable. Each kind of record states how long it is kept.
 - Where it would go: Manual; time book
 - Who decides: us
+- Check: Corrected after the full read: a reader of Org Brain's own knowledge found CD-055; Zoe verified both files. Hugo's check (issue 738, 21:32): confirmed in the files by Hugo.
 
 ### B11. What is known in one conversation reaches nobody else except by an explicit act.
 
@@ -384,8 +401,9 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Source: CONTEXT.md L1626-1633
 - Org Brain today: Weaker. The ruling that a change of meaning flags everything connected is this idea for entries only. Hugo: check 7 does this for dictionary entries only. Evidence from the source of what happens without it: SS's executors.yaml and its thinking-tuple guide still use names its schema.yaml renamed.
 - Proposed fill: Rule records and knowledge records gain "rests on" links; the tie check extends to them.
-- Where it would go: Schema stage
-- Who decides: Hugo
+- Where it would go: This stage: knowledge records are files, and the tie check can hold "rests on"
+- Who decides: Hugo (rule record form)
+- Check: Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. "Derives from" and "rests on" can be one line. Taken: Hugo owns the form.
 
 ### C7. An absence means something only inside a declared reach. Absent, zero and "I could not look" are three different facts.
 
@@ -393,10 +411,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "absence WITHIN a declared reach is a fact about the world; absence outside it is out of scope; and 'I looked where I expected it' is neither"
 - Source: CONTEXT.md L297, L3393-3396, L3858-3859; preferences/telegram-interface.md L58-61, L85-88; CONTEXT.md L651-652, L2133-2162
 - Org Brain today: Weaker. We have it for status only. Hugo: the dictionary checks pass when they read nothing (BASELINE.md says so), and the bus marks an agent lost from a set derived from what it happened to observe.
-- Proposed fill: Two parts. Now, in milestone 1: every check of ours fails, or reports that it could not run, when it reads nothing; today the dictionary checks pass on nothing (BASELINE.md line 69). Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.
+- Proposed fill: Two parts. Now, in milestone 1: check-dictionary and count-inventory say what they read, and a check that read nothing reports "could not run", is counted apart from findings, and fails a strict run; the vocabulary lint already fails on no avoided word. Hugo lists which of the other checks in pnpm check pass on nothing and reports the list, without fixing them unasked. Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.
 - Where it would go: Milestone 1 (the checks); Book 2
-- Who decides: Hugo (the checks, now)
-- Check: Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed.
+- Who decides: Hugo (building it now)
+- Check: Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed. Hugo's check (issue 738, 21:32): agreed, and he is building it as a pull request. He will not claim "every check" and will report the list of the others.
 
 ### C8. Not yet answered is a different state from accepting the default.
 
@@ -422,8 +440,8 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 
 - Found by: H4.14, H4.15
 - In the source's words: "A type with no instance does not belong here"
-- Source: Karant docs/agents/assumption-types.md L8-47
-- Org Brain today: Nothing. Lessons are kept per incident, with no types.
+- Source: Karant docs/agents/assumption-types.md L8-47; Karant scripts/mistake.mjs L20-50
+- Org Brain today: Nothing. Lessons are kept per incident, with no types. Karant's later tool gives every recorded mistake a class ("A mistake carries a CLASS, not just a story. The class is what generalises across sessions").
 - Proposed fill: The Knowing book. Our existing lesson records (what went wrong and why) gain a type. This does not touch the owner's ruling of 22 Dec, about 15:25, "Lessons are not needed. Books and dictionary are enough": that was about lessons as a way of teaching, beside books; these are records of incidents.
 - Where it would go: Book 2
 - Who decides: us
@@ -510,21 +528,22 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: I30, H6.9
 - In the source's words: "PASS / PARTIAL / FAIL"
 - Source: SS thinking-tuple-protocol.md L232-235; CONTEXT.md L1028-1040; SS schema.yaml L2340-2393
-- Org Brain today: Nothing. Hugo: our judgment set says why there is no verdict and has no degree. SS gives a verdict a number; Karant says not to collapse strength into one number, so the sources differ.
-- Proposed fill: Later, when a record of ours needs a partial value.
+- Org Brain today: Nothing. Hugo: our judgment set says why there is no verdict and has no degree. SS gives a verdict a number; Karant says not to collapse strength into one number, so the sources differ. Correction: partial values already exist in two places: "partly met" in a delivery report (harness/skills/prepare-delivery/SKILL.md line 24) and the verdict PASS, REVISE or BLOCKED (harness/skills/web-app-grader/SKILL.md line 66).
+- Proposed fill: Not later after all: the Knowing book states the verdict values we already use and what a partial one obliges.
 - Where it would go: Book 2; schema stage
-- Who decides: later
-- Check: Ivy: leave unfilled for now. Agreed.
+- Who decides: us
+- Check: Ivy: leave unfilled for now. Agreed. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line.
 
 ### D9. Done means a named check passed and there is a receipt.
 
-- Found by: I31, H6.1
+- Found by: I31
 - In the source's words: "A finished line is not a delivered obligation."
 - Source: CONTEXT.md L951-952, L253-257; SS thinking-tuple-protocol.md L617-618; SS schema.yaml L2147-2150
 - Org Brain today: Weaker. A status is read from records; nothing says which record makes "done" true.
 - Proposed fill: The Work book: which record makes "done" true.
 - Where it would go: Book 4
 - Who decides: us
+- Check: Hugo's check (issue 738, 21:32): his evidence-layers row was listed here by mistake; it stays in C3.
 
 ### D10. A claim that two things are the same holds only for a declared set of observations, and is checked layer by layer against a threshold.
 
@@ -575,10 +594,11 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: Z28, H3.8
 - In the source's words: "A catalogue, never a notation"
 - Source: CONTEXT.md L4153-4187; adr/0007 L45-49
-- Org Brain today: Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local. Hugo: which pattern a step is under is not a stored value; there is no threshold and no two-party pattern; nothing records evidence for moving off a human gate.
+- Org Brain today: Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local. Hugo: which pattern a step is under is not a stored value; there is no threshold and no two-party pattern; nothing records evidence for moving off a human gate. Correction: one threshold-like pattern does exist. With more than one approver, "all of them must approve, or any one is enough" (decision CD-045, line 25).
 - Proposed fill: The patterns book he raised; reopen the two "local" rulings.
 - Where it would go: Patterns book
 - Who decides: owner (already asked: patterns book)
+- Check: Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line.
 
 ### E5. What a person approves is requirements and tests that can fail. How it is built stays with the builder.
 
@@ -595,10 +615,11 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: Z31
 - In the source's words: "the difference between a lesson and a law"
 - Source: CONTEXT.md L682-710
-- Org Brain today: Partly. Charter ruled in; the act has no word.
-- Proposed fill: The law book.
+- Org Brain today: Partly. Charter is ruled in, and the act already has a word here: the owner "promotes" a proposed lesson, and a lesson "binds only once a decision promotes it into a standard or a default" (decision CD-014, line 13; knowledge/README.md line 14).
+- Proposed fill: The law book uses our existing word, promote, for the act; Karant's "armor" is recorded as the word it was borrowed past.
 - Where it would go: Book 3
 - Who decides: us
+- Check: Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line.
 
 ### E7. A preference is a lasting choice about presentation that is not a correctness rule. Rules outrank it, and a reversal is said aloud.
 
@@ -625,25 +646,25 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: H3.10
 - In the source's words: "the reason is the routing"
 - Source: CONTEXT.md L4073-4077
-- Org Brain today: Weaker. A rejection keeps its reason; the reason does not route by kind. The inventory keeps Refusal.
+- Org Brain today: Weaker, not as weak as written. A finding already carries a class that routes it: "writer when a revision can fix it, person when it needs a person's decision, unit when an input is missing or a criterion cannot be judged" (knowledge/guidelines/srs-verification-rubric.md line 23). A rejection's reason does not yet route by kind. The inventory keeps Refusal.
 - Proposed fill: Write the entry with the three kinds of reason.
 - Where it would go: Book 4
 - Who decides: us
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line.
 
 
 ## F. Enforcement
 
-### F1. What makes a rule fail when broken sits on a ladder whose top rung makes the error impossible to express. Every rule's rung is recorded; one with none recorded counts as kept by habit only.
+### F1. What makes a rule fail when broken sits on a ladder. Karant has two: what holds a rule (habit, evidence afterwards, a slope that makes the wrong path costly, refusal by code) and how an error is prevented (a warning, check and refuse, impossible to write). Every rule's rung is recorded; one with none recorded counts as kept by habit only.
 
 - Found by: Z22, I29, H3.12, H4.1, H4.2, H4.3
 - In the source's words: "warn -> check-and-refuse -> UNREPRESENTABLE"
 - Source: CONTEXT.md L2067-2074, L2740, L2968-2971, L1216, L2708-2736; storage.md L226-239
 - Org Brain today: Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this. (Karant says both that prose is "an earlier stage of the same thing — the defect is arrest", L2085, and that a rule with no check is "a record wearing a rule's clothes", storage.md L22-25.) Hugo: Hugo's answer on the two ladders: ours cannot express Karant's top rung. Ours measures where a rule is carried (tested, coded, prompted, debt); Karant's measure what happens to a breach (refused, made costly, findable afterwards, nothing; and above them, unrepresentable). Three different things all grade "tested" here. Neither ladder contains the other. Karant also says the lower rungs "are not debt", while our lowest grade is named debt. The rule that nothing merges without a verified gate decision is an if in code, where Karant's gate is enforced by the database.
-- Proposed fill: A rule's record says two things: where the rule is carried, and what happens when it is broken, with the date that result was last seen on a planted breach. Decided together with F4, as one form.
+- Proposed fill: A rule's record says two things. First, where the rule is carried: code or database, instructions, or nowhere. Second, what happens to a breach, on one list of five, worst to best: nothing; findable afterwards; made costly; refused when checked; cannot be written. The second line carries the date that result was last seen on a planted breach, and that date is written by a run, never typed; a rule with no such test has no date and says so. Today's four grades become three carriers plus the second line, and the 36 graded records are graded again. Decided together with F4.
 - Where it would go: Enforcement book
 - Who decides: owner (new: it changes what Grade means)
-- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; "what happens when it is broken" is a claim and counts only once a planted breach has been seen to get that result, so "last seen failing" belongs with it. Agreed.
+- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; "what happens when it is broken" is a claim and counts only once a planted breach has been seen to get that result, so "last seen failing" belongs with it. Agreed. Hugo's check (issue 738, 21:32): the question is right and is the owner's, since 36 knowledge records carry a grade today (30 tested, 3 coded, 3 prompted). He corrected my wording: Karant has two ladders, not one with a fifth rung; "tested" splits into carrier and dated result; the date must come from a run. All taken.
 
 ### F2. Knowing a rule is not applying it. The cure is a mechanism where the work happens, not a better statement of the rule.
 
@@ -666,16 +687,16 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Who decides: Hugo
 - Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
-### F4. A rule's record says how its breach is measured, what drives the breach to zero, and when it was last seen failing; one loop defends one rule.
+### F4. Where a rule is defended by a count that should reach zero, its record says how the count is measured and what drives it down. Every rule's record says when its check fires: at a change, on a clock from outside the thing checked, or neither, written out. The checker must not share fate with the checked.
 
 - Found by: H4.4, H4.5, H5.6
 - In the source's words: "An invariant without a motor is a wish; a loop without an invariant is motion without a goal"
 - Source: Karant docs/loops/INVARIANTS.md L7-24; CONTEXT.md L1865-1899, L1368-1390
 - Org Brain today: Weaker. A knowledge record carries a mechanism and a grade; no measure, no driver, no date last seen failing. The dictionary check prints its counts and nothing runs it.
-- Proposed fill: Same form as F1: the rule record also says how a breach is measured and what drives it to zero, and whether the check fires at a change or on a clock from outside. "Last seen failing" sits with F1's second line.
+- Proposed fill: One form with F1, decided once by one owner (Hugo, with Ivy for the planted breach). Every rule record: where it is carried; what happens on a breach; when its check fires, with "neither" a value that can be written. Only where a count exists: how it is measured and what drives it down. No line is written to fill a slot.
 - Where it would go: Enforcement book; rule record form
-- Who decides: Hugo (measure and driver) and Ivy (the planted breach)
-- Check: From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed.
+- Who decides: Hugo (the form of the rule record), with Ivy
+- Check: From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed. Hugo's check (issue 738, 21:32): two sentences of his row had been dropped ("the checker must not share fate with the checked"; "A row with neither is naked and must say so"); restored. A measure and a driver apply only to rules defended by a count. Agreed.
 
 ### F5. Every kind of task has one named door, and a receipt names the route it took; a task with no route is a gap to file, never improvised.
 
@@ -693,11 +714,11 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: H4.18
 - In the source's words: "principle_merge: last_wins"
 - Source: SS aspects.yaml L377-397
-- Org Brain today: Nothing.
-- Proposed fill: The law book states the order; later for the mechanism.
+- Org Brain today: Weaker, not nothing. An order is declared for sources: "Apply sources in this order. A later source never overrides an earlier one", with a numeric priority among reusable sources and the rule that equal-priority conflicts "are reported. They are not merged" (knowledge/guidelines/precedence-and-conflicts.md lines 6 to 13). A phase agent's instructions carry a shorter form. No general statement for any two rules. The order is also stated in knowledge/README.md lines 27 to 31. It is declared in text; nothing applies it.
+- Proposed fill: The law book states the order we already have and generalizes it; no new mechanism.
 - Where it would go: Book 3
-- Who decides: later
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Who decides: us
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line. Hugo's check (issue 738, 21:32): confirmed by Hugo.
 
 ### F7. Test fixtures never appear on a production list.
 
@@ -705,10 +726,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "Test fixtures never appear on a production board"
 - Source: Karant preferences/telegram-interface.md L90-92
 - Org Brain today: Disagrees in fact. The list of platform agents shown to every session holds four test agents.
-- Proposed fill: Remove them from the list; not a dictionary matter.
+- Proposed fill: Leave test agents out of the list the session hook prints, by their role; no rows are deleted. Raised as its own issue; not vocabulary work.
 - Where it would go: The agent bus
-- Who decides: Hugo
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Who decides: Hugo (own issue)
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): he will not delete rows that belong to others' work. Taken.
 
 
 ## S. Stores, status and data flow
@@ -729,22 +750,22 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Found by: H1.9
 - In the source's words: "two bodies with divergent knowledge bases MEAN DIFFERENT THINGS BY THE SAME WORD, both resolve, and nothing is raised"
 - Source: CONTEXT.md L3574-3603
-- Org Brain today: Nothing. No column says which version an act was done under.
-- Proposed fill: Decide in the schema stage which records carry it; the renames make it matter.
-- Where it would go: Schema stage
-- Who decides: Hugo
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Org Brain today: Weaker, not nothing. A run records the versions of the decisions it was given, and "a run that cannot read them does not start" (decision CD-071, line 22); each run record carries the harness fingerprint (harness/README.md line 175). No record says which version of the vocabulary an act was done under. One table also requires it for a grading row: calibration_verdicts.harness_fingerprint (lib/platform-schema.mjs line 1743).
+- Proposed fill: No new column: a dated table from old word to new, so an act's time decodes its words. Needed before any rename of stored values.
+- Where it would go: Before stored values are renamed
+- Who decides: Hugo; tied to the owner's question on renames
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Hugo's check (issue 738, 21:32): confirmed and extended by Hugo; his cheapest answer is the dated word table.
 
 ### S3. Which moves between statuses are legal is declared, so an illegal move can be refused.
 
 - Found by: H2.1
 - In the source's words: "There is no DECLARED state machine — the legal transitions live in prose, so no transition can be illegal against them"
 - Source: SS schema.yaml L229-258; CONTEXT.md L1288-1291
-- Org Brain today: Weaker. The closed lists say which values exist; nothing says which moves are legal.
+- Org Brain today: Weaker, and less so than first written. For two product workflows the legal, failure and prohibited moves are declared with their guards, in prose and in a JSON file (docs/state-transitions/). For the platform's own status lists, the closed lists say which values exist and nothing says which moves are legal. One platform table also declares and refuses: the obligations trigger rejects an illegal move (lib/platform-schema.mjs line 1178), which is a pattern to copy.
 - Proposed fill: Each status list declares its legal moves; Book 1's status section says so.
 - Where it would go: Book 1; schema stage S2
 - Who decides: Hugo
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read: a reader of Org Brain's own documents found the declared moves in docs/state-transitions/; Zoe verified the file. Hugo's check (issue 738, 21:32): confirmed by Hugo.
 
 ### S4. There is one definition of "waiting on you" across every surface.
 
@@ -759,25 +780,25 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 
 ### S5. A finding distinguishes repairing this instance, removing the cause, and acting where it has not happened yet.
 
-- Found by: H1.10, H1.11
+- Found by: H1.11
 - In the source's words: "Correction repairs this instance; corrective action removes the cause; preventive action acts where it has not happened yet"
-- Source: CONTEXT.md L3877-3893; SS schema.yaml L2398-2417
+- Source: CONTEXT.md L3877-3893
 - Org Brain today: Disagrees in the cut. Our dispositions are fixed, planned, temporary, accepted. The product serves ISO work, where those three words already have this meaning.
 - Proposed fill: Decide in the schema stage whether dispositions follow the ISO cut.
 - Where it would go: Schema stage S3
 - Who decides: owner at S3
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): his row on what a finding records was a different gap; split out as S9. The disposition values are words, so this is decided before any rename of them, not inside the database work.
 
 ### S6. Events come in layers: what is watched, the rules that fold events into signals, and the surfaces. An event that crosses a boundary is a different kind from one that stays inside.
 
-- Found by: H5.1, H5.2, H5.3, H5.4
+- Found by: H5.1, H5.2, H5.3
 - In the source's words: "every new capability is therefore a WATCHER PLUS A FOLD"
 - Source: CONTEXT.md L2665-2683, L1329-1366, L3081-3085
-- Org Brain today: Partly, under other words. The bus has events, subscriptions and work items; the layers are unnamed; the bus and the platform's records are two stores. Karant routes nothing and lets the reader find the fact; our bus routes.
+- Org Brain today: Partly, under other words. The bus has events, subscriptions and work items; the layers are unnamed; the bus and the platform's records are two stores. Karant routes nothing and lets the reader find the fact; our bus routes. For the boundary point alone it is nothing: no event of ours says whether it crosses a boundary or stays inside.
 - Proposed fill: The Communication book names the layers; the bus's design is looked at in milestone 8.
 - Where it would go: Book 6; milestone 8
 - Who decides: Hugo
-- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Hugo's check (issue 738, 21:32): his row on meaning (H5.4) was lost in the fold; split out as A20. Agreed.
 
 ### S7. A handoff from one body to another is measured: the work shows no gap across the change.
 
@@ -800,6 +821,17 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Where it would go: Book 4; schema stage
 - Who decides: Hugo
 - Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
+
+### S9. A report of a fault records how severe it is, where it is, what was expected and what was found.
+
+- Found by: H1.10
+- In the source's words: "severity [error, warning, info] … location … expected … actual"
+- Source: SS schema.yaml L2398-2417
+- Org Brain today: Weaker. A finding of ours has a kind, a disposition and a status.
+- Proposed fill: Decide with S5 what a finding records.
+- Where it would go: Schema stage
+- Who decides: Hugo
+- Check: Split out of S5 on Hugo's check.
 
 
 ## M. Measuring and cost
@@ -880,6 +912,17 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Where it would go: Thinking book
 - Who decides: owner (already asked: opening quotes)
 
+### G7. An agent keeps a journal: quick notes taken as the work goes, each of a stated kind with its own short template, and each with a path by which it later graduates into a decision record, a skill or a rule.
+
+- Found by: Owner, 22 Dec about 21:04, Z
+- In the source's words: "Journals capture knowledge as it emerges during development - before it becomes formal documentation."
+- Source: SS Automation .claude/journals/README.md L1-245; SS Automation .claude/commands/journal.md L1-70; Karant scripts/mistake.mjs L1-50; Karant scripts/record.mjs L1-60; Karant docs/agents/storage.md L91-173
+- Org Brain today: Weaker. We have lesson records and decision records, and a memory note per agent in some sessions. No journal with kinds, templates and a graduation path, and no rule for when a note becomes knowledge. One thing does exist: a bus work item keeps dated progress entries (agentctl progress), a shared, append-only note per piece of work.
+- Proposed fill: The Knowing book states the difference between a note (what I learned or noticed, good enough to get through) and knowledge (what the dictionary and books hold), and the path from one to the other. The manual gives the journal procedure. A store for it is built with its first reader, per the owner's ruling of 22 Dec about new tables, not as part of reshaping existing ones.
+- Where it would go: Book 2; the manual; a store later, with its first reader
+- Who decides: us
+- Check: Raised by the owner at about 21:04 and found by Zoe in the sources. He confirmed at 21:14 that SS Automation's journal command is the tool he meant. Not yet checked by Hugo or Ivy. Hugo's check (issue 738, 21:32): a new table in the schema stage would contradict the owner's ruling that a table is built with its first reader. Taken.
+
 
 ## H. Finding and citing
 
@@ -892,6 +935,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Each book, entry and rule states when it is loaded.
 - Where it would go: Milestone 2; schema stage
 - Who decides: Hugo
+- Check: Hugo's check (issue 738, 21:32): five gaps (A10, C6, F1, F4, H1) each add lines to the rule record; its form is one decision with one owner. "Derives from" and "rests on" can be one line. Taken: Hugo owns the form.
 
 ### H2. Out-of-context material is reached through a pointer, and the pointer's wording decides whether it is reached.
 
@@ -974,7 +1018,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Where it would go: none
 - Who decides: none
 
-### W5. Invariant: the success condition of a task (SS); a condition that must keep holding, which a loop defends (Karant).
+### W5. Invariant: the success condition of a task (SS Automation), which the inventory merges into criterion; a condition that must keep holding, which a loop defends (Karant), which is a rule.
 
 - Found by: I45, Z21, H8.5
 - Source: SS glossary.yaml L440-452; CONTEXT.md L1867-1869
@@ -982,7 +1026,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Leave as merged.
 - Where it would go: none
 - Who decides: none
-- Check: Ivy: corrected the Karant sense.
+- Check: Ivy: corrected the Karant sense. Hugo's check (issue 738, 21:32): the line now says both.
 
 ### W6. Event: the happening (SS); the record of the happening (Karant).
 
