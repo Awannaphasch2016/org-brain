@@ -289,7 +289,7 @@ _In code_: the `mechanism` front matter field; `enforcedBy` is the older field t
 
 **Grade**:
 How strongly the repository holds a **knowledge record**'s rule, one word of a closed set: tested (a test fails when it is broken), coded (code carries it, no test pins it), prompted (only instructions carry it), or debt (**knowledge debt**).
-_Avoid_: strength, level, status (a record's status is proposed, approved or superseded)
+_Avoid_: strength, level
 _In code_: `GRADES` in `scripts/check-knowledge.mjs`; the `grade` front matter field.
 
 **Knowledge debt**:
@@ -308,3 +308,82 @@ _In code_: the `retireWhen` front matter field.
 The work topic for Org Brain UI running on a customer's real Org Brain data instead of demo data. It names where the data comes from, not whether a change is deployed.
 _Avoid_: real-data, real data, prod, production (for this topic)
 _In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 Dec 2026; the `web-real-data` phase in `.claude/skills/cto-report/config.json`.
+
+## Entries in the new form
+
+The entries below follow `docs/vocabulary-stage/ENTRY-FORM.md`. Milestone 1 of the vocabulary stage adds the entries of book 1 as the sample; milestone 3 moves every entry above into this form.
+
+### Entity
+
+Something kept as the same one over time, which [records][record] are about. Nothing about it is fixed except which one it is.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [record], by what: an entity says nothing and lasts; a record says one thing about entities and is never changed.
+- **Avoid:** object, item
+- **In code:** none yet
+- **From:** new
+
+### Identity
+
+The [entity] kept for one who acts, a [person] or a program. Everything done is written against it, and each way it is recognised is a [record] about it.
+
+- **Book:** 1. Identity and record
+- **Is a:** [entity]
+- **Differs from:** [person], by what: an identity is kept here and a program has one too; a person is a human being, for whom one identity is kept.
+- **Avoid:** account (one way in, not the identity), principal
+- **In code:** none yet
+- **From:** Karant
+
+### Person
+
+A human being: the only one who can, in the end, be asked to answer for what was done.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [identity], by what: a person is there whether or not anything is kept; an identity is what is kept for them.
+- **Avoid:** user (one sign-in, not the human being)
+- **In code:** `users` (table)
+- **From:** new
+
+### Record
+
+A dated line that nothing later can make untrue: it could only have been wrong on the day it was written. It is corrected by adding another, never by changing it.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [status], by what: a record is written once and kept; a status changes whenever a record is added.
+- **Avoid:** history, log
+- **In code:** none yet
+- **From:** Karant
+
+### Statement
+
+A [record] that an [identity] said something is so. It makes its author answerable and makes nothing true.
+
+- **Book:** 1. Identity and record
+- **Is a:** [record]
+- **Differs from:** [status], by what: a statement is someone's word about how things are; a status is read from records and is nobody's word.
+- **Avoid:** fact, assertion, note
+- **In code:** none yet
+- **From:** new
+
+### Status
+
+Where one [entity] stands now, read from the [records][record] about it: one value of a closed list. Where it is stored, it changes only as part of the change that adds a record.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [record], by what: a status is worked out and can change; a record is written and cannot.
+- **Avoid:** state
+- **In code:** `lib/vocabulary.mjs` (file)
+- **From:** new
+
+<!-- entry links: start -->
+[entity]: #entity
+[identity]: #identity
+[person]: #person
+[record]: #record
+[statement]: #statement
+[status]: #status
+<!-- entry links: end -->
