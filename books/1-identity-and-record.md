@@ -4,15 +4,17 @@
 
 ## What was written stays written
 
-On Monday a line goes onto a project's shared page: "The customer approved the design." A developer reads it and starts building. On Tuesday the customer changes their mind, and someone helpfully edits the line to read "The customer rejected the design."
+On Monday the customer opens the design, looks it over and presses Approve. A line appears on the project's page: "Monday, 10:14. The customer approved the design." A developer sees it and starts building. On Tuesday the customer presses Reject, and someone, meaning to be helpful, changes Monday's line so that the page shows only the latest: "The customer rejected the design."
 
 By Wednesday nobody can explain Monday. The developer built something that, as far as the page shows, was never approved. Was the developer careless, or did the page say something else then? The one line that could have answered has been written over.
 
-Nothing went wrong with what happened. The customer did approve on Monday and did reject on Tuesday. What went wrong is that one line was asked to do two jobs: to say what happened, and to say how things stand. Those two age differently. How things stand can be overtaken by the next thing that happens. What happened cannot. A line that says what happened may be mistaken, but if it is, it was mistaken from the day it was written. Time cannot make it wrong.
+The customer did nothing wrong, and neither did the developer. The mistake was to ask one line to do two jobs: to say what happened, and to say how things stand. Those two age differently. How things stand can be overtaken by the next thing that happens. What happened cannot. Once the customer has pressed Approve on Monday, nothing on Tuesday can make it untrue that they did.
 
-A line of that kind is therefore kept in a way of its own. It carries its date. It is never edited. If it turns out to have been mistaken, the correction is a new line that says so, with its own date, and the old line stays where it was. On Wednesday both lines are there, in order, and Monday explains itself.
+A line that says what happened is therefore kept in a way of its own. It is written as the thing happens, and it carries its date. It is never edited. Tuesday's rejection does not replace Monday's approval. It is a second line with its own date, and both stay. On Wednesday both are there, in order, and Monday explains itself.
 
-Such a line is a [record]. The test for one is used all through this book: *could anything that happens later make this untrue?* If not, it is a record.
+Such a line is a [record]. One test rules a line out: *could anything that happens later make it untrue?* If so, it is not a record.
+
+These books are about one place where such lines are kept, Org Brain, and "kept" below always means kept there.
 
 ## What the writing is about
 
@@ -30,9 +32,9 @@ If the project's name is not part of the project, where is it? In March a record
 
 The same holds for nearly everything one wants to know about how things are. What a service costs today is the newest of the records of its price. Which keys open an account is what is left after reading every record of a key given and a key withdrawn. None of these is written down as such. Each is worked out from what was written, and each can change the moment another record is added.
 
-Something worked out in this way is a [projection]. It is the answer to the second job that Monday's line was wrongly asked to do. What happened goes into records. How things are now comes out of them.
+Something worked out in this way is a [projection]. Monday's line was wrongly asked to say how things stand. That job belongs to a projection. What happened goes into records. How things are now comes out of them.
 
-Working it out afresh every time would be slow, so a projection is often stored. That is allowed, on one condition: the stored answer changes only in the same step that adds the record, so that either both are done or neither is. A stored answer that can be changed by hand, apart from the records, is Monday's edited line again.
+Working it out afresh every time would be slow, so a projection is often stored. That is allowed, on one condition: the stored answer and the new record are changed together, as one change that either happens whole or does not happen. A stored answer that can be changed by hand, apart from the records, is Monday's edited line again.
 
 ## Where it stands
 
@@ -42,7 +44,7 @@ All three had the same four [records][record] in front of them. Read in order, t
 
 So for this one question, where an [entity] stands, the answer is always one word from a short list fixed in advance, and the list includes "unknown" for when the records do not say. A blank is never an answer. A projection of this kind is a [status].
 
-Not everything about where things stand is a status. "Waiting too long" and "stuck" need the clock as well as the records. They are projections too, but they are not on the list.
+One more rule keeps a status honest: it is read from records alone. That is why "waiting too long" and "stuck" are not statuses, however useful they are. Work becomes stuck without anything happening to it. No record is added; only the clock moves. A stored answer that changes only when a record is added could never show it. So "stuck" is a projection of another kind, worked out from the status and the clock each time it is asked for.
 
 ## The one who is there
 
@@ -58,11 +60,11 @@ That human being is a [person]. The word is deliberately not "user". A user is s
 
 Three [records][record] say that "Mali", "mali-w" and account 4471 each did something. Nothing in them says whether the same one did. And a program is harder still. One that writes code under the name "Hugo" works on one machine today and on another tomorrow, with a fresh key each time. If a record written today reads "Hugo promised to fix this", who is held to it tomorrow?
 
-The renamed project had the same trouble, and the answer is the same. Whoever acts here is kept as an [entity]: set up once, as one, and kept as that one while accounts, names, keys and machines come and go. That entity is an [identity]. Mali is a [person], and what is kept here for her is her identity. Hugo is a program, and has one too.
+The renamed project had the same trouble, and the answer is the same. Whoever acts in Org Brain is kept as an [entity], set up once and outlasting every account, name, key and machine. That entity is an [identity]. Mali is a [person], and what is kept for her is her identity. Hugo is a program, and has one too.
 
 Everything done is written against the identity, never against the account or the machine it was done through. So tomorrow's Hugo is held to today's promise, because the promise was never attached to today's machine.
 
-How an identity is recognised when it turns up is a separate matter, and it changes. Hugo gets a new key. Mali adds a phone number. Each of these is a record about the identity: this key was given on this day, that one was withdrawn on that day. Which keys count now is a [projection]. And the ways are not equally strong. Typing a name into a form proves little. Signing in with a password proves more. So there is a rule: a record of who did something also says how they were recognised.
+How an identity is recognised when it turns up is a separate matter, and it changes. Hugo gets a new key. Mali adds a phone number. Each time, a record is added about the identity: this key was given on this day, that one was withdrawn on that day. Which keys count now is a [projection]. And the ways are not equally strong. Typing a name into a form proves little. Signing in with a password proves more. Someone reading later may need to weigh that, so a record of who did something also says how they were recognised.
 
 ## Who said so
 
@@ -74,7 +76,9 @@ A system does not know things. What it has is this: at some moment, someone said
 
 So what is kept is never the bare sentence. It is a record that a given [identity] said that something is so. That is a [statement]. Writing it down ties the word to its author, who is the one to ask about it. It does not make it true. An author who changes their mind makes a second statement that takes back the first.
 
-Not every record is a statement. When Mali asks for a piece of work, the record of her asking is the asking: it cannot be mistaken about whether she asked. A statement is different. It is someone's word about how things are, and how things are may be otherwise. Monday's line, "The customer approved the design", was a statement all along. It should have named who said it.
+Not every record is a statement. When the customer pressed Approve, the line that appeared was not anyone's word about the approval. It was the approval. Pressing the button and writing the line were one thing, so the line cannot be mistaken about whether the customer approved.
+
+Now suppose the developer writes in a weekly report: "The customer approved the design." That line passes the test of the first section, because nothing later can make it untrue. But it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. A bare sentence with nobody behind it is not kept at all.
 
 A program can make a statement too, since it has an identity. Which [person] answers for a program's word is a question of authority, and Book 3 takes it up. How a statement comes to be relied on is the whole subject of Book 2.
 
@@ -97,7 +101,7 @@ Four words were used above without being built from anything else: *same*, *happ
 - The same one stays the same one, whatever is said about it.
 - Saying that something is so does not make it so.
 
-The record rests on the first, the entity on the second and the statement on the third. The tenth book sets these out in full and shows what else follows from them.
+The record rests on the first, the entity on the second and the statement on the third. Book 9 sets them out in full.
 
 <!-- entry links: start -->
 [entity]: ../GLOSSARY.md#entity

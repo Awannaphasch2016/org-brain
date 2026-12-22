@@ -323,15 +323,15 @@ Something set up once and kept as the same one, which [records][record] are abou
 - **Avoid:** object, item
 - **In code:** none yet
 - **From:** new
-- **Tradition:** SS Automation's Entity is anything that exists, people included. Here an entity is only what is kept as one; a person is there whether or not anything is kept.
+- **Tradition:** SS Automation, a sister project, uses Entity for anything that exists, people included. In this dictionary an entity is only what is kept as one; a person is there whether or not anything is kept.
 
 ### Identity
 
-The [entity] kept for one who acts, a [person] or a program; everything done is written against it. Each way it is recognised is a [record] about it, and a record of who did something says which way was used.
+The [entity] kept for one who acts, a [person] or a program; everything done is written against it. A [record] is added each time a way of recognising it is given or withdrawn, and a record of who did something says which way was used.
 
 - **Book:** 1. Identity and record
 - **Is a:** [entity]
-- **Differs from:** [person], by what: an identity is kept here and a program has one too; a person is a human being, for whom one identity is kept.
+- **Differs from:** [person], by what: an identity is kept in Org Brain and a program has one too; a person is a human being, for whom one identity is kept.
 - **Avoid:** account (one way in, not the identity), principal
 - **In code:** none yet
 - **From:** Karant
@@ -360,7 +360,7 @@ What the [records][record] about an [entity] add up to on one question, such as 
 
 ### Record
 
-A dated line that nothing later can make untrue: if it is mistaken, it was mistaken from the day it was written. It is corrected by adding another, never by changing it.
+A dated line, written as something happens, that nothing later can make untrue. It is never changed; whatever needs putting right is put right by adding another.
 
 - **Book:** 1. Identity and record
 - **Is a:** nothing
@@ -375,18 +375,18 @@ A [record] that an [identity] said something is so. It ties the word to its auth
 
 - **Book:** 1. Identity and record
 - **Is a:** [record]
-- **Differs from:** [record], by what: another record is of something done here, and writing it is the doing; a statement is someone's word about how things are, which may be otherwise.
+- **Differs from:** [record], by what: another record is of something done in Org Brain, and writing it is the doing; a statement is someone's word about how things are, which may be otherwise.
 - **Avoid:** fact, assertion, note
 - **In code:** none yet
 - **From:** new
 
 ### Status
 
-The [projection] that says where one [entity] stands: one value of a closed list that includes unknown.
+The [projection] that says where one [entity] stands: one value of a closed list that includes unknown. It is read from [records][record] alone, never from the clock.
 
 - **Book:** 1. Identity and record
 - **Is a:** [projection]
-- **Differs from:** [statement], by what: a status is worked out from records and is nobody's word; a statement is someone's word.
+- **Differs from:** [projection], by what: a status is one value of a closed list and changes only when a record is added; another projection may be any value and may change with the clock.
 - **Avoid:** state
 - **In code:** `lib/vocabulary.mjs` (file)
 - **From:** new
