@@ -29,7 +29,7 @@ const entry = {
   why_kept: one.why.trim(),
   checked: (one.checked || "no").trim(),
   about,
-  session: one.session || "https://claude.ai/code/session_01AcBo5ju5z8Xu5z1HCzv8x1",
+  session: one.session || process.env.JOURNAL_SESSION || null,
 };
 const file = join(dirname(fileURLToPath(import.meta.url)), `${one.agent}.jsonl`);
 appendFileSync(file, JSON.stringify(entry) + "\n");

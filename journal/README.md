@@ -17,7 +17,7 @@ The owner asked for this on 23 Dec 2026. He wants entries made with a command an
 | `why_kept` | Why the writer judged it worth keeping |
 | `checked` | `no`, or who checked it. An entry may hold something nobody has verified, and must say so |
 | `about` | Paths, links, commits or names it refers to |
-| `session` | The session it was written in |
+| `session` | The session it was written in, from `--session` or the variable `JOURNAL_SESSION`; empty when neither is given |
 
 Entries are appended and never changed. A later entry may correct an earlier one by naming its `id` in `about`.
 
