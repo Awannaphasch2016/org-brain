@@ -1,6 +1,6 @@
 # Baseline of the dictionary checks (milestone 0)
 
-Measured by Hugo on 22 Dec 2026, on branch `hugo/vocab-m0-checks`, on top of `zoe/vocab-m0-research` at commit `d14a6e5`, so against the form as it stands after the three of us answered each other on issue 733. `GLOSSARY.md` is unchanged from `main`.
+Measured by Hugo on 22 Dec 2026, on branch `hugo/vocab-m0-checks`, on top of `zoe/vocab-m0-research` at commit `72cc79f`, so against the form as it stands after the three of us answered each other on issue 733. `GLOSSARY.md` is unchanged from `main`.
 
 These are today's numbers. Nothing here fails `pnpm check`: the scripts report only.
 
@@ -24,7 +24,7 @@ Today's glossary has 57 entries, all in the old form (a bold line, then `_Avoid_
 | Check | What it holds | Findings today | What the number is made of |
 |---|---|---|---|
 | 1 | Every entry has a heading and every labelled line, with values from the closed lists | 405 | 57 of 57 entries fail: each has no heading and none of the six labelled lines (57 x 7 = 399). 6 level 3 headings are groups, not entries (Agents, People and runs, Status words, Design, Knowledge, Work topics). |
-| 2 | Every link leads to exactly one entry, and every entry is linked from the book its Book line names | 57 | 57 of 57 entries have no book to be linked from, and there are 0 book files of 9. There are 0 links, so the first half of the check reads nothing yet. The old form marks another entry in bold: 70 such references, of which 3 name no entry as written (the plurals "platform agents", "delegate agents", "subagents"). |
+| 2 | Every link leads to exactly one entry, and every entry is linked from the book its Book line names | 57 | 57 of 57 entries have no book to be linked from, and there are 0 book files of 10. There are 0 links, so the first half of the check reads nothing yet. The old form marks another entry in bold: 70 such references, of which 3 name no entry as written (the plurals "platform agents", "delegate agents", "subagents"). |
 | 3 | No definition and no "Is a" points to an entry of a later book, and neither forms a circle | 4 | 57 of 57 entries have no book, so no link can be placed in a book yet. The 4 findings are circles among today's definitions, read from the bold references: control record and acted-for record; acted-for record and command; run and request trace id; knowledge record and decision record. |
 | 3a | The map of concepts is built from `GLOSSARY.md` alone | 228 | 57 of 57 entries cannot be placed on the map: each has no book, no "Is a", no "Differs from" and no "From" (57 x 4). What can be built today is 57 nodes and 67 "defined with" edges, from the bold references. |
 | 4 | No term twice; no avoided word that is another entry's term; no table, view, column, function, command, route or value set claimed by two entries (a file may serve several) | 15 | 0 terms twice. 8 avoided words that are another entry's term (resume, retire, put to rest, suspend, grader, subagent, calibrate, decision), of 203 avoided words. 7 names claimed by more than one entry, of 146 names that are not files: the tables `acted_for_records`, `runs`, `run_events`, `model_calls`, `grader_calibrations` and `calibration_verdicts`, and the database name `agent_bus`. The old form gives no kinds, so a name that is a tracked file is taken as a file. |
