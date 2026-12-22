@@ -295,10 +295,10 @@
    "by": [
     "I12"
    ],
-   "fill": "Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). The happening itself is named in plain words, with no entry.",
+   "fill": "Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry.",
    "where": "Book 1",
-   "who": "Ivy to check",
-   "check": "Ivy: do not leave event and record as two undecided words for one thing. Decided as above; Ivy to confirm."
+   "who": "us",
+   "check": "Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed."
   },
   {
    "id": "B5",
@@ -337,10 +337,10 @@
    "by": [
     "I10"
    ],
-   "fill": "Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says \"not known\", written by an act.",
+   "fill": "Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says \"not known\", written by an act. The second case can be detected only if what is owed, and by when, is declared beforehand (Karant's \"reach\", L3393-3396).",
    "where": "Book 1; schema stage S2",
-   "who": "Ivy and Hugo to check",
-   "check": "Ivy: my first fill (store \"unknown\" whenever nothing was recorded) was wrong; both sources forbid a default. Zoe's revision adds the question \"was a record owed?\"; Ivy has not yet seen it."
+   "who": "Hugo (where \"owed\" is declared)",
+   "check": "Ivy: my first fill (store \"unknown\" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on \"owed\". Agreed."
   },
   {
    "id": "B8",
@@ -450,7 +450,7 @@
    "fill": "A writing rule for grades and status words in claims. Separately, when a term is named, the editor asks whether the name claims more than is proved (Karant's naming check, semantic-alignment SKILL.md L175-180). No script.",
    "where": "Writing half of Book 0",
    "who": "us",
-   "check": "Ivy: a script on entry names would test the wrong thing. Kept as an editor's question, because Karant does apply the check to names."
+   "check": "Ivy: a script on entry names would test the wrong thing. Kept as an editor's question, because Karant does apply the check to names. Ivy accepts, taking my reading of that file as given (she has not read it)."
   },
   {
    "id": "C5",
@@ -776,7 +776,7 @@
    "fill": "The enforcement book he ruled. Hugo's answer on the top rung decides the ladder.",
    "where": "Enforcement book",
    "who": "Hugo",
-   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both."
+   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed."
   },
   {
    "id": "F2",
@@ -816,7 +816,7 @@
    "fill": "The thinking book, only if he rules that book in.",
    "where": "Thinking book",
    "who": "depends on the thinking book",
-   "check": "Ivy would leave it unfilled (nothing of ours reads it; B6 covers what we need now). Zoe keeps it, because the owner asked for a book on thinking and on consciousness and a book's reader is a person. Not agreed."
+   "check": "Ivy first wanted this left unfilled (nothing of ours reads it). With the fill conditional on the owner ruling the book in, she agrees: if the book exists, its reader is a person."
   },
   {
    "id": "G3",
@@ -844,7 +844,7 @@
    "fill": "The thinking book and the patterns book, only if he rules them in.",
    "where": "Thinking book; patterns book",
    "who": "depends on the patterns book",
-   "check": "Ivy would leave it unfilled. Zoe keeps it: it is the clearest ready-made case of the pattern form he described (problem, then which of five applies). Not agreed."
+   "check": "Ivy first wanted this left unfilled (nothing of ours reads it). With the fill conditional on the owner ruling the book in, she agrees: if the book exists, its reader is a person."
   },
   {
    "id": "G5",

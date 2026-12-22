@@ -1,8 +1,8 @@
 # Gaps against Karant and SS Automation: merged draft
 
-Draft by Zoe, 22 Dec 2026, second version. Merged from Zoe's 45 lines and Ivy's 46 lines on issue 738, then revised after Ivy's check (sent on the agent bus at about 20:43 ICT). Hugo's list is not in yet and is not merged here. Hugo: please do not read this before your own list is posted.
+Draft by Zoe, 22 Dec 2026, third version. Merged from Zoe's 45 lines and Ivy's 46 lines on issue 738, revised after two rounds of Ivy's check on the agent bus (about 20:43 and 20:45 ICT). Zoe and Ivy now agree on every line. Hugo's list is not in yet and is not merged here. Hugo: please do not read this before your own list is posted.
 
-Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records what Ivy said and whether we agree.
+Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records what Ivy said and how it was settled.
 
 
 ## A. How the dictionary works
@@ -199,10 +199,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - In the source's words: "Occurrence: Something that happened. Most are never recorded"
 - Source: CONTEXT.md L3055-3066; SS glossary.yaml L584-607
 - Org Brain today: Nothing. "Happen" is taken for granted in Book 1. (The inventory drops Occurrence.)
-- Proposed fill: Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). The happening itself is named in plain words, with no entry.
+- Proposed fill: Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry.
 - Where it would go: Book 1
-- Who decides: Ivy to check
-- Check: Ivy: do not leave event and record as two undecided words for one thing. Decided as above; Ivy to confirm.
+- Who decides: us
+- Check: Ivy confirmed on one condition, now met in the fill: the entry must say how event and statement relate, or a reader can file a statement under both. Agreed.
 
 ### B5. A stored row is about a standing thing or a completed happening, and that one answer fixes who may write it, how often it changes, how it is read and how long it lives.
 
@@ -230,10 +230,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - In the source's words: "a missing label is a detectable violation, not a meaning"
 - Source: CONTEXT.md L150-153
 - Org Brain today: A different statement. For us a missing record gives the status "unknown".
-- Proposed fill: Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says "not known", written by an act.
+- Proposed fill: Book 1 tells three cases apart and fills none of them in by default: no record, where none was owed; no record, where one was owed (a fault that can be detected); and a record that says "not known", written by an act. The second case can be detected only if what is owed, and by when, is declared beforehand (Karant's "reach", L3393-3396).
 - Where it would go: Book 1; schema stage S2
-- Who decides: Ivy and Hugo to check
-- Check: Ivy: my first fill (store "unknown" whenever nothing was recorded) was wrong; both sources forbid a default. Zoe's revision adds the question "was a record owed?"; Ivy has not yet seen it.
+- Who decides: Hugo (where "owed" is declared)
+- Check: Ivy: my first fill (store "unknown" whenever nothing was recorded) was wrong; both sources forbid a default. She agrees with the three cases and added the condition on "owed". Agreed.
 
 ### B8. Some facts perish. A perishable fact carries the check that re-reads it; a relative time is never stored; a frozen view pins the function that made it.
 
@@ -318,7 +318,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - Proposed fill: A writing rule for grades and status words in claims. Separately, when a term is named, the editor asks whether the name claims more than is proved (Karant's naming check, semantic-alignment SKILL.md L175-180). No script.
 - Where it would go: Writing half of Book 0
 - Who decides: us
-- Check: Ivy: a script on entry names would test the wrong thing. Kept as an editor's question, because Karant does apply the check to names.
+- Check: Ivy: a script on entry names would test the wrong thing. Kept as an editor's question, because Karant does apply the check to names. Ivy accepts, taking my reading of that file as given (she has not read it).
 
 ### C5. When a claim reaches past its evidence, the assumption that carries it is written down at that moment.
 
@@ -572,7 +572,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - Proposed fill: The enforcement book he ruled. Hugo's answer on the top rung decides the ladder.
 - Where it would go: Enforcement book
 - Who decides: Hugo
-- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both.
+- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both. Agreed.
 
 ### F2. Knowing a rule is not applying it. The cure is a mechanism where the work happens, not a better statement of the rule.
 
@@ -606,7 +606,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - Proposed fill: The thinking book, only if he rules that book in.
 - Where it would go: Thinking book
 - Who decides: depends on the thinking book
-- Check: Ivy would leave it unfilled (nothing of ours reads it; B6 covers what we need now). Zoe keeps it, because the owner asked for a book on thinking and on consciousness and a book's reader is a person. Not agreed.
+- Check: Ivy first wanted this left unfilled (nothing of ours reads it). With the fill conditional on the owner ruling the book in, she agrees: if the book exists, its reader is a person.
 
 ### G3. A fixed structure for each step of reasoning, six ways of thinking with allowed moves between them, and the reason: error is bounded by how often one checks. (The source gives the structure five parts in one file and six in another.)
 
@@ -627,7 +627,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's. "Check" records
 - Proposed fill: The thinking book and the patterns book, only if he rules them in.
 - Where it would go: Thinking book; patterns book
 - Who decides: depends on the patterns book
-- Check: Ivy would leave it unfilled. Zoe keeps it: it is the clearest ready-made case of the pattern form he described (problem, then which of five applies). Not agreed.
+- Check: Ivy first wanted this left unfilled (nothing of ours reads it). With the fill conditional on the owner ruling the book in, she agrees: if the book exists, its reader is a person.
 
 ### G5. One character for every reader; only the delivery adapts, and it adapts by what is remembered about the reader.
 
