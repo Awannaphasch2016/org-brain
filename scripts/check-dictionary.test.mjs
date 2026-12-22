@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
+import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
 
 // The sample dictionary: every check passes on it, so one planted defect shows in one check.
 const sampleFile = (path) => readFileSync(new URL(`../tests/fixtures/dictionary/${path}`, import.meta.url), "utf8");
@@ -46,7 +46,15 @@ test("check 1: a missing labelled line, a value outside its closed list and a br
   assert.deepEqual(messages(planted("- **Book:** 1. Identity and record", "- **Book:** 9. Everything else"), 1), ['Book "9. Everything else" is not one of the nine']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Org Brain, Somewhere"), 1), ['From "Somewhere" is not one of Karant, SS Automation, Org Brain, new']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Karant, Karant"), 1), ['"From" names a project twice']);
-  assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** new, Karant"), 1), ['"From" names new together with a project']);
+});
+
+test("check 1: From is what the inventory's rows give, the keep row's project first", () => {
+  const row = (source, fate, entry) => ({ source, term: entry, fate, entry });
+  const inventoryRows = [row("Org Brain", "keep", "Obligation"), row("Karant", "merge", "obligation"), row("Research", "merge", "obligation"), row("Karant", "keep", "record"), row("Karant", "keep", "unit of work"), row("Research", "keep", "doer"), row("Karant", "merge", "doer"), row("Org Brain", "drop", "")];
+  assert.deepEqual(Object.fromEntries(fromByInventory(inventoryRows)), { obligation: ["Org Brain", "Karant"], record: ["Karant"], "unit of work": ["Karant"], doer: ["new", "Karant"] });
+  // The sample's Doer says "new" and Requester has no row at all.
+  assert.deepEqual(messages({ ...sample(), inventoryRows }, 1), ['"From" is "new"; the inventory\'s rows give "new, Karant"', "the inventory has no keep row for this entry"]);
+  assert.deepEqual(messages({ ...sample(), inventoryRows: [...inventoryRows.slice(0, 5), row("New", "keep", "doer"), row("New", "keep", "requester")] }, 1), []);
   assert.equal(findings(planted("`obligations` (table);", "`obligations` (sheet);"))[1], 1);
   assert.equal(findings(planted("`obligations` (table);", "the obligations table;"))[1], 1);
   assert.equal(findings(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester], because it is different."))[1], 1);

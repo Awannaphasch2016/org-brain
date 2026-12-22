@@ -42,6 +42,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { INVENTORY_DIR, readRows } from "./count-inventory.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -288,9 +289,31 @@ export function codeNames(entry) {
 
 // ---------------------------------------------------------------- check 1: form
 
+/**
+ * What the inventory says each entry's "From" line is: Map(entry name -> [project]). The project
+ * of the keep row comes first, then every other project with a row that merges into the entry.
+ * The research and the stage's own new words are no project: a keep row of theirs gives "new",
+ * and a merge row of theirs adds nothing.
+ */
+export function fromByInventory(rows) {
+  const project = (source) => (source === "Research" || source === "New" ? "new" : source);
+  const out = new Map();
+  for (const fate of ["keep", "merge"]) {
+    for (const row of rows.filter((item) => item.fate === fate && item.entry)) {
+      const key = normalize(row.entry);
+      if (fate === "merge" && (!out.has(key) || project(row.source) === "new")) continue;
+      const list = out.get(key) ?? [];
+      if (!list.includes(project(row.source))) list.push(project(row.source));
+      out.set(key, list);
+    }
+  }
+  return out;
+}
+
 const sentences = (text) => withoutCode(text).split(/[.?!](?:\s|$)/).filter((part) => /\w/.test(part)).length;
 
-export function checkForm({ entries, groups }) {
+export function checkForm({ entries, groups }, inventoryRows = null) {
+  const expectedFrom = inventoryRows ? fromByInventory(inventoryRows) : null;
   const findings = [];
   const add = (entry, message) => findings.push({ entry: entry.term, line: entry.line, message });
   for (const group of groups) findings.push({ entry: group.term, line: group.line, message: "a level 3 heading that is not an entry" });
@@ -341,7 +364,11 @@ export function checkForm({ entries, groups }) {
       if (projects.length === 0) add(entry, '"From" is empty');
       for (const project of projects) if (!SOURCES.includes(project)) add(entry, `From "${project}" is not one of ${SOURCES.join(", ")}`);
       if (new Set(projects).size !== projects.length) add(entry, '"From" names a project twice');
-      if (projects.includes("new") && projects.length > 1) add(entry, '"From" names new together with a project');
+      if (expectedFrom) {
+        const expected = expectedFrom.get(entry.names[0]);
+        if (!expected) add(entry, "the inventory has no keep row for this entry");
+        else if (expected.join(", ") !== projects.join(", ")) add(entry, `"From" is "${projects.join(", ")}"; the inventory's rows give "${expected.join(", ")}"`);
+      }
     }
   }
   const written = entries.filter((entry) => entry.form === "new");
@@ -759,9 +786,9 @@ export const CHECKS = Object.freeze([
   [7, "confirmed", "a changed entry's dependents are confirmed again"],
 ]);
 
-export function runChecks({ glossary, books = [], inventory, confirmed = {} }) {
+export function runChecks({ glossary, books = [], inventory, confirmed = {}, inventoryRows = null }) {
   const dictionary = parseDictionary(glossary);
-  const results = [checkForm(dictionary), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary, inventory), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
+  const results = [checkForm(dictionary, inventoryRows), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary, inventory), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
   return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index] }));
 }
 
@@ -808,7 +835,11 @@ async function main(argv) {
   }
   const sample = join(dir, "code-inventory.json");
   const inventory = existsSync(sample) ? JSON.parse(readFileSync(sample, "utf8")) : await codeInventory(ROOT);
-  const results = runChecks({ glossary, books, inventory, confirmed });
+  // The inventory, while it is in the repository (it leaves at milestone 9): "From" is held against it.
+  const inventoryDir = value("--dir") ? dir : join(ROOT, INVENTORY_DIR);
+  const inventoryFiles = existsSync(inventoryDir) ? readdirSync(inventoryDir).filter((file) => /^inventory.*\.csv$/.test(file)).sort() : [];
+  const inventoryRows = inventoryFiles.length > 0 ? readRows(inventoryFiles.map((file) => ({ path: file, text: readFileSync(join(inventoryDir, file), "utf8") }))).rows : null;
+  const results = runChecks({ glossary, books, inventory, confirmed, inventoryRows });
   console.log(report(results, { list: argv.includes("--list") }));
   return argv.includes("--strict") && results.some((result) => result.findings.length > 0) ? 1 : 0;
 }
