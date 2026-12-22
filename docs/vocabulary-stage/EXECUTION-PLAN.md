@@ -150,6 +150,12 @@ Ordered. Each has what counts as done and how I check it.
 
 Applied above: the authority for the one merge is named; `main` is excluded from "this repository's branches"; the spend ceiling is zero until he gives a figure; the memory trial's hosts and keys are named, and the client-material question is put to him; a tool's failure is never retried by changing a setting, a flag or a check; three understatements in section 2 are corrected.
 
-## 8. Decisions for one sitting
+## 8. Changes of 23 Dec 2026, after Ivy's check
+
+- **Linear now holds the state of this plan.** Each phase is a Linear project and each plan an issue with its acceptance criteria (SOF-12 to SOF-23). This file keeps the reasoning and the rules; Linear says where each piece stands.
+- **A self-improvement loop for our own rules is added to phase 3** as a proposal, Linear issue SOF-23. The owner's two source repositories have one (SS Automation's `/evolve`, Karant's `palad-evolve`) and no plan of ours carried it. It waits on his decision.
+- **Item 1 of the first hour is done:** pull request 743 was merged on his later order to update the session setup, and the stored setup script was replaced.
+
+## 9. Decisions for one sitting
 
 They are on the page named in the plan's log. Each has options, a recommendation and what waits on it.
