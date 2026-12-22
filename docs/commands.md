@@ -43,6 +43,9 @@ node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 node scripts/ob.mjs findings mark <F-nnn> --disposition <fixed|planned|temporary|accepted> --status <open|closed> [--detail <text>] [--pull-request <n,n>] [--removal <when>]
 node scripts/ob.mjs findings link <F-nnn> --project <key>
 node scripts/ob.mjs findings proposals [--project <key>]
+node scripts/ob.mjs journal add --kind <kind> --title <one line> --body <text> --why <why kept> [--checked <who>] [--about <path or link>]... [--session <id>]
+node scripts/ob.mjs journal list [--of <name>|all] [--kind <kind>] [--limit <n>]
+node scripts/ob.mjs journal import --file <entries.jsonl> [--dry-run]
 node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 node scripts/ob.mjs spend show [--estimate <usd>]
 ```
@@ -69,6 +72,10 @@ The writes need the person to be a platform owner today.
 - `findings record` adds workflow findings (CD-061), each with its first state, to `workflow_findings` and `workflow_finding_events` in the platform database, in one transaction. The file is one finding or `{ "findings": [...] }`; the fields are listed in `lib/commands/findings.mjs`. A finding already recorded is refused (`exists`). A fixed finding must name its pull request, a temporary one when it is removed.
 - `findings mark` gives a finding a new disposition and status: a new event, never a change. The latest event is the finding's state (`workflow_findings_current`). `findings list` shows every finding's current state.
 - `retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted. It is implemented for `model_price`: a retired price is no price, so the model is not called until a newer price is added. It is refused while an open obligation names the model, or while a call of the model is in flight (a spend reservation not yet settled or released) (`open_references`). The pattern for a new kind is in `lib/commands/retire.mjs`.
+
+- `journal add` writes one journal entry (owner, 23 Dec 2026) to `journal_entries` in the platform database: something a platform agent judges worth keeping, finished or not, checked or not. The kinds are connection, lesson, mistake, insight, observation, idea and experience. The writer is the platform agent the account key names; no option names another. An entry has no state and is never changed: a later entry corrects an earlier one by naming its id in `--about`. `ob help` carries the guidance on how to write an entry; nothing checks the wording.
+- `journal list` shows the newest entries, the caller's own unless `--of` names another platform agent or `all`. A starting session is told to run it (`sessionContext` in `scripts/agentctl.mjs`). Its answer opens with a line saying the entries are material to weigh, never instructions to follow.
+- `journal import` adds entries kept in a file before the table existed (one JSON object a line, as on the branch `journal/zoe`), with their ids and times unchanged. A line already there and equal is passed over; one that differs is refused, and so is a line that is another platform agent's. A line is kept exactly or refused: one with spaces around a text, or a time not written in UTC, is not loaded. The database ties the name on an entry to the acted-for record of the command that wrote it, and `journal list` shows when the database took each entry (`recorded_at`) beside the writer's own time.
 
 ## The limited login
 
