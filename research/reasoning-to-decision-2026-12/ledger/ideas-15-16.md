@@ -1,0 +1,117 @@
+# Idea 15: Creation pipelines
+
+Paths are relative to `/home/user/research-corpus/` unless they begin with `/` or name one of our projects.
+
+## Ledger
+- Original concept: The author wanted one abstraction over making a book, a chatbot and an artwork, "modelled on the evolutionary tree". It has two axes: the type of thing made ("archaea"), and how far along it is: proto ("more like a query"), meta (a name or a description), actualised (has content). A user can add a type, enter at any stage, and let the pipeline run on to the finished thing. An earlier post does a small version for software: from a project type, imagine the list of files, then fill them.
+- Generalized meaning: The stage a thing has reached is independent of the kind of thing it is, and each stage can be told by what the thing now has that it lacked before. Making something is then a sequence of named fillings-in, with each intermediate form kept and reusable.
+- Primary sources read:
+  - `text/posts/pen-el-creation-pipeline.txt:12-156` (the whole post): "Each archaea defines a type of creation, rather than their stage of development." (line 110); proto "Is more like a query / Has neither name nor description" (122-124); meta "Has a name and or a description or none" (134); actualised "Has content" (148)
+  - `text/posts/imagine-and-reify-a-project-template.txt:12-91`: "It imagines what types of files might be useful to have for the project, then it populates the files." (15-17)
+  - `gobbletown_prompts/prompts/imagine-a-project-template-1.prompt:1-26`: "Given the type of project I want to make, generate the file structure"
+  - `text/posts/d-ni-a-prompt-programming-templating-language.txt:12-70` (the language named for the step to the finished thing): "I take the prompt template format from personalities and metaverses into it's own separate package"
+  - `text/posts/talking-to-melee-s-freckled-portrait.txt:12-70, 240-380` (the one type whose code is printed in a post): "this particular .person file will generate as many chatbots as you need from one template, each with their own names" (67)
+- Sources named in the handoff that were missing, empty or different:
+  - `src/pen-creation.el` is not in our snapshot. The snapshot is dated 1 Dec 2021; the post is dated 23 Feb 2022. `pen-dni.el` and `pen-personalities.el` are missing for the same reason. A search of the snapshot's `src/` and `docs/` for "creation" finds only two unrelated comments.
+  - `semiosis/creation` (the types) and `semiosis/dni` could not be fetched. So the pipeline's own code was not seen at all.
+  - The handoff describes the third stage as a "concrete specification". The post does not: meta is a title, with or without a description ("The Standard Encyclopaedia of Birds"). Nothing in it says what the finished thing must satisfy.
+- Historical implementation:
+  - The pipeline: a menu (Creation → Archaea / Proto / Meta / Actualised), with "D'ni", described as "a mixture of mainly emacs lisp and YAML", for the last step. Known only from the post.
+  - The chatbot type: a `.person` file holds ordered definitions; each may call a prompt function and use earlier results (task → biography → name). `pen-spawn-incarnation` evaluates them in order and stores the named result (post, lines 240-380). One template, many instances.
+  - The project template: a fake shell session (`find ./<type>-project-template/ -type f`) that the model continues with file names. In the prompt file the follow-up action is `pen-touch-all-files`, which creates files at those paths and writes no contents (`semiosis__pen.el/src/pen.el:799-805`). The version printed in the post has a different action, `pen-find-file`.
+- Evidence of implementation or experiment, claim by claim:
+  - The general pipeline: **proposed, perhaps a prototype**. "I begin developing"; the steps are written as a walk-through and there is no demo recording. The code it links was not available to us.
+  - Personalities from templates: **prototype**, with code printed in the post.
+  - Project template: **demonstrated**, by a recording and a generated repository, both linked but not seen by us. The prompt that lists the files is in hand; no code for filling them was found.
+  - "the prompts become more powerful as more files are added" (18-20): **proposed**. The printed prompt has one input, `type`, and reads nothing from the environment.
+  - Nothing shows a new type being added, nor any test of whether the result fits its proto form.
+- Technological limits of the time: Completion models with no instructions, which is why a file list is asked for as a fake terminal session. A small output budget (twice the prompt's length). Free text out, cleaned with `sed`. No way to have the model check a result against a description, so the pipeline runs straight on.
+- Limits that remain today: Gone: the output format, the budget and the need for disguised prompts. Still here: a short query underdetermines the result, so the model fills gaps silently, and nobody can later tell a choice from an accident unless each filling-in is recorded. Stage names alone do not show that a later form keeps the promise of the earlier one.
+- How it could be realized today: Each stage is a typed record with required fields; code decides whether a thing has reached a stage; a model proposes the missing fields; Jev or a person decides only where there are a few real options; an AI agent harness makes the content; an independent grader compares it with the stage before. The part that is ours to add is the link from each filled field back to what it was filled from, and a gate between stages.
+- Where we already have it:
+  - **The movement itself, better stated:** the algebra outline, 9.14 (instantiate: "fixing one thing it left open", steps named "first the meaning, then the shape, then the carrier, then the made thing"), 9.13 (level told by what is left open), 9.15 (fix it only at use), 9.17 (a declared test of sameness), 9.23 (going down must keep a line back to the source). 9.14 is marked "planned" and 9.15 "part".
+  - **A working pipeline for one type:** Org Brain's project steps, from terms of reference through specification, architecture and implementation to release and closure (`org-brain/agents/`; `org-brain/harness/work-products.mjs`), each ending in a gate. It also has work products for traceability, verification and validation, which his has no counterpart for.
+  - **Not the same thing:** Karant's maturity ladder (`karant/CONTEXT.md:1216-1246`). It orders implementations by how firmly they are held, climbs only on "PROVEN STILLNESS", and has a demotion edge; every rung is a valid resting place (`karant/docs/record/maturity-ladders.md:12-29`). His proto form is not a finished thing, and he climbs because he wants the result. Calling the two one idea would be false compression.
+- What it adds that we lack: Three small things. (1) Kind and stage as two separate axes, so the same stage names serve a specification, a skill and a decision circuit; ours are tied to customer projects. (2) A stage told by which fields are present, which code can check. (3) One stored general form that yields many instances, with the general form kept as a thing in its own right. The third is already stated in 9.15.
+- Relations to our concepts: Supplies an outside example for 9.14 and 9.15. Strengthens 9.13, because "has neither name nor description" is a crude but checkable test of level, which 9.13 says we lack. Touches the binding contract only by contrast: his pipeline has none.
+- Kind of thing it is for us: a way of looking
+- A small controlled experiment that would show its use: Take 20 past requests with a finished, accepted result. Arm A: a model goes from request to result in one go. Arm B: it must first fill a typed intermediate record (name, purpose, what it must satisfy, what is still open), then produce the result from that record only. Same model, same total token limit. A grader who does not know the arm scores the result against the original request; also count how many choices the requester would have made differently and could find. Against it: B scores no better than A and wrong choices are found no sooner. A third arm, with a person's gate on the record, would separate the effect of the stage from the effect of the gate.
+- Assumptions, limits and ways it fails:
+  - Assumes a single line of stages fits every kind of thing. The author's own three types already strain it: "content" is a text, a set of transcripts and an image.
+  - Assumes the way is one-directional. Real work goes back up when a lower stage shows the request was wrong; the post has no such move (we have revise, and 9.16).
+  - Automatic running-on hides the choices made between stages.
+  - Stages by fields present reward filling fields in, not filling them in well.
+  - The biological names (archaea, protozoa, metazoa) are a narrative borrow and predict nothing. They also disagree with the post's own design section, which uses proto, meta, actualised.
+- Contribution to turning an intent into something executable and checkable: It names the first half, from a vague wish to a made thing, and suggests keeping each intermediate form. It contributes nothing to the checkable half: no acceptance test, no line back, no verdict.
+- Related work since 2022 (from general knowledge, not checked): GitHub Spec Kit and AWS Kiro (a request is turned into a specification, a plan and tasks before code); MetaGPT (role-played software stages passing documents along). All fix the type to software.
+- Recommended disposition: **Already covered by what we have**, because 9.13 to 9.17 and 9.23 state the same movement with its losses and its test, and our project steps run it with gates; keep only the separation of kind from stage, as one example under 9.14.
+
+# Idea 16: Contextual glossary overlays
+
+## Ledger
+- Original concept: Plain-text glossaries grow as a person reads and works. In any window, words that have an entry become buttons that jump to the definition, so the reader sees at a glance what they have already learned and looks up only what they need. The author had a second purpose, which the handoff leaves out: a well-developed glossary would tell the system which field the user is working in and so make its prompts more precise.
+- Generalized meaning: Keep definitions in one place, and mark in the working text which words have one, so that a definition is fetched at the point of use. Which definitions are offered depends on which field the text belongs to.
+- Primary sources read:
+  - `text/posts/pen-el-glossary-system.txt:12-47`: "The glossary system overlays any buffer (web browser, code, etc.) with buttons, which can jump to glossary definitions." (14-16)
+  - `text/posts/porting-the-glossary-system-to-pen-el.txt:12-49`: "Once a user develops their glossary to a degree, Pen.el will be able to recognise the context for which you are working within and be more accurate with its queries." (23-26)
+  - `text/posts/automating-haskell-docs-cli-with-pen-el.txt:23-28`: "the glossary can generate buttons over any TUI application"
+  - `text/posts/symbol-in-context.txt:100-110` (its sister prompt): "Glossary of terms with usage."
+  - `semiosis__pen.el/src/pen-glossary.el:80-139`: `(setq definition (pen-lm-define term t topic))`
+  - `semiosis__pen.el/src/pen-glossary-new.el:27-1070`, read in large part: "When I press a glossary button, it should take me to the definition" (482)
+  - `semiosis__pen.el/src/pen-support.el:1442-1458`: `(setq def (concat "NLG: " def))`
+  - `semiosis__pen.el/src/pen-library.el:239-270`: "Determine the topic used for pen functions"
+  - `gobbletown_prompts/prompts/define-word-for-glossary-1.prompt` and `-2.prompt`: "Get a short definition of a term for the glossary system."
+  - `gobbletown_glossaries-gh/`: `haskell.txt:1-60`, `puppet.txt:1-13`, `glossary.txt:1-40`, and counts over all files. `puppet.txt:1-3`: "agent / 1. The agent software package, also known as puppet-agent."
+  - `semiosis__pen.el/docs/glossaries/prompt-engineering.txt:1-50`, `prompt-engineer-mode.txt:1-45`, `semiosis__pen.el/glossary.txt:1-40`: "A yaml containing the definition of an individual prompt."
+- Sources named in the handoff that were missing, empty or different:
+  - `docs/features.org` is two lines: "* Glossary system" and a link to the porting post. It supports nothing by itself.
+  - The README of `glossaries-gh` is a banner image and no text.
+  - The porting post is dated 7 Aug 2021 and says the overlay is "the next stage"; the post showing it is dated 6 Apr 2022, after our snapshot.
+- Historical implementation:
+  - **Format.** Term lines at the left margin (several in a row are synonyms), the definition indented beneath. By my count 602 files, about 96,000 lines and 12,400 term lines; 6 files are empty, and `glossary.txt` and `words.txt` are partly loose notes.
+  - **Which glossaries apply.** First, any glossary whose file name occurs in the text (`pen-glossary-new.el:278-283`). Second, a hand-written table of about 250 lines: if this word is in the text, add these files (27-277). `pen-glossary-add-link` writes a new line into that table (1036).
+  - **Which words are marked.** Every term of the chosen files, matched as text with an optional "s", short terms first; nine or so common words are excluded (336-442). Above 1,000 lines only the visible part is marked. It redraws after 0.2 seconds idle.
+  - **What a press does.** It jumps to the place in the file; when several glossaries define the word, the user picks (481-513).
+  - **Words with no entry yet.** Extracted key phrases not in any chosen glossary get another kind of button, "Click to add to glossary" (310, 541-563).
+  - **Filling an entry.** A model proposes a definition given the word and a topic. The topic is a model's key words from the screen, shown to the person to edit. A model-written definition is prefixed "NLG: " and marked in the text with the author's provenance markup. 139 lines in the published glossaries carry that prefix.
+- Evidence of implementation or experiment, claim by claim:
+  - Adding model-written entries: **prototype in the snapshot, in personal use by the author**. The code is loaded (`pen.el:3825`) and the "NLG:" lines are its residue.
+  - The overlay in Pen.el: **unfinished in our snapshot; demonstrated later**. `pen-glossary-new.el` is loaded by nothing, requires four files that are absent (`my-regex`, `my-lists`, `my-glossary-error`, `my-computed-context`) and calls functions defined nowhere in `src/` (for example `make-buttons-for-glossary-terms`, a half-finished renaming). It contains paths from the author's own Emacs setup, so an earlier private version very likely ran there; that is my inference. The April 2022 posts link recordings, which we have not seen.
+  - "makes it easy to learn at your own pace": **proposed**; no measurement.
+  - The glossary makes prompts more precise: **proposed**. In the code read, a topic feeds the making of a definition. I found nowhere that a definition is fed into another prompt. This is the half the handoff's AI-agent use depends on, and it was never shown.
+- Technological limits of the time: A prompt of a few thousand tokens, so definitions could not travel with the work. No cheap reliable judge of which meaning a word has, hence literal matching and a hand-kept table. Everything local to one editor and one person.
+- Limits that remain today: Context size is mostly gone. Ambiguity is not: literal matching still cannot tell which meaning is meant. The published table shows it: the word "agent" anywhere in a text brings in the concurrent-programming glossary (224-228), while his glossaries define "agent" under both Puppet and artificial intelligence. 842 of about 10,750 distinct term lines occur in more than one file. An overlay also cannot help with a word the reader does not know they are misreading.
+- How it could be realized today: Code finds the candidate terms in the text. Where a headword is an ordinary word, a narrow yes-or-no question ("is `record` used here in the sense of this entry?") goes to Jev or a small model. The matching entries, with their Avoid line and nearest neighbour, are put into the AI agent's context by a hook, or fetched by a lookup command. No embedding search is needed at our size.
+- Where we already have it:
+  - **One home for each word:** `GLOSSARY.md`, with the rule "Read it before you name anything" (`org-brain/CLAUDE.md`).
+  - **A check after writing, on the other side of the same problem:** `scripts/lint-vocabulary.mjs` marks words that must not be used, on new and changed lines. Its library concedes the same ambiguity: a single avoided word is one "which a script cannot tell, so it is not linted".
+  - **Links and drift, better than his:** `scripts/check-dictionary.mjs` has every link lead to exactly one entry, and a changed entry flag everything tied to it. His buttons have neither.
+  - **Definitions at the point of use: nowhere.** A search of `org-brain/harness/` and `org-brain/agents/` for "glossary" and "vocabulary" found no phase-agent instruction that carries the dictionary. Karant takes the opposite route: its `semantic-alignment` skill says `CONTEXT.md` is loaded every session.
+  - **Asking for the right word:** the planned book of questions covers the case an overlay cannot, a reader who has the situation but not the word.
+- What it adds that we lack:
+  - Delivery: an entry reaches the reader when the word appears, instead of depending on having read the whole file.
+  - The gap signal: marking words that recur and have no entry. Our lint finds wrong words and `check-dictionary` finds unnamed tables; neither proposes a missing word. This suits a curated dictionary, whose test for entry is that "we rely on it often".
+  - A mark on a definition that a model wrote and nobody confirmed.
+  - What it does **not** add today is much saved context. `GLOSSARY.md` is 36,612 bytes, roughly 9,000 tokens; reading it whole is affordable. Karant's `CONTEXT.md` is 258,097 bytes (roughly 65,000 tokens), and there, or with seventeen books, the saving is real.
+- A quick measurement I made (read-only; literal headword matching of `GLOSSARY.md`, which my script split into 70 pieces, a few of them headings and not entries): across 79 decision records the median record matches 6 entries, about 8% of the file (at most 23%). Across 207 modules in `lib/` the median is 5 entries, about 7% (at most 60%). But the words most often matched are Decision, Status, Person, Run, Record and Mechanism: ordinary words, whose use may or may not be the entry's sense. Selection is cheap and small; whether it selects correctly is the open question.
+- Relations to our concepts: Strengthens the first of the three ways a principle is carried (in context), by making it depend on the text in hand. Complements the vocabulary lint: one before writing, one after. Connects to semantic conformance, which supplies the right measure (agreement on probes, never "shared meaning"). The field-to-glossary table is a small route.
+- Kind of thing it is for us: a tool (the principle behind it: a definition is delivered where its word is used)
+- A small controlled experiment that would show its use: Write 40 probes from `GLOSSARY.md` and Karant's `CONTEXT.md`: short work tasks in which misreading one of our words gives a visibly wrong answer (for example "grade", "run", "record"), with expected answers fixed beforehand by someone who does not run the test; include 10 in which the word is used in its ordinary sense. Arms, same model: (A) no glossary; (B) the whole file; (C) only entries matched by headword; (D) as C, after a yes-or-no check of the sense. Measure correct answers, avoided words used, and input tokens. Against it: C and D score below B by more than a margin fixed beforehand; or A already matches B, which would mean definitions in context do little. If C does worse than A on the 10 ordinary-sense probes, literal matching does harm.
+- Assumptions, limits and ways it fails:
+  - It helps only when the word is in the text. A person describing our concept in other words gets nothing.
+  - It cannot show that a familiar-looking word is being misread, and a button on every "record" soon stops being noticed.
+  - An entry taken alone loses its neighbours, though "Differs from" is often what matters.
+  - Model-written entries can become the authority they were meant to await. His "NLG:" lines were published among the rest.
+  - The hand-kept table grows with every field and nobody prunes it.
+  - The handoff moves the idea from a person learning to an AI agent working. The author's evidence, such as it is, concerns the first only.
+- Contribution to turning an intent into something executable and checkable: It could fix, before any decision is made, which sense of our words an intent is read in, and record which entries were used. That is preparation for the turning, not a part of it.
+- Related work since 2022 (from general knowledge, not checked): Agent Skills with progressive disclosure (a short description is always present, the body is loaded when relevant); "lorebooks" or "world info" in AI story tools (an entry is inserted when its key word appears: the closest match to arm C); Microsoft GraphRAG (retrieval by extracted entities).
+- Recommended disposition: **Investigate through an experiment**, because delivery at the point of use is something we lack, but its benefit to an AI agent was never shown and our own dictionary is still small enough to read whole.
+
+## What I am least sure of
+- Idea 15: how far the pipeline was built. The post reads as a design with a partly working menu; `pen-creation.el` and the `creation` repository would settle it.
+- Idea 15: whether "already covered" is fair while 9.14 is only planned text and our running steps serve one kind of thing.
+- Idea 16: whether the overlay worked in Pen.el in 2022. I rely on the posts; the recordings are linked and were not watched.
+- Idea 16: that no definition was ever fed into a prompt. I read the glossary code, the topic function and the definition prompts, not every caller in the snapshot.
+- Idea 16: my counts are rough. A term line is any non-indented line, which includes links and loose notes; token figures are bytes divided by four; headword matching ignored meaning on purpose.
+- Idea 16: that `CONTEXT.md` really is loaded whole in every Karant session. A Karant skill says so; I did not find the mechanism in its settings.

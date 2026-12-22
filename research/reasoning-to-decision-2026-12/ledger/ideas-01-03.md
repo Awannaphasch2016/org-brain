@@ -1,0 +1,162 @@
+# Idea 1: Imaginary functions (defining behavior independently of implementation)
+
+Paths under "Primary sources" are relative to `/home/user/research-corpus/`. Nothing of the author's was run; statements about what code does come from reading it.
+
+## Ledger
+- Original concept: The author wanted a small library for Emacs Lisp in which a function can be called although nobody wrote its body. A name is enough; arguments, a comment and even a body may be added as further hints. On each call a language model guesses what the evaluation would have returned, and the guess comes back as a normal Lisp value, so it can be passed to ordinary functions. The stated uses are mocking APIs and functions, and functions that are hard to write by hand (such as the colour of a thing).
+- Generalized meaning: The caller depends on what an operation promises (name, inputs, output, description), not on what does the work, so the operation can be used before anything better than a guess exists behind it.
+- Primary sources read:
+  - `semiosis__pen.el/src/ilambda.el:169-256, 343-366` (idefun, ilambda, ieval): "Imaginarily evaluate the expression, given the code-sexp-or-raw and return a real result."
+  - `text/posts/designing-an-imaginary-programming-ip-library-for-emacs.txt:182-218`: "The implementation of the idefun need not be specified in order for code to run."
+  - `text/posts/ilambda.txt`: the same article under a second address, dated 3 Sep 2021. It is not independent evidence.
+  - `text/posts/ilambda-tutorial.txt:129-142`: "As you can see, that all works well."
+  - `text/posts/ilambda-bash-interop.txt:14-57`: "ilambda is great because it makes mocking APIs and functions so easy!"
+  - `text/posts/ilambda-repl-for-pen-el.txt:14-22`: "It's an approximate replacement to Wolfram Alpha."
+  - `text/posts/consistency-in-imaginary-programming-functions.txt` (8 Dec 2021): "remembering the previous output to that function and prepending it into the next prompting function prompt"
+  - `text/posts/pen-human-the-macro-to-run-code-with-a-human-prompter.txt`: "force Pen.el to use a human promptee instead of a LM"
+  - `web/emacsconf-talk-slides.txt:369-476`: "the LM will imagine the evaluation of the function as opposed to generate code."
+  - `web/emacsconf-talk.txt:108, 120, 136, 144-154`: "The body evaluation is completely short-circuited with idefun."
+  - `gobbletown_prompts/prompts/imagine-evaluating-emacs-lisp-2.prompt:1-30`: "Given some elisp return the imagined result"
+  - `gobbletown_ilambda/README.org:1-35`, plus its Common Lisp, Clojure and Haskell folders: "data and knowledge has been substituted for inference by a LM"
+  - `gobbletown_imaginary-programming-thesis/thesis.org:57-93`: "a function that queries a LM to directly affect its own logic or output"
+- Sources named in the handoff that were missing, empty or different:
+  - None missing.
+  - `gobbletown/ilambda` holds less than its name suggests. Its status table ticks only Emacs Lisp. Common Lisp is a hello-world, Clojure is helper functions and TODOs, and Haskell calls Pen.el prompt functions through the shell without defining an imaginary function. Its `ilambda.el` is an earlier version of the Pen.el file.
+  - The REPL post is about 47 words; its demonstration was a recording that is not in our text copy.
+  - The thesis discusses "imaginary functions" in general but never mentions `idefun`, `ilambda` or `imacro`.
+- Historical implementation:
+  - `idefun` turns the name into a description when none is given (`ilambda.el:175-177`) and binds the name to an `ilambda`.
+  - `ilambda` (184-223) picks a prompt shape by what was supplied: name; arguments and task; task and body; body only.
+  - All shapes end in `ieval/m` (343-362). It sends the hint text followed by `(message (eval <expression>)) -->` to OpenAI Codex, stops at the first newline, takes one completion and reads it back as Lisp data. Errors in that reading are swallowed (`ignore-errors`, 360).
+  - A supplied body is only text in the prompt. It is never executed.
+  - The prompt file sets temperature 0.2 and `cache: on`. Its only validator is `grep -qv '(:return'`. There is no declared output type.
+  - Unfinished parts: `ifilter` appears in the posts but not in the file; `iequal` refers to variables it never receives (419-420); the branch `ilambda/name-args` can never be reached (203-212).
+- Evidence of implementation or experiment: Prototype, demonstrated on single examples. No measurement, no test with a known answer, no sign of production use. By claim:
+  - "A function can run without a body": demonstrated. Slides show `6` for a reduce over 1 to 3, and `(1 1 2 3 5)` for a Fibonacci function (`emacsconf-talk-slides.txt:401-427`).
+  - "It evaluates correctly despite the deliberately incorrect naming": contradicted by the author's own slide. The post reports `25` for `double-number` with body `x * x` (`designing…:182-207`). The slide shows `"10"` for the same function and argument (`emacsconf-talk-slides.txt:369-375`). In the second case the model followed the name and ignored the body.
+  - "Returns the correct data type": shown once (integer). Other outputs are strings inside strings.
+  - "Returns a sensible value": mixed. The watermelon is "green" through one function and `0x6f3d9c`, a purple, through another (`ilambda-bash-interop.txt:43-45`; slides 468-476). A request for a list of 5 programming languages returned about twenty, then "LispyScript" repeated until the token limit (`ilambda-bash-interop.txt:37-39`).
+  - Live reliability: in the conference questions a two-argument function failed and the author said "I broke ilambda, i think" (`emacsconf-talk.txt:254, 264`).
+  - "Other languages will follow": proposed only.
+- Technological limits of the time: Codex continued text and did not follow instructions, so the request had to look like a Lisp session waiting for its result. There was no way to force an output shape, hence one line, stop sequences and `grep`. Few tokens fitted, and runs varied, hence caching and prepending an earlier answer.
+- Limits that remain today:
+  - Gone or much reduced: output shape, instruction following, cost of one call, room for context.
+  - Still true: a right shape says nothing about a right value; the name and description are the whole specification, so a vague one gives a confident guess; a misleading name can override the detail; answers can vary between runs and model versions; each call costs time and money; nothing in the call tells the caller that the value was guessed.
+- How it could be realized today: Write the operation down once: name, typed inputs, typed output (ideally a closed set of choices plus an abstention), a description, and cases with known answers. Behind it stands one named mechanism: code, Jev for a typed question, a model with a structured output, an AI agent in a harness, or a person. The return value carries which mechanism answered and with what confidence. The known cases, not the contract alone, decide whether one mechanism may replace another.
+- Where we already have it: Explicitly, at the size of a whole workflow step.
+  - Org Brain `docs/agent-architecture/subagent-execution.md`: "Each graded step is split into **what** and **how**". Both mechanisms "take the same run request and return the same loop outcome" (`lib/step-execution.mjs`). The choice is one setting, `execution.mechanism` in `harness/bindings.mjs`, with `claude-harness` set for the TOR, project plan, planning and ISO closure steps. An unbuilt mechanism fails the build (`lib/harness.mjs:40, 321-322`).
+  - `lib/intelligent-unit.mjs:190`: `runUnit` receives its workers (`openAgent`) and its deterministic `check` from outside, with fixed schemas for work and verdict. Its tests already put scripted stand-ins behind the same contract.
+  - Karant `CONTEXT.md`, **Execution-spec**: a capability bound to its current implementation "plus the trial record that justified the binding". This is stricter than the author's idea. Also **Contract**: "implementation deliberately opaque".
+- What it adds that we lack:
+  - The same split at the size of one judgment. Today it exists for steps and units, not for a question such as "does this section answer this requirement?".
+  - Permission to start with the guess: declare the operation, use it, collect real cases, and only then build something cheaper.
+  - It does not add replaceable mechanisms. The author's library has one mechanism, a language model (a different model or, in a later post, a person may answer the prompt). Going from guess to code under an unchanged contract is our reading, not his.
+- Relations to our concepts:
+  - Generalizes `execution.mechanism` from steps to single judgments.
+  - Gives the planned validator (code, then Jev, then a model, then a specialized AI agent, then a person) one contract to stand behind.
+  - Connects the decision gate, whose judge may be any of these, to graders and known verdicts, which would show whether a replacement is acceptable.
+  - Karant's Execution-spec supplies what the original lacks: evidence for the choice of mechanism.
+- Kind of thing it is for us: an architectural pattern
+- A small controlled experiment that would show its use:
+  - Run: pick one narrow judgment that recurs in Org Brain and has cases with known verdicts. Write one contract. Put three mechanisms behind it: a person, a model with structured output, and code for whatever part can be stated exactly. Add Jev when testing it is allowed. The calling code must stay identical. Second part: keep the description and give the operation a misleading name, repeating the author's `double-number` case.
+  - Measure: agreement with known verdicts, cost and time per call, changes needed in the caller when the mechanism changes, and how often the misleading name flips the answer.
+  - Would count against it: the caller has to change when the mechanism changes, or the contract has to be rewritten for each mechanism. Either means the contract was not independent of the implementation. Flips caused by the name would show that a description alone does not fix the behavior.
+- Assumptions, limits and ways it fails:
+  - Assumes the name and description determine the behavior. The 10-against-25 case shows they can conflict and that the wrong one can win.
+  - A plausible value hides that nothing was computed. The author's own examples include a hash function (`emacsconf-talk-slides.txt:433-440`), which a language model can only pretend to compute.
+  - Caching makes answers repeatable, not right. The author's answer on repeatability rests on caching and temperature 0 (`emacsconf-talk.txt:108-116`).
+  - Chaining several guesses multiplies their errors, and ordinary code around them will not notice.
+  - Swallowed errors turn a failure into a value.
+  - Contracts at too small a size add overhead without giving anyone a real choice of mechanism.
+- Contribution to turning an intent into something executable and checkable: It gives the first executable form of an intent, a callable operation with declared inputs and outputs, before anyone knows how to do it well. It contributes nothing to checking; that must come from cases with known answers.
+- Related work since 2022: (from memory, not checked unless said)
+  - DSPy signatures: declare inputs and outputs, and let a module and an optimizer choose the prompting; https://github.com/stanfordnlp/dspy (local copy seen, `stanfordnlp_dspy/dspy/signatures/signature.py`)
+  - Marvin `ai_fn`: a Python function with a signature and docstring and no body, answered by a model; https://github.com/PrefectHQ/marvin (not checked)
+  - BAML: typed functions whose implementation is a prompt and a model; https://github.com/BoundaryML/baml (not checked)
+  - TypeChat: types as the contract for a model's answer; https://github.com/microsoft/TypeChat (not checked)
+- Recommended disposition: Incorporate into an existing mechanism (the what/how split of `harness/bindings.mjs` `execution.mechanism` and `lib/step-execution.mjs`, extended to single judgments when the planned validator is designed), because we already have the pattern at step size and lack it only at the size of one decision.
+
+## What I am least sure of
+- Whether the "25" and "10" results came from the same prompt version and model settings. The two sources show the same function, but the slide passes the call as a string.
+- Whether `ifilter` was ever implemented elsewhere. It is in neither copy of `ilambda.el`; I did not trace every other Pen.el repository.
+- How much the recorded demonstrations showed beyond the text. I had no video.
+- Whether a contract per single judgment is worth its upkeep for us. This is a hypothesis until the experiment.
+
+# Idea 3: Imaginary macros (inference that produces executable computation)
+
+## Ledger
+- Original concept: An imaginary macro takes the same clues as an imaginary function (name, arguments, description), but the language model writes the function's source instead of guessing a result. Expanding the macro in the editor shows the generated code, and running it defines a real function. The author wanted it mainly as an easy way to generate code while programming, with only a name being enough.
+- Generalized meaning: A model's reasoning can be spent once to produce an artifact that gives the answers afterwards, instead of being spent again on every case. The artifact can be read and tested; a stream of single answers can only be sampled.
+- Primary sources read:
+  - `semiosis__pen.el/src/ilambda.el:29-94` (imacro/1, /2, /3): "Does not evaluate. It merely generates code."
+  - `text/posts/designing-an-imaginary-programming-ip-library-for-emacs.txt:220-296`: "expanding the imacro will infer/generate underlying code."
+  - `web/emacsconf-talk-slides.txt:410-418, 480-517` (the PDF named in the handoff, as text): "Unlike an imacro, when the prompt function is evaluated the code is not returned."
+  - `web/emacsconf-talk-captions.vtt:616-665`: "it will catch the source code, so the macro runs the same every single time" (three caption lines joined)
+  - `web/emacsconf-talk.txt:108, 144, 154, 204`: "the results of generating code should most probably be looked at before running."
+  - `text/posts/ilm-the-imacro-lambda-generate-code-and-run-in-one-command.txt` (13 Jan 2022): "we want the LM (e.g. Codex) to come up with the code, and run it immediately."
+  - `gobbletown_prompts/prompts/imagine-an-emacs-function-1.prompt`, `-2.prompt`, `-3.prompt`: "return the imagined body of the function"
+  - `semiosis__pen.el/src/pen-example-config.el:715`: ";; (imacro generate-fibonacci (n))"
+- Sources named in the handoff that were missing, empty or different: None missing. The library post describes the macro and its prompt but shows no generated result; the only result I found is in the slides. The thesis does not mention macros.
+- Historical implementation:
+  - `imacro/3` builds the start of a Lisp file, `(defun <name> (<arguments>) "<docstring>"`, and lets Codex continue it until a blank line, at temperature 0.2.
+  - The only check is that the last character is a closing parenthesis (`imagine-an-emacs-function-3.prompt:21`).
+  - The text is read as Lisp and becomes the macro's expansion, so running the macro defines the function (`ilambda.el:54-66`).
+  - The prompt cache is meant to return the same code each time. The generated code is not written to a source file, a version or a test by this mechanism.
+  - The two mechanisms are separate in the code: `idefun` never uses `imacro`, although the author's table says it depends on "ieval and imacro" (`gobbletown_ilambda/README.org:17`).
+- Evidence of implementation or experiment: Prototype. By claim:
+  - "It generates the source code": demonstrated once in the sources I found, and the result is wrong. For "multiply three complex numbers" the slide shows a function whose parameters are the strings `"a" "b" "c"` instead of names. It converts those literal strings to numbers, and it calculates the real and imaginary parts as the same product in a different order (`emacsconf-talk-slides.txt:492-517`). That is neither a valid definition nor complex multiplication. The author presents it without comment.
+  - The quoted parameters probably came from the author's own argument handling. The older `imacro/3` used `pen-cmd`; the Pen.el version of 1 Dec 2021 joins plain names. The wrong arithmetic came from the model. The validator accepts both.
+  - "It runs the same every time": claimed in the talk, supported by `cache: on`, not shown.
+  - "Only a name should work": proposed in the post, coded as `imacro/1`, no output shown. The author's own test for it is commented out in the Pen.el version (`ilambda.el:46-50`).
+  - Generate and run at once (`ilm`): a post only; the code is not in the Pen.el snapshot, which is six weeks older. As printed, the definition passes `body` but not `name` to `imacro`, so by my reading the example would not ask for the function it names.
+  - Checking that generated code does what is intended: asked directly, the author named validator functions, imaginary validation functions and fine-tuning (`emacsconf-talk.txt:156`). Proposed; for this mechanism only the parenthesis check exists.
+  - Production use: no sign.
+- Technological limits of the time: Codex completed a file rather than following a request, saw no project context, could not run or correct its own code, and its output was cut at the first blank line. Checking was limited to text patterns.
+- Limits that remain today:
+  - Gone or much reduced: valid syntax, length, project context, and running tests and repairing before returning.
+  - Still true: the description may leave the behavior open, and the generated code silently picks one reading; a check written by the same model from the same description can share its mistake; someone must decide that the artifact means what was intended; an artifact made once goes stale when the rule behind it changes.
+- How it could be realized today:
+  - Let the model produce a restricted artifact rather than free code: a few typed questions plus a table in plain code that maps their answers to one of a fixed set of choices, with "ask a person" for the unclear cases.
+  - Questions that need judgment go to Jev or a model; everything exact becomes code; what can be neither stays a prompt and is listed as such.
+  - The artifact is reviewed like any change, tested on cases its writer did not see, versioned with a pointer to the sentence it came from, and only then used.
+  - jevc already works this way for written rules. It separates decision, generation and procedure, and it treats "no decisions found" as a valid result (`doronp_jevc/README.md`, the section on what compiles).
+- Where we already have it:
+  - As a mechanism: nowhere. `OUR-INFRASTRUCTURE.md` says so ("No mechanism that turns an intent into a circuit of decisions").
+  - By hand and informally: the owner states a rule, an AI agent writes the code or test that holds it, and a pull request carries it. Org Brain records the outcome as a **Grade** (tested, coded, prompted, debt) and a **Mechanism** on each knowledge record, with file and rule pointing at each other. 32 of the 79 decision records in `knowledge/decisions/` are graded coded or tested, and 3 prompted (counted 23 Dec 2026).
+  - Karant's maturity ladder describes the same climb from ad hoc to skill to DSL, gated on "PROOF, not desire" (`docs/record/maturity-ladders.md`).
+- What it adds that we lack:
+  - A name for a choice we make without noticing: should this reasoning give an answer, or give the thing that gives the answers?
+  - A repeatable route from a rule held only by instructions to one held by questions and code. The Grade field says where a rule stands, not how to move it.
+  - The original adds nothing on checking, versioning or approval; those are ours to supply.
+- Relations to our concepts:
+  - Strengthens Grade and Mechanism by describing how a rule moves from prompted to coded.
+  - Connects the third way a principle is carried (enforced by code) with the second (an option in a decision circuit). A generated table with typed questions is both.
+  - Subject to "the doer does not accept its own work": whoever generates the artifact must not write its acceptance cases.
+  - Completes idea 1: the function is the contract with a guess behind it, and the macro is one way to replace the guess.
+  - Karant's warning about "semantic compiler" applies in full. The generated artifact can be shown to agree on cases, never to equal the sentence it came from.
+- Kind of thing it is for us: a computational primitive
+- A small controlled experiment that would show its use:
+  - Run: take one written rule that needs some judgment and is applied often. Collect about 40 past or constructed cases, with verdicts confirmed by a person allowed to do so, and hide half. Arm A: a model reads the rule and decides each case. Arm B: the same model writes the questions and the table once, seeing only the rule and the open half; a person reads it; it then decides the hidden half. Arm C: a person writes the table. Repeat A and B five times.
+  - Measure: agreement with the verdicts on the hidden half, agreement between repeats, cost per decision including the one-time cost, and whether a reader finds a defect planted in B's table faster than one planted in A's prompt.
+  - Would count against it: B agrees with the verdicts clearly less than A and the errors cannot be traced to a line of the table; or the table needs a new exception for most new cases; or readers do not find the planted defect. Write the margin down before the run.
+- Assumptions, limits and ways it fails:
+  - Assumes the reasoning is stable enough to be written down. Where every case is different, asking each time is better.
+  - Readable is not the same as read. The author's own slide shows broken code presented as a success.
+  - A weak check is worse than none, because it looks like assurance: "ends with a parenthesis" passed the broken function.
+  - Generating and running in one step (`ilm`) removes the one advantage over an imaginary function, the chance to look first. Running model-written code unread is also a security risk; a listener compared it with piping a download into a shell (`emacsconf-talk.txt:310`).
+  - The artifact freezes one interpretation. If the rule changes and the artifact is not regenerated, the two part silently.
+  - Regenerating may change behavior even if the rule did not change, so each version needs the same cases run again.
+- Contribution to turning an intent into something executable and checkable: This is the closest of the two ideas to that aim, because it yields an object that can be read, run on known cases, compared and versioned. It supplies only the generating half; the original has no real check that the artifact does what was intended.
+- Related work since 2022:
+  - jevc: turns written rules into typed questions plus a verdict in code, with recorded cases; https://github.com/doronp/jevc (local copy read, README only)
+  - prompt2jev: turns a requirement, prompt or code into typed Jev questions and a script; https://github.com/sumleo/prompt2jev (local copy read, README only)
+  - DSPy `Flex`: starts as one model call behind a declared signature, then an optimizer rewrites its source into smaller model calls and plain Python, run in a sandbox and scored against a metric; https://github.com/stanfordnlp/dspy (local copy read, `stanfordnlp_dspy/docs/docs/diving-deeper/flex.md`). It is the nearest match to idea 1 turning into idea 3.
+  - "Large Language Models as Tool Makers" (2023): a stronger model writes a reusable tool, a cheaper one uses it; https://arxiv.org/abs/2305.17126 (not checked)
+  - Voyager (2023): an AI agent in Minecraft that keeps a library of code skills it wrote and tested; https://arxiv.org/abs/2305.16291 (not checked)
+- Recommended disposition: Investigate through an experiment, because the principle bears directly on the owner's aim and we lack the mechanism, but the 2021 evidence is one faulty example and shows nothing about whether generated decision logic can be trusted.
+
+## What I am least sure of
+- Where the quoted parameters in the slide came from. The older code makes the author's argument handling likely, but I did not run it.
+- Whether the talk's video or the recorded questions showed a correct expansion. The author says there that he showed "some generated functions"; none is in the text.
+- Whether a table of typed questions is the right artifact for our rules. jevc's figures come from its own recorded cases and were not checked here.
+- The size of 40 cases is a starting guess, not a calculated sample. It would show only large differences.

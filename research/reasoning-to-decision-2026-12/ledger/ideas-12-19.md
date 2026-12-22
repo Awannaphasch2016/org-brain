@@ -1,0 +1,142 @@
+Paths below are relative to `/home/user/research-corpus/` unless they start with `/`. "Snapshot" means `semiosis__pen.el/` at commit 0a6279e, dated 1 December 2021.
+
+# Idea 12: Human beings as computational participants (the "human engine")
+
+## Ledger
+- Original concept: Mulligan let a person type the result of a prompt function in place of a language model, and the calling code did not change. His stated reasons are practical: being cut off from the internet, debugging, and (in a post title only) "training". A month later he added a wider hope: human specialists and AI prompting each other over a peer-to-peer network, with a person kept in the loop.
+- Generalized meaning: Ask a question in one fixed form, and leave who or what answers it as a separate setting. His version stops there. That the answerer must also be *entitled* to answer is our addition, not his.
+- Primary sources read:
+  - `text/posts/human-engine-for-training-pen-el.txt:22-23` (12 Dec 2021): "The human engine substitutes a prompting API such as the OpenAI API with an actual human."
+  - `text/posts/pen-human-the-macro-to-run-code-with-a-human-prompter.txt:14-17` (13 Jan 2022): "Sometimes it is necessary to force Pen.el to use a human promptee instead of a LM."
+  - The same post, `:63-75`: a promptee "could be a language model, a human or a prompt server"; a prompt server "may wrap a language model, or consult a human, computer program or database."
+  - The same post, `:79-82`: "if there is no internet, the Human engine is automatically selected", when a setting is on.
+  - `text/posts/combining-humans-with-ais-to-prompt-lms-with-pen-el.txt:15-17` (26 Jan 2022): "The prompt is now displayed in a help window along with an input client. This way, a human knows what they are trying to complete."
+  - `web/emacsconf-talk-slides.txt:14-16` (7 Nov 2021, before the engine existed): "We could, for instance, have humans behind the scenes doing the inference for us while employing ieval, imacro or ilist." This is the clearest statement of the principle, and the handoff does not list it.
+  - `realsuperheavy_semiosis.github.io/ox-hugo/jony-ive-response.png` and `jony-ive-convo.png`: screenshots of the engine in use.
+- Sources named in the handoff that were missing, empty or different:
+  - Both named posts exist and support the core claim. Both are short (251 and 138 words by their own count), and much of their content is terminal recordings hosted on asciinema.org, which are not in the corpus and which I did not see.
+  - The code is not in the corpus. The snapshot predates the feature: a search of it finds no human engine, no `pen-human` and no `pen-human.py`. The first post links to `human.engine` (repository `semiosis/engines`) and `pen-human.py`; neither is held locally.
+  - The posts say nothing about permission, authority or responsibility. That part of the handoff is under "Why this is useful", so it is the owner's reading, but it should not be credited to Mulligan.
+- Historical implementation: An engine is a named entry holding a command to run and its settings; the human engine is one more entry. The macro `pen-human` forces that engine for the code it wraps. The post prints the code that picks the engine, in this order: "Human" if disconnected and allowed, then the prompt's forced engine, the user's forced engine, a variable, the prompt's own engine, the default (`pen-human-…txt:98-110`). The person first typed in a plain text editor; later the prompt was shown beside the input. In the snapshot, the place this plugs into is `scripts/lm-complete:160-163`, which runs whatever command `PEN_LM_COMMAND` names.
+- Evidence of implementation or experiment: **Prototype, demonstrated by its author.** The two screenshots show `pf-imagine-a-conversation-with-someone/4 query 1...` waiting, a nano editor holding "Hi, might I ask your name?", and that text then appearing as Jony Ive's line. So a person's typed text did return through an ordinary prompt function. The network of specialists is **proposed** only ("In the future this will mean…"). Overlays and hover help are claimed, with the note that they "havent been demonstrated". I found no use by others, no measurement, and nothing about training beyond the word in the title.
+- Technological limits of the time: Everything was a text completion, so the person had to *continue a text* rather than answer a question. The first version did not show the prompt well enough, which the January post fixed. Calls blocked while waiting. There was one user on one machine, so who was answering never came up.
+- Limits that remain today:
+  - Gone: free text as the only form of answer. A question can now have fixed choices, and a run can pause and resume later.
+  - Remaining: a person is slow, tires, is sometimes absent, and answers differently from one day to the next. An interface makes the *form* of the answer the same, not its speed, cost or reliability.
+- How it could be realized today: A typed question with the present state, the evidence and a fixed set of choices, sent to code, Jev, a model, an AI agent or a person. The answer comes back with who gave it, on what authority, and a reason. Jev returns a probability; code may send the unsure cases to a person.
+- Where we already have it: Explicitly, and more completely than Pen.el, for gate decisions.
+  - One card with the same three choices is decided by a person (Slack or web) or by a delegate agent under a grant. Both go through the same gate and the same required write (`/home/user/org-brain/docs/agent-delegation.md`, "Acted-for records").
+  - Entitlement is separate from the interface: grants, "Decided by a person only", the stop switch, and a fresh check right before the effect (same file, rules 2, 4 and 5).
+  - An acted-for record says who acted, for whom, on what authority, why, and with what outcome (`GLOSSARY.md`, "Acted-for record").
+  - An obligation already names who may discharge it from a closed list: person, delegate agent, platform, phase agent (`/home/user/org-brain/lib/vocabulary.mjs:48`; `lib/obligations.mjs`).
+  - A phase agent's question with choices is answered by a person, or by a delegate agent holding `run.answer`.
+  - A person as the source of the right answer is the known verdict used to calibrate a grader (CD-058).
+- What it adds that we lack:
+  - The same question put to code or Jev as well. Today the gate takes a person or a delegate agent; graders use a different form (scores) and advise only.
+  - An explicit "I cannot tell" that passes the question to the next answerer. The gate has approve, reject and revise.
+  - A person standing in for a component not yet built, so a chain of decisions can be tried end to end first. This is Mulligan's debugging use, and it is cheap.
+- Relations to our concepts:
+  - Connects the gate, the obligation and the known verdict: three places where a question waits for an entitled answerer.
+  - Strengthens the planned validator (code, then Jev, then a model, then a specialized AI agent, then a person): the person is its last answerer, not a separate path.
+  - Is held in check by "the doer does not accept its own work". Compatible answers must never mean that any answerer will do.
+- Kind of thing it is for us: an architectural pattern
+- A small controlled experiment that would show its use: *Does the form of the question carry over between a person and a machine?*
+  - Run: take 30 past gate cards whose decisions are on record. Freeze each into one question: the evidence, the narrow judgments the gate depends on, the choices, and "cannot tell from this". Give the identical text to a person who did not make the original decision, and to a model. Two weeks later the person answers 10 of them again.
+  - Measure: how often each says "cannot tell", what they say is missing, agreement with each other, and the person's agreement with their own earlier answers.
+  - Against it: if the person needs material outside the question in more than about a fifth of cases, the shared form leaves out what people actually use, and the compatibility is only on paper. If the person's agreement with themselves is no better than the model's agreement with the person, the person cannot serve as the fixed reference. The one-fifth line is a proposal, to be settled before the run.
+- Assumptions, limits and ways it fails:
+  - It assumes the question holds everything needed. People quietly use knowledge from outside it; a machine given the same text will not have that and will not say so.
+  - Silent substitution. In Pen.el a lost connection could switch the answerer to a person. In a system with authority, a change of answerer must be recorded and permitted.
+  - Rubber-stamping: a person reached through the same quick form as a machine may start answering like one.
+  - Waiting: code written for a two-second answer breaks when it takes two days. Our obligations have a due point; Pen.el had none that I found.
+  - A delegate agent's decision counts as the person's. A known gap is recorded in `docs/agent-delegation.md`: karant.ai cannot see whether a person gave their key to a session that also wrote the work.
+- Contribution to turning an intent into something executable and checkable: It lets a circuit contain steps that no machine can yet be trusted with and still run from end to end. It also allows a circuit to be tried with a person in every position before anything is automated.
+- Related work since 2022 (from my own knowledge, not checked):
+  - LangGraph's `interrupt`: pauses a graph for a person's input and resumes with it.
+  - HumanLayer: an interface through which AI agents request a person's approval or answer.
+  - Temporal signals: a long-running workflow waits for an outside answer.
+  - Earlier than Mulligan: Amazon Mechanical Turk, and TurKit (2010), which called people from ordinary code. The idea did not begin with Pen.el.
+- Recommended disposition: **Already covered by what we have**, because our gates and obligations already separate the question from its answerer and add the entitlement Pen.el lacked; the two missing pieces (code or Jev as an answerer, and "cannot tell") belong in the planned validator, not in a new mechanism.
+
+# Idea 19: Interchangeable inference mechanisms
+
+## Ledger
+- Original concept: Mulligan wanted prompt functions to stay the same while the language model behind them changed, so that a user could work with whichever provider they had a key for, or prefer free, private or powerful ones. Separately, one line in his README lists prototyping language tasks as prompts and "Substitute external tools for prototypes". He never explains that line.
+- Generalized meaning: Name an operation by what it must return, so the mechanism that produces it can be replaced. A replacement is acceptable only when measured against the same cases, within a tolerance set beforehand. The second sentence is the owner's and ours; I did not find it in Mulligan.
+- Primary sources read:
+  - `Awannaphasch2016_pen.el/README.org:22-23` and again `:243-244` (2 July 2021): "Prototype NLP tasks by creating prompts / Substitute external tools for prototypes".
+  - `semiosis__pen.el/README.org`, "Mission and Goals": the same two lines, with a link to Examplary added, plus "Integrate arbitrarily many language models and language model protocols".
+  - `text/posts/pen-el-the-first-ide-for-eleutherai-and-openai.txt` (3 Aug 2021): "If you remove one of the keys then Pen will attempt to use the other engine. Prompts may still prefer a given engine."
+  - `text/posts/ai21-aix-openai-and-huggingface-with-pen-el.txt:14-26` (23 Aug 2021): "I benchmark using several different LM engines in Pen.el."
+  - `text/posts/ilambda-tutorial.txt:77-84` (30 Nov 2021): "you can force all prompts to use the key you have."
+  - `semiosis__pen.el/src/pen-engine.el:1-15`: "It should also provide redundancy"; "Forcing engines is not generally recommended"; "I should really make a tree of engines which can act as fall-backs".
+  - `semiosis__pen.el/docs/completion-backends/`: `notes.org` is a 13-line list of providers; the two subfolder READMEs are near-duplicate set-up notes ending "So now that I have it, what do I do with it?" Nothing there concerns substitution.
+  - `gobbletown_imaginary-programming-thesis/thesis.org`, "Pure imaginary code is useful": "a type of programming where the original language models may not even be known." This is an outline, not a result.
+- The owner's fork compared with the later README:
+  - The fork is one commit of 2 July 2021 by Mulligan, titled only with its date. It is an early copy, not a version with the owner's changes.
+  - It describes prompts for "a Language Model such as GPT-3", and only the OpenAI API is ticked as working. GPT-J, GPT-Neo and others are marked in progress. Its `scripts/lm-complete` always calls OpenAI's command line; "engine" there means an OpenAI model name, default `ada`.
+  - The later README (snapshot, 1 December 2021) speaks of any "model or API". Its compatibility page ticks OpenAI, AlephAlpha, AI21, HuggingFace, and GPT-J and GPT-Neo through hosted services. It adds images as input, a client and server, caching on disk, imaginary interpreters and Examplary.
+  - The "Substitute external tools" line is **in both**, so it is not something the project dropped. It was also never developed.
+- Sources named in the handoff that were missing, empty or different:
+  - `src/pen-define-prompt-function.el` is not in the snapshot. There, the code is `define-prompt-function` in `src/pen.el:831`. The separate file may be from later; I could not check.
+  - The ilambda tutorial shows switching every prompt to another *language model provider* (Cohere). It says nothing about tools, classifiers or code.
+  - The human engine post supports the human part, but its code is not in the corpus (see idea 12).
+- Historical implementation:
+  - A `.prompt` file names an engine; the engine's settings are merged in, and the prompt's own settings win (`src/pen.el`, the `engine` binding after line 2603).
+  - Every provider is reached through one script, `scripts/lm-complete`, which runs the command named in `PEN_LM_COMMAND`. Seven of the provider commands are links to one shared script, `lm-complete-generic`.
+  - The user can force one engine for everything (`src/pen.el:3304-3320`), and a setting decides whether a prompt may override that (`config/example-pen.yaml:49-52`).
+  - Choosing an engine by what the prompt requires was **not** working: the body of `pen-resolve-engine` (`src/pen.el:2464-2542`) is commented out and it returns the engine it was given. Yet `get-language-1.prompt:27` says "Based on these requirements, it should select codex".
+  - Fallback on a missing key did exist, and was crude. `scripts/lm-complete:94-96` switches the command to OpenAI whenever there is no AIx key, whichever provider was asked for, and shows no message. This is my reading of the code; I did not run it.
+- Evidence of implementation or experiment:
+  - Switching between language model providers: **demonstrated** by the author.
+  - A person as the provider: **prototype** (idea 12).
+  - Replacing a prompt with an external tool or code: **proposed**, in one line. I found no prompt function that was replaced this way.
+  - Same meaning after a switch: **no evidence**. The "benchmark" is one run each of "Once upon a time" at 100 tokens, timing only: about 6 s, 48 s and 6 s. The outputs differ plainly; the GPT-J one repeats a sentence over and over. The post's own summary section says "Work in progress."
+  - Evidence against easy exchange: 26 of the prompt files carry `force-engine`, tying them to one model. Summarizing with a dedicated model needed a separate prompt file (`hf-summarize-1.prompt`, engine "FB Bart Large CNN") beside the general one (`abstractively-summarize-1.prompt`), not a changed engine name.
+- Technological limits of the time: Prompts were text to be continued, tuned by example to one model, with stop marks and token limits that differed by provider. Outputs were untyped, so there was nothing uniform to compare. Access was scarce, which is why switching meant "use the key you have" rather than "use the cheapest that is good enough".
+- Limits that remain today:
+  - Mostly gone: the plumbing. Many providers accept the same request, and typed outputs make answers comparable.
+  - Remaining: a prompt tuned for one model behaves differently on another. An identical *form* of answer does not show an identical *judgment*. Settling that needs known answers, which are costly.
+- How it could be realized today: Fix the question, the state it may see and the allowed answers. Collect cases with known verdicts. Start with a person or a strong model, then try Jev, then code, on the same cases. Replace only where the cheaper mechanism stays within the tolerance, send its unsure cases up to the previous one, and check again when anything changes. Jev suits narrow judgments; the decision that combines them belongs in code (`/home/user/org-brain/.claude/skills/typesafe-ai/SKILL.md`, "Judgments from Jev, decisions in code").
+- Where we already have it: In parts.
+  - Measuring a replacement: calibration of a grader against known verdicts. A grader's fingerprint covers its instructions, skills, model and effort, so changing the model makes it uncalibrated again (CD-058). This is the check Pen.el never had.
+  - Comparing mechanisms: the UI/UX model test ran the same workflow with a different model in each arm (`/home/user/org-brain/lib/model-test.mjs`); `evals/grader-calibration/taste.mjs` compares raters.
+  - Swapping the platform behind a model: one setting, with a **deliberate refusal of automatic fallback** (CD-048: "it will fail honestly"). This is the opposite of Pen.el's silent switch.
+  - The ladder from code to a person: the owner's ruling of 22 December 2026 on the validator. Not built.
+- What it adds that we lack:
+  - A named operation that outlives its mechanism. Our calibration is attached to a *grader*, not to the *question* the grader answers, so there is no place to say "this same question is now answered by code".
+  - A rule for moving down the ladder: what evidence allows a cheaper mechanism, and what sends the question back up.
+- Relations to our concepts:
+  - Generalizes "calibrated grader" from a model with instructions to any answerer, including code and a person.
+  - Gives the validator's "cheapest thing that suffices" a meaning for "suffices": within a stated tolerance on known verdicts.
+  - Needs idea 12, since the person is usually the first mechanism and the source of the known verdicts.
+  - Karant's "false compression" applies directly: calling two mechanisms the same is a claim that owes a check.
+- Kind of thing it is for us: a principle
+- A small controlled experiment that would show its use: *Can one judgment move from a strong model to Jev to code without changing its verdicts?*
+  - Run: pick one narrow judgment that a grader already makes on SRS documents, for example "does this requirement name a technology with no recorded decision behind it?". Build about 120 single-requirement cases, half with the defect. A person allowed to confirm known verdicts labels them; 30 are labelled twice, by the same person at a later time. Put all cases, in identical form, to a strong model, to Jev as it is, and to a code rule. Write each arm's rule and thresholds on 40 cases and score only on the other 80.
+  - Measure: broken cases passed, good cases failed, how often Jev's stated probability matches how often it is right, cost and time per case, and the verdicts that differ between arms, read one by one.
+  - Decide beforehand: for example, a cheaper arm may replace the strong model if it passes no more broken cases and fails at most 5 points more good ones.
+  - Against it: if the cheaper arm's errors fall on kinds of case the strong model gets right, the operation was not preserved, even when the overall rates match. If the two rounds of labels by the same person disagree as often as the arms do, the tolerance cannot be tested with this material.
+  - Size: with about 40 broken cases in the scoring set, seeing none passed still allows a true rate of up to about 7% (95% bound). It is enough to reject a bad replacement, not to certify a safe one.
+- Assumptions, limits and ways it fails:
+  - "Without changing its meaning" is too strong. Tests show agreement on the cases tested, which is also Karant's rule on semantic conformance.
+  - Equal averages can hide different mistakes. In our calibration of 20 December 2026 no grader passed broken work, but all three failed good work and none was calibrated (`/home/user/org-brain/evals/grader-calibration/results/2026-12-20-findings.md`). Copying such a grader more cheaply would preserve its fault.
+  - Cases drift: a rule that matched last quarter's work may not match the next kind of project.
+  - Going down the ladder can lose the ability to say "this case is unlike the others". Code answers everything unless told to abstain.
+  - Known verdicts cost a person's time. For a judgment made rarely, the replacement may never repay it.
+  - Silent fallback, as in Pen.el's script, destroys the record of what actually answered.
+- Contribution to turning an intent into something executable and checkable: It allows an intent to run early with an expensive answerer and be made cheaper one decision at a time, with evidence for each change. It supplies the "assign a suitable mechanism to each decision" step, but not the breaking of an intent into decisions.
+- Related work since 2022 (from my own knowledge, not checked):
+  - DSPy: separates the declared inputs and outputs of a step from the prompt or model that carries it out, and tunes against a metric. The closest match.
+  - FrugalGPT (2023): tries cheaper models first and passes hard queries up.
+  - RouteLLM (2024): learns which queries need the stronger model.
+  - LiteLLM: one interface to many providers; the plumbing part only.
+- Recommended disposition: **Investigate through an experiment**, because the principle fits the planned validator and we already have the measuring method, but neither Mulligan nor we have shown that a judgment survives a change of mechanism.
+
+## What I am least sure of
+- **The README line itself.** "Substitute external tools for prototypes" can be read as "replace the prototype with an external tool" (the handoff's reading, and the literal one) or, in loose English, as "use a prompt prototype in place of an external tool". No source I found settles it.
+- **Code I could not see.** `pen-human.py`, `human.engine`, the `engines` repository and Pen.el after 1 December 2021 are not in the corpus. A working fallback tree or a tool-backed engine could have been added later.
+- **The recordings.** I did not see the asciinema demonstrations. The two screenshots are my only direct evidence that the human engine ran.
+- **The disposition of idea 12.** If the owner wants code and Jev to answer *gate* questions soon, "Incorporate into an existing mechanism (the validator)" would be equally fair.
+- **The numbers in both experiments** (30 cards, 120 cases, one fifth, 5 points) are proposals, not derived from our data.
+- **The related work** is from my own knowledge and unchecked, as the brief asks.

@@ -29,3 +29,5 @@ Fetched on 23 Dec 2026, read only, into a folder outside this repository. None o
 | sidioralabs.com/research/intent-compiler | | An article, saved as text. |
 | arxiv.org/abs/2310.03714 | | The DSPy paper, saved as text. |
 | jevlist.ai | | The page is drawn by a script; the saved copy holds almost no text. A reader is looking for the data behind it. |
+| semiosis/pen.el (latest) | b43ef4fe7 | 2026-12-22. Fetched after readers found the 2021 snapshot older than several posts. |
+| About thirty further repositories from the two lists | | Fetched by the list reader for reading; named in `projects/discovery.md`. |

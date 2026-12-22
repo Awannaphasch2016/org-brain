@@ -7,6 +7,10 @@ This branch is a research record. It is never merged into `main`.
 - `OUR-INFRASTRUCTURE.md`: the summary given to every reader of what we already have.
 - `BRIEF.md`: the instructions and the ledger form each reader follows.
 - `sources.md`: which sources were fetched, at which commit, and which could not be.
-- `ledger/`: one file per pair of ideas, as the readers wrote them.
+- `ledger/`: the readers' reports on Mulligan's twenty ideas, the sixteen further topics, a sweep of his archive, code the 2021 snapshot lacked, and the wider field since 2022.
+- `projects/`: the readers' reports on the existing projects, one per project.
+- `SYNTHESIS.md`: Zoe's synthesis across both handoffs. Not yet checked by Hugo or Ivy.
 - `HANDOFF-2.md`: the owner's second research handoff of 23 Dec 2026, word for word: seven existing projects (jevc, prompt2jev, DSPy, Jev Decision Graph, DAF-JEV, TypeWright, the Intent Compiler article) and two lists, read for what can be reused. Research and planning only; no commitment to DSPy or any framework.
 - `BRIEF-2.md`: the instructions and the form each reader of an existing project follows.
+
+Known faults in these files, kept as written: `OUR-INFRASTRUCTURE.md` says we carry no provenance inside generated text, which a reader showed to be too strong; one reader downloaded a package file to read its source, against the brief, and installed nothing.

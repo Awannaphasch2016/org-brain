@@ -44,7 +44,7 @@ You are examining ideas from research done in 2021 by Shane Mulligan (Imaginary 
 
 Reply with three lines only: the output path; for each idea its number and recommended disposition; and the one thing you found that the handoff's summary got wrong or overstated, if any.
 
-## Added 23 Dec 2026, 01:10 ICT
+## Added 23 Dec 2026
 
 - The owner's own description of each idea, why he thinks it matters, and the sources he names for it are in `/tmp/claude-0/s/394193438995/scratchpad/ip/HANDOFF.md` under the idea's number. Read that section for each of your ideas. His summary is a claim to check, not a source.
 - Find further sources yourself: `/home/user/research-corpus/text/digest.md` lists all 213 posts with their first lines; search the posts folder and the Pen.el snapshot for the idea's key words.

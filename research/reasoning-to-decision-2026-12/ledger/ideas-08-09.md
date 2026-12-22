@@ -1,0 +1,128 @@
+# Idea 8: Example-oriented programming (Examplary)
+
+## Ledger
+- Original concept: Mulligan wanted a small Lisp language in which a function is declared by giving its name and some input and output pairs, before anything exists that computes it. The declaration would be compiled into a prompt. Where examples were missing, a generator would supply inputs and an existing tool (for instance `grex`, which writes regular expressions) would supply the correct outputs. The same declaration was meant to support composing such functions, running them in reverse, and producing fine-tuning data.
+- Generalized meaning: State a behaviour by its cases, keep the cases apart from whatever computes the answer, and let a trusted mechanism produce the right answers wherever one exists. What the examples leave out is undefined, not implied.
+- Primary sources read (paths under `/home/user/research-corpus/`):
+  - `gobbletown_examplary/README.org:1-62` "Write code declaratively for functions that don't exist yet"; `:22` "a source of truth for query reformulation"; `:101` "Then, in the future, something learns to do regex, such as a language model, or someone makes a program to do it."; `:172-181` "What is known to work in the DSL so far" (only arithmetic, `cons`, `str`, `eval`).
+  - `gobbletown_examplary/docs/thoughts/ideas-feb-16-2021.org:5-41` "a compiler for gpt-3 prompts"; `docs/todo.org:4-9` "I need a DSL that compiles to a prompt and can be parameterised to compile in reverse."
+  - `gobbletown_examplary/src/xlr/stepA_xlr.cljc:1-211`, `project.clj:1-2` `:description "Make-A-Lisp"`, `tests/stepA_xlr.xlr`, `tests/step5_tco.xlr` "Test recursive non-tail call function".
+  - `semiosis__pen.el/src/pen-examplary.el:1-196` "This macro generates a yaml and returns its prompt function."; `:189` "The third argument (if supplied) should be incorrect output (a counterexample)."
+  - `semiosis__pen.el/src/pen-examplary-notes.el:1-45` ";; TODO examples / ;; TODO counterexamples / ;; TODO tasks".
+  - `semiosis__pen.el/scripts/examplary-edit-generator` (shuffles the characters of one line, for ever).
+  - `gobbletown_imaginary-programming-thesis/thesis.org:631-656` "Part of it is example-oriented, which is pure-imaginary."
+  - `text/posts/crontab-guru-in-emacs.txt:20-29, 116-120, 200-215` "as an external function to generate and train and ultimately replace the prompt."
+  - `gobbletown_prompts/prompts/crontab-to-nl-1.prompt` `external: unstdinify interpret-crontab`.
+  - `realsuperheavy_semiosis.github.io/examplary/index.html:173-214` "Generate input with :gen when example input is not present."
+  - `text/posts/imaginary-programming-with-gpt-3.txt:346-367` (the same regex declaration again).
+  - `web/emacsconf-talk-slides.txt:150` "example-oriented lanugages" (one list item). The talk's captions never mention it.
+- Sources named in the handoff that were missing, empty or different:
+  - `gobbletown/examplary` is different from what its README describes. The code is a Make-A-Lisp interpreter with nothing in it about examples, prompts or a language model. `docs/FAQ.org`, `docs/Hints.org` and `docs/cheatsheet.html` are empty.
+  - `pen-examplary-notes.el` is 45 lines of to-do comments. Its one active form, `(defmodel gpt3 ...)`, calls a macro that is defined nowhere in the snapshot's `src/`.
+  - The thesis has about 25 lines on Examplary: the regex declaration and a two-line contrast with "task oriented". No results.
+- Historical implementation: One Emacs Lisp macro, `xl-defprompt` (`pen-examplary.el:44-159`). It invents a task sentence from the argument names ("convert X to Y", lines 67-78); makes inputs with `:gen`, or asks the model for them (97-106); fills missing outputs by running `:filter`, an external program (108-122); and joins the pairs as `Input:` / `Output:` text with a stop sequence (129-150). Reading the code (I did not run it) shows three gaps between the text and the behaviour:
+  - It displays YAML and returns `nil` (158-159), although its description says it returns the prompt function.
+  - The counterexample is never read: only the first and second items of each example are used (145-146).
+  - When a filter is given, an example that already has its output falls through a `cond` with no default and becomes `nil` (113-122). The author's own sample declaration would lose its two complete examples, including the one with the counterexample.
+- Evidence of implementation or experiment: **prototype** for generating a prompt from examples (`pen-examplary.el`, loaded by `pen.el:3828`; its only uses in the snapshot are inside a `comment` block, lines 169-194). **Proposed** for the standalone language, composition of example-defined functions, reversal, counterexamples and fine-tuning data. **Demonstrated once, with a wrong answer**, for replacing a tool by a prompt that imitates it: for `15 7 * * *` GPT-3 is shown answering "On day-of-week 7, at 15:00" (`crontab-guru-in-emacs.txt:204-206`). The right answer is 07:15 every day. The author does not remark on it and concludes that the site's "functionality is able to be reproduced". The tool that knew the right answer was at hand and was not used to check.
+- Technological limits of the time: The model followed patterns better than instructions, so examples had to sit in the prompt. Prompts were short (the notes plan `:n-examples 3`). Output was free text, so stop sequences and one-line flattening were needed. There was no harness for scoring outputs, so examples were used to steer and never to test.
+- Limits that remain today: Still true: a few examples never fix a behaviour; many functions fit the same pairs. Also still true: generated inputs can miss the cases that matter (the 2021 generator only shuffles letters). No longer true: that examples are the only way to state a task, that output must be cut out of free text, and that a prompt holds only a few cases.
+- How it could be realized today:
+  - Examples as data: input, expected answer, a near-miss that must be refused, and what produced the expected answer (code, a record, a person).
+  - Code supplies the expected answer where code can compute it; a model may propose inputs, never the answer it will be scored on.
+  - The same cases then serve different uses, kept apart: some shown in the instructions, others held back to score with. With Jev, a near-miss is used in the wording of a question's criteria, which its guide advises: "Name the case that causes confusion" (`org-brain/.claude/skills/typesafe-ai/SKILL.md`, "Write the questions").
+- Where we already have it: Largely, and in a stricter form than his.
+  - Calibration of graders: a good reference, the same work with one planted defect, and trick cases (`GLOSSARY.md:113`; `evals/grader-calibration/README.md`, "The items"). The broken twin is a working counterexample, which he only planned.
+  - The knowledge evaluation: 46 tasks with an expected answer checked by code (`evals/knowledge/tasks.jsonl`).
+  - The curated dictionary's entries, each with a definition and examples in several contexts, and the glossary's `_Avoid_` lines.
+  - Karant's semantic conformance: "probes with expected resolutions" (`karant/CONTEXT.md:3605`).
+- What it adds that we lack:
+  - A counterexample slot in a dictionary entry: a use that looks right and is wrong, with the reason. The planned entry holds only uses that fit.
+  - The generate-then-answer pattern: cheap inputs, answered by an existing tool. We write every calibration item by hand, and four of the seven graders have no set at all (`evals/grader-calibration/README.md`, "What is calibrated in this run").
+  - A recorded source for each expected answer (code, record or person), so its strength is visible.
+- Relations to our concepts: Strengthens the dictionary entry and the calibration set. Connects them: one near-miss can be an entry's counterexample and a grader's trap. It **conflicts with a standing rule** where the handoff proposes "deterministic tools to generate examples for evaluating or calibrating". Under CD-070 a case written for the test is not grounded and does not count in an experiment, and under CD-058 a grader is calibrated only against known verdicts, which an allowed person confirms. A verdict computed by code is neither. Using such cases for anything that counts needs the owner's ruling. Without one they can only serve as a warm-up check before a counted run.
+- Kind of thing it is for us: a principle (state the cases, and say who supplied the answers), carried in two places we already have. Not a language or a tool.
+- A small controlled experiment that would show its use:
+  - Question: does adding near-misses to a definition make a reader apply the word correctly more often?
+  - Cases: about 20 real sentences or records where one of our words was used or corrected, half right and half wrong, each naming its record, with labels the owner confirmed.
+  - Arms, differing in one thing: (A) the definition with four fitting examples; (B) the same definition with two fitting examples and two near-misses, at about equal length. None of the examples shown is among the cases.
+  - Task: does the word fit here, yes or no. Judge: code.
+  - Measure: share right, reported separately for right uses and wrong uses.
+  - Counts against it: B is less than 10 points better than A on wrong uses, or B refuses more than 10 points more of the right uses.
+- Assumptions, limits and ways it fails:
+  - The examples agree with each other and still leave the important boundary open.
+  - The generator produces easy inputs, so everything passes. Our protocol already calls this a ceiling.
+  - The tool that supplies answers is itself wrong, or answers a narrower question than the word means.
+  - The cases shown and the cases scored are the same, so copying looks like understanding.
+  - The one who does the work also writes the cases. Karant's rule: a conformance suite written for oneself "certifies nothing".
+  - It suits behaviour with a checkable answer, and suits taste or open design work poorly.
+- Contribution to turning an intent into something executable and checkable: It supplies the checkable half. Cases agreed before the work starts say what would count as meeting the intent, whichever mechanism then does it. It does not find the steps.
+- Related work since 2022 (from what I know; not checked):
+  - DSPy: declares a task by its inputs and outputs and chooses demonstrations by a metric. https://github.com/stanfordnlp/dspy
+  - Automatic Prompt Engineer: infers an instruction from input and output pairs. https://arxiv.org/abs/2211.01910
+  - Self-Instruct: a model generates task examples, which are then filtered. https://arxiv.org/abs/2212.10560
+- Recommended disposition: **Incorporate into an existing mechanism** (the curated dictionary's entry, with a near-miss; and the calibration item, with what produced its expected answer), because we already work by examples and lack only these two fields, while the language itself was never built and is not needed.
+
+# Idea 9: Imaginary reflection
+
+## Ledger
+- Original concept: Mulligan proposed that a running program could ask a language model about itself, because the model had been trained on that program's source and on how people use it. Internal reflection asks about the program's own source; external reflection asks how it is used in the real world. He names two uses: writing test cases, and speeding software up by favouring the functions used most.
+- Generalized meaning: Let a system question a description of itself, both how it is built and how it is used, and act on the answers. The answers are only as good as the description it is asked against.
+- Primary sources read (paths under `/home/user/research-corpus/`):
+  - `text/posts/imaginary-reflection.txt:47-71` "a program such as a complex interpreter can access knowledge of its holographic representation via a language model"; `:75-83` "the program consults a LM for information on its own source"; `:200-208` "The resulting test isn't accurate enough to make that claim"; `:212-222` "information on the way the program is used in the real world".
+  - `gobbletown_glossaries-gh/imaginary-programming.txt:101-135` (the same definitions); `:278` (listed among the uses of a model's latent space).
+  - `gobbletown_prompts/prompts/create-a-test-case-for-a-function-given-the-repository-url-2.prompt:1-38` "Given a function name and a repository URL, generate a test case".
+  - `gobbletown_imaginary-programming-thesis/thesis.org:662-677` "LMs bring with them understanding of the way software is used, and also an understanding of the inspiration that went into designing that software."
+  - `text/posts/complexify-any-tmux-window.txt:125-130` and `text/posts/imaginary-programming-with-gpt-3.txt:185-191` (the term in a list, nothing more).
+- Sources named in the handoff that were missing, empty or different: The post exists and is short (541 words by its own count). The thesis never uses the term "imaginary reflection"; the nearest passage is the one on "holographic representations of software", whose main concern is licences. The talk's captions and slides do not mention it.
+- Historical implementation: One prompt file. It shows the model a fake shell session, `git clone "<url>"`, `cd tests`, `cat test_<function name>.py <<EOD`, and lets Codex continue with at most 150 tokens. **No repository is cloned and no source is given to the model**: it sees a web address and a function name and must recall the rest from training. The program does not consult itself either; a person runs the prompt.
+- Evidence of implementation or experiment:
+  - Internal reflection by test writing: **prototype**, one recorded run on the OSlash library. The printed test breaks off in the middle of an expression. The author says it is not accurate enough and may serve only "for inspiration", "even if the test cases will not run as generated".
+  - Speeding software up from use: **proposed**, two sentences, no code.
+  - External reflection: **proposed**, no prompt and no demonstration.
+- Technological limits of the time: Prompts were too short to hold a repository; models could not open files, run tests or read logs. Recall from training was the only access a model had to a program.
+- Limits that remain today: The access limit is gone: an AI agent in a harness reads the source, runs the tests and queries the usage records. What remains: a model's recall of a program is unreliable and dated, and for private code it does not exist. A model's account of why it answered as it did is also not dependable evidence of why. The answers must still be checked by something else.
+- How it could be realized today:
+  - Internal: an AI agent reads the actual source, instructions and configuration, proposes a test, and the test is run.
+  - External: questions put to the kept records of use (runs, stop reasons, gate decisions, spend, revisions).
+  - For a decision: after the outcome is known, a separate reviewer answers a small fixed set of questions about the decision, each answerable from its record: was the question the right one, were the choices sufficient, was the split into smaller decisions right, was the needed context there, was the right mechanism deciding. Code can answer some of it, such as how often a gate ends in revise for the same reason; Jev or a model answers the rest; a person accepts any change.
+- Where we already have it: In several separate pieces, all reading records rather than a model's memory.
+  - Calibration judges the judge. The run of 20 Dec 2026 found that the graders failed good work, and pointed to criteria 9 and 10 of one scoring sheet and criterion 7 of another (`evals/grader-calibration/results/2026-12-20-findings.md`). That is reflection on the question, not on the work.
+  - The `investigate-run` skill reads a run's records and names why it stopped or cost too much, with evidence.
+  - Hypotheses that go stale when the model or prompt changes (CD-070), and the retirement trigger on each knowledge record.
+  - Karant's double-loop learning (`CONTEXT.md:1741`, correct the error, or revise the rule) and its account of a verifier aimed "at framings rather than instances" (under Wind-tunnel kernel, `:3653`).
+  - SS Automation's `/reflect` command (`.claude/commands/reflect.md`), instructions by which an AI agent reviews its own actions. The folder of its results holds one file.
+- What it adds that we lack:
+  - From the source itself: the clean pair, how a thing is built and how it is used, as two separate questions. Little else.
+  - From the owner's reading, not from Mulligan: a review of a *decision* that can say "the question was wrong" or "the right choice was not offered". Our gates record approve, reject or revise with a reason. None of our records has a place for a fault in the gate itself.
+- Relations to our concepts: Connects calibration, `investigate-run`, double-loop learning and the retirement trigger, which each question a different part of the system. Bounded by three rulings we have: the doer does not accept its own work; a new prompt step, skill or hook enters use only after a hypothesis about it is supported (`experiments/PROTOCOL.md`, "Before the system uses it"); and a principle need not become a required step.
+- Kind of thing it is for us: a way of looking, and possibly later a decision mechanism (a short review of a decision with fixed choices).
+- A small controlled experiment that would show its use:
+  - Question: can a reviewer name what was wrong with a past decision, and does it need the records to do so?
+  - Cases: about 20 past decisions of ours. Half were later replaced because the question, the choices, the split, the context or the mechanism was wrong. The knowledge evaluation's README lists candidate pairs, such as CD-045 replaced by CD-049. Half still stand. The owner confirms the fault, or "none", for each.
+  - Arms, differing in one thing: (A) the decision's text alone; (B) the same text plus the records that existed before the replacement. The replacing decision and every mention of it are removed from both.
+  - Task: pick one of six: question, choices, split, context, mechanism, nothing wrong. Judge: code.
+  - Measure: share of the right fault named on replaced decisions; share of standing decisions wrongly faulted.
+  - Counts against it: B is not at least 10 points better than always naming the most common fault, or B faults more than one in five standing decisions. If A does as well as B, the records add nothing.
+- Assumptions, limits and ways it fails:
+  - Asked to find a fault, a reviewer finds one. Our graders already fail good work, so a reviewer of decisions may do the same.
+  - The reviewer knows how it ended and calls a sound decision wrong because of bad luck.
+  - A mechanism that reviews itself shares its own blind spots.
+  - There is no natural stop: a review can itself be reviewed. It needs a trigger, such as a repeated revise or a replaced decision, not a standing step.
+  - Favouring what is used most hides what is rarely used and matters, such as a refusal path.
+  - A few cases per kind of fault cannot support a claim about each kind.
+- Contribution to turning an intent into something executable and checkable: It closes the circle after execution. When the result misses the intent, it asks whether the step failed or the way the intent was split into decisions was wrong. It adds nothing to the first translation.
+- Related work since 2022 (from what I know; not checked):
+  - Reflexion: an AI agent writes notes on its failures and retries with them. https://arxiv.org/abs/2303.11366
+  - Self-Refine: a model criticizes and revises its own output. https://arxiv.org/abs/2303.17651
+  - GEPA: rewrites prompts from reflections on recorded runs, kept only if they score better. https://arxiv.org/abs/2507.19457
+- Recommended disposition: **Investigate through an experiment**, because the 2021 method (asking a model's memory about a program) is superseded by reading the real source and records, while the owner's extension to judging the decisions themselves is plausible, untested and at risk of false alarms.
+
+## What I am least sure of
+- The three defects in `xl-defprompt` come from reading it. I ran none of it, and a later version of the macro may differ.
+- Mulligan may have used Examplary in private or in later repositories. I can say only that the snapshot shows no use outside a comment block.
+- The two terminal recordings (the crontab post and the reflection post) were not viewed, only the printed output. They may show better runs.
+- Whether the owner's rule on grounded cases is meant to exclude answers computed by code. CD-070 speaks of cases "written for the test", and the calibration sets already contain hand-planted defects. This is a question for the owner.
+- Whether 20 usable past decisions with a clear single fault exist. If most had several faults, the six-way choice in the second experiment does not hold.
+- "Way of looking" against "decision mechanism" for idea 9 depends on that experiment; I have no evidence for the second yet.
+- The related work was named from what I know and not opened.
