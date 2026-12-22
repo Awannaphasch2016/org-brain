@@ -820,19 +820,51 @@ export const CHECKS = Object.freeze([
   [7, "confirmed", "a changed entry's dependents are confirmed again"],
 ]);
 
+// What each check must have read for its count to mean anything. "0 findings"
+// is a fact about the dictionary only inside what was read; outside it the
+// check did not look, and says so ("A criterion that could not run reports
+// absent, never a silent pass"). A zero that is true stays a zero: an entry
+// may name nothing in code, and a sample may have no view.
+const INVENTORY_KINDS = Object.freeze(["tables", "views", "columns", "checkedColumns", "functions", "commands", "valueSets", "routes", "environmentVariables", "files", "exports"]);
+
+function nothingRead(number, counts, { entries, inventory, inventoryRows }) {
+  const names = Object.values(inventory ?? {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
+  const needs = {
+    1: [["entry", entries], ["inventory row to hold the From line against", inventoryRows === null ? 0 : inventoryRows.length]],
+    2: [["entry", entries], ["link", counts.links], ["book file", counts["book files"]]],
+    3: [["link between two entries that both have a book", counts["links between two entries that both have a book"]]],
+    "3a": [["entry", entries]],
+    4: [["entry", entries]],
+    5: [["entry", entries], ["name in the inventory of the code", names], ["table in the inventory of the code", (inventory?.tables ?? []).length]],
+    7: [["tie from an entry to a dependent", counts["ties from an entry to a dependent"]]],
+  }[number];
+  return needs.filter(([, count]) => !(count > 0)).map(([what]) => what);
+}
+
 export function runChecks({ glossary, books = [], inventory, confirmed = {}, inventoryRows = null }) {
   const dictionary = parseDictionary(glossary);
+  // An inventory that could not be read is an empty one here, so each check still reports and says what it did not read.
+  inventory = { ...Object.fromEntries(INVENTORY_KINDS.map((kind) => [kind, []])), ...(inventory ?? {}) };
   const results = [checkForm(dictionary, inventoryRows), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary, inventory), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
-  return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index] }));
+  const read = { entries: dictionary.entries.length, inventory, inventoryRows };
+  return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index], notRead: nothingRead(number, results[index].counts, read) }));
+}
+
+// A check passes only when it has no finding and read everything it needs.
+export function passed(results) {
+  return results.every((result) => result.findings.length === 0 && result.notRead.length === 0);
 }
 
 export function report(results, { list = false } = {}) {
   const lines = [];
-  for (const { number, name, holds, findings, counts } of results) {
-    lines.push(`check ${number} (${name}): ${findings.length} findings. Holds: ${holds}.`);
+  for (const { number, name, holds, findings, counts, notRead = [] } of results) {
+    const reach = notRead.length > 0 ? ` COULD NOT RUN IN FULL: it read no ${notRead.join(", no ")}.` : "";
+    lines.push(`check ${number} (${name}): ${findings.length} findings${notRead.length > 0 ? " on what it read" : ""}.${reach} Holds: ${holds}.`);
     for (const [label, value] of Object.entries(counts)) lines.push(`    ${label}: ${value}`);
     if (list) for (const finding of findings) lines.push(`    - ${finding.entry}${finding.line ? ` (line ${finding.line})` : ""}: ${finding.message}`);
   }
+  const short = results.filter((result) => (result.notRead ?? []).length > 0).map((result) => result.number);
+  if (short.length > 0) lines.push(`could not run in full: check ${short.join(", ")}. A check that reads nothing has not passed.`);
   lines.push("check 6 (avoided words) is the vocabulary lint: node scripts/lint-vocabulary.mjs --older");
   return lines.join("\n");
 }
@@ -875,7 +907,7 @@ async function main(argv) {
   const inventoryRows = inventoryFiles.length > 0 ? readRows(inventoryFiles.map((file) => ({ path: file, text: readFileSync(join(inventoryDir, file), "utf8") }))).rows : null;
   const results = runChecks({ glossary, books, inventory, confirmed, inventoryRows });
   console.log(report(results, { list: argv.includes("--list") }));
-  return argv.includes("--strict") && results.some((result) => result.findings.length > 0) ? 1 : 0;
+  return argv.includes("--strict") && !passed(results) ? 1 : 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
