@@ -1,4 +1,4 @@
-// Owner, 23 Dec 2026: the journal platform agents keep as they work
+// CD-081 (owner, 23 Dec 2026): the journal platform agents keep as they work
 // (migration 063, lib/commands/journal.mjs). An entry is added through `ob
 // journal add` under the writer's own name, the lines kept in a file before
 // the table existed load unchanged through `ob journal import`, and nothing
