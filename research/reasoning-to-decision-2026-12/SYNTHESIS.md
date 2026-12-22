@@ -212,7 +212,7 @@ Items 3 and 7 fold into the experiment on writing a first circuit. Item 9 folds 
 - Break a passage into parts joined by a closed list of relations such as condition, cause and exception. This addresses the step from intent to circuit.
 - A translated intent can pick up limits nobody stated. So check what was added, not only what is missing.
 
-**One conflict that needs your ruling.** Your handoff proposes calibrating on examples a tool generates. Our decisions of record require grounded cases and verdicts confirmed by an authorized person. My view: keep our rule. Generated examples may be used to probe, never as known verdicts.
+**One conflict that needs your ruling.** Your handoff proposes calibrating on examples a tool generates. Our decisions of record require grounded cases and verdicts confirmed by an authorized person. My view: keep our rule. Generated examples may be used to probe, never as known verdicts. **The owner ruled this way on 23 Dec 2026.**
 
 ## 10. What the field has already learned
 
@@ -266,7 +266,7 @@ That is five things, plus a small runner for a circuit (section 8). A language, 
 2. Which word for the plain-language step?
 3. May a Python tool run offline beside our Node code (for fitting thresholds, and later for tuning)?
 4. Is automatic rewording of a question within "use Jev as it is"?
-5. Generated examples: probes only, as I propose?
+5. Generated examples: probes only, as I propose? **Ruled by the owner on 23 Dec 2026: yes, our rule stands.**
 6. Which real step is the first to be written out as small gates?
 7. Does a test of use replace the coverage criteria for the vocabulary?
 8. When, if at all, does Jev enter an experiment?
