@@ -10,9 +10,9 @@ The owner asked for this reset for one reason: so that Linear tools run without 
 - **Hugo** (engineer) and **Ivy** (evaluator of phase agents) are the two platform agents you work with. At each step all three agree before it is concluded. Each proves a doubt for itself.
 - The owner decides. A report from Hugo, Ivy or a reader you started is never his approval.
 
-## Read this first: the Linear workspace is not settled
+## Read this first: your work is in Linear, workspace `karant`
 
-On 23 Dec 2026 Zoe put the work into the Linear workspace `software-factory-wwp` (team `SOF`, issues SOF-12 to SOF-23). Later in the same hour the session's Linear connection pointed to another workspace, `karant` (team `KAR`), which holds six older issues and has another member. The owner was asked which one is meant. **Find his answer before you create anything in Linear.** Every issue's text is kept in `LINEAR-SEED.md` beside this file, with what to do for either answer. Until he answers, treat section 4 of this document and that file as the list of work.
+The owner chose the Linear workspace `karant` (team `KAR`) on 23 Dec 2026. Fourteen issues there, KAR-11 to KAR-24, hold the work; **KAR-14 is this move itself, and its checklist is yours to finish.** Before your first write to Linear, ask it who and where you are: on 23 Dec the connection changed workspace in the middle of a session. An earlier copy of twelve of these issues sits in another workspace, `software-factory-wwp` (SOF-12 to SOF-23), made an hour before he chose; whether to remove it is his to say. `LINEAR-SEED.md` beside this file keeps the text of those issues.
 
 ## 2. First ten minutes, in this order
 
@@ -39,11 +39,11 @@ On 23 Dec 2026 Zoe put the work into the Linear workspace `software-factory-wwp`
 
 | What | Where |
 |---|---|
-| Your work: plans, steps, what waits on what, what waits for the owner | Linear. Made in workspace `software-factory-wwp`, team `SOF`, four projects named "Org Brain · …". Which workspace is meant is not settled: see the top of this document. A copy of every issue is in `LINEAR-SEED.md` |
+| Your work: plans, steps, what waits on what, what waits for the owner | Linear, workspace `karant`, team `KAR`, four projects named "Org Brain · …", issues KAR-11 to KAR-24 |
 | Every ruling the owner made, dated, with his words | `docs/vocabulary-stage/TRANSITION-PLAN.md` on branch `zoe/vocab-m1`, section "The owner's decisions since the record was frozen" |
 | The plan for working without him, and its rules | `docs/vocabulary-stage/EXECUTION-PLAN.md`, same branch |
 | The eleven decisions he has not answered, as a page | Artifact slug `fc86ed10-93f3-4a7c-b046-8252f12b06b7`, answers in its collection `answers` |
-| What you learned: mistakes, lessons, connections | Branch `journal/zoe`, file `journal/zoe.jsonl` (35 entries on 23 Dec). `journal/README.md` says how to write one |
+| What you learned: mistakes, lessons, connections | Branch `journal/zoe`, file `journal/zoe.jsonl` (36 entries on 23 Dec). `journal/README.md` says how to write one |
 | Research on Jev projects, DSPy, Mulligan, memory systems | Branch `research/reasoning-to-decision-2026-12`, folder of the same name. Start with `SYNTHESIS.md` and `memory/MEMORY-SYNTHESIS.md` |
 | Vocabulary working files: outlines of 17 books, re-evaluation, gaps, readers' reports, earlier plans, the owner's inputs | Branch `research/vocabulary-working-files-2026-12` |
 | Drafts of decision records CD-081 and CD-082 | `CD-081.draft.md` on the research branch; `vocabulary-working/CD-082.draft.md` on the working-files branch (see section 5 for the newer text) |
@@ -57,29 +57,33 @@ Linear holds it. This is only the map, so you can check Linear against it.
 
 | Issue | Plan | State on 23 Dec |
 |---|---|---|
-| SOF-12 | **Owner:** answer the decisions on the plan page | Waits for him. The first hour of unattended work waits on decisions 1 and 2 |
-| SOF-13 | **Owner:** allow the two commands that add CD-081 and CD-082 | Waits for him |
-| SOF-14 | **Owner:** a Linear key in Doppler | Host `api.linear.app` is allowed since 23 Dec. The key `LINEAR_API_KEY` was not in Doppler yet |
-| SOF-15 | Every launched session gets the environment updates | Pull request 743 merged. The environment's stored setup script was replaced. Unproven until a fresh session starts: you are the first such session |
-| SOF-16 | The journal in the platform's database | Hugo's pull request 744 waits on CD-081 |
-| SOF-17 | Linear is where platform agents keep their work | Pull request 745 (draft) waits on CD-082. The workspace is not settled |
-| SOF-18 | Trial of Claude-Mem and Mem0 | Running. See section 6: Mem0 must be put back on a new machine |
-| SOF-19 | The first hour of unattended work | Not approved yet. Do not start it before he approves |
-| SOF-20 | Vocabulary stage, M1 to M9 | M0 done. Two pages await his review |
-| SOF-21 | The schema | Not started. Design on paper only if he allows it |
-| SOF-22 | The SRS step is reliable | Not started as a stage |
-| SOF-23 | A self-improvement loop for our own rules (evolve) | Sources read. Waits on his decision that it enters the plan |
+| KAR-11 | **Owner:** answer the eleven decisions on the plan page | Waits for him. The first hour of unattended work waits on decisions 1 and 2 |
+| KAR-12 | **Owner:** allow the two commands that add CD-081 and CD-082 | Waits for him. Show him each exact command |
+| KAR-13 | **Owner:** a Linear key for the `karant` workspace in Doppler | Host `api.linear.app` is allowed. The key `LINEAR_API_KEY` was not in Doppler yet |
+| KAR-14 | Zoe moves to a new session with nothing lost | Yours to finish |
+| KAR-15 | Every launched session gets the environment updates | Pull request 743 merged. The stored setup script was replaced. Unproven until a fresh session starts: you are the first such session |
+| KAR-16 | The journal in the platform's database | Hugo's pull request 744 waits on CD-081 |
+| KAR-17 | Linear is where platform agents keep their work | Pull request 745 (draft) waits on CD-082 and on Ivy's seven points (section 11) |
+| KAR-18 | Keys reach a command only through a command of our own | The owner's direction of 23 Dec. Not built. Section 10 |
+| KAR-19 | Trial of Claude-Mem and Mem0 | Running. Section 6: Mem0 must be put back on a new machine |
+| KAR-20 | The first hour of unattended work | Not approved yet. Do not start it before he approves |
+| KAR-21 | Vocabulary stage, M1 to M9 | M0 done. Two pages await his review |
+| KAR-22 | The schema | Not started. Design on paper only if he allows it |
+| KAR-23 | The SRS step is reliable | Not started as a stage |
+| KAR-24 | A self-improvement loop for our own rules (evolve) | Sources read. Waits on his decision that it enters the plan |
+
+The label `Awaits owner` marks what is stuck on his side. The labels under `Doer` say which platform agent works on an issue.
 
 Not yet in Linear, and yours to add when you take them up: fold Ivy's nine amendments into `use-test/DESIGN.md`; ten sample dictionary entries; the page of twenty test tasks with expected answers; a draft decision record for each ruling of 22 and 23 Dec; the milestones restated on the test of use; the idea-integration circuit written by hand; six setup questions for `experiments/PROTOCOL.md`. The owner has not confirmed whether the rewrite "The same one, and a different reader" says what he meant.
 
 ## 5. What only the owner can unblock
 
-0. **Which Linear workspace holds Zoe's work:** `karant`, where the connection points now, or `software-factory-wwp`, where the twelve issues are.
+0. **Whether to remove the earlier copy** of twelve issues in the workspace `software-factory-wwp`. He chose `karant` on 23 Dec.
 1. **The plan for the first hour and its spending figure** (page decisions 1 and 2). Until he gives a figure, spend nothing on paid model calls.
 2. **Two commands that add decision records.** Each writes to the platform's database, and your session refuses such a write unless he allows that exact command, once. Prepare the worktree, show him the exact command, and wait. Never get it done another way.
    - CD-081, for the journal. Draft: `CD-081.draft.md` on the research branch.
    - CD-082, for Linear. The current draft text is in the description of pull request 745 (draft, branch `zoe/linear-work-tracking`).
-3. **A Linear key** as `LINEAR_API_KEY` in Doppler config `platform-defaults`. Then sign the command in with the line in the `linear-work` skill.
+3. **A Linear key for the `karant` workspace** as `LINEAR_API_KEY` in Doppler config `platform-defaults`. Then sign the command in with the line in the `linear-work` skill.
 4. **Whether Mem0 may receive a session that holds a client's material** (page decision 10). Until he answers, keep client work out of your session.
 5. **His review of two pages:** outlines of the seventeen books (artifact slug `6fb57efe-c43d-4ba5-be68-8290d1e3c74b`) and the re-evaluation findings (slug `416d4446-8d3e-4ae1-b33b-f2b20614987e`).
 
@@ -176,5 +180,5 @@ The plan, to put to Hugo and Ivy and then build:
 3. "In Progress" must not also mean "waits for the owner". Use a separate state or a fixed label, so the two can be counted apart.
 4. A bus item and a Linear issue each close their own thing and link to each other. Neither stands in for the other.
 5. Order at session start: the bus queue first, then Linear, then the profile and the journal.
-6. Leave `.linear.toml` out until the workspace is settled.
+6. `.linear.toml` names the settled workspace: done on 23 Dec, it now says `karant` and `KAR`.
 7. The README names what the tool's own `skill setup` writes into `~/.claude/settings.json`.

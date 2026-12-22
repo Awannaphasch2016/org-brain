@@ -1,9 +1,23 @@
 # Linear: what was created on 23 Dec 2026, kept here so it can be made again
 
-On 23 Dec 2026 Zoe created four projects, one label group and twelve issues in the Linear workspace `software-factory-wwp` (team `SOF`). Later the same hour the Linear connection of the session pointed to another workspace, `karant` (team `KAR`), which has six older issues and another member. The owner has not yet said which workspace is meant.
+On 23 Dec 2026 Zoe created four projects, one label group and twelve issues in the Linear workspace `software-factory-wwp` (team `SOF`). Later the same hour the session's Linear connection pointed to another workspace, `karant` (team `KAR`). **The owner then chose `karant`,** and the work was made again there as KAR-11 to KAR-24, with two more issues (KAR-14, the move to a new session; KAR-18, keys through a command of our own) and one more label, `Awaits owner`.
 
-- If he says `software-factory-wwp`: he reconnects Linear to it, and everything below is already there as SOF-12 to SOF-23.
-- If he says `karant`: make the projects, labels and issues again there from this file, then update the issue numbers in `HANDOFF-ZOE.md` and `EXECUTION-PLAN.md`, and `.linear.toml` in pull request 745.
+This file keeps the text as first written, under the old numbers, in case the Linear copy is ever lost. The live state is in Linear, not here.
+
+| First made as | Now |
+|---|---|
+| SOF-12 | KAR-11 |
+| SOF-13 | KAR-12 |
+| SOF-14 | KAR-13 |
+| SOF-15 | KAR-15 |
+| SOF-16 | KAR-16 |
+| SOF-17 | KAR-17 |
+| SOF-18 | KAR-19 |
+| SOF-19 | KAR-20 |
+| SOF-20 | KAR-21 |
+| SOF-21 | KAR-22 |
+| SOF-22 | KAR-23 |
+| SOF-23 | KAR-24 |
 
 The conventions are in `.claude/skills/linear-work/SKILL.md` on branch `zoe/linear-work-tracking`.
 
