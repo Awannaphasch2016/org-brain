@@ -1,0 +1,257 @@
+# T2-38-ss-automation
+## Coverage
+- Read in full: 39 files, 14918 lines (repository: awannaphasch2016/ss-automation; every path below is relative to its root)
+- .claude/research/ (1 file): 2026-02-04-oauth-alternatives-google-sheets-scale.md (343)
+- .claude/skills/ (1 file): README.md (715)
+- .claude/skills/agency-copywriting/ (2 files): GUARDRAILS.md (261), SKILL.md (306)
+- .claude/skills/agency-copywriting/agents/ (4 files): ad-copy.yaml (267), creative-prompts.yaml (309), quality-checker.yaml (321), website-copy.yaml (188)
+- .claude/skills/agency-copywriting/frameworks/ (4 files): ad-framework.md (263), angle-system.yaml (280), headline-types.yaml (190), landing-page-framework.md (335)
+- .claude/skills/agency-copywriting/validation/ (2 files): CHECKLIST.md (189), consistency-rules.yaml (377)
+- .claude/skills/agent-kernel-management/ (1 file): SKILL.md (423)
+- .claude/skills/batch-processing-pipeline/ (1 file): SKILL.md (551)
+- .claude/skills/code-review/ (4 files): DEFENSIVE.md (501), PERFORMANCE.md (271), SECURITY.md (217), SKILL.md (588)
+- .claude/skills/data-visualization/ (5 files): FRAMEWORK-PATTERNS.md (374), MATHEMATICAL-CORRECTNESS.md (349), SKILL.md (412), VALIDATION.md (673), VISUAL-HIERARCHY.md (402)
+- .claude/skills/database-migration/ (3 files): MYSQL-GOTCHAS.md (610), RECONCILIATION-MIGRATIONS.md (572), SKILL.md (707)
+- .claude/skills/deployment/ (4 files): MONITORING.md (290), MULTI_ENV.md (251), SKILL.md (399), ZERO_DOWNTIME.md (601)
+- .claude/skills/domain-web-animation/ (1 file): skill.yaml (202)
+- .claude/skills/dslp-core/ (2 files): instructions.md (356), skill.yaml (71)
+- .claude/skills/error-investigation/ (3 files): AWS-DIAGNOSTICS.md (594), LAMBDA-LOGGING.md (172), SKILL.md (811)
+- .claude/skills/frontend-design/ (1 file): LICENSE.txt (177; Apache 2.0 text, ends at "END OF TERMS AND CONDITIONS", no appendix)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Patterns; Book 4] An agent fills a fixed frame and never invents the structure or the strategy | "Each agent fills a framework. No agent invents structure or strategy." | .claude/skills/agency-copywriting/SKILL.md:39
+- [Book 3; Mechanism] A ruleset is a different kind of thing from an agent; it is injected into every producing agent, and each agent's config declares that it inherits it, always, with the reason | "This is NOT an agent. It is a ruleset that shapes every agent's output." | .claude/skills/agency-copywriting/GUARDRAILS.md:5 (inherits block: .claude/skills/agency-copywriting/agents/ad-copy.yaml:16)
+- [Book 2; writing half] An unsupported statement is first left out; marking it as an assumption is only the second choice, and the mark stays internal | "No claim is better than false claim" | .claude/skills/agency-copywriting/GUARDRAILS.md:120
+- [Book 2; writing half] A promised outcome must say how it comes about | "No promises without mechanism" | .claude/skills/agency-copywriting/GUARDRAILS.md:72
+- [Book 6] A short form may not claim more than the long form it leads to; the long form must support every claim of the short one | "Ads must not promise more than landing page" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:77
+- [Mechanism] Each check is a record: id, severity, what is checked, a passing example, a failing example with the reason, and how to fix | "Ad promises 3x but landing page only claims 2x" | .claude/skills/agency-copywriting/validation/consistency-rules.yaml:36
+- [Book 4; Mechanism] For each kind of error it is declared whether work halts or goes on; missing input is marked in place and work continues, a broken structure halts | "HALT - do not skip sections" | .claude/skills/agency-copywriting/agents/website-copy.yaml:177 (continue case, "[NEEDS_DATA: field_name]": same file :168)
+- [Patterns; decision circuits] A choice is made by a declared procedure: inputs, scoring, tie-break order, and an output that carries its rationale | "Angle selection is NOT creative brainstorming." | .claude/skills/agency-copywriting/frameworks/angle-system.yaml:3
+- [Book 2] Which form of statement is allowed depends on which evidence is present | "Type A is forbidden" | .claude/skills/agency-copywriting/frameworks/headline-types.yaml:172
+- [Book 4; Book 7] Who does what, in what order, with which exceptions and escalations is settled before anything is automated | "Without architecture, automation just speeds up chaos." | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:193
+- [Mechanism] Every component (principle, skill, command) carries its own check: what must be true once it has been applied | "{What must be true when skill is properly applied}" | .claude/skills/agent-kernel-management/SKILL.md:139
+- [Thinking; Mechanism] Every component declares which part of the reasoning structure it changes and with what effect | "Skills → `slot: Aspects, effect: methodology`" | .claude/skills/agent-kernel-management/SKILL.md:347
+- [Book 0; Book 9] A method for finding a component's things and links from its description: nouns give entities, verbs give relations, then map to the primitives | "Step 1: Identify Nouns (Entities)" | .claude/skills/agent-kernel-management/SKILL.md:218
+- [Writing half of Book 0] Each level of content has a size budget, checked | "L1 content: ≤20 lines per principle" | .claude/skills/agent-kernel-management/SKILL.md:313
+- [Book 4; Time] Progress of long work is kept in the work data itself, so a restart skips what is done | "The spreadsheet IS the checkpoint." | .claude/skills/batch-processing-pipeline/SKILL.md:318
+- [Value and cost] Work is ordered by cost per unit, cheapest first | "Lower tier = less data = more API calls = higher cost per lead. Process T1 first, T3 last." | .claude/skills/batch-processing-pipeline/SKILL.md:175
+- [Book 2; Book 4] A degraded result says that it is degraded and is routed to a person | "LLM timeout - manual review needed" | .claude/skills/batch-processing-pipeline/SKILL.md:141
+- [Book 4; Patterns] How a failure travels depends on the kind of unit: a step in a flow writes the error into shared state and returns; a utility raises | "Workflow nodes use state-based error propagation. Utility functions raise exceptions." | .claude/skills/code-review/DEFENSIVE.md:284
+- [Book 2] Evidence comes in ordered layers, weakest to strongest, and each layer states what a pass does not prove | "**Does NOT prove**: Function executed successfully" | .claude/skills/deployment/MONITORING.md:57
+- [Book 2; Value and cost] How deep the evidence must go is set by the stakes; after a fix, checking restarts at the first layer | "**Critical systems**: Layer 4 (math) required" | .claude/skills/data-visualization/VALIDATION.md:506 (restart: same file :487)
+- [Book 2] Test data that is perfectly regular cannot expose an assumption of regularity | "Regular spacing hides bugs" | .claude/skills/data-visualization/VALIDATION.md:151
+- [Book 5; Patterns] An error is first mapped to the kind of boundary whose contract broke (process, data, configuration, permission, intention); using a thing against its designed purpose is a fault of its own kind | "Usage doesn't match intention (sync Lambda used for async work)" | .claude/skills/error-investigation/SKILL.md:643 (categories: same file :661-666)
+- [Book 2] The shape of a failure tells its class of cause; and where the log ends is not where the work stopped | "**Deterministic failure** (first N succeed, last M fail) → Infrastructure bottleneck (NAT, VPC endpoint)" | .claude/skills/error-investigation/SKILL.md:501 ("Execution Time ≠ Hang Location": same file :494)
+- [Mechanism; Book 6] The level a failure is logged at decides whether anything will ever find it | "Log levels are not just severity indicators—they determine whether failures are discoverable by monitoring systems." | .claude/skills/error-investigation/SKILL.md:192
+- [Patterns; tools] Before building, look for the instrument that already exists; a custom one is the last resort and owes a written reason and an owner | "Research framework docs FIRST, implement custom LAST" | .claude/skills/data-visualization/FRAMEWORK-PATTERNS.md:307 (owner: same file :203)
+- [Data-flow book] When the present state is unknown, a change is written as "bring to the wanted state from whatever is there", not as a step that assumes its start | "transition from **any intermediate state** to the desired schema without destructive operations" | .claude/skills/database-migration/RECONCILIATION-MIGRATIONS.md:5
+- [Book 2; data-flow book] That a thing exists does not show it has the wanted shape; a create-if-absent passes silently on a thing of another shape | "Table exists with **different schema** → **No-op (skip)** ❌" | .claude/skills/database-migration/MYSQL-GOTCHAS.md:25
+- [Data-flow book; Book 0] The meaning of a column is stored on the column, can be queried, and a query lists the columns that have none | "Self-documenting database (no separate docs needed)" | .claude/skills/database-migration/SKILL.md:265 (the query: same file :245-250)
+- [Data-flow book] Existing values are moved before a column's type is narrowed | "Always migrate DATA before changing column TYPE." | .claude/skills/database-migration/MYSQL-GOTCHAS.md:125
+- [Patterns; Book 1] Three parts: a working copy that changes, numbered snapshots that never change, and a named pointer moved in one step; going back is moving the pointer | "Instant rollback (point alias to previous version)" | .claude/skills/deployment/SKILL.md:109
+- [Book 1] Refer to a thing by an address that cannot be re-pointed, not by a label that can | "Guarantee: This hash ALWAYS points to the EXACT same image" | .claude/skills/deployment/ZERO_DOWNTIME.md:479
+- [Book 4] What was tested is exactly what is released: build once, promote the same thing | "What you test is what you deploy" | .claude/skills/deployment/SKILL.md:129
+- [Book 5; Book 3] Where a secret is kept is decided by who consumes it | "Does the Lambda function running in production need this value?" | .claude/skills/deployment/SKILL.md:182
+- [Value and cost] A cheap check runs before a costly run | "Fails fast (30 seconds vs 8 minute deploy)" | .claude/skills/deployment/SKILL.md:209
+- [Mechanism] Declared settings are compared with the real infrastructure by a job, and the real thing wins | "Single source of truth (AWS infrastructure is reality)" | .claude/skills/deployment/SKILL.md:241
+- [Time] Wait for the condition, never for a guessed length of time | "Arbitrary delay, might be too short or too long" | .claude/skills/deployment/SKILL.md:360
+- [Patterns] A change is exposed in steps, with a stated threshold that reverses it by itself | "Roll out new version to 10% of traffic, monitor, then increase." | .claude/skills/deployment/ZERO_DOWNTIME.md:326 (reversal at twice the old error count: same file :384)
+- [Patterns; Book 9] Lowering in five named levels (intent, meaning, pattern, technology, artifact), with the pipeline, the declarative knowledge and the procedural skill kept apart, so a new domain changes nothing in the pipeline | "DSLP Core requires **no modifications** - it's domain-agnostic." | .claude/skills/dslp-core/instructions.md:348
+- [Patterns] Raising: from an observed artifact back up to a specification of meaning, then to a named pattern | "Extract semantic specs from existing sites (e.g., GigRadar.io)" | .claude/skills/domain-web-animation/skill.yaml:120
+- [Book 0; manual] Links between skills are of two declared kinds, must-load-first and works-well-with, and form a graph | "**depends_on**: Skills that MUST be available (loaded before this skill)" | .claude/skills/README.md:443
+- [Manual] A skill is made when the same question keeps coming; it records where its knowledge came from, and a retired one is marked, not deleted | "Repeated questions in similar domain (indicates need for focused guidance)" | .claude/skills/README.md:514 (source line :540; legacy mark :637)
+- [Thinking; Patterns] A research note has a fixed form (goal, requirements, constraints, success criteria; options; scored matrix; ranking) and may recommend one option now and another later, with the condition that triggers the switch | "RECOMMENDED FOR NOW" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:234 (trigger: same file :270)
+- [Book 3] A licence text defines an acting party as everything under common control, and control by direction or half the shares | "\"Legal Entity\" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity." | .claude/skills/frontend-design/LICENSE.txt:16
+## Terms and names
+- Skill | defined term | "Skills are model-invoked capabilities" | .claude/skills/README.md:11
+- auto-discovery | named mechanism | "Claude analyzes request against skill descriptions in YAML frontmatter" | .claude/skills/README.md:410
+- progressive disclosure | named pattern | "SKILL.md entry point + detailed supporting docs" | .claude/skills/README.md:14
+- depends_on / complements | frontmatter fields | "Skills this skill requires (loaded first)" / "Skills that work well with this one (optional)" | .claude/skills/README.md:432
+- skill graph; knowledge graph | coined phrases | "Cross-references create a knowledge graph." | .claude/skills/README.md:454, :649
+- "Goldilocks Zone" of abstraction | analogy | "CLAUDE.md: High-level principles (the WHY)" | .claude/skills/README.md:658
+- Legacy - Maintenance only | status mark | "Mark skills as legacy when: Technology is deprecated" | .claude/skills/README.md:637
+- living documentation | coined phrase | "Skills are living documentation. Update them as you learn!" | .claude/skills/README.md:715
+- The Liar, Happy Path Only, Mock Overload | named anti-patterns | a test "that can't fail"; only success tested | .claude/skills/README.md:42; .claude/skills/code-review/SKILL.md:326, :345
+- FIRST principles | named rule (testing) | listed, not defined here | .claude/skills/README.md:41
+- refacter | skill name (spelled so) | "Code complexity analysis, hotspot detection, refactoring patterns" | .claude/skills/README.md:49
+- hotspot; code churn; connascence; cyclomatic, cognitive, MI | measures | "Code churn + complexity analysis" | .claude/skills/README.md:60-62
+- speculative-pruning; /prune | skill and command | "Detect and remove stale, unused, and legacy files through chaos engineering techniques" | .claude/skills/README.md:240, :257
+- Tombstone pattern | named pattern | "Runtime verification pattern" | .claude/skills/README.md:252
+- orphaned code; orphaned rows | analogy (family) | "After team members depart (orphaned code)" | .claude/skills/README.md:247; .claude/skills/database-migration/MYSQL-GOTCHAS.md:586
+- url-semantic-transformation: Export, Raw, Query, API, Redirect | named taxonomy | "Transform protected URLs to accessible endpoints using semantic URL patterns" | .claude/skills/README.md:376, :393-398
+- SS-85, SS-86 … SS-90 | Linear issue numbers used as provenance | "Source: SS-85 Lead Enrichment & Qualification System" | .claude/skills/README.md:340
+- ADR | document kind | "One-time tasks (use commit message or ADR)" | .claude/skills/README.md:519
+- Global Copywriting Guardrails | named ruleset | "Mandatory ruleset injected into ALL content-producing agents." | .claude/skills/agency-copywriting/GUARDRAILS.md:3
+- superlative; vague term; hype language | rule categories | "No superlatives without data"; "Replace with specific mechanism or metric" | .claude/skills/agency-copywriting/GUARDRAILS.md:58, :104; .claude/skills/agency-copywriting/validation/CHECKLIST.md:174
+- ASSUMPTION_RULE; [ASSUMPTION: reason] | named rule and marker | "Statement not explicitly supported by extracted profile data" | .claude/skills/agency-copywriting/GUARDRAILS.md:114-124
+- [NEEDS_DATA] | marker | "If cannot comply: mark as [NEEDS_DATA] and continue" | .claude/skills/agency-copywriting/GUARDRAILS.md:238
+- Claim Verification Protocol | named protocol | four steps: Find Source, Verify Specificity, Check Mechanism, Test Guardrails | .claude/skills/agency-copywriting/GUARDRAILS.md:141-171
+- Claim Traceability Format | record form | claim, source, mechanism, verified | .claude/skills/agency-copywriting/GUARDRAILS.md:175-184
+- mechanism | defined term | "Explain HOW the outcome is achieved" | .claude/skills/agency-copywriting/GUARDRAILS.md:78
+- black-box claims | coined phrase | "No black-box language ('our proprietary system')" | .claude/skills/agency-copywriting/frameworks/headline-types.yaml:69
+- tone: WEAK / BALANCED / AGGRESSIVE; "High-conviction consulting" | register names | "Confident expert, not salesperson" | .claude/skills/agency-copywriting/GUARDRAILS.md:31-46
+- PLATFORM_LIMITS | closed table | characters per field per platform | .claude/skills/agency-copywriting/GUARDRAILS.md:195
+- client profile | defined input | "structured data with pain points, outcomes, proof" | .claude/skills/agency-copywriting/SKILL.md:57
+- 4-agent system: Website Copy Specialist, Ad Copy Specialist, Image Prompt Specialist, Quality & Consistency Checker | role names | "4-agent system for agency fulfillment automation" | .claude/skills/agency-copywriting/SKILL.md:41-45
+- HPMOC | named framework | "HOOK → PAIN → MECHANISM → OUTCOME → CTA" | .claude/skills/agency-copywriting/frameworks/ad-framework.md:9
+- AEPSPA | named framework | "ATTENTION → EMPATHY → PROBLEM → SOLUTION → PROOF → ACTION" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:9
+- 14-section framework | named framework | AEPSPA "is a simplified version of the 14-section framework" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:320
+- Emotional Reframe; Mirror; Differentiator; Social Evidence | section names | "Remove self-blame → Create emotional safety" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:61-63, :109, :153, :201
+- Pattern Interrupt; Recognition; Curiosity Gap | named hooks | "Open a loop they want closed" | .claude/skills/agency-copywriting/frameworks/ad-framework.md:26-28
+- CTA; risk reducers | terms | "Action verb + Low friction" | .claude/skills/agency-copywriting/frameworks/ad-framework.md:154-155
+- Angle: PROFIT, TIME, SYSTEM (ANGLE_01..03) | closed list | "ONE angle per ad. NEVER mix angles." | .claude/skills/agency-copywriting/frameworks/angle-system.yaml:6, :19, :74, :127
+- allowed_claims / forbidden_claims; profile_triggers; claim_mapping; combination_rules | schema fields | "Cross-angle claims invalidate the ad" | .claude/skills/agency-copywriting/frameworks/angle-system.yaml:35, :46, :55, :193, :204, :258
+- Headline types A Result-Driven, B Mechanism-Driven, C Pain-Interrupt | closed list | "Agent must choose EXACTLY ONE type per ad." | .claude/skills/agency-copywriting/frameworks/headline-types.yaml:3, :13, :48, :83
+- campaign goal: awareness, consideration, decision | stages | "awareness_stage: \"Prefer Type C\"" | .claude/skills/agency-copywriting/frameworks/headline-types.yaml:185-188
+- outlet; cross-outlet consistency | terms | "Validate logical consistency across ALL outputs." | .claude/skills/agency-copywriting/agents/quality-checker.yaml:3
+- QC gate | named gate | "nothing ships without passing this check" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:4
+- CO-01..05, GR-01..04, ST-01..04, PL-01 | rule ids (cross-outlet, guardrail, structural, platform) | "ads_subset_of_landing" … "character_limits" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:75-177
+- severity ERROR / WARNING / INFO; validation_report; claims_registry | record fields | "score = max(0, 100 - (errors * 10) - (warnings * 2))" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:48-66, :190, :213
+- inherits (always: true); execution mode "sequential" | agent-config fields | "Global ruleset mandatory for all content agents" | .claude/skills/agency-copywriting/agents/website-copy.yaml:16-19, :101
+- visual metaphor; emotional_state (control, relief, clarity, confidence, calm) | prompt fields | "This agent does NOT design freely. It outputs structured prompts." | .claude/skills/agency-copywriting/agents/creative-prompts.yaml:4, :91-107
+- Agent Kernel; component | defined terms | "Agent Kernel components (principles, skills, commands)" | .claude/skills/agent-kernel-management/SKILL.md:3
+- Agent Kernel Protocol (Principle #29); Protocol signature | named protocol | "Protocol signature (domain, entities, relations, tuple_binding)" | .claude/skills/agent-kernel-management/SKILL.md:31
+- Unified Ontological Framework | named principle | "Principle #29: Unified Ontological Framework" | .claude/skills/agent-kernel-management/SKILL.md:422
+- tuple_binding: slot, effect | fields | slots "Constraints | Invariant | Aspects | Strategy | Check | All"; effects expand, filter, define, refine, extend, replace, plan, compose, verify, validate, orchestrate, methodology | .claude/skills/agent-kernel-management/SKILL.md:58-59, :85-90
+- local_check | field | "Verification criteria for this component" | .claude/skills/agent-kernel-management/SKILL.md:60
+- domain (null = domain-agnostic) | field | "`null` for domain-agnostic, or specific domain name" | .claude/skills/agent-kernel-management/SKILL.md:74
+- 11 metaphysical primitives | named set | Static: Entity, Property, Relation, Constraint; Dynamic: State, Event, Process, Context; Computational: Function, Identity, Modality | .claude/skills/agent-kernel-management/SKILL.md:234-243
+- 5-Layer Model (L1..L5) | named model | L1 WHY, L2 HOW abstract, L3 HOW concrete, L4 WHAT, L5 Runtime | .claude/skills/agent-kernel-management/SKILL.md:264-274
+- Entity Extraction Methodology | named method | "extract entities and relations from the description" | .claude/skills/agent-kernel-management/SKILL.md:214-216
+- /kernel-manage; /evolve --fix | commands | "add principle … validate … fix"; "automated remediation" | .claude/skills/agent-kernel-management/SKILL.md:41-42, :396-401
+- Drift classification | term | "Uses entity/relation patterns to identify drift type" | .claude/skills/agent-kernel-management/SKILL.md:412
+- composition | frontmatter field | "Skills this command uses"; "Commands this chains to" | .claude/skills/agent-kernel-management/SKILL.md:190-192
+- multi-tier processing; Tier 1 / 2 / 3; T1 → T2 → T3 → Scoring | named pattern | "Define tiers by data quality, process each with specialized pipeline." | .claude/skills/batch-processing-pipeline/SKILL.md:41, :153-160
+- status-based checkpointing; pending, done, error, no_match | named pattern and closed list | "Track progress in the data itself (status columns)." | .claude/skills/batch-processing-pipeline/SKILL.md:296-301
+- exponential backoff with jitter | named pattern | "30s, 60s, 120s" | .claude/skills/batch-processing-pipeline/SKILL.md:104-113
+- graceful degradation; graceful fallback | named pattern | "Return graceful fallback, don't crash batch" | .claude/skills/batch-processing-pipeline/SKILL.md:136, :467
+- Sheet Name Doubling Bug; A1 notation | named bug | "Sheet name gets doubled" | .claude/skills/batch-processing-pipeline/SKILL.md:53-60
+- Multi-Query Search Strategy; Column Discovery and Mapping; Batch Write with Retry | named patterns | "Try multiple query variations until match found." | .claude/skills/batch-processing-pipeline/SKILL.md:177-181, :206, :249
+- Verification Level HIGH / MEDIUM / LOW | closed list | "Verification level based on what data points exist." | .claude/skills/batch-processing-pipeline/SKILL.md:402-408
+- Session Origins | section name (provenance) | "Distilled from SS-85 Lead Enrichment & Qualification System" | .claude/skills/batch-processing-pipeline/SKILL.md:537-539
+- Impressum | domain word (German legal notice page) | "Phone + Email + Website + Impressum" | .claude/skills/batch-processing-pipeline/SKILL.md:406
+- Validation Gate | named pattern | "validate that all prerequisite data exists and is non-empty" | .claude/skills/code-review/DEFENSIVE.md:11-13
+- Silent None Propagation; silent failure | named faults | "Functions that return `None` on failure create cascading silent failures." | .claude/skills/code-review/DEFENSIVE.md:45
+- Explicit Failure Detection; rowcount; round-trip test | named pattern | "Check operation outcomes (rowcount, status codes), not just absence of exceptions." | .claude/skills/code-review/DEFENSIVE.md:73, :101
+- The Truthy Trap | named fault | "Empty dict is truthy but has no content." | .claude/skills/code-review/DEFENSIVE.md:316-318
+- Sabotage Testing | named pattern | "temporarily break defensive code" … "Verify tests FAIL with sabotaged code" | .claude/skills/code-review/DEFENSIVE.md:459, :485-491
+- Boundary Verification; execution boundary; intention violation | named check | WHERE, WHAT env, WHAT services, WHAT properties, WHAT intention | .claude/skills/code-review/SKILL.md:202-219
+- God Object; Magic Numbers; Long Parameter List; code smell | named faults | "Single class/module with >500 lines doing many things." | .claude/skills/code-review/SKILL.md:241-245, :275, :296
+- Review Time Budget | named table | "> 500 lines: Request split" | .claude/skills/code-review/SKILL.md:540-547
+- cold start; connection pooling; N+1 query; TTL; SELECT * avoidance | performance terms | "Optimize for cold start, minimize external calls, cache aggressively." | .claude/skills/code-review/PERFORMANCE.md:5, :11, :35, :87, :128, :155
+- least privilege; whitelist validation; SSRF; path traversal; parameterized query | security terms | "Assume all user input is malicious. Validate at system boundaries." | .claude/skills/code-review/SECURITY.md:5, :111, :151, :203-210
+- domain compatibility; domain mismatch | defined terms | "Regression domain must match visualization axis domain" | .claude/skills/data-visualization/MATHEMATICAL-CORRECTNESS.md:5, :48
+- framework-native | named principle | "Framework-native over custom solutions" | .claude/skills/data-visualization/FRAMEWORK-PATTERNS.md:5
+- dataset-to-dataset fill; fill modes | tool feature | "Fill area between two datasets" | .claude/skills/data-visualization/FRAMEWORK-PATTERNS.md:46
+- visual prominence through layering; data, overlay, context, background layers | named pattern | "Shaded regions + bold trendlines + explicit layer ordering = visual hierarchy" | .claude/skills/data-visualization/VISUAL-HIERARCHY.md:5, :76-86
+- semantic colors | term | "Green/red: Financial convention (bullish/bearish)" | .claude/skills/data-visualization/VISUAL-HIERARCHY.md:133, :154
+- Four-Layer Validation (visual, code, edge, math); validation matrix | named ladder | "Necessary but insufficient (weakest evidence)" | .claude/skills/data-visualization/VALIDATION.md:39-55, :95, :491
+- edge case; weekend gap; variable sampling | test terms | "Irregular spacing reveals bugs" | .claude/skills/data-visualization/VALIDATION.md:163, :180, :228
+- reference implementation | term | "Compare to reference implementation (NumPy, Excel)" | .claude/skills/data-visualization/VALIDATION.md:392
+- numerical stability; normalize to epoch | terms | "Normalize to first point as epoch" | .claude/skills/data-visualization/MATHEMATICAL-CORRECTNESS.md:290-307
+- wedge, flag/pennant, triangle, head & shoulders (neckline), double top/bottom | chart-pattern names (a second sense of "pattern") | "Converging triangle with shaded area" | .claude/skills/data-visualization/VISUAL-HIERARCHY.md:263-336
+- reconciliation migration; sequential migration; RECONCILE_ / OBSOLETE_ prefixes | defined terms and naming rule | "Mark failed migrations (don't delete - preserve history)" | .claude/skills/database-migration/SKILL.md:107-109, :402-405
+- idempotent | term | "can run multiple times" | .claude/skills/database-migration/RECONCILIATION-MIGRATIONS.md:34
+- schema drift; configuration drift; knowledge drift | three compounds of "drift" | "Production schema drift (someone manually altered schema)" | .claude/skills/database-migration/SKILL.md:152; .claude/skills/deployment/SKILL.md:239; .claude/skills/error-investigation/SKILL.md:100
+- column comment (COLUMN COMMENT); trading date vs fetch date | technique and its example | "`date` represents **trading date** (market close), NOT fetch date" | .claude/skills/database-migration/SKILL.md:193, :205
+- Silent Failure Checklist; Safe Migration Pattern; Migration Safety Levels | named lists | "Zero rows affected = silent failure." | .claude/skills/database-migration/MYSQL-GOTCHAS.md:179, :481, :526; .claude/skills/database-migration/SKILL.md:631
+- Aurora tunnel; ALGORITHM=INPLACE; gh-ost; strict SQL mode | tools and settings | "Test locally (requires Aurora tunnel)" | .claude/skills/database-migration/SKILL.md:289; .claude/skills/database-migration/MYSQL-GOTCHAS.md:173, :295-303
+- zero-downtime; Version + Alias pattern; $LATEST; Version; Alias; `live` | named pattern and its parts | "$LATEST (mutable, testing)"; "Version N (immutable snapshot)"; "live (production pointer)" | .claude/skills/deployment/SKILL.md:97-104
+- artifact promotion; immutable digest; mutable tag | named pattern | "Build once, promote same artifact through all environments" | .claude/skills/deployment/SKILL.md:335; .claude/skills/deployment/ZERO_DOWNTIME.md:457-471
+- infrastructure-deployment contract | named contract | "Query AWS infrastructure, validate secrets match reality." | .claude/skills/deployment/SKILL.md:212-214
+- runtime secret vs deployment secret; Doppler; GitHub Secrets | defined distinction and tools | "Secret Separation: Runtime secrets (Doppler) vs Deployment secrets (GitHub)" | .claude/skills/deployment/SKILL.md:340
+- AWS CLI Waiter Pattern | named pattern | "Blocks until ready" | .claude/skills/deployment/SKILL.md:349-354
+- smoke test; "Update → Wait → Test → Verify Logs" | named workflow | "all 3 layers verified" | .claude/skills/deployment/MONITORING.md:104-106, :157
+- weighted alias; traffic shifting; canary; Blue/Green | named patterns | "Maintain two environments, switch traffic instantly." | .claude/skills/deployment/ZERO_DOWNTIME.md:324, :362, :400-402
+- branch-based deployment; dev, staging, production | named strategy | "dev branch → dev environment (~8 min)" | .claude/skills/deployment/SKILL.md:116-123
+- validation gates; `just test-deploy`, `just test-dev-api` | terms and commands | "Add validation gates → Pre-deploy checks" | .claude/skills/deployment/SKILL.md:85, :266, :344
+- DSLP | acronym | "Universal DSL-driven Semantic Layer Protocol pipeline engine" | .claude/skills/dslp-core/skill.yaml:3
+- L0..L4 | protocol levels | "Natural Language Intent", "Semantic Specification", "Pattern Plan", "Implementation Plan", "Artifacts" | .claude/skills/dslp-core/skill.yaml:48-53
+- domain pack; domain skill; DSLP Core | three components | "Domain packs are declarative (schemas, patterns, mappings)"; "Domain skills are procedural (actual code generation logic)" | .claude/skills/dslp-core/skill.yaml:67-69
+- pattern library; pattern plan; backend; generator | pipeline terms | "Select pattern with highest score" | .claude/skills/dslp-core/instructions.md:68, :86, :112, :178
+- semantic spec: scene_type, driver, trigger, tracks, constraints | schema words | "Map natural language to schema vocabulary" | .claude/skills/dslp-core/instructions.md:28-34
+- /animate; "/[domain-name] [intent]" | command and command form | "Slash commands provide static/predictable convenience wrappers" | .claude/skills/dslp-core/skill.yaml:61-71
+- Delta; convergence protocol | defined measure and named protocol | "Delta = Σ(layer_weight × layer_mismatch_percentage)" | .claude/skills/domain-web-animation/skill.yaml:150-172
+- reverse_engineering; interpret_intent; match_reference | capability names | "Convert vague animation descriptions to concrete specifications" | .claude/skills/domain-web-animation/skill.yaml:20-21, :59, :119
+- Multi-Layer Verification (status code, response payload, CloudWatch logs) | named ladder | "Execution completion ≠ Operational success." | .claude/skills/error-investigation/SKILL.md:116-157
+- Loop Pattern: Retrying Loop → Synchronize Loop; Escalation Trigger | named pattern | "recurring errors trigger synchronize loop (update knowledge/documentation)" | .claude/skills/error-investigation/SKILL.md:95-109
+- /trace, /validate, /consolidate, /observe, /reflect | commands with meanings | "Find root cause (backward trace from error)" … "Assess if error represents pattern vs one-off" | .claude/skills/error-investigation/SKILL.md:102-107
+- process, data, configuration, permission, intention boundary | closed list | "Missing env var → Process boundary (code → runtime)" | .claude/skills/error-investigation/SKILL.md:662-666
+- constraints (frontmatter rules such as status_200_not_sufficient_for_success) | named rules | "logging_basicConfig_noop_in_lambda"; "deterministic_failure_indicates_infrastructure" | .claude/skills/error-investigation/SKILL.md:32-36
+- PROOF OF LIFE | analogy | "print(\"PROOF OF LIFE\")  # Always visible" | .claude/skills/error-investigation/LAMBDA-LOGGING.md:23
+- root logger; NAT Gateway saturation; VPC endpoint; DLQ (dead letter queue); Bug Hunt Report | technical terms and a document kind | "NAT Gateway connection saturation" | .claude/skills/error-investigation/SKILL.md:438, :505; .claude/skills/error-investigation/AWS-DIAGNOSTICS.md:536, :546
+- Service Account (SA); Domain-Wide Delegation; OAuth 2.0; Shared Drive | identity tools | "Robot account that authenticates via JSON key file, no user interaction" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:35, :62, :96, :146
+- Two-Layer Architecture; client registry | named design | "Separate authentication from data access using your own API layer" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:172, :199
+- Problem Decomposition; Solution Space (Divergent Phase); Evaluation Matrix; Scale assessment | research-note section names | "Scale assessment: ❌ 1000 clients = 1000 manual auth flows" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:9, :31, :56, :218
+- WF-07; n8n; /specify | workflow id, tool, command | "Must integrate with existing WF-07 workflow" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:20-21, :274
+- License, Licensor, Legal Entity, control, You, Work, Derivative Works, Contribution, Contributor, "AS IS" BASIS | legal definitions | "the power, direct or indirect, to cause the direction or management of such entity" | .claude/skills/frontend-design/LICENSE.txt:10-65, :146
+## On the owner's themes
+- cost, pace, allowance: an allowance that renews is named with its window, and the wait doubles on each refusal | "Google Sheets API has 100 requests/100 seconds quota, 429 errors common." | .claude/skills/batch-processing-pipeline/SKILL.md:251
+- cost: model calls are treated as a costly, slow resource | "LLM API calls are slow, expensive, and can timeout." | .claude/skills/batch-processing-pipeline/SKILL.md:465
+- cost: a manual step per client is counted as the cost that decides the design | "1000 clients = 1000 manual auth flows" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:56
+- pace: time is budgeted per unit of review, and each release stage has a stated duration | "50-200 lines … 30 min … All checklists"; "production environment (~12 min)"; rollback "< 30 seconds (instant)" | .claude/skills/code-review/SKILL.md:545; .claude/skills/deployment/SKILL.md:123, :324
+- cost: speed against rigour is tabled per evidence layer | "Early layers faster (visual check takes seconds)" | .claude/skills/data-visualization/VALIDATION.md:485
+- cost: a free route is preferred when it is also the faster one | "FREE (Gateway endpoints have no hourly charge)" | .claude/skills/error-investigation/SKILL.md:471
+- analogies: families found are testing as lying or sabotage (The Liar, Sabotage Testing), kinship (orphaned), death (tombstone, dead letter, dead code), temperature (cold start), colour (Blue/Green), fire (firefighting, smoke test), mirror and hook (copy sections) | "If tests still pass, the tests are weak (The Liar pattern)" | .claude/skills/code-review/DEFENSIVE.md:492
+- behaviour: copy is sequenced by what the reader feels at each step, and blame is removed before a solution is shown | "People don't buy from people who make them feel stupid" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:103
+- behaviour: an image prompt has an allowed and a forbidden list of feelings | "anxiety (even to show 'before')" | .claude/skills/agency-copywriting/agents/creative-prompts.yaml:100
+- reality: the running infrastructure is called reality and the stored setting is corrected to it | "Update secret to match AWS reality" | .claude/skills/deployment/MONITORING.md:37
+- reality: code review asks for ground truth, not reading | "Environment variables: Code expectations vs Terraform reality?" | .claude/skills/code-review/SKILL.md:464
+- experience and lessons learned: a skill carries the mistakes it came from, as dated cases, under a heading that says so | "Core Anti-Patterns (Lessons Learned)"; "Key errors encountered and fixed" | .claude/skills/batch-processing-pipeline/SKILL.md:51, :546
+- experience: the rule for adding to a skill is that it comes from work done | "Extract from real work: Best patterns come from actual debugging, not theory" | .claude/skills/README.md:709
+- experience: a dated real case sits inside the rule it justifies | "Real Bug Example (2025-12-29)" | .claude/skills/database-migration/SKILL.md:203
+- life and mortality: long work must outlive an interruption; some state outlives a single call; logs die with the process | "Long batch jobs (hours) need to survive interruptions."; "Module level (survives across invocations)"; "logs lost when Lambda fails" | .claude/skills/batch-processing-pipeline/SKILL.md:294; .claude/skills/code-review/PERFORMANCE.md:45; .claude/skills/error-investigation/SKILL.md:498
+- agent-to-agent protocol: one agent hands its output to a checking agent and receives a structured report back | "Submit to quality-checker agent"; "Receive validation report"; "Fix any flagged issues" | .claude/skills/agency-copywriting/agents/website-copy.yaml:186-188
+- agent-to-agent protocol: each agent's inputs and outputs are typed, and an input may be a reference to another agent's output | "description: \"Landing page copy from website-copy agent\"" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:20
+- agent-to-agent protocol: every agent output carries metadata on which claims were traced | "claims_traced: array" | .claude/skills/agency-copywriting/agents/ad-copy.yaml:81
+- tools and interfaces: a skill's front matter is its interface (name, description, depends_on, complements, domain, tuple_binding, local_check, entities, relations) | "Every Agent Kernel component MUST have this structure in its YAML frontmatter" | .claude/skills/agent-kernel-management/SKILL.md:48
+- tools and interfaces: an API of one's own is put in front of an outside service so the service can be changed later | "Abstract away Google auth complexity"; "Can switch backends later" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:188-190
+- tools and interfaces: one generator signature for every domain | "def generate(semantic_spec, pattern, parameters):" | .claude/skills/dslp-core/instructions.md:180
+- abstraction, lowering: a vague word is lowered to numbers | "'make it smooth' → 600ms duration, easeOutQuad, 60fps" | .claude/skills/domain-web-animation/skill.yaml:23
+- abstraction, two resolutions of one thing with a table between them | "The 6-section AEPSPA framework maps to the 14-section framework" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:326
+- abstraction, who runs it: a slash command is the fixed, person-run form; the model composes the same parts by itself | "Thinking Tuple orchestrates skill composition dynamically" | .claude/skills/dslp-core/skill.yaml:70
+- abstraction, who runs it: the person may override any step | "User can override any stage (e.g., \"use GSAP backend specifically\")" | .claude/skills/dslp-core/instructions.md:356
+- patterns: a pattern library grows from use, and patterns are chosen by a score | "Pattern libraries grow over time (curated as new patterns discovered)" | .claude/skills/dslp-core/instructions.md:355
+- patterns: the written form of a pattern is Problem, Solution, code, Key Insight; of an anti-pattern, Symptom, Root Cause, bad, good, Best Practice | "**Problem**: Different data quality tiers require different processing strategies." | .claude/skills/batch-processing-pipeline/SKILL.md:53-67, :151
+- order of reading: sections are read in a fixed order because each prepares the next | "**Do not skip sections.** Each one sets up the next." | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:314
+- order of reading: a skill is read entry file first, then supporting files, then scripts | "SKILL.md: Quick decision trees, when to use, core principles" | .claude/skills/README.md:463
+- visual explanation: importance is shown by layer, and a planned or projected line is drawn differently from an actual one | "Distinguishes projected/hypothetical from actual" | .claude/skills/data-visualization/VISUAL-HIERARCHY.md:191
+- visual explanation: looking right is the weakest evidence that a picture is right | "Visual appearance doesn't prove mathematical correctness" | .claude/skills/data-visualization/VALIDATION.md:13
+- decision circuits: a classifier answers from a closed list, with a confidence, a reason, and a "cannot tell" member | "Return JSON: {{\"category\": \"...\", \"confidence\": 0.0-1.0, \"reasoning\": \"...\"}}" | .claude/skills/batch-processing-pipeline/SKILL.md:489 (UNCLEAR: same file :484)
+- decision circuits: every skill opens with a decision tree, and one skill names a single deciding question | "The Deciding Question" | .claude/skills/deployment/SKILL.md:182
+- consciousness and self: nothing in this slice beyond the tuple slots; the self layer is in files outside it
+## Already covered (extra evidence only where it adds something)
+- A5: .claude/skills/agent-kernel-management/SKILL.md:336, the opposite stance: required fields missing from a component are filled by inference ("Step 3: Infer Missing Values")
+- A4, A11: .claude/skills/database-migration/SKILL.md:195, "Column names alone can be semantically ambiguous", with a dated bug caused by the word "date"
+- A15, B3: .claude/skills/database-migration/SKILL.md:80, "Migration files are immutable once committed to version control—never edit them"; three stated exceptions at :100-103
+- A16: .claude/skills/agent-kernel-management/SKILL.md:268-274, five levels each with a home and a size limit; .claude/skills/README.md:658-659, WHY in CLAUDE.md and HOW in skills
+- B1: .claude/skills/frontend-design/LICENSE.txt:16, "entity" in the legal sense; every skill's front matter also lists its "entities" (.claude/skills/agency-copywriting/SKILL.md:16)
+- B9: .claude/skills/data-visualization/VISUAL-HIERARCHY.md:186-192, dashed for projected, solid for actual
+- C2, C6: .claude/skills/agency-copywriting/GUARDRAILS.md:181-184, a claim record with source, mechanism and verified
+- C4: .claude/skills/agency-copywriting/GUARDRAILS.md:58-70, a superlative is allowed only "Backed by specific, verifiable metric"
+- C5: .claude/skills/agency-copywriting/GUARDRAILS.md:127, "Never present assumptions as facts"
+- C7: .claude/skills/batch-processing-pipeline/SKILL.md:301, "no_match" kept apart from "error"; .claude/skills/database-migration/SKILL.md:206, a row that cannot exist yet ("19-hour gap") read as "no data"
+- D2: .claude/skills/code-review/SKILL.md:343, "If I break the code, does this test fail?"
+- D4: .claude/skills/data-visualization/VALIDATION.md:392-407, a second implementation in another tool as the check
+- D6: .claude/skills/agency-copywriting/agents/quality-checker.yaml:252, the report prints "Checks Passed: {passed_count}/{total_count}"
+- D7: .claude/skills/code-review/SKILL.md:212, "Boundaries verified through ground truth (not just code inspection)"; yet .claude/skills/data-visualization/VALIDATION.md:141 ranks reading the code above looking at the running output
+- D8: .claude/skills/agency-copywriting/agents/quality-checker.yaml:218, "FAIL if any ERROR severity issues", beside a numeric score with a pass mark of 80 (:230)
+- D9: .claude/skills/code-review/DEFENSIVE.md:394, "A function returning without raising an exception doesn't mean it produced expected data."
+- D10: .claude/skills/domain-web-animation/skill.yaml:154-179, sameness in four weighted layers, accepted at "Delta ≤ 0.03 (97% match)"; the same file also says "Delta = 0" (:151)
+- E1, E2: .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:96, :111, a robot account acting as itself against one that "can impersonate any user"; .claude/skills/frontend-design/LICENSE.txt:170, "only on Your own behalf"
+- E8: .claude/skills/agency-copywriting/frameworks/angle-system.yaml:188, "Document angle selection rationale"; .claude/skills/dslp-core/instructions.md:318, "Multiple patterns match → Ask user to choose"
+- E9: .claude/skills/code-review/SKILL.md:551-558, rejection reason with severity and action; .claude/skills/batch-processing-pipeline/SKILL.md:277-287, a rate limit is retried, any other error fails at once
+- F2: .claude/skills/deployment/SKILL.md:240, "No manual checklist needed"; the copy skill still ships a "Manual verification checklist" (.claude/skills/agency-copywriting/validation/CHECKLIST.md:3)
+- F3: .claude/skills/data-visualization/FRAMEWORK-PATTERNS.md:200, "Document why custom (link to framework limitation)"
+- F6: .claude/skills/agency-copywriting/frameworks/angle-system.yaml:187, "prefer PROFIT > TIME > SYSTEM"; .claude/skills/batch-processing-pipeline/SKILL.md:373, "Priority: T1 > T2 > T3"
+- G3: .claude/skills/dslp-core/instructions.md:253-281, a third variant of the tuple with "Principles" where the other files have "Aspects"
+- G4, W3: .claude/skills/error-investigation/SKILL.md:97-109, a fix that passes but whose error returns ("knowledge drift") changes the kind of loop
+- G6: .claude/skills/agency-copywriting/frameworks/ad-framework.md:28, "Curiosity Gap: Open a loop they want closed"
+- H1: .claude/skills/agency-copywriting/agents/ad-copy.yaml:141-142, loading the ruleset is the first step of every agent's run
+- H2: .claude/skills/agent-kernel-management/SKILL.md:132, the description says "what this skill does and when Claude should use it"
+- S3: .claude/skills/batch-processing-pipeline/SKILL.md:301, a closed status list with no declared moves
+- W7: "Layer" has seven uses in this slice (evidence layers 1-3 and 1-4; model levels L1-L5; pipeline levels L0-L4; chart draw order; version/alias layers; sameness layers); "Domain" has four (component field, chart axis, Google Workspace domain, domain pack); "Pattern" three (design, chart, pipeline level L2); "Constraint" three (tuple slot, database, spec)
+## What I am least sure of
+- Many MySQL statements in .claude/skills/database-migration/MYSQL-GOTCHAS.md (an invalid ENUM insert "succeeds but affects 0 rows" :138; index names "global across database" :253; a transaction rolling back an ALTER :529-546) read as confident general claims I could not check and partly doubt; a book should cite the ideas, not these as facts.
+- The source contradicts itself in places, which I report and did not resolve: the example report scores 70 where its own formula gives 66 (.claude/skills/agency-copywriting/agents/quality-checker.yaml:285-290 against :213); logs are "Strongest" of three layers in two files but third of four in another (.claude/skills/error-investigation/SKILL.md:157 against :680-683); "NEVER use sleep" beside "sleep 5" in one file (.claude/skills/deployment/MONITORING.md:237, :143); secrets in environment variables approved and rejected in one file (.claude/skills/code-review/SECURITY.md:18-23, :180-181); the README says 17 skills but numbers them 1 to 19 with 3 and 8 missing (.claude/skills/README.md:5, :70, :145).
+- Whether the copywriting rules (framework filling, subset rule, architecture before automation) belong in a reference on organizations or only in the product book: I listed them as new ideas because they are stated as rules for agents, but they are written for marketing output.

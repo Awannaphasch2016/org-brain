@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions to finalize the plan</title>
+<meta name="claude:search" content="A one-page decision sheet: a short summary of what is already done, then each open question with its context, the options and a recommendation. The reader clicks one option per question and can add a note; answers save as they click and a bar counts how many are answered. Also called a decision log or sign-off sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#06182c);--card:light-dark(#fff,#0d2440);--ink:light-dark(#0a1a2b,#e9f2fb);--mute:light-dark(#4d6075,#9fb4c9);--line:light-dark(#d9e2ec,#1f3a5a);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--ok:light-dark(#0f7a4a,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sea);color:#fff;padding:32px 16px 28px}
+.w{max-width:1000px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px}
+header p{margin:0 0 10px;max-width:70ch;color:#d6e6f5}
+.bar{height:10px;background:#1d3d61;border-radius:5px;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;background:var(--sky);width:0;transition:width .3s}
+.count{margin-top:8px;color:var(--sky);font-weight:600}
+main{padding:24px 16px 64px}
+h2{font-size:24px;margin:28px 0 12px}
+.done{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.done div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.done b{display:block;margin-bottom:4px}
+.done span{color:var(--mute);font-size:15px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+article.answered{border-color:var(--ok)}
+h3{font-size:20px;margin:0 0 8px}
+.ctx{color:var(--mute);margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{display:block;text-align:start;width:100%;min-height:44px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.opt b{display:block}
+.opt span{color:var(--mute);font-size:15px}
+.opt[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.opt[aria-pressed=true] span{color:#d6e6f5}
+.rec{display:inline-block;font-size:13px;font-weight:700;color:var(--pink);margin-left:6px}
+.opt:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+textarea{width:100%;min-height:56px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.saved{font-size:14px;color:var(--mute);margin-top:6px;min-height:20px}
+.alert{background:light-dark(#fff2f5,#2a1330);border-left:4px solid var(--pink);padding:12px 14px;border-radius:0 10px 10px 0;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Decisions to finalize the plan</h1>
+<p>What is already done is summarised first. Under it is every question I still need you to answer before the plan is final and runs. Each question has its context, the options, and my recommendation, marked. Click one option per question; a note is optional. Answers save as you click, and I read them back before anything starts.</p>
+<div class="bar"><i id="fill"></i></div>
+<div class="count" id="count">Loading…</div>
+</div></header>
+<main><div class="w">
+<h2>Already done or running (21 Dec)</h2>
+<div class="done" id="done"></div>
+<div class="alert"><b>One thing only you can do before 27 Dec, 13:18 Bangkok time:</b> the OpenRouter key (pays for test runs; $19.84 of its $30 limit left) expires then. Make a new key in OpenRouter with the same limit, save it in Doppler as OPENROUTER_API_KEY (project karant, config platform-defaults), then delete the old one. A reminder is set for 26 Dec, 10:00.</div>
+<h2>Questions for you</h2>
+<div id="qs"></div>
+</div></main>
+<script>
+{
+const DONE=[
+["Only account keys open the ob command line","ob is our command line for the platform's database. Every write now carries the account key of the platform agent making it, and whose account the key belongs to. Live."],
+["Keys can be rolled over, with warnings","Roll over gives a new key with the same name and permissions, and the old one works for 24 more hours. A notice appears 7 days before any key expires. Live."],
+["Keys page","Farah built the page where you mint keys (org-brain-ui.vercel.app/account/keys). The Roll over button and an 'Expires soon' mark are still with her."],
+["Zoe's key works","Checked in production: writes are recorded as Zoe, acting for you."],
+["Hugo and Ivy are working","Hugo: decisions written through ob commands; direct edits of the decision files blocked. Ivy: test cases for the attack step inside the platform agent that does the work. About 90 minutes each; both restated their task correctly."],
+["Label-check page","15 cases are ready for you to check. Ivy's new ones get added when she finishes."],
+["Attack step at review time: no gain","Both reviewer versions caught 45 of 45 flawed conclusions, for about $0.03 in all. The real failures happen when no review runs, so the next test puts the step inside the platform agent that does the work."],
+["Jev is used as it is","Jev is TypeSafe's model that gives probability-scored answers to set questions. We pin version jev-1.16.0, use it only for decisions that can be undone, and judge it by successful tasks per dollar against today's fixed setup. Our code makes the decision; Jev only answers."]
+];
+const Q=[
+{id:"jev-reading",t:"How code reads Jev's answers",c:"TypeSafe's docs say: yes above 0.7, no below 0.3, and give the band in between its own outcome instead of rounding it. For us that outcome is simply today's fixed setup, so no human is ever asked. Jev's pick is a suggestion the platform agent can ignore, as in TypeSafe's own skill-suggestion example.",o:[
+["band-default","0.7 / 0.3; unsure means today's fixed setup; no human","What the docs advise, with no human anywhere. Every probability is recorded.",1],
+["simple","Single cut: top option, or yes above 0.5","Simplest to build, but it acts on answers Jev itself is unsure of, which the docs advise against."]]},
+{id:"jev-api",t:"Jev's live service: permission and spending cap",c:"Our TypeSafe skill file says to get your permission and a cap before calling Jev's live service. It describes the service as very cheap; I have not priced it myself.",o:[
+["5","Yes, cap $5","Enough for a first real comparison.",1],["10","Yes, cap $10",""],["no","Not yet","The Jev routing test waits."]]},
+{id:"order",t:"Which test runs first",c:"The attack-step test is one step added to the platform agent's instructions. Jev routing means Jev picks skills, subagents, tools, and model and reasoning level for each task, compared with the fixed setup. Permissions stay out of Jev.",o:[
+["attack-first","Attack-step test first, then Jev routing","Ivy's cases are already being prepared; Jev routing gets built meanwhile.",1],
+["parallel","Both at once","Faster, but two things change at once for anyone reading the results."],
+["jev-first","Jev routing first",""]]},
+{id:"attack-run",t:"Attack-step test: size and spending cap",c:"Plan: up to 22 cases, each run with and without the step, 5 times each, on the same cheap model as the earlier test (DeepSeek through OpenRouter). The earlier test cost about $0.03. It runs only after you have checked the labels.",o:[
+["2","Run it, cap $2","Far above the expected cost; it stops if reached.",1],["5","Run it, cap $5",""],["hold","Wait",""]]},
+{id:"labels-when",t:"When you check the labels",c:"The 15 cases are on the label-check page now; Ivy's new ones arrive in about 90 minutes.",o:[
+["now","Start on the 15 now, the rest when they arrive","",1],["once","Do them all in one sitting later",""]]},
+{id:"key-expiry",t:"How long platform agents' keys last",c:"You are minting keys for 13 platform agents: farah, hugo, ivy, lila, mei, noor, pia, quinn, sami, sara, uma, zane, zara. Name each key exactly in lowercase, and save it in Doppler config karant-token as OB_KEY_ followed by the name in capitals.",o:[
+["90","90 days","Notice 7 days before; Roll over keeps the same name and permissions.",1],["30","30 days","Safer if a key leaks, but more roll-overs."],["365","365 days (the longest allowed)",""]]},
+{id:"keyless",t:"Refuse ob calls that come without a key",c:"Until every platform agent has a key, ob still accepts calls that only state a name. Once the keys are saved, that gap can close.",o:[
+["now","Close it as soon as I've checked every key works","",1],["later","Keep accepting them for a week",""]]},
+{id:"knowledge",t:"Knowledge plan",c:"Your direction: the database is the source of truth, and pipelines generate a separate set of files in folders that platform agents can search, outside the git repository. The plan has 7 phases: 0 check Vercel Drives (storage that mounts as a folder); 1 move knowledge into the database; 2 build the mirror pipeline from database to files; 3 add a wiki step that writes summaries; 4 test which search works best (database query, grep, keywords, combined); 5 let Jev choose the search; 6 keep each organisation's files separate.",o:[
+["phase0","Start phase 0 only, on platform knowledge, then show you","A small, safe first step.",1],
+["all","Approve all phases; run them in order","Each phase still has to pass before the next starts."],
+["hold","Hold, and talk it through first",""]]},
+{id:"prompt-versions",t:"Version the review prompts",c:"The prompts that check work (the graders) change over time. Saving a version number with each run lets a result be traced to the exact prompt that produced it.",o:[
+["yes","Yes: store each prompt version in the database, linked to its runs","",1],["no","Not now",""]]}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("done").innerHTML=DONE.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+let ans={},db=null;const drafts={};
+function render(){
+  const n=Q.length,d=Q.filter(q=>ans[q.id]?.choice).length;
+  $("fill").style.width=(100*d/n)+"%";$("count").textContent=`${d} of ${n} answered`;
+  const f=document.activeElement?.id;
+  $("qs").innerHTML=Q.map(q=>{const a=ans[q.id]||{};return `<article class="${a.choice?"answered":""}"><h3>${esc(q.t)}</h3><p class="ctx">${esc(q.c)}</p><div class="opts" data-q="${q.id}">${q.o.map(([v,l,s,r])=>`<button class="opt" data-v="${v}" aria-pressed="${a.choice===v}"><b>${esc(l)}${r?'<span class="rec">Recommended</span>':""}</b>${s?`<span>${esc(s)}</span>`:""}</button>`).join("")}</div><textarea id="n-${q.id}" data-q="${q.id}" placeholder="Note (optional)"></textarea><div class="saved" id="s-${q.id}">${a.choice?"Saved":""}</div></article>`}).join("");
+  for(const q of Q)$("n-"+q.id).value=ans[q.id]?.note??drafts[q.id]??"";
+  if(f&&$(f))$(f).focus();
+}
+async function save(id,patch){
+  ans[id]={...(ans[id]||{}),...patch,at:new Date().toString()};
+  const s=$("s-"+id);
+  if(!db){if(s)s.textContent="Not saved: sign in to claude.ai to save";return}
+  if(s)s.textContent="Saving…";
+  try{await db.doc("answers/"+id).set(ans[id]);if(s)s.textContent="Saved"}catch(e){if(s)s.textContent="Not saved: "+(e?.message||"error")}
+}
+$("qs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const id=b.parentElement.dataset.q;const q=Q.find(x=>x.id===id);const o=q.o.find(x=>x[0]===b.dataset.v);save(id,{choice:b.dataset.v,label:o[1],note:$("n-"+id).value});render()});
+const tm={};
+$("qs").addEventListener("input",e=>{const t=e.target;if(t.tagName!=="TEXTAREA")return;const id=t.dataset.q;drafts[id]=t.value;clearTimeout(tm[id]);tm[id]=setTimeout(()=>save(id,{note:t.value}),800)});
+render();
+(async()=>{
+  db=await window.claude?.use?.("db");
+  if(!db)return;
+  db.collection("answers").onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();ans=m;if(document.activeElement?.tagName!=="TEXTAREA")render()});
+})();
+addEventListener("claude:export",e=>e.detail.setRows("#qs",Q.map(q=>({Question:q.t,Answer:ans[q.id]?.label||"",Note:ans[q.id]?.note||""}))));
+}
+</script>
+</body>
+</html>

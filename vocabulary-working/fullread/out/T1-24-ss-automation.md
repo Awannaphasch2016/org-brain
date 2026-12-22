@@ -1,0 +1,240 @@
+# T1-24-ss-automation
+Paths below are relative to /home/user/awannaphasch2016/ss-automation/docs/guides/ (short names: multi = multi-project-orchestration.md, venv = shared-virtual-environment.md, prune = speculative-pruning.md, tz = timezone-discipline.md, drive = two-layer-drive-api.md, upv = universal-property-verification.md).
+
+## Coverage
+- Read in full: 6 files, 1944 lines
+- /home/user/awannaphasch2016/ss-automation/docs/guides/multi-project-orchestration.md (418)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/shared-virtual-environment.md (425)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/speculative-pruning.md (342)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/timezone-discipline.md (355)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/two-layer-drive-api.md (180)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/universal-property-verification.md (224)
+- NOT read or only partly read: none
+- Context read: BRIEF.md and merged-draft.md (1024 lines), both in full.
+
+## New ideas (not in the merged list)
+- [5 Infrastructure] The agents' shared instructions (commands, skills, principles) live in one hub repository and are copied to each spoke; the hub is the only place they are edited. | ".claude/                    # Agent Kernel (source of truth)" | multi:90
+- [5 Infrastructure] A copied (synced) file is never edited where it lands, because the next sync overwrites it; local additions go in a separate, unsynced folder. | "Don't modify synced files in spokes. Changes will be overwritten on next sync. Use `local/` for spoke-specific additions." | multi:365
+- [5 Infrastructure] A spoke may extend the shared kernel but only by adding beside it, never by changing it. | "Spokes can extend the Agent Kernel with local additions:" | multi:353
+- [4 Work] The shared instructions are refreshed before significant work starts on a spoke; refresh by hand is the recommended form, automation is optional. | "Run before starting significant work on a spoke:" | multi:310
+- [5 Infrastructure] Sync deletes at the destination what the hub no longer holds (rsync --delete), so removal propagates as well as addition. | "rsync -av --delete \"$src/\" \"$dst/\"" | multi:178
+- [5 Infrastructure] Whether work gets its own repository is decided by what the outside service demands (it needs the repo root), not by taste; the reason is written down. | "**Document service requirements**: Note why each spoke needs a separate repo." | multi:408
+- [5 Infrastructure] A stated list of when NOT to use the arrangement sits beside when to use it. | "### Don't Use Hub-Spoke When:" | multi:67
+- [4 Work] One index file in the hub lists every workflow, its repository, its service and its status, and adding a workflow includes updating that index. | "Track all workflows in hub:" | multi:223
+- [Patterns] "Share instead of duplicate": related things point at one real copy, so disagreement between copies cannot arise. | "**Key insight**: Related projects should share dependencies, not duplicate them." | venv:411
+- [Mechanism and enforcement] Consistency obtained by construction (one copy) and not by a check. | "**Consistency**: All projects use identical package versions (impossible to have conflicts)" | venv:20
+- [Patterns] The same pattern is recognized in a second domain and named as related (packages shared by symlink; secrets shared by config inheritance). | "Similar \"share instead of duplicate\" philosophy:" | venv:357
+- [5 Infrastructure] Sharing has a stated cost: a change made anywhere reaches everyone at once, and sharing is refused among untrusted siblings. | "Security concerns (untrusted sibling projects)" | venv:391
+- [5 Infrastructure] A shared arrangement carries a named fallback and the exact conditions under which to use it. | "**When to use fallback**:" | venv:129
+- [5 Infrastructure] The local environment and the CI environment are deliberately different, and the reason is given. | "**Why**: CI environments are ephemeral (no sibling projects), shared venv not available." | venv:267
+- [Patterns] A pattern broken by someone who did not know it existed is listed as an anti-pattern of its own. | "Creating Isolated venv Without Understanding Pattern" | venv:288
+- [2 Knowing] Whether a thing is dead cannot be read from one signal; each signal is listed with its confidence and with what it cannot see. | "No single signal is reliable. Combine signals for confidence:" | prune:41
+- [2 Knowing] Three named non-inferences about disuse. | "Stable code appears dead" / "Untested ≠ unused" / "Team changes ≠ dead code" | prune:46-48
+- [Value and cost] Candidates for removal are ranked by one weighted score of five signals, and score bands map to actions. | "| > 0.8 | High | Safe after tombstone period |" | prune:65
+- [Time and mortality] Before deleting, mark the thing so that any use of it is reported, and wait a set period; only silence over that period licenses deletion. | "**Reversible Operations**: Tombstone pattern before hard deletion" | prune:17
+- [Time and mortality] The waiting period has a length. | "Add tombstone, monitor for 2-4 weeks" | prune:319
+- [2 Knowing] An experiment as evidence of disuse: remove it on a side branch and see whether anything fails. | "# Tests pass? → File likely unused" | prune:121
+- [4 Work] Removal proceeds in phases ordered by rising risk (discovery, verification, deletion, maintenance), the first of which changes nothing. | "**Goal**: Generate candidate list without making changes." | prune:75
+- [4 Work] Destructive work is done in small batches and widened by stages. | "**Controlled Rollout**: Staging → canary → production" | prune:18
+- [Mechanism and enforcement] After the clean-up, a standing check stops the same build-up returning. | "**Key Learning**: Prevention beats cure" | prune:239
+- [3 Law and governing] Clean-up is assigned to whoever owns the thing, so someone answers for it. | "**Key Learning**: Assign cleanup to code owners for accountability" | prune:230
+- [1 Identity and record] A deletion is recorded with its reason. | "**Document**: Record why files were deleted" | prune:289
+- [3 Law and governing] The default under doubt is to keep. | "Keep file (better safe than sorry)" | prune:322
+- [2 Knowing] Dead things can hold each other up in a cycle and must be found as a group. | "**Key Learning**: Handle interconnected dead code (A→B→C→A cycles)" | prune:219
+- [Time and mortality] One clock for the whole system: every component is set to the same time zone, chosen for the users. | "Choose ONE timezone and enforce it everywhere." | tz:13
+- [Time and mortality] "Today" is not a fact until a zone is named; two components with different zones disagree about the date for several hours a day. | "Mixed timezones across system components cause date boundary bugs." | tz:10
+- [Time and mortality] A business date (report date, cache key) is a different thing from a timestamp and is computed in the users' zone. | "# For business dates (report dates, cache keys)" | tz:92
+- [Time and mortality] A business day can begin at an event (market open), not at midnight. | "# If before market open (9:30 AM), use previous day" | tz:137
+- [Mechanism and enforcement] State the setting in the code itself; do not lean on the environment to supply it. | "Always use explicit timezone, never rely on environment:" | tz:81
+- [5 Infrastructure] Where a platform cannot follow the rule (the scheduler speaks only UTC), the exception is named as a platform limit and a conversion table is kept beside it. | "EventBridge uses UTC cron expressions (platform limitation), but schedules execute at Bangkok time equivalent:" | tz:58
+- [0 Meaning and language, writing half] A comment that states the intent while the expression beside it says otherwise is a named fault. | "# WRONG: Cron comment says Bangkok but expression is wrong" | tz:234
+- [8 Measuring it] A boundary rule is tested at the boundary. | "Test at date boundary (23:00 UTC = 06:00 Bangkok next day)" | tz:303
+- [5 Infrastructure] A setting the code depends on is part of a contract between infrastructure and application. | "TZ is part of Lambda contract" | tz:339
+- [5 Infrastructure] Orchestration (which step follows which) is kept in one layer and logic (what a step does) in another, joined by one HTTP call. | "n8n (Orchestration Layer)       Python (Logic Layer)" | drive:8
+- [Value and cost] The gain from the split is counted in steps. | "Once the Python API is deployed, WF-09 can be simplified from 18 nodes to 3:" | drive:112
+- [3 Law and governing] Two ways for an automation to hold access, each with stated costs: as a person (user-level) or as itself (server to server). | "Pros: Server-to-server auth, simpler workflow" | drive:158
+- [4 Work] A migration is a numbered path whose last step retires the old version by archiving it, not deleting it. | "Archive old WF-09 version" | drive:174
+- [5 Infrastructure] A service exposes a health endpoint that tests its outward connections. | "Check Drive and Sheets API connectivity." | drive:69
+- [2 Knowing] Claims come in three types (correctness, sameness, completeness) and the type decides how the claim is taken apart for checking. | "1. IDENTIFY claim type (correctness, sameness, completeness)" | upv:14
+- [2 Knowing] The units a thing is broken into for checking must be chosen deliberately, not taken from what is most visible. | "2. DECOMPOSE entity into appropriate units (not just prominent ones)" | upv:15
+- [2 Knowing] "It works" is checked at five levels, from the user down to configuration. | "Verify all 5 levels:" | upv:28
+- [2 Knowing] Three named biases of checking: sampling the prominent part, checking structure in place of appearance or behaviour, and checking that parts exist without how they are arranged. | "Substituting structural verification for perceptual/behavioral verification." | upv:75
+- [2 Knowing] Order of evidence for behaviour: observe it running first, read the code afterwards as secondary confirmation. | "3. ✅ THEN verify implementation code (as secondary confirmation)" | upv:127
+- [Thinking; the manual] One command name per kind of extraction, with a different implementation per domain. | "These primitives are **domain-polymorphic**—same command, different implementation per domain (website, api, codebase, database)." | upv:108
+- [4 Work] Long tasks keep their ground truth in specification files, in two layers: per-feature specs, and invariants shared across features that specs point to. | "For long-running tasks, use specification files to maintain ground truth." | upv:170
+- [4 Work] Before starting work on a feature, look for its existing spec; if none, ask the person whether to create one. | "This ensures feature work starts from defined contracts, not assumptions." | upv:195
+- [8 Measuring it] Each environment is described by what is real in it (mocks; real APIs; real APIs plus service levels). | "| prd | Real APIs + SLAs |" | upv:205
+- [8 Measuring it] Verification status is kept as stored state, in a folder of its own. | "Track verification status in [.claude/state/convergence/]" | upv:211
+
+## Terms and names
+- Hub-Spoke Architecture | named pattern | one central repo syncing shared parts to per-service repos | multi:13
+- Hub | term | "your central orchestration repo (e.g., `ss-automation`)" | multi:85
+- Spoke | term | "Each spoke has its own repo, linked to its service" | multi:43
+- Agent Kernel | coined name | the shared `.claude/` set of commands, skills, principles; "(source of truth)" in the hub | multi:90
+- AGENT-KERNEL.md | file name | one of the four synced kernel components | multi:152
+- KERNEL_COMPONENTS | script variable | "Components to sync": skills, commands, principles, AGENT-KERNEL.md | multi:147-153
+- SPOKES | script variable | "Define spokes (relative to hub parent directory)" | multi:139
+- sync-kernel.sh | tool name | "Sync Agent Kernel components to spoke repos" | multi:127
+- WORKFLOWS.md | file name | "Index of all workflows" | multi:101
+- `local/` | convention | "Spoke-specific (not synced)" | multi:361
+- repo root requirement | phrase | services that "all need repo root", so each needs its own repo | multi:53-55
+- service-integration-principles | named principle file | consulted to "Determine if workflow needs separate repo" | multi:239, multi:416
+- Template Cloning Skill | skill name | listed under See Also | multi:418
+- `prefix-descriptive-name` | naming rule | "Use consistent naming" for spokes | multi:410
+- Shared Virtual Environment Pattern | named pattern | "Use symlinked virtual environment to parent project for dependency consistency" | venv:1, venv:13
+- Principle #17 | numbered principle | "Principle #17 in CLAUDE.md" (shared venv) | venv:3
+- Abstraction (as a file) | artifact kind | a dated file under `.claude/abstractions/`, here `architecture-2026-01-02-shared-venv-pattern.md`, holding "Complete technical details" | venv:5, venv:417
+- Category | header field | "Development Environment, Dependency Management" | venv:4
+- Core Insight / Key insight | section label | the one-sentence point of a guide | venv:17, venv:411
+- four-repository ecosystem | phrase | `dr-daily-report` and three siblings "sharing common dependencies" | venv:11
+- Parent project / sibling projects | analogy (family) | the repo holding the real venv; the others symlink to it | venv:31, venv:198
+- DR CLI (`dr`) | tool name | "DR CLI should be installed in shared venv" | venv:80
+- Isolated venv | term | a per-project environment; the fallback and the CI form | venv:104, venv:249
+- Fallback | term | what to do "If parent venv missing or broken" | venv:106
+- Verification Checklist | named form | tick list run "Before starting development" | venv:89-91
+- dependency drift / Version drift | term | "Projects diverge in package versions over time" | venv:290, venv:400
+- ephemeral | term | "CI environments are ephemeral (no sibling projects)" | venv:267
+- Anti-Patterns | section form | each as Problem, BAD example, Solution | venv:286
+- Doppler Config Inheritance | named pattern | "`local_dev` inherits from `dev` (cross-environment)" | venv:355-367
+- Principle #13: Secret Management Discipline | numbered principle | cited as the "Similar config inheritance pattern" | venv:369, venv:418
+- "Production pattern, documented for team onboarding" | status line | a guide's footer states version, principle and status | venv:423-425
+- Speculative Pruning | named method | "Safely identify and remove dead code, stale files, and unused dependencies through multi-signal detection and controlled experimentation." | prune:3
+- `/prune` | command | takes a path and a phase: discovery, verify, delete, all | prune:5, prune:78, prune:96, prune:132, prune:270
+- Multi-Signal Detection | named technique | "Combines static analysis, git history, coverage, and ownership data" | prune:15
+- Progressive Evidence | named technique | "Builds confidence through multiple verification layers" | prune:16
+- Reversible Operations | named technique | "Tombstone pattern before hard deletion" | prune:17
+- Controlled Rollout | named technique | "Staging → canary → production" | prune:18
+- chaos engineering | borrowed field | pruning "combines multiple detection signals with chaos engineering principles" | prune:13
+- Legacy modules / Orphaned code / Unreachable code / Unused dependencies | four kinds of dead code | each with its cause | prune:26-29
+- Signal | term | a source of evidence with a tool, a confidence and a limitation | prune:43
+- Git staleness | signal | from git log; "Stable code appears dead" | prune:46
+- Ownership (signal) | signal | from git blame; "1 if original authors left" | prune:48, prune:57
+- Priority Scoring Formula | named formula | weights 0.30 static, 0.25 staleness, 0.20 ownership, 0.15 low coverage, 0.10 simplicity | prune:51-60
+- staleness_score | variable | "Months since touched / 12" | prune:56
+- Tombstone / Tombstone Pattern | analogy (graveyard); named pattern | a log line placed in suspect code that fires if it is called | prune:99-110
+- tombstone period | term | the wait during which a tombstone is watched | prune:65, prune:274
+- Speculative Deletion Test | named test | comment out on an experiment branch and run the suite | prune:112-123
+- candidates.yaml | output file | the discovery phase's candidate list | prune:87
+- The 4-Phase Workflow | named process | Discovery (Low Risk), Verification (Medium Risk), Deletion (Higher Risk), Maintenance (Ongoing) | prune:71-144
+- canary | analogy (mining) | "Canary to 1-5% traffic" | prune:139
+- Knip / Vulture / radon / depcheck / nyc / pytest-cov | outside tools | static analysis, complexity, unused dependencies, coverage | prune:45-47, prune:167-191
+- Meta SCARF | industry example | "104M+ lines deleted"; "Garbage collection of circular dead code" | prune:210-219
+- Uber Piranha | industry example | "Automated feature flag cleanup"; "Weekly cadence" | prune:221-230
+- Visibility whitelists | borrowed term (Google) | "prevent new dependencies" | prune:235
+- Thinking Tuple | named protocol | shown here with four slots: Constraints, Invariant, Strategy, Check | prune:245-265
+- Layer 2 / Layer 3 / Layer 4 (in Check) | evidence layers | "Tests pass", "Staging healthy", "Production monitoring clear" | prune:261-264
+- `/run` | command | wraps another command: `/run "/prune src/ all"` | prune:267-270
+- gradient termination | coined term | "Executes full workflow with gradient termination" | prune:272
+- `/restructure` | command | "Code complexity analysis" | prune:342
+- refacter (skill) | skill name, spelled so | "Refactoring skill: `.claude/skills/refacter/`" | prune:341
+- Key Learning | label | one-line lesson attached to each industry example | prune:219, prune:230, prune:239
+- Timezone Discipline | named principle | "Principle #16": use Asia/Bangkok "consistently across all system components" | tz:1-3
+- date boundary bug | named fault | "cache lookups fail at date boundaries" | tz:10
+- single-timezone standardization | term | "eliminates mental conversion overhead and prevents date boundary bugs" | tz:13
+- Explicit Timezone / Implicit Timezone | pair of terms | "(Recommended)" against "(Environment-Dependent)" | tz:79, tz:96
+- business date | term | the date used for "report dates, cache keys" | tz:92
+- trading date | term | the current business day, rolling over at market open | tz:132-140
+- Silent default | named fault | "Silent default hides missing config" | tz:205
+- Fail fast | named rule | raise when the variable is missing | tz:208-211
+- platform limitation | term | why the scheduler stays in UTC | tz:58
+- Real Incident | section form | a dated-style timeline of a failure, then the fix as Before and After | tz:309-330
+- #1 Defensive Programming | numbered principle | "Fail-fast if TZ missing" | tz:338
+- #15 Infrastructure Contract | numbered principle | "TZ is part of Lambda contract" | tz:339
+- #19 Cross-Boundary Testing | numbered principle | "Test date boundary scenarios" | tz:340
+- #23 Configuration Variation | numbered principle | "TZ varies by environment → Doppler" | tz:341
+- validations (folder) | artifact kind | a dated file `.claude/validations/2025-12-30-etl-bangkok-timezone-verification.md`, the "Original validation" | tz:348
+- "extracted from CLAUDE.md for right abstraction level" | status phrase | why the guide exists apart from the principle | tz:355
+- Two-Layer Architecture | named pattern | n8n orchestrates, Python holds the logic | drive:3
+- Principle N13 / Orchestration-Logic Separation | numbered principle (N series, n8n) | the rule the two layers follow | drive:3, drive:178
+- Orchestration Layer / Logic Layer | pair of terms | n8n workflows; Python API | drive:8
+- WF-07 E2E Pipeline / WF-09 Archive | workflow names | numbered n8n workflows | drive:10, drive:13
+- `POST /drive/archive` / `GET /drive/health` | API endpoints | "Archive a client fulfillment to Google Drive"; connectivity check | drive:31-33, drive:67-69
+- fulfillment / deliverables | domain terms | a client delivery and its listed items (name, type, url, status) | drive:40-48
+- service_type (WEB_B2B, NEW_BUSINESS) | stored value | kind of service in a request | drive:39, drive:145
+- Service Account / OAuth2 | borrowed terms | "Server-to-server auth" against "user-level access" | drive:153-159
+- Migration Path | named form | five numbered steps ending in archiving the old version | drive:168-174
+- Universal Property Verification | named principle | "Principle #25 Detailed Implementation" | upv:1-3
+- Universal Verification Protocol | named protocol | IDENTIFY, DECOMPOSE, ENUMERATE, VERIFY, REPORT, REQUIRE | upv:11-20
+- Derivation | header line | "derives from axioms A2 (verify don't assume), A5 (evidence hierarchy), and A8 (completeness requires enumeration)" | upv:7
+- Correctness / Sameness / Completeness claims | three claim types | "system works"; "A matches B"; "all X have Y" | upv:26, upv:38, upv:52
+- L0 (User), L1 (Service), L2 (Data), L3 (Infra), L4 (Config) | five levels | what to verify for a correctness claim | upv:30-36
+- Layer 1 Elements, Layer 2 Appearance, Layer 3 Spatial, Layer 4 Behavior | four layers | "All four layers required for full \"same\" claim" | upv:43-49
+- Prominent Sample Bias | named anti-pattern | "Testing only the most visible part and assuming results generalize." | upv:62-64
+- Structural Proxy Bias | named anti-pattern | "Substituting structural verification for perceptual/behavioral verification." | upv:73-75
+- Spatial Relationship Blindness | named anti-pattern | "Verifying elements exist without verifying their spatial relationships." | upv:84-86
+- Extraction Primitives | named set | "Domain-polymorphic commands for each verification layer" | upv:97-99
+- `/extract-structure`, `/extract-style`, `/extract-layout`, `/extract-behavior` | commands | "What exists", "How it looks", "How things relate", "How it responds" | upv:103-106
+- domain-polymorphic | coined term | "same command, different implementation per domain" | upv:108
+- domain_packs/registry.yaml | file name | holds the "domain bindings" | upv:108
+- `/sameness` | command | "Run full sameness test with instrumentation" | upv:149
+- `/squeeze` | command alias | alias of `/extract-behavior` | upv:150
+- `/compare-behavior` | command | "Compare specific behavior between sites" | upv:151
+- sameness-testing skill | skill name | "Playwright-based instrumentation" | upv:153
+- The Invariant Feedback Loop | named loop | "/invariant → /reconcile → /invariant" as "(detect)    (converge)   (verify)" | upv:157-162
+- `/invariant` / `/reconcile` / `/validate` | commands | "Generate invariant checklist"; "Fix invariant violations"; "Verify claims" | upv:217-219
+- delta = 0 | term | the loop's end condition | upv:164
+- Spec-Driven Development | named practice | specification files "maintain ground truth" for long tasks | upv:168-170
+- Feature Specs / Shared Invariants | two layers | `.claude/specs/` per feature; `.claude/invariants/` for "Cross-feature concerns" | upv:172, upv:178-180
+- `/feature` | command | "creates PRDs with full context" | upv:174
+- PRD / PRD Auto-Discovery | term; named rule | "always check for existing PRD first" | upv:184-186
+- refs.invariants / refs.specs | spec fields | a spec's pointers to shared invariants and to other specs | upv:175-176
+- spec.yaml, invariants.md, constraints.md | file set | what is loaded when a spec exists | upv:190
+- Environment Constraints (local, dev/stg, prd) | table | what each environment is made of | upv:199-205
+- Convergence Tracking | named practice | verification status kept under `.claude/state/convergence/` | upv:209-211
+- FALSE NEGATIVE / TRUE POSITIVE | borrowed labels | used to mark the wrong and right example | upv:131-132
+- Principle #20 | numbered principle | "Reading code ≠ Verifying code works" | upv:143
+
+## On the owner's themes
+- Cost: saving is stated as a number and set against the price of sharing. | "**Disk efficiency**: 75% savings (500MB shared vs 2GB isolated)" | venv:21
+- Cost: effort saved is counted in nodes; hosting choices are listed with price in mind. | "**Render** - Free tier available for low-traffic APIs" | drive:164
+- Cost of thinking: one clock removes a standing mental tax. | "single-timezone standardization eliminates mental conversion overhead" | tz:13
+- Pace: destructive work is paced by batch size and by a waiting period. | "Delete in small batches (5-10 files)" | prune:136
+- Pace: a run may stop and wait for time to pass. | "# - Verification (may pause for tombstone period)" | prune:274
+- Analogies used to think with: wheel (hub, spoke), family (parent, sibling), graveyard (tombstone), mining (canary), gardening (pruning), waste (garbage collection, "Pollutes system"), drift. | "Garbage collection of circular dead code" | prune:217; "**Problem**: Pollutes system, no isolation" | venv:308
+- Behaviour: behaviour is the one layer that cannot be checked by reading. | "**CRITICAL**: Behavior verification REQUIRES runtime testing, not just code inspection." | upv:114
+- Reality: observation of the actual outcome ranks above the code that should produce it. | "Verify behavior works as expected (observe actual outcome)" | upv:126
+- Reality: fear is named as the reason clean-up does not happen. | "Fear of breaking something" | prune:32
+- Time and mortality: things die quietly; age alone does not prove death; death is confirmed by watching for a period. | "Rush: Allow tombstone period for runtime verification" | prune:295
+- Time and mortality: a source on how long code lives is cited. | "[Code Lifetime Research]" | prune:333
+- Time: the date itself depends on who is asking. | "**User expects**: Dec 31 report (it's Dec 31 in Bangkok!)" | tz:318
+- Protocols between agents: many repositories' agents are kept on the same instructions by copying one kernel; the Thinking Tuple frames a multi-phase job. | "This guide explains how to orchestrate them while sharing the Agent Kernel." | multi:9
+- Tools and interfaces worth standardizing: a command with a fixed shape (target, then phase). | "/prune src/ discovery" | prune:78
+- Tools and interfaces: one HTTP endpoint is the whole interface between the two layers. | "Execute Workflow Trigger → Call Python API → Return Result" | drive:134
+- Tools and interfaces: commands compose (one command runs another). | "/run \"/prune src/ all\"" | prune:270
+- Raising and lowering abstraction: a guide is the lower level of a principle, split out on purpose. | "This guide contains the full methodology for Universal Property Verification. For the core insight, see CLAUDE.md Principle #25." | upv:5
+- Raising abstraction: an "abstraction" is a stored, dated file a guide links to. | "**Abstraction**: [architecture-2026-01-02-shared-venv-pattern.md]" | venv:5
+- Raising abstraction by analogy across domains: one command, many domains. | "Domain Examples | DOM, endpoints, modules, tables" | upv:101-103
+- Patterns: each guide names its pattern, its anti-patterns, when to apply and when not. | "## When to Apply" | venv:373
+- Order in which to read: guides end with "See Also" lists pointing up to the principle and sideways to skills and commands. | "[CLAUDE.md Principle #16](../../.claude/CLAUDE.md) - Core principle" | tz:347
+- Interactive or visual explanation: box diagrams and a two-clock timeline carry the argument. | "  UTC:     Dec 30 21:00 ─────────────────── Dec 31 00:00" | tz:252
+- Decision circuits: a score band chooses the action; use/don't-use lists choose the arrangement. | "| < 0.5 | Low | Needs investigation |" | prune:67
+- Lessons learned, noted as one goes: lessons appear as "Key Learning" lines, a "Real Incident" timeline, a "Next time:" list, and an example tied to a session date. | "### Example (from Session 2026-01-19)" | upv:129; "Tests don't cover all paths. Next time:" | prune:311
+- Consciousness and self; fuel and allowance renewal; Jev: nothing in this slice.
+
+## Already covered (extra evidence only where it adds something)
+- D6: upv:16-19, the full six-step protocol; adds "REQUIRE 100% for universal claims (or explicit threshold)" and the report form "X of Y verified (Z%)".
+- D6: upv:70, "Stopping at first success" named as a symptom.
+- D7: upv:114 and upv:143, reading is not running, applied "especially to Layer 4".
+- D10: upv:40-49, sameness given four named layers; "Elements match ≠ Appearance match ≠ Spatial match ≠ Behavior match".
+- A10: upv:7, a principle's header names the three axioms it derives from.
+- A16: tz:355, a guide "extracted from CLAUDE.md for right abstraction level"; upv:5, core insight above, method below.
+- G3: prune:247-265, a third version of the tuple, with four slots (no Aspects); the merged list records five and six.
+- W5: prune:253-256, invariant used as the success condition of a job; upv:164, invariant as "what must hold".
+- F4: upv:157-164, detect, converge, verify, ending at "delta = 0".
+- F1: venv:20 and venv:406, the top rung in practice: "Impossible to have version conflicts".
+- B7: tz:204-212, a missing setting must raise, never default: "Silent default hides missing config".
+- D3: venv:89-100 and venv:324-335, preconditions as commands run before work; "Commands fail silently" when assumed.
+- C2 and D8: prune:53-67, this source does fold several signals into one number, against Karant's rule; a further case of the sources differing.
+- C3: prune:49, runtime observation is the only signal rated High.
+- E1 and E2: drive:153-159, acting as a user against acting as the automation itself.
+- B8: tz:10 and tz:92, a date is true only relative to a zone; relative-time faults at boundaries.
+- B9: drive:21 ("Files Created") beside drive:112 ("Once the Python API is deployed ... can be simplified"), built and planned in one document, marked only by tense.
+- H1: upv:184-195, specs are loaded when work on the feature starts; multi:310, the kernel is refreshed before work.
+- W3: venv:290 and venv:400, a third sense of drift: copies diverging over time.
+- C10: tz:309-330, an incident kept as a timeline with its fix.
+- S5: prune:144-146, "Prevent future accumulation" as the preventive step after the clean-up.
+
+## What I am least sure of
+- Whether the hub-and-spoke copying of the kernel is a new idea or only an instance of H1 (a rule binds only where it is loaded); I listed it as new because it adds the overwrite rule and the `local/` escape.
+- Three places where the source seems to disagree with itself, reported as found: tz:104 calls `datetime.now().date()` "ACCEPTABLE" and tz:194 calls the same line "WRONG"; drive:114 says "18 nodes" and lists 16; upv:131 labels a wrong "works" conclusion "FALSE NEGATIVE".
+- Book assignments are my guesses; several ideas (tombstone, one clock) could sit in Time and mortality or in Mechanism and enforcement.

@@ -1,0 +1,271 @@
+# T2-33-karant
+## Coverage
+- Read in full: 25 files, 7769 lines (all under Karant `docs/record/`)
+- docs/record/hft-issue7-sellable-analysis-2026-0907.md (312)
+- docs/record/hft-issues-draft-2026-0903.md (296)
+- docs/record/hft-project-understanding-2026-0903.md (227)
+- docs/record/hosted-venue-scout-2026-0902.md (149)
+- docs/record/infra-toolbox-recon-2026-0912.md (92)
+- docs/record/intake-bridge-recon-2026-0906.md (94)
+- docs/record/issue-18-diagnosis.md (477)
+- docs/record/jo-super-prompt-finsight-2026-0908.md (2068)
+- docs/record/mcp-ui-recon-2026-0905.md (155)
+- docs/record/notebooklm-ecosystem-recon-2026-0912.md (146)
+- docs/record/out-of-band-nordize-2026-0904.md (105)
+- docs/record/out-of-band-robert-2026-0904.md (49)
+- docs/record/oz-research-2026-0902.md (287)
+- docs/record/phantom-roster-2026-0901.md (185)
+- docs/record/pr-review-rent-recon-2026-0915.md (53)
+- docs/record/precondition-failures.jsonl (12)
+- docs/record/presentation-tooling-2026-0902.md (185)
+- docs/record/ptop-corpus-clean-2026-0907.md (230)
+- docs/record/reachglobal-research-2026-0906.md (133)
+- docs/record/recon-community-activation-2026-0904.md (520)
+- docs/record/recon-computer-use-2026-0904.md (585)
+- docs/record/recon-cross-session-comms-2026-0904.md (155)
+- docs/record/recon-identity-equivalence-2026-0904.md (143)
+- docs/record/recon-leaderboard-rewards-2026-0904.md (615)
+- docs/record/recon-messaging-channels-2026-0904.md (496)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Law; Mechanism] The engine that pauses and resumes work must never own the gate; it only waits on a row it cannot open. | "NEVER LET THE ORCHESTRATOR OWN GATE STATE." | docs/record/infra-toolbox-recon-2026-0912.md:64
+- [Data-flow] A sequence number drawn before commit is not landing order; a reader tailing it can skip a row for good. | "it cannot distinguish rolled-back from in-flight from lost" | docs/record/infra-toolbox-recon-2026-0912.md:22
+- [Infrastructure] Build-or-rent is decided by scoring each candidate against the declared invariants. | "is a DOWNGRADE on more invariants than it upgrades" | docs/record/infra-toolbox-recon-2026-0912.md:8
+- [Law] Acting alone is the gated exception; a human is the default, and doubt counts as no. | "human involvement is the default; autonomy is the gated exception." | docs/record/oz-research-2026-0902.md:148
+- [Mechanism] A condition can gate a loop only if a machine can read it as a score or pass/fail. | "prose comments alone cannot gate" | docs/record/pr-review-rent-recon-2026-0915.md:11
+- [Knowing] The reason to rent an outside checker is independence, not quality. | "What a landlord adds is INDEPENDENCE — a rater whose failure modes are not our failure modes" | docs/record/pr-review-rent-recon-2026-0915.md:37
+- [Knowing; lessons] Each failure of the agent's own is one ledger row: claim, failure class, precondition missed, what would detect it, source. | "precondition_missed" … "detectable_by" (field names) | docs/record/precondition-failures.jsonl:1
+- [Knowing] A zero result needs a positive control in the same command. | "a search that returns zero without a paired positive-control search that returns non-zero is unproven" | docs/record/precondition-failures.jsonl:1
+- [Knowing] Agreement across repeats measures stability, never truth. | "repeatability is orthogonal to correctness — a broken instrument is perfectly repeatable" | docs/record/precondition-failures.jsonl:5
+- [Knowing] Two raters are compared only after checking they got the same input. | "before comparing two raters, verify they received the SAME input" | docs/record/precondition-failures.jsonl:3
+- [Work] An acceptance bar is lowered only for a verified reason. | "any relaxation of an acceptance criterion must name the verified reason it is unreachable" | docs/record/precondition-failures.jsonl:6
+- [Knowing] Text a model wrote may inform an answer but is never quoted as evidence; its provenance rides on every piece. | "Karant's answer surface must never quote a model's prose as evidence" | docs/record/ptop-corpus-clean-2026-0907.md:169
+- [Thinking] A fault is characterized (one-line rule, counts, counter-examples) before it is fixed; the fixer refuses to run until canaries in both directions pass. | "The lesion, characterized before fixing" | docs/record/ptop-corpus-clean-2026-0907.md:19
+- [Thinking] Diagnosis lists candidates, marks each supported or eliminated with evidence, and checks the cheapest evidence first. | "Order of investigation (cheapest evidence first)" | docs/record/hft-issue7-sellable-analysis-2026-0907.md:306
+- [Mechanism] Make an invariant check itself before repairing the fault. | "Make the identity self-checking first, fix second." | docs/record/hft-issue7-sellable-analysis-2026-0907.md:218
+- [Data-flow] One calculation must not mix a stored copy with a live recomputation. | "derive every compensation from one source of truth" | docs/record/hft-issue7-sellable-analysis-2026-0907.md:230
+- [Mechanism] One policy held in two layers needs a check that both agree on the same row; two green suites can hold opposite positions. | "no test asserts that `0017`'s `allowed` and `gate.ts`'s verdict agree on the same row" | docs/record/issue-18-diagnosis.md:236
+- [Product] A screen showing several true measures must say which one decided the outcome. | "four different facts about four different stages, printed side by side with nothing saying so" | docs/record/issue-18-diagnosis.md:24
+- [Law] When two written rules conflict, the resolution is written in the losing file. | "the resolution belongs in the losing file's header, next to the argument it overrules" | docs/record/issue-18-diagnosis.md:408
+- [Law; Identity] If a person and an agent arrive on one credential, nothing below the screen can reserve an act for the person. | "RLS cannot tell a click from a completion" | docs/record/mcp-ui-recon-2026-0905.md:94
+- [Communication; Product] A request for a decision is stored as a row; every surface is a rendering of that row. | "the ask-as-row is the portable primitive" | docs/record/mcp-ui-recon-2026-0905.md:129
+- [Finding] A record is filed under the capability a searcher will name, with a header saying when to reach for it. | "a record indexed under a word nobody will search is the same as no record" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:15
+- [Law] Some checks fire at adoption, not at exploration. | "exploration is licence-free; the check fires at adoption/shipping" | docs/record/hosted-venue-scout-2026-0902.md:132
+- [Law; Identity] A stand-in for a person may hold permissions but may not originate a binding judgment. | "a phantom may exercise permissions but never originate binding judgment" | docs/record/phantom-roster-2026-0901.md:6
+- [Identity] A person is resolved by the written name; misheard renderings are kept as an "accent" registry; trust is held per attribute. | "Outward reach resolves through the WRITTEN name, never the agent's accent." | docs/record/phantom-roster-2026-0901.md:92
+- [Identity] (same) | "Address is trusted (Anak gave it); the greeting word is not yet." | docs/record/phantom-roster-2026-0901.md:94
+- [Law] Outward-facing acts are approved one at a time. | "outward-facing actions are gated on his explicit yes, per issue, not as a batch" | docs/record/hft-issues-draft-2026-0903.md:10
+- [Time and mortality] A temporary mechanism is chosen for how cleanly it dies. | "Drive is a mailbox; Notion wants to be a system." | docs/record/intake-bridge-recon-2026-0906.md:62
+- [Time and mortality] Help that is never removed stops growth; an ending is declared in advance. | "the scaffolding that activates someone becomes the thing that stops them growing if you never remove it." | docs/record/recon-community-activation-2026-0904.md:333
+- [Time and mortality] (same) | "say the number out loud**, so ending it is a completion rather than a fade." | docs/record/recon-community-activation-2026-0904.md:459
+- [Identity] A target is named by its immutable id, never by its name. | "by immutable folder **ID**, never by folder name" | docs/record/intake-bridge-recon-2026-0906.md:73
+- [Law] A technical barrier is its owner's stated refusal; passing it is a question of consent. | "A CAPTCHA is the operator stating that automated access is not wanted" | docs/record/recon-computer-use-2026-0904.md:37
+- [Work] A new capability starts where only its own throwaway output can be hurt; some acts are on no ladder at all. | "a new capability should earn its rungs somewhere nobody is hurt when it is wrong" | docs/record/recon-computer-use-2026-0904.md:138
+- [Patterns] Standing on a rung without proof of the rung below is a named fault; each rung states proof to climb and risk if climbed early. | "sitting at rung N with no proof of rung N-1 — fragile by construction" | docs/record/recon-computer-use-2026-0904.md:390
+- [Reality] Public acts cannot be withdrawn the way a draft can. | "A footprint is not a draft." | docs/record/recon-computer-use-2026-0904.md:396
+- [Communication] A message to a person has three states; the third is the person's own act. | "sent / delivered-to-attention / acknowledged-by-the-person" (the source wraps the line after "delivered-to-") | docs/record/recon-cross-session-comms-2026-0904.md:11
+- [Communication] Between independent sessions the channel carries plain text only; typed intents and threads live in one's own ledger. | "between independent sessions the channel is **plain text only**" | docs/record/recon-cross-session-comms-2026-0904.md:93
+- [Algebra] Compare by identity first; what is left after an equivalence test is the cost of moving. | "partition by identity → test the remainder for behavioral equivalence → surviving contrast = migration cost" | docs/record/recon-identity-equivalence-2026-0904.md:112
+- [Algebra] Four typed relations between two things replace "it depends". | "part-whole, complement, substitution, composition" | docs/record/recon-identity-equivalence-2026-0904.md:63
+- [Algebra] A concept and its code are tested for sameness by compiling to identical bytes. | "is already an identity-equivalence test in miniature" | docs/record/recon-identity-equivalence-2026-0904.md:109
+- [Measuring; Cost] Ranking people by volume or spend raises spend only. | "If a leaderboard makes token spend a status good, spend goes up and nothing else does." | docs/record/recon-leaderboard-rewards-2026-0904.md:124
+- [Measuring] Mechanisms die and ledgers outlive them; build the ledger and store the human judgement in it. | "Every dead system above left a ledger behind and lost the mechanism" | docs/record/recon-leaderboard-rewards-2026-0904.md:461
+- [Measuring] Weights are decided in a versioned document people can argue with. | "A markdown file with a changelog beats an algorithm nobody can argue with." | docs/record/recon-leaderboard-rewards-2026-0904.md:477
+- [Manual] Do a thing by hand before automating it. | "If the hand-written version does not land, the automated one will not either" | docs/record/recon-leaderboard-rewards-2026-0904.md:534
+- [Thinking] A "not yet" verdict names what would change the answer. | "**What would change the answer**" | docs/record/recon-leaderboard-rewards-2026-0904.md:452
+- [Communication] Silence is read by culture; asking for a correction costs less than asking for a draft. | "public channel silence is **not** disengagement" | docs/record/recon-community-activation-2026-0904.md:380
+- [Manual] A procedure marks each step by who can do it. | "bot creation is irreducibly a human chat" | docs/record/recon-messaging-channels-2026-0904.md:87
+- [Thinking; Infrastructure] Numbers come from deterministic code; the model explains and never guesses a number. | "ห้ามให้ LLM เดาตัวเลข" | docs/record/jo-super-prompt-finsight-2026-0908.md:197
+- [Communication] A recorded promise is an obligation. | "The commitment Anak made (what this record obliges)" | docs/record/out-of-band-robert-2026-0904.md:23
+## Terms and names
+- recon-pull / reconnaissance pull | named practice | "Reconnaissance pull, web read-only: pages were fetched and read" | docs/record/hosted-venue-scout-2026-0902.md:3
+- territory scan | kind of record | "territory scan (what exists to ADOPT), not knowledge research" | docs/record/recon-cross-session-comms-2026-0904.md:8
+- scout / screen / probe / bind (trial cascade) | named stages | "Next stage per the trial cascade: probe, not bind" | docs/record/pr-review-rent-recon-2026-0915.md:42
+- Record, not rule | status phrase | "This is a record: dated, faithful, not a rule." | docs/record/out-of-band-nordize-2026-0904.md:7
+- AI-draft banner | fixed text | "⚠ AI draft · not run · not tested · not reviewed" | docs/record/hft-issues-draft-2026-0903.md:4
+- UNVERIFIED-WITHOUT-RUNNING | claim mark | a behaviour read from documents, not executed | docs/record/oz-research-2026-0902.md:6
+- UNVERIFIED-WITHOUT-CONNECTING | claim mark | from public docs, not a live connection | docs/record/intake-bridge-recon-2026-0906.md:8
+- OBSERVED | claim mark | measured on a running thing ("the self-hosted relay, OBSERVED") | docs/record/hosted-venue-scout-2026-0902.md:9
+- [grounded: …] / [inference] | claim tags | "inferences are marked **[inference]**" | docs/record/hft-project-understanding-2026-0903.md:18
+- [secondary] | claim mark | "came from a search summary rather than a direct read of a primary page" | docs/record/recon-messaging-channels-2026-0904.md:14
+- evidence grades | scale | "`RESEARCH` … `CASE` … `PRACTITIONER` … `VENDOR`" | docs/record/recon-community-activation-2026-0904.md:19
+- evidence grades (second set) | scale | RESEARCH, PRIMARY, PRACTITIONER, WEAK | docs/record/recon-leaderboard-rewards-2026-0904.md:19
+- adopt / observe / steal | verdict frame ("house frame") | "**OBSERVE, and STEAL — do not adopt**" | docs/record/oz-research-2026-0902.md:232
+- Adopt / Watch / Skip | verdict words | per-candidate verdict column | docs/record/recon-cross-session-comms-2026-0904.md:27
+- killed / demoted / survives / probation | verdict words | "DEMOTED, close to killed" | docs/record/recon-computer-use-2026-0904.md:280
+- build vs rent; landlord; lease | analogy (property) | "The three landlords" | docs/record/pr-review-rent-recon-2026-0915.md:13
+- the ten record invariants (+11, +12) | named list | "11 (durable indefinite human pause) and 12 (self-host / PDPA residency)" | docs/record/infra-toolbox-recon-2026-0912.md:3
+- sequenced log | named store | the ordered record built on Postgres | docs/record/infra-toolbox-recon-2026-0912.md:7
+- landing order | coined | commit order, as against sequence-draw order | docs/record/infra-toolbox-recon-2026-0912.md:18
+- serialised sequencer / watermark reader | named fixes | two ways to make seq order equal commit order | docs/record/infra-toolbox-recon-2026-0912.md:26
+- durable pause | capability | "crash-safe resumption/retry/timer/replay" | docs/record/infra-toolbox-recon-2026-0912.md:10
+- bodies (table) | term | "A `bodies` table + per-body key in Doppler" | docs/record/infra-toolbox-recon-2026-0912.md:13
+- landed_by | field | origin stamp: "THE STAMP IS APPLIED BY THE DATABASE AND THE CALLER CANNOT FORGE IT" | docs/record/infra-toolbox-recon-2026-0912.md:38
+- reach-honesty | coined | "a returning COMMIT is the strongest reach-honesty signal" | docs/record/infra-toolbox-recon-2026-0912.md:41
+- consulting wedge | term | "embed + self-host in a client's environment" | docs/record/infra-toolbox-recon-2026-0912.md:76
+- venue | term | "The venue = the Buzz stack" (relay plus Slack-shaped client) | docs/record/hosted-venue-scout-2026-0902.md:13
+- Buzz; relay; spike | names | block/buzz, self-hosted once as a spike | docs/record/hosted-venue-scout-2026-0902.md:13
+- carrier / engine | distinction | "**open carrier, closed engine**" | docs/record/oz-research-2026-0902.md:87
+- Oz (Warp) | outside tool | "the orchestration platform for cloud agents" | docs/record/oz-research-2026-0902.md:14
+- rooms; borrowed venue | concept | "**GitHub itself is Oz's room.**" | docs/record/oz-research-2026-0902.md:216
+- readiness labels | pattern | `ready-to-spec` / `ready-to-implement` applied by a person | docs/record/oz-research-2026-0902.md:140
+- AuthorityPattern values | DSL names | human_gate, threshold_delegation, policy_constrained, dual_authorization | docs/record/oz-research-2026-0902.md:241
+- JudgmentShape; DecisionParties (RACI); independentOf | DSL names | listed as having "nothing to bind to" in Oz | docs/record/oz-research-2026-0902.md:244
+- `<line>.<decision>` | notation | decision-point name form | docs/record/oz-research-2026-0902.md:122
+- house rules (licence) | rule | "House rule: AGPL avoid" | docs/record/oz-research-2026-0902.md:202
+- sponsor | role word | the owner, as the one who funds and rules ("can the sponsor BUY the Buzz venue?") | docs/record/hosted-venue-scout-2026-0902.md:1
+- seat; driver; racing-<name> | analogy (motor racing) | "via seat racing-Jo (driver: โจ้/Jo" | docs/record/jo-super-prompt-finsight-2026-0908.md:3
+- cast seat | term | "a real driver at a cast seat may originate work" | docs/record/out-of-band-nordize-2026-0904.md:12
+- seat protocol | named protocol | "registered when a session renames itself and its driver self-declares" | docs/record/phantom-roster-2026-0901.md:184
+- seat-user | term | a person using a seat | docs/record/intake-bridge-recon-2026-0906.md:23
+- The Garage | name | "a forming cohort ("The Garage", ~6 invitees)" | docs/record/recon-community-activation-2026-0904.md:10
+- FDE office hours | term | pre-opened 1:1 slots where the owner helps on a real problem | docs/record/recon-community-activation-2026-0904.md:11
+- agent lane | term | queue of work an agent can run | docs/record/presentation-tooling-2026-0902.md:163
+- homecoming junction | coined | closing check on whether a finding changes the pace | docs/record/presentation-tooling-2026-0902.md:161
+- create-AND-verify loop | named pattern | "author programmatically, render, LOOK at the result, iterate" | docs/record/presentation-tooling-2026-0902.md:4
+- generate-and-accept API | coined | "not an authoring API" | docs/record/presentation-tooling-2026-0902.md:78
+- phantom; phantom-human ruling | term, ruling | mocked member, "**declared, never disguised**" | docs/record/phantom-roster-2026-0901.md:5
+- `.invalid` | mechanism | "a phantom address that cannot accidentally become an outreach" | docs/record/phantom-roster-2026-0901.md:22
+- per-send gate | named gate | "agent prepares → Anak says yes → send" | docs/record/phantom-roster-2026-0901.md:68
+- name-accent registry | named register | corrections of the agent's renderings of names | docs/record/phantom-roster-2026-0901.md:90
+- ref comparison | practice | "target verified by ref comparison" | docs/record/phantom-roster-2026-0901.md:28
+- out-of-band / in-band | distinction | "just capture it so it's in band" | docs/record/out-of-band-nordize-2026-0904.md:3
+- intake channel; on-ramp | terms | "A **persistent async intake channel**"; "Two on-ramps" | docs/record/out-of-band-robert-2026-0904.md:25
+- noun space | phrase (ASR guess) | "the project's structure and patterns" loaded into an AI | docs/record/out-of-band-nordize-2026-0904.md:67
+- verifier; precision | role | "The role that moves the focus is the VERIFIER" | docs/record/out-of-band-nordize-2026-0904.md:74
+- intake maturity ladder | named ladder | rung 1 hand-over to rung 4 machine feed | docs/record/intake-bridge-recon-2026-0906.md:78
+- graceful death | coined | a bridge that stops with no migration | docs/record/intake-bridge-recon-2026-0906.md:58
+- fails closed | rule word | unmapped input "is REPORTED and not ingested" | docs/record/intake-bridge-recon-2026-0906.md:75
+- one door; bearer route | interface names | "The one-door API surface (31 bearer routes, ADR-0006)" | docs/record/intake-bridge-recon-2026-0906.md:30
+- Answered / Silent / Absent | answer states | "the three-state answer contract" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:96
+- coverage gate; `allowed` vs `ready` | gate, fields | "`allowed` is not `ready`" | docs/record/issue-18-diagnosis.md:393
+- vocabulary collision | fault name | one word for two indexes | docs/record/issue-18-diagnosis.md:105
+- freeze; the raise | terms | "This is the raise, and it is the second time it has been raised" | docs/record/issue-18-diagnosis.md:406
+- Recalibrate | product control | the manual escape that embeds stuck chunks | docs/record/issue-18-diagnosis.md:429
+- source adapter | term | turns "a URL, a video or an audio file into text" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:84
+- convenience layer; generation candy | coined | where clones compete; unwanted extras | docs/record/notebooklm-ecosystem-recon-2026-0912.md:110
+- MCP Apps (SEP-1865); `ui://`; `visibility: ["app"]` | outside standard | UI served by an MCP server into a host | docs/record/mcp-ui-recon-2026-0905.md:17
+- convergence read | named judgment | "CONVERGED, not thrashing" | docs/record/mcp-ui-recon-2026-0905.md:12
+- walk-across; reach-extender | coined | read-only card whose button links out to the owned page | docs/record/mcp-ui-recon-2026-0905.md:98
+- ask | record | pending decision request: "typed reason, options jsonb, recommended option" | docs/record/mcp-ui-recon-2026-0905.md:84
+- lesion | analogy (medicine) | the damage pattern in a text export | docs/record/ptop-corpus-clean-2026-0907.md:19
+- canary (true-positive / false-positive direction) | check | fixtures that must change and must not change | docs/record/ptop-corpus-clean-2026-0907.md:64
+- citable = false; reference corpus | status | "never quotable" | docs/record/ptop-corpus-clean-2026-0907.md:167
+- the only door | phrase | "`write_document_chunks()` (0014, the only door)" | docs/record/ptop-corpus-clean-2026-0907.md:189
+- DR | domain term | depositary-receipt investor analysis ("Thai DR analysis") | docs/record/ptop-corpus-clean-2026-0907.md:10
+- super prompt | term | one long build prompt refined in another model first | docs/record/jo-super-prompt-finsight-2026-0908.md:4
+- Financial Context Builder | design name | the structured context a model is given | docs/record/jo-super-prompt-finsight-2026-0908.md:1676
+- Mapping Confirmation | design name | shown when the model is unsure of a column | docs/record/jo-super-prompt-finsight-2026-0908.md:342
+- Sellable / Outstanding | client terms | `Outstanding = Sellable + Placed Orders` | docs/record/hft-issue7-sellable-analysis-2026-0907.md:73
+- log signature | term | the log line that confirms or strikes a candidate | docs/record/hft-issue7-sellable-analysis-2026-0907.md:257
+- ToR | term | not expanded; "The ToR context (from the engagement, not stated in the repo) names four problems" | docs/record/hft-project-understanding-2026-0903.md:120
+- derived-KB layer | term | "Karant's derived-KB layer is not built yet" | docs/record/hft-project-understanding-2026-0903.md:16
+- inspect, never invoke | rule | read-only boundary on a live trading engine | docs/record/hft-project-understanding-2026-0903.md:14
+- Thai gloss | form | one Thai line under each issue title | docs/record/hft-issues-draft-2026-0903.md:23
+- hypothesis → setup → deciding metric | form | shape of each experiment | docs/record/reachglobal-research-2026-0906.md:86
+- displacement clock | coined | "the agency's own displacement clock" | docs/record/reachglobal-research-2026-0906.md:120
+- honesty note | section name | closing statement of what was not verified | docs/record/reachglobal-research-2026-0906.md:122
+- kreng jai; silent participation | cultural terms | reluctance to speak before authority | docs/record/recon-community-activation-2026-0904.md:369
+- 90-9-1 rule | outside rule | "real as a phenomenon and false as a number" | docs/record/recon-community-activation-2026-0904.md:245
+- Orbit model | outside model | Explorers, Participants, Contributors, Advocates; Gravity = Love × Reach | docs/record/recon-community-activation-2026-0904.md:306
+- edit, don't create | outside lever | "ask people to correct a draft rather than produce one" | docs/record/recon-community-activation-2026-0904.md:273
+- blast radius | term | what a wrong act can damage | docs/record/recon-computer-use-2026-0904.md:77
+- never-rung | coined | "a refusal with no argument attached" | docs/record/recon-computer-use-2026-0904.md:182
+- unearned-climb | fault name | "an **unearned-climb** kill" | docs/record/recon-computer-use-2026-0904.md:420
+- honesty spine | phrase | the product's rule of claiming only what was done | docs/record/recon-computer-use-2026-0904.md:265
+- diff-poller | tool word | "need a **diff-poller, not a subscription**" | docs/record/recon-computer-use-2026-0904.md:580
+- curated-feed seed | kind of record | sources to subscribe to | docs/record/recon-computer-use-2026-0904.md:4
+- POKE | named convention | human-addressed message with three states | docs/record/recon-cross-session-comms-2026-0904.md:11
+- POKE ledger | record | `{poke_id, from_seat, to_person, intent, state, ts}` | docs/record/recon-cross-session-comms-2026-0904.md:122
+- native rail | term | `SendMessage`/`ListAgents` between sessions | docs/record/recon-cross-session-comms-2026-0904.md:10
+- notify_when_idle; Remote Control; Channels; Agent Teams | tool names | harness features for presence, reach, mailbox | docs/record/recon-cross-session-comms-2026-0904.md:72
+- A2A / ACP / ANP / AGNTCY | outside protocols | cross-org interop; "wrong altitude" | docs/record/recon-cross-session-comms-2026-0904.md:108
+- advisory file reservations | outside feature | claims on files to avoid conflict | docs/record/recon-cross-session-comms-2026-0904.md:31
+- agent-kernel-mcp | prior work | "Metacognitive protocol server for AI-assisted development" | docs/record/recon-identity-equivalence-2026-0904.md:8
+- Thinking Tuple | named structure | "**Constraints · Invariant · Principles · Strategy · Check**" | docs/record/recon-identity-equivalence-2026-0904.md:37
+- meta-objects; meta-scope | terms | named objects of the agent's own thinking | docs/record/recon-identity-equivalence-2026-0904.md:3
+- /sameness; /compare-behavior; /compare; /invariant; /reflect | commands | equivalence, comparison, invariants, metacognition | docs/record/recon-identity-equivalence-2026-0904.md:48
+- medium · carrier · invariant | three-part model | what holds, what moves, what is preserved | docs/record/recon-identity-equivalence-2026-0904.md:107
+- bisimulation; contextual equivalence; refinement; isomorphism | borrowed terms | kinds of "same" | docs/record/recon-identity-equivalence-2026-0904.md:125
+- blackboard-mcp | prior work | "episodic memory — concurrent fact sharing and work claiming" | docs/record/recon-identity-equivalence-2026-0904.md:83
+- Goodhart's law | outside law | "When a measure becomes a target, it ceases to be a good measure." | docs/record/recon-leaderboard-rewards-2026-0904.md:87
+- contribution ledger | record | `{ts, seat, actor, kind, artefact, ref, note, weight?}` | docs/record/recon-leaderboard-rewards-2026-0904.md:465
+- Proof to climb / Risk if climbed early | rung form | two lines on every rung | docs/record/recon-leaderboard-rewards-2026-0904.md:565
+- watch (source + baseline + diff + subscriber) | primitive | "the queue is the source, the last-read offset is the baseline" | docs/record/recon-messaging-channels-2026-0904.md:64
+- always-on relay; long-polling; webhook | tool words | ways a sleeping host receives | docs/record/recon-messaging-channels-2026-0904.md:59
+- userbot | term | automation of a personal account, forbidden | docs/record/recon-messaging-channels-2026-0904.md:122
+- failure classes | closed-looking list | e.g. "stability-read-as-truth", "memory-as-queue", "norm-that-advises-not-refuses" | docs/record/precondition-failures.jsonl:5
+## On the owner's themes
+- Cost and allowance: the stated bottleneck of a real builder is each model's rate limit, so he rotates models. | "คอขวดหลักคือ **rate limit ของ AI แต่ละตัว** ต้องสลับ model" | docs/record/jo-super-prompt-finsight-2026-0908.md:6
+- Cost and allowance: a daily free budget is counted. | "~1,077 Neurons of the 10,000/day budget" | docs/record/ptop-corpus-clean-2026-0907.md:215
+- Cost: waiting on a person should cost nothing. | "suspended runs not billed" | docs/record/infra-toolbox-recon-2026-0912.md:58
+- Cost: a retry of generation is a new spend. | "a re-generation is a re-spend and a re-roll" | docs/record/presentation-tooling-2026-0902.md:77
+- Cost: spend as status is a perverse incentive. | "A status good attached to an invoice is a perverse incentive with a bill" | docs/record/recon-leaderboard-rewards-2026-0904.md:213
+- Cost: a cap that nothing enforces. | "`orgs.monthly_usd_cap` is enforced nowhere" | docs/record/phantom-roster-2026-0901.md:161
+- Pace: a finding is checked against the pace. | "**Homecoming junction: nothing here changes the pace.**" | docs/record/presentation-tooling-2026-0902.md:161
+- Pace: start the slow step early and build last. | "starting the paperwork early and building last" | docs/record/recon-messaging-channels-2026-0904.md:455
+- Pace: adopt a standard at the moment it converges. | "**Anak's timing heuristic: this IS the convergence moment**" | docs/record/mcp-ui-recon-2026-0905.md:31
+- Analogies: motor racing (seat, driver, Garage, sponsor); property (rent, landlord, lease); medicine (lesion); ladders (rung, climb). | "the landlord has not agreed to be one" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:59
+- Analogies: a word imports its frame, so the name is chosen against it. | "The word "leaderboard" imports the ranking frame" | docs/record/recon-leaderboard-rewards-2026-0904.md:494
+- Analogies: an agent managed like an employee. | "one vocabulary, no separate management model for software" | docs/record/recon-computer-use-2026-0904.md:371
+- Behaviour: rank at the top breeds defending, rank at the bottom breeds withdrawal. | "The predicted response is **withdrawal**" | docs/record/recon-leaderboard-rewards-2026-0904.md:194
+- Behaviour: measuring can consume the work. | "**the measurement apparatus ate the thing it was measuring.**" | docs/record/recon-leaderboard-rewards-2026-0904.md:278
+- Reality: the outside world as what matures an identity. | "The real internet is the environment that matures a declared phantom into a real digital identity" | docs/record/recon-computer-use-2026-0904.md:368
+- Reality: expected winners lost to a live probe. | "mostly lost to a live probe" | docs/record/recon-computer-use-2026-0904.md:27
+- Mortality: knowledge leaves with people. | "so this knowledge cannot walk out the door again" | docs/record/hft-issues-draft-2026-0903.md:110
+- Mortality: reputation that fades unless renewed. | "the board reflects *now*, not *2024*" | docs/record/recon-leaderboard-rewards-2026-0904.md:378
+- Mortality: working files die with the session. | "The scratchpad is session-scoped" | docs/record/ptop-corpus-clean-2026-0907.md:16
+- Agent-to-agent protocol: the owner invites an outsider's agent to file problems. | "u can have ur agent put problem there" | docs/record/out-of-band-robert-2026-0904.md:20
+- Agent-to-agent protocol: keep the harness's own messaging and add a thin durable ledger. | "Nothing here beats what you already stand on." | docs/record/recon-cross-session-comms-2026-0904.md:14
+- Agent-to-agent protocol: a known shape. | "the shape of "agent asks vendor agent"" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:133
+- Tools and interfaces: the command line is the agent's interface. | "the agent already has a shell; the CLI *is* the agent interface" | docs/record/presentation-tooling-2026-0902.md:101
+- Tools and interfaces: a machine emitter gets an API route, not a human gesture. | "should never route through a human-gesture bridge" | docs/record/intake-bridge-recon-2026-0906.md:27
+- Tools and interfaces: three plain HTTP calls inside the one door beat a library. | "need no library and no MCP server" | docs/record/recon-messaging-channels-2026-0904.md:142
+- Abstraction: file and think by capability, not brand. | "**Capability first:**" | docs/record/pr-review-rent-recon-2026-0915.md:6
+- Abstraction: naming a mental object makes it steerable. | "("name it → control it")" | docs/record/recon-identity-equivalence-2026-0904.md:39
+- Patterns: outside systems arrive at the same rule independently. | "arrived at independently" | docs/record/oz-research-2026-0902.md:150
+- Reading order: the short answer first; docs before source. | "start there, not in the source" | docs/record/hft-project-understanding-2026-0903.md:26
+- Reading order: a manager must grasp the state fast. | "ผู้บริหารต้องเข้าใจสถานการณ์ภายใน 30 วินาที" | docs/record/jo-super-prompt-finsight-2026-0908.md:1608
+- Visual explanation: diagrams carry the flow of a system (two Mermaid charts open the analysis). | "Part 1 — Flowchart: how an order moves through the system" | docs/record/hft-issue7-sellable-analysis-2026-0907.md:18
+- Consciousness and self: the owner's earlier metacognition work exists and is unreconciled. | "*metacognition layer of named meta-objects*" | docs/record/recon-identity-equivalence-2026-0904.md:3
+- Consciousness and self: reflection as a command. | ""thinking about YOUR thinking."" | docs/record/recon-identity-equivalence-2026-0904.md:52
+- Decision circuits: a classifier shows its confidence and hands the choice to a person when unsure. | "Amount 82%" | docs/record/jo-super-prompt-finsight-2026-0908.md:350
+- Decision circuits: a recommendation supports a decision and is not an order. | "ไม่ใช่คำสั่งทางการเงินแบบ definitive" | docs/record/jo-super-prompt-finsight-2026-0908.md:1269
+## Already covered (extra evidence only where it adds something)
+- A2: docs/record/recon-leaderboard-rewards-2026-0904.md:493, "Name it wrong on purpose" because the word brings its field
+- A12: docs/record/issue-18-diagnosis.md:105, a collision inside one screen, named "vocabulary collision"
+- A15: docs/record/pr-review-rent-recon-2026-0915.md:53, "Rows above stand as history" under a dated addendum
+- B2: docs/record/infra-toolbox-recon-2026-0912.md:38, the store stamps origin; "Every message broker … takes the producer's word"
+- B8: docs/record/presentation-tooling-2026-0902.md:54, "His ~4-month-old "none" is stale."
+- B10: docs/record/ptop-corpus-clean-2026-0907.md:16, scratchpad files must be moved "somewhere durable"
+- B11 / C1: docs/record/out-of-band-nordize-2026-0904.md:3, an outside chat is captured with verbatim, interpretation and "nothing here is a decision"
+- C2: docs/record/jo-super-prompt-finsight-2026-0908.md:1727, the model must state Assumption, Confidence, Missing Data, Source
+- C4: docs/record/precondition-failures.jsonl:8, "tool-predicate-narrower-than-its-claim"
+- C7: docs/record/precondition-failures.jsonl:9, "a probe whose negative result is indistinguishable from a broken probe is invalid"
+- C7: docs/record/recon-computer-use-2026-0904.md:126, a clean walk reports "walked, nothing found", never "passes"
+- C9: docs/record/precondition-failures.jsonl:12, "memory-as-queue": "gh issue view state, not recall"
+- C10: docs/record/precondition-failures.jsonl:1, the instance ledger behind the assumption register, twelve rows with a failure class each
+- D2: docs/record/pr-review-rent-recon-2026-0915.md:45, "A reviewer that cannot fail a PR we broke on purpose is not a gate."
+- D2: docs/record/precondition-failures.jsonl:4, "known-answer fixtures in BOTH states plus a discrimination check"
+- D4: docs/record/pr-review-rent-recon-2026-0915.md:37, independence as the reason to rent a checker
+- D7: docs/record/ptop-corpus-clean-2026-0907.md:222, "Citability proof, run not read"
+- D7: docs/record/hft-issues-draft-2026-0903.md:235, "a documented decision, not a tested one"
+- D10: docs/record/recon-identity-equivalence-2026-0904.md:134, "general program/behavioral equivalence is undecidable"; tests must be scoped
+- E2: docs/record/recon-messaging-channels-2026-0904.md:119, "enforced by the platform rather than by our own discipline"
+- E3: docs/record/recon-computer-use-2026-0904.md:380, "charter · registration · standing · license · liability · dissolution" (adds "standing")
+- E4: docs/record/oz-research-2026-0902.md:241, the four authority-pattern values and "start at human_gate, move only on recorded evidence" (:253)
+- E8: docs/record/issue-18-diagnosis.md:359, a section "What I could not measure"
+- E9: docs/record/issue-18-diagnosis.md:451, a refusal that names what is missing is built "and the product throws it away"
+- F1: docs/record/phantom-roster-2026-0901.md:22, an address that "can never resolve" makes the error impossible
+- F2: docs/record/precondition-failures.jsonl:7, "a rule printed for another engine binds nothing; it must be a non-zero exit"
+- F2: docs/record/oz-research-2026-0902.md:243, "(LLM-enforced, i.e. not enforced)"
+- G3: docs/record/recon-identity-equivalence-2026-0904.md:37, the earlier five-slot form of the tuple
+- G4: docs/record/recon-identity-equivalence-2026-0904.md:66, loop kinds "retrying / initial-sensitive / branching / synchronize / **meta-loop**"
+- G5: docs/record/hft-issues-draft-2026-0903.md:16, "Written for Pico, who is not a Java person"
+- H2: docs/record/notebooklm-ecosystem-recon-2026-0912.md:3, a "WHEN YOU NEED THIS" header as the pointer
+- S1: docs/record/infra-toolbox-recon-2026-0912.md:47, "NO candidate is tamper-evident against its own administrator"
+- S6 / W7 (Watch): docs/record/recon-messaging-channels-2026-0904.md:439, the baseline is "advanced only after the diff is delivered"
+## What I am least sure of
+- Whether "autonomy as the gated exception", ladders with proof-to-climb, and the POKE states are already held by other slices (CONTEXT.md, maturity-ladders.md); I checked only against the merged list.
+- The Nordize note is a machine transcript of Thai speech; "noun space", "ISO" and "Workkraft" are the capturing agent's guesses, marked `[?]` in the source.
+- "DR" is never expanded in these files; I read it as depositary receipt from the ticker forms (e.g. MICRON19).

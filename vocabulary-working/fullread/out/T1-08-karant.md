@@ -1,0 +1,291 @@
+# T1-08-karant
+## Coverage
+- Read in full: 5 files, 3592 lines
+- /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md (636)
+- /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md (150)
+- /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md (964)
+- /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md (1178)
+- /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md (664)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Law and governing] A value the model writes about itself is only a label; authority sits in one place the model can never write. | "anything the model writes about itself cannot gate a safety decision" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:120
+- [Law and governing] The reason for stopping to ask a person is computed by code from something observable, never reported by the model. | "None is a field the model wrote about itself." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:124
+- [Law and governing] An agent's mark can only take rights away; nothing is granted because the actor is an agent, so forging the mark loses access. | "a forged GUC costs its forger access and cannot buy any" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:183
+- [Law and governing] An actor's ceiling is what the identity it rides on can reach, so that identity is itself made low; narrowing is an extra. | "The GUC narrows further; it is not what makes this safe." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:198
+- [Law and governing] The cage defends against the model, not the host: scope is narrowed before untrusted text is read. | "the transaction was narrowed before the injected text was ever read" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:389
+- [Law and governing] Duties are split by kind of actor, stated as a mirrored pair (the agent reads and does not build; the runner builds and does not read). | "a runner builds; it does not read." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:222
+- [Law and governing] Access has two independent mechanisms, vertical clearance and horizontal assignment, and a capability can be named apart from rank. | "a named capability, not a rung" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:884
+- [Law and governing] A reader's selection (a cookie, a preference) carries no authority; it only picks among what authority already returned. | "That is a fact; the cookie is a preference, and they can disagree." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:332
+- [Law and governing] Consent is to specific words at a moment: changed words need new consent, consent is never withdrawn (the thing is revoked instead), and consent and setting are written in one act. | "riding on a consent given to different words" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:504
+- [Law and governing] A decision names what would overturn it and what reversing it costs. | "Phase 1 ships all-Claude; this measurement is what would overturn it." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:116
+- [Law and governing] A decision record lists what was rejected and why; things deliberately cut are listed and cannot return silently. | "Do not reintroduce one without a written reason." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:158
+- [Law and governing] A trade-off is written down so nobody has to guess whether it was noticed. | "strictly weaker in isolation and strictly stronger in existing" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:46
+- [Law and governing] Decisions are stored under a closed key so that an earlier one can be found as precedent. | "have we decided this before?" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:225
+- [Law and governing] Some earlier decisions form a protected range: needing to change one means stop and raise it. | "the policies encode decisions that took a full review to reach" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:45
+- [Law and governing] A new capability is a new type with its own review, never a flag on an existing one. | "that is a new job type with its own review, not a flag on this one" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:248
+- [Mechanism and enforcement] The rule that limits a capability ships in the same change as the capability. | "the amendment ships in the same change as the runner" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:348
+- [Mechanism and enforcement] A suite of refusals needs cases that must succeed, or a rule that denies everything passes it. | "every refusal in the suite would be satisfied by a policy that denies everything" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:637
+- [Mechanism and enforcement] A list of banned words cannot catch a sentence that credits a result to nobody; that needs its own check. | "copy that is technically neutral and still attributes the result to nobody" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:652
+- [Mechanism and enforcement] Safety that depends on a parameter being set every time is weaker than a safe default. | "depends entirely on the parameter being set correctly every time" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:118
+- [Mechanism and enforcement] Failures that give no error are listed one by one as rules, not left to judgement. | "fails silently, which is why they are listed rather than left to judgement" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:563
+- [Mechanism and enforcement] A rule placed at the lowest shared door is inherited by every caller. | "so every caller — web app, MCP server, CLI — inherits it" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:753
+- [Knowing] What the system itself generated must never return as quotable evidence; the mark travels inside the content, because that survives the route a person takes. | "material that may inform but must never be quoted" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:466
+- [Knowing] Generated records and received records live in separate stores, with a deliberately shared vocabulary so they can be read side by side. | "an AI draft made indistinguishable from a vendor's record, in the table a reviewer trusts" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:544
+- [Knowing] A result relayed from another party keeps who ran it, on what, and when; the relayer never states it as its own. | "must not launder someone else's assertion into its own" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:358
+- [Knowing] The check for whether one may answer runs before the search, never after. | "A system that searches first and checks second will always find a reason to answer." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:784
+- [Knowing] An answer has exactly three states: stated, sources silent, source never supplied. | "There is no fourth state." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:150
+- [Knowing] Two checks that share a cause are one confirmation, not two. | "reports it as two independent confirmations" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:268
+- [Knowing] A research document separates what sources state from what is inferred, and marks what could not be traced. | "Every section separates what official sources state from what is inferred." | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:8
+- [Knowing] A document opens with a table saying how each class of its claims was established. | "how it was established" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:35
+- [Knowing] A benchmark of something one would not deploy is a prior; a reading of one vendor is a survey, not a comparison. | "treat that as a prior, not a result" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:116
+- [Knowing] A limit is stated as a property of its true subject (the environment or the product); misattributed, it is read as permanent. | "was written about the environment and has been read since as a statement about the product" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:76
+- [Knowing] The riskiest assumption is tested first, with a written criterion that ends the project. | "stop and report. The product does not work." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:71
+- [Meaning and language] A quotation is verbatim in the source's own language; translated, it stops being a citation. | "a translated quote is not a citation" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:15
+- [Meaning and language] The form of a citation's address depends on the kind of source (eight kinds), and it must point at what the reader can see. | "they index a string the user has never seen" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:617
+- [Meaning and language] A citation that does not resolve is dropped, never shown. | "Unresolvable citations are dropped, not rendered." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:862
+- [Meaning and language] A line number drifts; point at something that can be searched for. | "grep for the call rather than the number" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:53
+- [Meaning and language] The language of the interface, of the evidence, of the question and of the answer are separate choices. | "Two different things, and conflating them breaks one or the other." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:525
+- [Meaning and language] A metaphor's limit is written beside the metaphor. | "Where the metaphor will hurt you" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:97
+- [Meaning and language] One word named two live subsystems for months with nothing reconciling them. | "Two live subsystems, one vocabulary, and no paragraph reconciling them." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:894
+- [Meaning and language, writing half] A document must not disagree with itself; the reader trusts the half read first. | "trusting whichever half they read first" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:258
+- [Meaning and language, writing half] A specification has one home. | "a spec that exists in two files is a spec that drifts" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:566
+- [Meaning and language, writing half] A document names what it does not decide, and each open decision carries a recommendation. | "Open decisions — named, with a recommendation each" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:83
+- [Meaning and language, writing half] A superseded document keeps its text, gets a dated warning on top, and says where to start reading. | "Sections 1 through 16 are a dated record of a deleted subsystem" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:7
+- [Meaning and language, writing half] A wrong statement is corrected inside the document, dated, with the old text kept; saying so in conversation does not count. | "requires the record be corrected out loud rather than in conversation" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:773
+- [Meaning and language, writing half] A disclaimer is one fixed string, identical everywhere it appears. | "the banner a user saw and the banner the spec mandated were two different texts" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1133
+- [Work] A build order says what each step is worth if the work stops there. | "What this is worth if it stops early" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:141
+- [Work] Build the thing that verifies before the loop that generates. | "owning an agentic loop before you own the thing that verifies it" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:102
+- [Work] A verdict is traced back through test and requirement to the clause it serves. | "TOR clause   →   requirement   →   acceptance test   →   run   →   verdict" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:83
+- [Work] A failed check offers the next actions; failure is a fork. | "Validate failing is a fork, not a wall" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:273
+- [Work] A check result names the assertion, the expected value and the actual value. | "Never a bare boolean" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:589
+- [Work] Reuse the mechanism that exists; one mechanism per kind of thing. | "Do not build a second question mechanism." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:260
+- [Work] An acceptance criterion needs a box to tick; one the test data cannot show is marked so. | "a requirement with no box is a wish" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1120
+- [Work] Set-up ceremony stops use: a feature nobody ever set up is not a feature. | "nobody ever registered a runner" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:17
+- [Infrastructure] Whether a worker pulls work or is called depends on whether it can be reached. | "A pull-based queue is how you reach a box you cannot call." | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:34
+- [Infrastructure] A work queue: claim without waiting on another's lock, oldest first, capped attempts, a reaper for stale claims. | "so two runners take different jobs rather than one waiting on the other's lock" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:210
+- [Infrastructure] Scheduled delivery can be skipped or doubled, so every step is safe to repeat on a natural key. | "a run can be skipped silently or fired twice" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:276
+- [Infrastructure] A remote actor stops when it cannot reach home, and reports in so that revocation reaches it. | "Cannot reach Karant, stop." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:467
+- [Infrastructure] A shared result shape is the contract; a new venue behind it inherits everything that reads the shape. | "The result shape is the contract." | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:75
+- [Infrastructure] A worker receives only what its job needs; the source corpus never enters. | "The corpus never enters the container" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:245
+- [Infrastructure] Text generated with two clients' data in context cannot be separated afterwards. | "cannot be redacted afterwards" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:165
+- [Time and mortality] A killed job is a result; a stuck one must be reaped or it leaves an unseen hole. | "a killed job is a result" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:243
+- [Time and mortality] A question to a person has a deadline and an expired state that something must handle. | "A run parked at gate 2 over a long weekend will have an expired ask." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:264
+- [Time and mortality] A tool one depends on can be sold or change course; its status is checked before building on it. | "Do not build on this service without written confirmation of its future." | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:580
+- [Value and cost] Spend is gated when its driver is known beforehand and capped when it is not. | "which is why OCR is gated and vision is capped" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:746
+- [Value and cost] Free sorting runs before any paid call and decides every later cost. | "This step decides every later cost." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:663
+- [Value and cost] A paid result is stored before it is processed, so rework never pays for it twice. | "irreversible spends that a re-chunk must never re-pay" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:711
+- [Value and cost] The billing key comes from stored state, so pressing twice is billed once. | "a user pressing Continue twice must not be billed twice" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:514
+- [Value and cost] A saving can be declined for what it would cost elsewhere. | "that saving is deliberately declined" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:196
+- [Value and cost] Cost is shown where the act is taken. | "Cost is on screen throughout, not in a settings page." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:521
+- [Value and cost] A fuse on a run: a budget, a no-progress count, and open items the model may close but not edit. | "the model may close an open item but may never edit or remove one" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:517
+- [The product] The interface never signals activity that is not happening. | "Animating as though something were happening is the same class of dishonesty as an expired token returning no rows." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:732
+- [The product] A summary that cannot be true of several items at once is dropped. | "one ribbon can only show the furthest, the nearest, or a fiction" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:738
+- [The product] How much explanation appears is the reader's own setting and grants no authority. | "people learn a system faster when they control how much of it talks to them" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:766
+- [The product] Naming what is missing is the product's core behaviour. | "That last behaviour is not a nice-to-have. It is the product." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:12
+- [Measuring it] Count the unit that cannot go quietly wrong. | "Counting projects works until the first person starts a second run, and then the number is quietly wrong." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:686
+- [Measuring it] The largest assumption behind a figure is named with the figure. | "That assumption is the largest error bar in every dollar figure." | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:31
+- [Thinking] A table that classifies is not a detector, and the signals that would allow acting without a person are the ones that mean a person must look. | "Table-driven auto-checkpointing is a classification scheme, not a detector." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:163
+## Terms and names
+- software factory | borrowed term, three senses | "The term carries three lineages and they disagree." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:49
+- product line | borrowed (Greenfield & Short 2004) | "templates and viewpoints that assemble a family of similar deliverables rather than one-offs" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:51
+- accredited-pipeline sense | borrowed (Platform One) | "build, test, scan, sign, deploy, with evidence at each step" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:56
+- front half / back half | factory analogy | "Karant is the front half of a software factory." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:66
+- Factory V1 (the Factory) | named machine, deleted | "the eight-gate document machine" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:5
+- Factory V2 | named machine, running | "eleven stations, stops rather than gates" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:14
+- gate | defined term | "A gate is opened by a human, or it is not opened." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:131
+- the eight gates | named list | Draft, Review, Prebuild, Build, Validate, Release, Document, Monitor | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:246
+- station | defined term | "A label derived from what a segment produced." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:210
+- the eleven stations | named list | trigger, perceive, interpret, reconstruct, evaluate, decide, plan, execute, verify, confirm, continue | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:205
+- row / workflow / line | factory analogy | "Rows — which product line"; ten values such as `requirement_discovery`, `code_review` | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:113
+- three axes (rows, stations, gates) | named structure | only the gate column has authority | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:111
+- LABEL ONLY | named distinction (label against authority) | "It authorises nothing" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:119
+- decoration | coined use | a gate the model can advance is "decoration" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:141
+- decision point | closed vocabulary | "The stored form is `<line>.<decision>`"; twenty-nine values | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:222
+- ask | named mechanism | a question raised to a person, with headline, options, recommended option, precedent, deadline | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:257
+- blocked_ask | status value | a run waiting on an ask | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:257
+- find_precedent | function name, law analogy | answers "have we decided this before?" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:224
+- fuse | electrical analogy | "`runs.budget_usd`, `runs.no_progress_iterations`, `runs.open_items`" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:91
+- conveyor | factory analogy | "The conveyor is the easy half." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:94
+- raw-material inspection | factory analogy | "refuse to start when the material is absent" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:89
+- the floor / on the floor | factory analogy | "the union of `queued`, `running` and `blocked_ask`" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:689
+- the band | interface term | green, amber, red; "The band must not lie" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:719
+- dot ribbon | interface term | the eleven-station progress strip on a run card | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:210
+- the engine | analogy | "a user pressing Continue is the engine" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:722
+- factory_switch / factory_is_open | mechanism names | "maintenance refuses in the database, not in the UI" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:560
+- agent cage | named mechanism | restrictive rule keeping an agent to its own run | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:537
+- escape clause | named feature of a cage | "No escape clause. Every other cage in this schema has one" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:552
+- guidance ('full' / 'brief') | named preference | how much each gate explains itself | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:748
+- karant-org cookie / getCurrentOrg / org switcher | mechanism names | picks among memberships, "carries no authority" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:361
+- row zero / union count | named faults | taking the first of several memberships; a count summed across organizations | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:303
+- capability (of a storage prefix) | borrowed (security) | "an R2 prefix is a capability and the object store has no RLS to appeal to" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:334
+- workflow_artifacts / validation | table and column | per-assertion results for an output file | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:579
+- origin = 'karant_generated' / citable = false | stored marks | Karant's own output, never quotable | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:496
+- quarantine | named mechanism | chunks excluded from retrieval | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:465
+- behavioural (check) | named kind of check | "behavioural rather than a reading of the DDL" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:634
+- CANARY-prefixed assertion | named practice | fails "if the predicate above them starts refusing everything" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:841
+- factory-checks, org-checks, gate-engine-checks, zip-checks, provenance-checks | command names (`npm run …`) | named check suites with counts | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:826
+- Provenance of this document | section convention | table of claim class against how established | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:33
+- Build order | section convention | numbered steps, struck through when done | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:820
+- AMENDED / Corrected / REDRAFTED / RESOLVED / MEASURED / SOLVED / Superseded | dated in-place markers | how a spec records its own changes | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:71
+- raise (raise it) | term of practice | "stop and raise it" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:45
+- vertical slice | borrowed | "one complete vertical slice" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:6
+- Week 0 gate / bake-off / golden set | named practice | "Do not write ingestion code until this passes." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:50
+- CER (character error rate) | measure | score for the reading of scanned text | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:66
+- exit criterion / go/no-go | borrowed | the result that stops the project | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:70
+- non-goals | section convention | "Each was considered and deliberately cut." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:158
+- driver ruling / racing-Nordize seat | motor racing analogy | "Turnstile removed by driver ruling (racing-Nordize seat)" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:178
+- coverage gate / check_coverage() | named mechanism | "runs before retrieval, never after" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:784
+- Answered / Silent / Absent | named answer states | "Three answer states. Never collapse them." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:820
+- GATE_POLICY | named table | one table holding the gate's policy | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:816
+- citation anchor / anchor_kind | defined term | eight kinds: pdf_text, pdf_ocr, ooxml_docx, xlsx, image, ooxml_pptx, plain, manual | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:838
+- citation chip | interface term | clickable marker that opens the source, scrolled and highlighted | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:512
+- quality_flag / glyph_corrupt | stored marks | text that "may inform an answer" but is never quoted | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:610
+- AI-draft banner | fixed text | "⚠ AI draft · not run · not tested · not reviewed" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:918
+- provenance appendix | named artifact | "a non-removable provenance appendix" on exports | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:922
+- Never write / Write instead | named rule table | "Reporting rule — never claim completion" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:901
+- clearance / sensitivity | defined terms | "an integer on the user vs `sensitivity` on the row" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:878
+- assignment | defined term | which projects a senior or junior may see | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:881
+- owner, admin, manager, senior, junior | role ladder (50 to 10) | five roles with ranks | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:869
+- can_manage_permissions() | named capability | "a named capability, not a rung" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:884
+- a role is not a user | named distinction | a database role bypasses per-user rules | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:191
+- RLS / RESTRICTIVE policy / BYPASSRLS / service-role key | borrowed (database security) | rules per row; the key that turns them all off | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:391
+- karant.claims GUC / karant_claims() | mechanism names | transaction-local claims an agent carries | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:347
+- can-only-narrow property | coined | "a GUC can fill a vacuum but can never replace claims that were signed" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:366
+- Hyperdrive (banned) | tool name with a ruling | "It authenticates as a database role and bypasses RLS." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:405
+- guards / guards.mjs | command | "PASS / FAIL / SKIP, where SKIP is never a pass" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:41
+- guard-allow marker; no-thai-in-ui, no-hyperdrive, no-service-role | guard names | a named static rule and its allowed exception mark | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:548
+- rls-test / isolation invariants / interlocks | command and terms | destructive suite of 23 invariants behind interlocks | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:31
+- eval harness (recall@8, MRR, NLI citation-validity) | named instrument | frozen question, answer, expected-source triples run on every merge | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1170
+- text-layer gate | named cost gate | paid reading only on pages with no text layer | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1121
+- filter cascade | named mechanism | "A free CPU cascade" that drops images before captioning | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:728
+- usage_ledger / idempotency key | table and term | every paid call metered once | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1122
+- tick / drain loop | named mechanism | one invocation carries a row through consecutive steps | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:266
+- reaper / lease / attempt counter | borrowed (job queues) | releases or fails stuck work | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:274
+- content-addressed | borrowed | key built from the file's hash, "so re-upload is idempotent by construction" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:641
+- typed tables | named structure | rows extracted to SQL for counting questions | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:755
+- hybrid retrieval / RRF / reranker / bi-encoder / cross-encoder | borrowed (search) | the retrieval method named in the answer path | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:505
+- NFC / NFKC / U+0E33 / Intl.Segmenter / text_seg | technical terms | text normalised exactly once; Thai segmented into words | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:566
+- TOR, SOW, สัญญาจ้างทำของ | domain terms | terms of reference, statement of work, the hire-of-work contract | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1144
+- sub-processor / DPA / PDPA s.40 / data residency | legal terms | who else processes a client's documents | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1159
+- BYOK | borrowed | bring your own key, through a router | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:173
+- MCP server / karant_search / karant_check_coverage / MCP Inspector | tool names | "MCP server, 7 tools, stdio transport" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:32
+- skills/karant-review/SKILL.md | skill name | "The playbook layer that pairs with the MCP tools" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:33
+- catalogue against choice | named distinction | "The catalogue is code; the choice is a row" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:39
+- handoff | term | "stop · write handoff · raise an ask" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:459
+- runner | defined term | "A runner does, on hardware the customer operates. Karant dispatches a job and records what came back." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:110
+- options A to D | named list | WebContainers, managed sandbox, the client's own CI, self-hosted runner | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:127
+- transport | term | what executes a job: a runner or a sandbox | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:524
+- job shape / JOB_SHAPE | defined term | "install · lint · build", written into the log's first lines | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:284
+- fails closed / heartbeat / revocation | borrowed (security) | "a runner that cannot reach Karant stops, rather than running unsupervised" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:169
+- ceiling / cage | paired terms | what the base identity can reach, and the narrowing on top | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:188
+- minting oracle | borrowed (security) | "a service-role minting oracle" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:176
+- provider acknowledgement / notice version / re-gate | named mechanism | consent tied to a version of the notice text | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:492
+- registration ceremony | coined | "was the friction that stopped it happening" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:19
+- the honesty rule | named rule | every claim names "who executed it, on what commit, when" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:357
+- no-overclaim, runner-result-names-who, build-result-is-not-a-verdict | guard names | checks on wording that overclaims or credits nobody | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:648
+- clause → test → verdict matrix | named artifact | what a reviewer reads at release | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:376
+- run_requirements / run_tests / not_run | tables and value | generated tests, kept out of the corpus tables | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:555
+- reference runner | named program | "One Node daemon, no framework." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:451
+- vendoring | borrowed | carrying dependencies inside the archive | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:314
+- venue | coined | where a build runs: "a choice of venue behind the same interface" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:60
+- none · local · sandbox | three-state selector | "the honest default is `none`" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:110
+- allowlist (domain_allow_list, network_block_all) | technical term | hosts a sandbox may reach, "pinned with the date" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:107
+- Denials are REFUSALS | named property | a blocked request fails visibly | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:20
+- TRACKED against gitignored | named distinction | a file others can open against one that "exists on one laptop" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:8
+- Daytona, E2B, Modal, Cloudflare Sandboxes, Inngest | vendor names | sandbox vendors and a background runtime | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:43
+- decision axes (offsets, raw text, local/free, corpus cost) | named frame | the four questions every tool is scored on | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:17
+- citation contract | named contract | "verbatim quotes at exact offsets in text it controls" | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:20
+- offsets / charspan / spans / textAnchor / bbox | technical terms | an address into the original file against one into a tool's own text | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:33
+- [unverified] | marker | a claim not traced to a primary source | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:9
+- canary (as a test input) | coined use | "run Karant's U+0E33 / NFC canary before trusting" | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:116
+- null-hypothesis check | borrowed (statistics) | a comparison to confirm nothing is being missed | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:621
+- page-equivalents / credits / page units | billing units | each vendor counts a "page" differently | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:30
+- earns its place / earns its complexity | recurring phrase | the test a tool must pass to be added | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:189
+- Docling, Unstructured, LlamaParse, LiteParse, Reducto, Marker/Surya, Azure DI, Google Document AI, Textract, Mistral OCR, Chunkr, Tensorlake, Aryn | tool names | the document-reading tools surveyed | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:49
+## On the owner's themes
+- cost: spend happens in two named places, both gated. | "Phase 1 spends money in exactly two places, and both are gated" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:202
+- cost: never estimate from a proxy; count the real driver. | "Never estimate cost from file size" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:960
+- cost: each gate is marked for whether it costs money, so a beginner learns it before spending. | "A junior needs to learn that Build costs money and Draft does not before running something expensive." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:521
+- cost: what a settled question cost to settle is recorded. | "What is settled, and what it cost to settle" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:15
+- cost: a budget cap can read untouched while money is spent elsewhere. | "a $200 cap reads as untouched while you spend thousands" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:250
+- cost: isolation nobody uses is paid for by nobody. | "the isolation it bought was not being paid for by anybody" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:22
+- allowance before it renews: a daily free allowance is compared with what one job uses. | "10,000 Neurons/day at 1,075 Neurons/M tokens = 9.3M tokens/day free; one project ingest is ~570k" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:194
+- allowance before it renews: a monthly free allowance sized against the whole corpus. | "free 10K credits/month ≈ the whole corpus at 1 credit/page" | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:624
+- pace: nothing is always on; waiting is not billed. | "There is no always-on server." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:209
+- pace: a fixed tick makes the scheduler the clock. | "Advancing each row one step per tick makes the scheduler the clock" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:266
+- pace: the person is the engine; nothing moves between presses. | "There is no daemon and no cron; a user pressing Continue is the engine." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:721
+- pace: one estimate hides a spread of two orders of magnitude. | "variance across files is two orders of magnitude" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:778
+- analogies: the factory frame is used and its danger is stated. | "If \"factory\" ever comes to mean \"unattended\", it produces exactly the failure this product exists to prevent" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:101
+- analogies: a credential is reasoned about by turning an existing one around. | "A runner is that credential pointed the other way." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:167
+- analogies: doors. | "this key must not become a second door" | /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:100
+- behaviour: an interface teaches by what it offers after a failure. | "A junior who meets two buttons learns the system." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:280
+- behaviour: a form before the question stops people using it. | "A form in front of a question box kills adoption" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:166
+- reality: the document writes down what already runs before proposing anything. | "This file exists first to write down what is already true, and only then to propose what is missing." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:28
+- reality: test against the real thing, not a local copy. | "what you test against is what production actually is" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:283
+- reality: an assertion is replaced by a measurement. | "\"Safe by construction\" was an assertion; it is now a measurement." | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:368
+- mortality: reasoning outlives the code it was written for. | "outlived the code" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:10
+- mortality: each job gets a fresh worker that is thrown away. | "Disposable per job" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:242
+- mortality: a scope setting lives for one transaction only. | "lasts one transaction" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:377
+- mortality: a vendor keeps parsed files for a stated time. | "parsed files cached 48 hours then permanently deleted" | /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:156
+- agent-to-agent protocol: the runner's loop is claim, download, run, post result, heartbeat, and it is told what it receives and never receives. | "The runner receives: a job id, a source archive (the ZIP the factory already builds), and a signed upload URL for its result. Nothing else." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:233
+- agent-to-agent protocol: an answer to a stopped run starts a new run. | "answer starts a NEW run" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:469
+- tools and interfaces: one transport, one interface for two ways of executing. | "One transport, one interface" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:513
+- tools and interfaces: write against a shape so the transport can change. | "Write against the Messages shape so the transport stays a one-line change" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:173
+- tools and interfaces: the same tool call gives less to a lower role with no server change, and works in a non-Anthropic client. | "with no change to the server code" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1115
+- tools and interfaces: a tool attaches its own warning whether or not the caller asked. | "whether or not `karant_check_coverage` was called first" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1116
+- raising or lowering abstraction: a list was misread at the wrong level. | "I had read the list as output types when they are product lines" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:195
+- raising or lowering abstraction: a long manual is indexed one level up, by section summary. | "one chunk per numbered section" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:623
+- raising or lowering abstraction: no "abstract" command and nothing on person-run against model-run in this slice. | "Each gate groups stations." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:242
+- patterns: copy an existing pattern almost literally. | "is the pattern, and it should be copied almost literally" | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:207
+- order to read: the document tells the reader where to start and what to skip. | "READ THIS BEFORE THE REST. THE MACHINE §§1–16 DESCRIBE NO LONGER EXISTS." | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:3
+- order to read: a section is flagged for re-reading before a kind of work. | "This is the section to re-read before writing any copy." | /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:108
+- interactive or visual explanation: flow and sequence diagrams carry the pipeline and the answer path. | "### 5.2 The answer path" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:480
+- interactive or visual explanation: clicking a citation opens the source at the exact place. | "original document, scrolled and highlighted" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:515
+- interactive or visual explanation: every gate explains itself in four parts. | "each gate states its own purpose, what the machine just did, what the human decides, and what happens next" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:751
+- consciousness and self: nothing beyond the rule on what a model says of itself. | "anything the model writes about itself" | /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:120
+- decision circuits: stopping for a person is to be four fixed triggers over the proposed action; Jev is not named in this slice. | "four deterministic triggers over the proposed action" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:163
+- decision circuits: one gate returns four reasons and each has a fixed handling, held in one table. | "returns FOUR reasons, not two. Handle all of them" | /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:788
+## Already covered (extra evidence only where it adds something)
+- A1: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:530, English terms kept because inventing Thai ones "makes the spec and the screen disagree"
+- A5: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:230, a null is kept because "picking the nearest would be inventing a classification to satisfy a column"
+- A15: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:233, "rewriting applied history is worse than a stale comment"; also :19 "a record is not repaired"
+- A17: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:269, "DEFERRED, not dropped", followed by what would bring it back
+- B7: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:228, here a null is a declared meaning ("no decision point applies"), a case B7's three cases should allow
+- B8: /home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md:12, dated research with "should be re-verified before any purchase decision"
+- B8: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:176, reports rendered on demand "with a generated-at stamp"
+- B9: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:145, "A spec that claims a feature exists is worse than one that omits it, because nobody goes looking."
+- B9: /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:3, "A PLAN, NOT A BUILD. Nothing here exists."
+- B10, B11: /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:9, a cited file was gitignored, "so it exists on one laptop"
+- C1, B2: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:112, "Karant cannot verify the runner told the truth."
+- C4: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:923, "the interface may say a person decided; it may not say a gate was opened"
+- C4: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:114, "A green suite does not mean the software is correct."
+- C7: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:288, "an absent line renders three different facts identically"
+- C7: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:327, "A green run that ran nothing is the worst answer a runner can give."
+- C7: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:794, a gate that passes because the count is zero, "and that is the trap"
+- C7: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1007, "finding no key in a build that inlined no key proves nothing"
+- C7: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:828, "Reporting absence of a clause as absence of an obligation is the worst output this product can produce."
+- C7: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:382, "Absence of a runner must read as absence of a runner"
+- C8: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:939, an ask shows "Options, trade-offs, provenance, cost of waiting, a default"
+- D1, S4: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:712, "waiting on you" is derived, because "storing it would put a column within the agent role's reach"
+- D2: /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:132, "Break each on purpose, watch it go red, put it back."
+- D3: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:372, gate 3 "writes what Validate will check"
+- D5: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:272, "running a model's tests against the same model's code"; :275 "confidently green nonsense, faster"
+- D6: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:789, "A truncated search reads exactly like an exhaustive one."
+- D6: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1099, "an unbounded negative that exempts the one surface with the hole"
+- D7: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:855, "Nothing built on 2026-08-06 has been rendered."
+- D8: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:41, "PASS / FAIL / SKIP, where SKIP is never a pass"
+- D9: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1175, "Never mark a task complete without proving it works"
+- E1: /home/user/awannaphasch2016/karant/docs/spec/RUNNER.md:634, a worker could name the object the system reads back; the key is now derived
+- E4: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:39, "The catalogue is code; the choice is a row"
+- E8: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1142, "Open questions — escalate, do not guess"
+- F1: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:621, "safe by never having been granted, not by a revoke that cannot subtract"
+- F2: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:482, "The sentence above was written as a condition and read as a plan."
+- F2: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:626, "a policy cannot be forgotten"
+- F5: /home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md:99, one way in for the agent, "must not become a second door"
+- H3: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:857, citing cell "C17" gives "a bare string" with no meaning attached
+- M1: /home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md:1122, "Every paid call writes `usage_ledger`"
+- W9: /home/user/awannaphasch2016/karant/docs/spec/FACTORY.md:907, "V2 has stops, not gates, and the word is load-bearing"
+## What I am least sure of
+- Where the line falls between "new" and "extra evidence": several new ideas sit close to C7, C4, F1 and D2; I listed one as new only when the merged gap does not state the rule itself.
+- FACTORY.md sections 1 to 16 describe a deleted machine and RUNNER.md and DAYTONA-RUNNER.md are unbuilt designs, so terms such as the eight gates and runner may name nothing that exists in Karant today.
+- A quote that wraps across lines is cited by the line it starts on; bold and italic marks were dropped from quotes. Karant's CLAUDE.md appeared in my context from the harness; it is not in this slice and I did not report on it.

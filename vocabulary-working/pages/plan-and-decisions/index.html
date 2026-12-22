@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Working without you: the plan and ten decisions</title>
+<meta name="claude:search" content="The execution plan for unattended work on Org Brain: the three phases, the first hour, the rules for going on and stopping, and nine decisions for the owner.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one reading column; the answer in short, then eight decision cards with radio options and a note, then a done button */
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0a1a2b;--mute:#4d6075;--line:#d9e2ec;--sea:#0a2540;--sky:#8fd3ff;--pink:#c2185b;--ok:#0f7a4a;--warn:#8a5a00;--quote:#eef3f8;--body:"Hanken Grotesk",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#06182c;--card:#0d2440;--ink:#e9f2fb;--mute:#9fb4c9;--line:#1f3a5a;--pink:#ff8fb0;--ok:#5fd39b;--warn:#f0c060;--quote:#0a1d35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:26px;line-height:1.2;margin:8px 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:28px 0 8px}
+p{margin:8px 0}
+.mute{color:var(--mute)}
+a{color:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px;margin:14px 0}
+.card h3{font-size:17px;line-height:1.3;margin:0 0 6px}
+.n{font-weight:700;color:var(--mute);margin-right:6px}
+label.o{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:7px 0;cursor:pointer}
+label.o:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+label.o input{margin-right:8px}
+.t{font-weight:600}
+.rec{font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
+.d{display:block;color:var(--mute);font-size:14px;margin:2px 0 0 24px}
+textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;padding:8px;margin-top:4px}
+.s{font-size:13px;color:var(--mute);min-height:18px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+button{font:inherit;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;cursor:pointer}
+.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);z-index:2;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<p class="mute">From Zoe, 23 Dec 2026. Checked by Ivy, whose corrections are applied. Hugo has not answered yet.</p>
+<h1>Working without you: the plan and ten decisions</h1>
+<p>The full plan is <a href="https://github.com/Awannaphasch2016/org-brain/blob/zoe/vocab-m1/docs/vocabulary-stage/EXECUTION-PLAN.md">EXECUTION-PLAN.md</a>. It is recovered from your working process of 22 Dec, the finalized plan and the vocabulary stage plan. This page is the short form and the decisions.</p>
+<h2>The order we agreed</h2>
+<ul>
+<li><b>Phase 1, vocabulary.</b> The first milestone is done. The entry form, the rulings and the dictionary are open. Tonight you ruled that a test of use replaces the coverage criteria.</li>
+<li><b>Phase 2, database.</b> The schema is designed in the finalized plan and nothing of it is built, except the journal, which waits on its decision record.</li>
+<li><b>Phase 3, core infrastructure, toward the goal:</b> the SRS step passes 8 of 10 runs within 3 rounds. Not started as a stage.</li>
+</ul>
+<h2>The first hour</h2>
+<ul>
+<li>Merge my pull request for the cloud setup once its check is green.</li>
+<li>Fold Ivy's nine amendments into the design of the test of use.</li>
+<li>Write ten sample dictionary entries in the agreed form, as samples.</li>
+<li>Prepare the twenty test tasks, with proposed expected answers, for you to confirm.</li>
+<li>Draft a decision record for each of your rulings of 22 and 23 Dec.</li>
+<li>Restate the milestones on the test of use, as a proposal.</li>
+</ul>
+<h2>When I go on, and when I stop</h2>
+<ul>
+<li><b>I go on</b> when the change can be undone, stays inside an agreed scope, and touches only this repository's branches, my own machine or the research record.</li>
+<li><b>I go on and tell you at the checkpoint</b> when I chose between real alternatives.</li>
+<li><b>I stop that item and carry on with the rest</b> when it needs your judgment, a write to a live database, money beyond the ceiling, a change to the glossary, a check, a protocol or an acceptance criterion, or anything a permission check refuses.</li>
+<li><b>I do not decide alone, even where I could:</b> a framework or outside service to depend on, the shape of a table for live records, dropping or merging dictionary words, anything that cannot be undone, and merging another platform agent's work.</li>
+</ul>
+<div class="bar"><span id="count">0 of 10 answered</span> <span class="s" id="top"></span></div>
+<div id="list"></div>
+<p><button id="done">I have answered what I want to answer</button> <span class="s" id="donesaved"></span></p>
+<p class="mute">Each answer is saved as you choose it. Leave any decision blank if you want to wait.</p>
+</main>
+<script>
+const D=[{"id": "hour", "q": "Do you approve the plan and its rules for the first hour?", "why": "The hour's work is seven items, all of them undoable: merge my own pull request once its check is green, fold Ivy's amendments into the test design, write ten sample dictionary entries, prepare the test tasks for you to confirm, draft decision records, restate the milestones as a proposal, and keep the journal. I change no word in the glossary, no verdict and no live database. The one merge deploys production, as every merge to main does; it is my own pull request, it changes setup scripts, tests and one decision record, and our rules allow a platform agent to merge its own once the checks are green.", "o": [["approve", "Approve", "I start at once and report at your return: what was done, each choice I made alone, each item I stopped, and why."], ["change", "Approve with a change", "Say the change in the note."], ["no", "Not yet", "Say what is missing in the note."]]}, {"id": "spend", "q": "How much may I spend on paid model calls in the first hour?", "why": "Nothing in the hour needs paid model calls. The readers I start use the account's own allowance, on a substitute model, not this money. About $19.79 of $30 is left on the paid route. Until you answer here, I spend nothing.", "o": [["one", "Up to $1", "Covers small tests. I report the exact amount."], ["zero", "Nothing", "I do only what needs no paid call."], ["five", "Up to $5", "Room for a first small run of something. I would still show you a design before any real experiment."]]}, {"id": "records", "q": "Shall your rulings of 22 and 23 Dec become decision records?", "why": "They are in the plan, in pages, in issue threads and in my journal, and in no decision record, which is the one store made for them. Each record is a write to the platform's database, and my session refuses such a write unless you allow that exact command. Hugo's journal pull request waits on one of them, CD-081.", "o": [["batch", "Yes: I draft them in the hour, you allow them together", "One sitting for you. Until then only pull request 744 waits."], ["one", "Only CD-081 now, the rest later", "The journal can merge sooner."], ["no", "No", "The plan stays their only home, and pull request 744 needs another way to pass its check."]]}, {"id": "confirm", "q": "Who confirms the expected answers: twenty test tasks and nine known verdicts?", "why": "The test of use and the grader calibration both rest on answers a person has confirmed. A platform agent wrote the proposed answers, so a platform agent confirming them would be the doer accepting its own work.", "o": [["owner", "You, on a page I prepare", "About thirty short judgments. Nothing can be measured before this."], ["named", "A person you name", "Say who in the note."], ["sample", "You confirm ten; a platform agent that wrote none of them confirms the rest", "Less of your time. The record says which answers you did not see."]]}, {"id": "srs3", "q": "One 'known good' document now fails a rule added after you approved it. What is it?", "why": "It is the third reference document for the SRS step. You approved it at the gate. Today's structure check gives it 37 errors, all of one kind: a line every acceptance criterion must now carry. A grader that fails it today may be right by today's rule.", "o": [["copy", "Correct a copy to today's rule; keep the old one on record", "The set gets a good document under today's rule, and nothing already recorded is changed."], ["fail", "Change its verdict to bad", "Honest by today's rule. The set then has two good documents, too few to measure anything."], ["leave", "Leave it as it is", "Graders keep being marked wrong for failing it."]]}, {"id": "cannot", "q": "When a grader cannot tell, may its verdict be 'cannot judge' and not 'fail'?", "why": "Today a doubt becomes a fail. Our own list of judgment values already has 'cannot judge'. Every failing score on good work in the last calibration was one notch under the pass line.", "o": [["yes", "Yes", "A doubt goes to a person or a second judge and is counted as its own figure."], ["no", "No, a doubt is a fail", "Strict. Good work keeps failing on doubts."]]}, {"id": "second", "q": "May an experiment use a second judge on a different model?", "why": "Your decision of 11 Dec is one default model for writer and grader. A judge that shares the writer's model shares its blind spots, which is one of the independence axes our own records name.", "o": [["exp", "Yes, in experiments only", "The default stays. An experiment can show whether a second model catches what the first misses."], ["no", "No, one model everywhere", "Simplest. That question stays unanswered."]]}, {"id": "five", "q": "The finalized plan asked you five decisions. Do they stand?", "why": "They were: the goal (the SRS step passes 8 of 10 runs within 3 rounds); who accepts work during the first 14 days (code first, then another platform agent, you audit 20); the test set (the toy set first, one real project before the target is fixed); queues and roster (collapse about 140 repeated items, cut the roster to four); and the unit of work as the one general concept. I find no record that you answered them: the working process of 22 Dec replaced that step.", "o": [["four", "The first four stand; the fifth waits", "Tonight you ruled that a small gate is an obligation with a judgment. The fifth must be reconciled with that in the schema design before it is decided."], ["again", "Show them to me one by one", "I put each on a page with its options."], ["gone", "They are superseded", "Say what replaces the goal in the note."]]}, {"id": "schema", "q": "May I start the schema design on paper before the vocabulary stage is verified?", "why": "Your rule is vocabulary first, then database. Design on paper applies no SQL and can be thrown away. It would show early which words the schema needs settled first.", "o": [["paper", "Yes, on paper only", "Nothing is built. It goes to Hugo and Ivy, then to you."], ["no", "No, vocabulary first", "The order is kept exactly."]]}, {"id": "client", "q": "May Mem0 receive a session that holds a client's material?", "why": "Mem0's plugin sends the full text of prompts and answers to Mem0's servers, with the key you added. It captures every session on my machine. My session works on Org Brain itself, but a client's repository is attached to it, and a client's material could pass through. I told you about the full text before you added the key; I had not raised the client's material.", "o": [["mine", "Yes, for my session as it is", "The trial goes on. I keep client work out of this session."], ["off", "Turn it off until there is a rule", "Nothing more goes to Mem0. The trial of Mem0 waits."], ["any", "Yes, anywhere", "Simplest. A client's material may then reach a third party."]]}];
+const REC={"hour": "approve", "spend": "one", "records": "batch", "confirm": "owner", "srs3": "copy", "cannot": "yes", "second": "exp", "five": "four", "schema": "paper", "client": "mine"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let db=null,dec={},review=null;const chain={},tm={};
+const now=()=>new Date().toISOString();
+function write(id,sid,fn){const s=$(sid);if(!db){s.textContent="Not saved: open this page signed in to claude.ai";return}s.textContent="Saving…";chain[id]=(chain[id]||Promise.resolve()).then(fn).then(()=>{s.textContent="Saved"},e=>{s.textContent="Not saved: "+(e&&e.message||"error")+". Choose again to retry."})}
+function build(){$("list").innerHTML=D.map((d,i)=>`<section class="card" id="c-${d.id}"><h3><span class="n">${i+1}</span>${esc(d.q)}</h3><p class="mute">${esc(d.why)}</p>${d.o.map(o=>`<label class="o"><input type="radio" name="r-${d.id}" value="${o[0]}"><span class="t">${esc(o[1])}</span>${REC[d.id]===o[0]?'<span class="rec">Zoe recommends</span>':''}${o[2]?`<span class="d">${esc(o[2])}</span>`:''}</label>`).join("")}<textarea id="n-${d.id}" placeholder="A note, if you want" aria-label="Note for decision ${i+1}"></textarea><div class="s" id="s-${d.id}"></div></section>`).join("")}
+function paint(){let n=0;for(const d of D){const v=dec[d.id];if(v&&v.choice)n++;for(const r of document.getElementsByName("r-"+d.id))r.checked=!!(v&&v.choice===r.value);const ta=$("n-"+d.id);if(v&&document.activeElement!==ta&&typeof v.note==="string")ta.value=v.note}
+ $("count").textContent=n+" of 10 answered";$("done").textContent=review&&review.done?"Marked as done. Press to undo":"I have answered what I want to answer"}
+function save(id){const r=[...document.getElementsByName("r-"+id)].find(x=>x.checked);const d=dec[id]={choice:r?r.value:null,note:$("n-"+id).value,at:now()};write(id,"s-"+id,()=>db.doc("answers/"+id).set(d));paint()}
+build();
+$("list").addEventListener("change",e=>{if(e.target.type==="radio")save(e.target.name.slice(2))});
+$("list").addEventListener("input",e=>{if(e.target.tagName!=="TEXTAREA")return;const id=e.target.id.slice(2);clearTimeout(tm[id]);tm[id]=setTimeout(()=>save(id),700)});
+$("done").addEventListener("click",()=>{review={done:!(review&&review.done),at:now(),answered:Object.values(dec).filter(v=>v&&v.choice).length};const d=review;write("review","donesaved",()=>db.doc("review/state").set(d));paint()});
+(async()=>{try{db=await window.claude?.use?.("db")??null}catch(e){db=null}
+ if(!db){$("top").textContent="Answers cannot be saved here: open this page signed in to claude.ai";return}
+ db.collection("answers").onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();dec=m;paint()},()=>{});
+ db.doc("review/state").onSnapshot(s=>{review=s.exists?s.data():null;paint()},()=>{});
+})();
+</script>
+</body>
+</html>

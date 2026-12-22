@@ -1,0 +1,227 @@
+# T1-13-ss-automation
+## Coverage
+- Read in full: 37 files, 10909 lines
+- All paths below are relative to /home/user/awannaphasch2016/ss-automation/.claude/
+- agents/core/researcher.md (135)
+- agents/core/reviewer.md (271)
+- agents/core/tester.md (265)
+- agents/custom/test-long-runner.md (44)
+- agents/data/ml/data-ml-model.md (192)
+- agents/development/backend/dev-backend-api.md (141)
+- agents/development/dev-backend-api.md (171)
+- agents/devops/ci-cd/ops-cicd-github.md (163)
+- agents/documentation/api-docs/docs-api-openapi.md (173)
+- agents/explorer.md (60)
+- agents/goal/agent.md (815)
+- agents/goal/code-goal-planner.md (250)
+- agents/goal/goal-planner.md (167)
+- agents/pipeline-stage.md (104)
+- agents/registry.yaml (697)
+- agents/sparc/architecture.md (471)
+- agents/sparc/pseudocode.md (317)
+- agents/sparc/refinement.md (524)
+- agents/sparc/specification.md (275)
+- agents/specialized/mobile/spec-mobile-react-native.md (224)
+- agents/templates/automation-smart-agent.md (204)
+- agents/templates/github-pr-manager.md (176)
+- agents/templates/implementer-sparc-coder.md (258)
+- agents/templates/memory-coordinator.md (186)
+- agents/templates/orchestrator-task.md (138)
+- agents/templates/performance-analyzer.md (198)
+- agents/templates/sparc-coordinator.md (182)
+- agents/testing/production-validator.md (394)
+- agents/testing/tdd-london-swarm.md (243)
+- agents/testing/unit/tdd-london-swarm.md (243) byte-identical to agents/testing/tdd-london-swarm.md
+- agents/testing/validation/production-validator.md (394) byte-identical to agents/testing/production-validator.md
+- agents/verifier.md (80)
+- agents/worker.md (102)
+- analyses/2026-01-03-entity-configuration-intention-analysis.md (664) cited below as CFG
+- analyses/2026-01-03-entity-identification-principle-analysis.md (738) cited below as ENT
+- analyses/2026-01-03-metacognition-skill-analysis.md (651) cited below as META
+- analyses/2026-01-04-architecture-diagram-changes.md (599) cited below as DIFF
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [4 Work] An agent is defined by a declared contract in fixed groups: what starts it, what it may use, where it may write, which acts need confirmation, how it reports, and its four relations to other agents | "can_delegate_to:" beside "can_spawn", "requires_approval_from", "shares_context_with" | agents/data/ml/data-ml-model.md:85-94
+- [3 Law] Approval can be owed to another agent role, not only to a person | "- \"security\"  # For production pipelines" | agents/devops/ci-cd/ops-cicd-github.md:85 (a person: "- \"human\"  # For production models", agents/data/ml/data-ml-model.md:91)
+- [3 Law] Autonomy is a flag on each agent, and the acts that still need a yes are listed by name | "autonomous: false  # Requires approval for model deployment" | agents/data/ml/data-ml-model.md:12 (list at 74-77)
+- [Value and cost] Each agent carries its own budgets: file operations, run time, memory, file size | "max_execution_time: 1800  # 30 minutes for training" | agents/data/ml/data-ml-model.md:49
+- [Thinking] Every agent declares which slot of the thinking tuple it feeds, and with what effect (expand, define, plan, execute, verify) | "This agent feeds the Constraints slot of the Thinking Tuple by expanding what we know about the codebase." | agents/explorer.md:48 (agents/registry.yaml:33-35)
+- [Value and cost] The model tier is set by the kind of work: opus for planners and architects, sonnet for coders and checkers, haiku for explorers and workers | "model_preference: haiku" | agents/registry.yaml:61 (opus :127, sonnet :36, totals :694-697)
+- [Mechanism and enforcement] An index typed by hand beside the things it lists disagrees with them and with itself | "# Total agents: 39" against "total_agents: 32" | agents/registry.yaml:4 and :653 (32 entries exist; slot totals and model totals each sum to 34, :689-697; reviewer is "type: validator" in agents/core/reviewer.md:3 and "type: analyst" in agents/registry.yaml:65)
+- [Patterns] Four named ways to run agents side by side, each with its own rule for joining results: parallel explore (union), scatter-gather (weighted merge), pipeline stages (barrier), supervisor-worker (waves by dependency) | "All three run concurrently, results merge via union." | agents/explorer.md:60; agents/verifier.md:72-76; agents/pipeline-stage.md:65-74; agents/worker.md:70-81
+- [6 Communication] What passes between agents is typed: an agent declares the type it accepts and the type it returns, and a result has a closed status | "status: completed | failed | blocked" | agents/worker.md:58 (accepts/returns :10-13)
+- [6 Communication] A failure report says whether it can be recovered; the supervisor, not the worker, chooses what happens next | "Supervisor decides: retry, reassign, or fail_fast." | agents/worker.md:94 ("recoverable: true" :91)
+- [4 Work] Four kinds of work unit, each with the output it owes | "| verification | Check claims | Pass/fail with evidence |" | agents/worker.md:49
+- [4 Work] An action is what must be true before it, what it makes true, and what it costs; a plan is a search from the present state to the goal state, searched again when the world departs from it | "Identify the gap between current and goal states" | agents/goal/goal-planner.md:27 (principles :75-79)
+- [Mechanism and enforcement] For each action, choose whether a model, plain code, or both carries it out | "**Mixed Execution**: Choose between LLM, code, or hybrid execution per action" | agents/goal/goal-planner.md:80 (:153-158; "Minimal LLM overhead for efficiency" :57)
+- [4 Work] An action carries its own fallback and its own test of success | "Fallback: manual_review if tools unavailable" | agents/goal/goal-planner.md:93 ("Validation: performance_gain > 10%" :101)
+- [4 Work] A planner has three modes by how open the set of actions is: Focused, Closed, Open | "Plan within a defined set of actions and goals" | agents/goal/goal-planner.md:60
+- [Thinking] Execution is watched by a named loop, and a deviation, not a timer, triggers a new plan | "**Decide**: Determine if replanning is needed" | agents/goal/goal-planner.md:42
+- [Value and cost] Choosing among actions by a weighted sum of time, cost, risk and fit to the goal | "resourceCost: 0.25," | agents/goal/agent.md:542 (:540-545)
+- [2 Knowing] A lesson from a run is stored as a pattern with three parts (what triggered it, what solved it, the state of the world then) and is found again by likeness of situation | "trigger: this.lastDeviation," | agents/goal/agent.md:416 (:410-420; retrieval :463-475)
+- [8 Measuring it] Plan is compared with what happened, and the planning rules are changed from the result | "Track plan vs actual execution time" | agents/goal/code-goal-planner.md:237 (:240)
+- [8 Measuring it] Four measures of delivery | "**Change Failure Rate**: < 5%" | agents/goal/code-goal-planner.md:221-224
+- [4 Work] Phases are separated by numbered quality gates, and how heavy each phase is depends on the kind of work | "**Enforce quality gates** - No shortcuts" | agents/templates/sparc-coordinator.md:135 (bug fix "Light specification" :146)
+- [6 Communication] A handoff between phases is a stored completion marker that the next phase looks up | "memory_search \"spec_complete\" | tail -1" | agents/sparc/pseudocode.md:19 (next link agents/sparc/architecture.md:19)
+- [2 Knowing] A stand-in is legitimate while a contract is being designed; any stand-in left in the shipped thing is a fault found by a scan. Two agents hold the two halves | "no surprises, no mock implementations, no fake data dependencies" | agents/testing/production-validator.md:395; "// Define collaborator contracts through mocks" agents/testing/tdd-london-swarm.md:63
+- [2 Knowing] Check how parts talk to each other, not what they hold | "// Verify the conversation between objects" | agents/testing/tdd-london-swarm.md:81
+- [Value and cost] Coordination has a cost: splitting too finely or spawning too many loses more than it gains | "Over-decomposition leading to coordination overhead" | agents/templates/orchestrator-task.md:119; agents/templates/automation-smart-agent.md:182; agents/templates/performance-analyzer.md:36
+- [3 Law] Automation keeps a manual override and logs why it decided | "**Maintain Override**: Allow manual intervention" | agents/templates/automation-smart-agent.md:178 (:179)
+- [Time and mortality] Memory in four spans, from long-term to ephemeral, kept in named spaces | "Task Memory (Ephemeral)" | agents/templates/memory-coordinator.md:138 (:135-138)
+- [2 Knowing] Five layers of correctness; the top two are "the settings fit the need" and "the use fits what the thing was made for" | "Not \"can't connect\", but \"CAN connect but SHOULDN'T\"" | CFG:58 (:153-182)
+- [1 Identity and record] What a thing is meant for is a property of it, written when it is made as "intended for / not intended for", and findable four ways | "**Terraform/ADRs**: Document intention at creation" | CFG:640 (:449-524)
+- [2 Knowing] Settings should agree with intention; where they do not, it is one of two errors (wrong setting, or wrong use) | "Configuration should ALIGN with intention." | CFG:551 (:552-553)
+- [3 Law] Five tests for admitting a new principle | "Not covered by existing principles" | CFG:276 (:271-276)
+- [3 Law] What changes often goes in the checklist so the principle can stay still; a prerequisite of an existing principle gets no principle of its own | "Principle should be stable, checklist can be updated" | ENT:352 (:715)
+- [2 Knowing] A boundary check names instances, not kinds: the "conceptual what" against the "physical what" | "You can't verify a contract without knowing WHO the contracting parties are." | ENT:71 (:12-16, :45)
+- [5 Infrastructure] Five kinds of entity to name at a boundary (code, runtime, infrastructure, storage, permission), then check their properties and their relations | "For each entity, note ARN/ID/name" | ENT:323 (:306-325)
+- [Thinking] Commands are called by a person; skills are found by the model; thinking about one's own thinking belongs with commands | "Skills = Auto-discovered knowledge (implicit)" | META:232 (:238, :521)
+- [Thinking] A blindspot is not being stuck: it is progress on the wrong thing, found by counting rounds spent improving against rounds spent questioning the limit | "**Indicator**: 3 iterations optimizing code, 0 iterations questioning constraints" | META:292 (:167)
+- [2 Knowing] For one task, an inventory of assumptions: stated, unstated, untested | "Surface implicit assumptions (what you assumed but didn't state)" | META:435 (:277-285)
+- [Mechanism and enforcement] A command audits one's own work against the rules and gives a count, run before saying done | "## Compliance Score: 3/15 checks passed (20%)" | META:370 (when :470-474)
+- [2 Knowing] A root cause is stated in two halves, the technical one and the rule that was not followed | "**Process**: Violated Principle #20 (didn't verify boundary) + Principle #15 (wrong deployment order)" | META:412
+- [Value and cost] Every further place a thing is written down is a counted cost | "Creating skill = 8th documentation location" | META:540
+- [8 Measuring it] A change to the thinking system states before, after and target | "**Target**: Escalate within 2 iterations (not 3+)" | META:596 (:586-606)
+- [3 Law] A decision is put in one of three tiers before work starts; the tier fixes whether a rule check is a must, a should, or skipped; a critical breach blocks | "Workflow: MUST run `/check-principles` before proceeding" | DIFF:97 (:93-112)
+- [3 Law] The tier is read from a table (impact, reversibility, scope) so that classifying is mechanical | "Heuristic table makes classification mechanical (not subjective)" | DIFF:398 (table :118-122)
+- [The manual] A change proposal states intent, kind of change, risk level, breaking changes, a review checklist and a rollback plan, and says plainly it is not a diff | "**This is a design document**, not a git diff." | DIFF:36 (:12-19, :445-459)
+- [Mechanism and enforcement] The order of layers in one cycle: commands, skills, system prompt, tools, outputs, feedback | "System Prompt constrains decisions" | DIFF:286 (:274-292)
+## Terms and names
+- Agent Kernel Native Agents | name | title of the agent index | agents/registry.yaml:1
+- tuple_binding (slot, effect) | field | which tuple slot an agent feeds and how | agents/registry.yaml:33-35
+- model_preference | field | sonnet, haiku or opus per agent | agents/registry.yaml:36
+- principle_coverage; tuple_slot_distribution; model_distribution | derived counts | how many agents carry each principle, slot, model | agents/registry.yaml:669, :689, :694
+- agent types developer, analyst, coordinator, executor, architect, planner, template | closed list in use | "type:" values in the index | agents/registry.yaml:16, :40, :110, :171, :243, :284, :525
+- subagent_type; max_concurrent | fields | "subagent_type: Explore", "max_concurrent: 3" | agents/explorer.md:4-5
+- Scatter-Gather Pattern | named pattern | "Multiple verifiers run in parallel, each checking a different layer" | agents/verifier.md:61-63
+- weighted merge; delta; 97% threshold | rule | "passed = overall_delta <= 0.03  # 97% threshold" | agents/verifier.md:75
+- ValidationResult | typed message | layer, passed, delta, findings, evidence | agents/verifier.md:10-17
+- supervisor-worker orchestration | named pattern | "Executes assigned work units and reports results." | agents/worker.md:18
+- WorkUnit; WorkResult | typed messages | what a worker accepts and returns | agents/worker.md:10-13
+- Wave Execution | named pattern | "Workers execute in waves based on dependencies" | agents/worker.md:72
+- fail_fast | supervisor's choice | one of "retry, reassign, or fail_fast" | agents/worker.md:94
+- Barrier Synchronization | named pattern | "After spawning stage agents, wait for all" | agents/pipeline-stage.md:65-67
+- StageInput; StageOutput | typed messages | stage_id, stage_name, agent_id, status, output | agents/pipeline-stage.md:10-13, :50-63
+- stage types explore, analyze, decide, implement, verify | list | each with purpose and typical agents | agents/pipeline-stage.md:39-45
+- GOAP (Goal-Oriented Action Planning) | borrowed method (game AI) | "uses intelligent algorithms to dynamically create optimal action sequences" | agents/goal/goal-planner.md:7
+- world state; goal state | terms | "what is true now"; "what should be true" | agents/goal/goal-planner.md:25-26
+- preconditions; effects; cost | terms | parts of an action | agents/goal/goal-planner.md:30-32
+- A* search | borrowed algorithm | "find optimal paths through state spaces" | agents/goal/goal-planner.md:10
+- OODA Loop (Observe, Orient, Decide, Act) | borrowed (military) | execution monitoring | agents/goal/goal-planner.md:39-43
+- Focused Mode; Closed Mode; Open Mode | named modes | direct action; single-domain planning; creative problem solving | agents/goal/goal-planner.md:52, :59, :66
+- Mixed Execution; LLM / Code / Hybrid / Tool-Based / Agent Actions | named idea | who carries out an action | agents/goal/goal-planner.md:153-158
+- Tool Group Management | capability | "Match actions to available tools and capabilities" | agents/goal/goal-planner.md:18
+- sublinear-goal-planner | agent name | not in the index | agents/goal/agent.md:2
+- sublinear-time-solver tools (solve, pageRank, analyzeMatrix, predictWithTemporalAdvantage, estimateEntry, calculateLightTravel, demonstrateTemporalLead) | MCP tool names | "Optimize action sequences and resource allocation" etc. | agents/goal/agent.md:43-49
+- Temporal advantage | coined claim | "Predict future states before data arrives" | agents/goal/agent.md:46 (:798-802)
+- flow-nexus / claude_flow tools (swarm_init, task_orchestrate, agent_spawn, workflow_create, sandbox_create, neural_train, memory_usage, memory_search, task_status) | MCP tool names | swarm and memory operations | agents/goal/agent.md:52-56, :411, :438, :465, :683
+- swarm; topology hierarchical / mesh; strategy adaptive / specialized / parallel | terms | a set of agents and how they are wired | agents/goal/agent.md:255-259, :659-663
+- Behavior Tree (Selector, Sequence, Condition, Action nodes) | borrowed (game AI) | plan-or-replan control | agents/goal/agent.md:481-496
+- Utility-Based Action Selection | borrowed (game AI) | weighted choice among actions | agents/goal/agent.md:536-545
+- Consensus-Based Decision Making | named method | "Select proposal with highest consensus score" | agents/goal/agent.md:288-303
+- goap-patterns | memory namespace | where replanning patterns are stored | agents/goal/agent.md:413
+- Dynamic Replanning; contingency plan | terms | new plan on deviation or error | agents/goal/agent.md:350, :746
+- CodeMilestone | record form | id, description, preconditions, deliverables, success_criteria, estimated_hours, dependencies | agents/goal/code-goal-planner.md:55-63
+- Lead Time; Deployment Frequency; MTTR; Change Failure Rate | borrowed measures | delivery metrics | agents/goal/code-goal-planner.md:221-224
+- Technical debt ratio; Cyclomatic complexity | borrowed measures | "< 5%"; "< 10" | agents/goal/code-goal-planner.md:207-210
+- SPARC | named method | "Specification, Pseudocode, Architecture, Refinement, Completion" | agents/templates/sparc-coordinator.md:29
+- Quality Gate | term | check between two phases | agents/templates/sparc-coordinator.md:78-83
+- sparc_phase | field | which phase an agent serves | agents/sparc/specification.md:13
+- FR-001; NFR-001; UC-001 | id forms | functional requirement, non-functional requirement, use case | agents/sparc/specification.md:44, :53, :88
+- use case (actor, preconditions, flow, postconditions, exceptions) | record form | agents/sparc/specification.md:88-107
+- Given / When / Then (Gherkin) | borrowed form | acceptance criteria | agents/sparc/specification.md:112-122
+- ALGORITHM / INPUT / OUTPUT / BEGIN / END | pseudocode form | "Language Agnostic" | agents/sparc/pseudocode.md:43-73, :303
+- Token Bucket; LRU Cache with TTL; Trie; Strategy Pattern; Observer Pattern | borrowed patterns | agents/sparc/pseudocode.md:115, :82, :93, :262, :282
+- Red / Green / Refactor | borrowed (TDD) | failing test, minimum code, improve | agents/sparc/refinement.md:42, :107, :185
+- Circuit breaker (CLOSED, OPEN, HALF_OPEN) | borrowed pattern | stop calling a failing service | agents/sparc/refinement.md:408-411
+- Exponential backoff; Performance Budgets | borrowed terms | agents/sparc/refinement.md:395, :521
+- RBAC; mTLS; GDPR right_to_forget; SOC2 | borrowed terms | security design | agents/sparc/architecture.md:377, :401, :404-409
+- London School (mockist); Outside-In TDD; Mock-First Approach | borrowed (testing) | "how objects collaborate" | agents/testing/tdd-london-swarm.md:30, :42, :60
+- Behavior Verification Over State | named rule | "Focus on HOW objects collaborate" | agents/testing/tdd-london-swarm.md:74-77
+- Contract Testing with Swarm; Contract Evolution; createSwarmMock; SwarmContractMonitor | names | contracts shared between test agents | agents/testing/tdd-london-swarm.md:109, :181, :127, :216
+- Production Validation Specialist; mock / fake / stub | role and terms | "no mock, fake, or stub implementations remain" | agents/testing/production-validator.md:30
+- Test Pyramid; Arrange-Act-Assert; Test Data Builders | borrowed (testing) | agents/core/tester.md:39, :261, :263
+- Fast, Isolated, Repeatable, Self-validating, Timely | borrowed list | test characteristics | agents/core/tester.md:177-181
+- Critical / Major / Minor / Suggestions | ranked list | review issue priority | agents/core/reviewer.md:242-245
+- N+1 Query Problem; SOLID; DRY; KISS; YAGNI | borrowed terms | agents/core/reviewer.md:102, :128-130; agents/templates/implementer-sparc-coder.md:169
+- hooks pre / post / on_error (pre_execution, post_execution) | mechanism | shell run around an agent | agents/core/researcher.md:13-19; agents/data/ml/data-ml-model.md:100-115
+- memory_store; memory_search; memory_retrieve | shell names in hooks | agents/core/researcher.md:16, :19; agents/templates/automation-smart-agent.md:19
+- triggers (keywords, file_patterns, task_patterns, domains) | fields | what starts an agent | agents/data/ml/data-ml-model.md:13-35
+- allowed_tools; restricted_tools; allowed_paths; forbidden_paths; allowed_file_types | fields | an agent's reach | agents/data/ml/data-ml-model.md:37-71
+- confirmation_required; auto_rollback; error_handling (strict, adaptive, lenient) | fields | agents/development/backend/dev-backend-api.md:70-75; agents/data/ml/data-ml-model.md:73; agents/documentation/api-docs/docs-api-openapi.md:67
+- update_frequency (batch, summary); emoji_usage; memory_access (both, read) | fields | agents/documentation/api-docs/docs-api-openapi.md:46, :75-77
+- Controller-Service-Repository; DTO pattern | borrowed patterns | agents/development/backend/dev-backend-api.md:139-141
+- Smart Agent Coordinator; Capability Matching; Predictive Spawning; just-in-time spawning; Graceful degradation | names | agents/templates/automation-smart-agent.md:26, :40, :97, :112, :205
+- Task Orchestrator; Parallel / Sequential / Adaptive / Balanced; sub-orchestrators | names | agents/templates/orchestrator-task.md:25, :39-42, :133
+- Memory Hierarchies; Memory Chains; namespaces project/, coordination/<swarm-id>, patterns/<category>; TTL | names | agents/templates/memory-coordinator.md:133, :149, :62, :73, :84, :128
+- Performance Bottleneck Analyzer; Single Agent Overload; Sequential Task Chain; Resource Starvation; Communication Overhead; Parallelization Ratio | names | agents/templates/performance-analyzer.md:26, :85-99, :127
+- pr-manager; Squash / Merge / Rebase; CODEOWNERS; admin override; review SLAs; Review Swarm | names | agents/templates/github-pr-manager.md:2, :48-50, :75, :87, :163, :119
+- test-long-runner | agent name | "can run for 30+ minutes on complex tasks" | agents/custom/test-long-runner.md:3
+- Conceptual what; Physical what | coined pair | abstract boundary against concrete entities | ENT:15-16
+- Type; Instance | distinction | "Category of thing"; "Specific thing" | ENT:103-104
+- boundary TYPES; boundary INSTANCES | coined pair | ENT:45
+- Entity Identification Guide; Entity Relationship Verification | named checklist sections | ENT:396, :577
+- Two-Layer Approach | named solution | one sentence in the principle, detail in the checklist | ENT:356
+- Goldilocks Zone | analogy | the right level of detail for a principle | ENT:342; CFG:306
+- Execution Boundary Discipline (Principle #20) | named principle | "verify contracts at each boundary match reality" | ENT:27
+- Five Layers of Correctness (Syntactic, Semantic, Boundary, Configuration, Intentional) | coined ladder | CFG:153-182
+- Intention; Intention violation; INTENDED USE / NOT INTENDED FOR | terms | "Designed purpose (what it's FOR)" | CFG:539, :132, :481-487
+- metacognitive commands /reflect, /trace, /hypothesis, /observe | command names | META:12 (each defined :44-80)
+- /check-principles; scopes DEPLOYMENT, ARCHITECTURE, DECISION | command name | "Systematic CLAUDE.md principle compliance check" | META:341; DIFF:249-251
+- Blindspot Detection; Principle Compliance Check; Assumption Inventory; Alternative Path Check; Local Optimum Detection | named sections | META:270, :272, :277, :287, :291
+- zero gradient; escalation signal | terms | no progress; sign to change loop type | META:119, :95
+- Single-Loop / Double-Loop / Triple-Loop Learning | borrowed terms | mapped onto the five loop types | META:91, :97, :115
+- Thinking Process Architecture; Cognitive Assistance Model | document and diagram names | META:15; DIFF:228
+- UNDERSTAND, EXPLORE, DECIDE, DESIGN, IMPLEMENT, DEPLOY, LEARN | cognitive phases | DIFF:232
+- Decision Tiers STRATEGIC, ANALYTICAL, TACTICAL/RESEARCH | coined classification | DIFF:93, :100, :107
+- CLASSIFY; CHECK_PRINCIPLES; VIOLATIONS; BLOCK; FIX_VIOLATIONS; REF_PRINCIPLES | diagram node names | DIFF:166-200
+- Diff Explanation; proposal document; Rollback Plan; Principle Compliance Matrix; Phase 0 | names | DIFF:1, :27, :445, :337, :332
+- /problem-statement; /restructure; /architect; /deploy | command names | DIFF:96, :103
+- evolution reports (.claude/evolution/) | record kind | dated analyses of changes to the kernel | DIFF:534-537
+## On the owner's themes
+- Cost, pace, fuel: tier of model by role, and budgets on each agent; nothing in this slice on an allowance that renews | "model_preference: opus" | agents/registry.yaml:127
+- Cost: a use can work and still be waste | "Lambda will work but wastes resources" | CFG:132
+- Cost: fast lane for low-stakes choices | "Workflow: NO principle check (fast iteration)" | DIFF:111
+- Pace: an agent told it has time | "**Take Your Time**: Don't rush - quality over speed" | agents/custom/test-long-runner.md:21
+- Analogies used to think with: game AI (GOAP, behaviour tree, utility), military (OODA), law ("contracting parties"), fairy tale (Goldilocks), traffic lights, swarm, circuit breaker, pyramid | "red = stop, yellow = caution, green = go" | DIFF:393
+- Behaviour: test the exchange between parts, not their contents | "**how objects collaborate** rather than **what they contain**" | agents/testing/tdd-london-swarm.md:244
+- Reality: checks must reach the real thing | "Test against actual databases, not in-memory alternatives" | agents/testing/production-validator.md:381
+- Reality: a contract is checked against named real things | "verify contracts at each boundary match reality" | ENT:27
+- Experience, life, mortality: spans of memory and expiry; nothing on mortality as such | "**Set Appropriate TTL**: Don't store temporary data forever" | agents/templates/memory-coordinator.md:128
+- Lessons kept as one goes: stored artifacts name them, and a pattern store keeps what worked | "- Lessons learned" | agents/templates/sparc-coordinator.md:162 ("- Avoid past pitfalls" :168; namespace "patterns/<category>" agents/templates/memory-coordinator.md:84)
+- Protocols between agents: typed units and results, four relations, shared memory keys | "accepts:" / "returns:" | agents/worker.md:10-13
+- Tools and interfaces worth standardizing: allow and deny lists of tools per agent; MCP tool names; gh CLI | "restricted_tools:" | agents/data/ml/data-ml-model.md:45
+- Raising and lowering abstraction: the same question asked at the level of kinds and of instances | "**Abstraction**: Guides thinking (what KIND of boundary)" | ENT:62 ("**Concreteness**: Enables verification (which SPECIFIC entities)" :63)
+- Abstraction, person or model: an order of understanding in three levels | "**Level 3**: Understand entity configuration/properties/intention" | CFG:17
+- Run by a person or by the model: the stated line between the two | "Metacognition is USER-TRIGGERED (`/reflect`), not auto-discovered" | META:521
+- Patterns: many named ones, mostly borrowed; see Terms | "## Common Bottleneck Patterns" | agents/templates/performance-analyzer.md:83
+- Order to read things: none stated in this slice; phase order only | "**Never skip phases** - Each builds on the previous" | agents/templates/sparc-coordinator.md:134
+- Interactive or visual explanation: diagrams, colour as meaning, box drawings of the mental model | "Visual representation (diagrams) + detailed explanations (text)" | DIFF:383 (boxes ENT:115-152)
+- Consciousness and self: watching one's own thinking is named as its own activity | "Metacognition is about monitoring YOUR OWN thinking (command territory)" | META:238
+- Decision circuits: classify first, then gate | "START → CLASSIFY{Classify Decision Tier}" | DIFF:168
+- Decision circuits: when the gate keeps failing, question the classification | "Meta-loop: If violations persist, escalate to questioning decision tier classification" | DIFF:380
+## Already covered (extra evidence only where it adds something)
+- G4: META:91-119, the five loop types are mapped to single-, double- and triple-loop learning, each with its escalation signal
+- F2: META:153-156, the rule existed and the work stopped at reading: "Concluded code correct after reading Python (Layer 1 only)"
+- D7: ENT:160-189, the same bug told as a missing instance-level check
+- A16: ENT:349-350, "CLAUDE.md should guide THINKING" and "Checklist should guide DOING"; ENT:720, "Principle (WHY + WHAT) vs Checklist (HOW)"
+- D10: agents/verifier.md:66-76, layer weights 0.1, 0.3, 0.2, 0.4 and the 0.03 threshold as code
+- D8: agents/verifier.md:46-49, one verdict carries a boolean, a delta and a confidence
+- D2: agents/templates/implementer-sparc-coder.md:68, tests are run to "// Verify all fail" before any code exists
+- D9: agents/goal/code-goal-planner.md:245, every goal has a "Clear definition of \"done\""
+- E5: agents/sparc/specification.md:269-270, "Avoid ambiguous terms" and "clear pass/fail criteria"
+- E1: agents/data/ml/data-ml-model.md:37-63, here permission is stored on the actor (tools, paths, file types), the opposite of Karant
+- E8: agents/templates/automation-smart-agent.md:179, "**Document Decisions**: Log automation reasoning"
+- F7: agents/testing/production-validator.md:270-277, scans for mock, test data and localhost in shipped code
+- H1: agents/registry.yaml:26-30, principles are attached to an agent by name, by who reads them
+- B10: agents/templates/memory-coordinator.md:133-139, life span fixed by which memory a thing is put in
+- B9: DIFF:4 says "Proposed Changes (not yet applied)", DIFF:358 ticks the apply step, DIFF:599 says "Proposal ready for user review"
+- C10: META:277-285, explicit and implicit assumptions listed per task
+- M1: agents/registry.yaml:694-697, tier by role with no proof that quality survives
+- S3: agents/sparc/refinement.md:411-449, a small declared state machine (circuit breaker) as an example
+- W7 (Command): META:231-232, command and skill defined against each other
+- W7 (Constraint): agents/sparc/specification.md:67-81, constraints as technical, business, regulatory limits, a third sense
+## What I am least sure of
+- Most agent files (core, sparc, goal, templates, testing, data, devops, docs, mobile) read as stock claude-flow templates, not the owner's own words ("author: \"Claude Code\"", "created: \"2025-07-25\""); the owner's hand is clearest in registry.yaml, explorer, verifier, worker, pipeline-stage and the four analyses. Ideas from the stock files may not be ones he holds.
+- "Temporal advantage" (agents/goal/agent.md:798-802) is reported as a term only; the claim behind it is not credible as stated.
+- The harness showed me .claude/CLAUDE.md of this repository unasked; it is outside my slice and I cited nothing from it.

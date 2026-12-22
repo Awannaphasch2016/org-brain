@@ -1,0 +1,241 @@
+# T2-41-ss-automation
+## Coverage
+- Read in full: 41 files, 12688 lines
+- .claude/specifications/workflow/ (3 files, 2062): 2026-01-03-add-pdf-generation-to-sqs-workers.md (628), 2026-01-14-meta-ads-to-gohighlevel-integration.md (426), 2026-01-17-file-based-task-manager-for-agent-kernel.md (1008)
+- .claude/specs/ (2 files, 629): README.md (279), schema.yaml (350)
+- .claude/specs/flowstack-system/ (3 files, 803): architectural-analysis.md (337), hive-mind-visual-model.md (429), spec.yaml (37)
+- .claude/specs/linkedin-research-bot/ (4 files, 485): acceptance.md (146), constraints.md (91), invariants.md (105), spec.yaml (143)
+- .claude/state/README.md (164)
+- .claude/tasks/ (3 files, 338): MIGRATED_TO_LINEAR.md (72), archive/2026-01-18-completed.yaml (60), index.md (206)
+- .claude/validations/ (25 files, 8207): every file dated 2025-12-25 to 2026-01-04 on the slice list, each read first line to last
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 2 Knowing] Stated confidence may not exceed the strongest layer of evidence actually reached | "Never claim "High confidence" without strong evidence (Layer 3+) or ground truth (Layer 4)" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:515
+- [Book 2 Knowing] A check record lists the layers it did NOT check, why, and the command that would check each | "documenting BOTH what was verified AND what remains unverified" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:139
+- [Book 2 Knowing] Three allowed reasons to stop before ground truth: conclusive earlier, ground truth unreachable (say why), counter-evidence found | "Applied one of three valid stop conditions" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:412
+- [Book 2 Knowing] Weak evidence of absence gives the verdict "inconclusive", which is not "false" | "Conclusion: 🤔 INCONCLUSIVE (not FALSE)" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:382
+- [Book 2 Knowing] A check record has three evidence parts: supporting, contradicting, missing | "### Missing Evidence" | .claude/validations/2025-12-25-research-command-works.md:65
+- [Book 2 Knowing] A later step succeeding proves the earlier data exists and has the right shape, not that its values are right | "Yes for STRUCTURE, No for ACCURACY" | .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:296
+- [Book 2 Knowing] A compound claim is split and each part gets its own verdict | "**Claim Breakdown**:" | .claude/validations/2026-01-04-dbs-pdf-regeneration.md:69
+- [Book 2 / Thinking] A correction keeps three things: the old belief, the true state, and why the confusion arose | "### Why the Confusion?" | .claude/validations/2026-01-03-precompute-running-at-533am.md:345
+- [Book 0] One word can name a practice and the tool that formalises it; a claim about "use" must say which, and the dispute is then about definition, not fact | "The semantic ambiguity makes this a definitional question rather than a factual one" | .claude/validations/2025-12-30-consolidate-never-run-claim.md:135
+- [Book 1 Record] Each command declares whether its output is kept and where; if nothing is kept, use cannot be read from the files | "Cannot determine usage from file system" | .claude/validations/2025-12-30-consolidate-no-save-directory.md:212
+- [Enforcement] A check defends a rule only on the routes that pass through it; another route skips it | "Direct commits to dev **skip all automated checks**" | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:618
+- [Mechanism] An interface must not accept a value it does not keep; accepting and dropping it misleads the caller | "Code gives FALSE IMPRESSION that PDF tracking is stored" | .claude/validations/2026-01-03-scheduler-populates-aurora-and-pdf.md:184
+- [Mechanism] Two error policies with a rule for each (stop at once; collect and continue), and quiet tolerance can hide a fault | "(graceful degradation - no error raised)" | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:297
+- [Mechanism] Contracts break at boundaries; four kinds are named (phase, service, data, time) and a test must cross the real boundary | "### Boundary Types Taxonomy" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:416
+- [Mechanism] A place that already holds the right setup cannot reveal that the setup is missing from its definition | "**Deployed ≠ Fresh** - Integration tests against deployed Lambdas don't catch Terraform gaps" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:379
+- [Book 4 Work] A feature's contract has three parts (what must hold, what was learned, how done is verified); compliance is stored apart from the contract | "Specs define the contract. State tracks compliance with the contract." | .claude/state/README.md:160
+- [Book 2 / experience] A "constraint" here is a restriction learned from experience, kept with how it was learned, what breaks, and how to handle it | "- **Source**: [How we learned this]" | .claude/specs/README.md:244
+- [Book 4 Work] Requirements shared by many features are written once and referenced | "**DRY**: Define deployment invariants once, reference from all features" | .claude/specs/README.md:40
+- [Book 4 Work] What must hold is stated at five levels, from configuration (4) up to the user's experience (0) | "| 0 | User | End-to-end experience |" | .claude/specs/README.md:96
+- [Book 3 / Work] One contract, different strictness per environment | "Same specification, different constraints:" | .claude/specs/README.md:99
+- [Time and mortality] A checkpoint is saved at a verified state, and a resumed agent re-verifies before it continues | "4. **Verification**: Re-verify invariants before continuing" | .claude/specs/README.md:167
+- [Book 4 Work / Book 6] A worker who finds the task itself is wrong needs a formal way to change it; without one there are three bad outcomes | "- Ignore and follow spec (bad)" "- Silently deviate (chaotic)" "- Get stuck (can't proceed)" | .claude/specs/flowstack-system/architectural-analysis.md:114
+- [Book 4 Work] Deliberate until the task statement stops changing, then split and run in parallel; a blocked worker sends the work back to deliberation | "Gradient shows spec is stable (3+ iterations, no invariant changes)" | .claude/specs/flowstack-system/architectural-analysis.md:229
+- [Thinking] Stop when learning stops: go on while any of knowledge, goal, evidence or confidence still moves | "If ALL components insignificant → TERMINATE" | .claude/specs/flowstack-system/architectural-analysis.md:98
+- [Book 1] A stored record of an agent, or a stored status word, is not an agent or a state unless something observes it | "`status: "idle"` - No process to be idle" | .claude/specs/flowstack-system/hive-mind-visual-model.md:130
+- [Book 4 Work] A limit on work in progress, checked when a task is started | "Check WIP limit (recommend max 2 in_progress)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:132
+- [Book 4 Work] Captured is not committed: an idea sits in "proposed" until someone decides to do it | "Idea captured, not committed" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:512
+- [Book 4 Work / Time] A postponement names its return: a date, a condition, or none | "**Condition-based**: `--until="after backtester launch"` (check when condition met)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:216
+- [Book 4 Work] A block is a record: reason, what is awaited, since when, when resolved | "waiting_for: "Architecture review meeting"" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:184
+- [Book 3 / Work] A question put off is closed with a decision and the number that would reopen it | "Decision: Implement if orphan rate > 1%" | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:577
+- [Manual] A change plan carries its way back and its numeric success criteria | "## Rollback Plan" | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:534
+- [Book 2 / Time] Kinds of knowledge are layered by how often they change (rarely, quarterly, monthly, weekly, per session) | "| **Layer 2** | Methodologies | `.claude/skills/` (generalized) | Semi-stable (quarterly) | ✅ |" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:314
+- [Book 6 / Measuring] The level a signal is written at decides who can ever find it | "Log levels are not just severity indicators—they determine whether" | .claude/validations/2026-01-03-logging-principles-status.md:40
+- [Book 5 / Book 0] Names of different kinds of component share one namespace; a collision is silent and one kind wins | "**Name Uniqueness Principle**: Command and skill names must be unique across **all** `.claude/` directories." | .claude/validations/2025-12-25-research-command-name-collision.md:212
+- [Finding] A spec carries named links to what justifies it, where it came from, what implements, verifies and observes it | "relationship: "verified_by"" | .claude/specs/schema.yaml:329
+- [Manual] After a mistake, a damage assessment sorts every change into keep, discard, restore, and says what is recoverable; confirm the project before a large change | "1. **Always verify working directory** before `/evolve` or major changes" | .claude/validations/2026-01-02-wrong-directory-damage-assessment.md:290
+- [Data-flow] When the present state is unknown, write the change so it works from any state; a broken change is marked, not deleted | "- **OBSOLETE_**: Mark failed migrations (don't delete - preserve history)" | .claude/validations/2025-12-30-migration-file-prefix-convention.md:43
+- [Patterns] One incident's check record is lifted into a numbered principle, with status "generalized" and the first case kept as the canonical example | "status: generalized" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:6
+- [Book 5 / Record] An evidence record can leak the secrets it looked at: plain-text keys and a database password sit in these records (values not copied here) | "**Langfuse Configuration**:" | .claude/validations/2026-01-04-langfuse-keys-copied-to-dev-local.md:262 (values at :29-30, :71-72, :146-147, :264-265); .claude/validations/2026-01-03-precompute-running-at-533am.md:294; .claude/validations/2026-01-03-pdf-generation-works.md:68-84
+## Terms and names
+- Validation Report | record kind | a dated record that tests one claim and ends in a status | .claude/validations/2025-12-25-nested-skills-not-supported.md:1
+- Claim type: code, behavior, hypothesis, config, architecture | closed list in use | "**Type**: `behavior` (system execution verification)" | .claude/validations/2026-01-02-step-functions-executes.md:5
+- Status: TRUE / FALSE / PARTIALLY TRUE / INCONCLUSIVE | verdict words | "## Status: ⚠️ PARTIALLY TRUE" | .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:11
+- "TRUE + ACTION COMPLETED" | verdict word | a check that also carried out the fix | .claude/validations/2026-01-04-langfuse-keys-copied-to-dev-local.md:10
+- Confidence Level (Very High, High, Medium-High, Medium, Low) | grade | "### Confidence Level: Very High" | .claude/validations/2025-12-25-nested-skills-not-supported.md:83
+- Progressive Evidence Strengthening | named principle (#2) | "Execution completion ≠ Operational success." | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:30
+- Surface signals, Content signals, Observability signals, Ground truth | evidence ladder, Layers 1-4 | "**Ground truth** (actual state changes, side effects) is strongest" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:36
+- Evidence pyramid | name for that ladder | "**Evidence pyramid** (CLAUDE.md Principle #2):" | .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:116
+- Stop conditions; Confidence Calibration Checklist | named checklist parts | "### Confidence Calibration Checklist" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:402
+- Hypothesis Refinement | section name | the claim rewritten after the check | .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:230
+- Empirical (black-box) test | method name | "**Test Type**: Empirical (black-box)" | .claude/validations/2025-12-25-nested-skills-not-supported.md:199
+- Thinking Process Architecture | named model | the layout of principles, skills, commands and outputs under .claude/ | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:1
+- Thinking Layers 1-5 | layer family | Foundational Principles, Methodologies, Domain Knowledge, Workflows, Tactical Execution | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:313
+- Full Thinking Cycle | named sequence | "Problem → Decompose → Explore → Specify → Validate → Implement → Observe → Document → Learn" | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:127
+- "ground truth contract" | phrase for CLAUDE.md | "CLAUDE.md is the ground truth contract for how we work." | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:40
+- Skill | component kind | "Auto-discovered by Claude" / "Guide "HOW to think" about problems" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:49
+- Command | component kind | "User-invoked workflows" / "Orchestrate skills and tools" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:91
+- Generalized vs domain-specific skill | distinction | methodology for any problem against one domain's knowledge; kept as a metadata field, not a folder | .claude/validations/2025-12-25-nested-skills-not-supported.md:154
+- Flat structure / one-level glob | rule of the tool | "**Discovery mechanism**: Flat structure only (`.claude/skills/*/SKILL.md`)" | .claude/validations/2025-12-25-nested-skills-not-supported.md:172
+- YAML frontmatter: name, description, accepts_args, arg_schema, composition | command file form | what makes a command file recognised | .claude/validations/2025-12-25-research-command-works.md:22
+- disable-model-invocation | tool flag | stops the model, not the user, from calling a command | .claude/validations/2025-12-30-refacter-command-invocation.md:55
+- Namespace partitioning | named remedy | keep skill names and command names distinct | .claude/validations/2025-12-25-research-command-name-collision.md:220
+- diverge/converge pattern; /diverge | pattern name | explore widely, then /specify narrows | .claude/validations/2025-12-25-research-command-name-collision.md:137
+- /explore, /what-if, /specify, /validate, /observe, /journal, /abstract, /evolve, /decompose, /bug-hunt, /proof, /report, /explain | commands | the thinking-cycle commands | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:101
+- wt-list, wt-merge, wt-remove, wt-spin-off | commands | git worktree helpers | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:104
+- /refacter, /restructure | command, renamed | "Command has been renamed to `/restructure` after this validation was performed." | .claude/validations/2025-12-30-refacter-command-invocation.md:5
+- /consolidate | command | synthesises knowledge in four phases; prints, does not save | .claude/validations/2025-12-30-consolidate-no-save-directory.md:122
+- Output directories: abstractions, bug-hunts, decompositions, diagrams, explanations, explorations, journals, observations, specifications, validations, what-if, evolution | storage names | one folder per command's output | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:142
+- Ephemeral vs Persistent | distinction | printed only, against saved to a folder | .claude/validations/2025-12-30-consolidate-no-save-directory.md:89
+- Evolution report | record kind | a review of the system's own rules and command use | .claude/validations/2025-12-30-consolidate-never-run-claim.md:101
+- "Over-Documentation Without Validation" | named fault | long documentation of something never run | .claude/validations/2025-12-30-consolidate-never-run-claim.md:156
+- battle-tested workflows | phrase | practice proven by use, against speculation | .claude/validations/2025-12-30-consolidate-never-run-claim.md:160
+- Self-healing loop | named loop | "Observe execution → If failure → Bug hunt → Fix → Re-implement" | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:43
+- Error Recovery Loop, Knowledge Evolution Loop, Decision Refinement Loop | loop types | corrective, adaptive (meta-learning), iterative | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:254
+- premature convergence | named fault | settling on an option too early | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:99
+- Sequential / RECONCILE_ / OBSOLETE_ prefixes | naming convention | new change / works from any state / broken but kept | .claude/validations/2025-12-30-migration-file-prefix-convention.md:41
+- Immutability principle | rule | "never edit them, always create new migrations for schema changes" | .claude/validations/2025-12-30-migration-file-prefix-convention.md:127
+- Damage assessment | record kind | what a wrong action changed, deleted and can restore | .claude/validations/2026-01-02-wrong-directory-damage-assessment.md:277
+- Shared Virtual Environment Pattern | named pattern (then #18) | several repositories share one Python environment by link | .claude/validations/2026-01-02-wrong-directory-damage-assessment.md:22
+- Fire-and-forget | pattern | start the next step and do not wait for it | .claude/validations/2026-01-02-step-functions-executes.md:73
+- Cascade pattern | pattern | one job triggers the next in code, with no schedule of its own | .claude/validations/2026-01-03-precompute-running-at-533am.md:343
+- Cache write-through | pattern | store a result on the way out so later requests hit the cache | .claude/validations/2026-01-02-sqs-workers-generate-pdfs.md:63
+- Graceful degradation | pattern | carry on without the failed part | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:117
+- Error Handling Duality | principle (#8) | "Raises exceptions on auth failures (fail fast)" / "Collects errors for batch operations (continue processing)" | .claude/specifications/workflow/2026-01-14-meta-ads-to-gohighlevel-integration.md:201
+- Defensive Programming | principle (#1) | "fail-fast, explicit error detection" | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:626
+- External Service Credential Isolation | principle (#24) | named only | .claude/specifications/workflow/2026-01-14-meta-ads-to-gohighlevel-integration.md:197
+- Loud Mock Pattern | principle (#7) | "must be centralized, explicit, and loud" | .claude/validations/2026-01-03-logging-principles-status.md:23
+- Log Level Determines Discoverability | named principle of a skill | ERROR is alerted, WARNING is not | .claude/validations/2026-01-03-logging-principles-status.md:37
+- Logging Discipline; logging-as-storytelling | principle (later #18) and its note | proposed here, then cited | .claude/validations/2026-01-03-logging-principles-status.md:205
+- Infrastructure-Application Contract | principle (#15) | code and its environment change together, in a fixed order | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:37
+- Timezone Discipline | principle (#16) | one named time zone everywhere | .claude/validations/2026-01-03-test-coverage-gap-principle.md:340
+- Cross-Boundary Contract Testing | principle (#19) | test the contract where one phase, service, data form or time meets the next | .claude/validations/2026-01-03-test-coverage-gap-principle.md:13
+- Import ≠ Invoke; Mock ≠ Reality; Deployed ≠ Fresh; Defensive Code ≠ Defensive Tests | four slogans | lessons of that incident | .claude/validations/2026-01-03-test-coverage-gap-principle.md:377
+- Tier 0-3 tests | test ladder | startup validation, unit, integration, infrastructure | .claude/validations/2026-01-03-test-coverage-gap-principle.md:386
+- PR gate; branch protection; pre-commit hook | enforcement mechanisms | checks at merge, refusal by the host, a local check that can be skipped | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:120
+- Process violation | named cause | "**Root cause**: Process violation, not missing tooling." | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:15
+- Silent Parameter Ignore | named fault | a function takes a value and drops it | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:313
+- Schema-Code Coupling Gap; code-database schema mismatch | named faults | code needs a column nobody added | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:319
+- Multi-Store Architecture | description | primary store, cache and file store, with no link between two of them | .claude/validations/2026-01-03-scheduler-populates-aurora-and-pdf.md:236
+- Presigned URL | tool term | a download link that expires | .claude/validations/2026-01-02-s3-pdf-legacy-status.md:41
+- Langfuse; @observe decorator; tracing | tool names | records each model call's prompt, reply, tokens, latency | .claude/validations/2026-01-04-langfuse-configured-for-prompt-experimentation.md:95
+- Doppler configs dev_local, local_dev, dev_personal | configuration names | two near-identical names with different meaning | .claude/validations/2026-01-04-langfuse-keys-copied-to-dev-local.md:54
+- Knowledge Substrate | name for the specs folder | "Spec-driven knowledge substrate for long-running agents with checkpoint and error recovery." | .claude/specs/README.md:3
+- Two-Layer Model | named structure | Layer 1 feature specs refer to Layer 2 shared invariants | .claude/specs/README.md:14
+- Specification (spec.yaml, invariants.md, constraints.md, acceptance.md) | record form | "A complete contract for one objective" | .claude/specs/README.md:84
+- Invariant Levels 4-0 | level family | Configuration, Infrastructure, Data, Service, User | .claude/specs/README.md:89
+- Environment Overlays (local, dev, stg, prd) | named device | one spec, stricter by environment | .claude/specs/README.md:98
+- Fixed-point convergence; delta (δ) | named goal and measure | "IF δ = 0: FIXED-POINT REACHED" | .claude/specs/README.md:152
+- /feature, /spec, /spec status, /spec check, /spec history, /invariant, /reconcile, /specify | commands | create, view, verify, repair a spec; /specify is "ephemeral, no files" | .claude/specs/README.md:111
+- Legacy; Orthogonal | labels on folders | "Principles guide HOW, specs define WHAT" | .claude/specs/README.md:180
+- feature_contract DSL; DSLP; behavioral_invariant DSL | schema names | "vocabulary and grammar for the `feature_contract` DSLP" | .claude/specs/schema.yaml:3
+- /check-principles | command | verifies a spec's compliance | .claude/specs/schema.yaml:11
+- in_scope / out_of_scope; stakeholders | spec fields | what is and is not included; who cares | .claude/specs/schema.yaml:154
+- Feature states: proposed, approved, implementing, verifying, complete, deprecated | status list | each with entry_criteria and exit_criteria | .claude/specs/schema.yaml:226
+- Given / When / Then | borrowed form | acceptance scenarios | .claude/specs/schema.yaml:106
+- Traceability: justified_by, implements, implemented_in, verified_by, observed_via | link names | from a spec to decision, issue, change, test, monitoring | .claude/specs/schema.yaml:314
+- Convergence state: converged, diverging, unknown | status list | per objective and environment | .claude/state/README.md:46
+- Checkpoint; /checkpoint, /checkpoint list, /checkpoint restore; resumable | record and commands | a saved verified state with recovery instructions | .claude/state/README.md:77
+- Audit trail (history/) | storage name | "History of invariant verification" | .claude/state/README.md:8
+- FlowStack System | project name | joins the thinking layer to the parallel-execution layer | .claude/specs/flowstack-system/spec.yaml:3
+- Agent Kernel | system name | "Cognitive reasoning", "Dynamic (evolving beliefs)" | .claude/specs/flowstack-system/architectural-analysis.md:14
+- Claude-Flow | outside tool | "a **file-based metadata coordination layer** for single-machine use" | .claude/specs/flowstack-system/architectural-analysis.md:25
+- Thinking Tuple: Constraints, Invariant, Principles, Strategy, Check | protocol | five slots, here with "Principles" | .claude/specs/flowstack-system/architectural-analysis.md:72
+- tuple_update(slot, action, content) | tool call | "can modify ANY slot including invariant" | .claude/specs/flowstack-system/architectural-analysis.md:144
+- Gradient; gradient-based termination | named measure | "gradient = Δ(knowledge, invariant, evidence, confidence)" | .claude/specs/flowstack-system/architectural-analysis.md:95
+- Static vs Dynamic Specification Model | distinction | fixed task for workers against a task the agent may revise | .claude/specs/flowstack-system/architectural-analysis.md:105
+- Hybrid Integration Strategy; Orchestrator, Executor Pool, Merger/Evolver | role names | think, run in parallel, merge and revise | .claude/specs/flowstack-system/architectural-analysis.md:191
+- Handoff Protocol: Deliberation, Stabilization, Decomposition, Parallel Execution, Collection, Merge, Evolution | named protocol | seven phases with the system that owns each | .claude/specs/flowstack-system/architectural-analysis.md:224
+- COMPLETE, BLOCKED, PARTIAL | worker report words | what the executor pool returns | .claude/specs/flowstack-system/architectural-analysis.md:211
+- Belief revision vs Pattern storage | distinction | two meanings of "learning" | .claude/specs/flowstack-system/architectural-analysis.md:314
+- Hive-mind; Queen; Worker; consensus; topology | analogy family (insect colony) | names the tool gives to JSON records | .claude/specs/flowstack-system/hive-mind-visual-model.md:338
+- Metadata-Only Coordination | finding name | "it creates **metadata records** in JSON files" | .claude/specs/flowstack-system/hive-mind-visual-model.md:8
+- File-Based Message Passing | coordination model | agents read and write shared files, no locking | .claude/specs/flowstack-system/hive-mind-visual-model.md:229
+- Implicit Serialization | named assumption | safe only because the caller waits for each subagent | .claude/specs/flowstack-system/hive-mind-visual-model.md:256
+- Shared blackboard | analogy | "the **shared blackboard**, not the **execution engine**" | .claude/specs/flowstack-system/hive-mind-visual-model.md:360
+- hive-mind_*, task_*, memory_* MCP tools; agent-kernel-mcp, blackboard-mcp | tool names | read and write the shared files | .claude/specs/flowstack-system/hive-mind-visual-model.md:325
+- Visual Mental Model; Reality check; Live Demo Evidence | section names | a picture of what it seems to do against what it does | .claude/specs/flowstack-system/hive-mind-visual-model.md:292
+- /task-manager with add, edit, drop, start, block, unblock, defer, done, list, next, status, show, load, snapshot, sync, review, cleanup | command | tasks that outlast a session | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:35
+- TodoWrite | tool | "session-scoped with limited states" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:23
+- Task states: proposed, ready, in_progress, blocked, deferred, done | status list | with a table of valid moves | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:510
+- P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | priority scale ("Eisenhower-inspired") | urgent and important crossed | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:570
+- WIP limit | rule | at most two tasks in progress | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:628
+- GTD-inspired weekly review; inbox processing; someday/maybe | borrowed method | five review steps | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:434
+- Stale task; Health indicators; Velocity | measures | no progress for over a week or two; blocked over 24h; tasks done in 7 days | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:379
+- Snapshot; Session Start Hook | session terms | "Save session checkpoint"; load tasks when a session starts | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:60
+- /task-manager migrate; SS-8 to SS-35 | command and issue ids | tasks moved from files to Linear | .claude/tasks/MIGRATED_TO_LINEAR.md:4
+- Auto1 to Auto5; PROJECT_CORE_SETUP_DONE, CLIENT_BRIEF_READY, COPY_PACKAGE_READY, PAGE_DRAFT_READY, FOUNDATION_READY | automation and event names | each automation ends by emitting the event that starts the next | .claude/tasks/index.md:28
+- Client Brief; Page Spec; Designer Agent | product terms | structured outputs passed between automations | .claude/tasks/index.md:75
+- Research Planner, Contact Selector, Conversation Manager, Insight Synthesizer | component names | the four parts of the research bot | .claude/specs/linkedin-research-bot/spec.yaml:44
+- Spray and Pray, Interrogation Mode, Abandonment, Over-automation | named anti-patterns | each with its fix | .claude/specs/linkedin-research-bot/constraints.md:81
+- Definition of Done; MVP Scope; exclusion list; opt-out | acceptance terms | "Contact added to permanent exclusion list" | .claude/specs/linkedin-research-bot/acceptance.md:144
+- Workflow Specification (focus: workflow; status: draft; related_bug_hunt; related_validation) | record form | a plan for one change, linked to the bug hunt and validation behind it | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:3
+- Option A / B / C with Effort and Risk | decision form | alternatives, each priced | .claude/validations/2026-01-02-sqs-workers-generate-pdfs.md:264
+## On the owner's themes
+- Cost: late detection is priced against early | "**Cost**: Zero (caught in development, never reaches production)" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:371
+- Cost: a record states the time it took | "- Report writing: 10 min" | .claude/validations/2026-01-03-precompute-running-at-533am.md:408
+- Cost: a second model call is refused as waste | "Would run LLM twice (wasteful, expensive)" | .claude/validations/2026-01-02-sqs-workers-generate-pdfs.md:156
+- Cost: set-up effort weighed against number of trials | "If testing 5+ variations, spend 5 minutes to set up Langfuse" | .claude/validations/2026-01-04-langfuse-configured-for-prompt-experimentation.md:248
+- Cost of context: loading is cut to fit | "4. Summarize P2-P3 tasks (titles only)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:408
+- Allowance and renewal: a daily allowance is tracked as used over limit, and its reset is named a boundary | "Daily rate limit tracking working (1/50)" | .claude/tasks/archive/2026-01-18-completed.yaml:60; "- Rate limit resets" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:440
+- Pace: an outside limit sets the pace | "**Rate limits**: 100 requests per 10 seconds per app per resource" | .claude/specifications/workflow/2026-01-14-meta-ads-to-gohighlevel-integration.md:133
+- Analogy: brain and notebook | "**Agent Kernel = Brain** (decides what to do, spawns workers)" | .claude/specs/flowstack-system/hive-mind-visual-model.md:390
+- Analogy: `ls` used to show why a missing file proves nothing | "4. Conclude: "ls has never been run" ❌" | .claude/validations/2025-12-30-consolidate-no-save-directory.md:174
+- Analogy: fixed point and gradient (mathematics) for "done" and "stop" | "The goal is reaching a **fixed-point** where all invariants are satisfied:" | .claude/specs/README.md:139
+- Analogy misused: a borrowed category that does not fit is named as a cost | "Conceptual mismatch (ads aren't really "opportunities")" | .claude/specifications/workflow/2026-01-14-meta-ads-to-gohighlevel-integration.md:95
+- Behaviour: a claim type of its own, and a bot made to act human | "- Human-like response times (not instant)" | .claude/specs/linkedin-research-bot/constraints.md:17
+- Reality: names against what runs | "| **Queen** | Process coordinating workers | String ID in JSON |" | .claude/specs/flowstack-system/hive-mind-visual-model.md:340
+- Reality: tests against production | "**Test environment ≠ Production reality**:" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:175
+- Reality: only running code does work | "**The work only happens when Claude Code actually runs code.**" | .claude/specs/flowstack-system/hive-mind-visual-model.md:424
+- Experience, lessons: constraints files hold a dated lessons list, empty in the one example | "- **{Date}**: {Lesson learned}" | .claude/specs/linkedin-research-bot/constraints.md:75
+- Experience, lessons: validation records end in a lesson section | "## Lesson Learned" | .claude/validations/2025-12-25-research-command-name-collision.md:210
+- Experience, journal: a finding is sent to the agent's journal under a category | "`/journal architecture "Claude Code skill discovery is flat-only"`" | .claude/validations/2025-12-25-nested-skills-not-supported.md:142; "/journal pattern "Completed: {title}"" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:234
+- Mortality: the task store exists because a session ends | "1. **Persist tasks** across sessions (survive context window reset)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:17
+- Mortality: failure is expected at any point | "2. **Failure**: Agent can fail at any point" | .claude/specs/README.md:165
+- Agent-to-agent protocol: phases with an owner each, and three report words | "### Handoff Protocol" | .claude/specs/flowstack-system/architectural-analysis.md:224
+- Agent-to-agent protocol: voting with nothing enforcing it | "**No quorum enforcement.** No timeouts. No view changes. Just vote tallying." | .claude/specs/flowstack-system/hive-mind-visual-model.md:288
+- Agent-to-agent protocol: a shared format is the tool's real value | "4. **Coordination Protocol**: Agreed-upon format for multi-agent work" | .claude/specs/flowstack-system/hive-mind-visual-model.md:358
+- Tools and interfaces: a command is a text of instructions, not a program | "Commands in Claude Code are **instructions for Claude to execute**, not standalone scripts" | .claude/validations/2025-12-25-research-command-works.md:84
+- Tools and interfaces: the same command takes plain sentences | "/task-manager "what should I work on next?"" | .claude/tasks/index.md:201
+- Tools and interfaces: who may call what | "**Skills**: Auto-invoked by Claude (not user-callable)" | .claude/validations/2025-12-25-research-command-name-collision.md:94
+- Raising abstraction: a chain from note to pattern to rule, started by a person's command, done by the model | "/journal → /abstract → /evolve" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:232
+- Raising abstraction: what each step does | "/abstract extracts patterns from outputs" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:438
+- Raising abstraction: one case becomes the standard example of a rule | "is the canonical example of this pattern applied to phase boundaries" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:459
+- Lowering abstraction: a rule is turned into a fill-in test shape | "def test_<source>_to_<target>_boundary():" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:447
+- Patterns: a pattern is read off a person's mistake | "overstated it as absence rather than under-emphasis" | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:318
+- Order to read: the spec comes before the work | "**Specification-driven development**: Query spec before implementing" | .claude/specs/README.md:6
+- Order to read: urgent tasks in full, the rest as titles | "3. Prioritize P0-P1 tasks (full details)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:407
+- Visual explanation: a diagram that hides its loops misleads | "May give false impression of linearity." | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:132
+- Visual explanation: "appears to do" beside "actually does", drawn | "What Claude-Flow APPEARS to do        vs    What it ACTUALLY does" | .claude/specs/flowstack-system/hive-mind-visual-model.md:14
+- Consciousness and self: one mention, as an issue title | "**SS-61**: Consciousness Architecture MCP Integration" | .claude/specs/flowstack-system/architectural-analysis.md:327
+- Decision circuits or Jev: nothing in this slice.
+## Already covered (extra evidence only where it adds something)
+- A15: .claude/validations/2026-01-04-langfuse-keys-copied-to-dev-local.md:226, an earlier record is to be corrected or annotated ("Update previous report or add note referencing this validation"); .claude/validations/2025-12-30-refacter-command-invocation.md:5, a dated record given a note after a rename
+- B8: .claude/validations/2025-12-30-migration-file-prefix-convention.md:186, a column's meaning changed on a date and the date is written beside it ("Bangkok time after 2025-12-30")
+- B9: .claude/validations/2025-12-30-consolidate-never-run-claim.md:156, 704 lines describing a command never run
+- B10: .claude/validations/2026-01-02-s3-pdf-legacy-status.md:57, files deleted after 30 days, cache after 7
+- C4: .claude/specs/flowstack-system/architectural-analysis.md:39, a "Marketing Claim | Reality" table for names that claim more than is built
+- C7: .claude/validations/2025-12-30-consolidate-no-save-directory.md:166, "Absence of artifacts is EXPECTED, not evidence of "never run""; .claude/validations/2026-01-03-precompute-running-at-533am.md:346, looked for a schedule where one was expected, the trigger was elsewhere
+- C9: .claude/validations/2026-01-02-step-functions-executes.md:110, "Assumed Step Functions wasn't starting because logs were sparse"
+- C10: .claude/specs/flowstack-system/hive-mind-visual-model.md:256, an unstated assumption named ("Implicit Serialization")
+- D1: .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:786, the readable index is generated from the task file
+- D3: .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:594, numeric success criteria written in the plan
+- D6: .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:287, counts given as done over attempted ("0/1 attempted")
+- D7: .claude/validations/2025-12-25-research-command-works.md:181, "**technically correct**" but "**functionally unverified**"
+- D8: .claude/specs/flowstack-system/architectural-analysis.md:211, a third result word for workers (PARTIAL)
+- D9: .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:827, "Task marked done = acceptance verified"
+- E2: .claude/specs/linkedin-research-bot/constraints.md:27, the source goes the other way for an outreach bot ("Not required to disclose "I'm a bot"")
+- E2: .claude/tasks/MIGRATED_TO_LINEAR.md:4, the hand and its tool are named ("Claude (via `/task-manager migrate`)")
+- E5: .claude/specs/linkedin-research-bot/acceptance.md:104, "LLM-assisted but human-approved"
+- E8: .claude/specs/linkedin-research-bot/constraints.md:91, "Human reviews question flows and synthesized insights"
+- F1: .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:416, :470, :508, three rungs in one file: "cannot bypass", "can skip with `--no-verify`", "just documentation"
+- F2: .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:616, "Principles are **documentation**, not **enforcement**"
+- F3: .claude/validations/2025-12-30-migration-file-prefix-convention.md:189, an exception offered with its trade-off ("Pragmatic, Violates Principle")
+- G1: .claude/validations/2025-12-25-thinking-process-architecture-integration.md:22, the always-present layer ("System Prompt = Always-active principles")
+- G3: .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:810, a third naming of the tuple (five slots, "Principles" where another file has "Aspects"); .claude/specs/README.md:156, the error bound restated for specs
+- G4: .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:254, three loop types, a shorter list than the five kinds of retry
+- H3: .claude/validations/2026-01-02-wrong-directory-damage-assessment.md:16 and .claude/validations/2026-01-03-scheduler-populates-aurora-and-pdf.md:439, "Principle #18" names two different rules in dated records
+- H4: .claude/validations/2026-01-02-sqs-workers-generate-pdfs.md:264, options each with effort and risk
+- S3: .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:543, a table of valid moves with what each requires; .claude/specs/schema.yaml:229, each state has entry and exit criteria
+- S6: .claude/tasks/index.md:9, automations chained by emitted events
+- M1: .claude/validations/2026-01-04-langfuse-configured-for-prompt-experimentation.md:98, each model call traced with token counts
+- W3: .claude/validations/2025-12-30-migration-file-prefix-convention.md:42, a third sense of drift (the live database no longer matches the files)
+- W5: .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:817, invariant as a task's acceptance criteria
+- W7 Constraint: three senses inside SS: .claude/specs/README.md:86 ("What we've LEARNED"), .claude/specs/schema.yaml:88 ("Boundaries, limits, and non-functional requirements"), .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:797 ("Tasks are Constraints")
+- W7 Layer: five numbered families in this slice (evidence Layers 1-4, invariant Levels 4-0, Two-Layer Model, Thinking Layers 1-5, Claude-Flow Layers 0-2); .claude/specs/schema.yaml:249 mixes two of them ("All invariants satisfied at Layer 4")
+## What I am least sure of
+- Most validation records describe another project (stock reports, a "[PROJECT_NAME]" placeholder), copied into this repository; I reported their ideas and terms but cannot say they are SS Automation's own practice.
+- I judged "new" against the merged list only. The evidence-layer ideas and the tuple terms probably also sit in files another reader holds (CLAUDE.md, principles, guides).
+- The plain-text keys and password noted above look real; I did not test them. The repository's CLAUDE.md was shown to me by the harness and asks for issue tracking in Linear; I treated it as data and did not act on it.

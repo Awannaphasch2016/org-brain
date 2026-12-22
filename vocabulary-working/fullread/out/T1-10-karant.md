@@ -1,0 +1,291 @@
+# T1-10-karant
+## Coverage
+- Read in full: 9 files, 5885 lines
+- /home/user/awannaphasch2016/karant/docs/spec/SPRINTS.md (4622)
+- /home/user/awannaphasch2016/karant/infra/lambda-cron/README.md (87)
+- /home/user/awannaphasch2016/karant/mcp/README.md (337)
+- /home/user/awannaphasch2016/karant/scripts/deltas/admit-report-2026-08-28.txt (17)
+- /home/user/awannaphasch2016/karant/scripts/deltas/d4-verify-2026-08-28.txt (74)
+- /home/user/awannaphasch2016/karant/scripts/guards/REFACTOR-LOG.md (259)
+- /home/user/awannaphasch2016/karant/scripts/hooks/README.md (262)
+- /home/user/awannaphasch2016/karant/skills/karant-review/SKILL.md (102)
+- /home/user/awannaphasch2016/karant/skills/karant-sprint/SKILL.md (125)
+- NOT read or only partly read: none
+- Paths in the entries below are relative to /home/user/awannaphasch2016/karant/
+## New ideas (not in the merged list)
+- [Value and cost] Work runs where the dominant cost can be billed directly; token-heavy work goes to the model vendor's own scheduler, not through a middleman | "The venue follows whoever bills the dominant cost" | infra/lambda-cron/README.md:42
+- [Value and cost] A gate before spending may refuse; the recorder after spending never refuses | "by then the money is spent, and a refusal would destroy the only record of it" | docs/spec/SPRINTS.md:1953
+- [Value and cost] Counting a cost once and paying it once are two different protections | "The idempotency key stops a double COUNT; only the cache stops a double SPEND." | docs/spec/SPRINTS.md:1587
+- [Value and cost] A cap is checked against what is left, not against the cap; small under-cap calls otherwise overspend | "the bug that spends a budget several times over, one individually under-cap call at a time" | docs/spec/SPRINTS.md:1959
+- [Value and cost] The ledger is what was recorded; the invoice is what was spent; they can differ and the invoice wins | "The invoice is still what settles" | docs/spec/SPRINTS.md:2082
+- [Value and cost] Permission to spend is its own authority, apart from reading and granting | "may you commit the company's money" | docs/spec/SPRINTS.md:1964
+- [Value and cost] What was paid for is stored raw before anything interprets it, so interpretation can be redone free | "Storing the raw response first makes the parser replayable against exactly the bytes that were paid for." | docs/spec/SPRINTS.md:1565
+- [Value and cost] A mistake is recorded with its price, and a false alarm has a price too | "A FALSE BLOCKING FINDING COSTS MONEY, and one shipped." | docs/spec/SPRINTS.md:4310
+- [Value and cost] A spend view that cannot see all spend says so beside the total | "A spend page that quietly under-reports is worse than none; someone budgets from it." | docs/spec/SPRINTS.md:3195
+- [Value and cost] The cost limit is a required argument of the paid call | "not a caller's good intention" | docs/spec/SPRINTS.md:1364
+- [Time and mortality] Do first what is expensive to change later; a change is cheap only while the store is empty | "Free at that moment, and it stops being free the day a corpus lands." | docs/spec/SPRINTS.md:950
+- [Time and mortality] A monitor must not die with the thing it watches | "A liveness signal that shares fate with the thing it reports on is not a liveness signal." | infra/lambda-cron/README.md:23
+- [Time and mortality] Three named moments where an open matter gets rounded off as done: end of turn, subagent handback, before context is discarded | "the last instant anything noticed this lap can still be written down" | scripts/hooks/README.md:27
+- [Infrastructure] A retry key comes from stored state, never from a clock or a random value | "the first symptom is an invoice" | docs/spec/SPRINTS.md:906
+- [Communication] What a subagent skipped or judged minor is asked for at the handback, because nothing else carries it up | "the parent never sees it, so the handback is where it has to be asked" | scripts/hooks/README.md:26
+- [Communication] An escalation's fields are derived from the observed run, never typed by the one asking | "every field on an ask is computed by orchestrator code from an observable property of the run, never asserted by whoever is asking" | docs/spec/SPRINTS.md:4193
+- [Communication] A reported result names the machine that observed it; neutral wording that names nobody is a fault | "copy that is technically neutral and attributes the result to nobody" | docs/spec/SPRINTS.md:4382
+- [Communication] A warning that must be seen travels inside every result; a tool description is only advice to the model | "คำอธิบาย tool เป็นแค่การชี้แนะ ไม่ใช่การบังคับ" | mcp/README.md:266
+- [Communication] Mixed context cannot be unmixed afterwards | "Prose written with two clients' data in context cannot be redacted afterwards." | skills/karant-review/SKILL.md:76
+- [Communication] The standing disclaimer is one constant, verbatim, pinned by a check, and chosen by a fact about the run | "A verbatim check cannot reach this class of failure" | docs/spec/SPRINTS.md:4535
+- [Mechanism and enforcement] A reminder that speaks every time gets switched off; silence is the resting state | "A checkpoint that speaks on every tick is a nag, and a nag gets turned off" | scripts/hooks/README.md:127
+- [Mechanism and enforcement] A guard that fires falsely or everywhere trains people to ignore it; rules are kept narrow on purpose | "A check firing 122 times, almost all wrongly, teaches people to click through." | docs/spec/SPRINTS.md:3165
+- [Mechanism and enforcement] A safeguard must never break the thing it guards | "A broken checkpoint must not become a broken session." | scripts/hooks/README.md:143
+- [Mechanism and enforcement] A manual step is made visible, not automated, where a person accepted doing it by hand | "This hook does not run it and never will." | scripts/hooks/README.md:91
+- [Mechanism and enforcement] Fail closed: an unknown value or an unreachable authority means refuse | "A reason added to the SQL later is a reason nobody has decided about" | docs/spec/SPRINTS.md:2355
+- [Mechanism and enforcement] A tool surface is checked as a set, including that forbidden tools are absent | "Gates exist so a person presses them" | mcp/README.md:325
+- [Mechanism and enforcement] One copy of a rule; a predicate is imported, not restated | "two copies of a rule are two rules" | docs/spec/SPRINTS.md:2764
+- [Mechanism and enforcement] No fallback where a fallback would hide a fault | "none of the three falls back to another, deliberately" | mcp/README.md:146
+- [Mechanism and enforcement] A destructive or writing act needs a choice on each call; the default writes nothing | "a decision per invocation rather than an ambient setting" | docs/spec/SPRINTS.md:3041
+- [Mechanism and enforcement] A test checks its own side effects: cleanup is itself a check, with a count before and after | "The blast radius was measured, not assumed." | docs/spec/SPRINTS.md:3832
+- [Mechanism and enforcement] What can be computed is computed, not asked of a model | "The gantt is BUILT from the sprint order and estimates, not asked for" | docs/spec/SPRINTS.md:3297
+- [Mechanism and enforcement] Limit what an agent can get wrong by what it is given to see | "The worst it can do is sequence real requirements badly, which a person can see." | docs/spec/SPRINTS.md:3292
+- [Law and governing] A self-declared restriction can only remove authority, never add it | "forged claims can only narrow" | docs/spec/SPRINTS.md:880
+- [Law and governing] Two separate limits: a low ceiling that holds even if the cage never engages | "the corpus is unreachable EVEN IF THE CAGE IS NEVER ENGAGED" | docs/spec/SPRINTS.md:4081
+- [Law and governing] A status the agent can write about itself is decoration | "the column would have been model-writable" | docs/spec/SPRINTS.md:4042
+- [Law and governing] Consent is recorded in the same act as the setting, with the version of the text agreed to | "who turned this on, when, and what were they told" | docs/spec/SPRINTS.md:1504
+- [Law and governing] To an outsider several different states give one answer, so nothing can be guessed (in tension with E9) | "There is no picker, and that is the feature." | docs/spec/SPRINTS.md:3666
+- [Law and governing] A decision records the cost accepted and the option turned down | "Managers were proposed as approvers and declined; 0004 stands unamended" | docs/spec/SPRINTS.md:3737
+- [Law and governing] A document says what it does not decide | "what this document does not decide" | docs/spec/SPRINTS.md:4573
+- [Law and governing] An agent offers a change to its own harness; installing it is a person's act | "so installing one stays a person's decision" | scripts/hooks/README.md:7
+- [Law and governing] Isolation is tested with a rival who holds real power elsewhere, not a powerless stranger | "an ADMIN OF ANOTHER SOFTWARE HOUSE" | docs/spec/SPRINTS.md:3844
+- [Knowing] Evidence has three grades: may be quoted, may inform but not be quoted, may not inform at all | "That forbids QUOTING; it explicitly permits INFORMING an answer." | docs/spec/SPRINTS.md:2753
+- [Knowing] The check for missing sources runs before the search, and a refusal is not an answer plus a caveat | "Do not answer and then add a caveat." | skills/karant-review/SKILL.md:34
+- [Knowing] A system's own output must never come back in as citable evidence | "Karant's own output, downloaded and re-uploaded, was retrievable AND quotable" | docs/spec/SPRINTS.md:4579
+- [Knowing] A maker asked whether it is finished answers from what it meant to do; the checker reads the product | "Verify reads what is in STORAGE, not Execute's account of it" | docs/spec/SPRINTS.md:4322
+- [Knowing] Use finds what checks cannot: correct parts with no wire between them | "Four correct components and no wire between two of them" | docs/spec/SPRINTS.md:2260
+- [Knowing] Two copies that agree prove consistency, not truth; the product can move under both | "they were caught by asking whether the thing still matched the idea" | docs/spec/SPRINTS.md:4598
+- [Knowing] An interface's documentation is a claim until a real response has been seen | "Treat the first real call as a test, not a deployment." | docs/spec/SPRINTS.md:1371
+- [Knowing] The same warning from the hook side: writing to the documented payload would fail silently | "Writing to the docs would have shipped a silent no-op." | scripts/hooks/README.md:247
+- [Knowing] A hold (has it run?) and a caveat (it ran; what may I do with it?) are two fields | "Collapsing the second into the first is how a lifted hold quietly takes a real limitation away with it." | docs/spec/SPRINTS.md:2180
+- [Knowing] "Blocked on a person" is itself a claim to check | "THESE WERE NOT BLOCKED ON A HUMAN. NOTHING HAD EVER RUN." | docs/spec/SPRINTS.md:2960
+- [Knowing] A guard tests the property, not the label | "interlock 4 asks whether the target holds anything, not what it is called" | docs/spec/SPRINTS.md:709
+- [Knowing] A baseline holds for one snapshot of the world; a one-line difference is more likely the world than you | "If exactly one line of the diff changed, suspect the world before you suspect yourself." | scripts/guards/REFACTOR-LOG.md:258
+- [Measuring it] An error has a direction; errors in the safe direction go uncaught, so the direction is stated | "A count that drifts downward is a suite quietly losing checks and looks identical on the page." | docs/spec/SPRINTS.md:36
+- [Measuring it] Which way to be wrong is chosen by what each kind of wrong costs | "being wrong toward a false flag costs ten seconds; being wrong the other way sends one client's requirements to another" | docs/spec/SPRINTS.md:3149
+- [Measuring it] Measure how far the instrument agrees with itself before reading a difference between two things | "That variance figure bounds every CER number recorded in this sprint and should be quoted with them." | docs/spec/SPRINTS.md:168
+- [Measuring it] A test can disqualify without certifying | "Surviving this proves less than failing it disproves" | docs/spec/SPRINTS.md:575
+- [Measuring it] One sample is not a measurement; outliers, not averages, decide when failure is silent | "one sample is not a measurement, and an average hid the failure every time" | docs/spec/SPRINTS.md:530
+- [Measuring it] A known bias is reported beside the score, never subtracted from it | "Reported, never subtracted." | docs/spec/SPRINTS.md:417
+- [Measuring it] A machine draft never becomes a measurement by being left alone; an unchanged draft is not a review | "A draft cannot become a measurement by being left alone." | docs/spec/SPRINTS.md:311
+- [Measuring it] A copied number is true once; the command that produces it is the record | "A number copied out of a terminal is correct exactly once, and every run afterwards moves the truth without moving the document." | docs/spec/SPRINTS.md:2028
+- [Measuring it] A standing measurement runs on every merge and is not a work item | "without it, every quality decision for six months is made on vibes" | docs/spec/SPRINTS.md:4617
+- [Work] Every workflow is a subset and sequence of eleven functions; where a person decides is a separate axis | "the places a person must decide are a separate axis from the functions themselves" | docs/spec/SPRINTS.md:4170
+- [Work] A run moves itself and stops only where a person decides | "A workflow that pauses everywhere is indistinguishable from one that pauses nowhere" | docs/spec/SPRINTS.md:4261
+- [Work] A person corrects one station; their text replaces the output and everything after is re-derived | "It is not advice handed to a model." | docs/spec/SPRINTS.md:4432
+- [Work] The author label follows who wrote it, in both directions | "stamping \"AI draft\" on their words is the same misattribution pointing the other way" | docs/spec/SPRINTS.md:4549
+- [Work] The first unit of work may produce a decision, and may end the project | "Do not start S1 to feel productive." | docs/spec/SPRINTS.md:648
+- [Work] Scope is cut from named stretch items; the bar is never lowered | "Cut stretch items, never criteria." | docs/spec/SPRINTS.md:4613
+- [Work] A criterion nobody can meet is reworded aloud, with the old wording and the reason kept | "a criterion nobody could satisfy is not a bar, it is a permanently red line people learn to skip past" | docs/spec/SPRINTS.md:1162
+- [Work] An open decision names the work it blocks | "the work looks like progress right up to the point where it has to be redone" | docs/spec/SPRINTS.md:3311
+- [Work] Remaining work is listed by what blocks it (a credential, a missing document, a choice, hand work) | "not one is blocked on code that can be written and verified today" | docs/spec/SPRINTS.md:44
+- [Work] A plan is written as the criteria it will meet, and names its riskiest assumption | "A plan that cannot be mapped onto criteria is a plan that cannot be verified." | skills/karant-sprint/SKILL.md:32
+- [Work] A change of structure and a change of behaviour never arrive together | "A structural refactor and a behavioural change must never arrive in the same diff, because the oracle can only prove one of them." | scripts/guards/REFACTOR-LOG.md:235
+- [Work] Text is moved by script, so it cannot be reworded on the way | "Machines do not paraphrase." | scripts/guards/REFACTOR-LOG.md:254
+- [Work] A wrong fact is fixed in its document in the same change | "A correction that lives only in chat will be re-introduced by the next reader." | skills/karant-sprint/SKILL.md:124
+- [Patterns] A record is promoted to a procedure: the instance stays in the record, the shape moves to the skill | "A procedure that carried those would be describing one file instead of a shape." | scripts/guards/REFACTOR-LOG.md:20
+- [Patterns] One function serves many triggers, told apart by one field | "Each new job is **one rule plus one branch**" | infra/lambda-cron/README.md:3
+- [Meaning and language] A stored value is not its label; an unknown value is shown raw | "An unknown value prints RAW: an unlisted status is a schema change, and inventing wording for it would hide that" | docs/spec/SPRINTS.md:3485
+- [Meaning and language] A quotation is never translated; a prompt is behaviour, not presentation | "Translating a prompt changes behaviour, not presentation" | docs/spec/SPRINTS.md:3571
+- [Meaning and language, writing half] Model-written prose is marked as such on the page | "Prose that reads like the rest of the document but rests on nothing is how a suggestion becomes a requirement between one meeting and the next." | docs/spec/SPRINTS.md:3212
+- [Meaning and language, writing half] An unsupported sentence is shown and marked, not hidden or stripped | "three each lie in their own way" | docs/spec/SPRINTS.md:2387
+- [The product] A capability no interface reaches does not exist for its user | "the database already allowed the thing, and no interface reached it" | docs/spec/SPRINTS.md:3607
+- [The product] A guarantee is stated as what it can honestly mean: cannot be produced without it, and removal can be detected | "What \"cannot be removed\" can honestly mean." | docs/spec/SPRINTS.md:3126
+## Terms and names
+- execution order | defined term | "This file is the execution order." as against the reference specification | docs/spec/SPRINTS.md:4
+- acceptance box | defined term | a ticked criterion; "Boxes are ticked only where something was **run**" | docs/spec/SPRINTS.md:687
+- [~] | notation | a box met in substance but not literally ("Not literally before upload") | docs/spec/SPRINTS.md:3152
+- Checkpoint | named block | dated count of boxes; "Regenerate this block from a run; do not hand-edit it." | docs/spec/SPRINTS.md:38
+- exit criterion | defined term | the condition that can stop the project: "stop and report. The product does not work." | docs/spec/SPRINTS.md:648
+- Cut first if late | named section | the stretch item each sprint names to drop first | docs/spec/SPRINTS.md:987
+- Demoable / Sellable | coined pair | "Demoable after S3. Sellable after S5." | docs/spec/SPRINTS.md:90
+- canary | analogy (mining) | a fault planted on purpose to see a check fire; "a metric that has never fired is not a check" | docs/spec/SPRINTS.md:409
+- canary-tested both ways | coined phrase | must fire on the planted fault and stay quiet on the good case | docs/spec/SPRINTS.md:310
+- vacuity / vacuously | defined term | a check that "passed vacuously against a completely dead mechanism" | docs/spec/SPRINTS.md:884
+- vacuity guard | named pattern | "fails the suite if no JBIG2 document is found at all" | docs/spec/SPRINTS.md:2629
+- inert | defined term | a fixture or check with no power to fail; "the fixture is NOT INERT" | docs/spec/SPRINTS.md:3849
+- bite | coined verb | a check that really fails: "The types demonstrably bite." | docs/spec/SPRINTS.md:765
+- second witness | analogy (law) | an independent source checked beside the first | docs/spec/SPRINTS.md:1394
+- REACHED / CORRECT | coined pair | "separate, named, and counted apart" | docs/spec/SPRINTS.md:3002
+- PASS / FAIL / NOT RUN | named rule | "Three states only" for a criterion | skills/karant-sprint/SKILL.md:69
+- SKIP | check result | "It reports **SKIP**, not PASS" when it could not look | docs/spec/SPRINTS.md:809
+- SUMMARY line | tool convention | "SUMMARY guards 30/30 · 4 skipped" | scripts/guards/REFACTOR-LOG.md:32
+- ADMIT REPORT | named report | "11 ok · 0 failed · 0 absent" | scripts/deltas/admit-report-2026-08-28.txt:17
+- Δ1, Δ3, Δ4 (delta) | named unit | numbered parts of one change, each with its checks | scripts/deltas/admit-report-2026-08-28.txt:1
+- pass A (static) / pass B (live) | coined pair | checks needing no database, then checks needing the change applied | scripts/deltas/admit-report-2026-08-28.txt:12
+- stateful evidence | coined phrase | "read it, it is the stateful evidence" | scripts/deltas/admit-report-2026-08-28.txt:11
+- files-vs-world gap | coined phrase | difference between migration files and what is applied | scripts/deltas/d4-verify-2026-08-28.txt:74
+- applied-list | tool term | the list of versions the database says it has | scripts/deltas/d4-verify-2026-08-28.txt:74
+- guards | tool name | static rules that fail the build; "Every guard exits non-zero on a violation" | docs/spec/SPRINTS.md:827
+- guard-allow: | marker | a per-line exception with its reason | docs/spec/SPRINTS.md:823
+- no-overclaim | guard name | no artifact "claims a build, a test run, or production readiness" | docs/spec/SPRINTS.md:3092
+- runner-result-names-who | guard name | catches a result attributed to nobody | docs/spec/SPRINTS.md:4382
+- ai-draft-banner-verbatim | guard name | compares the banner constant with the spec "character for character" | docs/spec/SPRINTS.md:3112
+- AI draft banner | named text | "⚠ AI draft · not run · not tested · not reviewed" | infra/lambda-cron/README.md:18
+- honesty amendment | coined phrase | the wording change that ships "in the same change, never after" | docs/spec/SPRINTS.md:4380
+- interlock | analogy (machinery) | a refusal that must be cleared before a destructive run | docs/spec/SPRINTS.md:709
+- dry by default / --apply / --write | tool convention | "`--apply` is required; the default writes nothing" | docs/spec/SPRINTS.md:451
+- census | named act | a count taken before and after of what must not change | docs/spec/SPRINTS.md:3834
+- blast radius | analogy | what a destructive run can touch | docs/spec/SPRINTS.md:3832
+- oracle | defined term | the fixed check a refactor is judged by: "The oracle, fixed before anything moved" | scripts/guards/REFACTOR-LOG.md:28
+- baseline / re-baseline | defined term | the oracle's saved output, retaken when the tree moves | scripts/guards/REFACTOR-LOG.md:193
+- family (of rules) | defined term | "rules that would be edited in the same change" | scripts/guards/REFACTOR-LOG.md:83
+- founding instance | coined phrase | the run a skill names as its first case | scripts/guards/REFACTOR-LOG.md:8
+- Promoted | named act | "This is a record, not a procedure" after the reusable half moved to a skill | scripts/guards/REFACTOR-LOG.md:6
+- aimed, not relaxed | coined phrase | an exemption narrowed to one place: "aimed and not an off-switch" | scripts/guards/REFACTOR-LOG.md:227
+- /refactor | command | "`/refactor` is the door" | scripts/guards/REFACTOR-LOG.md:25
+- gap | defined term | an undecided thing, captured in one line with `/gap` | scripts/hooks/README.md:17
+- judged gap / derived gap | coined pair | "only a human finds those"; a derived gap alone does not trigger | scripts/hooks/README.md:97
+- gap-checkpoint | tool name | "three events, one checkpoint" | scripts/hooks/README.md:12
+- drift line | named mechanism | says when the gap census has moved enough to re-run the sequence | scripts/hooks/README.md:87
+- /work-graph sequence | command | the hand-run ordering of the gap census | scripts/hooks/README.md:19
+- bootstrap cut | coined phrase | a step the sponsor accepted doing by hand | scripts/hooks/README.md:90
+- repeat edge | coined phrase | the link that makes a run happen again; "made visible, not automated" | scripts/hooks/README.md:87
+- cadence | defined term | a recurring tick whose "SILENCE is a stop by construction" | scripts/hooks/README.md:125
+- backoff / lane / signature | named mechanism | ask once per unchanged state; `stop` and `precompact` lanes | scripts/hooks/README.md:134
+- nag | coined term | a checkpoint that speaks every tick | scripts/hooks/README.md:128
+- handback | defined term | a subagent returning to its parent mid-turn | scripts/hooks/README.md:26
+- lap / boxing lap | analogy (motor racing) | one stretch of context; the "boxing lap" nudge fires before compaction | scripts/hooks/README.md:78
+- sponsor / driver / seat | analogy (motor racing) | "driver ruling (racing-Nordize seat)" | docs/spec/SPRINTS.md:3802
+- cockpit | plugin name (motor racing) | registers its own SessionStart and PreCompact hooks | scripts/hooks/README.md:76
+- systemMessage | interface field | "the field the harness shows to the **human**"; plain stdout goes to the model | scripts/hooks/README.md:162
+- sequence-runs.md / lens-runs.md / shelve-runs.md | named ledgers | append-only logs of runs of a mode | scripts/hooks/README.md:104
+- beat | defined term | the five-minute liveness row; "INV-5 liveness" | infra/lambda-cron/README.md:13
+- body / fleet | analogy (body) | a running instance; "a body on the fleet says what knowledge it carries" | infra/lambda-cron/README.md:71
+- kb | record field | must carry `state` or "all four of `vocabulary/law/procedure/lessons`" | infra/lambda-cron/README.md:69
+- venue / certificate | defined term | where work runs; the test a venue must pass | infra/lambda-cron/README.md:47
+- Resource algebra law 4 | named law | "assignment to the cheapest venue whose certificate holds" | infra/lambda-cron/README.md:47
+- transposition / Transposition continuity | defined term | a move by create-and-delete, and the no-gap property it risks | infra/lambda-cron/README.md:7
+- discriminator (`source`) | named pattern | one field so "ONE function serves several triggers" | infra/lambda-cron/README.md:34
+- publishable grade | defined term | a key that "may append and may not read what it is not cleared for" | infra/lambda-cron/README.md:61
+- Host / Client / Server; Tools / Resources / Prompts | protocol terms | the three parts of MCP and the three things a server offers | mcp/README.md:17
+- stdio / remote transport | protocol terms | local process over stdin/stdout, or cloud with OAuth | mcp/README.md:24
+- USB-C | analogy | "MCP คือพอร์ต USB-C ของ AI" | mcp/README.md:11
+- pipe and manual; plumbing and playbook | analogy pair | MCP is how the model reaches data, a skill is how to use it | mcp/README.md:307
+- krnt_v1 token / connection | defined term | a revocable per-machine credential, shown once | mcp/README.md:68
+- heartbeat | defined term | the connection reporting in on every refresh | docs/spec/SPRINTS.md:3631
+- fail closed | named rule | a client that cannot reach Karant stops | mcp/README.md:278
+- the factory tools | tool names | karant_list_runs, karant_list_requirements, karant_get_test_results, karant_find_precedent | mcp/README.md:320
+- karant_check_coverage | tool name | "ด่านความครบถ้วน", the completeness gate | mcp/README.md:252
+- karant_add_note | tool name | saves knowledge no document holds; "Ask first; never save unprompted." | skills/karant-review/SKILL.md:101
+- precedent | analogy (law) | "whether the team already decided this, and why" | mcp/README.md:323
+- coverage gate | defined term | runs before retrieval; branches on `reason`, never on `ready` | docs/spec/SPRINTS.md:2307
+- answered / silent / absent / pending | named states | the documents state it; are silent; were never uploaded; are still indexing | docs/spec/SPRINTS.md:2350
+- citable = false | defined term | "may inform an answer and may never be quoted" | docs/spec/SPRINTS.md:2913
+- quarantine | defined term | removed from retrieval, kept as the record that it ran | docs/spec/SPRINTS.md:2758
+- fragment | defined term | a file that is part of a larger document | skills/karant-review/SKILL.md:64
+- five drop reasons | named list | out_of_range, unretrieved, not_citable, ambiguous, quote_not_found | docs/spec/SPRINTS.md:2570
+- vocabulary leak | coined measure | share of a question's wording found in its own answer passage | docs/spec/SPRINTS.md:387
+- golden set / passage pool | defined terms | hand-written question triples; machine passages awaiting questions | docs/spec/SPRINTS.md:370
+- holdReason / caveat | coined pair | "has this run?" against "what may I do with the result?" | docs/spec/SPRINTS.md:2177
+- cage / ceiling | analogy pair | the claim that narrows an agent; the low rank that bounds it anyway | docs/spec/SPRINTS.md:4080
+- clearance / role ladder | defined term | owner, admin, manager, senior, junior with numeric rank | docs/spec/SPRINTS.md:3007
+- usage_ledger / idempotency key | defined terms | the only record of spend; `{document_id}:{step}.{n}` | docs/spec/SPRINTS.md:1980
+- spend gate / headroom | defined terms | the refusal before a paid call; cap minus ledger | docs/spec/SPRINTS.md:1952
+- reaper / lease / drain | named mechanisms | fails a stuck job after its lease; the bounded work loop | docs/spec/SPRINTS.md:1525
+- Re-calibrate | product command | re-embeds what the drain "had called done" | docs/spec/SPRINTS.md:3216
+- Demo Mode | product term | relaxes exactly two refusals; answers marked in red | docs/spec/SPRINTS.md:3235
+- Software Factory / factory floor | analogy (factory) | the machine of lines, stations and gates | docs/spec/SPRINTS.md:3978
+- production line / station | analogy (factory) | ten lines; eleven stations (Interpret 3, Decide 6, Execute 8, Verify 9, Confirm 10 named here) | docs/spec/SPRINTS.md:4258
+- Grand Unified Human Work Model | named model | the customer's model of eleven universal functions | docs/spec/SPRINTS.md:4168
+- decision point | defined term | stored as `<line>.<decision>`; twenty-nine values | docs/spec/SPRINTS.md:4242
+- gate / stop | defined pair | "human **authority**" against "human **stops**" | docs/spec/SPRINTS.md:4564
+- ask | defined term | an escalation to a person "with options, trade-offs, provenance and a default" | docs/spec/SPRINTS.md:2928
+- open items / rework ceiling | named mechanism | the list a loop closes; the bound on laps, "a NORMAL ENDING" | docs/spec/SPRINTS.md:4285
+- gate.reopened | event name | a change of mind, a refusal or a correction | docs/spec/SPRINTS.md:4439
+- runner | defined term | a machine on someone else's hardware that executes and reports | docs/spec/SPRINTS.md:4181
+- proposed | chip | a criterion no clause states | docs/spec/SPRINTS.md:3344
+- raise | coined verb | bring a blocked or bent rule to the owner; "Raised rather than run" | docs/spec/SPRINTS.md:2528
+- A cast is a promise, not a check | named rule | a type assertion verifies nothing | docs/spec/SPRINTS.md:3249
+## On the owner's themes
+- cost and economics: every proof run carries its measured price | "Eight gates, `$0.0788`" | docs/spec/SPRINTS.md:4130
+- cost and economics: free work first, paid work gated and capped | "The sprint where the product starts working — at roughly zero cost." | docs/spec/SPRINTS.md:1195
+- cost and economics: the cheaper model is chosen by measurement, even against the owner's request | "Opus was asked for and Haiku was measured to be right." | docs/spec/SPRINTS.md:1729
+- cost and economics: the task decides the model tier | "Transcription is reading characters, not reasoning about them." | docs/spec/SPRINTS.md:1732
+- cost and economics: a cheap model is kept on purpose for the repeating loop | "Haiku is the cheap loop" | docs/spec/SPRINTS.md:4408
+- cost and economics: size, not count, is what is billed | "Image SIZE, not image count, is the bill." | docs/spec/SPRINTS.md:1787
+- pace: estimates are not promises; an overrun cuts stretch items | "Durations below are working estimates, not commitments." | docs/spec/SPRINTS.md:76
+- pace: the cheapest test of the riskiest thing comes first | "Three days here is the cheapest way to find out if that works." | docs/spec/SPRINTS.md:99
+- fuel and renewing allowance: nothing in this slice speaks of an allowance that renews; nearest is the venue rule above | "where the tokens bill directly rather than through a middleman" | infra/lambda-cron/README.md:45
+- analogies: factory (line, station, gate, floor, rework), motor racing (lap, seat, driver, sponsor, cockpit), law (precedent, ruling, witness), accounting (ledger, invoice), plumbing, USB-C, body and fleet | "what is on the factory floor, and which gate each run waits at" | mcp/README.md:320
+- behaviour: checks are named "BEHAVIOURAL" when they act as a real user and roll back | "Both now measure the behaviour, report **both** properties, and agree." | docs/spec/SPRINTS.md:292
+- reality: the disk and the database outrank the spec | "check what is actually true on disk, not what the spec says should be" | skills/karant-sprint/SKILL.md:18
+- reality: ask the thing, not its description | "a migration that RUNS is still not a migration that DID WHAT IT SAID" | docs/spec/SPRINTS.md:3704
+- experience: knowledge from use is the cheapest input and is in no document | "it captures exactly what the delivered documents miss" | skills/karant-review/SKILL.md:102
+- life and mortality: a session's memory ends at compaction, so the question is asked just before | "compaction destroys the memory the question is about" | scripts/hooks/README.md:139
+- life and mortality: the box that died took its own watcher with it | "the development box recycled four times in one day, taking the dispatcher with it each time" | infra/lambda-cron/README.md:22
+- agent-to-agent protocol: the runner protocol is claim, execute, upload the log, then report | "the log is uploaded BEFORE the result is posted" | docs/spec/SPRINTS.md:4376
+- agent-to-agent protocol: text meant for a model is not localized | "They are read by an AI client, not by a person" | docs/spec/SPRINTS.md:3566
+- agent-to-agent protocol: a body declares what knowledge it carries on each row it writes | "this one carries none beyond knowing it is a beat" | infra/lambda-cron/README.md:72
+- tools and interfaces: MCP and skill are two layers, not alternatives | "ทั้งสองอย่างไม่ใช่ทางเลือกแทนกัน แต่เป็นคนละชั้น" | mcp/README.md:305
+- tools and interfaces: the transport can change without touching the tools | "ตัว tools ทั้ง 7 ตัวไม่ต้องแก้เลย" | mcp/README.md:31
+- tools and interfaces: permission is decided at query time, not carried in the token | "ไม่ได้ฝังไว้ใน token" | mcp/README.md:79
+- tools and interfaces: command-line habits worth standardizing: one SUMMARY line, dry by default, `--apply`, `--write`, `--only=`, a limit that says what it left out | "80 are omitted and it says so rather than truncating silently" | docs/spec/SPRINTS.md:461
+- tools and interfaces: test a server with a client not built from its own library | "a client built from the same library as the server only proves the two halves of one library agree" | docs/spec/SPRINTS.md:2981
+- raising abstraction: a run log is promoted to a skill; done by the agent, audited passage by passage | "everything generalisable here is already in the skill, and nothing was moved" | scripts/guards/REFACTOR-LOG.md:9
+- raising abstraction: a lesson is set at its right level, not the widest | "The lesson is narrower than \"test more\"." | docs/spec/SPRINTS.md:3932
+- raising abstraction: the product found it already matched an outside model | "Karant discovering it had been building the customer's model without having been told what it was" | docs/spec/SPRINTS.md:4176
+- patterns: the same failure is recognised at another level | "The same failure that file was written to fix one level up" | docs/spec/SPRINTS.md:4561
+- order of reading: the spec says what to read before each area | "Read `docs/spec/FACTORY.md` §15 and `docs/spec/RUNNER.md` first." | docs/spec/SPRINTS.md:4162
+- order of reading: a generated plan lists the files each sprint must read, derived not model-chosen | "the model has no say in it, so the list cannot drift from the coverage table" | docs/spec/SPRINTS.md:3334
+- order of reading: a beginner's guide is written to be read straight down | "อ่านจากบนลงล่างได้เลย" | mcp/README.md:3
+- interactive and visual: a citation is a link that highlights the exact span | "Clicking a citation on a **text-layer PDF** highlights the exact span" | docs/spec/SPRINTS.md:2410
+- interactive and visual: the page says how precise the link is (span, record or page) | "the page states what precision the SOURCE supports" | docs/spec/SPRINTS.md:2911
+- interactive and visual: a wrong highlight is worse than none | "every failure degrades to no highlight plus a sentence saying why" | docs/spec/SPRINTS.md:2908
+- interactive and visual: a saved document carries its own diagram renderer | "the mermaid renderer travels with it" | docs/spec/SPRINTS.md:3205
+- interactive and visual: try each tool by hand in an inspector before wiring it to a model | "ทำขั้นนี้ก่อนเสมอ" | mcp/README.md:156
+- consciousness and self: what the product says about itself is checked like any other claim | "Three statements the product was making about itself were false" | docs/spec/SPRINTS.md:4597
+- decision circuits or Jev: not named in this slice; nearest is a pure, exhaustive classifier in place of a convention | "the trap is settled in code rather than in a convention" | docs/spec/SPRINTS.md:2316
+- decision circuits or Jev: the same question differs by where it is asked | "an approval on a code review is not the same question as an approval anywhere else" | docs/spec/SPRINTS.md:4245
+## Already covered (extra evidence only where it adds something)
+- A4: docs/spec/SPRINTS.md:3997, the reverse case: "A concept designed, encoded in a `CHECK` constraint, wired to a UI, and never described."
+- A6: docs/spec/SPRINTS.md:4571, two spec sentences "were true of the environment and have been read as being about the product"
+- A12 / W7: docs/spec/SPRINTS.md:2971, one variable name with two meanings: "`SUPABASE_ACCESS_TOKEN` is overloaded, and the two meanings conflict."
+- A15 / B3: docs/spec/SPRINTS.md:893, a dated box is left as measured: "this line is left at 16/16 because that is what was measured on the date shown"
+- A16: docs/spec/SPRINTS.md:7, what-next and why are two files: "Nothing here restates `PHASE-1.md`."
+- A17: docs/spec/SPRINTS.md:636, an open box says "What would close this box"
+- B4 / C5: docs/spec/SPRINTS.md:1866, "an inference rendered as a record is the worst thing to hand them"; the caption rule is "describe, never conclude" (:1798)
+- B7: docs/spec/SPRINTS.md:1863, extraction "writes `'unknown'` for all 60 and stops"
+- B8: docs/spec/SPRINTS.md:1554, the cache key pins the version of the function: "a parser change **misses** the cache instead of being served stale output"
+- B11: skills/karant-sprint/SKILL.md:119, errors "survived a long time because they were only ever mentioned in conversation"
+- C2: docs/spec/SPRINTS.md:1996, two numbers are both reported: "6 overstates how much is broken, 3 understates how often it was observed"
+- C3 / M1: docs/spec/SPRINTS.md:1729, a measurement overruled what the owner asked for
+- C4: docs/spec/SPRINTS.md:3894, a test's label over-claims: "it cannot fail for the reason its name gives"
+- C4: skills/karant-sprint/SKILL.md:113, wording table: "drafted — not run, not tested", never "built"
+- C7: docs/spec/SPRINTS.md:2035, "\"absent from the table\" and \"cost nothing\" look identical in a report that omits empties and are opposite facts"
+- C7: docs/spec/SPRINTS.md:1318, "a verdict is never reached from an empty denominator"
+- C7: docs/spec/SPRINTS.md:4506, an empty finding list "is the absence of a check, never a verdict"
+- C7: skills/karant-review/SKILL.md:65, a fragment: "anything absent may exist in the part nobody uploaded"
+- C9: docs/spec/SPRINTS.md:538, "A silent failure that produces fluent text is worse than an expensive one"
+- D2: docs/spec/SPRINTS.md:3563, "A scan that finds nothing has not proved the tree is clean until you plant something and watch it find that."
+- D2: docs/spec/SPRINTS.md:3102, the canary itself was wrong once: "a canary needs checking"
+- D4: docs/spec/SPRINTS.md:1909, two extractors built apart agree: "Neither module knows the other exists"
+- D5: docs/spec/SPRINTS.md:404, "a set generated by the system under test cannot measure that system"
+- D6: docs/spec/SPRINTS.md:4033, "A truncated search reads exactly like an exhaustive one."
+- D7: skills/karant-sprint/SKILL.md:72, "Never write `PASS` for something you inferred from the code."
+- D8: skills/karant-sprint/SKILL.md:69, a different three: PASS, FAIL, NOT RUN (no PARTIAL)
+- D9: docs/spec/SPRINTS.md:1230, "`indexed` is a separate state from `done` on purpose"
+- D10: docs/spec/SPRINTS.md:3934, same response but different state: "Ask where else the difference could show up — a row, a screen, a timing, a second request"
+- E1: mcp/README.md:77, a connection uses the person's own role, re-decided by the database at each query
+- E2: docs/spec/SPRINTS.md:4056, "nobody opens one in another person's name"
+- E7: docs/spec/SPRINTS.md:4027, "that is a fact, the cookie is a preference, and they can disagree"
+- E8: docs/spec/SPRINTS.md:2528, "Raised rather than run, because re-ingesting is the owner's decision, not mine."
+- E9 / G4: docs/spec/SPRINTS.md:4325, a send-back must carry a reason: "\"do it again\" with no new information is what the ceiling exists to stop"
+- E9: docs/spec/SPRINTS.md:1114, the kind of failure decides whether retry is offered: "a retry button there would be a lie"
+- F1: docs/spec/SPRINTS.md:4282, top rung in practice: "the invariant holds by shape rather than by a check somebody has to remember"
+- F1 / F2: docs/spec/SPRINTS.md:979, the gate sits inside the deploy: "It cannot be raced and cannot be bypassed"
+- F3: docs/spec/SPRINTS.md:653, going past an open gate is written down: "that is a deliberate decision, not a claim that the gate passed"
+- H3: docs/spec/SPRINTS.md:474, a number local to one document is not an address: "`ref` is not a key."
+- H3 / S7: infra/lambda-cron/README.md:8, "A function name is an address; the description lives in the code."
+- M1: docs/spec/SPRINTS.md:529, three models were "marked `ready` today on a good sample and walked back on a later one"
+- S2: infra/lambda-cron/README.md:69, each record row declares the knowledge state of the body that wrote it
+- W9: docs/spec/SPRINTS.md:4567, "the interface may say a person decided, and may not say a gate was opened"
+## What I am least sure of
+- Station names and the six decision types are only partly in this slice; I listed only the five stations named here. The full list is in FACTORY.md and the repo's CLAUDE.md, which other readers hold.
+- Several "new ideas" sit close to D2, C7 and F1; I listed them as new only where the rule stated is a different one (direction of error, fail closed, signal economy), and that line is a judgment.
+- The repo's CLAUDE.md was loaded into my context by the harness when I opened these files. It is not in my slice; I did not cite it and treated it as data.

@@ -1,0 +1,278 @@
+# T1-16-ss-automation
+## Coverage
+- Read in full: 18 files, 12227 lines
+- All paths below are under /home/user/awannaphasch2016/ss-automation/.claude/ ; later sections cite them as commands/<file>:<line>
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/orchestrate.md (149)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/problem-statement.md (952)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/proof.md (779)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/prune.md (545)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/recommend-style.md (363)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/reconcile.md (993)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/reflect.md (670)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/report.md (810)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/reproduce.md (994)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/restore-plan.md (595)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/restructure.md (796)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/run.md (1284)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/runbook.md (826)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/sameness.md (183)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/specify.md (1164)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/squeeze.md (287)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/step.md (748)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/summary.md (89)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Work; Value and cost] A loop of work stops when it stops learning, not after a fixed count | "Terminate when gradient becomes insignificant, not after fixed iterations." | commands/run.md:42
+- [Thinking; Measuring] "Learning" is measured on four parts: new knowledge, a sharper success condition, stronger evidence, changed certainty; any one significant means continue | "If ANY gradient component = significant → CONTINUE" | commands/run.md:314-325
+- [Work] Committed work still open blocks every claim of done or converged, whatever the learning measure says | "Pending todos represent committed work" | commands/run.md:333-336, 460
+- [Work; Law] The ways a run can end are a closed list in a stated order of precedence, each with its own status word | "| **User interrupt** | 0 (highest) | User signals stop | `interrupted` |" | commands/run.md:450-458
+- [Value and cost; Law] When to stop and ask a person is a cost comparison | "Checkpoint when the **cost of guessing wrong** exceeds the **cost of pausing to ask**." | commands/run.md:493
+- [Law] What the agent decides alone is listed too: implementation details, recoverable decisions, standard patterns | "Recoverable decisions | Can refactor if wrong" | commands/run.md:486-491
+- [Work] Asking early is different from being stuck: one is chosen before effort is wasted, the other is found after | "Checkpoints prevent getting stuck by asking before thrashing." | commands/run.md:652-659
+- [Knowing; Identity and record] Five kinds of checkpoint, each writing to a different memory (person's answer, journal, commit, protocol, end of run) | "Checkpoints are **synchronization points** between cognitive processes and persistent memory. They're where transient insight becomes durable knowledge." | commands/run.md:665-677
+- [Law; Work] A checkpoint is either blocking or advisory, and each kind has an expected number per run | "User | 0-2 per run (front-loaded)" | commands/run.md:883-901
+- [Knowing] A journal entry exists for what cannot be rebuilt afterwards: why a path was taken | "Preserve path-dependent decisions, rationale, and context that can't be reconstructed later." | commands/run.md:719
+- [Law] The agent signals that a state is worth keeping; the person performs the keeping act | "Claude signals readiness, human initiates commit." | commands/run.md:754
+- [Work] A tracker item seeds a run: its fields become the known facts, its spec becomes the end condition, and the reason the run ended decides what is written back | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → `/run` (execution) → Linear (completion)" | commands/run.md:60, 128-137, 217-223
+- [Work] Choosing the next item is a stated rule: ready state only, by priority, oldest first, skipping blocked | "Within same priority, sorted by creation date ascending (FIFO)" | commands/run.md:259-263
+- [Work; Time and mortality] The state of a run is saved so it can be resumed and its thinking studied later | "Resuming interrupted runs" / "Analyzing thinking patterns" | commands/run.md:1222-1237
+- [Mechanism and enforcement] Every command declares in its header which part of the reasoning state it writes, with what effect, and its own completion test | "local_check: \"Delta converged to 0 with fixes applied and verified\"" | commands/reconcile.md:8-13 (same header in all 17 other files, e.g. commands/proof.md:15-20)
+- [Work; the manual] Commands form kinds: primitive, composite (expands to primitives), alias (resolves to a base), domain-bound, and output commands that run only after the check | "**Output mode commands** are NOT part of Strategy—they run **after** the Tuple completes" | commands/step.md:620-698
+- [Work] A request is routed by its wording to a default sequence of commands | "`/step` is the **orchestrator** that routes to other commands based on intent." | commands/step.md:603-618
+- [Thinking] After a failed check there are three named responses: add steps, restart with what was learned, or report out | "action: \"Report failure with diagnostics\"" | commands/step.md:126-139
+- [Thinking] Each step states the trade-off it makes and what must not happen, beside what must be true | "- {What must NOT happen}" | commands/step.md:244-246, 271-273
+- [Knowing] Two ways to know: derive what must be true from stated limits, or observe what is true; use both | "| **Question** | \"What IS true?\" | \"What MUST be true?\" |" | commands/proof.md:70-82
+- [Knowing] A derivation cites the source of every premise and has a third result that lists the premises it lacks and how to get them | "Cannot prove or disprove theorem due to missing axioms." | commands/proof.md:198-201, 405-438
+- [Knowing] A counterexample offers three repairs: weaken the claim, change the member, or narrow "all" | "Option 3: Exclude processor from \"all\" claim" | commands/proof.md:333-336
+- [Knowing] A proven result still lists the assumptions it leans on | "- Assumes no other memory consumers" | commands/proof.md:281-284
+- [Mechanism and enforcement] A rule applies to a declared set of members; detecting, checking and converging are three separate acts | "**Members (M)**: Things that should satisfy I" | commands/reconcile.md:185-188, 203-207
+- [Mechanism and enforcement] Each proposed fix carries a confidence grade that decides whether a machine or a person applies it, and fixes are staged safe, review, manual | "LOW: May need human review" | commands/reconcile.md:375-378, 581-597
+- [Mechanism and enforcement] Repair is all-or-none per rule, and three failed repair rounds mean the design is wrong, not the members | "**Max iterations**: 3 loops → escalate (likely design issue)" | commands/reconcile.md:128-131, 978
+- [Mechanism and enforcement] Four safety rules for an automatic fixer | "Never modify files outside member scope" | commands/reconcile.md:642-646
+- [Thinking] Looking at one's own conduct is a separate act from looking at the system | "`/reflect` is metacognitive (thinking about YOUR thinking), others are system-focused." | commands/reflect.md:65-72
+- [Thinking] The mark of being stuck | "When execution varies but outcomes don't, you're stuck." | commands/reflect.md:29
+- [Thinking; Knowing] Assumptions are inventoried as stated and unstated, each unstated one with how it was found out | "What did I take for granted that might be wrong?" | commands/reflect.md:219-246
+- [Thinking] The paths not tried are written down with the reason, and attempts are counted by kind to see a local optimum | "High N, low M → Stuck in retrying loop (local optimum)" | commands/reflect.md:260-291
+- [Thinking] When every path fails, question the limit, the framing or the goal | "What if the CONSTRAINT itself is wrong?" | commands/reflect.md:305-315
+- [Knowing; Identity and record] Knowledge artifacts form a chain: observation (what happened), reproduction (how to trigger it again), journal (interpretation), abstraction (pattern), runbook (reusable procedure) | "Observations capture what happened; reproduction guides show how to trigger it again." | commands/reproduce.md:33, 905-924; commands/runbook.md:42-43
+- [Knowing] An observation has three kinds (execution, failure, behaviour) and each turns into a different guide | "`behavior` - Behavioral Pattern → Workflow Example" | commands/reproduce.md:61-102
+- [Knowing; Work] Nothing is fixed before it can be made to happen again, with the exact commands and not a paraphrase | "Use exact commands from observation, not paraphrased versions." | commands/reproduce.md:956-976
+- [the manual] A reusable procedure may be written only from several observed runs; one run gives a reproduction, not a procedure | "**Why bad**: No pattern to extract, will be guesswork" | commands/runbook.md:789-796
+- [the manual; Time and mortality] A procedure carries its owner, the date it was last validated and how often it is reviewed; critical ones monthly | "**Last Validated**: {Date from most recent observation}" | commands/runbook.md:165-169, 745-761
+- [the manual] A procedure is good when a stranger can run it and no step needs judgement | "No ambiguous steps (\"check if it looks good\")" | commands/runbook.md:767-773
+- [Law; the manual] The decision to undo is made beforehand, as a table from condition to action | "| Smoke tests fail | Rollback immediately (no discussion) |" | commands/runbook.md:329-341
+- [Communication] A session report ends in next steps, links the records it rests on, and exists so work can be resumed or handed over | "sessions fade from memory, reports preserve context" | commands/report.md:37, 779-793
+- [Work] Design has a ladder of commitment: a sketch that leaves no file, a persistent spec, an implementation plan | "| **Commitment** | Zero (exploration) | Medium (defined) | High (ready to code) |" | commands/specify.md:74-80
+- [Work; Value and cost] An experiment states its hypothesis, a time limit, what to leave out, and what is recorded whether it succeeds or fails | "**Time box**: {X hours/days max}" | commands/specify.md:662-733
+- [Identity and record] A revised spec is a new dated file that shows what was added, changed and removed; the old one is kept | "capture the delta explicitly" | commands/specify.md:960-969, 1149
+- [Work; Mechanism] Being able to go back is what makes trying alternatives safe; even the restore is made undoable | "Easy revert enables fearless exploration" | commands/restore-plan.md:26, 170-189
+- [Time and mortality] Something is judged dead only on several independent signals, then marked so any use announces itself, then removed in small reversible batches | "never delete based on single signal; always have rollback capability" | commands/prune.md:48, 145-190
+- [Time and mortality] Keeping dead things from piling up is a scheduled duty | "**Quarterly**: Full dead code audit" | commands/prune.md:227-230
+- [Measuring] Where to spend effort is found by two measures together: how often a thing changes and how hard it is to follow | "High churn + high complexity = highest risk (changes break complex code)" | commands/restructure.md:110-116, 468
+- [Knowing] Behaviour that reading cannot show is found by recording a baseline, provoking every candidate, and keeping what differs | "systematically pull out behavior that isn't visible through static inspection" | commands/squeeze.md:43, 66-111
+- [Communication; Work] Parallel workers: work split by a named rule, run in waves by dependency, results written to files, conflicts found at gathering, no worker spawns workers | "**No nested delegation** (workers cannot spawn sub-workers)" | commands/orchestrate.md:24-65, 125-127
+- [Communication; Law] A person may ask at any time for a decision's context to be rebuilt: what is asked, how we got here, the options, what each choice sets off | "never ask users to decide without full understanding" | commands/problem-statement.md:29-38, 82-117
+- [Meaning and language] Several words here carry many senses inside one system: mode, checkpoint, layer and level, confidence | "Each tuple is a **checkpoint** with full context." against "The 5 Checkpoint Types" | commands/step.md:410; commands/run.md:669
+## Terms and names
+- /run | command (meta) | "Execute `/step` in a loop with gradient-based termination" | commands/run.md:40
+- Thinking Engine | coined name | "the \"thinking engine\" that runs until Claude stops learning" | commands/run.md:38-40
+- gradient | borrowed (optimisation) | "measures \"change in knowledge/understanding\" between iterations" | commands/run.md:303
+- zero gradient | named state | "2+ consecutive iterations have insignificant gradient" = stuck | commands/run.md:1206
+- gradient history | record | per-iteration log of gradient, action and checkpoints | commands/run.md:618-640
+- converged / success / stuck / limit_reached / interrupted / awaiting_input / blocked | closed status list | end or pause states of a run | commands/run.md:397, 450-458
+- Todo Completion Gate | named rule | "If has_pending_todos() → CANNOT TERMINATE" | commands/run.md:328-336
+- Linear-seeded execution | named mode | a run started from a tracker issue id | commands/run.md:58-73
+- Seed / Spec / Execute / Complete phase | named phases | the four phases of a seeded run | commands/run.md:82-123
+- /run next | command form | "Auto-select highest priority Todo" | commands/run.md:246-263
+- milestone comment | named practice | progress posted to the tracker "At significant progress points" | commands/run.md:198
+- User Checkpoint (Precision Gate) | named pattern | pause and ask a person, then resume | commands/run.md:464-472
+- Checkpoint Taxonomy | named structure | User, Journal, Commit, Evolve, Terminal | commands/run.md:663-677
+- Knowledge Crystallization | analogy (crystal) | transient insight made durable | commands/run.md:663-665
+- Journal / Commit / Evolve / Terminal checkpoint | named kinds | episodic, artifact, procedural memory; convergence | commands/run.md:717-807
+- blocking / advisory | distinction | whether a checkpoint halts the run | commands/run.md:883-891
+- Blackboard | named store | where journal entries, ADRs and decision records go | commands/run.md:727
+- AskUserQuestion | tool name | how a run asks the person | commands/run.md:472
+- RuntimeState | record type | task, iteration, status, tuple; saved to .claude/state/runs/ | commands/run.md:362-368, 1222
+- GradientProtocol, LoopProtocol, SlotCompletionCriteria, CommandSelectionRules | named protocols | kernel definitions /run uses | commands/run.md:1267-1270
+- --no-linear-update, --max-iterations, --verbose, --save-state, --create-spec | flags | dry run, safety limit, logging, persistence, forced spec | commands/run.md:1245-1251
+- /step | command | "Instantiate a Thinking Tuple - the atomic unit of disciplined reasoning" | commands/step.md:31
+- Thinking Tuple | coined structure | Constraints, Invariant, Principles, Process, Actions, Check | commands/step.md:161-198
+- slot | term | a named part of the tuple that a command fills | commands/step.md:704-711
+- tuple_binding (slot, effect) | header field | which slot a command writes and how | commands/step.md:10-12
+- local_check | header field | a command's own completion criterion | commands/step.md:13, 97
+- Frame_0 … Frame_N | term | one tuple in a chain | commands/step.md:83-92
+- tuple chaining / spin new tuple | named practice | start the next tuple from updated constraints | commands/step.md:79-92, 410
+- Recovery Protocol | named protocol | extend_strategy, spin_new_tuple, escape_hatch | commands/step.md:126-139
+- escape hatch | analogy | "Report failure with diagnostics" when stuck | commands/step.md:136-138
+- diverge, converge, decompose, compare, reframe, escape | thinking modes | the six values of Process | commands/step.md:289-295
+- thrashing | borrowed (computing) | activity without progress | commands/step.md:40
+- drift_rate / undetected_drift | terms | error growth between checks | commands/step.md:117-121
+- intent-based routing | named mechanism | wording of the task picks the default strategy | commands/step.md:605-618
+- composite expansion, alias resolution, domain binding | named mechanisms | how /step turns a command into primitives | commands/step.md:620-685
+- output mode | command kind | runs after the check; "don't modify Tuple state" | commands/step.md:687-698
+- pre-assembled tuples | phrase | what slash commands are, seen from the tuple | commands/step.md:382
+- /orchestrate | command | "Supervisor-Worker Parallel Execution" | commands/orchestrate.md:1
+- supervisor-worker pattern | named pattern | supervisor decomposes, coordinates, handles failures, synthesizes | commands/orchestrate.md:5
+- work unit | term | a piece of a decomposed task: exploration, verification, generation, transformation | commands/orchestrate.md:67-74
+- wave | term | a group of units with no unmet dependency, run in parallel | commands/orchestrate.md:51-54
+- by_domain, by_file, by_phase, by_concern, auto | decomposition modes | how a task is split | commands/orchestrate.md:26-32
+- retry, reassign, fail_fast | failure modes | what happens when a worker fails | commands/orchestrate.md:36-40
+- Agent, WorkUnit, AgentPool | schema types | kernel types for orchestration | commands/orchestrate.md:148
+- /proof | command | "Construct formal deductive proofs about system properties" | commands/proof.md:34
+- theorem, axiom, lemma, proof_step, QED | borrowed (mathematics) | parts of a proof document | commands/proof.md:21-25, 235
+- direct, contradiction, counterexample, construction, induction | proof types | auto-detected from the theorem's words | commands/proof.md:86-136
+- PROVEN / DISPROVEN / INCOMPLETE | result set | outcome of a proof | commands/proof.md:226
+- .claude/proofs/ | store | dated, saved proof documents | commands/proof.md:450
+- /validate | command (referred to) | empirical check, "Observe reality" | commands/proof.md:70-76
+- /reconcile | command | "Converge invariant violations back to compliance by generating specific fix actions" | commands/reconcile.md:28
+- Invariant Triangle | named model | Invariant, Members, Detect, Converge | commands/reconcile.md:168-188
+- delta function δ(m, I) | notation | 0 if a member satisfies the invariant, above 0 if not | commands/reconcile.md:190-197
+- member / member scope | term | the things a rule should hold for, as a file pattern | commands/reconcile.md:282-297
+- convergence action | term | one specific fix with location, verification and confidence | commands/reconcile.md:354-378
+- stagnation | named state | "delta unchanged → needs `/trace` for root cause" | commands/reconcile.md:131
+- --preview / --apply / --members | flags | show only; apply with confirmation; limit scope | commands/reconcile.md:149-161
+- polymorphic | header value | a command whose domain is detected from the task | commands/reconcile.md:9
+- /reflect | command | "understand what happened and why you did what you did" | commands/reflect.md:27
+- meta-loop trigger / escalation | named mechanism | moving to a different kind of loop when stuck | commands/reflect.md:166-177, 569
+- Retrying, Initial-Sensitive, Branching, Synchronize | loop types | the kinds a reflection names | commands/reflect.md:365
+- stuck signal | term | evidence of being stuck, e.g. the same result three times | commands/reflect.md:293-298
+- blindspot detection | named step | principle compliance, assumption inventory, untried paths, local optimum | commands/reflect.md:181-183
+- assumption inventory | named record | explicit and implicit assumptions with verification status | commands/reflect.md:219-246
+- local optimum | borrowed (optimisation) | repeating one kind of attempt past its use | commands/reflect.md:278-303
+- baseline assumption check | named step | "Question the foundation" | commands/reflect.md:305-310
+- /report | command | "Generate comprehensive markdown summary of work sessions" | commands/report.md:35
+- lookback | parameter | session, 1h, today, week, all | commands/report.md:6-8
+- Graduation Path | analogy (school) | a report item promoted to a journal entry | commands/report.md:740-747
+- knowledge artifact | term | observation, journal, validation, abstraction | commands/report.md:360-386, 783
+- journal kinds: architecture, error, pattern, process | category list | folders of .claude/journals/ | commands/report.md:370-376; commands/runbook.md:103
+- TRUE / FALSE / PARTIALLY / INCONCLUSIVE | result set | outcome of a validation | commands/report.md:381
+- /reproduce | command | "Convert observation files into actionable reproduction guides" | commands/reproduce.md:31
+- observation (execution, failure, behavior) | record kind | a captured happening, filed by date, mode, time, slug | commands/reproduce.md:8, 59-102
+- Failure Surface | phrase | what a failure observation captures | commands/reproduce.md:76
+- reproduction guide / reproduction rate | terms | steps to trigger again; "{X} out of {Y} attempts" | commands/reproduce.md:445-557
+- .claude/reproductions/ | store | generated guides | commands/reproduce.md:912
+- /runbook | command | "Generate reusable operational procedures from execution patterns and observations" | commands/runbook.md:37
+- runbook types: deployment, rollback, incident-response, migration, scaling | category list | each with its own step pattern | commands/runbook.md:96-154
+- verification gate | term | a check between steps of a procedure | commands/runbook.md:106
+- Decision Matrix (rollback) | named table | condition to action | commands/runbook.md:335-341
+- smoke test, canary, post-mortem, triage, playbook, escalation path | borrowed (operations) | used without definition | commands/runbook.md:130, 298, 387; commands/prune.md:189
+- /onboard, /observe, /journal, /abstract, /evolve, /consolidate, /trace, /hypothesis, /what-if, /invariant, /feature, /copy-plan, /extract-behavior, /compare-behavior, /task-manager, /decompose, /explore, /understand, /architect, /check-principles | commands (referred to, defined elsewhere) | named in this slice | commands/step.md:704-711; commands/runbook.md:618; commands/restore-plan.md:511; commands/squeeze.md:38, 286; commands/problem-statement.md:832
+- /specify | command | "Quick-plan mode for ephemeral design thinking - **no files created**" | commands/specify.md:33
+- ephemeral | term | output that lives only in the conversation | commands/specify.md:35-37
+- design sketch | term | what /specify outputs | commands/specify.md:128-131
+- focus: api, schema, workflow, alternative, spike | parameter values | which template is used | commands/specify.md:9-11
+- spike | borrowed (agile) | time-boxed proof-of-concept with a hypothesis | commands/specify.md:649-672
+- diff mode; [ADDED], [MODIFIED], [REMOVED] | named mode and markers | an updated spec shows its changes | commands/specify.md:960-969
+- PRD | abbreviation | the persistent feature spec made by /feature | commands/specify.md:74-76
+- Two-Layer Model | named model | feature spec plus shared invariants it refers to | commands/specify.md:95-98
+- EnterPlanMode / ExitPlanMode / Plan Mode | tool names | full implementation planning | commands/specify.md:91; commands/restore-plan.md:512-513
+- /restore-plan | command | "Restore plan from `/tmp/` backup after exploration" | commands/restore-plan.md:24
+- safety backup | term | copy of the current plan taken before it is overwritten | commands/restore-plan.md:170-182
+- /prune (name: speculative-pruning) | command | "Detect and safely remove stale, unused, and legacy files" | commands/prune.md:2, 46
+- speculative chaos engineering | borrowed phrase | removing on trial to see what breaks | commands/prune.md:3
+- tombstone | analogy (death) | a marker in suspected dead code that logs if it is called | commands/prune.md:145-156
+- vampire | analogy (death) | "Any invocation = \"vampire\" (code is alive)" | commands/prune.md:175
+- speculative deletion test | named method | remove on a branch and run the tests | commands/prune.md:159-170
+- orphaned code | term | code whose authors have left | commands/prune.md:55
+- staleness score / priority score | measures | months untouched over 12; weighted sum of five signals | commands/prune.md:236-251
+- /restructure (invoked as /refactor) | command | "Analyze code complexity and hotspots" | commands/restructure.md:36, 55
+- hotspot / churn | borrowed (code analysis) | high change count with high complexity | commands/restructure.md:96-108
+- P0 CRITICAL, P1 MONITOR, P2 TECH DEBT, P3 HEALTHY | priority labels | the four cells of churn by complexity | commands/restructure.md:111-116
+- cyclomatic complexity (CC), cognitive complexity | borrowed measures | paths through code; difficulty to understand | commands/restructure.md:83-86
+- Smart Detection | named mechanism | mode inferred from the argument's form | commands/restructure.md:129-149
+- /sameness | command | "Run full sameness test between original and clone websites" | commands/sameness.md:35
+- trace / scenario / instrumentation | terms | recorded behaviour; a scripted interaction; injected recorder | commands/sameness.md:63-83, 135-143
+- /squeeze | command (alias of /extract-behavior) | "Discover hidden behaviors through systematic fuzzing" | commands/squeeze.md:38-41
+- Hidden behavior squeezing / Behavior Squeezing Protocol | coined name | baseline, fuzz, detect, drill down | commands/squeeze.md:43, 66
+- BehaviorSpec | record type | element, trigger, effects | commands/squeeze.md:115-143
+- replication checklist | term | list of behaviours to rebuild | commands/squeeze.md:254
+- /recommend-style | command | "Deduce optimal visual style from brand + audience inputs" | commands/recommend-style.md:31
+- StyleSpec, client brief, design token | record types | output, input, and style values | commands/recommend-style.md:131, 166, 308
+- Deduction Pipeline | named pipeline | archetype, industry, audience, trust, template, colour | commands/recommend-style.md:54-126
+- Jungian Brand Archetypes (Sage, Hero, Outlaw, Magician, Innocent, Everyman, Caregiver, Ruler, Creator, Lover, Jester, Explorer) | borrowed (branding) | twelve brand personalities | commands/recommend-style.md:241-256
+- DSLP / domain pack | abbreviation | the domain definition a command is bound to | commands/recommend-style.md:12, 33
+- WF-06, Auto4 | system names | the two page generators that take a StyleSpec | commands/recommend-style.md:35
+- /problem-statement | command | "Recap current decision point with full context" | commands/problem-statement.md:3
+- decision point | term | the question the person is asked to settle | commands/problem-statement.md:84-101
+- Decision Framework / Comparison Matrix | named structures | per-option analysis; criteria by options with winner and weight | commands/problem-statement.md:289-309
+- anti-condition | coined word | a condition under which not to choose an option | commands/problem-statement.md:299
+- /summary | command (alias of /consolidate) | "focuses on the **communication step**" | commands/summary.md:29-31
+- Agent Kernel Protocol (Principle #29) | named protocol | the shared header every command carries | commands/run.md:13
+- Evidence Layers 1-4 (Surface, Content, Observability, Ground truth) | named ladder | strength of evidence in a check | commands/step.md:328-332
+- Invariant Levels 0-4 (User, Service, Data, Infra, Config) | named ladder | where a must-hold condition sits | commands/step.md:248-253
+## On the owner's themes
+- Cost, pace, fuel: asking a person is priced against guessing | "cost of guessing wrong" / "cost of pausing to ask" | commands/run.md:493
+- Cost, pace, fuel: a cheap stage is placed before an expensive one | "spec is cheap, implementation is expensive" | commands/specify.md:882
+- Cost, pace, fuel: hard caps stand behind every loop (20 iterations, 3 repair rounds, 10 workers, a time box) | "max_iterations: 20  # Safety net" | commands/run.md:366; commands/reconcile.md:130; commands/orchestrate.md:125; commands/specify.md:833
+- Cost, pace, fuel: nothing in this slice speaks of an allowance that renews, or of spending before renewal; cost appears only as caps and comparisons | (no quote) | whole slice
+- Analogies: optimisation supplies the words for thinking (gradient, converged, local optimum, escape) | "Stuck in retrying loop (local optimum)" | commands/reflect.md:288
+- Analogies: death supplies the words for retiring things | "TOMBSTONE INVOKED" | commands/prune.md:153
+- Analogies: mathematics supplies the form of a derivation | "QED (by counterexample)" | commands/proof.md:341
+- Analogies: crystal, seed, graduation, squeezing, spike, hatch are each used once as a name | "When to Graduate to Plan Mode" | commands/specify.md:892
+- Behaviour: behaviour is the fourth and strongest layer of "same", and it needs running | "\"Same\" requires verification across ALL four layers" | commands/sameness.md:37
+- Behaviour: an agent's own decisions are observed as behaviour and turned into a worked example | "Observation capturing decision-making behavior (tool usage, approach choice)" | commands/reproduce.md:93
+- Reality: the top of the evidence ladder is the changed state of the world | "Layer 4 (Ground truth): {actual state changes}" | commands/step.md:332
+- Reality: theory and observation are run as a pair | "Theoretical: should work" / "Empirical: does work" | commands/proof.md:80-81
+- Experience, life, mortality: a session is taken to be forgotten unless written | "sessions fade from memory, reports preserve context" | commands/report.md:37
+- Experience, life, mortality: procedures age and are revalidated on a clock | "**Critical runbooks** (deployment, incident): Monthly" | commands/runbook.md:746
+- Experience, life, mortality: temporary places are named as temporary | "Don't rely on /tmp/ long-term" | commands/restore-plan.md:486
+- Agent-to-agent protocol: workers answer through files and a supervisor sorts results by type | "The supervisor routes worker outputs to appropriate tuple slots based on work unit type." | commands/orchestrate.md:137
+- Tools and interfaces: one header shape on every command (domain, tuple_binding, local_check, entities, relations) is the standard interface | "# Agent Kernel Protocol (Principle #29)" | commands/summary.md:12-24
+- Tools and interfaces: preview before apply, confirm before overwrite, are repeated across commands | "Never auto-apply without confirmation" | commands/reconcile.md:643; commands/restore-plan.md:151-166
+- Tools and interfaces: an alias keeps its old file after the rename | "This file is preserved for backward compatibility and detailed documentation." | commands/squeeze.md:13
+- Raising abstraction: one observation gives a guide, several give a procedure; run by a person's command | "Generate REUSABLE procedure from PATTERN of multiple observations" | commands/runbook.md:43
+- Raising abstraction: /abstract is a fixed pipeline the router can expand by itself | "| `/abstract` | observe → consolidate → extract_pattern |" | commands/step.md:648
+- Raising abstraction: the model judges after each step whether a pattern should enter its own protocol; advisory only | "Did I discover a pattern worth adding to protocol?" | commands/run.md:698-699
+- Lowering abstraction: a general command is bound to a domain at the moment of routing | "`/step` binds the domain context" | commands/step.md:665
+- Patterns: named catalogues appear for proofs, refactorings and runbook step orders | "**Pattern**: Detect → Triage → Mitigate → Root Cause → Fix → Document" | commands/runbook.md:123
+- Order of reading: a decision brief has a fixed order from the question back to the goal and forward to consequences | "suitable for someone joining conversation now" | commands/problem-statement.md:237
+- Interactive or visual explanation: explanation is by drawn boxes and tables in text; the only interaction is previews and numbered choices | "Show preview of each backup" | commands/restore-plan.md:125-128
+- Consciousness and self: self-observation is a command with its own output form | "Internal behavior (why YOU did it)" | commands/reflect.md:69
+- Consciousness and self: the model notices its own state as a trigger | "When you notice yourself \"thrashing\" without progress" | commands/step.md:40
+- Decision circuits: decisions are prepared as tables with a winner and weight per row, and as condition-to-action tables | "| Criterion | Option 1 | Option 2 | Winner | Weight |" | commands/problem-statement.md:649
+- Decision circuits: a deferral is taken as an answer in favour of the recommendation | "**Accept \"your call\"**: If user defers, use your recommendation" | commands/run.md:648
+- Decision circuits: classification by keyword with a default class is used throughout | "TYPE=\"direct\"  # Default" | commands/proof.md:171
+- Lessons and journal: a journal entry is the interpretation written after the fix; the observation before it is the fact | "journals/              # Interpretations (created after fixing)" | commands/reproduce.md:915
+- Lessons and journal: an experiment's lesson is recorded on failure as well as success | "Document why it failed" | commands/specify.md:726-729
+- Lessons and journal: a reflection ends in learnings and is followed by a journal entry | "**Don't forget to document** learnings (/journal after /reflect)" | commands/reflect.md:632
+## Already covered (extra evidence only where it adds something)
+- G3: commands/step.md:13, 83, 396, one file gives the tuple six components in two places and five in a third
+- G3: commands/step.md:115-123, the error bound written out as two formulas
+- G3: commands/step.md:356-368, the allowed moves between the six modes as a diagram
+- G4: commands/reflect.md:112-119, 573-598, the signal for leaving each loop type, with worked cases
+- G4: commands/run.md:1206-1216, two flat iterations in a row are named stuck
+- D8: commands/step.md:110-113, PARTIAL means start a new tuple, FAIL means change strategy
+- D8: commands/proof.md:226 and commands/report.md:381, two more result sets (three values and four values)
+- D9: commands/run.md:455 against commands/step.md:111 and commands/run.md:1199, "done" is tied to Layer 3+, to Layer 4, and accepted at Layer 2 in the example
+- D3: commands/specify.md:713-715, expected values for both outcomes are written before the experiment
+- D3: commands/runbook.md:225-236, every step of a procedure carries its expected output
+- D6: commands/proof.md:303-319, a claim about all is settled by listing every member
+- D6: commands/reconcile.md:308-309, a scan reports members checked and violations found
+- D7: commands/proof.md:612-633, the source's own "PROVEN" example rests on reading three files, the fault D7 names
+- D10: commands/sameness.md:113-131, layer scores plus differences graded major and minor
+- C7: commands/reconcile.md:282-297, the reach of a rule is a file pattern per domain
+- C7: commands/prune.md:406-444, a missing signal is reported as reduced confidence, not passed over
+- C7: commands/reproduce.md:884-899, an incomplete source gives a guide marked partial
+- C8: commands/run.md:648, a stated deferral (not silence) falls back to the recommendation
+- C10: commands/reflect.md:233-244, unstated assumptions listed with the event that exposed each
+- C5: commands/proof.md:281-284, caveats under a proven conclusion
+- C6: commands/problem-statement.md:867, "All 20 principles" beside headers citing Principle #29, a count left behind
+- B9, C6: commands/specify.md:37 against 767 and 958, the file says no files are created and its examples and prompt still create them
+- B8: commands/reproduce.md:265-266, date_observed and date_generated kept as two times
+- B10: commands/restore-plan.md:463-467, /tmp for exploration, git for permanent versions
+- B6, G2: commands/run.md:671-677, each checkpoint kind mapped to one memory
+- E8: commands/run.md:476-482, the five situations where a person must be asked
+- E5: commands/run.md:99, the spec is the end condition the run is held to
+- H4: commands/problem-statement.md:239-244, 293-309, situation, problem, then options with conditions for and against
+- F2: commands/step.md:33, 387, static definitions do nothing until a runtime step forces them together
+- F4: commands/reconcile.md:30, 124, detect, fix, verify as the loop that drives violations to zero
+- F5: commands/step.md:605-618, a table from kind of request to command
+- S3: commands/run.md:450-458, end states listed with precedence, though moves between them are not
+- S5: commands/report.md:282-288, root cause, solution and prevention as three fields
+- A15: commands/squeeze.md:12-15, a renamed command keeps its old file and name
+- W5: commands/step.md:173-177 against commands/reconcile.md:185, invariant as target of one step and as what must remain true
+- W7: commands/step.md:184 (Process as thinking mode); mode is used for thinking, command, observation, analysis, failure, decomposition, input and output
+## What I am least sure of
+- commands/run.md:456-457 gives "gradient insignificant" (converged) and "zero gradient, 2+ consecutive" (stuck) the same priority; I cannot tell from the text how a run reaches the second if the first already ends it.
+- commands/specify.md is two versions in one file (v2.0 ephemeral at the top, v1.0 file-creating in examples and prompt), and Example 4 breaks off at line 876; I reported both and did not guess which is current.
+- Whether the command taxonomy and header fields belong in a book or only in the manual; I listed them as new because the merged list has routes (F5) but no kinds of command.

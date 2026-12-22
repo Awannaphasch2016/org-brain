@@ -1,0 +1,288 @@
+# T1-31-org-brain
+## Coverage
+- Read in full: 33 files, 1216 lines (31 on the slice list, plus the 2 named in the task)
+- Paths below are relative to /home/user/org-brain/. In later sections `SRS.txt` and `TOR.txt` stand for the first two paths. Thai quotes are exact; the plain-words part gives the English.
+- knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt (176)
+- knowledge/sources/tor-reference/2026-11-10/1. TOR.txt (157)
+- knowledge/standards/README.md (3)
+- knowledge/standards/STD-DEV-001.md (12)
+- knowledge/standards/STD-DEV-002.md (12)
+- knowledge/standards/STD-DEV-003.md (12)
+- knowledge/standards/STD-DOC-001.md (12)
+- knowledge/standards/STD-DOC-002.md (14)
+- knowledge/standards/STD-GOV-001.md (12)
+- knowledge/standards/STD-GOV-002.md (12)
+- knowledge/standards/STD-GOV-003.md (12)
+- knowledge/standards/STD-GOV-004.md (12)
+- knowledge/standards/STD-GOV-005.md (14)
+- knowledge/standards/STD-GOV-006.md (12)
+- knowledge/standards/STD-GOV-007.md (14)
+- knowledge/standards/STD-GOV-008.md (14)
+- knowledge/standards/STD-GOV-009.md (14)
+- knowledge/standards/STD-GOV-010.md (12)
+- knowledge/standards/STD-QUA-001.md (12)
+- knowledge/standards/STD-QUA-002.md (12)
+- knowledge/standards/STD-QUA-003.md (12)
+- knowledge/standards/STD-QUA-004.md (12)
+- knowledge/standards/STD-QUA-005.md (12)
+- knowledge/standards/STD-QUA-006.md (12)
+- knowledge/standards/STD-QUA-007.md (12)
+- knowledge/standards/STD-QUA-008.md (12)
+- knowledge/standards/STD-SEC-001.md (14)
+- knowledge/standards/STD-SEC-002.md (12)
+- knowledge/standards/STD-SEC-003.md (12)
+- knowledge/standards/STD-SEC-004.md (12)
+- knowledge/standards/STD-SEC-005.md (12)
+- GLOSSARY.md (402)
+- books/1-identity-and-record.md (130)
+- NOT read or only partly read: none. Not opened, because outside the slice: the guidelines, decisions (CD-nnn) and findings (F-nnn) that the standards cite.
+## New ideas (not in the merged list)
+- [Book 3] A company standard outranks a project's frozen TOR, a project decision and a person's answer; on a clash the agent records it, escalates, and keeps to the standard until the owner waives it | "follows the standard until the owner waives it by a company decision" | knowledge/standards/STD-GOV-009.md:12
+- [Book 3] A project's sources apply in a fixed order with the model's own suggestion last; standards stand outside the order (merged F6 says Org Brain has nothing here) | "the frozen TOR, approved project decisions, approved company knowledge, then model suggestions. Company standards are outside that order." | knowledge/standards/STD-DOC-002.md:12
+- [Book 3] An approval binds one exact version of the thing approved, and only that version is acted on | "The gate merges the exact commit that was approved, and the baseline is recorded after the merge." | knowledge/standards/STD-GOV-002.md:12
+- [Book 3; Time] An approved thing becomes a frozen baseline; later disagreement goes through change control and is never an edit | "An approved baseline is frozen. The TOR is never edited." | knowledge/standards/STD-GOV-003.md:12
+- [Time; Book 2] An older pass stops being evidence once a newer run exists | "Only the newest run of each required check counts." | knowledge/standards/STD-DEV-003.md:12
+- [Book 3] A default is a proposal; several defaults shown together are still confirmed one by one, never as a batch | "each keeps its own confirm or change choice" | knowledge/standards/STD-GOV-005.md:12
+- [Book 4; Enforcement] A change counts only when a tool made it and the decider can see it; a block an agent only reports does not count | "A change to project state counts only when a tool makes it and the gate can see it." | knowledge/standards/STD-GOV-006.md:12
+- [Book 2] Knowledge has two levels, a project's answer and company knowledge; an agent never moves an answer up and never approves its own change | "An agent never promotes a project answer into company knowledge." | knowledge/standards/STD-GOV-007.md:12
+- [Enforcement] A rule says plainly when code holds only part of it, and names what carries the rest: instruction text, the owner's review, or a setting outside Org Brain | "Enforced partly in code; the rest is the owner’s review." | knowledge/standards/STD-GOV-007.md:14
+- [Enforcement] Where preventing a breach is someone else's setting, the fallback is to detect it, report it and say what to do | "A merge with GitHub's button skips the gate: the card reports it and says what to do." | knowledge/standards/STD-GOV-008.md:12
+- [Book 8] Scores are per criterion with a threshold each; they are never averaged, and no score is a failure | "scores are not averaged, and an unscored criterion fails" | knowledge/standards/STD-QUA-001.md:12
+- [Value and cost; Patterns] The cheap fixed check runs before any model judging, and the judging loop has a fixed cap | "A deterministic check runs first, and there are at most three rounds." | knowledge/standards/STD-QUA-001.md:12
+- [Book 3] A score, however high, is never a decision | "A score never replaces the person's gate." | knowledge/standards/STD-QUA-001.md:12
+- [Book 2] The checker is a different party from the writer but is handed the writer's grounds; independence of author holds, independence of state is given up on purpose | "The verifier gets the writer's ground truth and decision record." | knowledge/standards/STD-QUA-002.md:12
+- [Book 4] A question still open when the rounds run out is carried into the register, never dropped or answered by the agent | "A question left after the last round goes to the open-items register before the pull request opens." | knowledge/standards/STD-QUA-002.md:12
+- [Book 7; Book 2] Every requirement is traced to what builds it and what tests it; "does not apply" is a legal value only with a reason | "or is marked N/A with a reason" | knowledge/standards/STD-QUA-003.md:12
+- [Book 3; Book 7] A class of decisions has one named gate at which none may be put off, each is a person's, and each must be shown able to be carried out | "No row is deferred, each is decided by a person, and the build must be able to install, run, and test the stack in its sandbox" | knowledge/standards/STD-QUA-004.md:12
+- [Book 1] A settings file is worked out from decision rows, not written by hand (a projection from decisions) | "The project's `ci.json` is written from these rows." | knowledge/standards/STD-QUA-004.md:12
+- [Book 3; Book 8] Approving a report is not accepting the work it reports on | "approving that report sends the build back to fix it" | knowledge/standards/STD-QUA-006.md:12
+- [Book 6; Book 2] A release states every known limitation and open defect, each with its severity | "list every UAT limitation and every open defect with its severity" | knowledge/standards/STD-QUA-006.md:12
+- [Book 2] Where evidence is owed, the only alternative is a person's stated reason for its absence | "or in each case a person's stated reason there is none" | knowledge/standards/STD-QUA-007.md:12
+- [Thinking; Book 2] Each project records what its run taught; noticing (an agent proposes) and recording (the owner or a platform agent) are two acts, and the closing report cites every one | "The Closure Agent proposes the findings it notices there; the owner or a platform agent records them." | knowledge/standards/STD-QUA-008.md:12
+- [Book 3; Book 5] An access list fails closed: empty means nobody | "An empty allowlist denies everyone." | knowledge/standards/STD-SEC-002.md:12
+- [Book 3] Settings may narrow who decides and never widen it; where nobody is named, nobody decides | "a phase nobody is named for is decided by nobody ... a deny list can only narrow it" | knowledge/standards/STD-SEC-003.md:12
+- [Book 3; Book 5] When the store that holds authority is not there, authority falls back to one named person | "Without the platform's database, the owner (`U0CFRUV378D`) alone decides." | knowledge/standards/STD-SEC-003.md:12
+- [Book 2; Book 1] An outside source is kept as dated extracted text with where it came from; a refresh is a new copy | "A snapshot is never edited; a refresh is a new dated snapshot." | knowledge/standards/STD-SEC-004.md:12
+- [Book 5; Book 3] A permission can last for one act only | "for that one command" | knowledge/standards/STD-SEC-005.md:12
+- [Book 4] One unit of work is one commit, made in dependency order and only when the tests pass | "Each feature issue is one commit, built in dependency order" | knowledge/standards/STD-DEV-001.md:12
+- [Book 5; Book 4] A project owns its code and its own check; the platform runs that check on a copy | "The project check runs from a copy of the project folder with the project's own commands" | knowledge/standards/STD-DEV-002.md:12
+- [Book 0; Book 3] A rule's reach is its audience: "agents never merge" is written for audience delivery, yet says "Agents" alone, which the glossary forbids | "Agents open pull requests and never merge them." | knowledge/standards/STD-GOV-002.md:12 (against GLOSSARY.md:11)
+- [Book 3; Time] Two approved standards disagree on who approves a gate and neither supersedes the other | "Only the pinned gate approver's click on the gate card counts." | knowledge/standards/STD-GOV-001.md:12 (against STD-SEC-003.md:12, and GLOSSARY.md:276 "a changed rule is a new record that supersedes the old one")
+- [Time; Book 1] A document written after the fact takes the view from the start and may not use later results as proof of what was decided then | "โดยใช้มุมมองเมื่อเริ่มโครงการ ไม่ใช้ผลต้นแบบภายหลังเป็นหลักฐานว่าเคยตัดสินใจหรืออนุมัติไว้" | TOR.txt:18
+- [Time; Book 4] A freeze happens when evidence conditions are met, not on a date or after a count of rounds, and the end date proves nothing | "ไม่เพิ่มขั้นตอน sign-off และไม่ถือว่าวันสิ้นสุดช่วงโครงการยืนยันว่า freeze สำเร็จ" | TOR.txt:131 (also :126)
+- [Value and cost] Running the work, checking the result and cost are three things that must be tunable separately | "ต้องแยกปรับการรันงาน การตรวจสอบผล และต้นทุนได้" | SRS.txt:94
+- [Value and cost] Shutting down everything that costs money is part of finishing, and the reference run did not do it | "รอบอ้างอิงยังปล่อย sandbox จนหมดเวลา" | SRS.txt:116 (requirement at :113)
+- [Book 8; Value and cost] Cost per round is measured and kept as a reference point | "ต้นทุนต่อรอบวัดได้และใช้เป็นจุดอ้างอิง" | SRS.txt:130 (also :150)
+- [Value and cost] A platform is chosen on skills, ways of working, access, buying and paying together, not on technical ability alone, and is not claimed to be best | "ไม่อ้างว่าเป็นแพลตฟอร์มที่ดีที่สุดทุกกรณี" | TOR.txt:112 (also :109)
+- [Closing book; Book 1] The owner's own TOR calls the factory's agents tools, not extra staff, with one person answering for all of it; the glossary speaks of rehiring and track records | "Factory agents เป็นเครื่องมือ ไม่ใช่บุคลากรเพิ่มเติม" | TOR.txt:135
+- [Book 7; Book 9] Two levels: the harness is the architecture, the factory is one instance of it, and requirements are listed per level | "ระดับ Harness (สถาปัตยกรรม)" and "ระดับ Software Factory (instance)" | SRS.txt:82, :97
+- [Book 6] A working agent reports its stages in the open, on the request itself, in a fixed order: classify, plan, develop, review | "จัดประเภท → วางแผน → พัฒนา → ตรวจทาน" | SRS.txt:103
+- [Book 5] Every capability has a defined input and output contract | "ต้องนิยามสัญญา input/output ของแต่ละ capability ได้" | SRS.txt:92
+- [Book 7; Book 3] The output contract stops at a draft for a person to review, by design | "สัญญาผลลัพธ์สิ้นสุดที่ draft PR — ไม่รวม merge/deploy (โดยออกแบบ)" | SRS.txt:111
+- [Book 0, writing half] Detail lives in one document and is not repeated in the one above it | "ไม่กำหนดรายละเอียดซ้ำใน TOR" | TOR.txt:74
+- [Book 0] The dictionary's own admission rule: an entry only when a word has been understood two ways | "A term gets an entry the first time it is understood two ways; nothing is defined ahead of need." | GLOSSARY.md:3
+- [Book 1] The one file holds two senses of identity: "Agent identity" is outside accounts, while "Identity" lists account under Avoid; a third line makes the name the identity | "The name is the identity; the Claude session behind it can be replaced." | GLOSSARY.md:14 (against :34 and :335)
+- [Book 1; Book 9] Sameness by content (a hash) is in use beside sameness by being kept as one (an entity) | "A different text, even by one character, is a different grader prompt." | GLOSSARY.md:124 (fingerprint at :119)
+- [Book 3] Six words for stopping, told apart by reach and by whether it can be undone: put to rest, suspend, retire, stop switch, pause, disable | "Unlike disabling, a pause is undone by resuming; unlike the **stop switch**, it reaches only what it names." | GLOSSARY.md:64
+- [Book 3] A controlled action is described in four parts read together, and the description of the kind is separate from the record of each time | "The four parts are read together, not as layers." | GLOSSARY.md:74
+- [Book 5; Enforcement] When the weak login is missing the act fails; it never falls back to a stronger one | "it never uses the owner's login" | GLOSSARY.md:89
+- [Book 5; Book 3] A command has five fixed steps and one answer form, and two things no command may do | "There is no command that takes SQL or that deletes." | GLOSSARY.md:84
+- [Book 8] Calibrate applies to judges only; evaluate applies to settings; one is never said for the other | "A **phase agent** or **platform agent** is evaluated, never calibrated." | GLOSSARY.md:144
+- [Book 8; Book 2] A wrongly run experiment counts for nothing whatever it showed and is kept for its lesson; a negative result from a correct run counts | "It is kept whole for its lesson and left out of analysis." | GLOSSARY.md:149
+- [Book 2] Backed by an openable record of what happened is one property; confirmed by a person allowed to confirm is another | "Grounding says the label is backed by what happened; a **known verdict** says a person allowed to confirm it did." | GLOSSARY.md:129
+- [Book 8; Thinking] Each judge's taste is recorded so judges can be compared, a model judge with its model, effort and harness fingerprint | "so each one's taste can be compared" | GLOSSARY.md:139
+- [Book 2; Book 8] A hypothesis has six computed statuses, and its scope and refuting result are written before any run | "untested, supported, contested, inconclusive, refuted, stale" | GLOSSARY.md:154
+- [Time and mortality] A rule carries the condition that would end it | "so the rule is retired by a new **decision record** instead of lingering unenforced" | GLOSSARY.md:301
+- [Enforcement] Debt is declared and sits on a list that may only get shorter | "an uncited owner comment stays on a list that only shrinks" | GLOSSARY.md:296
+- [Enforcement] A rule and what enforces it cite each other, both ways | "A rule and its mechanism point at each other" | GLOSSARY.md:286
+- [Value and cost] Spending has a monthly cap, a hold placed before each call, no default price, and no retry on its own | "A cost the provider did not report is **unknown** (null), never 0, and is charged against the cap at an estimate." | GLOSSARY.md:203 (cap :198, price :208)
+- [Book 4] Stopping is not finishing, and a retry is a new run that names the run it follows | "Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done." | GLOSSARY.md:193 (parent run :178)
+- [Book 6; Book 8] Two trace ids: one follows a request, one a session, and one request leads to many sessions | "a **request trace id** can lead to many Eve trace ids" | GLOSSARY.md:188
+- [Book 4] A goal is defined by the evidence that would show it done; finished work is not yet evidence | "Finished work is not evidence until someone checks that it shows what the goal needs." | GLOSSARY.md:269 (goal :259)
+- [Book 4] The one who claims a thing is owed may not be the one who settles it | "The claimant never discharges its own obligation" | GLOSSARY.md:99
+- [Time and mortality; closing book] A platform agent is a name with a lasting profile; its session can be replaced, ended on purpose and called back | "Calling it back is rehiring it." | GLOSSARY.md:29 (profile :24)
+- [Book 7] A brand changes how pages look, never what they do | "never what they do or what a colour means" | GLOSSARY.md:249
+- [Book 1] Book 1 leans on account, key, mark, door and program with no entry for any; "program" stands where the glossary says platform, phase or delegate agent | "An account is one way in. It is an entity as well" | books/1-identity-and-record.md:79 (program at :75)
+- [Book 2] Book 1 already states the premise of the Knowing book | "A system does not know things." | books/1-identity-and-record.md:91
+- [Book 0; Book 1] A standard uses "snapshot" for a dated copy, while the glossary lists snapshot under Avoid for Projection | "A snapshot is never edited; a refresh is a new dated snapshot." | knowledge/standards/STD-SEC-004.md:12 (against GLOSSARY.md:357 "- **Avoid:** snapshot, cache")
+## Terms and names
+- Platform agent | glossary entry | "A named AI worker that builds and runs Org Brain itself and takes its work from the agent bus" | GLOSSARY.md:13
+- Environment update | glossary entry | "A change to the machines **platform agents** run on" | GLOSSARY.md:18
+- Agent profile | glossary entry | "own lasting record of how it works with the owner, the approaches that worked, its lessons and its track record" | GLOSSARY.md:23
+- Put to rest | glossary entry | "To close a **platform agent**'s session on purpose so that it can be called back later" | GLOSSARY.md:28
+- Agent identity | glossary entry | "A **platform agent**'s own accounts outside Org Brain" | GLOSSARY.md:33
+- Suspend / reactivate / retire (an agent identity) | glossary entry | "stop it acting anywhere at once, keeping its accounts ... let it act again ... end it for good" | GLOSSARY.md:38
+- Phase agent | glossary entry | "An AI agent that carries out one phase of a customer's project inside the product" | GLOSSARY.md:43
+- Delegate agent | glossary entry | "Its decisions count as that person's." | GLOSSARY.md:48
+- Account key | glossary entry | "A secret a person mints on their own account page for a tool that acts for them" | GLOSSARY.md:53
+- Stop switch (for delegate agents) | glossary entry | "It only takes authority away." | GLOSSARY.md:58
+- Pause / resume (a delegate agent) | glossary entry | "stop **delegate agents** from acting until someone resumes them, keeping their keys and grants" | GLOSSARY.md:63
+- Decided by a person only (a step) | glossary entry | "a **delegate agent** may not approve, revise or reject that step's card" | GLOSSARY.md:68
+- Control record | glossary entry | "The four-part description of one controlled action that the code reads" | GLOSSARY.md:73
+- Acted-for record | glossary entry | "The record of one time a controlled action was taken" | GLOSSARY.md:78
+- Command | glossary entry | "One named change to Org Brain's data that a **platform agent** ... may ask for" | GLOSSARY.md:83
+- Guarded write | glossary entry | "A write to Org Brain's data that can only happen through a **command**, over the limited database login" | GLOSSARY.md:88
+- Authority record | glossary entry | "A record that gives someone authority" | GLOSSARY.md:93
+- Obligation | glossary entry | "Something that must be done by someone other than the one who claimed it is needed" | GLOSSARY.md:98
+- Subagent | glossary entry | "A child session that a **phase agent** starts to do part of its work" | GLOSSARY.md:103
+- Grader | glossary entry | "a writer or a coder produces work, a grader judges it" | GLOSSARY.md:108
+- Calibrate | glossary entry | "To check a **grader** against work whose right verdict is already known" | GLOSSARY.md:113
+- Calibrated grader | glossary entry | "A **grader** whose newest calibration, for its current version, passed." | GLOSSARY.md:118
+- Grader prompt | glossary entry | "The exact text a **grader** is given to judge with, kept once and named by its own hash" | GLOSSARY.md:123
+- Grounded case | glossary entry | "whose label rests on a record anyone can open that shows what really happened" | GLOSSARY.md:128
+- Known verdict | glossary entry | "The pass or fail an example in a calibration set should get, as confirmed by a **rater** allowed to confirm it" | GLOSSARY.md:133
+- Rater | glossary entry | "Whoever gave a verdict on an example in a calibration set" | GLOSSARY.md:138
+- Evaluate | glossary entry | "To measure how well a setting ... does on tasks with known answers" | GLOSSARY.md:143
+- Invalid experiment | glossary entry | "run incorrectly ... so its results count for nothing, whatever they showed" | GLOSSARY.md:148
+- Hypothesis | glossary entry | "A claim about karant.ai that an experiment can refute" | GLOSSARY.md:153
+- Agent Playground | glossary entry | "Where a platform owner looks at each **phase agent** and **subagent** on its own ... and tries it outside a workflow run" | GLOSSARY.md:158
+- Playground run | glossary entry | "It belongs to no customer project and leaves nothing in any project." | GLOSSARY.md:163
+- Project team | glossary entry | "The people assigned to a project during setup, each with a job role and the steps they approve." | GLOSSARY.md:172
+- Run | glossary entry | "One attempt at a piece of work by the platform, from its start until it stops" | GLOSSARY.md:177
+- Request trace id | glossary entry | "The id that follows one request from start to finish" | GLOSSARY.md:182
+- Eve trace id | glossary entry | "It traces one Eve session, not a request" | GLOSSARY.md:187
+- Stop reason | glossary entry | "Why a **run** or a loop stopped, one word of a closed set" | GLOSSARY.md:192
+- Spend cap | glossary entry | "The most karant.ai's paid model calls may cost together in one calendar month (UTC): $40" | GLOSSARY.md:197
+- Spend reservation | glossary entry | "What one paid model call holds against the **spend cap** before it is sent: the most it could cost." | GLOSSARY.md:202
+- Model price | glossary entry | "a model with no price there is not called, and there is no default price" | GLOSSARY.md:207
+- Run crew | glossary entry | "The **phase agent** leading a run together with the **subagents** it has started" | GLOSSARY.md:212
+- Run findings | glossary entry | "What a **phase agent** reported at the end of a run, kept with the run's record." | GLOSSARY.md:217
+- Subagent log | glossary entry | "What each **subagent** of a run was asked and what it found" | GLOSSARY.md:222
+- Unknown | glossary entry | "never replaced by a guess such as approved, running, ok or 0" | GLOSSARY.md:231
+- User journey | glossary entry | "The path one kind of person takes through the product to get one thing done" | GLOSSARY.md:238
+- Sitemap | glossary entry | "A map of the pages a person moves through and how they get from one to the next" | GLOSSARY.md:243
+- Brand | glossary entry | "An organization's visual identity in Org Brain UI" | GLOSSARY.md:248
+- Waiting on you | glossary entry | "Everything that waits on one person, in every organization they belong to" | GLOSSARY.md:253
+- Goal | glossary entry | "Something the owner wants to be true, of one kind (capability, deliverable or outcome)" | GLOSSARY.md:258
+- Decision | glossary entry | "A recorded choice that changes what happens next in an organization" | GLOSSARY.md:263
+- Evidence | glossary entry | "One fact that shows progress toward a goal." | GLOSSARY.md:268
+- Knowledge record | glossary entry | "One entry of the organizational brain (`knowledge/`): a standard, default, **decision record**, lesson, design system or skill" | GLOSSARY.md:275
+- Decision record | glossary entry | "a dated owner decision that creates or changes a rule, with an id `CD-nnn`" | GLOSSARY.md:280
+- Mechanism | glossary entry | "The code, tests or instructions that make a **knowledge record**'s rule hold" | GLOSSARY.md:285
+- Grade | glossary entry | "tested ... coded ... prompted ... or debt" | GLOSSARY.md:290
+- Knowledge debt | glossary entry | "A rule the owner decided that no **mechanism** carries yet" | GLOSSARY.md:295
+- Retirement trigger | glossary entry | "The condition, written on a **knowledge record**, that would make its rule unnecessary" | GLOSSARY.md:300
+- Live | glossary entry | "It names where the data comes from, not whether a change is deployed." | GLOSSARY.md:307
+- Entity | glossary entry, new form | "Something set up once and kept as the same one" | GLOSSARY.md:316
+- Identity | glossary entry, new form | "The [entity] kept for one who acts, a [person] or a program" | GLOSSARY.md:328
+- Person | glossary entry, new form | "A human being: the only one who can, in the end, be asked to answer for what was done." | GLOSSARY.md:339
+- Projection | glossary entry, new form | "What the [records][record] about an [entity] add up to on one question" | GLOSSARY.md:350
+- Record | glossary entry, new form | "A dated line, written as something happens, that nothing later can make untrue." | GLOSSARY.md:361
+- Statement | glossary entry, new form | "A [record] that an [identity] said something is so." | GLOSSARY.md:372
+- Status | glossary entry, new form | "one value of a closed list that includes unknown" | GLOSSARY.md:383
+- record mode | coined phrase, no entry | "a grader never calibrated is logged and its step starts" | GLOSSARY.md:119
+- fingerprint | analogy, no entry | "a hash of its instructions, the skills and company knowledge it loads, its model and its reasoning effort" | GLOSSARY.md:119
+- person of record | coined phrase, no entry | "for whom (the person of record)" | GLOSSARY.md:79
+- envelope | named form, no entry | "answers with one envelope" | GLOSSARY.md:84
+- ob | command name | "`ob` is short for Org Brain" | GLOSSARY.md:86
+- agentctl | command name | "`agentctl end`" and "`agentctl publish --tag evidence`" | GLOSSARY.md:31, :271
+- parent run | defined term, no entry | "a new run that names the run it follows (its parent run)" | GLOSSARY.md:178
+- taste | owner's word, no entry | "so each one's taste can be compared" | GLOSSARY.md:139
+- planted defect / trick cases | named technique | "the same work with one planted defect, and trick cases" | GLOSSARY.md:114
+- grade-refine loop | named pattern, no entry | "as in the grade-refine loop of a step" | GLOSSARY.md:109
+- reserve-then-settle | named pattern, no entry | "generalised from the UI/UX model test's reserve-then-settle" | GLOSSARY.md:205
+- organizational brain | analogy (brain) | "One entry of the organizational brain (`knowledge/`)" | GLOSSARY.md:276
+- door (an account) | analogy | "An account is a door, and she is the one who walks through it." | books/1-identity-and-record.md:67
+- mark | working word, no entry | "a mark that means nothing and is never reused" | books/1-identity-and-record.md:39
+- same, happen, say, so | the four words taken for granted | "used above without being built from anything else" | books/1-identity-and-record.md:114
+- standard | knowledge class | "Rules no project can waive." | knowledge/standards/README.md:3
+- STD-XXX-nnn (DEV, DOC, GOV, QUA, SEC) | id scheme | "Class `standard`, audience `delivery`, ids `STD-XXX-nnn`." | knowledge/standards/README.md:3
+- enforcedBy / prompt | front matter field and value | "Not enforced in code: instruction text only." | knowledge/standards/STD-GOV-009.md:9, :14
+- audience / phases | front matter fields | "audience: delivery" and "phases: [all]" | knowledge/standards/STD-GOV-001.md:6, :7
+- F-nnn, Q-5, #213 | citation ids in sources lines | "sources: [CD-022, Q-5, #213]" | knowledge/standards/STD-GOV-010.md:8
+- gate / gate card | defined term, no entry | "Only the pinned gate approver's click on the gate card counts." | knowledge/standards/STD-GOV-001.md:12
+- pinned gate approver | defined term, no entry | same sentence | knowledge/standards/STD-GOV-001.md:12
+- release gate | named gate | "only when the person approves the release gate" | knowledge/standards/STD-GOV-010.md:12
+- baseline / frozen | defined term, no entry | "An approved baseline is frozen." | knowledge/standards/STD-GOV-003.md:12
+- change control | named process | "is rejected through change control" | knowledge/standards/STD-GOV-003.md:12
+- open item / register | defined term | "Every open question names the phase that needs it." | knowledge/standards/STD-GOV-004.md:12
+- default | knowledge class and rule | "A default is a proposal until a person confirms it for the project." | knowledge/standards/STD-GOV-005.md:12
+- company standard / company decision / company knowledge | scope words | "until the owner waives it by a company decision" | knowledge/standards/STD-GOV-009.md:12
+- waive | law word | "A project cannot waive a company standard" | knowledge/standards/STD-GOV-009.md:3
+- model suggestions | lowest source | "then model suggestions" | knowledge/standards/STD-DOC-002.md:12
+- Intelligent Unit | named pattern, no entry | "Every step has a writer and a different verifier with a rubric." | knowledge/standards/STD-QUA-001.md:12
+- rubric / criterion / round | parts of the unit | "Each criterion is scored 1 to 10 and must reach 8" | knowledge/standards/STD-QUA-001.md:12
+- deterministic check | named check | "A deterministic check runs first" | knowledge/standards/STD-QUA-001.md:12
+- ground truth | used here, avoided in the glossary (GLOSSARY.md:135) | "the writer's ground truth and decision record" | knowledge/standards/STD-QUA-002.md:12
+- traced / N/A with a reason | defined practice | "traced to components, feature issues, and test cases" | knowledge/standards/STD-QUA-003.md:12
+- met, partly met, not met | closed result list | "shows each issue as met, partly met, or not met" | knowledge/standards/STD-QUA-005.md:12
+- Critical defect / major defect / severity | defect classes | "An open Critical defect blocks the test gate" | knowledge/standards/STD-QUA-006.md:12
+- UAT limitation / walkthrough link / production link | delivery terms | "UAT has a walkthrough link and release has a production link" | knowledge/standards/STD-QUA-007.md:12
+- workflow findings | defined term, no entry | "what its run taught about the workflow" | knowledge/standards/STD-QUA-008.md:12
+- Closure Agent, Reviewer, Specification agent | named phase agents | "The Reviewer checks each feature issue against the architecture statements" | knowledge/standards/STD-QUA-005.md:12
+- feature issue / acceptance statement | work unit and its test | "The tests check the issue's acceptance statement." | knowledge/standards/STD-DEV-001.md:12
+- project check / required check / ci.json | check terms | "`ci.json` is written from the architecture's technology decisions" | knowledge/standards/STD-DEV-002.md:12
+- fail-closed allowlist / deny list | security pattern | "Slack access is a fail-closed allowlist" | knowledge/standards/STD-SEC-002.md:3
+- snapshot / provenance | source-keeping terms | "stored as extracted text with provenance" | knowledge/standards/STD-SEC-004.md:12
+- sandbox / preview | infrastructure terms | "Every agent sandbox opens with no network." | knowledge/standards/STD-SEC-005.md:12
+- AI harness | owner's defined term (third sense, see W8) | "โครงสร้างร่วมของพื้นที่ทำงาน การเชื่อมต่อ สิทธิ์ และขั้นตอนทำงานของ AI" | SRS.txt:28
+- Software Factory / Factory contract | analogy family: factory | "Factory contract: ข้อมูลเข้าคือ Issue และ acceptance criteria" | SRS.txt:60
+- eve-foreman | bot name, factory analogy | "ชื่อ Software Factory bot ที่เป็นตัวแทน harness และสื่อสารผ่าน GitHub Issue comments" | SRS.txt:44
+- Demonstrated / Intended | defined pair | "สาธิตแล้ว / ข้อกำหนดหรือทิศทางที่ยังไม่ใช่ผลสำเร็จในรอบนี้" | SRS.txt:53
+- Connector / app; least-privilege permissions | defined term | "ตัวเชื่อมระบบภายนอก โดยใช้ least-privilege permissions หรือสิทธิ์เท่าที่จำเป็น" | SRS.txt:32
+- I/O contract / acceptance criteria | defined term | "ข้อตกลงข้อมูลเข้าและผลลัพธ์ / เกณฑ์ยอมรับที่ตรวจสอบได้" | SRS.txt:36
+- Workspace / repository; Agent / workflow; Draft PR / human review; CI / sandbox | defined terms | "AI ที่รับมอบหมายงาน / ลำดับขั้นตอนการทำงาน" | SRS.txt:30-42
+- HR-, FR-, NFR-, AC- | requirement id schemes | "HR-01" to "AC-06" | SRS.txt:86-150
+- independent review | named requirement | "มี independent review หรือการตรวจทานอิสระก่อนเปิด PR" | SRS.txt:109
+- TOR, Project Plan, SRS, Design Prototype | the four documents | "สิ่งส่งมอบมีเฉพาะเอกสารสี่รายการนี้" | TOR.txt:99
+- design freeze | defined milestone | "Design freeze เกิดเมื่อ specification สอดคล้องกับวัตถุประสงค์ ขอบเขต และข้อกำหนด TOR" | TOR.txt:129
+- specification–research–prototype | named loop | "specification–research–prototype หนึ่งรอบต่อสัปดาห์" | TOR.txt:124
+- enterprise agent teams, long-running and coordinating agents | named research direction | "long-running และ coordinating agents เป็นทิศทางวิจัย" | TOR.txt:58
+- ISO/IEC/IEEE 29148:2018; ISO/IEC 29110-5-1-2:2025 | outside standards | "ปรับใช้แบบย่อ ไม่ใช่การรับรองความสอดคล้องทั้งหมด" | SRS.txt:6; TOR.txt:149
+## On the owner's themes
+- Cost, the allowance that renews: the cap is per calendar month; reaching it stops work and asks the owner | "Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own." | GLOSSARY.md:198
+- Cost, who pays: the project platform was paid from the owner's own budget and no estimate was set | "Anak ชำระด้วยงบส่วนตัว ไม่กำหนดประมาณการงบใน TOR" | TOR.txt:114
+- Cost, idle spend: closing paid services at the end is a requirement not yet shown | "เก็บกวาดหรือปิดบริการที่มีค่าใช้จ่ายทั้งหมดเมื่อ Software Factory ทำงานเสร็จ" | SRS.txt:113
+- Pace: one loop of specify, research, prototype each week; three rounds at most in a unit | "หนึ่งรอบต่อสัปดาห์" | TOR.txt:124 (rounds: STD-QUA-001.md:12)
+- Analogies used to think with: factory and foreman (SRS.txt:44), door (Book 1 :67), brain (GLOSSARY.md:276), employment: rehire, track record, crew (GLOSSARY.md:24, :29, :212), law: waive, claimant, discharge, verdict (GLOSSARY.md:99, :133), debt (GLOSSARY.md:295), gate and card, switch, fingerprint, playground | "Calling it back is rehiring it." | GLOSSARY.md:29
+- Behaviour: what an agent does when rules clash is written as conduct | "records the conflict, escalates it to the owner, and follows the standard" | knowledge/standards/STD-GOV-009.md:12
+- Reality: a label must rest on what really happened; "Live" means real data | "a record anyone can open that shows what really happened" | GLOSSARY.md:129
+- Experience: the stated reason for the harness is little real experience and context moved by hand | "ต้องย้ายข้อมูลด้วยมือ และยังมีประสบการณ์ใช้ AI ทำงานจริงจำกัด" | TOR.txt:28
+- Life and mortality: sessions end and agents return; identities are retired for good; rules carry their own ending; obligations expire; hypotheses go stale | "To retire it is to end it for good." | GLOSSARY.md:39
+- Lessons and notes as one goes (the owner's journal idea): three homes already exist: the agent profile's lessons, a project's workflow findings, and the knowledge class "lesson" | "the approaches that worked, its lessons and its track record" | GLOSSARY.md:24 (also STD-QUA-008.md:12, GLOSSARY.md:276)
+- Agent to agent: the checker is handed the writer's grounds; each subagent's ask and finding are logged; stages are reported in a fixed order | "What each **subagent** of a run was asked and what it found" | GLOSSARY.md:223
+- Tools and interfaces: one command line with five steps and one envelope; a contract per capability; state changes only through a tool | "It goes intent, authorise (`mayDecide`, for the person the platform agent acts for), rules, effect, record" | GLOSSARY.md:84
+- Raising and lowering abstraction: harness (architecture) against factory (instance); control record (kind) against acted-for record (each time); Book 1 goes from a situation up to a word. All done by the writer; nothing in this slice is run by the model itself | "Each section starts from a situation in which something goes wrong, and ends at the word that names the way out." | books/1-identity-and-record.md:5
+- Patterns: Intelligent Unit, reserve-then-settle, grade-refine loop, fail-closed allowlist, the list that only shrinks | "Every step is an Intelligent Unit" | knowledge/standards/STD-QUA-001.md:3
+- An order to read in: Book 1's table by question; TOR, plan, SRS, design in order; each entry names the book that introduces it | "Read it if you are asking" | books/1-identity-and-record.md:7
+- Interactive or visual explanation: sitemap, user journey and the Agent Playground | "tries it outside a workflow run, to judge and improve it" | GLOSSARY.md:159
+- Consciousness and self: the self is the name plus the profile, not the session; set against the TOR's "tools, not staff" | "It lets a new session carry on as the same agent" | GLOSSARY.md:24
+- Decision circuits or Jev: Jev is not named anywhere in this slice. The nearest is the Decision entry's five kinds and "decided by nobody" | "a phase nobody is named for is decided by nobody" | knowledge/standards/STD-SEC-003.md:12
+## Already covered (extra evidence only where it adds something)
+- A12: GLOSSARY.md:20, :40, old Avoid lines already say which kind in places ("Vercel environment (a different thing)", "Slack's own word")
+- A15: GLOSSARY.md:5, the file's own header still says "renaming old code is decided case by case"
+- B5: GLOSSARY.md:74, control record (the kind) and acted-for record (each time) are this pair, named
+- B7: STD-QUA-001.md:12 "an unscored criterion fails"; GLOSSARY.md:203 "never 0"
+- B8: STD-DEV-003.md:12 newest run only; GLOSSARY.md:208 "the current price is the newest"
+- B9: SRS.txt:53 and :116, the owner's own document marks Demonstrated against Intended; GLOSSARY.md:131 "In code: not yet"
+- C1: STD-GOV-001.md:12 "a Slack message, is never an approval"
+- C2: GLOSSARY.md:154, a hypothesis already carries scope, so "nothing on scope" is too strong
+- C4: SRS.txt:6 and TOR.txt:104, no claim of full ISO conformance; passing the prototype is not design freeze
+- C7: GLOSSARY.md:94 "before that it is **unknown**"; STD-SEC-002.md:12 empty list denies
+- C8: STD-GOV-005.md:12, a default needs explicit confirmation; merged says "Nothing"
+- C10: STD-QUA-008.md:12, findings are recorded per project in the database; no types
+- D2, D3: GLOSSARY.md:114 planted defect and "a rule written before the check"; :154 "all written before any run"
+- D4: STD-QUA-001.md:12 "a writer and a different verifier"; GLOSSARY.md:99 claimant never discharges
+- D8: STD-QUA-005.md:12, a three-value result exists; STD-QUA-001.md:12 uses a number with a threshold
+- D9: GLOSSARY.md:193 says which word makes "done" true: verified, by another judge
+- E1: STD-SEC-003.md:12 and STD-SEC-005.md:12, who decides is named per phase; network is granted per command
+- E2: GLOSSARY.md:79, the acted-for record already names who acted and for whom
+- E3: GLOSSARY.md:38, suspend, reactivate, retire are defined for an agent identity only
+- E5: SRS.txt:62 and TOR.txt:34, the factory stops at a draft; a person merges
+- E6, A10: every standard's `sources:` line cites the findings and decisions it came from (STD-GOV-004.md:8)
+- E9: GLOSSARY.md:79 "refused or allowed", refusals are recorded
+- F1: STD-DOC-002.md:9 `enforcedBy: prompt`; five standards are prompt-only or partly coded (DOC-002, GOV-005, -007, -008, -009, SEC-001)
+- F3: STD-GOV-009.md:12, a waiver is a company decision; no count
+- F5: GLOSSARY.md:84 and :89, the command and the guarded write are named doors
+- F6: STD-DOC-002.md:12 and STD-GOV-009.md:12, an order of sources is declared; merged says "Nothing"
+- F7: GLOSSARY.md:164, a playground run "leaves nothing in any project"
+- H1: STD front matter `audience` and `phases` (STD-DOC-001.md:6-7) say who and when a rule is for
+- M1: GLOSSARY.md:119, any change to the fingerprint makes a grader uncalibrated again
+- S3: GLOSSARY.md:99 lists five states of an obligation and no legal moves
+- S4: GLOSSARY.md:254, one definition of "Waiting on you" exists as an entry
+- W1: GLOSSARY.md:34 adds a fifth sense, an agent's outside accounts
+- W8: SRS.txt:28 adds a third sense of harness, the owner's first one
+## What I am least sure of
+- Whether the Thai TOR and SRS, kept as "reference" snapshots of an earlier project (Quant Software Factory), are meant as content for the books or only as examples of document form; I reported their ideas as the owner's own words either way.
+- The clash I report between STD-GOV-001 and STD-SEC-003, and "agents never merge" against platform agents merging, may be settled in decisions (CD-nnn) and guidelines I did not open because they are outside this slice.
+- Book placement for the delivery standards (gates, baselines, traceability, defects): I put them under Books 3, 4 and 7, but they may belong to the manual or the data-flow book.

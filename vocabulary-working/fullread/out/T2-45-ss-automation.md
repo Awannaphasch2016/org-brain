@@ -1,0 +1,217 @@
+# T2-45-ss-automation
+## Coverage
+- Read in full: 32 files, 11285 lines
+- docs/patterns/web-motion-patterns.md (842)
+- docs/prompting/ (2 files, 981): IMPLEMENTATION_PLAN.md (615), IMPROVEMENT_RECOMMENDATIONS.md (366)
+- docs/report-generation/mcp-financial-analysis-integration.md (1195)
+- docs/testing/ (2 files, 1093): E2E_TESTING.md (500), TESTING_GUIDE.md (593)
+- docs/tmp/ (22 files, 6702): ANALYSIS_validate_aurora_schema_failure.md (507), AWS_MCP_COMPARISON.md (305), AWS_MCP_DEMO.md (249), COMPLETENESS_SCORING.md (472), COMPLIANCE_RULES_ANALYSIS.md (152), COMPLIANCE_SCORING.md (444), FAITHFULNESS_SCORING.md (450), FIXES_IMPLEMENTED.md (186), IMPLEMENTATION_SUMMARY.md (213), MCP_CURSOR_VALIDATION.md (205), MCP_DOPPLER_SETUP.md (183), MCP_QUICKSTART.md (107), MCP_SETUP.md (320), MCP_TEST_RESULTS.md (86), PDF_IMPLEMENTATION_COMPLETE.md (112), PDF_INTEGRATION_SUMMARY.md (164), PDF_STORAGE_AND_LINE_INTEGRATION.md (431), QOS_SCORING.md (482), REASONING_QUALITY_SCORING.md (404), S3_CACHE_IMPLEMENTATION_REPORT.md (891), S3_DATA_LAKE_PHASE2_PLAN.md (184), S3_DEPLOYMENT_SUMMARY.md (155)
+- dslp_report.txt (355)
+- landing-page/README.md (59)
+- requirements.txt (41)
+- scripts/example_tasks.yaml (17)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Patterns; Thinking] A fixed ladder of five layers takes a request from plain words down to a made thing, and every rung can be looked at and changed. | "Each layer is explicit, inspectable, and modifiable." | dslp_report.txt:44
+- [Patterns] The five rungs are named: intent, semantic specification, pattern plan, implementation plan, artifacts. | "L0 — Natural Language Intent / L1 — Semantic Specification (domain-shaped meaning) / L2 — Pattern Plan … / L3 — Implementation Plan … / L4 — Artifacts" | dslp_report.txt:38-42
+- [Patterns] The same ladder is reused in every field; only the "domain pack" changes (its schema, its pattern library, its backends, its mapping rules). | "A fixed, universal pipeline of semantic layers. / Domain-specific knowledge packs that implement these layers." | dslp_report.txt:21-22, 51-55
+- [Patterns] A pattern record has four parts: a name, rules for when it applies, parameters, and the plain phrases that call it up. | "Patterns have: - Names - Applicability rules - Parameters - Natural-language triggers" | dslp_report.txt:92-96
+- [Patterns] A pattern is kept free of any one technology; the choice of technology is a later, separate step that stays declarative. | "Patterns are implementation-neutral" ; "This plan remains declarative." | docs/patterns/web-motion-patterns.md:5 ; dslp_report.txt:113
+- [Patterns] A catalogue entry for a pattern has a fixed form: id, category, complexity, backends, description, picture of behaviour, trigger phrases, parameters with default and range, variants written as changes to the base, examples, best practices, performance notes, real cases. | "Natural Language Triggers" ; "changes:" | docs/patterns/web-motion-patterns.md:26-66, 68-76
+- [Patterns] Patterns combine into larger ones, and the catalogue shows which were combined. | "Patterns can be combined for complex animations" | docs/patterns/web-motion-patterns.md:722
+- [Patterns] A new pattern enters the catalogue by four steps (write the record, write the generator, test it, document it); a missing one is asked for with behaviour, reference and use case. | "Found a new pattern not in this catalog? Here's how to add it" | docs/patterns/web-motion-patterns.md:769, 833-842
+- [8 Measuring] Quality of a written output is five separate questions, never one: is it accurate, is it complete, is it well reasoned, does it follow the rules, and (apart from content) is the system running well. | "QoS is **independent** of content quality scores" | docs/tmp/QOS_SCORING.md:392-402
+- [8 Measuring] One score answers one question. A score that mixes two cannot be read. | "A low faithfulness score could mean "inaccurate" OR "incomplete" - unclear which" | docs/tmp/FAITHFULNESS_SCORING.md:388
+- [8 Measuring] Accurate and complete are independent: an output can be one without the other. | "A report can be **faithful** (all numbers accurate) but **incomplete** (missing risk warnings)" | docs/tmp/COMPLETENESS_SCORING.md:352
+- [8 Measuring; 2 Knowing] A stated number is checked against the source value within a tolerance that is declared per kind of number. | "**Tolerance**: 2% for most metrics, 0.5% for prices" | docs/tmp/FAITHFULNESS_SCORING.md:18
+- [0 writing half; 8 Measuring] A quality word (stable, moderate, high, extreme) is tied to a declared range of the number, so the word itself can be checked. | "Verifies that qualitative interpretations match quantitative thresholds" | docs/tmp/FAITHFULNESS_SCORING.md:38-44
+- [8 Measuring] Consistency is measured only on the parts meant to be the same every time; the model's own variation is a chosen setting, not a fault. | "LLM output variance is NOT penalized (temperature is intentional design choice)" | docs/tmp/QOS_SCORING.md:88
+- [8 Measuring] A measure states what it cannot see (pattern matching, not meaning). | "Can't verify if coverage is meaningful or just token mentions" | docs/tmp/COMPLETENESS_SCORING.md:415
+- [8 Measuring] A score is kept over time and compared with a baseline, and a falling average raises an alert that points at the cause to look at. | "alert("Faithfulness declining - review prompts")" | docs/tmp/FAITHFULNESS_SCORING.md:336-338
+- [3 Law; Mechanism and enforcement] The rules a checker enforces can be drawn out of instructions that already exist, sorted by kind (structure, content, style, prohibited, language), and confirmed with the owner before the checker is built. | "here are the **implied rules/policy/constraints** that ticker reports must follow" ; "Please confirm if this understanding is correct before I implement" | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:5, 152
+- [0 writing half] Emphasis is used up by repetition: many "critical" marks make each one weaker. A rule is stated once, in one place. | "Excessive emphasis markers (CRITICAL, MUST, IMPORTANT) can cause "instruction fatigue" and reduce effectiveness" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:54
+- [0 writing half] Writing rule for reports to people: the story carries the numbers, and each number is explained by what it implies. | "Narrative supported by numbers, not numbers with explanation" ; "Explain WHY things matter (implication), not just WHAT they are (description)" | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:81, 86
+- [4 Work; manual] A proposed change is written in one fixed form: current state, proposed change, expected impact (in tokens, quality, latency), steps, how it is tested, how it is rolled back, success criteria. | "#### Rollback Plan" ; "#### Success Criteria" | docs/prompting/IMPLEMENTATION_PLAN.md:13-82
+- [4 Work; 8 Measuring] The baseline is measured before a change, the same measures after, and old and new are run side by side. | "Generate 20 reports with current prompt" ; "Split tickers: 10 with old prompt, 10 with new prompt" | docs/prompting/IMPLEMENTATION_PLAN.md:547-567
+- [5 Infrastructure] Tools come in two classes by who uses them: tools for the agent that builds the system, and tools for the model inside the product. | "Infrastructure MCPs → Used by **Claude Code agent** … Financial MCPs → Used by **the app's LLM pipeline**" | docs/report-generation/mcp-financial-analysis-integration.md:21-23
+- [5 Infrastructure] A call to an outside source has an ordered list of fall-backs, and the answer records which source actually gave it. | "Implement fallback chain: MCP → yfinance → cached data" ; "state['data_source'] = 'alpaca_mcp'" | docs/report-generation/mcp-financial-analysis-integration.md:649, 922
+- [5 Infrastructure] A failing outside source is switched off automatically and the system goes on in a declared weaker mode. | "Circuit breaker pattern (auto-disable failing MCPs)" ; "Degraded mode: Generate reports without MCP enhancements" | docs/report-generation/mcp-financial-analysis-integration.md:1001-1002
+- [5 Infrastructure] Every tool call has one shape: server, tool, parameters, timeout; and one error type. | "async def call_tool( self, server: str, tool: str, params: Dict[str, Any], timeout: int = 30 )" | docs/report-generation/mcp-financial-analysis-integration.md:837-843
+- [5 Infrastructure] A secret is put into a tool's process when it starts, by a wrapper, and never sits in the tool's settings file. | "**Security**: No secrets in code or config files" | docs/tmp/MCP_DOPPLER_SETUP.md:66-71, 174
+- [6 Communication] Before a tool is trusted, a handshake is run by hand: one opening message, and the reply is read for protocol version and what it supports. | "Server responds to JSON-RPC 2.0 initialize requests" | docs/tmp/MCP_TEST_RESULTS.md:25-28
+- [data-flow book] Derived data is stored beside raw data, each derived item naming the exact raw item and the version of the logic that made it, so it can be made again when the logic changes. | "'source_raw_data_key': 'raw/yfinance/...',  # Full S3 key to source / 'computation_version': '1.0',  # Version of computation logic" | docs/tmp/S3_DATA_LAKE_PHASE2_PLAN.md:60-68
+- [data-flow book] Each computation makes a new unchangeable version; nothing is overwritten. | "**Versioning**: Each computation creates new version (immutable)" | docs/tmp/S3_DATA_LAKE_PHASE2_PLAN.md:30
+- [data-flow book; Time and mortality] A cache is two tiers (fast and local, slow and shared); a hit in the slow tier refills the fast one; every item carries its own expiry time. | "Implemented a two-tier caching system" ; "TTL stored in S3 metadata (not filename)" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:44, 747
+- [Time and mortality] How long a stored answer stays good depends on the thing it is about, not on one fixed period. | "Dynamic cache expiration based on data freshness needs" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:653
+- [7 The product] When there is nothing to show, the part of the screen stays and says so; it does not vanish. | "Component should show empty state, not disappear" | docs/testing/E2E_TESTING.md:167
+- [8 Measuring; 7 The product] A test checks what the user sees, not how the system got there. | "Don't test if API was called - test the RESULT the user sees" | docs/testing/E2E_TESTING.md:362
+- [4 Work] A task list says, per task, where the task runs, chosen by its weight. | "Light tasks run locally via Agent SDK" ; "Heavy tasks hand off to cloud" | scripts/example_tasks.yaml:5, 9
+- [1 Identity and record] A decision is cited from the place it constrains (a dependency file points at the dated journal entry that decided it). | "See: .claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md" | requirements.txt:3
+- [Value and cost] A design that needs no new permission is chosen partly because asking costs time. | "Used existing S3 bucket and permissions / Avoided admin approval delays / Faster deployment" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:703-705
+## Terms and names
+- DSLP (DSL-driven Semantic Layer Protocol) | named protocol | "a generalized communication and reasoning framework that enables AI agents … to convert natural language descriptions into structured semantic layers, then into reusable patterns, and finally into implementable artifacts" | dslp_report.txt:15-18
+- L0, L1, L2, L3, L4 | layer names | intent, semantic specification, pattern plan, implementation plan, artifacts | dslp_report.txt:38-42
+- Domain Pack | defined term | "A DSLP Domain Pack defines: - A semantic schema (L1 shape) - A pattern library - Implementation backends - Mapping rules" | dslp_report.txt:51-55
+- web_motion, architecture_space, graphic_design, aws_architecture | domain pack names | "Example Domain Packs" | dslp_report.txt:57-61
+- Semantic spec | defined term | "a structured representation of domain-specific meaning extracted from natural language" | dslp_report.txt:69-70
+- Pattern plan | defined term | "A pattern plan selects patterns from a domain library." | dslp_report.txt:85
+- Implementation plan | defined term | "map chosen patterns to specific: APIs, Frameworks, Technologies…" | dslp_report.txt:104-111
+- Artifacts | defined term | "the outputs that real systems consume" | dslp_report.txt:120
+- Backend | term | the technology a pattern is rendered in (React+CSS, GSAP, Framer Motion, WAAPI) | docs/patterns/web-motion-patterns.md:29, 752-763
+- scene_type, driver, trigger, target_elements, tracks, constraints | fields of a semantic spec | the L1 shape for web motion | dslp_report.txt:145-162
+- fade_and_slide_up_on_enter; streaming_ingest_kinesis, fanout_lambda_processors, s3_data_lake_sink, anomaly_alert_pipeline; high_traffic_non_auto_entrance; hero_with_supporting_text + Z_layout | named patterns | examples of L2 in four fields | dslp_report.txt:170, 259-262, 302, 328
+- Web Motion Pattern Catalog | named catalogue | "curated animation patterns for web applications" | docs/patterns/web-motion-patterns.md:1-5
+- /animate | command | turns a described motion into a pattern and code | docs/patterns/web-motion-patterns.md:5, 98
+- element_enter, scroll_linked, user_interaction, timed_sequence | pattern categories | the closed list a pattern's category is taken from | docs/patterns/web-motion-patterns.md:15-20, 778
+- scroll_reveal | named pattern | "Element fades and slides into view when scrolling into viewport" | docs/patterns/web-motion-patterns.md:33
+- parallax | named pattern | "Element moves at different speed than scroll to create depth illusion" | docs/patterns/web-motion-patterns.md:206
+- stagger_animation | named pattern | "Sequential animation of multiple elements with delay" | docs/patterns/web-motion-patterns.md:308
+- hover_lift | named pattern | "Element lifts with shadow on hover, creating interactive feedback" | docs/patterns/web-motion-patterns.md:422
+- number_counter | named pattern | "Animated counting from start to end number" | docs/patterns/web-motion-patterns.md:516
+- fade_slide_sequence | named pattern | "Multiple elements fade/slide in sequence on page load" | docs/patterns/web-motion-patterns.md:637
+- Natural Language Triggers | field of a pattern | the phrases that select the pattern | docs/patterns/web-motion-patterns.md:49-55
+- Variants | field of a pattern | a named change to the base pattern, written as "changes:" | docs/patterns/web-motion-patterns.md:68-92
+- Pattern Composition | named idea | "Patterns can be combined for complex animations" | docs/patterns/web-motion-patterns.md:720-722
+- Pattern Request | named process | "Describe visual behavior / Provide reference URL / Specify use case / Tag: pattern-request" | docs/patterns/web-motion-patterns.md:833-840
+- prefers-reduced-motion | web standard name | the fallback every motion pattern must include | docs/patterns/web-motion-patterns.md:180
+- Chain-of-Thought (CoT) | borrowed term | "encouraging step-by-step thinking" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:11-13
+- Few-shot, zero-shot | borrowed terms | with or without worked examples in the prompt | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:20-24
+- Role-based prompting, persona | borrowed term | "Persona-based prompting (e.g., "You are an expert...")" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:28-32
+- Instruction fatigue | coined phrase | what too many emphasis marks cause | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:54
+- Emphasis markers | term | "CRITICAL, MUST, IMPORTANT, ⚠️" | docs/prompting/IMPLEMENTATION_PLAN.md:89
+- Placeholder, Placeholder Rules | term | the marks in the prompt that stand for values; "Comprehensive placeholder system ensures accuracy" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:83; docs/prompting/IMPLEMENTATION_PLAN.md:19
+- Multi-stage prompting; mini-reports; synthesis | terms | "Stage 1 (Mini-reports)… Stage 2 (Synthesis)" | docs/prompting/IMPLEMENTATION_PLAN.md:270-272
+- Quick Wins; Phase 1, 2, 3 | plan terms | changes ordered by impact against effort | docs/prompting/IMPLEMENTATION_PLAN.md:9, 205, 371
+- Rollback Plan; Success Criteria; Testing Approach | sections of a change record | present on every improvement | docs/prompting/IMPLEMENTATION_PLAN.md:58-82
+- A/B testing; Baseline; Variant A, B, C | measuring terms | old and new compared on the same measures | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:303-308
+- Overfitting to examples | risk name | the model copying the examples it was shown | docs/prompting/IMPLEMENTATION_PLAN.md:583
+- dr util prompt-vars | command | shows the values a prompt will be filled with, for one ticker | docs/prompting/IMPLEMENTATION_PLAN.md:54
+- PromptBuilder | code name | the part that picks the prompt per stage | docs/prompting/IMPLEMENTATION_PLAN.md:293
+- MCP (Model Context Protocol) | named protocol | "an open standard that enables AI systems to integrate with external data sources and tools through a unified interface" | docs/report-generation/mcp-financial-analysis-integration.md:29
+- Infrastructure MCPs; Financial Analysis MCPs | two classes | for the coding agent; for the product's model | docs/report-generation/mcp-financial-analysis-integration.md:16-23
+- LangGraph; workflow node; AgentState; StateGraph | framework terms | the steps of report generation and the state passed between them | docs/report-generation/mcp-financial-analysis-integration.md:18, 749-761
+- Fallback chain | named pattern | "MCP → yfinance → cached data" | docs/report-generation/mcp-financial-analysis-integration.md:649
+- Circuit breaker | named pattern | "auto-disable failing MCPs" | docs/report-generation/mcp-financial-analysis-integration.md:1001
+- Degraded mode | term | "Generate reports without MCP enhancements" | docs/report-generation/mcp-financial-analysis-integration.md:1002
+- Transparency footer | term | the part of a report that credits its data sources | docs/report-generation/mcp-financial-analysis-integration.md:655
+- Confluence score | term | several signals folded into one strength number | docs/report-generation/mcp-financial-analysis-integration.md:404, 415
+- Premium tier gating; paywall | product terms | a feature that runs only for a paying tier | docs/report-generation/mcp-financial-analysis-integration.md:706-708
+- MCPClient; call_tool; MCPServerError | code names | one client, one call shape, one error | docs/report-generation/mcp-financial-analysis-integration.md:810-883
+- Alpaca, SEC EDGAR, Alpha Vantage, QuantConnect, Financial Markets, Portfolio Manager, MonteWalk, Pandas | named MCP servers | the eight financial ones | docs/report-generation/mcp-financial-analysis-integration.md:130-601
+- 10-K, 10-Q, 8-K, Form 4, XBRL; VaR, CVaR, Monte Carlo, Sharpe, Sortino, walk-forward optimization, backtest | finance terms | used without definition | docs/report-generation/mcp-financial-analysis-integration.md:200-204, 340-345, 402-407, 530-534
+- E2E test | term | "verify the **complete user journey** from frontend → API → database → backend" | docs/testing/E2E_TESTING.md:9
+- Playwright; fixture; conftest.py; headful, headless | testing tool terms | browser automation and its set-up | docs/testing/E2E_TESTING.md:15, 62-88, 402
+- data-testid | convention | "Decouples tests from CSS classes (which change frequently)" | docs/testing/E2E_TESTING.md:341-350
+- Empty state | term | what a component shows when it has no data | docs/testing/E2E_TESTING.md:162-178
+- Flaky test | term | "Test passes locally, fails in CI" | docs/testing/E2E_TESTING.md:293-295
+- Critical Paths (Must Test); Nice to Have | two grades of test coverage | docs/testing/E2E_TESTING.md:446-458
+- Local Testing, Remote Testing, Production Testing | three grades of test | seven steps from a mock event to a real message | docs/testing/TESTING_GUIDE.md:587-591
+- Lambda handler; mock event; MockContext; Function URL; webhook; replyToken; x-line-signature | terms | the pieces of the LINE bot test | docs/testing/TESTING_GUIDE.md:108-151, 326-358
+- Ticker (DBS19, NVDA19) | domain term | the stock symbol a report is about | docs/testing/TESTING_GUIDE.md:133
+- validate-aurora-schema | named job | the check that the live database schema matches what the code expects | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:1
+- VALIDATION GATE | coined marker | a point in a script that stops on a bad shape | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:205, 224
+- Configuration Validation Principle/Pattern | named rule | "Validate configuration at startup, not on first use" | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:31, 78
+- Defensive Programming Principle | named rule | "Fail fast and visibly when something is wrong" | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:53
+- Explicit Failure Detection | named rule | check the exit code, do not assume | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:403
+- "AWS Services Success ≠ No Errors" | named rule | a success answer is not proof; read the logs | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:123
+- Schema Testing at System Boundaries; NO MOCKING | named rule | "Query REAL Aurora schema, compare against code expectations" | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:375-377
+- Graceful skip | term | a check that exits 0 when its target is absent | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:481
+- Root Cause Analysis; Failure Mode Analysis; P0, P1, P2, P3 | report sections and priority grades | docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:7, 141, 492-495
+- Natural language query; Code-Aware Operations; context awareness | terms | asking in words what took several commands | docs/tmp/AWS_MCP_COMPARISON.md:132, 239, 198
+- Faithfulness | defined measure | "Is what is stated accurate?" | docs/tmp/COMPLETENESS_SCORING.md:348
+- Completeness | defined measure | "Are all important dimensions covered?" | docs/tmp/COMPLETENESS_SCORING.md:349
+- Reasoning Quality | defined measure | "Is the explanation good?" | docs/tmp/REASONING_QUALITY_SCORING.md:259
+- Compliance | defined measure | "Does it follow required format/policy?" | docs/tmp/COMPLIANCE_SCORING.md:5
+- QoS (Quality of Service) score | defined measure | "operational performance metrics of the ticker report generation system" | docs/tmp/QOS_SCORING.md:5
+- Content Quality; Operational Quality | two families of measure | "Is the report good?"; "Is the system performing well?" | docs/tmp/QOS_SCORING.md:401-402
+- Dimension; Weight | scoring terms | each measure is a weighted sum of six dimensions scored 0 to 100 | docs/tmp/COMPLETENESS_SCORING.md:126-147
+- Ground truth | term | the source values a narrative is checked against | docs/tmp/FAITHFULNESS_SCORING.md:55-63
+- Tolerance | term | how far a stated number may be from the source | docs/tmp/FAITHFULNESS_SCORING.md:18, 23
+- Violation; Verified claim | terms | a claim that failed, a claim that passed | docs/tmp/FAITHFULNESS_SCORING.md:259-260
+- Hallucination; Number Swapping; Percentile Hallucination; Wrong Interpretation | named faults | "LLM confuses similar numbers"; "LLM invents percentile values" | docs/tmp/FAITHFULNESS_SCORING.md:175-202
+- Required Coverage | term | the completeness check that once sat inside faithfulness | docs/tmp/FAITHFULNESS_SCORING.md:367
+- Clarity, Coverage, Specificity, Alignment, Minimality, Consistency | the six dimensions of reasoning quality | docs/tmp/REASONING_QUALITY_SCORING.md:9-95
+- Latency, Cost Efficiency, Determinism, Reliability, Resource Efficiency, Scalability | the six dimensions of QoS | docs/tmp/QOS_SCORING.md:22-186
+- Structure, Content, Format, Length, Language, Citation compliance | the six dimensions of compliance | docs/tmp/COMPLIANCE_SCORING.md:11-103
+- Score ranges: Excellent, Good, Fair, Poor, Failed | grade words bound to number ranges | docs/tmp/FAITHFULNESS_SCORING.md:166-171
+- Uncertainty score, ATR%, VWAP%, volume ratio | "4 Market Condition Metrics" | the four numbers every report must carry | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:45-49
+- Percentile context | term | a number shown with where it stands in its own history | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:51-54
+- 📖 Story, 💡 Insights, 🎯 Recommendation, ⚠️ Risk | the four fixed sections of a report | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:14-34
+- Human-in-the-Loop; approval queue | terms | "For critical reports, require human approval" | docs/tmp/FAITHFULNESS_SCORING.md:352-358
+- Policy Rule Engine | planned thing | rules as a configurable table | docs/tmp/COMPLIANCE_SCORING.md:418-429
+- Graceful degradation; Partial Success | terms | "Success with optional components missing" | docs/tmp/QOS_SCORING.md:116, 130
+- RAGAS | outside framework | the source of the faithfulness and completeness split | docs/tmp/FAITHFULNESS_SCORING.md:375
+- AssumeRole pattern; TerraformDeployRole; TerraformOperators group; inline policy | access terms | a user holds only the right to take on a role; the role holds the permissions | docs/tmp/IMPLEMENTATION_SUMMARY.md:9, 41-43, 84-90
+- Wrapper script | term | the script that starts a tool server with its secrets | docs/tmp/MCP_CURSOR_VALIDATION.md:196-199
+- Handshake test | named test | the first exchange with a tool server | docs/tmp/MCP_TEST_RESULTS.md:3
+- just setup-mcp; just test-mcp; just verify-mcp | commands | set up, handshake-test, verify the tool servers | docs/tmp/MCP_TEST_RESULTS.md:83-84; docs/tmp/MCP_DOPPLER_SETUP.md:114
+- doppler run --config dev -- | command form | "`--` separates Doppler args from the actual command" | docs/tmp/MCP_DOPPLER_SETUP.md:68-71
+- .cursor/mcp.json; .cursor/principles.md; uv, uvx | file and tool names | where tool servers are declared; the earlier home of the project's principles | docs/tmp/MCP_DOPPLER_SETUP.md:3, 14; docs/tmp/MCP_SETUP.md:36
+- Presigned URL; lifecycle policy | storage terms | a link that expires; a rule that deletes after a set age | docs/tmp/PDF_STORAGE_AND_LINE_INTEGRATION.md:8-15, 248
+- Hybrid Caching Strategy; Layer 1, Layer 2; write-through; backfill; cache hit, cache miss; TTL | cache terms | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:42-73, 172, 183
+- Cold start, warm start; ephemeral | runtime terms | "Cleared on every Lambda cold start" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:28; docs/tmp/S3_DEPLOYMENT_SUMMARY.md:89-97
+- Pre-warming; Intelligent TTL | planned things | fill the cache before the first request; expiry by kind of item | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:610, 652
+- Lessons Learned: What Went Well, Challenges Faced, Best Practices Established | named report section with three fixed parts | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:698-739
+- Data lineage | term | "Link processed data back to source raw data via S3 tags/metadata" | docs/tmp/S3_DATA_LAKE_PHASE2_PLAN.md:17
+- raw/, processed/; computation_version; data_classification; reprocessing; audit trail | data lake terms | docs/tmp/S3_DATA_LAKE_PHASE2_PLAN.md:15-33, 60-68
+- S3 + /tmp hybrid deployment; lazy loading; dependency_loader; cold start penalty | terms | heavy libraries fetched at first run | docs/tmp/S3_DEPLOYMENT_SUMMARY.md:1-5, 25-35, 145
+- mode: local, mode: cloud; remote_orchestrator.py parallel; hand off | task dispatch terms | where a task runs | scripts/example_tasks.yaml:2-10
+- .claude/journals/architecture/ | folder name | dated entries recording architecture decisions, cited from code | requirements.txt:3
+- Multi-tenant; Unipile; gspread | terms | "TTL cache for multi-tenant client credentials" | requirements.txt:2, 30, 40
+- Hero, Call-to-Action (CTA), Testimonials, Pricing, FAQ | landing page section names | an outside template, not the owner's writing | landing-page/README.md:11-26
+## On the owner's themes
+- Cost, allowance that renews: a free quota per day is turned into a count of outputs it can pay for. | "Free tier (500 calls/day = ~50 reports if using 10 calls/report)" | docs/report-generation/mcp-financial-analysis-integration.md:978
+- Cost, budget with a cut-off: spending has alarms at three levels, a daily quota per tool, and automatic switch-off. | "Implement daily budget quotas per MCP server / Auto-disable paid MCPs if budget exceeded" | docs/report-generation/mcp-financial-analysis-integration.md:1015-1018
+- Cost per unit of output is a target and a graded measure. | "**Cost Per Report**: API costs per generated report (target: <$0.10)" ; "**Excellent** (< $0.05): 100 points" | docs/report-generation/mcp-financial-analysis-integration.md:1045 ; docs/tmp/QOS_SCORING.md:68
+- Cost of a prompt: every change to a prompt is priced in tokens, latency and quality together. | "**Token Count**: -800 to -1000 tokens (~25% reduction)" | docs/prompting/IMPLEMENTATION_PLAN.md:25-27
+- Cost and pace: do the expensive thing once and keep the answer; make spending predictable by doing it on a schedule. | "Predictable costs (scheduled generation vs on-demand)" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:627
+- Pace: a task is sent to the cheap or the heavy place by its weight. | "Light tasks run locally via Agent SDK" | scripts/example_tasks.yaml:5
+- Lowering abstraction, step by step: DSLP is the source's own tool for going from a wish to a thing, and it says the point is thinking, not code. | "DSLP is not about code generation but about structuring *thought* and *reasoning* consistently across domains using a hierarchical semantic protocol." | dslp_report.txt:353-354
+- Lowering abstraction, run by whom: a person types /animate with a sentence; the model walks L0 to L4. | "/animate "fade and slide up cards when they enter viewport"" | docs/patterns/web-motion-patterns.md:98
+- Raising abstraction (extracting a pattern): a found case becomes a catalogue entry by a stated procedure. | "Found a new pattern not in this catalog?" | docs/patterns/web-motion-patterns.md:769
+- Patterns: two catalogues in this slice (web motion; DSLP examples in four fields), same record shape. | "Patterns encode: - Typical solutions - Best practices - Implementation-neutral transformations" | dslp_report.txt:87-90
+- Tools and interfaces worth standardizing: MCP as the one interface; one call shape; a handshake; plain words in place of commands. | "**Expert-level CLI knowledge** → **Natural language queries**" | docs/tmp/AWS_MCP_COMPARISON.md:300
+- Protocols between agents: only agent-to-tool appears here (JSON-RPC initialize, protocol version 2024-11-05). Nothing on agent-to-agent. | "Protocol Version: 2024-11-05" | docs/tmp/MCP_TEST_RESULTS.md:15
+- Interactive or visual explanation: each pattern has a small text drawing of before and after; the MCP documents teach by "Before / After" pairs. | "### Visual Behavior" | docs/patterns/web-motion-patterns.md:35-47
+- Lessons learned and an agent's journal (the coordinator's added question): one report ends with a three-part lessons section, and one file cites a dated journal entry by path. No schema for either is in this slice. | "## Lessons Learned / ### What Went Well" ; ".claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:698-700 ; requirements.txt:3
+- Evidence gathered during the work: the cache report lists its own evidence and names its next review. | "### F. Testing Evidence" ; "**Next Review**: 2025-11-18 (1 week)" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:880, 796
+- Behaviour: a persona line is used to set how the model writes. | "You are a world-class financial analyst like Aswath Damodaran" ; "Write like texting a friend investor" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:32 ; docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:80
+- Reading order; consciousness and self; mortality; Jev or decision circuits: nothing in this slice.
+## Already covered (extra evidence only where it adds something)
+- C7: docs/tmp/AWS_MCP_COMPARISON.md:89, the source's own plain statement of it: "Empty result doesn't tell you if query was wrong or no errors exist".
+- C7: docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:279-282 and :481, the source's fix makes the check pass when it finds nothing to check ("Skipping Aurora schema validation", "Exit 0 (graceful skip)"). A counter-example inside the source.
+- B7: docs/tmp/COMPLETENESS_SCORING.md:263, "owed" depends on what was available: "Only penalizes if data exists but is not mentioned."
+- B7: docs/report-generation/mcp-financial-analysis-integration.md:951, a missing value filled with a default ("state['fx_usd_thb'] = 33.5  # Default fallback"), against the same repository's rule "Fail fast and visibly" (docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:53).
+- B7: docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:28-31, a hard-coded default name hid a missing setting.
+- B8: docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:128-137, each cached item carries its expiry; a missing expiry counts as expired.
+- B8: docs/report-generation/mcp-financial-analysis-integration.md:734, 1025, "10-K filings valid for 90 days"; "Add data freshness timestamps".
+- B8, C6, S2: docs/tmp/S3_DATA_LAKE_PHASE2_PLAN.md:60-68, derived data pins its source item and the version of the function that made it.
+- B9: docs/report-generation/mcp-financial-analysis-integration.md:3, 487, a document that marks itself and its parts as not built ("Status: Research Complete, Implementation Pending"; "(FUTURE FEATURE)").
+- B9: docs/tmp/AWS_MCP_COMPARISON.md:169-171 and docs/tmp/AWS_MCP_DEMO.md:127, 157, a "Real Example Output" that holds placeholders ("[retrieved from CloudWatch]", "2025-01-XX"); imagined output shown as real.
+- B9: dslp_report.txt:9, a document that states its own stance: "conceptual completeness over strict implementation accuracy".
+- B10: the 22 files of docs/tmp/ are finished reports and guides kept in a folder named tmp; most describe another project (dr-daily-report), e.g. docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:3.
+- C6: docs/tmp/FAITHFULNESS_SCORING.md:9-37 against :90-95 and :415 against :440-441, text not swept after a change: weights 25/25/15/25 above, 30/25/20/25 below; "Currently using **Option C**" while the changelog says the metric was removed.
+- C6: the combined quality formula differs in three files: docs/tmp/COMPLETENESS_SCORING.md:358 (0.8, 0.2), docs/tmp/REASONING_QUALITY_SCORING.md:268-272 (0.6, 0.2, 0.2), docs/tmp/COMPLIANCE_SCORING.md:301-306 (0.5, 0.2, 0.2, 0.1).
+- C9: docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:54, 38, "research-backed" findings whose cited papers, as far as I know, are about other things (Kojima 2022 for instruction fatigue; Zhou 2023 for structured output). Reader's judgement; not checked against the papers.
+- D1: docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:375-377, the schema is read from the live database, not from a copy.
+- D3: docs/tmp/FIXES_IMPLEMENTED.md:98-117, each manual test is written with its expected exit code before it is run.
+- D7: docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:71, "Creating boto3 client doesn't validate credentials."
+- D8: docs/tmp/QOS_SCORING.md:116 (partial success as a third result); docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:104-111 (a job result of "skipped" is neither success nor failure, and the rule written for two results goes wrong).
+- D9: docs/tmp/ANALYSIS_validate_aurora_schema_failure.md:137, "Lambda might return 200 but have errors in logs".
+- D5: docs/tmp/MCP_CURSOR_VALIDATION.md:172-184, success criteria written with their failing counterpart ("MCP servers are NOT working if").
+- E1, E2: docs/tmp/IMPLEMENTATION_SUMMARY.md:84-90, 133, who one is and what one can reach held apart, and every taking-on of the role is logged ("CloudTrail shows AssumeRole events").
+- E4, E8: docs/tmp/FAITHFULNESS_SCORING.md:352-361 and docs/tmp/COMPLIANCE_SCORING.md:372-381, a threshold pattern: below a score a person decides or the work is redone, above it the work is released without a person.
+- E5: docs/prompting/IMPLEMENTATION_PLAN.md:78-82, success criteria as numbers that can fail.
+- E6: docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:1-5, rules that lived only in a prompt written out as a list.
+- F2: docs/tmp/FAITHFULNESS_SCORING.md:228-238, the cure offered for wrong numbers is a mechanism (fixed fields), not a stronger instruction.
+- A13 (neighbour): docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:54 against docs/tmp/FAITHFULNESS_SCORING.md:207-208, the source disagrees with itself: one file says repeated emphasis weakens a prompt, another advises "Repeat important metrics" and "CRITICAL: Use EXACT numbers".
+- A16: docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:86, why against what, as a rule for report text.
+- H1: docs/tmp/MCP_CURSOR_VALIDATION.md:16, a setting binds only after it is loaded: "Cursor must be completely restarted to load MCP configuration changes".
+- H4: docs/tmp/AWS_MCP_COMPARISON.md:7-11, an idea taught by one worked case, shown twice.
+- S5: docs/tmp/IMPLEMENTATION_SUMMARY.md:5, 7, 41, "Phase 1 (immediate fix) and Phase 2 (long-term fix)": repair now, remove the cause later.
+- M1: docs/prompting/IMPLEMENTATION_PLAN.md:547-567, a cheaper prompt is accepted only after the same quality measures are taken before and after.
+- C3 (neighbour): docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:68, a rule that shows evidence only when it agrees with the conclusion ("ONLY include strategy performance when it ALIGNS with BUY/SELL recommendation"). Worth a line in the Knowing book as what not to do.
+## What I am least sure of
+- 27 of the 32 files are about a different product (a stock-report bot, dr-daily-report) than the repository's stated one, and sit in docs/ or docs/tmp/. I reported them as the repository's text; whether the owner counts them as his thinking I cannot tell.
+- The scoring documents are self-inconsistent on weights and formulas; I quoted them as written and did not decide which version is current.
+- My new-idea lines on patterns may overlap E4 (catalogue apart from notation); I kept them because they give the record form of a pattern, which E4 does not.

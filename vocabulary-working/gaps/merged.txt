@@ -1,0 +1,302 @@
+
+== A. How the dictionary works ==
+A1 [Z1, I33] A word is borrowed with its definition, narrowed with the narrowing stated, or coined. It is never borrowed and redefined.
+   Source: Karant docs/adr/0007-borrowed-vocabulary.md L14-24; CONTEXT.md L11-30
+   Org Brain today: Weaker. An entry records its source project, not which of the three it is, nor the field it came from. No Where-we-depart line.
+   Zoe's proposed fill: Entry form gains an Origin line: borrowed (naming the field), narrowed (saying how) or coined. Rule: a borrowed word is never redefined. | Where: Book 0; ENTRY-FORM | Who decides: owner (already asked: borrow-or-coin)
+A2 [Z2] A borrowed word brings its whole field with it, so the fields in use are listed and watched, not only the words.
+   Source: Karant docs/record/analogy-register.md L3-12, L102-126
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Book 0 carries a table of the fields our words come from, generated from the Origin lines so it is never typed twice. | Where: Book 0 | Who decides: us
+A3 [Z3] A test, with numbers, for whether a borrowed frame still fits, and a statement of what would prove the test itself wrong.
+   Source: analogy-register.md L346-449, L475-487
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Adopt Karant's five signals as a script once Origin lines exist; thresholds marked as first guesses. | Where: Book 0; a check in milestone 3 | Who decides: us
+A4 [Z4] A metaphor's word may not become a column or a stored value until its tradition is written down.
+   Source: analogy-register.md L33-60, L451-473; semantic-alignment SKILL.md L156-161
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Schema-stage rule: a word becomes a column or a stored value only when its entry exists. | Where: Schema stage S2 | Who decides: Hugo
+A5 [Z5, I33] The form of an entry is left open on purpose. Every marker is optional, and none is written to fill a slot.
+   Source: CONTEXT.md L43-74; adr/0007 L66-81
+   Org Brain today: Disagrees. ENTRY-FORM.md fixes the lines of an entry and a check requires them.
+   Zoe's proposed fill: Keep required only the lines every entry truly has (Is a, Differs from, Origin). Tradition, Where we depart and In code become optional. | Where: ENTRY-FORM | Who decides: owner (new: our form disagrees with his own earlier rule)
+A6 [Z6, I34] A definition says what the thing is. What carries it today is kept apart, so it can change without re-deciding the term.
+   Source: CONTEXT.md L32-41
+   Org Brain today: Partly. The "In code" line is close; the test is not applied to definitions.
+   Zoe's proposed fill: State the test once in Book 0; "In code" is the place for what carries a term today. | Where: Book 0; ENTRY-FORM | Who decides: us
+A7 [Z12, Z20, I32] A meaning holds inside a declared scope. A term with several meanings carries the clues that tell them apart.
+   Source: bending-semantic-space.md L65-87; SS axioms.yaml L161-173; SS glossary.yaml L255-267, L664-715
+   Org Brain today: Disagrees. We allow one meaning per word and state no scope on a claim.
+   Zoe's proposed fill: Keep one meaning per word inside Org Brain, as ruled. Book 0 states that every entry's scope is Org Brain; a source word's other senses go in Differs from. | Where: Book 0 | Who decides: us
+A8 [Z13, I27] Saying two things are the same owes a statement of where they differ. That applies to merging two words.
+   Source: bending-semantic-space.md L154-174; SS glossary.yaml L857-863
+   Org Brain today: Partly. The Differs-from line does it for entries. Nothing for merge rulings or for things.
+   Zoe's proposed fill: Every merge ruling in the inventory records where the two words differ. | Where: Inventory, milestone 2 | Who decides: us
+A9 [Z14, I37] A set of primitives earns the name only if combining them yields concepts nobody added by hand.
+   Source: bending-semantic-space.md L44-61
+   Org Brain today: Nothing. Book 1 names four roots and seven givens without such a test.
+   Zoe's proposed fill: Acceptance test for the algebra book: a stated number of concepts derived by composition, listed. | Where: Book 9 | Who decides: owner (already asked: primitives)
+A10 [Z19, I38] Axioms state their grounds and their counter-examples; principles show the chain that derives them; an axiom that can be derived is demoted.
+   Source: SS axioms.yaml L16-20, L238-264; SS principles.yaml L1-21, L64-67
+   Org Brain today: Weaker. Book 1 takes three sentences as true without argument. No derivation chain on a rule.
+   Zoe's proposed fill: Each axiom in Book 9 carries its justification and a counter-example. A rule record gains a "derives from" line. | Where: Book 9; rule record form | Who decides: Hugo and Ivy
+A11 [Z15, I36] Why naming matters and why names alone do not let people find things.
+   Source: CONTEXT.md L2890-2904; bending-semantic-space.md L22-40
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Book 0 says it plainly. The critique step already tests finding. | Where: Book 0 | Who decides: us
+A12 [I35] A clash with an outside field's meaning is a different fault from one word used two ways inside the project.
+   Source: CONTEXT.md L3044-3053
+   Org Brain today: Nothing. Our Avoid line does not tell them apart.
+   Zoe's proposed fill: An Avoid line says which kind it is: an outside meaning, or another word of ours. | Where: ENTRY-FORM | Who decides: us
+A13 [Z16] Telling an agent what not to say makes the forbidden word more available. State the wanted word instead.
+   Source: Karant .claude/skills/writing-for-agents/SKILL.md L74
+   Org Brain today: Disagrees in practice. 84 banned terms and an Avoid line on each entry.
+   Zoe's proposed fill: No change to entries (Karant's own entries carry Avoid lines). The writing rules say: state the wanted word first. | Where: Writing half of Book 0 | Who decides: us
+A14 [Z17] Every change to the vocabulary passes the owner, not only conflicts.
+   Source: Karant .claude/skills/semantic-alignment/SKILL.md L182-199
+   Org Brain today: Differs. Decision 4: the owner rules on conflicts only.
+   Zoe's proposed fill: Leave as ruled on 22 Dec. Recorded as a difference from his earlier rule. | Where: none | Who decides: none
+A15 [Z18] After a rename, only rule-like text is swept. Dated records stay as written, and identifiers move only by their own migration.
+   Source: semantic-alignment SKILL.md L206-208, L255-257; adr/0007 L26-31
+   Org Brain today: Differs. Decision 3 of 22 Dec renames everything now, live databases included.
+   Zoe's proposed fill: Dated records keep their old words; the dictionary carries a table from old word to new so they still decode. | Where: Milestone 5 | Who decides: owner (new)
+
+== B. Identity, record and time ==
+B1 [Z7] Karant avoids the word "entity" and uses a narrower idea: a thing is only its finite, named set of properties.
+   Source: CONTEXT.md L3242-3252; adr/0007 L107-117
+   Org Brain today: Disagrees. Book 1 is built on Entity.
+   Zoe's proposed fill: Owner rules. New evidence for him: Karant lists "entity" as a word to avoid and says why. | Where: Book 1 | Who decides: owner (already asked: keep entity)
+B2 [Z8, I16, I41] Identity exists through three bindings (declared, authenticated, attributed), each with its own trust grade that is always named.
+   Source: CONTEXT.md L3297-3334; SS glossary.yaml L636-646
+   Org Brain today: Weaker. Book 1 says the ways are not equally strong and names no grades. SS uses the word for sameness over time, a sense Karant excludes.
+   Zoe's proposed fill: Identity entry and Book 1 take the three bindings and name the trust grades. | Where: Book 1 | Who decides: us
+B3 [Z9] A piece of writing is classified by what would make it untrue, never by what it calls itself. Six kinds follow, each kept differently.
+   Source: Karant docs/agents/storage.md L7-25; CONTEXT.md L2955-2971
+   Org Brain today: Weaker. Record, Knowledge record and Decision record exist; no one question sorts a passage.
+   Zoe's proposed fill: Book 1 adopts the one question and the six kinds, mapped onto the kinds we already have. | Where: Book 1 | Who decides: us
+B4 [I12] What happened is one thing; the record of it is another. Most happenings are never recorded.
+   Source: CONTEXT.md L3055-3066; SS glossary.yaml L584-607
+   Org Brain today: Nothing. "Happen" is taken for granted in Book 1. (The inventory drops Occurrence.)
+   Zoe's proposed fill: Book 1 states the difference in plain words; Event keeps Karant's sense (the record). Occurrence stays dropped as a word. | Where: Book 1 | Who decides: Ivy to check
+B5 [Z44, I13] A stored row is about a standing thing or a completed happening, and that one answer fixes who may write it, how often it changes, how it is read and how long it lives.
+   Source: CONTEXT.md L3512-3537
+   Org Brain today: Nothing on the four properties.
+   Zoe's proposed fill: A short section in Book 1; the schema stage's table description carries the answer per table. | Where: Book 1; schema stage S2 | Who decides: Hugo
+B6 [Z36, I14] What is known is kept apart from what happened, with a rule for which is which.
+   Source: SS memory-systems.md L357-365; SS consciousness-architecture.md L105-132; CONTEXT.md L3574-3580
+   Org Brain today: Partly. Decision record and Knowledge record exist as two kinds, without the rule or the reason.
+   Zoe's proposed fill: The Knowing book gives the rule and the reason for the two kinds of record. | Where: Book 2 | Who decides: us
+B7 [I10] State is always stored. A missing value is a fault that can be detected, not a meaning.
+   Source: CONTEXT.md L150-153
+   Org Brain today: A different statement. For us a missing record gives the status "unknown".
+   Zoe's proposed fill: Schema-stage rule: a status is never empty; "unknown" is a stored value. Then both statements agree. | Where: Schema stage S2 | Who decides: Hugo
+B8 [I7, Z43] Some facts perish. A perishable fact carries the check that re-reads it; a relative time is never stored; a frozen view pins the function that made it.
+   Source: CONTEXT.md L1675-1682, L3001-3004, L3911-3925
+   Org Brain today: Weaker. A projection may read the clock; nothing says when a statement stops being quotable.
+   Zoe's proposed fill: The Knowing book and the time book. Rule for books: a number carries its date; no relative times in stored text. | Where: Book 2; time book | Who decides: us
+B9 [Z43, I19] What is built and evidenced must not look the same on the page as what is only planned.
+   Source: CONTEXT.md L3929-3934, L3895
+   Org Brain today: Nothing. Our books describe Org Brain partly as it is and partly as planned, unmarked.
+   Zoe's proposed fill: Every passage that describes how Org Brain behaves is marked built (with its evidence) or planned. | Where: All books | Who decides: owner (new: changes book style)
+B10 [Z42] How long a thing must last is decided when it is made, by what it is.
+   Source: storage.md L64-81, L207-224; CONTEXT.md L2997
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable. | Where: Manual; time book | Who decides: us
+B11 [I11] What is known in one conversation reaches nobody else except by an explicit act.
+   Source: CONTEXT.md L1838-1857, L4084-4087
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The Communication book. | Where: Book 6 | Who decides: us
+
+== C. Knowing: claims and evidence ==
+C1 [I1] A fact arriving by a channel the system cannot observe enters as a claim and is verified before anything builds on it.
+   Source: CONTEXT.md L1051-1058
+   Org Brain today: Weaker. Book 1 says a statement may be false; no rule for what must happen first.
+   Zoe's proposed fill: The Knowing book and the Communication book. | Where: Books 2 and 6 | Who decides: us
+C2 [Z33, I2] A claim states its scope, its grounds and how strongly it is held. Strength is not one number.
+   Source: bending-semantic-space.md L202-219; CONTEXT.md L1078-1081, L634
+   Org Brain today: Nothing on a statement (author and time only). Our grade and evidence order are single ladders.
+   Zoe's proposed fill: The Knowing book; the schema stage decides which of these a statement record carries. | Where: Book 2; schema stage | Who decides: Hugo (one ladder or several)
+C3 [Z24, I3] On facts, the more direct observation wins, even over the person in charge. On values, the person in charge wins.
+   Source: bending-semantic-space.md L241-284; SS axioms.yaml L134-152
+   Org Brain today: Weaker. Book 1 says only that trust depends on how a thing came to be written.
+   Zoe's proposed fill: The Knowing book for facts; the law book for values. | Where: Book 2; Book 3 | Who decides: us
+C4 [I4] A grade or a name claims no more than was proved.
+   Source: CONTEXT.md L1494-1499, L3685-3690; semantic-alignment SKILL.md L175-180
+   Org Brain today: Nothing.
+   Zoe's proposed fill: A writing rule, and a check on entry names. | Where: Writing half of Book 0 | Who decides: us
+C5 [Z34, I5] When a claim reaches past its evidence, the assumption that carries it is written down at that moment.
+   Source: CONTEXT.md L2164-2191
+   Org Brain today: Nothing.
+   Zoe's proposed fill: A writing rule. Our reply rule (facts, assumptions and recommendations apart) is its present form. | Where: Writing half of Book 0 | Who decides: us
+C6 [Z34, I6] A belief names the facts it rests on, so that when one is replaced the beliefs standing on it can be found.
+   Source: CONTEXT.md L1626-1633
+   Org Brain today: Weaker. The ruling that a change of meaning flags everything connected is this idea for entries only.
+   Zoe's proposed fill: Rule records and knowledge records gain "rests on" links; the tie check extends to them. | Where: Schema stage | Who decides: Hugo
+C7 [I8] An absence means something only inside a declared reach. Absent, zero and "I could not look" are three different facts.
+   Source: CONTEXT.md L297, L3393-3396, L3858-3859; preferences/telegram-interface.md L58-61, L85-88
+   Org Brain today: Weaker. We have it for status only.
+   Zoe's proposed fill: The Knowing book; the Unknown entry gains the idea of reach. | Where: Book 2 | Who decides: us
+C8 [Z29, I9] Not yet answered is a different state from accepting the default.
+   Source: Karant preferences/decision-briefs.md L26-49
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The Decision entry gains the two states; the schema stage stores them. | Where: Book 3; schema stage | Who decides: Hugo
+C9 [I15] A confident account produced from habit when the real value was never fetched has a name, in a factual kind and a procedural kind.
+   Source: CONTEXT.md L1572-1581
+   Org Brain today: Nothing.
+   Zoe's proposed fill: An entry in the Knowing book. | Where: Book 2 | Who decides: us
+
+== D. Verification ==
+D1 [Z34, I20, I21] A view may be produced from a fact; a fact may never be concluded from a view. A view that leaves the store says what moment it describes.
+   Source: CONTEXT.md L2224-2243, L2053-2056, L1294-1301, L162
+   Org Brain today: Weaker. Book 1 runs one way only and has no as-of stamp.
+   Zoe's proposed fill: Already planned as a rule record for milestone 1. Add the as-of stamp. | Where: Book 1 | Who decides: us
+D2 [I22] A check is trusted only after it has been seen to fail on a planted fault.
+   Source: CONTEXT.md L1467-1469, L1524-1528; preferences/own-repo-access.md L51-56
+   Org Brain today: Nothing in the dictionary. We do it in practice (18 planted defects in milestone 0).
+   Zoe's proposed fill: An entry and a rule in the enforcement book: a check counts only after it has been seen to fail. | Where: Enforcement book | Who decides: us
+D3 [I23] Expected results are written down before the run.
+   Source: CONTEXT.md L648-651, L1475-1477, L4067-4070
+   Org Brain today: Nothing in the dictionary.
+   Zoe's proposed fill: Write the entry the inventory already keeps. | Where: Book 2 | Who decides: us
+D4 [Z34, I24] The independence of whoever checks is stated per axis, and an axis that does not hold is said so.
+   Source: CONTEXT.md L2328-2334; bending-semantic-space.md L178-198
+   Org Brain today: Nothing in the dictionary. The writer, editor and reader rule does not say which kinds of independence hold.
+   Zoe's proposed fill: An entry; the writer, editor, reader rule states which axes hold. | Where: Book 2; plan | Who decides: us
+D5 [I25] A reader test shows agreement on the questions asked, never shared meaning, and a test written by the one being tested certifies nothing.
+   Source: CONTEXT.md L3605-3618, L3692-3696, L3653-3656
+   Org Brain today: Nothing. Our fresh-reader test is this practice with no word and no stated limit.
+   Zoe's proposed fill: An entry; the critique step states the limit of what a fresh-reader test shows. | Where: Book 2; critique step | Who decides: Ivy
+D6 [I26] A claim about all of something requires counting all of it, and reports how many were checked.
+   Source: SS axioms.yaml L213-225; SS principles.yaml L197-231; CONTEXT.md L1434-1437
+   Org Brain today: Nothing.
+   Zoe's proposed fill: A writing rule: "X of Y checked". | Where: Writing half of Book 0 | Who decides: us
+D7 [I28] Reading something is not running it.
+   Source: SS principles.yaml L154-170; CONTEXT.md L1446-1448
+   Org Brain today: Nothing.
+   Zoe's proposed fill: A writing rule and a line in the Knowing book. | Where: Book 2 | Who decides: us
+D8 [I30] A check has three results, and a partial pass on a critical condition counts as a failure.
+   Source: SS thinking-tuple-protocol.md L232-235; CONTEXT.md L1028-1040
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Decide whether disposition takes a partial value. | Where: Book 2; schema stage | Who decides: Hugo
+D9 [I31] Done means a named check passed and there is a receipt.
+   Source: CONTEXT.md L951-952, L253-257; SS thinking-tuple-protocol.md L617-618
+   Org Brain today: Weaker. A status is read from records; nothing says which record makes "done" true.
+   Zoe's proposed fill: The Work book: which record makes "done" true. | Where: Book 4 | Who decides: us
+
+== E. Governing and authority ==
+E1 [Z25, I18] "Act as whom" and "reach what" are two questions. What one may do is worked out at the moment of use, never stored on the actor.
+   Source: CONTEXT.md L449-456; preferences/manage-account-with-doppler.md L22-32; preferences/own-repo-access.md L11-18
+   Org Brain today: Differs. The inventory keeps Authorizer; our platform stores grants.
+   Zoe's proposed fill: A real design decision for the schema stage: stored grants or computed permission. | Where: Schema stage S3 | Who decides: owner at S3
+E2 [Z27, I17] One act can have two parties: the one who ruled and the hand that carried it out. The hand is always declared.
+   Source: CONTEXT.md L485-503, L3311-3314; preferences/agent-sender-identity.md L3-27
+   Org Brain today: Weaker. Book 1 writes every act against one identity; Acted-for record covers the record only.
+   Zoe's proposed fill: The law book; Acted-for record gains the two-party rule. | Where: Book 3 | Who decides: owner (already asked: principal)
+E3 [Z26] The life of something permitted to act: charter, registration, licence, liability, dissolution.
+   Source: CONTEXT.md L465; bending-semantic-space.md L133-150
+   Org Brain today: Partly. Charter ruled in; suspend, reactivate, retire. Licence, liability, registration are not entries.
+   Zoe's proposed fill: The law book. | Where: Book 3 | Who decides: us
+E4 [Z28] A catalogue of named arrangements to choose from, kept apart from the notation a choice is written in.
+   Source: CONTEXT.md L4153-4187; adr/0007 L45-49
+   Org Brain today: Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local.
+   Zoe's proposed fill: The patterns book he raised; reopen the two "local" rulings. | Where: Patterns book | Who decides: owner (already asked: patterns book)
+E5 [Z30] What a person approves is requirements and tests that can fail. How it is built stays with the builder.
+   Source: preferences/decision-briefs.md L69-90
+   Org Brain today: Weaker. Criterion is ruled in.
+   Zoe's proposed fill: The manual and the Work book. | Where: Manual; Book 4 | Who decides: us
+E6 [Z31] A rule agreed in conversation is turned into binding text, so it no longer depends on anyone's memory.
+   Source: CONTEXT.md L682-710
+   Org Brain today: Partly. Charter ruled in; the act has no word.
+   Zoe's proposed fill: The law book. | Where: Book 3 | Who decides: us
+E7 [Z32] A preference is a lasting choice about presentation that is not a correctness rule. Rules outrank it, and a reversal is said aloud.
+   Source: Karant preferences/README.md L8-27, L47-50
+   Org Brain today: Nothing. (SS uses "preference" for an agent's own values, a second sense.)
+   Zoe's proposed fill: An entry: preference is a stated taste of a person; an agent's own leaning is a tendency. | Where: Book 3 or thinking book | Who decides: owner (already asked: preference or tendency)
+E8 [Z41] A named place where human judgement belongs, and a report that names the choices the agent made alone.
+   Source: CONTEXT.md L4226; preferences/decision-briefs.md L170-197
+   Org Brain today: Partly. "Decided by a person only" exists; nothing for the second.
+   Zoe's proposed fill: The manual; our own reports name the choices made alone. | Where: Manual | Who decides: us
+
+== F. Enforcement ==
+F1 [Z22, I29] What makes a rule fail when broken sits on a ladder whose top rung makes the error impossible to express. A rule with no check is not yet a rule.
+   Source: CONTEXT.md L2067-2074, L2740, L2968-2971, L1216, L2708-2736; storage.md L226-239
+   Org Brain today: Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this.
+   Zoe's proposed fill: The enforcement book he ruled. Hugo's answer on the top rung decides the ladder. | Where: Enforcement book | Who decides: Hugo
+F2 [Z23] Knowing a rule is not applying it. The cure is a mechanism where the work happens, not a better statement of the rule.
+   Source: bending-semantic-space.md L178-198; CONTEXT.md L3167; SS principles.yaml L246-291; SS memory-systems.md L367-372
+   Org Brain today: Nothing stated. Our books are documents to read.
+   Zoe's proposed fill: The premise of the enforcement book. Consequence: writing rules and the manual must arrive as checks and, later, skills. | Where: Enforcement book | Who decides: us
+
+== G. Thinking and mind ==
+G1 [Z35] An agent described as four layers, the first of which is a small, always-present self that shapes the rest.
+   Source: SS consciousness-architecture.md L7-18, L39-76
+   Org Brain today: Nothing as one structure.
+   Zoe's proposed fill: Frame of the closing book. | Where: Closing book | Who decides: owner (already asked: closing book; self and soul)
+G2 [Z36] Ten kinds of memory, each with what it holds and where it is kept.
+   Source: SS memory-systems.md L9-41, L381-386
+   Org Brain today: Nothing as a list; pieces exist under other names.
+   Zoe's proposed fill: The thinking book. | Where: Thinking book | Who decides: us
+G3 [Z37, I46] A fixed structure for each step of reasoning, six ways of thinking with allowed moves between them, and the reason: error is bounded by how often one checks. (The source gives the structure five parts in one file and six in another.)
+   Source: SS thinking-tuple-protocol.md L33, L144-173, L302-331; SS glossary.yaml L379-410
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The thinking book; say which of the two versions we cite. | Where: Thinking book | Who decides: us
+G4 [Z38] Five kinds of trying again, each defined by what it changes, with signals for when to switch kind.
+   Source: SS FEEDBACK_LOOP_TAXONOMY.md L19-23, L76-440
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The thinking book and the patterns book. | Where: Thinking book; patterns book | Who decides: us
+G5 [Z39] One character for every reader; only the delivery adapts, and it adapts by what is remembered about the reader.
+   Source: bending-semantic-space.md L223-237
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The thinking book. | Where: Thinking book | Who decides: owner (already asked: self and soul)
+G6 [Z40] Preparing a reader before the content: the open loop, the analogy, and deliberate priming.
+   Source: CONTEXT.md L1097-1154
+   Org Brain today: Nothing.
+   Zoe's proposed fill: The thinking book; the opening quote he raised. | Where: Thinking book | Who decides: owner (already asked: opening quotes)
+
+== H. Finding and citing ==
+H1 [Z10, I36] Every kind of writing has a stated moment when it enters an agent's context, and a rule binds only where it is loaded.
+   Source: storage.md L27-46; CONTEXT.md L2929-2940, L2990-2995
+   Org Brain today: Nothing. No book, entry or rule says when it is loaded.
+   Zoe's proposed fill: Each book, entry and rule states when it is loaded. | Where: Milestone 2; schema stage | Who decides: Hugo
+H2 [Z11] Out-of-context material is reached through a pointer, and the pointer's wording decides whether it is reached.
+   Source: writing-for-agents SKILL.md L12-18
+   Org Brain today: Nothing.
+   Zoe's proposed fill: Tables of contents and entry first lines are the pointers; the critique step tests them. | Where: Critique step | Who decides: us
+H3 [Z45, I39] An address is unique everywhere, can be said aloud, never travels without its name, and a page-local number never enters a lasting record.
+   Source: CONTEXT.md L3948-3963; preferences/report-handles.md L11-46; preferences/self-describing-references.md L10-24
+   Org Brain today: Partly. Citing by book and number is ruled; none of these properties is stated.
+   Zoe's proposed fill: Citation numbers are visible and sayable, and a number appears with its name on first use. | Where: Citation scheme | Who decides: owner (already asked: visible paragraph numbers; new argument: he answers by voice)
+H4 [I40] A block that asks for a decision gives the situation, then the things involved, then the question; an abstraction gets one real instance.
+   Source: preferences/decision-briefs.md L123-161
+   Org Brain today: Agrees. Each Book 1 section starts from a situation.
+   Zoe's proposed fill: Nothing to do. | Where: none | Who decides: none
+
+== W. One word, several meanings ==
+W1 [I41, Z8, Z21] Identity: sameness over time (SS), who the agent is (SS self layer), the what-it-is of a principal through bindings (Karant), the entity kept for one who acts (ours).
+   Source: SS glossary.yaml L636-646; SS consciousness-architecture.md L9-16; CONTEXT.md L3297-3304
+   Org Brain today: A different use in each.
+   Zoe's proposed fill: Take Karant's sense; the others go in Differs from. | Where: Book 1 | Who decides: us
+W2 [I42, Z10, Z21] Shelf: in Karant, where a passage is kept, decided by when it must enter context. In our plan, the set of books.
+   Source: CONTEXT.md L2990-2995
+   Org Brain today: Same word, different meaning.
+   Zoe's proposed fill: Stop calling the set of books "the shelf". | Where: Plan | Who decides: us
+W3 [I43, Z21] Drift: a use of an avoided term (Karant); knowledge that no longer matches reality, which is not a failure (SS).
+   Source: CONTEXT.md L3097-3101; SS FEEDBACK_LOOP_TAXONOMY.md L290-345
+   Org Brain today: Nothing in ours.
+   Zoe's proposed fill: Decide which sense, if either, we take. | Where: Milestone 2 | Who decides: us
+W4 [I44] Status and state: SS treats status as a property and gives state two meanings.
+   Source: SS glossary.yaml L244-267, L541
+   Org Brain today: A different use. For us status is a projection and "state" is avoided.
+   Zoe's proposed fill: Leave as is. | Where: none | Who decides: none
+W5 [I45, Z21] Invariant: the success condition of a task (SS); a thing that does not change (Karant).
+   Source: SS glossary.yaml L440-452; CONTEXT.md L1869
+   Org Brain today: The inventory merges it into criterion.
+   Zoe's proposed fill: Leave as merged. | Where: none | Who decides: none
+W6 [Z21, I12] Event: the happening (SS); the record of the happening (Karant).
+   Source: SS glossary.yaml L584-594; CONTEXT.md L3055-3066
+   Org Brain today: The inventory keeps Event and drops Occurrence.
+   Zoe's proposed fill: See B4. | Where: Book 1 | Who decides: us
+W7 [Z21] Also used differently across the projects: Constraint, Process, Layer, Frame, Modality, Priming, Preference, Command, Obligation, Watch.
+   Source: lines in Zoe's full notes on issue 738
+   Org Brain today: Only Obligation has been raised before.
+   Zoe's proposed fill: One ruling line each in milestone 2. | Where: Milestone 2 | Who decides: us

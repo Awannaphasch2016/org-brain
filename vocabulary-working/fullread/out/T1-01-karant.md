@@ -1,0 +1,371 @@
+# T1-01-karant
+## Coverage
+- Read in full: 100 files, 5557 lines
+- All paths below are relative to /home/user/awannaphasch2016/karant/.claude/ ; "sk/" stands for "skills/"
+- agents/builder.md (59)
+- agents/miner.md (63)
+- agents/recon.md (53)
+- agents/verifier.md (57)
+- commands/revive.md (68)
+- sk/NOTICE.md (41)
+- sk/ask-matt/PHASE-BOUNDARIES.md (55)
+- sk/ask-matt/SKILL.md (90)
+- sk/ask-matt/agents/openai.yaml (5)
+- sk/before-after/SKILL.md (222)
+- sk/claude-handoff/SKILL.md (18)
+- sk/claude-handoff/agents/openai.yaml (5)
+- sk/code-review/SKILL.md (89)
+- sk/code-review/agents/openai.yaml (3)
+- sk/codebase-design/DEEPENING.md (37)
+- sk/codebase-design/DESIGN-IT-TWICE.md (44)
+- sk/codebase-design/SKILL.md (114)
+- sk/codebase-design/agents/openai.yaml (3)
+- sk/diagnosing-bugs/SKILL.md (153)
+- sk/diagnosing-bugs/agents/openai.yaml (3)
+- sk/doppler/SKILL.md (92)
+- sk/explain-visually/SKILL.md (170)
+- sk/gamma/SKILL.md (53)
+- sk/gap/SKILL.md (73)
+- sk/git-guardrails-claude-code/SKILL.md (95)
+- sk/git-guardrails-claude-code/agents/openai.yaml (3)
+- sk/grill-me/SKILL.md (7)
+- sk/grill-me/agents/openai.yaml (5)
+- sk/grill-with-docs/SKILL.md (7)
+- sk/grill-with-docs/agents/openai.yaml (5)
+- sk/grilling/SKILL.md (22)
+- sk/grilling/agents/openai.yaml (3)
+- sk/handoff/SKILL.md (16)
+- sk/handoff/agents/openai.yaml (5)
+- sk/harness-tips/SKILL.md (107)
+- sk/implement/SKILL.md (15)
+- sk/implement/agents/openai.yaml (5)
+- sk/improve-codebase-architecture/HTML-REPORT.md (123)
+- sk/improve-codebase-architecture/SKILL.md (71)
+- sk/improve-codebase-architecture/agents/openai.yaml (5)
+- sk/launch/SKILL.md (63)
+- sk/loop-me/SKILL.md (32)
+- sk/loop-me/agents/openai.yaml (5)
+- sk/map-workflow/SKILL.md (116)
+- sk/maturity-ladder/SKILL.md (60)
+- sk/migrate-to-shoehorn/SKILL.md (118)
+- sk/migrate-to-shoehorn/agents/openai.yaml (3)
+- sk/palad-bind/SKILL.md (50)
+- sk/palad-evolve/SKILL.md (42)
+- sk/palad-run/SKILL.md (61)
+- sk/palad/BINDING.md (47)
+- sk/palad/LEDGER.md (56)
+- sk/palad/SKILL.md (255)
+- sk/palad/bindings/pocock-v0.md (49)
+- sk/preference/SKILL.md (43)
+- sk/prototype/LOGIC.md (67)
+- sk/prototype/SKILL.md (26)
+- sk/prototype/UI.md (112)
+- sk/prototype/agents/openai.yaml (3)
+- sk/quizz/SKILL.md (68)
+- sk/refactor/SKILL.md (202)
+- sk/report-visually/SKILL.md (81)
+- sk/research/SKILL.md (12)
+- sk/research/agents/openai.yaml (3)
+- sk/resolving-merge-conflicts/SKILL.md (14)
+- sk/resolving-merge-conflicts/agents/openai.yaml (3)
+- sk/scaffold-exercises/SKILL.md (106)
+- sk/scaffold-exercises/agents/openai.yaml (3)
+- sk/scenario-test/SKILL.md (71)
+- sk/setup-matt-pocock-skills/SKILL.md (116)
+- sk/setup-matt-pocock-skills/agents/openai.yaml (5)
+- sk/setup-matt-pocock-skills/domain.md (51)
+- sk/setup-matt-pocock-skills/issue-tracker-github.md (45)
+- sk/setup-matt-pocock-skills/issue-tracker-gitlab.md (46)
+- sk/setup-matt-pocock-skills/issue-tracker-local.md (30)
+- sk/setup-matt-pocock-skills/triage-labels.md (15)
+- sk/setup-pre-commit/SKILL.md (91)
+- sk/setup-pre-commit/agents/openai.yaml (3)
+- sk/setup-ts-deep-modules/SKILL.md (102)
+- sk/setup-ts-deep-modules/agents/openai.yaml (5)
+- sk/shelve/SKILL.md (107)
+- sk/tdd/SKILL.md (38)
+- sk/tdd/agents/openai.yaml (3)
+- sk/tdd/mocking.md (59)
+- sk/tdd/tests.md (77)
+- sk/teach/GLOSSARY-FORMAT.md (35)
+- sk/teach/LEARNING-RECORD-FORMAT.md (46)
+- sk/teach/MISSION-FORMAT.md (31)
+- sk/teach/RESOURCES-FORMAT.md (32)
+- sk/teach/SKILL.md (140)
+- sk/teach/agents/openai.yaml (5)
+- sk/to-questionnaire/SKILL.md (53)
+- sk/to-questionnaire/agents/openai.yaml (5)
+- sk/to-spec/SKILL.md (75)
+- sk/to-spec/agents/openai.yaml (5)
+- sk/to-tickets/SKILL.md (105)
+- sk/to-tickets/agents/openai.yaml (5)
+- sk/tool-preflight/SKILL.md (80)
+- sk/triage/AGENT-BRIEF.md (207)
+- sk/triage/OUT-OF-SCOPE.md (105)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Work] One unit of work is defined only by the span one acceptance covers, not by size or time | "A unit is the span of work that one acceptance ranges over" | sk/palad/SKILL.md:21
+- [Work] A state is claimed only with evidence; with none the work is in the earlier state | "No evidence means the unit is in the earlier state." | sk/palad/SKILL.md:40
+- [Work] A state claim says where its evidence is, so a missing acceptance is tripped over | "it turns an absence into something a reader trips over instead of something nobody notices" | sk/palad/SKILL.md:107
+- [Knowing] Four grades of evidence, model self-assessment last | "Observable reality > deterministic verifier > model judgment > model self-assessment." | sk/palad/SKILL.md:97
+- [Law] Who accepts and by what rule is fixed with the criteria, before the work | "a rule fixed in advance cannot be tuned afterwards to produce a wanted answer" | sk/palad/SKILL.md:187
+- [Law] An agreed criterion found false during good progress halts the work and voids its acceptance (UNSETTLED) | "Fires from any state, on *successful* progress rather than on failure" | sk/palad/SKILL.md:72
+- [Law] Doubt has three outcomes, so halts stay meaningful | "an obvious conflict halts now; a doubtful case is written down and raised at the next stop already scheduled; anything else proceeds" | sk/palad/SKILL.md:209
+- [Law] A refusal that is partly a yes means the unit was carved wrong; it is split, not routed | "Not a fourth route — evidence the unit was **carved wrong**." | sk/palad/SKILL.md:134
+- [Communication] A protocol names the questions it declines and where each lives | "a protocol that says nothing about a question does not decline it — it invites an agent to invent an answer" | sk/palad/SKILL.md:149
+- [Work] Order by dependency is a shared fact; order by importance is personal and never stored | "Priority is therefore personal input to a computed view, never a fact this protocol stores." | sk/palad/SKILL.md:161
+- [Work] No "waiting" state: it would copy a fact held elsewhere | "put the same fact in two stores that could disagree" | sk/palad/SKILL.md:181
+- [Identity and record] A shared view has an objective half (derived) and a narrative half that nothing can derive and needs its own home | "derivable from nothing, because it is exactly what the store of record does not hold" | sk/palad/SKILL.md:234
+- [Identity and record] A view is rebuilt when asked; nobody owes it a refresh | "There is deliberately **no refresh duty**." | sk/palad/SKILL.md:243
+- [Communication] Protocol files never name the tools that carry them out; one binding file maps each step to a tool, so tools can be swapped | "PALAD instruction files never name execution tooling" | sk/palad/SKILL.md:13
+- [Communication] Each step-to-tool mapping states what the tool needs on entry and what evidence it hands back | "A bare tool name is not a binding." | sk/palad/BINDING.md:17
+- [Communication] A binding must speak about every step; a deliberate gap is written | "Stated rather than omitted, so a reader can tell deliberate silence from a gap" | sk/palad/bindings/pocock-v0.md:24
+- [Communication] Replacing a tool layer must cover its contracts, not its names | "a swap must cover these contracts, not just these names" | sk/palad/bindings/pocock-v0.md:38
+- [Law] Human authority is given once at the entry point; nothing below may need a person to type a tool command | "authority entered once, at the port" | sk/palad/BINDING.md:25
+- [Value and cost] Ceremony is earned by how long the work lives | "The protocol earns its ceremony on units that outlive a sitting, not on typo fixes." | sk/palad-run/SKILL.md:22
+- [Law] A protocol is changed by running the change through the protocol, and only for a real injury | "A gap must cite its wound." | sk/palad-evolve/SKILL.md:14
+- [Measuring it] A ledger row at every stop, never rewritten; swapping the tool layer is an A/B test | "same protocol, different execution, compare acceptance rate, retries, and cost across the boundary" | sk/palad-bind/SKILL.md:42
+- [Time and mortality] A known hole may be deferred with the event that re-opens it | "Revisit when a reader first mistakes a superseded row for current." | sk/palad/LEDGER.md:53
+- [Time and mortality] A launched unit must not die with its launcher | "a unit must not share a mortality span with the thing that launched it" | sk/launch/SKILL.md:15
+- [Mechanism and enforcement] A rule can fail though remembered, because the act is not recognised as its case | "A louder rule cannot fix non-recognition. **This intercepts the habit instead.**" | sk/launch/SKILL.md:22
+- [Work] A unit has a name and a declared output, or it is not a unit | "If it truly produces nothing durable it is a conversation, not a unit." | sk/launch/SKILL.md:54
+- [Value and cost] An unnamed repeated act is rented each time; a named one is owned | "190 rentals, zero assets. This is the first purchase." | agents/recon.md:11
+- [Patterns] What makes something a unit and not a prompt | "It has a charter, an intake, a deliverable, and its own persistent memory" | sk/harness-tips/SKILL.md:103
+- [Patterns] A unit's staffing is hidden from its caller | "one pass today, a task force later, without the caller's request changing" | sk/harness-tips/SKILL.md:107
+- [Knowing] A check that reads the author's own source cannot see the result | "A check that reads source can only confirm what the author wrote. It cannot see what a person meets." | agents/builder.md:18
+- [Measuring it] A test suite is graded by how many checks touch something live | "report how many of its checks assert a LIVE observable versus a source pattern" | agents/verifier.md:44
+- [Knowing] Three verdicts; "cannot verify" names the probe that would settle it | "Never a fourth state. \"Looks right\" is not a verdict." | agents/verifier.md:27
+- [Knowing] A running process older than its file voids every claim about behaviour | "If the running process is older than the file, every behavioural claim is void" | agents/verifier.md:35
+- [Knowing] A probe that changes what it measures says so; nothing is edited while measured | "Never restart or edit a thing while it is being measured." | agents/builder.md:42
+- [Communication] A verdict goes straight to the owner, not back through the agent it judges | "A finding that exists only inside your report travels back through the agent it is about" | agents/verifier.md:41
+- [Measuring it] Mistakes are counted from the person's corrections, not the agent's admissions | "An agent's self-assessment is the biased signal" | agents/miner.md:13
+- [Value and cost] What to mechanise next is chosen by frequency against cost | "which class is cheapest to mechanize next, given its frequency" | agents/miner.md:63
+- [Meaning and language] A definition is quoted, never reworded | "A paraphrase of a definition is a new definition." | agents/recon.md:32
+- [Communication] A sub-agent returns a short summary and a file path, never the findings | "a report that repeats them defeats the point of lifting the reading out of the caller's context" | agents/recon.md:46
+- [Meaning and language] Every report has a "could not establish" part, present even when empty | "A section for it, always present, even when empty." | agents/recon.md:28
+- [Time and mortality] A body cannot see its own death or revival and must be told | "it cannot see any of that from the inside" | commands/revive.md:56
+- [Mechanism and enforcement] No check for a boundary that identity cannot support | "a permission check here would enforce a boundary that does not exist while implying one that does" | commands/revive.md:62
+- [Infrastructure] Borrowed instructions are committed whole, so a change arrives as a diff | "a skill cannot change under you without a commit saying so" | sk/NOTICE.md:27
+- [Time and mortality] What to do with context is decided only between phases, by five questions in order | "it is the only place this decision belongs" | sk/ask-matt/PHASE-BOUNDARIES.md:5
+- [Knowing] A summary of a conversation is a lossy second-hand source | "Every move except **Continue** turns a **primary source** into a **secondary source**" | sk/ask-matt/PHASE-BOUNDARIES.md:44
+- [Communication] The agent finds facts; the person makes decisions; a person is never asked what can be looked up | "Finding _facts_ is your job, never the user's." | sk/grilling/SKILL.md:20
+- [Thinking] Decisions form a tree; all questions whose prerequisites are settled are asked in one round | "The **frontier** is every decision whose prerequisites are already settled" | sk/grilling/SKILL.md:8
+- [Work] A plan is written as predictions per step and settled after each step | "`path` PROJECTS; `landed` SETTLES." | sk/before-after/SKILL.md:86
+- [Work] A step that cannot be written as a check is not ready | "If a step's pitch cannot be written as a check, the step is not ready" | sk/before-after/SKILL.md:97
+- [Value and cost] How much is shown is set by what the change touches; for a route, by cost to undo | "A large step that is trivially reversible is cheap; a one-line step that cannot be undone is not." | sk/before-after/SKILL.md:107
+- [Knowing] Each step gives the reader a check that does not pass through the agent | "The fifth column is the only one that is not the agent's word" | sk/before-after/SKILL.md:122
+- [Law] Accepting a route is not accepting each step | "accepting a path is not accepting every step in it" | sk/before-after/SKILL.md:135
+- [Law] A choice offered to a person keeps the person's own words | "an option carrying the agent's interpretation launders misalignment into consent" | sk/before-after/SKILL.md:31
+- [Thinking] Every viewpoint gets a written verdict, fired or quiet with a reason | "A viewpoint omitted is indistinguishable from a viewpoint considered" | sk/before-after/SKILL.md:172
+- [Communication] A page for deciding must fit what the reader can hold at once | "A surface that does not fit the reader's working set makes them scroll, lose the earlier row and re-read" | sk/before-after/SKILL.md:43
+- [Communication] Each meaning has one visual mark and each mark one meaning, declared before drawing | "A mark whose meaning cannot be derived from the declared map is illegal, not merely unexplained" | sk/explain-visually/SKILL.md:95
+- [Communication] The layout of a picture must match the map of its concepts (defined by, same shown again, rate of, beside) | "the same concept never wears two encodings; two different concepts never share one" | sk/explain-visually/SKILL.md:124
+- [Communication] The kind of claim chooses the kind of diagram | "the notation a claim's verification natively speaks is a property of the claim, not a stylistic choice" | sk/explain-visually/SKILL.md:149
+- [Communication] A proof trace writes the expectation before the result, so the method can be disputed | "the trace exists so a person can disagree with the APPROACH, not just accept the verdict" | sk/explain-visually/SKILL.md:64
+- [Meaning and language] A page is written for a reader who saw none of the conversation | "A page only its author's conversation can decode is not delivered." | sk/explain-visually/SKILL.md:50
+- [Knowing] Review axes are reported apart and never ranked into one winner | "Reporting them separately stops one axis from masking the other." | sk/code-review/SKILL.md:89
+- [Patterns] Deep module: much behaviour behind a small interface; the deletion test says if it earns its place | "If complexity reappears across N callers, it was earning its keep." | sk/codebase-design/SKILL.md:63
+- [Patterns] A point of variation is real only when two things vary across it | "One adapter means a hypothetical seam. Two adapters means a real one." | sk/codebase-design/SKILL.md:65
+- [Meaning and language] A glossary records the framings it rejected, with the reason | "**Depth as ratio of implementation-lines to interface-lines** (Ousterhout): rewards padding the implementation" | sk/codebase-design/SKILL.md:107
+- [Thinking] Design a thing several radically different ways in parallel, then compare | "your first idea is unlikely to be the best" | sk/codebase-design/DESIGN-IT-TWICE.md:3
+- [Thinking] Build a fast pass/fail signal before forming any theory; rank several falsifiable hypotheses | "If you cannot state the prediction, the hypothesis is a vibe" | sk/diagnosing-bugs/SKILL.md:109
+- [Thinking] Three directions of fault inquiry: repeatable now (diagnose), already happened (why), not yet happened (scenario test) | "This skill is forward and hypothetical; that one is backward and evidential" | sk/scenario-test/SKILL.md:19
+- [Law] A secret is kept where the one who can cancel it is; four classes of credential | "A credential goes where its revoker lives." | sk/doppler/SKILL.md:16
+- [Infrastructure] A value has one home and is pointed to, never copied | "the value stays in one home with one revoke point, and whoever writes the reference never holds it" | sk/doppler/SKILL.md:45
+- [Communication] Decide who may see a document before writing it; state the reader's register | "Say which room the deck may leave." | sk/gamma/SKILL.md:43
+- [Work] A gap is found by human judgement or by analysis; noting it is separate from deciding on it | "Write it as the noticing, not as the fix." | sk/gap/SKILL.md:25
+- [Law] Watching a person's sessions needs their consent, and findings go to whoever asked | "Reading a real person's session is observation of a human." | sk/harness-tips/SKILL.md:87
+- [Knowing] A watcher reads from a recorded baseline, as a resumable window | "The baseline is a RESUMABLE WINDOW, not a skip-or-read switch." | sk/harness-tips/SKILL.md:34
+- [Patterns] A life is loops within loops; a predictable loop is worth delegating | "Picturing a life as loops within loops reveals how predictable its activities really are" | sk/loop-me/SKILL.md:12
+- [Work] The person is asked once, late, with everything prepared | "Do maximal work before involving the human, so they are asked once, late, with everything prepared." | sk/loop-me/SKILL.md:22
+- [Patterns] To map a foreign process: name its steps in its own words first, let the model's law place them, record what did not fit | "Mapping before naming smuggles the model into the observation." | sk/map-workflow/SKILL.md:51
+- [Meaning and language] A thing seen once is described the long way, not named | "Name it when a second instance exists AND the one-door question is answered." | sk/map-workflow/SKILL.md:116
+- [Infrastructure] Four layers kept apart: organization, execution, presentation, infrastructure | "the mapped line is ORGANIZATION only" | sk/map-workflow/SKILL.md:89
+- [Patterns] A capability grows by rungs; each climb is earned by proof; a failure means stepping down; a person rules | "A problem at rung N is evidence it never earned rung N." | sk/maturity-ladder/SKILL.md:39
+- [Mechanism and enforcement] Removing the risk beats relying on care | "revoke > discipline" | sk/maturity-ladder/SKILL.md:28
+- [Thinking] A clickable model of states lets a non-developer find faults in the idea | "those are the bugs in the _idea_, which is the whole point" | sk/prototype/LOGIC.md:54
+- [Knowing] A person's understanding is tested by consequences, with each wrong option a named misreading | "Every distractor is a **diagnosis**" | sk/quizz/SKILL.md:34
+- [Meaning and language] A reader's wrong answer may be the document's fault | "a wrong answer is evidence about the document as much as about the reader" | sk/quizz/SKILL.md:59
+- [Work] A change of shape and a change of behaviour never share one diff | "They must never arrive in the same diff." | sk/refactor/SKILL.md:22
+- [Knowing] The comparison used as proof must be as strong as affordable; counts hide reordering | "Count, exit code and pass/fail set are all invariant under a reordering; bytes are not." | sk/refactor/SKILL.md:45
+- [Work] Text is moved by script, and weak things noticed on the way are written down and left | "Machines do not paraphrase" | sk/refactor/SKILL.md:110
+- [Patterns] A procedure is generalised from one real run, false starts kept | "Derived, not designed." | sk/refactor/SKILL.md:8
+- [Knowing] A subject is walked through its scenarios; where it has no answer of its own is the finding | "A covered verdict without named carriers is a mood, not a verdict." | sk/scenario-test/SKILL.md:46
+- [Knowing] A subject passes a boundary probe by saying it does not cover the case | "The probe passes when the subject *says so* rather than improvising an answer" | sk/scenario-test/SKILL.md:39
+- [Measuring it] One field of a run log is the person's own word and is never filled by the agent | "`felt` is the person's word, asked for at **continue**, never filled in by the agent." | sk/shelve/SKILL.md:100
+- [Patterns] A written procedure with named stations is the model for a later machine | "promotion to the DSL is a transcription, not a redesign" | sk/shelve/SKILL.md:27
+- [Knowing] A test whose expected value is computed the way the code computes it can never disagree | "Expected values must come from an independent source of truth" | sk/tdd/SKILL.md:31
+- [Thinking] Learning needs knowledge, skills and wisdom; quick recall differs from lasting retention | "Fluency can give the user an illusory sense of mastery, but storage strength is the real goal." | sk/teach/SKILL.md:41
+- [Thinking] Difficulty harms taking in knowledge and builds skill | "For acquiring knowledge, difficulty is the enemy." | sk/teach/SKILL.md:97
+- [Meaning and language] A learner's glossary takes a term only once the learner can use it | "Add a term only when the user understands it." | sk/teach/GLOSSARY-FORMAT.md:29
+- [Communication] To get knowledge from another person, question the sender about the sending | "**Grill the send, not the subject.**" | sk/to-questionnaire/SKILL.md:9
+- [Work] A slice of work is sized to one fresh context window and cuts through every layer | "Each slice is sized to fit in a single fresh context window" | sk/to-tickets/SKILL.md:33
+- [Work] Before building, look for an existing instrument: repository, then harness, then world | "A gate that always fans out an agent gets routed around, which is how interlocks die" | sk/tool-preflight/SKILL.md:67
+- [Communication] A brief for an absent agent describes behaviour, not steps, so it survives change | "The original body and discussion are context — the agent brief is the contract." | sk/triage/AGENT-BRIEF.md:3
+- [Law] Rejected requests are kept by concept with reasons; a deferral is not a rejection | "those aren't real rejections, they're deferrals" | sk/triage/OUT-OF-SCOPE.md:68
+## Terms and names
+- PALAD | named protocol | "Progressive Acceptance Loop Architectural Decomposition" | sk/palad/SKILL.md:8
+- INTENT · ACCEPTANCE_DEFINED · CANDIDATE · VERIFIED · ACCEPTED · BOUNDARY_CLASSIFIED · DECOMPOSED · MEASURED | state names | "Every unit of work is in exactly one state" | sk/palad/SKILL.md:39
+- Bound · HUMAN · Retry · UNBOUND · UNSETTLED | edge classes | "Five edge classes" | sk/palad/SKILL.md:56
+- layer rule | named rule | "PALAD instruction files never name execution tooling" | sk/palad/SKILL.md:13
+- binding / active binding / pocock-v0 | defined term | "the one file where the protocol layer touches execution tooling" | sk/palad-bind/SKILL.md:3
+- handoff contract | defined term | "what the execution needs on entry, and what evidence it must hand back" | sk/palad/BINDING.md:16
+- invoke · reference · tool | execution modes | a skill the agent calls · a human-only skill "executed by reading its files and following them" · "a command or MCP tool" | sk/palad/BINDING.md:28
+- canary rule | named rule | "an acceptance check is untrusted until it has been watched rejecting something" | sk/palad/SKILL.md:101
+- retry budget | defined term | "After **3** reds of the same kind, the repetition itself is boundary evidence" | sk/palad-run/SKILL.md:49
+- fast path | named pattern | "agree the acceptance criterion in one exchange, execute, verify" | sk/palad-run/SKILL.md:21
+- re-entry | defined term | "re-derived from durable evidence only" | sk/palad-run/SKILL.md:15
+- drop edge | named transition | "any state → MEASURED … the work is dropped. Skips acceptance" | sk/palad/SKILL.md:92
+- refusal dispatch | named pattern | "A refusal is not one outcome, it is three" | sk/palad/SKILL.md:120
+- decider set | defined term | "the gate holds the **set** of deciders and the rule for what counts as acceptance" | sk/palad/SKILL.md:65
+- shared view / store of record / cache | defined terms | "Any published rendering is a **cache** … never a source" | sk/palad/SKILL.md:238
+- ledger | named record | "A row at **every stop**, not only at completion" | sk/palad/LEDGER.md:3
+- wound | coined term (medicine) | "the real traversal, ledger row, or conversation where the gap bit" | sk/palad-evolve/SKILL.md:15
+- rules with no detector | coined phrase | "the rule named the failure exactly and nothing detected it for four days" | sk/palad/LEDGER.md:45
+- seat / driver / revive | terms (motor racing) | "Bring a dead seat back as a live, addressable session" | commands/revive.md:9
+- Kept · Lost · Unattended | named states of a revived seat | "resume replays the tail of the last turn" | commands/revive.md:50
+- mortality span | coined term | a unit "must not share a mortality span with the thing that launched it" | sk/launch/SKILL.md:15
+- non-recognition | named failure | "launching a subagent presents as *\"go read this\"*, never as *\"designing a checker\"*" | sk/launch/SKILL.md:19
+- trigger (of a skill) | redefinition | "it shouldn't be called a description, it should be called a trigger" | sk/launch/SKILL.md:10
+- --unit · --out · --here · --why | command flags | "decides **where it runs and what it owes**" | sk/launch/SKILL.md:62
+- recon / reconnaissance unit / recon pull / scout | terms (military) | "The first NAMED operation in this repo" | agents/recon.md:8
+- Two-axes: form axis, standing axis | named scheme | "at `workflow` on the form axis … at `ad-hoc call` on the standing axis" | agents/recon.md:12
+- birth rule | named rule | "anything that would be re-created was never scratch" | agents/recon.md:25
+- answer contract | named rule | "Absence reported, never guessed" | agents/recon.md:29
+- builder · verifier · miner | agent roles | "You implement. You do not certify." | agents/builder.md:8
+- CONFIRMED · FALSE · UNVERIFIABLE | verdict values | "you observed it" · "you observed the opposite" · "no probe was available to you" | agents/verifier.md:22
+- live probe / live check | defined term | "every surface you build leaves behind at least one check that touches reality" | agents/builder.md:23
+- looked-where-expected · edited-while-running | mistake classes | "that failure has its own class" | agents/builder.md:31
+- mistake corpus / class | defined terms | "Coin a new class when none fits, and say why." | agents/miner.md:45
+- structural · evidential · habitual · none | mechanism grades | "`structural` (cannot be violated) · `evidential` (a guard or canary catches it) · `habitual` (someone must remember)" | agents/miner.md:39
+- vendored · authored · incubation originals | kinds of skill | "absent from `skills-lock.json` — which is the mechanical test for which kind a directory is" | sk/NOTICE.md:38
+- phase / phase boundary | defined terms | "A **phase** is a chunk of work inside a session" | sk/ask-matt/PHASE-BOUNDARIES.md:3
+- Continue · /clear · /handoff · Subagent · /compact | the five options | "The first **yes** wins." | sk/ask-matt/PHASE-BOUNDARIES.md:19
+- smart zone | borrowed term | "the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply" | sk/ask-matt/SKILL.md:32
+- flow / main flow / on-ramp / router | terms (roads) | "A **flow** is a path through the skills." | sk/ask-matt/SKILL.md:11
+- wayfinder: map, decision ticket, fog, child ticket, frontier query, claim, resolve | named procedure (map-making) | "producing **decisions, not deliverables**" | sk/ask-matt/SKILL.md:44
+- AFK | abbreviation | "run with you away from the keyboard, no steering" | sk/ask-matt/PHASE-BOUNDARIES.md:36
+- delta surface / decision surface | defined terms | "the interface for the change-review decision" | sk/before-after/SKILL.md:8
+- preview · landed · path · recap | modes | "`preview` and `landed` are the primary pair" | sk/before-after/SKILL.md:60
+- stop sandwich | coined phrase | "The two canonical moments" either side of a stop | sk/before-after/SKILL.md:58
+- consent grammar | coined phrase | "every choice pickable with its **default marked on the choice**" | sk/before-after/SKILL.md:28
+- blast radius | borrowed term (military) | "Depth in proportion to blast radius." | sk/before-after/SKILL.md:149
+- track walk / racing line / territory figure | terms (motor racing, maps) | "territory → conceptual diff → evidence clusters → the racing line" | sk/before-after/SKILL.md:158
+- viewpoints roster | named list | "ER · state · C4/boundary · sequence · class · communication/ontology · experiential · stateful(world) · spend" | sk/before-after/SKILL.md:170
+- cold-reader rule / comment surface | named rule, term | "which topics are settled, and which ones the reader's judgment is invited on" | sk/before-after/SKILL.md:207
+- orchestrator / leaf rule | named pattern | "it names its children and owns sequencing; it restates none of them" | sk/before-after/SKILL.md:14
+- one door per intent | named rule | "/explain-visually is for a CONCEPT; this is for a CHANGE" | sk/before-after/SKILL.md:3
+- visual algebra | coined term | "each meaning-class … mapped to exactly one encoding, each encoding to exactly one class" | sk/explain-visually/SKILL.md:91
+- concord (conceptual, numeric) | coined term | "agreement of parts, at two layers" | sk/explain-visually/SKILL.md:111
+- same head · same read · one number · at scale | four invariants | "each earned by a caught defect" | sk/explain-visually/SKILL.md:133
+- evidence grammar / coordination view | coined terms | "every item has a lane, every wait names its waiter, every gate its opener" | sk/explain-visually/SKILL.md:155
+- tripwire: armed, not owed | named kind of writing | "Escalation to a standalone skill is tripwire Nordize/karant#82: armed, not owed." | sk/explain-visually/SKILL.md:142
+- Enlarge control / page skeleton / --palad --skill --warn --red | house style | "the user's concept" · "the counterpart system" · "tension, gap" · "failure" | sk/explain-visually/SKILL.md:38
+- fixed point / Standards axis / Spec axis / smell baseline | terms | "a fixed set of Fowler code smells (_Refactoring_, ch.3)" | sk/code-review/SKILL.md:38
+- Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest | named smells | "Each smell reads *what it is* → *how to fix*" | sk/code-review/SKILL.md:43
+- module · interface · implementation · depth · seam · adapter · leverage · locality | defined terms | "Use these terms exactly" | sk/codebase-design/SKILL.md:12
+- deletion test | named test | "Imagine deleting the module." | sk/codebase-design/SKILL.md:63
+- in-process · local-substitutable · ports & adapters · mock | dependency categories | "The category determines how the deepened module is tested across its seam." | sk/codebase-design/DEEPENING.md:7
+- replace, don't layer | named rule | "Old unit tests on shallow modules become waste" | sk/codebase-design/DEEPENING.md:32
+- deepening opportunity / hot spot | terms | "refactors that turn shallow modules into deep ones" | sk/improve-codebase-architecture/SKILL.md:9
+- feedback loop: red-capable, deterministic, fast, agent-runnable | defined term | "you can name **one command**" | sk/diagnosing-bugs/SKILL.md:72
+- HITL / minimise / perf branch | terms | "shrink the repro to the **smallest scenario that still goes red**" | sk/diagnosing-bugs/SKILL.md:93
+- service · app identity · a person's identity · a member's credential | credential classes | "A session cookie is scoped to **nobody** — it is the person." | sk/doppler/SKILL.md:26
+- reference (to a secret) / precheck absent | terms, command | "It removes the TRANSIT leak, not the reach." | sk/doppler/SKILL.md:52
+- gap: judged, derived / census / drift / checkpoint | defined terms | "only a human finds these" · "an agent can find these" | sk/gap/SKILL.md:9
+- bootstrap cut | coined phrase | "a person runs the cadence; the hook exists to keep that cut visible rather than to close it" | sk/gap/SKILL.md:57
+- PreToolUse · Stop · SubagentStop · PreCompact | hook moments | "a checkpoint registered on `Stop`, `SubagentStop` and `PreCompact`" | sk/gap/SKILL.md:51
+- design tree / round / frontier | defined terms | "every decision branches into the decisions that hang off it" | sk/grilling/SKILL.md:6
+- intelligent unit: charter, intake, deliverable | named pattern | "callable by name, and the caller does not need to know how it works" | sk/harness-tips/SKILL.md:104
+- harvest · audit / baseline / watch primitive | modes, terms | "Read from the baseline, not the beginning." | sk/harness-tips/SKILL.md:30
+- seat-casting | named term | "Attribute to the seat, and mark identity as declared with the contamination visible." | sk/harness-tips/SKILL.md:93
+- loop lens / loop / workflow / trigger / checkpoint / push right / brief | defined terms | "A **workflow** is the spec of one loop, made real." | sk/loop-me/SKILL.md:14
+- eleven-station line model / DSL line / line() / compile() | named model | "each act to one of the eleven" | sk/map-workflow/SKILL.md:53
+- convertibility | named test | "Discrete acts" · "At least one human judgment" · "Order compatibility" | sk/map-workflow/SKILL.md:36
+- strictly-ascending law / residue / founding instance | terms | "what did NOT fit, stated as findings with addresses" | sk/map-workflow/SKILL.md:78
+- judgment shape | closed list | "comparison · threshold · selection · approval" | sk/map-workflow/SKILL.md:67
+- maturity ladder / rung / unearned climb / descent | defined terms | "ordered rungs of increasing reach/risk, value available low, each climb earned by PROOF" | sk/maturity-ladder/SKILL.md:10
+- anatomy of a rung | named form | "*reach* · *blast radius* … *guardrail* … *teardown/revoke* … *proof-to-enter*" | sk/maturity-ladder/SKILL.md:25
+- prototype: logic, UI; free-play buttons, guided walkthroughs, variants | defined terms | "throwaway code that answers a question" | sk/prototype/SKILL.md:8
+- quizz / load-bearing understanding / distractor | defined terms | "The mirror image of `/grilling`." | sk/quizz/SKILL.md:7
+- structural · behavioural / oracle / baseline / plumbing / restraint | defined terms | "An oracle is a command whose output you have captured from the untouched tree" | sk/refactor/SKILL.md:30
+- family (of rules) / hotspots | defined terms | "*rules that would be edited in the same change*" | sk/refactor/SKILL.md:91
+- delivery report: Not verified, Found broken on the way | report form | "none is silently omitted" | sk/report-visually/SKILL.md:46
+- scenario taxonomy: happy path, actor variants, time and change, failure and misuse, boundary probes | named list | "coverage by taxonomy, not by vibes" | sk/scenario-test/SKILL.md:32
+- covered · partial · uncovered / carrier / region | verdicts, terms | "every beat names its carrier" | sk/scenario-test/SKILL.md:45
+- age test / shelf / passage / falsifying event | defined terms | "*what event would make this untrue?*" | sk/shelve/SKILL.md:12
+- record · standing rule · procedure · preference · working note · tripwire | kinds of writing | "The answer is the type" | sk/shelve/SKILL.md:13
+- trigger · perceive · interpret · evaluate · decide · plan · execute · verify · confirm · continue | station names | "Walk them in order; skip none; say which you are at." | sk/shelve/SKILL.md:29
+- age · where · audit | modes | "A mode is where the run starts and stops, not a different procedure." | sk/shelve/SKILL.md:50
+- needs-triage · needs-info · ready-for-agent · ready-for-human · wontfix | triage roles | "five canonical triage roles" | sk/setup-matt-pocock-skills/triage-labels.md:3
+- single-context · multi-context / CONTEXT.md / CONTEXT-MAP.md / ADR | doc layout | "one `CONTEXT.md` + `docs/adr/` at the repo root" | sk/setup-matt-pocock-skills/SKILL.md:59
+- context pointer | defined term | "what makes an agent discover the boundary rule instead of tripping over it" | sk/setup-ts-deep-modules/SKILL.md:93
+- entry point / barrel | defined terms | "anything in a subfolder is private" | sk/setup-ts-deep-modules/SKILL.md:100
+- red → green / tracer bullet / vertical slice / horizontal slicing / tautological | terms | "one test → one implementation → repeat" | sk/tdd/SKILL.md:32
+- MISSION · RESOURCES · learning record · lesson · reference document · assets | teaching workspace | "the teaching equivalent of ADRs" | sk/teach/LEARNING-RECORD-FORMAT.md:5
+- fluency strength · storage strength · desirable difficulty · zone of proximal development | borrowed terms (learning science) | "challenged 'just enough'" | sk/teach/SKILL.md:83
+- discovery questionnaire | named form | "the user lacks context, the recipient holds it" | sk/to-questionnaire/SKILL.md:19
+- blocking edge / wide refactor / expand–contract | defined terms | "add the new form beside the old so nothing breaks" | sk/to-tickets/SKILL.md:40
+- tool preflight: have it · gap, known fix · gap, unknown fix / landing-rite | named gate | "A **pre-build gate**." | sk/tool-preflight/SKILL.md:8
+- agent brief | defined term | "the authoritative specification that an AFK agent will work from" | sk/triage/AGENT-BRIEF.md:3
+- .out-of-scope/ | named store | "One file per **concept**, not per issue." | sk/triage/OUT-OF-SCOPE.md:17
+- disable-model-invocation / allow_implicit_invocation | settings | "a human-only skill (`disable-model-invocation: true`)" | sk/palad/BINDING.md:29
+- SUMMARY line | named convention | "its final `SUMMARY <name> <passed>/<total>` line, quoted verbatim" | sk/report-visually/SKILL.md:54
+## On the owner's themes
+- cost, pace, fuel: fuel and pace are defined from slack, as examples of one concept shown twice and a rate | "the **same concept re-displayed** (fuel = slack) … (pace = slack over time; urgency = ordinal under the constraint)" | sk/explain-visually/SKILL.md:119
+- cost: context is the budget; staying costs nothing, clearing is cheapest, a summary pays in loss | "You only pay the lossiness when staying costs more than it saves." | sk/ask-matt/PHASE-BOUNDARIES.md:51
+- cost: nothing in this slice speaks of spending an allowance before it renews; nearest are "rentals" and "cheapest to mechanize" | "The check is cheap; a day spent building the wrong tool is not." | sk/tool-preflight/SKILL.md:16
+- analogies: motor racing (seat, driver, track walk, racing line, pace, fuel) | "Bring a dead harness seat back by name — /revive racing" | commands/revive.md:2
+- analogies: factory (line, station, gate, stop), law (ruling, amendment, veto, consent), military (recon, scout, blast radius, tripwire, tracer bullet), medicine (wound, scar, post-mortem), library (shelf), maps (map, fog, frontier, territory), money (rental, asset, debt) | "where a rule names a scar, the scar is that run's" | sk/refactor/SKILL.md:12
+- behaviour: a habit is intercepted at the act, not argued with | "It failed by **non-recognition**" | sk/launch/SKILL.md:18
+- reality: checks must touch the world; reports say what is true | "Then report what is TRUE, not what was attempted" | commands/revive.md:28
+- experience, life, mortality: a session dies and loses what was only in it; identity of work outlives it | "Its identity outlives a session — that identity is what re-entry re-derives." | sk/palad/SKILL.md:30
+- experience: a life seen as loops | "A **loop** is a recurring pattern in the user's life: their career, their week, their morning" | sk/loop-me/SKILL.md:12
+- agent-to-agent protocol: a sub-agent gets everything in its brief | "the sub-agent has no other access to it" | sk/code-review/SKILL.md:65
+- agent-to-agent protocol: a handoff points to what is already written | "Do not duplicate content already captured in other artifacts … Reference them by path or URL instead." | sk/handoff/SKILL.md:12
+- agent-to-agent protocol: a revived seat is sent one message | "saying it was revived, by whom, and that its in-flight work did not survive" | commands/revive.md:55
+- tools and interfaces: an abstract verb is bound to a tool per setup (issue tracker; PALAD binding) | "When a skill says \"publish to the issue tracker\"" | sk/setup-matt-pocock-skills/issue-tracker-github.md:28
+- tools and interfaces: one skill carries a second description for another harness | "allow_implicit_invocation: false" | sk/ask-matt/agents/openai.yaml:5
+- tools and interfaces: command shapes worth copying: verdict (level, claim, evidence, by), gap (kind, text, source), launch (unit, out, task) | "node scripts/verdict.mjs <LEVEL> \"<claim>\" --evidence \"<observed>\" --by verifier" | agents/verifier.md:40
+- raising abstraction: an incident becomes a class, a rule, a tip | "Distill it** to one durable statement: subject + rule, stripped of the incident that prompted it" | sk/preference/SKILL.md:18
+- raising abstraction: same technique is merged by what it prevents | "Dedupe by MECHANISM, not by title." | sk/harness-tips/SKILL.md:47
+- person or model: each skill says whether the model may call it; climbing a rung is the person's | "This skill PROPOSES the rung … a human rules." | sk/maturity-ladder/SKILL.md:44
+- patterns: ports and adapters, expand–contract, design it twice, orchestrator and leaves, stop sandwich, founding instance | "Define a **port** (interface) at the seam." | sk/codebase-design/DEEPENING.md:19
+- order of reading: questions asked in a fixed order, cheapest first | "Search what already exists, in this order — cheapest first" | sk/tool-preflight/SKILL.md:36
+- order of reading: teaching picks the next thing from what is already learned | "Teach the most relevant thing that fits in their zone of proximal development" | sk/teach/SKILL.md:89
+- interactive or visual: lessons with quizzes and simulators as reusable parts | "stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse" | sk/teach/SKILL.md:65
+- interactive or visual: a person-facing decision is always a page | "a surface that ends in a human decision meets the human visually" | sk/before-after/SKILL.md:157
+- interactive or visual: a diagram that needs prose is redrawn | "If the diagram needs a paragraph to be understood, redraw the diagram." | sk/improve-codebase-architecture/HTML-REPORT.md:55
+- consciousness and self: little here; a procedure applied to itself | "The loop applied to its own rules" | sk/palad-evolve/SKILL.md:8
+- decision circuits or Jev: Jev is not named in this slice; the nearest thing is an ordered tree of yes/no questions | "Work top to bottom at the boundary. The first **yes** wins." | sk/ask-matt/PHASE-BOUNDARIES.md:19
+## Already covered (extra evidence only where it adds something)
+- E9: sk/palad/SKILL.md:120, the home of "the reason is the routing", with the three routes and the split
+- C8: sk/palad/SKILL.md:197, "Silence is never approval, under any rule"; but sk/palad/LEDGER.md:25 records "6 defaults taken by silence" on 2026-08-09
+- F1: agents/miner.md:41, "Habitual is not a status, it is debt" — against the statement that lower rungs "are not debt"
+- G4: sk/palad-run/SKILL.md:49, three reds of the same kind change the response (Hugo found no such rule)
+- D2: sk/palad/SKILL.md:101 and sk/setup-ts-deep-modules/SKILL.md:81, "a config that doesn't fail on a violation is worthless"
+- D2: agents/verifier.md:31, "Calibrate the instrument first" — the probe's own failure is tested too
+- C7: sk/doppler/SKILL.md:64, "\"I looked where I expected it\" is not a reach"; sk/gap/SKILL.md:63, "reports ABSENT rather than zero"
+- B11, B10: sk/palad/SKILL.md:111, "Evidence is durable or it is not evidence."
+- D1: sk/palad/LEDGER.md:38, "which made the cache its own store"
+- D3: sk/before-after/SKILL.md:118, "the command, with its EXPECTED VALUE stated before it runs"
+- D4: agents/builder.md:8, builder and verifier are separate agents; sk/tdd/SKILL.md:31 adds independence of the expected value
+- D7: agents/verifier.md:52, "Accept \"the code says so\" as observation" listed under never
+- D10: sk/refactor/SKILL.md:182, "Never compare two runs taken from different snapshots."
+- B2: commands/revive.md:62, "identity is declared rather than authenticated"; sk/harness-tips/SKILL.md:91, "Seat ≠ identity"
+- B3, H1: sk/shelve/SKILL.md:8, the test is applied to a passage, never a file; a rule with no check is "its own finding" (:72)
+- A15: sk/to-tickets/SKILL.md:40, expand–contract keeps every intermediate state working; sk/palad/SKILL.md:219, "An acceptance is never un-made."
+- S5: sk/diagnosing-bugs/SKILL.md:26, "a corrective action, not a correction"
+- F2: sk/before-after/SKILL.md:40, "so the assembly stops depending on whoever is holding the pen"
+- F6: sk/code-review/SKILL.md:40, "A documented repo standard always wins"
+- H2: sk/launch/SKILL.md:8, "The description above is a TRIGGER, not documentation."
+- H3: sk/scenario-test/SKILL.md:55, a letter code changed meaning ("`G` now means a goal")
+- E7: sk/preference/SKILL.md:20, a correctness rule "does not get filed here silently"
+- E5: sk/triage/AGENT-BRIEF.md:30, "Each criterion should be independently verifiable."
+- C4: sk/maturity-ladder/SKILL.md:36, "\"verified\" claimed on localhost with no proof on the real host"
+- W7 (new clashes): "line" has two senses (sk/map-workflow/SKILL.md:18); "seam" three (codebase-design:22, tdd:20, palad-bind:8); "unit" three (palad:21, harness-tips:103, codebase-design:14 avoids it); "brief" three (loop-me:23, AGENT-BRIEF:3, palad:59); "loop" two (loop-me:12 against F4); "primary source" two (research:10, PHASE-BOUNDARIES:44); "frontier" three (grilling:8, to-tickets:65, wayfinder)
+- W9: PALAD uses "gate" and "checkpoint" for the same edge (sk/palad/SKILL.md:59, sk/palad/bindings/pocock-v0.md:9); shelve uses "stop" (sk/shelve/SKILL.md:44)
+## What I am least sure of
+- Which book each new idea belongs to; many sit between Knowing, Work and Mechanism, and I chose one.
+- Two tensions I could not settle from this slice: agent briefs say "Don't reference file paths — they go stale" (sk/triage/AGENT-BRIEF.md:15) while Karant's reference rule wants an address on every mention; and teach is built on lessons, which the owner ruled out as a form.
+- PALAD cites its own sections 10 and 12 (sk/palad/BINDING.md:21, sk/palad/LEDGER.md:8); that source document is not in this slice, so those two references are unread.

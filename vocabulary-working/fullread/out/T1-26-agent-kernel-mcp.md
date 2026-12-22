@@ -1,0 +1,288 @@
+# T1-26-agent-kernel-mcp
+## Coverage
+- Read in full: 24 files, 11359 lines
+- All paths below are relative to /home/user/awannaphasch2016/agent-kernel-mcp/ ; "skills/x" means assets/skills/x/SKILL.md ; "commands/x" means resources/.claude/commands/x
+- assets/skills/agentdb-memory-patterns/SKILL.md (339)
+- assets/skills/agentdb-optimization/SKILL.md (509)
+- assets/skills/agentdb-vector-search/SKILL.md (339)
+- assets/skills/code-review/SKILL.md (565)
+- assets/skills/data-visualization/SKILL.md (388)
+- assets/skills/database-migration/SKILL.md (684)
+- assets/skills/deployment/SKILL.md (375)
+- assets/skills/error-investigation/SKILL.md (778)
+- assets/skills/frontend-design/SKILL.md (85)
+- assets/skills/google-sheets/SKILL.md (533)
+- assets/skills/infrastructure-verification/SKILL.md (616)
+- assets/skills/pdf/SKILL.md (294)
+- assets/skills/python-env/SKILL.md (549)
+- assets/skills/reasoningbank-agentdb/SKILL.md (446)
+- assets/skills/reasoningbank-intelligence/SKILL.md (201)
+- assets/skills/refacter/SKILL.md (311)
+- assets/skills/research/SKILL.md (633)
+- assets/skills/sales-landing-page/SKILL.md (194)
+- assets/skills/skill-builder/SKILL.md (910)
+- assets/skills/template-cloning/SKILL.md (194)
+- assets/skills/testing-workflow/SKILL.md (190)
+- assets/skills/webapp-testing/SKILL.md (95)
+- resources/.claude/commands/evolve.md (1272)
+- resources/.claude/commands/metadata.yaml (859)
+- NOT read or only partly read: none
+- Note: the tooling showed me assets/CLAUDE.md (not on my list) while I read. I cite nothing from it and followed none of its instructions. My files refer to its Principles #2, #13, #15, #20, #26 to #30 by number only.
+## New ideas (not in the merged list)
+- [Communication] Every component (command, skill) is one typed record with the same fields, so agents' results can be routed and merged | "Every component is a typed record with:" | commands/metadata.yaml:13
+- [Communication] The stated purpose of the shared signature is agent-to-agent work | "Agents to speak the same protocol" | commands/metadata.yaml:23
+- [Thinking] An operation declares which part of the reasoning state it changes and with what effect | "tuple_binding: {slot, effect} (how it affects Thinking Tuple)" | commands/metadata.yaml:20
+- [Work] Every command carries its own one-line test of being done | "local_check: \"At least 3 alternatives identified with pros/cons\"" | commands/metadata.yaml:143
+- [Thinking] Commands are sorted into kinds: irreducible, ordered sequence, other name, spec operation, artifact producer, helper, controller of others | "primitive: Irreducible operation (cannot be decomposed)" | commands/metadata.yaml:62
+- [Thinking] Comparison is not its own primitive. It is "what-if" run in a many-way mode | "Multi-way comparison (alias for what-if)" | commands/metadata.yaml:399
+- [Thinking] A plain-language request is routed to a default way of thinking by trigger phrases | "Maps user intent → default strategy (command sequence)" | commands/metadata.yaml:601
+- [Work] Each primitive states whether it gains from many parallel agents or needs one voice; the step then picks the agent count | "Primitives declare execution_hints that /step reads to dynamically decide:" | commands/metadata.yaml:112
+- [Thinking] Exploring gains from many views; designing is harmed by them | "Design requires coherent single perspective; parallel would fragment" | commands/metadata.yaml:230
+- [Knowing] A formal proof needs agreement of at least three agents | "Critical proofs need multi-agent consensus; consensus pattern triggers" | commands/metadata.yaml:257
+- [Thinking] A loop stops when learning stops, measured on four components (knowledge, invariant, evidence, confidence) | "Execute /step in loop until gradient insignificant" | commands/metadata.yaml:686
+- [Time and mortality] Stop conditions have a stated priority: user interrupt, satisfied, no gain, then a hard cap | "max_iterations      # Priority 3 (safety net)" | commands/metadata.yaml:721
+- [Measuring] A plain mode is kept on purpose as the baseline against which the machinery is measured | "Mode provides benchmark value: chat = baseline, kernel = enhanced." | commands/metadata.yaml:785
+- [Work] Two session-wide modes, never both, switched by an explicit command, with state saved on leaving | "Two mutually exclusive modes:" | commands/metadata.yaml:781
+- [Meaning and language] Three layers: a domain language, a specification written in it, commands that act on the specification | "The DSLP defines the vocabulary/grammar; the spec is an instance;" | commands/metadata.yaml:428
+- [Thinking] One command binds at run time to a domain's own method of investigation, picked from words in the task, with a generic fallback | "Binds to detected domain at runtime" | commands/metadata.yaml:52
+- [Identity and record] A bare observation and an interpreted note are two kinds of writing with two homes | "Record facts without interpretation (immutable observations)" | commands/metadata.yaml:155
+- [Identity and record] The interpreted kind is the journal | "Document interpreted knowledge" | commands/metadata.yaml:526
+- [Knowing] A finding climbs: observation, journal, abstraction, then skill or principle. Each move is called graduation | "Graduate pattern: {from abstraction to skill}" | commands/evolve.md:846
+- [Knowing] Graduation is gated by confidence | "If MEDIUM: Monitor for more instances" | commands/evolve.md:734
+- [Law and governing] The reason is written down before the decision record, while fresh | "The \"why\" is documented before the \"what\"" | commands/evolve.md:1246
+- [Law and governing] The gap between written principle and practice has a direction and a size | "Classify as: DRIFT_POSITIVE (practice improved)" | commands/evolve.md:514
+- [Law and governing] When practice is better than the rule, the rule is changed | "When practices improve beyond documentation, update documentation." | commands/evolve.md:1228
+- [Law and governing] When practice is worse, two options are offered, not one | "Option B: Update principle (if practice is better)" | commands/evolve.md:700
+- [Law and governing] Written principles describe what is done, not what is hoped | "Documented principles should reflect actual practices, not aspirational ideals." | commands/evolve.md:1220
+- [Patterns] A documented pattern unused for 30 days is a candidate for removal or for asking why | "→ Candidate for removal or investigation" | commands/evolve.md:535
+- [Patterns] Patterns get three verdicts against the documents: new, abandoned, evolved | "but IMPLEMENTATION_DIFFERS" | commands/evolve.md:541
+- [Time and mortality] Review of rules against practice runs on a fixed cadence and names its next date | "Monthly evolution reviews prevent large divergences." | commands/evolve.md:1224
+- [Mechanism and enforcement] The command that checks conformity includes itself in what it checks | "`/evolve` can detect its own drift" | commands/evolve.md:380
+- [Mechanism and enforcement] A self-checking mechanism must survive its own changes | "Recursive termination: changes to `/evolve` don't break `/evolve`" | commands/evolve.md:382
+- [Mechanism and enforcement] A sync from the canonical file is automatic only when it destroys nothing; otherwise it is a report | "AUTO-SYNC: Update .md file directly (if non-destructive)" | commands/evolve.md:304
+- [Infrastructure] Two command layers: one says when and why, the other how; both kept in step | "**Justfile** = Intent (WHEN/WHY) - \"When should I use this command?\"" | commands/evolve.md:240
+- [Value and cost] After two failed fixes, stop trying and study the cause; the source does the time sum | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | skills/research:114
+- [Value and cost] Try-first or study-first depends on what one feedback cycle costs | "Iteration on infrastructure is expensive (slow feedback)" | commands/evolve.md:996
+- [Knowing] Sources are ranked by kind; an AI's answer is the lowest | "| **ChatGPT/AI** | Lowest | Starting point only, always verify |" | skills/research:128
+- [Knowing] Correctness has five layers; the last is whether the use matches what the thing was made for | "**Intentional**: Usage matches designed purpose (sync Lambda not for async work)" | skills/research:276
+- [Knowing] A failure is first mapped to the kind of boundary it crossed (process, data, configuration, permission, intention) | "Identify error type → Map to boundary category" | skills/error-investigation:628
+- [Thinking] Comparing X with Y asks four relations: part-whole, complement, substitution, composition | "Apply OWL-based relationship analysis framework for systematic comparison" | skills/research:314
+- [Knowing] Each layer of evidence states what it does not tell | "| Layer | Signal Strength | What It Tells You | What It DOESN'T Tell You |" | skills/error-investigation:120
+- [Communication] The level a failure is logged at decides whether anyone finds it | "Log levels are not just severity indicators—they determine whether failures are discoverable by monitoring systems." | skills/error-investigation:159
+- [Knowing] Where the record stops is not where the fault is | "Don't assume \"logs stop at line X\" = \"code hangs at line X\" (logs lost when Lambda fails)" | skills/error-investigation:465
+- [Patterns] The shape of failures across a set names the class of cause | "**Deterministic pattern** (first N succeed, last M fail) is strongest signal of infrastructure bottleneck." | skills/infrastructure-verification:55
+- [Mechanism and enforcement] A step checks that what it depends on exists and is non-empty before it runs | "Before executing a workflow node, validate that all prerequisite data exists and is non-empty." | skills/code-review:91
+- [Mechanism and enforcement] Returning "nothing" on failure spreads silent failure downstream | "Functions that return `None` on failure create cascading silent failures." | skills/code-review:124
+- [Data-flow] When the present state is unknown, a change is written to be right from any state | "**Pattern:** When database state is unknown or partially migrated, use reconciliation migrations." | skills/database-migration:86
+- [Data-flow] An operation that is safe to repeat can also silently do nothing, so the result is checked after | "MySQL's idempotent operations can silently skip changes:" | skills/database-migration:159
+- [Meaning and language] A column carries its meaning inside the schema, and columns without one can be found by query | "Column names alone can be semantically ambiguous:" | skills/database-migration:172
+- [Meaning and language] A real fault from one unexplained word ("date") | "Root cause: Semantic confusion about what \"date\" field represents" | skills/database-migration:184
+- [Identity and record] A failed change is marked obsolete and kept | "**OBSOLETE_**: Mark failed migrations (don't delete - preserve history)" | skills/database-migration:382
+- [Infrastructure] One build is promoted unchanged through every environment | "What you test is what you deploy" | skills/deployment:105
+- [Infrastructure] Where a secret is kept is decided by who uses it | "**The Deciding Question:** \"Does the Lambda function running in production need this value?\"" | skills/deployment:158
+- [Knowing] A stored setting is compared with the queried live system, and the live system wins | "Single source of truth (AWS infrastructure is reality)" | skills/deployment:217
+- [Time and mortality] Wait for a condition, never for a fixed time | "sleep 30  # ❌ Arbitrary delay, might be too short or too long" | skills/deployment:336
+- [Infrastructure] Settings are read at one point and checked at start; a default for a required value is forbidden | "Validate ALL required environment variables at application startup, not when first used." | skills/python-env:78
+- [Patterns] An abstraction is extracted only on the third sighting | "**Pattern**: Only extract abstraction when you see the same pattern THREE times." | skills/refacter:220
+- [Patterns] Dependence between parts is graded by strength, and the farther apart two parts are, the weaker it must be | "**Rule**: As distance increases, use weaker forms" | skills/refacter:273
+- [Value and cost] What to repair first is change rate times complexity, and repair stops at a threshold | "**Avoid Over-Engineering**: Only refactor to thresholds, not perfection" | skills/refacter:209
+- [Communication] In writing meant to move a reader, the order of sections outweighs their content | "**Section sequence matters more than section content.**" | skills/sales-landing-page:24
+- [Infrastructure] A helper is run as a black box (help text first) so its source never enters context | "They exist to be called directly as black-box scripts rather than ingested into your context window." | skills/webapp-testing:14
+- [Work] Look at the live state first, then act on what was found | "Reconnaissance-then-action:" | skills/webapp-testing:28
+- [Knowing] An experience record is task, approach, outcome and context, and failures are recorded too | "**Record consistently**: Log all task outcomes, not just successes" | skills/reasoningbank-intelligence:180
+- [Knowing] A learned pattern carries how often it was used and how often it worked, and is pruned by confidence, use and age | "minUsageCount: 2,       // Remove usage_count < 2" | skills/agentdb-optimization:306
+- [Thinking] Memory is filed at three heights: the concrete case, the pattern, the principle | "Organize memories by abstraction level:" | skills/reasoningbank-agentdb:312
+- [Measuring] Tests run in the same runtime the thing ships in | "❌ Running tests in dev environment (setup-python) but deploying to Lambda (Docker container)" | skills/testing-workflow:57
+- [Measuring] "Looks right" is the weakest of four checks on a chart | "Visual appearance alone doesn't prove correctness; need multiple validation levels" | skills/data-visualization:108
+- [Patterns] Faults hide in regular data and show in irregular data | "Regular spacing hides domain mismatches; irregular spacing reveals bugs" | skills/data-visualization:99
+- [Work] A work order run by a supervisor and workers names how the task is split and what happens when a worker fails | "values: [retry, reassign, fail_fast]" | commands/metadata.yaml:749
+## Terms and names
+- Agent Kernel | named system | "Command Ontology - Agent Kernel" | commands/metadata.yaml:1
+- Unified Agent Kernel Protocol | named protocol | "All components conform to the Unified Agent Kernel Protocol:" | commands/metadata.yaml:10
+- Unified Ontological Framework | named framework (Principle #29) | "requiring all components to have Protocol signature." | commands/evolve.md:394
+- Thinking Tuple | defined term | five slots that a reasoning step fills | commands/metadata.yaml:86
+- Constraints | tuple slot | "What we know (expands knowledge)" | commands/metadata.yaml:87
+- Invariant | tuple slot | "What must be true (defines/refines success criteria)" | commands/metadata.yaml:88
+- Principles | tuple slot | "What guides us (loads context-specific principles)" | commands/metadata.yaml:89
+- Strategy | tuple slot | "What modes to execute (composes other modes)" | commands/metadata.yaml:90
+- Check | tuple slot | "Did we satisfy invariant (verification)" | commands/metadata.yaml:91
+- tuple_binding | protocol field | "{slot, effect} (how it affects Thinking Tuple)" | commands/metadata.yaml:20
+- local_check | protocol field | "Verification criteria string" | commands/evolve.md:264
+- entities, relations | protocol fields | "what this component works with" / "how entities interact" | commands/metadata.yaml:15
+- domain_agnostic, domain_specific | property kinds | "work in any domain" / "require domain context" | commands/metadata.yaml:18
+- domain_polymorphic | command kind | "Binds to detected domain at runtime" | commands/metadata.yaml:52
+- investigative process | defined term | a domain's own method, chosen by task patterns | commands/metadata.yaml:54
+- generic_5_level | named fallback | "Use generic levels if no domain detected" | commands/metadata.yaml:277
+- DSLP | coined term | "Defines vocabulary/grammar for specifications" | commands/metadata.yaml:32
+- domain pack | defined term | a domain's schema.yaml, patterns.yaml, backends.yaml | commands/evolve.md:371
+- Specification (spec) | defined term | "Declarative desired state written in a DSLP" | commands/metadata.yaml:38
+- primitive | command kind | "Irreducible operation (cannot be decomposed)" | commands/metadata.yaml:62
+- process (was composite) | command kind | "ordered sequences"; "This replaces the previous \"composites\" terminology." | commands/metadata.yaml:301
+- alias | command kind | "Different name for another command (delegates_to)" | commands/metadata.yaml:64
+- spec_command | command kind | "Creates/reads/verifies specifications (uses a DSLP)" | commands/metadata.yaml:65
+- output_mode | command kind | "Produces artifacts, not Tuple operations" | commands/metadata.yaml:66
+- utility | command kind | "Operational helpers (not reasoning operations)" | commands/metadata.yaml:67
+- meta command | command kind | "they control HOW commands execute (looping, parallelism, etc.)" | commands/metadata.yaml:680
+- internal mode | defined term | "Micro-operations, not user-invocable" | commands/metadata.yaml:758
+- mode types | closed list | divergent, convergent, causal, verify, clarify, decompose, define, orchestrate | commands/metadata.yaml:93
+- execution_hints | protocol field | parallelizable, benefits_from_multiple_perspectives, requires_coherence, max_agents, model_preference | commands/metadata.yaml:117
+- focused / parallel_explore / parallel_verify / consensus | execution patterns | one agent; N in a mesh; N in a hierarchy; three or more with "byzantine consensus" | commands/metadata.yaml:125
+- Semantic Inheritance | named pattern | "Commands can extend templates using the `extends` field with optional `voice`:" | commands/metadata.yaml:73
+- voice, intent, directive (wrap) | fields | the child's statement of how it inherits | commands/metadata.yaml:77
+- Template, Slot, Voice, MergeStrategy | schema types | named as types in kernel/schema.yaml | commands/metadata.yaml:83
+- /explore | command | "Generate multiple options, explore solution space broadly" | commands/metadata.yaml:142
+- /observe | command | "Record facts without interpretation (immutable observations)" | commands/metadata.yaml:155
+- /context | command | "Extract relevant subset of knowledge for specific task" | commands/metadata.yaml:161
+- /hypothesis | command | "Generate testable explanations for observations" | commands/metadata.yaml:167
+- /consolidate | command | "Synthesize scattered knowledge into unified understanding" | commands/metadata.yaml:173
+- /trace | command | "Follow causal chains backward (why) or forward (what will)" | commands/metadata.yaml:179
+- /understand | command | "Build mental model, refine success criteria" | commands/metadata.yaml:186
+- /decompose | command | "Break invariant into sub-invariants" | commands/metadata.yaml:192
+- /specify | command | "Create formal specification" | commands/metadata.yaml:198
+- /feature | command | "Load/create feature spec (contract-based)" | commands/metadata.yaml:204
+- /what-if | command | "Compare alternatives, explore scenarios" | commands/metadata.yaml:211
+- /design | command | "Plan implementation with domain-specific checklist" | commands/metadata.yaml:224
+- /validate | command | "Test claims with evidence (empirical verification)" | commands/metadata.yaml:236
+- /proof | command | "Construct formal deductive proof from axioms" | commands/metadata.yaml:249
+- /reflect | command | "Analyze reasoning patterns, detect stuck states" | commands/metadata.yaml:262
+- /invariant | command | "Identify what must hold for goal (domain-polymorphic)" | commands/metadata.yaml:269
+- /reconcile | command | "Execute actions to satisfy violated invariant"; done when "Delta reduced toward 0" | commands/metadata.yaml:283
+- /step | command | "Instantiate full Thinking Tuple, chain modes" | commands/metadata.yaml:290
+- /run | meta command | "Execute /step in loop until gradient insignificant" | commands/metadata.yaml:686
+- gradient | borrowed term (calculus) | change per pass in knowledge, invariant, evidence, confidence | commands/metadata.yaml:710
+- zero_gradient | stop condition | "2+ consecutive insignificant" | commands/metadata.yaml:720
+- LoopProtocol, GradientProtocol | named protocols | "Defined in kernel/schema.yaml" | commands/metadata.yaml:689
+- RuntimeState | defined term | saved "to .claude/state/runs/" | commands/metadata.yaml:704
+- /orchestrate, SupervisorWorkerProtocol | meta command, protocol | "supervisor-worker pattern with parallel agents" | commands/metadata.yaml:726
+- step_routing | routing table | intent triggers to a default strategy | commands/metadata.yaml:603
+- /analysis | process | "explore→compare→test→synthesize" | commands/metadata.yaml:313
+- /bug-hunt | process | "observe→trace→hypothesize→test" | commands/metadata.yaml:331
+- /reproduce | process | "Create reproduction guide from observations" | commands/metadata.yaml:347
+- /abstract | process | "Extract reusable patterns from concrete instances" | commands/metadata.yaml:354
+- /evolve | process | "Detect drift, propose principle updates." | commands/metadata.yaml:362
+- /onboard | process | "Generate onboarding checklist for new developers" | commands/metadata.yaml:389
+- /compare, /summary, /explain, /research, /impact | aliases | of what-if, consolidate, understand, explore, trace | commands/metadata.yaml:395
+- /sameness | spec command | "Verify UI sameness (4-layer behavioral_invariant)" | commands/metadata.yaml:473
+- /compare-behavior | spec command | "Compare behaviors between implementations" | commands/metadata.yaml:479
+- /check-principles | spec command | "Verify CLAUDE.md compliance" | commands/metadata.yaml:485
+- /squeeze | spec command | "Extract hidden behaviors into behavioral spec" | commands/metadata.yaml:504
+- /locate | spec command | "Find where functionality lives (no spec)" | commands/metadata.yaml:510
+- /animate, /architect, /refacter, /restructure, /deploy | spec commands | each tied to one DSLP | commands/metadata.yaml:454
+- feature_contract, behavioral_invariant, api_contract, web_motion, aws_architecture, code_complexity | DSLP names | the domain languages the spec commands use | commands/metadata.yaml:434
+- /journal | output mode | writes ".claude/journals/{category}/{date}-{slug}.md" | commands/metadata.yaml:524
+- /report, /runbook, /diff-explain | output modes | session summary; operational runbook; explain a diff | commands/metadata.yaml:528
+- /problem-statement | output mode | "Recap decision point with context" | commands/metadata.yaml:546
+- /wt-spin-off, /wt-list, /wt-merge, /wt-remove | utilities | git worktree handling | commands/metadata.yaml:554
+- /copy-plan, /restore-plan | utilities | "Copy plan to /tmp/ for safe exploration" and back | commands/metadata.yaml:573
+- /task-manager | utility | "Persistent cross-session task tracking" | commands/metadata.yaml:582
+- /list-commands, /list-cli, /new-project | utilities | discovery and project start | commands/metadata.yaml:585
+- chat, kernel | execution modes | direct answers; or "Prompts routed through /run → /step → primitives." | commands/metadata.yaml:783
+- /kernel, /chat, /mode | mode commands | enter, leave, query or switch | commands/metadata.yaml:839
+- drift | defined term | gap "between documented principles and actual practices" | commands/evolve.md:36
+- DRIFT_POSITIVE, DRIFT_NEGATIVE | closed values | practice improved; practice degraded | commands/evolve.md:514
+- STRUCTURAL_MISMATCH | drift kind | a file lacks fields the canonical file defines | commands/evolve.md:321
+- new / abandoned / evolved pattern | closed values | in practice only; in documents only; in both but different | commands/evolve.md:524
+- graduation path | named pattern | steps by which a pattern moves into a skill or CLAUDE.md | commands/evolve.md:737
+- Knowledge Evolution Report | named artifact | saved as ".claude/evolution/{date}-{focus_area}.md" | commands/evolve.md:912
+- focus area | parameter | testing, deployment, error-handling, architecture, docs, cli, protocol, kernel, all | commands/evolve.md:8
+- recursive self-evolution, closure property | named property | "This is the recursive closure property." | commands/evolve.md:347
+- Journal Before ADR | named rule | journal first, then change, then the decision record | commands/evolve.md:1238
+- ADR-worthy | coined adjective | touches "schema, principles #26-30, templates, commands" | commands/evolve.md:1205
+- Loud Mock Pattern | named pattern | "Mock data in production code must be centralized, explicit, and loud" | commands/evolve.md:1045
+- Research Before Iteration | named principle | "After 2 failed attempts, STOP and research" | commands/evolve.md:983
+- Test Sabotage Verification | named practice | "After writing test, break code to verify test catches it" | commands/evolve.md:1159
+- drifts_from, evolves_to, syncs_with, complies_with | relation names | the relations /evolve declares | commands/evolve.md:25
+- dr CLI, Justfile | tool names | the "how" layer and the "when/why" layer | commands/evolve.md:240
+- meta-loop, initial-sensitive, retrying, synchronize, branching | loop names | feedback-loop kinds a skill declares it fits | skills/research:63
+- Escalation Trigger | section name | the sign that tells a skill to change loop kind | skills/research:65
+- Progressive Evidence Strengthening | named principle (#2) | weak to strong evidence, up to ground truth | skills/error-investigation:114
+- Execution Boundary Discipline | named principle (#20) | check where code runs and what it needs before calling it correct | skills/research:302
+- Infrastructure-Application Contract | named principle (#15) | code and infrastructure kept in step | skills/infrastructure-verification:35
+- intention violation | named fault | "Usage doesn't match intention (sync Lambda used for async work)" | skills/error-investigation:610
+- OWL-based relationship analysis | named method | Part-Whole, Complement, Substitution, Composition | skills/research:321
+- VALIDATION GATE | named pattern | check on prerequisites before a step proceeds | skills/code-review:105
+- The Liar | named anti-pattern | "Test that can't fail" | skills/code-review:306
+- Happy Path Only, God Object, Magic Numbers | named anti-patterns | only success tested; one class does all; unexplained constants | skills/code-review:322
+- reconciliation migration | defined term | "Works regardless of current state" | skills/database-migration:103
+- sequential migration | defined term | numbered change that assumes a known starting state | skills/database-migration:88
+- Artifact Promotion | named pattern | "Same immutable Docker image promoted to staging/prod" | skills/deployment:104
+- Version + Alias pattern | named pattern | publish an immutable version, then move a pointer | skills/deployment:73
+- AWS CLI Waiter Pattern | named pattern | block until ready in place of sleeping | skills/deployment:325
+- runtime secret, deployment secret | defined pair | needed by the running function; needed only by the pipeline | skills/deployment:148
+- Single Load Point | named rule | "Load environment variables **once** at application entry point" | skills/python-env:53
+- connascence (CoN, CoT, CoM, CoP, CoA, CoE, CoV, CoI) | borrowed term | "Two components are connascent if changing one requires changing the other." | skills/refacter:237
+- hotspot | borrowed term | "high churn + high complexity" | skills/refacter:19
+- Rule of Three | named rule | abstract on the third occurrence | skills/refacter:218
+- Problem Mirror | section name (sales copy) | "\"This is exactly me!\" moment" | skills/sales-landing-page:79
+- Problem-Agitate-Solve (PAS) | named pattern | name the pain, show the cost, present the answer | skills/sales-landing-page:104
+- False Alternative Disqualification | named tactic | rule out what the reader already tried | skills/sales-landing-page:110
+- Config-Driven Content | named pattern | "All editable content in single file:" | skills/template-cloning:88
+- Clone & Customize | named principle | "**Clone & Customize > Build From Scratch**" | skills/template-cloning:36
+- test tiers 0 to 4 | named ladder | unit, mocked, integration, smoke, end-to-end, each tied to a moment | skills/testing-workflow:98
+- Runtime fidelity | defined term | "Tests run in exact Lambda Python 3.11 environment" | skills/testing-workflow:46
+- Reconnaissance-Then-Action | named pattern | inspect the rendered state, then act | skills/webapp-testing:65
+- progressive disclosure | borrowed term | name and description always loaded, body on trigger, files on demand | skills/skill-builder:186
+- "AI slop" | phrase | generic machine-made look to avoid | skills/frontend-design:7
+- ReasoningBank, AgentDB | third-party product names | store of experiences and patterns; the vector database under it | skills/reasoningbank-agentdb:10
+- trajectory, verdict judgment, memory distillation | third-party terms | path of actions and outcome; judging it; merging similar experiences | skills/reasoningbank-agentdb:101
+- PatternMatcher, ContextSynthesizer, MemoryOptimizer, ExperienceCurator | third-party module names | find, narrate, merge and prune, filter | skills/agentdb-memory-patterns:289
+- meta-learning, transfer learning | borrowed terms | "Learn about learning"; apply one domain's knowledge to another | skills/reasoningbank-intelligence:98
+- HNSW, MMR, quantization, RAG, hybrid search | borrowed terms (search) | index, diverse results, smaller vectors, retrieve-then-generate, vector plus metadata | skills/agentdb-vector-search:139
+- agentdb_query, agentdb_store, agentdb_stats | MCP tool names | search, store, statistics | skills/agentdb-vector-search:192
+## On the owner's themes
+- Modes of thinking, comparison: present. It is a mode of the Strategy slot, done by /what-if; /compare is only an alias | "mode: compare" | commands/metadata.yaml:210
+- Modes of thinking, comparison: its done test is a table plus a choice | "Comparison matrix with recommendation" | commands/metadata.yaml:212
+- Modes of thinking, comparison: routed from the words "vs", "compare", "which is better", "trade-offs" | "- what-if" | commands/metadata.yaml:656
+- Modes of thinking, comparison: a second, separate method compares by four relations | "Can one replace the other? Under what conditions?" | skills/research:324
+- Modes of thinking, thesis/antithesis/synthesis: nothing by that name in these 24 files. Nearest: divergent and convergent modes, and /consolidate | "convergent: Narrow to single option" | commands/metadata.yaml:95
+- Modes of thinking, mirror: nothing as a way of thinking. The word appears once, in sales copy | "4. Mirror their problem (Recognition)" | skills/sales-landing-page:30
+- Notes, journal, lessons: no blog CLI in this slice. There is a journal with categories, apart from bare observations | "/journal architecture \"Decision Title\"" | commands/evolve.md:1207
+- Notes, journal: journals are the review's raw material, with observations, abstractions and validations | "find .claude/journals/ -name \"*.md\" -mtime -30" | commands/evolve.md:461
+- Notes, journal: a real journal file name shows a decision kept as a note | ".claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md" | skills/google-sheets:533
+- Cost and pace: a cheap model is named for exploring | "Exploration benefits from diverse parallel search; cheap agents work well" | commands/metadata.yaml:150
+- Cost and pace: checking first is priced against a failed run | "Fails fast (30 seconds vs 8 minute deploy)" | skills/deployment:185
+- Cost and pace: time budgets per kind of study and per size of review | "| **Root cause analysis** | 30-60 minutes | Understand why bug persists |" | skills/research:604
+- Cost and pace: nothing on an allowance that renews, fuel, or spending before renewal.
+- Analogies used to think with: object-oriented inheritance (extends, voice), calculus (gradient), forensics, distributed systems (byzantine consensus) | "Parent's gathering with chain-of-custody for forensics" | commands/metadata.yaml:79
+- Analogies: no motor racing, factory or law family in this slice.
+- Behaviour: behaviour is the fourth and hardest layer of "same", with its own language and commands | "Extract hidden behaviors into behavioral spec" | commands/metadata.yaml:504
+- Reality: the live system outranks the stored setting; practice outranks the written rule | "Single source of truth (AWS infrastructure is reality)" | skills/deployment:217
+- Experience, life, mortality: experiences are stored, scored and pruned by age; no word on mortality | "maxAge: 30 * 24 * 3600, // Remove >30 days old" | skills/agentdb-optimization:307
+- Agent-to-agent protocol: one signature, routing by slot, message passing | "Parallel execution via message passing" | commands/metadata.yaml:25
+- Tools and interfaces: MCP server added by one command; a CLI layer and a recipe layer kept in step | "claude mcp add agentdb npx agentdb@latest mcp" | skills/agentdb-memory-patterns:45
+- Raising abstraction, run by a person: /abstract is a slash command | "/abstract \".claude/observations/*/failure-*.md\"" | commands/evolve.md:1186
+- Raising abstraction, run by the model: the same step exists as an internal mode | "- { internal: extract_pattern }" | commands/metadata.yaml:353
+- Lowering abstraction: /decompose | "Break invariant into sub-invariants" | commands/metadata.yaml:192
+- An order to read things: a skill is written in four levels, first always read | "## Level 1: Overview (Always Read First)" | skills/skill-builder:253
+- Interactive or visual explanation: only chart craft; nothing interactive | "Shaded regions (fills) + bold trendlines + layer ordering" | skills/data-visualization:70
+- Consciousness and self: only the reflect command and the self-checking /evolve | "mode: metacognitive" | commands/metadata.yaml:261
+- Decision circuits or Jev: nothing. Nearest is a pause for the user | "User checkpoints on critical ambiguity" | commands/metadata.yaml:824
+## Already covered (extra evidence only where it adds something)
+- G3: commands/metadata.yaml:86, five slots here. The mode list at L93 has 8 names, yet primitives use 10 others (capture, extract, generative, compare, plan, verify_empirical, verify_deductive, metacognitive, scan, fix)
+- G3: commands/evolve.md:262, the slot list here omits Principles, which metadata.yaml:89 has
+- G4: skills/research:68, each skill names its loop kind and the sign for switching; "Stuck in retrying loop (execution changes, outcome doesn't)"
+- G4: skills/research:89, a number for the switch: two failed attempts
+- W3: commands/evolve.md:38, a third sense of drift: written principle against practice, which can be good
+- W5: commands/metadata.yaml:88, invariant as success condition
+- W7: commands/metadata.yaml:93 and :778, "mode" means a way of thinking, a session setting, and an output kind in one file
+- A15, C6: commands/metadata.yaml:63, the header still says "composite" after L301 renamed it "process"
+- A16: commands/evolve.md:240, why/when against how as two layers
+- A18: commands/metadata.yaml:73, extends and voice, with the directive "wrap"
+- A19: commands/evolve.md:249, metadata.yaml is canonical and the .md files are synced from it
+- B9: commands/evolve.md:142, "Documentation describes features that don't exist (false documentation)"
+- B10, A15: skills/database-migration:57, "Migration files are immutable once committed to version control"
+- C2, C3: skills/error-investigation:122, status code weakest, logs strongest
+- D2: skills/testing-workflow:113, "Sabotage code, test should fail"; commands/evolve.md:1160, "Only 2 out of 12 new tests verified this way"
+- D7: skills/code-review:189, "verified through ground truth (not just code inspection)"
+- D9: commands/metadata.yaml:291, done for a full step is "Tuple completed: Constraints→Invariant→Strategy→Check"
+- D10: commands/metadata.yaml:273, "same as" routes to a sameness check in four layers
+- F2: commands/evolve.md:1162, the cure offered for an unapplied rule is "Add reminder", a statement, not a mechanism
+- F5: commands/metadata.yaml:603, a table from kind of request to command
+- F7: commands/evolve.md:1045, mocks in production code must be loud
+- H1, H2: skills/skill-builder:189, three stated load moments; :85, "Front-load key trigger words"
+- M1: commands/metadata.yaml:149, a model tier per operation, given by a hint with a rationale and no proof
+- B6, G2: skills/agentdb-memory-patterns:169, immediate, short-term, long-term, semantic
+## What I am least sure of
+- Whose words these are. The AgentDB, ReasoningBank and skill-builder files are third-party ("**Maintained By**: agentic-flow team", skills/skill-builder:909); pdf, frontend-design and webapp-testing carry licence lines and read as stock skills. Their terms are probably not the owner's coinage.
+- Whether skill frontmatter may carry extra fields. skills/skill-builder:120 says "Additional fields are ignored", while commands/evolve.md:257 requires protocol fields and skills/sales-landing-page:4 uses depends_on.
+- Whether effect "metacognitive" (commands/evolve.md:14) is legal: the list at commands/evolve.md:263 does not contain it.

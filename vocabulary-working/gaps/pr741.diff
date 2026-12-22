@@ -1,0 +1,176 @@
+diff --git a/docs/vocabulary-stage/BASELINE.md b/docs/vocabulary-stage/BASELINE.md
+index 6c43430d..1a7fc97c 100644
+--- a/docs/vocabulary-stage/BASELINE.md
++++ b/docs/vocabulary-stage/BASELINE.md
+@@ -66,7 +66,7 @@ The research notes are not on `main`. `INVENTORY.md` carries the line "Research
+ 
+ - **Check 1 on the old form is a fixed count**, not a measure of quality: every old-form entry gets the same seven findings.
+ - **Routes, environment variables and exports are held loosely.** The code has no list of them; the script finds them by reading the modules' text.
+-- **The link half of check 2 and the book half of check 3 are empty today.** A check that reads nothing passes. They are shown to work on the sample, not on the glossary.
++- **A check that reads nothing no longer passes** (since 22 Dec 2026, gap C7 of the merged gap list). Each check names what it must read: entries; links and book files (check 2); links between two entries that both have a book (check 3); the inventory of the code (check 5); ties (check 7); inventory rows to hold "From" against (check 1). When one of these is empty, the check prints "COULD NOT RUN IN FULL" with what it did not read, and `--strict` exits 1. A zero that was looked for stays a zero: the sample has no view and check 5 still passes. At milestone 0 the link half of check 2 and the book half of check 3 were empty and passed in silence; on today's glossary with book 1 every check reads something.
+ - **Check 5's "not found" on the old form is wider than "does not exist".** The 62 names are a column without its table (`person_only`, `rater_kind`), a pattern (`agentctl env-*`, `harness/subagents/*-grader.md`), a value of a set (`platform_agent`, `cli`), a database name (`agent_bus`), a name in another repository (`src/brand/`), or a field of a record (`retireWhen`). None of these can be written in the new form as they stand; each becomes a real name or goes.
+ - **Check 5 knows a check list, not a value set, on a column.** The form says a column needs an entry when a value set or a check list is tied to it. The database can say which columns have a check list (81). Nothing in the code says which column a value set of `lib/vocabulary.mjs` belongs to, except the words of its description, so the script holds the check lists only.
+ - **Check 6 is narrower than its sentence.** The lint reads a phrase of two or more words everywhere and "agent (alone)" after a word like "the"; a single avoided word ("task", "session", "token") is read nowhere, because a script cannot tell which meaning is meant. 101 of today's 185 avoided words are of that kind.
+diff --git a/scripts/check-dictionary.mjs b/scripts/check-dictionary.mjs
+index a5224f54..7afa48da 100644
+--- a/scripts/check-dictionary.mjs
++++ b/scripts/check-dictionary.mjs
+@@ -820,19 +820,51 @@ export const CHECKS = Object.freeze([
+   [7, "confirmed", "a changed entry's dependents are confirmed again"],
+ ]);
+ 
++// What each check must have read for its count to mean anything. "0 findings"
++// is a fact about the dictionary only inside what was read; outside it the
++// check did not look, and says so ("A criterion that could not run reports
++// absent, never a silent pass"). A zero that is true stays a zero: an entry
++// may name nothing in code, and a sample may have no view.
++const INVENTORY_KINDS = Object.freeze(["tables", "views", "columns", "checkedColumns", "functions", "commands", "valueSets", "routes", "environmentVariables", "files", "exports"]);
++
++function nothingRead(number, counts, { entries, inventory, inventoryRows }) {
++  const names = Object.values(inventory ?? {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
++  const needs = {
++    1: [["entry", entries], ["inventory row to hold the From line against", inventoryRows === null ? 0 : inventoryRows.length]],
++    2: [["entry", entries], ["link", counts.links], ["book file", counts["book files"]]],
++    3: [["link between two entries that both have a book", counts["links between two entries that both have a book"]]],
++    "3a": [["entry", entries]],
++    4: [["entry", entries]],
++    5: [["entry", entries], ["name in the inventory of the code", names], ["table in the inventory of the code", (inventory?.tables ?? []).length]],
++    7: [["tie from an entry to a dependent", counts["ties from an entry to a dependent"]]],
++  }[number];
++  return needs.filter(([, count]) => !(count > 0)).map(([what]) => what);
++}
++
+ export function runChecks({ glossary, books = [], inventory, confirmed = {}, inventoryRows = null }) {
+   const dictionary = parseDictionary(glossary);
++  // An inventory that could not be read is an empty one here, so each check still reports and says what it did not read.
++  inventory = { ...Object.fromEntries(INVENTORY_KINDS.map((kind) => [kind, []])), ...(inventory ?? {}) };
+   const results = [checkForm(dictionary, inventoryRows), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary, inventory), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
+-  return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index] }));
++  const read = { entries: dictionary.entries.length, inventory, inventoryRows };
++  return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index], notRead: nothingRead(number, results[index].counts, read) }));
++}
++
++// A check passes only when it has no finding and read everything it needs.
++export function passed(results) {
++  return results.every((result) => result.findings.length === 0 && result.notRead.length === 0);
+ }
+ 
+ export function report(results, { list = false } = {}) {
+   const lines = [];
+-  for (const { number, name, holds, findings, counts } of results) {
+-    lines.push(`check ${number} (${name}): ${findings.length} findings. Holds: ${holds}.`);
++  for (const { number, name, holds, findings, counts, notRead = [] } of results) {
++    const reach = notRead.length > 0 ? ` COULD NOT RUN IN FULL: it read no ${notRead.join(", no ")}.` : "";
++    lines.push(`check ${number} (${name}): ${findings.length} findings${notRead.length > 0 ? " on what it read" : ""}.${reach} Holds: ${holds}.`);
+     for (const [label, value] of Object.entries(counts)) lines.push(`    ${label}: ${value}`);
+     if (list) for (const finding of findings) lines.push(`    - ${finding.entry}${finding.line ? ` (line ${finding.line})` : ""}: ${finding.message}`);
+   }
++  const short = results.filter((result) => (result.notRead ?? []).length > 0).map((result) => result.number);
++  if (short.length > 0) lines.push(`could not run in full: check ${short.join(", ")}. A check that reads nothing has not passed.`);
+   lines.push("check 6 (avoided words) is the vocabulary lint: node scripts/lint-vocabulary.mjs --older");
+   return lines.join("\n");
+ }
+@@ -875,7 +907,7 @@ async function main(argv) {
+   const inventoryRows = inventoryFiles.length > 0 ? readRows(inventoryFiles.map((file) => ({ path: file, text: readFileSync(join(inventoryDir, file), "utf8") }))).rows : null;
+   const results = runChecks({ glossary, books, inventory, confirmed, inventoryRows });
+   console.log(report(results, { list: argv.includes("--list") }));
+-  return argv.includes("--strict") && results.some((result) => result.findings.length > 0) ? 1 : 0;
++  return argv.includes("--strict") && !passed(results) ? 1 : 0;
+ }
+ 
+ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+diff --git a/scripts/check-dictionary.test.mjs b/scripts/check-dictionary.test.mjs
+index 70e074e1..be2b0780 100644
+--- a/scripts/check-dictionary.test.mjs
++++ b/scripts/check-dictionary.test.mjs
+@@ -1,7 +1,10 @@
+ import { test } from "node:test";
+ import assert from "node:assert/strict";
+ import { readFileSync } from "node:fs";
+-import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
++import { spawnSync } from "node:child_process";
++import { fileURLToPath } from "node:url";
++import { readRows } from "./count-inventory.mjs";
++import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, passed, report, runChecks, slug } from "./check-dictionary.mjs";
+ 
+ // The sample dictionary: every check passes on it, so one planted defect shows in one check.
+ const sampleFile = (path) => readFileSync(new URL(`../tests/fixtures/dictionary/${path}`, import.meta.url), "utf8");
+@@ -213,6 +216,49 @@ test("check 7: a change that is not a change of meaning flags nothing, and a new
+   assert.deepEqual(messages(input, 7), ["book:books/4-work.md#what-one-may-not-do-oneself was never confirmed"]);
+ });
+ 
++// ---- a check that reads nothing has not passed
++const sampleRows = () => readRows([{ path: "inventory-sample.csv", text: sampleFile("inventory-sample.csv") }]).rows;
++const notRead = (input) => Object.fromEntries(runChecks(input).map((result) => [result.number, result.notRead]));
++
++test("the sample is read in full by every check, and passes", () => {
++  const results = runChecks({ ...sample(), inventoryRows: sampleRows() });
++  for (const result of results) assert.deepEqual(result.notRead, [], `check ${result.number}`);
++  assert.equal(passed(results), true);
++  assert.doesNotMatch(report(results), /could not run/i);
++});
++
++test("an empty dictionary has no finding and passes no check", () => {
++  const results = runChecks({ glossary: "", books: [], inventory: {}, confirmed: {} });
++  for (const result of results) assert.ok(result.notRead.length > 0, `check ${result.number} must say it read nothing`);
++  assert.equal(results.filter((result) => result.findings.length > 0).length, 0);
++  assert.equal(passed(results), false);
++  assert.match(report(results), /check 1 \(form\): 0 findings on what it read\. COULD NOT RUN IN FULL: it read no entry/);
++  assert.match(report(results), /could not run in full: check 1, 2, 3, 3a, 4, 5, 7\./);
++});
++
++test("each thing a check needs is named when it is missing, and a true zero is not", () => {
++  const full = { ...sample(), inventoryRows: sampleRows() };
++  assert.deepEqual(notRead({ ...full, inventoryRows: null })[1], ["inventory row to hold the From line against"]);
++  assert.deepEqual(notRead({ ...full, books: [] })[2], ["book file"]);
++  assert.deepEqual(notRead({ ...full, inventory: {} })[5], ["name in the inventory of the code", "table in the inventory of the code"]);
++  // No view in the sample's code, and no finding: a zero that was looked for.
++  assert.deepEqual(full.inventory.views, []);
++  assert.deepEqual(notRead(full)[5], []);
++  // One finding and nothing unread is a failure of the dictionary, not of the reading.
++  const broken = runChecks({ ...planted("- **Avoid:** asker, client", "- **Avoid:**"), inventoryRows: sampleRows() });
++  assert.equal(passed(broken), false);
++  assert.ok(broken.every((result) => result.notRead.length === 0));
++});
++
++test("--strict exits 0 on the sample and 1 on a folder with an empty dictionary", () => {
++  const script = fileURLToPath(new URL("./check-dictionary.mjs", import.meta.url));
++  const run = (dir) => spawnSync(process.execPath, [script, "--dir", fileURLToPath(new URL(dir, import.meta.url)), "--strict"], { encoding: "utf8" });
++  assert.equal(run("../tests/fixtures/dictionary").status, 0);
++  const empty = run("../tests/fixtures/dictionary-empty");
++  assert.equal(empty.status, 1);
++  assert.match(empty.stdout, /could not run in full: check 1, 2, 3, 3a, 4, 5, 7\./);
++});
++
+ // ---- the repository itself
+ test("the code inventory reads the four schemas, the commands and the value sets", { timeout: 120_000 }, async () => {
+   const inventory = await codeInventory();
+diff --git a/tests/fixtures/dictionary-empty/GLOSSARY.md b/tests/fixtures/dictionary-empty/GLOSSARY.md
+new file mode 100644
+index 00000000..5e6e086c
+--- /dev/null
++++ b/tests/fixtures/dictionary-empty/GLOSSARY.md
+@@ -0,0 +1,3 @@
++# Glossary
++
++No entry yet.
+diff --git a/tests/fixtures/dictionary-empty/code-inventory.json b/tests/fixtures/dictionary-empty/code-inventory.json
+new file mode 100644
+index 00000000..0967ef42
+--- /dev/null
++++ b/tests/fixtures/dictionary-empty/code-inventory.json
+@@ -0,0 +1 @@
++{}
+diff --git a/tests/fixtures/dictionary/inventory-sample.csv b/tests/fixtures/dictionary/inventory-sample.csv
+new file mode 100644
+index 00000000..fa34e83a
+--- /dev/null
++++ b/tests/fixtures/dictionary/inventory-sample.csv
+@@ -0,0 +1,7 @@
++source,term,where,fate,entry,is_a,book,ruling,reason,by
++Org Brain,Obligation,GLOSSARY.md:20,keep,obligation,,4,,Something owed by someone other than the one who claimed it.,hugo
++Karant,Obligation,CONTEXT.md:1,merge,obligation,,4,,The same thing under the same word.,hugo
++Karant,Record,CONTEXT.md:2,keep,record,,1,,Something written once about a happening.,hugo
++Karant,Unit of work,CONTEXT.md:3,keep,unit of work,,4,,One piece of work with a requester and a doer.,hugo
++New,Doer,,keep,doer,,4,,The one who does a unit of work.,hugo
++New,Requester,,keep,requester,,4,,The one who asks for a unit of work.,hugo

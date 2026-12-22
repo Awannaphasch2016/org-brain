@@ -1,0 +1,85 @@
+# Owner inputs received during the research (after the compaction)
+
+## 22 Dec 2026, about 06:10 ICT: where the goal comes from
+
+Asked "Do you already have a concrete goal in mind for the plan to be organised around?", the owner sent the three pages and wrote:
+
+"I'm not sure which one is the last one, but goal is pretty much in this plan, which is not yet complete, and it is the reason why we have to include our existing research to then finalize the plan."
+
+The three pages, oldest to newest (by file time of the local copies):
+1. Master plan, version 2 — https://claude.ai/artifact/5y2Mxg6Y2h434msbACNFup — `/home/user/org-brain-decisions/plan/MASTER-PLAN.md`
+2. Org Brain foundation plan, version 3 — https://claude.ai/artifact/87PD5He3zLZVStLsoyY5Pj — `/home/user/org-brain-decisions/plan3/REPORT.md` (the latest PLAN)
+3. Org Brain foundations, research report version 2 — https://claude.ai/artifact/7FLon5KLraxu2gkbuoEiZS — `/home/user/org-brain-decisions/foundation/REPORT.md` (the latest document; research, not a plan)
+
+Zoe's reading of the goal those pages already state (to confirm with the owner):
+- Master plan: "The one problem this plan is organised around: platform agents and phase agents report work as 'done' when nothing shows it is."
+- Foundation plan v3: "Your thesis is right, and it can be proven on one command." Closing a work item becomes a declared state change whose precondition is evidence, checked by someone other than the doer (the finish check; record-only, then enforced).
+- Foundations report section 12: recommended goal = merge "earned autonomy" (the platform's own change process runs under rules R1-R6) with "one hard build that must escalate"; measured by false "done" among audited units, the owner's minutes per accepted unit, planted defects caught.
+
+Consequence for Stage D: do NOT invent new goals from nothing. Start from this goal, complete it with the batch 2 research (Work Graph, roles, signals, knowledge), and test whether pursuing it forces the vocabulary and schema to be built. Other candidates are compared against it, not instead of it.
+
+## 22 Dec 2026, 13:49 ICT: new working process (owner's message)
+Double usage allowance until 25 Dec. Use platform agents to coordinate and execute. Bootstrap first: never build a bootstrap layer and what depends on it at the same time; when in doubt, improve the lower layer. Order: vocabulary, then database schema, then the rest of core infrastructure. Per stage: questions in manageable batches, progressive refinement, agreement (scope, approach, dependencies, deliverables, acceptance criteria), delegation to platform agents, back to planning the next stage while they work, verification against the acceptance criteria before dependents proceed. "For now, focus exclusively on the vocabulary and semantic foundation stage."
+
+## 22 Dec 2026, about 13:55 ICT: vocabulary stage, batch 1 answers
+1. Scope: the whole core set (about 80 concepts) enters the glossary now. (Changes the glossary rule "nothing is defined ahead of need".)
+2. Home: Org Brain's GLOSSARY.md, each entry recording its source; Karant's and SS Automation's glossaries stay untouched as sources.
+3. Renames: "Rename everything now" (code, commands and tables), NOT my recommendation of new lines only.
+4. Approval: the owner rules on the conflicts only (about 15), on one page with sources; his own words unchanged are adopted without review.
+
+## 22 Dec 2026, about 14:00 ICT: vocabulary stage, batch 2 answers
+5. Databases: renamed in THIS stage too (stored states such as discharged/waived, columns such as claimant/discharger), not deferred to the schema stage. NOT my recommendation.
+6. Old command names: removed at once (fail with a message naming the new one), no alias period. NOT my recommendation.
+Stated by me before the questions and not objected to (to be confirmed in the stage agreement): three changes are structural, not renames, and wait for the schema stage: work item splits into notification and claim; "done" stops being a state; "expired" becomes computed "overdue".
+Next: build the conflicts page (owner rules on about 15 to 20 term conflicts with sources), then draft the stage agreement (scope, approach, dependencies, deliverables, acceptance criteria, roster).
+
+## 22 Dec 2026, about 14:05 ICT
+Owner interrupted the building of the rulings page: "let's plan this set out first. So I know what is going on." I presented the five-step stage plan in chat (rule on conflicts; agree the stage; words only; renames outermost first with the bus last; verify). Not yet agreed.
+Owner then added a standing preference: where a decision allows it, prefer the option that is simpler in its END STATE (easier to think about, understand, review), not the one that is easier to do.
+
+## 22 Dec 2026, about 14:20 ICT: vocabulary design principle (owner)
+The distance in meaning between the words should be maximized, for the simplest set. Where two words describe roughly similar things, an option is to keep ONE word: generalize the two, leave out the parts specific to or dependent on either side, keep the independent part they share (an abstraction of both).
+My proposed test (not yet confirmed by the owner): merge two words unless some rule, record or check treats the two things differently; what was specific to each side becomes a stated property or kind of the general word, never a second word.
+
+## 22 Dec 2026, about 14:25 ICT
+Owner confirmed the merge test ("Yeah, I would consider that as a simpler end state. It's like two sides of the same coin"): a simple end state is the object; the fewest words, furthest apart, no two words for one thing, is how the vocabulary expresses it.
+Rulings page created: "Vocabulary rulings", https://claude.ai/artifact/6QmhkRxYderAvdWkV63XWk (slug 2bcf5954-718c-42a4-9072-c3200ea8e355), source /home/user/org-brain-decisions/rulings/index.html, answers in db collection "rulings" (doc id = ruling id: claim, unit, end, parties, rater, sponsor, body, criterion, banked, enforce, evidence, signals, charter, grant, fit, config, handback, new, rule, wait).
+Picks that CHANGED from the finalized plan under the new test: oracle and judge retire into "rater"; sponsor and person of record merge into "sponsor"; key result / goal evidence / acceptance criterion merge into "criterion" (no "key result"); "signal rule" retires into Karant's "tripwire" and "observation" folds into "event" (less sure); "loadout" and "admission" not added; Infinitary's evidence grade dropped for SS Automation's four evidence layers; charter generalised; banked generalised.
+
+## 22 Dec 2026, about 14:30 ICT
+Owner's reflection: the vocabulary exercise is a first exercise in identifying the boundaries of identities and establishing identities by their properties, "the atomic primitive of the thinking process". My reply: proposed that each glossary entry carry two fixed fields, "Is a" (its kind) and "Differs from" (nearest neighbour and the rule that separates them); noted two sorts of identity (a concept's, by properties; an individual's, by an assigned id that survives change). Awaiting his answer.
+
+## 22 Dec 2026, about 14:35 ICT
+Owner's observation: obligation against unit showed an objective thing first, then "subjectivity" added (the one who asked may not do it) giving a different meaning. My reply: the pattern is "the thing itself" plus "a rule about who may stand where"; it separates cards 2, 5, 6, 17 and the central acceptance rule; in the schema the thing becomes a table and the who-rule a check. Proposed: every separating rule is written as either a rule about what the thing is or a rule about who.
+
+## 22 Dec 2026, about 14:40 ICT: ORDER of the vocabulary (owner, long voice message)
+The order in which the words are worked on and read matters: reading a word shapes the level of abstraction you think at. First understand the levels of abstraction this semantic layer involves and its components; then order the words like a maths course: fundamentals first, each lesson building intuition for the next. The glossary should read as a lesson "written by someone who gets it", not only a lookup dictionary; the set is closed ("no semantic leaks out"), so ordering the words turns it into an epistemology lesson. "We have to do that first before I'm confident to have you work on it." He asked what I think we should do.
+My proposal in reply: order by dependency (each entry defined only with plain words and entries above it; a script checks closure and cycles); six layers: 1 what is there and what is written (identity, record, event, statement); 2 knowing (criterion, evidence, rater, verdict); 3 authority (decision, grant, charter, sponsor, role); 4 work (unit of work ... goal); 5 running it (body, setting, configuration, tripwire, notification); 6 the product and measuring it. I write the primer (all words, one line each, in order) before any platform agent starts; the rulings page is re-ordered by layer. Awaiting his answer on the layers.
+
+## 22 Dec 2026, about 14:50 ICT: finding interface and deeper layers (owner, voice)
+The ordered vocabulary must live in a physical, computable object (file or database) and needs an interface so an intelligent reader (person or agent) with a question finds the right word quickly: like chapters in a book or lectures in a course. Arrange the meaning once, well, and search is already optimised by the order. "That's the thing we have to design." Also: the layers can go deeper (he went from early philosophy to modern when he worked on the semantic space); deeper reading, same understanding at the end.
+My reply: one ordered file, four depths of reading (six questions; layer introductions; one line per word; full entry) and three ways in (by question, by word including avoided words, by neighbour: is a / differs from / used by), all generated from the one file by the script that checks the order; no new tool yet. Proposed a layer 0 "taken as given": same, happen, say, so, may, want (undefined, named, never linted); observed each of layers 1-4 adds givens and layers 5-6 add none (my reading, to be tested). Awaiting his answer on layer 0; next deliverable is the primer.
+
+## 22 Dec 2026, about 14:55 ICT: books (owner, voice)
+Turn the ordered vocabulary into something like written books, one per aspect (he named: linguistics, metaphysics, truth, identity, organisation and communication), each going from fundamentals to full understanding of that aspect. The repeated introductions across books let an intelligent reader see the connections and know what they are missing. Aim: agents that are proactive about understanding instead of assuming they know; able to see things the way the owner does, connect the dots and raise each other ("synergy"), not agreeable sameness. "So from there I think we get a plan to do this one."
+My reply: books = the layers (book 0 how to read + six givens; 1 identity and record; 2 knowing; 3 authority; 4 work; 5 running it; 6 product and measurement). Design fork put to him: each word defined ONCE in one source, books are reading paths over it (introduction written by hand, entries pulled in, prerequisites shown not rewritten), so the repetition is in presentation only. Plan: Book 1 in full as the pattern; then all books at one line per word with rulings in reading order; then agents write full entries, a second checks sources, a script checks order and builds index and books; renames after, bus last. Karant's Tradition / Where we depart lines carry the deeper philosophical reading, added later.
+
+## 22 Dec 2026, about 15:03 ICT: infrastructure book (owner)
+"I think at least you should introduce a book on infrastructure, of the company and product... I feel like this aspect is missing, but I'm not sure. Do you already take this into consideration?"
+Checked: Org Brain's glossary has no entry for repository, database, deployment, credential, secret, schedule or the agent bus (only Environment update, Account key, Spend cap, Model price touch it); my 80-word core set had body, configuration, permission, spend cap scattered, not as an aspect. So: only partly considered. Proposed a new Book 5 "Infrastructure" (new given: "can", against "may"), with communication split out as its own book. Sources in Karant and SS Automation for these words not yet read.
+
+## 22 Dec 2026, about 15:05 ICT: wiki style (owner, voice)
+Use wiki style: books and the dictionary are written separately, as society does (books to understand an aspect; lessons or lectures that follow or re-slice books; a dictionary for a word you do not know). In text, a word in double brackets (as in Obsidian) is the ONE kind of link: a reader clicks it, an agent knows it can "take a peek". The link makes looking a word up the shortest possible step. He asked me to rephrase, then respond. (He did not answer the infrastructure question; I take the default "what things run on" until he says otherwise.)
+
+## 22 Dec 2026, about 15:20 ICT: GitHub-clickable links, ontology, change propagation (owner, voice)
+1. Links must be readable AND clickable on GitHub: use a format that gives that (so not Obsidian double brackets).
+2. Ontology: the world has a discipline for it; use ontology for the project. Is the format the dictionary is stored in enough to reconstruct the ontology, or is another file needed?
+3. Linking must make it verifiable that when a word changes meaning, every piece connected to it changes too: semantically (text) and concretely (the code that implements it). "When a meaning changes, how does the expression of the world change."
+He asked me to rephrase, say how, then plan from there.
+
+## 22 Dec 2026, about 15:25 ICT: no lessons; skills from books (owner, voice)
+Lessons are not needed. Books and dictionary are enough. Skills can be generated from them: code prepares the data; something (an agent, maybe none, maybe Jev in decision-tree style) says "to learn this skill, this is what you have to read"; an agent who knows how to be good at it writes "how to be good at this skill", which is the skill agents then use. Full circle: everything benefits from well-constructed representations that are efficient to understand and to compute. He asked: rephrase; say whether it is a good idea; if not, why; discuss; conclude; then plan.
+
+## 22 Dec 2026, about 15:27 ICT: Jev as a decision tree for retrieval (owner, voice)
+For "what to read", Jev can hold a decision tree that decides on the properties shown in the vocabulary entries, builds a graph from them, and retrieves by deciding what the asker wants to know ("our interpretation of it, because that's how we design Jev"): the angles in the tree select the meaning, to help the asker understand "better, more efficiently, more precisely".
+My reply: good, because the dictionary's fixed lines are the closed option sets Jev needs; Jev classifies the question, code does the lookup; unsure falls back to the book's introduction. Requirement for THIS stage: the properties are closed sets (book, is a, differs by what or who, in code). The tree itself is tested after the books exist, as the already planned question-routing experiment, against "the agent reads the nine questions itself".

@@ -1,0 +1,284 @@
+# T1-29-org-brain
+## Coverage
+- Read in full: 23 files, 3362 lines
+- /home/user/org-brain/docs/reporting-standard/AGENT-INSTRUCTIONS.md (89)
+- /home/user/org-brain/docs/reporting-standard/README.md (189)
+- /home/user/org-brain/docs/reporting-standard/RUBRIC.md (42)
+- /home/user/org-brain/docs/slack-app-manifest.yaml (40)
+- /home/user/org-brain/docs/slack-message-style.md (222)
+- /home/user/org-brain/docs/state-transitions/iso-slack-state-transitions.md (1084)
+- /home/user/org-brain/docs/state-transitions/uiux-slack-state-transitions.md (863)
+- /home/user/org-brain/docs/uiux-workflow-manual.md (270)
+- /home/user/org-brain/harness/README.md (272)
+- /home/user/org-brain/harness/instructions/karant-team.md (21)
+- /home/user/org-brain/harness/instructions/slack-writing.md (32)
+- /home/user/org-brain/harness/instructions/team-lead.md (44)
+- /home/user/org-brain/harness/instructions/web-design-spec-lead.md (38)
+- /home/user/org-brain/harness/organizations/README.md (22)
+- /home/user/org-brain/harness/skills/analyze-tor-intake/SKILL.md (7)
+- /home/user/org-brain/harness/skills/ask-estimates/SKILL.md (9)
+- /home/user/org-brain/harness/skills/draft-architecture/SKILL.md (19)
+- /home/user/org-brain/harness/skills/draft-issues/SKILL.md (9)
+- /home/user/org-brain/harness/skills/draft-plan/SKILL.md (7)
+- /home/user/org-brain/harness/skills/draft-tor/SKILL.md (9)
+- /home/user/org-brain/harness/skills/elicit-requirements/SKILL.md (38)
+- /home/user/org-brain/harness/skills/elicit-tor/SKILL.md (7)
+- /home/user/org-brain/harness/skills/evaluate-acceptance/SKILL.md (29)
+- NOT read or only partly read: none
+- Note: paths below are relative to /home/user/org-brain/. Short names used: RS = docs/reporting-standard, ST = docs/state-transitions, HI = harness/instructions, HS = harness/skills.
+
+## New ideas (not in the merged list)
+- [Book 2] Every statement in a summary is marked as fact, analysis or recommendation, and each kind owes something different | "Facts, analysis and recommendations are kept apart." | RS/README.md:42
+- [Book 2] A worker's own report proves only that the worker said it | "An agent's own report is evidence only of what the agent said, not of the work." | RS/README.md:46
+- [Book 2] A status is set from a primary source; a person's word that it is done gives a named lower status | "Someone's statement that it is done makes it `unverified`, and you add an `unverified` risk." | RS/AGENT-INSTRUCTIONS.md:36
+- [Book 2] The platform looks for itself in place of trusting the worker's report | "karant.ai reads the Figma file itself, with its own access, and records what it found" | docs/uiux-workflow-manual.md:106
+- [Book 2] A score is capped by what the scorer was able to observe | "Only content and data, design system use and Figma readiness can reach 8; the other metrics are at most 7." | docs/uiux-workflow-manual.md:207
+- [Book 2] Who answered, and when, is taken from the tool that verified it, never from the text of the answer | "Do not take either from the message text." | HS/elicit-requirements/SKILL.md:26
+- [Book 2] A field of a document climbs four states before work may build on it | "Field states are `missing`, `draft`, `clarified`, or `confirmed`." | HS/analyze-tor-intake/SKILL.md:7
+- [Book 2] Feedback from a client is kept apart from acceptance | "It informs the owner's decision; it is not acceptance." | HS/evaluate-acceptance/SKILL.md:29
+- [Book 2] Outside documents inform the work and never outrank approved ones; a clash is recorded and asked | "They never override the project's approved documents or a standard." | HI/slack-writing.md:31
+- [Book 8] Progress is counted only from criteria met with evidence; partial and unverified count zero | "so the number never runs ahead of the evidence" | RS/README.md:126
+- [Book 8] A worker's own percentage never stands in for criteria | "A developer's own percentage is never used in place of criteria. It may appear as a note." | RS/README.md:131
+- [Book 8] A change in a number is split into the part caused by redefining the scope and the part that is progress | "That effect is reported as a **scope change**, never as progress" | RS/README.md:78
+- [Book 8] Shared work is counted once | "A deliverable reached by several people counts once." | RS/AGENT-INSTRUCTIONS.md:88
+- [Book 8] An estimate is a range with a confidence; one number needs high confidence | "A single number is allowed only when the confidence is `high`." | RS/README.md:135
+- [Book 8] One missing estimate on the critical path makes the whole forecast unknown, and the report names which | "time to completion is `unknown`, and the report says which phase stops the estimate" | RS/README.md:137
+- [Book 8] Health is a decision list: first matching rule wins, and "unknown" is tested first | "Apply the first rule that matches:" | RS/README.md:141
+- [Book 8] How much a report rests on direct evidence is itself measured, with thresholds | "`high` if at least 80% cite a primary source" | RS/README.md:150
+- [Book 8] Quality is a floor on every dimension, not an average | "One score below 8 fails the report, whatever the others are." | RS/RUBRIC.md:3
+- [Book 8] Some faults fail the work whatever the scores (fabricated evidence, unsupported completion, misleading status, invented estimate) | "Any one of these fails the report outright, whatever the scores:" | RS/RUBRIC.md:9
+- [Book 8] A reviewer checks a random sample of claims; this is sampling, not counting all (differs from D6) | "Take 15–20 claims at random and check them against their sources." | RS/RUBRIC.md:19
+- [Book 8] Only the passing score is kept; failed scorings leave no record (in tension with F1/F4 "last seen failing") | "Record only the passing score." | RS/RUBRIC.md:41
+- [Book 8] The instrument is not changed while in use | "Different metrics → a different grader, never an edited one mid-use." | HI/team-lead.md:35
+- [Book 8] A number set by guess says it is a first setting | "The weights and thresholds are a first setting, to be tuned on real threads." | docs/slack-message-style.md:72
+- [Book 8] In a graded loop the best version is kept, so a later revision can lose | "the version with the highest total is kept (the earliest on a tie)" | harness/README.md:142
+- [Book 8] Several graders score alone; the median is the score; a round needs two usable verdicts | "the configured number of graders score the same version in parallel and never see each other" | harness/README.md:142
+- [Book 8] What a team is, is kept apart from how it runs, so two ways of running can be compared on the same record | "The fields are the same for every mechanism, so runs can be compared." | harness/README.md:175
+- [Value and cost] Every stop in the work has a named cause, and only two causes are acceptable | "Only two pauses are valid: the topic is finished (no open item carries the label, so the label can be retired), or the agents escalated to the owner and are waiting." | RS/README.md:103
+- [Value and cost] Fixes are ranked by the idle time they would remove | "the recommended fixes are ranked by the red hours they would remove" | RS/README.md:103
+- [Value and cost] A cost figure says whether it was measured or estimated, and how it was attributed | "whether its cost is `measured` or `estimated`" | harness/README.md:176
+- [Value and cost] Work is routed by cost: handing over has a price of its own | "Lead does it directly; delegating costs more than doing" | HI/team-lead.md:25
+- [Value and cost] No silent change of model provider when one fails | "the router never switches to another model provider" | docs/slack-message-style.md:214
+- [Book 4] Two pieces of work stand in one of seven named relations; overlap and conflict are different | "Overlap is not conflict." | RS/README.md:68
+- [Book 4] Waiting and blocked are different statuses | "Stopped by something that needs action from outside the phase" | RS/README.md:162
+- [Book 4] Work that fits no phase is listed, with a recommendation, never dropped | "Work that fits no phase goes in `unmapped_work`, with a recommendation." | RS/AGENT-INSTRUCTIONS.md:35
+- [Book 4] The workflow's logic is kept apart from the interface that shows it | "Workflow logic, to keep the same in every interface:" | ST/iso-slack-state-transitions.md:8
+- [Book 4] A failure state names its recovery, or says there is none | "None (no retry offered)" | ST/iso-slack-state-transitions.md:311
+- [Book 4] Two workers running at once never share files | "never give two subagents that run at the same time the same files" | HI/karant-team.md:13
+- [Book 4] When a route names a helper that is absent, the agent does the work itself (opposite of F5's "file a gap") | "If the routing table names one you do not have, do that work yourself." | HI/karant-team.md:14
+- [Book 4] Requirements trace forward by id: scope item, requirement, component, issue, test case, acceptance row | "Every `### C-nnn` component in the architecture is the `Source` of at least one issue." | HS/draft-issues/SKILL.md:7
+- [Book 4] One agent plays two roles, and its first message tells it which | "You are the author when your first message comes from `run_web_design_spec_loop`" | HI/web-design-spec-lead.md:31
+- [Patterns] Every transition is one of three kinds | "Kinds: valid (the normal path), failure (something went wrong and the person sees it), prohibited (an action the workflow must refuse)." | ST/iso-slack-state-transitions.md:12
+- [Patterns] Every step has the same seven core states; extras are added after | "Every step has the same core: 01 running, 02 refused without a card, 03 card, 04 revision requested, 05 approved and recording, 06 recording blocked, 07 rejected; extra states follow from 08." | ST/iso-slack-state-transitions.md:11
+- [Patterns] A transition is described by trigger, who, guards, effects and where it goes on failure | "each transition's trigger (as an event), who may do it, its guards, its effects, and where it goes on failure" | ST/iso-slack-state-transitions.md:8
+- [Book 3] An approval counts only on the one open, registered card, and is signed and logged | "Decisions count only on the open, registered card; every decision is signed on the pull request and logged in the project's decision-log issue" | ST/iso-slack-state-transitions.md:45
+- [Book 3] The same words are a decision from one person and only input from another | "A final figure only counts when the platform's pinned approver answers it; anyone else's answer is input." | ST/iso-slack-state-transitions.md:371
+- [Book 3] Open questions have a gate they are due by, and the gate refuses approval while they are open | "Open items due by this gate: N. Approve is refused until they are resolved." | ST/iso-slack-state-transitions.md:308
+- [Book 3] A role sets what can be allowed; the project then allows each person each step | "A role only makes a step possible; Closure is for the PM only." | docs/uiux-workflow-manual.md:71
+- [Book 3] A machine score supports a decision and never is one | "The scores are evidence, not the decision." | docs/uiux-workflow-manual.md:149
+- [Book 3] Only what is beyond a worker's own authority goes to the owner | "A choice that a developer or agent may make within their own authority goes in that participant's `decisions_owned`, not here." | RS/AGENT-INSTRUCTIONS.md:50
+- [Book 3] A request for a decision states the cost of waiting | "whom to consult, the cost of waiting and a deadline if there is one" | RS/AGENT-INSTRUCTIONS.md:50
+- [Book 3] A choice left open is built on as a marked default, and approving the document accepts it | "record a sensible default marked **Proposed** in the document's decision register, build on it, and list it in your report as a decision for the person" | HI/karant-team.md:19
+- [Book 3] An answer that conflicts with a frozen input is neither accepted nor silently applied | "A conflict passes validation only after `resolution` is `rejected` or `escalated`." | HS/elicit-requirements/SKILL.md:36
+- [Book 3] The standard worked to is configuration; no agent restates it | "No agent names a standard or restates its requirements." | harness/README.md:182
+- [Book 3] A requirement is about how work is done or about what a product contains | "Each requirement is a **process** requirement (how the work is done) or an **output** requirement (what a work product contains)" | harness/README.md:186
+- [Book 3] Every requirement must have a step that answers for it, or the build fails | "a workflow that claims the baseline has a requirement that no step answers for" | harness/README.md:214
+- [Book 3] A rule still in draft is never loaded into an agent | "draft wording never reaches an agent" | harness/README.md:224
+- [Book 3] No local deviation from a standard: change the standard | "If the standard is missing something, propose a change to the standard instead." | RS/AGENT-INSTRUCTIONS.md:7
+- [Book 1] An approval binds exact content by fingerprint; a change afterwards needs a new approval | "a design changed after its approval needs a new design run and a new approval, not a delivery" | docs/uiux-workflow-manual.md:180
+- [Book 1] An id follows the obligation, not the wording | "Keep a requirement's id when only its wording changes; give it a new id when the obligation changes, and say which id it supersedes" | HI/web-design-spec-lead.md:37
+- [Book 1] Made-up example data is flagged as such | "Set `illustrative: true` only for made-up example data." | RS/AGENT-INSTRUCTIONS.md:57
+- [Mechanism and enforcement] A rule holds because the model has no way to call the thing | "The grader is a subagent the model cannot call (`tool: false`): only the loop calls it, so its rules always hold." | harness/README.md:155
+- [Mechanism and enforcement] Acts are made safe to repeat | "Replay: one decision, one notice" | ST/iso-slack-state-transitions.md:1002
+- [Time and mortality] Liveness is inferred from signs against stated limits, and "stopped" is a call the watcher makes | "with no sign of life by HH:MM, karant.ai calls it stopped" | ST/uiux-slack-state-transitions.md:347
+- [Time and mortality] Work from a run declared dead is still accepted; a replaced run is told to stop | "A design that still arrives is used." | ST/uiux-slack-state-transitions.md:348
+- [Time and mortality] A session can lose what it knew, so every message re-tells it | "so a session that lost them (a production deployment can reset one) finds them again" | harness/README.md:78
+- [Time and mortality] A run with no activity for a set time is called abandoned | "abandoned after 7 days without activity, else in progress" | harness/README.md:176
+- [Book 6] A report cycle ends only by the reader's recorded acknowledgement | "Only the owner's press archives a report. Nothing else starts a new cycle." | RS/README.md:183
+- [Book 6] An open item keeps its first-reported date until resolved, then appears once and drops out | "carried forward with its original first-reported date until it is resolved" | RS/README.md:181
+- [Book 6] Each question a reader has is answered in a fixed place | "A report answers ten questions, always in the same place:" | RS/README.md:7
+- [Book 6] An item is included only if it changes a decision | "Include an item only if it changes what the reader would decide, prioritise, fund or ask." | RS/README.md:41
+- [Book 6] Detail is layered in three levels | "Level 1 fits on one screen. Levels 2 and 3 are one click away, never in the way." | RS/README.md:48
+- [Book 6] A message's weight is scored and the score picks its look and whether it notifies | "Score = 3 × decision impact + 2 × urgency + 3 × relevance + 2 × new information, at most 30." | docs/slack-message-style.md:72
+- [Book 6] Each means of emphasis has one meaning | "Each tool has one job, so emphasis always means the same thing:" | docs/slack-message-style.md:83
+- [Book 6] Progress is shown as output produced, not tasks ticked | "An agent's tasks are not known in advance, so a task count would mislead." | docs/slack-message-style.md:116
+- [Book 6] A card is either a genuine question or a recommendation, and says which | "A card that asks the user something must never feel like a quiz." | docs/slack-message-style.md:168
+- [Book 6] The recommended choice costs one act; any other choice costs no more | "Accepting the recommendation takes one tap; choosing another option takes no more effort than that." | docs/slack-message-style.md:177
+- [Book 6] Each option on offer says exactly what the person does to choose it | "say for each option exactly what the person does to choose it" | HI/slack-writing.md:24
+- [Book 6] Ask everything in one question, with suggested answers (a lesson kept inside the skill, with its date) | "(Live 2026-11-30: five questions for three figures, a rate, and a name.)" | HS/ask-estimates/SKILL.md:7
+- [Book 6] A helper agent knows only its brief, so the brief has a fixed form | "it sees only your message, never this conversation" | HI/karant-team.md:11
+- [Book 0] Internal vocabulary is kept out of documents written for a client | "Do not put factory terms in the plan." | HS/draft-plan/SKILL.md:7
+- [Book 0] Text imported from elsewhere stays unchanged; local differences live in a separate file that wins | "karant.ai-specific differences belong in `karant-team`, not in the imported files" | harness/README.md:272
+- [Book 5] A step's working set is built from layers, each adding, removing or replacing | "Layers apply in this order; each adds to, removes from, or replaces what came before:" | harness/README.md:55
+
+## Terms and names
+- harness | defined term | "everything that agent works with besides its tools" | harness/README.md:3
+- core instructions | defined term | "The step agent's own identity and rules, first in its prompt" | harness/README.md:8
+- profile | defined term | "named bundles of components" | harness/README.md:24
+- bindings | defined term | "which step gets what (platform layers)" | harness/README.md:23
+- layer (`all`, `workflows`, `steps`, `workflowSteps`, organisation) | structure | order in which bindings apply | harness/README.md:57
+- variant | defined term | the resolved harness a session uses: "every model call of the session uses that variant" | harness/README.md:78
+- `"*"` entry | notation | "the variant of the workflows that change nothing about the step" | harness/README.md:80
+- fingerprint (harness) | defined term | "a hash of its team ... and the text of every file it loads" | harness/README.md:177
+- fingerprint (brief, Figma page) | defined term | "saved exactly as given, with its SHA-256 fingerprint" | docs/uiux-workflow-manual.md:93
+- run record / usage record / run request | named records | one JSON line per run; one per model call; the shared input of both mechanisms | harness/README.md:173
+- execution mechanism: `eve-agent`, `claude-harness` | closed list | "how the step's team runs" | harness/README.md:73
+- routine | tool name | a Claude Code routine a step's team can run in | harness/README.md:26
+- Eve, Eve agent | name | the agent runtime each step runs on ("Each workflow step is run by one Eve agent") | harness/README.md:3
+- grade-refine loop | named pattern | grader, graders per round, pass mark, round budget | harness/README.md:12
+- threshold, round cap, kept round, stop reason | loop terms | "3 graders, threshold 8 and 3 rounds: karant.ai's iteration policy" | harness/README.md:72
+- author | role | "a copy of the step's agent" that revises inside the loop | harness/README.md:155
+- grader, `METRICS` section, grader template | role and form | a subagent with a fixed metric set | harness/README.md:157
+- Team Lead, `haiku-coder`, `sonnet-coder` | roles | "The main session runs on Opus ... and acts as **Team Lead**" | HI/team-lead.md:8
+- brief template | named form | "Brief template (subagents see only this)" | HI/team-lead.md:39
+- brief | WORD WITH TWO MEANINGS | the project's starting input (docs/uiux-workflow-manual.md:77) and the message a lead gives a subagent (HI/team-lead.md:15)
+- baseline | WORD WITH TWO MEANINGS | "The standard the company works to" (harness/README.md:187) and an approved document's recorded version ("tor baseline recorded", ST/iso-slack-state-transitions.md:35)
+- architecture | WORD WITH TWO MEANINGS | a workflow step and its document, and the kind of run ("its architecture (`v2-eve`, or `v1-claude-routine`...)") | harness/README.md:176
+- disposition | WORD WITH TWO VALUE SETS | here `accelerate`, `continue`, `pause`, `delegate`, `parallelize`, `deprioritize`, `discontinue`; merged S5 lists fixed, planned, temporary, accepted | RS/README.md:171
+- step / phase / stage | THREE WORDS, ONE THING | "The agent's step is its phase" (harness/README.md:53); "ticked stages" (ST/iso-slack-state-transitions.md:257); "stage k of n" also means progress inside a run (ST/iso-slack-state-transitions.md:306)
+- `D-nnn` | ID WITH THREE MEANINGS | design decision (HS/draft-architecture/SKILL.md:9), register decision "D-3" (docs/uiux-workflow-manual.md:146), defect "(D-…)" (ST/iso-slack-state-transitions.md:645)
+- standard, work product, responsibility, domain, output format | defined terms | the five parts of the standards configuration | harness/README.md:186
+- tailoring | borrowed term (ISO) | taking a requirement out "Only an owner decision takes a requirement out" | harness/README.md:214
+- claims (a workflow claims the baseline) | coined use | "Only the ISO workflow claims the baseline." | harness/README.md:216
+- `requirementsTo` | config key | "who is told the step's requirements" | harness/README.md:207
+- model alias, gateway id, reasoning effort (`none` … `xhigh`) | config terms | which model and "how hard they think" | harness/README.md:70
+- gate card / approval card / card | synonyms | the message a person decides on | docs/uiux-workflow-manual.md:20
+- gate chain | named mechanism | what starts the next step after a baseline is recorded | ST/iso-slack-state-transitions.md:378
+- gate brief | name | made with the pull request before the card | ST/iso-slack-state-transitions.md:323
+- recording pull request | name | the pull request that "sets the tor baseline in project.yaml" | ST/iso-slack-state-transitions.md:326
+- phase watch | named mechanism | the timed checker that redraws cards and declares runs quiet or stopped | ST/iso-slack-state-transitions.md:884
+- binding record | name | written when a step's session starts | ST/iso-slack-state-transitions.md:320
+- pinned approver | name | the one person whose figure is final | ST/iso-slack-state-transitions.md:371
+- open-items register; open items due by this gate | named record | "seeded with the company defaults" | ST/iso-slack-state-transitions.md:264
+- decision log, decision register, Proposed | named records and mark | defaults the agent chose, accepted by Approve | docs/uiux-workflow-manual.md:196
+- signed decision comment | name | the decision as written on the pull request | ST/iso-slack-state-transitions.md:324
+- stale card, registered card | states | "A new card replaces it; nothing decided" | ST/iso-slack-state-transitions.md:892
+- Approve, Request revision, Reject, Reject draft | closed list of decisions | "Reject draft (closes the pull request; no project stop)" | ST/iso-slack-state-transitions.md:36
+- Check now, Try again, Start the design again, reply "continue" | named actions | recovery actions offered to a project member | ST/iso-slack-state-transitions.md:27
+- needs-review | status value | set on Build and Testing after approval with defects | ST/iso-slack-state-transitions.md:662
+- defect-fix build; fallback review | named states | the Build ⇄ Testing loop; a review added when the card has none | ST/iso-slack-state-transitions.md:585
+- state id families PH, SU, ST, GT, AR, TR (ISO); SR, D2, DS, RL, CL (UI/UX) | address scheme | "Transitions are TR-<group>-NN." | ST/iso-slack-state-transitions.md:10
+- permissions `member`, `project.create`, `thread.reply`, `approve <step>`, `project.manage_access`, `org.manage_*` | closed list | who may do what | ST/iso-slack-state-transitions.md:24
+- PM, SA, AE, Dev | role names | never expanded in these files | ST/iso-slack-state-transitions.md:27
+- TOR, SRS, UAT | borrowed abbreviations | terms of reference; Software Requirements Specification; user acceptance | ST/iso-slack-state-transitions.md:18
+- frozen TOR | phrase | the input that may not be rewritten | HS/elicit-requirements/SKILL.md:2
+- ISO workflow; UI/UX v1 (Claude routine); UI/UX v2 (Eve) | workflow names | keys `iso`, `uiux-v1`, `uiux` | ST/uiux-slack-state-transitions.md:18
+- the designer / Karant designer | name | "a Claude Code routine that draws the screens in Figma from the brief" | docs/uiux-workflow-manual.md:8
+- design run (kind first, revision, import) | defined term | one request to the designer | ST/uiux-slack-state-transitions.md:477
+- run key | defined term | "a key that works only for this run" | docs/uiux-workflow-manual.md:104
+- sign of life, check-in, quiet, disconnected, over time | liveness vocabulary | 5, 15 and 60 minute limits | ST/uiux-slack-state-transitions.md:485
+- provenance (`provenance.json`) | borrowed term | "the Figma file, its version, and a fingerprint of each page" | docs/uiux-workflow-manual.md:35
+- User Journeys & Sitemaps | named page | "It shows the design as one experience, not as separate pages" | docs/uiux-workflow-manual.md:51
+- Software Factory; factory terms | analogy family (factory) | "Software Factory - turns a frozen TOR into an approved SRS" | docs/slack-app-manifest.yaml:3
+- chapter | analogy family (book) | "The thread should read like a high-end book" | docs/slack-message-style.md:60
+- B2, B3c, R3, T1, T2, T3, rule A, S3, H2, C2, C3, V2 | design-option codes | names of message designs the owner chose on a canvas | docs/slack-message-style.md:5
+- Waiting on | named row | "The last row is always **Waiting on**, in bold" | docs/slack-message-style.md:21
+- signal score; tiers Chapter, Act now, Notable, Ambient | named measure | five factors, each 0 to 3 | docs/slack-message-style.md:64
+- working card; `Found:`, `Asked:`, `Done:`, `to Estimator:` | message form and line prefixes | how agent-to-agent talk is shown | docs/slack-message-style.md:119
+- genuine question / recommendation | distinction | the two purposes of a card | docs/slack-message-style.md:170
+- verdicts `recommended`, `good_if`, `not_recommended` | closed list | the agent's verdict on each option | docs/slack-message-style.md:194
+- router decisions Start, Answer, Out of scope, Not allowed, Wrong place, Unclear, Failed | closed list | "gets exactly one of seven decisions" | docs/slack-message-style.md:198
+- basis: `fact`, `analysis`, `recommendation` | closed list | what a statement rests on | RS/README.md:43
+- work item; phase set; unmapped work | reporting terms | "a deliverable, an issue, a pull request" | RS/README.md:54
+- relationship types `independent`, `complementary`, `overlapping`, `duplicated`, `conflicting`, `dependent`, `superseded` | closed list | how two work items relate | RS/README.md:58
+- scope completion, remaining effort, time to completion, health, estimate confidence, evidence confidence | defined measures | the measurement vocabulary | RS/README.md:117
+- criterion status `met`, `partly_met`, `not_met`, `unverified` | closed list | "Only `met` with evidence counts." | RS/README.md:126
+- scope effect / progress effect | defined pair | "They add up to the total change." | RS/README.md:130
+- critical path; bottleneck | borrowed terms | "the chain of phases that sets the end date" | RS/AGENT-INSTRUCTIONS.md:41
+- phase status `complete`, `in_progress`, `in_review`, `waiting`, `blocked`, `not_started`, `paused`, `discontinued` | closed list | markers | RS/README.md:156
+- P0–P3; severity `critical`…`low` | closed lists | "`P0` (blocks delivery now)" | RS/README.md:167
+- level 1, 2, 3 | defined term | how prominent a section is | RS/README.md:82
+- active report, revision, cutoff, `reporting_cursor`, I caught up, `meta/ack` | lifecycle terms | "There is one per project. It is revised in place" | RS/README.md:177
+- event topic | coined term | "A GitHub label is an event topic that agents listen to." | RS/README.md:103
+- working stretch; cause not visible; red hours | coined terms | "A working stretch is GitHub actions less than 90 minutes apart." | RS/README.md:102
+- automatic failure | named rule | fails a report whatever the scores | RS/RUBRIC.md:7
+- illustrative | flag | marks made-up example data | RS/AGENT-INSTRUCTIONS.md:57
+- id families IS/OS, FR/NFR, C, P, ISS, AC, TC, FB | address scheme | scope item, requirement, component, proof, issue, criterion, test case, feedback | HS/draft-tor/SKILL.md:7
+- EL / TEL / PEL; G-nnn | log entry ids | elicitation, TOR elicitation, estimate log; gap register | HS/ask-estimates/SKILL.md:9
+- A2-01, WP-PS-SOW-01, WP-PS-PR-01 | work-product codes | named, not explained, in the file | HS/analyze-tor-intake/SKILL.md:7
+- class `requires_human`, `conflict`; resolution `unresolved`, `approved`, `input`, `rejected`, `escalated` | closed lists | elicitation log values | HS/elicit-requirements/SKILL.md:16
+- responder, `responderPrincipal` | field | "the verified Slack user id of the person who answered" | HS/ask-estimates/SKILL.md:9
+- fixture | borrowed term | "Do not open a pull request ... when the input was a fixture." | HS/draft-architecture/SKILL.md:19
+- structure 2; Technology decisions table | named form | "Each row is a person's decision" | HS/draft-architecture/SKILL.md:13
+- `Evidence: pending — <what is needed>` | marker | an open mark that names what would close it | HS/draft-architecture/SKILL.md:10
+- tools `ask_question`, `open_items`, `load_project`, `knowledge` (`sources`, `search`, `read`, `cite`) | tool names | the step agents' interface to people, the register and outside documents | HI/slack-writing.md:28
+- step tools `create_tor_pull_request`, `run_srs_unit`, `run_architecture_unit`, `open_reviewed_build`, `open_verified_test_pull_request`, `run_web_design_spec_loop`, `run_uiux_build` | tool names | the only door from a step to a pull request and its card | ST/iso-slack-state-transitions.md:323
+- `pnpm prepare:harness`; `resolved.json`; `standards-resolved.md` | command and generated files | resolves every step and fails on gaps | harness/README.md:90
+- DS-company | name | "the company design system (`DS-company`)" | docs/uiux-workflow-manual.md:127
+- iteration | word used once, undefined | "then \"iteration complete\"" | ST/iso-slack-state-transitions.md:65
+
+## On the owner's themes
+- cost and attention: the reader's screen space is priced | "the owner changed to B2 the same day because Slack space is expensive" | docs/slack-message-style.md:5
+- cost: the team shape exists to save spend | "routes small work to haiku-coder and larger work to sonnet-coder to save tokens" | HI/team-lead.md:2
+- cost: collection is incremental for cost | "Fetch incrementally (`since=` the cutoff) to keep the cost down." | RS/AGENT-INSTRUCTIONS.md:30
+- cost: a ledger per call, per run, per step, per person exists in the harness text | "per-architecture statistics over complete runs only" | harness/README.md:176
+- pace: idle time is the thing measured; every stop over an hour is coloured by cause | "A stop nobody can explain stays \"cause not visible\"." | RS/README.md:102
+- pace: the person is the bottleneck, by design of the gates | "Approving early matters most: every step after it waits for me." | docs/uiux-workflow-manual.md:260
+- pace: fixed time limits everywhere (5, 10, 15, 30, 45, 60 minutes), several marked as first guesses | "after 3 failed tries and 10 minutes (starting values, to be tuned)" | docs/slack-message-style.md:138
+- fuel / allowance before it renews: nothing in this slice speaks of an allowance or renewal; the nearest is a stop cause | "limit or hold or shared computer" | RS/README.md:102
+- analogies used to think with: book (chapter, opening line), factory (Software Factory, factory terms), team (lead, coders, graders), gate; no motor-racing words in this slice | "where the reader knows without thinking when a chapter begins" | docs/slack-message-style.md:60
+- behaviour: an agent decides alone inside its remit and asks only what is the person's | "Ask the user only for things that are genuinely theirs" | HI/team-lead.md:13
+- reality: what was not observed is never reported as passed | "Never describe a check you did not run as passed." | HI/karant-team.md:21
+- reality: a made-up example says so | "This is an illustration of a run, not a recording: the project, the names and the scores are made up." | docs/uiux-workflow-manual.md:215
+- experience, life and mortality: a run has a life told in signs (started, sign of life, quiet, stopped, replaced, late result still used) | "409 \"a newer run replaced this one: stop now\"" | ST/uiux-slack-state-transitions.md:774
+- mortality: a session forgets and is re-told on every message | "a session that lost them (a production deployment can reset one) finds them again" | harness/README.md:78
+- lessons and notes as you go: lessons sit inside the text they changed, with a date, not in a journal | "(found on 14 December 2026)" | docs/slack-message-style.md:43
+- lessons: Closure writes them per project | "every open item handed over with an owner, and the lessons from the run" | docs/uiux-workflow-manual.md:189
+- lessons: a repeated correction is moved into standing knowledge | "A revision I ask for on every project belongs in the brief template, the company knowledge, or the specification skill" | docs/uiux-workflow-manual.md:268
+- lessons: known gaps are kept as a list graded by sureness (Suspected, Known) | "Suspected (from reading the code, to verify)" | ST/iso-slack-state-transitions.md:1070
+- agent-to-agent protocol: a brief with four fixed parts, and the reply read back from the lead's own stream | "the call that starts a subagent carries the brief, and settles with the report" | docs/slack-message-style.md:155
+- agent-to-agent protocol: agents that disagree are shown to the person as separate speakers | "Agents disagree, or their discussion leads to a decision the owner must make" | docs/slack-message-style.md:131
+- agent-to-agent protocol: a label is the channel agents listen on | "A GitHub label is an event topic that agents listen to." | RS/README.md:103
+- tools and interfaces worth standardizing: component formats are taken from Claude Code unchanged, so parts move between systems | "The component formats are Claude Code's" | harness/README.md:45
+- tools and interfaces: one JSON model of a workflow, for tools, beside the prose | "The JSON file beside this one holds the same model for tools." | ST/uiux-slack-state-transitions.md:12
+- raising abstraction: done by people, by naming a shared core and a bundle | "Prefer a profile when several steps need the same set." | harness/README.md:133
+- lowering abstraction: a spec option is taught by one worked example run | "An end-to-end example" | docs/uiux-workflow-manual.md:213
+- patterns: the grade-refine loop, the seven-state step core, the approval card states, the agent-run states are each written once and reused by id | "The shared groups ... use the same IDs as the UI/UX file." | ST/iso-slack-state-transitions.md:4
+- an order in which to read things: stated per document | "Read `README.md` once first; this page is the procedure." | RS/AGENT-INSTRUCTIONS.md:3
+- interactive or visual explanation: designs are chosen from clickable drafts; workflows are drawn as state diagrams | "Owner's choice, 12 December 2026, from three clickable drafts:" | docs/slack-message-style.md:183
+- consciousness and self: the agent's identity is a file placed first in its prompt, and a layer can replace it | "An instruction fragment that **replaces** the step's core instructions." | harness/README.md:67
+- decision circuits: closed-list classifiers with a reason each (router, health rules, signal tiers, rule A) | "Keyword rules decide the obvious cases. A message they cannot place goes to one short model call with a fixed prompt that answers only with a decision and a reason" | docs/slack-message-style.md:214
+
+## Already covered (extra evidence only where it adds something)
+- S3: ST/iso-slack-state-transitions.md:8, Org Brain already declares legal, failure and prohibited moves with guards for two workflows, in prose and a JSON file; the merged "nothing says which moves are legal" is too strong for the product's workflows.
+- S2: harness/README.md:175, each run record carries "the harness fingerprint", a version an act was done under; merged says "Nothing".
+- F6: HI/web-design-spec-lead.md:7, precedence is declared ("the brief, then approved company knowledge (a standard is never waived), then your own proposals"); also HS/draft-tor/SKILL.md:7; merged says "Nothing".
+- F3: harness/README.md:214, an exception to a standard needs a decision id and a reason (`tailoring["<id>"] = { decision: "CD-nnn", reason }`).
+- H1: harness/README.md:207, who is told a rule is a setting, and a test checks that the files are the same "byte for byte" while the standard is a draft (:243).
+- M1: harness/README.md:176, every model call names its agent, project and step; "Recording never fails a call."
+- B7: harness/README.md:80, "There is no default in place of a workflow nobody named"; ST/iso-slack-state-transitions.md:935, "karant.ai does not guess".
+- B7 / S4: docs/slack-message-style.md:21, "Nobody" is a written value of Waiting on, not a blank.
+- C7: RS/README.md:39, an empty section "is never removed" and says "No findings this period"; RS/README.md:47, "An unknown is a finding, not a gap to fill."
+- C1: docs/uiux-workflow-manual.md:197, "A message typed in the thread is never an approval."; harness/README.md:83, never reads a project "from people's words, display names or edits".
+- C3: RS/RUBRIC.md:11, a cited source that "does not say what the report says it does" fails the report outright.
+- C4: HI/web-design-spec-lead.md:19, "do not say the specification passed or failed".
+- C8: HI/karant-team.md:19, a Proposed default is accepted only by the Approve act, and is listed first.
+- B9: docs/slack-message-style.md:147, a "What is built, and what is not yet" section with dates; RS/README.md:3, "No project uses it yet."
+- B11: HI/karant-team.md:11, a subagent "sees only your message, never this conversation".
+- B2: HS/ask-estimates/SKILL.md:9, an answer is `approved` only when the verified responder is the pinned approver, else `input`.
+- A17: HS/draft-architecture/SKILL.md:10, `Evidence: pending — <what is needed>` is an open mark that names what closes it.
+- D4 / D5: RS/RUBRIC.md:5, "The scorer is not the author."; RS/RUBRIC.md:39, "Do not give it the author's reasoning."; HS/evaluate-acceptance/SKILL.md:24, "Do not count a test you wrote or a manual check as evidence."
+- D8: HS/evaluate-acceptance/SKILL.md:21, three results `met`, `partly met`, `not met`; in reporting, partly met counts zero (RS/README.md:126).
+- D9: ST/iso-slack-state-transitions.md:326, done is a merged pull request plus a recorded baseline; a step's tool refuses to open a pull request while validation fails (:307).
+- E1: docs/uiux-workflow-manual.md:71, role eligibility and per-project allowance are two layers, both stored.
+- E2: docs/slack-message-style.md:145, posting each agent "under its own name and icon" needs a declared permission.
+- E5: HS/draft-issues/SKILL.md:7, each issue carries an `Acceptance` line; RS/AGENT-INSTRUCTIONS.md:12, criteria come from the owner: "Do not invent them."
+- E6: docs/uiux-workflow-manual.md:268, a repeated correction is proposed as a change to the skill or company knowledge.
+- E8: HI/web-design-spec-lead.md:38, the author returns "every decision you marked Proposed, one line each".
+- E9: docs/slack-message-style.md:198, seven kinds of reply to a request, four of them refusals with a reason of "at most 15 words".
+- F1 / F2: harness/README.md:142, "the rules no agent may bend" live in code; `pnpm check` fails while a generated file is out of date (:91).
+- F5: ST/iso-slack-state-transitions.md:323, one named tool per step is the only door to a card.
+- F7: HS/draft-issues/SKILL.md:9, "Do not open a pull request or create GitHub issues from a fixture."
+- S1: RS/README.md:185, "Both history tables refuse updates and deletes."
+- S4: ST/iso-slack-state-transitions.md:45, "the channel message says whose turn it is".
+- S8: harness/README.md:155, the author "runs with the same harness" as the step's agent: one body, a second role.
+- A1: HI/karant-team.md:7, imported text kept unchanged; "this section and your step's own instructions win".
+- H3: HI/slack-writing.md:18, "Use the person's words, not ids or file names".
+- H4: docs/slack-message-style.md:185, a decision card gives the question "including any context the person needs", then ranked options.
+- W8: harness/README.md:3, Org Brain's own definition of harness, to set beside Karant's.
+- G1: harness/README.md:8, the core (identity) is "first in its prompt".
+
+## What I am least sure of
+- Whether the state-transition files are enforced or only describe: they say they model "production from `main` at commit 3696519 (10 Dec 2026)" and list "Suspected" gaps, so my S3 note may overstate what the code refuses.
+- Several "new ideas" are product rules of karant.ai (cards, gates, reports); I judged them general enough for a reference work, but the coordinator may see some as product detail for Book 7 only.
+- The slice has no `allowance`, racing or consciousness language at all; on those themes I report absence within these 23 files only.

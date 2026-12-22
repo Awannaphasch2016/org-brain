@@ -1,0 +1,298 @@
+# T2-44-ss-automation
+## Coverage
+- Read in full: 23 files, 14288 lines (repository: awannaphasch2016/ss-automation)
+- docs/deployment/MULTI_ENV.md (826)
+- docs/deployment/PERFORMANCE.md (423)
+- docs/deployment/PERMISSIONS_REQUIRED.md (412)
+- docs/deployment/PRE_DEPLOYMENT_VALIDATION.md (321)
+- docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md (670)
+- docs/deployment/S3_DEPLOYMENT.md (701)
+- docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md (1071)
+- docs/deployment/WORKFLOW.md (363)
+- docs/features/MCP_INTEGRATION.md (662)
+- docs/features/NEWS_FEATURE.md (407)
+- docs/features/PDF_GENERATION.md (809)
+- docs/features/SCORING_SYSTEM.md (1077)
+- docs/features/THAI_FONT_TEST_SUMMARY.md (91)
+- docs/frontend/UI_PRINCIPLES.md (1796, read in two parts)
+- docs/linkedin/IMPLEMENTATION_STATUS.md (524)
+- docs/linkedin/MVP_PLAN.md (565)
+- docs/linkedin/SESSION_SUMMARY.md (511)
+- docs/linkedin/SESSION_SUMMARY_FINAL.md (614)
+- docs/linkedin/STORAGE_DECISION.md (329)
+- docs/linkedin/TESTING_GUIDE.md (577)
+- docs/linkedin/TEST_GUIDE_FIXES.md (256)
+- docs/linkedin/TEST_RESULTS.md (829)
+- docs/linkedin/WORKFLOW_MAP.md (454)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 5 Infrastructure] A test verdict applies only to the identical thing that was tested, so the thing is built once and the same one is promoted, proved by its digest | "Can't guarantee "what you tested is what you deployed"" | docs/deployment/MULTI_ENV.md:452 (principle "Build once, deploy many times." at :426)
+- [Patterns] Staging slot, immutable snapshots and a pointer: new work lands where users do not see it, is tested there, and the pointer moves only on a pass; undoing is moving the pointer back | "If tests fail, alias is NEVER updated → users see no errors" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:56 (rollback at :57)
+- [Patterns] The source itself names one pattern recurring in two mechanisms | "Mirrors Lambda $LATEST vs "live" alias pattern" | docs/deployment/WORKFLOW.md:108
+- [Book 4 Work] A chain of stages in which each pass is the next stage's entry and a failure stops everything downstream | "If any environment fails, downstream environments are NOT deployed" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:1071
+- [Book 5 Infrastructure] Separation limits how far a mistake can spread | "Reduces blast radius (dev changes can't break prod)" | docs/deployment/MULTI_ENV.md:48
+- [Mechanism and enforcement] One condition is checked at three successive moments (before the act, during it, at start-up), each catching what the earlier one missed | "This validation is **Layer 1** of a multi-layer defense strategy" | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:107
+- [Mechanism and enforcement] A rule is checked on the plan before the act and on the result after it; these are two different checks | "Validate Terraform changes before and after deployment using policy-as-code (OPA) and integration tests (Terratest)." | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:241
+- [Mechanism and enforcement] Required and optional are told apart, and every optional thing states what is lost without it | "Optional Secrets (Warning If Missing)" | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:95 (column "Impact If Missing" at :97)
+- [Mechanism and enforcement] A failure's write-up names the standing principles it broke, each with the violation and the fix | "The broken tests violated 3 core principles:" | docs/linkedin/TEST_GUIDE_FIXES.md:146
+- [manual] A procedure carries its last-validated date, owner and review frequency; each step carries purpose, command, expected output, duration and "If Failed" branches keyed by symptom | "**Review Frequency**: Monthly" | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:7 (step form at :50-125)
+- [Book 4 Work] Wait for the state you need by asking for it, never by guessing a duration | "Wait for update (CRITICAL - use waiter, not sleep)" | docs/deployment/WORKFLOW.md:62
+- [Time and mortality] A body may be fresh or reused and nothing promises which; start-up cost is paid once per body | "Containers can be reused for 5-45 minutes (AWS doesn't guarantee duration)." | docs/deployment/PERFORMANCE.md:30
+- [Time and mortality] State kept in a reused body leaks into the next call | "Global state can leak between invocations" | docs/deployment/PERFORMANCE.md:313
+- [Value and cost] An allowance has windows (hour, day), three states (ok, approaching, blocked) and a known reset time, and its size grows with the account's age | "Warning at 80% of limit (RateLimitStatus.APPROACHING)" | docs/linkedin/IMPLEMENTATION_STATUS.md:165 (:161-167; reset time docs/linkedin/SESSION_SUMMARY.md:117)
+- [Value and cost] Stores are consulted in order of what a miss costs, cheapest first, and a result is written back to all | "(Parallel write-through)" | docs/deployment/S3_DEPLOYMENT.md:59 (cost per layer :40-53)
+- [Value and cost] How long a kept answer lives is tuned by demand | "High-volume tickers: Shorter TTL (6 hours) for fresher data" | docs/deployment/S3_DEPLOYMENT.md:630
+- [Book 3 Law] An emergency stop exists at two scopes (everything, one account), is triggered by a person or by error signals, records reason and who, is checked before any automated act, and can be resumed | "Global kill switch (stops all automation)" | docs/linkedin/IMPLEMENTATION_STATUS.md:178 (:177-184)
+- [Book 3 Law] A classifier answers from a closed list plus "unknown"; unknown or low confidence means hand to a person | "`unknown` intent → escalate to human (critical safety feature)" | docs/linkedin/IMPLEMENTATION_STATUS.md:102
+- [Book 3 Law] The strength of the human gate follows the risk level: optional, recommended, mandatory | "HIGH risk: MANDATORY review, NEVER auto-send" | docs/linkedin/IMPLEMENTATION_STATUS.md:239
+- [Book 3 Law] A measured score routes output between automatic release and a person's queue | "Gate: Only publish if all scores meet thresholds" | docs/features/SCORING_SYSTEM.md:819 (queue at :828)
+- [Book 3 Law] The review is placed where the reviewer already works | "Faster implementation, existing team workflow" | docs/linkedin/IMPLEMENTATION_STATUS.md:446
+- [Book 3 Law] A decision record quotes the open question it closes and names the condition that reopens it | "Schedule Postgres migration when approaching 100 conversations/day" | docs/linkedin/STORAGE_DECISION.md:319 (question at :11-12)
+- [Book 6 Communication] A request for authority has a fixed form: who, what exactly, why, cost, limits, a narrower alternative, timeline | "If full policies are too broad, I can provide a custom least-privilege policy JSON" | docs/deployment/PERMISSIONS_REQUIRED.md:342
+- [Book 8 Measuring] Measures that say whether an automated step can be trusted: share handled without escalation, false-escalation share, share approved without edits | "**Draft Approval Rate**: >80% of drafts approved without edits" | docs/linkedin/MVP_PLAN.md:384 (:378-379)
+- [Book 8 Measuring] Quality of the output and performance of the system that made it are scored apart | "QoS is tracked separately as an **operational metric** (not content quality)." | docs/features/SCORING_SYSTEM.md:33
+- [Book 8 Measuring] A score returns what failed and what was verified, not only a number | "violations: List[str]             # Faithfulness violations" | docs/features/SCORING_SYSTEM.md:910 (:907-911)
+- [Book 8 Measuring] A grader states what it cannot see | "Can't score what isn't measured (e.g., semantic similarity)" | docs/features/SCORING_SYSTEM.md:978
+- [Book 8 Measuring] Variation that is intended is not penalised | "LLM output variance NOT penalized (temperature is intentional)" | docs/features/SCORING_SYSTEM.md:556
+- [Book 8 Measuring] When qualities conflict, accuracy comes first (it also holds half the weight) | "If reasoning quality is high but faithfulness is low, prioritize accuracy" | docs/features/SCORING_SYSTEM.md:860
+- [Book 8 Measuring] A computation and the scale it is shown on must share one domain | "Mathematical correctness ≠ visual correctness without domain match" | docs/frontend/UI_PRINCIPLES.md:1152
+- [Book 2 Knowing] A stand-in proves the path, not the judgement; a report says which was tested | "Good for flow testing, not quality testing" | docs/linkedin/TEST_RESULTS.md:489
+- [Book 2 Knowing] A status report sorts its claims by the evidence behind them: tested, code exists but not run, needs testing | "The system **PROBABLY CAN** (code exists, mocks tested):" | docs/linkedin/TEST_RESULTS.md:795 (also :592-623)
+- [Book 2 Knowing] Each rung of the evidence ladder states what it catches, what it misses and what it costs; building climbs weak to strong, debugging descends strong to weak | "Bug investigation (reverse order):" | docs/frontend/UI_PRINCIPLES.md:1598 (matrix at :1580-1587)
+- [Book 2 Knowing] Test a stated property over generated cases, not over chosen examples | "generate random test inputs and verify invariants always hold" | docs/frontend/UI_PRINCIPLES.md:451
+- [Book 2 Knowing] Tidy inputs hide faults; test on irregular ones | "Regular spacing hides domain mismatches" | docs/frontend/UI_PRINCIPLES.md:1396
+- [Book 2 Knowing] Showing a possibly stale view first is a declared choice, forbidden where staleness is dangerous | "Financial transactions (stale data dangerous)" | docs/frontend/UI_PRINCIPLES.md:386
+- [data-flow book] Incoming data replaces stored data only by a declared rule (better, not merely newer); an empty answer never overwrites | "Only overwrite if new data is demonstrably better (non-empty AND larger/fresher)." | docs/frontend/UI_PRINCIPLES.md:170
+- [data-flow book] A store can promise that it only grows, and the promise is tested | "Some data structures should only grow or stay the same, never shrink." | docs/frontend/UI_PRINCIPLES.md:235
+- [Book 4 Work] Act on the predicted answer, reconcile with the authority's answer, undo on refusal | "On failure: rollback + show error" | docs/frontend/UI_PRINCIPLES.md:435
+- [Book 4 Work] Before building, look for the instrument that already exists | "If you're fighting the framework → You're probably doing it wrong" | docs/frontend/UI_PRINCIPLES.md:1371
+- [Book 4 Work] What protects is built before what produces | "**All P0 features implemented first** - Account protection is non-negotiable" | docs/linkedin/SESSION_SUMMARY.md:361
+- [Book 4 Work] Exposure widens in stages (test account, stakeholders, small pilot, everyone) and the first items are watched closely | "Monitor first 10 messages closely" | docs/linkedin/MVP_PLAN.md:492 (stages :397-423)
+- [Book 5 Infrastructure] Tool sets are bundled by role and loaded by naming roles, not configured one by one | "can dynamically import other MCP servers based on role-based environment variables" | docs/features/MCP_INTEGRATION.md:11
+## Terms and names
+- artifact promotion | named principle | "Build once, deploy many times." | docs/deployment/MULTI_ENV.md:424-426
+- immutable digest | term | "Get immutable digest for promotion" | docs/deployment/MULTI_ENV.md:234
+- blast radius | analogy (explosives) | how far a change can break things | docs/deployment/MULTI_ENV.md:48
+- state isolation | term | "Each environment has its own Terraform state file" | docs/deployment/MULTI_ENV.md:34-36
+- State Lock Discipline | named rule | "NEVER run terraform commands in parallel across environments" | docs/deployment/MULTI_ENV.md:805-807
+- dev / staging / prod | environment names | "Rapid iteration" / "Pre-production validation" / "User-facing, stability critical" | docs/deployment/MULTI_ENV.md:132, 151, 170
+- `-reconfigure` | command flag | "Always use `-reconfigure` when switching environments" | docs/deployment/MULTI_ENV.md:93
+- smoke test | analogy (hardware) | first quick health check after a deploy | docs/deployment/MULTI_ENV.md:137; docs/deployment/WORKFLOW.md:238
+- progressive validation; auto-rollback | terms | "Progressive validation (smoke → E2E → smoke)"; a prod failure reverts by itself | docs/deployment/MULTI_ENV.md:572, 567
+- resource naming convention | convention | "{project}-{component}-{environment}" | docs/deployment/MULTI_ENV.md:582
+- Owner / CostCenter tags | convention | tags that attribute cost | docs/deployment/MULTI_ENV.md:600-601
+- Doppler config | tool | one secrets config per environment | docs/deployment/MULTI_ENV.md:99-101
+- cold start / warm start | analogy (engine) | first call builds the container; later calls reuse it | docs/deployment/PERFORMANCE.md:14, 22
+- container reuse | term | "Lambda containers persist across invocations" | docs/deployment/PERFORMANCE.md:9-11
+- module-level initialization | named pattern | "Load heavy dependencies once at module level, not in handler." | docs/deployment/PERFORMANCE.md:38
+- service singleton pattern | named pattern | "Create service instances once, reuse across invocations." | docs/deployment/PERFORMANCE.md:79-81
+- reserved concurrency; /tmp accumulation | term and anti-pattern | "prevents cost overruns"; temp files never cleaned fill the 512 MB limit | docs/deployment/PERFORMANCE.md:235, 340-343
+- INIT_DURATION; X-Ray | log field and tool | "Cold start overhead"; tracing of function time | docs/deployment/PERFORMANCE.md:143, 365-371
+- Infrastructure as Code (IaC) | term | infrastructure declared in versioned files | docs/deployment/PERMISSIONS_REQUIRED.md:108-109
+- least privilege | borrowed (security) | grant only the specific actions needed | docs/deployment/PERMISSIONS_REQUIRED.md:35
+- resource drift | term | "Resource drift if manual changes made" | docs/deployment/PERMISSIONS_REQUIRED.md:196
+- hybrid approach | term | admin creates some resources, Terraform imports them | docs/deployment/PERMISSIONS_REQUIRED.md:282-285
+- pre-deployment validation | named check | "Prevent deployment failures caused by missing or empty secrets." | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:1-3
+- multi-layer defense | term | script + Terraform + application start-up | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:107, 321
+- TF_VAR_* | naming convention | "Terraform variable version" of a secret | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:84
+- exit codes 0 / 1 / 2; Prevention Checklist | convention and named list | valid / missing / bad arguments; what to ensure before every deployment | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:246-249, 311
+- bug-hunt (record) | record kind | dated incident file under `.claude/bug-hunts/` | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:5
+- Principle #15 Infrastructure-Application Contract; #13 Secret Management Discipline | named principles | cited by number | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:236-237
+- runbook | borrowed (operations) | step-by-step procedure with expected outputs | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:1
+- Last Validated / Runbook Owner / Review Frequency | header fields | upkeep data of a procedure | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:4-7
+- query tool | tool | Lambda taking actions `query` and `describe_table` | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:25, 62, 593
+- scheduler / precompute controller / report worker | component names | fetch data / trigger precompute / generate reports | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:651-654
+- ticker_resolver | component | maps friendly name to Yahoo symbol | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:566-575
+- Quality Thresholds / Success Criteria | named sections | numeric floors; "Verification is complete when ALL checks pass" | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:299, 630-632
+- `/observe execution`, `/bug-hunt`, `/error-investigation` | commands | "Document successful verification run" / investigate / debug | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:657-659
+- Progressive Evidence Strengthening (Principle #2); Aurora-First Architecture (Principle #3) | named principles | cited | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:647-648
+- hybrid caching strategy | named pattern | "fast local cache with persistent cross-instance cache" | docs/deployment/S3_DEPLOYMENT.md:29-31
+- write-through; backfill | terms | save to both layers; copy a lower-layer hit up | docs/deployment/S3_DEPLOYMENT.md:60, 131, 137
+- cache hit / miss; cache hit ratio | terms | found or not found in cache | docs/deployment/S3_DEPLOYMENT.md:43, 170, 625
+- TTL; expires-at | terms | time to live stored as metadata | docs/deployment/S3_DEPLOYMENT.md:103-114
+- ephemeral; presigned URL | terms | "Cleared on cold start"; a link that expires after 24 hours | docs/deployment/S3_DEPLOYMENT.md:20, 239, 553
+- lazy loading; dependency loader | terms | fetch heavy libraries at first run | docs/deployment/S3_DEPLOYMENT.md:315, 355
+- data lake (raw / processed) | analogy (water) | long-term storage for reprocessing | docs/deployment/S3_DEPLOYMENT.md:11, 424-453
+- data lineage | term | processed data linked to the raw version it came from | docs/deployment/S3_DEPLOYMENT.md:444, 462
+- lifecycle policy; Glacier; Deep Archive | terms | "90d → Glacier, 365d → Deep Archive" | docs/deployment/S3_DEPLOYMENT.md:440
+- pre-warm cache | term | fill the cache before demand | docs/deployment/S3_DEPLOYMENT.md:634
+- zero-downtime deployment | term | users never see a broken version | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:24, 53-57
+- $LATEST | name | "Mutable staging area where new code lands first" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:49
+- published version | name | "Immutable snapshots" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:50
+- `live` alias | name | "Pointer that API Gateway uses (users hit this)" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:51
+- rollback | term | "Rollback = move alias pointer (~100ms, no rebuild)" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:57
+- Quality Gates | pipeline stage | "Unit tests, syntax check" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:569
+- auto-progressive deployment | term | one push deploys dev → staging → prod | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:556, 1044
+- pre-promotion smoke test / post-promotion verification | terms | test before and after the pointer moves | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:840-841
+- Infrastructure TDD | named practice | OPA before apply, Terratest after | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:239-249
+- policy-as-code; OPA; Conftest | tools | policies run against the plan | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:241, 252
+- Terratest | tool | integration tests on created infrastructure | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:284
+- act; actionlint; dry-run | tools | local runner; static analyzer; run without effect | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:167, 170, 198
+- `just ci-lint`, `ci-dryrun`, `ci-test`, `ci-run`, `opa-install`, `opa-validate`, `opa-check`, `terratest`, `terratest-run`, `infra-tdd`, `setup-local-dynamodb`, `dev-api` | commands | one recipe per task | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:12-16, 967-972
+- PITR; Common Failure Modes | abbreviation and named table | point-in-time recovery; symptom, cause, fix | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:281, 894
+- SHA-based tag | term | "Immutable … Traceable … Promotable" | docs/deployment/WORKFLOW.md:24-27
+- two-CloudFront pattern (TEST / APP) | named pattern | staging area for tests, user-facing copy updated after pass | docs/deployment/WORKFLOW.md:91, 105-107
+- waiter; cache invalidation | terms | a command that waits for a state; forcing the edge to drop old files | docs/deployment/WORKFLOW.md:62, 317, 42
+- `just daily`, `pre-commit`, `test-deploy`, `report`, `report-multi`, `build`, `deploy-dev`, `ship-it`, `deploy-backend`, `deploy-frontend`, `deploy-all` | commands | "Deploy gate tests only"; "Build + deploy to all envs" | docs/deployment/WORKFLOW.md:118-151
+- MCP server | protocol | AI-callable tool server | docs/features/MCP_INTEGRATION.md:1-9
+- Core MCP Server (superset) | tool | loads other servers by role | docs/features/MCP_INTEGRATION.md:11
+- MCP_ROLES; role names (aws-foundation, finops, dev-tools, solutions-architect …) | setting | role-based bundles | docs/features/MCP_INTEGRATION.md:390, 402-413
+- Lambda Tool MCP Server | tool | "Execute Lambda functions as AI tools for private resource access" | docs/features/MCP_INTEGRATION.md:221-222
+- DR CLI; Justfile; uvx; Checkov; DLQ | tools and abbreviation | custom CLI; task runner; launcher; security scan; dead-letter queue for failed jobs | docs/features/MCP_INTEGRATION.md:88-89, 115, 205, 48
+- impact scoring algorithm; minimum impact score | named method | 0-100 additive score with caps; cut at 40 | docs/features/NEWS_FEATURE.md:15-25
+- sentiment classification; dominant sentiment | terms | POSITIVE / NEGATIVE / NEUTRAL by keywords | docs/features/NEWS_FEATURE.md:27-28, 154
+- publisher credibility | term | points for major outlets | docs/features/NEWS_FEATURE.md:19
+- [1], [2] citation format | convention | numbered news references in the narrative | docs/features/NEWS_FEATURE.md:34
+- Aswath Damodaran style | analogy (a person's style) | story-driven valuation narrative | docs/features/PDF_GENERATION.md:55
+- emoji section headers 📖 💡 🎯 ⚠️ | convention | story, insights, recommendation, risk | docs/features/PDF_GENERATION.md:57-60
+- Golden Cross / Death Cross; percentile context | finance terms | trend signals; where a value sits in history | docs/features/PDF_GENERATION.md:51-52
+- overall investment score; letter grade | terms | weighted 0-100 with A+ to F | docs/features/PDF_GENERATION.md:70-75, 480-495
+- Manual Inspection Checklist | named list | what a person verifies by eye | docs/features/PDF_GENERATION.md:773
+- 5-dimension scoring system; scorer | terms | five graders of a report | docs/features/SCORING_SYSTEM.md:8-18
+- Faithfulness / Completeness / Reasoning Quality / Compliance / QoS | named measures | accuracy / coverage / explanation / format / operations | docs/features/SCORING_SYSTEM.md:14-18
+- ground truth; tolerance | terms | source values a claim is checked against; allowed error | docs/features/SCORING_SYSTEM.md:124, 144
+- violations; verified claims | terms | failed and passed items of a score | docs/features/SCORING_SYSTEM.md:210-214
+- number swapping; percentile hallucination; wrong interpretation | named faults | three ways a model misstates data | docs/features/SCORING_SYSTEM.md:177, 183, 189
+- Clarity / Coverage / Specificity / Alignment / Minimality / Consistency | named dimensions | parts of reasoning quality | docs/features/SCORING_SYSTEM.md:330-362
+- Determinism | named dimension | same input gives same data results | docs/features/SCORING_SYSTEM.md:552-556
+- 4 market condition metrics (uncertainty score, ATR%, VWAP%, volume ratio) | term | required content of every report | docs/features/SCORING_SYSTEM.md:672-676
+- Deployment Gates; approval queue | terms | score thresholds for auto-publish; where the rest waits for a person | docs/features/SCORING_SYSTEM.md:814-828
+- Format Prohibitions | named rule set | "NO tables", "NO bullet points" | docs/features/SCORING_SYSTEM.md:690-695
+- RAGAS | borrowed framework | evaluation metrics the scorers follow | docs/features/SCORING_SYSTEM.md:1052
+- tofu | jargon (typography) | the box shown for a missing glyph, "no □ or ?" | docs/features/THAI_FONT_TEST_SUMMARY.md:45, 55
+- Twinbar | product name | the Telegram Mini App frontend | docs/frontend/UI_PRINCIPLES.md:3
+- Normalized State Pattern | named pattern | "Store entity IDs instead of object copies." | docs/frontend/UI_PRINCIPLES.md:48-50
+- Single Source of Truth; selector | named pattern | one canonical location; a function that derives a view | docs/frontend/UI_PRINCIPLES.md:129-131, 88
+- stale copy; stale closure | named faults | a copy or captured value that no longer matches the source | docs/frontend/UI_PRINCIPLES.md:53, 901
+- Intelligent Merge Strategies | named pattern | keep cached data unless new data is better | docs/frontend/UI_PRINCIPLES.md:168-170
+- Monotonic Data Invariants | named pattern | data that never shrinks; "invariants are promises" | docs/frontend/UI_PRINCIPLES.md:233-240
+- Stale-While-Revalidate | named pattern | show cached now, upgrade when fresh arrives | docs/frontend/UI_PRINCIPLES.md:318-320
+- Optimistic UI Updates; reconcile | named pattern | update at once, then match the server | docs/frontend/UI_PRINCIPLES.md:393-395
+- progressive enhancement; graceful degradation | terms | fast then better; still works when a part fails | docs/frontend/UI_PRINCIPLES.md:326, 381
+- Property-Based Testing; Invariant-Based Testing | named practices | random inputs against a property that must always hold | docs/frontend/UI_PRINCIPLES.md:449, 526-528
+- Generative Test Case Strategy; generator; counterexample | terms | write generators, let the tool find the failing case | docs/frontend/UI_PRINCIPLES.md:605-607, 744
+- Test-Driven Bug Fixing | named practice | "Bugs become test cases" | docs/frontend/UI_PRINCIPLES.md:682-687
+- monotonicity; idempotence; commutativity; reversibility; referential integrity | borrowed (mathematics) | common properties to test | docs/frontend/UI_PRINCIPLES.md:514-517, 591
+- prop drilling; component composition; "LEGO blocks" | terms and analogy | passing values through many levels; building from small parts | docs/frontend/UI_PRINCIPLES.md:932-937, 1006
+- Visual Prominence Through Layering; visual hierarchy | named principle | fills, bold lines and layer order | docs/frontend/UI_PRINCIPLES.md:1043-1045, 1104
+- Domain Compatibility; domain mismatch | named principle | operation and axis use the same domain | docs/frontend/UI_PRINCIPLES.md:1144-1146
+- Framework-Native Over Custom Solutions | named principle | use built-in features; "Declarative > imperative" | docs/frontend/UI_PRINCIPLES.md:1283-1285, 1359
+- Edge Cases Reveal Mathematical Bugs | named principle | irregular data exposes wrong math | docs/frontend/UI_PRINCIPLES.md:1391-1393
+- Progressive Evidence for UI Validation; Evidence Hierarchy; Validation Matrix | named principle | visual → code → edge cases → mathematical | docs/frontend/UI_PRINCIPLES.md:1516-1518, 1528, 1580
+- anti-pattern; Real-World Case Study | section kinds | named bad form; one worked incident | docs/frontend/UI_PRINCIPLES.md:1636, 1718
+- human-in-the-loop review | term | a person approves drafts before sending | docs/linkedin/IMPLEMENTATION_STATUS.md:22
+- P0 / P1 / P2 | priority scale | "Critical" / "Strategic" / "Tactical" | docs/linkedin/SESSION_SUMMARY.md:473-475
+- intent; 4 allowed intents; unknown | closed list | interested_open, interested_busy, clarification, not_interested | docs/linkedin/IMPLEMENTATION_STATUS.md:97-102
+- confidence threshold | term | 0.6 minimum | docs/linkedin/IMPLEMENTATION_STATUS.md:103
+- semantic variants; template variation | terms | 3-5 drafts with different wording, no verbatim reuse | docs/linkedin/IMPLEMENTATION_STATUS.md:107, 110
+- risk scoring LOW / MEDIUM / HIGH | scale | decides how much review a draft needs | docs/linkedin/IMPLEMENTATION_STATUS.md:108, 236-239
+- jitter | term | randomisation applied to every delay | docs/linkedin/IMPLEMENTATION_STATUS.md:156
+- allowed CTAs; forbidden statements | settings | per-client limits on what a draft may say | docs/linkedin/IMPLEMENTATION_STATUS.md:111, 258
+- lead categories Hot / Warm / Cold / Info-seeker / Competitor; lead temperature | analogy (heat) | readiness to buy | docs/linkedin/IMPLEMENTATION_STATUS.md:115; docs/linkedin/WORKFLOW_MAP.md:246-254
+- safety stack | term | delays, rate limits, guards, kill switch together | docs/linkedin/MVP_PLAN.md:48-53
+- kill switch | analogy (machinery) | emergency stop, global or per account | docs/linkedin/IMPLEMENTATION_STATUS.md:177-184
+- rate limiter; RateLimitStatus.APPROACHING | component | daily and hourly caps with a warning state | docs/linkedin/IMPLEMENTATION_STATUS.md:160-167
+- message guard; GuardStatus OK / WARNING / BLOCKED | component | max consecutive messages without a reply | docs/linkedin/IMPLEMENTATION_STATUS.md:170-175
+- delay manager | component | schedules sends 2-30 minutes later | docs/linkedin/IMPLEMENTATION_STATUS.md:149-158
+- escalation | term | handing a thread to a person | docs/linkedin/IMPLEMENTATION_STATUS.md:173, 221
+- audit log; action types (message_sent, escalation, safety_trigger, crm_sync, config_change, manual_override, draft_generation) | record kind | "who did what when" | docs/linkedin/IMPLEMENTATION_STATUS.md:217-225; docs/linkedin/WORKFLOW_MAP.md:319
+- deduplication key | term | "linkedin_url + company" | docs/linkedin/IMPLEMENTATION_STATUS.md:48, 202
+- CRM upsert; primary / fallback provider; hot-reload | terms | create-or-update; second store used if the first fails; config re-read without restart | docs/linkedin/IMPLEMENTATION_STATUS.md:194, 203-209, 65
+- 8 canonical events; EventEmitter | closed list | LINKEDIN_INBOUND_MESSAGE_RECEIVED … TASK_CREATED, forwarded to a webhook | docs/linkedin/SESSION_SUMMARY.md:46-55
+- Slack Block Kit; auto-approval | tool and setting | review UI with buttons; LOW risk may skip review | docs/linkedin/IMPLEMENTATION_STATUS.md:240, 250
+- Module C (voice-to-task) | name | voice note → transcription → task | docs/linkedin/IMPLEMENTATION_STATUS.md:366, 374-378
+- n8n; Unipile; OpenRouter | tools | "Orchestration"; "Unified Messaging Platform"; LLM gateway | docs/linkedin/MVP_PLAN.md:25-33, 279
+- Automation Rate; False Escalation Rate; Draft Approval Rate | named measures | pilot targets | docs/linkedin/MVP_PLAN.md:378-384
+- Rollout Plan; pilot; Go-Live Checklist | terms | staged launch and its checks | docs/linkedin/MVP_PLAN.md:395, 411, 477
+- Key Learnings; Safety-First Design; Next Session Priorities | section names | what a session records for the next | docs/linkedin/SESSION_SUMMARY.md:357, 359, 422
+- Handoff Notes; Known Limitations | section names | "For Next Developer/Session" | docs/linkedin/SESSION_SUMMARY_FINAL.md:542-544, 591
+- task id form task-YYYYMMDD-NNN; tasks.yaml | convention | dated task numbers kept in one file | docs/linkedin/IMPLEMENTATION_STATUS.md:34; docs/linkedin/SESSION_SUMMARY.md:509
+- Storage Decision (Status: Decided) | record kind | dated decision with rationale and migration path | docs/linkedin/STORAGE_DECISION.md:1-5
+- single-writer / multi-writer; cutover; maintenance window; rollback plan | terms | database and migration vocabulary | docs/linkedin/STORAGE_DECISION.md:51, 58, 213-214, 221
+- mock classifier; drop-in replacement | terms | keyword stand-in with the same interface | docs/linkedin/TEST_RESULTS.md:278, 283
+- happy path; stateless validator | terms | the scenario where everything goes right; "caller tracks count, guard validates" | docs/linkedin/TEST_RESULTS.md:640, 196, 205
+- Confidence Assessment (High / Medium / Low) | named section | claims grouped by evidence | docs/linkedin/TEST_RESULTS.md:590-617
+- legend ✅ ⚠️ ❌ ⚪ | convention | Pass / Partial / Fail / Not tested | docs/linkedin/TESTING_GUIDE.md:569-573
+- validation report; `/validate`; `/step` | record kind and commands | dated file under `.claude/validations/`; commands named as author's route | docs/linkedin/TEST_GUIDE_FIXES.md:245, 256; docs/linkedin/WORKFLOW_MAP.md:454
+- Recommended Testing Protocol | named procedure | read source, extract signature, verify types, write, verify return | docs/linkedin/TEST_GUIDE_FIXES.md:179-212
+## On the owner's themes
+- cost: caching is argued in money | "Savings: $89.10/month per ticker (99% reduction)" | docs/deployment/S3_DEPLOYMENT.md:204
+- cost: paying more for speed is a stated trade | "Trade-off: User experience > marginal cost increase" | docs/deployment/PERFORMANCE.md:224
+- cost: cost per report has graded bands | "<$0.05 (excellent), $0.05-0.10 (good), $0.10-0.20 (acceptable), >$0.20 (poor)" | docs/features/SCORING_SYSTEM.md:550
+- cost: cheap checks run before any model call | "**Checks** (runs BEFORE any AI processing):" | docs/linkedin/WORKFLOW_MAP.md:102
+- fuel and allowance: work switched to stand-ins when the model credit ran out, and resumes on top-up | "**Top up OpenRouter credits** to test remaining AI modules:" | docs/linkedin/TEST_RESULTS.md:567 (also :429, :728)
+- fuel and allowance: a blocked sender is told when the allowance renews | "print(f"Reset at: {result.reset_time}")" | docs/linkedin/SESSION_SUMMARY.md:138
+- pace: sending is deliberately slowed and randomised, longer for longer messages | "Longer messages → longer delays (more realistic)" | docs/linkedin/TEST_RESULTS.md:124
+- pace: an agent session is measured in human days | "**Total**: 12 days of implementation completed in extended session" | docs/linkedin/SESSION_SUMMARY_FINAL.md:472
+- pace: tooling is justified by time per task | "**Time: 10 seconds** ⚡" | docs/features/MCP_INTEGRATION.md:536 (5 minutes without, :529)
+- analogies used to think with: engine (cold/warm start), explosives (blast radius), hardware (smoke test), machinery (kill switch), heat (hot/warm/cold lead), water (data lake, Glacier), toys (LEGO), typography (tofu), gates | see Terms | docs/deployment/PERFORMANCE.md:14; docs/linkedin/WORKFLOW_MAP.md:246
+- behaviour: the automation is shaped to look like a person | "Simulates human typing/response patterns" | docs/linkedin/TEST_RESULTS.md:122
+- behaviour: a limit exists so the sender does not seem pushy | "Prevents "pushy salesperson" behavior" | docs/linkedin/TEST_RESULTS.md:199
+- behaviour: the report's voice is specified by a relationship | "Professional but conversational (like texting friend investor)" | docs/features/SCORING_SYSTEM.md:700
+- reality: check on the medium the reader will use | "**Test on actual medium** (screenshots on screen, not code)" | docs/frontend/UI_PRINCIPLES.md:1117
+- reality: looking right is not being right | ""Looks okay" ≠ mathematically correct" | docs/frontend/UI_PRINCIPLES.md:1399
+- experience, life and mortality: working storage dies with the body | "**Ephemeral** - Cleared on cold start (~15 minutes of inactivity)" | docs/deployment/S3_DEPLOYMENT.md:20
+- experience, life and mortality: data ages into cheaper, colder storage | "Lifecycle: 90d → Glacier, 365d → Deep Archive" | docs/deployment/S3_DEPLOYMENT.md:440
+- experience (lessons and notes kept as one goes): principles are written down from real faults | "These are **hard-won lessons** from real bugs, performance issues, and architectural challenges." | docs/frontend/UI_PRINCIPLES.md:3
+- experience (lessons and notes kept as one goes): dated records by kind are cited (`.claude/bug-hunts/`, `.claude/implementations/`, `.claude/validations/`) and a change log says what was found | "Discovered schema mismatches (data_date → date, generated_at → computed_at)" | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:668 (folders: docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:5; docs/frontend/UI_PRINCIPLES.md:1140; docs/linkedin/TEST_GUIDE_FIXES.md:245)
+- experience (lessons and notes kept as one goes): one lesson has a fixed shape | "Bug found … Discovery method … Prevention … Fix" | docs/frontend/UI_PRINCIPLES.md:1507-1510
+- protocols for one agent talking to another: a closed list of typed events forwarded by webhook, and written notes for the next session | "EventEmitter with n8n webhook forwarding" | docs/linkedin/SESSION_SUMMARY.md:55 (handoff: docs/linkedin/SESSION_SUMMARY_FINAL.md:544)
+- tools and interfaces: natural language over a command line, through MCP | "Transform AWS operations from manual CLI commands to natural language queries" | docs/features/MCP_INTEGRATION.md:9
+- tools and interfaces: every routine task has a named recipe; a database is reached through one tool with named actions | "just ship-it            # Build + deploy to all envs" | docs/deployment/WORKFLOW.md:134 (query tool: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:593)
+- tools and interfaces: a voice endpoint is planned | "`POST /voice/command` - Voice command (placeholder)" | docs/linkedin/IMPLEMENTATION_STATUS.md:128
+- raising and lowering abstraction: the model extracted principles from one implementation and signs as maintainer | "**Maintainer:** @claude (distilled from real implementation)" | docs/frontend/UI_PRINCIPLES.md:1792
+- raising and lowering abstraction: general principles are lowered to what they mean in one case | "**Fix**: For every test command, verify:" | docs/linkedin/TEST_GUIDE_FIXES.md:171 (:144-176)
+- patterns: each principle has one form (Principle, Why It Matters, Example Problem, Solution, When to Use, Anti-pattern, See Real-World Example) | "**When NOT to Use:**" | docs/frontend/UI_PRINCIPLES.md:384 (form from :50 to :125)
+- an order in which to read things: a session ends by naming the files to read first | "**Critical Files to Review**:" | docs/linkedin/SESSION_SUMMARY_FINAL.md:585
+- an order in which to read things: phases are entered in order, each behind a check | "**ALL MUST PASS before proceeding to Phase 2**" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:503
+- interactive or visual explanation: flow drawn in text boxes plus one worked scenario; bad and good shown side by side with ❌ and ✅ | "**Visual Guide**: What happens from LinkedIn message → CRM record" | docs/linkedin/WORKFLOW_MAP.md:3 (scenario :359)
+- interactive or visual explanation: the decision is made with buttons where the person already is | "Interactive approve/reject/edit buttons" | docs/linkedin/IMPLEMENTATION_STATUS.md:241
+- decision circuits or Jev: classify from a closed list with confidence and reasoning, then offer options for a person to pick | "Create 3-5 reply options for human to choose" | docs/linkedin/WORKFLOW_MAP.md:165 (output shape :151-157)
+- consciousness and self: nothing in this slice
+## Already covered (extra evidence only where it adds something)
+- A12: docs/linkedin/SESSION_SUMMARY.md:185 against docs/linkedin/WORKFLOW_MAP.md:110, `kill_switch.is_active()` means "automation runs" in one file and "automation disabled" in the other (also docs/linkedin/TESTING_GUIDE.md:210-212)
+- A13: docs/features/SCORING_SYSTEM.md:692-695 and :851, this source steers the model by prohibition ("NO tables, NO numbered lists, NO bullet points")
+- A15: docs/features/MCP_INTEGRATION.md:375, a correction made in place and marked "✅ CORRECTED:", with the superseded advice left above it (:99-369)
+- B1: docs/linkedin/IMPLEMENTATION_STATUS.md:202, sameness of a lead is the pair linkedin_url + company; docs/frontend/UI_PRINCIPLES.md:50, refer by ID, never keep a copy
+- B4, S6: docs/linkedin/SESSION_SUMMARY.md:46-54, a closed list of eight event types, each named as a completed happening
+- B5: docs/linkedin/STORAGE_DECISION.md:229-235, where a thing is kept follows from how it changes and is read ("small, read-heavy", "Version control friendly")
+- B7: docs/features/PDF_GENERATION.md:471, a default score of 60 stands in for news sentiment that was never computed
+- B8: docs/deployment/S3_DEPLOYMENT.md:457-473, processed data is tagged with the raw version and computation version it came from
+- B8: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:512-520, "today" in a query gives the wrong day across time zones; use an explicit date
+- B9: docs/features/MCP_INTEGRATION.md:450-478 against :7, twelve planned servers are ticked ✅ while one is configured
+- B9: docs/linkedin/TEST_RESULTS.md:164, "In production, uses database" is written in the present tense of something not built (docs/linkedin/SESSION_SUMMARY_FINAL.md:592)
+- B10: docs/linkedin/SESSION_SUMMARY_FINAL.md:592, safety counters live in memory and are lost at restart
+- B11, S7: docs/linkedin/SESSION_SUMMARY_FINAL.md:542-589, written handoff for the next session, starting with "Run Tests First"
+- C4: docs/linkedin/SESSION_SUMMARY_FINAL.md:136, "ZERO LinkedIn account restriction risk" claimed before any live message; docs/linkedin/TEST_RESULTS.md:605-623 grades the same modules medium and low
+- C4: docs/linkedin/SESSION_SUMMARY.md:397, "marked as `done` in tasks.yaml" is filed under "Layer 4 (Ground Truth)"
+- C5: docs/features/MCP_INTEGRATION.md:487, "95% reduction" stated with no measurement behind it
+- C7, D8: docs/linkedin/TESTING_GUIDE.md:569-573, a result legend with "Not tested" as its own state beside pass, partial and fail
+- C8: docs/linkedin/IMPLEMENTATION_STATUS.md:249, no answer in 24 hours escalates; it never approves
+- C9: docs/linkedin/TEST_GUIDE_FIXES.md:7, "Test commands were written based on assumed APIs, not actual implementation" (3 of 3 wrong, :249)
+- C9: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:481, column names were guessed; "Always use `describe_table` action to check schema first"
+- D1: docs/frontend/UI_PRINCIPLES.md:164, needing to sync two copies is the sign that one should be derived
+- D1: docs/linkedin/IMPLEMENTATION_STATUS.md:5-6 against docs/linkedin/MVP_PLAN.md:565, hand-typed status disagrees (18/24, 75% against 18/21, 85%)
+- D2: docs/frontend/UI_PRINCIPLES.md:744, the test is first seen to fail with a counterexample, then the fix is made
+- D3: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:103-111, expected output is written beside every command
+- D6: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:88, completeness is reported as a count out of 46
+- D7: docs/linkedin/TEST_GUIDE_FIXES.md:160, the fix calls reading the code "Layer 4 (ground truth …)", against the rule quoted at :167
+- D7: docs/features/THAI_FONT_TEST_SUMMARY.md:45-58, fonts registered is not text rendered; the last check is handed to a person's eye
+- D9: docs/linkedin/TEST_RESULTS.md:650-651, a scenario marked passed although "schedule a call" was classified as clarification
+- D10: docs/deployment/MULTI_ENV.md:539-545, sameness across environments is shown by one identical digest; docs/linkedin/STORAGE_DECISION.md:67, parallel writes validate a migration
+- E1: docs/linkedin/TEST_RESULTS.md:196, the guard stores nothing and decides at the moment of use; docs/deployment/PERMISSIONS_REQUIRED.md:35, least privilege
+- E2: docs/linkedin/SESSION_SUMMARY.md:26 and docs/linkedin/WORKFLOW_MAP.md:334, the opposite of "declared, never disguised": delays exist to "avoid detection"
+- E8: docs/features/PDF_GENERATION.md:773-788, a named checklist of what only a person inspects
+- F1: docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:968-969, one policy set at two rungs: `opa-validate` blocks, `opa-check` is "warnings only"; docs/deployment/MULTI_ENV.md:137, in dev a failed smoke test does not block
+- F1: docs/linkedin/SESSION_SUMMARY_FINAL.md:346-356, each spec section is mapped to the file that enforces it
+- F2, E6: docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:5, an incident became a script that refuses the deploy
+- F5: docs/deployment/WORKFLOW.md:116-151, one named recipe per task; docs/linkedin/TEST_GUIDE_FIXES.md:256, a document signs with its route ("Claude via /validate command")
+- G4: docs/features/SCORING_SYSTEM.md:1033-1036, a retry carries the errors found into the next prompt
+- H3: docs/deployment/MULTI_ENV.md:582, a resource name is built from project, component and environment
+- H4: docs/deployment/PERMISSIONS_REQUIRED.md:272-291, options with estimated time and a recommendation, ending "Awaiting decision on approach" (:404)
+- M1: docs/deployment/MULTI_ENV.md:594-602, every resource is tagged so cost can be attributed; docs/linkedin/TEST_RESULTS.md:297, a cheaper stand-in is allowed for flow only
+- W3: docs/deployment/PERMISSIONS_REQUIRED.md:196, a third sense of drift: infrastructure that no longer matches its code
+- W9: docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:569, docs/deployment/WORKFLOW.md:125 and docs/features/SCORING_SYSTEM.md:814, here "gate" is an automatic threshold with no person in it
+## What I am least sure of
+- Whether the four evidence layers are already counted under C2 or C3. I listed as new only what this slice adds: what each rung catches, misses and costs, and the two directions of travel.
+- These documents describe other products than the repository's own Meta Ads script (a stock-report bot named dr-daily-report, and a LinkedIn inbox automation), and they disagree with each other on branch strategy (docs/deployment/MULTI_ENV.md:135 against :193-355), rate limits (15-20 an hour against 5) and delay bands. I quoted each as written and did not decide which is current.
+- Several "new ideas" sit close to listed gaps (the stand-in idea near M1, the three-tier report near B9 and D7, the monotonic store near S1). I kept them where the source adds a distinct rule, and the editor may fold them in.

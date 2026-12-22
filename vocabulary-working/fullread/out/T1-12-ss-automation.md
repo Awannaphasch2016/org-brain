@@ -1,0 +1,269 @@
+# T1-12-ss-automation
+## Coverage
+- Read in full: 20 files, 9531 lines
+- Paths below are relative to /home/user/awannaphasch2016/ss-automation/ ; "abs/" stands for ".claude/abstractions/".
+- .claude/AGENT-KERNEL.md (784)
+- .claude/CLAUDE.md (577)
+- abs/META-2026-01-03-boundary-blindness-graduation.md (600)
+- abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md (654)
+- abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md (529)
+- abs/architecture-2026-01-02-shared-venv-pattern.md (430)
+- abs/architecture-2026-01-03-cross-boundary-contract-testing.md (728)
+- abs/architecture-2026-01-03-logging-as-storytelling.md (622)
+- abs/decision-2026-01-02-ticker-symbol-resolution.md (467)
+- abs/decision-2026-01-03-deployment-blocker-resolution.md (414)
+- abs/failure_mode-2026-01-02-missing-deployment-flags.md (923)
+- abs/failure_mode-2026-01-03-boundary-blindness.md (1202)
+- abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md (516)
+- .claude/agents/README.md (130)
+- .claude/agents/analysis/analyze-code-quality.md (178)
+- .claude/agents/analysis/code-analyzer.md (134)
+- .claude/agents/analysis/code-review/analyze-code-quality.md (178; word-for-word the same as the file two lines up)
+- .claude/agents/architecture/system-design/arch-system-design.md (154)
+- .claude/agents/core/coder.md (196)
+- .claude/agents/core/planner.md (115)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Patterns] A pattern is a record lifted from dated instances; it has a type (architecture, decision, failure_mode, meta), a confidence set by how many instances, and a stated path to becoming a skill or a principle | "This pattern recurs 3+ times in different contexts" (under "Graduate to CLAUDE.md if") | abs/decision-2026-01-03-deployment-blocker-resolution.md:397
+- [Patterns] Confidence in a pattern is graded by instance count | "High Confidence Pattern (5+ instances across domains)" ... "Medium Confidence (3-4 instances)" ... "Low Confidence (2 instances)" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:397
+- [Patterns] A pattern record has a fixed anatomy: how to recognize it, what enables it, what is involved, how it works, variations, when to deviate | "Signature (how to recognize it)" / "Preconditions (what enables it)" / "Components (what's involved)" / "Mechanism (how it works)" | abs/architecture-2026-01-02-shared-venv-pattern.md:72
+- [Thinking] The system improves by a named cycle, each step with its own command | "Practice → Observe → Abstract → Document → Practice" | .claude/AGENT-KERNEL.md:754
+- [Mechanism] The command that keeps the rules in step with practice counts itself among the things it checks | "`/evolve` can detect when IT ITSELF is out of sync with the system it's meant to evolve" | .claude/CLAUDE.md:229
+- [Knowing] Correct on the page is not correct where it runs: map where a thing executes before judging it | "Code correctness ≠ Execution correctness" | abs/META-2026-01-03-boundary-blindness-graduation.md:14
+- [Knowing] Every boundary has two sides, each with its own starting conditions; checking the caller says nothing about the callee | "Each boundary has two sides with own initial conditions (env vars, permissions, config) that must be verified" | abs/META-2026-01-03-boundary-blindness-graduation.md:419
+- [Infrastructure] Boundaries come in named kinds: phase (in time), service (in space), data (type system), time (state change), plus workflow, process, network, permission, deployment | "Each boundary represents a discontinuity where assumptions, configurations, or type systems change" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:13
+- [Knowing] A test must cover the crossing, not the two ends | "It tests the **transition itself**, not just the states before and after" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:15
+- [Knowing] To find an untested boundary, ask what each side assumes and what happens when the assumptions conflict | "**If no test exists, you found an untested boundary.**" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:288
+- [Knowing] The most dangerous boundary is one that looks like an ordinary call | "Invisible boundaries (Lambda invocations, async triggers) most dangerous" | abs/failure_mode-2026-01-03-boundary-blindness.md:672
+- [Knowing] Evidence has four layers of rising strength (surface, content, observability, ground truth); stopping at the first is the named fault | "Execution completion ≠ Operational success" | .claude/CLAUDE.md:85
+- [Knowing] When the strongest evidence is blocked by an unrelated fault, decide on the strongest layer still reachable, and say so | "When ground truth blocked by unrelated failure, rely on highest available evidence layer for decision" | abs/decision-2026-01-03-deployment-blocker-resolution.md:157
+- [Mechanism] A rule written in the rule file binds nothing until the place that runs the work is changed to match; three layers must move together | "Principle → Code → Infrastructure (all 3 must align)" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:153
+- [Mechanism] A contract test can map each rule to the setting it requires and fail when the setting is absent | "If Principle #14 exists, all Lambdas must have TZ env var" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:443
+- [Mechanism] A silent fallback turns a missing setting into a working-looking system; required settings fail at start, optional ones only warn | "Tests pass, deployment succeeds, but feature not active" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:80
+- [Mechanism] A new thing made by copying an old one inherits the old one's gaps: requirements added after the template was made are missing | "Copy includes old env vars but misses new requirements" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:84
+- [Law] A blocker is first classified: caused by my change (must fix), unrelated (may bypass), security (never bypass) | "**Security**: Safety/permission issue → NEVER BYPASS" | abs/decision-2026-01-03-deployment-blocker-resolution.md:228
+- [Law] A circular dependency is broken at the constraint least essential to safety; first tell an artificial constraint from a real one | "Identify artificial vs real constraint" | abs/decision-2026-01-03-deployment-blocker-resolution.md:358
+- [Work] A manual step that bypasses the pipeline must still use the thing the pipeline built and checked, never a fresh hand build | "Build once, promote through environments" | abs/decision-2026-01-03-deployment-blocker-resolution.md:194
+- [Work] A broken pipeline must not be allowed to change the correct order of steps | "don't let broken pipeline force wrong order" | abs/decision-2026-01-03-deployment-blocker-resolution.md:370
+- [Thinking] A loop stops when learning stops, not at a fixed count; four things are measured (knowledge, invariant, evidence, confidence) | "stops when convergence is reached, not when an arbitrary counter expires" | .claude/AGENT-KERNEL.md:507
+- [Thinking] Two rounds with no gain is its own state, "stuck", with its own response | "Recommendation: Reframe problem or seek user input" | .claude/AGENT-KERNEL.md:586
+- [Thinking] Ways of stopping are ranked: user interrupt, invariant satisfied, no more gain, stuck, safety cap | "**Max iterations** | 3 (safety) | iteration >= 20 | `limit_reached`" | .claude/AGENT-KERNEL.md:574
+- [Measuring] Keep a plain mode beside the full protocol, chosen explicitly, so the value of the protocol can be measured | "Δ = Performance(Kernel) - Performance(Chat) = Agent Kernel value add" | .claude/CLAUDE.md:337
+- [Thinking] Layers of a mind do not order each other about | "Layers don't \"command\"—they **enable**. Metacognition monitors, Cognition coordinates, Patterns emerge from Substrate." | .claude/CLAUDE.md:374
+- [Thinking] Categories named after a principle outlast categories named after a tool or a workflow | "Workflow-specific categories break when workflows change (/bug-hunt renamed → categories break)" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:206
+- [Thinking] A mind can only change its approach on purpose if it can name the approach it is in | "Enables Claude to **name** what loop it's using (\"I'm in retrying loop\")" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:526
+- [Thinking] How deep learning goes (single, double, triple loop) and what is changed (execution, start, path, framing) are two independent axes | "**Complementing** (orthogonal dimensions)" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:323
+- [Value and cost] The loop taxonomy covers failure only; loops that run when nothing failed (faster, cheaper, simpler) are an open question | "System works but could be cheaper (cost loop)" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:471
+- [Meaning] Three layers of language: a domain language, a specification written in it, a command that acts on the specification | "Specs are instances of DSLPs. Commands operate on specs." | .claude/AGENT-KERNEL.md:80
+- [Meaning] What a domain is (declared) is kept apart from how to work in it (procedure) | "Domain packs are **declarative** - they define WHAT, not HOW." | .claude/AGENT-KERNEL.md:233
+- [Communication] If every component declares the same structure, components are typed messages and routing is by what part of the reasoning they fill | "**Orchestration is formal routing**: Messages route by tuple binding" | .claude/AGENT-KERNEL.md:149
+- [Communication] Sub-agents do not talk to each other; they exchange files, cannot nest, and run in parallel only if started in one message | "Communication | Files only | Write/read from .claude/state/" | .claude/agents/README.md:116
+- [Patterns] Four named arrangements of several agents: parallel explore, scatter-gather, supervisor-worker (in waves), pipeline with barriers | "Supervisor decomposes task, workers execute in waves" | .claude/agents/README.md:89
+- [Work] One command, many domains: the command detects the domain and binds that domain's own way of investigating | "Each domain defines its own **investigative process**" | .claude/AGENT-KERNEL.md:122
+- [Work] A feature's specification refers to shared invariants kept once, by domain, for all features | "Domain-organized, not feature-organized" | .claude/AGENT-KERNEL.md:291
+- [Work] Skills are of two kinds, method (named by a verb, any domain) and domain expertise (named by a noun, one domain), and compose in a fixed order down to the tool | "Domain skills **use** MCP tools but add **procedural knowledge**" | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:525
+- [Work] A command is what a person invokes; a skill is what the model picks up itself; the first calls the second | "Commands **invoke** skills, skills provide methodology" | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:545
+- [Infrastructure] Where a setting lives is decided by what makes it vary (secret, per environment, complex, static), and it is read once at start | "Choose config mechanism by WHAT varies" | .claude/CLAUDE.md:113
+- [Identity and record] A log is written so a reader can rebuild what happened without the code; success must be logged as well as failure | "If successful, logs are silent - can't reconstruct what happened" | abs/architecture-2026-01-03-logging-as-storytelling.md:204
+- [Identity and record] Where a record is written decides whether it survives the failure it describes | "WHERE you log determines WHAT survives Lambda failures" | .claude/CLAUDE.md:98
+- [Identity and record] A record of a check is separate from a record of the act; only the first proves the act worked | "Logs prove operation succeeded, not just that it executed" | abs/architecture-2026-01-03-logging-as-storytelling.md:265
+- [Meaning] The system, not the person, translates between naming schemes: resolve any given name to its canonical form first, show both names back, ask only when truly ambiguous | "Before ANY ticker-based operation, resolve symbol to canonical form" | abs/decision-2026-01-02-ticker-symbol-resolution.md:147
+- [Thinking] A decision pattern has a fixed form: decision point, options, "choose X when", a default, trade-offs per option | "**Default**: B (Auto-resolve) - best UX, leverages existing infrastructure" | abs/decision-2026-01-02-ticker-symbol-resolution.md:208
+- [Work] Work is tracked where teammates can see it whenever others need to know what the agent is doing; private checklists stay local | "Any work where \"what is Claude doing?\" matters" | .claude/CLAUDE.md:51
+- [Work] A long task saves its state so a new session can pick it up | "If a session ends, Claude can resume from the last checkpoint" | .claude/AGENT-KERNEL.md:369
+- [Measuring] A habit is reinforced by recording the time it saved against the time lost without it | "Document \"saved time\" metrics to reinforce pattern" | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:482
+## Terms and names
+- Agent Kernel | coined name | "The cognitive operating system for AI-assisted development" | .claude/AGENT-KERNEL.md:3
+- ground truth contract | coined phrase | "CLAUDE.md is the ground truth contract for how we work" | .claude/CLAUDE.md:5
+- DSLP | coined acronym | "DSL-driven Semantic Layer Protocol"; a meta-layer defining vocabulary/grammar for specs in a domain | .claude/CLAUDE.md:246
+- Domain Pack | defined term | "the \"language\" that specifications use"; holds schema, patterns, backends, generators (L1-L4) | .claude/AGENT-KERNEL.md:222
+- feature_contract, behavioral_invariant, web_motion, api_contract, aws_architecture, code_complexity | names of registered domain languages | "Registered DSLPs" | .claude/CLAUDE.md:252
+- Specification (spec) | defined term | "Declarative desired state written in a DSLP" | .claude/AGENT-KERNEL.md:65
+- Three-Layer Architecture | named structure | Layer 2 DSLP, Layer 1 Specification, Layer 0 Commands | .claude/AGENT-KERNEL.md:49
+- Two-Layer Model | named structure | feature specs (Layer 1) referring to shared invariants (Layer 2) | .claude/AGENT-KERNEL.md:273
+- refs | field name | "The `refs` field enables composition" (DRY, discoverability) | .claude/AGENT-KERNEL.md:321
+- spec.yaml / invariants.md / constraints.md / acceptance.md | file roles | contract, what must be true, what limits apply, how to verify | .claude/AGENT-KERNEL.md:299
+- L0-L4 pipeline | named ladder | "L0 (intent) → L1 (semantic spec) → L2 (pattern plan) → L3 (implementation plan) → L4 (artifacts)" | .claude/CLAUDE.md:250
+- 5-layer verification | named ladder | L0 User, L1 Service, L2 Data, L3 Infra, L4 Config | .claude/CLAUDE.md:527
+- Unified Ontological Framework | named framework | "All Agent Kernel components share a **common formal structure**" | .claude/AGENT-KERNEL.md:91
+- Universal Component Signature | named structure | every component declares domain, entities, relations, properties, tuple_binding | .claude/AGENT-KERNEL.md:93
+- tuple_binding (slot, effect) | field name | which part of the tuple a component affects and how | .claude/AGENT-KERNEL.md:104
+- Domain Polymorphism | named idea | properties and commands are domain-agnostic (`null`) or domain-specific (`X`) | .claude/AGENT-KERNEL.md:111
+- Investigative Process | defined term | "the methods for discovering and verifying properties" of a domain | .claude/AGENT-KERNEL.md:122
+- sameness_verification, api_verification, deployment_verification, animation_verification | process names | one per domain | .claude/AGENT-KERNEL.md:126
+- Agent Protocol Layer | named protocol | components as typed messages, routed by tuple binding | .claude/AGENT-KERNEL.md:145
+- 11 Metaphysical Primitives | named set | Static: Entity, Property, Relation, Constraint; Dynamic: State, Event, Process, Context; Computational: Function, Identity, Modality | .claude/AGENT-KERNEL.md:709
+- Traceable Derivation | named rule | "axioms.yaml → principles.yaml → CLAUDE.md" | .claude/AGENT-KERNEL.md:719
+- Command | defined term; OS analogy | "System calls for reasoning operations" | .claude/AGENT-KERNEL.md:172
+- Command as Strategy Mode | named rule | "Commands are modes within Strategy, not independent tools" | .claude/AGENT-KERNEL.md:491
+- Primitive / Process / Alias / Meta / Domain-specialized / Output mode / Utility | command types | e.g. Primitive: "Irreducible operations (~17 commands)" | .claude/CLAUDE.md:171
+- /explore, /observe, /context, /hypothesis, /consolidate, /trace | commands | bound to Constraints: "Expand what we know" | .claude/CLAUDE.md:183
+- /understand, /decompose, /specify, /feature | commands | bound to Invariant: "Define what must be true" | .claude/CLAUDE.md:184
+- /what-if, /design | commands | bound to Strategy: "Plan execution" | .claude/CLAUDE.md:185
+- /validate, /proof, /reflect, /invariant, /reconcile | commands | bound to Check: "Verify invariant" | .claude/CLAUDE.md:186
+- /step | command | "Single Tuple Execution": intent detection, command routing, slot filling | .claude/AGENT-KERNEL.md:552
+- /run, Thinking Engine | command; coined name | "wraps `/step` in a gradient-based loop" | .claude/AGENT-KERNEL.md:538
+- /analysis, /bug-hunt, /reproduce, /abstract, /evolve | process commands | e.g. "/abstract:    [observe → consolidate → extract_pattern]" | .claude/CLAUDE.md:195
+- /compare, /summary, /explain, /research, /impact | alias commands | e.g. "/impact:   → /trace (forward mode)" | .claude/CLAUDE.md:205
+- /animate, /architect, /refacter, /prune, /sameness, /squeeze, /locate, /deploy | domain-specialized commands | a base command bound to one domain | .claude/CLAUDE.md:211
+- internal modes | named set | summarize, rewrite_simple, extract_criteria, compare_two, extract_pattern, sync_protocol, check_coherence | .claude/CLAUDE.md:222
+- /task-manager | command | natural-language task management over Linear | .claude/CLAUDE.md:53
+- /kernel, /chat, /mode | commands | enter, leave, check the execution mode | .claude/CLAUDE.md:308
+- /orchestrate | command | uses Supervisor-Worker, spawns 1-10 workers | .claude/agents/README.md:122
+- /journal, /report | output-mode commands | "Produces artifacts, not Tuple operations" | .claude/CLAUDE.md:176
+- Skill | defined term | "Specialized knowledge modules", auto-invoked when context matches | .claude/AGENT-KERNEL.md:195
+- progressive disclosure | named pattern | SKILL.md, then supporting docs, then scripts | .claude/AGENT-KERNEL.md:208
+- Generalized Skill / Domain-Specific Skill / Hybrid | skill types | "Step to think/do X for all X" versus "Step to do Y, only Y" | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:16
+- Composition Pattern | named pattern | methodology, then domain expertise, then MCP tools (connectivity), then external system | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:245
+- Tier-0 / Tier-1 / Tier-2 / Tier-3 | principle tiers | always apply / domain / task / context | .claude/AGENT-KERNEL.md:255
+- Principle Routing Index | named table | "Load additional principles based on current task" | .claude/CLAUDE.md:423
+- Guide | defined term | "bridge abstract rules to concrete actions" | .claude/AGENT-KERNEL.md:340
+- State (convergence, checkpoints, observations) | defined term | "Runtime verification and convergence tracking" | .claude/AGENT-KERNEL.md:358
+- RuntimeState | named record | per-run file: task, iterations, status, gradient_history, final_tuple | .claude/AGENT-KERNEL.md:589
+- checkpoint types | named set | "User (blocking), Journal, Commit, Evolve, Terminal" | .claude/CLAUDE.md:160
+- Template / Slot / Voice / MergeStrategy | defined terms; OOP analogy | abstract class / abstract method / "(none - agent-native)" / method resolution order | .claude/AGENT-KERNEL.md:404
+- voice directives | named set | before, after, instead, wrap, filter, transform, interleave, extend | .claude/AGENT-KERNEL.md:413
+- investigator, synthesizer, validator, explorer, deployer | base templates | each a chain of slots, e.g. "gather → analyze → conclude" | .claude/AGENT-KERNEL.md:426
+- Semantic Inheritance | named principle (#30) | "children have a \"voice\" to explain HOW they want to inherit" | .claude/CLAUDE.md:283
+- Thinking Tuple | named protocol | "(Constraints, Invariant, Aspects, Strategy, Check)" | .claude/CLAUDE.md:145
+- Meta-Invariant | coined term | "Every reasoning episode runs through a Thinking Tuple" | .claude/CLAUDE.md:142
+- Aspects, Frame detection | defined terms | a frame bundles "{principles, skills, strategy_bias}" | .claude/CLAUDE.md:156
+- Progressive Evidence Strengthening | named principle (#2) | Layer 1 Surface, 2 Content, 3 Observability, 4 Ground truth | .claude/CLAUDE.md:84
+- gradient | borrowed (optimisation) | "change in knowledge/understanding" between iterations | .claude/AGENT-KERNEL.md:511
+- Gradient-Based Termination | named protocol | all components insignificant → terminate | .claude/AGENT-KERNEL.md:505
+- interrupted / success / converged / stuck / limit_reached | run statuses | one per termination condition | .claude/AGENT-KERNEL.md:570
+- Zero Gradient Detection (Stuck State) | named check | "2+ consecutive iterations have insignificant gradient" | .claude/AGENT-KERNEL.md:576
+- Evolution Cycle | named cycle | Practice, Observe, Abstract, Document, Practice | .claude/AGENT-KERNEL.md:751
+- /evolve; Recursive Self-Evolution | command; named property | "detects drift between documented principles and actual practices" | .claude/AGENT-KERNEL.md:765
+- Execution Modes (Chat vs Agent Kernel) | named principle (#31) | direct response versus full protocol | .claude/CLAUDE.md:295
+- Cognitive Architecture (Unified Backend) | named principle (#32) | /run WHEN to stop, /step WHAT + HOW, backend EXECUTE | .claude/CLAUDE.md:359
+- execution_hints | field name | "parallelizable, max_agents, model_preference" | .claude/CLAUDE.md:372
+- Activation Patterns, Neural Substrate, Claude-Flow Backend, Swarm, HNSW | layer and backend names | "Agents as \"how-to\" patterns"; "Token prediction = pattern completion" | .claude/CLAUDE.md:368
+- Consciousness Architecture; Self layer | named principle (#33) | Self, Memory, Working Memory, Cognition + Execution | .claude/CLAUDE.md:380
+- Blackboard, Graphiti | store names | episodic "what happened"; semantic "what's true" | .claude/CLAUDE.md:390
+- Dual Process Mapping | borrowed (Kahneman) | "System 1 (fast) = Chat mode. System 2 (slow) = Kernel mode." | .claude/CLAUDE.md:396
+- Principle Instantiation Discipline; Abstraction Gap | named principle (#35) | "Abstract Principle → GAP → Domain-Specific Check" | .claude/CLAUDE.md:406
+- Instantiation Protocol | named protocol | DETECT, MAP, INSTANTIATE, CHECKLIST, EXECUTE | .claude/CLAUDE.md:408
+- Principle Amnesia | named anti-pattern | "knowing a principle abstractly but forgetting to apply it in new domains" | .claude/CLAUDE.md:415
+- Skill Crystallization | coined term | "When instantiation patterns stabilize → crystallize into domain skill → automatic loading" | .claude/CLAUDE.md:417
+- Defensive Programming | named principle (#1) | "Fail fast and visibly when something is wrong" | .claude/CLAUDE.md:82
+- Execution Boundary Discipline | named principle (#20) | WHERE / WHAT environment / WHAT systems / WHAT properties / HOW verify | .claude/CLAUDE.md:102
+- Configuration Variation Axis | named principle (#23) | config mechanism chosen by what varies | .claude/CLAUDE.md:112
+- Universal Property Verification | named principle (#25) | IDENTIFY, DECOMPOSE, ENUMERATE, VERIFY, REPORT coverage | .claude/CLAUDE.md:127
+- Prominent Sample Bias / Structural Proxy Bias / Spatial Relationship Blindness | named anti-patterns | e.g. "Verifying \"exists\" instead of \"looks/behaves right\"" | .claude/CLAUDE.md:131
+- Delta acceptance | named threshold | "Δ ≤ 0.03 (97% match)" | .claude/CLAUDE.md:254
+- Loud Mock Pattern, Error Handling Duality, Feedback Loop Awareness, Artifact Promotion, OWL Relationship Analysis, Infrastructure-App Contract, Timezone Discipline, Deployment Blocker, LLM Observability, Occam's Razor Implementation | principle names listed without definition here | quick reference table | .claude/CLAUDE.md:451
+- abstraction (file) | record kind | named `<type>-<date>-<slug>.md`, with "Abstracted From", instances, confidence | abs/failure_mode-2026-01-02-missing-deployment-flags.md:11
+- architecture / decision / failure_mode / meta-cognitive-principle | pattern types | the type field of an abstraction | abs/META-2026-01-03-boundary-blindness-graduation.md:3
+- graduation; Graduation Path; ready_for_graduation | coined term | a pattern's move into a skill or CLAUDE.md | abs/META-2026-01-03-boundary-blindness-graduation.md:4
+- Boundary Blindness | named failure mode | verifying code "WITHOUT mapping WHERE and HOW it executes" | abs/META-2026-01-03-boundary-blindness-graduation.md:14
+- Execution Context Mapping | named step | "MANDATORY FIRST" step: where, what triggers, what boundaries | abs/META-2026-01-03-boundary-blindness-graduation.md:53
+- initial conditions | term | what each side of a boundary needs: env vars, permissions, config, state | abs/failure_mode-2026-01-03-boundary-blindness.md:334
+- boundary contract | term | "What must be true for crossing to succeed?" | abs/failure_mode-2026-01-03-boundary-blindness.md:1019
+- Service / Phase / Workflow / Time boundary | boundary types | e.g. Phase: "Docker build → Container runtime (fresh vs cached state)" | abs/failure_mode-2026-01-03-boundary-blindness.md:918
+- Data boundary | boundary type | "Transitions between different data representations or type systems" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:104
+- Process / Network / Permission / Environment boundary | boundary types | e.g. "Local development → AWS deployment" | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:198
+- execution layers | named set | Code, Runtime, Infrastructure, Integration | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:187
+- Code-centric bias | named bias | "Focus on Python/application logic, ignore infrastructure layer" | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:22
+- Cross-Boundary Contract Testing | named pattern | validates implicit contracts "when crossing from one execution phase, system component, or data domain to another" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:15
+- validate_before_crossing | named pattern | startup validation applied to every boundary | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:444
+- Infrastructure-Application Contract Violation | named failure mode | app requirements added, deployment config not updated | abs/failure_mode-2026-01-02-missing-deployment-flags.md:45
+- Principle → Infrastructure lag; silent degradation; copy-paste inheritance | named root causes | e.g. "Silent fallback hides missing config" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:78
+- startup validation | named mechanism | "Validate configuration at startup, not on first use" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:121
+- Retrying / Initial-Sensitive / Branching / Synchronize / Meta-Loop | loop types | modify HOW / WHAT / WHERE / knowledge consistency / the loop type itself | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:222
+- Single-Loop / Double-Loop / Triple-Loop | borrowed (Argyris and Schön) | "How deep does learning go?" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:327
+- stability hierarchy | coined ladder | tool-based, workflow-based, principle-based, meta-principles | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:210
+- Metacognitive Capability Matrix | named table | what explicit loop types make possible | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:357
+- Logging as Storytelling | named pattern; storytelling analogy | "Logging as a **narrative reconstruction mechanism**" | abs/architecture-2026-01-03-logging-as-storytelling.md:20
+- Visual Chapters, Contextual Breadcrumbs, Visual Scanability, Verification Logging (Defensive Storytelling), Correlation IDs (Distributed Story Threads) | named sub-patterns | e.g. "Thread distributed execution into coherent story" | abs/architecture-2026-01-03-logging-as-storytelling.md:282
+- weaker ground truth | coined phrase | logs: "Faster than traces, stronger than status codes" | abs/architecture-2026-01-03-logging-as-storytelling.md:385
+- Ticker Symbol Auto-Resolution; Always Resolve First; TickerResolver | named decision pattern, heuristic, service | resolve any symbol format to one canonical record | abs/decision-2026-01-02-ticker-symbol-resolution.md:181
+- Least-Resistance Path | named decision | bypass an unrelated blocker under five stated conditions | abs/decision-2026-01-03-deployment-blocker-resolution.md:74
+- Circular Dependency Breaking via Weakest Link | named principle | break at the constraint "Least essential to safety" | abs/decision-2026-01-03-deployment-blocker-resolution.md:116
+- Artifact Promotion vs Re-Build | named principle | use the artifact a validated pipeline built | abs/decision-2026-01-03-deployment-blocker-resolution.md:179
+- Pipeline Fragility Detection; selective validation; soft failures; circuit breaker; Quality Gates | named ideas | "After N failures, auto-skip flaky validation" | abs/decision-2026-01-03-deployment-blocker-resolution.md:215
+- Shared Virtual Environment via Symlink | named pattern | several repositories share one environment through a pointer; "Single point of failure" named as cost | abs/architecture-2026-01-02-shared-venv-pattern.md:18
+- explorer / verifier / worker / pipeline-stage | registered sub-agents | each with a type and a "Max Concurrent" | .claude/agents/README.md:9
+- Parallel Explore / Scatter-Gather / Supervisor-Worker / Pipeline Parallel | multi-agent patterns | e.g. "Weighted aggregation: delta = sum(w * layer_delta)" | .claude/agents/README.md:67
+- wave, work unit (WU), barrier | orchestration terms | "Barrier: Wait all" | .claude/agents/README.md:104
+- Task tool; subagent_type | tool name | how agents are spawned; types Explore, general-purpose, Bash, Plan | .claude/agents/README.md:35
+- code-analyzer (analyst), system-architect, coder, planner | agent names | analysis, architecture, implementation, coordination | .claude/agents/core/planner.md:2 (the others at line 2 of their own files)
+- triggers / capabilities / constraints / behavior / communication / integration / optimization / hooks | sections of an agent definition | e.g. integration: can_spawn, can_delegate_to, requires_approval_from, shares_context_with | .claude/agents/architecture/system-design/arch-system-design.md:86
+- ADR, C4, critical path, SOLID, DRY, KISS, YAGNI | borrowed engineering terms | used undefined | .claude/agents/core/coder.md:58
+## On the owner's themes
+- cost: rules are split into tiers so that only some are always loaded | "This reduces token usage by ~60% while maintaining full principle coverage" | .claude/CLAUDE.md:17
+- cost: a paid tool was swapped for a free one, named with its price | "replace LangSmith ($99/mo → $0)" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:161
+- cost: logging is weighed as spend against time saved | "CloudWatch log costs vs debugging time saved" | abs/architecture-2026-01-03-logging-as-storytelling.md:596
+- cost: every failure instance is priced in minutes and deployments | "Total: 32 minutes + 3 deployments" | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:446
+- cost: an agent's definition caps its own spend (file operations, seconds, memory) and may name a cheaper model | "max_execution_time: 900  # 15 minutes for complex analysis" | .claude/agents/architecture/system-design/arch-system-design.md:48
+- pace: progress outranks a perfect pipeline | "Anti-pattern: Blocking all work until perfect pipeline" | abs/decision-2026-01-03-deployment-blocker-resolution.md:412
+- pace: the same thought in the planner agent | "A good plan executed now is better than a perfect plan executed never" | .claude/agents/core/planner.md:115
+- pace: a safety cap exists but is the last resort, below "stuck" | "iteration >= 20" | .claude/AGENT-KERNEL.md:574
+- analogies (operating system): the whole frame | "The tuple is the OS; commands are apps running on it" | .claude/CLAUDE.md:142
+- analogies (mind): a table mapping machine parts to mental ones | "Working memory = Tuple, Cognitive strategies = Principles, Feeling of knowing = Gradient" | .claude/CLAUDE.md:376
+- analogies (object-oriented programming): template as abstract class, with one thing the analogy lacks | "**Voice** | Child's explanation of inheritance intent | (none - agent-native)" | .claude/AGENT-KERNEL.md:406
+- analogies (storytelling): chapters, beginning-middle-end, threads | "Each log entry is a sentence in the execution story" | abs/architecture-2026-01-03-logging-as-storytelling.md:30
+- analogies (school): patterns "graduate" | "Ready for immediate integration" (the line "Graduation Status") | abs/META-2026-01-03-boundary-blindness-graduation.md:598
+- behaviour: behaviour is the heaviest part of "same" and needs running | "10% elements + 30% appearance + 20% spatial + 40% behavior" | .claude/CLAUDE.md:254
+- reality: one loop type exists only to close the gap between what is written and what is | "Align knowledge with reality" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:115
+- reality: a stand-in can disagree with the real thing and still pass | "Test passes, production fails." | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:616
+- reality: the same code is a different fact in a different place | "Same code returns different values in different environments" | abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:91
+- life and mortality: a running body can outlive its replacement and keep doing the old thing | "Deployment updates config, but not running containers" | abs/failure_mode-2026-01-03-boundary-blindness.md:203
+- life and mortality: a component has a life in stages, from build to shutdown | "Container shutdown (cleanup)" | abs/architecture-2026-01-03-cross-boundary-contract-testing.md:230
+- protocols between agents: one shared shape for every component | "This enables agents to speak the same protocol and be orchestrated in parallel" | .claude/AGENT-KERNEL.md:91
+- protocols between agents: hand-offs are named duties in each agent file | "Provide clear handoffs to tester" | .claude/agents/core/coder.md:193
+- tools and interfaces: MCP is connectivity, a skill is know-how | "browser-mcp: \"I can control browsers\"" versus "browser-use: \"I know HOW to automate browser workflows\"" | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:513 and :520
+- tools and interfaces: a natural-language command sits in front of the raw tools | "Use `/task-manager` command for natural language task management" | .claude/CLAUDE.md:53
+- raising abstraction: there is a command for it, and here it found a live fault | "**Detected via /abstract command** - Not yet deployed to production" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:228
+- raising abstraction: the owner asked for categories lifted from workflow to principle | "the hope is to make the type more 'stable' by 'generalizing' beyond 'workflow specific loop' to be more 'principle specific loop'" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:203
+- lowering abstraction: the model itself turns a general rule into a local checklist before acting | "What does each mean HERE? (#1 in n8n = \"read schema docs\")" (step INSTANTIATE) | .claude/CLAUDE.md:411
+- person or model: commands are invoked by the user, skills picked up by the model | "(Auto-discovered by Claude)" (said of generalized skills) | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:538
+- patterns: when a pattern earns a place among the rules | "Observe: Solve similar problems in different domains (3+ times)" | abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:555
+- order of reading: quick reference first, detail on demand | "When CLAUDE.md says \"See guide\", Claude loads the detailed how-to" | .claude/AGENT-KERNEL.md:349
+- order of reading: logs are read from the gravest level down | "Start with ERROR (what failed) → WARNING (what's unexpected) → INFO (what happened) → DEBUG (how it happened)" | abs/architecture-2026-01-03-logging-as-storytelling.md:29
+- visual explanation: a drawing is the prescribed cure for a blind spot | "**Make boundaries visible**: Draw diagrams, list contexts, identify crossings" | abs/META-2026-01-03-boundary-blindness-graduation.md:551
+- visual explanation: marks that let the eye jump | "Human readers can skim logs quickly, eyes jump to symbols" | abs/architecture-2026-01-03-logging-as-storytelling.md:246
+- consciousness and self: the self is a small, always-present file | "(CLAUDE.md): Identity, always present, shapes all cognition" (the Self layer) | .claude/CLAUDE.md:389
+- consciousness and self: the model writes of being taught | "User is building **recursive self-awareness** (thinking about thinking about loops)" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:197
+- consciousness and self: failure records are written in the first person | "Root Cause of Pattern (Why I Keep Making This Mistake)" | abs/META-2026-01-03-boundary-blindness-graduation.md:190
+- decision circuits: a five-step circuit for one class of decision (classify, weigh evidence, check compatibility, choose path, document) | "Step 1: Classify Blocker" | abs/decision-2026-01-03-deployment-blocker-resolution.md:225
+- decision circuits: a tree that picks the kind of response from the history of failures | "Same failure after 2-3 attempts?" | abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:250
+- decision circuits: some decisions are marked as needing a person | "requires_approval_from:" / "- \"human\"  # Major decisions need human approval" | .claude/agents/architecture/system-design/arch-system-design.md:91
+- notes and journal (no entry for Jev found in this slice): journals are a kept folder and a checkpoint type; each failure instance ends in a one-line "Lesson" | "├── journals/              # Decision logs" | .claude/AGENT-KERNEL.md:663
+- notes and journal: a lesson line as written | "\"Fail fast\" better than \"graceful degradation\" for missing config" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:191
+## Already covered (extra evidence only where it adds something)
+- G1: .claude/CLAUDE.md:386, the four layers in the rule file itself; adds the Kahneman mapping at :396
+- G2: .claude/CLAUDE.md:390, three memories named with their stores (Blackboard, Graphiti, Agent Kernel)
+- G3: .claude/CLAUDE.md:145 and .claude/AGENT-KERNEL.md:459, both five slots but the third is "Aspects" in one and "Principles" in the other; error bound at .claude/CLAUDE.md:162
+- G4: abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:36-146, the origin of the five loops, with the owner's own three sentences at :495-497 and numeric switch signals at :232-238
+- B6: .claude/CLAUDE.md:394, "Don't mix episodic (\"chose X on date Z\") with semantic (\"X has property Y\")"
+- B7: .claude/CLAUDE.md:82, "No silent fallbacks or default values that hide error recovery"
+- C9: abs/failure_mode-2026-01-03-missing-execution-boundary-analysis.md:303, "Don't assume - verify ground truth"
+- C10: abs/failure_mode-2026-01-02-missing-deployment-flags.md:13-37, a failure kind kept with four dated instances, one marked "CURRENT - NOT YET FIXED"
+- D2: abs/architecture-2026-01-03-cross-boundary-contract-testing.md:620-630, "No Negative Boundary Tests"; the test at :48-53 removes a setting to see the failure
+- D6: .claude/CLAUDE.md:123-127, universal versus existential claims, "REPORT coverage (\"X of Y verified\")"
+- D7: .claude/CLAUDE.md:103, "Reading code ≠ Verifying code works"; three dated cases in abs/failure_mode-2026-01-03-boundary-blindness.md:15-37
+- D8: .claude/AGENT-KERNEL.md:571, success needs "Check slot = PASS with Layer 3+"
+- D9: abs/failure_mode-2026-01-02-missing-deployment-flags.md:17, "Jobs marked \"completed\" but cache never written"
+- D10: .claude/CLAUDE.md:134 and :254, sameness in four layers against a numeric threshold
+- A7: .claude/AGENT-KERNEL.md:698-707, four terms (Layer, Slot, State, Property) with the clue that tells their senses apart
+- A9: .claude/AGENT-KERNEL.md:709-717, "11 irreducible primitives", no composition test given
+- A10: .claude/AGENT-KERNEL.md:721-728, derivation chain axioms, principles, rule file
+- A16: abs/architecture-2025-12-25-skill-types-generalized-vs-domain-specific.md:643-646, skills at two levels, HOW and WHAT
+- A18: .claude/AGENT-KERNEL.md:379-445, voice and its eight directives
+- A19: .claude/AGENT-KERNEL.md:684-686, glossary.yaml is the source, the tables a quick reference
+- A15 (check note): abs/decision-2026-01-03-deployment-blocker-resolution.md:368, "Order matters, but intermediate states must be valid"
+- H1: .claude/CLAUDE.md:13-17 and :423-437, tiers and a routing table by task
+- H3: principle numbers do not hold still: Timezone is #14 at abs/failure_mode-2026-01-02-missing-deployment-flags.md:23 and #16 at .claude/CLAUDE.md:460; #19 has three different names across abs files and .claude/CLAUDE.md:463
+- F2: .claude/CLAUDE.md:400-419, "The principle existed; the instantiation did not."
+- F3: abs/decision-2026-01-03-deployment-blocker-resolution.md:265-278, a bypass recorded with reason, evidence, safety and a follow-up ("don't forget it")
+- E1: .claude/agents/architecture/system-design/arch-system-design.md:35-69, the opposite design: allowed tools and paths stored on the agent
+- E5: .claude/CLAUDE.md:504, the person reviews the requirements document before implementation
+- M1: .claude/CLAUDE.md:372 and .claude/agents/core/coder.md:4, model choice declared per primitive and per agent
+- W3: abs/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md:117, drift is a trigger apart from failure
+- W5: .claude/CLAUDE.md:151, invariant as "Termination condition"
+- W7: .claude/AGENT-KERNEL.md:704, Layer has four senses in this one repository
+## What I am least sure of
+- The abstractions describe another system (a stock-report service on Lambda and Aurora), while this repository says "No (no DB)" (.claude/CLAUDE.md:447); they look carried over from a parent project, so they are evidence of the owner's method more than of SS Automation's rules.
+- The six files under .claude/agents/ other than the README read as generic third-party templates ("author: \"Claude Code\"", created 2025-07-25); I listed their terms but would not treat them as the owner's own ideas.
+- The rule file disagrees with itself on counts ("These 16 principles" at .claude/CLAUDE.md:42, "~9" at .claude/AGENT-KERNEL.md:262, "27 principles" at :736, 35 numbered); I did not try to settle which is current.
