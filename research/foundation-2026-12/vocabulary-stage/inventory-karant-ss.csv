@@ -1,0 +1,299 @@
+source,term,where,fate,entry,is_a,book,ruling,reason,by
+Karant,Work graph,CONTEXT.md:97,local,,,,,"Names Karant's own dependency graph on Nordize/karant, a project-specific structure.",ivy
+Karant,Edge,CONTEXT.md:103,keep,edge,,4,,"Karant's 'A directed, human-confirmed dependency between two issues (""blocked by"")' is the core set's edge between units of work.",ivy
+Karant,Substrate,CONTEXT.md:109,local,,,,,"Names the tracker product Karant's work graph lives on (GitHub Issues), specific to Karant's ADR-0001.",ivy
+Karant,Seam,CONTEXT.md:114,local,,,,,"A Karant architecture term for a substitutable boundary (ADR-0002), not a shared-dictionary concept.",ivy
+Karant,Layer,CONTEXT.md:124,local,,,,,"A Karant architecture term for a stratum in the system's ordering, not in the core set.",ivy
+Karant,Mode,CONTEXT.md:131,local,,,,,Names a procedure of a Karant skill such as /work-graph's intake or sweep.,ivy
+Karant,Frontier,CONTEXT.md:137,keep,frontier,,4,,"Karant's 'computed answer to ""what now"": open issues whose blockers are all closed' is the core set's frontier projection, which keeps.md does not hold.",ivy
+Karant,Leverage,CONTEXT.md:143,local,,,,,"A property the Karant frontier flags, counted over hard and soft edges; not in the core set.",ivy
+Karant,Explicit state,CONTEXT.md:150,local,,,,,"A Karant design principle (state always stored, never implied by absence), not a record or term of the core set.",ivy
+Karant,Objective / personal boundary,CONTEXT.md:157,local,,,,,A Karant rule about what the work graph stores versus personal priority.,ivy
+Karant,Shared view (🧭),CONTEXT.md:162,local,,,,,Names Karant's 🧭 page at a stable URL.,ivy
+Karant,Owner's desk,CONTEXT.md:171,local,,,,,Names a cluster on Karant's 🧭 view for its single-owner phase.,ivy
+Karant,Single-owner phase,CONTEXT.md:175,local,,,,,Names Karant's current governance phase (ADR-0003).,ivy
+Karant,Move,CONTEXT.md:191,keep,move,,4,,"Karant's 'The next physical action on an item' with a closed catalogue is the core set's move projection, which keeps.md does not hold.",ivy
+Karant,Conversion,CONTEXT.md:198,local,,,,,A Karant-coined move that splits a person-blocked constraint; a Karant practice.,ivy
+Karant,Constraint *(lens sense)*,CONTEXT.md:205,local,,,,,"The Karant lens's cardinality-1 band, borrowed from Theory of Constraints; Karant-specific.",ivy
+Karant,Preemption,CONTEXT.md:217,local,,,,,A Karant scheduling rule for deadline-bound constraints on its board.,ivy
+Karant,Goal,CONTEXT.md:226,merge,goal,,,,"Karant's 'A deadline-bearing objective' whose 'key results are measurable outcomes, each naming the command or check that proves it' is Org Brain's goal with criteria; the deadline becomes a property.",ivy
+Karant,Banked,CONTEXT.md:253,keep,banked,,4,banked,Karant's 'A goal (or version) whose work is finished ahead of its date but not yet delivered' is the expected banked projection.,ivy
+Karant,Dissolve,CONTEXT.md:264,local,,,,,Karant's OKR-style rule for a missed stretch version; a Karant practice.,ivy
+Karant,Delivery pin,CONTEXT.md:280,local,,,,,A Karant goal-lineage marker for when banked scope is shown.,ivy
+Karant,Slack,CONTEXT.md:288,keep,slack,,4,,"Karant's 'Time until a goal's line minus estimated remaining work on its chain' is the core set's slack projection, which keeps.md does not hold.",ivy
+Karant,Velocity factor,CONTEXT.md:303,local,,,,,"A Karant scheduling measure on the Horizon, not in the core set.",ivy
+Karant,Buffer,CONTEXT.md:310,local,,,,,"Part of Karant's slack arithmetic (Critical Chain buffer), Karant-specific.",ivy
+Karant,Pace panel,CONTEXT.md:320,local,,,,,Names a panel of Karant's Move Board.,ivy
+Karant,Traction,CONTEXT.md:335,local,,,,,A gauge of Karant's pace panel.,ivy
+Karant,Move Board,CONTEXT.md:343,local,,,,,Names Karant's lens visual (the 🎯 page).,ivy
+Karant,Horizon,CONTEXT.md:355,local,,,,,Names the time strip on Karant's Move Board.,ivy
+Karant,"Lap (and **race**, **box**, **stint**)",CONTEXT.md:373,local,,,,,Karant's racing-register words for a session's context life (cockpit plugin).,ivy
+Karant,Piloting (vs **telemetry**),CONTEXT.md:390,local,,,,,Karant's split of session instruments for its cockpit statusline.,ivy
+Karant,The Garage,CONTEXT.md:401,local,,,,,Names Karant's live-coding cohort session.,ivy
+Karant,Pit board (vs **tick**),CONTEXT.md:415,local,,,,,Karant's racing-register name for a human-activated signal; local metaphor.,ivy
+Karant,Watch (meta-object),CONTEXT.md:433,keep,watch,,6,,"Karant's 'A persistent observation of a source that remembers its last-seen baseline' is the core set's 'watch (with baseline)', which keeps.md does not hold.",ivy
+Karant,Authorizer (meta-object),CONTEXT.md:449,keep,authorizer,,3,,"""what a principal may do ... computed at the point of use ... never stored on the principal""; Zoe's file now expects the keep row here.",ivy
+Karant,Agenthood (status),CONTEXT.md:465,local,,,,,"Karant's legal-personhood analogy for when something may act as an agent; a metaphor bundle (charter, licence, dissolution) with no single dictionary concept, left local.",ivy
+Karant,"Amanuensis (role, per-act)",CONTEXT.md:485,local,,,,,"Karant's per-act role for the hand executing an outward act in a principal's name; an analogy local to Karant (closest shared entry, acted-for record, is a record, not a role).",ivy
+Karant,Glory sweep,CONTEXT.md:519,local,,,,,Karant's racing/RPG-register practice of batch-clearing side quests.,ivy
+Karant,The two registers (a vocabulary-governance rule),CONTEXT.md:542,local,,,,,A Karant vocabulary-governance rule about its analogy registers.,ivy
+Karant,Merge type,CONTEXT.md:560,local,,,,,"Karant's classification of merges, a Karant analysis tool.",ivy
+Karant,Substrate algebra,CONTEXT.md:585,local,,,,,"A Karant analytical concept (operations a substrate permits), not in the core set.",ivy
+Karant,Track walk,CONTEXT.md:608,local,,,,,A Karant pre-drive calibration practice and page.,ivy
+Karant,Conceptual diff,CONTEXT.md:618,local,,,,,Names Karant's Conceptual Diff practice and page.,ivy
+Karant,Evidence grammar,CONTEXT.md:634,local,,,,,A Karant notion of the notation a claim's verification speaks.,ivy
+Karant,Admission criteria,CONTEXT.md:648,merge,criterion,,,,"Karant's 'machine-checkable conditions a Change must meet to land, written BEFORE any work starts' are criteria of a unit of work; machine-checkability and ABSENT-not-pass become properties.",ivy
+Karant,Changework,CONTEXT.md:662,local,,,,,"Karant's name for Change-driven work decomposition, explicitly without a standard contract.",ivy
+Karant,Charter,CONTEXT.md:682,keep,charter,,3,charter,"Karant's 'The rules document that binds every run of a skill... a run that contradicts its charter is wrong' is the expected charter; note the core set lists charter under actors, closer to Agenthood's 'charter (declared purpose, capabilities, duties)', so the ruling card should settle which sense.",ivy
+Karant,Armor *(verb)*,CONTEXT.md:698,local,,,,,A Karant house metaphor for turning a conversation rule into charter text.,ivy
+Karant,Karant (identity statement),CONTEXT.md:721,local,,,,,Karant's identity statement for its own product.,ivy
+Karant,Intelligent unit,CONTEXT.md:730,local,,,,,"Karant's black-box unit (LLM + infrastructure + pattern) for its search-select strategy; possibly near the expected body entry, but body's Karant heading is not in this batch, so left local for the second pass.",ivy
+Karant,Knot,CONTEXT.md:757,local,,,,,A Karant name for a strongly connected set of work items.,ivy
+Karant,Bootstrap cut,CONTEXT.md:770,local,,,,,A Karant move that resolves a knot.,ivy
+Karant,Provenance archaeology,CONTEXT.md:782,local,,,,,A Karant practice of tracing who introduced a thing from the record.,ivy
+Karant,Handback,CONTEXT.md:800,keep,handback,,4,,"""What an intelligent unit returns when it finishes: its result, its evidence, and what it could not do"" ... ""goes UP, to whoever dispatched""; the general meaning, so the keep row of Karant's two.",ivy
+Karant,Push,CONTEXT.md:814,keep,push,,4,,Karant's 'The sponsor's deliberate elevation of an item above where the ordering placed it — taken WITH the ordering's objection on the record' is the core set's push record.,ivy
+Karant,Gap,CONTEXT.md:828,keep,gap,,4,,"Karant's 'Something missing that should exist', judged or derived, kept in one list, is the expected gap.",ivy
+Karant,Radio call,CONTEXT.md:859,local,,,,,A Karant racing-register phrase that triggers a computation.,ivy
+Karant,Decision surface,CONTEXT.md:870,local,,,,,"Karant's genus of interfaces for decisions, with ten Karant-instantiated types.",ivy
+Karant,Chain,CONTEXT.md:911,local,,,,,"Names the chain of Nordize's merged runtime (run_chains), specific to Karant's product.",ivy
+Karant,Stop,CONTEXT.md:922,local,,,,,Where Karant's chain machine halts for a person's decision; specific to Karant's V2 machine.,ivy
+Karant,Walk,CONTEXT.md:936,local,,,,,Names the decision step of Karant's chain runtime (chain-walk.ts).,ivy
+Karant,Obligation,CONTEXT.md:947,local,,,,,"Karant's obligation is 'What the request obliges, quoted verbatim from the prompt', not Org Brain's unit of work where the requester may not be the doer; same word, different thing.",ivy
+Karant,Concord,CONTEXT.md:959,local,,,,,Karant's two-layer page audit formula.,ivy
+Karant,Visual algebra,CONTEXT.md:988,local,,,,,Karant's declared encoding system for a page.,ivy
+Karant,Held,CONTEXT.md:1028,local,,,,,"""a control, link, or behavior that worked as designed when exercised"": a class of Karant's walk report.",ivy
+Karant,Finding,CONTEXT.md:1028,merge,finding,,,,"""a defect or gap the walk exposed"": the finding entry.",ivy
+Karant,Out-of-band,CONTEXT.md:1051,local,,,,,A Karant epistemic rule for facts arriving through unobserved channels.,ivy
+Karant,"Narrative borrow *(captured open, 2026-08-29 — same status)*",CONTEXT.md:1097,local,,,,,A Karant captured-open entry about load-bearing analogies.,ivy
+Karant,Captured open,CONTEXT.md:1110,local,,,,,A Karant glossary-status marker.,ivy
+Karant,Priming,CONTEXT.md:1128,local,,,,,A Karant practice of configuring a reasoning agent's priors via CONTEXT.md.,ivy
+Karant,Binding constraint,CONTEXT.md:1156,local,,,,,Karant's Goldratt-borrowed limiting bound; a Karant analytical concept.,ivy
+Karant,Economies of scope,CONTEXT.md:1179,local,,,,,A Karant ordering principle borrowed from economics.,ivy
+Karant,Maturity ladder,CONTEXT.md:1216,local,,,,,Karant's rung ordering of implementations (text < code < code+infra).,ivy
+Karant,Intake,CONTEXT.md:1248,local,,,,,"Karant's brain-dump-to-proposal path; the shared concept is its outcome (disposition), kept from the Verdict row.",ivy
+Karant,Verdict,CONTEXT.md:1253,keep,disposition,,4,to add,"""The four-way classification every intake item lands in"": the core set's disposition; Karant's word verdict is another entry's term and cannot go on its Avoid line.",ivy
+Karant,Loud drop,CONTEXT.md:1258,local,,,,,"Karant's rule that a dropped intake item is printed with what it matched; a Karant practice (the expected dropped entry, if Karant has it, is under its own heading).",ivy
+Karant,Confirm gate,CONTEXT.md:1263,local,,,,,Karant's single itemised write boundary before the shared tracker; Karant-specific gate.,ivy
+Karant,Sponsor,CONTEXT.md:1268,keep,sponsor,,3,sponsor,Karant's 'The human whose confirm a write travels under; every write has exactly one' is the expected sponsor.,ivy
+Karant,Transition,CONTEXT.md:1277,local,,,,,"Karant's 'one move of an issue's state', explicitly avoiding 'event' and reserving event vocabulary for #46; not the core-set event, left local.",ivy
+Karant,As-of,CONTEXT.md:1294,local,,,,,"A Karant view's timestamp field, specific to its rendered views.",ivy
+Karant,Stale,CONTEXT.md:1298,local,,,,,"Karant's stale is 'A view whose as-of predates the latest transition', a rendered-view property, not the core set's stale statement.",ivy
+Karant,Tripwire,CONTEXT.md:1303,keep,tripwire,,6,signals,"Karant's 'A condition paired with a pre-decided route, armed while judgment is clean; the future only detects' is the expected tripwire (a configuration of a signal rule in the core set).",ivy
+Karant,Arm,CONTEXT.md:1310,local,,,,,The verb for writing a tripwire's condition and route; kept as part of tripwire's Karant entry.,ivy
+Karant,Migration trigger,CONTEXT.md:1319,local,,,,,Names the four tripwires on Karant's substrate decision (ADR-0001).,ivy
+Karant,Dogfood,CONTEXT.md:1323,local,,,,,Karant's practice of using its tool on its own work as stabilization evidence.,ivy
+Karant,Coupling taxonomy,CONTEXT.md:1329,local,,,,,"A Karant borrowed framework of dependency dimensions (space, time, synchronization, format); no shared entry describes it.",ivy
+Karant,Integration event,CONTEXT.md:1353,local,,,,,"An event published across a boundary as against a domain event; a Karant proposal 'not yet ruled on', and the batch holds no event entry to make it a kind of.",ivy
+Karant,Phase coupling,CONTEXT.md:1368,local,,,,,A Karant signal-processing analogy for whether an observer is woken by emissions; no shared entry.,ivy
+Karant,Confluence,CONTEXT.md:1394,local,,,,,A Karant verification property (order-independence of a decision procedure) with its own trial practice; no shared entry.,ivy
+Karant,Computational irreducibility,CONTEXT.md:1446,local,,,,,A borrowed Wolfram principle that explains Karant's run-over-read house rules; not a record or rule in the shared set.,ivy
+Karant,Canary,CONTEXT.md:1467,local,,,,,Karant's practice of trusting a check only after watching it reject a planted defect.,ivy
+Karant,Refuse-canary,CONTEXT.md:1471,local,,,,,Karant's variant canary for read-only capabilities.,ivy
+Karant,Answer key,CONTEXT.md:1475,local,,,,,"Close to known verdict, but keeps.md's known verdict must be 'confirmed by a rater allowed to confirm it' while Karant's 'expected outcomes written down before a run' carries no such confirmation rule, so it stays local.",ivy
+Karant,Read-time validation,CONTEXT.md:1479,local,,,,,A Karant graph-read practice tied to its confirm gate and ADR-0004.,ivy
+Karant,Carrier,CONTEXT.md:1484,local,,,,,A term defined by Karant's scenario-test skill.,ivy
+Karant,Region,CONTEXT.md:1489,local,,,,,A Karant scenario-test term for a shared shape across gaps.,ivy
+Karant,Finest-truthful-grain,CONTEXT.md:1494,local,,,,,A Karant recording principle (finest grain the evidence supports); no shared entry.,ivy
+Karant,Falsifiable condition,CONTEXT.md:1510,local,,,,,"Close to criterion, but Karant requires the condition be 'expressed as a command that can return false, so it is RUN', a rule criterion does not carry; stays local.",ivy
+Karant,Capability ladder,CONTEXT.md:1541,local,,,,,Karant's coined rungs of capability detachment (conversation to registered act).,ivy
+Karant,Confabulation,CONTEXT.md:1572,local,,,,,A Karant name for a hazard of its own platform agent; not a record in the shared set.,ivy
+Karant,Tool literacy,CONTEXT.md:1601,local,,,,,A Karant discipline of evidencing how to operate a tool before first use.,ivy
+Karant,Justification,CONTEXT.md:1626,local,,,,,"Near the core set's evidence link, but Karant's 'recorded support a belief stands on' has no stance and explicitly avoids 'evidence'; kept local pending a closer comparison.",ivy
+Karant,Briefing book,CONTEXT.md:1653,local,,,,,A Karant surface (scripts/book.mjs artifact) of conclusions with drill-down.,ivy
+Karant,Volatile fact,CONTEXT.md:1675,local,,,,,A Karant discipline for perishable facts carrying their check.,ivy
+Karant,Oracle,CONTEXT.md:1699,merge,rater,,,rater,"Same concept as rater: Karant's oracle is 'What pronounces an output right or wrong', and keeps.md's rater is whoever or whatever gives any verdict; the human-oracle routing is a practice on top, not a different thing.",ivy
+Karant,Inner and outer loop,CONTEXT.md:1725,local,,,,,A borrowed developer-experience framing with a Karant rule about billing the outer loop.,ivy
+Karant,Double-loop learning,CONTEXT.md:1741,local,,,,,A borrowed Argyris concept applied to Karant's sponsor corrections.,ivy
+Karant,Frontstage and backstage,CONTEXT.md:1758,local,,,,,A Karant dramaturgy metaphor for principal-facing vs working interfaces.,ivy
+Karant,Private speech,CONTEXT.md:1783,local,,,,,A Karant practice of keeping tool narration external.,ivy
+Karant,Recipient design,CONTEXT.md:1809,local,,,,,A Karant practice of shaping output per rendering surface.,ivy
+Karant,Common ground,CONTEXT.md:1838,local,,,,,A Karant conversation-scope concept borrowed from Clark.,ivy
+Karant,Reconciliation loop,CONTEXT.md:1865,local,,,,,"Karant's genus of standing loops typed by invariant (heal, fix, acquire, calibrate, learn, dispatch).",ivy
+Karant,MAPE-K,CONTEXT.md:1900,local,,,,,A Karant capability-acquisition loop borrowed from IBM autonomic computing.,ivy
+Karant,Side sequence,CONTEXT.md:1931,local,,,,,A Karant decision-card affordance borrowed from conversation analysis.,ivy
+Karant,Working cell,CONTEXT.md:1959,local,,,,,"A Karant coined standing scope of same-kind work, still to build.",ivy
+Karant,Loop identification,CONTEXT.md:2000,local,,,,,A Karant pre-registration cut naming a loop's cogs and boundary.,ivy
+Karant,Mesh-independence check,CONTEXT.md:2022,local,,,,,A Karant control that re-cuts a loop boundary.,ivy
+Karant,The projection law,CONTEXT.md:2038,local,,,,,"A Karant law that every live surface is project(record); a law, not the core set's projection concept itself.",ivy
+Karant,Enforcement grade,CONTEXT.md:2067,merge,enforcement grade,,,,Same concept as keeps.md's enforcement grade ('How strongly a rule is held... given Karant's four values'): Karant's 'What actually holds a rule: structural... gradient... evidential... habitual'.,ivy
+Karant,Desire path,CONTEXT.md:2110,local,,,,,A Karant urban-planning metaphor for the route actually taken.,ivy
+Karant,Bound check,CONTEXT.md:2133,local,,,,,A Karant rule that a check shares its subject's lifecycle.,ivy
+Karant,Warrant,CONTEXT.md:2164,local,,,,,A borrowed Toulmin term with a Karant obligation to write it.,ivy
+Karant,Level transfer,CONTEXT.md:2188,local,,,,,A borrowed ecological-fallacy scoping rule.,ivy
+Karant,Forcing function,CONTEXT.md:2206,local,,,,,A borrowed Norman design term applied to Karant's EXP declaration.,ivy
+Karant,Projection is not a witness,CONTEXT.md:2224,local,,,,,A Karant rule that nothing derives from surfaces.,ivy
+Karant,Attachment point,CONTEXT.md:2237,local,,,,,A Karant coined term for which layer a check reads.,ivy
+Karant,The Norman triad (design model · system image · user model),CONTEXT.md:2254,local,,,,,A borrowed Norman model of three states of a surface.,ivy
+Karant,Glass cockpit,CONTEXT.md:2286,local,,,,,A Karant UI metaphor for one panel with modes.,ivy
+Karant,Inquiry,CONTEXT.md:2307,local,,,,,"A Karant study-mode dig with a declared objective, unbuilt.",ivy
+Karant,Independence (of verification),CONTEXT.md:2328,local,,,,,A Karant per-axis property of verifier separation; no shared entry.,ivy
+Karant,Flow engineering,CONTEXT.md:2354,local,,,,,A Karant practice of designing another mind's working conditions.,ivy
+Karant,Entrainment (of seat and driver),CONTEXT.md:2376,local,,,,,A Karant metaphor for seat and driver matching pace.,ivy
+Karant,The ratchet,CONTEXT.md:2398,local,,,,,A Karant metaphor for how gains become floors via the repo.,ivy
+Karant,Transposition continuity,CONTEXT.md:2426,local,,,,,A Karant property of a concept's signal across a change of body.,ivy
+Karant,Sourcing posture,CONTEXT.md:2451,local,,,,,A borrowed supply-chain classification of capability providers.,ivy
+Karant,Failover order,CONTEXT.md:2475,local,,,,,A Karant declared provider sequence behind one door.,ivy
+Karant,Resource algebra,CONTEXT.md:2494,local,,,,,"Karant's laws of well-spent resources, largely unbuilt.",ivy
+Karant,Guided participation,CONTEXT.md:2529,local,,,,,A Karant delivery shape split at the driver's grant boundary.,ivy
+Karant,Engine swap,CONTEXT.md:2552,local,,,,,A Karant term for replacing the model behind a seat.,ivy
+Karant,Harness swap,CONTEXT.md:2572,local,,,,,A Karant term for replacing a seat's runtime.,ivy
+Karant,The intent contract,CONTEXT.md:2605,local,,,,,A Karant sound/complete guarantee for a channel's inputs.,ivy
+Karant,Licensed forgetting,CONTEXT.md:2627,local,,,,,A Karant property a check buys.,ivy
+Karant,Reification (of an axis),CONTEXT.md:2645,local,,,,,A Karant term for making an implicit property first-class.,ivy
+Karant,Signal layer,CONTEXT.md:2665,local,,,,,"Karant's tier of watchers and fold rules; it mentions watch and signal rule but names the tier, not those records.",ivy
+Karant,Potential (and the option register),CONTEXT.md:2685,local,,,,,Karant's option register of unproven capabilities.,ivy
+Karant,Integrity (of a store),CONTEXT.md:2708,local,,,,,A Karant ladder of store integrity rungs.,ivy
+Karant,Poka-yoke,CONTEXT.md:2740,local,,,,,A borrowed Toyota term for error-proofing by construction.,ivy
+Karant,Lineage,CONTEXT.md:2767,local,,,,,Karant's recorded branch parent relation.,ivy
+Karant,Spine,CONTEXT.md:2774,local,,,,,Karant branch-shape term.,ivy
+Karant,Family,CONTEXT.md:2780,local,,,,,Karant branch-shape term rendered by scripts/family.sh.,ivy
+Karant,Stream,CONTEXT.md:2788,local,,,,,Karant branch-shape term under anak_dev.,ivy
+Karant,Seat,CONTEXT.md:2796,local,,,,,Karant's branch-with-worktree capacity unit.,ivy
+Karant,Lane,CONTEXT.md:2802,local,,,,,Karant's chain of work for one seat.,ivy
+Karant,Width,CONTEXT.md:2831,local,,,,,Karant's graph width (largest antichain).,ivy
+Karant,Fork point,CONTEXT.md:2855,local,,,,,Karant branch term.,ivy
+Karant,Anchor,CONTEXT.md:2864,local,,,,,Karant's issue-title convention for gathering a scattered family.,ivy
+Karant,Vocabulary problem,CONTEXT.md:2890,local,,,,,A borrowed Furnas finding with Karant's enumeration remedy.,ivy
+Karant,Promulgation,CONTEXT.md:2929,local,,,,,A borrowed legal term for a rule being loaded where it binds.,ivy
+Karant,Age test,CONTEXT.md:2955,local,,,,,Karant's classification of passages by what would make them untrue.,ivy
+Karant,Record,CONTEXT.md:2963,keep,record,,1,to add,"""Dated and append-only; corrected by adding, never by editing""; book 1 is identity and record and no other row keeps record; to be widened from passages of writing to any record.",ivy
+Karant,Standing rule,CONTEXT.md:2968,local,,,,,"One of Karant's six age-test passage types, defined by what makes the passage untrue rather than by what it requires, so not keeps.md's rule.",ivy
+Karant,Procedure,CONTEXT.md:2974,local,,,,,One of Karant's six age-test passage types.,ivy
+Karant,Working note,CONTEXT.md:2985,local,,,,,One of Karant's six age-test passage types.,ivy
+Karant,Shelf,CONTEXT.md:2990,local,,,,,Karant's place a passage is kept by when it enters context.,ivy
+Karant,Mortality rung,CONTEXT.md:2997,local,,,,,Karant's storage stratum placed by how it dies.,ivy
+Karant,Override,CONTEXT.md:3017,local,,,,,Karant's recorded deliberate act against an agreed rule; no shared entry or core-set record matches.,ivy
+Karant,Naturalised,CONTEXT.md:3034,local,,,,,A Karant glossary-maintenance label for borrowed terms.,ivy
+Karant,False friend,CONTEXT.md:3044,local,,,,,A Karant glossary-maintenance label for misleading borrowings.,ivy
+Karant,Occurrence,CONTEXT.md:3055,drop,,,,signals,"""Something that happened"": the given word happen, never an entry; only its record is (agrees with Zoe's research row).",ivy
+Karant,Event,CONTEXT.md:3062,keep,event,,6,signals,"Karant defines event as ""A data record expressing an occurrence and its context"" with a closed, budgeted set of kinds, which is the core set's event (signals) that keeps.md does not hold yet.",ivy
+Karant,Touch,CONTEXT.md:3090,local,,,,,Karant-specific notion of any read or write of a file that makes it in focus for self-repair.,ivy
+Karant,Drift,CONTEXT.md:3097,local,,,,,Karant's vocabulary-drift practice (use of an _Avoid_ term observed at touch); names Karant's glossary discipline.,ivy
+Karant,Self-heal,CONTEXT.md:3105,local,,,,,Karant practice of closing a gap asynchronously through a proposed change a person may accept or decline.,ivy
+Karant,Cadence,CONTEXT.md:3114,local,,,,,"Karant's axis of what starts a workflow (on demand, on event, on schedule) with its silence-is-a-stop amendment; no keeps.md entry means this.",ivy
+Karant,Trigger,CONTEXT.md:3137,local,,,,,"The event that set a Karant segment in motion; not a tripwire (no signal rule that notifies), so it stays local.",ivy
+Karant,Lever,CONTEXT.md:3157,local,,,,,Karant agent-psychology term for what changes agent behaviour without changing instructions.,ivy
+Karant,Inert knowledge,CONTEXT.md:3167,local,,,,,Karant agent-psychology term for knowledge held but not active in the needed mode.,ivy
+Karant,Stance,CONTEXT.md:3188,local,,,,,Karant agent-psychology term for whether writing disposes its reader to read or act; unrelated to evidence stance.,ivy
+Karant,Seed,CONTEXT.md:3207,local,,,,,Karant practice of a deliberately incomplete artifact that carries its closing condition.,ivy
+Karant,Reconstruction,CONTEXT.md:3218,local,,,,,Karant's account of memory as re-derived from artifacts each session.,ivy
+Karant,Opportunistic,CONTEXT.md:3227,local,,,,,Karant's word for work surfacing from contact rather than the goal set.,ivy
+Karant,Objecthood,CONTEXT.md:3242,local,,,,,Karant metaphysical framing of a bounded bearer of a finite property-set; no shared entry.,ivy
+Karant,Agenthood,CONTEXT.md:3254,local,,,,,Karant coined status of acting conferred by ratification; no keeps.md entry or core-set concept matches.,ivy
+Karant,Reify / anthropomorphize,CONTEXT.md:3260,local,,,,,Karant's pair of acts that confer objecthood and agenthood.,ivy
+Karant,Affordance,CONTEXT.md:3273,local,,,,,"Karant's relational object-agent-environment term; not effective authority or permission (it describes what is offered, not what is granted).",ivy
+Karant,Identity,CONTEXT.md:3297,keep,identity,,1,,"Karant defines identity as ""The what-it-is of a principal"" that ""exists only through BINDINGS"", the core set's identity (with binding) that keeps.md does not hold yet.",ivy
+Karant,Capability rent,CONTEXT.md:3327,local,,,,,Karant's make-or-buy economics term for riding an ecosystem's capability.,ivy
+Karant,Body,CONTEXT.md:3366,keep,body,,5,,"Karant defines body as ""The instantiation an agent runs AS — a machine, a process, an envelope with credentials and egress"", distinct from role and identity, the core set's body that keeps.md does not hold yet.",ivy
+Karant,Reach,CONTEXT.md:3391,local,,,,,"Karant's declared envelope of a body's sources and acts; its own entry separates it from permission (""permission ... is the grant, where reach is the envelope the grant produces"").",ivy
+Karant,Working set,CONTEXT.md:3425,local,,,,,Karant's borrowed Denning term for the bounded context a body must hold now.,ivy
+Karant,Assignment,CONTEXT.md:3444,keep,assignment,,5,to add,"""this BODY plays this ROLE under this contract, for this span"": joins a body to a role, which role assignment (an identity given authority) does not; uses body, so book 5.",ivy
+Karant,Transposition,CONTEXT.md:3470,local,,,,,Karant's music-theory term for moving a working thing to a new setting while preserving intervals.,ivy
+Karant,Standing and occurring,CONTEXT.md:3512,local,,,,,Karant's continuant/occurrent split of what a stored row is about; no shared entry.,ivy
+Karant,Modulation path,CONTEXT.md:3551,local,,,,,Karant's ordered playable intermediate states of a transposition.,ivy
+Karant,Knowledge base,CONTEXT.md:3574,local,,,,,"Karant's vocabulary, law and procedure a body holds to be this agent; not keeps.md's knowledge record (one entry of knowledge/).",ivy
+Karant,Semantic conformance,CONTEXT.md:3605,local,,,,,Karant's unbuilt check that two bodies resolve the same knowledge base the same way.,ivy
+Karant,Two-axes,CONTEXT.md:3629,local,,,,,Karant's two orthogonal promotion axes (standing and implementation form).,ivy
+Karant,Corner / straight,CONTEXT.md:3638,local,,,,,Karant racing-craft pacing modes.,ivy
+Karant,Frame / viewpoint,CONTEXT.md:3645,local,,,,,Karant analysis terms (constitutive question vs one angle).,ivy
+Karant,Wind-tunnel kernel,CONTEXT.md:3653,local,,,,,Karant's verification-ceiling term and metacognition verifier.,ivy
+Karant,Tool-discovery-rung-condition,CONTEXT.md:3663,local,,,,,"Karant rule that preflight gates implementation; a stated condition, not a shared concept.",ivy
+Karant,Channel-watch,CONTEXT.md:3670,local,,,,,"Karant's watched-channel practice with a catalogue of reasons-to-act and watch-state rungs; narrower than the core set's watch with baseline, so kept local.",ivy
+Karant,Seatworthiness,CONTEXT.md:3692,local,,,,,Karant's fitness of a seat to substitute for the reference seat; seats are Karant-only.,ivy
+Karant,Constrained-vocabulary bot,CONTEXT.md:3705,local,,,,,Karant's autonomous responder bounded by a client's sanctioned templates.,ivy
+Karant,Prototype-oracle-production arc,CONTEXT.md:3716,local,,,,,Karant's delivery arc for external systems.,ivy
+Karant,Legibility,CONTEXT.md:3744,local,,,,,Karant's borrowed Lynch term for a structure whose places are obvious.,ivy
+Karant,Near-decomposability,CONTEXT.md:3763,local,,,,,Karant's borrowed Simon test for where a boundary goes.,ivy
+Karant,Room,CONTEXT.md:3779,local,,,,,"Karant's bounded set of decisions sharing a mode, with an occupancy count.",ivy
+Karant,Execution-spec,CONTEXT.md:3799,local,,,,,Karant's capability bound to its champion implementation plus trial record.,ivy
+Karant,Split-surface,CONTEXT.md:3815,local,,,,,Karant's failure mode of generated pages.,ivy
+Karant,Storyboard,CONTEXT.md:3821,local,,,,,Karant page-grammar form for a scenario drawn beat by beat.,ivy
+Karant,Grammar panel,CONTEXT.md:3827,local,,,,,Karant's how-to-read figure on a storyboarded page.,ivy
+Karant,Completed staff work (handle: **CSW**),CONTEXT.md:3832,local,,,,,Karant's adopted completed-staff-work doctrine for reports to a decider.,ivy
+Karant,Read-across,CONTEXT.md:3856,local,,,,,Karant's obligation to apply a finding to every structurally similar site.,ivy
+Karant,Correction · corrective · preventive,CONTEXT.md:3877,local,,,,,Karant's three CAPA depths of response to a finding.,ivy
+Karant,Continuous documentation,CONTEXT.md:3895,local,,,,,Karant's practice of deriving deliverable documents from an append-only record at read time.,ivy
+Karant,Pinned cut,CONTEXT.md:3911,local,,,,,Karant's projection frozen at a record position.,ivy
+Karant,As-built / as-designed,CONTEXT.md:3929,local,,,,,Karant's per-claim marker for evidenced vs intended in one rendering.,ivy
+Karant,Stable IDs (fixed for a whole build; safe in a durable record),CONTEXT.md:3967,local,,,,,"Karant's ID families (stable, page-scoped, retired) and collisions, including stop n / gate n in a carving; addressing scheme only Karant has.",ivy
+Karant,"PALAD — unit, gate, binding, ledger, UNSETTLED",CONTEXT.md:4044,local,,,,,Karant's PALAD acceptance-loop protocol and state machine.,ivy
+Karant,Unit,CONTEXT.md:4049,merge,unit of work,,,,"Karant's unit is ""The span of work that one acceptance ranges over — one set of acceptance criteria in, one decision out"", the same as keeps.md's unit of work (one criterion, one acceptance); no rule treats them differently.",ivy
+Karant,Carving,CONTEXT.md:4055,local,,,,,Karant's choice of how a body of work is split into acceptance units.,ivy
+Karant,Decider,CONTEXT.md:4061,keep,decider,,4,to add,"""A named person whose decision the unit's acceptance rule counts""; the entry form uses decider as a position word, and no other row keeps it.",ivy
+Karant,Acceptance rule,CONTEXT.md:4067,local,,,,,"Karant's per-unit rule for what counts as acceptance (default unanimous); keeps.md's acceptance is the decision itself, not the rule.",ivy
+Karant,Refusal,CONTEXT.md:4073,keep,refusal,,4,end,"Karant defines refusal as ""A no at a gate. Always carries its reason, because the reason is the routing"", the core set's refusal (acceptance and refusal) that keeps.md does not hold yet.",ivy
+Karant,Drop,CONTEXT.md:4079,keep,dropped,,4,end,"Karant defines drop as ""Ending a unit deliberately without accepting it — straight to the ledger with the reason recorded"", the expected dropped end of a unit of work beside met.",ivy
+Karant,Durable evidence,CONTEXT.md:4084,local,,,,,"Karant's property of evidence findable later by someone absent; a quality rule on evidence, not a separate shared entry and not the same as keeps.md's evidence.",ivy
+Karant,Slice,CONTEXT.md:4089,local,,,,,Karant's build increment cut by risk class.,ivy
+Karant,Stop *(PALAD sense)*,CONTEXT.md:4093,local,,,,,Karant's PALAD stop (any pause waiting on a human); not keeps.md's stop reason or stop switch.,ivy
+Karant,Contract,CONTEXT.md:4100,local,,,,,"Karant's approval surface of a unit (requirements, criteria, constraints); not adopted as charter here because it is a per-unit approval surface, not a standing charter.",ivy
+Karant,Hand-back,CONTEXT.md:4106,merge,handback,,,,"""Returning unbuilt slices to the owner at a pre-agreed boundary"": a case of the handback at CONTEXT.md:800, which holds the general meaning; no rule treats the two apart.",ivy
+Karant,Capability,CONTEXT.md:4118,local,,,,,Karant's business capability (what a company must be able to do); not the core set's computed capability of an identity.,ivy
+Karant,Process,CONTEXT.md:4124,local,,,,,Karant's BPM end-to-end process crossing workflows.,ivy
+Karant,Operating model,CONTEXT.md:4131,local,,,,,Karant's borrowed organization-design term.,ivy
+Karant,Actor,CONTEXT.md:4137,merge,identity,,,to add,"""Who or what performs work"": an identity that acts; no rule treats the two apart (agrees with Zoe's research row on actor).",ivy
+Karant,Authority,CONTEXT.md:4145,keep,authority,,3,,"Karant defines authority as ""Who or what may decide and act"", distinct from permission (access), the expected authority concept that keeps.md does not hold yet.",ivy
+Karant,Authority pattern,CONTEXT.md:4153,local,,,,,Karant's five named arrangements of decision rights; Org Brain's two cases each have a name already (agrees with Zoe's research row).,ivy
+Karant,Design space,CONTEXT.md:4172,local,,,,,Karant's eight-dimension design space from Anak's Organizational Pattern Language.,ivy
+Karant,Organizational Pattern Language,CONTEXT.md:4180,local,,,,,Karant's catalogue of named organizational arrangements.,ivy
+Karant,The two factories,CONTEXT.md:4195,local,,,,,Karant's two factory machines (The Factory and Factory V2).,ivy
+Karant,Workflow,CONTEXT.md:4202,local,,,,,Karant's ten kinds of work a factory run performs.,ivy
+Karant,Station,CONTEXT.md:4216,local,,,,,Karant's eleven factory positions a workflow may walk.,ivy
+Karant,Decision point,CONTEXT.md:4226,local,,,,,Karant's named place in a workflow where human judgement belongs; not keeps.md's decided by a person only (a mark that no delegate agent may decide).,ivy
+Karant,Run,CONTEXT.md:4238,local,,,,,"Karant's run is ""One traversal of one workflow for one project"" in the Factory, not keeps.md's run (any identity's attempt at a unit of work), so it stays local.",ivy
+Karant,Ask,CONTEXT.md:4242,local,,,,,"Karant's question raised by a run that a person must answer; close to keeps.md's request but bound to a run and a decision point, so kept local.",ivy
+Karant,Gate *(factory sense)*,CONTEXT.md:4256,local,,,,,"Karant's Factory gate (a run_gates row, authority to advance).",ivy
+Karant,Stop *(V2 sense)*,CONTEXT.md:4269,local,,,,,Karant's halt in a Factory V2 run; not keeps.md's stop reason.,ivy
+Karant,Semantic model,CONTEXT.md:4279,local,,,,,Karant's DSL term borrowed from Fowler.,ivy
+Karant,Parity,CONTEXT.md:4285,local,,,,,Karant's DSL finish line (derived model deep-equals the literal).,ivy
+Karant,Organization operation logic,CONTEXT.md:4292,local,,,,,Karant's layer the DSL expresses.,ivy
+SS Automation,Agent Kernel,.claude/kernel/glossary.yaml:77,local,,,,,"The whole set of SS Automation's prompts, skills, commands and principles; it names that project's own system.",ivy
+SS Automation,Command,.claude/kernel/glossary.yaml:98,local,,,,,"A slash command that starts a reasoning mode (""Commands are REASONING MODES""), not a named change to data as Org Brain's command is.",ivy
+SS Automation,Skill,.claude/kernel/glossary.yaml:124,keep,skill,knowledge record,3,,"""Auto-discovered knowledge module"" that is ""LOADED into context""; the one source that defines the word Org Brain and Karant also use, and a kind of knowledge record.",ivy
+SS Automation,Principle,.claude/kernel/glossary.yaml:140,merge,rule,,,to add,"""Decision-making rule that guides trade-off reasoning"": by the merge test a rule; its tiers and derivation chains are SS Automation's own and stay there.",ivy
+SS Automation,Axiom,.claude/kernel/glossary.yaml:160,local,,,,,SS Automation's eight self-evident grounds (A1-A8) for its principles; nothing elsewhere has them.,ivy
+SS Automation,Spec,.claude/kernel/glossary.yaml:176,local,,,,,A feature contract written in a DSLP; it belongs to SS Automation's specification framework.,ivy
+SS Automation,DSLP,.claude/kernel/glossary.yaml:192,local,,,,,SS Automation's protocol for domain languages; no other source has it.,ivy
+SS Automation,Domain Pack,.claude/kernel/glossary.yaml:218,local,,,,,"The schema, patterns and backends of one DSLP; SS Automation's own.",ivy
+SS Automation,Guide,.claude/kernel/glossary.yaml:231,local,,,,,How-to documentation in SS Automation's kernel; Org Brain's guidelines are knowledge records and need no second word here.,ivy
+SS Automation,State,.claude/kernel/glossary.yaml:244,local,,,,,"Two meanings in its own source (runtime tracking files, and an ontological primitive); neither is a value of a closed set, which is what Org Brain's status names.",ivy
+SS Automation,Template,.claude/kernel/glossary.yaml:270,local,,,,,A reasoning structure with slots in SS Automation's semantic inheritance.,ivy
+SS Automation,Semantic Inheritance,.claude/kernel/glossary.yaml:290,local,,,,,SS Automation's way of composing prompts from templates.,ivy
+SS Automation,Slot,.claude/kernel/glossary.yaml:306,local,,,,,A placeholder in an SS Automation template or thinking tuple.,ivy
+SS Automation,Voice,.claude/kernel/glossary.yaml:330,local,,,,,A child template's stated intent in SS Automation's inheritance.,ivy
+SS Automation,MergeStrategy,.claude/kernel/glossary.yaml:353,local,,,,,How SS Automation combines templates with several parents.,ivy
+SS Automation,Directive,.claude/kernel/glossary.yaml:364,local,,,,,A structural merge hint within an SS Automation voice.,ivy
+SS Automation,Thinking Tuple,.claude/kernel/glossary.yaml:379,local,,,,,SS Automation's five-slot reasoning container.,ivy
+SS Automation,Progressive Evidence,.claude/kernel/glossary.yaml:412,keep,evidence layer,,2,evidence,"""4-layer verification from surface to ground truth"": the owner chose SS Automation's four evidence layers over the evidence grade (22 Dec, 14:25), so the entry comes from here.",ivy
+SS Automation,Invariant,.claude/kernel/glossary.yaml:440,merge,criterion,,,to add,"Its own source says ""invariant = SUCCESS CRITERION for a task"", so it is criterion, not the maintained condition the research calls invariant (which Zoe's row merges into rule).",ivy
+SS Automation,Convergence,.claude/kernel/glossary.yaml:455,local,,,,,"Progress toward all invariants holding, measured in SS Automation's /run loop.",ivy
+SS Automation,Gradient,.claude/kernel/glossary.yaml:466,local,,,,,SS Automation's discrete measure of learning between iterations.,ivy
+SS Automation,Zero Gradient,.claude/kernel/glossary.yaml:486,local,,,,,SS Automation's stop condition for its loop.,ivy
+SS Automation,Strategy,.claude/kernel/glossary.yaml:497,local,,,,,The action-plan slot of SS Automation's thinking tuple.,ivy
+SS Automation,Meta Command,.claude/kernel/glossary.yaml:509,local,,,,,An SS Automation command that runs other commands.,ivy
+SS Automation,Entity,.claude/kernel/glossary.yaml:524,local,,,,,"One of SS Automation's ontological primitives; no source entry or core concept has it, though book 1 may want the idea.",ivy
+SS Automation,Property,.claude/kernel/glossary.yaml:536,local,,,,,An SS Automation ontological primitive (an entity's attribute).,ivy
+SS Automation,Relation,.claude/kernel/glossary.yaml:556,local,,,,,An SS Automation ontological primitive (how entities connect).,ivy
+SS Automation,Constraint,.claude/kernel/glossary.yaml:568,local,,,,,An SS Automation ontological primitive (what cannot happen); Karant's Constraint means a different thing.,ivy
+SS Automation,Event,.claude/kernel/glossary.yaml:584,merge,event,,,signals,"""An instantaneous occurrence"" with examples command_invoked and error_occurred, which are records of a kind of happening: the event entry.",ivy
+SS Automation,Process,.claude/kernel/glossary.yaml:596,local,,,,,An SS Automation ontological primitive (an activity unfolding over time).,ivy
+SS Automation,Context,.claude/kernel/glossary.yaml:609,local,,,,,An SS Automation ontological primitive (framing conditions for reasoning).,ivy
+SS Automation,Function,.claude/kernel/glossary.yaml:621,local,,,,,An SS Automation ontological primitive for runtime computation.,ivy
+SS Automation,Identity,.claude/kernel/glossary.yaml:636,local,,,,to add,"""Criteria for what makes an entity THE SAME across time"": the sameness of a concept, not who an actor is (the identity entry); the owner's two sorts of identity (22 Dec, 14:30) need a ruling.",ivy
+SS Automation,Modality,.claude/kernel/glossary.yaml:648,local,,,,,An SS Automation ontological primitive for hypothetical reasoning.,ivy
+SS Automation,Layer,.claude/kernel/glossary.yaml:664,local,,,,,"Its own source calls it ""HIGHLY CONTEXT-DEPENDENT"" with several meanings inside SS Automation.",ivy
+SS Automation,Three-Layer Architecture,.claude/kernel/glossary.yaml:717,local,,,,,"SS Automation's DSLP, specification and command layers.",ivy
+SS Automation,Domain Polymorphism,.claude/kernel/glossary.yaml:728,local,,,,,How SS Automation binds properties to a domain.,ivy
+SS Automation,Investigative Process,.claude/kernel/glossary.yaml:739,local,,,,,SS Automation's per-domain methods for verifying properties.,ivy
+SS Automation,Agent Protocol,.claude/kernel/glossary.yaml:750,local,,,,,SS Automation's typed message format between its subagents.,ivy
+SS Automation,Message,.claude/kernel/glossary.yaml:761,merge,message,,,,"A communication with a sender, a time and a payload: what one identity says to another, the message entry.",ivy
+SS Automation,Frame,.claude/kernel/glossary.yaml:772,local,,,,,A detected context that loads aspects in SS Automation's /step.,ivy
+SS Automation,Aspect,.claude/kernel/glossary.yaml:783,local,,,,,"A bundle of principles, skills and strategy bias in SS Automation.",ivy
+SS Automation,Tier,.claude/kernel/glossary.yaml:801,local,,,,,SS Automation's applicability levels for principles.,ivy
+SS Automation,Progressive Disclosure,.claude/kernel/glossary.yaml:818,local,,,,,A pattern for laying out SS Automation skills.,ivy
+SS Automation,Hub-Spoke,.claude/kernel/glossary.yaml:829,local,,,,,SS Automation's multi-repository layout.,ivy
+SS Automation,Delta,.claude/kernel/glossary.yaml:840,local,,,,,"SS Automation's difference measure, with formulas of its own.",ivy
+SS Automation,Sameness,.claude/kernel/glossary.yaml:857,local,,,,,SS Automation's four-layer match test with a 0.03 threshold.,ivy
+SS Automation,Derivation,.claude/kernel/glossary.yaml:870,local,,,,,SS Automation's chain from axioms to principles.,ivy
+SS Automation,Checkpoint,.claude/kernel/glossary.yaml:881,local,,,,,"A sync point in SS Automation's /run where insight is written down; the core set's checkpoint of a run has no entry yet, and this is not it.",ivy
