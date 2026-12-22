@@ -18,6 +18,13 @@ FILES=[ # (pattern in src text, url base)
  (r'SS consciousness-architecture\.md',S+'docs/guides/consciousness-architecture.md'),
  (r'SS thinking-tuple-protocol\.md',S+'docs/guides/thinking-tuple-protocol.md'),
  (r'SS FEEDBACK_LOOP_TAXONOMY\.md',S+'docs/FEEDBACK_LOOP_TAXONOMY.md'),
+ (r'SS schema\.yaml',S+'.claude/kernel/schema.yaml'),
+ (r'SS aspects\.yaml',S+'.claude/kernel/aspects.yaml'),
+ (r'SS frames\.yaml',S+'.claude/kernel/frames.yaml'),
+ (r'SS abstraction-levels\.yaml',S+'.claude/kernel/abstraction-levels.yaml'),
+ (r'INVARIANTS\.md',K+'docs/loops/INVARIANTS.md'),
+ (r'routes\.md',K+'docs/agents/routes.md'),
+ (r'assumption-types\.md',K+'docs/agents/assumption-types.md'),
 ]
 def links(src):
     out=[]
@@ -40,6 +47,8 @@ ASK={
 "C3":("On a question of fact, does a record outrank a person's statement, yours included?",[["Records win on facts","On what happened, the most direct observation wins: a log over a statement, anyone's. On goals and values, your word is final. This is your own rule in Karant.",1],["A person's statement wins","Simpler: the person in charge is right about everything. The risk: a mistaken statement overrides what the log shows.",0]]),
 "A9":("Must the algebra book show concepts that come out of combining its primitives?",[["Yes, as its acceptance test","The book lists concepts nobody added by hand that follow from combining the primitives. Your finding in Karant: without that, it is a glossary, not an algebra.",1],["No such test","The primitives are accepted as a list.",0]]),
 "E2":("Use the word \"principal\" for the one in whose name an act is done?",[["Use \"principal\"","Borrowed from agency law with its meaning, as Karant does. It gives a word to the party who ruled, apart from the hand that carried the act out.",1],["Avoid it","Book 1 keeps one identity per act and no word for the second party.",0]]),
+"F1":("Should a rule's grade say two things: where the rule is carried, and what happens when it is broken?",[["Two lines on every rule","Today's grade (tested, coded, prompted, debt) says where a rule is carried. A second line says what happens to a breach: impossible to express, refused, made costly, findable afterwards, or nothing. Hugo's reading: neither ladder contains the other, and three different things all grade \"tested\" today.",1],["Keep the one ladder","Grade keeps its present meaning. Karant's top rung, where an error cannot even be expressed, has no place in it.",0]]),
+"F5":("Should the manual be a table from each kind of task to its one door?",[["A routes table","Each kind of task names the one way it is done, and whether that way is code or judgement. A task with no row is a gap to file. Karant's routes file works this way.",1],["Free-form how-to","Easier to write; nothing shows which tasks have no agreed way.",0]]),
 "A1":("Adopt the rule that a word is borrowed with its meaning, narrowed with the narrowing stated, or coined?",[["Adopt the rule","Each entry gains an Origin line saying which of the three it is and, if borrowed, from which field. A borrowed word is never given a new meaning without saying so.",1],["Not now","Entries keep recording only the project a word came from.",0]]),
 "B1":("Keep the word \"entity\" in Book 1?",[["Keep \"entity\", stated as narrowed","Zoe's and Ivy's joint recommendation. The entry says it is borrowed from domain modelling and how it is narrowed. Karant avoids the word, for a stated reason, and takes the opposite stance.",1],["Replace it","Use another word for the root of Book 1. Book 1 and its seven entries are rewritten.",0]]),
 "E4":("Add a patterns book in two parts (organizations, and Org Brain's own build)?",[["Add the patterns book","Each pattern: the problem, when it applies, the arrangement, its cost, when not to use it, and where we saw it work. Karant's catalogue of arrangements and its eight dimensions come back in.",1],["Not a separate book","Patterns stay scattered in the other books.",0]]),

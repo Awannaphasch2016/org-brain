@@ -1,5 +1,5 @@
 {
- "note": "Merged from Zoe's 45 (Z) and Ivy's 46 (I). Hugo's (H) to be added. 'ob' is Org Brain today. No proposals.",
+ "note": "Merged from Zoe's 45 (Z), Ivy's 46 (I) and Hugo's 91 rows and 7 word clashes (H, numbered section.row in the order of his post). 'ob' is Org Brain today.",
  "groups": [
   {
    "id": "A",
@@ -26,6 +26,14 @@
    "name": "Enforcement"
   },
   {
+   "id": "S",
+   "name": "Stores, status and data flow"
+  },
+  {
+   "id": "M",
+   "name": "Measuring and cost"
+  },
+  {
    "id": "G",
    "name": "Thinking and mind"
   },
@@ -47,7 +55,8 @@
    "ob": "Weaker. An entry records its source project, not which of the three it is, nor the field it came from. No Where-we-depart line.",
    "by": [
     "Z1",
-    "I33"
+    "I33",
+    "H7.3"
    ],
    "fill": "Entry form gains an Origin line: borrowed (naming the field), narrowed (saying how) or coined. Rule: a borrowed word is never redefined.",
    "where": "Book 0; ENTRY-FORM",
@@ -98,10 +107,11 @@
    "idea": "The form of an entry is left open on purpose. Every marker is optional, and none is written to fill a slot.",
    "quote": "Every marker is optional, permanently … A departure written to fill a slot is worse than an absent one",
    "src": "CONTEXT.md L43-74; adr/0007 L66-81",
-   "ob": "Disagrees. ENTRY-FORM.md fixes the lines of an entry and a check requires them.",
+   "ob": "Disagrees. ENTRY-FORM.md fixes the lines of an entry and a check requires them. Hugo: check 1 requires all six labelled lines on every entry.",
    "by": [
     "Z5",
-    "I33"
+    "I33",
+    "H7.1"
    ],
    "fill": "Keep required only the lines every entry truly has (Is a, Differs from, Origin). Tradition, Where we depart and In code become optional.",
    "where": "ENTRY-FORM",
@@ -112,10 +122,11 @@
    "idea": "A definition says what the thing is. What carries it today is kept apart, so it can change without re-deciding the term.",
    "quote": "Concretize when the concrete thing is constitutive; generalize when it is merely current",
    "src": "CONTEXT.md L32-41",
-   "ob": "Partly. The \"In code\" line is close; the test is not applied to definitions.",
+   "ob": "Partly. The \"In code\" line is close; the test is not applied to definitions. Hugo: the \"In code\" line does not say whether a table is what the word means or only what carries it today.",
    "by": [
     "Z6",
-    "I34"
+    "I34",
+    "H7.2"
    ],
    "fill": "State the test once in Book 0; \"In code\" is the place for what carries a term today.",
    "where": "Book 0; ENTRY-FORM",
@@ -130,7 +141,8 @@
    "by": [
     "Z12",
     "Z20",
-    "I32"
+    "I32",
+    "H7.4"
    ],
    "fill": "Keep one meaning per word inside Org Brain, as ruled. Book 0 states that every entry's scope is Org Brain; a source word's other senses go in Differs from.",
    "where": "Book 0",
@@ -158,7 +170,8 @@
    "ob": "Nothing. Book 1 names four roots and seven givens without such a test.",
    "by": [
     "Z14",
-    "I37"
+    "I37",
+    "H7.12"
    ],
    "fill": "Acceptance test for the algebra book: a stated number of concepts derived by composition, listed.",
    "where": "Book 9",
@@ -168,11 +181,13 @@
    "id": "A10",
    "idea": "Axioms state their grounds and their counter-examples; principles show the chain that derives them; an axiom that can be derived is demoted.",
    "quote": "Falsifiable: Can identify counter-examples (which refine, not refute)",
-   "src": "SS axioms.yaml L16-20, L238-264; SS principles.yaml L1-21, L64-67",
-   "ob": "Weaker. Book 1 takes three sentences as true without argument. No derivation chain on a rule.",
+   "src": "SS axioms.yaml L16-20, L238-264; SS principles.yaml L1-21, L64-67; SS schema.yaml L187-224",
+   "ob": "Weaker. Book 1 takes three sentences as true without argument. No derivation chain on a rule. Hugo: a knowledge record has sources and origin, no reasoning chain and no link saying \"this rule is that principle in this domain\". A rule has no kind, scope or severity.",
    "by": [
     "Z19",
-    "I38"
+    "I38",
+    "H4.16",
+    "H4.17"
    ],
    "fill": "Each axiom in Book 9 carries its justification and a counter-example. A rule record gains a \"derives from\" line.",
    "where": "Book 9; rule record form",
@@ -183,10 +198,11 @@
    "idea": "Why naming matters and why names alone do not let people find things.",
    "quote": "two people spontaneously choose the same term for the same familiar object less than 20% of the time",
    "src": "CONTEXT.md L2890-2904; bending-semantic-space.md L22-40",
-   "ob": "Nothing.",
+   "ob": "Nothing. Hugo: \"In code\" lines are an index of instances and stay true only because check 5 enumerates the live schema.",
    "by": [
     "Z15",
-    "I36"
+    "I36",
+    "H7.6"
    ],
    "fill": "Book 0 says it plainly. The critique step already tests finding.",
    "where": "Book 0",
@@ -196,10 +212,11 @@
    "id": "A12",
    "idea": "A clash with an outside field's meaning is a different fault from one word used two ways inside the project.",
    "quote": "False friend against collision",
-   "src": "CONTEXT.md L3044-3053",
-   "ob": "Nothing. Our Avoid line does not tell them apart.",
+   "src": "CONTEXT.md L3044-3053; SS glossary.yaml L26",
+   "ob": "Nothing. Our Avoid line does not tell them apart. Hugo: \"Avoid\" lists wrong words for the concept; SS's disambiguation says what the term does not mean, a different thing.",
    "by": [
-    "I35"
+    "I35",
+    "H7.5"
    ],
    "fill": "An Avoid line says which kind it is: an outside meaning, or another word of ours.",
    "where": "ENTRY-FORM",
@@ -238,20 +255,81 @@
    "src": "semantic-alignment SKILL.md L206-208, L255-257; adr/0007 L26-31",
    "ob": "Differs. Decision 3 of 22 Dec renames everything now, live databases included.",
    "by": [
-    "Z18"
+    "Z18",
+    "H5.13"
    ],
    "fill": "Dated records keep their old words; the dictionary carries a table from old word to new so they still decode.",
    "where": "Milestone 5",
-   "who": "owner (new)"
+   "who": "owner (new)",
+   "check": "Hugo's list adds a related difference, noted and not reopened: Karant moves a thing only along a path whose every intermediate state works (CONTEXT.md L3470-3496), while the owner ruled on 22 Dec that old command names are removed at once."
+  },
+  {
+   "id": "A16",
+   "idea": "Content has a level (why, how in general, how here, what to do), and content at the wrong level is a fault with a name.",
+   "quote": "Level(WHY) > Level(HOW) > Level(WHAT)",
+   "src": "SS abstraction-levels.yaml L28-64, L259-284; SS axioms.yaml L186-208",
+   "ob": "Partly. One boundary exists (project-agnostic guidelines apart from projects/). A check keeps numbers in skill text, where the source moves them out.",
+   "by": [
+    "H4.20"
+   ],
+   "fill": "The writing half of Book 0 states the levels; books keep to why and how, the manual to what.",
+   "where": "Writing half of Book 0",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "A17",
+   "idea": "An entry may be admitted before its concept is finished, marked so in its first line.",
+   "quote": "An entry admitted to this file BEFORE its concept is finished, marked so in its first line",
+   "src": "CONTEXT.md L1110-1126",
+   "ob": "Nothing in the form.",
+   "by": [
+    "H7.7"
+   ],
+   "fill": "Allow an \"open\" mark on an entry; goes with the question of optional lines (A5).",
+   "where": "ENTRY-FORM",
+   "who": "depends on A5",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "A18",
+   "idea": "\"Is a\" says what kind a thing is. What a kind takes from its parent is declared separately.",
+   "quote": "children have a voice to explain HOW they want to inherit",
+   "src": "SS schema.yaml L932-1134; SS glossary.yaml L290-373",
+   "ob": "Nothing.",
+   "by": [
+    "H7.10"
+   ],
+   "fill": "Later; nothing of ours needs it until an organization's own knowledge extends Org Brain's.",
+   "where": "none",
+   "who": "later",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "A19",
+   "idea": "Our prose file is the source and the map is derived from it; SS Automation does it the other way.",
+   "quote": "Human-readable glossary tables … are DERIVED from this file",
+   "src": "SS glossary.yaml L4-7",
+   "ob": "Differs in direction. Decision 2 of 22 Dec makes GLOSSARY.md the home.",
+   "by": [
+    "H7.9"
+   ],
+   "fill": "Leave as ruled. Recorded as a difference.",
+   "where": "none",
+   "who": "none",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
   },
   {
    "id": "B1",
    "idea": "Karant avoids the word \"entity\" and uses a narrower idea: a thing is only its finite, named set of properties.",
    "quote": "entity, thing, resource (each drops the finite-set discipline)",
-   "src": "CONTEXT.md L3242-3252; adr/0007 L107-117",
-   "ob": "Disagrees. Book 1 is built on Entity.",
+   "src": "CONTEXT.md L3242-3252; adr/0007 L107-117; SS schema.yaml L509-551",
+   "ob": "Disagrees. Book 1 is built on Entity. Hugo: SS defines identity by the properties that must match; Book 1 says an entity \"carries a mark that means nothing\" and nothing else about it is fixed. The entry's Tradition line names SS's use and not Karant's objection.",
    "by": [
-    "Z7"
+    "Z7",
+    "H3.4",
+    "H3.5",
+    "H8.3"
    ],
    "fill": "Owner rules. Zoe's and Ivy's joint recommendation (issue 738, 19:08 to 19:10): keep \"entity\", with a Tradition line saying it is a narrowed borrow from domain modelling; narrowing is inside Karant's own rule. Beside it, the new evidence: Karant lists \"entity\" as a word to avoid and says why. The two files take opposite stances, which is why each avoids the other's word.",
    "where": "Book 1",
@@ -262,12 +340,14 @@
    "id": "B2",
    "idea": "Identity exists through three bindings (declared, authenticated, attributed), each with its own trust grade that is always named.",
    "quote": "a claim about 'who' is incomplete without naming which binding carries it",
-   "src": "CONTEXT.md L3297-3334; SS glossary.yaml L636-646",
-   "ob": "Weaker. Book 1 says the ways are not equally strong and names no grades. SS uses the word for sameness over time, a sense Karant excludes.",
+   "src": "CONTEXT.md L3297-3334; SS glossary.yaml L636-646; CONTEXT.md L3380-3384",
+   "ob": "Weaker. Book 1 says the ways are not equally strong and names no grades. SS uses the word for sameness over time, a sense Karant excludes. Hugo: the code has no grade (external_identities), and on the bus a session becomes \"hugo\" by typing a start command. Nothing sets what a writer claims beside what the store saw.",
    "by": [
     "Z8",
     "I16",
-    "I41"
+    "I41",
+    "H3.3",
+    "H3.6"
    ],
    "fill": "Identity entry and Book 1 take the three bindings and name the trust grades.",
    "where": "Book 1",
@@ -291,9 +371,10 @@
    "idea": "What happened is one thing; the record of it is another. Most happenings are never recorded.",
    "quote": "Occurrence: Something that happened. Most are never recorded",
    "src": "CONTEXT.md L3055-3066; SS glossary.yaml L584-607",
-   "ob": "Nothing. \"Happen\" is taken for granted in Book 1. (The inventory drops Occurrence.)",
+   "ob": "Nothing. \"Happen\" is taken for granted in Book 1. (The inventory drops Occurrence.) Hugo: the bus's event kind is free text with no closed list, and no event carries a trust grade.",
    "by": [
-    "I12"
+    "I12",
+    "H1.6"
    ],
    "fill": "Book 1 states the difference in plain words. Event becomes a kind of record: one that records a happening and has a declared type from a closed list (Karant L3063-3066). Event and Statement are two kinds of record with a rule between them: an event says a thing happened; a statement says someone holds a thing to be so. The making of a statement is recorded as that statement's author and time, not as a second record. The happening itself is named in plain words, with no entry.",
    "where": "Book 1",
@@ -305,10 +386,11 @@
    "idea": "A stored row is about a standing thing or a completed happening, and that one answer fixes who may write it, how often it changes, how it is read and how long it lives.",
    "quote": "DETERMINES four properties … write authority · change rate · read shape · lifetime",
    "src": "CONTEXT.md L3512-3537",
-   "ob": "Nothing on the four properties.",
+   "ob": "Nothing on the four properties. Hugo: pairs of this shape exist unnamed (obligations with obligation_events; organization_settings with acted_for_records).",
    "by": [
     "Z44",
-    "I13"
+    "I13",
+    "H1.1"
    ],
    "fill": "A short section in Book 1; the schema stage's table description carries the answer per table.",
    "where": "Book 1; schema stage S2",
@@ -319,10 +401,11 @@
    "idea": "What is known is kept apart from what happened, with a rule for which is which.",
    "quote": "If it has a timestamp or causality → Episodic. If it's a standalone fact → Semantic.",
    "src": "SS memory-systems.md L357-365; SS consciousness-architecture.md L105-132; CONTEXT.md L3574-3580",
-   "ob": "Partly. Decision record and Knowledge record exist as two kinds, without the rule or the reason.",
+   "ob": "Partly. Decision record and Knowledge record exist as two kinds, without the rule or the reason. Hugo: knowledge/ holds dated decisions beside standing rules in one folder with one front matter; the difference is a class value.",
    "by": [
     "Z36",
-    "I14"
+    "I14",
+    "H1.8"
    ],
    "fill": "The Knowing book gives the rule and the reason for the two kinds of record.",
    "where": "Book 2",
@@ -347,10 +430,13 @@
    "idea": "Some facts perish. A perishable fact carries the check that re-reads it; a relative time is never stored; a frozen view pins the function that made it.",
    "quote": "Quote the immortal ones; RUN the perishable ones.",
    "src": "CONTEXT.md L1675-1682, L3001-3004, L3911-3925",
-   "ob": "Weaker. A projection may read the clock; nothing says when a statement stops being quotable.",
+   "ob": "Weaker. A projection may read the clock; nothing says when a statement stops being quotable. Hugo: two places carry two times (bus events; authority records), not as a rule. We pin positions, never what rendered them.",
    "by": [
     "I7",
-    "Z43"
+    "Z43",
+    "H1.3",
+    "H1.5",
+    "H2.5"
    ],
    "fill": "The Knowing book and the time book. Rule for books: a number carries its date; no relative times in stored text.",
    "where": "Book 2; time book",
@@ -361,10 +447,11 @@
    "idea": "What is built and evidenced must not look the same on the page as what is only planned.",
    "quote": "a document where the two are indistinguishable asserts as built what was only planned",
    "src": "CONTEXT.md L3929-3934, L3895",
-   "ob": "Nothing. Our books describe Org Brain partly as it is and partly as planned, unmarked.",
+   "ob": "Nothing. Our books describe Org Brain partly as it is and partly as planned, unmarked. Hugo: two places already mark it (the WIRE and TARGET groups of lib/vocabulary.mjs; \"In code: none yet\" on an entry).",
    "by": [
     "Z43",
-    "I19"
+    "I19",
+    "H2.7"
    ],
    "fill": "Every passage that describes how Org Brain behaves is marked built (with its evidence) or planned.",
    "where": "All books",
@@ -374,12 +461,14 @@
    "id": "B10",
    "idea": "How long a thing must last is decided when it is made, by what it is.",
    "quote": "anything you would re-create was never scratch",
-   "src": "storage.md L64-81, L207-224; CONTEXT.md L2997",
-   "ob": "Nothing.",
+   "src": "storage.md L64-81, L207-224; CONTEXT.md L2997; SS schema.yaml L2980-2983",
+   "ob": "Nothing. Hugo: one store states how long it keeps things (bus events, 30 days). A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today.",
    "by": [
-    "Z42"
+    "Z42",
+    "H1.4",
+    "H1.7"
    ],
-   "fill": "The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable.",
+   "fill": "The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable. Each kind of record states how long it is kept.",
    "where": "Manual; time book",
    "who": "us"
   },
@@ -401,9 +490,10 @@
    "idea": "A fact arriving by a channel the system cannot observe enters as a claim and is verified before anything builds on it.",
    "quote": "An out-of-band arrival enters as a claim, never a fact",
    "src": "CONTEXT.md L1051-1058",
-   "ob": "Weaker. Book 1 says a statement may be false; no rule for what must happen first.",
+   "ob": "Weaker. Book 1 says a statement may be false; no rule for what must happen first. Hugo: one case in the rules: a message through a Slack connector is never a gate approval.",
    "by": [
-    "I1"
+    "I1",
+    "H6.4"
    ],
    "fill": "The Knowing book and the Communication book.",
    "where": "Books 2 and 6",
@@ -417,9 +507,11 @@
    "ob": "Nothing on a statement (author and time only). Our grade and evidence order are single ladders.",
    "by": [
     "Z33",
-    "I2"
+    "I2",
+    "H2.8",
+    "H6.3"
    ],
-   "fill": "The Knowing book; the schema stage decides which of these a statement record carries.",
+   "fill": "The Knowing book; the schema stage decides which of these a statement record carries. A statement also says whether it is about the actual world or a what-if (SS schema.yaml L556-601).",
    "where": "Book 2; schema stage",
    "who": "Hugo (one ladder or several)"
   },
@@ -428,10 +520,12 @@
    "idea": "On facts, the more direct observation wins, even over the person in charge. On values, the person in charge wins.",
    "quote": "Even the sponsor does not outrank a log.",
    "src": "bending-semantic-space.md L241-284; SS axioms.yaml L134-152",
-   "ob": "Weaker. Book 1 says only that trust depends on how a thing came to be written.",
+   "ob": "Weaker. Book 1 says only that trust depends on how a thing came to be written. Hugo: evidence has a type and no strength; the values half (whose word counts) is planned for Book 3.",
    "by": [
     "Z24",
-    "I3"
+    "I3",
+    "H6.1",
+    "H6.2"
    ],
    "fill": "The Knowing book for facts; the law book for values.",
    "where": "Book 2; Book 3",
@@ -442,10 +536,11 @@
    "id": "C4",
    "idea": "A grade or a name claims no more than was proved.",
    "quote": "passed battery v1, dated — never \"seatworthy\"",
-   "src": "CONTEXT.md L1494-1499, L3685-3690; semantic-alignment SKILL.md L175-180",
+   "src": "CONTEXT.md L1494-1499, L3685-3690; semantic-alignment SKILL.md L175-180; CONTEXT.md L3685-3690",
    "ob": "Nothing.",
    "by": [
-    "I4"
+    "I4",
+    "H5.12"
    ],
    "fill": "A writing rule for grades and status words in claims. Separately, when a term is named, the editor asks whether the name claims more than is proved (Karant's naming check, semantic-alignment SKILL.md L175-180). No script.",
    "where": "Writing half of Book 0",
@@ -460,7 +555,8 @@
    "ob": "Nothing.",
    "by": [
     "Z34",
-    "I5"
+    "I5",
+    "H6.6"
    ],
    "fill": "A writing rule. Our reply rule covers part of it: it labels an assumption; a warrant is the stated step from these grounds to this claim.",
    "where": "Writing half of Book 0",
@@ -472,10 +568,12 @@
    "idea": "A belief names the facts it rests on, so that when one is replaced the beliefs standing on it can be found.",
    "quote": "A belief with no recorded justification cannot be invalidated by anything, which is not strength",
    "src": "CONTEXT.md L1626-1633",
-   "ob": "Weaker. The ruling that a change of meaning flags everything connected is this idea for entries only.",
+   "ob": "Weaker. The ruling that a change of meaning flags everything connected is this idea for entries only. Hugo: check 7 does this for dictionary entries only. Evidence from the source of what happens without it: SS's executors.yaml and its thinking-tuple guide still use names its schema.yaml renamed.",
    "by": [
     "Z34",
-    "I6"
+    "I6",
+    "H5.15",
+    "H6.5"
    ],
    "fill": "Rule records and knowledge records gain \"rests on\" links; the tie check extends to them.",
    "where": "Schema stage",
@@ -485,12 +583,15 @@
    "id": "C7",
    "idea": "An absence means something only inside a declared reach. Absent, zero and \"I could not look\" are three different facts.",
    "quote": "absence WITHIN a declared reach is a fact about the world; absence outside it is out of scope; and 'I looked where I expected it' is neither",
-   "src": "CONTEXT.md L297, L3393-3396, L3858-3859; preferences/telegram-interface.md L58-61, L85-88",
-   "ob": "Weaker. We have it for status only.",
+   "src": "CONTEXT.md L297, L3393-3396, L3858-3859; preferences/telegram-interface.md L58-61, L85-88; CONTEXT.md L651-652, L2133-2162",
+   "ob": "Weaker. We have it for status only. Hugo: the dictionary checks pass when they read nothing (BASELINE.md says so), and the bus marks an agent lost from a set derived from what it happened to observe.",
    "by": [
-    "I8"
+    "I8",
+    "H4.9",
+    "H4.10",
+    "H6.7"
    ],
-   "fill": "The Knowing book; the Unknown entry gains the idea of reach.",
+   "fill": "The Knowing book; the Unknown entry gains the idea of reach. A check that could not run reports absent, and a check declares the set it covers.",
    "where": "Book 2",
    "who": "us"
   },
@@ -498,11 +599,13 @@
    "id": "C8",
    "idea": "Not yet answered is a different state from accepting the default.",
    "quote": "SILENCE IS NOT CONSENT",
-   "src": "Karant preferences/decision-briefs.md L26-49",
-   "ob": "Nothing.",
+   "src": "Karant preferences/decision-briefs.md L26-49; CONTEXT.md L3114-3135",
+   "ob": "Nothing. Hugo: a gate card is open, decided or replaced.",
    "by": [
     "Z29",
-    "I9"
+    "I9",
+    "H3.11",
+    "H5.7"
    ],
    "fill": "The Decision entry gains the two states; the schema stage stores them.",
    "where": "Book 3; schema stage",
@@ -522,17 +625,36 @@
    "who": "us"
   },
   {
+   "id": "C10",
+   "idea": "The kinds of unstated assumption are kept as a register, each with the check that exposes it and dated cases; the register is reseeded mechanically.",
+   "quote": "A type with no instance does not belong here",
+   "src": "Karant docs/agents/assumption-types.md L8-47",
+   "ob": "Nothing. Lessons are kept per incident, with no types.",
+   "by": [
+    "H4.14",
+    "H4.15"
+   ],
+   "fill": "The Knowing book; lessons gain a type.",
+   "where": "Book 2",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
    "id": "D1",
    "idea": "A view may be produced from a fact; a fact may never be concluded from a view. A view that leaves the store says what moment it describes.",
    "quote": "A projection may be RENDERED from a fact; a fact may never be CONCLUDED from a projection.",
-   "src": "CONTEXT.md L2224-2243, L2053-2056, L1294-1301, L162",
-   "ob": "Weaker. Book 1 runs one way only and has no as-of stamp.",
+   "src": "CONTEXT.md L2224-2243, L2053-2056, L1294-1301, L162; CONTEXT.md L2038-2065; SS schema.yaml L468-504",
+   "ob": "Weaker. Book 1 runs one way only and has no as-of stamp. Hugo: a test compares the value sets with the schema's text by pattern, not with a database built from it. Which records a projection reads is not declared, so nothing can say when it is stale.",
    "by": [
     "Z34",
     "I20",
-    "I21"
+    "I21",
+    "H2.2",
+    "H2.3",
+    "H2.4",
+    "H2.6"
    ],
-   "fill": "Already planned as a rule record for milestone 1. Add the as-of stamp.",
+   "fill": "Already planned as a rule record for milestone 1. Add the as-of stamp. A projection declares which records it reads; a surface that cannot re-derive says it is stale.",
    "where": "Book 1",
    "who": "us"
   },
@@ -541,9 +663,10 @@
    "idea": "A check is trusted only after it has been seen to fail on a planted fault.",
    "quote": "A check never seen failing is not a check.",
    "src": "CONTEXT.md L1467-1469, L1524-1528; preferences/own-repo-access.md L51-56",
-   "ob": "Nothing in the dictionary. We do it in practice (18 planted defects in milestone 0).",
+   "ob": "Nothing in the dictionary. We do it in practice (18 planted defects in milestone 0). Hugo: graders have it (the calibrated grader); for checks it was done once, by hand.",
    "by": [
-    "I22"
+    "I22",
+    "H4.7"
    ],
    "fill": "An entry and a rule in the enforcement book: a check counts only after it has been seen to fail.",
    "where": "Enforcement book",
@@ -556,9 +679,11 @@
    "src": "CONTEXT.md L648-651, L1475-1477, L4067-4070",
    "ob": "Nothing in the dictionary.",
    "by": [
-    "I23"
+    "I23",
+    "H3.9",
+    "H4.8"
    ],
-   "fill": "Write the entry the inventory already keeps.",
+   "fill": "Write the entry the inventory already keeps. A precondition is a command that can return false, run and not recalled (CONTEXT.md L1510-1517).",
    "where": "Book 2",
    "who": "us"
   },
@@ -567,10 +692,11 @@
    "idea": "The independence of whoever checks is stated per axis, and an axis that does not hold is said so.",
    "quote": "Never binary: declared PER AXIS (compute · state · operation · authorship · incentive)",
    "src": "CONTEXT.md L2328-2334; bending-semantic-space.md L178-198",
-   "ob": "Nothing in the dictionary. The writer, editor and reader rule does not say which kinds of independence hold.",
+   "ob": "Nothing in the dictionary. The writer, editor and reader rule does not say which kinds of independence hold. Hugo: \"No one accepts their own rows\" is the authorship axis, for the inventory only.",
    "by": [
     "Z34",
-    "I24"
+    "I24",
+    "H4.12"
    ],
    "fill": "An entry; the writer, editor, reader rule states which axes hold.",
    "where": "Book 2; plan",
@@ -583,7 +709,8 @@
    "src": "CONTEXT.md L3605-3618, L3692-3696, L3653-3656",
    "ob": "Nothing. Our fresh-reader test is this practice with no word and no stated limit.",
    "by": [
-    "I25"
+    "I25",
+    "H4.11"
    ],
    "fill": "An entry in the Knowing book. The reader procedure says: questions and key are written before the run by someone other than the book's writer (the authorship axis holds); writer and reader run on the same model family (the engine axis does not hold), and that is said. The report reads \"agreed with the key on N of M questions, book version X\", never \"the reader understood\".",
    "where": "Book 2; critique step",
@@ -595,9 +722,10 @@
    "idea": "A claim about all of something requires counting all of it, and reports how many were checked.",
    "quote": "To claim 'all X have Y', you must enumerate all X",
    "src": "SS axioms.yaml L213-225; SS principles.yaml L197-231; CONTEXT.md L1434-1437",
-   "ob": "Nothing.",
+   "ob": "Nothing. Hugo: the new scripts print \"x of y\", as a habit.",
    "by": [
-    "I26"
+    "I26",
+    "H6.8"
    ],
    "fill": "A writing rule: \"X of Y checked\".",
    "where": "Writing half of Book 0",
@@ -620,10 +748,11 @@
    "id": "D8",
    "idea": "A check has three results, and a partial pass on a critical condition counts as a failure.",
    "quote": "PASS / PARTIAL / FAIL",
-   "src": "SS thinking-tuple-protocol.md L232-235; CONTEXT.md L1028-1040",
-   "ob": "Nothing.",
+   "src": "SS thinking-tuple-protocol.md L232-235; CONTEXT.md L1028-1040; SS schema.yaml L2340-2393",
+   "ob": "Nothing. Hugo: our judgment set says why there is no verdict and has no degree. SS gives a verdict a number; Karant says not to collapse strength into one number, so the sources differ.",
    "by": [
-    "I30"
+    "I30",
+    "H6.9"
    ],
    "fill": "Later, when a record of ours needs a partial value.",
    "where": "Book 2; schema stage",
@@ -634,10 +763,11 @@
    "id": "D9",
    "idea": "Done means a named check passed and there is a receipt.",
    "quote": "A finished line is not a delivered obligation.",
-   "src": "CONTEXT.md L951-952, L253-257; SS thinking-tuple-protocol.md L617-618",
+   "src": "CONTEXT.md L951-952, L253-257; SS thinking-tuple-protocol.md L617-618; SS schema.yaml L2147-2150",
    "ob": "Weaker. A status is read from records; nothing says which record makes \"done\" true.",
    "by": [
-    "I31"
+    "I31",
+    "H6.1"
    ],
    "fill": "The Work book: which record makes \"done\" true.",
    "where": "Book 4",
@@ -647,10 +777,11 @@
    "id": "D10",
    "idea": "A claim that two things are the same holds only for a declared set of observations, and is checked layer by layer against a threshold.",
    "quote": "holds only up to a declared set of observations",
-   "src": "bending-semantic-space.md L70-71; SS glossary.yaml L857-863; SS principles.yaml L226-228",
-   "ob": "Nothing. \"Same\" is taken for granted in Book 1.",
+   "src": "bending-semantic-space.md L70-71; SS glossary.yaml L857-863; SS principles.yaml L226-228; CONTEXT.md L4285-4290",
+   "ob": "Nothing. \"Same\" is taken for granted in Book 1. Hugo: a parity test exists for obligations; the rename milestones are accepted on pnpm check and equal row counts.",
    "by": [
-    "I27"
+    "I27",
+    "H5.14"
    ],
    "fill": "An entry in the Knowing book. It is the test the renames and the UI stage need: old and new behave the same on a stated list of observations.",
    "where": "Book 2; milestones 5 to 8",
@@ -661,11 +792,13 @@
    "id": "E1",
    "idea": "\"Act as whom\" and \"reach what\" are two questions. What one may do is worked out at the moment of use, never stored on the actor.",
    "quote": "what a credential can reach is what it was granted, not who holds it",
-   "src": "CONTEXT.md L449-456; preferences/manage-account-with-doppler.md L22-32; preferences/own-repo-access.md L11-18",
-   "ob": "Differs. The inventory keeps Authorizer; our platform stores grants.",
+   "src": "CONTEXT.md L449-456; preferences/manage-account-with-doppler.md L22-32; preferences/own-repo-access.md L11-18; CONTEXT.md L3273-3295",
+   "ob": "Differs. The inventory keeps Authorizer; our platform stores grants. Hugo: lib/authorize.mjs does work a decision out at the point of use, but grants are stored (agent_grants, authority records), and previewAccess is stored as a property of a project.",
    "by": [
     "Z25",
-    "I18"
+    "I18",
+    "H3.1",
+    "H3.2"
    ],
    "fill": "A real design decision for the schema stage: stored grants or computed permission.",
    "where": "Schema stage S3",
@@ -703,9 +836,10 @@
    "idea": "A catalogue of named arrangements to choose from, kept apart from the notation a choice is written in.",
    "quote": "A catalogue, never a notation",
    "src": "CONTEXT.md L4153-4187; adr/0007 L45-49",
-   "ob": "Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local.",
+   "ob": "Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local. Hugo: which pattern a step is under is not a stored value; there is no threshold and no two-party pattern; nothing records evidence for moving off a human gate.",
    "by": [
-    "Z28"
+    "Z28",
+    "H3.8"
    ],
    "fill": "The patterns book he raised; reopen the two \"local\" rulings.",
    "where": "Patterns book",
@@ -764,18 +898,36 @@
    "who": "us"
   },
   {
+   "id": "E9",
+   "idea": "A refusal always carries its reason, and the kind of reason decides where the work goes next.",
+   "quote": "the reason is the routing",
+   "src": "CONTEXT.md L4073-4077",
+   "ob": "Weaker. A rejection keeps its reason; the reason does not route by kind. The inventory keeps Refusal.",
+   "by": [
+    "H3.10"
+   ],
+   "fill": "Write the entry with the three kinds of reason.",
+   "where": "Book 4",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
    "id": "F1",
    "idea": "What makes a rule fail when broken sits on a ladder whose top rung makes the error impossible to express. Every rule's rung is recorded; one with none recorded counts as kept by habit only.",
    "quote": "warn -> check-and-refuse -> UNREPRESENTABLE",
    "src": "CONTEXT.md L2067-2074, L2740, L2968-2971, L1216, L2708-2736; storage.md L226-239",
-   "ob": "Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this. (Karant says both that prose is \"an earlier stage of the same thing — the defect is arrest\", L2085, and that a rule with no check is \"a record wearing a rule's clothes\", storage.md L22-25.)",
+   "ob": "Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this. (Karant says both that prose is \"an earlier stage of the same thing — the defect is arrest\", L2085, and that a rule with no check is \"a record wearing a rule's clothes\", storage.md L22-25.) Hugo: Hugo's answer on the two ladders: ours cannot express Karant's top rung. Ours measures where a rule is carried (tested, coded, prompted, debt); Karant's measure what happens to a breach (refused, made costly, findable afterwards, nothing; and above them, unrepresentable). Three different things all grade \"tested\" here. Neither ladder contains the other. Karant also says the lower rungs \"are not debt\", while our lowest grade is named debt. The rule that nothing merges without a verified gate decision is an if in code, where Karant's gate is enforced by the database.",
    "by": [
     "Z22",
-    "I29"
+    "I29",
+    "H3.12",
+    "H4.1",
+    "H4.2",
+    "H4.3"
    ],
-   "fill": "The enforcement book he ruled. Hugo's answer on the top rung decides the ladder.",
+   "fill": "The enforcement book he ruled. Hugo's answer on the top rung decides the ladder. A rule's record says two things: where the rule is carried, and what happens when it is broken.",
    "where": "Enforcement book",
-   "who": "Hugo",
+   "who": "owner (new: it changes what Grade means)",
    "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed."
   },
   {
@@ -790,6 +942,208 @@
    "fill": "The premise of the enforcement book. Consequence: writing rules and the manual must arrive as checks and, later, skills.",
    "where": "Enforcement book",
    "who": "us"
+  },
+  {
+   "id": "F3",
+   "idea": "An exception to a rule is recorded with the rule it suspends, the reason and what would show it was wrong; exceptions are counted.",
+   "quote": "A rule overridden repeatedly is immature law — the count is the signal",
+   "src": "CONTEXT.md L3017-3032",
+   "ob": "Weaker. We have unrecorded exceptions (an ignore comment on a line, --force, a baseline file). None records a reason and nothing counts them.",
+   "by": [
+    "H3.13"
+   ],
+   "fill": "The enforcement book; each exception mechanism gains a reason and a count.",
+   "where": "Enforcement book",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "F4",
+   "idea": "A rule's record says how its breach is measured, what drives the breach to zero, and when it was last seen failing; one loop defends one rule.",
+   "quote": "An invariant without a motor is a wish; a loop without an invariant is motion without a goal",
+   "src": "Karant docs/loops/INVARIANTS.md L7-24; CONTEXT.md L1865-1899, L1368-1390",
+   "ob": "Weaker. A knowledge record carries a mechanism and a grade; no measure, no driver, no date last seen failing. The dictionary check prints its counts and nothing runs it.",
+   "by": [
+    "H4.4",
+    "H4.5",
+    "H5.6"
+   ],
+   "fill": "Rule record form for milestone 2: measure, driver, last seen failing, and whether it fires at a change or on a clock from outside.",
+   "where": "Enforcement book; rule record form",
+   "who": "Hugo and Ivy",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "F5",
+   "idea": "Every kind of task has one named door, and a receipt names the route it took; a task with no route is a gap to file, never improvised.",
+   "quote": "an act with no route is a ROUTE GAP to file, never an improvisation",
+   "src": "Karant docs/agents/routes.md L5-28",
+   "ob": "Weaker. Some doors are named in rules (a decision is written only with the ob command). There is no table from task to door.",
+   "by": [
+    "H4.13"
+   ],
+   "fill": "The manual takes this form (already an open question to the owner).",
+   "where": "The manual",
+   "who": "owner (already asked: manual in routes form)",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "F6",
+   "idea": "When two rules apply, which one wins is declared.",
+   "quote": "principle_merge: last_wins",
+   "src": "SS aspects.yaml L377-397",
+   "ob": "Nothing.",
+   "by": [
+    "H4.18"
+   ],
+   "fill": "The law book states the order; later for the mechanism.",
+   "where": "Book 3",
+   "who": "later",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "F7",
+   "idea": "Test fixtures never appear on a production list.",
+   "quote": "Test fixtures never appear on a production board",
+   "src": "Karant preferences/telegram-interface.md L90-92",
+   "ob": "Disagrees in fact. The list of platform agents shown to every session holds four test agents.",
+   "by": [
+    "H3.14"
+   ],
+   "fill": "Remove them from the list; not a dictionary matter.",
+   "where": "The agent bus",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S1",
+   "idea": "Each store declares how strongly it resists unrecorded change, on a ladder of five rungs.",
+   "quote": "the current rung is DECLARED per store",
+   "src": "CONTEXT.md L2708-2738",
+   "ob": "Weaker. Some tables refuse change and some are written only through a writer role. No table says which rung it is on, and nothing is tamper-evident.",
+   "by": [
+    "H1.2"
+   ],
+   "fill": "The schema stage's table description carries the rung per table.",
+   "where": "Schema stage S2",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S2",
+   "idea": "An act records which version of the vocabulary and knowledge it was done under.",
+   "quote": "two bodies with divergent knowledge bases MEAN DIFFERENT THINGS BY THE SAME WORD, both resolve, and nothing is raised",
+   "src": "CONTEXT.md L3574-3603",
+   "ob": "Nothing. No column says which version an act was done under.",
+   "by": [
+    "H1.9"
+   ],
+   "fill": "Decide in the schema stage which records carry it; the renames make it matter.",
+   "where": "Schema stage",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S3",
+   "idea": "Which moves between statuses are legal is declared, so an illegal move can be refused.",
+   "quote": "There is no DECLARED state machine — the legal transitions live in prose, so no transition can be illegal against them",
+   "src": "SS schema.yaml L229-258; CONTEXT.md L1288-1291",
+   "ob": "Weaker. The closed lists say which values exist; nothing says which moves are legal.",
+   "by": [
+    "H2.1"
+   ],
+   "fill": "Each status list declares its legal moves; Book 1's status section says so.",
+   "where": "Book 1; schema stage S2",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S4",
+   "idea": "There is one definition of \"waiting on you\" across every surface.",
+   "quote": "'waiting on you: none' ⇔ every source answers empty",
+   "src": "Karant preferences/telegram-interface.md L85-88; Karant docs/loops/INVARIANTS.md (row INV-2)",
+   "ob": "Disagrees in fact. Four things each say what waits on a person: the bus queue, obligations, gate cards and step questions.",
+   "by": [
+    "H2.9"
+   ],
+   "fill": "One projection answers the question from all four; the entry \"Waiting on you\" names it.",
+   "where": "Schema stage; UI stage",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S5",
+   "idea": "A finding distinguishes repairing this instance, removing the cause, and acting where it has not happened yet.",
+   "quote": "Correction repairs this instance; corrective action removes the cause; preventive action acts where it has not happened yet",
+   "src": "CONTEXT.md L3877-3893; SS schema.yaml L2398-2417",
+   "ob": "Disagrees in the cut. Our dispositions are fixed, planned, temporary, accepted. The product serves ISO work, where those three words already have this meaning.",
+   "by": [
+    "H1.10",
+    "H1.11"
+   ],
+   "fill": "Decide in the schema stage whether dispositions follow the ISO cut.",
+   "where": "Schema stage S3",
+   "who": "owner at S3",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S6",
+   "idea": "Events come in layers: what is watched, the rules that fold events into signals, and the surfaces. An event that crosses a boundary is a different kind from one that stays inside.",
+   "quote": "every new capability is therefore a WATCHER PLUS A FOLD",
+   "src": "CONTEXT.md L2665-2683, L1329-1366, L3081-3085",
+   "ob": "Partly, under other words. The bus has events, subscriptions and work items; the layers are unnamed; the bus and the platform's records are two stores. Karant routes nothing and lets the reader find the fact; our bus routes.",
+   "by": [
+    "H5.1",
+    "H5.2",
+    "H5.3",
+    "H5.4"
+   ],
+   "fill": "The Communication book names the layers; the bus's design is looked at in milestone 8.",
+   "where": "Book 6; milestone 8",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S7",
+   "idea": "A handoff from one body to another is measured: the work shows no gap across the change.",
+   "quote": "NO GAP across a change of body — measured on the UNION of its bodies",
+   "src": "CONTEXT.md L2426-2450",
+   "ob": "Weaker. The bus's handoff is a procedure in five steps, not a measured property.",
+   "by": [
+    "H5.11"
+   ],
+   "fill": "Later, with the bus work.",
+   "where": "Milestone 8",
+   "who": "later",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "S8",
+   "idea": "Who plays which role, under what contract, for what span, is one record.",
+   "quote": "this BODY plays this ROLE under this contract, for this span",
+   "src": "CONTEXT.md L3444-3468",
+   "ob": "Weaker. Three partial joins (role assignment, step_runs, agent_sessions); none carries a contract. The inventory keeps Assignment.",
+   "by": [
+    "H3.7"
+   ],
+   "fill": "Write the entry; the schema stage decides the record.",
+   "where": "Book 4; schema stage",
+   "who": "Hugo",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "M1",
+   "idea": "Every model call has a stated purpose; a cheaper substitute is allowed only with proof that quality survives; a change of model cancels that proof.",
+   "quote": "an unattributed token is the first defect",
+   "src": "CONTEXT.md L2494-2558",
+   "ob": "Weaker. A ledger exists (model calls, spend cap). Graders have the proof and its cancellation; nothing else does.",
+   "by": [
+    "H6.10"
+   ],
+   "fill": "The Measuring book and the value and cost book.",
+   "where": "Book 8",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
   },
   {
    "id": "G1",
@@ -823,10 +1177,11 @@
    "idea": "A fixed structure for each step of reasoning, six ways of thinking with allowed moves between them, and the reason: error is bounded by how often one checks. (The source gives the structure five parts in one file and six in another.)",
    "quote": "Error bounded by check frequency",
    "src": "SS thinking-tuple-protocol.md L33, L144-173, L302-331; SS glossary.yaml L379-410",
-   "ob": "Nothing.",
+   "ob": "Nothing. Hugo: no rule that a retry or a revision must carry what the failure taught.",
    "by": [
     "Z37",
-    "I46"
+    "I46",
+    "H5.10"
    ],
    "fill": "The thinking book; say which of the two versions we cite.",
    "where": "Thinking book",
@@ -836,10 +1191,12 @@
    "id": "G4",
    "idea": "Five kinds of trying again, each defined by what it changes, with signals for when to switch kind.",
    "quote": "Same execution → Same outcome = no progress. Different execution → Same outcome = wrong strategy.",
-   "src": "SS FEEDBACK_LOOP_TAXONOMY.md L19-23, L76-440",
-   "ob": "Nothing.",
+   "src": "SS FEEDBACK_LOOP_TAXONOMY.md L19-23, L76-440; SS schema.yaml L1795-1950",
+   "ob": "Nothing. Hugo: attempts are counted (a work item's attempts; round caps), and stop reasons such as stagnated and oscillating are planned; no rule says the same failure several times changes the kind of response.",
    "by": [
-    "Z38"
+    "Z38",
+    "H5.8",
+    "H5.9"
    ],
    "fill": "The thinking book and the patterns book, only if he rules them in.",
    "where": "Thinking book; patterns book",
@@ -876,11 +1233,13 @@
    "id": "H1",
    "idea": "Every kind of writing has a stated moment when it enters an agent's context, and a rule binds only where it is loaded.",
    "quote": "A rule binds only where it is LOADED",
-   "src": "storage.md L27-46; CONTEXT.md L2929-2940, L2990-2995",
-   "ob": "Nothing. No book, entry or rule says when it is loaded.",
+   "src": "storage.md L27-46; CONTEXT.md L2929-2940, L2990-2995; SS frames.yaml L36-68; SS principles.yaml L329-370",
+   "ob": "Nothing. No book, entry or rule says when it is loaded. Hugo: loading exists (the harness registry, the knowledge seed, audience and phases), but no record says whether a rule reaches the session it binds, and rules are attached by who reads them, not by the situation.",
    "by": [
     "Z10",
-    "I36"
+    "I36",
+    "H4.6",
+    "H4.19"
    ],
    "fill": "Each book, entry and rule states when it is loaded.",
    "where": "Milestone 2; schema stage",
@@ -904,10 +1263,11 @@
    "idea": "An address is unique everywhere, can be said aloud, never travels without its name, and a page-local number never enters a lasting record.",
    "quote": "The name carries the meaning; the handle is only an address",
    "src": "CONTEXT.md L3948-3963; preferences/report-handles.md L11-46; preferences/self-describing-references.md L10-24",
-   "ob": "Partly. Citing by book and number is ruled; none of these properties is stated.",
+   "ob": "Partly. Citing by book and number is ruled; none of these properties is stated. Hugo: plan item ids sit in code comments, and ruling-card ids in the inventory files.",
    "by": [
     "Z45",
-    "I39"
+    "I39",
+    "H7.8"
    ],
    "fill": "Citation numbers are visible and sayable, and a number appears with its name on first use.",
    "where": "Citation scheme",
@@ -927,6 +1287,20 @@
    "who": "none"
   },
   {
+   "id": "H5",
+   "idea": "The division into books is tested by measurement: links should be dense inside a book and sparse between books.",
+   "quote": "converts 'how should this be chunked' from taste into a measurement",
+   "src": "CONTEXT.md L3744-3779",
+   "ob": "Nothing. The cut into books is by subject and has not been measured.",
+   "by": [
+    "H7.11"
+   ],
+   "fill": "The critique step counts citations inside and across books once the books exist.",
+   "where": "Critique step",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
    "id": "W1",
    "idea": "Identity: sameness over time (SS), who the agent is (SS self layer), the what-it-is of a principal through bindings (Karant), the entity kept for one who acts (ours).",
    "quote": "",
@@ -935,7 +1309,8 @@
    "by": [
     "I41",
     "Z8",
-    "Z21"
+    "Z21",
+    "H8.4"
    ],
    "fill": "Take Karant's sense; the others go in Differs from.",
    "where": "Book 1",
@@ -992,7 +1367,8 @@
    "ob": "The inventory merges it into criterion.",
    "by": [
     "I45",
-    "Z21"
+    "Z21",
+    "H8.5"
    ],
    "fill": "Leave as merged.",
    "where": "none",
@@ -1020,11 +1396,42 @@
    "src": "lines in Zoe's full notes on issue 738",
    "ob": "Only Obligation has been raised before.",
    "by": [
-    "Z21"
+    "Z21",
+    "H8.1",
+    "H8.2",
+    "H5.5"
    ],
    "fill": "One ruling line each in milestone 2.",
    "where": "Milestone 2",
    "who": "us"
+  },
+  {
+   "id": "W8",
+   "idea": "Harness: in Karant, the runtime a seat is driven through. Here, the registry of a step agent's instructions, skills and model.",
+   "quote": "",
+   "src": "CONTEXT.md L2572",
+   "ob": "Same word, different meaning.",
+   "by": [
+    "H8.6"
+   ],
+   "fill": "One ruling line in milestone 2.",
+   "where": "Milestone 2",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+  },
+  {
+   "id": "W9",
+   "idea": "Gate and stop: Karant keeps two words (a gate is authority enforced by a table; a stop is a halt owed to a person). Here one word, gate, covers both.",
+   "quote": "A gate is AUTHORITY enforced by a table; a stop is a HALT owed to a person",
+   "src": "CONTEXT.md L929-932",
+   "ob": "One word for two things.",
+   "by": [
+    "H8.7"
+   ],
+   "fill": "Decide in milestone 2 whether to split the word.",
+   "where": "Milestone 2",
+   "who": "us",
+   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
   }
  ]
 }
