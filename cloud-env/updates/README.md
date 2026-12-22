@@ -43,6 +43,10 @@ A setup script runs only when a machine is built, not when a session resumes. A 
 - `scripts/agentctl.mjs`: `env-apply`, `env-check`, `env-rollout`, `env-status`.
 - `docs/agent-bus/schema.sql`: the `env_update_status` table and `record_env_update_as()`.
 
+## Linear CLI (0003)
+
+Installs the `linear` command (schpet/linear-cli 4.3.0) and its skill, which points to the guide the command prints with `linear skill show`. Platform agents keep their own work in Linear (CD-082); the conventions are in the `linear-work` skill of this repository. The update handles no key: a session's own Linear tools need none, and the skill has the one line that signs the CLI in from Doppler.
+
 ## AgentMail CLI (0002)
 
 - The official `agentmail` CLI 1.10.3 (npm `agentmail-cli`), and the `agentmail` skill from `cloud-env/claude/skills/agentmail/`, which tells each session when and how to use it.

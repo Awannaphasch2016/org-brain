@@ -43,6 +43,12 @@ The full platform engineering rules are in `knowledge/engineering/` (ENG-001 to 
 - Every session here is an agent on the agent bus (`docs/agent-bus/README.md`). The SessionStart hook says which agent you are, or asks you to find out. Do that first: ask the person, then run `node scripts/agentctl.mjs join`.
 - Take work from your queue with `agentctl claim`. Record progress before and after each external action, and finish with `done` or `fail`. End your GitHub comments with your marker, `<!-- agent:<name> -->`.
 
+## Work in Linear
+
+- Linear is where you keep your own work: a plan is a Linear issue with acceptance criteria, its steps are sub-issues, and what waits on what is a "blocked by" relation (CD-082). At the start of a session, list your open Linear issues and continue them before you ask the owner what to do. The `linear-work` skill has the conventions.
+- GitHub issues and pull requests are letters to other people and platform agents. They are not your own list of work.
+- Use your session's Linear tools, or the `linear` CLI where they are missing (`linear skill show` prints its guide).
+
 ## Shared vocabulary
 
 - `GLOSSARY.md` at the repository root is the single source of truth for what our words mean. Read it before you name anything: a route, a table, a page, a label, a file, or a term in a message.

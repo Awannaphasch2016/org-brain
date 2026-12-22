@@ -1,0 +1,3 @@
+# Defaults for the `linear` CLI in this repository (CD-082). Nothing secret.
+team_id = "SOF"
+workspace = "software-factory-wwp"
