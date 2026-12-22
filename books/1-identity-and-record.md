@@ -8,7 +8,7 @@ Org Brain keeps track of who did what, what was said, and where things stand. Th
 |---|---|---|
 | [What was written stays written](#what-was-written-stays-written) | Why may a line that says what happened never be edited? | [record] |
 | [What the writing is about](#what-the-writing-is-about) | What makes a thing the same thing when everything about it has changed? | [entity] |
-| [How things are now](#how-things-are-now) | Where is a thing's current name, price or set of keys kept? | [projection] |
+| [How things are now](#how-things-are-now) | Where does a thing's current name, price or set of keys come from? | [projection] |
 | [Where it stands](#where-it-stands) | Why must "where is it now?" be answered with one word from a fixed list? | [status] |
 | [The one who is there](#the-one-who-is-there) | Who can, in the end, be asked to answer for what was done? | [person] |
 | [The same one, each time](#the-same-one-each-time) | How is it known that the same one acted, across accounts, keys and machines? | [identity] |
@@ -26,7 +26,7 @@ The customer did nothing wrong, and neither did the developer. The mistake was t
 
 A line that says what happened is therefore kept in a way of its own. It is written as the thing happens, and it carries its date. It is never edited. Tuesday's rejection does not replace Monday's approval. It is a second line with its own date, and both stay. On Wednesday both are there, in order, and Monday explains itself.
 
-Such a line is a [record]. One test rules a line out: *could anything that happens later make it untrue?* If so, it is not a record. The test does not show that a line is true. It shows only that time cannot change it. Whether to trust it depends on how it came to be written, and the section "Who said so" takes that up.
+Such a line is a [record]. One test rules a line out: *could anything that happens later change whether it is true?* If so, it is not a record. The test does not show that a line is true. It shows only that time cannot change it. Whether to trust it depends on how it came to be written, and the section "Who said so" takes that up.
 
 These books are about one place where such lines are kept, Org Brain, and "kept" below always means kept there.
 
@@ -44,7 +44,7 @@ Something kept in this way is an [entity]. A [record] says something. An entity 
 
 If the project's name is not part of the project, where is it? In March a record was written: this project is named "Acme site". In May another: it is now named "Acme and Bolt portal". The name in May is not a third thing kept somewhere. It is what you get by reading those two records in order and taking the last.
 
-The same holds for nearly everything one wants to know about how things are. What a service costs today is the newest of the records of its price. Which keys open an account is what is left after reading every record of a key given and a key withdrawn. None of these is written down as such. Each is worked out from what was written, and each can change the moment another record is added.
+The same holds for nearly everything one wants to know about how things are. What a service costs today is the newest of the records of its price. Which keys open an account is what is left after reading every record of a key given and a key withdrawn. None of these is written down as such. Each is worked out from what was written, and each can change the moment another record is added. Some need the clock as well: whether a bill is overdue comes from the record of its due date and from today's date.
 
 Something worked out in this way is a [projection]. Monday's line was wrongly asked to say how things stand. That job belongs to a projection. What happened goes into records. How things are now comes out of them.
 
@@ -94,11 +94,11 @@ Not every record is a statement. When the customer pressed Approve, the line tha
 
 Now suppose the developer writes in a weekly report: "The customer approved the design." Nothing later can change whether the customer approved on Monday, so the line passes the test of the first section. It may still be false: it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. A bare sentence with nobody behind it is not kept at all.
 
-A program can make a statement too, since it has an identity. Which [person] answers for a program's word is a question of authority, and Book 3 takes it up. How a statement comes to be relied on is the whole subject of Book 2.
+A program can make a statement too, since it has an identity: a program that checks the site and reports it healthy is making one. Which [person] answers for a program's word is a question of authority, and Book 3 takes it up. How a statement comes to be relied on is the whole subject of Book 2.
 
 ## What the later books build on
 
-Seven words are now in hand. Between them they name the only kinds of thing there are in these books:
+Seven words are now in hand. Four of them name the kinds of thing there are in these books, and each of the other three is a kind of one of the four:
 
 - A [person] is someone who is there.
 - An [entity] is something kept as the same one. An [identity] is an entity.
