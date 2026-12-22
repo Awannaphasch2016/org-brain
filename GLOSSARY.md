@@ -289,7 +289,7 @@ _In code_: the `mechanism` front matter field; `enforcedBy` is the older field t
 
 **Grade**:
 How strongly the repository holds a **knowledge record**'s rule, one word of a closed set: tested (a test fails when it is broken), coded (code carries it, no test pins it), prompted (only instructions carry it), or debt (**knowledge debt**).
-_Avoid_: strength, level, status (a record's status is proposed, approved or superseded)
+_Avoid_: strength, level
 _In code_: `GRADES` in `scripts/check-knowledge.mjs`; the `grade` front matter field.
 
 **Knowledge debt**:
@@ -308,3 +308,70 @@ _In code_: the `retireWhen` front matter field.
 The work topic for Org Brain UI running on a customer's real Org Brain data instead of demo data. It names where the data comes from, not whether a change is deployed.
 _Avoid_: real-data, real data, prod, production (for this topic)
 _In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 Dec 2026; the `web-real-data` phase in `.claude/skills/cto-report/config.json`.
+
+## Entries in the new form
+
+The entries below follow `docs/vocabulary-stage/ENTRY-FORM.md`. Milestone 1 of the vocabulary stage adds the five entries of book 1 as the sample; milestone 3 moves every entry above into this form.
+
+### Identity
+
+The lasting [record] of who a [person], or a program that acts, is. It stays the same across every account, name, key and machine, and what was done attaches to it.
+
+- **Book:** 1. Identity and record
+- **Is a:** [record]
+- **Differs from:** [person], by what: a person is a human being; an identity is the record by which the same one is known again, and a program that acts has one too.
+- **Avoid:** account (one way in, not the identity), principal
+- **In code:** none yet
+- **From:** Karant, Org Brain
+
+### Person
+
+A human being.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [identity], by what: a person is a human being; an identity is the record by which the same one is known again, and a program that acts has one too.
+- **Avoid:** user (one sign-in, not the human being)
+- **In code:** `users` (table)
+- **From:** Karant, Org Brain
+
+### Record
+
+Writing that nothing later can make untrue: it could only have been wrong on the day it was written. It is dated, and it is corrected by adding to it, never by changing it.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [status], by what: a record is written once and kept; a status is read from records and changes when one is added.
+- **Avoid:** history, log, note
+- **In code:** none yet
+- **From:** Karant
+
+### Statement
+
+A [record] that an [identity] said something is so. It makes its author answerable and makes nothing true.
+
+- **Book:** 1. Identity and record
+- **Is a:** [record]
+- **Differs from:** [record], by what: a statement records that someone said a thing is so, and leaves open whether it is.
+- **Avoid:** fact, assertion
+- **In code:** none yet
+- **From:** new
+
+### Status
+
+Where one thing stands now, read from its [records][record]: one value of a closed list.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [record], by what: a record is written once and kept; a status is read from records and changes when one is added.
+- **Avoid:** state
+- **In code:** `lib/vocabulary.mjs` (file)
+- **From:** Org Brain, Karant, SS Automation
+
+<!-- entry links: start -->
+[identity]: #identity
+[person]: #person
+[record]: #record
+[statement]: #statement
+[status]: #status
+<!-- entry links: end -->
