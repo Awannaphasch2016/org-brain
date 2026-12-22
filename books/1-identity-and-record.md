@@ -2,6 +2,20 @@
 
 *The question this book answers: who is there, and what is on record?*
 
+Org Brain keeps track of who did what, what was said, and where things stand. This book sets out the seven words all of that is built from. Each section starts from a situation in which something goes wrong, and ends at the word that names the way out.
+
+| Section | Read it if you are asking | The word it arrives at |
+|---|---|---|
+| [What was written stays written](#what-was-written-stays-written) | Why may a line that says what happened never be edited? | [record] |
+| [What the writing is about](#what-the-writing-is-about) | What makes a thing the same thing when everything about it has changed? | [entity] |
+| [How things are now](#how-things-are-now) | Where is a thing's current name, price or set of keys kept? | [projection] |
+| [Where it stands](#where-it-stands) | Why must "where is it now?" be answered with one word from a fixed list? | [status] |
+| [The one who is there](#the-one-who-is-there) | Who can, in the end, be asked to answer for what was done? | [person] |
+| [The same one, each time](#the-same-one-each-time) | How is it known that the same one acted, across accounts, keys and machines? | [identity] |
+| [Who said so](#who-said-so) | What is kept when someone tells us that something is so? | [statement] |
+| [What the later books build on](#what-the-later-books-build-on) | What kinds of thing are there in these books? | |
+| [What this book takes for granted](#what-this-book-takes-for-granted) | Which words and sentences does this book assume without argument? | |
+
 ## What was written stays written
 
 On Monday the customer opens the design, looks it over and presses Approve. A line appears on the project's page: "Monday, 10:14. The customer approved the design." A developer sees it and starts building. On Tuesday the customer presses Reject, and someone, meaning to be helpful, changes Monday's line so that the page shows only the latest: "The customer rejected the design."
