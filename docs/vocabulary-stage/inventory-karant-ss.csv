@@ -272,7 +272,7 @@ SS Automation,Gradient,.claude/kernel/glossary.yaml:466,local,,,,,SS Automation'
 SS Automation,Zero Gradient,.claude/kernel/glossary.yaml:486,local,,,,,SS Automation's stop condition for its loop.,ivy
 SS Automation,Strategy,.claude/kernel/glossary.yaml:497,local,,,,,The action-plan slot of SS Automation's thinking tuple.,ivy
 SS Automation,Meta Command,.claude/kernel/glossary.yaml:509,local,,,,,An SS Automation command that runs other commands.,ivy
-SS Automation,Entity,.claude/kernel/glossary.yaml:524,local,,,,,"One of SS Automation's ontological primitives; no source entry or core concept has it, though book 1 may want the idea.",ivy
+SS Automation,Entity,.claude/kernel/glossary.yaml:524,local,,,,,"Anything that exists, people included; the dictionary's entity is narrower (only what is kept as one), so this stays SS Automation's; book 1's Tradition line names the difference.",ivy
 SS Automation,Property,.claude/kernel/glossary.yaml:536,local,,,,,An SS Automation ontological primitive (an entity's attribute).,ivy
 SS Automation,Relation,.claude/kernel/glossary.yaml:556,local,,,,,An SS Automation ontological primitive (how entities connect).,ivy
 SS Automation,Constraint,.claude/kernel/glossary.yaml:568,local,,,,,An SS Automation ontological primitive (what cannot happen); Karant's Constraint means a different thing.,ivy

@@ -139,7 +139,7 @@ Research,OPERATION,research/foundation-2026-12/notes/B3-signals.md:233,merge,com
 Research,REFUSAL,research/foundation-2026-12/notes/B3-signals.md:246,merge,refusal,,,,Karant's word.,zoe
 Research,EXECUTION,research/foundation-2026-12/notes/B3-signals.md:259,merge,acted-for record,,,to add,The record of one command taken is the acted-for record.,zoe
 Research,TRANSITION,research/foundation-2026-12/notes/B3-signals.md:272,drop,,,,,Karant's own; it stays in Karant's glossary. A change of status is recorded by an event.,zoe
-Research,STATE,research/foundation-2026-12/notes/B3-signals.md:285,keep,status,,1,to add,The glossary says status and one table says state; one word is needed. Proposed: status.,zoe
+Research,STATE,research/foundation-2026-12/notes/B3-signals.md:285,keep,status,projection,1,to add,The glossary says status and one table says state; one word is needed. Proposed: status.,zoe
 Research,CADENCE,research/foundation-2026-12/notes/B3-signals.md:298,drop,,,,,Karant's own; it stays in Karant's glossary. A property of a schedule.,zoe
 Research,STANDING LOOP,research/foundation-2026-12/notes/B3-signals.md:311,drop,,,,,A mechanism; nothing in Org Brain names it.,zoe
 Research,BOUNDED LOOP,research/foundation-2026-12/notes/B3-signals.md:324,drop,,,,new,Org Brain names the loop by its step and counts its rounds; round is the entry.,zoe
@@ -188,3 +188,4 @@ New,error type,research/foundation-2026-12/finalized-plan.md:259,keep,error type
 New,gold reference,research/foundation-2026-12/finalized-plan.md:284,merge,answer key,,,new,"Coined in the finalized plan with no definition. Karant's answer key (expected outcomes written down before a run) is the owner's word for it, and no rule treats the two apart.",zoe
 New,run reliability,research/foundation-2026-12/finalized-plan.md:258,keep,run reliability,,8,new,How many of a set of runs pass within a number of rounds.,zoe
 New,entity,books/1-identity-and-record.md,keep,entity,,1,to add,"What records are about: something kept as the same one over time. Found by the fresh reader of book 1 (issue 738): an identity and a unit of work are not records, and no kept entry named what they are. SS Automation has the word as a primitive.",zoe
+New,projection,books/1-identity-and-record.md,keep,projection,,1,to add,"What the records about an entity add up to on one question. Found by the second fresh reader of book 1 (issue 738): a current name, price or set of keys is read from records but is not a status, which is a closed list. The research used the word as a kind on its entries; Karant has it only inside a law.",zoe

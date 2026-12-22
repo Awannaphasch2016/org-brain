@@ -311,22 +311,23 @@ _In code_: the `Live` label in `org-brain-ui`, renamed from `real-data` on 15 De
 
 ## Entries in the new form
 
-The entries below follow `docs/vocabulary-stage/ENTRY-FORM.md`. Milestone 1 of the vocabulary stage adds the entries of book 1 as the sample; milestone 3 moves every entry above into this form.
+The entries below follow `docs/vocabulary-stage/ENTRY-FORM.md`. Milestone 1 of the vocabulary stage adds the entries of book 1 as the sample; milestone 3 moves every entry above into this form. In each entry, **Book** is the book that introduces the word, **Is a** is the kind of thing it is, **Differs from** is its nearest neighbour and the rule that separates the two, **In code** is where the code uses it, and **From** is the project whose glossary the word was taken from (`new` when none had it).
 
 ### Entity
 
-Something kept as the same one over time, which [records][record] are about. Nothing about it is fixed except which one it is.
+Something set up once and kept as the same one, which [records][record] are about. It carries a mark that means nothing and is never reused; nothing else about it is fixed.
 
 - **Book:** 1. Identity and record
 - **Is a:** nothing
-- **Differs from:** [record], by what: an entity says nothing and lasts; a record says one thing about entities and is never changed.
+- **Differs from:** [record], by what: a record says something; an entity says nothing and is what records are said about.
 - **Avoid:** object, item
 - **In code:** none yet
 - **From:** new
+- **Tradition:** SS Automation's Entity is anything that exists, people included. Here an entity is only what is kept as one; a person is there whether or not anything is kept.
 
 ### Identity
 
-The [entity] kept for one who acts, a [person] or a program. Everything done is written against it, and each way it is recognised is a [record] about it.
+The [entity] kept for one who acts, a [person] or a program; everything done is written against it. Each way it is recognised is a [record] about it, and a record of who did something says which way was used.
 
 - **Book:** 1. Identity and record
 - **Is a:** [entity]
@@ -346,35 +347,46 @@ A human being: the only one who can, in the end, be asked to answer for what was
 - **In code:** `users` (table)
 - **From:** new
 
-### Record
+### Projection
 
-A dated line that nothing later can make untrue: it could only have been wrong on the day it was written. It is corrected by adding another, never by changing it.
+What the [records][record] about an [entity] add up to on one question, such as its name now or where it stands. Where it is stored, it changes only in the same step that adds a record.
 
 - **Book:** 1. Identity and record
 - **Is a:** nothing
-- **Differs from:** [status], by what: a record is written once and kept; a status changes whenever a record is added.
+- **Differs from:** [record], by what: a projection is worked out and changes whenever a record is added; a record is written once and cannot change.
+- **Avoid:** snapshot, cache
+- **In code:** none yet
+- **From:** new
+
+### Record
+
+A dated line that nothing later can make untrue: if it is mistaken, it was mistaken from the day it was written. It is corrected by adding another, never by changing it.
+
+- **Book:** 1. Identity and record
+- **Is a:** nothing
+- **Differs from:** [projection], by what: a record is written once and kept; a projection is worked out from records and can change.
 - **Avoid:** history, log
 - **In code:** none yet
 - **From:** Karant
 
 ### Statement
 
-A [record] that an [identity] said something is so. It makes its author answerable and makes nothing true.
+A [record] that an [identity] said something is so. It ties the word to its author and makes nothing true.
 
 - **Book:** 1. Identity and record
 - **Is a:** [record]
-- **Differs from:** [status], by what: a statement is someone's word about how things are; a status is read from records and is nobody's word.
+- **Differs from:** [record], by what: another record is of something done here, and writing it is the doing; a statement is someone's word about how things are, which may be otherwise.
 - **Avoid:** fact, assertion, note
 - **In code:** none yet
 - **From:** new
 
 ### Status
 
-Where one [entity] stands now, read from the [records][record] about it: one value of a closed list. Where it is stored, it changes only as part of the change that adds a record.
+The [projection] that says where one [entity] stands: one value of a closed list that includes unknown.
 
 - **Book:** 1. Identity and record
-- **Is a:** nothing
-- **Differs from:** [record], by what: a status is worked out and can change; a record is written and cannot.
+- **Is a:** [projection]
+- **Differs from:** [statement], by what: a status is worked out from records and is nobody's word; a statement is someone's word.
 - **Avoid:** state
 - **In code:** `lib/vocabulary.mjs` (file)
 - **From:** new
@@ -383,6 +395,7 @@ Where one [entity] stands now, read from the [records][record] about it: one val
 [entity]: #entity
 [identity]: #identity
 [person]: #person
+[projection]: #projection
 [record]: #record
 [statement]: #statement
 [status]: #status
