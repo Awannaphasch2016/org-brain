@@ -85,7 +85,7 @@ for f in sorted(glob.glob(OUT+'/*.md')):
         if not l.startswith('- '): continue
         body=l[2:]
         if sec and sec.startswith('coverage'):
-            m=re.search(r'Read in full: (\d+) files?, ([\d,]+)',body)
+            m=re.search(r'Read in full: (\d+)(?: of \d+)? files?,? (?:about )?([\d,]+)',body)
             if m: cov.append((sid,int(m.group(1)),int(m.group(2).replace(',',''))))
         elif sec and sec.startswith('new ideas'):
             m=re.match(r'\[([^\]]+)\]\s*(.*)',body)

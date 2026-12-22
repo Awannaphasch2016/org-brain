@@ -1,6 +1,6 @@
 # Source pack: Time and mortality
 
-54 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+105 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -106,3 +106,120 @@
 - A cutover states its minimum proving period and its time to roll back | "Minimum validation period: 24-48 hours" / "Rollback time: ~5 minutes" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:201, :206 [ok]
 - A schedule is written in the zone people think in, not as an offset to work out | "`cron(0 5 * * ? *)` in Asia/Bangkok (clear!)" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:161 [ok]
 - A date always says which date it is: of the report, of the data, of the run, of completion | "System has **multiple date concepts** (report_date, data_date, execution_date, computed_at)" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:325 [ok]
+
+## From T1-23-ss-automation
+
+- Where a record is written decides whether it outlives the death of its writer | "WHERE you log determines WHAT survives failures." | docs/guides/logging-discipline.md:116 [ok]
+
+## From T1-24-ss-automation
+
+- Before deleting, mark the thing so that any use of it is reported, and wait a set period; only silence over that period licenses deletion. | "**Reversible Operations**: Tombstone pattern before hard deletion" | prune:17 [unchecked]
+- The waiting period has a length. | "Add tombstone, monitor for 2-4 weeks" | prune:319 [unchecked]
+- One clock for the whole system: every component is set to the same time zone, chosen for the users. | "Choose ONE timezone and enforce it everywhere." | tz:13 [unchecked]
+- "Today" is not a fact until a zone is named; two components with different zones disagree about the date for several hours a day. | "Mixed timezones across system components cause date boundary bugs." | tz:10 [unchecked]
+- A business date (report date, cache key) is a different thing from a timestamp and is computed in the users' zone. | "# For business dates (report dates, cache keys)" | tz:92 [unchecked]
+- A business day can begin at an event (market open), not at midnight. | "# If before market open (9:30 AM), use previous day" | tz:137 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- Review of drift runs on a clock: monthly, over the last 30 days, with the next date set. | "Monthly evolution reviews prevent large divergences." | evolve:1224; evolve:894-896 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- Stop conditions have a stated priority: user interrupt, satisfied, no gain, then a hard cap | "max_iterations      # Priority 3 (safety net)" | commands/metadata.yaml:721 [ok]
+- Review of rules against practice runs on a fixed cadence and names its next date | "Monthly evolution reviews prevent large divergences." | commands/evolve.md:1224 [ok]
+- Wait for a condition, never for a fixed time | "sleep 30  # ❌ Arbitrary delay, might be too short or too long" | skills/deployment:336 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- Records of failed runs are kept longer than records of successful ones | "failed_runs: \"30 days\" | kernel/schema.yaml:2671 [ok]
+
+## From T1-28-org-brain
+
+- Ending a session on purpose is not ending the agent; a written profile carries it across | "its **agent profile** carries what made it that agent" | BUS:122 [unchecked]
+- An agent does not supply the time; code does, and a wrong time is refused | "A letter's sign-off carries the Bangkok time it was sent, and code supplies that time" | CLAUDE.md:57 [ok]
+- Memory dies with the machine | "Memories are kept per machine in `~/.claude-mem`. A replaced cloud machine starts with none." | cloud-env/updates/README.md:58 [ok]
+
+## From T1-29-org-brain
+
+- Liveness is inferred from signs against stated limits, and "stopped" is a call the watcher makes | "with no sign of life by HH:MM, karant.ai calls it stopped" | ST/uiux-slack-state-transitions.md:347 [ok]
+- Work from a run declared dead is still accepted; a replaced run is told to stop | "A design that still arrives is used." | ST/uiux-slack-state-transitions.md:348 [ok]
+- A session can lose what it knew, so every message re-tells it | "so a session that lost them (a production deployment can reset one) finds them again" | harness/README.md:78 [ok]
+- A run with no activity for a set time is called abandoned | "abandoned after 7 days without activity, else in progress" | harness/README.md:176 [ok]
+
+## From T1-30-org-brain
+
+- Every rule states in advance what would make it unnecessary, and a new decision retires it when that holds. | "When it holds, a new decision retires the rule; the rule does not stay on unenforced." | K/README.md:83 [unchecked]
+- A test that depends on the date fixes the clock. | "so the check gives the same result on any day it runs" | H/skills/write-system-tests/SKILL.md:55 [ok]
+
+## From T1-31-org-brain
+
+- An older pass stops being evidence once a newer run exists | "Only the newest run of each required check counts." | knowledge/standards/STD-DEV-003.md:12 [ok]
+- A document written after the fact takes the view from the start and may not use later results as proof of what was decided then | "โดยใช้มุมมองเมื่อเริ่มโครงการ ไม่ใช้ผลต้นแบบภายหลังเป็นหลักฐานว่าเคยตัดสินใจหรืออนุมัติไว้" | TOR.txt:18 [unchecked]
+- A freeze happens when evidence conditions are met, not on a date or after a count of rounds, and the end date proves nothing | "ไม่เพิ่มขั้นตอน sign-off และไม่ถือว่าวันสิ้นสุดช่วงโครงการยืนยันว่า freeze สำเร็จ" | TOR.txt:131 (also :126) [unchecked]
+- A rule carries the condition that would end it | "so the rule is retired by a new **decision record** instead of lingering unenforced" | GLOSSARY.md:301 [ok]
+- A platform agent is a name with a lasting profile; its session can be replaced, ended on purpose and called back | "Calling it back is rehiring it." | GLOSSARY.md:29 (profile :24) [ok]
+
+## From T2-32-karant
+
+- A unit of work, what runs it and what checks it must each die separately, or one death erases all three | "a unit, the thing that runs it, and the thing that checks it must not share a mortality span" | .github/workflows/ci.yml:76 [ok]
+- A started row is written before anything can fail and a finished row even on failure, so a crash and a death of the machine can be told apart | "Only a body death leaves STARTED with no FINISHED." | .github/workflows/recon.yml:140 [ok]
+- Record two times for a fact: when it became true and when we learned it (and the same for when it stopped) | "record when a fact became true AND when we learned it; our rows have `at` vs `landed_at` already (claimed vs stamped)" | docs/record/fact-graph-toolbox-recon-2026-0915.md:49 [ok]
+
+## From T2-33-karant
+
+- A temporary mechanism is chosen for how cleanly it dies. | "Drive is a mailbox; Notion wants to be a system." | docs/record/intake-bridge-recon-2026-0906.md:62 [ok]
+- Help that is never removed stops growth; an ending is declared in advance. | "the scaffolding that activates someone becomes the thing that stops them growing if you never remove it." | docs/record/recon-community-activation-2026-0904.md:333 [ok]
+- (same) | "say the number out loud**, so ending it is a completion rather than a fade." | docs/record/recon-community-activation-2026-0904.md:459 [ok]
+
+## From T2-34-karant
+
+- A scheduled pass consolidates accumulated history (replay, resolve contradictions, forget) without touching the source rows | "a *scheduled* consolidation pass over accumulated history." | docs/record/scouting-backlog-A-2026-0917.md:30 [ok]
+- Waiting on a person should cost nothing and survive restarts; a second message to running work needs defined behaviour | "a second message to a running V2 station today has no defined behavior beyond "answer the ask." | docs/record/scouting-aie-talks-2026-0917.md:239 [ok]
+
+## From T2-36-ss-automation
+
+- A stored date says which date it is (the day the data is about, or the day it was fetched), and a calendar date means something only in a declared time zone: one instant is two dates. | "Example: 21:00 UTC Dec 30 = 04:00 Bangkok Dec 31 (different dates!)" | .claude/bug-hunts/2026-01-03-linebot-returns-default-error-for-today.md:87 (trading date against fetch date: .claude/bug-hunts/2025-12-29-missing-ticker-data-today.md:206-207; the rule: .claude/bug-hunts/2025-12-30-wrong-date-utc-instead-of-bangkok.md:403) [ok]
+
+## From T2-37-ss-automation
+
+- A thing being retired is first marked deprecated, then watched for a stated period against a stated zero, and only then removed | "- Expected: 0 messages for 7 consecutive days" | .claude/reports/2026-01-04-pdf-workflow-sqs-to-direct-lambda-migration.md:415 [ok]
+- Wait on the real completion signal, never on a fixed timer | "**Blind Timer**: Step Functions waited 5 minutes regardless of actual completion time" | .claude/reports/2026-01-04-step-functions-sqs-to-direct-lambda-migration.md:41 [ok]
+
+## From T2-38-ss-automation
+
+- Wait for the condition, never for a guessed length of time | "Arbitrary delay, might be too short or too long" | .claude/skills/deployment/SKILL.md:360 [ok]
+
+## From T2-39-ss-automation
+
+- A migration is unfinished until the old path is removed; two paths left side by side is a named fault | "Old code NOT removed → two integrations coexist" | .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:47 [ok]
+- Before a thing believed unused is deleted, a marker is left that reports if it is ever used | "SAFE TO DELETE (with tombstone period)" | .claude/skills/speculative-pruning/SKILL.md:97 [ok]
+- No single sign shows a thing is dead; several weak signs are combined and scored | "No single method is reliable. Combine signals" | .claude/skills/speculative-pruning/SKILL.md:51 [ok]
+- Retirement is enforced by blocking new dependence on the retired thing | "Visibility whitelists prevent new deps on deprecated code" | .claude/skills/speculative-pruning/SKILL.md:268 [ok]
+
+## From T2-40-ss-automation
+
+- A workspace is active, idle or stale by time since last activity, and the thresholds are tied to an agent's task length and the working day | "**12 hours**: Work day boundary (overnight = likely abandoned)" | .claude/specifications/workflow/2025-12-24-wt-list-command-list-active-worktrees.md:195 [ok]
+- One time zone is chosen for the whole system; where a platform cannot follow, that is written beside the value | "EventBridge cron expressions ALWAYS run in UTC (platform limitation)" | .claude/specifications/workflow/2025-12-29-always-use-bangkok-time.md:195 [ok]
+- When the convention for stored times changes, old values are left as they are and the change date is written where they are stored | "Pre-2025-12-29: UTC timestamps" | .claude/specifications/workflow/2025-12-29-always-use-bangkok-time.md:239 [ok]
+
+## From T2-41-ss-automation
+
+- A checkpoint is saved at a verified state, and a resumed agent re-verifies before it continues | "4. **Verification**: Re-verify invariants before continuing" | .claude/specs/README.md:167 [ok]
+
+## From T2-42-ss-automation
+
+- A reference document states who maintains it, how often it is reviewed and when it was last reviewed. | "**Update frequency**: Quarterly or when adding/removing major tools" | docs/ARCHITECTURE_INVENTORY.md:471 [ok]
+
+## From T2-43-ss-automation
+
+- Wait for the condition, never for an amount of time; a timed wait produces false findings | "**Too short**: Conclude "bug exists" when deployment isn't done yet" | docs/deployment/MONITORING.md:14 [ok]
+
+## From T2-44-ss-automation
+
+- A body may be fresh or reused and nothing promises which; start-up cost is paid once per body | "Containers can be reused for 5-45 minutes (AWS doesn't guarantee duration)." | docs/deployment/PERFORMANCE.md:30 [ok]
+- State kept in a reused body leaks into the next call | "Global state can leak between invocations" | docs/deployment/PERFORMANCE.md:313 [ok]
+
+## From T2-45-ss-automation
+
+- How long a stored answer stays good depends on the thing it is about, not on one fixed period. | "Dynamic cache expiration based on data freshness needs" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:653 [ok]

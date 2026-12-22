@@ -1,6 +1,6 @@
 # Source pack: 4 Work
 
-155 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+286 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -210,3 +210,206 @@
 - Many agents in one repository each get an isolated copy; a fault in one does not reach the others | "Independent Failure Domains … Blast radius of broken code" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:188 [ok]
 - Uncoordinated agents cost merges that grow with the square of their number; give each its own files | "N agents = O(N²) merge conflicts if uncoordinated" / "Assign non-overlapping file sets per agent" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:251, :253 [ok]
 - Steps are sorted into those whose failure stops the run and those whose failure is tolerated | "Non-critical failures don't break the pipeline" / "partial results better than total failure" | docs/BOT_REASONING_DESIGN.md:930, :945 [ok-elsewhere]
+
+## From T1-22-ss-automation
+
+- Every change plan carries a rollback plan, including "record what went wrong" | "**Document Issues**: Record problems for future iteration" | docs/architecture/MCP_IMPLEMENTATION_STATUS.md:163 [ok]
+- Research output marks each claim it has not checked, with a per-claim "verification needed" list | "**Free tier**: Likely available (need to verify current pricing)" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:66 [ok]
+- A spawned agent's prompt is assembled from four parts: role definition, task, remembered patterns, coordination instructions | "[SECTION 4: Coordination Instructions]" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:456 [ok]
+- After spawning, the orchestrator stops and waits; polling for status is named as a fault | "Tell user, then STOP" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:934 [ok]
+
+## From T1-23-ss-automation
+
+- The orchestrator is whoever reads the advice and decides to act; the tool never is | "YOU (or Claude Code's main process) must be the orchestrator" | docs/diagrams/claude-flow-vs-claude-code-explained.md:87 [ok]
+- When the check needs the thing deployed and the deploy needs the check, do the first one by hand | "Bootstrap manually, automate once working" | docs/guides/deployment-blocker-resolution.md:536 [ok]
+- An idea becomes a requirements document, a person reviews it, and only a label plus a spoken order starts the build | "Add `prd-approved` label to the issue" | docs/guides/linear-github-claude-pipeline-setup.md:274 [ok]
+
+## From T1-24-ss-automation
+
+- The shared instructions are refreshed before significant work starts on a spoke; refresh by hand is the recommended form, automation is optional. | "Run before starting significant work on a spoke:" | multi:310 [unchecked]
+- One index file in the hub lists every workflow, its repository, its service and its status, and adding a workflow includes updating that index. | "Track all workflows in hub:" | multi:223 [unchecked]
+- Removal proceeds in phases ordered by rising risk (discovery, verification, deletion, maintenance), the first of which changes nothing. | "**Goal**: Generate candidate list without making changes." | prune:75 [unchecked]
+- Destructive work is done in small batches and widened by stages. | "**Controlled Rollout**: Staging → canary → production" | prune:18 [unchecked]
+- A migration is a numbered path whose last step retires the old version by archiving it, not deleting it. | "Archive old WF-09 version" | drive:174 [unchecked]
+- Long tasks keep their ground truth in specification files, in two layers: per-feature specs, and invariants shared across features that specs point to. | "For long-running tasks, use specification files to maintain ground truth." | upv:170 [unchecked]
+- Before starting work on a feature, look for its existing spec; if none, ask the person whether to create one. | "This ensures feature work starts from defined contracts, not assumptions." | upv:195 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- Ways a run can end are a closed list with a priority order (user interrupt 0, checkpoint 0.25, pending todos 0.5, invariant satisfied 1, gradient 2, max iterations 3). | "Pending todos at priority 0.5 means they block ALL other termination conditions except user interrupt." | run:450-460 [unchecked]
+- Work the agent has written down as pending blocks any claim of being finished. | "This prevents \"declared done but work remains\" bug" | run:333-336 [unchecked]
+- The iteration cap is a safety net, never the reason to stop. | "This is a fallback, not the primary condition" | schema:1634 [unchecked]
+- A person's answer is written into what the agent knows and the run resumes in the same iteration; the checkpoint is logged in the run history. | "Incorporate answer into Tuple Constraints" | run:517-519, 621-640 [unchecked]
+- How many agents to use is decided at run time from hints a command declares (parallelizable, needs many views, needs one voice, max agents, model). | "Decides agent count dynamically" | CLAUDE:927; meta:117-128 [unchecked]
+- Parallel agents wait at a named barrier (all, any, majority, quorum) and a stage says what happens on timeout (fail, continue with partial, retry). | "Proceed when >50% complete" | schema:375-399 [unchecked]
+- Outputs of parallel agents are combined by a named rule: union, weighted merge, vote, consensus, first wins; disagreement under consensus is returned as a conflict. | "return Message(status=\"conflict\", conflicts=results)" | schema:2176-2206, 2522-2529 [unchecked]
+- Conflicts between agents can be settled by evidence strength. | "higher_evidence_layer_wins" | schema:2194-2201 [unchecked]
+- A supervisor splits work into units, finds dependencies, groups units into waves, then merges. | "group_into_waves" | schema:2540-2602 [unchecked]
+- Agent failures are typed (timeout, agent failure, context overflow, invalid output), each with its own recoveries. | "context_overflow: ... split_task / summarize_and_continue / fail_with_partial" | schema:2422-2449 [unchecked]
+- Team task tracker, spec, commands and the run form one closed loop. | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → /run (execution) → Linear (done)" | CLAUDE:308 [unchecked]
+- Work is kept where the team can see it, not in the agent's own files. | "No more hidden YAML files - everyone can see what Claude is working on." | task:44 [unchecked]
+- Choosing the next task has a stated rule: ready state only, highest priority, oldest first, skip blocked. | "Within same priority, sorted by creation date ascending (FIFO)" | run:259-263 [unchecked]
+- "Blocked" is not a state of its own in the tracker; it is a state plus a comment with the reason. | "`blocked`" | task:93 [unchecked]
+- How a run ended decides what is written back to the task (done, still in progress with blocker, partial, timeout, paused). | "Converged (partial)" | run:217-223 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- Every command carries its own one-line test of being done | "local_check: \"At least 3 alternatives identified with pros/cons\" | commands/metadata.yaml:143 [ok]
+- Each primitive states whether it gains from many parallel agents or needs one voice; the step then picks the agent count | "Primitives declare execution_hints that /step reads to dynamically decide:" | commands/metadata.yaml:112 [ok]
+- Two session-wide modes, never both, switched by an explicit command, with state saved on leaving | "Two mutually exclusive modes:" | commands/metadata.yaml:781 [ok]
+- Look at the live state first, then act on what was found | "Reconnaissance-then-action:" | skills/webapp-testing:28 [unchecked]
+- A work order run by a supervisor and workers names how the task is split and what happens when a worker fails | "values: [retry, reassign, fail_fast]" | commands/metadata.yaml:749 [ok]
+
+## From T1-27-agent-kernel-mcp
+
+- A fixed count of rounds is only a safety net | "This is a fallback, not the primary condition" | kernel/schema.yaml:1634 [ok]
+- Stop reasons are a closed list with a priority order (interrupt, checkpoint, pending todos, invariant satisfied, converged, stuck, limit) | "| **Pending todos**" | commands/run.md:454 [ok]
+- Work already committed to blocks any claim of done or converged | "If has_pending_todos() → CANNOT TERMINATE (regardless of gradient)" | commands/run.md:333 [ok]
+- An agent pauses to ask a person when a wrong guess costs more than the pause | "Checkpoint when the **cost of guessing wrong** exceeds the **cost of pausing to ask**." | commands/run.md:493 [ok]
+- Asking early is a different thing from being stuck (proactive, precise, resumable) | "Checkpoints prevent getting stuck by asking before thrashing." | commands/run.md:659 [ok]
+- A person's answer at a checkpoint is written into the task's constraints and into the run's history | "Incorporate answer into Tuple Constraints" | commands/run.md:517 [ok]
+- Work starts from the team's visible backlog and reports back to it, as one closed loop | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → `/run` (execution) → Linear (completion)" | commands/run.md:60 [ok]
+- The spec of a piece of work is its stop condition | "Spec becomes Invariant for termination" | commands/run.md:99 [ok]
+- How a work item is closed depends on why the run stopped; only a satisfied invariant moves it to Done | "| **Converged (partial)**" | commands/run.md:221 [ok]
+- In the backing tool "blocked" is not a state: it is Todo plus a comment giving the reason | "| `blocked`" | commands/task-manager.md:166 [unchecked]
+- Supervisor and workers have a contract in four phases (planning, assignment, execution, synthesis); work units are grouped into waves | "Defines the contract between supervisor and workers." | kernel/schema.yaml:2538 [ok]
+- Review effort is budgeted by size, and too large a change is sent back to be split | "| **> 500 lines**" | skills/code-review/SKILL.md:524 [ok]
+
+## From T1-28-org-brain
+
+- Whoever says a thing is needed may not be the one who settles it | "The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open." | GLOSSARY.md:99 [ok]
+- Every step has the same outside and a described inside, on six dimensions | "a unit of agent work with a simple interface and an explicit inside" | AA/README.md:3 [unchecked]
+- A step is split into what it asks and how it is run, so two ways of running can be compared | "Each graded step is split into **what** and **how**" | AA/subagent-execution.md:14 [ok]
+- Work may be delivered twice, so each outside action is bracketed by checkpoints | "Record a `progress` checkpoint before and after every external action" | BUS:22 [unchecked]
+- A role may give evidence only | "It never approves or blocks." | README.md:14 [unchecked]
+
+## From T1-29-org-brain
+
+- Two pieces of work stand in one of seven named relations; overlap and conflict are different | "Overlap is not conflict." | RS/README.md:68 [unchecked]
+- Waiting and blocked are different statuses | "Stopped by something that needs action from outside the phase" | RS/README.md:162 [unchecked]
+- Work that fits no phase is listed, with a recommendation, never dropped | "Work that fits no phase goes in `unmapped_work`, with a recommendation." | RS/AGENT-INSTRUCTIONS.md:35 [ok]
+- The workflow's logic is kept apart from the interface that shows it | "Workflow logic, to keep the same in every interface:" | ST/iso-slack-state-transitions.md:8 [ok]
+- A failure state names its recovery, or says there is none | "None (no retry offered)" | ST/iso-slack-state-transitions.md:311 [ok]
+- Two workers running at once never share files | "never give two subagents that run at the same time the same files" | HI/karant-team.md:13 [ok]
+- When a route names a helper that is absent, the agent does the work itself (opposite of F5's "file a gap") | "If the routing table names one you do not have, do that work yourself." | HI/karant-team.md:14 [ok]
+- Requirements trace forward by id: scope item, requirement, component, issue, test case, acceptance row | "Every `### C-nnn` component in the architecture is the `Source` of at least one issue." | HS/draft-issues/SKILL.md:7 [ok]
+- One agent plays two roles, and its first message tells it which | "You are the author when your first message comes from `run_web_design_spec_loop`" | HI/web-design-spec-lead.md:31 [ok]
+
+## From T1-30-org-brain
+
+- A gap has one of four classes by who can close it (evidence, default, person, later phase); "later" is barred for what defines the thing. | "Never use D for something that defines the product's behaviour, its scope, or its acceptance." | K/guidelines/srs-completeness.md:45 [ok]
+- Every open question names the phase that needs it, and that gate cannot pass while it is open. | "Every open question records the phase that needs it." | K/decisions/CD-009.md:13 [ok]
+- The unit of work is a writer, an independent verifier with a rubric, and a round cap; the gate decides whatever the scores. | "The scores are decision support" | K/decisions/CD-010.md:13 [ok]
+- Each cycle ends with two questions that route to a requirements gap or a design gap. | "Each cycle should shrink the gap between the current prototype and the result described in the TOR." | K/sources/project-plan-template/2026-11-13/project-plan-template.md:68 [ok]
+- The workflow, not the agent, owns the container of the work. | "It never chooses, opens, supersedes, or closes a pull request, even when a person asks it to in the thread." | K/decisions/CD-029.md:18 [ok]
+- Phases are building blocks and a workflow definition is an ordered list of them, with no default. | "The definition owns the phase order." | K/decisions/CD-037.md:13 [ok]
+- Nothing exists before the start act. | "Nothing exists before Start: no project, no repository, no agent run." | K/decisions/CD-043.md:21 [ok]
+- A defect in approved work starts a new run. | "Such a defect does not reopen the approved build." | K/decisions/CD-030.md:15 [ok]
+- A step can be run again safely. | "Each step finds what an earlier attempt did." | K/decisions/CD-036.md:24 [ok]
+
+## From T1-31-org-brain
+
+- A change counts only when a tool made it and the decider can see it; a block an agent only reports does not count | "A change to project state counts only when a tool makes it and the gate can see it." | knowledge/standards/STD-GOV-006.md:12 [ok]
+- A question still open when the rounds run out is carried into the register, never dropped or answered by the agent | "A question left after the last round goes to the open-items register before the pull request opens." | knowledge/standards/STD-QUA-002.md:12 [ok]
+- One unit of work is one commit, made in dependency order and only when the tests pass | "Each feature issue is one commit, built in dependency order" | knowledge/standards/STD-DEV-001.md:12 [ok]
+- Stopping is not finishing, and a retry is a new run that names the run it follows | "Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done." | GLOSSARY.md:193 (parent run :178) [ok]
+- A goal is defined by the evidence that would show it done; finished work is not yet evidence | "Finished work is not evidence until someone checks that it shows what the goal needs." | GLOSSARY.md:269 (goal :259) [ok]
+- The one who claims a thing is owed may not be the one who settles it | "The claimant never discharges its own obligation" | GLOSSARY.md:99 [ok]
+
+## From T2-32-karant
+
+- A request is made by an act that leaves a durable, findable trace; a request nobody can find later does not count as made | "A task nobody can find later was never really requested." | .github/workflows/recon.yml:26 [ok]
+- Keep the work (a lasting, claimed item) apart from the worker (a session that dies), so work outlives the worker | "Gas City separates the work (beads) from the workers (sessions) so work survives session death." | docs/record/gascity-agent-model-recon-2026-0927.md:195 [ok]
+- The thing coordinated is the claimed work item; the ledger knows the claimant only as a name and does not care what kind of thing it is | "the ledger coordinates via claimed issues, and the claimant's nature is out of scope for the ledger" | docs/record/gascity-agent-model-recon-2026-0927.md:80 [ok]
+- A role is configuration (an agent entry plus a prompt), never a name in engine code, and that is checked | "If a line of Go references a specific role name, it's a bug." | docs/record/gascity-agent-model-recon-2026-0927.md:98 [ok]
+- A workflow climbs a six-rung maturity ladder on recorded runs; only the rung that leaves its project needs a person | "A workflow earns a rung on recorded evidence, never on enthusiasm." | docs/outreach/cohort/session-plan.md:298 [ok]
+- Two mirror questions find a workflow: what must never be automated (the gates) and what feels beneath your judgement (the machine stretches) | "Between an answer to 10 and an answer to 11, a workflow line draws itself." | docs/outreach/yuanta/discovery-questions.md:104 [ok]
+- Refactoring moves are ordered by growing blast radius, with the moves whose failure cannot be seen last | "each move's blast radius is smaller than the next one's" | docs/record/factory-v2-map.md:205 [ok]
+- Changes of shape and changes of behaviour never share a diff; what was noticed and not changed is written down for later | "Structural and behavioural never in one diff." | docs/record/factory-v2-map.md:227 [ok]
+
+## From T2-33-karant
+
+- An acceptance bar is lowered only for a verified reason. | "any relaxation of an acceptance criterion must name the verified reason it is unreachable" | docs/record/precondition-failures.jsonl:6 [ok]
+- A new capability starts where only its own throwaway output can be hurt; some acts are on no ladder at all. | "a new capability should earn its rungs somewhere nobody is hurt when it is wrong" | docs/record/recon-computer-use-2026-0904.md:138 [ok]
+
+## From T2-34-karant
+
+- Tasks sort by two uncertainties (of the steps, of the acceptance test); agents fit where checking is cheaper than doing | "you don't just build the agent, you… build the agent that verifies the work of the agent." | docs/record/scouting-protocols-measurement-2026-0917.md:98 [ok]
+- Each setup step is marked as needing a person or doable by an agent; a person lays the credential root once | "the one-time credential root … is human/console work; re-issuing a working token after that root exists is agent-automatable via API." | docs/record/recon-messaging-line-source-2026-0904.md:91 [ok]
+- Skills the model invokes itself and procedures a person invokes are two kinds | "**Ability skills** (model self-invokes, leaks into every context) vs **procedure skills** (human invokes)" | docs/record/scouting-workflows-B-2026-0917.md:42 [ok]
+- Between a spec and full output sits a design a person can skim: signatures only | "a human [can] quickly read and decide is this right or wrong," | docs/record/scouting-workflows-A-2026-0917.md:46 [ok]
+- Review to a model's own score is refused; repeated review invents faults | "a model's subjective score is exactly what "a cast is a promise, not a check" warns against" | docs/record/scouting-workflows-A-2026-0917.md:140 [ok]
+- A capability is climbed cheapest rung first, and a watch is armed with stated conditions | "rung 3 is unpriceable until rung 0 has been ALLOWED TO FAIL." | docs/record/scraping-toolbox-recon-2026-0915.md:31 [ok]
+
+## From T2-35-karant
+
+- Every dispatched task owes a before/after evidence artifact, stated in the brief | "Prove as a WORKER OBLIGATION." | docs/record/software-factory-recon-2026-0915.md:27 [ok]
+- A question a machine could have answered that reaches the person is a defect even when the answer is fine | "a question above the line reaching the sponsor is an inner-loop leak — the defect even when the answer comes back fine" | docs/record/telegram-e2e-recon-2026-0915.md:66 [ok]
+
+## From T2-36-ss-automation
+
+- A destructive clean-up waits out a stated verification period after the replacement is in use. | "**Step 3.2: Delete old configs** (only after full verification)" | .claude/archive/2025-12-doppler-migration/2025-12-24-doppler-config-organization-for-multi-env.md:389 (one week :381) [ok]
+
+## From T2-37-ss-automation
+
+- The conditions for undoing a change are written before the change, and the undoing is itself documented | "## Rollback Triggers" ; "- Why rollback triggered" | .claude/checklists/lambda-deployment.md:310, :340 [unchecked]
+- Before a change, everything it touches is listed as direct or cascading impact, each with a risk grade, and counted | "**Total affected components**: 7 components" ; "**Estimated blast radius**: Small" | .claude/impact/2026-01-02-generate-pdf-false-impact.md:295, :17 [unchecked]
+
+## From T2-38-ss-automation
+
+- For each kind of error it is declared whether work halts or goes on; missing input is marked in place and work continues, a broken structure halts | "HALT - do not skip sections" | .claude/skills/agency-copywriting/agents/website-copy.yaml:177 (continue case, "[NEEDS_DATA: field_name]": same file :168) [ok]
+- Who does what, in what order, with which exceptions and escalations is settled before anything is automated | "Without architecture, automation just speeds up chaos." | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:193 [ok]
+- Progress of long work is kept in the work data itself, so a restart skips what is done | "The spreadsheet IS the checkpoint." | .claude/skills/batch-processing-pipeline/SKILL.md:318 [ok]
+- How a failure travels depends on the kind of unit: a step in a flow writes the error into shared state and returns; a utility raises | "Workflow nodes use state-based error propagation. Utility functions raise exceptions." | .claude/skills/code-review/DEFENSIVE.md:284 [ok]
+- What was tested is exactly what is released: build once, promote the same thing | "What you test is what you deploy" | .claude/skills/deployment/SKILL.md:129 [ok]
+
+## From T2-39-ss-automation
+
+- A report states the request as given and, separately, how it was read | "**Interpreted as**: Remove the legacy `enable_aurora` flag" | .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:14 [ok]
+- Work has four sizes (task, project, epic, initiative) fixed by duration and span, with rules to promote and demote | "Can it be done in one sitting? → Task" | .claude/skills/task-managing/SKILL.md:314 [ok]
+- Priority labels are checked against an expected spread; too many at the top means the label has lost meaning | "If more than 20% of tasks are P1, priorities are inflated." | .claude/skills/task-managing/SKILL.md:168 [ok]
+- A cycle is planned with slack, and finishing everything is a warning sign | "Completion rate" | .claude/skills/task-managing/SKILL.md:272 [ok]
+- Links between work items are of four kinds (blocks, relates-to, duplicates, parent-of), at most three deep and never circular | "Avoid cycles**: A blocks B blocks A = deadlock" | .claude/skills/task-managing/SKILL.md:234 [ok]
+- Every skill header declares its subject nouns, its relations, the slot it fills, and its own pass condition | "local_check: "Root cause identified AND hypothesis validated through ground truth (Layer 4 evidence) AND fix verified" | .claude/skills/research/SKILL.md:10 [ok]
+
+## From T2-40-ss-automation
+
+- The order of work is not written as a procedure; it falls out of what each tool needs as input | "Workflow emerges from prerequisites" | .claude/specifications/workflow/2025-12-27-thinking-tools-for-metacognitive-awareness.md:287 [ok]
+- Each agent working in parallel gets its own working copy and its own notes; notes reach the others only when the work is merged | "When merged to dev, `.claude/` files come with the work" | .claude/specifications/workflow/2025-12-24-wt-spin-off-command-create-branch-and-worktree.md:439 [ok]
+- A workflow plan gives each step a purpose, input, output, duration and error conditions, and a best, average and worst total | "**Expected duration**:" | .claude/specifications/workflow/2025-12-27-feedback-loop-documentation-with-metacognitive-awareness.md:336 [ok]
+
+## From T2-41-ss-automation
+
+- A feature's contract has three parts (what must hold, what was learned, how done is verified); compliance is stored apart from the contract | "Specs define the contract. State tracks compliance with the contract." | .claude/state/README.md:160 [ok]
+- Requirements shared by many features are written once and referenced | "**DRY**: Define deployment invariants once, reference from all features" | .claude/specs/README.md:40 [ok]
+- What must hold is stated at five levels, from configuration (4) up to the user's experience (0) | "| 0" | .claude/specs/README.md:96 [unchecked]
+- A worker who finds the task itself is wrong needs a formal way to change it; without one there are three bad outcomes | "- Ignore and follow spec (bad)" "- Silently deviate (chaotic)" "- Get stuck (can't proceed)" | .claude/specs/flowstack-system/architectural-analysis.md:114 [ok]
+- Deliberate until the task statement stops changing, then split and run in parallel; a blocked worker sends the work back to deliberation | "Gradient shows spec is stable (3+ iterations, no invariant changes)" | .claude/specs/flowstack-system/architectural-analysis.md:229 [ok]
+- A limit on work in progress, checked when a task is started | "Check WIP limit (recommend max 2 in_progress)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:132 [ok]
+- Captured is not committed: an idea sits in "proposed" until someone decides to do it | "Idea captured, not committed" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:512 [ok]
+- A postponement names its return: a date, a condition, or none | "**Condition-based**: `--until="after backtester launch"` (check when condition met)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:216 [ok]
+- A block is a record: reason, what is awaited, since when, when resolved | "waiting_for: "Architecture review meeting" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:184 [ok]
+
+## From T2-42-ss-automation
+
+- In a workflow of steps, each step owns named fields of the shared state and writes no others; a failing step writes its error into the state and returns, and later steps check for it first. | "Each node owns specific state fields and doesn't modify others." | docs/CODE_STYLE.md:182 [ok]
+- Tests are grouped in tiers and each tier belongs to a moment (local, deploy gate, nightly, pre-deploy, release). | "| 1" | docs/CODEBASE_INVESTIGATION.md:279 [unchecked]
+
+## From T2-43-ss-automation
+
+- When one job starts the next directly, the second's failure is recorded as the first's | "If controller fails, scheduler shows as failed (mixed concerns)" | docs/deployment/AUTOMATED_PRECOMPUTE.md:329 [ok]
+
+## From T2-44-ss-automation
+
+- A chain of stages in which each pass is the next stage's entry and a failure stops everything downstream | "If any environment fails, downstream environments are NOT deployed" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:1071 [ok]
+- Wait for the state you need by asking for it, never by guessing a duration | "Wait for update (CRITICAL - use waiter, not sleep)" | docs/deployment/WORKFLOW.md:62 [ok]
+- Act on the predicted answer, reconcile with the authority's answer, undo on refusal | "On failure: rollback + show error" | docs/frontend/UI_PRINCIPLES.md:435 [ok]
+- Before building, look for the instrument that already exists | "If you're fighting the framework → You're probably doing it wrong" | docs/frontend/UI_PRINCIPLES.md:1371 [ok]
+- What protects is built before what produces | "**All P0 features implemented first** - Account protection is non-negotiable" | docs/linkedin/SESSION_SUMMARY.md:361 [ok]
+- Exposure widens in stages (test account, stakeholders, small pilot, everyone) and the first items are watched closely | "Monitor first 10 messages closely" | docs/linkedin/MVP_PLAN.md:492 (stages :397-423) [ok]
+
+## From T2-45-ss-automation
+
+- A proposed change is written in one fixed form: current state, proposed change, expected impact (in tokens, quality, latency), steps, how it is tested, how it is rolled back, success criteria. | "#### Rollback Plan" ; "#### Success Criteria" | docs/prompting/IMPLEMENTATION_PLAN.md:13-82 [unchecked]
+- The baseline is measured before a change, the same measures after, and old and new are run side by side. | "Generate 20 reports with current prompt" ; "Split tickers: 10 with old prompt, 10 with new prompt" | docs/prompting/IMPLEMENTATION_PLAN.md:547-567 [unchecked]
+- A task list says, per task, where the task runs, chosen by its weight. | "Light tasks run locally via Agent SDK" ; "Heavy tasks hand off to cloud" | scripts/example_tasks.yaml:5, 9 [unchecked]

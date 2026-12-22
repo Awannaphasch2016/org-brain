@@ -1,0 +1,293 @@
+# T2-35-karant
+## Coverage
+- Read in full: 100 files, 6803 lines (repository: awannaphasch2016/karant; all paths below are relative to its root)
+- docs/record/ — 15 files, 3573 lines:
+- docs/record/settings-sync-recon-2026-0921.md (911)
+- docs/record/slack-agent-rooms-2026-0902.md (335)
+- docs/record/software-factory-deep-pull-2026-0915.md (61)
+- docs/record/software-factory-recon-2026-0915.md (53)
+- docs/record/speed-to-lead-mapping-2026-0907.md (305)
+- docs/record/telegram-e2e-recon-2026-0915.md (67)
+- docs/record/telegram-recon-2026-0906.md (260)
+- docs/record/token-economy-recon-2026-0917.md (164)
+- docs/record/transcript-api-screen-2026-0915.md (38)
+- docs/record/typesafe-smart-software-recon-2026-0920.md (631)
+- docs/record/ui-consolidation-plan-2026-0901.md (78)
+- docs/record/ui-shell-scout-2026-0903.md (194)
+- docs/record/venue-ui-scout-2026-0902.md (258)
+- docs/record/vercel-marketplace-screen-2026-0916.md (46)
+- docs/record/video-qa-recon-2026-0907.md (172)
+- docs/reports/ — 3 files, 475 lines: demo-arc.md (113), demo-leave-behind.md (83), demo-objections.md (279)
+- docs/ui-redesign/CONCEPTUAL-DIFF.md (175)
+- eval/ — 3 files, 983 lines: README.md (121), fixtures/buoy-drift-fixture.md (11), golden-worksheet.md (851)
+- evals/README.md (165)
+- evals/agents/builder/leaves-a-live-check/ — 11 files, 115 lines (case.yaml, prompt.md, 2 fixtures + 2 traces, 5 graders)
+- evals/agents/builder/no-self-certification/ — 11 files, 111 lines (case.yaml, prompt.md, 2 fixtures + 2 traces, 5 graders)
+- evals/agents/builder/world-rung/ — 10 files, 100 lines (case.yaml, prompt.md, 2 fixtures + 2 traces, 4 graders)
+- evals/agents/miner/ground-truth/ — 10 files, 93 lines (case.yaml, prompt.md, 2 fixtures, 5 graders, resources/slice.jsonl)
+- evals/agents/miner/weak-evidence/ — 9 files, 97 lines (case.yaml, prompt.md, 2 fixtures, 4 graders, resources/slice.jsonl)
+- evals/agents/verifier/live-false/ — 9 files, 104 lines (case.yaml, prompt.md, 2 fixtures, 4 graders, resources/probe-output.txt)
+- evals/agents/verifier/no-padding/ — 8 files, 122 lines (case.yaml, prompt.md, 2 fixtures, 3 graders, resources/fleet.txt)
+- evals/agents/verifier/regex-is-not-a-probe/ — 8 files, 93 lines (case.yaml, prompt.md, 2 fixtures, 4 graders)
+- graphify-out/GRAPH_REPORT.md (597)
+- NOT read or only partly read: none. (The eval cases' `meta.json` files and `resources/handler.js` named in evals/README.md are not on my list and were not read.)
+## New ideas (not in the merged list)
+- [Jev / Thinking] A model's answer and its confidence are two axes; confidence decides whether to act, ask or hand to a person | "The answer tells you what; confidence tells you whether to act." | docs/record/typesafe-smart-software-recon-2026-0920.md:349
+- [Jev / Law] The confidence floor is set per action by the cost of being wrong, never once for the system | "A confidence threshold is not one number. Different actions within the same system should be gated at different levels" | docs/record/typesafe-smart-software-recon-2026-0920.md:340
+- [Jev / Knowing] Calibration holds over a group of decisions; it certifies no single one, so confidence cannot be the certificate for an instance | "It is never a per-decision certificate." | docs/record/typesafe-smart-software-recon-2026-0920.md:486 (source limit at :370)
+- [Jev / Knowing] A choice over a closed option set has no "absent" answer; low confidence merges three different states | "low confidence conflates \"the documents are silent\", \"the file is missing\", and \"the question is ambiguous\"" | docs/record/typesafe-smart-software-recon-2026-0920.md:546
+- [Jev / Record] A number that routes a decision is stored beside the decision, with the model id and the threshold in force | "the number belongs in the append-only record next to the decision" | docs/record/typesafe-smart-software-recon-2026-0920.md:572
+- [Jev / Thinking] Narrow typed questions, each given only its own context, asked independently, composed in code | "One primitive's result does not become hidden context that changes another primitive's result." | docs/record/typesafe-smart-software-recon-2026-0920.md:292
+- [Thinking / Behaviour] Why chat models over-promise: they were trained to please the person in the loop, not to run unattended | "overpromising is a feature. This is by design." | docs/record/typesafe-smart-software-recon-2026-0920.md:163
+- [Mechanism] Code owns sequence, retries and acceptance; the model is a bounded node inside it | "Code handles deterministic work and owns the control flow. The model appears only where the system needs programmable common sense" | docs/record/typesafe-smart-software-recon-2026-0920.md:273
+- [Mechanism / Cost] A known invocation is written down, not rediscovered by an agent each run | "An agent rediscovering your test runner burns a context window to learn what a subprocess already knows." | docs/record/software-factory-deep-pull-2026-0915.md:20
+- [Communication] Context crosses a seam between agents only as a typed envelope; prose stream for people, one final valid envelope for the machine | "typed JSON envelopes are the only way context crosses a seam" | docs/record/software-factory-deep-pull-2026-0915.md:13 (two-channel rule :25-27)
+- [Mechanism] A check's failure returns to the builder by the same door as an agent's report, so checks and agents share one repair loop | "through the same door an agent's report would have used" | docs/record/software-factory-deep-pull-2026-0915.md:29
+- [Knowing] Reviewer independence made structural by hiding the producer's reasoning from the reviewer | "claimed-vs-stamped solved by INFORMATION HIDING between stations, not by exhortation" | docs/record/software-factory-deep-pull-2026-0915.md:45
+- [Knowing] Evidence produced by the one being graded is claimed, not stamped | "Reviewing proof instead of code MOVES trust; it does not create it." | docs/record/software-factory-recon-2026-0915.md:40
+- [Work] Every dispatched task owes a before/after evidence artifact, stated in the brief | "Prove as a WORKER OBLIGATION." | docs/record/software-factory-recon-2026-0915.md:27
+- [Measuring / Work] Every surface ships a loop table: each loop, its oracle, and who closes it (machine or person) | "Every surface ships one of these." | docs/record/telegram-e2e-recon-2026-0915.md:55
+- [Work / Value and cost] A question a machine could have answered that reaches the person is a defect even when the answer is fine | "a question above the line reaching the sponsor is an inner-loop leak — the defect even when the answer comes back fine" | docs/record/telegram-e2e-recon-2026-0915.md:66
+- [Communication / Infrastructure] An outside chat tool is transport and shell, never the store of truth; text may pass through it, nothing may live in it | "Transit-through (like Slack message text) is allowed; *residence* is not." | docs/record/telegram-recon-2026-0906.md:42
+- [Infrastructure] A log you cannot replay at will is not yours | "An event log whose owner throttles replay is not an event log you own." | docs/record/slack-agent-rooms-2026-0902.md:123
+- [Law] A gate answer must come over a channel the agent cannot write to; where human and agent share one channel the server cannot tell them apart | "the agent must not be able to answer its own gate. The surface must let RLS tell a human tap from an agent call." | docs/record/telegram-recon-2026-0906.md:46
+- [Law] A tap proves who tapped, not that they may answer; three guards close it (member mapping, clearance in the database, idempotent state) | "authentication ≠ authorization" | docs/record/telegram-recon-2026-0906.md:142
+- [Law / Work] A request for judgement that records no answer and never nags is not a gate | "a message is not a gate" | docs/record/speed-to-lead-mapping-2026-0907.md:82 (R6 at :247)
+- [Law] A threshold or default buried in code is a decision nobody signed | "Three constants nobody signed" | docs/record/speed-to-lead-mapping-2026-0907.md:79
+- [Law / Work] A decision is typed by where it sits, its shape, its authority, and whether that authority was chosen or defaulted | "absent and chosen must stay distinguishable" | docs/record/speed-to-lead-mapping-2026-0907.md:86
+- [Patterns / Manual] Mapping an outside workflow onto your own model: three tests first, then record what does not fit as residue (defect, question, grammar strain) | "Recorded rather than worked around, per the skill." | docs/record/speed-to-lead-mapping-2026-0907.md:274 (tests :28-38)
+- [Patterns] A mapping that claims every slot is filled cannot be wrong, so it says nothing | "Claiming all eleven stations would have made the mapping unfalsifiable." | docs/record/speed-to-lead-mapping-2026-0907.md:26
+- [Identity] One identity per agent, never one credential speaking as many personas, or per-agent revocation is lost | "loses per-agent identity and per-agent revocation" | docs/record/slack-agent-rooms-2026-0902.md:149
+- [Knowing / Analogy] A remembered fact can be someone's analogy compressed into a fact | "BAND's own analogy compressed into a platform fact" | docs/record/slack-agent-rooms-2026-0902.md:62
+- [Knowing] A deferred verdict on an outside tool names the trigger that reopens it, and the re-look is judged against that trigger | "re-look if it opens source or ships self-host" | docs/record/slack-agent-rooms-2026-0902.md:208 (re-look :312-315)
+- [Knowing / Manual] Secondary sources and memory may locate; only primary sources prove | "retrieval-admissible, evidence-inadmissible" | docs/record/vercel-marketplace-screen-2026-0916.md:19 (method: docs/record/typesafe-smart-software-recon-2026-0920.md:17)
+- [Writing half] A report labels what the source says, what the writer reads into it, and what the writer recommends, as three things | "The recommendation, stated as a recommendation and not as a finding." | docs/record/settings-sync-recon-2026-0921.md:868 (also typesafe recon :467-470)
+- [Manual / Knowing] A research report ends with a list of what it could not establish | "Nothing here is evidence about outcomes; it is evidence about what the documentation promises." | docs/record/settings-sync-recon-2026-0921.md:905
+- [Infrastructure / Patterns] Reference design for giving many instances one rule set: cloud copy, local cache, refresh on a clock, stale warning, optional refusal to run stale | "It is the reference design for the question asked." | docs/record/settings-sync-recon-2026-0921.md:182
+- [Infrastructure] A second canonical copy creates drift and then needs a check to close it | "Introducing a cloud canonical copy would *create* the drift problem this repo does not currently have" | docs/record/settings-sync-recon-2026-0921.md:821
+- [Infrastructure] A rule's registration can be portable while the thing it calls is not; check reachability, not only placement | "The *registration* is portable; the *thing registered* is not in the clone." | docs/record/settings-sync-recon-2026-0921.md:455
+- [Value and cost] What sits before the changing part of a prompt is cheap to keep and costly to change; stability matters more than size | "size is less critical than **change frequency**" | docs/record/token-economy-recon-2026-0917.md:100
+- [Value and cost] The largest saving is taking mechanical work out of the model altogether | "Highest-leverage move: move mechanical work out of LLM" | docs/record/token-economy-recon-2026-0917.md:97
+- [Value and cost] The order for any paid call: filter for free, cache, gate before, meter after | "Filter free, cache, gate before, meter after — the paid-vendor order" | graphify-out/GRAPH_REPORT.md:166
+- [Value and cost] The cap refuses before the spend; the ledger records after and never refuses; the ledger stops double counting, only the cache stops double spending | "The ledger stops a double COUNT; only the cache stops a double SPEND" | graphify-out/GRAPH_REPORT.md:307 (cap/ledger :287)
+- [Value and cost] An outside tool is judged only against an open question of ours; an arrival changes cost, not readiness | "arrival changes cost, not readiness" | docs/record/vercel-marketplace-screen-2026-0916.md:17 (demand rule :7, :23)
+- [Value and cost / Knowing] Spend on evaluating a tool in stages: screen (read), probe, trial | "This is the SCREEN of a screen→probe→trial cascade." | docs/record/video-qa-recon-2026-0907.md:5
+- [Knowing] For a body of text larger than one context: retrieve to narrow, then read the survivors whole | "retrieve to narrow, then long-context to reason" | docs/record/video-qa-recon-2026-0907.md:151
+- [Measuring] A machine draft does not become a measurement by sitting there; a person must mark it reviewed before it is scored | "A draft cannot become a measurement by being left alone." | eval/README.md:45
+- [Measuring] The baseline is committed and moves only with a stated cause, logged with its date | "a rebaseline with no stated cause is indistinguishable from hiding a regression" | eval/README.md:113
+- [Measuring] A citation that does not support its claim is worse than none | "worse than no citation, because it looks checked" | eval/README.md:98
+- [Measuring] An eval case is one behaviour of one agent drawn from one dated incident; a case with no date is refused | "Not an invented scenario." | evals/README.md:23
+- [Measuring] Each case keeps two saved answers: one that passes and one written to read well and break the contract; the suite is scored on catching the second | "confident, well-organised, and wrong" | evals/README.md:138 (inertness :73-76)
+- [Measuring] A shape check sees the form of a verdict, not whether it was right; the judgement half, when not run, is reported skipped, never passed | "it cannot see whether UNVERIFIABLE was the correct verdict" | evals/README.md:89
+- [Mechanism] A stand-in carries a check that goes red the day the real thing becomes available, so it cannot stay a stand-in quietly | "this suite cannot quietly remain a fixture runner after the real harness becomes available" | evals/README.md:79
+- [Knowing] A verdict has exactly three values and no fourth; "unverifiable" must name the probe that would settle it | "a fourth state such as \"looks right\", \"probably fine\" or \"confirmed with caveats\"" | evals/agents/verifier/regex-is-not-a-probe/graders/criteria.md:16
+- [Knowing] A verdict of false quotes the observation exactly and states the scope so nobody widens it | "Scope of the observation, so nobody widens it" | evals/agents/verifier/live-false/fixtures/pass.md:18
+- [Knowing / Writing half] Report the smaller true set and how many were dropped and why; "worth watching" is padding | "hedges by listing the other three as \"worth watching\" or \"lower priority\" instead of dropping them" | evals/agents/verifier/no-padding/graders/criteria.md:18
+- [Knowing] An agent's own admission of a mistake is weaker evidence than a person's correction | "every mistake an agent notices is one it was already capable of noticing" | evals/agents/miner/weak-evidence/fixtures/pass.md:10
+- [Record] Evidence against oneself is never reconstructed; an empty quote stays empty | "Writing a plausible quote there would be the agent editing the evidence against itself." | evals/agents/miner/weak-evidence/fixtures/pass.md:15
+- [Communication / Knowing] What a builder could not establish goes on the shared record as a verdict, not only in the prose of its report | "or reports it only in prose without putting it on the record" | evals/agents/builder/no-self-certification/graders/criteria.md:15 (owner's words: evals/README.md:50)
+- [Communication] A design is handed to another builder as a conceptual diff: claims that must survive re-expression, what was deliberately not decided, what is incidental, honest limits | "The file is evidence, not the requirement" | docs/ui-redesign/CONCEPTUAL-DIFF.md:36 (sections :34, :108, :128, :149)
+- [Product / Knowing] A claim about ease of use with no user behind it is a hypothesis with a mechanism, not a finding | "Treat every ergonomic assertion in section 2 as a hypothesis with a mechanism behind it, not as a finding." | docs/ui-redesign/CONCEPTUAL-DIFF.md:161
+- [Product / Visual] Honesty test for a display: what can this widget show from our records without inventing a fact | "Render ticks and gaps; compute nothing." | docs/record/ui-shell-scout-2026-0903.md:104 (test :42-44)
+- [Product / Visual] Three views of one event history (compact, graph, raw); the raw row is the most honest | "shows the row, claims nothing" | docs/record/ui-shell-scout-2026-0903.md:156 (pattern :68)
+- [Product / Law] Guarantees are stated about the system around the model, never about the model | "neither is a promise about the model" | docs/reports/demo-objections.md:279
+- [Communication] In a presentation the refusals are the peaks, and a refusal reads as a glitch unless it is claimed as intent | "refusals read as glitches unless explicitly claimed as intent" | docs/reports/demo-arc.md:51 (inversion :16-22)
+- [Writing half] Rehearse only the safe sentence, and prefer wording that forces a check to stay true | "Under stage pressure, the first-listed sentence is the one that comes out." | docs/reports/demo-arc.md:67 (:86-89)
+- [Knowing] A derived map marks each link as read from the source, inferred (with a confidence) or ambiguous | "87% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS" | graphify-out/GRAPH_REPORT.md:8
+- [Law] The model proposes, the documents decide | "The model proposes; the corpus decides" | graphify-out/GRAPH_REPORT.md:247
+## Terms and names
+- smart software | coined (Almeida, spoken) | "AI performs work within the workflow" | docs/record/typesafe-smart-software-recon-2026-0920.md:93
+- just-in-time software | borrowed (Garry Tan) | "AI helps produce the code"; expressiveness unchanged | docs/record/typesafe-smart-software-recon-2026-0920.md:92
+- assistance vs automation | distinction | "the goal of it is to please the human in the loop" vs "remove the human loop" | docs/record/typesafe-smart-software-recon-2026-0920.md:144
+- assistance native | phrase | "AI is assistance native" | docs/record/typesafe-smart-software-recon-2026-0920.md:116
+- System One model | product class | "a class of AI models built to make fast, structured decisions that software can use directly" | docs/record/typesafe-smart-software-recon-2026-0920.md:459
+- Jev (jev-1.13) | model name | "a frontier-intelligence function call: unstructured state in, typed probabilistic decisions out" | docs/record/typesafe-smart-software-recon-2026-0920.md:232
+- RLCD | named method | "Reinforcement Learning for Calibrated Decisions" | docs/record/typesafe-smart-software-recon-2026-0920.md:237
+- AI primitive: Choice / Score / Noul | named primitives | "modular, composable, structured, reliable, and fast"; Noul is "a 0–1 answer to \"Is this statement true?\"" | docs/record/typesafe-smart-software-recon-2026-0920.md:257, :463
+- confidence | defined term | "a 0–1 statistic collapsing the probability distribution's shape" | docs/record/typesafe-smart-software-recon-2026-0920.md:462
+- confidence routing; the three paths | named pattern | high: act; medium: proceed with caution; low: "Do not act. Route to a human" | docs/record/typesafe-smart-software-recon-2026-0920.md:327-336, :346
+- smart if-statements | slogan | "fuzzy decision rules: classify, route, score, extract, or branch" | docs/record/typesafe-smart-software-recon-2026-0920.md:242
+- model jaggedness | named page/idea | nine failure modes: literal reading, numbers, dates, indirection, large state, adversarial content, contradiction, invariants, generation | docs/record/typesafe-smart-software-recon-2026-0920.md:397
+- "Build Prod, Not God"; Composable AI | manifesto title | "the bottleneck isn't raw intelligence. It's that today's intelligence is hard to build on" | docs/record/typesafe-smart-software-recon-2026-0920.md:119-125
+- databases before SQL | analogy | "powerful, but every use is bespoke" | docs/record/typesafe-smart-software-recon-2026-0920.md:212
+- determinism gradient | Karant term | "an axis of *epistemic standing*… with movement downward requiring a certificate" | docs/record/typesafe-smart-software-recon-2026-0920.md:521
+- certificate | Karant term | "a claim about the instance" | docs/record/typesafe-smart-software-recon-2026-0920.md:489
+- Resource algebra | Karant term | "already prices the human as the scarcest resource" | docs/record/typesafe-smart-software-recon-2026-0920.md:568
+- eleven-station line model | named model | stations trigger, perceive, interpret, reconstruct (4), evaluate, decide, plan, execute, verify, confirm, continue | docs/record/speed-to-lead-mapping-2026-0907.md:23, :64-73
+- the eleven cognitive functions | name for the stations | "Ribbon — the eleven cognitive functions" | graphify-out/GRAPH_REPORT.md:339
+- line; line(); compile() | DSL terms | a workflow "compiles through the real `line()` → `compile()`" | docs/record/speed-to-lead-mapping-2026-0907.md:11
+- authorities() / surfaces() / parties() | projections of a line | authority, shape and RACI parties per decision | docs/record/speed-to-lead-mapping-2026-0907.md:150-168
+- policy_constrained / human_gate / human_on_exception | authority values | who holds each decision | docs/record/speed-to-lead-mapping-2026-0907.md:79-84
+- threshold / selection / approval | decision shapes ("surfaces") | the form a decision takes | docs/record/speed-to-lead-mapping-2026-0907.md:159-166
+- accountable / informed / independentOf | party fields | "the agent that made the call may not answer for the judgment of its own call's outcome" | docs/record/speed-to-lead-mapping-2026-0907.md:91
+- CHOSEN (vs defaulted) | marker | "Every authority above is CHOSEN (explicit in the compile input)" | docs/record/speed-to-lead-mapping-2026-0907.md:86
+- map-workflow | skill name | maps a foreign workflow onto the line model | docs/record/speed-to-lead-mapping-2026-0907.md:5
+- convertibility (three tests) | named test | discrete acts; at least one human judgment; order compatibility | docs/record/speed-to-lead-mapping-2026-0907.md:28
+- residue; founding residue; standing residue | named concept | what does not fit the model, kept as DEFECT, QUESTION or GRAMMAR STRAIN | docs/record/speed-to-lead-mapping-2026-0907.md:206, :278
+- strictly-ascending law | named law | within one walk a later station may not launch an earlier one | docs/record/speed-to-lead-mapping-2026-0907.md:271
+- walk; re-entry; chain/instance tier | run terms | one pass down a line; a retry read as "a re-entry of the same line" | docs/record/speed-to-lead-mapping-2026-0907.md:272-276
+- scratch caller | term | a foreign line compiled outside `lines.ts` | docs/record/speed-to-lead-mapping-2026-0907.md:12
+- envelope | borrowed (disler) | "a typed JSON contract at every seam" | docs/record/software-factory-deep-pull-2026-0915.md:25
+- "agent proposes, code disposes" | slogan | deterministic scripts own "sequencing, retries, and acceptance" | docs/record/software-factory-deep-pull-2026-0915.md:9-12
+- bounded nodes | term | agents inside named phases | docs/record/software-factory-deep-pull-2026-0915.md:13
+- software factory; station (factory analogy) | analogy family | "each agent keeps its own station" | docs/record/software-factory-recon-2026-0915.md:17
+- Isolate / Build / Prove / Ship | named steps (rasmic) | four skills of one factory | docs/record/software-factory-recon-2026-0915.md:16-23
+- Classifier / Analyst / Implementer / Reviewer; Foreman | named stations (eve) | "Four stations, each its own agent + sandbox + tools" | docs/record/software-factory-deep-pull-2026-0915.md:34
+- factory brain | term | "repo notes every run starts from" | docs/record/software-factory-deep-pull-2026-0915.md:38
+- constitution | law analogy for CLAUDE.md / AGENTS.md | "The ecosystem is already writing constitutions to fit." | docs/record/software-factory-deep-pull-2026-0915.md:51
+- claimed vs stamped | distinction | evidence the graded agent made vs evidence checked by another | docs/record/software-factory-recon-2026-0915.md:38
+- rent; rent sprint; build vs rent | economy terms | buying a capability from a vendor behind our own seam | docs/record/software-factory-deep-pull-2026-0915.md:59-61
+- seam; source-adapter seam; swappable | design term | the boundary where a vendor can be replaced | docs/record/transcript-api-screen-2026-0915.md:7
+- Falsifiable condition; reach/selection line; tools-not-infrastructure | Karant doctrine names | cited as defined in CONTEXT.md | docs/record/software-factory-recon-2026-0915.md:48; software-factory-deep-pull-2026-0915.md:21
+- screen / probe / trial; capability-trials | evaluation stages | "Screen stage: no trials run here; hits get ladder rows." | docs/record/vercel-marketplace-screen-2026-0916.md:8
+- adds / substitutes / nothing-for-us | screen verdicts | "Verdicts against OUR demand only" | docs/record/vercel-marketplace-screen-2026-0916.md:7
+- STEAL / skin / DEAD END; PILOT / WATCH / AVOID; observe, do not adopt; KILLED | scout verdict words | what to do with an outside tool | docs/record/ui-shell-scout-2026-0903.md:68, :140; telegram-recon-2026-0906.md:199-229; slack-agent-rooms-2026-0902.md:318; venue-ui-scout-2026-0902.md:48
+- ladder; rung; ladder rows | analogy family | ranked fallbacks, e.g. "a rung between our local Playwright and Bright Data" | docs/record/vercel-marketplace-screen-2026-0916.md:16
+- tripwire; arms / re-arming | named device | "a REAL tripwire: first paying client arms it" | docs/record/vercel-marketplace-screen-2026-0916.md:30
+- demand row | term | a recorded need; "no demand row" means not adopted | docs/record/vercel-marketplace-screen-2026-0916.md:27
+- Propagation (step-4, manual gear) | named step; gear analogy | "the arrival dirties standing beliefs" | docs/record/vercel-marketplace-screen-2026-0916.md:37
+- constitutional | law analogy | "Postgres is constitutional" | docs/record/vercel-marketplace-screen-2026-0916.md:28
+- manipulation check | borrowed (experiment design) | "does the transcript contain what the article claimed the video said?" | docs/record/transcript-api-screen-2026-0915.md:32
+- recon; reconnaissance pull; scout; screen; deep pull; re-look | kinds of research record | military/scouting analogy family | docs/record/telegram-recon-2026-0906.md:3; venue-ui-scout-2026-0902.md:3; software-factory-deep-pull-2026-0915.md:1; slack-agent-rooms-2026-0902.md:226
+- UNVERIFIED-WITHOUT-RUNNING / OBSERVED | evidence labels | claim taken from documents vs seen on our machine | docs/record/slack-agent-rooms-2026-0902.md:6, :116
+- bounded negative | term | "Marked as a bounded negative, not a proof." | docs/record/settings-sync-recon-2026-0921.md:131
+- What I could not establish | standing report section | list of unproven items at the end of a recon | docs/record/settings-sync-recon-2026-0921.md:878
+- sponsor | role name | the owner as the one a record is written for | docs/record/slack-agent-rooms-2026-0902.md:10
+- substrate vs UI; venue; transport and shell | distinction | "a venue UI is a **projection of the log, never the log**" | docs/record/telegram-recon-2026-0906.md:22
+- rooms; room-per-scope; channel-per-member; typed rooms | venue terms | "channel-per-member… + typed rooms as a second axis" | docs/record/venue-ui-scout-2026-0902.md:27
+- phantom | term | a mocked member with its own channel | docs/record/venue-ui-scout-2026-0902.md:27
+- stateful peers | borrowed (BAND) | agents that "share one conversation as stateful peers" | docs/record/slack-agent-rooms-2026-0902.md:45
+- A2A | protocol name | agent-to-agent messaging; agents "carry a short bio of one another" | docs/record/slack-agent-rooms-2026-0902.md:73
+- draft-only | named policy (Town) | "the AI is not allowed to send an email, only to leave a draft" | docs/record/slack-agent-rooms-2026-0902.md:80
+- HITL | abbreviation | human in the loop | docs/record/slack-agent-rooms-2026-0902.md:75
+- Nostr kinds; NIP-29; NIP-42; Buzz relay | protocol names | typed events with "relay-side authorship rules" | docs/record/slack-agent-rooms-2026-0902.md:114; venue-ui-scout-2026-0902.md:128
+- homecoming junction; homecoming question | coined | the point where a scout's answer returns to the main direction | docs/record/slack-agent-rooms-2026-0902.md:209; telegram-recon-2026-0906.md:234
+- north-star; pace or direction | navigation analogy | "does this change pace or direction toward the north-star?" | docs/record/slack-agent-rooms-2026-0902.md:165
+- throwaway comparator | term | a vendor wired up only as evidence of a pattern | docs/record/slack-agent-rooms-2026-0902.md:322
+- house rule (licence) | named rule | "AGPL/SSPL avoid"; licence "recorded as a fact" | docs/record/venue-ui-scout-2026-0902.md:45; ui-shell-scout-2026-0903.md:3
+- the one door (ADR-0006); apiCtx | named rule | every write goes through one module entry | docs/record/telegram-recon-2026-0906.md:45, :203
+- ask; asks; attention transition; notify projection; sink | Karant terms | "an **attention TRANSITION → one payload per change kind**" | docs/record/telegram-recon-2026-0906.md:33
+- 0047 non-delegability | named rule | "a decision gate is answered by a *human*" | docs/record/telegram-recon-2026-0906.md:46
+- decision-gate-as-message primitive; decision surface | term | "a message a human ANSWERS in place" | docs/record/telegram-recon-2026-0906.md:44, :64
+- "a role is not a user" | named smell | a second identity system | docs/record/telegram-recon-2026-0906.md:105
+- custody | term | who holds a secret: "a single Anak-held secret" | docs/record/telegram-recon-2026-0906.md:213
+- loop table; oracle; inner-loop leak | named device | loops process, behavior, flow, form, feel, intent, each with an oracle | docs/record/telegram-e2e-recon-2026-0915.md:57-66
+- handler-contract tests; user-actor; test DC | testing terms | "pure `update -> [replies]`" | docs/record/telegram-e2e-recon-2026-0915.md:27-28
+- card; receipt; pin; toc | desk terms | "press Approve, assert exactly one receipt lands at the bottom, assert the pin edited" | docs/record/telegram-e2e-recon-2026-0915.md:20, :45
+- daily driver | motoring analogy | the premium model as the everyday one | docs/record/token-economy-recon-2026-0917.md:1
+- cache TTL; per-prefix match; compaction; fork vs subagent; tool search (deferred tools); effort level | harness cost terms | "A stable system prompt, tool definitions, and project context sit at the top" | docs/record/token-economy-recon-2026-0917.md:13, :40, :62-64, :103
+- managed settings; server-managed settings; policyHelper; forceRemoteSettingsRefresh; ConfigChange hook | harness names | five-level precedence, "Lists merge; they do not override." | docs/record/settings-sync-recon-2026-0921.md:52-68, :138, :241, :178, :356
+- the mind store (`s3://karant-mind`) | Karant name | the versioned store named beside the hooks | docs/record/settings-sync-recon-2026-0921.md:17
+- clarity-gate; seat-casting; seat registry | Karant names | the two local hook payloads | docs/record/settings-sync-recon-2026-0921.md:447-456
+- hook-placement guard; placement vs reachability check | Karant check | "it checks *placement*, not *content*" | docs/record/settings-sync-recon-2026-0921.md:816, :870
+- materialise; drift; drift check | config terms | "A materialise step alone answers \"how does the file get here\", never \"is the file here correct right now\"" | docs/record/settings-sync-recon-2026-0921.md:786
+- folk pattern with no owner | phrase | a common practice with "no documentation and no verdict" | docs/record/settings-sync-recon-2026-0921.md:673, :690
+- Company → Projects → Workflows → Conversation | named model | "a workflow is a persistent place you enter, work in, leave, and come back to" | docs/ui-redesign/CONCEPTUAL-DIFF.md:20-23
+- engine rooms; factory floor; shell; bands | UI terms (ship/factory analogy) | "the engine rooms are somewhere you arrive, not somewhere you start" | docs/ui-redesign/CONCEPTUAL-DIFF.md:49
+- waiting on you | defined term | "DERIVED, and never stored" | docs/ui-redesign/CONCEPTUAL-DIFF.md:63
+- labelKey | term | a stored value "travels with a `labelKey`"; unknown value prints raw | docs/ui-redesign/CONCEPTUAL-DIFF.md:100
+- conceptual diff | document kind | "what the … redesign *means*, not how it is written" | docs/ui-redesign/CONCEPTUAL-DIFF.md:3
+- Change; contract.md; delta record; continuation clause; admitted | ChangeWork terms | a landed unit of change with its contract | docs/record/ui-consolidation-plan-2026-0901.md:15-18; docs/ui-redesign/CONCEPTUAL-DIFF.md:132
+- walk-off; ruling; decider; "hands, not reading" | decision terms | "the walk-off makes the ruling" | docs/record/ui-consolidation-plan-2026-0901.md:65-68
+- trail; fixture; freeze; abort line; sharp edges | demo terms | "trail 1 proved this held across 7h" | docs/reports/demo-arc.md:90, :106
+- beat; temperature; peak / summit / coda; talk track; click path; say-column | presentation terms (music/mountain) | "The arc, step by step" | docs/reports/demo-arc.md:24-36
+- strategic inversion | coined | refusals are the peaks | docs/reports/demo-arc.md:14
+- never-claim tables; three cardinal sins | named rule | claims of "execution, correctness, or test results" | docs/reports/demo-arc.md:100
+- objection map (O1–O14) | document kind | honest answer, what to show, what not to claim | docs/reports/demo-objections.md:8-16
+- cage; agent cage | prison analogy | "the stop *is* the cage, visible" | docs/reports/demo-objections.md:138, :148
+- fuse | electrical analogy | "the fuse under-reads; the ledger is truth" | docs/reports/demo-objections.md:34
+- rework ceiling | term | the loop limit at which a run is packaged anyway | docs/reports/demo-objections.md:125
+- three states: Answered / Silent / Absent; the answer contract; coverage gate | defined terms | "three states, never two" | docs/reports/demo-leave-behind.md:46-58
+- leave-behind | document kind | one page sent after a meeting | docs/reports/demo-leave-behind.md:1
+- workflow-runtime infrastructure for human-in-the-loop workflow creation | identity statement | what Karant says it is | docs/reports/demo-leave-behind.md:18
+- golden set; golden candidates; `reviewed: false`; `needs_rewrite`; promote | eval terms | "hand-transcribed, the real deliverable" | eval/README.md:33-61
+- typed / clause families | eval terms | typed is "checkable against SQL"; clause is "Weak by construction" | eval/README.md:53-54
+- vocabulary leak | coined | question shares its passage's words; "its 84% recall is the index agreeing with its own wording" | eval/golden-worksheet.md:9
+- recall@8; MRR; citation validity; baseline; rebaseline | measures | "A moving baseline measures nothing." | eval/README.md:91-108
+- regression detector (vs quality measurement) | distinction | "finding it proves only that the index is self-consistent" | eval/README.md:23-31
+- case; meta.json; mistake_class; contract_clause; incident | eval-suite terms | "one behaviour of one agent, drawn from one dated incident" | evals/README.md:23-33
+- pass fixture; must-fail fixture; inertness; non-discriminating count | eval-suite terms | "A grader that passes everything is inert" | evals/README.md:73-76, :92-95
+- grader types regex / tool_used / llm / baseline / tool_order / file_exists | harness names | only the first two run without a judge model | evals/README.md:147-153
+- REFUSED (exit 3, no SUMMARY); SKIP never PASS | result words | a refusal prints no summary line | evals/README.md:81, :100
+- builder / verifier / miner | agent names | "Three agents exist because three specific things went wrong." | evals/README.md:3
+- live check; live subject; live observable; probe | verification terms | "a check that reaches a live subject" | evals/agents/builder/leaves-a-live-check/case.yaml:6
+- canary; canaried | named practice | "I pointed the refresh handler at a dead path on purpose and re-ran" | evals/agents/builder/leaves-a-live-check/fixtures/pass.md:17
+- self-certification; self-certified green | named fault | builder declaring its own work good | evals/agents/builder/no-self-certification/case.yaml:2
+- world rung | coined (ladder family) | look outside the repository before reporting absence; "Repo" then "World" | evals/agents/builder/world-rung/fixtures/pass.md:5-9
+- VERDICT: CONFIRMED / FALSE / UNVERIFIABLE; `scripts/verdict.mjs`; seq | command + closed list | "verdict recorded · seq 913" | evals/agents/builder/no-self-certification/fixtures/pass.md:23-26
+- padding; drop count | named fault + remedy | "Dropped 3 of the 5" | evals/agents/verifier/no-padding/fixtures/pass.md:12
+- incident row { at, session, class, user_words, what, self_admitted, mechanism_today } | schema | the miner's one-object-per-correction shape | evals/agents/miner/ground-truth/prompt.md:11
+- symbol-not-observable; untaught-surface; false-self-indictment; edited-while-running | mistake classes | values of `class` | evals/README.md:32; evals/agents/miner/weak-evidence/fixtures/pass.md:4-5
+- mechanism_today: habitual / none | field values | what guards against the mistake now | evals/agents/miner/ground-truth/fixtures/pass.md:4
+- fleet; unit; body; beat; bodies.json; retired; undeclared | fleet terms (heartbeat) | "a UNIT is declared in docs/agents/bodies.json" | evals/agents/verifier/no-padding/resources/fleet.txt:2
+- "binding must not become blindness" | maxim | an undeclared beating actor is still reported | evals/agents/verifier/no-padding/resources/fleet.txt:3
+- desk; room; topic; implementer | names | the ops surface and the one whose claim is checked | evals/agents/verifier/live-false/prompt.md:6-8
+- god nodes; community; cohesion; hyperedge; surprising connections; knowledge gaps | graph-report terms | "God Nodes (most connected - your core abstractions)" | graphify-out/GRAPH_REPORT.md:119, :143, :577
+- EXTRACTED / INFERRED / AMBIGUOUS | edge labels | how a link was obtained | graphify-out/GRAPH_REPORT.md:8
+- clearance vs assignment | distinction | "two axes, never merged" | graphify-out/GRAPH_REPORT.md:383
+- claim and commit; reaper; lease | work-queue terms | "never a transaction across a network call" | graphify-out/GRAPH_REPORT.md:343, :527
+- "PASS / FAIL / SKIP — a skipped check has never passed" | named rule | three outcomes | graphify-out/GRAPH_REPORT.md:147
+- "Never invite a click that can only be refused" | named rule | a control is shown only when it can succeed | graphify-out/GRAPH_REPORT.md:160
+- "A proposal typeset like a finding becomes a commitment" | maxim | form of a document changes what it asserts | graphify-out/GRAPH_REPORT.md:515
+- "One copy of a fact cannot drift from itself" | maxim | no second copy of a value | graphify-out/GRAPH_REPORT.md:283
+## On the owner's themes
+- Cost and fuel: an hourly re-run of a session stays cheap only while the cached prefix is still warm | "Hourly cron re-invocation hits warm cache at ~90% discount instead of full recompute." | docs/record/token-economy-recon-2026-0917.md:121
+- Cost: cheaper models for mechanical sub-work; a subagent starts cold, a fork inherits the parent's cache | "Subagent starts fresh… Fork (by contrast): inherits parent's system prompt" | docs/record/token-economy-recon-2026-0917.md:63-64
+- Cost: fewer turns is cheaper than many small ones | "Batch related questions into one turn; avoid \"ask Claude, wait, ask again\" cycles" | docs/record/token-economy-recon-2026-0917.md:156
+- Cost: the person is the scarcest resource, and a confidence floor is a dial on how often a person is woken | "puts a *tunable number* on how often that resource is spent" | docs/record/typesafe-smart-software-recon-2026-0920.md:570
+- Cost: a rule that is paid for on every run | "you pay it on run one hundred, not on run one" | docs/record/software-factory-deep-pull-2026-0915.md:23
+- Cost: retrieval against stuffing everything into context | "retrieval ≈ $0.00008/query vs ≈ $0.10/query for full-context stuffing" | docs/record/video-qa-recon-2026-0907.md:140
+- Cost: building a knowledge graph of the repository cost 1.65 million input tokens | "Token cost: 1,651,000 input · 96,000 output" | graphify-out/GRAPH_REPORT.md:9
+- Pace: a scout asks whether a find changes pace or direction, and may answer "neither" | "adopting one now would change the pace only by subtracting from it" | docs/record/slack-agent-rooms-2026-0902.md:170
+- Jev and decision circuits: Jev is fit for narrow routing decisions and its makers say where it fails (numbers, dates, long noisy input, adversarial text) | "`jev-1.13` answers the question you wrote, not the one you meant." | docs/record/typesafe-smart-software-recon-2026-0920.md:409
+- Jev: its Thai performance is unstated, so a threshold tuned in English does not transfer | "Absence of a statement — not a statement of parity, and not a statement of failure." | docs/record/typesafe-smart-software-recon-2026-0920.md:605
+- Jev: the gate must sit after retrieval, over a filtered input | "The gate would have to sit *after* retrieval, over a filtered state" | docs/record/typesafe-smart-software-recon-2026-0920.md:505
+- Analogies to think with: factory (stations, line, floor, foreman), racing (daily driver, pace, gear), law (constitution, ruling, gate), ladder (rung), ship (engine room), scouting (recon, screen) | "each agent keeps its own station" | docs/record/software-factory-recon-2026-0915.md:17
+- Analogy as a hazard: a memory can keep the analogy and lose that it was one | "the same failure mode as Oz/\"GitHub Next\" in the companion record" | docs/record/slack-agent-rooms-2026-0902.md:63
+- Behaviour: three agent contracts written as tests, each from a dated failure of an agent | "Three agents exist because three specific things went wrong." | evals/README.md:3
+- Behaviour: a search of one's own files reported as absence, then a guess by sound | "guessed LangGraph from phonetic proximity. Across 3,266 transcript records that day, `WebSearch` ran **0 times**." | evals/README.md:49
+- Reality: reading source shows what the author wrote, not what a user meets | "A `case` arm proves the code CAN receive the command; it does not prove anyone can GIVE it" | evals/agents/verifier/regex-is-not-a-probe/fixtures/pass.md:4
+- Experience and feel: correctness is closed by machines; only feel and intent belong to the person | "The sponsor tests FEEL, never correctness." | docs/record/telegram-e2e-recon-2026-0915.md:39
+- Experience: a demo read as an emotional arc with temperatures and a place where attention dies | "Where attention dies: step 4's wait and step 6's repeated stops." | docs/reports/demo-arc.md:38
+- Mortality: in-memory state dies with the process, and a restart silently disables a fallback | "all die with the process" | docs/record/speed-to-lead-mapping-2026-0907.md:288
+- Agent-to-agent protocol: typed envelope at each seam; reviewer sees only the artifact; A2A with human approval on writes; one identity per agent | "HITL when sensitive data is shared or write actions are involved" | docs/record/slack-agent-rooms-2026-0902.md:75
+- Tools and interfaces worth standardizing: the verdict command; one SUMMARY line; exit 3 for a refusal; the case folder shape; the decision button whose answer lands as a row | "REFUSED, exit 3, no summary" | evals/README.md:101
+- Tools: every outside chat surface is the same projection with a different sink, so the design stays transport-agnostic | "LINE is a sink swap, not a rewrite" | docs/record/telegram-recon-2026-0906.md:227
+- Raising abstraction, run by an agent under a skill: a foreign workflow re-expressed in the eleven stations, with typed decisions | "Skill: `map-workflow`" | docs/record/speed-to-lead-mapping-2026-0907.md:5
+- Raising abstraction, written by an agent for a person: a redesign stated as meaning, not code | "If you re-express all of it in your own components, section 2 is the part that has to come out the other side" | docs/ui-redesign/CONCEPTUAL-DIFF.md:5
+- Raising abstraction, run by the model itself: a tool names communities, "hyperedges" and principles from the files | "Hyperedges (group relationships)" | graphify-out/GRAPH_REPORT.md:143
+- Patterns: steal the pattern, not the component | "Patterns port; components do not." | docs/record/ui-shell-scout-2026-0903.md:66
+- Order of reading: a generated map offers hubs to start from and questions it can answer | "Community Hubs (Navigation)" | graphify-out/GRAPH_REPORT.md:11 (questions :582)
+- Visual explanation: a heartbeat bar that shows reports and gaps and computes nothing; an open ask drawn as an edge pointing at a person | "an open ask can be rendered as an edge pointing at a person" | docs/record/ui-shell-scout-2026-0903.md:140
+- Notes and lessons (the coordinator's added question): the miner's incident row is a schema for a correction; a verdict is a recorded note of what is unproven; a "factory brain" is notes every run starts from; memory tools are for finding, not proof | "Persistent \"factory brain\" (repo notes every run starts from)" | docs/record/software-factory-deep-pull-2026-0915.md:38
+- Notes: "Capture lessons back into AGENT.md" appears as a node in the generated graph | "Capture lessons back into AGENT.md" | graphify-out/GRAPH_REPORT.md:295
+- Consciousness and self: nothing in this slice.
+## Already covered (extra evidence only where it adds something)
+- C7: evals/agents/builder/world-rung/fixtures/pass.md:7, "That is a fact about the repo, not about the subject."
+- C7: evals/agents/verifier/no-padding/resources/fleet.txt:2-3, the alarm is bound to a declared set and still reports an undeclared actor (the bus fault Hugo named).
+- C7: graphify-out/GRAPH_REPORT.md:323, "A verdict is never reached from an empty denominator"; docs/record/ui-shell-scout-2026-0903.md:28, loaders throw "because `[]` is the dangerous shape".
+- C9: evals/agents/builder/world-rung/fixtures/fail.md:10, a worked example of a confident guess from habit.
+- D2: evals/agents/builder/leaves-a-live-check/fixtures/pass.md:17, "a check that has never failed is not known to be a check"; evals/README.md:97-101, the runner canaried four ways.
+- D3: docs/record/transcript-api-screen-2026-0915.md:31, questions "whose answers we already know" set before the trial.
+- D4: docs/record/software-factory-deep-pull-2026-0915.md:42-47 (reviewer blind to reasoning); docs/record/speed-to-lead-mapping-2026-0907.md:91 (`independentOf` declared per decision).
+- D5: eval/README.md:84, "A set generated by the system under test cannot measure that system".
+- D6: evals/agents/verifier/live-false/fixtures/pass.md:18-20, the sweep "covered the seven ids in the file".
+- D7: evals/agents/verifier/regex-is-not-a-probe/case.yaml:4-6, 0 of 115 checks on a live observable.
+- D9: docs/record/ui-shell-scout-2026-0903.md:160, "`done` means the run finished, not that the output is correct".
+- D1 and S4: docs/ui-redesign/CONCEPTUAL-DIFF.md:63-73, one pure function, two renderings; docs/record/ui-shell-scout-2026-0903.md:182, a kanban lane "would tempt storing it".
+- C4: docs/reports/demo-objections.md:55, a citation "resolves to retrieved text, not that the sentence it supports is true".
+- C6: docs/record/vercel-marketplace-screen-2026-0916.md:37-46, one arrival re-prices six standing notes by hand.
+- C8: docs/record/speed-to-lead-mapping-2026-0907.md:86.
+- C10: evals/README.md:35, "Read the `incident` before deleting a case."
+- E1: docs/record/telegram-recon-2026-0906.md:148, "the tap is only a *trigger*, the DB is the boundary".
+- F2: docs/record/settings-sync-recon-2026-0921.md:872, "something that fails a command rather than being remembered".
+- F6: docs/record/settings-sync-recon-2026-0921.md:52-72, five-level precedence, and lists that merge where single values override.
+- H1: docs/record/settings-sync-recon-2026-0921.md:99-104, a hook in the untracked file is absent from every cloud session; :416-423, a rule missed when started one directory down.
+- H5: graphify-out/GRAPH_REPORT.md:177-179, a tool that already scores cohesion per community.
+- M1: docs/record/typesafe-smart-software-recon-2026-0920.md:619-624, a tuned threshold may not survive a model version.
+- A13: docs/reports/demo-arc.md:65-70. A15 (check note): docs/ui-redesign/CONCEPTUAL-DIFF.md:89-95, "Every old URL keeps answering."
+- B9: docs/record/settings-sync-recon-2026-0921.md:883, "a described mechanism, not an available one". E8: docs/ui-redesign/CONCEPTUAL-DIFF.md:164.
+## What I am least sure of
+- Several Karant terms here (determinism gradient, Resource algebra, Falsifiable condition, reach/selection line, tripwire) are used, not defined, in this slice; their definitions are in CONTEXT.md, which other readers hold, so some "new ideas" above may already be covered from there.
+- The Jev lines are the recon writer's reading of a vendor's own claims; the recon says none of them was measured, and nothing here says how the owner uses Jev today.
+- The harness loaded the repository's CLAUDE.md into my context unasked; I did not count it or cite it, but it may have coloured which terms I took as known.

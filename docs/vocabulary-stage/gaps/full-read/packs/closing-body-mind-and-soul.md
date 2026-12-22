@@ -1,6 +1,6 @@
 # Source pack: Closing: body, mind and soul
 
-6 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+12 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-02-karant
 
@@ -16,3 +16,18 @@
 
 - Every agent is an object; acting status is earned | "every agent is an object, not every object acts" | G:365 [ok]
 - The notebook is part of the mind | "take the notebook and you have not inconvenienced Otto, you have removed part of the person" | G:457 [ok]
+
+## From T1-25-agent-kernel-mcp
+
+- Layers do not command each other; each enables the next. | "Metacognition doesn't tell Cognition what to think → It monitors whether thinking is going well and adjusts strategy" | CLAUDE:1004-1005 [unchecked]
+- An agent is a pattern of activation (a "how to"), not a place; starting one is activating a pattern, not calling a function. | "Agent instantiation = pattern activation, not function invocation" | CLAUDE:1038; schema:1851-1862 [unchecked]
+- A table maps cognitive science to system parts (working memory = Thinking Tuple, feeling of knowing = Gradient, long-term memory = HNSW Memory). | "Feeling of knowing" | CLAUDE:1016-1026 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- An agent is a pattern that is instantiated, not a place and not a function | "Key insight: Agents are patterns, not locations. This framing captures" | kernel/schema.yaml:1962 [ok]
+- A four-level stack from thinking-about-thinking down to the model | "METACOGNITION (Agent-Kernel) → COGNITION (Claude-Flow) → ACTIVATION PATTERNS (Agents) → NEURAL SUBSTRATE (Claude)" | kernel/schema.yaml:1954 [ok]
+
+## From T1-31-org-brain
+
+- The owner's own TOR calls the factory's agents tools, not extra staff, with one person answering for all of it; the glossary speaks of rehiring and track records | "Factory agents เป็นเครื่องมือ ไม่ใช่บุคลากรเพิ่มเติม" | TOR.txt:135 [unchecked]

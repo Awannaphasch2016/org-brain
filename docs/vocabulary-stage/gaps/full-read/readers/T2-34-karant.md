@@ -1,0 +1,249 @@
+# T2-34-karant
+## Coverage
+- Read in full: 25 files, 5828 lines (all under karant `docs/record/`; R = `docs/record/` below only in this section)
+- R recon-messaging-line-source-2026-0904.md (470) · R recon-messaging-whatsapp-source-2026-0904.md (378) · R recon-mobile-decision-surface-2026-0904.md (149)
+- R recon-queue/container-naming.md (25) · R recon-queue/typesafe-calibration.md (17) · R recon-survey-tools-2026-0904.md (605)
+- R rnd-budget-recon-2026-0920.md (1067) · R robert-problems-readiness-2026-0907.md (212) · R room-ui-recon-2026-0905.md (125)
+- R s2l-bench-2026-0907.md (140) · R sandbox-recon-2026-0907.md (146) · R scouting-agent-behaviour-2026-0917.md (204)
+- R scouting-aie-talks-2026-0917.md (498) · R scouting-backlog-A-2026-0917.md (222) · R scouting-jasonliu-workshop-2026-0917.md (144)
+- R scouting-memory-2026-0917.md (138) · R scouting-mixed-2026-0917.md (90) · R scouting-protocols-measurement-2026-0917.md (215)
+- R scouting-retrieval-2026-0917.md (259) · R scouting-taste-deliverables-2026-0917.md (93) · R scouting-tools-2026-0917.md (66)
+- R scouting-tsaiconf-2026-0917.md (173) · R scouting-workflows-A-2026-0917.md (167) · R scouting-workflows-B-2026-0917.md (172) · R scraping-toolbox-recon-2026-0915.md (53)
+- NOT read or only partly read: none. Note: the harness put Karant's CLAUDE.md into my context when I opened the first file; it is outside my slice, I treated it as data, did not follow it, and cite nothing from it.
+## New ideas (not in the merged list)
+- [Value and cost] One unit of money has four states (may spend, reserved, owed, paid); only "paid" is usually recorded, so launched work is spend nobody can see | "a Karant that has launched eight agents has already committed money it cannot see." | docs/record/rnd-budget-recon-2026-0920.md:897
+- [Value and cost] Spending authority is a standing grant to a body, not an approval per act | "Delegation is **standing and impersonal** — a body holds it, not a decision." | docs/record/rnd-budget-recon-2026-0920.md:304
+- [Law] An amount ceiling is not the only stop: some kinds of act are never delegated at any price | "The ceiling is **not the only stop.** A category test (novel / contentious / repercussive) overrides the amount test" | docs/record/rnd-budget-recon-2026-0920.md:305
+- [Law] Where several limits cover one act, the lowest applies | "**Lowest applicable limit wins** when delegations overlap. No max(), no "the more specific one."" | docs/record/rnd-budget-recon-2026-0920.md:308
+- [Law] Authority that was changed since granted, or given only by word of mouth, is not authority; relying on it is the fault | "A delegation that was **changed, or granted orally**, is not a delegation. Reliance on a mistaken one is itself the finding." | docs/record/rnd-budget-recon-2026-0920.md:310
+- [Value and cost] Reserved against a ceiling and restricted to a purpose are two different facts | "an encumbrance is a budgetary availability fact, not an ownership-of-purpose fact." | docs/record/rnd-budget-recon-2026-0920.md:254
+- [Value and cost] Funding is granted for one stage and never past the next decision point; a gate needs more than two outcomes | "a two-valued gate under pressure is always Go." | docs/record/rnd-budget-recon-2026-0920.md:352
+- [Value and cost] A bet is an option only if what would end it is written before the money is spent | "every potential needs a declared losing condition, written before the premium is spent." | docs/record/rnd-budget-recon-2026-0920.md:855
+- [Measuring] Uncertain work is judged as a portfolio over a window, never run by run | "The portfolio, over a window, is the smallest unit at which a verdict is meaningful" | docs/record/rnd-budget-recon-2026-0920.md:966
+- [Value and cost] Reading and research pay back as the ability to use what others publish, seen later as speed elsewhere; stopping it closes a field for good | "produces a return that by construction never appears on the project's own line" | docs/record/rnd-budget-recon-2026-0920.md:550
+- [Measuring] A look back is biased by knowing the outcome, so the criteria are fixed before approval, and the look back must yield estimate-against-result data | "A post-audit that yields a verdict and no calibration data has done half the work." | docs/record/rnd-budget-recon-2026-0920.md:749
+- [Measuring] A measure considered and refused is recorded with its reason | "Recording the metric as considered and declined is worth more than adopting it." | docs/record/rnd-budget-recon-2026-0920.md:978
+- [Value and cost] Research work is by definition uncertain, and writing it up is part of the work | "makes *write-up* constitutive of the activity rather than overhead on it." | docs/record/rnd-budget-recon-2026-0920.md:635
+- [Value and cost] Grade a bet by its evidence, not by how long it is expected to take | "keep the categories, refuse the clock." | docs/record/rnd-budget-recon-2026-0920.md:981
+- [Thinking] Under uncertainty there are three behaviours (act, confirm, stop), chosen by two thresholds that minimise a written, unequal cost per bad outcome | "choose Stop/Confirm/Act by two thresholds minimizing a modality-specific, outcome-weighted cost — never a guessed number." | docs/record/scouting-agent-behaviour-2026-0917.md:90
+- [Thinking] A confidence used as a gate must be independently calibrated, or the gate turns a guess into evidence | "the gate launders a guess into a number downstream steps treat as evidence." | docs/record/recon-queue/typesafe-calibration.md:13
+- [Work] Tasks sort by two uncertainties (of the steps, of the acceptance test); agents fit where checking is cheaper than doing | "you don't just build the agent, you… build the agent that verifies the work of the agent." | docs/record/scouting-protocols-measurement-2026-0917.md:98
+- [Value and cost] Tokens have jobs (doing, advising, grading, dreaming) and the mix matters at equal spend; real cost is the spend to land one correct result | "tokens are not fungible." | docs/record/scouting-aie-talks-2026-0917.md:130
+- [Value and cost] Cost depends first on which surface bills at all; steps that need no judgement run with no model | "That is which surface bills at all, not harness efficiency, driving the cost gap." | docs/record/scouting-aie-talks-2026-0917.md:455
+- [Mechanism and enforcement] Detection is kept apart from enforcement; a model may advise, the deterministic part refuses | "an **adviser, not a bouncer** — enforcement stays deterministic, fails closed." | docs/record/scouting-aie-talks-2026-0917.md:79
+- [Mechanism and enforcement] Imperative wording in a prompt or rubric is a sign the logic belongs in code | "every time you see 'you always must'... it's a signal you need a tool" | docs/record/scouting-tsaiconf-2026-0917.md:29
+- [Mechanism and enforcement] An automation declares the one outward act it may take | "declarative **"safe output specs"** name the one action a workflow may take" | docs/record/scouting-tsaiconf-2026-0917.md:49
+- [Identity and record] A running thing should keep a stable name while the body carrying it is replaced; a wrong name tolerated costs more over time | "tolerating this becomes a habit whose semantic cost compounds over time on communication alignment." | docs/record/recon-queue/container-naming.md:9
+- [Identity and record] Background jobs and agents are named actors, not a bypass flag | "background jobs and agents are first-class actors — name them" | docs/record/scouting-tsaiconf-2026-0917.md:110
+- [Communication] Reaching a person and holding the content of what is asked are two layers, judged apart | "native covers transport; custom is right only for domain." | docs/record/recon-mobile-decision-surface-2026-0904.md:105
+- [Communication] A question to a person is a stored row that outlives the screen, not a frame in a stream | "an INTERRUPT is a stream frame; Karant's ask is a ROW that survives the tab closing" | docs/record/room-ui-recon-2026-0905.md:65
+- [Communication] What a person is shown must also be given to the model as data, and what comes back from a rendered view is data, never an instruction | "treated as untrusted data the model reasons over, never as an instruction" | docs/record/scouting-protocols-measurement-2026-0917.md:164
+- [Communication] A promise to people must be one the mechanism delivers and they can check (confidentiality, not anonymity, at seven respondents) | "A promise of anonymity that the mechanism does not deliver is a lie told to the exact people whose trust the survey exists to measure" | docs/record/recon-survey-tools-2026-0904.md:411
+- [Work] Each setup step is marked as needing a person or doable by an agent; a person lays the credential root once | "the one-time credential root … is human/console work; re-issuing a working token after that root exists is agent-automatable via API." | docs/record/recon-messaging-line-source-2026-0904.md:91
+- [Knowing] A research record ends with what it could not establish, and tells "searched, nothing there" from "there, could not reach" | "CLOSED-NEGATIVE (searched, nothing exists) or UNREACHABLE (exists, could not access) — they imply different next actions." | docs/record/recon-queue/typesafe-calibration.md:15
+- [Knowing] A source is graded by its kind and its interest, kept apart from its argument | "a source arguing against enthusiasm can still be interested." | docs/record/scouting-mixed-2026-0917.md:65
+- [Knowing] When a source does not bear on the question, say so; do not stretch it | "the failure mode here is a missing source, not a weak one." | docs/record/scouting-jasonliu-workshop-2026-0917.md:131
+- [Knowing] A summary can keep a discussed possibility as if it were the settled fact; conflicts between sources should be flagged, not resolved silently | "synthesis kept the discussion trace, not the resolved fact." | docs/record/scouting-memory-2026-0917.md:30
+- [Time and mortality] A scheduled pass consolidates accumulated history (replay, resolve contradictions, forget) without touching the source rows | "a *scheduled* consolidation pass over accumulated history." | docs/record/scouting-backlog-A-2026-0917.md:30
+- [Time and mortality] Waiting on a person should cost nothing and survive restarts; a second message to running work needs defined behaviour | "a second message to a running V2 station today has no defined behavior beyond "answer the ask."" | docs/record/scouting-aie-talks-2026-0917.md:239
+- [Law] A rule is tested from both sides: what it wrongly allows and what it wrongly forbids | "**drafter → two distinct attackers (permissive and restrictive) → judge**" | docs/record/scouting-aie-talks-2026-0917.md:224
+- [Work] Skills the model invokes itself and procedures a person invokes are two kinds | "**Ability skills** (model self-invokes, leaks into every context) vs **procedure skills** (human invokes)" | docs/record/scouting-workflows-B-2026-0917.md:42
+- [Mechanism and enforcement] A standing instruction file is tested by removing it and watching what changes | "run a scratch session with `AGENTS.md` unlinked, diff what the agent does differently, find load-bearing vs dead sections." | docs/record/scouting-workflows-B-2026-0917.md:157
+- [Work] Between a spec and full output sits a design a person can skim: signatures only | "a human [can] quickly read and decide is this right or wrong," | docs/record/scouting-workflows-A-2026-0917.md:46
+- [Work] Review to a model's own score is refused; repeated review invents faults | "a model's subjective score is exactly what "a cast is a promise, not a check" warns against" | docs/record/scouting-workflows-A-2026-0917.md:140
+- [Meaning and language] A short word of taste works only with a fixed, human-written meaning loaded before the agent acts | "an adjective with nothing behind it is just a nicer prompt." | docs/record/scouting-taste-deliverables-2026-0917.md:46
+- [Measuring] One holistic verdict is split into named sub-features so a grader's mismatch with the person can be seen | "*decompose into several narrow, checkable features* rather than one verdict" | docs/record/scouting-taste-deliverables-2026-0917.md:20
+- [Measuring] Raters are trusted only after people agree with each other, and each label carries its explanation | "**human-human agreement within the team** on what counts as pass/fail had to be strong *before* raters were trusted." | docs/record/scouting-aie-talks-2026-0917.md:377
+- [Infrastructure] A client's code is tried unmodified in a sealed twin; the allowlist is the network shape, and a container changes where it ran, not what is proved | "containers change where it ran, not what it proves" | docs/record/s2l-bench-2026-0907.md:130
+- [Work] A capability is climbed cheapest rung first, and a watch is armed with stated conditions | "rung 3 is unpriceable until rung 0 has been ALLOWED TO FAIL." | docs/record/scraping-toolbox-recon-2026-0915.md:31
+- [The product] Documents govern one another (an addendum over a contract); that relation needs its own edge | "does a typed document need a `supersedes`/`governed_by` edge?" | docs/record/scouting-agent-behaviour-2026-0917.md:136
+- [Knowing] Finding, not reasoning, limits an agent's answers; chunk size belongs to the query | "retrieval quality, not model capability, bottlenecks agentic QA" | docs/record/scouting-retrieval-2026-0917.md:35
+## Terms and names
+- recon / RECON-PULL / recon unit | named procedure | "territory scan (what the toolbox already provides), not knowledge research" | docs/record/recon-mobile-decision-surface-2026-0904.md:3
+- recon contract | rule | "primary sources only, output to the declared repo file and never /tmp, a mandatory "what I could not establish" section, verbatim quotes for definitions" | docs/record/recon-queue/container-naming.md:5
+- recon-queue (unit / out front matter) | structure | a queued recon order naming its unit and its output file | docs/record/recon-queue/container-naming.md:1
+- scouting / scout | named procedure | "Potential-spotting, not lesson extraction." | docs/record/scouting-tools-2026-0917.md:3
+- ALREADY DO · WORTH STEALING · DELIBERATELY REJECT · RENT | verdict set | the four scouting verdicts | docs/record/scouting-agent-behaviour-2026-0917.md:161
+- ADOPT · SKIP · WATCH · KEEP (and BUILD ON · STEAL PATTERNS · AVOID) | verdict set | recon verdicts per candidate | docs/record/recon-mobile-decision-surface-2026-0904.md:52
+- LEVERAGE / LEARN / RENT / EXP-candidate | named frame | per-cluster reading of a talk | docs/record/scouting-aie-talks-2026-0917.md:169
+- CLAIM · SOURCE · OBSERVED · UNVERIFIED · HIS CLAIM · MARKETING · ANECDOTE | evidence tags | "CLAIM (vendor-asserted, unverified) vs OBSERVED (mechanism description…)" | docs/record/scouting-retrieval-2026-0917.md:5
+- CLAIM-tier / certificate-tier | coined | "public dashboards are CLAIM-tier, never certificate-tier." | docs/record/scouting-backlog-A-2026-0917.md:71
+- evidence kind | label | "opinion/anecdote" · "demo" · "technical/industry analysis" | docs/record/scouting-mixed-2026-0917.md:7
+- secondary-sourced / directional | label | a figure not read from the primary page; "directional rather than authoritative" | docs/record/recon-messaging-whatsapp-source-2026-0904.md:377
+- UNVERIFIED-WITHOUT-RUNNING | label | behavioural claim taken from a project's own documents, nothing run | docs/record/room-ui-recon-2026-0905.md:6
+- "Loses if" | named form | the stated result that would defeat a proposed experiment | docs/record/scouting-retrieval-2026-0917.md:231
+- EXP / EXP declaration | named form | "Objective, Invariants, Determinism statement, Oracle, Controls N/C/M, refused by `exp-check` when incomplete" | docs/record/rnd-budget-recon-2026-0920.md:916
+- Oracle | term, two senses | the pre-fixed criterion of an EXP; elsewhere one vendor's "standing reviewer sub-agent" | docs/record/rnd-budget-recon-2026-0920.md:918 · docs/record/scouting-workflows-B-2026-0917.md:14
+- potentials register / potential / premium / exercise | structure, options analogy | rows of unproven capabilities, each with "a **premium** (what finding out costs) and a **grade**" | docs/record/rnd-budget-recon-2026-0920.md:834
+- grade (declared · scoped-heuristic · procedural · ran) | ladder | evidence grade of a potential | docs/record/rnd-budget-recon-2026-0920.md:834-835
+- losing condition | coined | the result, declared beforehand, that declines a bet | docs/record/rnd-budget-recon-2026-0920.md:856
+- Resource algebra / conservation / certificate / exchange rate / venue | named laws | "spend = Σ spend-per-purpose"; substitution gated by certificates "scoped `candidate × rubric × date`" | docs/record/rnd-budget-recon-2026-0920.md:828
+- substitution law | named law | a cheaper engine replaces a dearer one only on evidence | docs/record/scouting-backlog-A-2026-0917.md:71
+- "a company as an agent" | coined | "an always-running R&D loop spending real money unattended" | docs/record/rnd-budget-recon-2026-0920.md:5
+- budget authority · appropriation · apportionment · commitment · obligation · expenditure | public-finance family | the chain from "may obligate" to "cash out the door" | docs/record/rnd-budget-recon-2026-0920.md:200
+- encumbrance | borrowed (state and local budgeting) | a reservation against availability, disclosed but not a class of purpose | docs/record/rnd-budget-recon-2026-0920.md:243
+- delegated authority | borrowed (UK public finance) | "A standing authorisation … without specific prior approval" | docs/record/rnd-budget-recon-2026-0920.md:266
+- never delegated / novel, contentious or repercussive | borrowed | spend needing approval "even if within delegated limits" | docs/record/rnd-budget-recon-2026-0920.md:272
+- lower-limit rule | named rule | "the lower limit shall always apply" | docs/record/rnd-budget-recon-2026-0920.md:282
+- authorisation matrix / DoA schedule | borrowed | "signature thresholds by amount band and spend category" | docs/record/rnd-budget-recon-2026-0920.md:313
+- research vs development / capitalise vs expense | accounting family | research is expensed; development becomes an asset only on six tests | docs/record/rnd-budget-recon-2026-0920.md:26
+- conjunctive gate | coined | "a conjunctive gate with no partial credit." | docs/record/rnd-budget-recon-2026-0920.md:89
+- responsibility centre (cost · revenue · profit · investment) | borrowed | units told apart by "what the unit's manager is held answerable for" | docs/record/rnd-budget-recon-2026-0920.md:169
+- Stage-Gate / gate / Go · Kill · Hold · Recycle | borrowed | "An explicit decision point where the business must choose whether and how to continue investing" | docs/record/rnd-budget-recon-2026-0920.md:331
+- tranche funding / staging | borrowed | "staging converts one irreversible decision into a sequence of reversible ones, and pays for that with monitoring cost." | docs/record/rnd-budget-recon-2026-0920.md:368
+- real option / abandonment option / path dependence | borrowed | "a sequential stream of investment in and of itself does not constitute a real option." | docs/record/rnd-budget-recon-2026-0920.md:401
+- three horizons (H1 · H2 · H3) | borrowed | a classing of what a spend is for | docs/record/rnd-budget-recon-2026-0920.md:434
+- absorptive capacity / lockout | borrowed (organisation theory) | "the ability of a firm to recognize the value of new, external information, assimilate it, and apply it" | docs/record/rnd-budget-recon-2026-0920.md:509
+- skew / private vs social return / spillover | borrowed | "half of all the estimated value of patent rights accrues to between five and ten percent of all the patents." | docs/record/rnd-budget-recon-2026-0920.md:481
+- five R&D criteria | borrowed (OECD) | "novel ●● creative ●● uncertain ●● systematic ●● transferable and/or reproducible." | docs/record/rnd-budget-recon-2026-0920.md:600
+- vitality index (NPVI) / R&D intensity | borrowed measures | share of sales from products of the last five years; an input ratio | docs/record/rnd-budget-recon-2026-0920.md:650
+- monitoring vs evaluation / post-audit / optimism bias | borrowed (UK appraisal) | "proven tendency for appraisals to be over-optimistic about key assumptions." | docs/record/rnd-budget-recon-2026-0920.md:738
+- creeping determinism / hindsight bias / survivorship bias | borrowed | "tendency to perceive reported outcomes as having been relatively inevitable" | docs/record/rnd-budget-recon-2026-0920.md:771
+- estimate-vs-outturn table | coined | spend and duration estimates set against results | docs/record/rnd-budget-recon-2026-0920.md:1001
+- Act / Confirm / Stop; OUCH | named pattern | three behaviours and the cost function ("bad-outcome counts × unit cost") | docs/record/scouting-agent-behaviour-2026-0917.md:24
+- Approve · Park · Discuss; Drive-mode (done→next) | card options | the seat's card answers and its unattended advance | docs/record/scouting-agent-behaviour-2026-0917.md:93
+- intent contract (sound + complete); CSW cards | named contract | soundness and completeness of what an input may mean (CSW not expanded in my slice) | docs/record/scouting-agent-behaviour-2026-0917.md:4
+- Jev / TypeSafe / calibrated / vendor-attested | names | Jev's confidence; "predicted probability matching observed frequency, with a reliability diagram or ECE number" | docs/record/recon-queue/typesafe-calibration.md:11
+- Mousepower; uncertainty 2×2 | named lens | step uncertainty against acceptance uncertainty; "a **prioritization lens**, not a scoring rubric." | docs/record/scouting-protocols-measurement-2026-0917.md:88, :106
+- outcome grader; process compliance vs work quality | coined | a grader of results, independent of spend | docs/record/scouting-protocols-measurement-2026-0917.md:118
+- ATTRIBUTED-BUT-UNMETERED | status word | spend known by purpose but not counted, "never as zero" | docs/record/scouting-protocols-measurement-2026-0917.md:113
+- behavior-evals / behavior-inventory / MUST rows / grader | tool names | graders reading the append-only record | docs/record/scouting-protocols-measurement-2026-0917.md:110
+- token jobs: advising · grading · dreaming; true cost | named pattern | "expected **true cost** to land one perfect answer" | docs/record/scouting-aie-talks-2026-0917.md:132
+- metered surface / second lane / usage limit | cost family | a surface that bills a quota; a way off it | docs/record/scouting-tools-2026-0917.md:18
+- three tiers of automation | named pattern | scheduled script, webhook-triggered, full agent loop "deliberately last-resort" | docs/record/scouting-aie-talks-2026-0917.md:417
+- effort level / reasoning effort | setting | "X high is not X high results. It's just think more." | docs/record/scouting-jasonliu-workshop-2026-0917.md:77
+- trade-off triangle | named frame | performance, cost, speed | docs/record/scouting-backlog-A-2026-0917.md:51
+- seat pricing · consumption pricing · outcome pricing | pricing family | "explicitly cannot yet charge for outcomes." | docs/record/scouting-tsaiconf-2026-0917.md:17
+- harness | term | "Take an agent, remove the model, and everything left over is the harness." (also a test harness in the bench file) | docs/record/scouting-aie-talks-2026-0917.md:115 · docs/record/s2l-bench-2026-0907.md:9
+- configuration = engine × harness × channel | formula | (their "client" ≈ our "channel") | docs/record/scouting-protocols-measurement-2026-0917.md:42
+- slop ops / click ops | coined (speaker) | agents creating cloud resources directly, not by infrastructure as code | docs/record/scouting-aie-talks-2026-0917.md:119
+- "build to delete"; harness tripwire | named rule | "If your harness gets more complex as models improve, you are most likely overengineering your harness." | docs/record/scouting-aie-talks-2026-0917.md:43
+- agent cage / deny-by-default / allowlist / "malware starter pack" / the Warlock | enforcement family | "prompts are not security."; "attacks compose, code review doesn't." | docs/record/scouting-aie-talks-2026-0917.md:68
+- read-only covenant | named rule | "no tool may open a gate, no prompt may ask for one" | docs/record/scouting-agent-behaviour-2026-0917.md:143
+- safe output specs / lock file / Continuous AI / Repo Assist | product terms | a checked-in workflow compiled and limited to one action | docs/record/scouting-tsaiconf-2026-0917.md:46
+- guardrail hook (pre-tool-call) / Push-Lock / worktree | named patterns | block a command before it runs; "one agent at a time may merge→push→deploy" | docs/record/scouting-workflows-A-2026-0917.md:36
+- one door (ADR-0006) / Ctx | named rule | every operation through one module; stricter than "two independent front doors" | docs/record/scouting-tsaiconf-2026-0917.md:64
+- system-actor pattern / trust boundary / FGA / defense in depth | borrowed | "every new surface is a trust boundary" | docs/record/scouting-tsaiconf-2026-0917.md:115
+- MCP · A2A · ACP (two protocols, one acronym) · AG-UI · MCP Apps · MCP elicitation | protocol names | agent↔tools, agent↔agent, client↔harness, agent↔frontend | docs/record/scouting-protocols-measurement-2026-0917.md:45
+- structuredContent / resourceUri / updateModelContext; data tools vs rendering tools | protocol terms | "separate data tools from rendering tools." | docs/record/scouting-protocols-measurement-2026-0917.md:59
+- INTERRUPT event / suspend-resume / renderAndWaitForResponse / ExternalStoreRuntime | protocol and library terms | a decision gate as a stream event; a UI that renders your own store | docs/record/room-ui-recon-2026-0905.md:63
+- llms.txt / ai-catalog.json / ARD / "nearly headless web" | discovery terms | ways an agent finds a site's tools; "agents almost never use it unless docs point at it directly" | docs/record/scouting-agent-behaviour-2026-0917.md:39
+- CLI vs MCP / escape hatch / `--json` / schema dump | interface terms | "the CLI is set up once on your shell, but the MCP needs to be set up on every [harness]." | docs/record/scouting-tsaiconf-2026-0917.md:61
+- Layer A transport / Layer B domain content | coined split | reaching the person against exposing a product's pending decisions | docs/record/recon-mobile-decision-surface-2026-0904.md:11
+- AskUserQuestion card / Remote Control / "Push when actions required" / Channels / custom connector | harness features | the native ask forwarded to a phone and "kept open until answered" | docs/record/recon-mobile-decision-surface-2026-0904.md:31
+- Karant MCP / `karant_list_pending_decisions` / asks / THIN / HITL | product terms | read-only lookup of "what is waiting on me" | docs/record/recon-mobile-decision-surface-2026-0904.md:115
+- typed ask / decision-surface primitive | coined | "a message a human ANSWERS in place" | docs/record/room-ui-recon-2026-0905.md:31
+- room / room-per-scope / scope / venue / substrate / substrate-demander / pane arc / Buzz | room family | a room is a scope spanning runs; a library that insists on owning the store | docs/record/room-ui-recon-2026-0905.md:48
+- turn kinds (user · station · decision · problem · result · status) | structure | the typed turns a run's rows fold into | docs/record/room-ui-recon-2026-0905.md:40
+- station / stop / line / factory floor / eleven stations | factory analogy | "eleven *declared* stations, each a stop a person can hold" | docs/record/scouting-backlog-A-2026-0917.md:19
+- software factory / light software factory / Mastra Factory | factory analogy | staged automation; reviewing plans and never code | docs/record/scouting-workflows-A-2026-0917.md:55
+- seat / drove a seat / card-deck seat / seat:top / racing-Jo | motor-racing analogy | a person's driving position on the harness | docs/record/recon-survey-tools-2026-0904.md:13
+- bench / bench trial / twin / Act-0 twin runs / stamp | workshop analogy | a client's code run in an isolated copy with mocks | docs/record/sandbox-recon-2026-0907.md:1
+- red canary (R1, R2) / fixture / observable / request journal / Honest coverage statement | test terms | a planted bad input; what was actually sent "not what a monkeypatch captured" | docs/record/s2l-bench-2026-0907.md:73
+- SUMMARY line | convention | one closing line, here "SUMMARY s2l-bench-harness ALL PASS" | docs/record/s2l-bench-2026-0907.md:12
+- probe / live capability probe / headroom / the cascade | recon terms | something actually run; "The binding constraint is not capability but headroom" | docs/record/sandbox-recon-2026-0907.md:34
+- `internal: true` network / egress allowlist / fail closed / service virtualization / srt / isolation gauge | sandbox terms | "everything else fails closed by absence of a route" | docs/record/sandbox-recon-2026-0907.md:110
+- tripwire: armed, not owed / arm conditions / on fire | named form | a watch with stated firing conditions and a first action | docs/record/scraping-toolbox-recon-2026-0915.md:37
+- ladder / rung / free-first ladder / landlord | ladder and renting analogy | "capability first …, landlord second, price third" | docs/record/scraping-toolbox-recon-2026-0915.md:30
+- ARRIVAL ADDENDUM | named form | a dated note appended when later facts arrive | docs/record/scraping-toolbox-recon-2026-0915.md:53
+- HUMAN-only / agent-automatable / one-time credential root | labels | who can perform a setup step | docs/record/recon-messaging-line-source-2026-0904.md:121
+- friend requirement / reply token / push vs reply / webhook-only / Codespace-sleep constraint | channel terms | limits on when a bot may message and how it receives | docs/record/recon-messaging-line-source-2026-0904.md:161
+- linked device / customer-service window / template message / always-on relay | channel terms | an extra device on a personal account; free replies for 24 hours after an inbound | docs/record/recon-messaging-whatsapp-source-2026-0904.md:192
+- anonymity vs confidentiality / kreng jai / power distance / fingerprint | survey terms | "Offer confidentiality instead" | docs/record/recon-survey-tools-2026-0904.md:58
+- debrief / Route A · B · C / poll-only / 48-hour fallback | survey terms | the seat-drivers' survey and its read paths | docs/record/recon-survey-tools-2026-0904.md:305
+- live-session MVP / "wow" moment / elicitation script / critical-few watch list / importance rubric | client-session terms | the legend each client problem is scored by | docs/record/robert-problems-readiness-2026-0907.md:14
+- vital terms / agreement data model / two-speed | borrowed (vendor) | table-shaped contract terms; "one agreement governs the other" | docs/record/scouting-agent-behaviour-2026-0917.md:72
+- knowledge agents vs coding agents / memo / oracle gap | borrowed | code has grep-able cues, knowledge work does not; searchers memo back to an orchestrator | docs/record/scouting-agent-behaviour-2026-0917.md:49
+- agentic search / virtual filesystem / progressive disclosure / search sub-agent / trajectory success | retrieval terms | search inside an agent loop, judged on end-task success | docs/record/scouting-retrieval-2026-0917.md:139
+- BM25 / multiscale indexing / reciprocal rank fusion / meta index / manifest / tribal knowledge / scale trigger | retrieval terms | "Chunking is essentially a lossy compression" | docs/record/scouting-aie-talks-2026-0917.md:13
+- running profile / retrieval-on-demand / resynthesis on edit / context fragmentation | memory terms | "Memory cannot be outsourced"; "Memory is a function of compute" | docs/record/scouting-memory-2026-0917.md:43
+- dream cycle / dreaming / salience gate / pinned facts / automatic hydration | memory terms | a nightly pass that "replays the day, consolidates, resolves contradictions" | docs/record/scouting-backlog-A-2026-0917.md:28
+- bitemporal (claimed time vs landed time) / facts · dirty / justification graph / the glossary-ratchet | Karant terms | beliefs citing superseded facts are listed as dirty | docs/record/scouting-memory-2026-0917.md:78
+- durable execution / journal / virtual object | borrowed | resume from a journal; "one execution per session at a time" | docs/record/scouting-aie-talks-2026-0917.md:92
+- drafter · loophole-hunter · overreach-finder · judge | law analogy | "immoral-but-legal" and "moral-but-illegal" cases found by separate agents | docs/record/scouting-aie-talks-2026-0917.md:100
+- pinned thread / chief-of-staff thread / heartbeats / monitor threads / compaction | harness features | a long-lived thread that schedules messages back into itself | docs/record/scouting-jasonliu-workshop-2026-0917.md:38
+- `/goal` / ultra goal / goal.md / state.md / verifier | commands | loop until a verifier passes; the goal kept in an editable file | docs/record/scouting-jasonliu-workshop-2026-0917.md:49
+- appshots / computer use / memory vault / personal monorepo | harness features | "screenshot + full accessibility tree, not just pixels" | docs/record/scouting-jasonliu-workshop-2026-0917.md:57
+- ability skill / procedure skill / text-replacement macro / thin AGENTS.md / constitution | skill terms | who invokes a skill, and what a standing file should hold | docs/record/scouting-workflows-B-2026-0917.md:42
+- loops that generate loops / Ralph loop / Grep Loop / queue of scoped tasks | loop terms | "write a loop that writes prompts, not just a prompt" | docs/record/scouting-workflows-B-2026-0917.md:29
+- Orbs / Puck / Sand Castle / Herder ("tmux for agents") / Total Review / Ask-and-Build | vendor and personal tool names | sandboxed sessions, a meta-agent messaging agents, review and decision skills | docs/record/scouting-workflows-B-2026-0917.md:18 · docs/record/scouting-workflows-A-2026-0917.md:28
+- context engineering / program design / vertical slices / session hygiene | borrowed practice names | design before code in four stages | docs/record/scouting-workflows-A-2026-0917.md:43
+- 10x validate; authored status vs derived status; writer's council | vendor terms | "linting for your SDLC... not just the code" | docs/record/scouting-workflows-A-2026-0917.md:69
+- tactical / strategic | borrowed (Ousterhout) | "AI ate tactical, humans keep strategic" | docs/record/scouting-workflows-B-2026-0917.md:51
+- slop taxonomy (repetition · lack of fit · low intent) / probes / slop score / judgment | taste terms | small classifiers per feature, summed | docs/record/scouting-taste-deliverables-2026-0917.md:10
+- exemplar-matching rule / foundation first / spec sheet / design tokens / gridgeist | deliverable terms | "match the exemplar or ask, never invent" | docs/record/scouting-taste-deliverables-2026-0917.md:30
+- drift (design against code) | term, third sense beside W3 | "drift over time is the new tech debt" | docs/record/scouting-taste-deliverables-2026-0917.md:37
+- Fairies / tech tree / spatial harness | vendor terms | agents shown as characters on a shared canvas | docs/record/scouting-taste-deliverables-2026-0917.md:58
+- rubric v1 · v2 / labels / golden set / vibing / hill-climb on patterns / N/C/M | eval terms | intuition-first inspection; judging by failure rate on a pattern | docs/record/scouting-aie-talks-2026-0917.md:368
+- Outcomes pattern / advisor-as-supervisor | borrowed | a separate verifier that "can choose to **show the user nothing**" | docs/record/scouting-backlog-A-2026-0917.md:141
+- registered potential / registered question / `/gap` / PALAD / cadence watchers / lesson clusters | Karant process words | names used for filing what scouting finds | docs/record/scouting-mixed-2026-0917.md:83
+- Transposition continuity / Attachment point / Sourcing posture / body | CONTEXT.md entries named here | a concept moved between bodies; "single-sourced again and does not know it" | docs/record/recon-queue/container-naming.md:9 · docs/record/rnd-budget-recon-2026-0920.md:885
+- tag vs digest / alias / logical vs physical name | infrastructure terms | "a tag is a mutable pointer, a digest is not" | docs/record/recon-queue/container-naming.md:13
+- "intelligence is greater than schema" / activity log / business world model | vendor thesis, refused | a log as the primitive with fields derived | docs/record/scouting-tsaiconf-2026-0917.md:11
+## On the owner's themes
+- Cost, pace, fuel: recurring work bills a weekly allowance even when it needs no model, so it is moved off that surface | "Scheduled tasks inside Codex bill the weekly subscription limit" | docs/record/scouting-aie-talks-2026-0917.md:411
+- Cost, pace, fuel: a second engine is wanted because the "weekly limit just ran out" problem is live | "A second lane off the metered premium-chat quota" | docs/record/scouting-tools-2026-0917.md:18
+- Cost, pace, fuel: allowances are rationed per person by key | "per-teammate API keys with different weekly/total spend caps" | docs/record/scouting-tools-2026-0917.md:34
+- Cost: the harness, more than the model, sets cost and perceived decline | "The harness, not the model, degrades." | docs/record/scouting-tools-2026-0917.md:30
+- Cost: effort is a cheaper dial than swapping engines, tuned on one's own evals | "same engine, different cost tier" | docs/record/scouting-backlog-A-2026-0917.md:103
+- Cost: a free tier that meters the agent's own action is the wrong base | "A tool whose free tier meters the exact thing the agent must do is the wrong substrate for an agent-read workflow." | docs/record/recon-survey-tools-2026-0904.md:160
+- Cost: both ways of judging a research unit make it spend too little | "Both available rungs produce under-investment, by different routes." | docs/record/rnd-budget-recon-2026-0920.md:958
+- Cost: a tool sets what is worth doing | "a tool decides whether a task is cheap enough to be *worth doing at all*." | docs/record/scouting-agent-behaviour-2026-0917.md:53
+- Cost: context is a budget with a reset point | "around 100,000 tokens, about 50% of the context window... time to compact," | docs/record/scouting-workflows-A-2026-0917.md:51
+- Analogies used to think with: public budgeting, real options, Stage-Gate, a law firm partner and assistants, loophole and judge, Watt's horsepower, renting from a landlord, ladders and rungs, tripwires, canaries, a factory, a racing seat | "Watt's-horsepower-style rhetorical device: unscientific but adoption-unlocking" | docs/record/scouting-protocols-measurement-2026-0917.md:85
+- Analogies: borrowed vocabulary can do harm when the thing is not what the word says | "path dependence with option vocabulary painted on, and the vocabulary makes it harder rather than easier to stop." | docs/record/rnd-budget-recon-2026-0920.md:412
+- Behaviour: people's willingness to criticise depends on rank and culture, so the order of questions is the device | "Order is the mechanism" | docs/record/recon-survey-tools-2026-0904.md:423
+- Behaviour: a tool multiplies the habits of its user | "that's actually going to amplify those bad tendencies times 100." | docs/record/scouting-workflows-A-2026-0917.md:76
+- Behaviour: an agent told a rule many times still broke it, seen only in its trace | "I found a disclaimer and now I'm going to go ahead and remove it." | docs/record/scouting-aie-talks-2026-0917.md:389
+- Reality: only running shows it; the files mark what was run and what was read | "the only thing in this document that was executed" | docs/record/recon-survey-tools-2026-0904.md:8
+- Reality: an earlier observation is not a standing fact | "Re-probe before relying either way" | docs/record/sandbox-recon-2026-0907.md:26
+- Experience, life and mortality: an endpoint that sleeps loses what arrives meanwhile | "a message sent while the Codespace is asleep is simply lost" | docs/record/recon-messaging-line-source-2026-0904.md:427
+- Experience, life and mortality: a concept outlives the body that carries it | "a running concept keep a STABLE NAME while the body instance carrying it is replaced" | docs/record/recon-queue/container-naming.md:7
+- Experience: memory goes stale with no way to know | "facts went **stale with no correction mechanism**" | docs/record/scouting-memory-2026-0917.md:24
+- Protocols for one agent talking to another: A2A is point to point with "no room primitive"; a vendor meta-agent spawns and messages agents; pinned threads message each other | "pinned threads can list other pinned threads, rename them, and message each other" | docs/record/scouting-jasonliu-workshop-2026-0917.md:71 · docs/record/scouting-protocols-measurement-2026-0917.md:46
+- Tools and interfaces worth standardizing: one implementation behind several doors (CLI, MCP, API); the CLI is cheaper in context and set up once | "Both share one codebase" | docs/record/scouting-tsaiconf-2026-0917.md:62
+- Tools and interfaces: a client-to-harness protocol lets one channel drive any harness | "ONE client implementation driving ANY harness" | docs/record/scouting-protocols-measurement-2026-0917.md:34
+- Raising or lowering abstraction, and who runs it: a person picks the word of intervention, not the model | "there will be no auto" | docs/record/scouting-taste-deliverables-2026-0917.md:48
+- Raising abstraction: do a task once by hand, then have the agent extract a skill from it | "make a skill from what you learned," | docs/record/scouting-jasonliu-workshop-2026-0917.md:67
+- Raising abstraction: a recurring job distils common queries into skills | "A recurring job distills common queries into reusable **skills**" | docs/record/scouting-aie-talks-2026-0917.md:29
+- Patterns: judge by convergence across independent practitioners | "value is convergence across independent practitioners, not any single claim" | docs/record/scouting-workflows-A-2026-0917.md:4
+- An order in which to read things: a report opens with corrections to its own brief | "Two corrections to the brief, made out loud" | docs/record/recon-survey-tools-2026-0904.md:20
+- Interactive or visual explanation: state shown beats a chat to read; a diagram must rebuild from a source | "I don't have to read a chat to know what's going on. I can look at the state of the agents." | docs/record/scouting-taste-deliverables-2026-0917.md:58
+- Interactive or visual explanation: a generated diagram with no source is a lesser artifact | "Archify's diagram IS its own source and its own state — nothing to rebuild it from" | docs/record/scouting-mixed-2026-0917.md:72
+- Consciousness and self: the agent reads its own past sessions and writes what it learned | "**dreaming** (reads own past transcripts, writes learnings to memory)" | docs/record/scouting-aie-talks-2026-0917.md:133
+- Decision circuits or Jev: a routing gate on Jev's confidence rests on one unproven property | "The entire value of the gate rests on this one property, and it is currently vendor-attested only." | docs/record/recon-queue/typesafe-calibration.md:13
+- Decision circuits: no confidence drives what a card offers today, and costs of a wrong act are unpriced | "No unit-cost table exists anywhere" | docs/record/scouting-agent-behaviour-2026-0917.md:101
+## Already covered (extra evidence only where it adds something)
+- A11: docs/record/scouting-tsaiconf-2026-0917.md:97, "the agent has access to the name `net_worth`, not its meaning"
+- A12: docs/record/scouting-protocols-measurement-2026-0917.md:21, two live protocols share the acronym ACP; the earlier record's warning fit only one
+- A15: docs/record/scraping-toolbox-recon-2026-0915.md:53, "Rows above stand as history"
+- B8: docs/record/rnd-budget-recon-2026-0920.md:884, a qualification a quarter old "is single-sourced again and does not know it"
+- B9: docs/record/rnd-budget-recon-2026-0920.md:992, "Stated as findings, not as a plan, and none of it is built"
+- B10: docs/record/recon-queue/container-naming.md:5, output goes to "the declared repo file and never /tmp"
+- C2: docs/record/scouting-tools-2026-0917.md:13, every candidate row carries an "Evidence grade" and a "Falsifiable exercise"
+- C3: docs/record/recon-survey-tools-2026-0904.md:26, "The brief says … The evidence says otherwise."
+- C4: docs/record/s2l-bench-2026-0907.md:100, the bench "proves only that the code paths behave as described **under mocks, on this machine**"
+- C6: docs/record/scouting-memory-2026-0917.md:82, `facts`/`dirty` lists beliefs citing superseded facts; prose not yet covered
+- C7: docs/record/scouting-backlog-A-2026-0917.md:62, a benchmark with "zero score penalty for "I don't know""
+- C9: docs/record/scouting-memory-2026-0917.md:52, "it picks one and states it with false confidence."
+- D1: docs/record/room-ui-recon-2026-0905.md:17, "a venue UI must be a projection of the log, never the log"
+- D2: docs/record/scouting-protocols-measurement-2026-0917.md:200, "a 10/10 PASS on first run signals the grader is too weak"
+- D3: docs/record/scouting-retrieval-2026-0917.md:232, a "pre-registered threshold" decides the experiment
+- D4: docs/record/scouting-tsaiconf-2026-0917.md:76, judges "tend to agree with people who come from their own family"
+- D7: docs/record/s2l-bench-2026-0907.md:86, "Adjacent (read, not executed)"
+- E2: docs/record/recon-messaging-whatsapp-source-2026-0904.md:38, "I'm messaging you from a work assistant number now"
+- E8: docs/record/scouting-taste-deliverables-2026-0917.md:36, "that 10% is human judgment."
+- F2: docs/record/scouting-tsaiconf-2026-0917.md:30, "do not try to program an LLM with English. It will fail."
+- F5: docs/record/scouting-aie-talks-2026-0917.md:337, chaos-first duplicate agents refused: "one entry per task-class on purpose."
+- F6: docs/record/rnd-budget-recon-2026-0920.md:282, "the lower limit shall always apply"
+- G2: docs/record/scouting-aie-talks-2026-0917.md:54, "short-term (session), long-term (cross-session), episodic, procedural, semantic."
+- H1: docs/record/scouting-workflows-A-2026-0917.md:59, session-start hooks load context "free, doesn't cost inference."
+- H2: docs/record/scouting-agent-behaviour-2026-0917.md:40, a published index file goes unused "unless docs point at it directly."
+- M1: docs/record/scouting-protocols-measurement-2026-0917.md:77, tokens "need to then be traced very cleanly to an outcome."
+- S4: docs/record/room-ui-recon-2026-0905.md:43, "waiting on you" derived as "the unread/attention badge, never stored"
+- W3: docs/record/scouting-taste-deliverables-2026-0917.md:37, a third sense of drift (design against code)
+- W8: docs/record/scouting-aie-talks-2026-0917.md:115, a third sense of harness (agent minus model), and a fourth in docs/record/s2l-bench-2026-0907.md:9 (test harness)
+## What I am least sure of
+- Whether the budget ideas (four money states, never-delegated list, lowest limit) are new or fall under E1, F6 and M1; I listed them as new because the merged list has no money states and no category stop.
+- Most scouting content is other people's talks as retold by an agent; I listed only what Karant judged against its own practice, and the quotes are the file's words, often a paraphrase of the speaker.
+- Several Karant terms appear here without definition (CSW cards, PALAD, pane arc, Buzz, gridgeist, #171's levers); their meanings live in files outside this slice.

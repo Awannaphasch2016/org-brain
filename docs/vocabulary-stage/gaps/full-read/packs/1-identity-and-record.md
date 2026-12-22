@@ -1,6 +1,6 @@
 # Source pack: 1 Identity and record
 
-45 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+90 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -88,3 +88,102 @@
 ## From T1-21-ss-automation
 
 - Knowledge work is always saved; quick questions are not; one command does not serve both | "Don't try to make one command serve both use cases" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:239 [ok]
+
+## From T1-22-ss-automation
+
+- A classification must cover every value exactly once | "Every numeric range maps to exactly one state" / "No gaps or overlaps in classification" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:680 [ok]
+- Three kinds of version, each answering a different question: release (what is running), artifact (which build), algorithm (which logic) | "Every deployed artifact must be traceable to its source code commit." | docs/PROJECT_CONVENTIONS.md:110 [ok]
+
+## From T1-23-ss-automation
+
+- A credential can look copyable and still belong to one place | "Credentials for webhook-based services are **context-bound, not portable**." | docs/guides/external-service-credential-isolation.md:13 [ok]
+- What may be shared across environments is what has no state and calls nobody back | "Stateless API, no webhooks" | docs/guides/external-service-credential-isolation.md:60 [ok]
+
+## From T1-24-ss-automation
+
+- A deletion is recorded with its reason. | "**Document**: Record why files were deleted" | prune:289 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- The reason is written before the decision record. | "The \"why\" is documented before the \"what\" | evolve:1245-1248 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- A bare observation and an interpreted note are two kinds of writing with two homes | "Record facts without interpretation (immutable observations)" | commands/metadata.yaml:155 [ok]
+- The interpreted kind is the journal | "Document interpreted knowledge" | commands/metadata.yaml:526 [ok]
+- A failed change is marked obsolete and kept | "**OBSOLETE_**: Mark failed migrations (don't delete - preserve history)" | skills/database-migration:382 [unchecked]
+
+## From T1-28-org-brain
+
+- A decision and its later effect are two records; the effect follows the decision | "An effect that completes later is its own row (`kind` `effect`) that `follows` the decision row" | docs/agent-delegation.md:76 [ok]
+- Removing is itself a record; refused while anything open still points at the thing | "`retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted." | docs/commands.md:71 [ok]
+- The bus calls a clock-derived value a status; Book 1 says a status never reads the clock | "The bus decides each agent's status from the heartbeat's age and the queue" against "it is read from records alone" | BUS:210; books/1-identity-and-record.md:61 [unchecked]
+- Book 1 uses account, key and mark as things kept, with no entry for any | "It is an entity as well, kept as the same account while its keys change" | books/1-identity-and-record.md:79 [ok]
+- Three layers of one worker | "The agent is the identity, the session is its current execution instance, and the cloud session is a replaceable environment." | BUS:114 [unchecked]
+- Some reports are written by code from the run, not by the agent that did the work | "opens a test pull request whose report the tool writes from the run" | README.md:16 [unchecked]
+
+## From T1-29-org-brain
+
+- An approval binds exact content by fingerprint; a change afterwards needs a new approval | "a design changed after its approval needs a new design run and a new approval, not a delivery" | docs/uiux-workflow-manual.md:180 [ok]
+- An id follows the obligation, not the wording | "Keep a requirement's id when only its wording changes; give it a new id when the obligation changes, and say which id it supersedes" | HI/web-design-spec-lead.md:37 [ok]
+- Made-up example data is flagged as such | "Set `illustrative: true` only for made-up example data." | RS/AGENT-INSTRUCTIONS.md:57 [ok]
+
+## From T1-30-org-brain
+
+- A requirement's identity follows the obligation, not the wording. | "Keep the identifier when the wording is clarified and the obligation stays the same. Assign a new identifier when the obligation changes." | K/guidelines/traceability.md:51 [ok]
+- A removed thing stays, marked withdrawn; its id is never reused. | "A requirement ID is never reused; a removed requirement is marked Withdrawn." | K/guidelines/requirement-quality.md:24 [ok]
+- Identity by content: the same text is the same thing, named by its hash. | "The same text stored again is the same prompt." | K/decisions/CD-078.md:17 [ok]
+- The frozen source is never changed; changing it means a new project. | "the TOR is never changed; a change to the TOR means a new project" | K/guidelines/project-plan.md:40 [ok]
+- One home per record. | "Two copies of one record must be kept in step by hand" | K/lessons/L-113.md:11 [ok]
+
+## From T1-31-org-brain
+
+- A settings file is worked out from decision rows, not written by hand (a projection from decisions) | "The project's `ci.json` is written from these rows." | knowledge/standards/STD-QUA-004.md:12 [ok]
+- The one file holds two senses of identity: "Agent identity" is outside accounts, while "Identity" lists account under Avoid; a third line makes the name the identity | "The name is the identity; the Claude session behind it can be replaced." | GLOSSARY.md:14 (against :34 and :335) [ok]
+- Sameness by content (a hash) is in use beside sameness by being kept as one (an entity) | "A different text, even by one character, is a different grader prompt." | GLOSSARY.md:124 (fingerprint at :119) [ok]
+- Book 1 leans on account, key, mark, door and program with no entry for any; "program" stands where the glossary says platform, phase or delegate agent | "An account is one way in. It is an entity as well" | books/1-identity-and-record.md:79 (program at :75) [ok]
+
+## From T2-33-karant
+
+- A person is resolved by the written name; misheard renderings are kept as an "accent" registry; trust is held per attribute. | "Outward reach resolves through the WRITTEN name, never the agent's accent." | docs/record/phantom-roster-2026-0901.md:92 [ok]
+- (same) | "Address is trusted (Anak gave it); the greeting word is not yet." | docs/record/phantom-roster-2026-0901.md:94 [ok]
+- A target is named by its immutable id, never by its name. | "by immutable folder **ID**, never by folder name" | docs/record/intake-bridge-recon-2026-0906.md:73 [ok]
+
+## From T2-34-karant
+
+- A running thing should keep a stable name while the body carrying it is replaced; a wrong name tolerated costs more over time | "tolerating this becomes a habit whose semantic cost compounds over time on communication alignment." | docs/record/recon-queue/container-naming.md:9 [ok]
+- Background jobs and agents are named actors, not a bypass flag | "background jobs and agents are first-class actors — name them" | docs/record/scouting-tsaiconf-2026-0917.md:110 [ok]
+
+## From T2-35-karant
+
+- A number that routes a decision is stored beside the decision, with the model id and the threshold in force | "the number belongs in the append-only record next to the decision" | docs/record/typesafe-smart-software-recon-2026-0920.md:572 [ok]
+- One identity per agent, never one credential speaking as many personas, or per-agent revocation is lost | "loses per-agent identity and per-agent revocation" | docs/record/slack-agent-rooms-2026-0902.md:149 [ok]
+- Evidence against oneself is never reconstructed; an empty quote stays empty | "Writing a plausible quote there would be the agent editing the evidence against itself." | evals/agents/miner/weak-evidence/fixtures/pass.md:15 [ok]
+
+## From T2-36-ss-automation
+
+- One thing carries several names, each belonging to a system. A typed alias table and a resolver map between them, and resolving is an explicit step at every boundary. A lookup under the wrong system's name answers "not found", which looks the same as absence. | "**Explicit Symbol Resolution**: Don't assume symbol resolution happens automatically - must be explicit at integration boundaries." | .claude/bug-hunts/2025-12-30-linebot-returns-errors-symbol-resolution-issue.md:437 (typed alias :295; the silent miss :136) [ok]
+- One id ties together the records of a single act across several systems. | "**Fix**: Add correlation ID linking EventBridge → Step Functions → Lambda logs" | .claude/audits/2026-01-05-input-transformer-principle-check.md:932 [ok]
+
+## From T2-37-ss-automation
+
+- A journal is a fast, informal record written while the work happens, which later "graduates" into a formal form or is archived; it is a staging form, not a final one | "Journals capture knowledge **as it emerges** during development - before it becomes formal documentation." | .claude/journals/README.md:5 [ok]
+- Each record form is placed on one table of speed, formality, audience and whether it may still be edited | "| **Change**" | .claude/journals/README.md:191 [unchecked]
+- A journal has four kinds, each with its own template and its own destination when it graduates (decision to ADR, error to skill, pattern to skill, process to principle) | "**Graduation path**: Process changes → CLAUDE.md principles" | .claude/journals/README.md:75 [ok]
+
+## From T2-38-ss-automation
+
+- Refer to a thing by an address that cannot be re-pointed, not by a label that can | "Guarantee: This hash ALWAYS points to the EXACT same image" | .claude/skills/deployment/ZERO_DOWNTIME.md:479 [ok]
+
+## From T2-41-ss-automation
+
+- Each command declares whether its output is kept and where; if nothing is kept, use cannot be read from the files | "Cannot determine usage from file system" | .claude/validations/2025-12-30-consolidate-no-save-directory.md:212 [ok]
+- A stored record of an agent, or a stored status word, is not an agent or a state unless something observes it | "`status: "idle"` - No process to be idle" | .claude/specs/flowstack-system/hive-mind-visual-model.md:130 [ok]
+
+## From T2-42-ss-automation
+
+- A lesson is written at the end of the check that produced it, as one named principle with do and don't lines, and the earlier wrong record gets an addendum. | "## Lesson Learned … **Principle**: \"Verify infrastructure state before assuming misconfiguration\" | .claude/validations/2026-01-05-terraform-update-required.md:254 [ok]
+
+## From T2-45-ss-automation
+
+- A decision is cited from the place it constrains (a dependency file points at the dated journal entry that decided it). | "See: .claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md" | requirements.txt:3 [ok]

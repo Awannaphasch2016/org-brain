@@ -1,6 +1,6 @@
 # Source pack: 3 Law and governing
 
-135 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+259 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -193,3 +193,190 @@
 
 - One principle can govern when the others apply without outranking them | "Occam's Razor doesn't override other principles. It governs **when to apply** them." | .claude/principles/mcp-adoption-principles.md:58 [ok]
 - A rule file marks each rule as applying here or not, with the reason | "#4, #7, #8, #31 (applicable), #22 (not applicable - no LLM)" | .claude/principles/integration-principles.md:5 [ok]
+
+## From T1-22-ss-automation
+
+- A recommendation states what is given up, what is gained, and the conditions under which the other option would be chosen | "When we would choose Redis/ElastiCache instead" | docs/RELATIONSHIP_ANALYSIS.md:520 [ok]
+- A decision record has a fixed form: context, decision, consequences (positive, negative, neutral, migration), alternatives each with why rejected, drivers | "For each alternative: - Brief description - Why it was rejected" | docs/adr/README.md:99 [ok]
+- A rule for when a decision deserves a record | "Is irreversible or expensive to change later" | docs/adr/README.md:15 [ok]
+- A decision record has four statuses and is never deleted, only marked replaced with a link both ways | "Update status when superseded - don't delete old ADRs" | docs/adr/README.md:137 [ok]
+- The record is written at the moment of deciding | "Write ADRs when the decision is made, not after the fact" | docs/adr/README.md:134 [ok]
+- Advice and execution are separate parties: the adviser returns a structured recommendation and never decides | "✗ Make final decisions (only advises)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:555 [ok]
+
+## From T1-23-ss-automation
+
+- Gates are not equal: some are critical, some only inform; each is classed | "Classify gates by importance, allow bypass for non-critical" | docs/guides/deployment-blocker-resolution.md:591 [ok]
+- A blocked gate may be passed around only when five stated conditions all hold, and never for a security gate | "Blocker is security-related (can't bypass safely)" | docs/guides/deployment-blocker-resolution.md:82 [ok]
+- A bypass moves the same checked artifact and keeps the same checks afterwards | "Use artifact built by CI/CD (promotion, not rebuild)" | docs/guides/deployment-blocker-resolution.md:62 [ok]
+- A bypass owes a follow-up for the thing bypassed, or the next person repeats it | "Blocker never gets fixed, technical debt accumulates" | docs/guides/deployment-blocker-resolution.md:663 [ok]
+- A gate being shut says nothing by itself about the change | "Deployment blocked ≠ Change is unsafe." | docs/guides/deployment-blocker-resolution.md:790 [ok]
+
+## From T1-24-ss-automation
+
+- Clean-up is assigned to whoever owns the thing, so someone answers for it. | "**Key Learning**: Assign cleanup to code owners for accountability" | prune:230 [unchecked]
+- The default under doubt is to keep. | "Keep file (better safe than sorry)" | prune:322 [unchecked]
+- Two ways for an automation to hold access, each with stated costs: as a person (user-level) or as itself (server to server). | "Pros: Server-to-server auth, simpler workflow" | drive:158 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- The reason is written down before the decision record, while fresh | "The \"why\" is documented before the \"what\" | commands/evolve.md:1246 [ok]
+- The gap between written principle and practice has a direction and a size | "Classify as: DRIFT_POSITIVE (practice improved)" | commands/evolve.md:514 [ok]
+- When practice is better than the rule, the rule is changed | "When practices improve beyond documentation, update documentation." | commands/evolve.md:1228 [ok]
+- When practice is worse, two options are offered, not one | "Option B: Update principle (if practice is better)" | commands/evolve.md:700 [ok]
+- Written principles describe what is done, not what is hoped | "Documented principles should reflect actual practices, not aspirational ideals." | commands/evolve.md:1220 [ok]
+
+## From T1-27-agent-kernel-mcp
+
+- When the person defers, the agent's own recommendation stands (differs from C8: this is a spoken deferral, not silence) | "**Accept \"your call\"**: If user defers, use your recommendation" | commands/run.md:648 [ok]
+
+## From T1-28-org-brain
+
+- Delegated authority is to judge, not to say yes | "The authority is to decide, not to approve." | SK/gate-reviewer/SKILL.md:10 [ok]
+- A decision is bound to the exact version that was read; if the thing moved, it is refused | "If the card moved to a new commit, the answer is 409 `head_moved`" | SK/gate-reviewer/SKILL.md:56 [ok]
+- One can give away only what one holds at that moment, and never "everything" | "So a grant always names its actions, never `*`" | docs/agent-delegation.md:13 [ok]
+- Some controls can only take authority away | "Neither can give a delegate agent anything; both are checked in one place" | docs/agent-delegation.md:24 [ok]
+- A setting may narrow authority and never widen it | "it can never widen them" | docs/agent-delegation.md:13 (also README.md:67 "This variable cannot widen the list.") [ok]
+- Nothing named means nobody may | "An empty allowlist denies everyone." | README.md:32 (also README.md:36 "a phase nobody is named for is decided by nobody") [unchecked]
+- A controlled action is described once as a kind (four parts) and recorded each time it is taken | "The four parts are read together, not as layers." | GLOSSARY.md:74 [ok]
+- A rule carries the condition that would end it | "The condition, written on a **knowledge record**, that would make its rule unnecessary" | GLOSSARY.md:301 [ok]
+- Decisions come in five kinds: authority, acceptance, recovery, people, product | "A recorded choice that changes what happens next in an organization" | GLOSSARY.md:264 [ok]
+- A decision earns a record only when three things hold | "All three of these must be true" (hard to reverse, surprising without context, a real trade-off)" | SK/domain-modeling/ADR-FORMAT.md:36 [unchecked]
+- A score informs the person and never stands in for them | "A verifier's score never replaces the person's gate." | AA/README.md:30 [unchecked]
+- Agreement among agents is not approval | "Agents agreeing among themselves is for coordination. It never stands in for a person's approval." | BUS:296 [unchecked]
+- A frozen baseline is not edited; a request against it is refused | "A contradiction is rejected and the TOR is not edited." | README.md:15 [unchecked]
+- Each agent has a stated table of paths, gate stages, tools and access | "agents never approve their own guideline changes" | docs/agent-ownership.md:3 [ok]
+
+## From T1-29-org-brain
+
+- An approval counts only on the one open, registered card, and is signed and logged | "Decisions count only on the open, registered card; every decision is signed on the pull request and logged in the project's decision-log issue" | ST/iso-slack-state-transitions.md:45 [ok]
+- The same words are a decision from one person and only input from another | "A final figure only counts when the platform's pinned approver answers it; anyone else's answer is input." | ST/iso-slack-state-transitions.md:371 [ok]
+- Open questions have a gate they are due by, and the gate refuses approval while they are open | "Open items due by this gate: N. Approve is refused until they are resolved." | ST/iso-slack-state-transitions.md:308 [ok]
+- A role sets what can be allowed; the project then allows each person each step | "A role only makes a step possible; Closure is for the PM only." | docs/uiux-workflow-manual.md:71 [ok]
+- A machine score supports a decision and never is one | "The scores are evidence, not the decision." | docs/uiux-workflow-manual.md:149 [ok]
+- Only what is beyond a worker's own authority goes to the owner | "A choice that a developer or agent may make within their own authority goes in that participant's `decisions_owned`, not here." | RS/AGENT-INSTRUCTIONS.md:50 [ok]
+- A request for a decision states the cost of waiting | "whom to consult, the cost of waiting and a deadline if there is one" | RS/AGENT-INSTRUCTIONS.md:50 [ok]
+- A choice left open is built on as a marked default, and approving the document accepts it | "record a sensible default marked **Proposed** in the document's decision register, build on it, and list it in your report as a decision for the person" | HI/karant-team.md:19 [ok]
+- An answer that conflicts with a frozen input is neither accepted nor silently applied | "A conflict passes validation only after `resolution` is `rejected` or `escalated`." | HS/elicit-requirements/SKILL.md:36 [ok]
+- The standard worked to is configuration; no agent restates it | "No agent names a standard or restates its requirements." | harness/README.md:182 [ok]
+- A requirement is about how work is done or about what a product contains | "Each requirement is a **process** requirement (how the work is done) or an **output** requirement (what a work product contains)" | harness/README.md:186 [ok]
+- Every requirement must have a step that answers for it, or the build fails | "a workflow that claims the baseline has a requirement that no step answers for" | harness/README.md:214 [ok]
+- A rule still in draft is never loaded into an agent | "draft wording never reaches an agent" | harness/README.md:224 [ok]
+- No local deviation from a standard: change the standard | "If the standard is missing something, propose a change to the standard instead." | RS/AGENT-INSTRUCTIONS.md:7 [ok]
+
+## From T1-30-org-brain
+
+- A default is a third thing between a rule and a decision: the usual answer, a proposal until a named person confirms it. | "a default is a proposal, never a decision" | K/decisions/CD-009.md:13 [ok]
+- Company standards sit outside the precedence order; inside it, conflicting equals are reported, never merged. | "Equal-priority reusable sources that conflict are reported. They are not merged and they do not outrank the TOR." | K/guidelines/precedence-and-conflicts.md:13 [ok]
+- What a model suggests is the lowest source. | "Model-generated suggestions are proposals. They are not approved requirements." | K/guidelines/precedence-and-conflicts.md:11 [ok]
+- Consent to an action is not approval of the content. | "Do not treat a tool-approval card as approval of the specification. That card only consents to a GitHub write." | K/guidelines/precedence-and-conflicts.md:32 [ok]
+- A change is an elaboration or a contradiction of the frozen source; a contradiction is rejected, never absorbed. | "A contradiction is rejected. It does not change the TOR and it is not added as a requirement." | K/guidelines/change-control.md:11 [ok]
+- A minimum may be strengthened, never relaxed. | "A section may be strengthened. It may not be dropped, reordered, or relaxed." | K/guidelines/project-plan.md:6 [ok]
+- The organisation comes from the place a request was made. | "The place decides (the Slack workspace and channel), never the person." | K/decisions/CD-041.md:15 [ok]
+- One check, deny by default, and "could not check" means no. | "When the database is connected but the check cannot be made, the answer is no." | K/decisions/CD-039.md:35 [ok]
+- Access narrows in three layers (role, project member, named for a step), and the role caps what a project can allow. | "The role is the limit of what can be allowed." | K/decisions/CD-046.md:22 [ok]
+- No fallback decider, and no operating mode that changes who decides. | "There is no fallback: a phase nobody is named for cannot be approved by anyone, an admin included." | K/decisions/CD-045.md:23 (modes: CD-049.md:30) [ok]
+- Limit what an agent can reach, not how it reasons. | "constrain what they can do, not how they think" | K/decisions/CD-059.md:21 [ok]
+- A credential is minted by a person, carries only that person's permissions, cannot be read back, and announces its own expiry. | "A key that expires within 7 days says so in every answer that uses it" | K/decisions/CD-076.md:21 [ok]
+- Adding governance itself needs the owner's leave. | "Ask the owner before adding approval or governance infrastructure." | K/engineering/ENG-006.md:12 [ok]
+- A past approval can stay as history and be marked as no precedent. | "It is not a pattern for a new approval" | K/decisions/CD-001.md:15 [ok]
+- A decision says what it leaves undecided, unbuilt and limited, and gives its reason as a dated incident. | "Not decided here: lessons and decisions stay files" | K/decisions/CD-061.md:23 [ok]
+- Correcting a record and changing a rule are two acts. | "`revise` corrects a decision's record without changing its rule; a changed rule is `supersede`." | K/README.md:104 [unchecked]
+- An unclear rule plus a context reset makes behaviour chance. | "depended on how it read the rule after a context reset, so overnight work stalled by chance" | K/decisions/CD-066.md:21 [ok]
+
+## From T1-31-org-brain
+
+- A company standard outranks a project's frozen TOR, a project decision and a person's answer; on a clash the agent records it, escalates, and keeps to the standard until the owner waives it | "follows the standard until the owner waives it by a company decision" | knowledge/standards/STD-GOV-009.md:12 [ok]
+- A project's sources apply in a fixed order with the model's own suggestion last; standards stand outside the order (merged F6 says Org Brain has nothing here) | "the frozen TOR, approved project decisions, approved company knowledge, then model suggestions. Company standards are outside that order." | knowledge/standards/STD-DOC-002.md:12 [ok]
+- An approval binds one exact version of the thing approved, and only that version is acted on | "The gate merges the exact commit that was approved, and the baseline is recorded after the merge." | knowledge/standards/STD-GOV-002.md:12 [ok]
+- An approved thing becomes a frozen baseline; later disagreement goes through change control and is never an edit | "An approved baseline is frozen. The TOR is never edited." | knowledge/standards/STD-GOV-003.md:12 [ok]
+- A default is a proposal; several defaults shown together are still confirmed one by one, never as a batch | "each keeps its own confirm or change choice" | knowledge/standards/STD-GOV-005.md:12 [ok]
+- A score, however high, is never a decision | "A score never replaces the person's gate." | knowledge/standards/STD-QUA-001.md:12 [ok]
+- A class of decisions has one named gate at which none may be put off, each is a person's, and each must be shown able to be carried out | "No row is deferred, each is decided by a person, and the build must be able to install, run, and test the stack in its sandbox" | knowledge/standards/STD-QUA-004.md:12 [ok]
+- Approving a report is not accepting the work it reports on | "approving that report sends the build back to fix it" | knowledge/standards/STD-QUA-006.md:12 [ok]
+- An access list fails closed: empty means nobody | "An empty allowlist denies everyone." | knowledge/standards/STD-SEC-002.md:12 [ok]
+- Settings may narrow who decides and never widen it; where nobody is named, nobody decides | "a phase nobody is named for is decided by nobody ... a deny list can only narrow it" | knowledge/standards/STD-SEC-003.md:12 [ok]
+- When the store that holds authority is not there, authority falls back to one named person | "Without the platform's database, the owner (`U0CFRUV378D`) alone decides." | knowledge/standards/STD-SEC-003.md:12 [ok]
+- Two approved standards disagree on who approves a gate and neither supersedes the other | "Only the pinned gate approver's click on the gate card counts." | knowledge/standards/STD-GOV-001.md:12 (against STD-SEC-003.md:12, and GLOSSARY.md:276 "a changed rule is a new record that supersedes the old one") [ok]
+- Six words for stopping, told apart by reach and by whether it can be undone: put to rest, suspend, retire, stop switch, pause, disable | "Unlike disabling, a pause is undone by resuming; unlike the **stop switch**, it reaches only what it names." | GLOSSARY.md:64 [ok]
+- A controlled action is described in four parts read together, and the description of the kind is separate from the record of each time | "The four parts are read together, not as layers." | GLOSSARY.md:74 [ok]
+
+## From T2-32-karant
+
+- The consent boundary differs by kind of worker: a subagent acts inside its parent's permissions, an autonomous session carries its own trust settings | "Subagents run inside the parent harness's permission system; no agent message can authorize anything." | docs/record/gascity-agent-model-recon-2026-0927.md:306 [ok]
+- A gate that is costly to examine turns into a rubber stamp without saying so; the interface decides whether the human really decides | "A gate whose examination cost is high degrades into a rubber stamp without ever reporting that it did." | docs/record/agent-ui-recon-2026-0920.md:155 [ok]
+- A gate a third party put up for humans (CAPTCHA, one-time code) is never automated; the agent drives, the person clears it on their own device | "a CAPTCHA is the operator saying automated access is unwanted" | docs/record/browser-control-recon-2026-0905.md:21 [ok]
+- A claim someone else's credential makes about what a person authorized is input to check against our own records, never stored as authority | "treated as untrusted input and re-derived against Karant's own `org_members`/role tables — never stored as authority" | docs/record/a2a-ecosystem-recon-2026-0917.md:50 [ok]
+
+## From T2-33-karant
+
+- The engine that pauses and resumes work must never own the gate; it only waits on a row it cannot open. | "NEVER LET THE ORCHESTRATOR OWN GATE STATE." | docs/record/infra-toolbox-recon-2026-0912.md:64 [ok]
+- Acting alone is the gated exception; a human is the default, and doubt counts as no. | "human involvement is the default; autonomy is the gated exception." | docs/record/oz-research-2026-0902.md:148 [ok]
+- When two written rules conflict, the resolution is written in the losing file. | "the resolution belongs in the losing file's header, next to the argument it overrules" | docs/record/issue-18-diagnosis.md:408 [ok]
+- If a person and an agent arrive on one credential, nothing below the screen can reserve an act for the person. | "RLS cannot tell a click from a completion" | docs/record/mcp-ui-recon-2026-0905.md:94 [ok]
+- Some checks fire at adoption, not at exploration. | "exploration is licence-free; the check fires at adoption/shipping" | docs/record/hosted-venue-scout-2026-0902.md:132 [ok]
+- A stand-in for a person may hold permissions but may not originate a binding judgment. | "a phantom may exercise permissions but never originate binding judgment" | docs/record/phantom-roster-2026-0901.md:6 [ok]
+- Outward-facing acts are approved one at a time. | "outward-facing actions are gated on his explicit yes, per issue, not as a batch" | docs/record/hft-issues-draft-2026-0903.md:10 [ok]
+- A technical barrier is its owner's stated refusal; passing it is a question of consent. | "A CAPTCHA is the operator stating that automated access is not wanted" | docs/record/recon-computer-use-2026-0904.md:37 [ok]
+
+## From T2-34-karant
+
+- An amount ceiling is not the only stop: some kinds of act are never delegated at any price | "The ceiling is **not the only stop.** A category test (novel / contentious / repercussive) overrides the amount test" | docs/record/rnd-budget-recon-2026-0920.md:305 [ok]
+- Where several limits cover one act, the lowest applies | "**Lowest applicable limit wins** when delegations overlap. No max(), no "the more specific one." | docs/record/rnd-budget-recon-2026-0920.md:308 [ok]
+- Authority that was changed since granted, or given only by word of mouth, is not authority; relying on it is the fault | "A delegation that was **changed, or granted orally**, is not a delegation. Reliance on a mistaken one is itself the finding." | docs/record/rnd-budget-recon-2026-0920.md:310 [ok]
+- A rule is tested from both sides: what it wrongly allows and what it wrongly forbids | "**drafter → two distinct attackers (permissive and restrictive) → judge**" | docs/record/scouting-aie-talks-2026-0917.md:224 [ok]
+
+## From T2-35-karant
+
+- The confidence floor is set per action by the cost of being wrong, never once for the system | "A confidence threshold is not one number. Different actions within the same system should be gated at different levels" | docs/record/typesafe-smart-software-recon-2026-0920.md:340 [ok]
+- A gate answer must come over a channel the agent cannot write to; where human and agent share one channel the server cannot tell them apart | "the agent must not be able to answer its own gate. The surface must let RLS tell a human tap from an agent call." | docs/record/telegram-recon-2026-0906.md:46 [ok]
+- A tap proves who tapped, not that they may answer; three guards close it (member mapping, clearance in the database, idempotent state) | "authentication ≠ authorization" | docs/record/telegram-recon-2026-0906.md:142 [ok]
+- A request for judgement that records no answer and never nags is not a gate | "a message is not a gate" | docs/record/speed-to-lead-mapping-2026-0907.md:82 (R6 at :247) [ok]
+- A threshold or default buried in code is a decision nobody signed | "Three constants nobody signed" | docs/record/speed-to-lead-mapping-2026-0907.md:79 [ok]
+- A decision is typed by where it sits, its shape, its authority, and whether that authority was chosen or defaulted | "absent and chosen must stay distinguishable" | docs/record/speed-to-lead-mapping-2026-0907.md:86 [ok]
+- The model proposes, the documents decide | "The model proposes; the corpus decides" | graphify-out/GRAPH_REPORT.md:247 [ok]
+
+## From T2-36-ss-automation
+
+- A principle changed for one context is written down as an "adaptation" in a fixed form (standard principle, context constraints, adaptation, rationale, examples), and there is a stated path from first note to rule: journal entry, then adaptation, then principle. | "Adaptations bridge the gap between abstract principles and concrete implementation." | .claude/adaptations/README.md:5 (form :19-42, path :71-79) [ok]
+- A proposal is audited rule by rule before it is built: each rule gets a compliance question, a verification method, a status and a severity; the audit ends in a verdict and says when the next audit is due. | "**Compliance question**: Does the proposed design validate prerequisites and fail fast?" | .claude/audits/2026-01-04-eventbridge-envelope-passthrough-principle-check.md:29 (verdict :21; next audit .claude/audits/2026-01-05-input-transformer-principle-check.md:1011) [ok]
+- The safety of a destructive act is stated as the number of deliberate steps needed to perform it; the destructive phase answers "blocked" instead of running. | "**Likelihood**: Extremely low (requires 4 intentional steps)" | .claude/bug-hunts/2025-12-30-ticker-info-data-loss-risk.md:267 ("'status': 'blocked'," :100) [ok]
+
+## From T2-37-ss-automation
+
+- The reason for a decision is written at the moment of deciding, before the formal record, and the formal record cites it; a reason written afterwards is named as a defect | "the journal entries that capture the "why" behind those decisions were created retroactively" | .claude/journals/meta/2026-01-21-evolve-should-journal-adr-worthy-findings.md:17 [ok]
+- Each design option is audited against the project's principles and given a compliance figure, which is a scored criterion like any other | "**Verdict**: ❌ REJECTED - See principle audit (29% compliance)" | .claude/research/2026-01-05-fix-pdf-workflow-input.md:242 [ok]
+- Trust in an automation is earned on a counted sample reviewed by a person before the gate is relaxed | "- Review first 50 responses manually before trusting automation" | .claude/research/2026-01-17-linkedin-llm-automated-response.md:675 [ok]
+
+## From T2-38-ss-automation
+
+- A ruleset is a different kind of thing from an agent; it is injected into every producing agent, and each agent's config declares that it inherits it, always, with the reason | "This is NOT an agent. It is a ruleset that shapes every agent's output." | .claude/skills/agency-copywriting/GUARDRAILS.md:5 (inherits block: .claude/skills/agency-copywriting/agents/ad-copy.yaml:16) [ok]
+- A licence text defines an acting party as everything under common control, and control by direction or half the shares | "\"Legal Entity\" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity." | .claude/skills/frontend-design/LICENSE.txt:16 [ok]
+
+## From T2-39-ss-automation
+
+- A prompt is never edited in place: a new version is made, and a movable label says which one is live; rollback moves the label | "Created NEW version (never edit existing)" | .claude/skills/langfuse-observability/CHECKLIST.md:87 [ok]
+
+## From T2-41-ss-automation
+
+- One contract, different strictness per environment | "Same specification, different constraints:" | .claude/specs/README.md:99 [ok]
+- A question put off is closed with a decision and the number that would reopen it | "Decision: Implement if orphan rate > 1%" | .claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:577 [ok]
+
+## From T2-42-ss-automation
+
+- A decision record gives the decision, the rationale, and the trade-off written as an ordering. | "**Trade-off**: Harder to test (requires patching globals), but Lambda performance > testability." | docs/CODEBASE_INVESTIGATION.md:230 [ok]
+- Approving and carrying out are two events with two statuses; an approval that only changes a status is a dead end, and the feature had been marked done. | "Approval updates state but does NOT trigger message sending" | .claude/validations/2026-01-19-slack-approve-sends-message.md:21 [ok]
+- An agent's step starts only when two things hold together: a standing approval mark and a spoken trigger. | "contains(github.event.comment.body, '@claude implement') && contains(toJson(github.event.issue.labels), 'prd-approved')" | .github/workflows/claude-implement.yml:22 [ok]
+- The workflow, not the agent, sets each step's tool allowance and turn limit, and they differ by step (15, 20, 30 turns). | "--max-turns 15 --allowedTools \"Edit,Write,Bash(git*),Bash(mkdir*)\" | .github/workflows/linear-idea-to-prd.yml:151 [ok]
+
+## From T2-44-ss-automation
+
+- An emergency stop exists at two scopes (everything, one account), is triggered by a person or by error signals, records reason and who, is checked before any automated act, and can be resumed | "Global kill switch (stops all automation)" | docs/linkedin/IMPLEMENTATION_STATUS.md:178 (:177-184) [ok]
+- A classifier answers from a closed list plus "unknown"; unknown or low confidence means hand to a person | "`unknown` intent → escalate to human (critical safety feature)" | docs/linkedin/IMPLEMENTATION_STATUS.md:102 [ok]
+- The strength of the human gate follows the risk level: optional, recommended, mandatory | "HIGH risk: MANDATORY review, NEVER auto-send" | docs/linkedin/IMPLEMENTATION_STATUS.md:239 [ok]
+- A measured score routes output between automatic release and a person's queue | "Gate: Only publish if all scores meet thresholds" | docs/features/SCORING_SYSTEM.md:819 (queue at :828) [ok]
+- The review is placed where the reviewer already works | "Faster implementation, existing team workflow" | docs/linkedin/IMPLEMENTATION_STATUS.md:446 [ok]
+- A decision record quotes the open question it closes and names the condition that reopens it | "Schedule Postgres migration when approaching 100 conversations/day" | docs/linkedin/STORAGE_DECISION.md:319 (question at :11-12) [ok]
+
+## From T2-45-ss-automation
+
+- The rules a checker enforces can be drawn out of instructions that already exist, sorted by kind (structure, content, style, prohibited, language), and confirmed with the owner before the checker is built. | "here are the **implied rules/policy/constraints** that ticker reports must follow" ; "Please confirm if this understanding is correct before I implement" | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:5, 152 [unchecked]

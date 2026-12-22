@@ -1,6 +1,6 @@
 # What the readers found on the owner's themes
 
-## cost (97)
+## cost (221)
 
 - [T1-01-karant] fuel and pace are defined from slack, as examples of one concept shown twice and a rate | "the **same concept re-displayed** (fuel = slack) … (pace = slack over time; urgency = ordinal under the constraint)" | sk/explain-visually/SKILL.md:119
 - [T1-01-karant] context is the budget; staying costs nothing, clearing is cheapest, a summary pays in loss | "You only pay the lossiness when staying costs more than it saves." | sk/ask-matt/PHASE-BOUNDARIES.md:51
@@ -99,8 +99,132 @@
 - [T1-21-ss-automation] keeping too much is cheaper than losing knowledge | "Clutter < Lost knowledge" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:293
 - [T1-21-ss-automation] time and memory are budgeted per stage, model calls being the largest | "LLM Report (Pass 1) | 3-5s | GPT-4o API latency" | docs/BOT_REASONING_DESIGN.md:1535
 - [T1-21-ss-automation] a second model call is skipped where it cannot change the result | "Skip second pass for HOLD recommendations (save 3-5s)" | docs/BOT_REASONING_DESIGN.md:1542
+- [T1-22-ss-automation] a decision weighs a small recurring cost against a risk and says which wins | "Safety > $3/month cost." | docs/adr/010-two-cloudfront-distributions-per-environment.md:138
+- [T1-22-ss-automation] a cost is judged as a share of the whole, not alone | "50ms overhead = 1% of total time" | docs/adr/002-use-openrouter-proxy.md:102
+- [T1-22-ss-automation] seeing the spend is itself a reason for a design choice | "Dashboard crucial for production cost management" | docs/adr/002-use-openrouter-proxy.md:94
+- [T1-22-ss-automation] a structure has a floor that tuning cannot go under | "Still requires 7 LLM calls minimum (fundamental cost floor)" | docs/adr/001-adopt-semantic-layer-architecture.md:138
+- [T1-22-ss-automation] the design is fitted inside monthly free tiers and usage is watched against them | "Monitor usage vs free tier limits" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:608
+- [T1-22-ss-automation] a ceiling with an alarm, and a per-unit target | "Cost per report < $0.10" | docs/architecture/MCP_INFRASTRUCTURE_SUMMARY.md:231
+- [T1-22-ss-automation] what a test run costs is stated beside the test | "**Cost:** ~$0.01-0.05 per test run (LLM API calls)" | docs/architecture/MCP_LOCAL_TESTING.md:221
+- [T1-22-ss-automation] code is priced at nothing against a model call | "# Code (free)" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:614
+- [T1-23-ss-automation] each layer of a spawned agent's context has a counted price | "Total context: ~17,500 tokens" | docs/diagrams/prompt-stages-visual.md:168
+- [T1-23-ss-automation] loading rules by task is justified in tokens | "Token efficiency: ~60% reduction (load only relevant clusters)" | docs/guides/README.md:261
+- [T1-23-ss-automation] checking before acting is priced against trying again | "Savings: 13 minutes, 1 failed deployment avoided" | docs/guides/execution-boundary-discipline.md:684
+- [T1-23-ss-automation] a bypass is chosen by comparing costs | "15 min manual deployment vs 4 hours debugging unrelated issue" | docs/guides/deployment-blocker-resolution.md:74
+- [T1-23-ss-automation] reuse is stated as return | "reused in other projects (3x ROI)" | docs/dslp-architecture.md:895
+- [T1-23-ss-automation] model access bought per use, with free switching | "Pay-as-you-go billing" | docs/guides/linear-github-claude-pipeline-setup.md:34
+- [T1-24-ss-automation] saving is stated as a number and set against the price of sharing. | "**Disk efficiency**: 75% savings (500MB shared vs 2GB isolated)" | venv:21
+- [T1-24-ss-automation] effort saved is counted in nodes; hosting choices are listed with price in mind. | "**Render** - Free tier available for low-traffic APIs" | drive:164
+- [T1-24-ss-automation] one clock removes a standing mental tax. | "single-timezone standardization eliminates mental conversion overhead" | tz:13
+- [T1-25-agent-kernel-mcp] stopping to ask is priced against guessing. | "cost of guessing wrong" exceeds the "cost of pausing to ask" | run:493
+- [T1-25-agent-kernel-mcp] loading rules by tier is justified by tokens. | "This reduces token usage by ~60% while maintaining full principle coverage." | CLAUDE:17
+- [T1-25-agent-kernel-mcp] the human's effort is a cost too. | "Low cognitive energy - just say what you want." | task:46
+- [T1-25-agent-kernel-mcp] slow feedback changes the method. | "Iteration on infrastructure is expensive (slow feedback)" | evolve:996
+- [T1-25-agent-kernel-mcp] nothing here on an allowance that renews, on fuel, or on spending before a reset. Limits named are only counts and times (max 20 iterations, 10 agents, 2/5/10 minute timeouts). | "agent_timeout: 120000      # 2 minutes per agent" | schema:2468
+- [T1-26-agent-kernel-mcp] a cheap model is named for exploring | "Exploration benefits from diverse parallel search; cheap agents work well" | commands/metadata.yaml:150
+- [T1-26-agent-kernel-mcp] checking first is priced against a failed run | "Fails fast (30 seconds vs 8 minute deploy)" | skills/deployment:185
+- [T1-26-agent-kernel-mcp] time budgets per kind of study and per size of review | "| **Root cause analysis** | 30-60 minutes | Understand why bug persists |" | skills/research:604
+- [T1-26-agent-kernel-mcp] nothing on an allowance that renews, fuel, or spending before renewal.
+- [T1-27-agent-kernel-mcp] nothing on an allowance that renews. Cost appears as time and tool calls | "- Fails fast (30 seconds vs 8 minute deploy)" | skills/deployment/SKILL.md:185
+- [T1-27-agent-kernel-mcp] a hook that pre-loads memory | "saves 2 tool calls per turn by pre-loading facts" | skills/mcp-integration/SKILL.md:140
+- [T1-27-agent-kernel-mcp] time limits and budgets are written down | "agent_timeout: 120000      # 2 minutes per agent" | kernel/schema.yaml:2468
+- [T1-27-agent-kernel-mcp] low effort for the person is a design aim | "**Low cognitive energy** - just say what you want." | commands/task-manager.md:112
+- [T1-28-org-brain] step runs draw on the plan, not on paid calls | "Runs draw on the owner's Claude plan's usage like interactive sessions; without usage credits, runs are refused until the usage window resets." | AA/iso-step-runner.md:160
+- [T1-28-org-brain] stated rate limits | "30 starts an hour per routine (Run now, API starts and reruns together) and 100 API starts an hour per account" | AA/iso-step-runner.md:160
+- [T1-29-org-brain] the reader's screen space is priced | "the owner changed to B2 the same day because Slack space is expensive" | docs/slack-message-style.md:5
+- [T1-29-org-brain] the team shape exists to save spend | "routes small work to haiku-coder and larger work to sonnet-coder to save tokens" | HI/team-lead.md:2
+- [T1-29-org-brain] collection is incremental for cost | "Fetch incrementally (`since=` the cutoff) to keep the cost down." | RS/AGENT-INSTRUCTIONS.md:30
+- [T1-29-org-brain] a ledger per call, per run, per step, per person exists in the harness text | "per-architecture statistics over complete runs only" | harness/README.md:176
+- [T1-30-org-brain] a hard monthly cap that stops work | "reaching the cap stops the work and asks the owner" | K/decisions/CD-052.md:3
+- [T1-30-org-brain] check real numbers before spending | "so you can check for these and limit yourself, not like guessing" | K/decisions/CD-074.md:13
+- [T1-30-org-brain] stop and replan when the balance is low | "work stops and a cost reduction is planned before more runs" | K/decisions/CD-011.md:13
+- [T1-31-org-brain] the cap is per calendar month; reaching it stops work and asks the owner | "Reaching it stops the work with the **stop reason** budget exhausted and asks the owner to decide; nothing retries on its own." | GLOSSARY.md:198
+- [T1-31-org-brain] the project platform was paid from the owner's own budget and no estimate was set | "Anak ชำระด้วยงบส่วนตัว ไม่กำหนดประมาณการงบใน TOR" | TOR.txt:114
+- [T1-31-org-brain] closing paid services at the end is a requirement not yet shown | "เก็บกวาดหรือปิดบริการที่มีค่าใช้จ่ายทั้งหมดเมื่อ Software Factory ทำงานเสร็จ" | SRS.txt:113
+- [T2-32-karant] a chain is priced before it spends, and the total is read, not estimated | "the machine priced the whole chain — a cost floor and ceiling, and the six points where it would stop for a human decision" | docs/outreach/karant-explainer.md:75
+- [T2-32-karant] a free allowance ran out mid-work and a swappable second source saved the task | "the 100-credit free tier the 09-15 screen priced, spent" | docs/record/agent-ui-recon-2026-0920.md:92
+- [T2-32-karant] an unpaid bill stopped every check and showed as failed tests | "recent account payments have failed or your spending limit needs to be increased" | .github/workflows/ci.yml:10
+- [T2-32-karant] duplicated runs are named as a standing cost | "NOT DEDUPLICATED, and that is a live cost" | .github/workflows/ci.yml:19
+- [T2-32-karant] a whole evaluation loop planned at zero spend from free models and short-lived machines | "the ENTIRE eval + experiment loop runs at $0" | docs/record/benchmark-env-recon-2026-0916.md:247
+- [T2-32-karant] subscription use versus priced use is kept apart | "I ran these through my subscription, so I did not pay those amounts directly." | docs/record/code-graph-recon-2026-0921.md:96
+- [T2-32-karant] waiting costs nothing when state is in the database | "wait a month at zero execution cost" | docs/record/agent-ui-recon-2026-0920.md:58
+- [T2-33-karant] the stated bottleneck of a real builder is each model's rate limit, so he rotates models. | "คอขวดหลักคือ **rate limit ของ AI แต่ละตัว** ต้องสลับ model" | docs/record/jo-super-prompt-finsight-2026-0908.md:6
+- [T2-33-karant] a daily free budget is counted. | "~1,077 Neurons of the 10,000/day budget" | docs/record/ptop-corpus-clean-2026-0907.md:215
+- [T2-33-karant] waiting on a person should cost nothing. | "suspended runs not billed" | docs/record/infra-toolbox-recon-2026-0912.md:58
+- [T2-33-karant] a retry of generation is a new spend. | "a re-generation is a re-spend and a re-roll" | docs/record/presentation-tooling-2026-0902.md:77
+- [T2-33-karant] spend as status is a perverse incentive. | "A status good attached to an invoice is a perverse incentive with a bill" | docs/record/recon-leaderboard-rewards-2026-0904.md:213
+- [T2-33-karant] a cap that nothing enforces. | "`orgs.monthly_usd_cap` is enforced nowhere" | docs/record/phantom-roster-2026-0901.md:161
+- [T2-34-karant] recurring work bills a weekly allowance even when it needs no model, so it is moved off that surface | "Scheduled tasks inside Codex bill the weekly subscription limit" | docs/record/scouting-aie-talks-2026-0917.md:411
+- [T2-34-karant] a second engine is wanted because the "weekly limit just ran out" problem is live | "A second lane off the metered premium-chat quota" | docs/record/scouting-tools-2026-0917.md:18
+- [T2-34-karant] allowances are rationed per person by key | "per-teammate API keys with different weekly/total spend caps" | docs/record/scouting-tools-2026-0917.md:34
+- [T2-34-karant] the harness, more than the model, sets cost and perceived decline | "The harness, not the model, degrades." | docs/record/scouting-tools-2026-0917.md:30
+- [T2-34-karant] effort is a cheaper dial than swapping engines, tuned on one's own evals | "same engine, different cost tier" | docs/record/scouting-backlog-A-2026-0917.md:103
+- [T2-34-karant] a free tier that meters the agent's own action is the wrong base | "A tool whose free tier meters the exact thing the agent must do is the wrong substrate for an agent-read workflow." | docs/record/recon-survey-tools-2026-0904.md:160
+- [T2-34-karant] both ways of judging a research unit make it spend too little | "Both available rungs produce under-investment, by different routes." | docs/record/rnd-budget-recon-2026-0920.md:958
+- [T2-34-karant] a tool sets what is worth doing | "a tool decides whether a task is cheap enough to be *worth doing at all*." | docs/record/scouting-agent-behaviour-2026-0917.md:53
+- [T2-34-karant] context is a budget with a reset point | "around 100,000 tokens, about 50% of the context window... time to compact," | docs/record/scouting-workflows-A-2026-0917.md:51
+- [T2-35-karant] an hourly re-run of a session stays cheap only while the cached prefix is still warm | "Hourly cron re-invocation hits warm cache at ~90% discount instead of full recompute." | docs/record/token-economy-recon-2026-0917.md:121
+- [T2-35-karant] cheaper models for mechanical sub-work; a subagent starts cold, a fork inherits the parent's cache | "Subagent starts fresh… Fork (by contrast): inherits parent's system prompt" | docs/record/token-economy-recon-2026-0917.md:63-64
+- [T2-35-karant] fewer turns is cheaper than many small ones | "Batch related questions into one turn; avoid \"ask Claude, wait, ask again\" cycles" | docs/record/token-economy-recon-2026-0917.md:156
+- [T2-35-karant] the person is the scarcest resource, and a confidence floor is a dial on how often a person is woken | "puts a *tunable number* on how often that resource is spent" | docs/record/typesafe-smart-software-recon-2026-0920.md:570
+- [T2-35-karant] a rule that is paid for on every run | "you pay it on run one hundred, not on run one" | docs/record/software-factory-deep-pull-2026-0915.md:23
+- [T2-35-karant] retrieval against stuffing everything into context | "retrieval ≈ $0.00008/query vs ≈ $0.10/query for full-context stuffing" | docs/record/video-qa-recon-2026-0907.md:140
+- [T2-35-karant] building a knowledge graph of the repository cost 1.65 million input tokens | "Token cost: 1,651,000 input · 96,000 output" | graphify-out/GRAPH_REPORT.md:9
+- [T2-36-ss-automation] failures are priced. | "- $0.0167/GB-second × 512MB × 600s × 5 failures = wasted cost" | .claude/bug-hunts/2026-01-05-pdf-s3-upload-timeout.md:172
+- [T2-36-ss-automation] skipping a check is priced against doing it. | "Time wasted: 3 deployment cycles, 3 days debugging" | .claude/checklists/execution-boundaries.md:1314 ("Time: 5 minutes pre-deployment verification" :1330)
+- [T2-36-ss-automation] every investigation logs its minutes and every fix its estimated effort and risk. | "- **Total**: 15 min" | .claude/bug-hunts/2025-12-28-linebot-import-error-custom-error-message.md:350
+- [T2-36-ss-automation] the wrong kind of resource for the load is named as waste. | "- **VIOLATION ⚠️**: Using serverless for predictable workload (waste of cost)" | .claude/checklists/execution-boundaries.md:1153
+- [T2-37-ss-automation] a retry is priced | "- Cost: 30 min to write test" ; "- Saved: 45 min debugging + unknown time if bug hit production" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:869, :870
+- [T2-37-ss-automation] free allowances are counted before a design is chosen | "GitHub Actions free tier (2000 minutes/month) sufficient for daily 1-minute jobs." ; "**Cost**: ~$0 (within free tiers)" | .claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md:199; .claude/research/2026-01-22-linear-github-claude-pipeline.md:458
+- [T2-37-ss-automation] a daily allowance with a ramp | "- Daily limits: ~20-40 connection requests, ~50-150 messages" ; "- Max 50 automated responses/day" | .claude/research/2026-01-17-linkedin-message-automation.md:22; .claude/research/2026-01-17-linkedin-llm-automated-response.md:670
+- [T2-37-ss-automation] time budgets per level of parallel work | "Timeout management with defaults (2min/agent, 5min/stage, 10min/pipeline)" | .claude/reports/2026-01-22-multi-agent-implementation.md:145
+- [T2-37-ss-automation] waiting has a cost | "Most executions finished in 30-60 seconds, but waited full 5 minutes" | .claude/reports/2026-01-04-step-functions-sqs-to-direct-lambda-migration.md:43
+- [T2-38-ss-automation] an allowance that renews is named with its window, and the wait doubles on each refusal | "Google Sheets API has 100 requests/100 seconds quota, 429 errors common." | .claude/skills/batch-processing-pipeline/SKILL.md:251
+- [T2-38-ss-automation] model calls are treated as a costly, slow resource | "LLM API calls are slow, expensive, and can timeout." | .claude/skills/batch-processing-pipeline/SKILL.md:465
+- [T2-38-ss-automation] a manual step per client is counted as the cost that decides the design | "1000 clients = 1000 manual auth flows" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:56
+- [T2-38-ss-automation] speed against rigour is tabled per evidence layer | "Early layers faster (visual check takes seconds)" | .claude/skills/data-visualization/VALIDATION.md:485
+- [T2-38-ss-automation] a free route is preferred when it is also the faster one | "FREE (Gateway endpoints have no hourly charge)" | .claude/skills/error-investigation/SKILL.md:471
+- [T2-39-ss-automation] research is priced against guessing | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | .claude/skills/research/SKILL.md:135
+- [T2-39-ss-automation] each kind of research has a time budget | "| **Root cause analysis** | 30-60 minutes | Understand why bug persists |" | .claude/skills/research/SKILL.md:625
+- [T2-39-ss-automation] a test of the agent itself carries a spending cap | "| `--max-budget` | `0.50` | Max USD spend for the test |" | .claude/skills/spawn-test/SKILL.md:82
+- [T2-39-ss-automation] context is a budget that the loading design protects | "Install 100+ skills with ~6KB context." | .claude/skills/skill-builder/SKILL.md:260
+- [T2-39-ss-automation] pre-loading facts is justified by calls saved | "saves 2 tool calls per turn by pre-loading facts" | .claude/skills/mcp-integration/SKILL.md:159
+- [T2-39-ss-automation] cost trends are reviewed on a monthly beat | "Review cost trends" | .claude/skills/langfuse-observability/CHECKLIST.md:150
+- [T2-40-ss-automation] tool descriptions are counted as spend before work starts, and a deployment has a token price | "Token cost per deploy: ~50K tokens" | .claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:72
+- [T2-40-ss-automation] a slow check is accepted when the fault it prevents is long | "30-40s CI/CD time is **acceptable** to prevent 7-day production outage" | .claude/specifications/workflow/2025-12-29-implement-test-workflow-to-reduce-false-positive-deployment.md:463
+- [T2-40-ss-automation] the length of one try-and-see cycle is the cost being cut | "Before: 8 min deploy → 8 min redeploy = 16+ min per bug" | .claude/skills/testing-workflow/PROGRESSIVE-TESTING.md:386
+- [T2-40-ss-automation] a run has a stated money cost and no retry, because it runs once a day | "**Cost estimate**: ~$0.50-1.00 per nightly build" | .claude/specifications/workflow/2025-12-24-nightly-ci-cd-build-comprehensive-tests.md:869
+- [T2-40-ss-automation] every spec carries per-step minutes; one command asks whether to time investigations | "Should it track time spent on investigation (for velocity metrics)?" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:497
+- [T2-40-ss-automation] parallel agents each go at their own speed | "Each agent works at own pace" | .claude/specifications/workflow/2025-12-24-wt-spin-off-command-create-branch-and-worktree.md:396
+- [T2-41-ss-automation] late detection is priced against early | "**Cost**: Zero (caught in development, never reaches production)" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:371
+- [T2-41-ss-automation] a record states the time it took | "- Report writing: 10 min" | .claude/validations/2026-01-03-precompute-running-at-533am.md:408
+- [T2-41-ss-automation] a second model call is refused as waste | "Would run LLM twice (wasteful, expensive)" | .claude/validations/2026-01-02-sqs-workers-generate-pdfs.md:156
+- [T2-41-ss-automation] set-up effort weighed against number of trials | "If testing 5+ variations, spend 5 minutes to set up Langfuse" | .claude/validations/2026-01-04-langfuse-configured-for-prompt-experimentation.md:248
+- [T2-41-ss-automation] loading is cut to fit | "4. Summarize P2-P3 tasks (titles only)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:408
+- [T2-42-ss-automation] each use is priced per unit and per month. | "PRD Generation: $0.06-$0.12 … Implementation: $0.15-$0.45 … **Total**: ~$5/month" | PIPELINE_COMPLETION_SUMMARY.md:155
+- [T2-42-ss-automation] a monthly table by environment. | "| **Total** | **~$48** | **~$380** |" | docs/ARCHITECTURE_INVENTORY.md:420
+- [T2-42-ss-automation] the dearer strategy is named with its multiple and what it buys. | "7x token cost … Ensures equal representation (each category ~16%)" | docs/CODEBASE_INVESTIGATION.md:244
+- [T2-42-ss-automation] work already done is not paid for twice. | "Reduce LLM API costs (if PDFs contained LLM-generated content)" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:147
+- [T2-42-ss-automation] a model proxy is chosen for seeing spend. | "✅ Cost tracking dashboard … Trade-off: Slight latency overhead (~50ms), but monitoring benefits > cost." | docs/CODEBASE_INVESTIGATION.md:619
+- [T2-43-ss-automation] each agent workflow has a token and money estimate per run and per month | "**Total**: ~$5/month" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:186-198
+- [T2-43-ss-automation] the turn cap is the fuel gauge of an agent run | "Default: 15 (PRD), 30 (implementation)" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:291
+- [T2-43-ss-automation] an alert on unusual spend is listed beside failure alerts | "Unusual API costs (>$20/day)" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:485
+- [T2-43-ss-automation] staying inside the free allowance is counted as zero cost | "**Total additional cost:** $0.00 (all within free tier)" | docs/deployment/AUTOMATED_PRECOMPUTE.md:377
+- [T2-43-ss-automation] the choice of tool interface is argued by tokens | "**50% token reduction** per deployment cycle (vs raw AWS CLI)" | docs/MCP_USAGE.md:16
+- [T2-43-ss-automation] loading tools only when needed | "160x token reduction vs loading all tools upfront" | docs/MCP_USAGE.md:258
+- [T2-43-ss-automation] two budgets are kept apart | "No, they reduce **Claude token costs** (API usage). AWS costs remain the same." | docs/MCP_USAGE.md:509
+- [T2-43-ss-automation] the source's own sums show time outweighs tokens | "Token cost: ~$3.90/year" against "Developer time: ~52 hours/year" | docs/MCP_USAGE.md:419-420
+- [T2-43-ss-automation] how much is logged is a spending choice | "**Use WARNING in production (cost-optimized):**" | docs/deployment/LAMBDA_LOGGING.md:275
+- [T2-44-ss-automation] caching is argued in money | "Savings: $89.10/month per ticker (99% reduction)" | docs/deployment/S3_DEPLOYMENT.md:204
+- [T2-44-ss-automation] paying more for speed is a stated trade | "Trade-off: User experience > marginal cost increase" | docs/deployment/PERFORMANCE.md:224
+- [T2-44-ss-automation] cost per report has graded bands | "<$0.05 (excellent), $0.05-0.10 (good), $0.10-0.20 (acceptable), >$0.20 (poor)" | docs/features/SCORING_SYSTEM.md:550
+- [T2-44-ss-automation] cheap checks run before any model call | "**Checks** (runs BEFORE any AI processing):" | docs/linkedin/WORKFLOW_MAP.md:102
+- [T2-45-ss-automation] a free quota per day is turned into a count of outputs it can pay for. | "Free tier (500 calls/day = ~50 reports if using 10 calls/report)" | docs/report-generation/mcp-financial-analysis-integration.md:978
+- [T2-45-ss-automation] spending has alarms at three levels, a daily quota per tool, and automatic switch-off. | "Implement daily budget quotas per MCP server / Auto-disable paid MCPs if budget exceeded" | docs/report-generation/mcp-financial-analysis-integration.md:1015-1018
+- [T2-45-ss-automation] every change to a prompt is priced in tokens, latency and quality together. | "**Token Count**: -800 to -1000 tokens (~25% reduction)" | docs/prompting/IMPLEMENTATION_PLAN.md:25-27
+- [T2-45-ss-automation] do the expensive thing once and keep the answer; make spending predictable by doing it on a schedule. | "Predictable costs (scheduled generation vs on-demand)" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:627
 
-## analog (49)
+## analog (87)
 
 - [T1-01-karant] motor racing (seat, driver, track walk, racing line, pace, fuel) | "Bring a dead harness seat back by name — /revive racing" | commands/revive.md:2
 - [T1-01-karant] factory (line, station, gate, stop), law (ruling, amendment, veto, consent), military (recon, scout, blast radius, tripwire, tracer bullet), medicine (wound, scar, post-mortem), library (shelf), maps (map, fog, frontier, territory), money (rental, asset, debt) | "where a rule names a scar, the scar is that run's" | sk/refactor/SKILL.md:12
@@ -151,8 +275,46 @@
 - [T1-21-ss-automation] thinking as a programming language | "If thinking process is a \"programming language\", loops are **control structures** (like while/for)" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:117
 - [T1-21-ss-automation] deciding after a preview, as in a git commit | "git status          # Preview (see what will be committed)" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:217
 - [T1-21-ss-automation] hub and spokes; cargo cult; chain of custody; blast radius; shelf life; a named person's writing style (Damodaran) | "write like you're texting a friend investor" | docs/BOT_REASONING_DESIGN.md:746
+- [T1-22-ss-automation] a company is the frame for the agent system (CEO, CFO/CTO, handbook, HR) | "HR (recruits right people for jobs)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:820
+- [T1-22-ss-automation] object-oriented programming is the frame for composing prompts, with its limits said | "Abstract class … Abstract method … (none - new concept)" | docs/adr/012-semantic-inheritance-framework.md:40
+- [T1-22-ss-automation] one pattern is recognised in two places and named as a mirror | "Like Lambda's `$LATEST` (TEST) vs `live` alias (APP)" | docs/adr/010-two-cloudfront-distributions-per-environment.md:118
+- [T1-23-ss-automation] story (logs), envelope (invariants), blackboard and swarm (agents), hub and spokes (repos), graduation (patterns), Jungian archetypes (brands) | "Each log level tells a story" | docs/guides/logging-discipline.md:19
+- [T1-24-ss-automation] wheel (hub, spoke), family (parent, sibling), graveyard (tombstone), mining (canary), gardening (pruning), waste (garbage collection, "Pollutes system"), drift. | "Garbage collection of circular dead code" | prune:217; "**Problem**: Pollutes system, no isolation" | venv:308
+- [T1-24-ss-automation] one command, many domains. | "Domain Examples | DOM, endpoints, modules, tables" | upv:101-103
+- [T1-25-agent-kernel-mcp] operating system and apps (CLAUDE:253); gradient descent (schema:1491); mind and brain (CLAUDE:1016-1039); class inheritance (CLAUDE:716-731); storytelling for logs (CLAUDE:93-96); Eisenhower matrix (task:294); swarm and hive (schema:1958-1960). | "Why Patterns > Brain Regions" | CLAUDE:1028
+- [T1-26-agent-kernel-mcp] object-oriented inheritance (extends, voice), calculus (gradient), forensics, distributed systems (byzantine consensus) | "Parent's gathering with chain-of-custody for forensics" | commands/metadata.yaml:79
+- [T1-26-agent-kernel-mcp] no motor racing, factory or law family in this slice.
+- [T1-27-agent-kernel-mcp] storytelling (logging), crime scene (hotspots, in references), Occam's razor, Eisenhower matrix, distributed consensus (quorum, byzantine), fuzzing | "Log for narrative reconstruction:" | principles/core-principles.md:36
+- [T1-28-org-brain] door (account), doorbell (watch), scoreboard (run record), employment (rest, rehire, retire), letters, crew, factory, brain, referee, truth table | "Calling it back is rehiring it." | GLOSSARY.md:29
+- [T1-29-org-brain] book (chapter, opening line), factory (Software Factory, factory terms), team (lead, coders, graders), gate; no motor-racing words in this slice | "where the reader knows without thinking when a chapter begins" | docs/slack-message-style.md:60
+- [T1-30-org-brain] law (decision, supersede, waive, standard, precedent), science (hypothesis, judge, control, protocol), keys and money (mint, roll over, revoke, reserve), post (letter, sign-off), taste | "track taste of each model + harness" | K/decisions/CD-058.md:25
+- [T1-31-org-brain] factory and foreman (SRS.txt:44), door (Book 1 :67), brain (GLOSSARY.md:276), employment: rehire, track record, crew (GLOSSARY.md:24, :29, :212), law: waive, claimant, discharge, verdict (GLOSSARY.md:99, :133), debt (GLOSSARY.md:295), gate and card, switch, fingerprint, playground | "Calling it back is rehiring it." | GLOSSARY.md:29
+- [T2-32-karant] people as seats in one car | "five members in five worlds is five cars. One project, more seats, one shared context." | docs/outreach/yuanta/demo-plan.md:93
+- [T2-32-karant] one borrowed line allowed for a quant audience | "the only borrowing from their vocabulary the demo should permit itself" | docs/outreach/yuanta/objection-map.md:192
+- [T2-32-karant] renting (landlord, rent), a town (mayor, polecat), physics ("The graph is the world. Behaviors are physics. The trace is the proof."), a trail map | docs/record/activegraph-scout-2026-0920.md:32
+- [T2-33-karant] motor racing (seat, driver, Garage, sponsor); property (rent, landlord, lease); medicine (lesion); ladders (rung, climb). | "the landlord has not agreed to be one" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:59
+- [T2-33-karant] a word imports its frame, so the name is chosen against it. | "The word "leaderboard" imports the ranking frame" | docs/record/recon-leaderboard-rewards-2026-0904.md:494
+- [T2-33-karant] an agent managed like an employee. | "one vocabulary, no separate management model for software" | docs/record/recon-computer-use-2026-0904.md:371
+- [T2-34-karant] public budgeting, real options, Stage-Gate, a law firm partner and assistants, loophole and judge, Watt's horsepower, renting from a landlord, ladders and rungs, tripwires, canaries, a factory, a racing seat | "Watt's-horsepower-style rhetorical device: unscientific but adoption-unlocking" | docs/record/scouting-protocols-measurement-2026-0917.md:85
+- [T2-34-karant] borrowed vocabulary can do harm when the thing is not what the word says | "path dependence with option vocabulary painted on, and the vocabulary makes it harder rather than easier to stop." | docs/record/rnd-budget-recon-2026-0920.md:412
+- [T2-35-karant] factory (stations, line, floor, foreman), racing (daily driver, pace, gear), law (constitution, ruling, gate), ladder (rung), ship (engine room), scouting (recon, screen) | "each agent keeps its own station" | docs/record/software-factory-recon-2026-0915.md:17
+- [T2-35-karant] a memory can keep the analogy and lose that it was one | "the same failure mode as Oz/\"GitHub Next\" in the companion record" | docs/record/slack-agent-rooms-2026-0902.md:63
+- [T2-36-ss-automation] accounting (technical, infrastructure and cleanup debt), story (logs with beginning, middle, end), medicine (triage, post-mortem, "Process Health"), school ("graduate"), flying ("Pre-Flight Check"), temperature (warm and cold containers), a trail ("breadcrumbs"), a person ("The Liar"), smell, explosives ("blast radius"). | "- **Beginning**: Lambda receives event" | .claude/audits/2026-01-05-input-transformer-principle-check.md:616
+- [T2-37-ss-automation] school (graduation), explosives (blast radius), calculus and optimization (gradient, local optimum, converged), classroom (blackboard), voting (majority, quorum, consensus), borders (boundary), factory | "Ein Fließband-Business bringt dich voran" | .claude/research/2026-01-14-website-style-cloning-analysis.md:142
+- [T2-38-ss-automation] families found are testing as lying or sabotage (The Liar, Sabotage Testing), kinship (orphaned), death (tombstone, dead letter, dead code), temperature (cold start), colour (Blue/Green), fire (firefighting, smoke test), mirror and hook (copy sections) | "If tests still pass, the tests are weak (The Liar pattern)" | .claude/skills/code-review/DEFENSIVE.md:492
+- [T2-39-ss-automation] forensics (crime scene, hotspot), death (tombstone, zombie code, dead code), ladders (escalation ladder; "Refactor UP this ladder"), religion (God class, cargo cult), the mine (canary), mirrors (Problem Mirror), sport warm-up | "STATIC (Weakest - detectable at compile time)" | .claude/skills/refacter/SKILL.md:261
+- [T2-40-ss-automation] instruments (tools as sensors), mathematics (gradient; f and f⁻¹), medicine (self-healing), electrical (circuit breaker), fairy tale (Goldilocks), military (reconnaissance, sabotage), lying (The Liar, The Mockery) | "Sensors detect signals without hardcoding thresholds" | .claude/specifications/workflow/2025-12-27-thinking-tools-for-metacognitive-awareness.md:261
+- [T2-41-ss-automation] brain and notebook | "**Agent Kernel = Brain** (decides what to do, spawns workers)" | .claude/specs/flowstack-system/hive-mind-visual-model.md:390
+- [T2-41-ss-automation] `ls` used to show why a missing file proves nothing | "4. Conclude: "ls has never been run" ❌" | .claude/validations/2025-12-30-consolidate-no-save-directory.md:174
+- [T2-41-ss-automation] fixed point and gradient (mathematics) for "done" and "stop" | "The goal is reaching a **fixed-point** where all invariants are satisfied:" | .claude/specs/README.md:139
+- [T2-41-ss-automation] a borrowed category that does not fit is named as a cost | "Conceptual mismatch (ads aren't really "opportunities")" | .claude/specifications/workflow/2026-01-14-meta-ads-to-gohighlevel-integration.md:95
+- [T2-42-ss-automation] a tool is placed by what it is like and what it is not like. | "input_transformer is like jq (extract + reshape) … input_transformer is NOT like date command" | .claude/validations/2026-01-05-input-transformer-timezone-config.md:173
+- [T2-42-ss-automation] detective work (red herring, bug hunt), the liar, dead end, smell, chicken and egg, envelope, cold and warm, shipping ("ship-it"). | "Approval in Slack is a dead-end" | .claude/validations/2026-01-19-slack-approve-sends-message.md:36
+- [T2-43-ss-automation] flow and factory (pipeline, gate, promote), mining (canary), postal (dead letter), electrical (circuit breaker), engine (cold start), disease | "`NaN * 20 = NaN`, infects all calculations" | docs/TYPE_SYSTEM_INTEGRATION.md:388
+- [T2-43-ss-automation] a pointer is called a contract | "The `live` alias is the contract with API Gateway." | docs/deployment/LAMBDA_VERSIONING.md:20
+- [T2-44-ss-automation] engine (cold/warm start), explosives (blast radius), hardware (smoke test), machinery (kill switch), heat (hot/warm/cold lead), water (data lake, Glacier), toys (LEGO), typography (tofu), gates | see Terms | docs/deployment/PERFORMANCE.md:14; docs/linkedin/WORKFLOW_MAP.md:246
 
-## behavio (34)
+## behavio (69)
 
 - [T1-01-karant] a habit is intercepted at the act, not argued with | "It failed by **non-recognition**" | sk/launch/SKILL.md:18
 - [T1-02-karant] chatbot habits are listed by name as faults (flattery, deference, sign-offs) | "Chatbot deference (offers to receive criticism)" | U/taboo-phrases.md:598
@@ -188,8 +350,43 @@
 - [T1-20-ss-automation] behaviour is the heaviest layer of sameness and can only be shown by running | "REQUIRES runtime testing, not code inspection" | invariants/schema.yaml:184
 - [T1-20-ss-automation] existence is not behaviour | "Checking if animation CSS exists → 'animations work'" | invariants/schema.yaml:232
 - [T1-21-ss-automation] experience of a process is recorded as an observation of behaviour | "/observe behavior \"CLI/Justfile synchronization maintenance experience\"" | .claude/processes/cli-justfile-maintenance.md:485
+- [T1-22-ss-automation] similarity is taken from what things do, not what they are called | "Based on actual market behavior, not subjective classification" | docs/adr/005-correlation-based-peer-comparison.md:14
+- [T1-23-ss-automation] behaviour weighs most when judging sameness, and needs a run | "Never skip Layer 4 for sameness claims" | docs/dslp-architecture.md:821
+- [T1-24-ss-automation] behaviour is the one layer that cannot be checked by reading. | "**CRITICAL**: Behavior verification REQUIRES runtime testing, not just code inspection." | upv:114
+- [T1-25-agent-kernel-mcp] behaviour is the top layer of "same" and cannot be read off code. | "Behavior verification REQUIRES runtime testing, not just code inspection." | CLAUDE:183
+- [T1-26-agent-kernel-mcp] behaviour is the fourth and hardest layer of "same", with its own language and commands | "Extract hidden behaviors into behavioral spec" | commands/metadata.yaml:504
+- [T1-27-agent-kernel-mcp] weighted highest of the four sameness layers and must be tested live | "critical: \"REQUIRES runtime testing\"" | kernel/schema.yaml:1287
+- [T1-28-org-brain] constrain acts, not thought; rules held by the backend, not by instructions | "They do not depend on the agent's own instructions." | docs/agent-delegation.md:7
+- [T1-29-org-brain] an agent decides alone inside its remit and asks only what is the person's | "Ask the user only for things that are genuinely theirs" | HI/team-lead.md:13
+- [T1-30-org-brain] limit reach, not thought | "constrain what they can do, not how they think" | K/decisions/CD-059.md:21
+- [T1-31-org-brain] what an agent does when rules clash is written as conduct | "records the conflict, escalates it to the owner, and follows the standard" | knowledge/standards/STD-GOV-009.md:12
+- [T2-32-karant] what is evaluated is the operator's conduct | "AGENT OPERATOR BEHAVIOR: tool selection, refusals when appropriate, evidence trails for claims" | docs/record/benchmark-env-recon-2026-0916.md:8
+- [T2-32-karant] an interface changes how often a person really decides | "sometimes it's easy to just get lazy and be like, 'Okay, you know what? Let's just let's just go with your recommendation.'" | docs/record/agent-ui-recon-2026-0920.md:145
+- [T2-33-karant] rank at the top breeds defending, rank at the bottom breeds withdrawal. | "The predicted response is **withdrawal**" | docs/record/recon-leaderboard-rewards-2026-0904.md:194
+- [T2-33-karant] measuring can consume the work. | "**the measurement apparatus ate the thing it was measuring.**" | docs/record/recon-leaderboard-rewards-2026-0904.md:278
+- [T2-34-karant] people's willingness to criticise depends on rank and culture, so the order of questions is the device | "Order is the mechanism" | docs/record/recon-survey-tools-2026-0904.md:423
+- [T2-34-karant] a tool multiplies the habits of its user | "that's actually going to amplify those bad tendencies times 100." | docs/record/scouting-workflows-A-2026-0917.md:76
+- [T2-34-karant] an agent told a rule many times still broke it, seen only in its trace | "I found a disclaimer and now I'm going to go ahead and remove it." | docs/record/scouting-aie-talks-2026-0917.md:389
+- [T2-35-karant] three agent contracts written as tests, each from a dated failure of an agent | "Three agents exist because three specific things went wrong." | evals/README.md:3
+- [T2-35-karant] a search of one's own files reported as absence, then a guess by sound | "guessed LangGraph from phonetic proximity. Across 3,266 transcript records that day, `WebSearch` ran **0 times**." | evals/README.md:49
+- [T2-36-ss-automation] structure is not behaviour. | "**Lesson**: Structural verification (CSS exists) ≠ Behavioral verification (animations work)" | .claude/checklists/behavioral-verification-layer4.md:241
+- [T2-37-ss-automation] the agent records that the owner was right and it had acted without checking | "**User is correct** - I implemented the visualization without researching proper technical analysis pattern drawing." | .claude/research/2026-01-05-proper-chart-pattern-visualization.md:19
+- [T2-37-ss-automation] a repeated habit is named and given a stop rule | "- **Lesson**: Recognize zero gradient after 2 attempts, escalate to investigation" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:143
+- [T2-38-ss-automation] copy is sequenced by what the reader feels at each step, and blame is removed before a solution is shown | "People don't buy from people who make them feel stupid" | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:103
+- [T2-38-ss-automation] an image prompt has an allowed and a forbidden list of feelings | "anxiety (even to show 'before')" | .claude/skills/agency-copywriting/agents/creative-prompts.yaml:100
+- [T2-39-ss-automation] sameness is not proved until behaviour is exercised at run time | "Layer 4 (Behavior): How elements respond ← THIS SKILL" | .claude/skills/sameness-testing/README.md:205
+- [T2-39-ss-automation] an agent's own behaviour is the pass condition of an integration | "Claude uses them spontaneously in appropriate contexts" | .claude/skills/mcp-integration/SKILL.md:10
+- [T2-40-ss-automation] an agent checks its own conduct with set questions | "Have I tried this approach before with same failure?" | .claude/specifications/workflow/2025-12-27-feedback-loop-documentation-with-metacognitive-awareness.md:232
+- [T2-41-ss-automation] a claim type of its own, and a bot made to act human | "- Human-like response times (not instant)" | .claude/specs/linkedin-research-bot/constraints.md:17
+- [T2-42-ss-automation] behaviour gets the largest weight when judging sameness. | "Delta = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:273
+- [T2-43-ss-automation] jumping to "it is a bug" before reading the log is a named mistake | "Mistake 4: Not Tailing Logs Before Concluding "Bug"" | docs/deployment/MONITORING.md:357
+- [T2-43-ss-automation] tone is set by a sentence in the system block plus examples | "Tone: Conversational (เหมือนคุยกับเพื่อน), not academic." | docs/ONBOARDING_PROMPT_ENGINEER.md:731
+- [T2-44-ss-automation] the automation is shaped to look like a person | "Simulates human typing/response patterns" | docs/linkedin/TEST_RESULTS.md:122
+- [T2-44-ss-automation] a limit exists so the sender does not seem pushy | "Prevents "pushy salesperson" behavior" | docs/linkedin/TEST_RESULTS.md:199
+- [T2-44-ss-automation] the report's voice is specified by a relationship | "Professional but conversational (like texting friend investor)" | docs/features/SCORING_SYSTEM.md:700
+- [T2-45-ss-automation] a persona line is used to set how the model writes. | "You are a world-class financial analyst like Aswath Damodaran" ; "Write like texting a friend investor" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:32 ; docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:80
 
-## reality (41)
+## reality (83)
 
 - [T1-01-karant] checks must touch the world; reports say what is true | "Then report what is TRUE, not what was attempted" | commands/revive.md:28
 - [T1-02-karant] the record is the truth, a page is only a view of it | "the substrate is the ground truth, not the page" | WG/publish-ops.md:38
@@ -232,8 +429,50 @@
 - [T1-21-ss-automation] every what-if opens with a "Current Reality" section before the assumption | "## Current Reality" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:28
 - [T1-21-ss-automation] one loop type exists to bring knowledge back to reality | "Synchronize | Align knowledge | Update understanding to match reality" | .claude/principles/meta-principles.md:20
 - [T1-21-ss-automation] a saved setting is not yet a working one | "\"Saved\" ≠ \"Active\"" | .claude/principles/integration-principles.md:233
+- [T1-22-ss-automation] the strongest evidence is the state of the world against the intent | "What confirms intent matched reality? (persistent state, side effects, actual outcomes)" | docs/EVIDENCE_HIERARCHIES.md:435
+- [T1-22-ss-automation] a plan that looked built was tested against the world before removal | "Layers were never actually used (no state files)" | docs/adr/007-single-root-terraform-architecture.md:119
+- [T1-22-ss-automation] a decision is traced to a past accident | "`terraform destroy` in wrong workspace deleted production resources" | docs/adr/008-directory-structure-over-workspaces.md:155
+- [T1-23-ss-automation] the working place differs from the real place | "Local Python environment ≠ Lambda Python environment" | docs/guides/cross-boundary-contract-testing.md:151
+- [T1-23-ss-automation] a config applied is not a config received | "Terraform applies config ≠ Lambda receives config (verify both)" | docs/guides/execution-boundary-discipline.md:201
+- [T1-24-ss-automation] observation of the actual outcome ranks above the code that should produce it. | "Verify behavior works as expected (observe actual outcome)" | upv:126
+- [T1-24-ss-automation] fear is named as the reason clean-up does not happen. | "Fear of breaking something" | prune:32
+- [T1-25-agent-kernel-mcp] ground truth is the strongest evidence, and one world is marked as the real one. | "Layer 4 (Ground truth): Actual state changes (strongest)"; "True if this is the actual world (not hypothetical)" | CLAUDE:89; schema:590
+- [T1-26-agent-kernel-mcp] the live system outranks the stored setting; practice outranks the written rule | "Single source of truth (AWS infrastructure is reality)" | skills/deployment:217
+- [T1-27-agent-kernel-mcp] the live system outranks stored settings; top evidence layer is "Actual state changes" | "| **Layer 4** | Ground truth | Strongest | Actual state changes |" | principles/core-principles.md:28
+- [T1-28-org-brain] a system holds sayings, not knowledge | "A system does not know things." | books/1-identity-and-record.md:91
+- [T1-29-org-brain] what was not observed is never reported as passed | "Never describe a check you did not run as passed." | HI/karant-team.md:21
+- [T1-29-org-brain] a made-up example says so | "This is an illustration of a run, not a recording: the project, the names and the scores are made up." | docs/uiux-workflow-manual.md:215
+- [T1-30-org-brain] evidence a reader can check for themselves | "the client (or any reader) can verify progress themselves, rather than relying on a status report alone" | K/sources/project-plan-template/2026-11-13/project-plan-template.md:50
+- [T1-30-org-brain] numbers come from the source | "Report the numbers it gives, never a guess" is in CLAUDE.md; the decision says "not a figure worked out from memory" | K/decisions/CD-074.md:19
+- [T1-31-org-brain] a label must rest on what really happened; "Live" means real data | "a record anyone can open that shows what really happened" | GLOSSARY.md:129
+- [T2-32-karant] the call that works outranks the list that says it should | "the list is a projection and the invoke is the witness" | .github/workflows/recon.yml:112
+- [T2-32-karant] a failure that looks like success is named | "returns the marketing SPA with HTTP 200, which is the failure mode that looks like success" | docs/record/code-graph-recon-2026-0921.md:39
+- [T2-33-karant] the outside world as what matures an identity. | "The real internet is the environment that matures a declared phantom into a real digital identity" | docs/record/recon-computer-use-2026-0904.md:368
+- [T2-33-karant] expected winners lost to a live probe. | "mostly lost to a live probe" | docs/record/recon-computer-use-2026-0904.md:27
+- [T2-34-karant] only running shows it; the files mark what was run and what was read | "the only thing in this document that was executed" | docs/record/recon-survey-tools-2026-0904.md:8
+- [T2-34-karant] an earlier observation is not a standing fact | "Re-probe before relying either way" | docs/record/sandbox-recon-2026-0907.md:26
+- [T2-35-karant] reading source shows what the author wrote, not what a user meets | "A `case` arm proves the code CAN receive the command; it does not prove anyone can GIVE it" | evals/agents/verifier/regex-is-not-a-probe/fixtures/pass.md:4
+- [T2-36-ss-automation] the person's own observation corrected the agent's theory twice in this slice. | "- User observation caught the gap: \"when I scroll gigradar.io, there is animation for each of the timestep\"" | .claude/checklists/behavioral-verification-layer4.md:238 (also .claude/bug-hunts/2025-12-30-linebot-returns-errors-symbol-resolution-issue.md:23-31)
+- [T2-36-ss-automation] the declared configuration is tested against "reality". | "- [ ] Code assumptions match Terraform reality:" | .claude/checklists/execution-boundaries.md:497
+- [T2-37-ss-automation] existence is not correctness | "   - "Config exists" ≠ "Config is correct"" ; "   - Having tests ≠ Running tests" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:407; .claude/reports/2026-01-03-pdf-scheduler-integration-progress.md:377
+- [T2-38-ss-automation] the running infrastructure is called reality and the stored setting is corrected to it | "Update secret to match AWS reality" | .claude/skills/deployment/MONITORING.md:37
+- [T2-38-ss-automation] code review asks for ground truth, not reading | "Environment variables: Code expectations vs Terraform reality?" | .claude/skills/code-review/SKILL.md:464
+- [T2-39-ss-automation] the stored value is compared with what the live system says | "echo "AWS Reality: $ACTUAL_DIST"" | .claude/skills/research/INVESTIGATION-CHECKLIST.md:485
+- [T2-39-ss-automation] real data is inspected, never assumed | "Don't assume data shape—verify with actual examples." | .claude/skills/research/SKILL.md:212
+- [T2-40-ss-automation] knowledge is brought back to what is real when the two drift apart, without any failure | "Documentation lags behind code → Sync docs to match reality" | .claude/specifications/workflow/2025-12-27-integrate-loops-into-thinking-process-architecture.md:196
+- [T2-40-ss-automation] a what-if sets the actual beside the supposed, and can end by confirming the actual | "CURRENT REALITY: timeout = 30s" | .claude/specifications/workflow/2025-12-26-enhance-what-if-as-comparison-command.md:71
+- [T2-40-ss-automation] the strongest evidence is what actually changed | "Data state (strongest signal - what actually happened?)" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:94
+- [T2-41-ss-automation] names against what runs | "| **Queen** | Process coordinating workers | String ID in JSON |" | .claude/specs/flowstack-system/hive-mind-visual-model.md:340
+- [T2-41-ss-automation] tests against production | "**Test environment ≠ Production reality**:" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:175
+- [T2-41-ss-automation] only running code does work | "**The work only happens when Claude Code actually runs code.**" | .claude/specs/flowstack-system/hive-mind-visual-model.md:424
+- [T2-42-ss-automation] "Reality" is a heading set against the person's belief. | "**Your Understanding**: … **Reality**: There is NO code that attempts to extract date from EventBridge envelope" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:77
+- [T2-42-ss-automation] belief and fact are written as a pair. | "**What we thought**: … **What was actually true**:" | .claude/validations/2026-01-05-terraform-update-required.md:110
+- [T2-43-ss-automation] the outside world is called reality and the stored copy is checked against it | "AWS (reality):" | docs/deployment/MONITORING.md:422
+- [T2-43-ss-automation] an assumption is replaced by looking | "# Don't assume - inspect!" | docs/TYPE_SYSTEM_INTEGRATION.md:60; docs/deployment/IAC_IMPLEMENTATION_PLAN.md:73
+- [T2-44-ss-automation] check on the medium the reader will use | "**Test on actual medium** (screenshots on screen, not code)" | docs/frontend/UI_PRINCIPLES.md:1117
+- [T2-44-ss-automation] looking right is not being right | ""Looks okay" ≠ mathematically correct" | docs/frontend/UI_PRINCIPLES.md:1399
 
-## experience (26)
+## experience (66)
 
 - [T1-01-karant] a session dies and loses what was only in it; identity of work outlives it | "Its identity outlives a session — that identity is what re-entry re-derives." | sk/palad/SKILL.md:30
 - [T1-01-karant] a life seen as loops | "A **loop** is a recurring pattern in the user's life: their career, their week, their morning" | sk/loop-me/SKILL.md:12
@@ -261,8 +500,48 @@
 - [T1-20-ss-automation] a session ends and takes its working state with it; the task record is built to outlive it | "Persist tasks across Claude sessions (survive context window reset)" | 2026-01-17-task-manager-for-agent-kernel.md:29
 - [T1-20-ss-automation] three forms of lesson record appear in this slice: a "LESSONS LEARNED" section of numbered Key Insights closing an exploration; a pattern file headed by "Date Discovered" and "Incident" and ending in a one-line "Lesson"; and `/journal` after a finding | "**Lesson**: Layer 3 (execution history) would have revealed root cause immediately" | patterns/service-integration-verification.md:325
 - [T1-20-ss-automation] the section heading itself | "## 9. LESSONS LEARNED" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:468
+- [T1-22-ss-automation] things are given a set lifespan and expire (30 images, 30-day artifacts, 14-day dead letters); decisions die by being superseded, not deleted | "\"type\": \"expire\"" | docs/adr/009-artifact-promotion-over-per-env-builds.md:224
+- [T1-23-ss-automation] what a dying process leaves behind | "Logs at depth are lost when Lambda fails before buffer flush" | docs/guides/infrastructure-debugging.md:455
+- [T1-23-ss-automation] memory that ends with the session against memory that lasts | "File-based blackboard is ephemeral (one session only)" | docs/guides/graphiti-mcp-setup.md:216
+- [T1-23-ss-automation] last act before shutdown | "Ensure traces sent before Lambda shutdown" | docs/guides/langfuse-integration.md:36
+- [T1-25-agent-kernel-mcp] "experience" appears only in the reinforcement-learning sense; nothing on life or mortality. Runs are kept 7 days if they succeeded, 30 if they failed. | "successful_runs: \"7 days\" / failed_runs: \"30 days\"" | schema:2670-2671
+- [T1-26-agent-kernel-mcp] experiences are stored, scored and pruned by age; no word on mortality | "maxAge: 30 * 24 * 3600, // Remove >30 days old" | skills/agentdb-optimization:307
+- [T1-27-agent-kernel-mcp] only memory of experience | "| **Episodic Memory** | Blackboard MCP | Path-dependent experiences |" | principles/core-principles.md:287
+- [T1-27-agent-kernel-mcp] nothing on mortality; nearest is retention of run records (kernel/schema.yaml:2669).
+- [T1-28-org-brain] a session ends, the agent is called back as the same one | "It lets a new session carry on as the same agent, and lets the owner compare agents before calling one back." | GLOSSARY.md:24
+- [T1-29-org-brain] a run has a life told in signs (started, sign of life, quiet, stopped, replaced, late result still used) | "409 \"a newer run replaced this one: stop now\"" | ST/uiux-slack-state-transitions.md:774
+- [T1-30-org-brain] a session's working folder dies with it | "not in a session's working folder, which is lost when the session ends" | K/decisions/CD-065.md:19
+- [T1-31-org-brain] the stated reason for the harness is little real experience and context moved by hand | "ต้องย้ายข้อมูลด้วยมือ และยังมีประสบการณ์ใช้ AI ทำงานจริงจำกัด" | TOR.txt:28
+- [T2-34-karant] an endpoint that sleeps loses what arrives meanwhile | "a message sent while the Codespace is asleep is simply lost" | docs/record/recon-messaging-line-source-2026-0904.md:427
+- [T2-34-karant] a concept outlives the body that carries it | "a running concept keep a STABLE NAME while the body instance carrying it is replaced" | docs/record/recon-queue/container-naming.md:7
+- [T2-34-karant] memory goes stale with no way to know | "facts went **stale with no correction mechanism**" | docs/record/scouting-memory-2026-0917.md:24
+- [T2-35-karant] correctness is closed by machines; only feel and intent belong to the person | "The sponsor tests FEEL, never correctness." | docs/record/telegram-e2e-recon-2026-0915.md:39
+- [T2-35-karant] a demo read as an emotional arc with temperatures and a place where attention dies | "Where attention dies: step 4's wait and step 6's repeated stops." | docs/reports/demo-arc.md:38
+- [T2-36-ss-automation] little here. Running instances are "naturally recycled"; a product surface is "LEGACY"; old things are deleted only after a waiting period. | "Existing warm containers continue running the OLD code until they're naturally recycled (timeout, memory pressure, etc.)." | .claude/bug-hunts/2026-01-03-pdf-code-not-executing-lambda-container-cache.md:183
+- [T2-37-ss-automation] context decays, so capture is immediate | "- **Wait too long** (context fades quickly)" ; "- **Observe immediately** - Details fade fast" | .claude/journals/README.md:218; .claude/observations/README.md:394
+- [T2-37-ss-automation] memory across runs is listed as future work, not as present | "4. **Agent Memory** - Share learned patterns across invocations" | .claude/reports/2026-01-22-multi-agent-implementation.md:286
+- [T2-38-ss-automation] a skill carries the mistakes it came from, as dated cases, under a heading that says so | "Core Anti-Patterns (Lessons Learned)"; "Key errors encountered and fixed" | .claude/skills/batch-processing-pipeline/SKILL.md:51, :546
+- [T2-38-ss-automation] the rule for adding to a skill is that it comes from work done | "Extract from real work: Best patterns come from actual debugging, not theory" | .claude/skills/README.md:709
+- [T2-38-ss-automation] a dated real case sits inside the rule it justifies | "Real Bug Example (2025-12-29)" | .claude/skills/database-migration/SKILL.md:203
+- [T2-39-ss-automation] experience is a stored record type that the agent consults before acting | "Get optimal strategy" | .claude/skills/reasoningbank-intelligence/SKILL.md:143
+- [T2-40-ss-automation] a workspace is born, merged and removed, and is expected not to live long | "Worktree branches are short-lived (should rebase onto dev before merge)" | .claude/specifications/workflow/2025-12-24-wt-merge-command-merge-worktree-branch-to-dev.md:241
+- [T2-41-ss-automation] constraints files hold a dated lessons list, empty in the one example | "- **{Date}**: {Lesson learned}" | .claude/specs/linkedin-research-bot/constraints.md:75
+- [T2-41-ss-automation] validation records end in a lesson section | "## Lesson Learned" | .claude/validations/2025-12-25-research-command-name-collision.md:210
+- [T2-41-ss-automation] a finding is sent to the agent's journal under a category | "`/journal architecture "Claude Code skill discovery is flat-only"`" | .claude/validations/2025-12-25-nested-skills-not-supported.md:142; "/journal pattern "Completed: {title}"" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:234
+- [T2-42-ss-automation] a check ends with a lesson and an instruction to record it. | "Document lesson learned: \"Verify infrastructure state before assuming misconfiguration\"" | .claude/validations/2026-01-05-terraform-update-required.md:232
+- [T2-42-ss-automation] decisions go to a journal by a command, filed by category and date. | "Journal the decision: `/journal architecture \"Why we chose {tool}\"`" | docs/ARCHITECTURE_INVENTORY.md:356
+- [T2-42-ss-automation] the agent's dated records are sorted by kind into folders (validations, bug-hunts, reports, audits, journals, patterns, specs). | "`.claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md`" | SETUP_SUMMARY.md:287
+- [T2-43-ss-automation] lessons are kept as a short numbered list at the end of a write-up, with no schema | "**Test the tests** - Verify tests can actually detect failures" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:343-349
+- [T2-43-ss-automation] the onboarding asks the newcomer to write back what was hard, by command | "/journal process "onboarding experience - what was hard"" | docs/ONBOARDING_PROMPT_ENGINEER.md:1018-1029
+- [T2-43-ss-automation] a past failure is kept as the reason for a check | "Real bug caught:" and "Test That Would Have Caught It" | docs/TESTING_GUIDE.md:224, :588; docs/LAMBDA_RIE_TESTING.md:7
+- [T2-43-ss-automation] troubleshooting entries share one form | Problem, Root Cause, Solution, Prevention | docs/TROUBLESHOOTING.md:33-79
+- [T2-44-ss-automation] working storage dies with the body | "**Ephemeral** - Cleared on cold start (~15 minutes of inactivity)" | docs/deployment/S3_DEPLOYMENT.md:20
+- [T2-44-ss-automation] data ages into cheaper, colder storage | "Lifecycle: 90d → Glacier, 365d → Deep Archive" | docs/deployment/S3_DEPLOYMENT.md:440
+- [T2-44-ss-automation] principles are written down from real faults | "These are **hard-won lessons** from real bugs, performance issues, and architectural challenges." | docs/frontend/UI_PRINCIPLES.md:3
+- [T2-44-ss-automation] dated records by kind are cited (`.claude/bug-hunts/`, `.claude/implementations/`, `.claude/validations/`) and a change log says what was found | "Discovered schema mismatches (data_date → date, generated_at → computed_at)" | docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:668 (folders: docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:5; docs/frontend/UI_PRINCIPLES.md:1140; docs/linkedin/TEST_GUIDE_FIXES.md:245)
+- [T2-44-ss-automation] one lesson has a fixed shape | "Bug found … Discovery method … Prevention … Fix" | docs/frontend/UI_PRINCIPLES.md:1507-1510
 
-## protocol (41)
+## protocol (87)
 
 - [T1-01-karant] a sub-agent gets everything in its brief | "the sub-agent has no other access to it" | sk/code-review/SKILL.md:65
 - [T1-01-karant] a handoff points to what is already written | "Do not duplicate content already captured in other artifacts … Reference them by path or URL instead." | sk/handoff/SKILL.md:12
@@ -305,8 +584,54 @@
 - [T1-20-ss-automation] a worker's life is receive, execute, report, and it reports even when it runs out of time | "on_timeout: \"Report partial results\"" | patterns/supervisor-worker.md:125
 - [T1-21-ss-automation] separate agents share what they saw only through the repository | "Share observations via git (commit and pull)" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:143
 - [T1-21-ss-automation] a child states in words how it takes from a parent | "The child's \"voice\" explains HOW it wants to inherit" | .claude/templates/registry.yaml:6
+- [T1-22-ss-automation] typed primitives exist so agents can exchange messages | "Agents to speak the same protocol" | docs/adr/011-eleven-primitive-ontology.md:13
+- [T1-22-ss-automation] an agent reports and signals through shared memory | "Signal dependencies (tester can now run)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:461
+- [T1-22-ss-automation] the child tells the parent how it wants to inherit, in prose plus one structural hint | "Claude interprets the `intent` to generate appropriate behavior, while `directive` provides a structural hint." | docs/adr/012-semantic-inheritance-framework.md:64
+- [T1-23-ss-automation] advice comes back as a typed answer | ""suggested_agent": "security-architect", "confidence": 0.61" | docs/diagrams/claude-flow-vs-claude-code-explained.md:42-43
+- [T1-23-ss-automation] a shared board entry is fact, source, evidence | "contribute_fact(fact, source, evidence)" | docs/guides/graphiti-mcp-setup.md:177
+- [T1-23-ss-automation] labels and a mention on an issue | "`@claude implement this`" | docs/guides/linear-github-claude-pipeline-setup.md:275
+- [T1-24-ss-automation] many repositories' agents are kept on the same instructions by copying one kernel; the Thinking Tuple frames a multi-phase job. | "This guide explains how to orchestrate them while sharing the Agent Kernel." | multi:9
+- [T1-25-agent-kernel-mcp] the whole schema is one. | "Messages are the atomic unit of the Agent Kernel Protocol." | schema:1059
+- [T1-26-agent-kernel-mcp] one signature, routing by slot, message passing | "Parallel execution via message passing" | commands/metadata.yaml:25
+- [T1-27-agent-kernel-mcp] typed messages, routing by declared slot, supervisor-worker and pipeline contracts (see new ideas) | "Agents speak the same protocol" | kernel/schema.yaml:13
+- [T1-27-agent-kernel-mcp] a stated limit | "note: \"Not directly supported - use file-based communication\"" | kernel/schema.yaml:2406
+- [T1-27-agent-kernel-mcp] parallel launch rule | "constraint: \"All agents must be in single message for parallelism\"" | kernel/schema.yaml:2229
+- [T1-28-org-brain] requests, handoff, GitHub letters, the run contract, the rollout | "The sender gets one report, in its own queue, when the rule is met or the time is up." | BUS:280
+- [T1-29-org-brain] a brief with four fixed parts, and the reply read back from the lead's own stream | "the call that starts a subagent carries the brief, and settles with the report" | docs/slack-message-style.md:155
+- [T1-29-org-brain] agents that disagree are shown to the person as separate speakers | "Agents disagree, or their discussion leads to a decision the owner must make" | docs/slack-message-style.md:131
+- [T1-29-org-brain] a label is the channel agents listen on | "A GitHub label is an event topic that agents listen to." | RS/README.md:103
+- [T1-30-org-brain] one command line | "so we would have interface for agent to communicate with other agents" | K/decisions/CD-079.md:13
+- [T1-30-org-brain] fixed report shapes (grader: Verdict, Scorecard, Required revisions; coder: what changed, how checked, assumptions) | "Final report (short): what you changed (file list), how you verified it (commands + result), assumptions made, anything left undone or risky." | H/subagents/sonnet-coder.md:22
+- [T2-32-karant] a room is not in A2A and plain messages may do for two agents | "plain JSON in message text is enough — no new protocol" | docs/record/a2a-ecosystem-recon-2026-0917.md:77
+- [T2-32-karant] an approval wire format in the owner's own fork | "APPROVAL_NEEDED: responsibility_type | title | details" | docs/record/gascity-agent-model-recon-2026-0927.md:247
+- [T2-32-karant] agents may react to shared state and send no messages at all | "Behaviors react to a shared graph rather than messaging each other." | docs/record/activegraph-scout-2026-0920.md:33
+- [T2-33-karant] the owner invites an outsider's agent to file problems. | "u can have ur agent put problem there" | docs/record/out-of-band-robert-2026-0904.md:20
+- [T2-33-karant] keep the harness's own messaging and add a thin durable ledger. | "Nothing here beats what you already stand on." | docs/record/recon-cross-session-comms-2026-0904.md:14
+- [T2-33-karant] a known shape. | "the shape of "agent asks vendor agent"" | docs/record/notebooklm-ecosystem-recon-2026-0912.md:133
+- [T2-34-karant] A2A is point to point with "no room primitive"; a vendor meta-agent spawns and messages agents; pinned threads message each other | "pinned threads can list other pinned threads, rename them, and message each other" | docs/record/scouting-jasonliu-workshop-2026-0917.md:71 · docs/record/scouting-protocols-measurement-2026-0917.md:46
+- [T2-35-karant] typed envelope at each seam; reviewer sees only the artifact; A2A with human approval on writes; one identity per agent | "HITL when sensitive data is shared or write actions are involved" | docs/record/slack-agent-rooms-2026-0902.md:75
+- [T2-36-ss-automation] the handoffs that failed here failed for want of a declared source, a confirmed start, a named origin for data, or a business status separate from the transport status (see the Communication lines under New ideas). | "- ❌ Less explicit (implicit detection based on absence)" | .claude/bug-hunts/2026-01-05-precompute-workflow-checkworkersuccess-failure.md:401
+- [T2-37-ss-automation] results travel through files and typed results, routed to slots | "| Context isolation | 200k/agent | File-based result passing |" | .claude/reports/2026-01-22-multi-agent-implementation.md:230
+- [T2-37-ss-automation] the blackboard is taught in the agent's prompt | "1. Read .claude/state/blackboard/{session}/public.yaml" | .claude/consolidate/shared-memory-layer-research.md:443
+- [T2-38-ss-automation] one agent hands its output to a checking agent and receives a structured report back | "Submit to quality-checker agent"; "Receive validation report"; "Fix any flagged issues" | .claude/skills/agency-copywriting/agents/website-copy.yaml:186-188
+- [T2-38-ss-automation] each agent's inputs and outputs are typed, and an input may be a reference to another agent's output | "description: \"Landing page copy from website-copy agent\"" | .claude/skills/agency-copywriting/agents/quality-checker.yaml:20
+- [T2-38-ss-automation] every agent output carries metadata on which claims were traced | "claims_traced: array" | .claude/skills/agency-copywriting/agents/ad-copy.yaml:81
+- [T2-39-ss-automation] one agent starts another and reads a structured report of what it did | ""agent_kernel_tools_used": ["tuple_init", "evaluate_gradient"]" | .claude/skills/spawn-test/SKILL.md:102
+- [T2-39-ss-automation] every skill carries the same typed header | "# Agent Kernel Protocol (Principle #29)" | .claude/skills/task-managing/SKILL.md:5
+- [T2-40-ss-automation] parallel agents do not see each other's notes until merge, and this is deliberate | "Observations in worktree-1 invisible to worktree-2 (by design)" | .claude/specifications/workflow/2025-12-24-wt-spin-off-command-create-branch-and-worktree.md:440
+- [T2-40-ss-automation] a message between services has a fixed form that is tested | "Verify required fields" | .claude/skills/testing-workflow/LAMBDA-TESTING.md:472
+- [T2-41-ss-automation] phases with an owner each, and three report words | "### Handoff Protocol" | .claude/specs/flowstack-system/architectural-analysis.md:224
+- [T2-41-ss-automation] voting with nothing enforcing it | "**No quorum enforcement.** No timeouts. No view changes. Just vote tallying." | .claude/specs/flowstack-system/hive-mind-visual-model.md:288
+- [T2-41-ss-automation] a shared format is the tool's real value | "4. **Coordination Protocol**: Agreed-upon format for multi-agent work" | .claude/specs/flowstack-system/hive-mind-visual-model.md:358
+- [T2-42-ss-automation] an issue is the shared object, labels its state, a comment the command, a typed event the hand-off. | "Triggered by: Linear webhook → Pipedream → repository_dispatch" | .github/workflows/linear-idea-to-prd.yml:2
+- [T2-42-ss-automation] the agent is told its next human step in the thread it works in. | "Once approved, comment `@claude implement this` to start implementation" | .github/workflows/linear-idea-to-prd.yml:174
+- [T2-43-ss-automation] a typed event with a fixed payload hands an idea from one system to the agent | "event_type='linear-idea-created'" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md:90
+- [T2-43-ss-automation] a person addresses the agent by a mention in a comment, and a label must already permit the act | "Comment `@claude implement this` on PRD-approved issue" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:97
+- [T2-43-ss-automation] producer and consumer shapes are tested against each other | "Output schema matches Step Functions expectations" | docs/TESTING_IMPLEMENTATION.md:30
+- [T2-44-ss-automation] a closed list of typed events forwarded by webhook, and written notes for the next session | "EventEmitter with n8n webhook forwarding" | docs/linkedin/SESSION_SUMMARY.md:55 (handoff: docs/linkedin/SESSION_SUMMARY_FINAL.md:544)
+- [T2-45-ss-automation] only agent-to-tool appears here (JSON-RPC initialize, protocol version 2024-11-05). Nothing on agent-to-agent. | "Protocol Version: 2024-11-05" | docs/tmp/MCP_TEST_RESULTS.md:15
 
-## tool (56)
+## tool (109)
 
 - [T1-01-karant] an abstract verb is bound to a tool per setup (issue tracker; PALAD binding) | "When a skill says \"publish to the issue tracker\"" | sk/setup-matt-pocock-skills/issue-tracker-github.md:28
 - [T1-01-karant] one skill carries a second description for another harness | "allow_implicit_invocation: false" | sk/ask-matt/agents/openai.yaml:5
@@ -364,8 +689,61 @@
 - [T1-21-ss-automation] the ladder for adopting an MCP server | "Level 0-4: registration → CLAUDE.md → hook → script → permissions" | .claude/principles/mcp-adoption-principles.md:68
 - [T1-21-ss-automation] intent layer and implementation layer of a command line, checked in CI | "Blocks merge if drift detected" | .claude/processes/cli-justfile-maintenance.md:225
 - [T1-21-ss-automation] a command either has a human recipe or is marked for programs only | "programmatic use - no Justfile recipe needed" | .claude/processes/cli-justfile-maintenance.md:303
+- [T1-22-ss-automation] a command-line tool returns JSON on stdout for the model to read and decide on | "**Output Format**: JSON to stdout (captured by Bash tool)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:540
+- [T1-22-ss-automation] the MCP wire form is two calls, list and call | "\"method\": \"tools/list\"" | docs/architecture/MCP_DEPLOYMENT_GUIDE.md:110
+- [T1-22-ss-automation] a local stand-in runs the same handler as production | "Same Lambda handler code runs locally and in AWS" | docs/architecture/MCP_LOCAL_TESTING.md:253
+- [T1-23-ss-automation] three ways to reach a capability (command line, MCP, the harness's own tool), and they do not call each other | "They DO NOT call each other automatically!" | docs/diagrams/claude-flow-vs-claude-code-explained.md:18
+- [T1-23-ss-automation] the built-in one is chosen because it needs nothing new | "No additional MCP needed" | docs/diagrams/prompt-injection-flow.md:320
+- [T1-24-ss-automation] a command with a fixed shape (target, then phase). | "/prune src/ discovery" | prune:78
+- [T1-24-ss-automation] one HTTP endpoint is the whole interface between the two layers. | "Execute Workflow Trigger → Call Python API → Return Result" | drive:134
+- [T1-24-ss-automation] commands compose (one command runs another). | "/run \"/prune src/ all\"" | prune:270
+- [T1-25-agent-kernel-mcp] three surfaces are standardized here: an MCP server of 16 tools (README:7), slash commands with one front-matter shape (evolve:257-267), and a task tracker reached by MCP (task:64). | "Every command/skill must have: domain ... tuple_binding ... local_check ... entities ... relations" | evolve:259-266
+- [T1-26-agent-kernel-mcp] MCP server added by one command; a CLI layer and a recipe layer kept in step | "claude mcp add agentdb npx agentdb@latest mcp" | skills/agentdb-memory-patterns:45
+- [T1-27-agent-kernel-mcp] MCP adoption ladder; MCP tools first and direct API second; natural language first and explicit subcommand second; npx with @latest | "Using `npx @scope/pkg@latest` without `-y` causes interactive prompts." | skills/mcp-development/SKILL.md:271
+- [T1-28-org-brain] one command line per concern, read its help first | "`node scripts/ob.mjs --help` lists every command; read it before searching anywhere else." | CLAUDE.md:25
+- [T1-28-org-brain] the same command from any channel | "`runCommand` takes the same input from any channel." | docs/commands.md:84
+- [T1-29-org-brain] component formats are taken from Claude Code unchanged, so parts move between systems | "The component formats are Claude Code's" | harness/README.md:45
+- [T1-29-org-brain] one JSON model of a workflow, for tools, beside the prose | "The JSON file beside this one holds the same model for tools." | ST/uiux-slack-state-transitions.md:12
+- [T1-30-org-brain] tokens per tool, a CLI as the door | "maintain tokens for usage of our different tools now. OB… CLI" | K/decisions/CD-072.md:14
+- [T1-30-org-brain] the query is the control point | "set a query at the beginning before agent run to pull in the data that it needs and feed it to it. So we have full control over query." | K/decisions/CD-071.md:26
+- [T1-31-org-brain] one command line with five steps and one envelope; a contract per capability; state changes only through a tool | "It goes intent, authorise (`mayDecide`, for the person the platform agent acts for), rules, effect, record" | GLOSSARY.md:84
+- [T2-32-karant] MCP is agent to tools, A2A agent to agent; these are things to speak, not services to run | "wire-protocol or directory choices Karant would need to *speak*, not services Karant must *run*" | docs/record/a2a-ecosystem-recon-2026-0917.md:21
+- [T2-32-karant] a small CLI anything can run is the common entry point | "the ingestion point is simply that `bd` is runnable from any process on the box" | docs/record/gascity-agent-model-recon-2026-0927.md:184
+- [T2-32-karant] exit codes and a JSON schema make an evaluation gateable | "Exit codes: 0 (pass), 1 (fail/load error), 2 (partial: cost/auth)" | docs/record/benchmark-env-recon-2026-0916.md:123
+- [T2-33-karant] the command line is the agent's interface. | "the agent already has a shell; the CLI *is* the agent interface" | docs/record/presentation-tooling-2026-0902.md:101
+- [T2-33-karant] a machine emitter gets an API route, not a human gesture. | "should never route through a human-gesture bridge" | docs/record/intake-bridge-recon-2026-0906.md:27
+- [T2-33-karant] three plain HTTP calls inside the one door beat a library. | "need no library and no MCP server" | docs/record/recon-messaging-channels-2026-0904.md:142
+- [T2-34-karant] one implementation behind several doors (CLI, MCP, API); the CLI is cheaper in context and set up once | "Both share one codebase" | docs/record/scouting-tsaiconf-2026-0917.md:62
+- [T2-34-karant] a client-to-harness protocol lets one channel drive any harness | "ONE client implementation driving ANY harness" | docs/record/scouting-protocols-measurement-2026-0917.md:34
+- [T2-35-karant] the verdict command; one SUMMARY line; exit 3 for a refusal; the case folder shape; the decision button whose answer lands as a row | "REFUSED, exit 3, no summary" | evals/README.md:101
+- [T2-35-karant] every outside chat surface is the same projection with a different sink, so the design stays transport-agnostic | "LINE is a sink swap, not a rewrite" | docs/record/telegram-recon-2026-0906.md:227
+- [T2-36-ss-automation] a command line in two layers with a drift check between them; slash commands registered by a header with an argument schema; MCP tools used to edit a workflow one node at a time. | "- **dr CLI**: `snake_case` functions, `kebab-case` command names" | .claude/checklists/adding-cli-command.md:283
+- [T2-37-ss-automation] principles and skills are served to an agent through MCP tools, not pasted in | "mcp__agent-kernel__search_principles("core defensive progressive-evidence")" | .claude/reproductions/2026-01-25-cognitive-agent-validation.md:75
+- [T2-37-ss-automation] a house standard for helper scripts | "- Provide usage help when called without arguments" ; "2. **Idempotent**: Scripts should be safe to run multiple times" | .claude/helpers/README.md:68, :86
+- [T2-37-ss-automation] reaching a running agent from a phone, by message or by voice | "Phone → Telegram voice message → n8n Speech-to-Text → Command injection" | .claude/consolidate/phone-remote-claude-code-research.md:272
+- [T2-38-ss-automation] a skill's front matter is its interface (name, description, depends_on, complements, domain, tuple_binding, local_check, entities, relations) | "Every Agent Kernel component MUST have this structure in its YAML frontmatter" | .claude/skills/agent-kernel-management/SKILL.md:48
+- [T2-38-ss-automation] an API of one's own is put in front of an outside service so the service can be changed later | "Abstract away Google auth complexity"; "Can switch backends later" | .claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md:188-190
+- [T2-38-ss-automation] one generator signature for every domain | "def generate(semantic_spec, pattern, parameters):" | .claude/skills/dslp-core/instructions.md:180
+- [T2-39-ss-automation] one command line with --help, --info, --version, and a version line at start | "Log version in server initialization" | .claude/skills/mcp-development/SKILL.md:297
+- [T2-39-ss-automation] MCP for users and MCP for builders are two skills | "| **mcp-integration** | MCP Users | Configuring projects to adopt MCP tools |" | .claude/skills/mcp-development/SKILL.md:51
+- [T2-40-ss-automation] a command spec has one fixed outline: signature, arguments, behaviour, edge cases, success criteria, related commands | "**User can answer these questions**:" | .claude/specifications/workflow/2025-12-24-wt-list-command-list-active-worktrees.md:527
+- [T2-40-ss-automation] MCP or CLI is preferred over fetching a page, and a tool Claude already has is not added twice | "Redundant (Claude has built-in WebSearch)" | .claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:45
+- [T2-40-ss-automation] a skill applies itself, a command waits to be called | "Auto-discovered" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:473
+- [T2-41-ss-automation] a command is a text of instructions, not a program | "Commands in Claude Code are **instructions for Claude to execute**, not standalone scripts" | .claude/validations/2025-12-25-research-command-works.md:84
+- [T2-41-ss-automation] the same command takes plain sentences | "/task-manager "what should I work on next?"" | .claude/tasks/index.md:201
+- [T2-41-ss-automation] who may call what | "**Skills**: Auto-invoked by Claude (not user-callable)" | .claude/validations/2025-12-25-research-command-name-collision.md:94
+- [T2-42-ss-automation] one command line is wanted for discoverability. | "**Why**: Discoverability (`dr --help`), explicit syntax, composable commands." | docs/CODEBASE_INVESTIGATION.md:608
+- [T2-42-ss-automation] a wrapper script stands in where the raw tool needs a terminal. | "The `aurora-vd.sh` wrapper provides equivalent functionality with a single command" | docs/AWS_OPERATIONS.md:153
+- [T2-43-ss-automation] no schema for a lesson and no note-taking command is defined in this slice; `/journal` is only named | "/journal process" | docs/ONBOARDING_PROMPT_ENGINEER.md:1023
+- [T2-43-ss-automation] help at every level, explicit parameters, exit codes | "Every command has comprehensive help" | docs/cli.md:489, :608-612
+- [T2-43-ss-automation] a narrow special-purpose interface is preferred to the general one | "Use Right Server for Task" | docs/MCP_USAGE.md:430
+- [T2-43-ss-automation] a planned form where the agent itself is a pipeline step | "claude-code exec "Use Lambda MCP to deploy telegram-api-dev with image $IMAGE_URI"" | docs/MCP_USAGE.md:481
+- [T2-44-ss-automation] natural language over a command line, through MCP | "Transform AWS operations from manual CLI commands to natural language queries" | docs/features/MCP_INTEGRATION.md:9
+- [T2-44-ss-automation] every routine task has a named recipe; a database is reached through one tool with named actions | "just ship-it            # Build + deploy to all envs" | docs/deployment/WORKFLOW.md:134 (query tool: docs/deployment/RUNBOOK_AURORA_DATA_VERIFICATION.md:593)
+- [T2-44-ss-automation] a voice endpoint is planned | "`POST /voice/command` - Voice command (placeholder)" | docs/linkedin/IMPLEMENTATION_STATUS.md:128
+- [T2-45-ss-automation] MCP as the one interface; one call shape; a handshake; plain words in place of commands. | "**Expert-level CLI knowledge** → **Natural language queries**" | docs/tmp/AWS_MCP_COMPARISON.md:300
 
-## abstraction (60)
+## abstraction (124)
 
 - [T1-01-karant] an incident becomes a class, a rule, a tip | "Distill it** to one durable statement: subject + rule, stripped of the incident that prompted it" | sk/preference/SKILL.md:18
 - [T1-01-karant] same technique is merged by what it prevents | "Dedupe by MECHANISM, not by title." | sk/harness-tips/SKILL.md:47
@@ -427,8 +805,72 @@
 - [T1-21-ss-automation] the owner's ruling was always abstract and always save | "Rationale: \"Avoid usage mental overhead\" + \"Reference in the future\"" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:7
 - [T1-21-ss-automation] some content has no pattern, and the record says so | "No reusable patterns identified for this topic." | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:495
 - [T1-21-ss-automation] an abstract principle gets concrete project examples in the cluster file | "**ss-automation examples**" | .claude/principles/meta-principles.md:34
+- [T1-22-ss-automation] a method is lifted into a template a person or model re-fills for any domain | "Use this template to apply OWL-based relationship analysis to any domain" | docs/RELATIONSHIP_ANALYSIS.md:530
+- [T1-22-ss-automation] lowering is done by code, as numbers become named states | "Layer 2 will classify what these facts MEAN." | docs/SEMANTIC_LAYER_ARCHITECTURE.md:140
+- [T1-23-ss-automation] lowering is the L0→L4 pipeline; raising is extraction from a live thing | "Construct L1 semantic spec from extracted data" | docs/dslp-architecture.md:553
+- [T1-23-ss-automation] the owner saw the pattern | "User observed "everything maps to CSS controlled movement" and proposed pattern-based approach." | docs/dslp-architecture.md:835
+- [T1-23-ss-automation] proposed by machine, kept by a person | "Propose new patterns for curation" | docs/dslp-architecture.md:912
+- [T1-24-ss-automation] a guide is the lower level of a principle, split out on purpose. | "This guide contains the full methodology for Universal Property Verification. For the core insight, see CLAUDE.md Principle #25." | upv:5
+- [T1-24-ss-automation] an "abstraction" is a stored, dated file a guide links to. | "**Abstraction**: [architecture-2026-01-02-shared-venv-pattern.md]" | venv:5
+- [T1-24-ss-automation] one command, many domains. | "Domain Examples | DOM, endpoints, modules, tables" | upv:101-103
+- [T1-25-agent-kernel-mcp] `/abstract` is a user-invocable process whose last step, extract_pattern, is an internal mode "not user-invocable", so the model does the extraction. | "/abstract:    [observe → consolidate → extract_pattern]" | CLAUDE:372; meta:758
+- [T1-25-agent-kernel-mcp] an existing thing can be raised to a semantic spec and matched to patterns. | "Reverse-engineer semantic spec (L1) / Match to known patterns (L2)" | CLAUDE:546-547
+- [T1-25-agent-kernel-mcp] L0 to L4, run by a command. | "L3: Implementation Plan (technology-specific mapping)" | CLAUDE:481
+- [T1-26-agent-kernel-mcp] /abstract is a slash command | "/abstract \".claude/observations/*/failure-*.md\"" | commands/evolve.md:1186
+- [T1-26-agent-kernel-mcp] the same step exists as an internal mode | "- { internal: extract_pattern }" | commands/metadata.yaml:353
+- [T1-26-agent-kernel-mcp] /decompose | "Break invariant into sub-invariants" | commands/metadata.yaml:192
+- [T1-27-agent-kernel-mcp] the L0 to L4 pipeline lowers; Rule of Three and Template/Slot raise | "L0: Natural Language Intent" | principles/core-principles.md:175
+- [T1-27-agent-kernel-mcp] a person starts /run; the model chooses the commands | "/step routes to commands based on needs:" | commands/run.md:106
+- [T1-27-agent-kernel-mcp] no "abstract" or "analogy" command in this slice.
+- [T1-28-org-brain] break a decision into judgments | "Break complex judgments or decisions into their parts, and combine the answers in code" | SK/typesafe-ai/SKILL.md:113
+- [T1-28-org-brain] one template for every step; kind against occurrence | "Adding a step means writing its `unit.ts`, its rubric, its two subagents, and its ground truth. It does not mean new orchestration." | AA/README.md:54
+- [T1-29-org-brain] done by people, by naming a shared core and a bundle | "Prefer a profile when several steps need the same set." | harness/README.md:133
+- [T1-29-org-brain] a spec option is taught by one worked example run | "An end-to-end example" | docs/uiux-workflow-manual.md:213
+- [T1-30-org-brain] done by people in decisions, not by a command or by the model: building blocks, one description apart from channels, shared method with per-grader metrics | "The phases are building blocks" | K/decisions/CD-037.md:13
+- [T1-31-org-brain] harness (architecture) against factory (instance); control record (kind) against acted-for record (each time); Book 1 goes from a situation up to a word. All done by the writer; nothing in this slice is run by the model itself | "Each section starts from a situation in which something goes wrong, and ends at the word that names the way out." | books/1-identity-and-record.md:5
+- [T2-32-karant] talk is turned into workflow shapes by listening for gates | "is a **human gate**; the stretch between gates is the machine-runnable part" (said of every sign-off they name) | docs/outreach/yuanta/discovery-questions.md:36
+- [T2-32-karant] one page that projects the general document onto one reader's work | "A one-page projection of Karant onto your work." | docs/outreach/chris-one-pager.md:14
+- [T2-32-karant] a foreign vocabulary is laid against one's own, term by term | "Gas City term | Definition (source) | Karant analogue" | docs/record/gascity-agent-model-recon-2026-0927.md:208
+- [T2-33-karant] file and think by capability, not brand. | "**Capability first:**" | docs/record/pr-review-rent-recon-2026-0915.md:6
+- [T2-33-karant] naming a mental object makes it steerable. | "("name it → control it")" | docs/record/recon-identity-equivalence-2026-0904.md:39
+- [T2-34-karant] a person picks the word of intervention, not the model | "there will be no auto" | docs/record/scouting-taste-deliverables-2026-0917.md:48
+- [T2-34-karant] do a task once by hand, then have the agent extract a skill from it | "make a skill from what you learned," | docs/record/scouting-jasonliu-workshop-2026-0917.md:67
+- [T2-34-karant] a recurring job distils common queries into skills | "A recurring job distills common queries into reusable **skills**" | docs/record/scouting-aie-talks-2026-0917.md:29
+- [T2-35-karant] a foreign workflow re-expressed in the eleven stations, with typed decisions | "Skill: `map-workflow`" | docs/record/speed-to-lead-mapping-2026-0907.md:5
+- [T2-35-karant] a redesign stated as meaning, not code | "If you re-express all of it in your own components, section 2 is the part that has to come out the other side" | docs/ui-redesign/CONCEPTUAL-DIFF.md:5
+- [T2-35-karant] a tool names communities, "hyperedges" and principles from the files | "Hyperedges (group relationships)" | graphify-out/GRAPH_REPORT.md:143
+- [T2-36-ss-automation] lowering is the adaptation (a principle made concrete for a context) and "physical what" against "conceptual what"; raising is the graduation path and an "abstraction" file of type failure_mode drawn from an incident. All are produced by a command a person invokes; nothing in this slice shows the model raising abstraction unasked. | "- **Abstraction**: `.claude/abstractions/failure_mode-2026-01-03-missing-execution-boundary-analysis.md`" | .claude/checklists/execution-boundaries.md:1373
+- [T2-37-ss-automation] `/abstract` is run by a person over a set of files and returns one sentence | "# Result: "Research-first for infrastructure, iterate for UI"" | .claude/observations/README.md:245
+- [T2-37-ss-automation] the ladder from fact to law is observation, pattern, skill, principle, with `/evolve` proposing the last step | "**Proposes**: Add "External API Resilience Principle" to CLAUDE.md" | .claude/observations/README.md:386
+- [T2-37-ss-automation] the model itself proposes a new principle from one incident and leaves the choice open | "4. Decide: New Principle #22 or enhance Principle #15?" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:896
+- [T2-37-ss-automation] take the technique, leave the tool | "DO NOT integrate library (still server-side Python, violates our data-viz principles), but **adopt their validation techniques**" | .claude/research/2026-01-05-stock-pattern-library-learnings.md:21
+- [T2-37-ss-automation] `/decompose` breaks one failure into preconditions, components, failure modes and hypotheses | "- Preconditions (what was assumed)" | .claude/observations/README.md:348
+- [T2-38-ss-automation] a vague word is lowered to numbers | "'make it smooth' → 600ms duration, easeOutQuad, 60fps" | .claude/skills/domain-web-animation/skill.yaml:23
+- [T2-38-ss-automation] a slash command is the fixed, person-run form; the model composes the same parts by itself | "Thinking Tuple orchestrates skill composition dynamically" | .claude/skills/dslp-core/skill.yaml:70
+- [T2-38-ss-automation] the person may override any step | "User can override any stage (e.g., \"use GSAP backend specifically\")" | .claude/skills/dslp-core/instructions.md:356
+- [T2-39-ss-automation] consolidation runs automatically on retrieval | "optimizeMemory: true,  // Automatic consolidation" | .claude/skills/reasoningbank-agentdb/SKILL.md:182
+- [T2-39-ss-automation] wait for the third case | "Third time: Extract pattern" | .claude/skills/refacter/SKILL.md:249
+- [T2-39-ss-automation] a pattern names its instances | "the Export Transformation variant" | .claude/skills/google-docs-access/SKILL.md:43
+- [T2-40-ss-automation] the owner proposed the tools; the model is meant to use them unprompted | "Autonomous loop escalation (without user intervention)" | .claude/specifications/workflow/2025-12-27-feedback-loop-documentation-with-metacognitive-awareness.md:371
+- [T2-40-ss-automation] a command that proves itself is promoted to a principle and then generalized | "Create abstraction for task→files pattern" | .claude/specifications/workflow/2025-12-28-implement-locate-command.md:752
+- [T2-40-ss-automation] abstractions have their own folder of dated files | "`.claude/abstractions/architecture-2025-12-27-feedback-loop-taxonomy-metacognitive-principles.md` - Principle-level abstraction" | .claude/specifications/workflow/2025-12-27-integrate-loops-into-thinking-process-architecture.md:406
+- [T2-41-ss-automation] a chain from note to pattern to rule, started by a person's command, done by the model | "/journal → /abstract → /evolve" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:232
+- [T2-41-ss-automation] what each step does | "/abstract extracts patterns from outputs" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:438
+- [T2-41-ss-automation] one case becomes the standard example of a rule | "is the canonical example of this pattern applied to phase boundaries" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:459
+- [T2-41-ss-automation] a rule is turned into a fill-in test shape | "def test_<source>_to_<target>_boundary():" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:447
+- [T2-42-ss-automation] a five-step ladder from words to artifacts, run by the model inside a command. | "**L0**: Natural Language Intent … **L4**: Artifacts" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:102
+- [T2-42-ss-automation] a pattern is pulled out of an existing site by a command a person types. | "Command syntax: `/animate extract \"https://gigradar.io/\"`" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:320
+- [T2-42-ss-automation] the spec is held at "what". | "Focus on the \"what\" not the \"how\" (implementation details come later)" | .github/workflows/linear-idea-to-prd.yml:146
+- [T2-43-ss-automation] numbers are raised to named states by code, never by the model | "RiskRegime.HIGH" | docs/ONBOARDING_PROMPT_ENGINEER.md:200-215
+- [T2-43-ss-automation] commands for going deeper or to expert level | "/explain expert "three-layer pattern"" | docs/ONBOARDING_PROMPT_ENGINEER.md:1037
+- [T2-43-ss-automation] intent names sit above exact syntax | "Clear intent: "I want to deploy this"" | docs/cli.md:531
+- [T2-44-ss-automation] the model extracted principles from one implementation and signs as maintainer | "**Maintainer:** @claude (distilled from real implementation)" | docs/frontend/UI_PRINCIPLES.md:1792
+- [T2-44-ss-automation] general principles are lowered to what they mean in one case | "**Fix**: For every test command, verify:" | docs/linkedin/TEST_GUIDE_FIXES.md:171 (:144-176)
+- [T2-45-ss-automation] DSLP is the source's own tool for going from a wish to a thing, and it says the point is thinking, not code. | "DSLP is not about code generation but about structuring *thought* and *reasoning* consistently across domains using a hierarchical semantic protocol." | dslp_report.txt:353-354
+- [T2-45-ss-automation] a person types /animate with a sentence; the model walks L0 to L4. | "/animate "fade and slide up cards when they enter viewport"" | docs/patterns/web-motion-patterns.md:98
+- [T2-45-ss-automation] a found case becomes a catalogue entry by a stated procedure. | "Found a new pattern not in this catalog?" | docs/patterns/web-motion-patterns.md:769
 
-## pattern (23)
+## pattern (47)
 
 - [T1-01-karant] ports and adapters, expand–contract, design it twice, orchestrator and leaves, stop sandwich, founding instance | "Define a **port** (interface) at the seam." | sk/codebase-design/DEEPENING.md:19
 - [T1-02-karant] Jev's use patterns are offered as starting points to combine | "Route and fill known arguments... Select instead of generate... Find and judge evidence... Verify and escalate" | S/typesafe-ai/SKILL.md:66
@@ -453,8 +895,32 @@
 - [T1-20-ss-automation] each orchestration pattern states when not to use it and names its neighbours | "Don't use Supervisor-Worker for simple parallel search (use Parallel Explore)." | patterns/README.md:219
 - [T1-21-ss-automation] a pattern entry has a name, when to use, structure, example; and must be reusable | "Verify: Patterns are reusable (not topic-specific)" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:618
 - [T1-21-ss-automation] each analysis closes with one line naming the pattern it showed | "**Pattern**: Always compare 3+ options with evaluation matrix" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:276
+- [T1-22-ss-automation] an ADR ends by naming the reusable pattern it produced (Immutable Tag Pattern, Zero-Risk Pattern, Error Propagation Pattern, Production-Only Resources Pattern) | "## Immutable Tag Pattern" | docs/adr/009-artifact-promotion-over-per-env-builds.md:172
+- [T1-23-ss-automation] each guide carries anti-patterns and a status line saying how it graduated | "Graduated from failure mode to principle to implementation guide" | docs/guides/execution-boundary-discipline.md:840
+- [T1-24-ss-automation] each guide names its pattern, its anti-patterns, when to apply and when not. | "## When to Apply" | venv:373
+- [T1-25-agent-kernel-mcp] named patterns at three levels: domain pattern libraries (CLAUDE:498), parallel execution patterns (schema:2254), and practice patterns found by review (evolve:524). | "L2: Pattern Plan (named reusable solutions)" | CLAUDE:480
+- [T1-27-agent-kernel-mcp] registered parallel patterns; a Loop Pattern section in four skills; design patterns for n8n; the agent itself as a pattern | "Compose naturally (\"coder reviewing tests\" = two patterns combined)" | kernel/schema.yaml:1861
+- [T1-28-org-brain] five coordination patterns; five Jev cookbooks; reserve then settle; writer and verifier | "Each of these starting points combines questions to serve one goal." | SK/typesafe-ai/SKILL.md:261
+- [T1-29-org-brain] the grade-refine loop, the seven-state step core, the approval card states, the agent-run states are each written once and reused by id | "The shared groups ... use the same IDs as the UI/UX file." | ST/iso-slack-state-transitions.md:4
+- [T1-30-org-brain] Intelligent Unit; grade-refine loop; append-only with "the latest verdict holds"; parity first; record mode; shrinking baseline; read-only "in three places"; two attempts then notify | "Read-only is enforced in three places, not by instructions to the agent" | K/decisions/CD-040.md:17
+- [T1-31-org-brain] Intelligent Unit, reserve-then-settle, grade-refine loop, fail-closed allowlist, the list that only shrinks | "Every step is an Intelligent Unit" | knowledge/standards/STD-QUA-001.md:3
+- [T2-32-karant] outside tools are sources of patterns even when they cannot be adopted | "it is a pattern source only" | docs/record/agent-ui-recon-2026-0920.md:381
+- [T2-33-karant] outside systems arrive at the same rule independently. | "arrived at independently" | docs/record/oz-research-2026-0902.md:150
+- [T2-34-karant] judge by convergence across independent practitioners | "value is convergence across independent practitioners, not any single claim" | docs/record/scouting-workflows-A-2026-0917.md:4
+- [T2-35-karant] steal the pattern, not the component | "Patterns port; components do not." | docs/record/ui-shell-scout-2026-0903.md:66
+- [T2-36-ss-automation] lessons end in a line that starts "Pattern:". | "**Pattern**: Multiple Lambdas using stale Docker images after new image built" | .claude/bug-hunts/2026-01-05-line-bot-no-response.md:391
+- [T2-38-ss-automation] a pattern library grows from use, and patterns are chosen by a score | "Pattern libraries grow over time (curated as new patterns discovered)" | .claude/skills/dslp-core/instructions.md:355
+- [T2-38-ss-automation] the written form of a pattern is Problem, Solution, code, Key Insight; of an anti-pattern, Symptom, Root Cause, bad, good, Best Practice | "**Problem**: Different data quality tiers require different processing strategies." | .claude/skills/batch-processing-pipeline/SKILL.md:53-67, :151
+- [T2-39-ss-automation] skills number their patterns and anti-patterns (D1 to D4, P1 to P5, A1 to A5, C1 to C4) | "### P5: Escalation is Reversible" | .claude/skills/mcp-integration/SKILL.md:226
+- [T2-40-ss-automation] every skill and spec read names its patterns and anti-patterns; patterns are grown as found | "(future) PATTERNS.md  # Extended patterns as discovered" | .claude/skills/url-semantic-transformation/SKILL.md:277
+- [T2-41-ss-automation] a pattern is read off a person's mistake | "overstated it as absence rather than under-emphasis" | .claude/validations/2025-12-27-thinking-process-has-feedback-loops.md:318
+- [T2-42-ss-automation] patterns are named, catalogued, and a guide exists for making new ones. | "✅ Custom pattern creation guide" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:413
+- [T2-43-ss-automation] guides are written as numbered named patterns, and "Pattern:" labels a rule of thumb | "**Pattern**: If same error persists after 2 fix attempts, STOP iterating and START researching." | docs/TYPE_SYSTEM_INTEGRATION.md:549
+- [T2-44-ss-automation] each principle has one form (Principle, Why It Matters, Example Problem, Solution, When to Use, Anti-pattern, See Real-World Example) | "**When NOT to Use:**" | docs/frontend/UI_PRINCIPLES.md:384 (form from :50 to :125)
+- [T2-45-ss-automation] a found case becomes a catalogue entry by a stated procedure. | "Found a new pattern not in this catalog?" | docs/patterns/web-motion-patterns.md:769
+- [T2-45-ss-automation] two catalogues in this slice (web motion; DSLP examples in four fields), same record shape. | "Patterns encode: - Typical solutions - Best practices - Implementation-neutral transformations" | dslp_report.txt:87-90
 
-## read (32)
+## read (65)
 
 - [T1-01-karant] questions asked in a fixed order, cheapest first | "Search what already exists, in this order — cheapest first" | sk/tool-preflight/SKILL.md:36
 - [T1-01-karant] teaching picks the next thing from what is already learned | "Teach the most relevant thing that fits in their zone of proximal development" | sk/teach/SKILL.md:89
@@ -488,8 +954,41 @@
 - [T1-20-ss-automation] loading goes from a one-line pointer to the full text to supporting files | "**Layer 1**: Skill frontmatter (loaded at startup, 1-2 lines per skill)" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:874
 - [T1-21-ss-automation] structure first, case studies second | "For structural overview and decision tree, see **Section 11 first**." | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:344
 - [T1-21-ss-automation] a newcomer gets three numbered steps | "**New to this project?** Follow these 3 steps" | README.md:9
+- [T1-22-ss-automation] the index is by task as well as by subject | "| Task | Documentation |" | docs/README.md:92
+- [T1-22-ss-automation] imports are ordered from least to most likely to change | "Standard library is always available (least likely to change)" | docs/PROJECT_CONVENTIONS.md:320
+- [T1-23-ss-automation] order beats content | "Section sequence matters more than section content" | docs/guides/README.md:163
+- [T1-23-ss-automation] a trace is read from the end | "Read stack trace bottom-up" | docs/guides/infrastructure-debugging.md:323
+- [T1-24-ss-automation] guides end with "See Also" lists pointing up to the principle and sideways to skills and commands. | "[CLAUDE.md Principle #16](../../.claude/CLAUDE.md) - Core principle" | tz:347
+- [T1-25-agent-kernel-mcp] entry file first, detail after; core always, clusters by task; spec before work. | "SKILL.md: Quick decision trees ... Supporting docs: Detailed patterns ... Scripts" | skills/README.md:297-299; CLAUDE:1047; CLAUDE:1159
+- [T1-26-agent-kernel-mcp] a skill is written in four levels, first always read | "## Level 1: Overview (Always Read First)" | skills/skill-builder:253
+- [T1-27-agent-kernel-mcp] Tier-0 always, then a cluster picked by task or keyword; dependencies load first; entry file before detail | "1. Load dependencies first when invoking a skill" | skills/README.md:289
+- [T1-28-org-brain] files name what to read first | "Read, in this order, until you can defend a decision" | SK/gate-reviewer/SKILL.md:31 (also books/1-identity-and-record.md:7 "Read it if you are asking")
+- [T1-29-org-brain] stated per document | "Read `README.md` once first; this page is the procedure." | RS/AGENT-INSTRUCTIONS.md:3
+- [T1-30-org-brain] | "Every phase agent loads this skill first." | K/skills/SK-load-knowledge.md:11 ; "Read the design system's data ... before you name a token" | H/skills/web-design-spec/SKILL.md:122
+- [T1-31-org-brain] Book 1's table by question; TOR, plan, SRS, design in order; each entry names the book that introduces it | "Read it if you are asking" | books/1-identity-and-record.md:7
+- [T2-32-karant] sections follow the reader's questions | "each section answers the one question a reader has at that point in the scroll, in the order they ask it" | docs/outreach/cohort/marketing/landing-funnel.md:61
+- [T2-32-karant] cut from the end, never the middle | "cut from the bottom of the ranked list, never from the middle of an act" | docs/outreach/yuanta/demo-plan.md:10
+- [T2-33-karant] the short answer first; docs before source. | "start there, not in the source" | docs/record/hft-project-understanding-2026-0903.md:26
+- [T2-33-karant] a manager must grasp the state fast. | "ผู้บริหารต้องเข้าใจสถานการณ์ภายใน 30 วินาที" | docs/record/jo-super-prompt-finsight-2026-0908.md:1608
+- [T2-34-karant] a report opens with corrections to its own brief | "Two corrections to the brief, made out loud" | docs/record/recon-survey-tools-2026-0904.md:20
+- [T2-35-karant] a generated map offers hubs to start from and questions it can answer | "Community Hubs (Navigation)" | graphify-out/GRAPH_REPORT.md:11 (questions :582)
+- [T2-36-ss-automation] checklists open with a quick start, give the detail after, and close with a one-card summary. | "If you can't answer all 4 questions, you're missing execution boundaries." | .claude/checklists/execution-boundaries.md:28 (card :1357)
+- [T2-37-ss-automation] none stated for a reader; only orders of writing | "Observation (facts)" then "Journal (interpretation)" then "ADR (formal decision)" | .claude/observations/README.md:316-320
+- [T2-38-ss-automation] sections are read in a fixed order because each prepares the next | "**Do not skip sections.** Each one sets up the next." | .claude/skills/agency-copywriting/frameworks/landing-page-framework.md:314
+- [T2-38-ss-automation] a skill is read entry file first, then supporting files, then scripts | "SKILL.md: Quick decision trees, when to use, core principles" | .claude/skills/README.md:463
+- [T2-39-ss-automation] a document is written in four depths by how often each is needed | "## Level 1: Overview (Always Read First)" | .claude/skills/skill-builder/SKILL.md:276
+- [T2-39-ss-automation] checklists are to be walked in order | "Work through checklist top-to-bottom. Check each item. Don't skip." | .claude/skills/research/INVESTIGATION-CHECKLIST.md:5
+- [T2-39-ss-automation] readers scan first | "Do headlines tell the story alone?" | .claude/skills/sales-landing-page/CHECKLIST.md:166
+- [T2-40-ss-automation] the structure first, the cases second | "**For structural overview and decision tree, see Section 11 first.**" | .claude/specifications/workflow/2025-12-27-integrate-loops-into-thinking-process-architecture.md:502
+- [T2-40-ss-automation] a locating tool ends with where to begin | "**Start here**:" | .claude/specifications/workflow/2025-12-28-implement-locate-command.md:457
+- [T2-41-ss-automation] the spec comes before the work | "**Specification-driven development**: Query spec before implementing" | .claude/specs/README.md:6
+- [T2-41-ss-automation] urgent tasks in full, the rest as titles | "3. Prioritize P0-P1 tasks (full details)" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:407
+- [T2-42-ss-automation] a set of documents names its first one. | "docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md           # Start here - main guide" | PIPELINE_COMPLETION_SUMMARY.md:171
+- [T2-43-ss-automation] a fixed reading order with the first item marked | "Required Reading (read in this order)" and "Read this FIRST" | docs/ONBOARDING_PROMPT_ENGINEER.md:233, :239
+- [T2-44-ss-automation] a session ends by naming the files to read first | "**Critical Files to Review**:" | docs/linkedin/SESSION_SUMMARY_FINAL.md:585
+- [T2-44-ss-automation] phases are entered in order, each behind a check | "**ALL MUST PASS before proceeding to Phase 2**" | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:503
 
-## interactive (33)
+## interactive (54)
 
 - [T1-01-karant] lessons with quizzes and simulators as reusable parts | "stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse" | sk/teach/SKILL.md:65
 - [T1-01-karant] a person-facing decision is always a page | "a surface that ends in a human decision meets the human visually" | sk/before-after/SKILL.md:157
@@ -524,8 +1023,29 @@
 - [T1-21-ss-automation] a wizard walks a person through set-up | "The wizard will guide you through" | README.md:18
 - [T1-21-ss-automation] diagrams are kept inside the record they explain | "Diagrams (if --diagrams) [Mermaid diagrams inline]" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:80
 - [T1-21-ss-automation] sameness of two screens is checked by looking, not by reading code | "Use visual comparison (screenshots) not just code inspection" | .claude/principles/meta-principles.md:216
+- [T1-22-ss-automation] every architecture is drawn as a box-and-arrow text diagram before it is described; a chat surface was judged too poor for charts and comparison | "Interactive elements (toggle between timeframes, compare tickers)" | docs/adr/006-two-separate-apps.md:21
+- [T1-24-ss-automation] box diagrams and a two-clock timeline carry the argument. | "  UTC:     Dec 30 21:00 ─────────────────── Dec 31 00:00" | tz:252
+- [T1-25-agent-kernel-mcp] only boxed text diagrams; `/explain` is an alias of `/understand` with "communication focus". Nothing interactive. | "Explain concepts (alias for understand)" | meta:406-409
+- [T1-26-agent-kernel-mcp] only chart craft; nothing interactive | "Shaded regions (fills) + bold trendlines + layer ordering" | skills/data-visualization:70
+- [T1-27-agent-kernel-mcp] text flow diagrams and decision trees only; nothing interactive.
+- [T1-28-org-brain] show the choice | "When the choice is visual, show it: the owner asked for the walkthrough 9 options as Figma frames before choosing" | docs/agent-bus/profiles/mei.md:11
+- [T1-29-org-brain] designs are chosen from clickable drafts; workflows are drawn as state diagrams | "Owner's choice, 12 December 2026, from three clickable drafts:" | docs/slack-message-style.md:183
+- [T1-30-org-brain] the card as a live surface | "the card's first button reads \"Checks running (x of y)\"" | K/decisions/CD-034.md:19 ; run status "a bar with one square per stage" | K/decisions/CD-035.md:20
+- [T1-31-org-brain] sitemap, user journey and the Agent Playground | "tries it outside a workflow run, to judge and improve it" | GLOSSARY.md:159
+- [T2-32-karant] the owner's ruling that understanding lands on something shown | "keeping every act SHOWN, never described, wherever a surface exists" | docs/outreach/yuanta/demo-plan.md:164
+- [T2-32-karant] seeing state beats reading a chat | "I don't have to read a chat to know what's going on. I can look at the state of the agents" | docs/record/agent-ui-recon-2026-0920.md:66
+- [T2-34-karant] state shown beats a chat to read; a diagram must rebuild from a source | "I don't have to read a chat to know what's going on. I can look at the state of the agents." | docs/record/scouting-taste-deliverables-2026-0917.md:58
+- [T2-34-karant] a generated diagram with no source is a lesser artifact | "Archify's diagram IS its own source and its own state — nothing to rebuild it from" | docs/record/scouting-mixed-2026-0917.md:72
+- [T2-36-ss-automation] before-and-after flow diagrams in text, and screenshots from a scripted browser used as evidence. | "**Screenshot evidence**: `/tmp/flag_pattern_1.png`" | .claude/bug-hunts/2026-01-05-flag-patterns-not-rendering-in-browser.md:37
+- [T2-40-ss-automation] every spec opens with a text flow diagram; diagrams for relations are an open question | "Should relationship analysis automatically generate diagrams (Mermaid)?" | .claude/specifications/workflow/2025-12-26-enhance-what-if-as-comparison-command.md:668
+- [T2-42-ss-automation] a wizard, a test menu and ASCII trees carry the explanation. | "`setup_wizard.py` (interactive guide) - Walks through setup step-by-step - Opens URLs in browser" | SETUP_SUMMARY.md:31
+- [T2-42-ss-automation] understanding is offered as an alternative to speed. | "✅ Understanding over automation" | SETUP_SUMMARY.md:123
+- [T2-43-ss-automation] flow diagrams in plain characters, a "Mental Model" drawing, bad and good pairs, a wizard | "**Before (Bad)**:" | docs/LINE_INTEGRATION_TEST.md:163; docs/deployment/LAMBDA_VERSIONING.md:7; docs/QUICK_REFERENCE.md:39
+- [T2-44-ss-automation] flow drawn in text boxes plus one worked scenario; bad and good shown side by side with ❌ and ✅ | "**Visual Guide**: What happens from LinkedIn message → CRM record" | docs/linkedin/WORKFLOW_MAP.md:3 (scenario :359)
+- [T2-44-ss-automation] the decision is made with buttons where the person already is | "Interactive approve/reject/edit buttons" | docs/linkedin/IMPLEMENTATION_STATUS.md:241
+- [T2-45-ss-automation] each pattern has a small text drawing of before and after; the MCP documents teach by "Before / After" pairs. | "### Visual Behavior" | docs/patterns/web-motion-patterns.md:35-47
 
-## conscious (25)
+## conscious (49)
 
 - [T1-01-karant] little here; a procedure applied to itself | "The loop applied to its own rules" | sk/palad-evolve/SKILL.md:8
 - [T1-04-karant] only task titles here | "Recon-pull: Anak's identity-equivalence work"; "Design the Principal/identity abstraction" | agent-runs.jsonl:270, :143
@@ -552,8 +1072,32 @@
 - [T1-19-ss-automation] Identity is a primitive | "What makes entity THE SAME across time/mutation" | evolution/2026-01-20-all.md:383
 - [T1-20-ss-automation] nothing direct. Memory kinds are borrowed for task storage | "Task context captures \"why\" (episodic memory)" | 2026-01-17-task-manager-for-agent-kernel.md:123
 - [T1-21-ss-automation] nothing in this slice beyond "how to think" having one ground-truth document | "canonical \"language specification\" for how Claude thinks" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:407
+- [T1-22-ss-automation] only a pointer in this slice | "Multi-layered system design through functional consciousness lens" | docs/README.md:63
+- [T1-24-ss-automation] nothing in this slice.
+- [T1-25-agent-kernel-mcp] metacognition as the top layer, a "feeling of knowing", and a tool that checks itself. No word "consciousness" or "self" as a layer in these files. | "METACOGNITION (Agent-Kernel) → COGNITION (Claude-Flow) → ACTIVATION PATTERNS (Agents) → NEURAL SUBSTRATE (Claude)" | schema:1954
+- [T1-26-agent-kernel-mcp] only the reflect command and the self-checking /evolve | "mode: metacognitive" | commands/metadata.yaml:261
+- [T1-27-agent-kernel-mcp] principle #33 | "this has explicit representation of identity that shapes ALL processing" | principles/core-principles.md:294
+- [T1-28-org-brain] nothing on consciousness; "self" appears only as what a profile carries | "what made it that agent" | BUS:122
+- [T1-29-org-brain] the agent's identity is a file placed first in its prompt, and a layer can replace it | "An instruction fragment that **replaces** the step's core instructions." | harness/README.md:67
+- [T1-30-org-brain] nothing in this slice.
+- [T1-31-org-brain] the self is the name plus the profile, not the session; set against the TOR's "tools, not staff" | "It lets a new session carry on as the same agent" | GLOSSARY.md:24
+- [T2-33-karant] the owner's earlier metacognition work exists and is unreconciled. | "*metacognition layer of named meta-objects*" | docs/record/recon-identity-equivalence-2026-0904.md:3
+- [T2-33-karant] reflection as a command. | ""thinking about YOUR thinking."" | docs/record/recon-identity-equivalence-2026-0904.md:52
+- [T2-34-karant] the agent reads its own past sessions and writes what it learned | "**dreaming** (reads own past transcripts, writes learnings to memory)" | docs/record/scouting-aie-talks-2026-0917.md:133
+- [T2-35-karant] nothing in this slice.
+- [T2-36-ss-automation] nothing in this slice.
+- [T2-37-ss-automation] the agent writes in the first person about its own reasons and signs its reports | "## Why I Did It" ; "**Author**: Claude (Autonomous Implementation)" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:70; .claude/reports/2026-01-22-multi-agent-implementation.md:5
+- [T2-37-ss-automation] the journal's stated audience | "| **Audience** | Self | Team | Team + Future developers |" | .claude/journals/README.md:190
+- [T2-38-ss-automation] nothing in this slice beyond the tuple slots; the self layer is in files outside it
+- [T2-39-ss-automation] appears only as a project name and a label gloss | "agent-kernel     # Cognitive architecture" | .claude/skills/task-managing/SKILL.md:396
+- [T2-40-ss-automation] awareness is put apart from ability, and regulation follows awareness | "Self-awareness enables self-regulation" | .claude/specifications/workflow/2025-12-27-feedback-loop-documentation-with-metacognitive-awareness.md:365
+- [T2-40-ss-automation] thinking about one's own thinking is named and prized | "Metacognition about metacognition" | .claude/specifications/workflow/2025-12-27-thinking-tools-for-metacognitive-awareness.md:602
+- [T2-41-ss-automation] one mention, as an issue title | "**SS-61**: Consciousness Architecture MCP Integration" | .claude/specs/flowstack-system/architectural-analysis.md:327
+- [T2-42-ss-automation] almost nothing in this slice; only the size of the always-loaded file. | "**CLAUDE.md**: Ground truth contract (1327 lines)" | docs/CODEBASE_INVESTIGATION.md:746
+- [T2-43-ss-automation] nothing in this slice
+- [T2-44-ss-automation] nothing in this slice
 
-## decision (31)
+## decision (60)
 
 - [T1-01-karant] Jev is not named in this slice; the nearest thing is an ordered tree of yes/no questions | "Work top to bottom at the boundary. The first **yes** wins." | sk/ask-matt/PHASE-BOUNDARIES.md:19
 - [T1-02-karant] defined here as a model that returns typed answers with probabilities, not text | "returns typed answers and probabilities rather than generating text or reasoning explanations" | S/typesafe-ai/SKILL.md:21
@@ -586,8 +1130,37 @@
 - [T1-20-ss-automation] Jev is not mentioned. The nearest thing is a weighted choice of which worker gets which unit | "question: \"Which worker gets which unit?\"" | patterns/supervisor-worker.md:269
 - [T1-21-ss-automation] Jev is not named in this slice. Decision trees appear as plain structures | "Does workflow depend on external service features?" | .claude/principles/service-integration-principles.md:16
 - [T1-21-ss-automation] a model's free text is reduced to one of three fixed values by simple matching, defaulting to the safe one | "# Default: Conservative HOLD" | docs/BOT_REASONING_DESIGN.md:1226
+- [T1-22-ss-automation] advice comes in as data, one party decides, another executes | "Claude-Flow CLI **advises**, Claude Code Task tool **executes**." | docs/diagrams/claude-flow-claude-code-integration-architecture.md:52
+- [T1-23-ss-automation] a router returns a suggestion, a confidence and alternatives; the agent decides | ""alternatives": ["security-auditor", "reviewer"]" | docs/diagrams/claude-flow-vs-claude-code-explained.md:45
+- [T1-23-ss-automation] decisions written as trees and templates (config tree, blocker template, backend criteria, weighted template match) | "Step 1: Classify Blocker" | docs/guides/deployment-blocker-resolution.md:239
+- [T1-24-ss-automation] a score band chooses the action; use/don't-use lists choose the arrangement. | "| < 0.5 | Low | Needs investigation |" | prune:67
+- [T1-25-agent-kernel-mcp] Jev is not named. The decision rules here are the intent router (meta:603), command selection rules (schema:1805), the agent-count table (CLAUDE:958-963) and domain detection by word pattern (meta:271-277). | "How /step decides which commands to run based on tuple state." | schema:1807
+- [T1-26-agent-kernel-mcp] nothing. Nearest is a pause for the user | "User checkpoints on critical ambiguity" | commands/metadata.yaml:824
+- [T1-27-agent-kernel-mcp] no Jev. Decisions are if/then/rationale rules and decision trees | "rationale: \"Must understand the goal before proceeding\"" | kernel/schema.yaml:1814
+- [T1-28-org-brain] who judges a case is a declared value with four kinds (code, jev, model, person) | "refuses a record whose `configuration.judge` does not say who judges each case" | docs/commands.md:66
+- [T1-29-org-brain] closed-list classifiers with a reason each (router, health rules, signal tiers, rule A) | "Keyword rules decide the obvious cases. A message they cannot place goes to one short model call with a fixed prompt that answers only with a decision and a reason" | docs/slack-message-style.md:214
+- [T1-30-org-brain] Jev is a named judge and a routing target | "approving the first steps of collecting data for Jev routing" | K/decisions/CD-065.md:13
+- [T1-31-org-brain] Jev is not named anywhere in this slice. The nearest is the Decision entry's five kinds and "decided by nobody" | "a phase nobody is named for is decided by nobody" | knowledge/standards/STD-SEC-003.md:12
+- [T2-32-karant] decisions are typed and bound to stations; Jev is not named in this slice | "It has nothing shaped like **Scope** or **Direction** as a typed decision bound to a station" | docs/record/gascity-agent-model-recon-2026-0927.md:221
+- [T2-33-karant] a classifier shows its confidence and hands the choice to a person when unsure. | "Amount 82%" | docs/record/jo-super-prompt-finsight-2026-0908.md:350
+- [T2-33-karant] a recommendation supports a decision and is not an order. | "ไม่ใช่คำสั่งทางการเงินแบบ definitive" | docs/record/jo-super-prompt-finsight-2026-0908.md:1269
+- [T2-34-karant] a routing gate on Jev's confidence rests on one unproven property | "The entire value of the gate rests on this one property, and it is currently vendor-attested only." | docs/record/recon-queue/typesafe-calibration.md:13
+- [T2-34-karant] no confidence drives what a card offers today, and costs of a wrong act are unpriced | "No unit-cost table exists anywhere" | docs/record/scouting-agent-behaviour-2026-0917.md:101
+- [T2-35-karant] Jev is fit for narrow routing decisions and its makers say where it fails (numbers, dates, long noisy input, adversarial text) | "`jev-1.13` answers the question you wrote, not the one you meant." | docs/record/typesafe-smart-software-recon-2026-0920.md:409
+- [T2-36-ss-automation] nothing named so. The nearest forms are options offered to the person with conditions, and a decision tree for one recurring choice. | "**Decision tree**:" | .claude/checklists/cli-sync-verification.md:351
+- [T2-37-ss-automation] Jev is not named in this slice; decisions are made by scored matrices and handed to the person | "**User must decide based on**:" | .claude/reports/2025-12-29-timezone-migration-session.md:357
+- [T2-38-ss-automation] a classifier answers from a closed list, with a confidence, a reason, and a "cannot tell" member | "Return JSON: {{\"category\": \"...\", \"confidence\": 0.0-1.0, \"reasoning\": \"...\"}}" | .claude/skills/batch-processing-pipeline/SKILL.md:489 (UNCLEAR: same file :484)
+- [T2-38-ss-automation] every skill opens with a decision tree, and one skill names a single deciding question | "The Deciding Question" | .claude/skills/deployment/SKILL.md:182
+- [T2-39-ss-automation] almost every skill opens with a decision tree or matrix; nothing on Jev by name | "Quick Decision Matrix" | .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:9
+- [T2-40-ss-automation] decisions are drawn as trees with one outcome per branch, and classifiers give a confidence | "**Confidence**: {High | Medium | Low}" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:361
+- [T2-41-ss-automation] nothing in this slice.
+- [T2-42-ss-automation] a check ends in a decision line. | "**Decision**: ✅ SAFE TO PROCEED with SQS cleanup" | .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:302
+- [T2-42-ss-automation] options are lettered and one is recommended. | "**Recommendation**: Use Option C for daily scheduler" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:406
+- [T2-42-ss-automation] an open decision names what it waits on. Jev is not mentioned anywhere in this slice. | "Decision: Pending team consensus" | docs/ARCHITECTURE_INVENTORY.md:391
+- [T2-43-ss-automation] nothing in this slice
+- [T2-44-ss-automation] classify from a closed list with confidence and reasoning, then offer options for a person to pick | "Create 3-5 reply options for human to choose" | docs/linkedin/WORKFLOW_MAP.md:165 (output shape :151-157)
 
-## jev (15)
+## jev (31)
 
 - [T1-01-karant] Jev is not named in this slice; the nearest thing is an ordered tree of yes/no questions | "Work top to bottom at the boundary. The first **yes** wins." | sk/ask-matt/PHASE-BOUNDARIES.md:19
 - [T1-02-karant] defined here as a model that returns typed answers with probabilities, not text | "returns typed answers and probabilities rather than generating text or reasoning explanations" | S/typesafe-ai/SKILL.md:21
@@ -604,8 +1177,24 @@
 - [T1-17-ss-automation] a full circuit as data: six ordered steps, rules, weights, confidence | "recommend: sage_trust / confidence: high" | domain_packs/brand_style_matching/deduction_rules.yaml:364-365
 - [T1-20-ss-automation] Jev is not mentioned. The nearest thing is a weighted choice of which worker gets which unit | "question: \"Which worker gets which unit?\"" | patterns/supervisor-worker.md:269
 - [T1-21-ss-automation] Jev is not named in this slice. Decision trees appear as plain structures | "Does workflow depend on external service features?" | .claude/principles/service-integration-principles.md:16
+- [T1-24-ss-automation] nothing in this slice.
+- [T1-25-agent-kernel-mcp] Jev is not named. The decision rules here are the intent router (meta:603), command selection rules (schema:1805), the agent-count table (CLAUDE:958-963) and domain detection by word pattern (meta:271-277). | "How /step decides which commands to run based on tuple state." | schema:1807
+- [T1-26-agent-kernel-mcp] nothing. Nearest is a pause for the user | "User checkpoints on critical ambiguity" | commands/metadata.yaml:824
+- [T1-27-agent-kernel-mcp] no Jev. Decisions are if/then/rationale rules and decision trees | "rationale: \"Must understand the goal before proceeding\"" | kernel/schema.yaml:1814
+- [T1-28-org-brain] who judges a case is a declared value with four kinds (code, jev, model, person) | "refuses a record whose `configuration.judge` does not say who judges each case" | docs/commands.md:66
+- [T1-30-org-brain] Jev is a named judge and a routing target | "approving the first steps of collecting data for Jev routing" | K/decisions/CD-065.md:13
+- [T1-31-org-brain] Jev is not named anywhere in this slice. The nearest is the Decision entry's five kinds and "decided by nobody" | "a phase nobody is named for is decided by nobody" | knowledge/standards/STD-SEC-003.md:12
+- [T2-34-karant] a routing gate on Jev's confidence rests on one unproven property | "The entire value of the gate rests on this one property, and it is currently vendor-attested only." | docs/record/recon-queue/typesafe-calibration.md:13
+- [T2-35-karant] Jev is fit for narrow routing decisions and its makers say where it fails (numbers, dates, long noisy input, adversarial text) | "`jev-1.13` answers the question you wrote, not the one you meant." | docs/record/typesafe-smart-software-recon-2026-0920.md:409
+- [T2-35-karant] its Thai performance is unstated, so a threshold tuned in English does not transfer | "Absence of a statement — not a statement of parity, and not a statement of failure." | docs/record/typesafe-smart-software-recon-2026-0920.md:605
+- [T2-35-karant] the gate must sit after retrieval, over a filtered input | "The gate would have to sit *after* retrieval, over a filtered state" | docs/record/typesafe-smart-software-recon-2026-0920.md:505
+- [T2-36-ss-automation] nothing named so. The nearest forms are options offered to the person with conditions, and a decision tree for one recurring choice. | "**Decision tree**:" | .claude/checklists/cli-sync-verification.md:351
+- [T2-37-ss-automation] Jev is not named in this slice; decisions are made by scored matrices and handed to the person | "**User must decide based on**:" | .claude/reports/2025-12-29-timezone-migration-session.md:357
+- [T2-41-ss-automation] nothing in this slice.
+- [T2-43-ss-automation] nothing in this slice
+- [T2-44-ss-automation] classify from a closed list with confidence and reasoning, then offer options for a person to pick | "Create 3-5 reply options for human to choose" | docs/linkedin/WORKFLOW_MAP.md:165 (output shape :151-157)
 
-## journal (9)
+## journal (37)
 
 - [T1-12-ss-automation] journals are a kept folder and a checkpoint type; each failure instance ends in a one-line "Lesson" | "├── journals/              # Decision logs" | .claude/AGENT-KERNEL.md:663
 - [T1-12-ss-automation] a lesson line as written | "\"Fail fast\" better than \"graceful degradation\" for missing config" | abs/failure_mode-2026-01-02-missing-deployment-flags.md:191
@@ -616,3 +1205,31 @@
 - [T1-19-ss-automation] reports close with a "Lessons Learned" section and a "Pattern to Reuse" | "This evolution workflow works well:" | evolution/2026-01-19-changes-summary.md:240
 - [T1-19-ss-automation] a journals/ folder is defined as lessons learned | "journals/ # Output: Lessons learned" | explorations/2025-12-25-architecture-best-practices-comparison.md:285
 - [T1-19-ss-automation] finishing a task prompts a journal entry | "Captures learnings at completion" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:282
+- [T1-26-agent-kernel-mcp] no blog CLI in this slice. There is a journal with categories, apart from bare observations | "/journal architecture \"Decision Title\"" | commands/evolve.md:1207
+- [T1-26-agent-kernel-mcp] journals are the review's raw material, with observations, abstractions and validations | "find .claude/journals/ -name \"*.md\" -mtime -30" | commands/evolve.md:461
+- [T1-26-agent-kernel-mcp] a real journal file name shows a decision kept as a note | ".claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md" | skills/google-sheets:533
+- [T1-27-agent-kernel-mcp] a /journal command is named, not defined here | "| **`/journal`** | Auto-journal option | Task completion → journal entry |" | commands/task-manager.md:787
+- [T1-27-agent-kernel-mcp] skills and principles each carry a Source line saying which work taught them | "**Extract from real work**: Best patterns come from actual debugging, not theory" | skills/README.md:523
+- [T1-31-org-brain] three homes already exist: the agent profile's lessons, a project's workflow findings, and the knowledge class "lesson" | "the approaches that worked, its lessons and its track record" | GLOSSARY.md:24 (also STD-QUA-008.md:12, GLOSSARY.md:276)
+- [T2-32-karant] what was seen and left alone is written down | "Written down, left standing. Each is a finding for a later, separate diff." | docs/record/factory-v2-map.md:165
+- [T2-36-ss-automation] every investigation ends by naming a journal entry to write, in a category (architecture, error, process); notes are meant to rise: journal, then adaptation, then principle. | "Adaptations may graduate from journals" (a table cell) | .claude/adaptations/README.md:66
+- [T2-36-ss-automation] a lesson is turned at once into a template and a checklist. | "**Lesson learned**: All command implementations require YAML frontmatter" | .claude/bug-hunts/2025-12-25-research-command-blocked.md:254 (template :256, checklist :279)
+- [T2-36-ss-automation] a lesson that was only written down did not hold. The 28 Dec report left "add LINE bot to deployment automation" unticked; the same fault returned on 5 Jan. | "- **LINE bot FORGOTTEN**: Still using Dec 1 image" | .claude/bug-hunts/2026-01-05-line-bot-no-response.md:354 (the open item: .claude/bug-hunts/2025-12-28-linebot-import-error-custom-error-message.md:310)
+- [T2-36-ss-automation] a checklist records its own origin and asks to be amended when it fails. | "- [ ] **Update this checklist** (if gaps found)" | .claude/checklists/cli-sync-verification.md:218
+- [T2-37-ss-automation] five entries in four weeks, four under architecture/ and one under meta/; none under error/ or pattern/; the README's own example entry does not exist | "(to be created during testing)" | .claude/journals/README.md:227
+- [T2-37-ss-automation] every entry opens with the same fields | "title", "category", "date", "status", "related_adrs", "tags" | .claude/journals/architecture/2026-01-20-eleven-primitive-ontology-for-agent-kernel.md:2-7
+- [T2-37-ss-automation] exploring, decided, accepted; the README defines no status list | "status: exploring" ; "status: decided" ; "status: accepted" | .claude/journals/architecture/2025-12-24-connascence-as-unified-coupling-framework-boundary-principles-and-cohesion-coupling-resolution.md:5; .claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md:5; .claude/journals/architecture/2026-01-21-semantic-inheritance-framework-for-agent-kernel.md:5
+- [T2-37-ss-automation] Context, Options Considered (pros, cons, trade-offs), Decision ("What did we choose?", "Why this option?"), Consequences (positive, negative, risks), Next Steps as checkboxes, References; written as "we" | "**What did we choose?**" | .claude/journals/architecture/2026-01-21-semantic-inheritance-framework-for-agent-kernel.md:63
+- [T2-37-ss-automation] entries run 78 to 267 lines with scored options, which is far from the stated budget | "| **Speed** | Fast (2-5 min) | Slow (30-60 min) | Very slow (2-4 hours) |" | .claude/journals/README.md:187
+- [T2-37-ss-automation] each risk has likelihood, impact and mitigation | "**Analysis paralysis**: [Medium likelihood] - [Medium impact] - **Mitigation**: Start with obvious violations" | .claude/journals/architecture/2025-12-24-connascence-as-unified-coupling-framework-boundary-principles-and-cohesion-coupling-resolution.md:108
+- [T2-37-ss-automation] an entry quotes the owner's wrong first belief and the check that overturned it | "Initial assumption: "I thought I need 'Google App Script' to automation google sheet" - Validation proved this FALSE." | .claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md:20
+- [T2-37-ss-automation] an entry may end on one sentence that carries the idea | "**Key Insight**: The ontology maps to philosophical metaphysics" | .claude/journals/architecture/2026-01-20-eleven-primitive-ontology-for-agent-kernel.md:108
+- [T2-37-ss-automation] two entries became ADR-011 and ADR-012; the index records it with an arrow and the entries stayed in place, though the README says to clean them up | "→ Graduated to [ADR-012]" ; "**Clean up** graduated entries (move to archive or delete)" | .claude/journals/README.md:143, :164
+- [T2-37-ss-automation] the meta entry says the two graduated entries were written after the fact, and proposes that `/evolve` call `/journal` first | "Every ADR created from `/evolve` has a corresponding journal entry" | .claude/journals/meta/2026-01-21-evolve-should-journal-adr-worthy-findings.md:65
+- [T2-37-ss-automation] weekly tagging, monthly `/evolve`, archive after 90 days; no tag appears in any entry | "- **Let journals pile up** (graduate or archive)" | .claude/journals/README.md:221
+- [T2-39-ss-automation] a finding worth keeping goes to a journal | "Documented root cause in journal (if significant)" | .claude/skills/langfuse-observability/CHECKLIST.md:68
+- [T2-39-ss-automation] notes are taken per hypothesis while working | "Take notes" | .claude/skills/research/WORKFLOW.md:73
+- [T2-40-ss-automation] each spec's last step writes a journal entry; journal, observation, bug hunt, what-if, validation, exploration, abstraction, locate report and research are separate dated folders under `.claude/` | "Journal lessons learned: `/journal architecture \"Bangkok timezone migration\"`" | .claude/specifications/workflow/2025-12-29-always-use-bangkok-time.md:911
+- [T2-41-ss-automation] a finding is sent to the agent's journal under a category | "`/journal architecture "Claude Code skill discovery is flat-only"`" | .claude/validations/2025-12-25-nested-skills-not-supported.md:142; "/journal pattern "Completed: {title}"" | .claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:234
+- [T2-42-ss-automation] a check ends with a lesson and an instruction to record it. | "Document lesson learned: \"Verify infrastructure state before assuming misconfiguration\"" | .claude/validations/2026-01-05-terraform-update-required.md:232
+- [T2-43-ss-automation] no schema for a lesson and no note-taking command is defined in this slice; `/journal` is only named | "/journal process" | docs/ONBOARDING_PROMPT_ENGINEER.md:1023

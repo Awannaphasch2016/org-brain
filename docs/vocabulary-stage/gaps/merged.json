@@ -462,7 +462,7 @@
    "idea": "How long a thing must last is decided when it is made, by what it is.",
    "quote": "anything you would re-create was never scratch",
    "src": "storage.md L64-81, L207-224; CONTEXT.md L2997; SS schema.yaml L2980-2983",
-   "ob": "Nothing. Hugo: one store states how long it keeps things (bus events, 30 days). A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today.",
+   "ob": "Nothing. Hugo: one store states how long it keeps things, and the statement is out of date: a comment in the bus schema says events are kept 30 days, while decision CD-055 (20 Dec 2026) keeps every event and leaves the delete function unused. So the schema file says one thing and the decision another. A failure of the first kind: the bus keeps a session's standing in a local file and Hugo's session was lost several times today.",
    "by": [
     "Z42",
     "H1.4",
@@ -470,7 +470,8 @@
    ],
    "fill": "The manual and the time book. Applied to us at once: working notes cited by an issue are moved somewhere durable. Each kind of record states how long it is kept.",
    "where": "Manual; time book",
-   "who": "us"
+   "who": "us",
+   "check": "Corrected after the full read: a reader of Org Brain's own knowledge found CD-055; Zoe verified both files."
   },
   {
    "id": "B11",
@@ -753,15 +754,15 @@
    "idea": "A check has three results, and a partial pass on a critical condition counts as a failure.",
    "quote": "PASS / PARTIAL / FAIL",
    "src": "SS thinking-tuple-protocol.md L232-235; CONTEXT.md L1028-1040; SS schema.yaml L2340-2393",
-   "ob": "Nothing. Hugo: our judgment set says why there is no verdict and has no degree. SS gives a verdict a number; Karant says not to collapse strength into one number, so the sources differ.",
+   "ob": "Nothing. Hugo: our judgment set says why there is no verdict and has no degree. SS gives a verdict a number; Karant says not to collapse strength into one number, so the sources differ. Correction: partial values already exist in two places: \"partly met\" in a delivery report (harness/skills/prepare-delivery/SKILL.md line 24) and the verdict PASS, REVISE or BLOCKED (harness/skills/web-app-grader/SKILL.md line 66).",
    "by": [
     "I30",
     "H6.9"
    ],
-   "fill": "Later, when a record of ours needs a partial value.",
+   "fill": "Not later after all: the Knowing book states the verdict values we already use and what a partial one obliges.",
    "where": "Book 2; schema stage",
-   "who": "later",
-   "check": "Ivy: leave unfilled for now. Agreed."
+   "who": "us",
+   "check": "Ivy: leave unfilled for now. Agreed. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
   },
   {
    "id": "D9",
@@ -840,14 +841,15 @@
    "idea": "A catalogue of named arrangements to choose from, kept apart from the notation a choice is written in.",
    "quote": "A catalogue, never a notation",
    "src": "CONTEXT.md L4153-4187; adr/0007 L45-49",
-   "ob": "Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local. Hugo: which pattern a step is under is not a stored value; there is no threshold and no two-party pattern; nothing records evidence for moving off a human gate.",
+   "ob": "Partly. Authority pattern is kept; Design space and Organizational Pattern Language were ruled local. Hugo: which pattern a step is under is not a stored value; there is no threshold and no two-party pattern; nothing records evidence for moving off a human gate. Correction: one threshold-like pattern does exist. With more than one approver, \"all of them must approve, or any one is enough\" (decision CD-045, line 25).",
    "by": [
     "Z28",
     "H3.8"
    ],
    "fill": "The patterns book he raised; reopen the two \"local\" rulings.",
    "where": "Patterns book",
-   "who": "owner (already asked: patterns book)"
+   "who": "owner (already asked: patterns book)",
+   "check": "Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
   },
   {
    "id": "E5",
@@ -867,13 +869,14 @@
    "idea": "A rule agreed in conversation is turned into binding text, so it no longer depends on anyone's memory.",
    "quote": "the difference between a lesson and a law",
    "src": "CONTEXT.md L682-710",
-   "ob": "Partly. Charter ruled in; the act has no word.",
+   "ob": "Partly. Charter is ruled in, and the act already has a word here: the owner \"promotes\" a proposed lesson, and a lesson \"binds only once a decision promotes it into a standard or a default\" (decision CD-014, line 13; knowledge/README.md line 14).",
    "by": [
     "Z31"
    ],
-   "fill": "The law book.",
+   "fill": "The law book uses our existing word, promote, for the act; Karant's \"armor\" is recorded as the word it was borrowed past.",
    "where": "Book 3",
-   "who": "us"
+   "who": "us",
+   "check": "Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
   },
   {
    "id": "E7",
@@ -906,14 +909,14 @@
    "idea": "A refusal always carries its reason, and the kind of reason decides where the work goes next.",
    "quote": "the reason is the routing",
    "src": "CONTEXT.md L4073-4077",
-   "ob": "Weaker. A rejection keeps its reason; the reason does not route by kind. The inventory keeps Refusal.",
+   "ob": "Weaker, not as weak as written. A finding already carries a class that routes it: \"writer when a revision can fix it, person when it needs a person's decision, unit when an input is missing or a criterion cannot be judged\" (knowledge/guidelines/srs-verification-rubric.md line 23). A rejection's reason does not yet route by kind. The inventory keeps Refusal.",
    "by": [
     "H3.10"
    ],
    "fill": "Write the entry with the three kinds of reason.",
    "where": "Book 4",
    "who": "us",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
   },
   {
    "id": "F1",
@@ -996,14 +999,14 @@
    "idea": "When two rules apply, which one wins is declared.",
    "quote": "principle_merge: last_wins",
    "src": "SS aspects.yaml L377-397",
-   "ob": "Nothing.",
+   "ob": "Weaker, not nothing. An order is declared for sources: \"Apply sources in this order. A later source never overrides an earlier one\", with a numeric priority among reusable sources and the rule that equal-priority conflicts \"are reported. They are not merged\" (knowledge/guidelines/precedence-and-conflicts.md lines 6 to 13). A phase agent's instructions carry a shorter form. No general statement for any two rules.",
    "by": [
     "H4.18"
    ],
-   "fill": "The law book states the order; later for the mechanism.",
+   "fill": "The law book states the order we already have and generalizes it; no new mechanism.",
    "where": "Book 3",
-   "who": "later",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "who": "us",
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line. Corrected after the full read of Org Brain's own knowledge records; Zoe verified the cited line."
   },
   {
    "id": "F7",
@@ -1038,28 +1041,28 @@
    "idea": "An act records which version of the vocabulary and knowledge it was done under.",
    "quote": "two bodies with divergent knowledge bases MEAN DIFFERENT THINGS BY THE SAME WORD, both resolve, and nothing is raised",
    "src": "CONTEXT.md L3574-3603",
-   "ob": "Nothing. No column says which version an act was done under.",
+   "ob": "Weaker, not nothing. A run records the versions of the decisions it was given, and \"a run that cannot read them does not start\" (decision CD-071, line 22); each run record carries the harness fingerprint (harness/README.md line 175). No record says which version of the vocabulary an act was done under.",
    "by": [
     "H1.9"
    ],
    "fill": "Decide in the schema stage which records carry it; the renames make it matter.",
    "where": "Schema stage",
    "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read; Zoe verified the line."
   },
   {
    "id": "S3",
    "idea": "Which moves between statuses are legal is declared, so an illegal move can be refused.",
    "quote": "There is no DECLARED state machine — the legal transitions live in prose, so no transition can be illegal against them",
    "src": "SS schema.yaml L229-258; CONTEXT.md L1288-1291",
-   "ob": "Weaker. The closed lists say which values exist; nothing says which moves are legal.",
+   "ob": "Weaker, and less so than first written. For two product workflows the legal, failure and prohibited moves are declared with their guards, in prose and in a JSON file (docs/state-transitions/). For the platform's own status lists, the closed lists say which values exist and nothing says which moves are legal.",
    "by": [
     "H2.1"
    ],
    "fill": "Each status list declares its legal moves; Book 1's status section says so.",
    "where": "Book 1; schema stage S2",
    "who": "Hugo",
-   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written. Corrected after the full read: a reader of Org Brain's own documents found the declared moves in docs/state-transitions/; Zoe verified the file."
   },
   {
    "id": "S4",

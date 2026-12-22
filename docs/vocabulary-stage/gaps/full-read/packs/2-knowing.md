@@ -1,6 +1,6 @@
 # Source pack: 2 Knowing
 
-226 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+402 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -284,3 +284,248 @@
 - A what-if lists the evidence against it and the evidence still missing | "## Contradicting Evidence" / "## Missing Evidence" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:425, :436 [ok]
 - (a counter-case to our evidence rules) Evidence is shown only when it agrees with the conclusion, and its source is hidden | "Only shows backtesting when it **supports** the recommendation" / "NEVER mention the strategy name" | docs/BOT_REASONING_DESIGN.md:494, :704 [ok-elsewhere]
 - Every number travels with where it stands in its own history | "Answers: \"Is this value unusual compared to history?\" | docs/BOT_REASONING_DESIGN.md:242 [ok]
+
+## From T1-22-ss-automation
+
+- Evidence that an operation worked comes in four named strengths, and a check climbs all four | "1. **Surface Signals** (Weakest): Did execution finish?" … "4. **Ground Truth** (Strongest): Does reality match intent?" | docs/EVIDENCE_HIERARCHIES.md:13 [ok]
+- The same four layers are instantiated per domain as a fill-in template (HTTP, files, database, UI, queue, deploy, tests, CI), with a blank one for new domains | "Use domain templates as checklists - Ensures no layers are skipped" | docs/EVIDENCE_HIERARCHIES.md:475 [ok]
+- The strongest check goes round the layer under test, so the checked thing cannot vouch for itself | "Query database directly (bypassing ORM to avoid false positives)" | docs/EVIDENCE_HIERARCHIES.md:343 [ok]
+- A failed check reports which layer failed | "Document which layer failed - Helps with debugging" | docs/EVIDENCE_HIERARCHIES.md:474 [ok]
+- A threshold has a recorded origin: literature, history, percentiles or an expert | "How to Choose Thresholds: 1. Domain Research … 2. Historical Analysis … 3. Percentile-Based … 4. Expert Input" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:317 [ok]
+- A grouping derived from observed behaviour is preferred to an assigned label, and the measure behind it is shown | "Display correlation coefficient in UI (transparency)" | docs/adr/005-correlation-based-peer-comparison.md:71 [ok]
+
+## From T1-23-ss-automation
+
+- A test that instructions really reached an agent: its output cites each source | "Custom prompt injection VERIFIED by agent citing both sources" | docs/diagrams/prompt-stages-visual.md:204 [ok]
+- Before work, state the set of things that must stay true, at five levels where upper ones rest on lower ones | "Higher levels depend on lower levels." | docs/guides/behavioral-invariant-verification.md:38 [ok]
+- Verify what a change could break, not only the part changed | "Bad: "I changed the report generator, so I tested report generation." | docs/guides/behavioral-invariant-verification.md:416 [ok]
+- Confidence in "done" is defined by which level was verified to which evidence layer | "HIGH: All levels verified to Layer 4" | docs/guides/behavioral-invariant-verification.md:262 [ok]
+- Evidence has four named layers: surface signal, content, observability, ground truth | "Directly inspect system state, don't trust status codes" | docs/guides/execution-boundary-discipline.md:422 [ok]
+- Even logs are not ground truth | "Logs can lie (defensive logging might be missing)" | docs/guides/execution-boundary-discipline.md:415 [ok]
+- How strong the evidence must be depends on the decision it supports | "Layer 2-3 sufficient for bypass decision (don't need Layer 4)" | docs/guides/deployment-blocker-resolution.md:730 [ok]
+- Correctness has five layers; the last asks whether the thing is used for what it was designed for | "Layer 5: Intentional (Usage Matches Designed Purpose)" | docs/guides/execution-boundary-discipline.md:116 [ok]
+- Memory in two tiers by speed and lifetime, and a contribution is a fact with its source and evidence | "bb.contribute(fact=fact, source=source, evidence=evidence)" | docs/guides/graphiti-mcp-setup.md:179 [ok]
+
+## From T1-24-ss-automation
+
+- Whether a thing is dead cannot be read from one signal; each signal is listed with its confidence and with what it cannot see. | "No single signal is reliable. Combine signals for confidence:" | prune:41 [unchecked]
+- Three named non-inferences about disuse. | "Stable code appears dead" / "Untested ≠ unused" / "Team changes ≠ dead code" | prune:46-48 [unchecked]
+- An experiment as evidence of disuse: remove it on a side branch and see whether anything fails. | "# Tests pass? → File likely unused" | prune:121 [unchecked]
+- Dead things can hold each other up in a cycle and must be found as a group. | "**Key Learning**: Handle interconnected dead code (A→B→C→A cycles)" | prune:219 [unchecked]
+- Claims come in three types (correctness, sameness, completeness) and the type decides how the claim is taken apart for checking. | "1. IDENTIFY claim type (correctness, sameness, completeness)" | upv:14 [unchecked]
+- The units a thing is broken into for checking must be chosen deliberately, not taken from what is most visible. | "2. DECOMPOSE entity into appropriate units (not just prominent ones)" | upv:15 [unchecked]
+- "It works" is checked at five levels, from the user down to configuration. | "Verify all 5 levels:" | upv:28 [unchecked]
+- Three named biases of checking: sampling the prominent part, checking structure in place of appearance or behaviour, and checking that parts exist without how they are arranged. | "Substituting structural verification for perceptual/behavioral verification." | upv:75 [unchecked]
+- Order of evidence for behaviour: observe it running first, read the code afterwards as secondary confirmation. | "3. ✅ THEN verify implementation code (as secondary confirmation)" | upv:127 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- Drift between written rule and practice has a direction: practice got better (update the rule) or worse (revert, or update the rule). | "DRIFT_POSITIVE (practice improved) or DRIFT_NEGATIVE (practice degraded)" | evolve:514-516, 698-700 [unchecked]
+- Written principles are to describe what is done, not what is wished. | "Documented principles should reflect actual practices, not aspirational ideals." | evolve:1220 [unchecked]
+- Hidden behaviour is found by a baseline run, then poking each candidate and subtracting the baseline. | "new_events = fuzz_trace.events - baseline_trace.events" | squeeze:89 [unchecked]
+- Three named ways a "same" or "all" check goes wrong. | "Anti-pattern: Prominent Sample Bias" ... "Structural Proxy Bias" ... "Spatial Relationship Blindness" | CLAUDE:154-168 [unchecked]
+- A stored pattern carries its own track record. | "confidence: 0.9, usage_count: 1, success_count: 1, ... last_used: Date.now()" | assets/skills/agentdb-learning/SKILL.md:96-100 [ok]
+- Retrieval can trade relevance for variety so results do not repeat each other. | "Retrieve diverse results to avoid redundancy" | assets/skills/agentdb-advanced/SKILL.md:319-345 [ok]
+
+## From T1-26-agent-kernel-mcp
+
+- A formal proof needs agreement of at least three agents | "Critical proofs need multi-agent consensus; consensus pattern triggers" | commands/metadata.yaml:257 [ok]
+- A finding climbs: observation, journal, abstraction, then skill or principle. Each move is called graduation | "Graduate pattern: {from abstraction to skill}" | commands/evolve.md:846 [ok]
+- Graduation is gated by confidence | "If MEDIUM: Monitor for more instances" | commands/evolve.md:734 [ok]
+- Sources are ranked by kind; an AI's answer is the lowest | "| **ChatGPT/AI**" | skills/research:128 [unchecked]
+- Correctness has five layers; the last is whether the use matches what the thing was made for | "**Intentional**: Usage matches designed purpose (sync Lambda not for async work)" | skills/research:276 [unchecked]
+- A failure is first mapped to the kind of boundary it crossed (process, data, configuration, permission, intention) | "Identify error type → Map to boundary category" | skills/error-investigation:628 [unchecked]
+- Each layer of evidence states what it does not tell | "| Layer" | skills/error-investigation:120 [unchecked]
+- Where the record stops is not where the fault is | "Don't assume \"logs stop at line X\" = \"code hangs at line X\" (logs lost when Lambda fails)" | skills/error-investigation:465 [unchecked]
+- A stored setting is compared with the queried live system, and the live system wins | "Single source of truth (AWS infrastructure is reality)" | skills/deployment:217 [unchecked]
+- An experience record is task, approach, outcome and context, and failures are recorded too | "**Record consistently**: Log all task outcomes, not just successes" | skills/reasoningbank-intelligence:180 [unchecked]
+- A learned pattern carries how often it was used and how often it worked, and is pruned by confidence, use and age | "minUsageCount: 2,       // Remove usage_count < 2" | skills/agentdb-optimization:306 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- How to verify is bound to the domain, and the domain is detected from the wording of the task | "\"replicate|clone|copy|same as\": website.sameness_verification" | kernel/schema.yaml:1395 [ok]
+- Evidence has four named layers (surface, content, observability, ground truth) and one does not stop at a weak one | "Never stop at weak evidence—progress until ground truth verified." | principles/core-principles.md:30 [ok]
+- Three kinds of claim about all of something (correctness, sameness, completeness) and three named ways of checking too little | "- **Prominent Sample Bias**: Testing only the most visible part" | principles/core-principles.md:95 [ok]
+- Correctness has five layers; the last is whether the use matches what the thing was designed for | "5. **Intentional**: Usage matches designed purpose (sync Lambda not for async work)" | skills/research/SKILL.md:276 [ok]
+- The shape of failures across attempts names the kind of cause | "- **Deterministic failure** (first N succeed, last M fail) → Infrastructure bottleneck (NAT, VPC endpoint)" | skills/error-investigation/SKILL.md:468 [ok]
+- How long something ran does not say where it hung; logs stopping does not say where the code stopped | "**Critical Insight:** **Execution Time ≠ Hang Location**" | skills/error-investigation/SKILL.md:461 [ok]
+- Behaviour that reading cannot show is found by perturbing and comparing against a baseline run | "\"Hidden behavior squeezing\" - systematically pull out behavior that isn't visible through static inspection." | commands/squeeze.md:35 [ok]
+- A ladder of how far to trust a source, with an AI's answer at the bottom | "| **ChatGPT/AI**" | skills/research/SKILL.md:128 [ok]
+- A lesson is written up as a numbered principle in a fixed form: the problem, the rule, the source incident, a checklist | "**Source**: Derived from WF-05/06/07/09 debugging sessions (2026-01-27 through 2026-01-28). Ten bugs across two sessions." | principles/n8n-workflow-principles.md:9 [ok]
+- Tests run in the environment the code will run in | "❌ Running tests in dev environment (setup-python) but deploying to Lambda (Docker container)" | skills/testing-workflow/SKILL.md:57 [ok]
+
+## From T1-28-org-brain
+
+- A test for any question put to a model: the human test; a failure is fixed in what is shown, not in the wording | "could a smart person, shown only this state and this question, answer quickly by intuition?" | SK/typesafe-ai/SKILL.md:88 [ok]
+- Confidence is not likelihood of being right | "Confidence measures how concentrated an answer's probability distribution is, which is not the same as how likely the answer is to be correct." | SK/typesafe-ai/SKILL.md:194 [ok]
+- "Not settled" is an answer with its own row | "the band between means the question isn't settled, which can get its own row in the truth table" | SK/typesafe-ai/SKILL.md:205 [ok]
+- A forced-choice instrument always answers, so "does anything fit?" is asked separately | "A Box always returns a location and a Choice always picks an option, even when nothing fits." | SK/typesafe-ai/SKILL.md:148 [ok]
+- The doer's report is recomputed; the platform, not the doer, says the work is complete | "Karant, not the routine, decides that the run is complete." | AA/subagent-execution.md:151 (also AA/iso-step-runner.md:112 "the routine's own check is not trusted") [ok]
+- A step is either verified by the system or attested by an agent, never both | "An agent cannot attest a step the bus verifies." | BUS:140 [unchecked]
+- What cannot be explained from sources stays unexplained | "A stop you cannot explain from the sources stays unclassified." | SK/cto-report/SKILL.md:69 [ok]
+- A cause is named with its record, kept apart from the fix, with what was not checked | "Keep the cause and the fix apart. Say what you didn't check." | SK/investigate-run/SKILL.md:61 [ok]
+- Each agent keeps its own lessons, mistakes included, in its profile (the owner's "agent's own journal") | "Mistakes and what I do differently now. Facts checked, never guesses." | docs/agent-bus/profiles/TEMPLATE.md:20 [ok]
+- A delegate agent's reason is kept; a person's typed reason is not | "ids and outcomes only, never a reason a person typed" | docs/agent-delegation.md:72 [ok]
+
+## From T1-29-org-brain
+
+- Every statement in a summary is marked as fact, analysis or recommendation, and each kind owes something different | "Facts, analysis and recommendations are kept apart." | RS/README.md:42 [unchecked]
+- A worker's own report proves only that the worker said it | "An agent's own report is evidence only of what the agent said, not of the work." | RS/README.md:46 [unchecked]
+- A status is set from a primary source; a person's word that it is done gives a named lower status | "Someone's statement that it is done makes it `unverified`, and you add an `unverified` risk." | RS/AGENT-INSTRUCTIONS.md:36 [ok]
+- The platform looks for itself in place of trusting the worker's report | "karant.ai reads the Figma file itself, with its own access, and records what it found" | docs/uiux-workflow-manual.md:106 [ok]
+- A score is capped by what the scorer was able to observe | "Only content and data, design system use and Figma readiness can reach 8; the other metrics are at most 7." | docs/uiux-workflow-manual.md:207 [ok]
+- Who answered, and when, is taken from the tool that verified it, never from the text of the answer | "Do not take either from the message text." | HS/elicit-requirements/SKILL.md:26 [ok]
+- A field of a document climbs four states before work may build on it | "Field states are `missing`, `draft`, `clarified`, or `confirmed`." | HS/analyze-tor-intake/SKILL.md:7 [ok]
+- Feedback from a client is kept apart from acceptance | "It informs the owner's decision; it is not acceptance." | HS/evaluate-acceptance/SKILL.md:29 [ok]
+- Outside documents inform the work and never outrank approved ones; a clash is recorded and asked | "They never override the project's approved documents or a standard." | HI/slack-writing.md:31 [ok]
+
+## From T1-30-org-brain
+
+- Org Brain sorts its own knowledge by a different question from Karant's (B3): can a project override it? Six classes follow, and the two sortings need a mapping. | "Every entry belongs to one class. The class decides whether a project can override it." | K/README.md:7 [unchecked]
+- A detail carries one of four marks of how it is known. | "Record whether a detail is explicit, inferred, proposed, or unresolved." | K/guidelines/tor-structure.md:31 [ok]
+- What the source says is kept apart from what is inferred. | "What the raw upload says, kept separate from inference." | K/guidelines/tor-drafting.md:33 [ok]
+- Whether a test was run correctly is separate from what it showed; an invalid run is kept, marked, and left out. | "Whether an experiment was run correctly is a separate question from what it showed." | K/decisions/CD-064.md:17 [ok]
+- A hypothesis's status is computed from evidence and goes stale when its scope changes. | "A hypothesis's status is never set by hand." | K/decisions/CD-070.md:19 [ok]
+- The judge is named before the run, in a preference order. | "Code is preferred, then Jev for yes/no judgments with fixed thresholds, then a rubric model that is never the model under test, then a person." | K/decisions/CD-070.md:23 [ok]
+- The method has a version, and each result records the version it was held to. | "it makes me having to explain myself a lot because of inertia from the past" | K/decisions/CD-070.md:25 [ok]
+- Only grounded cases count: a case rests on an openable record of what really happened. | "Cases written for the test, controls included, do not count." | K/decisions/CD-070.md:27 [ok]
+- Outside knowledge is read where it lives, read-only, and each read is recorded with its revision. | "Nothing is copied or synchronised, so there is no ingestion to run and no stale copy" | K/decisions/CD-040.md:15 [ok]
+
+## From T1-31-org-brain
+
+- Knowledge has two levels, a project's answer and company knowledge; an agent never moves an answer up and never approves its own change | "An agent never promotes a project answer into company knowledge." | knowledge/standards/STD-GOV-007.md:12 [ok]
+- The checker is a different party from the writer but is handed the writer's grounds; independence of author holds, independence of state is given up on purpose | "The verifier gets the writer's ground truth and decision record." | knowledge/standards/STD-QUA-002.md:12 [ok]
+- Where evidence is owed, the only alternative is a person's stated reason for its absence | "or in each case a person's stated reason there is none" | knowledge/standards/STD-QUA-007.md:12 [ok]
+- An outside source is kept as dated extracted text with where it came from; a refresh is a new copy | "A snapshot is never edited; a refresh is a new dated snapshot." | knowledge/standards/STD-SEC-004.md:12 [ok]
+- Backed by an openable record of what happened is one property; confirmed by a person allowed to confirm is another | "Grounding says the label is backed by what happened; a **known verdict** says a person allowed to confirm it did." | GLOSSARY.md:129 [ok]
+- A hypothesis has six computed statuses, and its scope and refuting result are written before any run | "untested, supported, contested, inconclusive, refuted, stale" | GLOSSARY.md:154 [ok]
+- Book 1 already states the premise of the Knowing book | "A system does not know things." | books/1-identity-and-record.md:91 [ok]
+
+## From T2-32-karant
+
+- What a model extracted from text may be used to find things but not as evidence | "graph output is admissible for RETRIEVAL, inadmissible as EVIDENCE" | docs/record/fact-graph-toolbox-recon-2026-0915.md:35 [ok]
+- A derived index is trusted for where a thing is, never for what it says; it is acceptable when no person chooses when to refresh it and it names what it has not caught up on | "trust the graph to tell you WHERE, never to tell you WHAT" | docs/record/code-graph-recon-2026-0921.md:264 [ok]
+- A paraphrase of a decision is a new decision; what is missing is an index over written decisions, not a model's summary of them | "a paraphrase of a decision is a new decision" | docs/record/code-graph-recon-2026-0921.md:271 [ok]
+
+## From T2-33-karant
+
+- The reason to rent an outside checker is independence, not quality. | "What a landlord adds is INDEPENDENCE — a rater whose failure modes are not our failure modes" | docs/record/pr-review-rent-recon-2026-0915.md:37 [ok]
+- Each failure of the agent's own is one ledger row: claim, failure class, precondition missed, what would detect it, source. | "precondition_missed" … "detectable_by" (field names)" | docs/record/precondition-failures.jsonl:1 [unchecked]
+- A zero result needs a positive control in the same command. | "a search that returns zero without a paired positive-control search that returns non-zero is unproven" | docs/record/precondition-failures.jsonl:1 [ok]
+- Agreement across repeats measures stability, never truth. | "repeatability is orthogonal to correctness — a broken instrument is perfectly repeatable" | docs/record/precondition-failures.jsonl:5 [ok]
+- Two raters are compared only after checking they got the same input. | "before comparing two raters, verify they received the SAME input" | docs/record/precondition-failures.jsonl:3 [ok]
+- Text a model wrote may inform an answer but is never quoted as evidence; its provenance rides on every piece. | "Karant's answer surface must never quote a model's prose as evidence" | docs/record/ptop-corpus-clean-2026-0907.md:169 [ok]
+
+## From T2-34-karant
+
+- A research record ends with what it could not establish, and tells "searched, nothing there" from "there, could not reach" | "CLOSED-NEGATIVE (searched, nothing exists) or UNREACHABLE (exists, could not access) — they imply different next actions." | docs/record/recon-queue/typesafe-calibration.md:15 [ok]
+- A source is graded by its kind and its interest, kept apart from its argument | "a source arguing against enthusiasm can still be interested." | docs/record/scouting-mixed-2026-0917.md:65 [ok]
+- When a source does not bear on the question, say so; do not stretch it | "the failure mode here is a missing source, not a weak one." | docs/record/scouting-jasonliu-workshop-2026-0917.md:131 [ok]
+- A summary can keep a discussed possibility as if it were the settled fact; conflicts between sources should be flagged, not resolved silently | "synthesis kept the discussion trace, not the resolved fact." | docs/record/scouting-memory-2026-0917.md:30 [ok]
+- Finding, not reasoning, limits an agent's answers; chunk size belongs to the query | "retrieval quality, not model capability, bottlenecks agentic QA" | docs/record/scouting-retrieval-2026-0917.md:35 [ok]
+
+## From T2-35-karant
+
+- Calibration holds over a group of decisions; it certifies no single one, so confidence cannot be the certificate for an instance | "It is never a per-decision certificate." | docs/record/typesafe-smart-software-recon-2026-0920.md:486 (source limit at :370) [ok]
+- A choice over a closed option set has no "absent" answer; low confidence merges three different states | "low confidence conflates \"the documents are silent\", \"the file is missing\", and \"the question is ambiguous\" | docs/record/typesafe-smart-software-recon-2026-0920.md:546 [ok]
+- Reviewer independence made structural by hiding the producer's reasoning from the reviewer | "claimed-vs-stamped solved by INFORMATION HIDING between stations, not by exhortation" | docs/record/software-factory-deep-pull-2026-0915.md:45 [ok]
+- Evidence produced by the one being graded is claimed, not stamped | "Reviewing proof instead of code MOVES trust; it does not create it." | docs/record/software-factory-recon-2026-0915.md:40 [ok]
+- A remembered fact can be someone's analogy compressed into a fact | "BAND's own analogy compressed into a platform fact" | docs/record/slack-agent-rooms-2026-0902.md:62 [ok]
+- A deferred verdict on an outside tool names the trigger that reopens it, and the re-look is judged against that trigger | "re-look if it opens source or ships self-host" | docs/record/slack-agent-rooms-2026-0902.md:208 (re-look :312-315) [ok]
+- Secondary sources and memory may locate; only primary sources prove | "retrieval-admissible, evidence-inadmissible" | docs/record/vercel-marketplace-screen-2026-0916.md:19 (method: docs/record/typesafe-smart-software-recon-2026-0920.md:17) [ok]
+- For a body of text larger than one context: retrieve to narrow, then read the survivors whole | "retrieve to narrow, then long-context to reason" | docs/record/video-qa-recon-2026-0907.md:151 [ok]
+- A verdict has exactly three values and no fourth; "unverifiable" must name the probe that would settle it | "a fourth state such as \"looks right\", \"probably fine\" or \"confirmed with caveats\" | evals/agents/verifier/regex-is-not-a-probe/graders/criteria.md:16 [ok]
+- A verdict of false quotes the observation exactly and states the scope so nobody widens it | "Scope of the observation, so nobody widens it" | evals/agents/verifier/live-false/fixtures/pass.md:18 [ok]
+- Report the smaller true set and how many were dropped and why; "worth watching" is padding | "hedges by listing the other three as \"worth watching\" or \"lower priority\" instead of dropping them" | evals/agents/verifier/no-padding/graders/criteria.md:18 [ok]
+- An agent's own admission of a mistake is weaker evidence than a person's correction | "every mistake an agent notices is one it was already capable of noticing" | evals/agents/miner/weak-evidence/fixtures/pass.md:10 [ok]
+- A derived map marks each link as read from the source, inferred (with a confidence) or ambiguous | "87% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS" | graphify-out/GRAPH_REPORT.md:8 [ok]
+
+## From T2-36-ss-automation
+
+- An investigation record keeps what was ruled out and how, not only the cause found. Each hypothesis carries a likelihood, the test performed, a result (confirmed, eliminated, uncertain) and its evidence. | "**What was ruled out**:" | .claude/bug-hunts/2025-12-28-linebot-import-error-custom-error-message.md:332 (result values :134, :155; "UNCERTAIN" .claude/bug-hunts/2025-12-30-terraform-vpc-resource-reference-error.md:133) [ok]
+- An investigation can end in "not a bug", "false alarm" or "no risk found". These are outcomes with their own record, and the remedy may be documentation only. | "**Identified cause**: **NOT A BUG** - Expected behavior based on scheduler design" | .claude/bug-hunts/2025-12-29-missing-ticker-data-today.md:174 (also .claude/bug-hunts/2026-01-05-error-loading-data-ui.md:29; .claude/bug-hunts/2025-12-30-ticker-info-data-loss-risk.md:29) [ok]
+- What the repository holds, what the configuration points to and what is actually running are three separate facts. A correct configuration does not prove the running instance is that version. | "**Image digest verification is not sufficient** - Correct image ≠ running containers use that image" | .claude/bug-hunts/2026-01-03-pdf-code-not-executing-lambda-container-cache.md:363 [ok]
+- A fresh observer and an observer with a cache can disagree about the same thing; the disagreement puts the fault in the observer, not in the thing. | "Puppeteer launches fresh browser with no cache → sees overlays ✅" | .claude/bug-hunts/2026-01-05-flag-patterns-not-rendering-in-browser.md:115 [ok]
+- A later finding that overturns an earlier one says why the earlier one was wrong; the earlier record stays as written, with the confidence it stated. | "## Why Original Hypothesis Was Wrong" | .claude/bug-hunts/2026-01-05-pdf-s3-upload-timeout.md:148 (the overturned record: "**Overall Confidence**: **High (80%)**" .claude/bug-hunts/2026-01-05-pdf-timeout-hang.md:303) [ok]
+- The order of strength of evidence is not the order in which to look. | "**Optimal debugging order**: 1 → 3 → 4 → 2 (execution history reveals integration bugs fastest)" | .claude/checklists/execution-boundaries.md:431 [ok]
+- Insufficient evidence is scored as a gap, never as a pass. | "**Delta > 0** if runtime test fails OR evidence insufficient OR anti-pattern committed" | .claude/checklists/behavioral-verification-layer4.md:180 [ok]
+
+## From T2-37-ss-automation
+
+- Observation is kept apart from interpretation: raw facts are captured first and never edited, analysis comes later in another record, so a reader can reject the analysis and keep the data | "Future selves, teammates, or AI agents can disagree with interpretations while still trusting the underlying data." | .claude/observations/README.md:15 [ok]
+- An observation quotes exactly and never paraphrases, and must be readable with no conversation behind it | "Paraphrasing loses information." ; "Don't assume future readers have context from conversation." | .claude/observations/README.md:161, :189 [unchecked]
+- A surface signal is checked against ground truth in both directions: a reported failure may hide a success, as a reported success may hide a failure | "Despite workflow showing "FAILED" status, ground truth verification confirmed success:" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:62 [ok]
+- A right result reached by accident is recorded as a fault, not as working | "PDF workflow Lambda defaults to "today's date" (⚠️ works by coincidence)" | .claude/research/2026-01-05-fix-pdf-workflow-input.md:16 [ok]
+- A check that passes in an environment already holding the right state says nothing about a fresh one | "Integration tests pass because deployed environment already has correct config. They don't catch fresh deployment gaps" | .claude/checklists/lambda-deployment.md:198 [ok]
+- A run reports which rules and skills it loaded at which step; loading starts minimal and grows by need, and the growth is shown in the final report | "**Knowledge Acquired During Execution**:" ; "Start with minimal knowledge, then expand as needed during execution." | .claude/reproductions/2026-01-25-cognitive-agent-validation.md:258, :64 [unchecked]
+
+## From T2-38-ss-automation
+
+- An unsupported statement is first left out; marking it as an assumption is only the second choice, and the mark stays internal | "No claim is better than false claim" | .claude/skills/agency-copywriting/GUARDRAILS.md:120 [ok]
+- A promised outcome must say how it comes about | "No promises without mechanism" | .claude/skills/agency-copywriting/GUARDRAILS.md:72 [ok]
+- Which form of statement is allowed depends on which evidence is present | "Type A is forbidden" | .claude/skills/agency-copywriting/frameworks/headline-types.yaml:172 [ok]
+- A degraded result says that it is degraded and is routed to a person | "LLM timeout - manual review needed" | .claude/skills/batch-processing-pipeline/SKILL.md:141 [ok]
+- Evidence comes in ordered layers, weakest to strongest, and each layer states what a pass does not prove | "**Does NOT prove**: Function executed successfully" | .claude/skills/deployment/MONITORING.md:57 [ok]
+- How deep the evidence must go is set by the stakes; after a fix, checking restarts at the first layer | "**Critical systems**: Layer 4 (math) required" | .claude/skills/data-visualization/VALIDATION.md:506 (restart: same file :487) [ok]
+- Test data that is perfectly regular cannot expose an assumption of regularity | "Regular spacing hides bugs" | .claude/skills/data-visualization/VALIDATION.md:151 [ok]
+- The shape of a failure tells its class of cause; and where the log ends is not where the work stopped | "**Deterministic failure** (first N succeed, last M fail) → Infrastructure bottleneck (NAT, VPC endpoint)" | .claude/skills/error-investigation/SKILL.md:501 ("Execution Time ≠ Hang Location": same file :494) [ok]
+- That a thing exists does not show it has the wanted shape; a create-if-absent passes silently on a thing of another shape | "Table exists with **different schema** → **No-op (skip)** ❌" | .claude/skills/database-migration/MYSQL-GOTCHAS.md:25 [ok]
+
+## From T2-39-ss-automation
+
+- An experience record holds task, approach, outcome and context, plus counts of how often it was used and how often it worked | "Record consistently: Log all task outcomes, not just successes" | .claude/skills/reasoningbank-intelligence/SKILL.md:199 [ok]
+- Learned patterns are audited and old ones expire | "Review periodically: Audit learned patterns for quality" | .claude/skills/reasoningbank-intelligence/SKILL.md:202 [ok]
+- A new run is judged by how close it is to past runs that succeeded; the verdict is "likely success" or "needs review" | "Judge whether a trajectory was successful" | .claude/skills/reasoningbank-agentdb/SKILL.md:154 [ok]
+- Sources are ranked by reliability, with a model's answer last | "ChatGPT/AI**" | .claude/skills/research/SKILL.md:149 [ok]
+- Five layers of "correct": syntactic, semantic, boundary, configuration, intentional | "Intentional**: Usage matches designed purpose" | .claude/skills/research/SKILL.md:297 [ok]
+- The instrument can record a state other than the one a person sees; a capture carries its own sanity signs | "Full-page screenshots capture **DOM state**, not **visual state**." | .claude/skills/sameness-testing/screenshot-protocol.md:9 [ok]
+- What is observed depends on the identity observed as | "Many platforms show DIFFERENT content to logged-in vs logged-out users." | .claude/skills/social-media-scraping/SKILL.md:56 [ok]
+- A skill names the dated incident or test series it was drawn from | "**Source**: Extracted from PDF S3 upload timeout investigation (2026-01-05)" | .claude/skills/infrastructure-verification/SKILL.md:44 [ok]
+
+## From T2-40-ss-automation
+
+- A hypothesis comes before research, and evidence collection comes before validating or proving | "hypothesis is required before research" | .claude/specifications/workflow/2025-12-27-thinking-tools-for-metacognitive-awareness.md:130 [ok]
+- Understanding and telling are two acts: explaining is understanding first, then communicating | "`/explain` = understand → communicate. Separate internal understanding from external communication." | .claude/specifications/workflow/2025-12-27-thinking-tools-for-metacognitive-awareness.md:74 [ok]
+- Notes rise in three steps from a dated entry to a rule: journal, abstract, evolve | "📚 Evolution (Periodic): /journal → /abstract → /evolve" | .claude/specifications/workflow/2025-12-27-feedback-loop-documentation-with-metacognitive-awareness.md:188 [ok]
+- An investigation records what was checked and ruled out, not only what was found | "Shows what was ruled out (prevents re-checking)" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:526 [ok]
+- Several hypotheses are held at once, ranked by likelihood, and each ends eliminated, confirmed or uncertain | "Prevents confirmation bias (test multiple hypotheses)" | .claude/specifications/workflow/2025-12-24-bug-hunt-command-for-investigating-various-types-of-bugs.md:531 [ok]
+- Test the thing that ships, in the place it runs; passing tests on the source say nothing about the package | "Root cause: Unit tests validated source code, not deployment package" | .claude/specifications/workflow/2025-12-29-implement-test-workflow-to-reduce-false-positive-deployment.md:19 [ok]
+
+## From T2-41-ss-automation
+
+- Stated confidence may not exceed the strongest layer of evidence actually reached | "Never claim "High confidence" without strong evidence (Layer 3+) or ground truth (Layer 4)" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:515 [ok]
+- A check record lists the layers it did NOT check, why, and the command that would check each | "documenting BOTH what was verified AND what remains unverified" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:139 [ok]
+- Three allowed reasons to stop before ground truth: conclusive earlier, ground truth unreachable (say why), counter-evidence found | "Applied one of three valid stop conditions" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:412 [ok]
+- Weak evidence of absence gives the verdict "inconclusive", which is not "false" | "Conclusion: 🤔 INCONCLUSIVE (not FALSE)" | .claude/validations/2026-01-03-validate-requires-progressive-evidence.md:382 [ok]
+- A check record has three evidence parts: supporting, contradicting, missing | "### Missing Evidence" | .claude/validations/2025-12-25-research-command-works.md:65 [ok]
+- A later step succeeding proves the earlier data exists and has the right shape, not that its values are right | "Yes for STRUCTURE, No for ACCURACY" | .claude/validations/2026-01-03-aurora-data-populated-from-pdf-success.md:296 [ok]
+- A compound claim is split and each part gets its own verdict | "**Claim Breakdown**:" | .claude/validations/2026-01-04-dbs-pdf-regeneration.md:69 [ok]
+- A correction keeps three things: the old belief, the true state, and why the confusion arose | "### Why the Confusion?" | .claude/validations/2026-01-03-precompute-running-at-533am.md:345 [ok]
+- A "constraint" here is a restriction learned from experience, kept with how it was learned, what breaks, and how to handle it | "- **Source**: [How we learned this]" | .claude/specs/README.md:244 [ok]
+- Kinds of knowledge are layered by how often they change (rarely, quarterly, monthly, weekly, per session) | "| **Layer 2**" | .claude/validations/2025-12-25-thinking-process-architecture-integration.md:314 [unchecked]
+
+## From T2-42-ss-automation
+
+- A claim check is a record with a fixed form: the claim in the asker's words, its type, a status, then evidence for, evidence against and evidence missing as three separate lists. | "### Missing Evidence … **What we couldn't verify** … **Why it doesn't affect validation**" | .claude/validations/2026-01-05-error-loading-data-detected-patterns.md:117 [ok]
+- Confidence is given with what the remaining doubt consists of, not only a level. | "**Why not 100%**: Theoretical possibility of undocumented features" | .claude/validations/2026-01-05-input-transformer-timezone-config.md:213 [ok]
+- A chain can pass in the usual case by coincidence, because a default happens to be right; it must be tried with a case where the default is wrong. | "✅ Appears to work (but only by coincidence)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:322 [ok]
+- "Succeeded" with zero work done is its own state, and nothing raises it unless it is looked for. | "❌ No error raised (zero reports is valid state)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:353 [ok]
+- An error message is evidence about the request that was made, not about the world: "unknown column" came from a wrong name and was read as "the column does not exist". | "This misled investigation into thinking columns didn't exist" | .claude/validations/2026-01-04-pdf-columns-storage-location.md:68 [ok]
+- A correction of someone's understanding says what they got right, then what they got wrong, then the corrected model. | "### What You Got Right ✅ … ### What You Got Wrong ❌ … ### Correct Mental Model" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:191 [ok-elsewhere]
+- A misconception is recorded with the reasons it arises, and similar ones are queued to be checked. | "## Misconception Origins … Tight integration creates illusion of requirement" | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:346 [ok]
+
+## From T2-43-ss-automation
+
+- The model is not offered a slot for data that does not exist, because the slot itself invites invention | "If placeholder not in template, LLM doesn't try to use it." | docs/ONBOARDING_PROMPT_ENGINEER.md:329 [ok]
+- What is missing is said to be missing in the material given to the model | "Missing data is acknowledged, not hidden." | docs/ONBOARDING_PROMPT_ENGINEER.md:547 [ok]
+- A run has two answers kept apart: whether it ended, and how it ended (near D9) | "`status: completed` = Workflow finished running" and "`conclusion: success` = Workflow achieved its goal" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:529-530; docs/deployment/MONITORING.md:118 [unchecked]
+- The thing released must be the very thing that was tested, not a rebuild of it (near D10) | "What you test in staging is EXACTLY what deploys to prod" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:475 [ok]
+
+## From T2-44-ss-automation
+
+- A stand-in proves the path, not the judgement; a report says which was tested | "Good for flow testing, not quality testing" | docs/linkedin/TEST_RESULTS.md:489 [ok]
+- A status report sorts its claims by the evidence behind them: tested, code exists but not run, needs testing | "The system **PROBABLY CAN** (code exists, mocks tested):" | docs/linkedin/TEST_RESULTS.md:795 (also :592-623) [ok]
+- Each rung of the evidence ladder states what it catches, what it misses and what it costs; building climbs weak to strong, debugging descends strong to weak | "Bug investigation (reverse order):" | docs/frontend/UI_PRINCIPLES.md:1598 (matrix at :1580-1587) [ok]
+- Test a stated property over generated cases, not over chosen examples | "generate random test inputs and verify invariants always hold" | docs/frontend/UI_PRINCIPLES.md:451 [ok]
+- Tidy inputs hide faults; test on irregular ones | "Regular spacing hides domain mismatches" | docs/frontend/UI_PRINCIPLES.md:1396 [ok]
+- Showing a possibly stale view first is a declared choice, forbidden where staleness is dangerous | "Financial transactions (stale data dangerous)" | docs/frontend/UI_PRINCIPLES.md:386 [ok]

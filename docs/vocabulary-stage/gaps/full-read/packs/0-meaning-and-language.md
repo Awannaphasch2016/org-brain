@@ -1,6 +1,6 @@
 # Source pack: 0 Meaning and language
 
-87 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+136 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -142,3 +142,112 @@
 - Where a thing is defined and where it is elaborated are two places with one direction | "docs/ elaborates .claude/, not defines it" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:412 [ok]
 - A generic name is safe only where one concept exists | "Generic names work only in **trivial single-concept** scenarios" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:332 [ok]
 - A name can be too specific as well as too general | "\"report_date\" is the sweet spot (specific but not over-specific)" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:408 [ok]
+
+## From T1-22-ss-automation
+
+- Two concepts are compared by four typed questions, each answered YES, NO or PARTIAL with evidence | "Each relationship type has clear YES/NO/PARTIAL answer" | docs/RELATIONSHIP_ANALYSIS.md:578 [ok]
+- The four relations: part-whole, complement, substitution, composition | "\"Is X part of Y or vice versa?\" … \"Do X and Y work together (non-overlapping)?\" … \"Can X replace Y in some/all scenarios?\" … \"Can X and Y be combined/layered?\" | docs/RELATIONSHIP_ANALYSIS.md:40 [ok]
+
+## From T1-23-ss-automation
+
+- Between loose words and an implementation sits a spec in a field's own schema that a person can read and change | "Map natural language vocabulary to schema terms" | docs/dslp-architecture.md:107 [ok]
+- A vague word is turned into stated numbers by a named heuristic | "Enhance vague descriptions ("smooth" → 600ms easeOutQuad)" | docs/dslp-architecture.md:359 [ok]
+
+## From T1-24-ss-automation
+
+- A comment that states the intent while the expression beside it says otherwise is a named fault. | "# WRONG: Cron comment says Bangkok but expression is wrong" | tz:234 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- A domain language sits above specifications: the language defines vocabulary and grammar, a spec is an instance, a command acts on the spec; the spec names its language. | "Every specification implicitly or explicitly uses a DSLP. This registry makes the DSLP explicit." | registry:11-12; CLAUDE:426 [unchecked]
+- Intent is lowered in five named steps, from words to artefacts, and can be raised back from an existing thing. | "L0: Natural Language Intent ... L4: Artifacts (code, configs, diagrams)" | CLAUDE:476-483, 537-550 [unchecked]
+- Each domain language carries a status and a maturity (production, experimental, concept). | "status: planned / maturity: concept" | registry:203-204 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- Three layers: a domain language, a specification written in it, commands that act on the specification | "The DSLP defines the vocabulary/grammar; the spec is an instance;" | commands/metadata.yaml:428 [ok]
+- A column carries its meaning inside the schema, and columns without one can be found by query | "Column names alone can be semantically ambiguous:" | skills/database-migration:172 [unchecked]
+- A real fault from one unexplained word ("date") | "Root cause: Semantic confusion about what \"date\" field represents" | skills/database-migration:184 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- A fixed path from a wish in plain words down to made things, in five levels | "L2: Pattern Plan (named reusable solutions)" | principles/core-principles.md:177 [ok]
+
+## From T1-28-org-brain
+
+- A word is admitted at its first misunderstanding, not ahead of need (the planned books define ahead) | "A term gets an entry the first time it is understood two ways; nothing is defined ahead of need." | GLOSSARY.md:3 [ok]
+- Only words special to this project get entries | "Only include terms specific to this project's context." | SK/domain-modeling/GLOSSARY-FORMAT.md:30 [ok]
+- The dictionary is sharpened in conversation: challenge the word, invent an edge case, check the code | "challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise" | SK/domain-modeling/SKILL.md:10 [ok]
+- Own files contradict each other on deleting a superseded decision | "delete the old ADR. Git keeps it." against "Records are appended, never deleted" | SK/domain-modeling/ADR-FORMAT.md:28 and :3 [unchecked]
+- Own files use words the glossary lists under Avoid | "given by a judge other than the run itself" (judge is avoided at :110); "Each step agent's instructions" (step agent avoided at :45)" | GLOSSARY.md:193; AGENTS.md:9 [unchecked]
+- "Decision record" names three things: a CD-nnn knowledge record, a writer's log of questions and answers, and the signed record of a gate decision | "the writer's decision record: each question asked, the answer, and who decided" | AA/README.md:29 (also GLOSSARY.md:281; docs/agent-delegation.md:159) [unchecked]
+- "Run record" names three things: the bus scoreboard row, the step-run log line, and a run's messages | "The run record is the scoreboard." | BUS:139 (also AA/subagent-execution.md:19; SK/investigate-run/SKILL.md:16) [unchecked]
+
+## From T1-29-org-brain
+
+- Internal vocabulary is kept out of documents written for a client | "Do not put factory terms in the plan." | HS/draft-plan/SKILL.md:7 [ok]
+- Text imported from elsewhere stays unchanged; local differences live in a separate file that wins | "karant.ai-specific differences belong in `karant-team`, not in the imported files" | harness/README.md:272 [ok]
+
+## From T1-30-org-brain
+
+- Vocabulary is set per audience: some words must not reach a client. | "Terms that do not belong in a client plan" | K/guidelines/project-plan.md:12 [ok]
+- Id prefixes mean several things: D- is an owner decision (K/README.md:60), a design candidate (architecture-design.md:16), a defect (write-system-tests SKILL.md:23) and a register decision (web-design-spec SKILL.md:77); R- is a risk and a role; F- is a finding and a principle (F6, F7). | "`### D-nnn` entry that compares at least two options" | K/guidelines/architecture-design.md:16 [ok]
+- Phase and step change places: in CD-037 a phase is the building block; in CD-046 a phase is a heading over steps. | "The steps are listed under phase names, in the workflow's order" | K/decisions/CD-046.md:24 [ok]
+
+## From T1-31-org-brain
+
+- A rule's reach is its audience: "agents never merge" is written for audience delivery, yet says "Agents" alone, which the glossary forbids | "Agents open pull requests and never merge them." | knowledge/standards/STD-GOV-002.md:12 (against GLOSSARY.md:11) [ok]
+- Detail lives in one document and is not repeated in the one above it | "ไม่กำหนดรายละเอียดซ้ำใน TOR" | TOR.txt:74 [unchecked]
+- The dictionary's own admission rule: an entry only when a word has been understood two ways | "A term gets an entry the first time it is understood two ways; nothing is defined ahead of need." | GLOSSARY.md:3 [ok]
+- A standard uses "snapshot" for a dated copy, while the glossary lists snapshot under Avoid for Projection | "A snapshot is never edited; a refresh is a new dated snapshot." | knowledge/standards/STD-SEC-004.md:12 (against GLOSSARY.md:357 "- **Avoid:** snapshot, cache") [ok]
+
+## From T2-32-karant
+
+- A project glossary overrides the general meaning inside that project, and each entry records who said so, in their words, when, and how long it holds | "a global vocabulary used inside a client project produces confident wrong meanings" | docs/outreach/yuanta/glossary.md:17 [ok]
+- Candidate terms wait on a bench and get a verdict (mint-ready, amend, defer) from counted, dated instances | "6 instances; ratified-for-capture by Anak 09-07" | docs/record/bench-recon-2026-0908.md:18 [ok]
+- A description names its readers and their concerns, and each view says which concern it answers for which reader | "Each identified concern must be framed by at least one viewpoint." | docs/record/arch-views-scout-2026-0903.md:52 [ok]
+- A research note sorts every statement into found (with source), inferred, or searched for and not found | "NOT FOUND (searched for, absent from every reachable source)" | docs/outreach/wannaphas/business-research-2026-0904.md:63 [ok]
+- A requirement is the quoted clause; the writer's reading of it is kept apart and marked, so the reading can be corrected without touching the requirement | "A requirement with no ToR quote behind it is an assumption, and it is labelled as one." | docs/outreach/wewebplus/scope.md:38 [ok]
+
+## From T2-34-karant
+
+- A short word of taste works only with a fixed, human-written meaning loaded before the agent acts | "an adjective with nothing behind it is just a nicer prompt." | docs/record/scouting-taste-deliverables-2026-0917.md:46 [ok]
+
+## From T2-35-karant
+
+- A report labels what the source says, what the writer reads into it, and what the writer recommends, as three things | "The recommendation, stated as a recommendation and not as a finding." | docs/record/settings-sync-recon-2026-0921.md:868 (also typesafe recon :467-470) [ok]
+- Rehearse only the safe sentence, and prefer wording that forces a check to stay true | "Under stage pressure, the first-listed sentence is the one that comes out." | docs/reports/demo-arc.md:67 (:86-89) [ok]
+
+## From T2-38-ss-automation
+
+- A method for finding a component's things and links from its description: nouns give entities, verbs give relations, then map to the primitives | "Step 1: Identify Nouns (Entities)" | .claude/skills/agent-kernel-management/SKILL.md:218 [ok]
+- Each level of content has a size budget, checked | "L1 content: ≤20 lines per principle" | .claude/skills/agent-kernel-management/SKILL.md:313 [ok]
+- Links between skills are of two declared kinds, must-load-first and works-well-with, and form a graph | "**depends_on**: Skills that MUST be available (loaded before this skill)" | .claude/skills/README.md:443 [ok]
+
+## From T2-39-ss-automation
+
+- A meaning held only in people's heads is a kind of coupling; naming it weakens the coupling | "Connascence of Meaning - magic numbers require shared understanding" | .claude/skills/refacter/REFACTORING-PATTERNS.md:90 [ok]
+- Labels: one value per category, categories independent of each other, few per item | "Mutually exclusive within category" | .claude/skills/task-managing/SKILL.md:190 [ok]
+- Three tests of a sentence: "So what?", "Who, What, When", and the grandmother test | "Could your grandmother understand this?" | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:398 [ok]
+
+## From T2-40-ss-automation
+
+- One file is the canonical home of a structure and a second file elaborates it with cases; the second says so in its first paragraph, and nothing is written in both | "No duplication (Section 11 = structure, docs/ = examples)" | .claude/specifications/workflow/2025-12-27-integrate-loops-into-thinking-process-architecture.md:641 [ok]
+
+## From T2-41-ss-automation
+
+- One word can name a practice and the tool that formalises it; a claim about "use" must say which, and the dispute is then about definition, not fact | "The semantic ambiguity makes this a definitional question rather than a factual one" | .claude/validations/2025-12-30-consolidate-never-run-claim.md:135 [ok]
+
+## From T2-42-ss-automation
+
+- The words used for a mechanism carry a structure with them; a hierarchy and a failure were read into code that has neither, and the diagnosis followed the words. | "\"Main path\" / \"Default path\" (implies hierarchy)" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:309 [ok]
+
+## From T2-43-ss-automation
+
+- An example in a prompt teaches more strongly than a rule; a wrong habit in an example is copied | "Prompt examples show actual numbers, LLM learns to output numbers directly" | docs/ONBOARDING_PROMPT_ENGINEER.md:664 [ok]
+
+## From T2-45-ss-automation
+
+- A quality word (stable, moderate, high, extreme) is tied to a declared range of the number, so the word itself can be checked. | "Verifies that qualitative interpretations match quantitative thresholds" | docs/tmp/FAITHFULNESS_SCORING.md:38-44 [ok]
+- Emphasis is used up by repetition: many "critical" marks make each one weaker. A rule is stated once, in one place. | "Excessive emphasis markers (CRITICAL, MUST, IMPORTANT) can cause "instruction fatigue" and reduce effectiveness" | docs/prompting/IMPROVEMENT_RECOMMENDATIONS.md:54 [ok]
+- Writing rule for reports to people: the story carries the numbers, and each number is explained by what it implies. | "Narrative supported by numbers, not numbers with explanation" ; "Explain WHY things matter (implication), not just WHAT they are (description)" | docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:81, 86 [unchecked]

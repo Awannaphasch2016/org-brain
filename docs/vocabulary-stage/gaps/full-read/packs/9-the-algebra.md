@@ -1,6 +1,6 @@
 # Source pack: 9 The algebra
 
-16 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+27 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-03-karant
 
@@ -44,3 +44,29 @@
 - A derivation graph needs two indexes: from concept to its foundations, and from situation or keyword to the concepts | "Discovery requires knowing what you're looking for" | 2026-02-01-traceable-derivation-pattern.md:318 [ok]
 - Too many axioms is a named fault, the mirror of a chain with no axiom | "Everything is an axiom; nothing derives" | 2026-02-01-traceable-derivation-pattern.md:322 [ok]
 - The test for when to use a derivation graph: knowledge that builds on itself, as against a flat list | "When you can ask \"WHY does X exist?\" and the answer references other concepts" | 2026-02-01-traceable-derivation-pattern.md:241 [ok]
+
+## From T1-22-ss-automation
+
+- A primitive is admitted on three tests, and the candidates that were refused are listed with the reason (Kind, Time, Space) | "1. **Irreducibility** - Cannot be defined in terms of other primitives" | docs/adr/011-eleven-primitive-ontology.md:65 [ok]
+- Time is deliberately not a primitive in this source | "**Time**" | docs/adr/011-eleven-primitive-ontology.md:90 [unchecked]
+- A formalism for a model reader is sized differently from one for a machine reasoner | "Claude IS the reasoner - doesn't need formal inference rules" | docs/adr/011-eleven-primitive-ontology.md:199 [ok]
+
+## From T1-27-agent-kernel-mcp
+
+- A property is true in any domain (null) or bound to one domain, and the binding can happen at run time | "description: \"null = domain-agnostic, Domain = domain-specific\" | kernel/schema.yaml:124 [ok]
+
+## From T2-33-karant
+
+- Compare by identity first; what is left after an equivalence test is the cost of moving. | "partition by identity → test the remainder for behavioral equivalence → surviving contrast = migration cost" | docs/record/recon-identity-equivalence-2026-0904.md:112 [ok]
+- Four typed relations between two things replace "it depends". | "part-whole, complement, substitution, composition" | docs/record/recon-identity-equivalence-2026-0904.md:63 [ok]
+- A concept and its code are tested for sameness by compiling to identical bytes. | "is already an identity-equivalence test in miniature" | docs/record/recon-identity-equivalence-2026-0904.md:109 [ok]
+
+## From T2-37-ss-automation
+
+- When the reader is itself the reasoner, keep the typed structure and drop the formal inference rules | "5. OWL structure without OWL overhead - Claude is the reasoner" | .claude/journals/architecture/2026-01-20-eleven-primitive-ontology-for-agent-kernel.md:81 [ok]
+
+## From T2-40-ss-automation
+
+- Two things are related in one of four named ways: part-whole, complement, substitution, composition | "Missing relationship analysis (part-whole, complement, substitution, composition)" | .claude/specifications/workflow/2025-12-26-enhance-what-if-as-comparison-command.md:18 [ok]
+- A new command that is a subset of an existing one is not added; the existing one is widened | "Creating separate `/compare` command → Rejected (creates overlap)" | .claude/specifications/workflow/2025-12-26-enhance-what-if-as-comparison-command.md:709 [ok]
+- A tool that maps one way calls for its inverse: file to effects, and task to files | "/locate: f⁻¹(y) → x    (task → files, range → domain)" | .claude/specifications/workflow/2025-12-28-implement-locate-command.md:619 [ok]

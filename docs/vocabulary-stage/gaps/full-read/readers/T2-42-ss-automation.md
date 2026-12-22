@@ -1,0 +1,267 @@
+# T2-42-ss-automation
+## Coverage
+- Read in full: 40 files, 13344 lines (all under repository root `awannaphasch2016/ss-automation`)
+- .claude/validations/ (17 files, 6292 lines): 2026-01-04-nightly-scheduler-workflow-chain.md (587), 2026-01-04-pdf-columns-storage-location.md (265), 2026-01-04-pdf-generation-two-path-understanding.md (373), 2026-01-04-pdf-workflow-eventbridge-trigger.md (245), 2026-01-04-single-ticker-pdf-generation.md (667), 2026-01-04-sqs-usage-across-environments.md (346), 2026-01-04-sqs-usage-pdf-workflow.md (302), 2026-01-04-tomorrow-pdf-generation-no-pdf-url-column.md (191), 2026-01-05-error-loading-data-detected-patterns.md (323), 2026-01-05-input-transformer-timezone-config.md (354), 2026-01-05-pdf-generation-fallback-removal.md (500), 2026-01-05-pdf-ticker-count-discrepancy.md (367), 2026-01-05-terraform-update-required.md (284), 2026-01-09-google-apps-script-required-for-automation.md (443), 2026-01-19-dslp-implementation-consistency.md (617), 2026-01-19-slack-approve-sends-message.md (230), 2026-01-19-testing-guide-api-correctness.md (198)
+- .github/workflows/ (4 files, 456 lines): claude-implement.yml (144), claude-respond.yml (41), cleanup-claude-branches.yml (78), linear-idea-to-prd.yml (193)
+- repository root (4 files, 1471 lines): PIPELINE_COMPLETION_SUMMARY.md (387), SETUP_REAL_SLACK_TEST.md (342), SETUP_SUMMARY.md (373), SLACK_BUTTON_SETUP.md (369)
+- agents/ (5 files, 52 lines): architect.yaml (11), coder.yaml (11), reviewer.yaml (10), security-architect.yaml (10), tester.yaml (10)
+- config/ (2 files, 168 lines): cold_email.yaml (60), fulfillment.yaml (108)
+- docs/ (8 files, 4905 lines): API_USAGE.md (475), ARCHITECTURE_INVENTORY.md (472), AWS_OPERATIONS.md (506), AWS_SETUP.md (185), CODEBASE_INVESTIGATION.md (830), CODE_STYLE.md (460), DATABASE_MIGRATIONS.md (1094), DATABASE_SCHEMA_DOCUMENTATION.md (883)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [2 Knowing] A claim check is a record with a fixed form: the claim in the asker's words, its type, a status, then evidence for, evidence against and evidence missing as three separate lists. | "### Missing Evidence … **What we couldn't verify** … **Why it doesn't affect validation**" | .claude/validations/2026-01-05-error-loading-data-detected-patterns.md:117
+- [2 Knowing] Confidence is given with what the remaining doubt consists of, not only a level. | "**Why not 100%**: Theoretical possibility of undocumented features" | .claude/validations/2026-01-05-input-transformer-timezone-config.md:213
+- [2 Knowing] A chain can pass in the usual case by coincidence, because a default happens to be right; it must be tried with a case where the default is wrong. | "✅ Appears to work (but only by coincidence)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:322
+- [2 Knowing] "Succeeded" with zero work done is its own state, and nothing raises it unless it is looked for. | "❌ No error raised (zero reports is valid state)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:353
+- [5 Infrastructure] Parts that each work alone do not show that the hand-over between them works; the payload contract at the boundary is tested by itself. | "⚠️ WORKS IN ISOLATION (broken in chain)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:307
+- [5 Infrastructure] Four kinds of boundary where a contract breaks: phase, service, data, time. | "**Phase Boundary Failures** … **Service Boundary Failures** … **Data Boundary Failures** … **Time Boundary Failures**" | .claude/validations/2026-01-04-single-ticker-pdf-generation.md:370
+- [Mechanism and enforcement] The kind of error decides the response: a configuration error (a person's or the setup's mistake, lasting) stops loudly; a runtime error (an outside system, passing) may be retried or degraded. | "Graceful degradation applies to **runtime errors** (transient), not **configuration errors** (permanent)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:264
+- [Mechanism and enforcement] Wrong output is worse than no output; a fallback that keeps producing hides the fault. | "**Wrong PDFs are WORSE than no PDFs** (data corruption vs service outage)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:263
+- [Mechanism and enforcement] A warning is not an alarm: only an error changes the run's status and makes anyone look. | "No alarm triggered (WARNING ≠ ERROR)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:146
+- [Mechanism and enforcement] A fallback written before its input was guaranteed is removed once the guarantee exists. | "With input_transformer, the fallback path becomes **UNREACHABLE** in normal operation." | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:83
+- [0 Meaning and language] The words used for a mechanism carry a structure with them; a hierarchy and a failure were read into code that has neither, and the diagnosis followed the words. | "\"Main path\" / \"Default path\" (implies hierarchy)" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:309
+- [2 Knowing] An error message is evidence about the request that was made, not about the world: "unknown column" came from a wrong name and was read as "the column does not exist". | "This misled investigation into thinking columns didn't exist" | .claude/validations/2026-01-04-pdf-columns-storage-location.md:68
+- [2 Knowing] A correction of someone's understanding says what they got right, then what they got wrong, then the corrected model. | "### What You Got Right ✅ … ### What You Got Wrong ❌ … ### Correct Mental Model" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:191
+- [2 Knowing] A misconception is recorded with the reasons it arises, and similar ones are queued to be checked. | "## Misconception Origins … Tight integration creates illusion of requirement" | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:346
+- [1 Identity and record] A lesson is written at the end of the check that produced it, as one named principle with do and don't lines, and the earlier wrong record gets an addendum. | "## Lesson Learned … **Principle**: \"Verify infrastructure state before assuming misconfiguration\"" | .claude/validations/2026-01-05-terraform-update-required.md:254
+- [data-flow book] A schema change states the wanted end state with repeatable operations, so it is safe from any starting state. | "A migration should be safe to run against any intermediate state of the database and produce the desired final state." | docs/DATABASE_MIGRATIONS.md:42
+- [data-flow book] A committed migration file is never edited; a mistake is undone by restoring the file and adding a new one. | "Once a migration file is committed to version control, it is immutable. Never edit it - create a new migration instead." | docs/DATABASE_MIGRATIONS.md:767
+- [data-flow book] A rename without a break runs in three phases: add the new and write both, copy in chunks, drop the old. (Bears on the rename milestones.) | "### Pattern 4: Expand → Migrate → Contract … Old code keeps working during migration" | docs/DATABASE_MIGRATIONS.md:534
+- [data-flow book] Schema changes and data changes are separate migrations; a long backfill runs in chunks with a checkpoint so it can resume. | "**No Data in Schema Migrations**: Separate schema changes from data backfills" | docs/DATABASE_MIGRATIONS.md:38
+- [data-flow book] Keeping or not keeping a history of applied changes each has a named cost: no history means no audit, and a history table can fall out of step with the real schema. | "❌ Can get out of sync with reality" | docs/DATABASE_MIGRATIONS.md:626
+- [data-flow book] The meaning of a column is kept in the database itself and can be queried there; a build check fails when a date column has none. | "Prevent semantic misinterpretation by embedding documentation IN the database schema" | docs/DATABASE_SCHEMA_DOCUMENTATION.md:4
+- [Value and cost] Spending is done on a write path, on a schedule; the read path never spends and returns an error when the data is missing. | "Cost control (no unexpected LLM calls)" | docs/DATABASE_MIGRATIONS.md:1069
+- [5 Infrastructure] Build once and move the same unchangeable artifact through every environment, so what was tested is what ships. | "Build once, promote same immutable image through all environments" | docs/CODEBASE_INVESTIGATION.md:391
+- [5 Infrastructure] A release is a pointer moved onto an unchangeable snapshot after the test; rollback moves the pointer back. | "$LATEST (mutable staging) → Version N (immutable snapshot) → \"live\" alias (production pointer)" | docs/CODEBASE_INVESTIGATION.md:338
+- [5 Infrastructure] Before a pipeline uses a stored reference to an outside thing, its first step asks the outside thing and stops on a mismatch. | "Query AWS for actual infrastructure IDs, validate GitHub secrets match reality." | docs/CODEBASE_INVESTIGATION.md:688
+- [5 Infrastructure] A secret is placed by who consumes it, the running program or the deploy pipeline, and one question decides. | "Does the Lambda function running in production need to know this value?" | docs/CODEBASE_INVESTIGATION.md:682
+- [4 Work] In a workflow of steps, each step owns named fields of the shared state and writes no others; a failing step writes its error into the state and returns, and later steps check for it first. | "Each node owns specific state fields and doesn't modify others." | docs/CODE_STYLE.md:182
+- [3 Law and governing] A decision record gives the decision, the rationale, and the trade-off written as an ordering. | "**Trade-off**: Harder to test (requires patching globals), but Lambda performance > testability." | docs/CODEBASE_INVESTIGATION.md:230
+- [3 Law and governing] Approving and carrying out are two events with two statuses; an approval that only changes a status is a dead end, and the feature had been marked done. | "Approval updates state but does NOT trigger message sending" | .claude/validations/2026-01-19-slack-approve-sends-message.md:21
+- [3 Law and governing] An agent's step starts only when two things hold together: a standing approval mark and a spoken trigger. | "contains(github.event.comment.body, '@claude implement') && contains(toJson(github.event.issue.labels), 'prd-approved')" | .github/workflows/claude-implement.yml:22
+- [3 Law and governing] The workflow, not the agent, sets each step's tool allowance and turn limit, and they differ by step (15, 20, 30 turns). | "--max-turns 15 --allowedTools \"Edit,Write,Bash(git*),Bash(mkdir*)\"" | .github/workflows/linear-idea-to-prd.yml:151
+- [Mechanism and enforcement] An outward act that cannot be taken back gets a rehearsal mode that shows what would be sent; the person chooses when to go live. | "Shows what would be sent, but doesn't actually send to LinkedIn" | SETUP_REAL_SLACK_TEST.md:13
+- [Mechanism and enforcement] Removal goes in reversible steps: disable, watch for a stated time, then delete, with a rollback plan. | "# Disable (can be re-enabled if needed) … ### Step 2: Monitor for 10 Minutes" | .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:140
+- [The manual] Each document in a set carries a line saying when to use it, and a decision tree picks the path. | "**Use when**: First-time setup or debugging issues" | SETUP_SUMMARY.md:16
+- [The manual] A command line in two layers: one names when and why (intent), the other how (syntax); the first only calls the second. | "**Justfile (Intent Layer)**: Describes WHEN and WHY" | docs/CODEBASE_INVESTIGATION.md:594
+- [The manual] A fixed order of layers to check when an outside service fails: client, permission, near network, far network, service. | "When encountering AWS service issues, verify in order:" | docs/AWS_OPERATIONS.md:373
+- [4 Work] Tests are grouped in tiers and each tier belongs to a moment (local, deploy gate, nightly, pre-deploy, release). | "| 1 | `pytest` (default) | Unit + mocked | Deploy gate |" | docs/CODEBASE_INVESTIGATION.md:279
+- [Time and mortality] A reference document states who maintains it, how often it is reviewed and when it was last reviewed. | "**Update frequency**: Quarterly or when adding/removing major tools" | docs/ARCHITECTURE_INVENTORY.md:471
+- [8 Measuring it] Output quality is scored on named dimensions and cost is one of them. | "6. **Cost** - API costs, token usage, database queries" | docs/CODEBASE_INVESTIGATION.md:482
+## Terms and names
+- Validation Report | record kind | a dated file that checks one quoted claim and ends in a status | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:1
+- Claim / Type / Status / Confidence Level | fields of that record | "**Claim**: … **Type**: … ## Status: … ### Confidence Level" | .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:3
+- hypothesis, config, behavior, code | claim types | "`hypothesis` (assumption about system behavior)"; "config + behavior"; "`code` + `config`" | .claude/validations/2026-01-04-tomorrow-pdf-generation-no-pdf-url-column.md:5
+- TRUE / FALSE / PARTIALLY TRUE | status values | "⚠️ PARTIALLY TRUE (High Confidence with Critical Caveat)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:13
+- Supporting / Contradicting / Missing Evidence | section names | evidence for, against, and not obtainable | .claude/validations/2026-01-04-pdf-workflow-eventbridge-trigger.md:83
+- 4-Layer Evidence Verification | named method | "Surface Signal … Content Signal … Observability Signal … Ground Truth" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:19
+- Service Integration Verification Pattern | named pattern | the pattern the four layers are applied under; kept in `.claude/patterns/` | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:537
+- Ground truth | defined term | "Aurora state + S3 objects (data persistence verification)"; also "AWS ground truth" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:23
+- source of truth | phrase, three uses | code ("Code reviewed directly (source of truth)"), a database, a desired-schema file | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:318
+- Principle #1 Defensive Programming; #2 Progressive Evidence Strengthening; #15 Infrastructure-Application Contract; #16 Timezone Discipline; #18 Logging Discipline; #19 Cross-Boundary Contract Testing; #20 Execution Boundary Discipline | numbered principles cited as grounds | "Principles Applied" | .claude/validations/2026-01-04-single-ticker-pdf-generation.md:640
+- Principles Violated | section name | a fault traced to the numbered rules it broke | .claude/validations/2026-01-19-testing-guide-api-correctness.md:187
+- event envelope | term | the wrapper an event bus passes on in place of the payload | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:154
+- input_transformer / input transformation | tool feature | "Extract fields from JSON using JsonPath … Insert extracted values into string template" | .claude/validations/2026-01-05-input-transformer-timezone-config.md:161
+- payload contract violation | coined phrase | "EventBridge → Step Functions payload contract violation" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:345
+- silent failure | term | a run that does nothing wrong-looking and no work; "would fail silently" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:339
+- fail fast / fallback | paired terms | "Remove Fallback, Fail Fast" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:11
+- code smell | borrowed term | "the fallback path is now a code smell that hides configuration issues" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:13
+- false positive | term | "wrong date, no error" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:120
+- configuration error / runtime error | distinction | developer mistake against external system failure | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:177
+- graceful degradation | borrowed term | "Systems should degrade gracefully, not crash" (argued against here) | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:253
+- configuration gap | coined phrase | a missing setting, set against "path failure" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:272
+- mental model | term | "Old mental model (incorrect) … New mental model (correct)" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:278
+- red herring | analogy | "Schema mismatch was red herring" | .claude/validations/2026-01-04-tomorrow-pdf-generation-no-pdf-url-column.md:102
+- by design / Design Choice, Not Bug | phrase | marks intended behaviour that looks like a fault | .claude/validations/2026-01-04-pdf-columns-storage-location.md:77
+- two-stage architecture | named design | stage 1 writes the report and leaves a field empty; stage 2 fills it | .claude/validations/2026-01-04-pdf-columns-storage-location.md:128
+- incremental update strategy | named design | "only generates missing PDFs, not regenerating existing ones" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:134
+- force_regenerate | flag | "Allow forcing PDF regeneration even when `pdf_s3_key` exists" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:287
+- Reconciliation (counting sense) | term | accounting for a gap between two counts: "Reconciliation: 46 Tickers → 36 PDFs" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:198
+- Cross-Validation | term | checking a count against a second store | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:104
+- manual replay / backfill | terms | re-running a workflow by hand; running it for a past date | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:324
+- stale | term | an old deployed image or secret: "Stale Lambda Docker Image" | .claude/validations/2026-01-05-terraform-update-required.md:83
+- bug hunt, `/bug-hunt`, `.claude/bug-hunts/` | command and record kind | an investigation record a validation can later correct | .claude/validations/2026-01-05-error-loading-data-detected-patterns.md:171
+- addendum | term | the way a wrong earlier record is corrected | .claude/validations/2026-01-05-terraform-update-required.md:221
+- Lesson Learned | section name | a principle drawn from one incident | .claude/validations/2026-01-05-terraform-update-required.md:254
+- Process Improvement | section name | steps to do before the kind of work that went wrong | .claude/validations/2026-01-19-testing-guide-api-correctness.md:146
+- Misconception Origins | section name | "Why This Misconception Exists" | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:346
+- Decision Framework / Decision Tree | named form | yes/no questions leading to a choice, with "Your answers" filled in | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:228
+- Clarifying Questions for User | section name | the reading of the question that changes the answer | .claude/validations/2026-01-04-sqs-usage-across-environments.md:268
+- `/journal architecture "<why>"` | command | writes a decision into a journal by category | docs/ARCHITECTURE_INVENTORY.md:356
+- `.claude/journals/architecture/<date>-<slug>.md` | record kind | a dated architecture decision entry | SETUP_SUMMARY.md:287
+- `.claude/reports/`, `.claude/audits/`, `.claude/patterns/`, `.claude/specs/<slug>/` | folders of record kinds | migration reports, "Principle compliance" audits, named patterns, feature specs | .claude/validations/2026-01-05-input-transformer-timezone-config.md:327
+- Observations | heading | a report cited as an observation | .claude/validations/2026-01-04-sqs-usage-across-environments.md:310
+- P0 / P1 / P2 / P3 | priority scale | "P0 (Blocker - System Non-Functional)" … "P3 (nice-to-have, not urgent)" | .claude/validations/2026-01-19-slack-approve-sends-message.md:162
+- Risk Assessment / Risk Level / Rollback Plan | section names | "Low risk … High risk … Critical risk" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:582
+- `# DEPRECATED` marker, legacy trigger | terms | config kept but commented out; a trigger still enabled after migration | .claude/validations/2026-01-04-sqs-usage-across-environments.md:40
+- DLQ | abbreviation | dead-letter queue beside a job queue | .claude/validations/2026-01-04-sqs-usage-across-environments.md:245
+- event-driven / time-driven | distinction | reacting to a completion against firing on a schedule | .claude/validations/2026-01-05-input-transformer-timezone-config.md:299
+- Agent ID; "Validated By" / "Validator" | identity marks | "Agent ID: a91fa21"; "Validated By: Claude Sonnet 4.5"; "Validator: Claude Code Agent" | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:409
+- EnterPlanMode, TodoWrite | harness tool names | named as next steps | .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:397
+- DSLP | coined name | "DSL-driven Semantic Layer Protocol" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:5
+- L0–L4 (pipeline) | named ladder | "Natural Language Intent … Semantic Specification … Pattern Plan … Implementation Plan … Artifacts" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:102
+- Domain Pack | defined term | "Always means schema+patterns+backends+generators" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:369
+- Semantic Spec, Pattern Plan, Implementation Plan, Artifacts, Backend | defined terms | the L1 to L4 products and "technology implementation" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:370
+- parse_intent, match_patterns, select_backend, generate_artifacts | capability names | the four moves between layers | .claude/validations/2026-01-19-dslp-implementation-consistency.md:186
+- `/animate` (generate, extract, match) | command with modes | make from words, pull from a site, converge on a reference | .claude/validations/2026-01-19-dslp-implementation-consistency.md:424
+- Delta, Convergence, Delta Convergence Protocol | defined terms | "reducing Delta to ≤0.03" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:375
+- 4-Layer Verification (Elements, Appearance, Spatial, Behavior) | named method | "What components exist … How elements respond" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:293
+- Thinking Tuple | named structure | "Tuple = (Constraints, Invariant, Principles, Strategy, Check)" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:248
+- micro-replication; reverse engineering protocol; convergence loop | coined phrases | listed as parts of the architecture guide | .claude/validations/2026-01-19-dslp-implementation-consistency.md:391
+- pattern library / pattern catalog | terms | the yaml file is "(authoritative)", the markdown is "(user guide)" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:139
+- Agent Kernel; Tier-0 | names | the system DSLP was joined to; the always-applied principle tier | .claude/validations/2026-01-19-dslp-implementation-consistency.md:472
+- ReviewSystem, ApprovalQueue, SlackReviewNotifier | component names | two approval systems and a notifier that only sends | .claude/validations/2026-01-19-slack-approve-sends-message.md:88
+- DraftStatus (PENDING / APPROVED / SENT / REJECTED) | status list | the states of a drafted message | SLACK_BUTTON_SETUP.md:61
+- Approve / Reject / Edit; `action_id: approve_draft_<id>`; `block_actions`; `replace_original` | interface protocol | a button click arrives as a payload naming the act and the draft | SLACK_BUTTON_SETUP.md:253
+- SAFE MODE / LIVE MODE; MOCK | modes | rehearsal against real sending | SETUP_REAL_SLACK_TEST.md:11
+- require_human_review, auto_approve_low_risk, review_timeout_hours | settings | review switches of the review system | SLACK_BUTTON_SETUP.md:172
+- delay manager | component name | "respect 2-30 min delays" before sending | .claude/validations/2026-01-19-slack-approve-sends-message.md:173
+- IntentClassifier, DraftGenerator, LeadClassifier; MessageIntent; client_tone, allowed_ctas, forbidden_statements, num_variants, min_delay, max_delay | module and parameter names | the message pipeline's parts | .claude/validations/2026-01-19-testing-guide-api-correctness.md:59
+- assumed API / actual API | distinction | what a guide's author supposed against what the code defines | .claude/validations/2026-01-19-testing-guide-api-correctness.md:118
+- PRD; `[PRD]` title prefix | term | product requirements document made by the agent from an idea | .github/workflows/linear-idea-to-prd.yml:51
+- spec.yaml, invariants.md, constraints.md, acceptance.md | the four PRD files | specification, "what must always be true", limits, checklist for "done" | .github/workflows/linear-idea-to-prd.yml:103
+- `dslp: feature_contract` | schema key | the spec declares which DSLP it is an instance of | .github/workflows/linear-idea-to-prd.yml:105
+- L0 (User) … L4 (Config) | named ladder, second use of L0–L4 | "L0 (User) … L1 (Service) … L2 (Data) … L3 (Infra) … L4 (Config)" | .github/workflows/linear-idea-to-prd.yml:123
+- prd-draft, from-linear, awaiting-claude, prd-ready-for-review, prd-approved, implementation-in-progress | pipeline labels | each with a one-line meaning | PIPELINE_COMPLETION_SUMMARY.md:22
+- `@claude implement this`, `@claude review this`, `@claude fix <description>`; trigger_phrase | spoken commands to the agent | a comment that starts a run | .github/workflows/claude-respond.yml:5
+- `repository_dispatch` type `linear-idea-created`; client_payload (linear_id, title, description, linear_url, team_key) | message between systems | "Linear webhook → Pipedream → repository_dispatch" | .github/workflows/linear-idea-to-prd.yml:2
+- slug; branch `claude/<slug>-<issue number>` | naming rule | the name that ties idea, spec folder and branch | .github/workflows/claude-implement.yml:64
+- `--max-turns`, `--allowedTools` | agent limits | set per workflow step | .github/workflows/claude-implement.yml:113
+- `Closes #N` / fixes / resolves | link convention | the words in a PR that close its issue on merge | .github/workflows/cleanup-claude-branches.yml:46
+- architect, coder, reviewer, security-architect, tester | agent types | each a file of `capabilities` and `optimizations`, version "3.0.0" | agents/architect.yaml:2
+- context-caching, memory-persistence, flash-attention, token-reduction, incremental-analysis, pattern-matching, parallel-execution | "optimizations" named on agents | listed without definition | agents/coder.yaml:8
+- Configuration Priority | named rule | "1. Request body … 2. This config file … 3. Doppler secrets" | config/cold_email.yaml:7
+- sequence, delays, ab_variants, max_daily_per_account, auto_launch, skip_invalid, default_provider | campaign settings | pacing and safety knobs of the email sender | config/cold_email.yaml:15
+- Fulfillment Pipeline; service_type (LEADGEN_FUNNEL, WEB_B2B, NEW_BUSINESS); skip_meta_ads; notify_on_start / complete / fail | pipeline settings | "Skip Meta Ads creation (Step 7) - useful for testing" | config/fulfillment.yaml:19
+- dr CLI; Justfile; Intent layer / Syntax layer / HOW layer; `just ship-it` | tools and layer names | "Recipes call `dr` commands" | docs/ARCHITECTURE_INVENTORY.md:236
+- aurora-cli.sh, aurora-vd.sh, VisiData, Lambda Proxy, SSM tunnel | tools | ways to read the database from a terminal | docs/AWS_OPERATIONS.md:90
+- Debugging Checklist | named procedure | five layers checked in order | docs/AWS_OPERATIONS.md:371
+- least privilege; Method A / Method B; capability-based policies | terms | "Quick but broad permissions" against "Recommended for production" | docs/AWS_SETUP.md:42
+- Tagging policy (App, Environment, ManagedBy) | named rule | every resource tagged for cost and ownership | docs/ARCHITECTURE_INVENTORY.md:227
+- maintenance mode / Feature-frozen / planned / under consideration | lifecycle words | "Status: Feature-frozen, bug fixes only" | docs/ARCHITECTURE_INVENTORY.md:378
+- Pinning Strategy; Update Cadence | named rules | exact pin, major version, caret; security now, minor quarterly, major planned | docs/ARCHITECTURE_INVENTORY.md:397
+- Two-Phase Data Flow; write path / read path; pre-population | named design | "PHASE 1: Nightly Pre-Population (Write Path)" | docs/CODEBASE_INVESTIGATION.md:36
+- Aurora-First; Fail-Fast Pattern | named patterns | read only from the store, error when missing | docs/DATABASE_MIGRATIONS.md:1058
+- domain-driven structure | term | "Organize by functionality … not technical layer" | docs/CODEBASE_INVESTIGATION.md:125
+- AgentState; TypedDict; auto-append (`operator.add`) | state terms | accumulating against overwriting fields | docs/CODE_STYLE.md:100
+- Error Propagation Pattern | named pattern | "Use `state[\"error\"]` field, never raise exceptions." | docs/CODEBASE_INVESTIGATION.md:149
+- Validation Gate | named pattern | "check prerequisite data" before a step runs | docs/CODEBASE_INVESTIGATION.md:182
+- Service Singleton Pattern; cold start / warm execution | pattern and terms | one instance kept across calls | docs/CODEBASE_INVESTIGATION.md:214
+- single-stage / multi-stage; mini-report; synthesis | strategy names | one call against six specialists and a synthesis | docs/CODEBASE_INVESTIGATION.md:236
+- Tier-Based Testing; markers integration, smoke, e2e, legacy, readonly | named system | "Layer 1 (Primitives) … Layer 2 (Compositions)" | docs/CODEBASE_INVESTIGATION.md:265
+- Deploy gate | term | the default test tier a deploy must pass | docs/CODEBASE_INVESTIGATION.md:279
+- The Liar; Happy Path Only; Testing Implementation; Mock Overload | named anti-patterns | "Tests that can't fail (always pass)" | docs/CODEBASE_INVESTIGATION.md:323
+- Zero-Downtime Pattern; `$LATEST`; "live" alias | named pattern | staging, snapshot, pointer | docs/CODEBASE_INVESTIGATION.md:334
+- Artifact Promotion Principle | named principle | same image through dev, staging, prod | docs/CODEBASE_INVESTIGATION.md:389
+- Infrastructure TDD; OPA; Terratest; policy-as-code; shift-left | terms | "terraform plan → OPA validation → terraform apply → Terratest verification" | docs/CODEBASE_INVESTIGATION.md:409
+- Infrastructure-Deployment Contract Validation | named pattern | check stored IDs against the live system first | docs/CODEBASE_INVESTIGATION.md:686
+- runtime secret / deployment secret; "The Deciding Question" | distinction | split "by Consumer" | docs/CODEBASE_INVESTIGATION.md:668
+- chicken-and-egg infra | analogy | the layer that creates the state store the rest needs | docs/CODEBASE_INVESTIGATION.md:366
+- Ground truth contract | phrase | what CLAUDE.md is called: "Ground truth contract (1327 lines)" | docs/CODEBASE_INVESTIGATION.md:746
+- emoji conventions (✅ ❌ ⚠️ 📝 🔍 🚀 ♻️) | log vocabulary | one sign per kind of log line | docs/CODE_STYLE.md:301
+- Reconciliation Migration | named pattern | one file describing the "desired end state" | docs/DATABASE_MIGRATIONS.md:64
+- The Golden Rule; Idempotent; Additive; Backwards Compatible | named rule and properties | the migration philosophy | docs/DATABASE_MIGRATIONS.md:34
+- Expand → Migrate → Contract | named pattern | three-phase rename | docs/DATABASE_MIGRATIONS.md:534
+- Chunked Data Backfill; migration_checkpoints; schema_migrations | pattern and tables | resumable copy; history of applied versions | docs/DATABASE_MIGRATIONS.md:482
+- Migration Immutability Principle | named principle | committed files are not edited | docs/DATABASE_MIGRATIONS.md:766
+- Destructive Migrations; Schema + Data in Same Migration; Assuming Migration Order; Silent Failures; No Verification Queries; Editing Existing Migration Files | six named anti-patterns | what not to do in a migration | docs/DATABASE_MIGRATIONS.md:661
+- PRE-CONDITIONS / POST-CONDITIONS / VERIFICATION / ROLLBACK | header fields | the header every migration carries | docs/DATABASE_MIGRATIONS.md:165
+- TTL / expires_at | term | "24-hour TTL" on a stored report | docs/DATABASE_MIGRATIONS.md:1044
+- Native COMMENT; Hybrid Approach | terms | meaning stored on the column plus in the migration header | docs/DATABASE_SCHEMA_DOCUMENTATION.md:14
+- semantic misinterpretation | coined phrase | reading one date field as the other | docs/DATABASE_SCHEMA_DOCUMENTATION.md:4
+- trading date (business date) / fetch timestamp (system timestamp); (T), (T+N) | distinction | "price_date is the TRADING DATE (business date), while fetched_at is the SYSTEM TIMESTAMP" | docs/DATABASE_SCHEMA_DOCUMENTATION.md:389
+- Semantic Model; Data Lineage; Data Dictionary; semantic_type | terms | what a column means, where its data came from, a table of meanings, a type of meaning | docs/DATABASE_SCHEMA_DOCUMENTATION.md:554
+- Schema Validation CI/CD; Living documentation; Orphaned records | terms | "CI/CD fails if certain columns lack comments" | docs/DATABASE_SCHEMA_DOCUMENTATION.md:596
+- uncertainty_score; impact_score; dominant_sentiment | product fields | "Pricing uncertainty score (0-100)" | docs/API_USAGE.md:227
+- 5-dimension scoring (Faithfulness, Completeness, Reasoning Quality, Compliance, QoS) | named scale | six in another file, with Cost added | docs/ARCHITECTURE_INVENTORY.md:31
+- Success Criteria / "You're done when:" | section name | a numbered list of observable end conditions | SETUP_SUMMARY.md:300
+- setup wizard; test_credentials.py ("8 comprehensive tests"); install_credentials.sh | tools | guided setup, validation, quick install | SETUP_SUMMARY.md:31
+- Outside product names used as plain vocabulary | names | EventBridge, Step Functions, Lambda, SQS, Aurora, S3, CloudWatch, SSM, ECR, API Gateway, CloudFront, DynamoDB, Terraform, Doppler, OpenRouter, Langfuse, LangGraph, Unipile, Pipedream, ngrok, Instantly, gspread, yfinance, Twinbar, LINE, Telegram Mini App, Linear, Zapier, Make | docs/ARCHITECTURE_INVENTORY.md:36
+## On the owner's themes
+- Cost: each use is priced per unit and per month. | "PRD Generation: $0.06-$0.12 … Implementation: $0.15-$0.45 … **Total**: ~$5/month" | PIPELINE_COMPLETION_SUMMARY.md:155
+- Cost: a monthly table by environment. | "| **Total** | **~$48** | **~$380** |" | docs/ARCHITECTURE_INVENTORY.md:420
+- Cost: the dearer strategy is named with its multiple and what it buys. | "7x token cost … Ensures equal representation (each category ~16%)" | docs/CODEBASE_INVESTIGATION.md:244
+- Cost: work already done is not paid for twice. | "Reduce LLM API costs (if PDFs contained LLM-generated content)" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:147
+- Cost: a model proxy is chosen for seeing spend. | "✅ Cost tracking dashboard … Trade-off: Slight latency overhead (~50ms), but monitoring benefits > cost." | docs/CODEBASE_INVESTIGATION.md:619
+- Fuel: the allowance ran out mid-run and the run was retried after a top-up. | "**Failed**: 6 tickers (OpenRouter credit exhaustion: …)" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:242
+- Fuel: the top-up is in the timeline. | "04:04 → Manual retry after credits added" | .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:239
+- Pace: sending is capped per day, per window and per step. | "delays: [0, 3, 5] … max_daily_per_account: 40" | config/cold_email.yaml:20
+- Pace: a reply waits a random time inside bounds. | "min_delay: int = 120, max_delay: int = 1800" | .claude/validations/2026-01-19-testing-guide-api-correctness.md:70
+- Pace: one first, then all. | "Start with single ticker test, then scale to batch" | .claude/validations/2026-01-04-single-ticker-pdf-generation.md:585
+- Analogy used to think with: a tool is placed by what it is like and what it is not like. | "input_transformer is like jq (extract + reshape) … input_transformer is NOT like date command" | .claude/validations/2026-01-05-input-transformer-timezone-config.md:173
+- Analogy families in this slice: detective work (red herring, bug hunt), the liar, dead end, smell, chicken and egg, envelope, cold and warm, shipping ("ship-it"). | "Approval in Slack is a dead-end" | .claude/validations/2026-01-19-slack-approve-sends-message.md:36
+- Behaviour: behaviour gets the largest weight when judging sameness. | "Delta = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:273
+- Reality: "Reality" is a heading set against the person's belief. | "**Your Understanding**: … **Reality**: There is NO code that attempts to extract date from EventBridge envelope" | .claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:77
+- Reality: belief and fact are written as a pair. | "**What we thought**: … **What was actually true**:" | .claude/validations/2026-01-05-terraform-update-required.md:110
+- Experience and notes (the journal asked about): a check ends with a lesson and an instruction to record it. | "Document lesson learned: \"Verify infrastructure state before assuming misconfiguration\"" | .claude/validations/2026-01-05-terraform-update-required.md:232
+- Experience and notes: decisions go to a journal by a command, filed by category and date. | "Journal the decision: `/journal architecture \"Why we chose {tool}\"`" | docs/ARCHITECTURE_INVENTORY.md:356
+- Experience and notes: the agent's dated records are sorted by kind into folders (validations, bug-hunts, reports, audits, journals, patterns, specs). | "`.claude/journals/architecture/2026-01-09-chose-gspread-python-over-apps-script-for-sheets-automation.md`" | SETUP_SUMMARY.md:287
+- Time and mortality: work done while the owner slept, handed over on waking. | "While you were sleeping, I completed the full implementation … Good morning! ☀️" | PIPELINE_COMPLETION_SUMMARY.md:12
+- Time and mortality: things are marked as ageing or gone. | "Status: Feature-frozen, bug fixes only … Migration: Not planned" | docs/ARCHITECTURE_INVENTORY.md:378
+- Time and mortality: keys have a life. | "✅ Rotate keys every 90 days" | SETUP_SUMMARY.md:238
+- Protocols between agents and systems: an issue is the shared object, labels its state, a comment the command, a typed event the hand-off. | "Triggered by: Linear webhook → Pipedream → repository_dispatch" | .github/workflows/linear-idea-to-prd.yml:2
+- Protocols: the agent is told its next human step in the thread it works in. | "Once approved, comment `@claude implement this` to start implementation" | .github/workflows/linear-idea-to-prd.yml:174
+- Tools and interfaces: one command line is wanted for discoverability. | "**Why**: Discoverability (`dr --help`), explicit syntax, composable commands." | docs/CODEBASE_INVESTIGATION.md:608
+- Tools and interfaces: a wrapper script stands in where the raw tool needs a terminal. | "The `aurora-vd.sh` wrapper provides equivalent functionality with a single command" | docs/AWS_OPERATIONS.md:153
+- Lowering abstraction: a five-step ladder from words to artifacts, run by the model inside a command. | "**L0**: Natural Language Intent … **L4**: Artifacts" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:102
+- Raising abstraction: a pattern is pulled out of an existing site by a command a person types. | "Command syntax: `/animate extract \"https://gigradar.io/\"`" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:320
+- Abstraction: the spec is held at "what". | "Focus on the \"what\" not the \"how\" (implementation details come later)" | .github/workflows/linear-idea-to-prd.yml:146
+- Patterns: patterns are named, catalogued, and a guide exists for making new ones. | "✅ Custom pattern creation guide" | .claude/validations/2026-01-19-dslp-implementation-consistency.md:413
+- Order to read: a set of documents names its first one. | "docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md           # Start here - main guide" | PIPELINE_COMPLETION_SUMMARY.md:171
+- Interactive or visual explanation: a wizard, a test menu and ASCII trees carry the explanation. | "`setup_wizard.py` (interactive guide) - Walks through setup step-by-step - Opens URLs in browser" | SETUP_SUMMARY.md:31
+- Interactive: understanding is offered as an alternative to speed. | "✅ Understanding over automation" | SETUP_SUMMARY.md:123
+- Consciousness and self: almost nothing in this slice; only the size of the always-loaded file. | "**CLAUDE.md**: Ground truth contract (1327 lines)" | docs/CODEBASE_INVESTIGATION.md:746
+- Decision circuits: a check ends in a decision line. | "**Decision**: ✅ SAFE TO PROCEED with SQS cleanup" | .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:302
+- Decision circuits: options are lettered and one is recommended. | "**Recommendation**: Use Option C for daily scheduler" | .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:406
+- Decision circuits: an open decision names what it waits on. Jev is not mentioned anywhere in this slice. | "Decision: Pending team consensus" | docs/ARCHITECTURE_INVENTORY.md:391
+## Already covered (extra evidence only where it adds something)
+- A11/A12: .claude/validations/2026-01-04-tomorrow-pdf-generation-no-pdf-url-column.md:143, "Two different columns with similar names" cost a whole investigation.
+- A15: docs/DATABASE_MIGRATIONS.md:11, a dated note on stale examples in place of a rewrite; .claude/validations/2026-01-05-terraform-update-required.md:221, correction by addendum.
+- A15 (counter-case): .claude/validations/2026-01-04-pdf-columns-storage-location.md:15, a record whose verdict was changed in place with an "Update" line.
+- A16: docs/ARCHITECTURE_INVENTORY.md:240, the two command layers are the why/how cut ("HOW layer", "WHEN/WHY").
+- A19: .claude/validations/2026-01-19-dslp-implementation-consistency.md:139, yaml "(authoritative)", markdown "(user guide)".
+- B2: SLACK_BUTTON_SETUP.md:320, a click counts only after the request is verified as authentic; .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:300, the checker signs with its model name.
+- B8: docs/DATABASE_SCHEMA_DOCUMENTATION.md:389, the two times on a row named (business date, system timestamp); .claude/validations/2026-01-04-single-ticker-pdf-generation.md:485, "Assumes dev environment infrastructure matches validation reports" (a perishable fact quoted, not re-run).
+- B8: .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:168, a query whose date "Defaults to TODAY" is a relative time acting as a stored one.
+- B9: docs/CODEBASE_INVESTIGATION.md:369 says the layered design "was planned but never implemented"; :821 lists "Infrastructure as Code (layered Terraform)" as a strength.
+- B9: .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:252, "Legacy trigger is disabled" is written before the disable step at :140 has run (line 49 says "Enabled").
+- B10: .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:273, the rollback depends on a file in /tmp; .claude/validations/2026-01-04-pdf-columns-storage-location.md:247, the proof script is in /tmp.
+- B10: docs/DATABASE_MIGRATIONS.md:1044, a store called "primary data store … not a cache layer" has rows with a 24-hour TTL.
+- B11: .claude/validations/2026-01-09-google-apps-script-required-for-automation.md:410, "Full report: Available in previous conversation turn"; .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:366, "(see earlier in session)".
+- C2: SLACK_BUTTON_SETUP.md:365, the status carries its scope: "Complete and tested (mock mode)".
+- C2: .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:492, strength given as a word and a percent together ("Very High (95%)").
+- C4: PIPELINE_COMPLETION_SUMMARY.md:4, "100% Complete - Ready for Testing" before any test ran; .claude/validations/2026-01-19-dslp-implementation-consistency.md:611, "production-ready" from a document cross-check while :586 says the generators folder is empty.
+- C4: .claude/validations/2026-01-19-slack-approve-sends-message.md:187, "DO NOT tell user system is complete".
+- C5: .github/workflows/linear-idea-to-prd.yml:145, "make reasonable assumptions and document them".
+- C6: .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:555, each report lists the reports it rests on; when one was overturned the dependent got a hand-written update (2026-01-04-tomorrow-pdf-generation-no-pdf-url-column.md:147).
+- C7: .claude/validations/2026-01-04-sqs-usage-across-environments.md:154, "UNKNOWN: Production SQS usage" kept apart from "not used"; 2026-01-04-sqs-usage-pdf-workflow.md:104, zero messages in two days read as proof of no use.
+- C9: .claude/validations/2026-01-19-testing-guide-api-correctness.md:118, a guide written from "assumed APIs that seemed logical" (the procedural kind, by the agent itself).
+- D2: docs/CODEBASE_INVESTIGATION.md:328, "intentionally break the code. If the test still passes, it's a Liar."
+- D3: docs/DATABASE_MIGRATIONS.md:175, the migration header holds the verification queries and their expected results ("-- Expected: 11").
+- D6: .claude/validations/2026-01-05-pdf-ticker-count-discrepancy.md:172, "36 out of 46 (78% coverage)"; 2026-01-04-single-ticker-pdf-generation.md:611, "Spot-check 3-5 PDFs" (a sample, said as such).
+- D7: .claude/validations/2026-01-19-testing-guide-api-correctness.md:121, "Reading code ≠ Verifying code works"; tension at 2026-01-04-pdf-generation-two-path-understanding.md:318, where reading code is the "source of truth".
+- D8: .claude/validations/2026-01-19-slack-approve-sends-message.md:198, a feature re-marked "PARTIAL".
+- D9: .claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md:498, "completed successfully (but with zero work done)".
+- D10: .claude/validations/2026-01-19-dslp-implementation-consistency.md:279, threshold "Δ ≤ 0.03 (97% match or higher)" over four weighted layers.
+- E1: docs/AWS_SETUP.md:42, least privilege against broad pre-defined grants; .github/workflows/claude-implement.yml:114, reach granted per step.
+- E5: .github/workflows/linear-idea-to-prd.yml:139, the person reviews "Specific, testable conditions for \"done\""; the build is a later step.
+- E8: PIPELINE_COMPLETION_SUMMARY.md:107, the report names the one thing only the person can do ("The only thing blocking testing is the OpenRouter API key").
+- F1: docs/DATABASE_MIGRATIONS.md:341, a value list that fails silently (ENUM) replaced by one that refuses (CHECK); docs/CODEBASE_INVESTIGATION.md:387, "Can't accidentally destroy prod from dev terminal".
+- F2: docs/DATABASE_SCHEMA_DOCUMENTATION.md:114, "Developers often skip writing comments (discipline required)", then a check at :600.
+- F3: .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:104, a seven-day rule cut to two with the reason written.
+- F6: config/cold_email.yaml:7, "Configuration Priority (highest wins)".
+- G3: .claude/validations/2026-01-19-dslp-implementation-consistency.md:248, a third wording of the tuple (third slot "Principles").
+- H1/H2: docs/DATABASE_MIGRATIONS.md:5, "When to Use This Guide"; SETUP_SUMMARY.md:22, "Use when".
+- S3: .github/workflows/linear-idea-to-prd.yml:73 and :181, labels are added and one removed; "prd-draft" is never removed and no legal moves are declared.
+- S4: .claude/validations/2026-01-19-slack-approve-sends-message.md:87, "Two Separate Approval Systems Exist".
+- S5: .claude/validations/2026-01-19-testing-guide-api-correctness.md:139, "Actions Required" (this instance) apart from "Process Improvement" (the cause).
+- S6: .claude/validations/2026-01-05-input-transformer-timezone-config.md:199, routing kept apart from transformation ("event routing service (not data transformation service)").
+- W3 Drift: a third sense, code against deployment: .claude/validations/2026-01-04-pdf-workflow-eventbridge-trigger.md:143; docs against schema: docs/DATABASE_SCHEMA_DOCUMENTATION.md:265.
+- W5 Invariant: .github/workflows/claude-implement.yml:87, "What must be true (verification criteria)".
+- W7 Layer: L0–L4 names two different ladders (.claude/validations/2026-01-19-dslp-implementation-consistency.md:102; .github/workflows/linear-idea-to-prd.yml:123), Layer 1–4 two more (evidence, sameness), plus test tiers 0–4.
+- W7 Reconcile: a count explained (2026-01-05-pdf-ticker-count-discrepancy.md:198) against a schema brought to an end state (docs/DATABASE_MIGRATIONS.md:52).
+- W9 Gate: two more senses, "VALIDATION GATE" (docs/CODEBASE_INVESTIGATION.md:182) and "Deploy gate" (docs/CODEBASE_INVESTIGATION.md:279).
+## What I am least sure of
+- Most of docs/ and the January 2026-01-04/05 validations describe another product (a stock-report bot, with "[PROJECT_NAME]" placeholders), so I cannot tell how much of that vocabulary the owner counts as his own; I listed its named patterns and left out plain product nouns.
+- Whether the error-class ideas (configuration against runtime, wrong output against none, warning against alarm) are already meant by B7 and F1; I listed them because the merged list does not state the cut.
+- For the owner, not a reading finding: a database password stands in plain text at docs/AWS_OPERATIONS.md:137 and :161 (value not copied here), and the source has unresolved inconsistencies I did not settle (5 against 6 scoring dimensions; one file given as both "2,900 lines" and "9.7KB").

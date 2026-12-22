@@ -1,6 +1,6 @@
 # Source pack: Value and cost
 
-85 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+155 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -140,3 +140,130 @@
 
 - A choice is written as what is lost and what is gained, plus the conditions under which the other choice would win | "**Trade-offs we accept**" … "**When we would choose Redis/ElastiCache instead**" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:216, :222 [ok]
 - For knowledge work the whole thing is done every time, because the later need is unknown | "For knowledge work, completeness > optionality" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:254 [ok]
+
+## From T1-22-ss-automation
+
+- Moving judgement from model calls into code is the main cost lever: 7 calls to 1 | "1 LLM call vs 7 (86% cost reduction)" | docs/adr/001-adopt-semantic-layer-architecture.md:82 [ok]
+- Work is routed to the cheapest handler able to do it, by a complexity score from 1 to 11 | "| **1**" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:869 [unchecked]
+
+## From T1-24-ss-automation
+
+- Candidates for removal are ranked by one weighted score of five signals, and score bands map to actions. | "| > 0.8" | prune:65 [unchecked]
+- The gain from the split is counted in steps. | "Once the Python API is deployed, WF-09 can be simplified from 18 nodes to 3:" | drive:112 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- When to stop and ask a person is a cost comparison. | "Checkpoint when **cost of guessing wrong** > **cost of pausing to ask**." | CLAUDE:335 [unchecked]
+- Asking and being stuck are told apart; asking is done early to avoid thrashing. | "Checkpoints prevent getting stuck by asking before thrashing." | run:659 [unchecked]
+- Each kind of thinking names the model it wants: cheap for wide search and checking, strong and several for proof. | "Exploration benefits from diverse parallel search; cheap agents work well" | meta:150; meta:256-257 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- After two failed fixes, stop trying and study the cause; the source does the time sum | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | skills/research:114 [unchecked]
+- Try-first or study-first depends on what one feedback cycle costs | "Iteration on infrastructure is expensive (slow feedback)" | commands/evolve.md:996 [ok]
+- What to repair first is change rate times complexity, and repair stops at a threshold | "**Avoid Over-Engineering**: Only refactor to thresholds, not perfection" | skills/refacter:209 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- After two failed fixes, stop trying and study the cause; the source does the arithmetic | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | skills/research/SKILL.md:114 [ok]
+
+## From T1-28-org-brain
+
+- When asking is cheap, ask before knowing the answer is needed | "ask a question before you know whether you'll need its answer" | SK/typesafe-ai/SKILL.md:176 [ok]
+- A call holds the most it could cost before it is sent, then settles or releases | "What one paid model call holds against the **spend cap** before it is sent: the most it could cost." | GLOSSARY.md:203 [ok]
+- No price, no call | "a model with no price there is not called, and there is no default price" | GLOSSARY.md:208 [ok]
+- At the cap the work stops and a person decides | "nothing retries on its own" | GLOSSARY.md:198 [ok]
+- Look at what is left before spending, and report the instrument's numbers | "Report the numbers it gives, never a guess (CD-074)." | CLAUDE.md:24 [ok]
+
+## From T1-29-org-brain
+
+- Every stop in the work has a named cause, and only two causes are acceptable | "Only two pauses are valid: the topic is finished (no open item carries the label, so the label can be retired), or the agents escalated to the owner and are waiting." | RS/README.md:103 [unchecked]
+- Fixes are ranked by the idle time they would remove | "the recommended fixes are ranked by the red hours they would remove" | RS/README.md:103 [unchecked]
+- A cost figure says whether it was measured or estimated, and how it was attributed | "whether its cost is `measured` or `estimated`" | harness/README.md:176 [ok]
+- Work is routed by cost: handing over has a price of its own | "Lead does it directly; delegating costs more than doing" | HI/team-lead.md:25 [ok]
+- No silent change of model provider when one fails | "the router never switches to another model provider" | docs/slack-message-style.md:214 [ok]
+
+## From T1-30-org-brain
+
+- Cost is reserved before it is spent; at the cap work stops and a person is asked. | "Every paid call reserves its estimated cost within the cap before it is made." | K/decisions/CD-052.md:17 [ok]
+- No fallback when credit runs out. | "If u don't switch from one route to another in time, it will fail honestly." | K/decisions/CD-048.md:27 [ok]
+- An unknown price means no call; there is no default price. | "I don't want to introduce additional fallback logic or maintain extra states that could silently lead to unexpected costs." | K/decisions/CD-057.md:23 [ok]
+- A price balances delivery cost, profit and what the customer can afford; supervising agents is a cost; final figures come only from a named human. | "even when agents automate most of the execution, that time still has a cost" | K/sources/project-plan-template/2026-11-13/project-plan-template.md:99 [ok]
+- Progress is a completed cycle with its evidence. | "Progress is shown by a completed cycle and its evidence, not by hours reported." | K/sources/project-plan-template/2026-11-13/project-plan-template.md:38 [ok]
+
+## From T1-31-org-brain
+
+- The cheap fixed check runs before any model judging, and the judging loop has a fixed cap | "A deterministic check runs first, and there are at most three rounds." | knowledge/standards/STD-QUA-001.md:12 [ok]
+- Running the work, checking the result and cost are three things that must be tunable separately | "ต้องแยกปรับการรันงาน การตรวจสอบผล และต้นทุนได้" | SRS.txt:94 [unchecked]
+- Shutting down everything that costs money is part of finishing, and the reference run did not do it | "รอบอ้างอิงยังปล่อย sandbox จนหมดเวลา" | SRS.txt:116 (requirement at :113) [unchecked]
+- A platform is chosen on skills, ways of working, access, buying and paying together, not on technical ability alone, and is not claimed to be best | "ไม่อ้างว่าเป็นแพลตฟอร์มที่ดีที่สุดทุกกรณี" | TOR.txt:112 (also :109) [unchecked]
+- Spending has a monthly cap, a hold placed before each call, no default price, and no retry on its own | "A cost the provider did not report is **unknown** (null), never 0, and is charged against the cap at an estimate." | GLOSSARY.md:203 (cap :198, price :208) [ok]
+
+## From T2-32-karant
+
+- State kept outside the transcript must be written by the agent as a diff, or every turn costs more than the last | "each send cost more than the last" | docs/record/agent-ui-recon-2026-0920.md:224 [ok]
+- Two different token costs: what flows through per task, and what stays resident in context at the end of a long session | "Throughput tokens fall; resident context rises." | docs/record/code-graph-recon-2026-0921.md:238 [ok]
+- Before growing your own, ask who already sells the capability; renting has several prices (a new standing service, model calls per fact) and a refusal to rent names the tripwires that reopen it | "before growing our projection, who already sells this capability?" | docs/record/fact-graph-toolbox-recon-2026-0915.md:6 [ok]
+- Rent nothing that stands idle; call a model as a function from a machine that then dies | "rent nothing standing, call everything" | docs/record/benchmark-env-recon-2026-0916.md:245 [ok]
+- Access given free on a stated condition is a membership; given with none it is taken as free for good | "an unstated one trains them to treat it as free forever" | docs/outreach/robert/mastermind-pack.md:124 [ok]
+
+## From T2-34-karant
+
+- One unit of money has four states (may spend, reserved, owed, paid); only "paid" is usually recorded, so launched work is spend nobody can see | "a Karant that has launched eight agents has already committed money it cannot see." | docs/record/rnd-budget-recon-2026-0920.md:897 [ok]
+- Spending authority is a standing grant to a body, not an approval per act | "Delegation is **standing and impersonal** — a body holds it, not a decision." | docs/record/rnd-budget-recon-2026-0920.md:304 [ok]
+- Reserved against a ceiling and restricted to a purpose are two different facts | "an encumbrance is a budgetary availability fact, not an ownership-of-purpose fact." | docs/record/rnd-budget-recon-2026-0920.md:254 [ok]
+- Funding is granted for one stage and never past the next decision point; a gate needs more than two outcomes | "a two-valued gate under pressure is always Go." | docs/record/rnd-budget-recon-2026-0920.md:352 [ok]
+- A bet is an option only if what would end it is written before the money is spent | "every potential needs a declared losing condition, written before the premium is spent." | docs/record/rnd-budget-recon-2026-0920.md:855 [ok]
+- Reading and research pay back as the ability to use what others publish, seen later as speed elsewhere; stopping it closes a field for good | "produces a return that by construction never appears on the project's own line" | docs/record/rnd-budget-recon-2026-0920.md:550 [ok]
+- Research work is by definition uncertain, and writing it up is part of the work | "makes *write-up* constitutive of the activity rather than overhead on it." | docs/record/rnd-budget-recon-2026-0920.md:635 [ok]
+- Grade a bet by its evidence, not by how long it is expected to take | "keep the categories, refuse the clock." | docs/record/rnd-budget-recon-2026-0920.md:981 [ok]
+- Tokens have jobs (doing, advising, grading, dreaming) and the mix matters at equal spend; real cost is the spend to land one correct result | "tokens are not fungible." | docs/record/scouting-aie-talks-2026-0917.md:130 [ok]
+- Cost depends first on which surface bills at all; steps that need no judgement run with no model | "That is which surface bills at all, not harness efficiency, driving the cost gap." | docs/record/scouting-aie-talks-2026-0917.md:455 [ok]
+
+## From T2-35-karant
+
+- What sits before the changing part of a prompt is cheap to keep and costly to change; stability matters more than size | "size is less critical than **change frequency**" | docs/record/token-economy-recon-2026-0917.md:100 [ok]
+- The largest saving is taking mechanical work out of the model altogether | "Highest-leverage move: move mechanical work out of LLM" | docs/record/token-economy-recon-2026-0917.md:97 [ok]
+- The order for any paid call: filter for free, cache, gate before, meter after | "Filter free, cache, gate before, meter after — the paid-vendor order" | graphify-out/GRAPH_REPORT.md:166 [ok]
+- The cap refuses before the spend; the ledger records after and never refuses; the ledger stops double counting, only the cache stops double spending | "The ledger stops a double COUNT; only the cache stops a double SPEND" | graphify-out/GRAPH_REPORT.md:307 (cap/ledger :287) [ok]
+- An outside tool is judged only against an open question of ours; an arrival changes cost, not readiness | "arrival changes cost, not readiness" | docs/record/vercel-marketplace-screen-2026-0916.md:17 (demand rule :7, :23) [ok]
+- Spend on evaluating a tool in stages: screen (read), probe, trial | "This is the SCREEN of a screen→probe→trial cascade." | docs/record/video-qa-recon-2026-0907.md:5 [ok]
+
+## From T2-37-ss-automation
+
+- Progress of repeated attempts is measured as information gained per cost of an attempt, with numeric stop rules; two attempts with nothing new means stop and change approach | "Gradient = new_information_gained / attempt_cost" ; "Don't retry without new information" | .claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:571, :459 [unchecked]
+
+## From T2-38-ss-automation
+
+- Work is ordered by cost per unit, cheapest first | "Lower tier = less data = more API calls = higher cost per lead. Process T1 first, T3 last." | .claude/skills/batch-processing-pipeline/SKILL.md:175 [ok]
+- A cheap check runs before a costly run | "Fails fast (30 seconds vs 8 minute deploy)" | .claude/skills/deployment/SKILL.md:209 [ok]
+
+## From T2-40-ss-automation
+
+- Checks are run cheapest and fastest first, so most faults are caught before the costly step | "Order tests by execution speed to catch errors early and fail fast." | .claude/skills/testing-workflow/PROGRESSIVE-TESTING.md:3 [ok]
+- How often a check runs is set by what it costs: per change, before deploy, nightly, weekly | "**Frequency**: Weekly (Sunday 1 AM) instead of nightly (too expensive)" | .claude/specifications/workflow/2025-12-24-nightly-ci-cd-build-comprehensive-tests.md:320 [ok]
+- Tool descriptions cost tokens before any work is done, so tools are loaded when needed, not all at once | "= 81,986 tokens wasted before Claude does anything" | .claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:684 [ok]
+- A higher-level tool call replaces a long command sequence and cuts both tokens and errors; the gain that matters is time and reliability, not the money | "**Real value: Not the $4 savings, but:**" | .claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:81 [ok]
+- A tool's answer format is a cost setting: a summary in place of full data | "**Impact:** ~80% token reduction for same information" | .claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:710 [ok]
+- Start from something that already works; the skill is knowing what to change | "Starting from working code is faster than building from zero." | .claude/skills/template-cloning/SKILL.md:58 [ok]
+
+## From T2-42-ss-automation
+
+- Spending is done on a write path, on a schedule; the read path never spends and returns an error when the data is missing. | "Cost control (no unexpected LLM calls)" | docs/DATABASE_MIGRATIONS.md:1069 [ok]
+
+## From T2-43-ss-automation
+
+- The price of finding a fault rises at each stage it passes, so the cheapest checks run first | "Tests are ordered by execution speed to catch errors early" | docs/TESTING_IMPLEMENTATION.md:282; docs/TYPE_SYSTEM_INTEGRATION.md:542-547 [ok]
+- Looking things up first is priced against debugging later | "**Cost**: 30 minutes upfront" and "**Benefit**: Avoid 2-4 hours of debugging + deployment cycles" | docs/TYPE_SYSTEM_INTEGRATION.md:537-538 [unchecked]
+- An agent run gets a cap on turns, sized by the kind of task | "Simple PRDs: 10-15 turns" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:346 [ok]
+- Spend follows the stage of the work: the free provider for drafts, the paid one for the deliverable | "# Use Pollinations for draft, OpenAI for final" | docs/WF05_IMAGE_GENERATION_SETUP.md:180 [ok]
+
+## From T2-44-ss-automation
+
+- An allowance has windows (hour, day), three states (ok, approaching, blocked) and a known reset time, and its size grows with the account's age | "Warning at 80% of limit (RateLimitStatus.APPROACHING)" | docs/linkedin/IMPLEMENTATION_STATUS.md:165 (:161-167; reset time docs/linkedin/SESSION_SUMMARY.md:117) [ok]
+- Stores are consulted in order of what a miss costs, cheapest first, and a result is written back to all | "(Parallel write-through)" | docs/deployment/S3_DEPLOYMENT.md:59 (cost per layer :40-53) [ok]
+- How long a kept answer lives is tuned by demand | "High-volume tickers: Shorter TTL (6 hours) for fresher data" | docs/deployment/S3_DEPLOYMENT.md:630 [ok]
+
+## From T2-45-ss-automation
+
+- A design that needs no new permission is chosen partly because asking costs time. | "Used existing S3 bucket and permissions / Avoided admin approval delays / Faster deployment" | docs/tmp/S3_CACHE_IMPLEMENTATION_REPORT.md:703-705 [ok]

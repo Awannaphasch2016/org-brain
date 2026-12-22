@@ -1,0 +1,257 @@
+# T1-22-ss-automation
+## Coverage
+- Read in full: 28 files, 9634 lines
+- All paths below are relative to /home/user/awannaphasch2016/ss-automation/
+- docs/EVIDENCE_HIERARCHIES.md (486)
+- docs/PROJECT_CONVENTIONS.md (557)
+- docs/README.md (128)
+- docs/RELATIONSHIP_ANALYSIS.md (627)
+- docs/SEMANTIC_LAYER_ARCHITECTURE.md (791)
+- docs/adr/001-adopt-semantic-layer-architecture.md (183)
+- docs/adr/002-use-openrouter-proxy.md (105)
+- docs/adr/003-service-singletons.md (164)
+- docs/adr/004-langgraph-typeddict-state.md (177)
+- docs/adr/005-correlation-based-peer-comparison.md (165)
+- docs/adr/006-two-separate-apps.md (152)
+- docs/adr/007-single-root-terraform-architecture.md (150)
+- docs/adr/008-directory-structure-over-workspaces.md (172)
+- docs/adr/009-artifact-promotion-over-per-env-builds.md (380)
+- docs/adr/010-two-cloudfront-distributions-per-environment.md (298)
+- docs/adr/011-eleven-primitive-ontology.md (239)
+- docs/adr/012-semantic-inheritance-framework.md (203)
+- docs/adr/README.md (143)
+- docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md (710)
+- docs/architecture/MCP_DEPLOYMENT_CHECKLIST.md (176)
+- docs/architecture/MCP_DEPLOYMENT_GUIDE.md (270)
+- docs/architecture/MCP_IMPLEMENTATION_STATUS.md (168)
+- docs/architecture/MCP_INFRASTRUCTURE_SUMMARY.md (256)
+- docs/architecture/MCP_INFRASTRUCTURE_VERIFICATION.md (472)
+- docs/architecture/MCP_LOCAL_TESTING.md (536)
+- docs/architecture/MCP_POC_IMPLEMENTATION_PLAN.md (786)
+- docs/architecture/QOS_IMPLEMENTATION_SUMMARY.md (180)
+- docs/diagrams/claude-flow-claude-code-integration-architecture.md (960)
+- NOT read or only partly read: none
+- Note on what this slice is: most of these files describe another product, "DR Daily Report" (a Thai-language stock report bot on LINE and Telegram, on AWS), carried into ss-automation. Only ADR-011, ADR-012, the docs/README "Agent Kernel" list and the claude-flow diagram are about the agent system itself.
+## New ideas (not in the merged list)
+- [Book 2 Knowing] Evidence that an operation worked comes in four named strengths, and a check climbs all four | "1. **Surface Signals** (Weakest): Did execution finish?" … "4. **Ground Truth** (Strongest): Does reality match intent?" | docs/EVIDENCE_HIERARCHIES.md:13
+- [Book 2 Knowing] The same four layers are instantiated per domain as a fill-in template (HTTP, files, database, UI, queue, deploy, tests, CI), with a blank one for new domains | "Use domain templates as checklists - Ensures no layers are skipped" | docs/EVIDENCE_HIERARCHIES.md:475
+- [Book 2 Knowing] The strongest check goes round the layer under test, so the checked thing cannot vouch for itself | "Query database directly (bypassing ORM to avoid false positives)" | docs/EVIDENCE_HIERARCHIES.md:343
+- [Book 2 Knowing] A failed check reports which layer failed | "Document which layer failed - Helps with debugging" | docs/EVIDENCE_HIERARCHIES.md:474
+- [Thinking; Book 7 Product] Division of labour between code and model: code fixes the meaning of a number, the model only combines meanings into prose | "Code decides what numbers MEAN, LLM decides how meanings COMBINE" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:25
+- [Thinking; Book 1] Three layers: fact (number), named category assigned by a deterministic rule, narrative written under those categories | "These values are FACTS - not subject to interpretation." | docs/SEMANTIC_LAYER_ARCHITECTURE.md:139
+- [Book 1; schema stage] A classification must cover every value exactly once | "Every numeric range maps to exactly one state" / "No gaps or overlaps in classification" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:680
+- [Book 2 Knowing] A threshold has a recorded origin: literature, history, percentiles or an expert | "How to Choose Thresholds: 1. Domain Research … 2. Historical Analysis … 3. Percentile-Based … 4. Expert Input" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:317
+- [Thinking] The model is told the meanings and forbidden to re-interpret raw data; raw numbers appear only as support | "Ground Truth as Evidence: Raw numbers used only to support semantic states, not to create new interpretations" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:436
+- [Book 6 Communication] The category is language-neutral; only the narrative is per language | "Reuse semantic states (language-agnostic)" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:786
+- [Value and cost] Moving judgement from model calls into code is the main cost lever: 7 calls to 1 | "1 LLM call vs 7 (86% cost reduction)" | docs/adr/001-adopt-semantic-layer-architecture.md:82
+- [Book 0; Thinking] Two concepts are compared by four typed questions, each answered YES, NO or PARTIAL with evidence | "Each relationship type has clear YES/NO/PARTIAL answer" | docs/RELATIONSHIP_ANALYSIS.md:578
+- [Book 0] The four relations: part-whole, complement, substitution, composition | "\"Is X part of Y or vice versa?\" … \"Do X and Y work together (non-overlapping)?\" … \"Can X replace Y in some/all scenarios?\" … \"Can X and Y be combined/layered?\"" | docs/RELATIONSHIP_ANALYSIS.md:40
+- [Thinking] Five named faults of unstructured comparison: ambiguous terminology, false dichotomy, hidden assumptions, anchoring bias, lack of framework | "\"They're related\" | Meaningless - everything is \"related\" somehow" | docs/RELATIONSHIP_ANALYSIS.md:24
+- [Book 3; decision record] A recommendation states what is given up, what is gained, and the conditions under which the other option would be chosen | "When we would choose Redis/ElastiCache instead" | docs/RELATIONSHIP_ANALYSIS.md:520
+- [Book 3 Law] A decision record has a fixed form: context, decision, consequences (positive, negative, neutral, migration), alternatives each with why rejected, drivers | "For each alternative: - Brief description - Why it was rejected" | docs/adr/README.md:99
+- [Book 3 Law] A rule for when a decision deserves a record | "Is irreversible or expensive to change later" | docs/adr/README.md:15
+- [Book 3; Time] A decision record has four statuses and is never deleted, only marked replaced with a link both ways | "Update status when superseded - don't delete old ADRs" | docs/adr/README.md:137
+- [Book 3] The record is written at the moment of deciding | "Write ADRs when the decision is made, not after the fact" | docs/adr/README.md:134
+- [Book 9 Algebra] A primitive is admitted on three tests, and the candidates that were refused are listed with the reason (Kind, Time, Space) | "1. **Irreducibility** - Cannot be defined in terms of other primitives" | docs/adr/011-eleven-primitive-ontology.md:65
+- [Book 9; Time] Time is deliberately not a primitive in this source | "**Time** | Excluded | Covered by `Event.timestamp` and `State.valid_transitions`" | docs/adr/011-eleven-primitive-ontology.md:90
+- [Book 9; Thinking] A formalism for a model reader is sized differently from one for a machine reasoner | "Claude IS the reasoner - doesn't need formal inference rules" | docs/adr/011-eleven-primitive-ontology.md:199
+- [Patterns; Book 5] Build once, promote the same unchangeable artifact through every environment; a rebuilt copy was never tested | "What you test in staging is EXACTLY what deploys to prod" | docs/adr/009-artifact-promotion-over-per-env-builds.md:92
+- [Patterns; Book 5] Two pointers onto one store: the test pointer moves first, the user pointer moves only after the check passes | "test in mutable environment ($LATEST/TEST), promote to immutable pointer (alias/APP) only after validation" | docs/adr/010-two-cloudfront-distributions-per-environment.md:206
+- [Mechanism and enforcement] A fail-safe default: when the check fails, nothing is done and users stay on the last good version | "If E2E fails, APP stays on last known good version" | docs/adr/010-two-cloudfront-distributions-per-environment.md:121
+- [Mechanism; Book 5] The first step of a deployment compares its stored configuration with the live infrastructure and stops on a mismatch | "Validate GitHub secrets match reality" | docs/adr/010-two-cloudfront-distributions-per-environment.md:265
+- [Mechanism and enforcement] Environments are separated by place, so the current context is always visible and each can have its own approval path | "Always visible which env you're operating in (`pwd` shows it)" | docs/adr/008-directory-structure-over-workspaces.md:71
+- [Book 5; Book 9] The store that holds everyone's state is itself kept by a separate, simpler means (a bootstrap layer) | "This is the chicken-and-egg infrastructure - can't use remote state that doesn't exist yet." | docs/adr/007-single-root-terraform-architecture.md:47
+- [Mechanism; Book 3] An act done by a committed declaration can be reviewed before it takes effect; the same act typed at a command line leaves nothing | "CLI imports (ephemeral, not tracked in git)" | docs/adr/007-single-root-terraform-architecture.md:133
+- [Book 1; Book 5] Three kinds of version, each answering a different question: release (what is running), artifact (which build), algorithm (which logic) | "Every deployed artifact must be traceable to its source code commit." | docs/PROJECT_CONVENTIONS.md:110
+- [Manual; tools] Commands in two layers: one named by intent (when and why), one by mechanism (how) | "**Justfile** (Intent Layer) - Describes WHEN/WHY to run commands" | docs/PROJECT_CONVENTIONS.md:158
+- [Book 8 Measuring] Service quality is scored apart from content quality, in six weighted dimensions | "QoS measures **operational performance**, not content quality" | docs/architecture/QOS_IMPLEMENTATION_SUMMARY.md:174
+- [Book 8; Value and cost] Cost is stored twice per run: as observed and as estimated | "llm_cost_actual REAL, llm_cost_estimated REAL" | docs/architecture/QOS_IMPLEMENTATION_SUMMARY.md:92
+- [Book 8] Model variance is deliberately not counted against determinism | "Note: LLM variance NOT penalized (intentional design)" | docs/architecture/QOS_IMPLEMENTATION_SUMMARY.md:54
+- [Book 4 Work; Manual] Every change plan carries a rollback plan, including "record what went wrong" | "**Document Issues**: Record problems for future iteration" | docs/architecture/MCP_IMPLEMENTATION_STATUS.md:163
+- [Book 4; Book 2] Research output marks each claim it has not checked, with a per-claim "verification needed" list | "**Free tier**: Likely available (need to verify current pricing)" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:66
+- [Book 6; Patterns] Resilience between a caller and a tool is a named set: buffering, retry with backoff, dead-letter queue, circuit breaker, idempotency, throttling, compensation | "**Provides non-linear services** (error handling, buffering, retries, circuit breaking)" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:17
+- [Book 6; tools] One gateway gives an agent a single endpoint and the union of every tool behind it | "Agents call `list_tools` and get union view of all tools" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:60
+- [Book 3; Book 4] Advice and execution are separate parties: the adviser returns a structured recommendation and never decides | "✗ Make final decisions (only advises)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:555
+- [Book 4; Book 6] A spawned agent's prompt is assembled from four parts: role definition, task, remembered patterns, coordination instructions | "[SECTION 4: Coordination Instructions]" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:456
+- [Value and cost] Work is routed to the cheapest handler able to do it, by a complexity score from 1 to 11 | "| **1** | Agent Booster | $0 | <1ms | Simple transforms (var→const, add-types) |" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:869
+- [Book 6 Communication] Agents coordinate through a shared memory namespace, not by messaging each other | "Coordination namespace for cross-agent communication" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:887
+- [Book 4; pace] After spawning, the orchestrator stops and waits; polling for status is named as a fault | "Tell user, then STOP" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:934
+- [Book 7 Product] One shared core with a separate interface per surface; parity between surfaces is not required | "Feature Parity Not Required" | docs/adr/006-two-separate-apps.md:63
+- [Book 2 Knowing] A grouping derived from observed behaviour is preferred to an assigned label, and the measure behind it is shown | "Display correlation coefficient in UI (transparency)" | docs/adr/005-correlation-based-peer-comparison.md:71
+## Terms and names
+- Progressive Evidence Strengthening (PES) | named principle | "Execution completion" checked through four evidence layers; "CLAUDE.md Principle #2" | docs/EVIDENCE_HIERARCHIES.md:3
+- Surface signal | defined term | "Did execution finish?" (status code, exit code) | docs/EVIDENCE_HIERARCHIES.md:13
+- Content signal | defined term | "Is data structure valid?" | docs/EVIDENCE_HIERARCHIES.md:14
+- Observability signal | defined term | "What actually happened?" (logs, traces, metrics, audit trails) | docs/EVIDENCE_HIERARCHIES.md:15
+- Ground truth | defined term | "Does reality match intent?"; also CLAUDE.md is called "Development contract (ground truth)" | docs/EVIDENCE_HIERARCHIES.md:16
+- Evidence hierarchy template | named form | per-domain table of the four layers with a code example | docs/EVIDENCE_HIERARCHIES.md:9
+- Development contract | coined phrase | name for CLAUDE.md: "Development contract (ground truth)" | docs/PROJECT_CONVENTIONS.md:30
+- Domain-driven structure | named pattern | "organized by **business domain** … not technical layer" | docs/PROJECT_CONVENTIONS.md:72
+- Intent layer / Implementation layer | coined pair | Justfile says WHEN/WHY; `dr` CLI says HOW | docs/PROJECT_CONVENTIONS.md:158
+- just / justfile | tool | "Task runner (intent layer)"; recipes `pre-commit`, `test-changes`, `ship-it` | docs/PROJECT_CONVENTIONS.md:67
+- dr CLI | tool | "Explicit syntax for HOW": `dr dev server`, `dr test file`, `dr utils report`, `dr dev verify` | docs/PROJECT_CONVENTIONS.md:162
+- Deploy gate | named check | "run before deploy" (`just test-deploy`, tier 1) | docs/PROJECT_CONVENTIONS.md:194
+- Test tiers 0 to 4 | named scale | unit; + integration; + smoke; + E2E (`pytest --tier=N`) | docs/PROJECT_CONVENTIONS.md:200
+- Release / Artifact / Algorithm version | defined terms | "What version is running?" / "Which build is this?" / "Which logic version?" | docs/PROJECT_CONVENTIONS.md:114
+- computation_version | field name | algorithm version stored on computed data | docs/PROJECT_CONVENTIONS.md:116
+- Extension point | defined term | one of "four primary extension points" where the codebase is meant to grow | docs/PROJECT_CONVENTIONS.md:328
+- Scoring contract | defined term | a scorer returns `{'score': float, 'feedback': str, 'passed': bool}` | docs/PROJECT_CONVENTIONS.md:336
+- Async/Sync dual methods | named pattern | "Implement sync first, wrap in async for API" | docs/PROJECT_CONVENTIONS.md:447
+- Shared virtual environment | named principle (#17) | one venv by symlink for four repositories | docs/PROJECT_CONVENTIONS.md:458
+- Doppler | tool | "environment isolation container - holds ALL env-specific config, not just secrets" | docs/PROJECT_CONVENTIONS.md:510
+- Configuration Variation Axis | named principle (#23) | cited for where a setting lives | docs/PROJECT_CONVENTIONS.md:515
+- Authoritative / Temporary / Archived docs | named tiers | maintained; "not maintained"; "reference only" | docs/README.md:11
+- Agent Kernel | named system | heading over the consciousness, memory, thinking-tuple, invariant and pruning guides | docs/README.md:61
+- Behavioral Invariant Verification | named method | "Universal property verification" | docs/README.md:66
+- Speculative Pruning | named method | "Dead code detection and safe removal through chaos engineering" | docs/README.md:67
+- Scoring System (five dimensions) | named measure | "Faithfulness, Completeness, Reasoning Quality, Compliance, QoS" | docs/README.md:52
+- Relationship analysis | named method | "OWL-based methodology for structured concept comparison" | docs/README.md:77
+- Part-Whole (rdfs:subClassOf) | borrowed term | "Is X part of Y, or is Y part of X, or are they peer concepts?" | docs/RELATIONSHIP_ANALYSIS.md:51
+- Complement (owl:complementOf) | borrowed term, redefined | "different, non-overlapping concerns that work better together" | docs/RELATIONSHIP_ANALYSIS.md:80
+- Substitution (owl:equivalentClass) | borrowed term, redefined | "Can X replace Y in some or all scenarios? What are the trade-offs?" | docs/RELATIONSHIP_ANALYSIS.md:111
+- Composition (owl:ObjectProperty) | borrowed term, redefined | "Can X and Y be layered/composed into a multi-tier system?" | docs/RELATIONSHIP_ANALYSIS.md:156
+- Peer concepts | defined term | neither is part of the other; "same abstraction level" | docs/RELATIONSHIP_ANALYSIS.md:60
+- Partial substitution | defined term | can replace in listed cases, cannot in others, with the trade-off stated | docs/RELATIONSHIP_ANALYSIS.md:121
+- Multi-way comparison | named method | three or more options scored in a matrix | docs/RELATIONSHIP_ANALYSIS.md:446
+- False dichotomy / Anchoring bias / Hidden assumptions | named faults | faults of unstructured comparison | docs/RELATIONSHIP_ANALYSIS.md:25
+- /what-if, /specify, /validate, /bug-hunt, /research | command names | relationship analysis and counterfactuals; design; test assumptions; find bugs | docs/RELATIONSHIP_ANALYSIS.md:625
+- Semantic Layer Architecture | named pattern | three layers: ground truth, semantic state, narrative | docs/SEMANTIC_LAYER_ARCHITECTURE.md:27
+- Semantic state | defined term | "Categorical semantic states" classified from numbers by code | docs/SEMANTIC_LAYER_ARCHITECTURE.md:76
+- Ground truth calculation | defined term | "definitive numeric values that represent market reality" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:125
+- Narrative synthesis | defined term | the model's only role: "narrative synthesis, not numerical reasoning" | docs/adr/001-adopt-semantic-layer-architecture.md:57
+- Constrained generation / semantic constraints | defined term | "code pre-classifies data into categorical states before LLM processing" | docs/adr/001-adopt-semantic-layer-architecture.md:20
+- RiskRegime, MomentumState, TrendState, VolumeState, ConfidenceLevel | closed value lists | the five categories of the example | docs/SEMANTIC_LAYER_ARCHITECTURE.md:242
+- Multi-Stage / Single-Stage | named strategies | six mini-reports plus synthesis (7 calls) against one call | docs/adr/001-adopt-semantic-layer-architecture.md:12
+- AgentState | type name | the typed state passed between workflow nodes | docs/adr/004-langgraph-typeddict-state.md:34
+- Error propagation pattern | named pattern | "`state[\"error\"]` field instead of raising exceptions" | docs/adr/004-langgraph-typeddict-state.md:58
+- ADR (Architecture Decision Record) | named form | "documents a significant architectural decision along with its context and consequences" | docs/adr/README.md:7
+- Accepted / Deprecated / Superseded / Proposed | closed status list | "Deprecated: No longer recommended, but not replaced" | docs/adr/README.md:37
+- Decision Drivers | named section | the few ranked reasons a decision was made | docs/adr/001-adopt-semantic-layer-architecture.md:168
+- LLM proxy (OpenRouter) | defined term | one key and one bill in front of several model providers | docs/adr/002-use-openrouter-proxy.md:21
+- Service singleton | named pattern | "module-level global singletons with lazy initialization" | docs/adr/003-service-singletons.md:26
+- Cold start / container reuse | borrowed terms | first-run cost; a kept container preserves loaded state | docs/adr/003-service-singletons.md:58
+- Peer (company) | defined term | another ticker whose price correlation exceeds 0.5 | docs/adr/005-correlation-based-peer-comparison.md:39
+- Blast radius | borrowed term | "Failed apply affects entire infrastructure" | docs/adr/007-single-root-terraform-architecture.md:61
+- Bootstrap layer (00-bootstrap) | defined term | local-state layer that manages the store the rest uses | docs/adr/007-single-root-terraform-architecture.md:47
+- Import block | tool term | a committed, reviewable declaration of an import | docs/adr/007-single-root-terraform-architecture.md:127
+- YAGNI | borrowed rule | "don't build structure until needed" | docs/adr/007-single-root-terraform-architecture.md:120
+- Workspace (Terraform) | tool term | rejected way to separate environments: "Easy to run in wrong workspace!" | docs/adr/008-directory-structure-over-workspaces.md:96
+- Artifact promotion | named pattern | "Build once, promote same immutable image through environments" | docs/adr/009-artifact-promotion-over-per-env-builds.md:11
+- Immutable tag | defined term | `sha-{git_sha}-{date}`: "Tag never changes once created" | docs/adr/009-artifact-promotion-over-per-env-builds.md:186
+- Lifecycle policy | tool term | rule that expires old images: "Keep last 30 images" | docs/adr/009-artifact-promotion-over-per-env-builds.md:216
+- Branch-based deployment | named pattern | `dev` branch, `main` branch and a `v*.*.*` tag each trigger one environment | docs/adr/009-artifact-promotion-over-per-env-builds.md:235
+- TEST / APP distribution | coined pair | TEST is invalidated first; APP "ONLY after E2E tests pass" | docs/adr/010-two-cloudfront-distributions-per-environment.md:42
+- Zero-Risk Pattern | named pattern | sync, invalidate TEST, test, then invalidate APP | docs/adr/010-two-cloudfront-distributions-per-environment.md:50
+- Fail-Safe Default | named property | on failure the user-facing side stays as it was | docs/adr/010-two-cloudfront-distributions-per-environment.md:121
+- Infrastructure-Deployment Contract Validation | named check | first pipeline job compares secrets with the real infrastructure | docs/adr/010-two-cloudfront-distributions-per-environment.md:247
+- Configuration drift | defined term | stored configuration no longer matches live infrastructure | docs/adr/010-two-cloudfront-distributions-per-environment.md:278
+- Blue/Green, canary release, feature flag | borrowed terms | alternatives rejected for the two-distribution pattern | docs/adr/010-two-cloudfront-distributions-per-environment.md:142
+- Eleven-primitive ontology | named structure | "Static … Dynamic … Computational" primitives of the Agent Kernel Protocol | docs/adr/011-eleven-primitive-ontology.md:30
+- Entity, Property, Relation, Constraint | static primitives | "What exists" | docs/adr/011-eleven-primitive-ontology.md:32
+- State, Event, Process, Context | dynamic primitives | "What happens" | docs/adr/011-eleven-primitive-ontology.md:41
+- Function, Identity, Modality | computational primitives | "How to derive and reason" | docs/adr/011-eleven-primitive-ontology.md:50
+- Identity criteria / incidental properties | defined pair | "must match for \"same\"" against "can differ" | docs/adr/011-eleven-primitive-ontology.md:98
+- tuple_binding | field name | a command's declaration of which tuple slots it serves | docs/adr/011-eleven-primitive-ontology.md:127
+- Agent Kernel Protocol | named protocol | "a formal type system for all components (commands, skills, principles, DSLPs, specs)" | docs/adr/011-eleven-primitive-ontology.md:12
+- /evolve protocol | command name | "detects drift" in how commands use the primitives | docs/adr/011-eleven-primitive-ontology.md:141
+- Semantic Inheritance | named mechanism | "agent-native composability mechanism" | docs/adr/012-semantic-inheritance-framework.md:34
+- Template / Slot / Voice / MergeStrategy | defined terms | abstract structure; placeholder; "Child's explanation of inheritance intent"; how parents combine | docs/adr/012-semantic-inheritance-framework.md:40
+- Voice directives | closed list | `before`, `after`, `instead`, `wrap`, `filter`, `transform`, `interleave`, `extend` | docs/adr/012-semantic-inheritance-framework.md:70
+- investigator, synthesizer, validator, explorer, deployer | base templates | each a fixed sequence of slots | docs/adr/012-semantic-inheritance-framework.md:105
+- MRO (Method Resolution Order) | borrowed term | the rigid ordering that Voice replaces | docs/adr/012-semantic-inheritance-framework.md:14
+- QoS score | named measure | latency 25%, cost 20%, determinism 15%, reliability 20%, resource 10%, scalability 10% | docs/architecture/QOS_IMPLEMENTATION_SUMMARY.md:36
+- MCP (Model Context Protocol) | protocol | tools reached by JSON-RPC 2.0 `tools/list` and `tools/call` | docs/architecture/MCP_DEPLOYMENT_GUIDE.md:105
+- MCP gateway (AgentCore Gateway) | defined term | "exposes a single MCP endpoint" and "Fans out" to many servers | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:54
+- Non-linear services / orchestration | coined phrase | error handling, buffering, retries, circuit breaking | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:17
+- Dead-letter queue (DLQ) | borrowed term | "Auto-collect failed messages" for debugging | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:180
+- Circuit breaker (OPEN) | borrowed pattern | after 5 failures calls are skipped for 60 seconds | docs/architecture/MCP_POC_IMPLEMENTATION_PLAN.md:650
+- Idempotency | borrowed term | "Prevent duplicate processing of retries" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:297
+- Compensation | borrowed term | "Rollback actions if workflow fails partway" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:226
+- Graceful degradation / fallback | borrowed terms | the report is still produced when a source is down | docs/architecture/MCP_LOCAL_TESTING.md:181
+- Sabotage Verification | named check | "Temporarily break ContextBuilder, verify test fails" | docs/architecture/MCP_LOCAL_TESTING.md:158
+- Mocking strategy | named section | which collaborator is replaced and what is captured | docs/architecture/MCP_LOCAL_TESTING.md:183
+- User-Agent requirement | protocol rule | "Must identify app/organization and contact email" | docs/architecture/MCP_LOCAL_TESTING.md:38
+- Proof of concept (POC) / Phase 1-3 | named stages | minimal viable, enhanced resilience, production | docs/architecture/MCP_INFRASTRUCTURE_SUMMARY.md:93
+- Claude-Flow CLI | tool | "Advisory Service": routing advice, memory operations, coordination, hooks | docs/diagrams/claude-flow-claude-code-integration-architecture.md:39
+- Task tool | tool | "Spawn NEW Claude instances with injected prompts" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:612
+- hooks pre-task / post-task | command names | "Get routing advice before task" / "Record task completion for learning" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:531
+- memory store / search / retrieve | command names | store patterns; semantic search; get one entry | docs/diagrams/claude-flow-claude-code-integration-architecture.md:533
+- swarm init, topology (hierarchical, mesh), strategy (specialized) | command and values | "Initialize coordination strategy" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:536
+- agent spawn | command name | "Register agent (coordination only)"; it does not start an agent | docs/diagrams/claude-flow-claude-code-integration-architecture.md:537
+- Complexity score | named measure | "Calculate complexity score (1-11)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:278
+- Agent definition file | named form | markdown with `name`, `type`, `category`, `complexity_range`, `model_preference` | docs/diagrams/claude-flow-claude-code-integration-architecture.md:392
+- Prompt injection (Task tool) | coined use | the assembly of the combined prompt; not the attack sense | docs/diagrams/claude-flow-claude-code-integration-architecture.md:423
+- 3-Tier Routing System (ADR-026) | named rule | Agent Booster, Haiku, Sonnet/Opus by cost and speed | docs/diagrams/claude-flow-claude-code-integration-architecture.md:865
+- Agent Booster | tool name | tier 1 handler at "$0" for simple transforms | docs/diagrams/claude-flow-claude-code-integration-architecture.md:869
+- AgentDB (HNSW) | tool name | vector store searched by `memory search` | docs/diagrams/claude-flow-claude-code-integration-architecture.md:727
+- Coordination namespace | defined term | shared memory area agents read and write to coordinate | docs/diagrams/claude-flow-claude-code-integration-architecture.md:414
+- Spawn and wait | named pattern | spawn all agents in one message, then stop | docs/diagrams/claude-flow-claude-code-integration-architecture.md:929
+- SPARC (sparc-coord, specification, pseudocode, architecture, refinement) | named agent family | listed among "60+ Available Agents" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:598
+- CEO / CFO-CTO / Employee handbook / HR | analogy family (a company) | orchestrator / adviser / agent definitions / Task tool | docs/diagrams/claude-flow-claude-code-integration-architecture.md:817
+## On the owner's themes
+- Cost: a decision weighs a small recurring cost against a risk and says which wins | "Safety > $3/month cost." | docs/adr/010-two-cloudfront-distributions-per-environment.md:138
+- Cost: a cost is judged as a share of the whole, not alone | "50ms overhead = 1% of total time" | docs/adr/002-use-openrouter-proxy.md:102
+- Cost: seeing the spend is itself a reason for a design choice | "Dashboard crucial for production cost management" | docs/adr/002-use-openrouter-proxy.md:94
+- Cost: a structure has a floor that tuning cannot go under | "Still requires 7 LLM calls minimum (fundamental cost floor)" | docs/adr/001-adopt-semantic-layer-architecture.md:138
+- Cost, allowance that renews: the design is fitted inside monthly free tiers and usage is watched against them | "Monitor usage vs free tier limits" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:608
+- Cost, allowance: a ceiling with an alarm, and a per-unit target | "Cost per report < $0.10" | docs/architecture/MCP_INFRASTRUCTURE_SUMMARY.md:231
+- Cost: what a test run costs is stated beside the test | "**Cost:** ~$0.01-0.05 per test run (LLM API calls)" | docs/architecture/MCP_LOCAL_TESTING.md:221
+- Cost: code is priced at nothing against a model call | "# Code (free)" | docs/SEMANTIC_LAYER_ARCHITECTURE.md:614
+- Pace: speed of iteration is given as a reason beside safety | "Dev deploys in ~8 min (vs 30 min for all envs)" | docs/adr/009-artifact-promotion-over-per-env-builds.md:365
+- Pace: start with the reversible option, move only if it pays | "Start with Option A … migrate to Option B if Bedrock proves cost-effective" | docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:539
+- Analogies: a company is the frame for the agent system (CEO, CFO/CTO, handbook, HR) | "HR (recruits right people for jobs)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:820
+- Analogies: object-oriented programming is the frame for composing prompts, with its limits said | "Abstract class … Abstract method … (none - new concept)" | docs/adr/012-semantic-inheritance-framework.md:40
+- Analogies: one pattern is recognised in two places and named as a mirror | "Like Lambda's `$LATEST` (TEST) vs `live` alias (APP)" | docs/adr/010-two-cloudfront-distributions-per-environment.md:118
+- Behaviour: similarity is taken from what things do, not what they are called | "Based on actual market behavior, not subjective classification" | docs/adr/005-correlation-based-peer-comparison.md:14
+- Reality: the strongest evidence is the state of the world against the intent | "What confirms intent matched reality? (persistent state, side effects, actual outcomes)" | docs/EVIDENCE_HIERARCHIES.md:435
+- Reality: a plan that looked built was tested against the world before removal | "Layers were never actually used (no state files)" | docs/adr/007-single-root-terraform-architecture.md:119
+- Reality: a decision is traced to a past accident | "`terraform destroy` in wrong workspace deleted production resources" | docs/adr/008-directory-structure-over-workspaces.md:155
+- Experience, life and mortality: things are given a set lifespan and expire (30 images, 30-day artifacts, 14-day dead letters); decisions die by being superseded, not deleted | "\"type\": \"expire\"" | docs/adr/009-artifact-promotion-over-per-env-builds.md:224
+- Agent-to-agent protocol: typed primitives exist so agents can exchange messages | "Agents to speak the same protocol" | docs/adr/011-eleven-primitive-ontology.md:13
+- Agent-to-agent protocol: an agent reports and signals through shared memory | "Signal dependencies (tester can now run)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:461
+- Agent-to-agent protocol: the child tells the parent how it wants to inherit, in prose plus one structural hint | "Claude interprets the `intent` to generate appropriate behavior, while `directive` provides a structural hint." | docs/adr/012-semantic-inheritance-framework.md:64
+- Tools and interfaces: a command-line tool returns JSON on stdout for the model to read and decide on | "**Output Format**: JSON to stdout (captured by Bash tool)" | docs/diagrams/claude-flow-claude-code-integration-architecture.md:540
+- Tools and interfaces: the MCP wire form is two calls, list and call | "\"method\": \"tools/list\"" | docs/architecture/MCP_DEPLOYMENT_GUIDE.md:110
+- Tools and interfaces: a local stand-in runs the same handler as production | "Same Lambda handler code runs locally and in AWS" | docs/architecture/MCP_LOCAL_TESTING.md:253
+- Raising and lowering abstraction: a method is lifted into a template a person or model re-fills for any domain | "Use this template to apply OWL-based relationship analysis to any domain" | docs/RELATIONSHIP_ANALYSIS.md:530
+- Raising and lowering abstraction: lowering is done by code, as numbers become named states | "Layer 2 will classify what these facts MEAN." | docs/SEMANTIC_LAYER_ARCHITECTURE.md:140
+- Patterns: an ADR ends by naming the reusable pattern it produced (Immutable Tag Pattern, Zero-Risk Pattern, Error Propagation Pattern, Production-Only Resources Pattern) | "## Immutable Tag Pattern" | docs/adr/009-artifact-promotion-over-per-env-builds.md:172
+- Order of reading: the index is by task as well as by subject | "| Task | Documentation |" | docs/README.md:92
+- Order of reading: imports are ordered from least to most likely to change | "Standard library is always available (least likely to change)" | docs/PROJECT_CONVENTIONS.md:320
+- Interactive or visual explanation: every architecture is drawn as a box-and-arrow text diagram before it is described; a chat surface was judged too poor for charts and comparison | "Interactive elements (toggle between timeframes, compare tickers)" | docs/adr/006-two-separate-apps.md:21
+- Consciousness and self: only a pointer in this slice | "Multi-layered system design through functional consciousness lens" | docs/README.md:63
+- Decision circuits: advice comes in as data, one party decides, another executes | "Claude-Flow CLI **advises**, Claude Code Task tool **executes**." | docs/diagrams/claude-flow-claude-code-integration-architecture.md:52
+## Already covered (extra evidence only where it adds something)
+- A1: docs/RELATIONSHIP_ANALYSIS.md:76, OWL words are borrowed and given local meanings ("complementOf" as "work better together"); a live case of the fault A1 names
+- A8: docs/RELATIONSHIP_ANALYSIS.md:226, comparison template forces a "Similarities" and a "Differences" pass before any verdict
+- A9: docs/adr/011-eleven-primitive-ontology.md:64, the three admission tests for a primitive; no composition test is given
+- A15, W7: docs/adr/011-eleven-primitive-ontology.md:109, "composite" renamed "Process" with the reason ("\"Composite\" implies structural grouping")
+- A16: docs/PROJECT_CONVENTIONS.md:158, WHEN/WHY against HOW as two command layers
+- A18, F6: docs/adr/012-semantic-inheritance-framework.md:135, cost of Voice admitted: "Non-deterministic: Claude's interpretation may vary"
+- B1, B2, W1: docs/adr/011-eleven-primitive-ontology.md:103, identity as the properties that must match, with the incidental ones listed
+- B3, B10: docs/README.md:11, three kinds of document by how they are kept
+- B9: docs/architecture/MCP_IMPLEMENTATION_STATUS.md:38, "Phase 1 … ✅ COMPLETE" above three unticked items; built and planned look alike
+- B9: docs/adr/007-single-root-terraform-architecture.md:18, directories of code that "never managed actual resources"
+- C2: docs/adr/011-eleven-primitive-ontology.md:176, Modality carries `is_actual`, the actual world against a what-if
+- C4: docs/adr/010-two-cloudfront-distributions-per-environment.md:279, "Self-healing" is claimed for a check that only detects
+- C4: docs/diagrams/claude-flow-claude-code-integration-architecture.md:912, `agent spawn` "Only registers coordination, no API call"
+- C5: docs/adr/001-adopt-semantic-layer-architecture.md:81, "300% improvement … (research-backed)" with no source named anywhere
+- C7: docs/architecture/MCP_POC_IMPLEMENTATION_PLAN.md:415, `sec_filing_data = {}` is written both for "not applicable" and for "the call failed"
+- C7: docs/architecture/MCP_LOCAL_TESTING.md:46, a missing header returns "404 (not found)"; the surface signal misnames the cause
+- D1: docs/adr/README.md:28, the hand-typed index disagrees with the files (names of 007, 009, 010; dates of 007 to 010)
+- D2: docs/architecture/MCP_LOCAL_TESTING.md:158, "Sabotage Verification" as a named test class
+- D6: docs/adr/011-eleven-primitive-ontology.md:236, "(53/54) ✅" beside "All 53 command files" at line 127
+- D8: docs/architecture/MCP_DEPLOYMENT_CHECKLIST.md:174, "[ ] Complete [ ] Partial [ ] Failed"
+- D8: docs/EVIDENCE_HIERARCHIES.md:400, a layer prints a warning then "✅ Layer 3 PASSED: Logs reviewed"
+- D10: docs/adr/009-artifact-promotion-over-per-env-builds.md:137, a rebuilt image is not the tested one: "Staging validates different image than prod runs"
+- F1: docs/adr/008-directory-structure-over-workspaces.md:57, a wrong act made hard by structure: "different directory - impossible to confuse"
+- F5: docs/PROJECT_CONVENTIONS.md:328, four named places where additions go
+- H3, S2: docs/adr/009-artifact-promotion-over-per-env-builds.md:186, a tag that is unchangeable, traceable, readable and unique
+- M1: docs/diagrams/claude-flow-claude-code-integration-architecture.md:865, model chosen by tier; no proof of quality is asked for
+- S3: docs/adr/011-eleven-primitive-ontology.md:125, "State type with `valid_transitions` enables formal state machines"
+- W3: docs/adr/010-two-cloudfront-distributions-per-environment.md:278, a third sense of drift: configuration against infrastructure
+- W6: docs/adr/011-eleven-primitive-ontology.md:46, Event as "Instantaneous occurrence"
+## What I am least sure of
+- Whether the product-specific files (ADR-002 to 010, the MCP and QoS documents) belong in the books at all: they are about another product, and I have taken only what generalizes. The owner's own hand is clearest in ADR-011, ADR-012 and the claude-flow diagram.
+- The sources disagree with themselves in places I could not settle: the semantic states are upper case with volume mapped to momentum in ADR-001 (lines 44-45) and lower case with RSI mapped to momentum in the guide (lines 266-277); the claude-flow diagram declares dependencies between agents (lines 339-342) yet spawns them all at once (line 847); "fail fast" in the repository's CLAUDE.md sits against "fails gracefully" here (docs/adr/004-langgraph-typeddict-state.md:177).
+- Which "new ideas" a later reader will find already in the SS kernel files (schema.yaml, principles.yaml) that I did not read; the four evidence layers in particular may already be counted under C2 or C3.

@@ -1,0 +1,262 @@
+# T2-39-ss-automation
+## Coverage
+- Read in full: 39 files, 14972 lines (all under `.claude/skills/` of ss-automation)
+- .claude/skills/frontend-design/SKILL.md (118)
+- .claude/skills/google-docs-access/SKILL.md (192)
+- .claude/skills/google-sheets/ — 2 files: SETUP.md (179), SKILL.md (591)
+- .claude/skills/infrastructure-verification/SKILL.md (650)
+- .claude/skills/langfuse-observability/ — 3 files: CHECKLIST.md (210), README.md (421), SCHEMA.md (409)
+- .claude/skills/mcp-development/SKILL.md (322)
+- .claude/skills/mcp-integration/SKILL.md (279)
+- .claude/skills/pdf/ — 4 files: LICENSE.txt (30), SKILL.md (313), forms.md (205), reference.md (611)
+- .claude/skills/python-env/SKILL.md (566)
+- .claude/skills/reasoningbank-agentdb/SKILL.md (465)
+- .claude/skills/reasoningbank-intelligence/SKILL.md (220)
+- .claude/skills/refacter/ — 6 files: CODE-COMPLEXITY.md (427), HOTSPOT-ANALYSIS.md (395), REFACTORING-PATTERNS.md (941), SKILL.md (330), SUMMARY-enable-aurora-refactoring.md (354), analysis-2025-12-30-enable-aurora-legacy-path.md (544)
+- .claude/skills/research/ — 3 files: INVESTIGATION-CHECKLIST.md (527), SKILL.md (654), WORKFLOW.md (629)
+- .claude/skills/sales-landing-page/ — 4 files: CHECKLIST.md (205), COPYWRITING-PRINCIPLES.md (399), SECTION-FRAMEWORK.md (489), SKILL.md (215)
+- .claude/skills/sameness-testing/ — 3 files: README.md (220), _manifest.yml (28), screenshot-protocol.md (236)
+- .claude/skills/skill-builder/SKILL.md (933)
+- .claude/skills/social-media-scraping/ — 2 files: RATE-LIMITS.md (208), SKILL.md (499)
+- .claude/skills/spawn-test/SKILL.md (144)
+- .claude/skills/speculative-pruning/SKILL.md (339)
+- .claude/skills/task-managing/SKILL.md (475)
+- NOT read or only partly read: none. (The harness showed me `.claude/CLAUDE.md` of this repository unasked; it is outside the slice, not counted, and I treated it as data only.)
+
+## New ideas (not in the merged list)
+- [Mechanism and enforcement] To make an agent use a tool, add the least mechanism first and one more only after an observed failure; when all are used and it still fails, the approach is wrong, not the setting | "Start minimal, escalate on failure, find limitation boundaries" | .claude/skills/mcp-integration/SKILL.md:3
+- [Mechanism and enforcement] Escalation is undone when a lower level proves enough | "If Level 1 sufficient after testing Level 2, remove the hook. Keep config minimal." | .claude/skills/mcp-integration/SKILL.md:227
+- [Mechanism and enforcement] Doing a thing when asked and doing it unasked need different mechanisms | "Write path (explicit request -> tool use) works at Level 0. Read path (spontaneous retrieval) requires Level 1 minimum." | .claude/skills/mcp-integration/SKILL.md:224
+- [Mechanism and enforcement] An instruction to an agent states the intent, never the tool's name or parameters | "Never list tool names in CLAUDE.md. Express **intent**, not **API reference**." | .claude/skills/mcp-integration/SKILL.md:221
+- [Mechanism and enforcement] A change to an agent's configuration is tested by starting a fresh agent and observing what it does, with a money cap on the test | "Spawns a separate `claude -p` instance in the current project directory" | .claude/skills/spawn-test/SKILL.md:33
+- [Measuring it] A mechanism's worth is measured by running the same prompt with it and without it and comparing the two reports | "Compare with/without hooks" | .claude/skills/spawn-test/SKILL.md:57
+- [Infrastructure] Knowledge shipped inside a tool works as the default; a project's own file of the same kind overrides it | "Users can override bundled resources by creating project-specific files, but the MCP works out-of-box with bundled defaults." | .claude/skills/mcp-development/SKILL.md:135
+- [Infrastructure] Code and the knowledge bundled with it carry one version number; a knowledge-only change is the smallest bump | "Version represents the **combined capability**." | .claude/skills/mcp-development/SKILL.md:209
+- [Measuring it] A loop from use back to the shipped knowledge: opt-in, aggregate-only telemetry improves the bundle for everyone | "Users → Telemetry → Aggregate Analysis → Improved Bundle → New Version → Users" | .claude/skills/mcp-development/SKILL.md:260
+- [Knowing] An experience record holds task, approach, outcome and context, plus counts of how often it was used and how often it worked | "Record consistently: Log all task outcomes, not just successes" | .claude/skills/reasoningbank-intelligence/SKILL.md:199
+- [Patterns] Many like experiences are folded by the system itself into one higher pattern that carries its success rate and sample size | "Consolidate similar experiences into patterns" | .claude/skills/reasoningbank-agentdb/SKILL.md:175
+- [Patterns] Learned memory is kept at three heights: the concrete case, the pattern across cases, the general principle | "Organize memories by abstraction level" | .claude/skills/reasoningbank-agentdb/SKILL.md:331
+- [Knowing] Learned patterns are audited and old ones expire | "Review periodically: Audit learned patterns for quality" | .claude/skills/reasoningbank-intelligence/SKILL.md:202
+- [Knowing] A new run is judged by how close it is to past runs that succeeded; the verdict is "likely success" or "needs review" | "Judge whether a trajectory was successful" | .claude/skills/reasoningbank-agentdb/SKILL.md:154
+- [Knowing] Sources are ranked by reliability, with a model's answer last | "ChatGPT/AI** | Lowest | Starting point only, always verify" | .claude/skills/research/SKILL.md:149
+- [Knowing] Five layers of "correct": syntactic, semantic, boundary, configuration, intentional | "Intentional**: Usage matches designed purpose" | .claude/skills/research/SKILL.md:297
+- [Thinking] An "X or Y" question is answered by testing four relations: part-whole, complement, substitution, composition | ""X vs Y" comparisons get vague "it depends" answers without structured analysis" | .claude/skills/research/SKILL.md:333
+- [Thinking] The shape of a run of failures names the class of cause (all fail, first N pass then fail, scattered, intermittent) | "Deterministic pattern** (first N succeed, last M fail) is strongest signal of infrastructure bottleneck." | .claude/skills/infrastructure-verification/SKILL.md:89
+- [Thinking] Same test on how often and for which inputs a thing fails | "Does it fail ~50% of the time? → Race condition" | .claude/skills/research/INVESTIGATION-CHECKLIST.md:91
+- [Work] A report states the request as given and, separately, how it was read | "**Interpreted as**: Remove the legacy `enable_aurora` flag" | .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:14
+- [Time and mortality] A migration is unfinished until the old path is removed; two paths left side by side is a named fault | "Old code NOT removed → two integrations coexist" | .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:47
+- [Time and mortality] Before a thing believed unused is deleted, a marker is left that reports if it is ever used | "SAFE TO DELETE (with tombstone period)" | .claude/skills/speculative-pruning/SKILL.md:97
+- [Time and mortality] No single sign shows a thing is dead; several weak signs are combined and scored | "No single method is reliable. Combine signals" | .claude/skills/speculative-pruning/SKILL.md:51
+- [Time and mortality] Retirement is enforced by blocking new dependence on the retired thing | "Visibility whitelists prevent new deps on deprecated code" | .claude/skills/speculative-pruning/SKILL.md:268
+- [Patterns] How strongly two parts depend on each other has named grades; the farther apart the parts, the weaker the grade allowed | "As distance increases, use weaker forms" | .claude/skills/refacter/SKILL.md:292
+- [Meaning and language] A meaning held only in people's heads is a kind of coupling; naming it weakens the coupling | "Connascence of Meaning - magic numbers require shared understanding" | .claude/skills/refacter/REFACTORING-PATTERNS.md:90
+- [Patterns] An abstraction is extracted only on the third sighting | "Only extract abstraction when you see the same pattern THREE times." | .claude/skills/refacter/SKILL.md:239
+- [Measuring it] Effort goes where change is frequent and the thing is complex; either alone ranks lower | "Code that changes frequently AND is complex → highest risk for bugs." | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:5
+- [Measuring it] Things that change together reveal a dependency nobody declared | "Files that change together often → hidden dependencies." | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:276
+- [Measuring it] A model call is stored as a nested record (trace, span, generation); tokens and cost sit only on the generation, scores on the trace | "Tokens and cost columns **only appear on Generation nodes**" | .claude/skills/langfuse-observability/SCHEMA.md:283
+- [Data flow] Each column states what sets it and when it is set, in one matrix | "Where each column gets its value:" | .claude/skills/langfuse-observability/SCHEMA.md:180
+- [Data flow] What a child record does not take from its parent is listed, not left to be guessed | "What Does NOT Propagate" | .claude/skills/langfuse-observability/SCHEMA.md:118
+- [Law and governing] A prompt is never edited in place: a new version is made, and a movable label says which one is live; rollback moves the label | "Created NEW version (never edit existing)" | .claude/skills/langfuse-observability/CHECKLIST.md:87
+- [Measuring it] Evaluation is split into offline (before release, on a fixed set with expected outputs) and online (in use, from implicit and explicit feedback) | "Offline Evaluation** (before deployment)" | .claude/skills/langfuse-observability/README.md:152
+- [Measuring it] A bad case found in use becomes a permanent test item | "Created dataset item for regression testing" | .claude/skills/langfuse-observability/CHECKLIST.md:67
+- [Measuring it] Score what the user receives, not the plumbing | "Don't Score Everything" | .claude/skills/langfuse-observability/README.md:270
+- [Knowing] The instrument can record a state other than the one a person sees; a capture carries its own sanity signs | "Full-page screenshots capture **DOM state**, not **visual state**." | .claude/skills/sameness-testing/screenshot-protocol.md:9
+- [Knowing] What is observed depends on the identity observed as | "Many platforms show DIFFERENT content to logged-in vs logged-out users." | .claude/skills/social-media-scraping/SKILL.md:56
+- [The manual] Each step of a procedure says what breaks if it is skipped | "| Step | Purpose | Skip = Problem |" | .claude/skills/sameness-testing/screenshot-protocol.md:108
+- [Work] Work has four sizes (task, project, epic, initiative) fixed by duration and span, with rules to promote and demote | "Can it be done in one sitting? → Task" | .claude/skills/task-managing/SKILL.md:314
+- [Work] Priority labels are checked against an expected spread; too many at the top means the label has lost meaning | "If more than 20% of tasks are P1, priorities are inflated." | .claude/skills/task-managing/SKILL.md:168
+- [Work] A cycle is planned with slack, and finishing everything is a warning sign | "Completion rate | 70-90% | <50% or 100% |" | .claude/skills/task-managing/SKILL.md:272
+- [Work] Links between work items are of four kinds (blocks, relates-to, duplicates, parent-of), at most three deep and never circular | "Avoid cycles**: A blocks B blocks A = deadlock" | .claude/skills/task-managing/SKILL.md:234
+- [Meaning and language] Labels: one value per category, categories independent of each other, few per item | "Mutually exclusive within category" | .claude/skills/task-managing/SKILL.md:190
+- [Work] Every skill header declares its subject nouns, its relations, the slot it fills, and its own pass condition | "local_check: "Root cause identified AND hypothesis validated through ground truth (Layer 4 evidence) AND fix verified"" | .claude/skills/research/SKILL.md:10
+- [Knowing] A skill names the dated incident or test series it was drawn from | "**Source**: Extracted from PDF S3 upload timeout investigation (2026-01-05)" | .claude/skills/infrastructure-verification/SKILL.md:44
+- [Communication] The order of parts is designed around the reader's changing state; each part prepares the next | "Section sequence matters more than section content." | .claude/skills/sales-landing-page/SKILL.md:45
+- [Meaning and language, writing half] Three tests of a sentence: "So what?", "Who, What, When", and the grandmother test | "Could your grandmother understand this?" | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:398
+- [The product] The owner's sales claim: design the process before automating it | "Without architecture, automation just speeds up chaos." | .claude/skills/sales-landing-page/SECTION-FRAMEWORK.md:221
+
+## Terms and names
+- Agent Kernel Protocol (Principle #29) | named protocol | block in every skill header: domain, tuple_binding, local_check, entities, relations, properties, constraints | .claude/skills/frontend-design/SKILL.md:6
+- tuple_binding (slot, effect) | header field | "slot: Aspects / effect: methodology" on every skill here | .claude/skills/research/SKILL.md:7
+- local_check | header field | a skill's own one-line pass condition | .claude/skills/refacter/SKILL.md:10
+- domain: null | header value | marks a skill as domain-agnostic | .claude/skills/task-managing/SKILL.md:7
+- depends_on / complements | header fields | skill-to-skill links | .claude/skills/sales-landing-page/SKILL.md:4
+- Parent Pattern | named relation | "This is an instance of [URL Semantic Transformation]" | .claude/skills/google-docs-access/SKILL.md:43
+- Export URL Pattern | named pattern | swap `/edit` for `/export?format=txt` and follow the redirect | .claude/skills/google-docs-access/SKILL.md:73
+- Anti-Pattern: Assuming Access | named anti-pattern | "Claiming "I can't access Google Docs" without trying export pattern" | .claude/skills/google-docs-access/SKILL.md:159
+- Service Account ("robot user") | analogy | "a special Google account for automated access (not human users)" | .claude/skills/google-sheets/SETUP.md:10
+- Type System Integration | named pattern | convert Python types before writing to a sheet | .claude/skills/google-sheets/SKILL.md:123
+- Defensive Authentication | named pattern | "Validate credentials exist and work before attempting operations." | .claude/skills/google-sheets/SKILL.md:164
+- Sheet Name Doubling | named bug | sheet name written twice in A1 notation | .claude/skills/google-sheets/SKILL.md:442
+- journals (`.claude/journals/architecture/…`) | record folder | dated architecture-decision note cited by a skill | .claude/skills/google-sheets/SKILL.md:591
+- validations (`.claude/validations/…`) | record folder | dated validation note cited as evidence | .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:125
+- bug-hunts (`bug-hunts/2026-01-05-…`) | record folder | "Bug Hunt Report … Real-world investigation" | .claude/skills/infrastructure-verification/SKILL.md:648
+- ADR | borrowed term | decision note: Context, Decision, Consequences, Alternatives Considered | .claude/skills/research/WORKFLOW.md:580
+- Infrastructure-Application Contract (Principle #15) | named principle | verify infrastructure exists before deploying code that needs it | .claude/skills/infrastructure-verification/SKILL.md:70
+- Failure Pattern Types | named taxonomy | four shapes of failure, each with a root cause | .claude/skills/infrastructure-verification/SKILL.md:80
+- Progressive Evidence Strengthening (Principle #2) | named principle | Layers 1 to 4, ground truth last | .claude/skills/speculative-pruning/SKILL.md:61
+- Trace / Observation (Span) / Generation / Score | borrowed terms (Langfuse) | nested record of one run, a step, an LLM call, and a grade | .claude/skills/langfuse-observability/SCHEMA.md:12
+- @observe, flush(), trace_context(), score_current_trace() | tool names | decorator and calls that create and send a trace | .claude/skills/langfuse-observability/README.md:22
+- Level (DEBUG / DEFAULT / WARNING / ERROR) | closed list | WARNING is "Degraded path", ERROR "Required step failed" | .claude/skills/langfuse-observability/SCHEMA.md:250
+- release / environment | columns | "Version identifier (format: `{env}-{version}-{sha}`)" | .claude/skills/langfuse-observability/SCHEMA.md:53
+- Column Source Matrix | named table | which mechanism sets each column | .claude/skills/langfuse-observability/SCHEMA.md:178
+- LLM-as-judge / static rule-based scorer | borrowed terms | two scorer types | .claude/skills/langfuse-observability/README.md:94
+- faithfulness, completeness, consistency | score names | qualities scored on a report | .claude/skills/langfuse-observability/README.md:143
+- production / staging label | named device | movable pointer to the live prompt version | .claude/skills/langfuse-observability/CHECKLIST.md:98
+- Configuration Variation Axis (Principle #23) | named principle | "env vars (vary by environment/secret) and constants (never vary)" | .claude/skills/langfuse-observability/README.md:326
+- Doppler (`doppler run`) | tool name | secret manager used for env vars | .claude/skills/langfuse-observability/CHECKLIST.md:28
+- Occam's Razor escalation (Principle #34) | named principle | least configuration first | .claude/skills/mcp-integration/SKILL.md:27
+- The Escalation Ladder (Level 0 to 5) | named ladder | .mcp.json, CLAUDE.md paragraph, UserPromptSubmit hook, hook script, allowedTools, approach limitation | .claude/skills/mcp-integration/SKILL.md:47
+- Approach limitation | named state | "Stop. Rethink." | .claude/skills/mcp-integration/SKILL.md:56
+- Universal Injection Mechanism | coined phrase | CLAUDE.md, because it "Loads in every mode" | .claude/skills/mcp-integration/SKILL.md:214
+- pipe mode (`claude -p`) | tool term | non-interactive run in which hooks do not fire | .claude/skills/mcp-integration/SKILL.md:132
+- additionalContext / `<system-instruction>` / `<episodic-memory>` | protocol tags | what a hook injects into a turn | .claude/skills/mcp-integration/SKILL.md:157
+- Cargo-Cult Configuration | named anti-pattern | "Adding all levels at once "just in case"." | .claude/skills/mcp-integration/SKILL.md:259
+- blackboard MCP (contribute_fact, read_facts, list_sessions) | tool names | shared fact store between sessions | .claude/skills/mcp-integration/SKILL.md:101
+- agent-kernel MCP (tuple_init, evaluate_gradient) | tool names | per-turn protocol calls | .claude/skills/spawn-test/SKILL.md:102
+- Resource Bundling (Pattern D1) | named pattern | ship principles, commands, skills inside the package | .claude/skills/mcp-development/SKILL.md:56
+- npx Distribution, Auto-Latest (Pattern D2) | named pattern | `npx -y @scope/package@latest` | .claude/skills/mcp-development/SKILL.md:139
+- Collective Learning Hooks (Pattern D4) | named pattern | opt-in telemetry, marked "Future" | .claude/skills/mcp-development/SKILL.md:237
+- Coupling to Source Repo | named anti-pattern | server needs the source repository at run time | .claude/skills/mcp-development/SKILL.md:269
+- ReasoningBank | product name | "adaptive learning system for AI agents to learn from experience" | .claude/skills/reasoningbank-intelligence/SKILL.md:29
+- AgentDB | product name | vector store behind ReasoningBank | .claude/skills/reasoningbank-agentdb/SKILL.md:29
+- Trajectory | term | "sequence of actions" with outcome and metrics | .claude/skills/reasoningbank-agentdb/SKILL.md:125
+- Verdict Judgment | term | 'likely_success' or 'needs_review' | .claude/skills/reasoningbank-agentdb/SKILL.md:167
+- Memory Distillation | term | consolidation into a 'distilled-pattern' | .claude/skills/reasoningbank-agentdb/SKILL.md:173
+- Hierarchical Memory (concrete / pattern / principle) | term | three record types by height | .claude/skills/reasoningbank-agentdb/SKILL.md:329
+- PatternMatcher, ContextSynthesizer, MemoryOptimizer, ExperienceCurator | module names | four "reasoning modules" | .claude/skills/reasoningbank-agentdb/SKILL.md:214
+- MMR | borrowed term | "Maximal Marginal Relevance for diversity" | .claude/skills/reasoningbank-agentdb/SKILL.md:224
+- Meta-Learning / Transfer Learning / Adaptive Agent | borrowed terms | "Learn about learning"; apply one domain's knowledge to another | .claude/skills/reasoningbank-intelligence/SKILL.md:117
+- Cyclomatic Complexity | borrowed term | "Number of linearly independent paths through code (McCabe's metric)." | .claude/skills/refacter/CODE-COMPLEXITY.md:23
+- Cognitive Complexity | borrowed term | "How difficult code is for humans to understand" | .claude/skills/refacter/CODE-COMPLEXITY.md:84
+- Maintainability Index | borrowed term | composite of complexity, length and Halstead volume | .claude/skills/refacter/CODE-COMPLEXITY.md:171
+- Hotspot | borrowed term | file with both high churn and high complexity | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:13
+- Code Churn | borrowed term | "Number of times a file has been modified in git history." | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:64
+- The Hotspot Matrix (P0 Critical, P1 Monitor, P2 Tech Debt, P3 Ignore) | named matrix | churn against complexity | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:24
+- Temporal Coupling | borrowed term | files that change together | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:274
+- characterization tests | borrowed term | tests that "lock current behavior" before a change | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:227
+- "Your Code as a Crime Scene" | analogy family (forensics) | source of hotspot analysis | .claude/skills/refacter/HOTSPOT-ANALYSIS.md:7
+- Connascence (CoN, CoT, CoM, CoP, CoA, CoE, CoV, CoI) | borrowed term | "Two components are connascent if changing one requires changing the other." | .claude/skills/refacter/SKILL.md:256
+- Strength, Locality, Degree | term set | three properties of connascence | .claude/skills/refacter/SKILL.md:288
+- The "Rule of Three" | named rule | abstract on the third occurrence | .claude/skills/refacter/SKILL.md:237
+- Branching Loop | named loop | several approaches compared with /compare and /impact | .claude/skills/refacter/SKILL.md:74
+- Extract Method, Extract Class, Guard Clauses, Introduce Parameter Object, Replace Conditional with Polymorphism | named patterns (Fowler) | refactoring catalogue | .claude/skills/refacter/REFACTORING-PATTERNS.md:13
+- God class / God Object | analogy | class with too many responsibilities | .claude/skills/refacter/REFACTORING-PATTERNS.md:597
+- Zombie Code | analogy (mortality) | disabled path still in the code | .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:154
+- Aurora-First | named principle | "Aurora is the source of truth." | .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:158
+- /restructure, /compare, /impact, /validate, /reflect, /hypothesis, /observe, /trace, /understand | command names | modes used inside skills | .claude/skills/refacter/SKILL.md:82
+- Research Before Iteration | named principle | stop guessing after two failed fixes | .claude/skills/research/SKILL.md:107
+- Meta-Loop → Initial-Sensitive | named loop change | from retrying to "questioning assumptions" | .claude/skills/research/SKILL.md:84
+- retrying loop | named loop | "execution changes, outcome doesn't" | .claude/skills/research/SKILL.md:89
+- Hierarchy of Information Quality | named ranking | official docs down to AI | .claude/skills/research/SKILL.md:140
+- Boundary Verification / Execution Boundary Discipline (Principle #20) | named principle | where code runs and what it needs | .claude/skills/research/SKILL.md:279
+- Five layers of correctness | named list | Syntactic, Semantic, Boundary, Configuration, Intentional | .claude/skills/research/SKILL.md:292
+- OWL-based relationship analysis | named method | Part-Whole, Complement, Substitution, Composition | .claude/skills/research/SKILL.md:335
+- 14-Section Framework | named structure | Hero through Final CTA | .claude/skills/sales-landing-page/SECTION-FRAMEWORK.md:1
+- Trust Strip, Emotional Reframe, Problem Mirror, False Solutions, Core Differentiator | section names | steps 2, 3, 4, 6, 7 of the sequence | .claude/skills/sales-landing-page/SKILL.md:98
+- Problem-Agitate-Solve (PAS) | borrowed framework | name the pain, amplify it, answer it | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:35
+- False Alternative Disqualification | named tactic | "disqualify what they've already tried" | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:72
+- High-Conviction Consulting | named tone | "a confident expert, not a salesperson" | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:9
+- The "It's Not Your Fault" Pattern | named pattern | remove blame, then "the guide (not the hero)" | .claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:189
+- 3-Second Test, Scroll Test, Objection Test, "So What?" Test, "Grandma Test" | named tests | reader tests of a page or sentence | .claude/skills/sales-landing-page/CHECKLIST.md:155
+- CTA | borrowed term | call to action, placed three times | .claude/skills/sales-landing-page/CHECKLIST.md:63
+- process architecture | owner's product term | "Architecture defines sequence, responsibilities," | .claude/skills/sales-landing-page/SECTION-FRAMEWORK.md:218
+- sameness (four layers: Elements, Appearance, Spatial, Behavior) | defined term | what must match before two sites are called the same | .claude/skills/sameness-testing/README.md:7
+- /sameness, /squeeze, /compare-behavior, /invariant, /reconcile | command names | "`/squeeze` - Behavior discovery via fuzzing" | .claude/skills/sameness-testing/README.md:211
+- random_walk | scenario name | "Fuzzing with random interactions" | .claude/skills/sameness-testing/README.md:140
+- _manifest.yml (triggers, tools, scenarios) | file form | a skill described by manifest, not SKILL.md | .claude/skills/sameness-testing/_manifest.yml:4
+- Scroll-Wait-Capture Protocol | named protocol | step through the page, wait at each step, then capture | .claude/skills/sameness-testing/screenshot-protocol.md:50
+- DSLP / DSLP Layer 4 | named framework | sameness check this protocol feeds | .claude/skills/sameness-testing/screenshot-protocol.md:204
+- Progressive Disclosure (Level 1 to 4) | borrowed term | metadata always loaded, body on trigger, files on demand | .claude/skills/skill-builder/SKILL.md:207
+- Personal Skills / Project Skills | term pair | per-user outside git, or per-project inside git | .claude/skills/skill-builder/SKILL.md:185
+- CDP | tool term | "Chrome DevTools Protocol", to attach to a logged-in browser | .claude/skills/social-media-scraping/SKILL.md:66
+- Session Warmup / warmup period | analogy | start below the limit and rise over days | .claude/skills/social-media-scraping/RATE-LIMITS.md:150
+- Shadow banning / action block | borrowed terms | "Actions appear to work but don't" | .claude/skills/social-media-scraping/RATE-LIMITS.md:93
+- ProfileStatus (EXISTS, NOT_FOUND, BLOCKED, PRIVATE, DEACTIVATED, UNKNOWN) | closed list | outcome of one check | .claude/skills/social-media-scraping/SKILL.md:260
+- checkpoint_interval | parameter | "Save progress every N profiles" | .claude/skills/social-media-scraping/SKILL.md:337
+- spawn-and-observe.sh (--prompt, --model, --max-budget, --allowed-tools, --timeout) | tool name | runs the fresh-instance test | .claude/skills/spawn-test/SKILL.md:51
+- Speculative Pruning | coined name | "remove stale, unused, and legacy files through speculative chaos engineering techniques" | .claude/skills/speculative-pruning/SKILL.md:3
+- Tombstone Pattern | analogy (mortality) | log line placed in suspected dead code | .claude/skills/speculative-pruning/SKILL.md:134
+- Speculative Deletion Test | named test | delete on a branch and run the tests | .claude/skills/speculative-pruning/SKILL.md:148
+- Multi-Signal Detection | named principle | combine static analysis, staleness, coverage, runtime | .claude/skills/speculative-pruning/SKILL.md:50
+- Canary | borrowed term | "Deploy to 1-5% traffic, monitor errors" | .claude/skills/speculative-pruning/SKILL.md:168
+- /prune (execution_hints: parallelizable, max_agents, model_preference) | command name | pruning as a command, with a cheap model preferred | .claude/skills/speculative-pruning/SKILL.md:291
+- Task / Project / Epic / Initiative | defined terms | four sizes of work | .claude/skills/task-managing/SKILL.md:100
+- P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | closed list | "Eisenhower-Inspired" priorities | .claude/skills/task-managing/SKILL.md:147
+- blocks / relates-to / duplicates / parent-of | closed list | relation types between work items | .claude/skills/task-managing/SKILL.md:224
+- Linear Method; cycle; Backlog, Todo, In Progress, Done, Canceled | borrowed terms | method and its five workflow states | .claude/skills/task-managing/SKILL.md:413
+- /task-manager, /decompose, /feature | command names | commands that use the skill | .claude/skills/task-managing/SKILL.md:51
+- "AI slop" aesthetics | coined phrase | generic machine-made look to avoid | .claude/skills/frontend-design/SKILL.md:40
+- design tokens | borrowed term | colours, type and spacing taken from a reference site | .claude/skills/frontend-design/SKILL.md:83
+- Two-Tier Architecture (.env or Doppler) | named choice | simple project or team project | .claude/skills/python-env/SKILL.md:47
+- Single Load Point; Validate at Startup (Fail Fast) | named principles | read configuration once, fail at start | .claude/skills/python-env/SKILL.md:68
+
+## On the owner's themes
+- Cost and pace: research is priced against guessing | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | .claude/skills/research/SKILL.md:135
+- Cost and pace: each kind of research has a time budget | "| **Root cause analysis** | 30-60 minutes | Understand why bug persists |" | .claude/skills/research/SKILL.md:625
+- Cost: a test of the agent itself carries a spending cap | "| `--max-budget` | `0.50` | Max USD spend for the test |" | .claude/skills/spawn-test/SKILL.md:82
+- Cost: context is a budget that the loading design protects | "Install 100+ skills with ~6KB context." | .claude/skills/skill-builder/SKILL.md:260
+- Cost: pre-loading facts is justified by calls saved | "saves 2 tool calls per turn by pre-loading facts" | .claude/skills/mcp-integration/SKILL.md:159
+- Cost: cost trends are reviewed on a monthly beat | "Review cost trends" | .claude/skills/langfuse-observability/CHECKLIST.md:150
+- Allowance that renews: the counsel here is the opposite of spending it all | "75% of limits (never 100%)" | .claude/skills/social-media-scraping/RATE-LIMITS.md:159
+- Allowance that renews: a daily cap is set below the hourly rate times hours | "Daily_Cap = Hourly_Safe × 4  # Don't max out" | .claude/skills/social-media-scraping/RATE-LIMITS.md:147
+- Pace: long jobs go overnight, with progress saved along the way | "Run overnight for large batches." | .claude/skills/social-media-scraping/SKILL.md:403
+- Pace: stop conditions are listed before the run | "If you encounter ANY of these, **stop scraping**" | .claude/skills/social-media-scraping/SKILL.md:409
+- Analogies used to think with: forensics (crime scene, hotspot), death (tombstone, zombie code, dead code), ladders (escalation ladder; "Refactor UP this ladder"), religion (God class, cargo cult), the mine (canary), mirrors (Problem Mirror), sport warm-up | "STATIC (Weakest - detectable at compile time)" | .claude/skills/refacter/SKILL.md:261
+- Behaviour: sameness is not proved until behaviour is exercised at run time | "Layer 4 (Behavior): How elements respond ← THIS SKILL" | .claude/skills/sameness-testing/README.md:205
+- Behaviour: an agent's own behaviour is the pass condition of an integration | "Claude uses them spontaneously in appropriate contexts" | .claude/skills/mcp-integration/SKILL.md:10
+- Reality: the stored value is compared with what the live system says | "echo "AWS Reality: $ACTUAL_DIST"" | .claude/skills/research/INVESTIGATION-CHECKLIST.md:485
+- Reality: real data is inspected, never assumed | "Don't assume data shape—verify with actual examples." | .claude/skills/research/SKILL.md:212
+- Experience: experience is a stored record type that the agent consults before acting | "Get optimal strategy" | .claude/skills/reasoningbank-intelligence/SKILL.md:143
+- Mortality: credentials, memories and code all get an end date | "Key Rotation (Every 90 Days)" | .claude/skills/google-sheets/SETUP.md:148
+- Mortality: old experiences expire | "Set TTL for old experiences or enable pruning" | .claude/skills/reasoningbank-intelligence/SKILL.md:214
+- Lessons and journal: a finding worth keeping goes to a journal | "Documented root cause in journal (if significant)" | .claude/skills/langfuse-observability/CHECKLIST.md:68
+- Lessons and journal: notes are taken per hypothesis while working | "Take notes" | .claude/skills/research/WORKFLOW.md:73
+- Lessons to skill: a skill is the settled form of an incident's lesson and says so in its Source line | "**Source**: Discovered 2026-02-01 when attempting to fetch credentials from a Google Doc" | .claude/skills/google-docs-access/SKILL.md:41
+- Agent-to-agent protocol: one agent starts another and reads a structured report of what it did | ""agent_kernel_tools_used": ["tuple_init", "evaluate_gradient"]" | .claude/skills/spawn-test/SKILL.md:102
+- Agent-to-agent protocol: every skill carries the same typed header | "# Agent Kernel Protocol (Principle #29)" | .claude/skills/task-managing/SKILL.md:5
+- Tools worth standardizing: one command line with --help, --info, --version, and a version line at start | "Log version in server initialization" | .claude/skills/mcp-development/SKILL.md:297
+- Tools worth standardizing: MCP for users and MCP for builders are two skills | "| **mcp-integration** | MCP Users | Configuring projects to adopt MCP tools |" | .claude/skills/mcp-development/SKILL.md:51
+- Raising abstraction, by the model itself: consolidation runs automatically on retrieval | "optimizeMemory: true,  // Automatic consolidation" | .claude/skills/reasoningbank-agentdb/SKILL.md:182
+- Raising abstraction, by a person's rule: wait for the third case | "Third time: Extract pattern" | .claude/skills/refacter/SKILL.md:249
+- Lowering abstraction: a pattern names its instances | "the Export Transformation variant" | .claude/skills/google-docs-access/SKILL.md:43
+- Patterns: skills number their patterns and anti-patterns (D1 to D4, P1 to P5, A1 to A5, C1 to C4) | "### P5: Escalation is Reversible" | .claude/skills/mcp-integration/SKILL.md:226
+- Order of reading: a document is written in four depths by how often each is needed | "## Level 1: Overview (Always Read First)" | .claude/skills/skill-builder/SKILL.md:276
+- Order of reading: checklists are to be walked in order | "Work through checklist top-to-bottom. Check each item. Don't skip." | .claude/skills/research/INVESTIGATION-CHECKLIST.md:5
+- Order of reading: readers scan first | "Do headlines tell the story alone?" | .claude/skills/sales-landing-page/CHECKLIST.md:166
+- Visual explanation: text diagrams carry the argument (state machine, heat map, quadrants, decision trees) | "Draw flow diagram" | .claude/skills/research/WORKFLOW.md:250
+- Visual explanation: a person must look at a rendered check image before going on | "Do not proceed without visually inspecting validation images" | .claude/skills/pdf/forms.md:192
+- Consciousness and self: appears only as a project name and a label gloss | "agent-kernel     # Cognitive architecture" | .claude/skills/task-managing/SKILL.md:396
+- Decision circuits: almost every skill opens with a decision tree or matrix; nothing on Jev by name | "Quick Decision Matrix" | .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:9
+
+## Already covered (extra evidence only where it adds something)
+- A16: .claude/skills/task-managing/SKILL.md:32, a different cut: "This skill teaches WHAT to do, while commands like `/task-manager` handle HOW to do it"
+- A18: .claude/skills/mcp-development/SKILL.md:122, a project's knowledge overriding shipped knowledge is already built here
+- B1: .claude/skills/research/SKILL.md:11, every skill header lists its nouns under `entities:`
+- B7: .claude/skills/python-env/SKILL.md:433, "Silent fallback hides missing config"
+- C2: .claude/skills/refacter/SUMMARY-enable-aurora-refactoring.md:333, reports end with "**Confidence**: High", one word and no grounds beside it
+- C3: .claude/skills/research/SKILL.md:140, a full ranked list of sources
+- C7: .claude/skills/research/INVESTIGATION-CHECKLIST.md:446, "Errors logged at WARNING level? (invisible to ERROR filter)"
+- C7: .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:75, "(not checked, likely low)" written into the record
+- C7: .claude/skills/langfuse-observability/SCHEMA.md:304, an expected absence is explained: "Correct behavior - no tokens expected"
+- C9: .claude/skills/google-docs-access/SKILL.md:159, the procedural kind: saying "cannot" without trying
+- D6: .claude/skills/refacter/analysis-2025-12-30-enable-aurora-legacy-path.md:107, "All usages in codebase" enumerated before "safe to remove"
+- D9: .claude/skills/research/INVESTIGATION-CHECKLIST.md:398, "Deployment Succeeded But Function Broken"
+- D10: .claude/skills/sameness-testing/README.md:172, report form: overall score, score per layer, differences by severity
+- E1: .claude/skills/google-sheets/SETUP.md:72, reach is granted per sheet to the robot account
+- F1: .claude/skills/refacter/HOTSPOT-ANALYSIS.md:322, a check-and-refuse rung: commit "BLOCKED" above a threshold
+- F2: .claude/skills/mcp-integration/SKILL.md:130, measured: "CLAUDE.md alone was insufficient for per-turn protocol compliance"
+- F6: .claude/skills/python-env/SKILL.md:149, "last loaded wins with override=True"
+- G4: .claude/skills/research/SKILL.md:110, a fixed trigger: two failed fixes
+- G6: .claude/skills/sales-landing-page/SECTION-FRAMEWORK.md:69, "Remove self-blame → Create emotional safety" before any content
+- H1: .claude/skills/skill-builder/SKILL.md:212, load moments stated per level ("At Claude Code startup, always")
+- H1: .claude/skills/mcp-integration/SKILL.md:132, a rule in a hook does not load in pipe mode
+- H2: .claude/skills/skill-builder/SKILL.md:108, "Front-load key trigger words"
+- M1: .claude/skills/langfuse-observability/SCHEMA.md:82, cost per call is computed from the model's price list
+- S2: .claude/skills/langfuse-observability/SCHEMA.md:53, every trace carries the release it ran under
+- W7: "Level" has four senses here (severity, depth of disclosure, escalation rung, evidence layer); "P0 to P3" has two (.claude/skills/refacter/HOTSPOT-ANALYSIS.md:43 against .claude/skills/task-managing/SKILL.md:150); "trace" has three
+- Clash to rule on: copy rules ban hedges (.claude/skills/sales-landing-page/CHECKLIST.md:40 "No hedging language") while C2 and C5 require stated strength
+
+## What I am least sure of
+- Whose ideas these are. reasoningbank-*, skill-builder ("Maintained By: agentic-flow team"), pdf and most of frontend-design are third-party skills with only the Agent Kernel header added; pdf's LICENSE.txt (lines 13 to 24) forbids copying or derivative works, so its text should not be reused in a book. Several refacter and research files describe another project (tickers, Aurora) and cite CLAUDE.md lines that the injected CLAUDE.md does not have.
+- Whether the header idea (entities, relations, local_check) and the loop names are already held by readers of `.claude/kernel/` and the command files; I listed them from what this slice shows. Source inconsistencies seen: skill-builder says "3-level" (line 209) then "4-Level" (line 266), and says extra header fields are ignored (line 143) though every skill here adds them; refacter uses "CoT" for two things (lines 264, 270).
+- .claude/skills/google-docs-access/SKILL.md (lines 165 to 183) shows fetching credentials from a link-shared document and prints what looks like a real document id; I did not copy it. Skills also point to files I could not check from inside the slice (PATTERNS.md, DETECTION.md, TOOLS.md, scripts/).

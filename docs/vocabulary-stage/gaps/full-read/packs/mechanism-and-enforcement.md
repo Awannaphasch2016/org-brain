@@ -1,6 +1,6 @@
 # Source pack: Mechanism and enforcement
 
-113 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
+209 ideas reported by the full read that the merged gap list did not hold. Each line: the idea, the source's words, the place. A mark after the place says whether the quote was found there by a script: ok, ok-elsewhere (in the file, not at that line), or unchecked.
 
 ## From T1-01-karant
 
@@ -171,3 +171,168 @@
 - The purpose is to know which mechanism carries the behaviour | "it's about **making complexity legible**" / "Future you won't know what's load-bearing vs vestigial." | .claude/principles/mcp-adoption-principles.md:11, :86 [ok-elsewhere]
 - Stand-in data inside production code is registered in one place, announced at start-up, switched by a setting, and carries a reason and an owner | "Mock/stub data in production code must be centralized, explicit, and loud." | .claude/principles/integration-principles.md:53 [ok]
 - A retired command is deleted, not left runnable with a warning | "Deprecation warning added but command not removed (violates Single Execution Path principle)" | .claude/processes/cli-justfile-maintenance.md:330 [ok]
+
+## From T1-22-ss-automation
+
+- A fail-safe default: when the check fails, nothing is done and users stay on the last good version | "If E2E fails, APP stays on last known good version" | docs/adr/010-two-cloudfront-distributions-per-environment.md:121 [ok]
+- The first step of a deployment compares its stored configuration with the live infrastructure and stops on a mismatch | "Validate GitHub secrets match reality" | docs/adr/010-two-cloudfront-distributions-per-environment.md:265 [ok]
+- Environments are separated by place, so the current context is always visible and each can have its own approval path | "Always visible which env you're operating in (`pwd` shows it)" | docs/adr/008-directory-structure-over-workspaces.md:71 [ok]
+- An act done by a committed declaration can be reviewed before it takes effect; the same act typed at a command line leaves nothing | "CLI imports (ephemeral, not tracked in git)" | docs/adr/007-single-root-terraform-architecture.md:133 [ok]
+
+## From T1-23-ss-automation
+
+- A spawned agent's context is built in named layers at one named point: project file, agent file body, task | "LAYER 1: CLAUDE.md (Project Instructions)" ... "LAYER 2: Custom Agent Prompt" ... "LAYER 3: Task Prompt" | docs/diagrams/prompt-injection-flow.md:184-216 [ok]
+- Contracts break at crossings (of phase, service, data form, time), so the crossing is what is tested | "Boundaries are where contracts break." | docs/guides/cross-boundary-contract-testing.md:13 [ok]
+- A test on a system already running passes because of state already there; test from a fresh start | "Integration tests against deployed systems **pass** because those systems already have correct configuration." | docs/guides/cross-boundary-contract-testing.md:441 [ok]
+- A stand-in used in a test may not match the real thing; use recorded real inputs | "Assuming Mocks Match Reality" | docs/guides/cross-boundary-contract-testing.md:363 [ok]
+- Check what is needed at start, so failure comes at once and not at first use | "Fails immediately on cold start (not hours later on first use)" | docs/guides/infrastructure-application-contract.md:195 [ok]
+- Code, infrastructure and written principles are three files that must agree, and nothing forces them to | "No compiler enforces alignment between code, Terraform, and principles" | docs/guides/infrastructure-application-contract.md:528 [ok]
+- A copy made before a rule existed does not have the rule; new things come from a template that carries all current rules | "Copy-paste from old config before principle added" | docs/guides/infrastructure-application-contract.md:302 [ok]
+- A new rule must be applied to everything that already exists, not only to what is made next | "Verify all Lambdas updated (not just new ones)" | docs/guides/infrastructure-application-contract.md:504 [ok]
+- The observer is allowed to fail silently so it never breaks what it observes (an exception to "no silent failure") | "All Langfuse operations are non-blocking and fail silently" | docs/guides/langfuse-integration.md:276 [ok]
+
+## From T1-24-ss-automation
+
+- Consistency obtained by construction (one copy) and not by a check. | "**Consistency**: All projects use identical package versions (impossible to have conflicts)" | venv:20 [unchecked]
+- After the clean-up, a standing check stops the same build-up returning. | "**Key Learning**: Prevention beats cure" | prune:239 [unchecked]
+- State the setting in the code itself; do not lean on the environment to supply it. | "Always use explicit timezone, never rely on environment:" | tz:81 [unchecked]
+
+## From T1-25-agent-kernel-mcp
+
+- The tool that finds drift must include itself in what it checks, and a change to it must not break its own detection. | "/evolve must be able to detect when IT ITSELF is out of sync with the system it's meant to evolve. This is the recursive closure property." | evolve:347, 407-414 [unchecked]
+
+## From T1-26-agent-kernel-mcp
+
+- The command that checks conformity includes itself in what it checks | "`/evolve` can detect its own drift" | commands/evolve.md:380 [ok]
+- A self-checking mechanism must survive its own changes | "Recursive termination: changes to `/evolve` don't break `/evolve`" | commands/evolve.md:382 [ok]
+- A sync from the canonical file is automatic only when it destroys nothing; otherwise it is a report | "AUTO-SYNC: Update .md file directly (if non-destructive)" | commands/evolve.md:304 [ok]
+- A step checks that what it depends on exists and is non-empty before it runs | "Before executing a workflow node, validate that all prerequisite data exists and is non-empty." | skills/code-review:91 [unchecked]
+- Returning "nothing" on failure spreads silent failure downstream | "Functions that return `None` on failure create cascading silent failures." | skills/code-review:124 [unchecked]
+
+## From T1-27-agent-kernel-mcp
+
+- The level a failure is logged at decides whether anything can find it | "Log levels are not just severity indicators—they determine whether failures are discoverable by monitoring systems." | skills/error-investigation/SKILL.md:159 [ok]
+- Where a log is written decides what survives a failure | "Logs are Layer 3 evidence. WHERE you log determines WHAT survives failures." | principles/core-principles.md:44 [ok]
+- A ladder of how strongly an agent is made to use a tool; start at the bottom and climb only on observed failure | "Level 5: Approach limitation      <- Stop. Rethink." | skills/mcp-integration/SKILL.md:37 [ok]
+- Measured: a written instruction alone did not get a per-turn protocol followed; a hook did | "Without hooks (tests 1-5), CLAUDE.md alone was insufficient for per-turn protocol compliance." | skills/mcp-integration/SKILL.md:111 [ok]
+- Only the instruction file loads in every way of running; hooks fire in interactive sessions only | "Loads in every mode (interactive, pipe, Task agents). Hooks only fire in interactive mode." | skills/mcp-integration/SKILL.md:196 [ok]
+- Using a tool when asked and reaching for it unasked need different strengths of setup | "Write path (explicit request -> tool use) works at Level 0. Read path (spontaneous retrieval) requires Level 1 minimum." | skills/mcp-integration/SKILL.md:205 [ok]
+- Added enforcement is removed again if a lower level proves enough | "If Level 1 sufficient after testing Level 2, remove the hook. Keep config minimal." | skills/mcp-integration/SKILL.md:208 [ok]
+
+## From T1-28-org-brain
+
+- A failed call is an error, never an answer | "When a call to the API fails, surface it as an error, not as an answer" | SK/typesafe-ai/SKILL.md:79 [ok]
+- A repeated act is recorded once | "A replay (a repeated click, Slack's retry, the same idempotency key) is not written again." | docs/agent-delegation.md:169 [ok]
+- The record is written before the effect; if it cannot be written nothing happens | "Written before the effect, fail closed." | docs/agent-delegation.md:74 [ok]
+- No silent fallback to a stronger or other path | "it never falls back to `DATABASE_URL`" | docs/commands.md:10 (also AA/iso-step-runner.md:13 "it never falls back to Eve"; README.md:74 "nothing moves it to the other platform") [ok]
+- The premise of commands | "constrain what platform agents can do, not how they think" | docs/commands.md:3 [ok]
+- Every change to data goes through one fixed sequence and one answer shape | "It goes intent, authorise (`mayDecide`, for the person the platform agent acts for), rules, effect, record" | GLOSSARY.md:84 [ok]
+- Checks run in a fixed order: code, then a second model, then a person | "A deterministic check, where the unit has one, runs before the verifier." ; "A verifier is a second model, not ground truth." | AA/README.md:24, :73 [unchecked]
+- Two copies are tied by a hash for "intact" and a compare for "current" | "Together, the two repositories cannot disagree without a red check." | docs/letters/w1-1-ui-vocabulary.md:54 [ok]
+- An enforcement states where it stops holding | "it stops an out-of-date session using `agentctl`, not someone writing SQL by hand" | BUS:228 (also docs/agent-delegation.md:55 "What this does not cover") [unchecked]
+
+## From T1-29-org-brain
+
+- A rule holds because the model has no way to call the thing | "The grader is a subagent the model cannot call (`tool: false`): only the loop calls it, so its rules always hold." | harness/README.md:155 [ok]
+- Acts are made safe to repeat | "Replay: one decision, one notice" | ST/iso-slack-state-transitions.md:1002 [ok]
+
+## From T1-30-org-brain
+
+- A rule and the code that carries it cite each other, and a check fails when either end is missing. | "Each file named cites the record's id" | K/README.md:81 (checks at :89-93) [unchecked]
+- A check can run in record mode first: it logs the breach and lets the work start, before it refuses. | "The check runs in record mode for now" | K/decisions/CD-058.md:17 [ok]
+
+## From T1-31-org-brain
+
+- A rule says plainly when code holds only part of it, and names what carries the rest: instruction text, the owner's review, or a setting outside Org Brain | "Enforced partly in code; the rest is the owner’s review." | knowledge/standards/STD-GOV-007.md:14 [ok]
+- Where preventing a breach is someone else's setting, the fallback is to detect it, report it and say what to do | "A merge with GitHub's button skips the gate: the card reports it and says what to do." | knowledge/standards/STD-GOV-008.md:12 [ok]
+- Debt is declared and sits on a list that may only get shorter | "an uncited owner comment stays on a list that only shrinks" | GLOSSARY.md:296 [ok]
+- A rule and what enforces it cite each other, both ways | "A rule and its mechanism point at each other" | GLOSSARY.md:286 [ok]
+
+## From T2-32-karant
+
+- Text that must not change is moved by script, since a hand can reword it and the rewording passes review | "a reworded comment passes review" | docs/record/factory-v2-map.md:224 [ok]
+
+## From T2-33-karant
+
+- A condition can gate a loop only if a machine can read it as a score or pass/fail. | "prose comments alone cannot gate" | docs/record/pr-review-rent-recon-2026-0915.md:11 [ok]
+- Make an invariant check itself before repairing the fault. | "Make the identity self-checking first, fix second." | docs/record/hft-issue7-sellable-analysis-2026-0907.md:218 [ok]
+- One policy held in two layers needs a check that both agree on the same row; two green suites can hold opposite positions. | "no test asserts that `0017`'s `allowed` and `gate.ts`'s verdict agree on the same row" | docs/record/issue-18-diagnosis.md:236 [ok]
+
+## From T2-34-karant
+
+- Detection is kept apart from enforcement; a model may advise, the deterministic part refuses | "an **adviser, not a bouncer** — enforcement stays deterministic, fails closed." | docs/record/scouting-aie-talks-2026-0917.md:79 [ok]
+- Imperative wording in a prompt or rubric is a sign the logic belongs in code | "every time you see 'you always must'... it's a signal you need a tool" | docs/record/scouting-tsaiconf-2026-0917.md:29 [ok]
+- An automation declares the one outward act it may take | "declarative **"safe output specs"** name the one action a workflow may take" | docs/record/scouting-tsaiconf-2026-0917.md:49 [ok]
+- A standing instruction file is tested by removing it and watching what changes | "run a scratch session with `AGENTS.md` unlinked, diff what the agent does differently, find load-bearing vs dead sections." | docs/record/scouting-workflows-B-2026-0917.md:157 [ok]
+
+## From T2-35-karant
+
+- Code owns sequence, retries and acceptance; the model is a bounded node inside it | "Code handles deterministic work and owns the control flow. The model appears only where the system needs programmable common sense" | docs/record/typesafe-smart-software-recon-2026-0920.md:273 [ok]
+- A known invocation is written down, not rediscovered by an agent each run | "An agent rediscovering your test runner burns a context window to learn what a subprocess already knows." | docs/record/software-factory-deep-pull-2026-0915.md:20 [ok]
+- A check's failure returns to the builder by the same door as an agent's report, so checks and agents share one repair loop | "through the same door an agent's report would have used" | docs/record/software-factory-deep-pull-2026-0915.md:29 [ok]
+- A stand-in carries a check that goes red the day the real thing becomes available, so it cannot stay a stand-in quietly | "this suite cannot quietly remain a fixture runner after the real harness becomes available" | evals/README.md:79 [ok]
+
+## From T2-36-ss-automation
+
+- A marker planted in the new version is how one tells which version is running; its absence from the logs was the proof of stale code. | "**DEBUG logging is essential** - Without breadcrumbs, impossible to detect cached containers" | .claude/bug-hunts/2026-01-03-pdf-code-not-executing-lambda-container-cache.md:365 [ok]
+- The check is itself measured: was everything detected, how many false positives, how many false negatives; and the same drift recurring is the signal to automate. | "False negatives? ____ (count)" | .claude/checklists/drift-review.md:198 ("Same type of drift recurring?" :156, "Action: Add to automated detection" :158) [ok]
+- Bypassing the process in an emergency is itself a procedure: fix now, log it, schedule the proper fix, then ask why detection failed. | "Fix production immediately (bypass process if needed)" | .claude/checklists/cli-sync-verification.md:280 (:281-282, :287) [ok]
+- A text becomes something that can be invoked only through its registration header; without it the same text is treated as documentation. (The source gives this as its reading of the tool, not as a tested fact.) | "Without this metadata, the command file is treated as documentation only, not executable by users." | .claude/bug-hunts/2025-12-25-research-command-blocked.md:165 [ok]
+
+## From T2-37-ss-automation
+
+- An agent's own decisions are logged as "behavior" observations so that drift of behaviour away from the stated principles can be detected later | "Principle drift detection (divergence from CLAUDE.md)" | .claude/observations/README.md:60 [ok]
+- A checklist item carries four fixed parts: why, the evidence required, what to do if it fails, and the named past incident it prevents | "**Prevents**: Dec 2025 LINE bot ImportError (7-day outage)" | .claude/checklists/lambda-deployment.md:32 [ok]
+- A checklist is ordered by the boundary being crossed (phase, environment, service, execution, data), not by task | "## Phase Boundary: Development → Lambda Runtime" | .claude/checklists/lambda-deployment.md:11 [ok]
+
+## From T2-38-ss-automation
+
+- Each check is a record: id, severity, what is checked, a passing example, a failing example with the reason, and how to fix | "Ad promises 3x but landing page only claims 2x" | .claude/skills/agency-copywriting/validation/consistency-rules.yaml:36 [ok]
+- Every component (principle, skill, command) carries its own check: what must be true once it has been applied | "{What must be true when skill is properly applied}" | .claude/skills/agent-kernel-management/SKILL.md:139 [ok]
+- The level a failure is logged at decides whether anything will ever find it | "Log levels are not just severity indicators—they determine whether failures are discoverable by monitoring systems." | .claude/skills/error-investigation/SKILL.md:192 [ok]
+- Declared settings are compared with the real infrastructure by a job, and the real thing wins | "Single source of truth (AWS infrastructure is reality)" | .claude/skills/deployment/SKILL.md:241 [ok]
+
+## From T2-39-ss-automation
+
+- To make an agent use a tool, add the least mechanism first and one more only after an observed failure; when all are used and it still fails, the approach is wrong, not the setting | "Start minimal, escalate on failure, find limitation boundaries" | .claude/skills/mcp-integration/SKILL.md:3 [ok]
+- Escalation is undone when a lower level proves enough | "If Level 1 sufficient after testing Level 2, remove the hook. Keep config minimal." | .claude/skills/mcp-integration/SKILL.md:227 [ok]
+- Doing a thing when asked and doing it unasked need different mechanisms | "Write path (explicit request -> tool use) works at Level 0. Read path (spontaneous retrieval) requires Level 1 minimum." | .claude/skills/mcp-integration/SKILL.md:224 [ok]
+- An instruction to an agent states the intent, never the tool's name or parameters | "Never list tool names in CLAUDE.md. Express **intent**, not **API reference**." | .claude/skills/mcp-integration/SKILL.md:221 [ok]
+- A change to an agent's configuration is tested by starting a fresh agent and observing what it does, with a money cap on the test | "Spawns a separate `claude -p` instance in the current project directory" | .claude/skills/spawn-test/SKILL.md:33 [ok]
+
+## From T2-40-ss-automation
+
+- A separate check on the setup, run first, turns a mixed failure into one whose kind is known | "Run validation tests as gates to distinguish config failures from logic failures." | .claude/skills/testing-workflow/DEFENSIVE.md:442 [ok]
+- Errors are sorted into those worth retrying and those only a person can fix | "**NO RETRY** - Developer must fix code" | .claude/specifications/workflow/2025-12-29-implement-test-workflow-to-reduce-false-positive-deployment.md:417 [ok]
+- A command that can destroy work states what it will never do, and its prompts default to the safe answer | "**The command will NOT**:" | .claude/specifications/workflow/2025-12-24-wt-remove-command-remove-worktree-directory.md:593 [ok]
+
+## From T2-41-ss-automation
+
+- A check defends a rule only on the routes that pass through it; another route skips it | "Direct commits to dev **skip all automated checks**" | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:618 [ok]
+- An interface must not accept a value it does not keep; accepting and dropping it misleads the caller | "Code gives FALSE IMPRESSION that PDF tracking is stored" | .claude/validations/2026-01-03-scheduler-populates-aurora-and-pdf.md:184 [ok]
+- Two error policies with a rule for each (stop at once; collect and continue), and quiet tolerance can hide a fault | "(graceful degradation - no error raised)" | .claude/validations/2026-01-03-why-pdf-schema-bug-not-prevented.md:297 [ok]
+- Contracts break at boundaries; four kinds are named (phase, service, data, time) and a test must cross the real boundary | "### Boundary Types Taxonomy" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:416 [ok]
+- A place that already holds the right setup cannot reveal that the setup is missing from its definition | "**Deployed ≠ Fresh** - Integration tests against deployed Lambdas don't catch Terraform gaps" | .claude/validations/2026-01-03-test-coverage-gap-principle.md:379 [ok]
+
+## From T2-42-ss-automation
+
+- The kind of error decides the response: a configuration error (a person's or the setup's mistake, lasting) stops loudly; a runtime error (an outside system, passing) may be retried or degraded. | "Graceful degradation applies to **runtime errors** (transient), not **configuration errors** (permanent)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:264 [ok]
+- Wrong output is worse than no output; a fallback that keeps producing hides the fault. | "**Wrong PDFs are WORSE than no PDFs** (data corruption vs service outage)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:263 [ok]
+- A warning is not an alarm: only an error changes the run's status and makes anyone look. | "No alarm triggered (WARNING ≠ ERROR)" | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:146 [ok]
+- A fallback written before its input was guaranteed is removed once the guarantee exists. | "With input_transformer, the fallback path becomes **UNREACHABLE** in normal operation." | .claude/validations/2026-01-05-pdf-generation-fallback-removal.md:83 [ok]
+- An outward act that cannot be taken back gets a rehearsal mode that shows what would be sent; the person chooses when to go live. | "Shows what would be sent, but doesn't actually send to LinkedIn" | SETUP_REAL_SLACK_TEST.md:13 [ok]
+- Removal goes in reversible steps: disable, watch for a stated time, then delete, with a rollback plan. | "# Disable (can be re-enabled if needed) … ### Step 2: Monitor for 10 Minutes" | .claude/validations/2026-01-04-sqs-usage-pdf-workflow.md:140 [ok-elsewhere]
+
+## From T2-43-ss-automation
+
+- The model never writes a number; it writes a placeholder and code fills in the exact value afterwards | "The LLM never sees actual numbers, only semantic descriptions. Numbers are injected deterministically after generation." | docs/ONBOARDING_PROMPT_ENGINEER.md:297 [ok]
+- A check takes its expected values from the thing it guards, so no hand-kept list can go stale | "NO manual column lists - eliminates human error" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:18 (also :345) [ok]
+- A blocking check's failure says where the fault is and what fixes it | "**Actionable error messages** - Include file locations, fix instructions" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:347; docs/deployment/MONITORING.md:494 [ok]
+- What a program needs is checked when it starts, not when first used | "Application must validate required secrets at startup, not on first use." | docs/deployment/DOPPLER_CONFIG.md:79 [ok]
+
+## From T2-44-ss-automation
+
+- One condition is checked at three successive moments (before the act, during it, at start-up), each catching what the earlier one missed | "This validation is **Layer 1** of a multi-layer defense strategy" | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:107 [ok]
+- A rule is checked on the plan before the act and on the result after it; these are two different checks | "Validate Terraform changes before and after deployment using policy-as-code (OPA) and integration tests (Terratest)." | docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:241 [ok]
+- Required and optional are told apart, and every optional thing states what is lost without it | "Optional Secrets (Warning If Missing)" | docs/deployment/PRE_DEPLOYMENT_VALIDATION.md:95 (column "Impact If Missing" at :97) [ok]
+- A failure's write-up names the standing principles it broke, each with the violation and the fix | "The broken tests violated 3 core principles:" | docs/linkedin/TEST_GUIDE_FIXES.md:146 [ok]

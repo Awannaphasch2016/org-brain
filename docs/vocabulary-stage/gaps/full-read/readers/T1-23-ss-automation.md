@@ -1,0 +1,291 @@
+# T1-23-ss-automation
+## Coverage
+- Read in full: 21 files, 9208 lines
+- Root for every path below: /home/user/awannaphasch2016/ss-automation/ (written as docs/...)
+- /home/user/awannaphasch2016/ss-automation/docs/diagrams/claude-flow-vs-claude-code-explained.md (253)
+- /home/user/awannaphasch2016/ss-automation/docs/diagrams/prompt-injection-flow.md (340)
+- /home/user/awannaphasch2016/ss-automation/docs/diagrams/prompt-stages-visual.md (286)
+- /home/user/awannaphasch2016/ss-automation/docs/diagrams/unified-agent-solution.md (270)
+- /home/user/awannaphasch2016/ss-automation/docs/dslp-architecture.md (943)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/README.md (351)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/behavioral-invariant-verification.md (597)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/brand-style-matching.md (479)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/config-driven-content.md (369)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/configuration-variation.md (391)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/cross-boundary-contract-testing.md (479)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/deployment-blocker-resolution.md (805)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/execution-boundary-discipline.md (840)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/external-service-credential-isolation.md (247)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/graphiti-mcp-setup.md (328)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/infrastructure-application-contract.md (551)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/infrastructure-debugging.md (512)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/langfuse-integration.md (355)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/linear-github-claude-pipeline-setup.md (354)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/linear-mcp-setup.md (151)
+- /home/user/awannaphasch2016/ss-automation/docs/guides/logging-discipline.md (307)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [5 Infrastructure] A layer that advises is not a layer that executes; a recommendation does nothing until someone acts on it | "Claude-Flow is a coordination/advisory layer. It does NOT execute agents." | docs/diagrams/claude-flow-vs-claude-code-explained.md:180
+- [5 Infrastructure] Registering an agent in a registry is not running it | "Registers agent in registry | ❌ NO (just bookkeeping)" | docs/diagrams/claude-flow-vs-claude-code-explained.md:178
+- [4 Work] The orchestrator is whoever reads the advice and decides to act; the tool never is | "YOU (or Claude Code's main process) must be the orchestrator" | docs/diagrams/claude-flow-vs-claude-code-explained.md:87
+- [Mechanism] A spawned agent's context is built in named layers at one named point: project file, agent file body, task | "LAYER 1: CLAUDE.md (Project Instructions)" ... "LAYER 2: Custom Agent Prompt" ... "LAYER 3: Task Prompt" | docs/diagrams/prompt-injection-flow.md:184-216
+- [2 Knowing] A test that instructions really reached an agent: its output cites each source | "Custom prompt injection VERIFIED by agent citing both sources" | docs/diagrams/prompt-stages-visual.md:204
+- [5 Infrastructure] An agent is defined once, in the format of the system that actually runs it; two definitions drift | "Result: Double work, divergent systems" | docs/diagrams/unified-agent-solution.md:21
+- [5 Infrastructure] Whether an agent file is read at all depends on its place and its schema, not its content | "Create the file in the correct location: `.claude/agents/coder.md` (not subdirectories)" | docs/diagrams/prompt-stages-visual.md:284
+- [5 Infrastructure] Prefer the built-in path over a wrapper; every wrapper is a thing to keep alive | "Another moving part" | docs/diagrams/unified-agent-solution.md:102
+- [Patterns] Lowering abstraction as a fixed pipeline of five layers, intent to artifact | "DSLP transforms natural language through 5 explicit layers" | docs/dslp-architecture.md:58
+- [Patterns] Declarative knowledge (packs) is kept apart from procedural skill; the core never changes when a field is added | "DSLP Core Requires ZERO Modifications" | docs/dslp-architecture.md:766
+- [0 Meaning] Between loose words and an implementation sits a spec in a field's own schema that a person can read and change | "Map natural language vocabulary to schema terms" | docs/dslp-architecture.md:107
+- [0 Meaning] A vague word is turned into stated numbers by a named heuristic | "Enhance vague descriptions ("smooth" → 600ms easeOutQuad)" | docs/dslp-architecture.md:359
+- [Patterns] Form of a pattern entry: triggers in plain words, template, parameters, variants, limits | "Natural language triggers (for matching)" | docs/dslp-architecture.md:322
+- [Patterns] A pattern is chosen by score against a threshold, not by feel | "Select pattern with highest score (threshold: score >= 5)" | docs/dslp-architecture.md:149
+- [Patterns] Curation rules for a pattern library: few first, variants before new patterns | "Start Small: Begin with 3-5 core patterns covering 80% of use cases." | docs/dslp-architecture.md:778
+- [Patterns] Raising abstraction from an existing thing: extract its spec, match a pattern, regenerate | "DSLP can extract semantic specifications from existing implementations" | docs/dslp-architecture.md:532
+- [Patterns] Why patterns beat copying part by part: every parameter is written out; watching by eye loses some | "Human pattern recognition is lossy (miss subtle parameters)" | docs/dslp-architecture.md:505
+- [Thinking] Composition is either done by the agent on the spot or fixed beforehand in a command, with a stated trade | "Agent analyzes context and composes skills on-the-fly" / "Pre-defined skill composition strategy" | docs/dslp-architecture.md:457,462
+- [8 Measuring] A difference that cannot be closed is named and accepted with its size | "Uncloseable Gaps: Team photos, product screenshots (proprietary assets), font rendering variations (0.01 Delta, acceptable)" | docs/dslp-architecture.md:888
+- [Patterns] A pattern has a career: seen repeatedly, written as an abstraction, made a principle, given a guide, then trimmed | "Graduate to principle (add to CLAUDE.md)" | docs/guides/README.md:285
+- [The manual] Form of a how-to guide: overview, method, anti-patterns, real incidents with time and cost, related rules, references | "Actual incidents prevented/caused" | docs/guides/README.md:223
+- [2 Knowing] Before work, state the set of things that must stay true, at five levels where upper ones rest on lower ones | "Higher levels depend on lower levels." | docs/guides/behavioral-invariant-verification.md:38
+- [2 Knowing] Verify what a change could break, not only the part changed | "Bad: "I changed the report generator, so I tested report generation."" | docs/guides/behavioral-invariant-verification.md:416
+- [2 Knowing] Confidence in "done" is defined by which level was verified to which evidence layer | "HIGH: All levels verified to Layer 4" | docs/guides/behavioral-invariant-verification.md:262
+- [2 Knowing] Evidence has four named layers: surface signal, content, observability, ground truth | "Directly inspect system state, don't trust status codes" | docs/guides/execution-boundary-discipline.md:422
+- [2 Knowing] Even logs are not ground truth | "Logs can lie (defensive logging might be missing)" | docs/guides/execution-boundary-discipline.md:415
+- [2 Knowing] How strong the evidence must be depends on the decision it supports | "Layer 2-3 sufficient for bypass decision (don't need Layer 4)" | docs/guides/deployment-blocker-resolution.md:730
+- [6 Communication] For a message to a person, the only ground truth is the person receiving it | "**User receives message in app** (ground truth!)" | docs/guides/external-service-credential-isolation.md:96
+- [Mechanism] Contracts break at crossings (of phase, service, data form, time), so the crossing is what is tested | "Boundaries are where contracts break." | docs/guides/cross-boundary-contract-testing.md:13
+- [Mechanism] A test on a system already running passes because of state already there; test from a fresh start | "Integration tests against deployed systems **pass** because those systems already have correct configuration." | docs/guides/cross-boundary-contract-testing.md:441
+- [Mechanism] A stand-in used in a test may not match the real thing; use recorded real inputs | "Assuming Mocks Match Reality" | docs/guides/cross-boundary-contract-testing.md:363
+- [2 Knowing] Correctness has five layers; the last asks whether the thing is used for what it was designed for | "Layer 5: Intentional (Usage Matches Designed Purpose)" | docs/guides/execution-boundary-discipline.md:116
+- [3 Law] Gates are not equal: some are critical, some only inform; each is classed | "Classify gates by importance, allow bypass for non-critical" | docs/guides/deployment-blocker-resolution.md:591
+- [3 Law] A blocked gate may be passed around only when five stated conditions all hold, and never for a security gate | "Blocker is security-related (can't bypass safely)" | docs/guides/deployment-blocker-resolution.md:82
+- [3 Law] A bypass moves the same checked artifact and keeps the same checks afterwards | "Use artifact built by CI/CD (promotion, not rebuild)" | docs/guides/deployment-blocker-resolution.md:62
+- [3 Law] A bypass owes a follow-up for the thing bypassed, or the next person repeats it | "Blocker never gets fixed, technical debt accumulates" | docs/guides/deployment-blocker-resolution.md:663
+- [3 Law] A gate being shut says nothing by itself about the change | "Deployment blocked ≠ Change is unsafe." | docs/guides/deployment-blocker-resolution.md:790
+- [4 Work] When the check needs the thing deployed and the deploy needs the check, do the first one by hand | "Bootstrap manually, automate once working" | docs/guides/deployment-blocker-resolution.md:536
+- [5 Infrastructure] Where a setting lives is decided by what makes it vary | "Configuration has a "variation axis"" | docs/guides/configuration-variation.md:13
+- [5 Infrastructure] Settings are read once at start, so one run sees one world | "Read values ONCE at startup (singleton pattern)" | docs/guides/configuration-variation.md:141
+- [Mechanism] Check what is needed at start, so failure comes at once and not at first use | "Fails immediately on cold start (not hours later on first use)" | docs/guides/infrastructure-application-contract.md:195
+- [Mechanism] Code, infrastructure and written principles are three files that must agree, and nothing forces them to | "No compiler enforces alignment between code, Terraform, and principles" | docs/guides/infrastructure-application-contract.md:528
+- [Mechanism] A copy made before a rule existed does not have the rule; new things come from a template that carries all current rules | "Copy-paste from old config before principle added" | docs/guides/infrastructure-application-contract.md:302
+- [Mechanism] A new rule must be applied to everything that already exists, not only to what is made next | "Verify all Lambdas updated (not just new ones)" | docs/guides/infrastructure-application-contract.md:504
+- [5 Infrastructure] What code depends on changes first, then the code | "Deploy Schema Migration FIRST" | docs/guides/infrastructure-application-contract.md:73
+- [1 Identity] A credential can look copyable and still belong to one place | "Credentials for webhook-based services are **context-bound, not portable**." | docs/guides/external-service-credential-isolation.md:13
+- [1 Identity] What may be shared across environments is what has no state and calls nobody back | "Stateless API, no webhooks" | docs/guides/external-service-credential-isolation.md:60
+- [2 Knowing] Memory in two tiers by speed and lifetime, and a contribution is a fact with its source and evidence | "bb.contribute(fact=fact, source=source, evidence=evidence)" | docs/guides/graphiti-mcp-setup.md:179
+- [6 Communication] A log is written so the story can be rebuilt: beginning, middle, end, and both outcomes | "Log for narrative reconstruction, not just event recording." | docs/guides/logging-discipline.md:3
+- [Time and mortality] Where a record is written decides whether it outlives the death of its writer | "WHERE you log determines WHAT survives failures." | docs/guides/logging-discipline.md:116
+- [Thinking] How long something took tells what was waited for, not where the fault is | "Execution time shows WHAT system waits for, not WHERE code hangs." | docs/guides/infrastructure-debugging.md:150
+- [Thinking] The shape of failures across many runs tells the kind of cause | "Infrastructure bottleneck (first N succeed, last M fail)" | docs/guides/infrastructure-debugging.md:243
+- [8 Measuring] Score the output a user gets, not the plumbing | "Focus scoring on operations that impact user value" | docs/guides/langfuse-integration.md:243
+- [8 Measuring] Quality of a model's output is five named scores, four computed and one judged by a model | "`consistency` | LLM-as-Judge | Logical consistency (GPT-4o-mini)" | docs/guides/langfuse-integration.md:190
+- [Mechanism] The observer is allowed to fail silently so it never breaks what it observes (an exception to "no silent failure") | "All Langfuse operations are non-blocking and fail silently" | docs/guides/langfuse-integration.md:276
+- [8 Measuring] Prompts are kept as versioned objects outside code, so people who are not engineers can change them | "Non-engineers can iterate prompts" | docs/guides/langfuse-integration.md:331
+- [4 Work] An idea becomes a requirements document, a person reviews it, and only a label plus a spoken order starts the build | "Add `prd-approved` label to the issue" | docs/guides/linear-github-claude-pipeline-setup.md:274
+- [6 Communication] An event that crosses between two systems carries a mark so it is not sent back | "Skip if already synced (prevent loops)" | docs/guides/linear-github-claude-pipeline-setup.md:129
+- [6 Communication] An agent's work is mirrored into the people's own tracker so they can watch and steer; its items are labelled as the agent's | "Comment to provide guidance" | docs/guides/linear-mcp-setup.md:26
+- [7 The product] A style is deduced from a brief through ordered frameworks; each choice in the output carries its reason and a confidence | "This transforms style selection from subjective opinion to principled deduction." | docs/guides/brand-style-matching.md:27
+- [7 The product] All editable words sit in one typed data file with no logic, so a non-developer can edit | "DO: Pure data in config" | docs/guides/config-driven-content.md:252
+- [5 Infrastructure] Several repositories take their skills, commands and principles from one hub by a sync script | "Script to copy skills, commands, principles to spoke repos" | docs/guides/README.md:107
+## Terms and names
+- Claude-Flow | tool | "purely a coordination/metadata system" | docs/diagrams/claude-flow-vs-claude-code-explained.md:225
+- hooks route | command | "Returns agent recommendation" | docs/diagrams/claude-flow-vs-claude-code-explained.md:173
+- hooks pre-task | command | "Returns task analysis" | docs/diagrams/claude-flow-vs-claude-code-explained.md:174
+- memory store / memory search | commands | "Stores data in local DB" / "Searches stored data" | docs/diagrams/claude-flow-vs-claude-code-explained.md:175
+- swarm init | command | "Creates coordination config" | docs/diagrams/claude-flow-vs-claude-code-explained.md:177
+- agent spawn / agent_spawn | MCP tool | "Registers agent in registry" | docs/diagrams/claude-flow-vs-claude-code-explained.md:178
+- Task tool | tool | "Claude Code's Task tool is the actual execution layer." | docs/diagrams/claude-flow-vs-claude-code-explained.md:191
+- subagent_type | parameter | names the agent file: "Checks: Does .claude/agents/coder.md exist?" | docs/diagrams/claude-flow-vs-claude-code-explained.md:71
+- coordination layer / execution layer | distinction | "it's a coordination layer" / "it's the execution layer" | docs/diagrams/unified-agent-solution.md:26,32
+- swarm topology (mesh) | borrowed term | "Manages swarm topology" | docs/diagrams/unified-agent-solution.md:28
+- prompt injection (benign sense) | coined use; false friend of the attack | "PROMPT INJECTION HAPPENS HERE" = the harness adding the agent file to the prompt | docs/diagrams/prompt-injection-flow.md:30
+- injection point | term | "STAGE 3: ⭐ INJECTION POINT - Claude Code Reads Custom Agent File" | docs/diagrams/prompt-stages-visual.md:63
+- Tool Router / Agent Loader | names for harness stages | "Decides: Task tool with subagent_type" / "(INJECTION HAPPENS HERE)" | docs/diagrams/prompt-stages-visual.md:222,228
+- frontmatter fields name, description, model, tools | schema | "Frontmatter (name, model, tools) → Agent configuration" | docs/diagrams/prompt-stages-visual.md:108
+- cognitive-prompt.mjs | file | the project's own prompt helper, used by neither system: "Does NOT call our cognitive-prompt.mjs" | docs/diagrams/prompt-injection-flow.md:100
+- JSON-RPC via stdio | protocol | how the main process reaches an MCP server | docs/diagrams/prompt-injection-flow.md:89
+- SS-52 | issue id | "Create Wrapper MCP (SS-52 Original Plan)" | docs/diagrams/prompt-injection-flow.md:312
+- agent-kernel-mcp, agent_spawn_with_prompt, agent_execute | proposed tools | wrapper that would "Extract system prompt" and call the API | docs/diagrams/unified-agent-solution.md:81-90
+- Single Source + Adapter | named pattern | "SINGLE SOURCE OF TRUTH .claude/agents/*.md" plus "ADAPTER LAYER" | docs/diagrams/unified-agent-solution.md:37-53
+- Pre-Sync Script (sync-agents.sh) | named option | "Just keeps metadata in sync" | docs/diagrams/unified-agent-solution.md:106,132
+- tuple_binding (slot, effect) | schema field | "slot: Constraints / effect: expand" | docs/diagrams/unified-agent-solution.md:257-259
+- DSLP | protocol | "DSL-driven Semantic Layer Protocol" ... "a pattern-based reasoning framework" | docs/dslp-architecture.md:5
+- L0 Natural Language Intent | layer | "User input in plain English describing desired behavior." | docs/dslp-architecture.md:60-62
+- L1 Semantic Specification | layer | "Structured representation of domain-specific meaning extracted from L0." | docs/dslp-architecture.md:74
+- L2 Pattern Plan | layer | "Named reusable solutions selected from domain pattern library." | docs/dslp-architecture.md:112
+- L3 Implementation Plan | layer | "Technology-specific mapping of patterns to frameworks/libraries/languages." | docs/dslp-architecture.md:154
+- L4 Artifacts | layer | "Concrete outputs that real systems consume (code, configs, diagrams)." | docs/dslp-architecture.md:200
+- Domain Pack | structure | "Declarative knowledge repository (schemas, patterns, mappings)" | docs/dslp-architecture.md:300
+- Domain Skill | structure | "Procedural implementation expertise" | docs/dslp-architecture.md:354
+- DSLP Core Skill | structure | "Universal L0→L4 pipeline orchestration (domain-agnostic)" | docs/dslp-architecture.md:279
+- backend | term | a technology a pattern can be built in; "Multiple backends per pattern" | docs/dslp-architecture.md:174
+- generator | term | "generate(semantic_spec, pattern, parameters) → code_string" | docs/dslp-architecture.md:336
+- variants | term | "Use variants for common modifications instead of creating new patterns." | docs/dslp-architecture.md:791
+- parse_intent, match_patterns, select_backend, generate_artifacts | stage names | the four moves L0→L1→L2→L3→L4 | docs/dslp-architecture.md:282-285
+- Delta (Δ) | measure | "Delta = 0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior" | docs/dslp-architecture.md:572
+- Convergence Loop | named protocol | "Goal: Achieve Delta ≤ 0.03 (97% match) with reference" | docs/dslp-architecture.md:566-568
+- Micro-Replication | named approach | "Replicate every component individually" | docs/dslp-architecture.md:495
+- Reverse Engineering Protocol | named protocol | six steps from a live thing back to spec and pattern | docs/dslp-architecture.md:530
+- Dynamic / Static Composition | distinction | by the Thinking Tuple, or "via Slash Commands" | docs/dslp-architecture.md:456,461
+- slash command as "Convenience Wrappers" | definition | "Pre-composed skill strategies" | docs/dslp-architecture.md:48-51
+- /animate, /architect, /visualize | commands | field commands; modes "extract" and "match ... to" | docs/dslp-architecture.md:50,392-394
+- web_motion; scroll_reveal, parallax, stagger, hover_lift, number_counter | field and pattern names | "Defined 5 core patterns" | docs/dslp-architecture.md:839
+- Pattern Discovery / Pattern Analytics / Multi-Site Extraction | planned functions | "Propose new patterns for curation" | docs/dslp-architecture.md:907-926
+- Thinking Tuple | protocol | "The atomic unit of disciplined reasoning" | docs/guides/README.md:12
+- Process modes | list | "diverge, converge, decompose, compare, reframe, escape" | docs/guides/README.md:16
+- Checkpoint semantics | term | "Each tuple is a checkpoint. If Check fails, spin new tuple with updated Constraints" | docs/guides/README.md:18
+- Tier-0 / Tier-1/2/3 | classification | "Tier-0: Core Principles (ALWAYS apply)" against context-specific | docs/guides/README.md:247
+- Routing Index; principle clusters | structure | "Routing index guides to relevant principles" | docs/guides/README.md:262
+- connascence | borrowed (software design) | "High connascence: Related principles grouped together" | docs/guides/README.md:263
+- Graduation Path | named process | "Patterns become implementation guides through this path" | docs/guides/README.md:281
+- abstraction (a file kind) | term | `.claude/abstractions/`; names start architecture-, decision-, failure_mode-, workflow- | docs/guides/README.md:284
+- Implementation Guide | document kind | "HOW + examples + incidents" | docs/guides/README.md:272
+- Hub-spoke; Agent Kernel sync | pattern | "Central orchestration repo (hub) + service-specific repos (spokes)" | docs/guides/README.md:106
+- Shared Virtual Environment | pattern | "Four-repository ecosystem shares single venv via symlink" | docs/guides/README.md:82
+- Sales Landing Page Framework | skill | "14-section psychological framework"; "Problem-Agitate-Solve, False Alternative Disqualification, Consequence Framing" | docs/guides/README.md:161,165
+- Thinking Process Architecture (Section 11.5) | document | home of the "Invariant Feedback Loop" | docs/guides/README.md:301-302
+- invariant envelope | coined | "the set of behaviors that MUST remain true for the system to function correctly" | docs/guides/behavioral-invariant-verification.md:5
+- Invariant Hierarchy, Level 0–4 | structure | User-facing, Service, Data, Infrastructure, Configuration | docs/guides/behavioral-invariant-verification.md:42-55
+- Critical Path | term | "The minimum invariants that guarantee system works" | docs/guides/behavioral-invariant-verification.md:307
+- epistemic weight | term | a "Done" claim "has weak epistemic weight unless the invariant envelope has been explicitly verified" | docs/guides/behavioral-invariant-verification.md:7
+- /invariant | command | "Identify What Must Hold (Divergent)" | docs/guides/behavioral-invariant-verification.md:511
+- /reconcile (--preview, --apply) | command | "Converge Violations to Compliance (Convergent)" | docs/guides/behavioral-invariant-verification.md:527
+- Invariant Feedback Loop | named loop | "/invariant → /reconcile → /invariant" (detect, converge, verify) | docs/guides/behavioral-invariant-verification.md:548
+- /dev, /stg | commands | plain-words requests scoped to one environment | docs/guides/behavioral-invariant-verification.md:335,356
+- Progressive Evidence Strengthening | principle #2 | Layer 1 Surface, 2 Content, 3 Observability, 4 Ground Truth | docs/guides/deployment-blocker-resolution.md:259-262
+- ground truth | term | "Actual deployed behavior (strongest)" | docs/guides/deployment-blocker-resolution.md:262
+- Jungian Brand Archetypes | analogy family (psychology) | "Each brand has a personality archetype that determines its visual language" | docs/guides/brand-style-matching.md:35
+- client brief / StyleSpec | input and output | "Client Brief → Archetype Analysis → Industry Calibration → Audience Optimization → Trust Adjustment → StyleSpec" | docs/guides/brand-style-matching.md:24
+- /recommend-style | command | "Prompts for inputs step-by-step." | docs/guides/brand-style-matching.md:263-266
+- sage_trust, modern_professional, premium_minimal, elevated_modern, bold_challenger, friendly_accessible, playful_creative | template names | style templates by archetype and industry | docs/guides/brand-style-matching.md:203-249
+- Style Modifiers | term | dark_mode, high_contrast, compact, enterprise | docs/guides/brand-style-matching.md:419-428
+- trust requirement; trust signals | terms | "low | medium | high | critical" | docs/guides/brand-style-matching.md:305
+- deduction_rules.yaml | file | "Inference engine" | docs/guides/brand-style-matching.md:458
+- WF-06, Auto4 | workflow names (not explained here) | where a style_spec is passed on | docs/guides/brand-style-matching.md:385,400
+- design tokens | borrowed (design) | colors, typography, layout handed to generation | docs/guides/brand-style-matching.md:402-409
+- Config-Driven Content | named pattern | "Centralize all editable content in a single configuration file" | docs/guides/config-driven-content.md:3
+- Configuration Variation Axis | principle #23 | "Choose configuration mechanism based on WHAT varies and WHEN it varies." | docs/guides/configuration-variation.md:3
+- Doppler as Environment Isolation Container | tool and framing | "Each environment (local/dev/stg/prd) is an isolated container with its complete configuration set." | docs/guides/configuration-variation.md:52
+- TF_VAR_ prefix | convention | secrets so named "are automatically passed to Terraform variables" | docs/guides/configuration-variation.md:92
+- One-Path Execution Pattern | named pattern | read settings once at start | docs/guides/configuration-variation.md:135
+- Startup Validation | named pattern | "Fail fast if required config missing." | docs/guides/configuration-variation.md:185
+- Cross-Boundary Contract Testing | principle #19 | "Test transitions" ... "not just behavior within a single boundary" | docs/guides/cross-boundary-contract-testing.md:11
+- Phase / Service / Data / Time boundaries | taxonomy | (Temporal), (Spatial), (Semantic), (Temporal State) | docs/guides/cross-boundary-contract-testing.md:19,40,62,82
+- Boundary Identification Heuristic | named method | "Each arrow = potential service boundary" | docs/guides/cross-boundary-contract-testing.md:298-304
+- thundering herd | borrowed (systems) | "all caches expire simultaneously" | docs/guides/cross-boundary-contract-testing.md:95
+- Deployment Blocker Resolution | principle #21 | "Not all blockers require fixing" | docs/guides/deployment-blocker-resolution.md:11
+- LEAST RESISTANCE / FIX BLOCKER FIRST / ALTERNATIVE PATH | three named paths | the choices of the decision heuristic | docs/guides/deployment-blocker-resolution.md:36,78,109
+- Quality Gates | term | "(linting, type checking, unit tests)" | docs/guides/deployment-blocker-resolution.md:43
+- Artifact Promotion (Not Rebuild) | named rule | "Same image that passed Quality Gates" | docs/guides/deployment-blocker-resolution.md:129,138
+- Traceability | term | "Document 4 key facts" (why blocked, why safe, artifact, follow-up) | docs/guides/deployment-blocker-resolution.md:159
+- Progress paralysis | coined | "(waiting for perfect pipeline)" | docs/guides/deployment-blocker-resolution.md:782
+- deployment record (.claude/deployments/) | record kind | "Document all manual deployments" | docs/guides/deployment-blocker-resolution.md:657
+- Execution Boundary Discipline | principle #20 | "Reading code ≠ Verifying code works." | docs/guides/execution-boundary-discipline.md:11
+- Five Critical Verification Questions | named checklist | WHERE runs, WHAT environment, WHAT systems, WHAT entity properties, HOW verify | docs/guides/execution-boundary-discipline.md:29-57
+- Five Layers of Correctness | ladder | Syntactic, Semantic, Boundary, Configuration, Intentional | docs/guides/execution-boundary-discipline.md:65-116
+- Process / Network / Data / Deployment boundary | second taxonomy | (Code → Runtime), (Service A → Service B), (Code → Storage), (Local → AWS) | docs/guides/execution-boundary-discipline.md:270,300,332,362
+- context-bound / portable | distinction | "tied to specific channel" against "can copy between environments" | docs/guides/external-service-credential-isolation.md:158
+- Contextual Transfer Framework; Step 5 (UNTANGLE) | named framework | "explicitly categorize" what is portable and what is context-bound | docs/guides/external-service-credential-isolation.md:162-168
+- /provision-env | command | "Environment provisioning command" | docs/guides/external-service-credential-isolation.md:240
+- Graphiti | tool | "a temporal knowledge graph for AI agent memory" | docs/guides/graphiti-mcp-setup.md:11
+- Bi-temporal tracking | term | "When events occurred + when they were recorded" | docs/guides/graphiti-mcp-setup.md:12
+- episode; add_episode, search, get_entity, delete_episode | unit and MCP tools | "Add episode (stores knowledge)" | docs/guides/graphiti-mcp-setup.md:136,205-208
+- Blackboard (Tier 1) / Graphiti (Tier 2) | two memory tiers | "File-based blackboard for session coordination" / "persistent knowledge" | docs/guides/graphiti-mcp-setup.md:165,169
+- Infrastructure-Application Contract | principle #15 | "maintain contract between application code, infrastructure configuration, and documented principles" | docs/guides/infrastructure-application-contract.md:11
+- Multi-File Synchronization (gap) | term | code, terraform and CLAUDE.md "must align, but no automated validation enforces this" | docs/guides/infrastructure-application-contract.md:13
+- Copy-Paste Inheritance | named failure | "New Lambda missing env vars that other Lambdas have" | docs/guides/infrastructure-application-contract.md:276-278
+- Silent Fallbacks | named anti-pattern | "Hides missing configuration" | docs/guides/infrastructure-application-contract.md:316-318
+- Deployment Update Order | named sequence | nine steps, principle to ground truth | docs/guides/infrastructure-application-contract.md:25
+- NAT Gateway Connection Saturation | named pattern | "First N operations succeed, last M timeout" | docs/guides/infrastructure-debugging.md:11-14
+- Execution Time ≠ Hang Location | named pattern | see the Thinking idea above | docs/guides/infrastructure-debugging.md:142
+- Deterministic / Random failure; bimodal distribution | diagnostic terms | "Network timeout, not gradual slowdown" | docs/guides/infrastructure-debugging.md:221,229,245
+- Timeline Analysis | named method | "Identify infrastructure bottlenecks vs performance issues" | docs/guides/infrastructure-debugging.md:227
+- Bug Hunt | report kind | `.claude/bug-hunts/` dated reports | docs/guides/infrastructure-debugging.md:97
+- Langfuse: Tracing, Scoring, Prompt Management | tool and its three functions | "Capture LLM calls", "Attach quality metrics to traces", "Version and deploy prompts" | docs/guides/langfuse-integration.md:15-17
+- trace / span / generation | observability terms | "Creates a trace (if outermost) or span (if nested)" | docs/guides/langfuse-integration.md:88
+- @observe, score_current_trace(), score_trace_batch(), flush() | API names | flush: "Ensure all pending traces are sent" | docs/guides/langfuse-integration.md:86,110,138,165-167
+- faithfulness, completeness, reasoning_quality, compliance, consistency | score names | the five quality scores | docs/guides/langfuse-integration.md:186-190
+- LLM-as-Judge / Static | score types | judged by a model, or computed | docs/guides/langfuse-integration.md:186,190
+- PromptOS | name | "PromptOS Architecture" (linked, not explained here) | docs/guides/langfuse-integration.md:5
+- Evaluation Datasets | term | "test datasets for systematic evaluation" | docs/guides/langfuse-integration.md:333-335
+- Pipedream (Bridge) | tool | "Pipedream bridges Linear webhooks to GitHub Actions." | docs/guides/linear-github-claude-pipeline-setup.md:90
+- PRD; prd-draft, prd-ready-for-review, prd-approved, from-linear, awaiting-claude, implementation-in-progress | document and label set | the pipeline's states carried as labels | docs/guides/linear-github-claude-pipeline-setup.md:68-73
+- idea (label) | trigger | "This label will trigger the pipeline" | docs/guides/linear-github-claude-pipeline-setup.md:220
+- linear-idea-created | event type | the dispatch sent to GitHub | docs/guides/linear-github-claude-pipeline-setup.md:178
+- [github-synced] | marker | loop guard in an issue description | docs/guides/linear-github-claude-pipeline-setup.md:130
+- @claude | mention as command | "Comment: `@claude implement this`" | docs/guides/linear-github-claude-pipeline-setup.md:275
+- OpenRouter | service | "Access 400+ models (Claude, GPT, open-source LLMs)" | docs/guides/linear-github-claude-pipeline-setup.md:33
+- Linear MCP; linear_createIssue ... linear_addIssueToCycle | MCP tools | twelve task tools | docs/guides/linear-mcp-setup.md:65-76
+- Principle #0 | rule name | "Claude is configured (via CLAUDE.md Principle #0) to automatically use Linear" | docs/guides/linear-mcp-setup.md:7
+- ai-generated, needs-review, auto-completed; "Claude Work Queue" | labels and project name | marks on agent-managed work | docs/guides/linear-mcp-setup.md:109-110
+- Logging Discipline (Storytelling Pattern) | principle #18 | "Log for narrative reconstruction" | docs/guides/logging-discipline.md:1-3
+- Log Level Semantics | table | ERROR "What failed", WARNING "What's unexpected", INFO "What happened", DEBUG "How it happened" | docs/guides/logging-discipline.md:23-26
+- Narrative Structure: Beginning (Context), Middle (Milestones), End (Outcome) | structure | "Every operation should have three phases" | docs/guides/logging-discipline.md:32-46
+- Status Symbols, Chapter Separators, Correlation IDs | devices | "Visual Scanability" | docs/guides/logging-discipline.md:57-82
+- Verification Logging (Defensive Storytelling) | named practice | "Don't assume operations succeeded—verify and log explicitly" | docs/guides/logging-discipline.md:93-95
+- Boundary Logging | named strategy | "Log at layer boundaries where failures are caught" | docs/guides/logging-discipline.md:119
+- weaker ground truth | coined | logs are "faster to inspect than traces, more reliable than status codes" | docs/guides/logging-discipline.md:13
+- Layer / Level (word used five ways) | clash, adds to W7 | evidence Layers 1-4, invariant Levels 0-4, correctness Layers 1-5, DSLP L0-L4, prompt LAYER 1-3; DSLP's own check layers are "Syntax, Semantic, Visual, Behavioral" | docs/dslp-architecture.md:448-451
+## On the owner's themes
+- Cost: each layer of a spawned agent's context has a counted price | "Total context: ~17,500 tokens" | docs/diagrams/prompt-stages-visual.md:168
+- Cost: loading rules by task is justified in tokens | "Token efficiency: ~60% reduction (load only relevant clusters)" | docs/guides/README.md:261
+- Cost: checking before acting is priced against trying again | "Savings: 13 minutes, 1 failed deployment avoided" | docs/guides/execution-boundary-discipline.md:684
+- Cost: a bypass is chosen by comparing costs | "15 min manual deployment vs 4 hours debugging unrelated issue" | docs/guides/deployment-blocker-resolution.md:74
+- Cost: reuse is stated as return | "reused in other projects (3x ROI)" | docs/dslp-architecture.md:895
+- Cost: model access bought per use, with free switching | "Pay-as-you-go billing" | docs/guides/linear-github-claude-pipeline-setup.md:34
+- Pace: a count of failed tries after which the method changes | "After 2 failed deployment attempts" → "Switch from iteration to investigation" | docs/guides/execution-boundary-discipline.md:801-802
+- Pace: waiting for perfect is named as a fault | "Pipeline will never be perfect, waiting indefinitely blocks progress" | docs/guides/deployment-blocker-resolution.md:597
+- Analogies used to think with: story (logs), envelope (invariants), blackboard and swarm (agents), hub and spokes (repos), graduation (patterns), Jungian archetypes (brands) | "Each log level tells a story" | docs/guides/logging-discipline.md:19
+- Behaviour: behaviour weighs most when judging sameness, and needs a run | "Never skip Layer 4 for sameness claims" | docs/dslp-architecture.md:821
+- Reality: the working place differs from the real place | "Local Python environment ≠ Lambda Python environment" | docs/guides/cross-boundary-contract-testing.md:151
+- Reality: a config applied is not a config received | "Terraform applies config ≠ Lambda receives config (verify both)" | docs/guides/execution-boundary-discipline.md:201
+- Experience, life and mortality: what a dying process leaves behind | "Logs at depth are lost when Lambda fails before buffer flush" | docs/guides/infrastructure-debugging.md:455
+- Experience, life and mortality: memory that ends with the session against memory that lasts | "File-based blackboard is ephemeral (one session only)" | docs/guides/graphiti-mcp-setup.md:216
+- Experience, life and mortality: last act before shutdown | "Ensure traces sent before Lambda shutdown" | docs/guides/langfuse-integration.md:36
+- Protocols between agents: advice comes back as a typed answer | ""suggested_agent": "security-architect", "confidence": 0.61" | docs/diagrams/claude-flow-vs-claude-code-explained.md:42-43
+- Protocols between agents: a shared board entry is fact, source, evidence | "contribute_fact(fact, source, evidence)" | docs/guides/graphiti-mcp-setup.md:177
+- Protocols, person to agent: labels and a mention on an issue | "`@claude implement this`" | docs/guides/linear-github-claude-pipeline-setup.md:275
+- Tools and interfaces: three ways to reach a capability (command line, MCP, the harness's own tool), and they do not call each other | "They DO NOT call each other automatically!" | docs/diagrams/claude-flow-vs-claude-code-explained.md:18
+- Tools and interfaces: the built-in one is chosen because it needs nothing new | "No additional MCP needed" | docs/diagrams/prompt-injection-flow.md:320
+- Raising and lowering abstraction: lowering is the L0→L4 pipeline; raising is extraction from a live thing | "Construct L1 semantic spec from extracted data" | docs/dslp-architecture.md:553
+- Raising abstraction, by a person: the owner saw the pattern | "User observed "everything maps to CSS controlled movement" and proposed pattern-based approach." | docs/dslp-architecture.md:835
+- Raising abstraction, by the model: proposed by machine, kept by a person | "Propose new patterns for curation" | docs/dslp-architecture.md:912
+- Abstraction level of a text is a reason to move it | "extracted from CLAUDE.md for right abstraction level" | docs/guides/configuration-variation.md:391
+- Patterns: each guide carries anti-patterns and a status line saying how it graduated | "Graduated from failure mode to principle to implementation guide" | docs/guides/execution-boundary-discipline.md:840
+- Order of reading: order beats content | "Section sequence matters more than section content" | docs/guides/README.md:163
+- Order of reading: a trace is read from the end | "Read stack trace bottom-up" | docs/guides/infrastructure-debugging.md:323
+- Visual explanation: four files explain by box diagrams that show the prompt at each stage | "Stage-by-Stage Prompt Evolution" | docs/diagrams/prompt-stages-visual.md:3
+- Self: the diagrams are written from the agent's own point of view | "Claude (me) DECIDES to use the suggestion" | docs/diagrams/claude-flow-vs-claude-code-explained.md:102
+- Decision circuits: a router returns a suggestion, a confidence and alternatives; the agent decides | ""alternatives": ["security-auditor", "reviewer"]" | docs/diagrams/claude-flow-vs-claude-code-explained.md:45
+- Decision circuits: decisions written as trees and templates (config tree, blocker template, backend criteria, weighted template match) | "Step 1: Classify Blocker" | docs/guides/deployment-blocker-resolution.md:239
+## Already covered (extra evidence only where it adds something)
+- A12: docs/diagrams/prompt-injection-flow.md:30, "prompt injection" used for ordinary loading; a false friend of the security term
+- A16: docs/guides/README.md:268-273, table of document purposes by level (WHY, full text, HOW, checklists)
+- B7: docs/guides/infrastructure-application-contract.md:322, a default that hides a missing value: "Returns 'UTC' if TZ missing"
+- B8: docs/guides/graphiti-mcp-setup.md:265, two times on a fact let one ask "What did we know about Redis performance on Jan 20?"
+- B10: docs/guides/graphiti-mcp-setup.md:304-311, lifetime chosen by tier (session board, lasting graph)
+- C2: docs/guides/behavioral-invariant-verification.md:261-264, a three-step confidence defined by what was checked
+- C3: docs/guides/external-service-credential-isolation.md:105-110, table of what each evidence layer proves; only the user's receipt suffices
+- C4: docs/diagrams/prompt-injection-flow.md:5-7, a report that states "What we verified" and "What we did NOT verify"
+- D2: docs/guides/cross-boundary-contract-testing.md:378-390, "No Negative Boundary Tests": test that the breach raises
+- D3: docs/guides/behavioral-invariant-verification.md:118, the envelope is stated "Before starting any implementation"
+- D6: docs/guides/behavioral-invariant-verification.md:272, "Invariants verified: {count}/{total}"
+- D7: docs/guides/execution-boundary-discipline.md:11, with five questions to ask before saying "correct"
+- D9: docs/guides/behavioral-invariant-verification.md:7, ""Code deployed" ≠ "System works""
+- D10: docs/dslp-architecture.md:572, the weights and the 0.03 threshold in full
+- E1: docs/guides/external-service-credential-isolation.md:13, reach belongs to the channel a credential was issued for
+- E5: docs/guides/linear-github-claude-pipeline-setup.md:272-276, a person approves the requirements document before any build
+- F1: docs/guides/config-driven-content.md:138, a type makes a content error fail to compile ("Error: missing description, icon")
+- F2: docs/guides/infrastructure-application-contract.md:528, a principle in CLAUDE.md is not enforced on the infrastructure it binds
+- F3: docs/guides/deployment-blocker-resolution.md:159-170, an exception recorded with four facts and a follow-up
+- F4: docs/guides/behavioral-invariant-verification.md:543, "/reconcile" produces "fix actions to converge delta to zero"
+- G2: docs/guides/graphiti-mcp-setup.md:154-187, two of the memory kinds with latency figures
+- G3: docs/dslp-architecture.md:423, a third wording of the tuple (Constraints, Invariant, Principles, Strategy, Check); docs/guides/README.md:14 has the six-part one
+- G4: docs/guides/execution-boundary-discipline.md:801-803, a number (2) for when to switch kind of response
+- H1: docs/guides/README.md:243-264, tiers and routing index; docs/diagrams/prompt-injection-flow.md:99, a file not read by a system does not bind it
+- M1: docs/guides/langfuse-integration.md:241-258, which model calls are worth scoring
+- W5: docs/guides/behavioral-invariant-verification.md:5, here SS uses "invariant" for what must stay true while changing (close to Karant's sense), not only a task's end condition
+## What I am least sure of
+- Whether the four evidence layers (surface, content, observability, ground truth) count as new: the merged list cites the idea in C2/C3 from other files but never lists the four names; I listed it as new.
+- Most guides describe a different system (AWS Lambda, Aurora, a LINE/Telegram "Daily Report" bot) than this repository's own Meta Ads script, so their "real incidents" are carried over; I report them as written. README.md also disagrees with itself on size ("~156 lines" at 246, "300 lines" at 289).
+- Book placement is my guess; "Mechanism" means the Mechanism and enforcement book.
