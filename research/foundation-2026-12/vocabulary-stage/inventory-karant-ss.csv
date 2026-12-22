@@ -234,7 +234,7 @@ Karant,Process,CONTEXT.md:4124,local,,,,,Karant's BPM end-to-end process crossin
 Karant,Operating model,CONTEXT.md:4131,local,,,,,Karant's borrowed organization-design term.,ivy
 Karant,Actor,CONTEXT.md:4137,merge,identity,,,to add,"""Who or what performs work"": an identity that acts; no rule treats the two apart (agrees with Zoe's research row on actor).",ivy
 Karant,Authority,CONTEXT.md:4145,keep,authority,,3,,"Karant defines authority as ""Who or what may decide and act"", distinct from permission (access), the expected authority concept that keeps.md does not hold yet.",ivy
-Karant,Authority pattern,CONTEXT.md:4153,local,,,,,Karant's five named arrangements of decision rights; Org Brain's two cases each have a name already (agrees with Zoe's research row).,ivy
+Karant,Authority pattern,CONTEXT.md:4153,keep,authority pattern,authority,3,to add,"""A named, recurring arrangement of decision rights"" (five named): in the core set, and by the merge test one general word whose named arrangements are its kinds; Zoe's research row drops it, so the two rows are settled together.",ivy
 Karant,Design space,CONTEXT.md:4172,local,,,,,Karant's eight-dimension design space from Anak's Organizational Pattern Language.,ivy
 Karant,Organizational Pattern Language,CONTEXT.md:4180,local,,,,,Karant's catalogue of named organizational arrangements.,ivy
 Karant,The two factories,CONTEXT.md:4195,local,,,,,Karant's two factory machines (The Factory and Factory V2).,ivy
