@@ -94,8 +94,12 @@ What I did: Zoe leads; Hugo (engineer) and Ivy (agent-evaluator) are the other t
 
 ## 22 Dec 2026, about 16:27 ICT: research in the database (owner)
 "Can we just put research in database? So the Git repo is not so cluttered, you know. And later on we can join it with our OP CLI to expose by having JV as a decision tree to see what to expose."
-My reply: agreed as the end state. No existing table fits (the decisions table takes only decision records), so it needs a new table and `ob` commands. Recommended doing it in the schema stage, because tables come after words by his own order, and keeping the research record out of `main` until then, on a branch that is never merged. Asked him which: schema stage, or build the table now. Not yet answered.
+My reply: agreed as the end state. No existing table fits (the decisions table takes only decision records), so it needs a new table and `ob` commands. Recommended doing it in the schema stage, because tables come after words by his own order, and keeping the research record out of `main` until then, on a branch that is never merged. Asked him which: schema stage, or build the table now.
 
 ## 22 Dec 2026, about 16:30 ICT: the nine books (owner)
 Shown the nine books beside the six aspects he named, with my recommendation to keep the nine because organisation is too large for one book. His answer, quoting that recommendation: "I take your recommendation."
+
+## 22 Dec 2026, about 16:33 ICT: research goes into the database in the schema stage (owner)
+Asked "Should the research go into the database in the schema stage, or should I have the table built now?", his answer: "Schema stage".
+So: the research record is not merged into `main`; it stays on a branch, fixed by a tag, until the schema stage designs its table and the `ob` commands that read it. Each document then gets properties from closed lists (kind, subject, date, source project) so that a decision tree can branch on them later. Jev is not built or tested in this stage.
 
