@@ -1,6 +1,6 @@
 ---
 id: CD-085
-title: Platform agents do not escalate every uncertainty, and bring the owner a problem when it is clearly defined and has evidence
+title: Platform agents do not escalate every uncertainty, and do not mistake being able to decide for having the authority to
 class: decision
 status: proposed
 audience: platform
