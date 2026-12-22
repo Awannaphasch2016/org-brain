@@ -18,7 +18,7 @@ Decided since: the **nine books** as named below. The owner was shown how they c
 - **The books** are `books/0-how-to-read.md` to `books/8-measuring-it.md`, and a tenth, `books/9-the-algebra.md`. Prose, in learning order. A book never defines a word: it uses the word and links to its entry.
 - **Generated files** are never edited by hand: the map of concepts, the index, the "what links here" lists, the link lists at the foot of each file, and the record of which dependents were confirmed against which version of an entry.
 
-## The nine books
+## The books
 
 | Book | Question it answers | Taken as given |
 |---|---|---|
@@ -31,6 +31,7 @@ Decided since: the **nine books** as named below. The owner was shown how they c
 | 6. Communication | How does word get around? | nothing new |
 | 7. The product | What does a customer's project go through? | nothing new |
 | 8. Measuring it | Is it getting better? | nothing new |
+| 9. The algebra | What must always hold, whatever happens? | the starting notions of book 0, as axioms |
 
 The seven givens (same, happen, say, so, may, want, can) are stated in book 0 and never defined. They are not entries and are never linked.
 
