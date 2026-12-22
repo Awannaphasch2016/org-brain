@@ -1,0 +1,379 @@
+[
+ {
+  "id": "titles",
+  "ask": "Should each book's title say more than one or two words?",
+  "ctx": [
+   "You asked what the book called \"Work\" is about and said the title did not tell you. On this page each book already shows its question under its title."
+  ],
+  "opts": [
+   [
+    "Short title, question shown under it",
+    "\"Work\", with \"How is a piece of work asked for, done and accepted, and what makes it done?\" directly below. Titles stay easy to cite.",
+    1
+   ],
+   [
+    "Longer titles",
+    "For example \"Work: from asking to accepting\", and the same for all seventeen.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "own-words",
+  "ask": "Four words you used yourself were cut as dictionary entries. Keep them cut, or restore them?",
+  "ctx": [
+   "Your rule is fewest words: a word is an entry only if a rule, a record or a check treats it differently from its nearest neighbour. Applying it took the set from 379 dictionary words to 206.",
+   "Four of the words cut are ones you used when describing the books: dimension (the missing dimension that resolves two views that seem to contradict), slot (the slots of a form), reflex and deliberation (two of your three speeds of thinking; intuition is kept).",
+   "Each idea keeps its section and is said in plain words. Only the dictionary entry is gone."
+  ],
+  "opts": [
+   [
+    "Keep them cut",
+    "Your rule is applied the same way to your words as to everyone's. The ideas stay in the books.",
+    1
+   ],
+   [
+    "Restore all four",
+    "They become entries again in Books 2, 6 and 11, as words you want people to use.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "fact-note",
+  "ask": "May \"fact\" and \"note\" be dictionary words?",
+  "ctx": [
+   "Book 2 is built on your poles: fact against truth, and note against knowledge. Today's dictionary entry for Statement lists both \"fact\" and \"note\" under words to avoid.",
+   "The outline defines them narrowly. A fact is the thing done or the reading taken, not someone's report of it. A note is a worker's own statement about what was learned, marked as not yet checked.",
+   "If allowed, the Statement entry drops \"fact\" from its avoid line, and Note becomes a kind of statement."
+  ],
+  "opts": [
+   [
+    "Allow both, with the narrow meanings",
+    "Book 2 keeps its poles. One line of the Statement entry changes.",
+    1
+   ],
+   [
+    "Keep both avoided",
+    "Book 2 must find other words for its poles, and \"note\" is said as \"an unchecked statement\".",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "principal",
+  "ask": "Do we use the word \"principal\", or Org Brain's existing \"person of record\"?",
+  "ctx": [
+   "I told you earlier I would use \"principal\". I then found that the dictionary entry for Identity, which I wrote, lists \"principal\" under words to avoid, and that Org Brain already has a built phrase for the same thing: \"the person of record\".",
+   "Book 3 needs one name for the person for whom an act is done and who answers for it. Its writer says nothing is lost without \"principal\" that plain words cannot say; what is lost is a short name for the pair principal and hand."
+  ],
+  "opts": [
+   [
+    "Person of record",
+    "No new word. It is already in the dictionary and in the product. Karant's \"principal\" is recorded as where the idea came from. This reverses my earlier choice.",
+    1
+   ],
+   [
+    "Principal",
+    "A shorter word that pairs with \"hand\". The Identity entry stops listing it as avoided, and \"person of record\" becomes the avoided one.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "baseline",
+  "ask": "\"Baseline\" is used for two things. Which keeps the word?",
+  "ctx": [
+   "In Book 3 a baseline is an approved version, frozen from the moment of approval. Org Brain's own standard already uses the word this way.",
+   "In Book 8 a baseline is the fixed earlier measurement that later ones are compared with."
+  ],
+  "opts": [
+   [
+    "The approved, frozen version keeps it",
+    "Book 8 says \"reference reading\" for the earlier measurement.",
+    1
+   ],
+   [
+    "The earlier measurement keeps it",
+    "Book 3 says \"approved version\" in plain words, and the standard's wording changes later.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "binding",
+  "ask": "\"Binding\" is used for two things. Which keeps the word?",
+  "ctx": [
+   "In Book 6 a binding is the one place that maps each step of a protocol to what carries it out. Karant defines the word this way.",
+   "In Book 1 it meant one way an identity is met (declared, authenticated or attributed), each with a grade of trust. The writer proposes \"recognition\" for that."
+  ],
+  "opts": [
+   [
+    "Book 6 keeps binding; Book 1 says recognition",
+    "Karant's defined term keeps its meaning.",
+    1
+   ],
+   [
+    "Book 1 keeps binding",
+    "Book 6 must find another word for the protocol map.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "delivery",
+  "ask": "\"Delivery\" is used for two things. Which keeps the word?",
+  "ctx": [
+   "In Book 7 a delivery is the accepted build handed over with its record. Org Brain already uses the word this way.",
+   "In Book 6 it meant the channel's own confirmation that a message arrived. The writer now says \"arrival\" for that."
+  ],
+  "opts": [
+   [
+    "The handed-over build keeps it; a message has an arrival",
+    "Matches the product's existing use.",
+    1
+   ],
+   [
+    "The message sense keeps it",
+    "Book 7 must find another word, such as \"handover\".",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "threshold",
+  "ask": "Is \"threshold\" one word for three uses, or three words?",
+  "ctx": [
+   "Three books defined it: the count at which a decision counts (Book 3), the line at which a score becomes a verdict (Book 8), and the level of sureness at which an act is taken (Book 11).",
+   "All three are a level fixed beforehand at which something becomes a decision. I found no rule, record or check that treats them differently."
+  ],
+  "opts": [
+   [
+    "One word, defined once in Book 3",
+    "Books 8 and 11 link to it and describe their use. Fewest words.",
+    1
+   ],
+   [
+    "Three words",
+    "Each use gets its own name, for example quorum, pass line and confidence level.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "drift",
+  "ask": "Is \"drift\" one word for two uses?",
+  "ctx": [
+   "Karant uses drift for a use of an avoided word. Book 2 used it for knowledge that no longer matches what is done.",
+   "Both are the difference that grows between what is written and what is said or done."
+  ],
+  "opts": [
+   [
+    "One word, defined once in Book 0 in the general sense",
+    "A use of an avoided word is one case of it; knowledge against practice is another.",
+    1
+   ],
+   [
+    "Karant's narrow sense only",
+    "Drift means a use of an avoided word. Knowledge against practice gets another word.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "grade",
+  "ask": "Should a rule's record say two things: where the rule is carried, and what happens when it is broken?",
+  "ctx": [
+   "Today a rule has one grade (tested, coded, prompted, debt), and 36 knowledge records carry one.",
+   "Karant has two ladders. One says what holds a rule: habit, evidence afterwards, a slope that makes the wrong path costly, refusal by code. The other says how an error is prevented: a warning, check and refuse, impossible to write.",
+   "Hugo, Ivy and I propose a second line with five results, worst to best: nothing; findable afterwards; made costly; refused when checked; cannot be written. Book 12's writer shows the fold is not clean: Karant's top rung covers our top two, and \"warn\" has no place, so it sits under \"nothing\" as the writer's own reading."
+  ],
+  "opts": [
+   [
+    "Two lines on every rule",
+    "Where it is carried, and what happens to a breach, with the date that result was last seen on a planted breach, written by a test run. The 36 graded rules are graded again.",
+    1
+   ],
+   [
+    "Keep the one ladder",
+    "Grade keeps its present meaning. Book 12 presents Karant's two ladders as where the idea came from.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "pace",
+  "ask": "Is your rule on pace stated as a rule in Book 10?",
+  "ctx": [
+   "Your rule: when an allowance renews, use as much as possible just before it comes back, and save at other times. No source states it as a rule. Karant shows it only as practice (one broadcast before a weekly reset).",
+   "Karant's words slack, buffer and pace are about time to a goal only. The outline widens them to any allowance (tokens, money, attention) so they carry your picture of fuel and pit stops.",
+   "In Karant \"fuel\" is the gauge that shows slack, so the outline uses slack as the word and fuel as the picture."
+  ],
+  "opts": [
+   [
+    "State it as a rule; widen the three words; fuel stays the picture",
+    "Sections 10.16 to 10.18, marked planned, resting on your decision.",
+    1
+   ],
+   [
+    "State it as a rule, and make \"fuel\" the dictionary word",
+    "Fuel replaces slack as the entry.",
+    0
+   ],
+   [
+    "Keep Karant's narrow sense",
+    "Your rule is told as a pattern in Book 14, and the three words stay about time to a goal.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "experience",
+  "ask": "Is \"experience\" a dictionary word?",
+  "ctx": [
+   "You renamed Book 13 \"Experience and mortality\". No source defines experience. The nearest is one sentence in Karant: \"there is no experience; there is only what got WRITTEN.\"",
+   "The outline keeps it as an entry: what a session went through that is not yet context, memory or a note, until someone writes it down. By your fewest-words rule it is a borderline case, since by its own definition nothing records it."
+  ],
+  "opts": [
+   [
+    "Keep it as an entry",
+    "It is the book's title word, and two things do treat it: the last moments at which it must be written, and the rule that a profile is updated before a session ends.",
+    1
+   ],
+   [
+    "Say it in plain words",
+    "The book keeps its title and defines four words, not five.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "self-wording",
+  "ask": "How is \"self\" worded in the dictionary?",
+  "ctx": [
+   "Book 1 defines self as \"the inside view of an identity: what it is like to be the one who acts\". That phrase is the one philosophers use for conscious experience.",
+   "SS Automation, the source of the four layers, says the opposite of itself: \"not claiming phenomenal consciousness (subjective experience). This is a pragmatic engineering approach, not a philosophical claim.\"",
+   "Self also fits none of the four kinds of thing Book 1 builds on (person, entity, record, projection)."
+  ],
+  "opts": [
+   [
+    "The first-person account and manner of the one who acts",
+    "What the sources support: the part always present, its own account in the first person, and its manner. No experience is claimed. Self is said of an identity and has no kind of its own.",
+    1
+   ],
+   [
+    "Keep \"what it is like to be\"",
+    "The books then make a claim about inner experience that the source avoids.",
+    0
+   ],
+   [
+    "Make self a fifth root kind",
+    "Beside person, entity, record and projection. It would be the only kind that nothing in the database can carry.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "model",
+  "ask": "Is the model part of the body or part of the mind?",
+  "ctx": [
+   "Book 5 records the model among the settings a body was given. You ruled that cognition belongs to mind, and Karant says \"the same file read by two different models is two minds\".",
+   "The closing book reads them together: which model was chosen is written with the body's configuration; the reasoning it does is mind. One consequence: a change of model is a change of mind."
+  ],
+  "opts": [
+   [
+    "Both, as the closing book reads it",
+    "The choice of model is a setting of the body; the reasoning is mind.",
+    1
+   ],
+   [
+    "Mind only",
+    "Book 5 stops listing the model as a body setting.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "acceptance",
+  "ask": "Does a passing check plus your standing permission count as acceptance?",
+  "ctx": [
+   "Book 4 states Karant's rule: the one who did the work is not the one who accepts it.",
+   "Org Brain today lets a platform agent merge its own pull request once checks pass, under your decision of record (CD-054)."
+  ],
+  "opts": [
+   [
+    "Yes: the check accepts, under your permission",
+    "The book says acceptance is given by a named check or person other than the doer. Your standing permission is the grant that lets a check stand in for a person on the platform's own work.",
+    1
+   ],
+   [
+    "No: it is an exception to the rule",
+    "The book states the rule and lists self-merge as a recorded exception.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "thinking-size",
+  "ask": "Book 11, on thinking, describes mostly what Org Brain does not run yet. Keep it whole?",
+  "ctx": [
+   "Of its 24 sections, 1 is fully built, 12 are built in part and 11 are planned. Much of it is SS Automation's design for thinking (the thinking tuple, modes, feedback loops), which Org Brain does not run.",
+   "Every planned section is marked planned."
+  ],
+  "opts": [
+   [
+    "Keep it whole, with the marks",
+    "You asked for a book on thinking and behaviour. The marks say what is design and what is built.",
+    1
+   ],
+   [
+    "Cut it to what Org Brain runs",
+    "A shorter book now; the rest waits until it is built.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "starting-notions",
+  "ask": "Book 9 starts from which notions: the seven givens, your eleven primitives, or both?",
+  "ctx": [
+   "Two sets exist. The seven givens are words the books never define (such as same, happen, say, so, may, want, can). Your eleven primitives, from SS Automation, are kinds of thing (such as Entity, Event, State, Relation, Function).",
+   "The writer's finding: they do different jobs. The seven are undefined words. The eleven are kinds of thing, and compete with Book 1's four root kinds (person, entity, record, projection), not with the givens.",
+   "Choosing the eleven alone would force changes: \"record\" and \"person\" have no primitive, and \"say\" and \"so\" would have none either."
+  ],
+  "opts": [
+   [
+    "Both, as two separate questions",
+    "The seven stay as the undefined words. Separately, Book 9 tests whether four root kinds are enough against your eleven, and reports.",
+    1
+   ],
+   [
+    "The seven givens only",
+    "The eleven appear as the source of the tests.",
+    0
+   ],
+   [
+    "The eleven primitives only",
+    "The four roots are placed under them or merged into them, and three axioms are rebuilt.",
+    0
+   ]
+  ],
+  "unchecked": true
+ }
+]

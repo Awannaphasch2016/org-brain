@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outlines of the seventeen books</title>
+<meta name="claude:search" content="The outline of each of the seventeen books planned for Org Brain's vocabulary: its two poles, the question it answers, its opening quotation, and every section as a claim with the word it arrives at and whether it is built or planned. The reader answers a short list of rulings, gives each book a verdict, and marks sections to change. A long scanning page with a book picker, also called a table of contents or book plan.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one scanning column; rulings first, then the seventeen books in order, each a header block and a list of section rows that open in place; sticky book picker */
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0a1a2b;--mute:#4d6075;--line:#d9e2ec;--sea:#0a2540;--sky:#8fd3ff;--pink:#c2185b;--ok:#0f7a4a;--warn:#8a5a00;--quote:#eef3f8;--body:"Hanken Grotesk",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#06182c;--card:#0d2440;--ink:#e9f2fb;--mute:#9fb4c9;--line:#1f3a5a;--pink:#ff8fb0;--ok:#5fd39b;--warn:#f0c060;--quote:#0a1d35}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#06182c;--card:#0d2440;--ink:#e9f2fb;--mute:#9fb4c9;--line:#1f3a5a;--pink:#ff8fb0;--ok:#5fd39b;--warn:#f0c060;--quote:#0a1d35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.w{max-width:860px;margin:0 auto}
+a{color:inherit}
+header.top{background:var(--sea);color:#fff;padding:28px 16px 24px}
+h1{font-weight:300;font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+header.top p{margin:0 0 10px;max-width:66ch;color:#d6e6f5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.tile{border:1px solid #1d3d61;border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:26px;font-weight:600;color:var(--sky);font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:14px;color:#d6e6f5}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+select{flex:1 1 220px}
+input[type=search]{flex:1 1 200px}
+.shown{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;flex:1 1 100%}
+main{padding:20px 16px 72px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 20px}
+.note h2{font-size:18px;margin:0 0 6px}
+.note ul{margin:6px 0 0;padding-left:20px}
+.note li{margin:5px 0;max-width:68ch}
+h2.sec{font-size:26px;font-weight:600;margin:32px 0 2px}
+p.lead{margin:0 0 12px;color:var(--mute);max-width:66ch}
+article{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sea);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q{font-size:20px;font-weight:600;margin:0 0 8px;text-wrap:balance}
+.ctx{margin:0 0 6px;max-width:68ch}
+.opts{display:grid;gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.opt{text-align:left;display:grid;gap:2px;padding:10px 14px}
+button.opt span{font-weight:400;font-size:15px;color:var(--mute)}
+button.opt em{font-style:normal;font-size:12px;font-weight:700;color:var(--ok)}
+button[aria-pressed="true"]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
+.saved{font-size:13px;color:var(--mute);min-height:18px;margin-top:4px}
+section.book{margin:36px 0 0;scroll-margin-top:150px}
+#yours{scroll-margin-top:150px}
+.bh{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--sea);border-radius:14px;padding:16px 18px}
+.bh .num{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.bh h2{font-size:clamp(24px,4.4vw,32px);font-weight:600;line-height:1.12;margin:2px 0 6px;text-wrap:balance}
+.poles{font-size:17px;margin:0 0 10px}
+.poles b{font-weight:600}
+blockquote{margin:10px 0;padding:10px 14px;background:var(--quote);border-left:3px solid var(--sky);border-radius:8px;font-size:18px;line-height:1.45;max-width:66ch}
+blockquote cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:6px;overflow-wrap:anywhere}
+dl.meta{margin:10px 0 0;display:grid;gap:6px;max-width:70ch}
+dt{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+dd{margin:0 0 4px}
+.counts{font-size:14px;color:var(--mute);margin-top:10px;font-variant-numeric:tabular-nums}
+.bar3{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line);margin-top:6px;max-width:420px}
+.bar3 i{display:block}
+.bar3 .b{background:var(--ok)}.bar3 .p{background:var(--warn)}.bar3 .n{background:var(--pink)}
+.verdict{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ol.secs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ol.secs li{background:var(--card);border:1px solid var(--line);border-radius:10px}
+ol.secs li.marked{border-color:var(--pink)}
+.row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font-weight:400;min-height:44px;align-items:baseline}
+.row .ad{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;font-weight:700}
+.row .hd{font-weight:600;text-wrap:balance}
+.row .tg{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid currentColor;color:var(--mute)}
+.chip.word{color:var(--sea);background:var(--quote);border-color:var(--line)}
+:root[data-theme="dark"] .chip.word{color:var(--sky)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.word{color:var(--sky)}}
+.chip.built{color:var(--ok)}.chip.part{color:var(--warn)}.chip.planned{color:var(--pink)}
+.det{padding:0 12px 12px 12px;border-top:1px solid var(--line)}
+.det dl{margin-top:10px}
+.det .srcs a,.det .srcs span{display:block;padding:4px 0;font-size:14px;overflow-wrap:anywhere}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:8px}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
+details .in{padding:0 14px 12px}
+details ul{margin:0;padding-left:20px}
+details li{margin:6px 0;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+#empty{color:var(--mute);padding:20px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<h1>Outlines of the seventeen books</h1>
+<p>This is the plan for what each book contains, before any book is written. For every book you see its two poles, the question it answers, its opening quotation, and each section as one claim with the word it arrives at.</p>
+<p>Each outline was written by its own writer from the ideas found in the full read of Karant, SS Automation and Org Brain's own knowledge. A script checked that every idea was given a fate: placed in a section, merged with another, or left out with a reason.</p>
+<div class="tiles" id="tiles"></div>
+</div></header>
+<div class="bar"><div class="w">
+<label for="jump" hidden>Go to a book</label>
+<select id="jump" aria-label="Go to a book"></select>
+<input type="search" id="q" placeholder="Search sections and words" aria-label="Search sections and words">
+<span class="shown" id="shown"></span>
+</div></div>
+<main><div class="w">
+<div class="note">
+<h2>How to use this page</h2>
+<ul>
+<li><b>Answer the rulings first.</b> They are the points where two books or two sources disagree, and only you can settle them. Each has my recommendation.</li>
+<li><b>Then read the books in order.</b> Press a section to open it: the situation it starts from, the structure it shows, its sources as links, and the source's own analogy where there is one.</li>
+<li><b>Give each book a verdict</b> and mark any section you want changed. Add a note and I read it.</li>
+<li><b>Green, amber, pink</b> on a section say whether Org Brain does this today: built, built in part, or planned only.</li>
+</ul>
+</div>
+<section id="yours">
+<h2 class="sec">Your rulings</h2>
+<p class="lead" id="ylead"></p>
+<div id="ylist"></div>
+</section>
+<div id="books"></div>
+<p id="empty" hidden>No section matches your search.</p>
+<section class="note" style="margin-top:36px">
+<h2>When you have gone through them</h2>
+<button id="done" aria-pressed="false">I have read the outlines</button>
+<div class="saved" id="donesaved"></div>
+</section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let B=[],R=[],db=null,nodb=false,rulings={},verdicts={},marks={},review=null;
+const STATE={built:"Built",part:"Built in part",planned:"Planned"};
+function tiles(){
+  const secs=B.reduce((n,b)=>n+b.secs.length,0),ents=B.reduce((n,b)=>n+b.ents.length,0);
+  const st={built:0,part:0,planned:0};for(const b of B)for(const s of b.secs)st[s.state]++;
+  const placed=B.reduce((n,b)=>n+(b.fates.placed||0)+(b.fates.merged||0)+(b.rec.placed||0)+(b.rec.merged||0),0);
+  const t=[[B.length,"books"],[secs,"sections"],[ents,"dictionary words"],[placed,"source ideas carried"],[st.built,"sections fully built today"],[Object.keys(rulings).length+" of "+R.length,"rulings answered"]];
+  $("tiles").innerHTML=t.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join("");
+}
+function secRow(b,s){
+  return `<li id="s-${s.a.replace(".","-")}" data-a="${s.a}"><button class="row" aria-expanded="false"><span class="ad">${s.a}</span><span class="hd">${esc(s.h)}</span><span class="tg">${s.kind?`<span class="chip">${esc(s.kind)}</span>`:""}${s.word?`<span class="chip word">${esc(s.word)}</span>`:""}<span class="chip ${s.state}">${STATE[s.state]}</span></span></button><div class="det" hidden></div></li>`;
+}
+function secDet(b,s){
+  const src=s.src.map(([t,u])=>u?`<a href="${esc(u)}">${esc(t)}</a>`:`<span>${esc(t)}</span>`).join("");
+  const an=s.an?`<dt>The source's analogy</dt><dd>${s.anl?`<a href="${esc(s.anl)}">${esc(s.an)}</a>`:esc(s.an)}</dd>`:"";
+  const k=s.held?`<dt>Held by or derived from</dt><dd>${esc(s.held)}</dd>`:"";
+  return `<dl><dt>The reader asks</dt><dd>${esc(s.asks)}</dd><dt>Starts from</dt><dd>${esc(s.sit)}</dd><dt>Shows</dt><dd>${esc(s.str)}</dd><dt>Arrives at</dt><dd>${esc(s.arr)}</dd>${k}${an}<dt>Built today?</dt><dd>${esc(s.statet)}</dd><dt>Leans on</dt><dd>${esc(s.links)}</dd><dt>Sources (${s.ideas} ideas from the read${s.gaps&&!/^none/i.test(s.gaps)?"; gaps "+esc(s.gaps):""})</dt><dd class="srcs">${src||"none listed"}</dd></dl><div class="verdict"><button class="mk" aria-pressed="false">Change this section</button></div><textarea id="n-${s.a.replace(".","-")}" hidden placeholder="What should change in ${s.a}?" aria-label="Note on section ${s.a}"></textarea><div class="saved" id="sv-${s.a.replace(".","-")}"></div>`;
+}
+function bookHtml(b){
+  const st={built:0,part:0,planned:0};for(const s of b.secs)st[s.state]++;const n=b.secs.length||1;
+  const f=b.fates,r=b.rec,carried=(f.placed||0)+(f.merged||0),got=(r.placed||0)+(r.merged||0);
+  const quote=b.quote&&!/^to be written/i.test(b.quote)?`<blockquote>${esc(b.quote)}<cite>${b.quotelink?`<a href="${esc(b.quotelink)}">${esc(b.quotesrc)}</a>`:esc(b.quotesrc)}</cite></blockquote>`:`<blockquote>The opening quotation is still to be written.<cite>${esc(b.quote)}</cite></blockquote>`;
+  const p=b.poles.split("|").map(x=>x.trim());
+  return `<section class="book" id="book-${b.n}"><div class="bh"><div class="num">Book ${b.n}</div><h2>${esc(b.title)}</h2>
+<p class="poles">Between <b>${esc(p[0]||"")}</b> and <b>${esc(p.slice(1).join(" | ")||"")}</b></p>${quote}
+<dl class="meta"><dt>The question it answers</dt><dd>${esc(b.q)}</dd><dt>After reading it</dt><dd>${esc(b.after)}</dd>${b.parts&&!/^none/i.test(b.parts)?`<dt>Parts</dt><dd>${esc(b.parts)}</dd>`:""}<dt>Uses words from books</dt><dd>${esc(b.uses)}</dd></dl>
+<div class="counts">${b.secs.length} sections · ${b.ents.length} dictionary words · ${carried+got} source ideas carried${f.out?` · ${f.out} left out with a reason`:""}${f.moved?` · ${f.moved} sent to other books`:""}<div class="bar3" role="img" aria-label="${st.built} built, ${st.part} built in part, ${st.planned} planned"><i class="b" style="width:${st.built/n*100}%"></i><i class="p" style="width:${st.part/n*100}%"></i><i class="n" style="width:${st.planned/n*100}%"></i></div>${st.built} built · ${st.part} in part · ${st.planned} planned</div>
+<div class="verdict" data-b="${b.n}"><button class="vd" data-v="right" aria-pressed="false">This is the right book</button><button class="vd" data-v="change" aria-pressed="false">Change it</button></div>
+<textarea id="bn-${b.n}" hidden placeholder="What is good and bad about Book ${b.n}?" aria-label="Note on Book ${b.n}"></textarea><div class="saved" id="bs-${b.n}"></div></div>
+<ol class="secs">${b.secs.map(s=>secRow(b,s)).join("")}</ol>
+<details><summary>The ${b.ents.length} words this book would define</summary><div class="in tw"><table><thead><tr><th>Word</th><th>Status</th><th>At</th><th>Meaning</th></tr></thead><tbody>${b.ents.map(e=>`<tr><td><b>${esc(e.w)}</b></td><td>${esc(e.s)}</td><td>${esc(e.a)}</td><td>${esc(e.m)}</td></tr>`).join("")}</tbody></table></div></details>
+<details><summary>Where the writer is unsure, and where sources disagree (${b.doubts.length})</summary><div class="in"><ul>${b.doubts.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div></details></section>`;
+}
+function build(){
+  $("jump").innerHTML=`<option value="yours">Your rulings (${R.length})</option>`+B.map(b=>`<option value="book-${b.n}">${b.n}. ${esc(b.title)} (${b.secs.length})</option>`).join("");
+  $("ylead").textContent=R.length?`${R.length} points only you can settle. Each shows the choices and my recommendation; Hugo and Ivy have ${R.some(r=>r.unchecked)?"not yet ":""}checked them.`:"None are waiting.";
+  $("ylist").innerHTML=R.map(r=>`<article id="r-${r.id}"><p class="q">${esc(r.ask)}</p>${r.ctx.map(c=>`<p class="ctx">${esc(c)}</p>`).join("")}<div class="opts">${r.opts.map(o=>`<button class="opt" data-c="${esc(o[0])}" aria-pressed="false"><b>${esc(o[0])}</b><span>${esc(o[1])}</span>${o[2]?"<em>Zoe's recommendation</em>":""}</button>`).join("")}<button class="opt" data-c="Something else" aria-pressed="false"><b>Something else</b><span>Write what you want in the note.</span></button></div><textarea id="rn-${r.id}" hidden placeholder="Your note" aria-label="Note on this ruling"></textarea><div class="saved" id="rs-${r.id}"></div></article>`).join("");
+  $("books").innerHTML=B.map(bookHtml).join("");
+}
+const key=a=>a.replace(".","-");
+function paint(){
+  for(const r of R){const v=rulings[r.id],el=$("r-"+r.id);for(const b of el.querySelectorAll(".opt"))b.setAttribute("aria-pressed",String(v?.choice===b.dataset.c));const ta=$("rn-"+r.id);ta.hidden=!v;if(v&&document.activeElement!==ta&&ta.value!==(v.note||""))ta.value=v.note||""}
+  for(const b of B){const v=verdicts[b.n];for(const x of $("book-"+b.n).querySelectorAll(".vd"))x.setAttribute("aria-pressed",String(v?.verdict===x.dataset.v));const ta=$("bn-"+b.n);ta.hidden=!v;if(v&&document.activeElement!==ta&&ta.value!==(v.note||""))ta.value=v.note||"";
+    for(const s of b.secs){const li=$("s-"+key(s.a)),m=marks[key(s.a)];li.classList.toggle("marked",!!m);const mk=li.querySelector(".mk");if(mk){mk.setAttribute("aria-pressed",String(!!m));mk.textContent=m?"Marked to change":"Change this section";const ta=$("n-"+key(s.a));ta.hidden=!m;if(m&&document.activeElement!==ta&&ta.value!==(m.note||""))ta.value=m.note||""}}}
+  $("done").setAttribute("aria-pressed",String(!!review?.done));$("done").textContent=review?.done?"Read. Press to undo":"I have read the outlines";
+  tiles();
+}
+const chain={};
+function write(id,sid,fn){const s=$(sid);if(!db){s.textContent="Not saved: open this page signed in to claude.ai";return}s.textContent="Saving…";chain[id]=(chain[id]||Promise.resolve()).then(fn).then(()=>{s.textContent="Saved"},e=>{s.textContent="Not saved: "+(e?.message||"error")})}
+const now=()=>new Date().toISOString();
+function filter(){
+  const q=$("q").value.trim().toLowerCase();let shown=0,total=0;
+  for(const b of B){let any=false;for(const s of b.secs){total++;const ok=!q||s._s.includes(q);$("s-"+key(s.a)).hidden=!ok;if(ok){shown++;any=true}}$("book-"+b.n).hidden=!any}
+  $("yours").hidden=!!q;
+  $("shown").textContent=(q?`Showing ${shown} of ${total} sections`:`${total} sections in ${B.length} books`)+(nodb?" · answers cannot be saved in this view":"");
+  $("empty").hidden=shown>0;
+}
+document.querySelector("main").addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o){const a=o.closest("article"),id=a.id.slice(2),r=R.find(x=>x.id===id),c=o.dataset.c,note=$("rn-"+id).value;
+    if(rulings[id]?.choice===c){delete rulings[id];write("r"+id,"rs-"+id,()=>db.doc("rulings/"+id).delete())}
+    else{const d=rulings[id]={id,question:r.ask,choice:c,note,at:now()};write("r"+id,"rs-"+id,()=>db.doc("rulings/"+id).set(d))}
+    paint();if(rulings[id]?.choice==="Something else")$("rn-"+id).focus();return}
+  const v=e.target.closest(".vd");
+  if(v){const n=v.parentElement.dataset.b,b=B.find(x=>String(x.n)===n),note=$("bn-"+n).value;
+    if(verdicts[n]?.verdict===v.dataset.v){delete verdicts[n];write("b"+n,"bs-"+n,()=>db.doc("verdicts/"+n).delete())}
+    else{const d=verdicts[n]={book:Number(n),title:b.title,verdict:v.dataset.v,note,at:now()};write("b"+n,"bs-"+n,()=>db.doc("verdicts/"+n).set(d))}
+    paint();if(verdicts[n])$("bn-"+n).focus();return}
+  const row=e.target.closest(".row");
+  if(row){const li=row.parentElement,a=li.dataset.a,b=B.find(x=>x.secs.some(s=>s.a===a)),s=b.secs.find(s=>s.a===a),det=li.querySelector(".det"),open=row.getAttribute("aria-expanded")!=="true";
+    if(open&&!det.innerHTML){det.innerHTML=secDet(b,s);paint()}row.setAttribute("aria-expanded",String(open));det.hidden=!open;return}
+  const mk=e.target.closest(".mk");
+  if(mk){const li=mk.closest("li"),a=li.dataset.a,k=key(a),b=B.find(x=>x.secs.some(s=>s.a===a)),s=b.secs.find(s=>s.a===a);
+    if(marks[k]){delete marks[k];write("m"+k,"sv-"+k,()=>db.doc("marks/"+k).delete())}
+    else{const d=marks[k]={section:a,heading:s.h,note:$("n-"+k).value,at:now()};write("m"+k,"sv-"+k,()=>db.doc("marks/"+k).set(d))}
+    paint();if(marks[k])$("n-"+k).focus()}
+});
+const tm={};
+document.querySelector("main").addEventListener("input",e=>{const ta=e.target;if(ta.tagName!=="TEXTAREA")return;const id=ta.id;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{
+  if(id.startsWith("rn-")){const k=id.slice(3);if(rulings[k]){const d=rulings[k]={...rulings[k],note:ta.value,at:now()};write("r"+k,"rs-"+k,()=>db.doc("rulings/"+k).set(d))}}
+  else if(id.startsWith("bn-")){const k=id.slice(3);if(verdicts[k]){const d=verdicts[k]={...verdicts[k],note:ta.value,at:now()};write("b"+k,"bs-"+k,()=>db.doc("verdicts/"+k).set(d))}}
+  else if(id.startsWith("n-")){const k=id.slice(2);if(marks[k]){const d=marks[k]={...marks[k],note:ta.value,at:now()};write("m"+k,"sv-"+k,()=>db.doc("marks/"+k).set(d))}}
+},800)});
+$("q").addEventListener("input",filter);
+$("jump").addEventListener("change",e=>{const el=$(e.target.value);if(el){$("q").value="";filter();el.scrollIntoView();location.hash=e.target.value}});
+$("done").addEventListener("click",()=>{review={done:!review?.done,at:now(),rulings:Object.keys(rulings).length,verdicts:Object.keys(verdicts).length,marks:Object.keys(marks).length};const d=review;write("review","donesaved",()=>db.doc("review/state").set(d));paint()});
+addEventListener("claude:export",e=>e.detail.setRows("#books",B.flatMap(b=>b.secs.map(s=>({Book:b.n+". "+b.title,Section:s.a,Claim:s.h,"The reader asks":s.asks,"Starts from":s.sit,Shows:s.str,"Arrives at":s.arr,"Built today":s.statet,"Leans on":s.links,Sources:s.src.map(x=>x[1]||x[0]).join(" ; "),"Book verdict":verdicts[b.n]?.verdict||"","Book note":verdicts[b.n]?.note||"","Marked to change":marks[key(s.a)]?"yes":"","Section note":marks[key(s.a)]?.note||""})))));
+function go(){const h=location.hash.slice(1);if(h&&$(h)){$(h).scrollIntoView();if($("jump").querySelector(`[value="${h}"]`))$("jump").value=h}}
+addEventListener("hashchange",go);
+(async()=>{
+  try{[B,R]=await Promise.all([fetch("books.json").then(r=>r.json()),fetch("rulings.json").then(r=>r.json())])}catch(e){$("shown").textContent="The outlines did not load. Reload the page.";return}
+  for(const b of B)for(const s of b.secs)s._s=[s.a,s.h,s.asks,s.sit,s.str,s.arr,s.word,b.title].join(" ").toLowerCase();
+  build();paint();filter();go();
+  db=await window.claude?.use?.("db")??null;
+  if(!db){nodb=true;filter();return}
+  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();set(m);paint()},()=>{});
+  sub("rulings",m=>rulings=m);sub("verdicts",m=>verdicts=m);sub("marks",m=>marks=m);
+  db.doc("review/state").onSnapshot(d=>{review=d.exists?d.data():null;paint()},()=>{});
+})();
+</script>
+</body>
+</html>
