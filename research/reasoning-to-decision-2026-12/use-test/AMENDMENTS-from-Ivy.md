@@ -1,6 +1,6 @@
 # Amendments to the design of the test of use, from Ivy's check of 23 Dec 2026
 
-Each of these changes DESIGN.md. They are to be folded into its text; until then, where they conflict with it, these hold.
+Each of these changes DESIGN.md. **Folded into its text on 23 Dec 2026**; this file is kept as the record of what was asked. Ivy reads the design again against this list.
 
 1. **Step 1 of the decision rule stops too late.** An arm is clearly better only with 5 net tasks won, so arm A must leave at least 5 unsolved. When A is solid on more than 9 of the 16 tasks, the verdict is "cannot tell", not "no gain".
 2. **"No gain" must look at how many tasks moved.** If tasks gained plus tasks lost come to 6 or more, the verdict is "unclear", not "no gain": the vocabulary plainly changes behaviour even if the net is small.
