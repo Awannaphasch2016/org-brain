@@ -51,3 +51,6 @@ Dependencies: M0 -> M1 -> M2 -> M3 -> (M4, M5, M6 in parallel) -> M7 -> M8 -> M9
 ## Corrections since approval
 
 - 22 Dec 2026, 16:03 ICT (found by Ivy, confirmed by Zoe): Karant has 248 entries, not 233, so the sources hold 462 headings, not 446. The research notes have 108 headings (107 proposed entries and one block of four Karant words). `INVENTORY.md` has the pattern and the evidence.
+- 22 Dec 2026, 16:26 ICT (found by Hugo, confirmed by Zoe): `lib/vocabulary.mjs` has 29 sets of values, not 30. A fourth and a third database count beside the platform's and the agent bus's: experiments (12 tables) and developer reports. Two agent bus tables, `agent_identities` and `agent_identity_events`, are made in `scripts/agent-identity.mjs`, outside the schema file; the rename in milestone 8 must include them.
+- 22 Dec 2026, 16:26 ICT (found by Hugo, confirmed by Zoe): two acceptance lines of milestone 9 cannot be met as first written. "Everything in the code is named by an entry" would need 869 column names; it now covers tables, views, commands, value sets and the columns a value set or check list is tied to. "No avoided word anywhere" is held by the lint only for phrases and words marked `(alone)`: 84 of today's 185 avoided words. `ENTRY-FORM.md` has both rules as they now stand. In milestone 1 the lint must also fail when it reads no avoided word at all.
+

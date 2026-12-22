@@ -185,5 +185,5 @@ New,configuration,research/foundation-2026-12/vocabulary-stage/rulings-page.html
 New,artifact version,research/foundation-2026-12/finalized-plan.md:118,keep,artifact version,,7,new,One saved state of what a step produced.,zoe
 New,round,research/foundation-2026-12/finalized-plan.md:118,keep,round,,8,new,"One pass of write, grade and refine inside a step's run.",zoe
 New,error type,research/foundation-2026-12/finalized-plan.md:259,keep,error type,,8,new,"The closed kind of what went wrong, written on a finding.",zoe
-New,gold reference,research/foundation-2026-12/finalized-plan.md:284,keep,gold reference,,8,new,"Coined in the finalized plan. Whether it differs by any rule from known verdict, or from Karant's answer key, must be shown before it enters.",zoe
+New,gold reference,research/foundation-2026-12/finalized-plan.md:284,merge,answer key,,,new,"Coined in the finalized plan with no definition. Karant's answer key (expected outcomes written down before a run) is the owner's word for it, and no rule treats the two apart.",zoe
 New,run reliability,research/foundation-2026-12/finalized-plan.md:258,keep,run reliability,,8,new,How many of a set of runs pass within a number of rounds.,zoe

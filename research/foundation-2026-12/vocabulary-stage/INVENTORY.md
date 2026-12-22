@@ -29,7 +29,7 @@ An entry is one heading in its source. A heading that names several terms ("Met 
 - **entry**: the dictionary entry this row ends under. Empty for `local` and `drop`.
 - **is_a**: for a `keep` row that is a kind of another entry, that entry. The reason then gives the rule that separates the two.
 - **book**: 0 to 8, for `keep` rows.
-- **ruling**: filled when the fate waits for the owner. The id of a card on the rulings page (`claim`, `unit`, `end`, `parties`, `rater`, `sponsor`, `body`, `criterion`, `banked`, `enforce`, `evidence`, `signals`, `charter`, `grant`, `fit`, `config`, `handback`, `new`), or `to add` for a conflict the page does not hold yet. The fate on such a row is the proposal.
+- **ruling**: filled when the fate waits for the owner. The id of a card on the rulings page (`claim`, `unit`, `end`, `parties`, `rater`, `sponsor`, `body`, `criterion`, `banked`, `enforce`, `evidence`, `signals`, `charter`, `grant`, `fit`, `config`, `handback`, `new`, `rule`, `wait`), or `to add` for a conflict the page does not hold yet. The fate on such a row is the proposal.
 - **reason**: one sentence. For `merge`, the test applied. For a kind, the rule that separates.
 - **by**: the platform agent who decided the row.
 
