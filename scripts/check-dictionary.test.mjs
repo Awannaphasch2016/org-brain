@@ -1,0 +1,174 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
+
+// The sample dictionary: every check passes on it, so one planted defect shows in one check.
+const sampleFile = (path) => readFileSync(new URL(`../tests/fixtures/dictionary/${path}`, import.meta.url), "utf8");
+const sample = () => ({
+  glossary: sampleFile("GLOSSARY.md"),
+  books: ["books/1-identity-and-record.md", "books/4-work.md"].map((path) => ({ path, text: sampleFile(path) })),
+  inventory: JSON.parse(sampleFile("code-inventory.json")),
+  confirmed: JSON.parse(sampleFile(CONFIRMED_PATH)),
+});
+// The number of findings of each check, as { 1: n, 2: n, 3: n, "3a": n, 4: n, 5: n, 7: n }.
+const findings = (input) => Object.fromEntries(runChecks(input).map((result) => [result.number, result.findings.length]));
+const messages = (input, number) => runChecks(input).find((result) => result.number === number).findings.map((finding) => finding.message);
+const CLEAN = { 1: 0, 2: 0, 3: 0, "3a": 0, 4: 0, 5: 0, 7: 0 };
+// The sample with one piece of its dictionary replaced.
+const planted = (from, to) => {
+  const input = sample();
+  assert.ok(input.glossary.includes(from), `the sample holds: ${from}`);
+  return { ...input, glossary: input.glossary.replace(from, to) };
+};
+
+test("every check passes on the sample dictionary", () => {
+  assert.deepEqual(findings(sample()), CLEAN);
+});
+
+test("the sample's link lists are what the entries give", () => {
+  const dictionary = parseDictionary(sample().glossary);
+  assert.deepEqual(dictionary.linkList, linkList(dictionary.entries));
+  assert.equal(slug("Suspend / reactivate / retire (an agent identity)"), "suspend--reactivate--retire-an-agent-identity");
+});
+
+test("links are read from prose, not from code, and a link with an address in round brackets is another kind", () => {
+  assert.deepEqual(linksIn("a [unit of work] and [units][unit of work], not `[code]`"), [
+    { label: "unit of work", kind: "entry" },
+    { label: "unit of work", kind: "entry" },
+  ]);
+  assert.deepEqual(linksIn("see [the plan](docs/plan.md)"), [{ label: "the plan", kind: "other" }]);
+});
+
+// ---- check 1
+test("check 1: a missing labelled line, a value outside its closed list and a broken shape each fail", () => {
+  assert.deepEqual(messages(planted("- **From:** new\n\n### Obligation", "\n### Obligation"), 1), ['no "From" line']);
+  assert.deepEqual(messages(planted("- **Book:** 1. Identity and record", "- **Book:** 9. Everything else"), 1), ['Book "9. Everything else" is not one of the nine']);
+  assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Org Brain, Somewhere"), 1), ['From "Somewhere" is not one of Karant, SS Automation, Org Brain, new']);
+  assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Karant, Karant"), 1), ['"From" names a project twice']);
+  assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** new, Karant"), 1), ['"From" names new together with a project']);
+  assert.equal(findings(planted("`obligations` (table);", "`obligations` (view);"))[1], 1);
+  assert.equal(findings(planted("`obligations` (table);", "the obligations table;"))[1], 1);
+  assert.equal(findings(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester], because it is different."))[1], 1);
+  assert.equal(findings(planted("by who: the [requester] asks and the [doer] does.", "by who: one asks and the other does."))[1], 1);
+  assert.equal(findings(planted("- **Avoid:** to-do, commitment", "- **Avoid:** to-do, [record]"))[1], 1);
+  assert.equal(findings(planted("Something written down that stays as it was written.", "Something written down. It stays. It is never changed."))[1], 1);
+  assert.equal(findings(planted("- **Avoid:** worker, assignee\n- **In code:** `units.doer` (column)", "- **In code:** `units.doer` (column)\n- **Avoid:** worker, assignee"))[1], 1);
+});
+
+test("check 1: an old-form entry, a group heading and an entry out of alphabetical order fail", () => {
+  const old = "### Agents\n\n**Platform agent**:\nA named AI worker.\n_Avoid_: bot\n_In code_: `scripts/agentctl.mjs`.\n";
+  const dictionary = parseDictionary(old);
+  assert.equal(dictionary.entries.length, 1);
+  assert.equal(dictionary.entries[0].form, "old");
+  assert.deepEqual(dictionary.groups.map((group) => group.term), ["Agents"]);
+  const result = runChecks({ glossary: old, inventory: sample().inventory })[0];
+  assert.equal(result.number, 1);
+  assert.equal(result.counts["entries with a finding"], 1);
+  assert.equal(result.findings.length, 8); // the heading, six labelled lines, and the group heading
+  const swapped = sample().glossary.replace("### Record", "### Zebra record");
+  assert.ok(messages({ ...sample(), glossary: swapped }, 1).some((message) => message.startsWith("out of alphabetical order")));
+});
+
+// ---- check 2
+test("check 2: a link to no entry, a link of another kind and a stale link list each fail", () => {
+  assert.deepEqual(messages(planted("The one who does a [unit of work].", "The one who does a [piece of work]."), 2), ["[piece of work] leads to no entry"]);
+  assert.deepEqual(messages(planted("The one who does a [unit of work].", "The one who does a [unit of work](#unit-of-work)."), 2), ["a link of another kind: [unit of work]"]);
+  assert.equal(findings(planted("[doer]: #doer\n", ""))[2], 1);
+  const input = sample();
+  input.books[1].text = input.books[1].text.replace("a [doer] does it", "a [helper] does it");
+  assert.deepEqual(messages(input, 2), ["[helper] leads to no entry", "linked from no book", "the link list at the foot of the book is missing or not what its links give"]);
+});
+
+test("check 2: an entry no book links to fails", () => {
+  const input = sample();
+  input.books = input.books.slice(1);
+  assert.deepEqual(messages(input, 2), ["linked from no book"]);
+  assert.equal(runChecks(input).find((result) => result.number === 2).findings[0].entry, "Record");
+});
+
+// ---- check 3a
+test("check 3a: the map of concepts is built from the dictionary alone", () => {
+  const { nodes, edges, findings: none } = conceptMap(parseDictionary(sample().glossary));
+  assert.deepEqual(none, []);
+  assert.deepEqual(nodes.map((node) => node.term), ["doer", "obligation", "record", "requester", "unit of work"]);
+  assert.deepEqual(nodes[1], { term: "obligation", book: "4. Work", from: ["Org Brain", "Karant"], avoid: ["to-do", "commitment"], inCode: [{ name: "obligations", kind: "table" }, { name: "obligations.state", kind: "column" }, { name: "obligationState", kind: "value set" }, { name: "lib/obligations.mjs", kind: "file" }] });
+  assert.deepEqual(edges.filter((edge) => edge.from === "obligation"), [
+    { from: "obligation", to: "unit of work", kind: "is a" },
+    { from: "obligation", to: "unit of work", kind: "differs from", by: "who" },
+    { from: "obligation", to: "unit of work", kind: "defined with" },
+    { from: "obligation", to: "requester", kind: "defined with" },
+  ]);
+});
+
+test("check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map", () => {
+  assert.deepEqual(messages(planted("- **Is a:** [unit of work]\n- **Differs from:** [unit of work], by who", "- **Is a:** [piece of work]\n- **Differs from:** [unit of work], by who"), "3a"), ['"Is a" names no entry']);
+  assert.deepEqual(messages(planted("- **Book:** 1. Identity and record", "- **Book:** 1. Records"), "3a"), ['the book "1. Records" is not one of the nine']);
+  assert.deepEqual(messages(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester]"), "3a"), ['"Differs from" does not say by what or by who']);
+  const old = runChecks({ glossary: "**Platform agent**:\nA named AI worker.\n_Avoid_: bot\n", inventory: sample().inventory }).find((result) => result.number === "3a");
+  assert.equal(old.counts["entries that cannot be placed on the map"], 1);
+});
+
+// ---- check 3
+test("check 3: a definition that links to an entry of a later book fails, and so does a circle", () => {
+  const later = planted("Something written down that stays as it was written.", "Something written down about a [unit of work].");
+  assert.ok(messages(later, 3).includes(`the definition links to "Unit of work" of a later book (${BOOKS[4]})`));
+  assert.ok(messages(later, 3).some((message) => message.startsWith("definitions go round in a circle")));
+  const circle = messages(planted("- **Is a:** nothing\n- **Differs from:** nothing", "- **Is a:** [unit of work]\n- **Differs from:** nothing"), 3);
+  assert.equal(circle.length, 2);
+  assert.equal(circle[0], '"Is a" points to "Unit of work" of a later book (4. Work)');
+  assert.match(circle[1], /^"Is a" goes round in a circle: /);
+});
+
+// ---- check 4
+test("check 4: a term twice, an avoided word that is an entry's term and a name in code claimed twice each fail", () => {
+  assert.equal(findings(planted("### Requester", "### Doer"))[4], 1);
+  assert.deepEqual(messages(planted("- **Avoid:** ticket, job", "- **Avoid:** ticket, obligation"), 4), ['avoids "obligation", which is the term of the entry "Obligation"']);
+  assert.deepEqual(messages(planted("`units.requester` (column)", "`units.doer` (column)"), 4), ["the column units.doer is claimed by 2 entries: Doer; Requester"]);
+});
+
+// ---- check 5
+test("check 5: a name that is not in the code fails, and so does a table, column, command or value set no entry names", () => {
+  assert.deepEqual(messages(planted("`lib/obligations.mjs` (file)", "`lib/duties.mjs` (file)"), 5), ["`lib/duties.mjs` (file) is not in the code"]);
+  const input = sample();
+  input.inventory = { ...input.inventory, tables: [...input.inventory.tables, "platform.claims"], columns: [...input.inventory.columns, "platform.claims.id"], commands: [...input.inventory.commands, "ob claims add"], valueSets: [...input.inventory.valueSets, "claimState"] };
+  assert.deepEqual(messages(input, 5), ["the table platform.claims is named by no entry", "the column platform.claims.id is named by no entry", "the command ob claims add is named by no entry", "the value set claimState is named by no entry"]);
+});
+
+test("check 5: a table two databases have must be written with its database", () => {
+  const input = sample();
+  input.inventory = { ...input.inventory, tables: [...input.inventory.tables, "agent_bus.units"] };
+  assert.deepEqual(messages(input, 5), ["`units` (table) fits 2 places: platform.units, agent_bus.units"]);
+});
+
+// ---- check 7
+test("check 7: changing an entry's meaning flags everything tied to it until it is confirmed again", () => {
+  const changed = planted("The one who asks for a [unit of work].", "The one who asks for a [unit of work] and pays for it.");
+  // Requester is tied to two book sections, its column, and the two entries that link to it.
+  assert.deepEqual(findings(changed), { ...CLEAN, 7: 5 });
+  assert.ok(messages(changed, 7).every((message) => message.endsWith("was confirmed against an earlier wording")));
+  const dictionary = parseDictionary(changed.glossary);
+  const one = confirm(dictionary, changed.books, changed.confirmed, "Requester", "entry:doer");
+  assert.equal(checkConfirmed(dictionary, changed.books, one).findings.length, 4);
+  const all = confirm(dictionary, changed.books, changed.confirmed, "requester");
+  assert.equal(checkConfirmed(dictionary, changed.books, all).findings.length, 0);
+  assert.throws(() => confirm(dictionary, changed.books, changed.confirmed, "Requester", "entry:record"), /not tied/);
+  assert.throws(() => confirm(dictionary, changed.books, changed.confirmed, "Nobody"), /No entry/);
+});
+
+test("check 7: a change that is not a change of meaning flags nothing, and a new tie is flagged", () => {
+  assert.deepEqual(findings(planted("- **Avoid:** asker, client", "- **Avoid:** asker, client, customer")), CLEAN);
+  const input = sample();
+  input.books[1].text = input.books[1].text.replace("## What one may not do oneself\n", "## What one may not do oneself\n\nEvery [record] of it stays.\n").replace("[obligation]: ../", "[record]: ../GLOSSARY.md#record\n[obligation]: ../");
+  assert.deepEqual(messages(input, 7), ["book:books/4-work.md#what-one-may-not-do-oneself was never confirmed"]);
+});
+
+// ---- the repository itself
+test("the code inventory reads the three schemas, the commands and the value sets", { timeout: 120_000 }, async () => {
+  const inventory = await codeInventory();
+  for (const table of ["platform.gate_cards", "agent_bus.work_items", "experiments.experiments", "platform.agents", "agent_bus.agents"]) assert.ok(inventory.tables.includes(table), table);
+  assert.ok(inventory.columns.includes("platform.gate_cards.state"));
+  for (const command of ["ob decisions add", "agentctl claim", "agentctl handoff-done"]) assert.ok(inventory.commands.includes(command), command);
+  assert.ok(inventory.valueSets.includes("gateCardState"));
+  assert.ok(inventory.files.includes("GLOSSARY.md"));
+});
