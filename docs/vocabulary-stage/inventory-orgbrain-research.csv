@@ -1,0 +1,189 @@
+source,term,where,fate,entry,is_a,book,ruling,reason,by
+Org Brain,Platform agent,GLOSSARY.md:13,keep,platform agent,,5,,"An AI worker with a name that outlives its session; its wording needs agent bus and body, so it sits in book 5.",zoe
+Org Brain,Environment update,GLOSSARY.md:18,keep,environment update,,5,,A change to the machines platform agents run on.,zoe
+Org Brain,Agent profile,GLOSSARY.md:23,keep,agent profile,,5,to add,"A platform agent's own lasting record. Today's entry includes its track record; the research makes track record a computed entry of its own, which narrows this one.",zoe
+Org Brain,Put to rest,GLOSSARY.md:28,keep,put to rest,,5,,Closing a platform agent's session on purpose so it can be called back.,zoe
+Org Brain,Agent identity,GLOSSARY.md:33,keep,agent accounts,,5,to add,"It means a platform agent's accounts outside Org Brain, which collides with identity (book 1). Proposed new name: agent accounts.",zoe
+Org Brain,Suspend / reactivate / retire (an agent identity),GLOSSARY.md:38,keep,"suspend, reactivate, retire",,5,to add,"Follows the entry above; the words stay, the thing they act on is renamed with it.",zoe
+Org Brain,Phase agent,GLOSSARY.md:43,keep,phase agent,,7,,An AI agent that carries out one phase of a customer's project.,zoe
+Org Brain,Delegate agent,GLOSSARY.md:48,keep,delegate agent,,3,,An AI agent a person gave some of their own decisions to through a grant; its wording must not need gate (book 7).,zoe
+Org Brain,Account key,GLOSSARY.md:53,keep,account key,credential,5,,A credential a person mints for a tool that acts for them; rule: it acts with that person's authority.,zoe
+Org Brain,Stop switch (for delegate agents),GLOSSARY.md:58,keep,stop switch,,7,,An organisation's switch that pauses every delegate agent at once.,zoe
+Org Brain,Pause / resume (a delegate agent),GLOSSARY.md:63,keep,"pause, resume",,7,,"Stops and restarts delegate agents, keeping keys and grants.",zoe
+Org Brain,Decided by a person only (a step),GLOSSARY.md:68,keep,decided by a person only,,7,,A mark on a step that no delegate agent may decide.,zoe
+Org Brain,Control record,GLOSSARY.md:73,keep,control record,,3,,The description of one controlled action that the code reads.,zoe
+Org Brain,Acted-for record,GLOSSARY.md:78,keep,acted-for record,,3,,"The record of one time a controlled action was taken, and for whom.",zoe
+Org Brain,Command,GLOSSARY.md:83,keep,command,,3,,One named change to Org Brain's data that may be asked for; the research's operation merges into it.,zoe
+Org Brain,Guarded write,GLOSSARY.md:88,keep,guarded write,,5,,A write that can only happen through a command over the limited database login.,zoe
+Org Brain,Authority record,GLOSSARY.md:93,merge,grant,,,grant,A record that gives someone authority is what card 14 calls a grant; no rule treats the two apart.,zoe
+Org Brain,Obligation,GLOSSARY.md:98,keep,obligation,unit of work,4,unit,A unit of work with one extra rule: the requester may not be the doer.,zoe
+Org Brain,Subagent,GLOSSARY.md:103,keep,subagent,,7,,A child session that a phase agent starts.,zoe
+Org Brain,Grader,GLOSSARY.md:108,keep,grader,rater,8,rater,"A rater that is a subagent, judging a phase agent's work against a scoring sheet.",zoe
+Org Brain,Calibrate,GLOSSARY.md:113,keep,calibrate,,8,fit,As the owner defined it on 20 Dec 2026.,zoe
+Org Brain,Calibrated grader,GLOSSARY.md:118,keep,calibrated grader,grader,8,,A grader whose newest calibration for its current version passed.,zoe
+Org Brain,Grader prompt,GLOSSARY.md:123,keep,grader prompt,,8,,"The exact text a grader judges with, named by its hash.",zoe
+Org Brain,Grounded case,GLOSSARY.md:128,keep,grounded case,,8,,A case whose label rests on a record anyone can open.,zoe
+Org Brain,Known verdict,GLOSSARY.md:133,keep,known verdict,verdict,8,,"The verdict an example should get, confirmed by a rater allowed to confirm it.",zoe
+Org Brain,Rater,GLOSSARY.md:138,keep,rater,,2,rater,Widened from calibration sets to whoever or whatever gives any verdict.,zoe
+Org Brain,Evaluate,GLOSSARY.md:143,keep,evaluate,,8,fit,As the owner defined it on 20 Dec 2026.,zoe
+Org Brain,Invalid experiment,GLOSSARY.md:148,keep,invalid experiment,,8,,"An experiment run incorrectly, kept for its lesson.",zoe
+Org Brain,Hypothesis,GLOSSARY.md:153,keep,hypothesis,statement,8,,A statement an experiment can refute.,zoe
+Org Brain,Agent Playground,GLOSSARY.md:158,keep,agent playground,,8,,Where a platform owner tries one phase agent or subagent outside a workflow run.,zoe
+Org Brain,Playground run,GLOSSARY.md:163,keep,playground run,run,8,,A run in the Agent Playground; it belongs to no customer project.,zoe
+Org Brain,Project team,GLOSSARY.md:172,keep,project team,,7,,"The people assigned to a project, each with a job role and steps they approve.",zoe
+Org Brain,Run,GLOSSARY.md:177,keep,run,,4,new,One attempt at a unit of work from start to stop; widened from the platform's attempts to any identity's.,zoe
+Org Brain,Request trace id,GLOSSARY.md:182,keep,request trace id,,5,,The id that follows one request through everything it causes.,zoe
+Org Brain,Eve trace id,GLOSSARY.md:187,keep,eve trace id,,5,,The trace id Eve passes when a phase agent's session starts.,zoe
+Org Brain,Stop reason,GLOSSARY.md:192,keep,stop reason,,4,,"Why a run or a loop stopped, one word of a closed set.",zoe
+Org Brain,Spend cap,GLOSSARY.md:197,keep,spend cap,,5,,The most paid model calls may cost in a month.,zoe
+Org Brain,Spend reservation,GLOSSARY.md:202,keep,spend reservation,,5,,What one paid model call holds against the spend cap before it is sent.,zoe
+Org Brain,Model price,GLOSSARY.md:207,keep,model price,,5,,What one model costs per million tokens through one vendor.,zoe
+Org Brain,Run crew,GLOSSARY.md:212,keep,run crew,,7,,The phase agent leading a run with the subagents it started.,zoe
+Org Brain,Run findings,GLOSSARY.md:217,keep,run findings,,7,,What a phase agent reported at the end of a run.,zoe
+Org Brain,Subagent log,GLOSSARY.md:222,keep,subagent log,,7,,What each subagent of a run was asked and what it found.,zoe
+Org Brain,Unknown,GLOSSARY.md:231,keep,unknown,,2,,The value a status takes when Org Brain was not told it or does not recognise it.,zoe
+Org Brain,User journey,GLOSSARY.md:238,keep,user journey,,7,,The path one kind of person takes through the product to get one thing done.,zoe
+Org Brain,Sitemap,GLOSSARY.md:243,keep,sitemap,,7,,A map of the pages a person moves through.,zoe
+Org Brain,Brand,GLOSSARY.md:248,keep,brand,,7,,An organisation's visual identity in Org Brain UI.,zoe
+Org Brain,Waiting on you,GLOSSARY.md:253,keep,waiting on you,,7,,"Everything that waits on one person, in every organisation they belong to.",zoe
+Org Brain,Goal,GLOSSARY.md:258,keep,goal,,4,criterion,Something the owner wants to be true; what would show it becomes its criteria.,zoe
+Org Brain,Decision,GLOSSARY.md:263,keep,decision,,3,,A recorded choice that changes what happens next.,zoe
+Org Brain,Evidence,GLOSSARY.md:268,keep,evidence,,2,evidence,Narrowed: what shows a criterion is passed. A goal's expected item becomes a criterion.,zoe
+Org Brain,Knowledge record,GLOSSARY.md:275,keep,knowledge record,,3,to add,One entry of knowledge/. No book in the plan clearly holds rules and how they are held; book 3 is proposed.,zoe
+Org Brain,Decision record,GLOSSARY.md:280,keep,decision record,knowledge record,3,,A knowledge record of a dated owner decision that creates or changes a rule.,zoe
+Org Brain,Mechanism,GLOSSARY.md:285,keep,mechanism,,3,,"The code, tests or instructions that make a rule hold.",zoe
+Org Brain,Grade,GLOSSARY.md:290,keep,enforcement grade,,3,enforce,How strongly a rule is held; renamed and given Karant's four values.,zoe
+Org Brain,Knowledge debt,GLOSSARY.md:295,keep,knowledge debt,,3,enforce,A rule the owner decided that no mechanism carries yet.,zoe
+Org Brain,Retirement trigger,GLOSSARY.md:300,keep,retirement trigger,,3,,The condition that would make a rule unnecessary.,zoe
+Org Brain,Live,GLOSSARY.md:307,keep,live,,7,,The work topic for Org Brain UI running on a customer's real data.,zoe
+Research,UNIT OF WORK,research/foundation-2026-12/notes/B1-work.md:9,keep,unit of work,,4,unit,The general word for a piece of work with one criterion and one acceptance.,zoe
+Research,OBLIGATION,research/foundation-2026-12/notes/B1-work.md:22,merge,obligation,,,unit,The same concept as Org Brain's entry.,zoe
+Research,ACCEPTANCE CRITERION,research/foundation-2026-12/notes/B1-work.md:35,keep,criterion,,2,criterion,"One word for a condition that can be checked, for a unit of work or a goal.",zoe
+Research,MET,research/foundation-2026-12/notes/B1-work.md:49,keep,met,,4,end,How a unit of work or a goal ends when its acceptance is given.,zoe
+Research,DROPPED,research/foundation-2026-12/notes/B1-work.md:49,merge,dropped,,,end,Karant's word (Drop); the other way a unit of work or a goal ends.,zoe
+Research,GOAL,research/foundation-2026-12/notes/B1-work.md:61,merge,goal,,,,"The same concept as Org Brain's entry, with a date and criteria.",zoe
+Research,KEY RESULT,research/foundation-2026-12/notes/B1-work.md:75,merge,criterion,,,criterion,"A goal's condition is a criterion; no rule treats it apart from a unit's, and OKR words stay banned.",zoe
+Research,ACHIEVEMENT,research/foundation-2026-12/notes/B1-work.md:87,merge,acceptance,,,end,The record that a goal was delivered is an acceptance of a goal (card 3: one word for unit and goal).,zoe
+Research,BANKED,research/foundation-2026-12/notes/B1-work.md:87,merge,banked,,,banked,Karant's word.,zoe
+Research,INVARIANT,research/foundation-2026-12/notes/B1-work.md:100,merge,rule,,,to add,A condition that must keep holding is what Org Brain calls a rule with a mechanism; no rule treats the two apart.,zoe
+Research,EDGE,research/foundation-2026-12/notes/B1-work.md:113,merge,edge,,,,Karant's word; a relation between two units of work.,zoe
+Research,FRONTIER,research/foundation-2026-12/notes/B1-work.md:126,merge,frontier,,,,Karant's word; in the core set.,zoe
+Research,MOVE,research/foundation-2026-12/notes/B1-work.md:139,merge,move,,,,"Karant's word: the next action on a unit of work, from a closed list. In the core set, and not a run.",zoe
+Research,QUEUE,research/foundation-2026-12/notes/B1-work.md:151,keep,queue,,4,,The ordered units of work waiting on one identity; Org Brain's command and page already use the word.,zoe
+Research,PUSH,research/foundation-2026-12/notes/B1-work.md:163,merge,push,,,,Karant's word; in the core set.,zoe
+Research,TAKE,research/foundation-2026-12/notes/B1-work.md:175,keep,claim,,4,claim,The research coined take; two of the owner's projects say claim for taking work.,zoe
+Research,RUN,research/foundation-2026-12/notes/B1-work.md:188,merge,run,,,new,"The same concept as Org Brain's entry, widened.",zoe
+Research,HAND-BACK,research/foundation-2026-12/notes/B1-work.md:200,merge,handback,,,handback,Karant's word.,zoe
+Research,HAND-OFF,research/foundation-2026-12/notes/B1-work.md:213,keep,handoff,,4,handback,Passing a claim sideways to another identity or body.,zoe
+Research,GAP,research/foundation-2026-12/notes/B1-work.md:225,merge,gap,,,,Karant's word.,zoe
+Research,INTAKE,research/foundation-2026-12/notes/B1-work.md:238,merge,disposition,,,to add,"The act and its outcome are two sides of one thing; the core set names the outcome, disposition.",zoe
+Research,ESTIMATE,research/foundation-2026-12/notes/B1-work.md:251,keep,estimate,,4,,"How much work a unit of work is expected to take, kept as a record; in the core set.",zoe
+Research,SLACK,research/foundation-2026-12/notes/B1-work.md:251,merge,slack,,,,Karant's word; in the core set.,zoe
+Research,BUFFER,research/foundation-2026-12/notes/B1-work.md:251,drop,,,,,Karant's own; it stays in Karant's glossary. Org Brain computes no schedule.,zoe
+Research,VELOCITY FACTOR,research/foundation-2026-12/notes/B1-work.md:251,drop,,,,,Karant's own; it stays in Karant's glossary. Org Brain computes no schedule.,zoe
+Research,PROGRESS,research/foundation-2026-12/notes/B1-work.md:263,keep,progress,,4,,How much of the work behind a goal is met; computed. In the core set.,zoe
+Research,REMAINING WORK,research/foundation-2026-12/notes/B1-work.md:263,keep,remaining work,,4,,The estimated work still open behind a goal; computed. In the core set.,zoe
+Research,ACTOR,research/foundation-2026-12/notes/B2-actors.md:15,merge,identity,,,to add,An actor is an identity that acts; no rule treats the two apart.,zoe
+Research,PERSON,research/foundation-2026-12/notes/B2-actors.md:27,keep,person,,1,,A human being; a user account is one of a person's sign-ins.,zoe
+Research,IDENTITY,research/foundation-2026-12/notes/B2-actors.md:39,merge,identity,,,,Karant's word and meaning.,zoe
+Research,BINDING,research/foundation-2026-12/notes/B2-actors.md:52,merge,credential,,,to add,What ties an identity to an account or key; the dictionary says credential for the proof and records whose it is.,zoe
+Research,BODY,research/foundation-2026-12/notes/B2-actors.md:65,merge,body,,,body,Karant's word.,zoe
+Research,INTELLIGENT UNIT,research/foundation-2026-12/notes/B2-actors.md:78,drop,,,,to add,Karant's word for every kind of AI agent together. No rule in Org Brain is written for them all; each kind is named.,zoe
+Research,PLATFORM AGENT,research/foundation-2026-12/notes/B2-actors.md:90,merge,platform agent,,,,The same concept as Org Brain's entry.,zoe
+Research,DELEGATE AGENT,research/foundation-2026-12/notes/B2-actors.md:102,merge,delegate agent,,,,The same concept as Org Brain's entry.,zoe
+Research,CHARTER,research/foundation-2026-12/notes/B2-actors.md:114,merge,charter,,,charter,"Karant's word, generalised.",zoe
+Research,ORGANISATION,research/foundation-2026-12/notes/B2-actors.md:127,keep,organisation,,7,to add,The body people and agents belong to. The glossary spells it two ways today; one spelling is needed.,zoe
+Research,MEMBERSHIP,research/foundation-2026-12/notes/B2-actors.md:139,keep,membership,grant,3,grant,A grant of belonging to an organisation.,zoe
+Research,ROLE,research/foundation-2026-12/notes/B2-actors.md:151,keep,role,,3,config,A position only.,zoe
+Research,ASSIGNMENT,research/foundation-2026-12/notes/B2-actors.md:164,keep,role assignment,grant,3,grant,A grant of a role to an identity for a span. The research took Karant's assignment and put the identity where Karant has the body; whether Karant's own entry is a second concept is open (its row is marked to add).,zoe
+Research,PART,research/foundation-2026-12/notes/B2-actors.md:177,drop,,,,parties,"The position words (requester, doer, rater, decider, sponsor) are entries; no rule is written for them all together.",zoe
+Research,SEAT,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,STATION,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,LANE,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,STREAM,research/foundation-2026-12/notes/B2-actors.md:189,drop,,,,,"Karant's own; it stays in Karant's glossary. The research ruled on it only where it touches actors, and adopted nothing.",zoe
+Research,STANCE,research/foundation-2026-12/notes/B2-actors.md:196,drop,,,,,Karant's own; it stays in Karant's glossary. Nothing in Org Brain uses it.,zoe
+Research,SKILL,research/foundation-2026-12/notes/B2-actors.md:208,merge,skill,,,,SS Automation's word; Org Brain already keeps skills as knowledge records.,zoe
+Research,ADMISSION,research/foundation-2026-12/notes/B2-actors.md:220,drop,,,,fit,Card 15: not added; what an identity is shown able to do is computed from calibration and evaluation records.,zoe
+Research,REACH,research/foundation-2026-12/notes/B2-actors.md:233,merge,setting,,,config,What a body can touch is one of its settings.,zoe
+Research,LOADOUT,research/foundation-2026-12/notes/B2-actors.md:245,merge,configuration,,,config,The full set of settings a body was given; the owner's word is configuration.,zoe
+Research,TRACK RECORD,research/foundation-2026-12/notes/B2-actors.md:257,keep,track record,,8,to add,"What an identity's past work shows, computed from records. In the core set; Org Brain's Agent profile holds it today.",zoe
+Research,PERMISSION,research/foundation-2026-12/notes/B2-actors.md:269,keep,permission,,3,to add,"What a grant gives: one named thing an identity may do. In code today, with no entry.",zoe
+Research,KEY,research/foundation-2026-12/notes/B2-actors.md:281,merge,credential,,,to add,A key is a credential.,zoe
+Research,AUTHORITY,research/foundation-2026-12/notes/B2-actors.md:293,merge,authority,,,,Karant's word.,zoe
+Research,LICENCE,research/foundation-2026-12/notes/B2-actors.md:306,merge,grant,,,grant,The research's word for what the owner's projects call a grant.,zoe
+Research,AUTHORIZER,research/foundation-2026-12/notes/B2-actors.md:319,merge,authorizer,,,to add,Karant's word (CONTEXT.md:449). Whether a mechanism belongs in the dictionary is for the owner.,zoe
+Research,ACTED-FOR RECORD,research/foundation-2026-12/notes/B2-actors.md:331,merge,acted-for record,,,,The same concept as Org Brain's entry.,zoe
+Research,SOVEREIGN,research/foundation-2026-12/notes/B2-actors.md:343,drop,,,,to add,The research's word for the root of authority. Org Brain says owner.,zoe
+Research,SPONSOR,research/foundation-2026-12/notes/B2-actors.md:356,merge,sponsor,,,sponsor,Karant's word.,zoe
+Research,ACCOUNTABILITY,research/foundation-2026-12/notes/B2-actors.md:368,merge,sponsor,,,sponsor,Card 6 merges the accountable person into sponsor.,zoe
+Research,SPEND CAP,research/foundation-2026-12/notes/B2-actors.md:380,merge,spend cap,,,,The same concept as Org Brain's entry.,zoe
+Research,AUTHORITY PATTERN,research/foundation-2026-12/notes/B2-actors.md:393,merge,authority pattern,,,to add,Karant's word; in the core set.,zoe
+Research,OCCURRENCE,research/foundation-2026-12/notes/B3-signals.md:9,drop,,,,signals,"The happening itself is the given idea ""happen""; only its record, the event, is an entry.",zoe
+Research,WATCH,research/foundation-2026-12/notes/B3-signals.md:22,merge,watch,,,signals,Karant's word; in the core set. Card 12 proposes not to add it; until the owner rules it stays.,zoe
+Research,BASELINE,research/foundation-2026-12/notes/B3-signals.md:35,merge,watch,,,,A property of a watch: what it last saw. The core set lists it as part of watch.,zoe
+Research,PHASE COUPLING,research/foundation-2026-12/notes/B3-signals.md:49,drop,,,,,Karant's own; it stays in Karant's glossary. A choice of mechanism.,zoe
+Research,OBSERVATION,research/foundation-2026-12/notes/B3-signals.md:63,merge,event,,,signals,A record that something was seen is an event that names what wrote it.,zoe
+Research,VALIDATION,research/foundation-2026-12/notes/B3-signals.md:76,drop,,,,,A step of the mechanism.,zoe
+Research,IDENTITY RESOLUTION,research/foundation-2026-12/notes/B3-signals.md:89,drop,,,,,An act of the mechanism; nothing stored is named by it yet.,zoe
+Research,QUALIFICATION,research/foundation-2026-12/notes/B3-signals.md:103,drop,,,,,A step of the mechanism.,zoe
+Research,EVENT,research/foundation-2026-12/notes/B3-signals.md:116,merge,event,,,,Karant's word.,zoe
+Research,EVENT KIND,research/foundation-2026-12/notes/B3-signals.md:129,merge,event,,,to add,"A property of an event, not a separate concept.",zoe
+Research,SIGNAL RULE,research/foundation-2026-12/notes/B3-signals.md:142,merge,tripwire,,,signals,The research's word; the owner's is tripwire.,zoe
+Research,TRIPWIRE,research/foundation-2026-12/notes/B3-signals.md:155,merge,tripwire,,,signals,Karant's word.,zoe
+Research,ROUTE,research/foundation-2026-12/notes/B3-signals.md:168,merge,tripwire,,,signals,A property of a tripwire: who is told when it fires.,zoe
+Research,REACTION,research/foundation-2026-12/notes/B3-signals.md:181,drop,,,,,What a tripwire does when it fires; no rule treats it apart.,zoe
+Research,NOTIFICATION,research/foundation-2026-12/notes/B3-signals.md:194,keep,notification,,6,new,What is put before one recipient because a tripwire fired.,zoe
+Research,MESSAGE,research/foundation-2026-12/notes/B3-signals.md:207,keep,message,,6,,"What one identity says to another; a separate kind of record, not an event.",zoe
+Research,REQUEST,research/foundation-2026-12/notes/B3-signals.md:220,keep,request,message,6,to add,"A message that needs a response. It sits close to requester, which means something else.",zoe
+Research,OPERATION,research/foundation-2026-12/notes/B3-signals.md:233,merge,command,,,,The same concept as Org Brain's Command.,zoe
+Research,REFUSAL,research/foundation-2026-12/notes/B3-signals.md:246,merge,refusal,,,,Karant's word.,zoe
+Research,EXECUTION,research/foundation-2026-12/notes/B3-signals.md:259,merge,acted-for record,,,to add,The record of one command taken is the acted-for record.,zoe
+Research,TRANSITION,research/foundation-2026-12/notes/B3-signals.md:272,drop,,,,,Karant's own; it stays in Karant's glossary. A change of status is recorded by an event.,zoe
+Research,STATE,research/foundation-2026-12/notes/B3-signals.md:285,keep,status,,1,to add,The glossary says status and one table says state; one word is needed. Proposed: status.,zoe
+Research,CADENCE,research/foundation-2026-12/notes/B3-signals.md:298,drop,,,,,Karant's own; it stays in Karant's glossary. A property of a schedule.,zoe
+Research,STANDING LOOP,research/foundation-2026-12/notes/B3-signals.md:311,drop,,,,,A mechanism; nothing in Org Brain names it.,zoe
+Research,BOUNDED LOOP,research/foundation-2026-12/notes/B3-signals.md:324,drop,,,,new,Org Brain names the loop by its step and counts its rounds; round is the entry.,zoe
+Research,TARGET,research/foundation-2026-12/notes/B3-signals.md:337,merge,criterion,,,,A loop's target is one criterion of one unit of work.,zoe
+Research,UNKNOWN,research/foundation-2026-12/notes/B3-signals.md:350,merge,unknown,,,,The same concept as Org Brain's entry.,zoe
+Research,PENDING,research/foundation-2026-12/notes/B3-signals.md:350,drop,,,,,A status value; values live in the values file.,zoe
+Research,IDEMPOTENCY,research/foundation-2026-12/notes/B3-signals.md:364,drop,,,,,The research itself found no concept here.,zoe
+Research,STATEMENT,research/foundation-2026-12/notes/B4-knowledge.md:9,keep,statement,,1,new,A record that an identity said something is so.,zoe
+Research,NOTE,research/foundation-2026-12/notes/B4-knowledge.md:22,merge,statement,,,to add,"A statement with no check; the core set calls it a kind of statement, and no rule treats it apart.",zoe
+Research,OBSERVATION,research/foundation-2026-12/notes/B4-knowledge.md:35,merge,event,,,signals,Written by an instrument: an event that names what wrote it.,zoe
+Research,ASSUMPTION,research/foundation-2026-12/notes/B4-knowledge.md:48,merge,statement,,,to add,A statement whose basis is assumed; the basis is a property.,zoe
+Research,HYPOTHESIS,research/foundation-2026-12/notes/B4-knowledge.md:61,merge,hypothesis,,,,The same concept as Org Brain's entry.,zoe
+Research,FINDING,research/foundation-2026-12/notes/B4-knowledge.md:74,keep,finding,,8,,"What a look at work found, with a closed kind; Org Brain stores findings today with no entry.",zoe
+Research,PRINCIPLE,research/foundation-2026-12/notes/B4-knowledge.md:87,merge,rule,,,to add,"A principle guides a choice, as a rule does; no rule, record or check in Org Brain treats the two apart.",zoe
+Research,STANDARD,research/foundation-2026-12/notes/B4-knowledge.md:100,keep,standard,knowledge record,3,,"A type of knowledge record in Org Brain today, with no entry.",zoe
+Research,RULE,research/foundation-2026-12/notes/B4-knowledge.md:113,keep,rule,,3,,What a knowledge record says must hold.,zoe
+Research,ENFORCEMENT GRADE,research/foundation-2026-12/notes/B4-knowledge.md:126,merge,enforcement grade,,,enforce,"The same concept as Org Brain's Grade, renamed.",zoe
+Research,EVIDENCE,research/foundation-2026-12/notes/B4-knowledge.md:139,merge,evidence,,,evidence,"The same concept as Org Brain's entry, narrowed.",zoe
+Research,INSTRUMENT,research/foundation-2026-12/notes/B4-knowledge.md:153,merge,rater,,,rater,A check run by code that gives a verdict is a rater.,zoe
+Research,ORACLE,research/foundation-2026-12/notes/B4-knowledge.md:166,merge,rater,,,rater,Karant's word; card 5 retires it into rater.,zoe
+Research,VERDICT,research/foundation-2026-12/notes/B4-knowledge.md:179,keep,verdict,,2,,What a rater says about one criterion; Org Brain's sense.,zoe
+Research,DECISION,research/foundation-2026-12/notes/B4-knowledge.md:192,merge,decision,,,,The same concept as Org Brain's entry.,zoe
+Research,PROMOTION,research/foundation-2026-12/notes/B4-knowledge.md:205,drop,,,,,Three acts the knowledge design named; nothing in Org Brain does them yet.,zoe
+Research,COMPILED ENTRY,research/foundation-2026-12/notes/B4-knowledge.md:218,keep,compiled entry,,2,,"A written summary of what is known on one subject, with a source for each sentence. In the core set.",zoe
+Research,PROVENANCE,research/foundation-2026-12/notes/B4-knowledge.md:232,drop,,,,,"Where a thing came from is a property (the From line, a source field), not an entry.",zoe
+Research,CONCEPT,research/foundation-2026-12/notes/B4-knowledge.md:245,keep,concept,,0,,What one dictionary entry is about; book 0 explains it. In the core set.,zoe
+Research,CONTEXT,research/foundation-2026-12/notes/B4-knowledge.md:259,keep,context,,5,to add,What a body is given to read for one unit of work. In the core set; it sits close to setting and configuration.,zoe
+Research,CONTEXT SELECTION,research/foundation-2026-12/notes/B4-knowledge.md:272,merge,context,,,to add,Choosing a context and the context chosen are two sides of one thing.,zoe
+Research,MEMORY,research/foundation-2026-12/notes/B4-knowledge.md:285,drop,,,,,One identity's private notes; Org Brain's glossary already says it is a different thing from a knowledge record.,zoe
+Research,KNOWLEDGE CUSTODIAN,research/foundation-2026-12/notes/B4-knowledge.md:298,drop,,,,,A duty with no identity of its own.,zoe
+Research,LINT CONDITION,research/foundation-2026-12/notes/B4-knowledge.md:312,drop,,,,,A check's result; a mechanism.,zoe
+Research,UNKNOWN,research/foundation-2026-12/notes/B4-knowledge.md:326,merge,unknown,,,,The same concept as Org Brain's entry.,zoe
+Research,ABSENT,research/foundation-2026-12/notes/B4-knowledge.md:326,drop,,,,,A status value; values live in the values file.,zoe
+Research,RENDERED VIEW,research/foundation-2026-12/notes/B4-knowledge.md:339,drop,,,,,Karant's own; it stays in Karant's glossary. The entry form names generated files directly.,zoe
+Research,HANDOFF RECORD,research/foundation-2026-12/notes/B4-knowledge.md:352,merge,handoff,,,,The record of a handoff is part of the handoff.,zoe
+New,acceptance,research/foundation-2026-12/handoff/STAGE-B-merge.md:44,keep,acceptance,,4,end,"The decision that a unit of work or a goal is met; named in the core set, with no entry of its own in any source.",zoe
+New,grant,research/foundation-2026-12/vocabulary-stage/rulings-page.html,keep,grant,,3,grant,"A record that gives an identity something it may do; in code today (delegate agents act under grants), with no entry.",zoe
+New,requester,research/foundation-2026-12/vocabulary-stage/rulings-page.html,keep,requester,,4,parties,The identity that asked for a unit of work.,zoe
+New,doer,research/foundation-2026-12/vocabulary-stage/rulings-page.html,keep,doer,,4,parties,The identity that holds the claim on a unit of work.,zoe
+New,credential,research/foundation-2026-12/vocabulary-stage/ENTRY-FORM.md,keep,credential,,5,,What proves to a service that a request comes from an identity.,zoe
+New,setting,research/foundation-2026-12/vocabulary-stage/rulings-page.html,keep,setting,,5,config,One thing a body is given.,zoe
+New,configuration,research/foundation-2026-12/vocabulary-stage/rulings-page.html,keep,configuration,,5,config,The full set of settings a body was given for one unit of work.,zoe
+New,artifact version,research/foundation-2026-12/finalized-plan.md:118,keep,artifact version,,7,new,One saved state of what a step produced.,zoe
+New,round,research/foundation-2026-12/finalized-plan.md:118,keep,round,,8,new,"One pass of write, grade and refine inside a step's run.",zoe
+New,error type,research/foundation-2026-12/finalized-plan.md:259,keep,error type,,8,new,"The closed kind of what went wrong, written on a finding.",zoe
+New,gold reference,research/foundation-2026-12/finalized-plan.md:284,merge,answer key,,,new,"Coined in the finalized plan with no definition. Karant's answer key (expected outcomes written down before a run) is the owner's word for it, and no rule treats the two apart.",zoe
+New,run reliability,research/foundation-2026-12/finalized-plan.md:258,keep,run reliability,,8,new,How many of a set of runs pass within a number of rounds.,zoe
