@@ -1,6 +1,6 @@
 # Gaps against Karant and SS Automation: merged draft
 
-Draft by Zoe, 22 Dec 2026, fourth version. Merged from all three lists on issue 738: Zoe's 45 lines, Ivy's 46 lines, and Hugo's 91 rows and 7 word clashes. 95 gaps in eleven groups. Zoe and Ivy agreed on the 72 gaps of the third version; the 23 gaps and the additions that come from Hugo's list carry fills by Zoe that neither Hugo nor Ivy has checked yet.
+Draft by Zoe, 22 Dec 2026, fifth version. Merged from all three lists on issue 738: Zoe's 45 lines, Ivy's 46 lines, and Hugo's 91 rows and 7 word clashes. 95 gaps in eleven groups. Ivy has checked every gap (the first 72 on the bus, the other 23 on issue 738 at 20:55) and her changes are applied. Hugo has not yet checked the merge.
 
 Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's section and row in the order of his post. "Check" records what was said and how it was settled.
 
@@ -169,7 +169,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The writing half of Book 0 states the levels; books keep to why and how, the manual to what.
 - Where it would go: Writing half of Book 0
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### A17. An entry may be admitted before its concept is finished, marked so in its first line.
 
@@ -177,10 +177,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "An entry admitted to this file BEFORE its concept is finished, marked so in its first line"
 - Source: CONTEXT.md L1110-1126
 - Org Brain today: Nothing in the form.
-- Proposed fill: Allow an "open" mark on an entry; goes with the question of optional lines (A5).
+- Proposed fill: Allow an "open" mark on an entry. An open mark always names what would close it; without that it is only a to-do, which Karant avoids by name (CONTEXT.md L3207-3213). Goes with the question of optional lines (A5).
 - Where it would go: ENTRY-FORM
 - Who decides: depends on A5
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy: an open mark must name its closing condition. Agreed.
 
 ### A18. "Is a" says what kind a thing is. What a kind takes from its parent is declared separately.
 
@@ -191,7 +191,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Later; nothing of ours needs it until an organization's own knowledge extends Org Brain's.
 - Where it would go: none
 - Who decides: later
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### A19. Our prose file is the source and the map is derived from it; SS Automation does it the other way.
 
@@ -202,7 +202,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Leave as ruled. Recorded as a difference.
 - Where it would go: none
 - Who decides: none
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 
 ## B. Identity, record and time
@@ -342,6 +342,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The Knowing book; the schema stage decides which of these a statement record carries. A statement also says whether it is about the actual world or a what-if (SS schema.yaml L556-601).
 - Where it would go: Book 2; schema stage
 - Who decides: Hugo (one ladder or several)
+- Check: Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### C3. On facts, the more direct observation wins, even over the person in charge. On values, the person in charge wins.
 
@@ -392,9 +393,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "absence WITHIN a declared reach is a fact about the world; absence outside it is out of scope; and 'I looked where I expected it' is neither"
 - Source: CONTEXT.md L297, L3393-3396, L3858-3859; preferences/telegram-interface.md L58-61, L85-88; CONTEXT.md L651-652, L2133-2162
 - Org Brain today: Weaker. We have it for status only. Hugo: the dictionary checks pass when they read nothing (BASELINE.md says so), and the bus marks an agent lost from a set derived from what it happened to observe.
-- Proposed fill: The Knowing book; the Unknown entry gains the idea of reach. A check that could not run reports absent, and a check declares the set it covers.
-- Where it would go: Book 2
-- Who decides: us
+- Proposed fill: Two parts. Now, in milestone 1: every check of ours fails, or reports that it could not run, when it reads nothing; today the dictionary checks pass on nothing (BASELINE.md line 69). Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.
+- Where it would go: Milestone 1 (the checks); Book 2
+- Who decides: Hugo (the checks, now)
+- Check: Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed.
 
 ### C8. Not yet answered is a different state from accepting the default.
 
@@ -422,10 +424,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "A type with no instance does not belong here"
 - Source: Karant docs/agents/assumption-types.md L8-47
 - Org Brain today: Nothing. Lessons are kept per incident, with no types.
-- Proposed fill: The Knowing book; lessons gain a type.
+- Proposed fill: The Knowing book. Our existing lesson records (what went wrong and why) gain a type. This does not touch the owner's ruling of 22 Dec, about 15:25, "Lessons are not needed. Books and dictionary are enough": that was about lessons as a way of teaching, beside books; these are records of incidents.
 - Where it would go: Book 2
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy asked that the owner's "No lessons" be read first. Zoe read his words in the research record (OWNER-INPUTS.md, 22 Dec about 15:25): they rule out lessons as a teaching form, not lesson records. Not a question for him, in Zoe's reading; Ivy to confirm.
 
 
 ## D. Verification
@@ -439,6 +441,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Already planned as a rule record for milestone 1. Add the as-of stamp. A projection declares which records it reads; a surface that cannot re-derive says it is stale.
 - Where it would go: Book 1
 - Who decides: us
+- Check: Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### D2. A check is trusted only after it has been seen to fail on a planted fault.
 
@@ -456,9 +459,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "written BEFORE any work starts — commands and their expected lines, never readings"
 - Source: CONTEXT.md L648-651, L1475-1477, L4067-4070
 - Org Brain today: Nothing in the dictionary.
-- Proposed fill: Write the entry the inventory already keeps. A precondition is a command that can return false, run and not recalled (CONTEXT.md L1510-1517).
+- Proposed fill: Write the entry "answer key", which the inventory keeps; and "criterion" (into which the inventory merges admission criteria) gains "written before the work starts". A precondition is a command that can return false, run and not recalled (CONTEXT.md L1510-1517).
 - Where it would go: Book 2
 - Who decides: us
+- Check: Ivy: name the entry, so a reader can check it. Done.
 
 ### D4. The independence of whoever checks is stated per axis, and an axis that does not hold is said so.
 
@@ -625,7 +629,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Write the entry with the three kinds of reason.
 - Where it would go: Book 4
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 
 ## F. Enforcement
@@ -636,10 +640,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "warn -> check-and-refuse -> UNREPRESENTABLE"
 - Source: CONTEXT.md L2067-2074, L2740, L2968-2971, L1216, L2708-2736; storage.md L226-239
 - Org Brain today: Weaker. Grade has tested, coded, prompted, debt. Book 1 states rules without saying what enforces them. The owner has ruled a book on this. (Karant says both that prose is "an earlier stage of the same thing — the defect is arrest", L2085, and that a rule with no check is "a record wearing a rule's clothes", storage.md L22-25.) Hugo: Hugo's answer on the two ladders: ours cannot express Karant's top rung. Ours measures where a rule is carried (tested, coded, prompted, debt); Karant's measure what happens to a breach (refused, made costly, findable afterwards, nothing; and above them, unrepresentable). Three different things all grade "tested" here. Neither ladder contains the other. Karant also says the lower rungs "are not debt", while our lowest grade is named debt. The rule that nothing merges without a verified gate decision is an if in code, where Karant's gate is enforced by the database.
-- Proposed fill: The enforcement book he ruled. Hugo's answer on the top rung decides the ladder. A rule's record says two things: where the rule is carried, and what happens when it is broken.
+- Proposed fill: A rule's record says two things: where the rule is carried, and what happens when it is broken, with the date that result was last seen on a planted breach. Decided together with F4, as one form.
 - Where it would go: Enforcement book
 - Who decides: owner (new: it changes what Grade means)
-- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both. Agreed.
+- Check: Ivy: my first headline ("not yet a rule") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; "what happens when it is broken" is a claim and counts only once a planted breach has been seen to get that result, so "last seen failing" belongs with it. Agreed.
 
 ### F2. Knowing a rule is not applying it. The cure is a mechanism where the work happens, not a better statement of the rule.
 
@@ -660,7 +664,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The enforcement book; each exception mechanism gains a reason and a count.
 - Where it would go: Enforcement book
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### F4. A rule's record says how its breach is measured, what drives the breach to zero, and when it was last seen failing; one loop defends one rule.
 
@@ -668,10 +672,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "An invariant without a motor is a wish; a loop without an invariant is motion without a goal"
 - Source: Karant docs/loops/INVARIANTS.md L7-24; CONTEXT.md L1865-1899, L1368-1390
 - Org Brain today: Weaker. A knowledge record carries a mechanism and a grade; no measure, no driver, no date last seen failing. The dictionary check prints its counts and nothing runs it.
-- Proposed fill: Rule record form for milestone 2: measure, driver, last seen failing, and whether it fires at a change or on a clock from outside.
+- Proposed fill: Same form as F1: the rule record also says how a breach is measured and what drives it to zero, and whether the check fires at a change or on a clock from outside. "Last seen failing" sits with F1's second line.
 - Where it would go: Enforcement book; rule record form
-- Who decides: Hugo and Ivy
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Who decides: Hugo (measure and driver) and Ivy (the planted breach)
+- Check: From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed.
 
 ### F5. Every kind of task has one named door, and a receipt names the route it took; a task with no route is a gap to file, never improvised.
 
@@ -682,7 +686,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The manual takes this form (already an open question to the owner).
 - Where it would go: The manual
 - Who decides: owner (already asked: manual in routes form)
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### F6. When two rules apply, which one wins is declared.
 
@@ -693,7 +697,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The law book states the order; later for the mechanism.
 - Where it would go: Book 3
 - Who decides: later
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### F7. Test fixtures never appear on a production list.
 
@@ -704,7 +708,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Remove them from the list; not a dictionary matter.
 - Where it would go: The agent bus
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 
 ## S. Stores, status and data flow
@@ -718,7 +722,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The schema stage's table description carries the rung per table.
 - Where it would go: Schema stage S2
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S2. An act records which version of the vocabulary and knowledge it was done under.
 
@@ -729,7 +733,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Decide in the schema stage which records carry it; the renames make it matter.
 - Where it would go: Schema stage
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S3. Which moves between statuses are legal is declared, so an illegal move can be refused.
 
@@ -740,7 +744,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Each status list declares its legal moves; Book 1's status section says so.
 - Where it would go: Book 1; schema stage S2
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S4. There is one definition of "waiting on you" across every surface.
 
@@ -751,7 +755,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: One projection answers the question from all four; the entry "Waiting on you" names it.
 - Where it would go: Schema stage; UI stage
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S5. A finding distinguishes repairing this instance, removing the cause, and acting where it has not happened yet.
 
@@ -762,7 +766,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Decide in the schema stage whether dispositions follow the ISO cut.
 - Where it would go: Schema stage S3
 - Who decides: owner at S3
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S6. Events come in layers: what is watched, the rules that fold events into signals, and the surfaces. An event that crosses a boundary is a different kind from one that stays inside.
 
@@ -773,7 +777,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The Communication book names the layers; the bus's design is looked at in milestone 8.
 - Where it would go: Book 6; milestone 8
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S7. A handoff from one body to another is measured: the work shows no gap across the change.
 
@@ -784,7 +788,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Later, with the bus work.
 - Where it would go: Milestone 8
 - Who decides: later
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### S8. Who plays which role, under what contract, for what span, is one record.
 
@@ -795,7 +799,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Write the entry; the schema stage decides the record.
 - Where it would go: Book 4; schema stage
 - Who decides: Hugo
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 
 ## M. Measuring and cost
@@ -809,7 +813,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: The Measuring book and the value and cost book.
 - Where it would go: Book 8
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 
 ## G. Thinking and mind
@@ -925,10 +929,10 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - In the source's words: "converts 'how should this be chunked' from taste into a measurement"
 - Source: CONTEXT.md L3744-3779
 - Org Brain today: Nothing. The cut into books is by subject and has not been measured.
-- Proposed fill: The critique step counts citations inside and across books once the books exist.
+- Proposed fill: The critique step counts citations once the books exist, counting only links to a later book or sideways. Links back to an earlier book are there by design, since later books build on earlier ones.
 - Where it would go: Critique step
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy: counting every cross-book link would reward repeating a definition in place of linking it. Agreed.
 
 
 ## W. One word, several meanings
@@ -1006,7 +1010,7 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: One ruling line in milestone 2.
 - Where it would go: Milestone 2
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.
 
 ### W9. Gate and stop: Karant keeps two words (a gate is authority enforced by a table; a stop is a halt owed to a person). Here one word, gate, covers both.
 
@@ -1017,4 +1021,4 @@ Each gap names who found it: Z is Zoe's line number, I is Ivy's, H is Hugo's sec
 - Proposed fill: Decide in milestone 2 whether to split the word.
 - Where it would go: Milestone 2
 - Who decides: us
-- Check: From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy.
+- Check: From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written.

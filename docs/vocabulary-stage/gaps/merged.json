@@ -275,7 +275,7 @@
    "fill": "The writing half of Book 0 states the levels; books keep to why and how, the manual to what.",
    "where": "Writing half of Book 0",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "A17",
@@ -286,10 +286,10 @@
    "by": [
     "H7.7"
    ],
-   "fill": "Allow an \"open\" mark on an entry; goes with the question of optional lines (A5).",
+   "fill": "Allow an \"open\" mark on an entry. An open mark always names what would close it; without that it is only a to-do, which Karant avoids by name (CONTEXT.md L3207-3213). Goes with the question of optional lines (A5).",
    "where": "ENTRY-FORM",
    "who": "depends on A5",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy: an open mark must name its closing condition. Agreed."
   },
   {
    "id": "A18",
@@ -303,7 +303,7 @@
    "fill": "Later; nothing of ours needs it until an organization's own knowledge extends Org Brain's.",
    "where": "none",
    "who": "later",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "A19",
@@ -317,7 +317,7 @@
    "fill": "Leave as ruled. Recorded as a difference.",
    "where": "none",
    "who": "none",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "B1",
@@ -513,7 +513,8 @@
    ],
    "fill": "The Knowing book; the schema stage decides which of these a statement record carries. A statement also says whether it is about the actual world or a what-if (SS schema.yaml L556-601).",
    "where": "Book 2; schema stage",
-   "who": "Hugo (one ladder or several)"
+   "who": "Hugo (one ladder or several)",
+   "check": "Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "C3",
@@ -591,9 +592,10 @@
     "H4.10",
     "H6.7"
    ],
-   "fill": "The Knowing book; the Unknown entry gains the idea of reach. A check that could not run reports absent, and a check declares the set it covers.",
-   "where": "Book 2",
-   "who": "us"
+   "fill": "Two parts. Now, in milestone 1: every check of ours fails, or reports that it could not run, when it reads nothing; today the dictionary checks pass on nothing (BASELINE.md line 69). Then the Knowing book: the Unknown entry gains the idea of reach, and a check declares the set it covers.",
+   "where": "Milestone 1 (the checks); Book 2",
+   "who": "Hugo (the checks, now)",
+   "check": "Ivy: this is a fault in our checks today, not only a gap in a book; fix it in milestone 1 and for every check. Agreed."
   },
   {
    "id": "C8",
@@ -634,10 +636,10 @@
     "H4.14",
     "H4.15"
    ],
-   "fill": "The Knowing book; lessons gain a type.",
+   "fill": "The Knowing book. Our existing lesson records (what went wrong and why) gain a type. This does not touch the owner's ruling of 22 Dec, about 15:25, \"Lessons are not needed. Books and dictionary are enough\": that was about lessons as a way of teaching, beside books; these are records of incidents.",
    "where": "Book 2",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy asked that the owner's \"No lessons\" be read first. Zoe read his words in the research record (OWNER-INPUTS.md, 22 Dec about 15:25): they rule out lessons as a teaching form, not lesson records. Not a question for him, in Zoe's reading; Ivy to confirm."
   },
   {
    "id": "D1",
@@ -656,7 +658,8 @@
    ],
    "fill": "Already planned as a rule record for milestone 1. Add the as-of stamp. A projection declares which records it reads; a surface that cannot re-derive says it is stale.",
    "where": "Book 1",
-   "who": "us"
+   "who": "us",
+   "check": "Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "D2",
@@ -683,9 +686,10 @@
     "H3.9",
     "H4.8"
    ],
-   "fill": "Write the entry the inventory already keeps. A precondition is a command that can return false, run and not recalled (CONTEXT.md L1510-1517).",
+   "fill": "Write the entry \"answer key\", which the inventory keeps; and \"criterion\" (into which the inventory merges admission criteria) gains \"written before the work starts\". A precondition is a command that can return false, run and not recalled (CONTEXT.md L1510-1517).",
    "where": "Book 2",
-   "who": "us"
+   "who": "us",
+   "check": "Ivy: name the entry, so a reader can check it. Done."
   },
   {
    "id": "D4",
@@ -909,7 +913,7 @@
    "fill": "Write the entry with the three kinds of reason.",
    "where": "Book 4",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "F1",
@@ -925,10 +929,10 @@
     "H4.2",
     "H4.3"
    ],
-   "fill": "The enforcement book he ruled. Hugo's answer on the top rung decides the ladder. A rule's record says two things: where the rule is carried, and what happens when it is broken.",
+   "fill": "A rule's record says two things: where the rule is carried, and what happens when it is broken, with the date that result was last seen on a planted breach. Decided together with F4, as one form.",
    "where": "Enforcement book",
    "who": "owner (new: it changes what Grade means)",
-   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed."
+   "check": "Ivy: my first headline (\"not yet a rule\") gave only one of Karant's two statements. Reworded to carry both. Agreed. After Hugo's list, Ivy: F1 and F4 are one form; \"what happens when it is broken\" is a claim and counts only once a planted breach has been seen to get that result, so \"last seen failing\" belongs with it. Agreed."
   },
   {
    "id": "F2",
@@ -955,7 +959,7 @@
    "fill": "The enforcement book; each exception mechanism gains a reason and a count.",
    "where": "Enforcement book",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "F4",
@@ -968,10 +972,10 @@
     "H4.5",
     "H5.6"
    ],
-   "fill": "Rule record form for milestone 2: measure, driver, last seen failing, and whether it fires at a change or on a clock from outside.",
+   "fill": "Same form as F1: the rule record also says how a breach is measured and what drives it to zero, and whether the check fires at a change or on a clock from outside. \"Last seen failing\" sits with F1's second line.",
    "where": "Enforcement book; rule record form",
-   "who": "Hugo and Ivy",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "who": "Hugo (measure and driver) and Ivy (the planted breach)",
+   "check": "From Hugo's list. Ivy: decide with F1 as one form, or a rule record grows two overlapping halves. Agreed."
   },
   {
    "id": "F5",
@@ -985,7 +989,7 @@
    "fill": "The manual takes this form (already an open question to the owner).",
    "where": "The manual",
    "who": "owner (already asked: manual in routes form)",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "F6",
@@ -999,7 +1003,7 @@
    "fill": "The law book states the order; later for the mechanism.",
    "where": "Book 3",
    "who": "later",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "F7",
@@ -1013,7 +1017,7 @@
    "fill": "Remove them from the list; not a dictionary matter.",
    "where": "The agent bus",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S1",
@@ -1027,7 +1031,7 @@
    "fill": "The schema stage's table description carries the rung per table.",
    "where": "Schema stage S2",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S2",
@@ -1041,7 +1045,7 @@
    "fill": "Decide in the schema stage which records carry it; the renames make it matter.",
    "where": "Schema stage",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S3",
@@ -1055,7 +1059,7 @@
    "fill": "Each status list declares its legal moves; Book 1's status section says so.",
    "where": "Book 1; schema stage S2",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S4",
@@ -1069,7 +1073,7 @@
    "fill": "One projection answers the question from all four; the entry \"Waiting on you\" names it.",
    "where": "Schema stage; UI stage",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S5",
@@ -1084,7 +1088,7 @@
    "fill": "Decide in the schema stage whether dispositions follow the ISO cut.",
    "where": "Schema stage S3",
    "who": "owner at S3",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S6",
@@ -1101,7 +1105,7 @@
    "fill": "The Communication book names the layers; the bus's design is looked at in milestone 8.",
    "where": "Book 6; milestone 8",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S7",
@@ -1115,7 +1119,7 @@
    "fill": "Later, with the bus work.",
    "where": "Milestone 8",
    "who": "later",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "S8",
@@ -1129,7 +1133,7 @@
    "fill": "Write the entry; the schema stage decides the record.",
    "where": "Book 4; schema stage",
    "who": "Hugo",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "M1",
@@ -1143,7 +1147,7 @@
    "fill": "The Measuring book and the value and cost book.",
    "where": "Book 8",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "G1",
@@ -1295,10 +1299,10 @@
    "by": [
     "H7.11"
    ],
-   "fill": "The critique step counts citations inside and across books once the books exist.",
+   "fill": "The critique step counts citations once the books exist, counting only links to a later book or sideways. Links back to an earlier book are there by design, since later books build on earlier ones.",
    "where": "Critique step",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy: counting every cross-book link would reward repeating a definition in place of linking it. Agreed."
   },
   {
    "id": "W1",
@@ -1417,7 +1421,7 @@
    "fill": "One ruling line in milestone 2.",
    "where": "Milestone 2",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   },
   {
    "id": "W9",
@@ -1431,7 +1435,7 @@
    "fill": "Decide in milestone 2 whether to split the word.",
    "where": "Milestone 2",
    "who": "us",
-   "check": "From Hugo's list. Fill by Zoe, not yet checked by Hugo or Ivy."
+   "check": "From Hugo's list. Ivy checked this on issue 738 (20:55) and agrees as written."
   }
  ]
 }
