@@ -145,3 +145,36 @@ They are in `CLAUDE.md`, in your memory notes and in the plan's log. The ones mo
 - Hugo or Ivy sends to `zoe` and it reaches your queue.
 
 If any of these fails, say so to the owner plainly, with what you saw.
+
+## 10. Keys: the owner's direction of 23 Dec 2026, not built yet
+
+The owner's words: keys reach a command through `doppler run --`, "so no secret is leaked", and behind "our own CLI interface", so that "the only touch point that agent can use is the tool that we already encapsulated". <!-- vocab-lint: ignore (the owner's words are quoted as said) -->
+
+What is true today:
+
+- `CLAUDE.md` tells every platform agent to load a key with `VAR=$(curl … | jq -r .value.raw)`. The value then sits in a shell variable, and one slip prints it. The commands in section 2 and section 6 of this document still use that form, because nothing better is on a new machine yet.
+- Doppler's command works on our machines through the session's signed connection, with a placeholder token. Checked on 23 Dec:
+  ```bash
+  curl -sL -o /tmp/doppler.tgz "https://cli.doppler.com/download?os=linux&arch=amd64&format=tar" && tar -xzf /tmp/doppler.tgz -C ~/.local/bin doppler
+  DOPPLER_TOKEN=dp.st.proxyinjected doppler run --project karant --config karant-token --only-secrets OB_KEY_ZOE --no-check-version -- sh -c 'OB_KEY="$OB_KEY_ZOE" node scripts/agentctl.mjs whoami'
+  ```
+  `--only-secrets` hands the command only the key named. Use this form from now on.
+- The owner's own rules for Doppler are the `doppler` skill in his Karant repository (`.claude/skills/doppler/SKILL.md`): never print a value, a credential goes where the one who can revoke it lives, never copy a secret between projects but reference it, and prove a key is absent before saying so. Read it before designing anything here.
+
+The plan, to put to Hugo and Ivy and then build:
+
+1. `ob` and `agentctl` fetch their own account key, chosen by the session's own name on the bus. No command a platform agent types then holds a key.
+2. One command for everything else, such as `ob keys run --keys NAME[,NAME] -- <command>`: it hands over only the keys named, and replaces any of their values in the command's output with the key's name, so a command that prints its environment leaks nothing.
+3. `ob keys has NAME` answers present or absent, and nothing else.
+4. A hook refuses a direct call to Doppler from a platform agent's command and names the command above.
+5. An environment update installs Doppler's command on every machine. `CLAUDE.md` and the `linear-work` skill lose their `curl` lines. A decision record replaces that part of CD-069.
+
+## 11. Ivy's seven points on the `linear-work` skill, accepted, to apply in pull request 745
+
+1. Acceptance is recorded where the owner's own act can be told apart (a gate, a decision record, his own comment). The Linear state only follows it, with a link: every session uses his Linear account.
+2. The doer label is a declaration, not evidence of who did the work. Say so.
+3. "In Progress" must not also mean "waits for the owner". Use a separate state or a fixed label, so the two can be counted apart.
+4. A bus item and a Linear issue each close their own thing and link to each other. Neither stands in for the other.
+5. Order at session start: the bus queue first, then Linear, then the profile and the journal.
+6. Leave `.linear.toml` out until the workspace is settled.
+7. The README names what the tool's own `skill setup` writes into `~/.claude/settings.json`.
