@@ -167,7 +167,7 @@ function bookHtml(b){
 }
 function build(){
   $("jump").innerHTML=`<option value="yours">Your rulings (${R.length})</option>`+B.map(b=>`<option value="book-${b.n}">${b.n}. ${esc(b.title)} (${b.secs.length})</option>`).join("");
-  $("ylead").textContent=R.length?`${R.length} points only you can settle. Each shows the choices and my recommendation. Your earlier answers are kept. Nine rulings are new after your notes: one meaning across every use, shown for seven words, and the test for when a word is an entry. Ivy checked the earlier ones; nobody has checked the new ones yet.`:"None are waiting.";
+  $("ylead").textContent=R.length?`${R.length} points only you can settle. Each shows the choices and my recommendation. Your earlier answers are kept. Nine rulings are new after your notes: one meaning across every use, shown for seven words (Ivy tried to break all seven and two changed), and the test for when a word is an entry. Ivy checked the earlier ones; nobody has checked the new ones yet.`:"None are waiting.";
   $("ylist").innerHTML=R.map(r=>`<article id="r-${r.id}"><p class="q">${esc(r.ask)}</p>${r.ctx.map(c=>`<p class="ctx">${esc(c)}</p>`).join("")}<div class="opts">${r.opts.map(o=>`<button class="opt" data-c="${esc(o[0])}" aria-pressed="false"><b>${esc(o[0])}</b><span>${esc(o[1])}</span>${o[2]?"<em>Zoe's recommendation</em>":""}</button>`).join("")}<button class="opt" data-c="Something else" aria-pressed="false"><b>Something else</b><span>Write what you want in the note.</span></button></div><textarea id="rn-${r.id}" hidden placeholder="Your note" aria-label="Note on this ruling"></textarea><div class="saved" id="rs-${r.id}"></div></article>`).join("");
   $("books").innerHTML=B.map(bookHtml).join("");
 }

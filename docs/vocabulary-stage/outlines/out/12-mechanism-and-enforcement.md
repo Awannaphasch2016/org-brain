@@ -61,7 +61,7 @@
 - Links: 5.8 (session); 12.1; 12.3; 12.18; 12.19; 12.26
 - Leans on: decision (3.7); rule (3.18); session (5.8); platform agent (5.8); protocol (6.14); mechanism (12.1)
 
-### 12.5 A rule holds only where code refuses; a model can only advise
+### 12.5 Only code can refuse; a model can only advise
 - Asks: Which part of a piece of work may be left to a model, and which must be code?
 - Situation: A review loop was meant to stop when the reviewers were satisfied, but their comments were prose and nothing could read "satisfied" from prose, so the loop could not be stopped by them. Elsewhere a model asked to write a report with figures wrote plausible figures; the repair was that the model writes a placeholder and code fills in the exact number afterwards.
 - Structure: Code owns the order of steps, the retries and the acceptance; the model is a bounded part inside it, used where judgment is needed. What can be computed is computed and not asked for, a known invocation is written down and not rediscovered on each run, and a condition can stop a loop only if a machine can read it as a score or as pass or fail. Checks run in a fixed order (a check a script runs, then a second model, then a person), and a failed check returns to the builder by the same way as a report does. The order of steps is either fixed beforehand in a command or put together by the AI agent on the spot, and the choice is made knowingly: the first can be predicted and tested, the second bends to the case.

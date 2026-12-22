@@ -1,24 +1,19 @@
 [
  {
   "id": "invariant-form",
-  "ask": "One meaning across every use: is this the form you want for each dictionary entry?",
+  "ask": "One meaning, then examples of it in different contexts: is this how you want each dictionary entry written?",
   "ctx": [
-   "You wrote on six rulings that a word already has a meaning before we define it, and that our job is to find the one meaning that stays the same from the most abstract use to the most concrete, across domains. Where that cannot be done, it is a red flag to investigate, not a reason to add a second definition.",
-   "I had split three words in two (baseline, binding, delivery). That was the mistake you describe. The next rulings give one meaning for each of your six words, and for experience.",
-   "The form I propose: the definition states the one meaning. One new line, Uses, lists its uses from abstract to concrete, each with the book section it lives in, and one everyday use from outside Org Brain. A second new line says what the context supplies. Example: Baseline. A state fixed at a named moment, against which whatever comes later is compared. Uses: governing, the approved version frozen at approval (3.11); measuring, the earlier reading later ones are compared with (8.9); everyday, a lap time to beat. The context supplies: what is fixed, and who may move it.",
-   "Karant's own caution is built in (its finding on false compression): calling two things one is a claim, and it owes a check for where they differ. So each merged word also records what I looked for and did not find. And where no single meaning holds, the entry says which of your four causes it is: the abstraction is wrong, a boundary is inconsistent, the meanings are truly distinct, or a relation between concepts is missing.",
-   "Book 0 gains the method as its own part, drawn from Karant's analogy register and its record on semantic space: an analogy is a mapping between domains that must say where it departs, and it is tested by whether it can supply the next word without a correction."
+   "Your direction: a word already has a meaning before we define it. The definition states the one meaning that stays the same across domains, contexts and levels of abstraction. Examples then show how it appears in different contexts. Where no single meaning holds, that is a red flag to investigate, not a reason to add a second definition.",
+   "You also said not to redesign what we have: analogies go in as examples of use, in the existing dictionary. So I withdraw my proposal of two new lines. An entry keeps its present lines and gains one thing: a short list of examples, from the most abstract to the most concrete, with at least one from outside Org Brain.",
+   "Example. Baseline: a state fixed at a named moment, against which whatever comes later is compared. Examples: in governing, the approved version, frozen at approval (3.11); in measuring, the earlier reading that later ones are compared with (8.9); in racing, the lap time to beat.",
+   "I had split three words in two (baseline, binding, delivery). That was the mistake you describe, and those splits are withdrawn. The next seven rulings give one meaning each for your six words and for experience. Ivy tried to break all seven: five held, and two (drift, delivery) broke and now carry her wording.",
+   "Karant's own caution is kept (its finding on false compression): calling two things one is a claim, and it owes a check for where they differ. Each entry that joins several uses records what was looked for."
   ],
   "opts": [
    [
-    "Yes: the meaning, then Uses, then what the context supplies",
-    "Two new lines on every entry. All 222 words are reworked this way before any book is written.",
+    "Yes: one meaning, then examples from abstract to concrete",
+    "All 222 words are reworked this way before any book is written, starting with a sample for you to read.",
     1
-   ],
-   [
-    "Yes, but no new lines",
-    "The definition carries the one meaning; the uses are shown only in the books.",
-    0
    ],
    [
     "Not what I meant",
@@ -26,7 +21,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-baseline",
@@ -36,8 +31,9 @@
    "In governing (3.11): the approved version, frozen from the moment of approval. A later version is a change against it.",
    "In measuring (8.9): the earlier reading of a measure. Later readings are compared with it.",
    "Everyday: a lap time to beat; the \"before\" photograph.",
-   "What the context supplies: what is fixed (a version or a reading), and who may move it. In both books it moves only by a recorded act.",
-   "My \"reference reading\" for Book 8 is withdrawn."
+   "My \"reference reading\" for Book 8 is withdrawn.",
+   "Ivy tried to break this meaning and found no rule, record or check that splits it.",
+   "What the context supplies: what is fixed (a version or a reading), and who may move it. In both books it moves only by a recorded act."
   ],
   "opts": [
    [
@@ -56,7 +52,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-binding",
@@ -66,9 +62,10 @@
    "In identity (1.14): an identity tied to the account, key or attribution by which it is met, with its grade of trust.",
    "In communication (6.16): a step of a protocol tied to what carries it out, with what that needs on entry and what evidence it gives back.",
    "In programming: a name bound to a value.",
-   "What the context supplies: what is tied to what, and what the tie lets you rely on.",
    "Red flag, found by applying your test: \"binding\" as in \"a binding decision\" (in force, obliging) does not fit this meaning. I judge that a truly distinct sense, and the books say \"in force\" for it.",
-   "My \"recognition\" for Book 1 is withdrawn."
+   "My \"recognition\" for Book 1 is withdrawn.",
+   "Ivy tried to break this meaning and found no rule, record or check that splits it.",
+   "What the context supplies: what is tied to what, and what the tie lets you rely on."
   ],
   "opts": [
    [
@@ -87,19 +84,17 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-delivery",
   "ask": "\"Delivery\": is this the one meaning that holds across its uses?",
   "ctx": [
-   "One meaning: the handing of a thing to the one it is for, in a form they can use, complete when the receiving side confirms it has it.",
-   "In communication (6.10): a message reaches its recipient and the channel confirms it.",
-   "In the product (7.12): the accepted build is handed to the customer with its record.",
-   "Everyday: a parcel signed for.",
-   "What the context supplies: what is handed over, and who confirms.",
-   "What stays true in every use: delivery says the thing arrived. It never says what the receiver made of it.",
-   "My \"arrival\" for Book 6 is withdrawn."
+   "One meaning: the handing of a thing to the one it is for, with evidence that it reached them. It never says they took it in.",
+   "In communication (6.10): a message counts as arrived only when the channel says so. The receiver's own reply is a separate, later thing: acknowledgement.",
+   "In the product (7.12): the accepted build is handed over with its record. Acceptance came before, at the release gate.",
+   "Everyday: a parcel left with a photo of the doorstep.",
+   "Ivy broke my first wording (\"complete when the receiving side confirms\"): that swallowed acknowledgement, which Book 6 and Karant keep apart. This wording is hers. My \"arrival\" for Book 6 is withdrawn."
   ],
   "opts": [
    [
@@ -118,17 +113,17 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-drift",
   "ask": "\"Drift\": is this the one meaning that holds across its uses?",
   "ctx": [
-   "One meaning: a difference that grows a little at a time, with no single failure, between a thing and what it is meant to match.",
-   "In language (0.14): writing drifts from the dictionary: an avoided word comes into use.",
-   "In knowing (2.29): what is done drifts from what is written as known.",
+   "One meaning: a difference between a thing and what it is meant to match, that arose without anyone deciding it.",
+   "In language (0.14): an avoided word slips into the writing without a ruling. Found one use at a time, and one use fails the check.",
+   "In knowing (2.29): what is done departs from what is written as known, without a decision. Found as a gap read at set times; no single use fails.",
    "Everyday: a clock drifts from true time; a ship from its course.",
-   "What the context supplies: the pair that is meant to match."
+   "Ivy broke my first wording (\"grows a little at a time, with no single failure\"): our own check fails a build on one avoided word, and Karant counts drift one use at a time. This wording is hers, and it holds for both."
   ],
   "opts": [
    [
@@ -147,7 +142,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-threshold",
@@ -158,6 +153,7 @@
    "In measuring (8.12): a score high enough, and it becomes a verdict.",
    "In thinking (11.9): sure enough, and the one who acts goes ahead; less sure, it asks a person; less still, it stops.",
    "Everyday: the height a bar is set at.",
+   "Ivy tried to break this meaning and found no rule, record or check that splits it.",
    "What the context supplies: the quantity, and what changes when it is crossed."
   ],
   "opts": [
@@ -177,7 +173,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-self",
@@ -188,8 +184,9 @@
    "In SS Automation: the self layer: what an AI agent knows of its own abilities and state.",
    "In programming: the word \"self\", by which an object refers to itself.",
    "For a person: character and personality, where you placed them.",
-   "What the context supplies: who is referring, and how full an account it can give.",
-   "This makes no claim about inner experience, which SS Automation says of its own design too. It also answers the question of a fifth kind: self is not a kind of thing. It is a relation a thing has to itself."
+   "This makes no claim about inner experience, which SS Automation says of its own design too. It also answers the question of a fifth kind: self is not a kind of thing. It is a relation a thing has to itself.",
+   "Ivy tried to break this meaning and found no rule, record or check that splits it.",
+   "What the context supplies: who is referring, and how full an account it can give."
   ],
   "opts": [
    [
@@ -208,7 +205,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "inv-experience",
@@ -218,9 +215,10 @@
    "In Karant: \"there is no experience; there is only what got WRITTEN\": for a session, what it went through exists afterwards only as what was written.",
    "In SS Automation and the agent kernel: an experience is a stored record that an AI agent consults later.",
    "For a person: what was lived through, as remembered.",
-   "What the context supplies: who went through it, and what carries the representation: memory, a journal, a stored record.",
    "You made this connection and I had missed it: I called these three unrelated senses. They are one.",
-   "For Book 13 it means: what ends is the going-through; what remains is its representation. The book is about reading that representation rightly."
+   "For Book 13 it means: what ends is the going-through; what remains is its representation. The book is about reading that representation rightly.",
+   "Ivy tried to break this meaning and found no rule, record or check that splits it.",
+   "What the context supplies: who went through it, and what carries the representation: memory, a journal, a stored record."
   ],
   "opts": [
    [
@@ -239,7 +237,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "entry-test",
@@ -387,30 +385,26 @@
  },
  {
   "id": "acceptance",
-  "ask": "Does a passing check plus your standing permission count as acceptance?",
+  "ask": "Acceptance: is this what you ruled in your comments?",
   "ctx": [
-   "Book 4 states Karant's rule: the one who did the work is not the one who accepts it.",
-   "Org Brain today lets a platform agent merge its own pull request once checks pass, under your decision of record (CD-054). The checks run on a separate machine.",
-   "Ivy's objection, which I accept: the same pull request can change the checks. Then the one who did the work has also written the test it is judged by, and the rule is broken in fact."
+   "Your comment of 22 Dec: the one who does a piece of work is not the one who accepts it. The doer may check its own work, but final acceptance belongs to an independent person or mechanism. There is no exception.",
+   "Where a platform agent merges its own pull request today, that is a gap to close with a mechanism, not an exception to record. The mechanism (a validator) is built from the cheapest thing that suffices: code that decides the same way every time, then Jev, then a model, then a specialized AI agent, then a person.",
+   "For each kind of work, six questions: what work; what is acceptable; what code can check; what can go to Jev; what needs a model or a specialized AI agent; who or what may accept.",
+   "In the books: the rule in Book 4, the validator as a mechanism in Book 12, the pattern with its six questions in Book 14, the route in Book 15. All marked planned. Nothing is built in this phase, and Jev is not tested in this phase."
   ],
   "opts": [
    [
-    "Yes, but only when the same work did not change the checks",
-    "A check may accept the platform's own work under your standing permission, if that work altered no check it is judged by. Work that changes a check needs someone else's yes.",
+    "Yes, that is it",
+    "Written as above.",
     1
    ],
    [
-    "No: self-merge is a recorded exception",
-    "The book states the rule and lists self-merge as an exception you allowed. Ivy's first choice.",
-    0
-   ],
-   [
-    "Yes, without a condition",
-    "Any passing check counts as acceptance under your permission.",
+    "Change it",
+    "Write what is wrong in the note.",
     0
    ]
   ],
-  "unchecked": false
+  "unchecked": true
  },
  {
   "id": "pace",
