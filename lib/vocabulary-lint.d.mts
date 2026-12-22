@@ -2,6 +2,8 @@ export type AvoidTerm = { term: string; rule: "everywhere" | "alone" | "contextu
 export type Matcher = { term: string; rule: string; test(text: string): string | null };
 export type Finding = { path: string; line: number; kind: "banned" | "status"; term: string; text: string };
 export declare function avoidTerms(glossary: string): AvoidTerm[];
+/** The error to stop on when the glossary gives no avoided word at all, or null. */
+export declare function noAvoidTerms(glossary: string): string | null;
 export declare function compoundFollowers(glossary: string, terms: AvoidTerm[]): Map<string, Set<string>>;
 export declare function bannedMatchers(glossary: string): Matcher[];
 export declare function markdownProse(source: string): { line: number; text: string }[];

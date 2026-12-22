@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { addedLines, avoidTerms, bannedMatchers, lintFile, linted, markdownProse, scriptProse, undeclaredStatusWords } from "../lib/vocabulary-lint.mjs";
+import { addedLines, avoidTerms, bannedMatchers, lintFile, linted, markdownProse, noAvoidTerms, scriptProse, undeclaredStatusWords } from "../lib/vocabulary-lint.mjs";
 
 const GLOSSARY = `# Glossary
 
@@ -37,6 +37,30 @@ test("the Avoid lists are read from the glossary, by how each entry is written",
   assert.equal(rules.session, "contextual", "one common word is banned only as a name for one concept");
   assert.equal(rules["put to rest"], "contextual");
   assert.equal(rules["ledger entry"], "alone", "listed twice: the more permissive way wins");
+});
+
+test("the new form of an entry is read beside the old one, and gives the same terms", () => {
+  const oldForm = "**Platform agent**:\nA named AI worker on the **agent bus**.\n_Avoid_: agent (alone), bus agent, session, bot (for a member)\n";
+  const newForm = "### Platform agent\n\nA named AI worker on the [agent bus].\n\n- **Book:** 5. Infrastructure\n- **Avoid:** agent (alone), bus agent, session, bot (for a member)\n- **In code:** none yet\n";
+  const plain = (terms) => terms.map(({ term, rule, entries }) => `${term}|${rule}|${entries.join()}`);
+  assert.deepEqual(plain(avoidTerms(newForm)), plain(avoidTerms(oldForm)));
+  assert.deepEqual(plain(avoidTerms(newForm)), ["agent|alone|Platform agent", "bus agent|everywhere|Platform agent", "session|contextual|Platform agent", "bot|contextual|Platform agent"]);
+  // Both forms in one file, as the glossary is while it moves: each entry's words are read.
+  const both = avoidTerms(`${oldForm}\n### Phase agent\n\nAn AI agent of one phase.\n\n- **Avoid:** step agent, agent (alone)\n`);
+  assert.deepEqual(both.find((item) => item.term === "agent").entries, ["Platform agent", "Phase agent"]);
+  assert.ok(both.some((item) => item.term === "step agent" && item.rule === "everywhere"));
+  // A compound the new form links to is still allowed after "the".
+  const matchers = bannedMatchers(newForm);
+  assert.equal(matchers.find((matcher) => matcher.term === "agent").test("the agent bus is running"), null);
+  assert.equal(matchers.find((matcher) => matcher.term === "agent").test("ask the agent to stop"), "the agent");
+});
+
+test("an entry that avoids nothing gives no term, and a glossary that gives none at all stops the lint", () => {
+  assert.deepEqual(avoidTerms("### Record\n\nSomething written down.\n\n- **Avoid:** nothing\n"), []);
+  assert.match(noAvoidTerms("### Record\n\nSomething written down.\n\n- **Avoid:** nothing\n"), /gives no avoided word/);
+  assert.match(noAvoidTerms("### Record\n\nSomething written down.\n\n* **Avoid**: row, log entry\n"), /gives no avoided word/); // a form nobody reads
+  assert.equal(noAvoidTerms("### Record\n\nSomething written down.\n\n- **Avoid:** log entry\n"), null);
+  assert.equal(noAvoidTerms(readFileSync(new URL("../GLOSSARY.md", import.meta.url), "utf8")), null);
 });
 
 test("the real glossary's Avoid lists parse, with agent (alone) among them", () => {

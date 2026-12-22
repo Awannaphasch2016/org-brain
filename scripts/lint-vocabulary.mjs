@@ -10,11 +10,17 @@
 //   node scripts/lint-vocabulary.mjs --terms    print the terms read from GLOSSARY.md
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { addedLines, avoidTerms, bannedMatchers, lintFile, linted } from "../lib/vocabulary-lint.mjs";
+import { addedLines, avoidTerms, bannedMatchers, lintFile, linted, noAvoidTerms } from "../lib/vocabulary-lint.mjs";
 
 const root = new URL("..", import.meta.url);
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 const glossary = readFileSync(new URL("GLOSSARY.md", root), "utf8");
+
+const silent = noAvoidTerms(glossary);
+if (silent) {
+  console.error(`vocabulary lint: ${silent}`);
+  process.exit(1);
+}
 
 if (process.argv.includes("--terms")) {
   for (const { term, rule, entries } of avoidTerms(glossary)) console.log(`${rule.padEnd(10)} ${term}  (${entries.join("; ")})`);
