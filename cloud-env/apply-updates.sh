@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# One run at a time. Two sessions that start together, or a session's start
+# CD-080, point 3: one run at a time. Two sessions that start together, or a session's start
 # hook and `agentctl env-apply`, would otherwise install the same thing twice.
 # A lock older than 30 minutes was left by a run that died, and is taken over.
 # ENV_UPDATE_LOCK_WAIT: how many seconds to wait for another run (default 900).

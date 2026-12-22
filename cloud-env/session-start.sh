@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# CD-080, point 2: any session that starts or resumes checks the environment
+# updates, and what is missing is installed in the background.
 # The SessionStart hook that install-session-hook.sh registers for every Claude
 # Code session on this machine. It checks the environment updates (fast) and, if
 # the machine lacks any, starts apply-updates.sh in the background and says so

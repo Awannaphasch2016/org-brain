@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# CD-080, point 2: the setup script registers a start hook in the machine's own
+# settings, so it runs for a session in any folder.
 # Puts one SessionStart hook into ~/.claude/settings.json, the settings every
 # Claude Code session on this machine reads whatever folder it starts in. The
 # hook runs cloud-env/session-start.sh, which applies the environment updates
