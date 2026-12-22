@@ -10,6 +10,7 @@ export const CALIBRATION_TABLES: readonly string[];
 export const COMMAND_ACTIONS: readonly string[];
 export const FINDINGS_READER_ROLE: string;
 export const FINDING_KINDS: readonly string[];
+export const JOURNAL_KINDS: readonly string[];
 export const FINDING_DISPOSITIONS: readonly string[];
 export const FINDING_STATUSES: readonly string[];
 export const RETIREMENT_KINDS: readonly string[];
