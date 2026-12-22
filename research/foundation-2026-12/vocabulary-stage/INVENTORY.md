@@ -4,29 +4,38 @@ One row per term, in `inventory.csv`, for every term in the four sources. Nothin
 
 ## Sources and counts (measured 22 Dec 2026)
 
-| Source | Where | Terms |
+| Source | Where | Entries |
 |---|---|---|
 | Org Brain | `GLOSSARY.md` | 57 |
 | Karant | `CONTEXT.md` in `Awannaphasch2016/karant` | 233 |
 | SS Automation | `.claude/kernel/glossary.yaml` in `Awannaphasch2016/ss-automation` | 49 |
-| Research | `notes/B1-work.md` to `notes/B4-knowledge.md` in this folder | 107 proposed |
+| Research | `notes/B1-work.md` to `notes/B4-knowledge.md` in this folder | 108 headings: 107 proposed entries and one ruling against adoption |
+| New | named in the plan, the rulings page or the finalized plan, with no heading in any source | as many as are needed |
+
+An entry is one heading in its source. A heading that names several terms ("Met and dropped") gets one row per term, so a source may have more rows than headings. The count that must hold is the number of different `where` values per source.
 
 ## Columns
 
-`source, term, where, fate, target, book, reason, by`
+`source, term, where, fate, entry, is_a, book, ruling, reason, by`
 
-- **where**: file and line of the entry.
+- **where**: file and line of the heading.
 - **fate**: one of
-  - `keep`: enters the dictionary under this name.
-  - `merge`: the same concept as `target`; this name goes on the target's Avoid line or is dropped.
-  - `kind`: a kind of `target`, with a rule that separates it; it gets its own entry.
+  - `keep`: this row is where a dictionary entry comes from. `entry` is the entry's name, which may differ from `term` when the word is renamed.
+  - `merge`: the same concept as `entry`; this word goes on that entry's Avoid line or is simply not carried.
   - `local`: stays only in its own project's glossary, because it names something only that project has.
   - `drop`: not carried anywhere; the reason says why.
-  - `owner`: two of the owner's own words conflict; waits for his ruling.
-- **target**: the dictionary term this row ends up under (empty for `local` and `drop`).
-- **book**: 0 to 8, for `keep` and `kind`.
-- **reason**: one sentence. For `merge`, the test applied: no rule, record or check treats the two differently. For `kind`, the rule that separates.
+- **entry**: the dictionary entry this row ends under. Empty for `local` and `drop`.
+- **is_a**: for a `keep` row that is a kind of another entry, that entry. The reason then gives the rule that separates the two.
+- **book**: 0 to 8, for `keep` rows.
+- **ruling**: filled when the fate waits for the owner. The id of a card on the rulings page (`claim`, `unit`, `end`, `parties`, `rater`, `sponsor`, `body`, `criterion`, `banked`, `enforce`, `evidence`, `signals`, `charter`, `grant`, `fit`, `config`, `handback`, `new`), or `to add` for a conflict the page does not hold yet. The fate on such a row is the proposal.
+- **reason**: one sentence. For `merge`, the test applied. For a kind, the rule that separates.
 - **by**: the platform agent who decided the row.
+
+## One keep row per entry
+
+Every dictionary entry has exactly one `keep` row. It sits in the source whose definition is adopted, in this order when several have the word: Org Brain, Karant, SS Automation, Research, New. Every other row for the same concept is a `merge` row naming that entry.
+
+`inventory-orgbrain-research.csv` has merge rows that name these entries, expecting the keep row in the other file: from Karant, `authority`, `banked`, `body`, `charter`, `dropped`, `edge`, `event`, `gap`, `handback`, `identity`, `refusal`, `sponsor`, `tripwire`; from SS Automation, `skill`. If the writer of the other file judges that one of these should not be kept, both rows are settled together.
 
 ## The merge test (the owner's, 22 Dec 2026)
 
@@ -40,8 +49,8 @@ No one accepts their own rows.
 |---|---|---|
 | Org Brain 57 and research 107 | Zoe | Ivy reads 30 against the sources |
 | Karant 233 and SS Automation 49 | Ivy | Zoe reads 30 against the sources |
-| Counts and closed lists | a script by Hugo: rows per source equal the counts above, no term twice within a source, every fate from the list, every target a real `keep` or `kind` row | Zoe and Ivy each run it |
+| Counts and closed lists | a script by Hugo: the number of different `where` values per source equals the counts above, every fate and ruling from its list, exactly one `keep` row per entry, every `entry` on a merge row and every `is_a` names a `keep` row, every `keep` row has a book, every row has a reason | Zoe and Ivy each run it |
 
 ## Accepted when
 
-All 446 terms have a row; the script passes; both samples are recorded with what was found; Zoe, Hugo and Ivy each post their own verdict with what they checked themselves.
+Every entry of the four sources has a row (57, 233, 49 and 108 headings); the script passes; both samples are recorded with what was found; Zoe, Hugo and Ivy each post their own verdict with what they checked themselves.

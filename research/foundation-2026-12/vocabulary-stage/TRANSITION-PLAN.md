@@ -1,6 +1,8 @@
-# Vocabulary stage: transition plan (draft for the owner, 22 Dec 2026, 15:35 ICT)
+# Vocabulary stage: transition plan
 
-Status: presented in chat, NOT yet agreed. No implementation before the owner agrees.
+Status: approved by the owner on 22 Dec 2026 ("I approve of this transition plan. Let's do it."), as presented to him at 15:35 ICT that day.
+
+How it is worked: three platform agents. Zoe leads; Hugo and Ivy do work, confirm and review. At each step all three agree before it is concluded. Each stands their ground and proves a doubt for themselves. Milestone 0 is tracked in issue 733 of this repository.
 
 ## Owner's decisions this plan rests on (all 22 Dec 2026)
 - Whole core set enters now; home is Org Brain's GLOSSARY.md; owner rules on conflicts only.
