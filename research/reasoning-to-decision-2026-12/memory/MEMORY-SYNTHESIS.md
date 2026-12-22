@@ -1,6 +1,6 @@
 # What "memory" is made of, and where a journal fits
 
-Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: Hugo has checked sections 5, 6 and 8 and the inventory's section on a journal table against the code, his own machine and the agent bus; his corrections are applied and marked. Ivy has not yet checked. Sections 2 to 4 are unchecked.** Research and planning only. Nothing here is a decision. The only thing built is the journal kept as a file, described in section 7.
+Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: Hugo has checked sections 5, 6 and 8 and the inventory's section on a journal table against the code, his own machine and the agent bus; his corrections are applied and marked. Ivy has traced twelve statements in sections 2 to 4 to the readers' reports and said where the synthesis goes beyond its evidence; her corrections are applied and listed under "Ivy's check" below. She could not check the reports against the primary sources. Two numbers she doubted I then confirmed in the papers' own text.** Research and planning only. Nothing here is a decision. The only thing built is the journal kept as a file, described in section 7.
 
 ## How to read this
 
@@ -8,14 +8,22 @@ Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: Hugo has che
 - **What I checked myself.** That Claude-Mem is absent from this machine; that six papers exist under the numbers cited; that the last decision record on `main` is CD-079.
 - **Limits.** Two readers could not open the papers and marked what rests on search summaries. I have since saved the full text of six papers locally, and nobody has yet re-read the claims against them. The inventory opened no database, so it knows which tables exist, not how much is in them.
 - **What my briefs asked for.** Every reader was asked whether its system could hold a journal entry, so each found an answer to that. Read the "against a journal" findings with that in mind.
+- **Ivy's check (23 Dec 2026).** Nine of twelve traced statements held. Corrected:
+  - **One row on Mem0 was wrong.** I wrote that it keeps no original words beyond the last ten messages. Those ten are only what its extraction model is shown. By default it keeps no original words; with a switch it stores text word for word.
+  - **One comparison lacked its hedge.** Now confirmed in Mem0's own paper: giving the model the whole conversation scored "approximately 73%", against 68.44% for Mem0's graph version.
+  - **The journal study's "no better answers" lacked its reason.** Completion was above 95% in every arm, so the study could not have shown better answers.
+  - **The four questions of section 2 are partly circular.** Three of them are the headings of the brief I gave every reader, so of course they separate the systems in the reports. They are a second way of sorting, by mechanism, beside the kinds by content. They do not replace the kinds.
+  - **"Not found" was stretched into "new" for the journal's two fields.** See section 7.
+  - **Reading entries at the start of a session is a design and a risk, not a finding.** See section 8.
+  - **I recommended Graphiti's two kinds of time and then did not use them.** See section 7.
 
 ## 1. The answer in short
 
-1. **You are right that "memory" covers several different mechanisms.** But the textbook kinds (episodic, semantic, procedural, autobiographical) do not separate today's systems well. The sources disagree about where the same thing belongs, and in most systems the kinds are one kind of text entry with a different tag.
-2. **Four questions separate the systems better:** who decides to write; whether the original words are kept; what happens when a new item contradicts an old one; and who reads it again.
+1. **You are right that "memory" covers several different mechanisms.** The textbook kinds (episodic, semantic, procedural, autobiographical) sort by content. In most of today's systems they are one kind of text entry with a different tag, and two surveys disagree about where a lesson from a mistake belongs.
+2. **A second way of sorting, by mechanism, sits beside them:** who decides to write; whether the original words are kept; what happens when a new item contradicts an old one; and who reads it again. Two of these four have evidence of mattering (words kept or rewritten; a contradiction kept or overwritten). The other two have none yet.
 3. **Claude-Mem, Mem0 and Zep are not three versions of one thing.** They differ on all four questions. They could run side by side, but each would then distil the same conversations again, and we would have three more copies of the truth.
-4. **None of them is a foundation for us.** Our problem is not a missing store. Our projects already keep things in 54 places, 23 of them written on purpose. The problem is that the same thing sits in several places and that little is read again.
-5. **The journal you describe is a real gap, in the field and in our own platform.** Nothing in Org Brain's database can hold an unfinished thought, and no system found records why the writer judged an entry worth keeping.
+4. **None of them is a foundation for us, and storage is not what is missing.** All three can store a text written on purpose. What they lack for a journal is the fields that say what kind of entry it is, who wrote it and why, and any way of reading entries again. Our own problem is likewise not a missing store. Our projects already keep things in 54 places, 23 of them written on purpose. The problem is that the same thing sits in several places and that little is read again.
+5. **The journal you describe is a real gap in our own platform, and I found nothing quite like it in the systems searched.** Nothing in the platform's database can hold an unfinished thought. In the systems one reader searched, none records in the writer's own words why an entry seemed worth keeping; the nearest is a model's score of importance.
 6. **The evidence that a journal helps is thin.** One study, cost savings only, shrinking with a newer model. So the journal should be tested like the vocabulary: by use.
 7. **In our cloud sessions Claude-Mem is installed on nine of fifteen platform agents' machines, not on mine, and what it records does not reach a new machine.**
 
@@ -30,7 +38,7 @@ Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: Hugo has che
 
 A fifth matters in practice: **where the data lives**, since that decides whether it survives a session and whether a second AI agent can see it.
 
-**Why these and not the textbook kinds.** One survey files Reflexion's lessons under semantic memory and another files the same lessons under episodic. If specialists cannot agree where a lesson from a mistake belongs, the scheme will not tell us where a journal entry belongs. The one distinction from psychology that holds for software is the source: an episodic item is tied to a time and an occasion, a semantic item has dropped them.
+**Why a second sorting is useful.** One survey files Reflexion's lessons under semantic memory and another files the same lessons under episodic. If specialists cannot agree where a lesson from a mistake belongs, the scheme will not tell us where a journal entry belongs. The one distinction from psychology that holds for software is the source: an episodic item is tied to a time and an occasion, a semantic item has dropped them.
 
 **What "deliberate" is.** It is not a kind of content. It is an answer to the first question. A journal entry and a fact pulled out by a background model can say the same thing. They differ in who chose to keep it and why.
 
@@ -40,13 +48,13 @@ A fifth matters in practice: **where the data lives**, since that decides whethe
 |---|---|---|---|
 | **In one line** | A note-taker beside the AI agent: a background model writes a dated note from each tool call | A background model pulls short facts out of a conversation, leaning toward a profile of one user | A background model pulls out named things and one-sentence facts between them, each with dates |
 | **Who decides to write** | A program, on every tool call and every turn | A background model, on each `add` | A background model, on each episode |
-| **Original words kept?** | The raw tool record is kept; what is shown later is the rewrite | No, beyond the last ten messages | Yes, as the episode the facts point back to |
+| **Original words kept?** | The raw tool record is kept; what is shown later is the rewrite | Not by default: only extracted facts are stored. With a switch, a text is stored word for word | Yes, as the episode the facts point back to |
 | **On a contradiction** | Nothing. Both notes stay; only the date tells them apart | Both stay as equals. The paper's update and delete step is dead code in the current version | The model says which fact is contradicted; plain code then gives the old fact an end date and keeps it |
 | **How it is read again** | A list of recent note titles at the start of a session; search on request | Search by similarity | Search by text, similarity and distance in the graph |
 | **Model calls per write** | One per tool call, plus two per turn | One | At least two, plus about one per fact |
 | **What it needs** | A local file database and a local server | A vector database | A graph database |
 | **A write on purpose?** | Yes: one tool stores text whole. No kind, no author, no importance | Yes: a switch stores text word for word. Its tools ask for durable facts, not reflections | Only the general write. Its prompts say never to extract abstract concepts or feelings, so an insight mostly stays out of what is searchable |
-| **Evidence** | Its own test of search only. No measurement that sessions with it do better work | Its own benchmarks. In its own paper, giving the model the whole conversation scored higher (72.9% against 66.9%), though far slower | Its own benchmarks, run on the paid service |
+| **Evidence** | Its own test of search only. No measurement that sessions with it do better work | Its own benchmarks. In its own paper, giving the model the whole conversation scored highest ("approximately 73%", against 68.44% for Mem0's graph version), though far slower: about 17 seconds against 1.4 for the slowest answers | Its own benchmarks, run on the paid service |
 
 **Are they competing or complementary?** On paper complementary: a record of what happened, a profile of a person, and a dated graph of facts. In practice each is a second model's reading of the same conversations, kept in its own store. Running two of them gives two rewritten accounts that can disagree, and neither is the record of what was decided.
 
@@ -68,7 +76,7 @@ A fifth matters in practice: **where the data lives**, since that decides whethe
 - **A lab notebook** (K-Dense). Entries are a hypothesis, method, observation, decision or note. An observation links to a hypothesis as supporting or refuting. A correction is a new entry that supersedes the old; nothing is erased. A separate log, which the AI agent cannot write to, records what was done.
 - **Letta's self-edited memory.** The AI agent rewrites its own notes to act better next time. Its aim is generalizing, so an unripe idea would not qualify.
 
-**The one direct study of a journal** (34 programming exercises, two models): no better answers; lower cost, most on hard problems with a journal already filled (28% and 40% lower). Rerun a month later, the saving on hard problems was 14% for the older model and 2% for the newer.
+**The one direct study of a journal** (34 programming exercises, two models): it could not show better answers, since completion was already above 95% in every arm; it did show lower cost, most on hard problems with a journal already filled (28% and 40% lower). Rerun a month later, the saving on hard problems was 14% for the older model and 2% for the newer.
 
 **What the note-taking traditions add:**
 - A note is worth keeping when it can grow, is about one thing, and is the writer's own thinking.
@@ -76,7 +84,7 @@ A fifth matters in practice: **where the data lives**, since that decides whethe
 - Notes are linked at the time of writing, because looking for links forces rereading.
 - The known failure is collecting in place of thinking: notes never read again.
 
-**Not found anywhere:** a recorded reason, in the writer's own words, for why an entry seemed significant; and any sound test of whether journaling helps an AI agent.
+**Not found in the systems searched:** a recorded reason, in the writer's own words, for why an entry seemed significant (the nearest is a model's score of importance in Generative Agents); and any sound test of whether journaling helps an AI agent. In that one study, entries were written 1,142 times and read 122 times.
 
 ## 5. What our own projects already keep
 
@@ -126,7 +134,8 @@ Your decision of 15 Dec put it on every machine. Whether it stays is yours. My v
 - **Where:** the branch `journal/zoe`, file `journal/zoe.jsonl`, one entry per line, never merged.
 - **How:** `node journal/add.mjs` with a kind, a title, a body, a reason and what it refers to. It refuses an entry with a missing part or an unknown kind.
 - **Kinds:** connection, lesson, mistake, insight, observation, idea, experience. These are acts of noticing, not subjects, which is the fault of the earlier journal's categories.
-- **Two fields nothing else has:** `why_kept`, the writer's reason for judging it significant; and `checked`, which may be "no", so an entry can hold something nobody has verified and say so.
+- **Two fields worth naming:** `why_kept`, the writer's reason for judging it significant, which one reader did not find in the systems searched; and `checked`, which may be "no", so an entry can hold something nobody has verified and say so. `checked` is not new: our own evidence records, Karant's confirmed and plausible marks, and a lab notebook's supporting and refuting links all carry the same idea.
+- **One date per entry, on purpose.** I recommended Graphiti's two kinds of time in section 3 and an entry has only the time it was written. For a journal the second time comes from a later entry: a check, a correction or a change of mind is a new dated entry that names the old one. No field is added.
 - **Entries are never changed.** A correction is a new entry that names the old one. The research on rewritten memories supports this.
 - **22 entries so far.**
 
@@ -136,14 +145,14 @@ Your decision of 15 Dec put it on every machine. Whether it stays is yours. My v
 
 **One rule above all: each thing has one home. Any other place holds a pointer to it, or a copy that a test keeps equal.** We already do this well once: decision records exist as files and as rows, and a test proves them equal byte for byte.
 
-**Five homes, told apart by who decides to write:**
+**Five homes, told apart by who decides to write. The rule above is well supported by the inventory; this table is my proposal and rests on one of the four questions:**
 
 | What it is | Who writes | Where it lives in Org Brain | State |
 |---|---|---|---|
 | What happened | Programs | Run events, audit events, model calls, gate decisions | Exists. No vendor needed |
 | What is settled | A person's decision, or a checked process | Decision records, the glossary, lessons, known verdicts | Exists. Your recent rulings are missing from it. The store of known verdicts exists and may hold none yet: the calibration files carry the author's labels, which do not count until a person confirms them (Hugo) |
 | **What someone noticed** | **The working AI agent or a person, on purpose. May be unsettled and unchecked** | **The journal** | **Missing from the database** |
-| How to do something | People, through pull requests | Skills, harness instructions, workflow definitions | Exists |
+| How to do something | People and platform agents, through pull requests | Skills, harness instructions, workflow definitions | Exists |
 | About one platform agent | That agent, at its end | The agent profile | Exists; one so far. The journal would be the material it is written from |
 
 **Three paths between them:**
@@ -151,8 +160,8 @@ Your decision of 15 Dec put it on every machine. Whether it stays is yours. My v
 - **Stay:** an entry may remain an entry for good. A journal that demands promotion becomes the earlier journal again.
 - **Back:** a later entry corrects or builds on an earlier one by naming it.
 
-**Reading, designed before writing:**
-1. **At the start of a session, the platform agent reads its own recent entries.** Half of the path exists (Hugo): a starting session is already told to read its agent profile, and one more line could tell it to run a journal command. The start-up text is built from bus data only, so it can point to the entries but cannot show them.
+**Reading, designed before writing. These are proposals to be tested (section 9), not findings:**
+1. **At the start of a session, the platform agent reads its own recent entries.** Whether that helps is the hypothesis of the first test below. It is also a risk the field names: a text read automatically at every start can carry one bad instruction into every later session. So entries are shown as material written earlier, never as instructions to follow. Half of the path exists (Hugo): a starting session is already told to read its agent profile, and one more line could tell it to run a journal command. The start-up text is built from bus data only, so it can point to the entries but cannot show them.
 2. **An entry is cited from the place that uses it.** This is the only kind of reuse that left a trace in the earlier journal.
 3. **A regular pass over entries that were never cited.** Promote, link, or leave.
 
