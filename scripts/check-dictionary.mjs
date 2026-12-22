@@ -72,6 +72,9 @@ export const TABLES_WITHOUT_ENTRY = Object.freeze({
 const INVENTORY_LIST = Object.freeze({ table: "tables", view: "views", column: "columns", function: "functions", "value set": "valueSets", command: "commands", route: "routes", "environment variable": "environmentVariables", file: "files", export: "exports" });
 export const SOURCES = Object.freeze(["Karant", "SS Automation", "Org Brain", "new"]);
 export const POSITION_WORDS = Object.freeze(["requester", "doer", "rater", "decider", "sponsor"]);
+// The entries an "Is a" chain may end at. Empty until the form names them (milestone 2): the map
+// then prints each entry's root and fails on none. Once named, an end outside the list is a finding.
+export const ROOTS = Object.freeze([]);
 export const LINKS_START = "<!-- entry links: start -->";
 export const LINKS_END = "<!-- entry links: end -->";
 export const CONFIRMED_PATH = "generated/dictionary-confirmed.json";
@@ -470,7 +473,7 @@ export function checkOrder({ entries }) {
  * "differs from" | "defined with". A finding is a labelled value that is neither an entry nor a
  * member of its closed list, or that is missing: that entry cannot be placed on the map.
  */
-export function conceptMap({ entries }) {
+export function conceptMap({ entries }, roots = ROOTS) {
   const findings = [];
   const names = byName(entries);
   const nodes = [];
@@ -502,8 +505,18 @@ export function conceptMap({ entries }) {
     nodes.push({ term: key, book: BOOKS.includes(book) ? book : null, from: projects, avoid: (entry.fields.Avoid ?? []).flatMap(avoidWords), inCode });
   }
   const unique = [...new Map(edges.map((edge) => [`${edge.from}|${edge.to}|${edge.kind}`, edge])).values()];
+  // Each entry's root: where its "Is a" chain ends. An entry that is a kind of nothing is its own
+  // root; a chain that goes round in a circle has none (check 3 reports the circle).
+  const kindOf = new Map(unique.filter((edge) => edge.kind === "is a").map((edge) => [edge.from, edge.to]));
+  for (const node of nodes) {
+    const seen = new Set([node.term]);
+    let end = node.term;
+    while (kindOf.has(end) && !seen.has(kindOf.get(end))) seen.add((end = kindOf.get(end)));
+    node.root = kindOf.has(end) ? null : end;
+    if (roots.length > 0 && node.root !== null && !roots.includes(node.root)) findings.push({ entry: node.term, line: 0, message: `its "Is a" chain ends at "${node.root}", which is not one of the roots (${roots.join(", ")})` });
+  }
   const cannot = new Set(findings.map((finding) => finding.entry)).size;
-  return { nodes, edges: unique, findings, counts: { nodes: nodes.length, edges: unique.length, "entries that cannot be placed on the map": cannot } };
+  return { nodes, edges: unique, findings, counts: { nodes: nodes.length, edges: unique.length, "different roots (ends of an Is a chain)": new Set(nodes.map((node) => node.root).filter(Boolean)).size, "entries that cannot be placed on the map": cannot } };
 }
 
 // ---------------------------------------------------------------- check 4: one entry per concept

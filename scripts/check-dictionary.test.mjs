@@ -95,13 +95,22 @@ test("check 3a: the map of concepts is built from the dictionary alone", () => {
   const { nodes, edges, findings: none } = conceptMap(parseDictionary(sample().glossary));
   assert.deepEqual(none, []);
   assert.deepEqual(nodes.map((node) => node.term), ["doer", "obligation", "record", "requester", "unit of work"]);
-  assert.deepEqual(nodes[1], { term: "obligation", book: "4. Work", from: ["Org Brain", "Karant"], avoid: ["to-do", "commitment"], inCode: [{ name: "obligations", kind: "table" }, { name: "obligations.state", kind: "column" }, { name: "obligationState", kind: "value set" }, { name: "lib/obligations.mjs", kind: "file" }] });
+  assert.deepEqual(nodes[1], { term: "obligation", book: "4. Work", from: ["Org Brain", "Karant"], avoid: ["to-do", "commitment"], inCode: [{ name: "obligations", kind: "table" }, { name: "obligations.state", kind: "column" }, { name: "obligationState", kind: "value set" }, { name: "lib/obligations.mjs", kind: "file" }], root: "record" });
+  // Obligation is a unit of work, which is a record; doer is a kind of nothing, so it is its own root.
+  assert.deepEqual(nodes.map((node) => node.root), ["doer", "record", "record", "requester", "record"]);
   assert.deepEqual(edges.filter((edge) => edge.from === "obligation"), [
     { from: "obligation", to: "unit of work", kind: "is a" },
     { from: "obligation", to: "unit of work", kind: "differs from", by: "who" },
     { from: "obligation", to: "unit of work", kind: "defined with" },
     { from: "obligation", to: "requester", kind: "defined with" },
   ]);
+});
+
+test("check 3a: once the roots are named, a chain that ends anywhere else fails", () => {
+  const dictionary = parseDictionary(sample().glossary);
+  assert.deepEqual(conceptMap(dictionary, ["record", "doer", "requester"]).findings, []);
+  assert.deepEqual(conceptMap(dictionary, ["record"]).findings.map((finding) => `${finding.entry}: ${finding.message}`), ['doer: its "Is a" chain ends at "doer", which is not one of the roots (record)', 'requester: its "Is a" chain ends at "requester", which is not one of the roots (record)']);
+  assert.equal(conceptMap(dictionary).counts["different roots (ends of an Is a chain)"], 3);
 });
 
 test("check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map", () => {
