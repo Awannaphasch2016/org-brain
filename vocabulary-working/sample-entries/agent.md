@@ -12,7 +12,7 @@ Read it here as: a platform agent. The name stays while the session behind it is
 **2. The one who does a phase of a customer's project.** Quoted.
 > An AI agent that carries out one phase of a customer's project inside the product, such as the specification or architecture phase, and ends its work with an approval card.
 Source: /home/user/org-brain/GLOSSARY.md:44
-Read it here as: a phase agent. Why it fits: the work of the phase comes about through it. The context adds an end: a card that someone else decides.
+Read it here as: a phase agent. Why it fits: the work of the phase comes about through it. The context adds an end: an approval card.
 
 **3. The one who decides for a person.** Quoted.
 > An AI agent that a person registered in the product and gave some of their own gate decisions to, through a key and grants.

@@ -37,6 +37,9 @@ It stops being true: the buyer may settle what counts as good while looking. In 
 - **Inside Org Brain**, a grader accepts (2) and the owner accepts (1), and the two can disagree. A draft the grader did not accept still goes to the owner, who may approve it. One the grader accepted still needs the Approve:
 > A verifier's score never replaces the person's gate.
 Source: /home/user/org-brain/docs/agent-architecture/README.md:30
+> The work then goes to the person's gate whether or not every criterion was met
+Source: /home/user/org-brain/docs/agent-architecture/README.md:25
+An open item due at the gate makes the gate refuse Approve until a person decides (the same file, line 23).
 - Who accepts: a person (1), a grader (2), named people under a rule (3), the receiving session (4), nobody named (5).
 - The owner's rule of 22 Dec 2026 is about acceptance and is not part of its meaning. Read in the plan at commit ef0c692:
 > final acceptance should belong to an independent entity or mechanism

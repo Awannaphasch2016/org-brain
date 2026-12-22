@@ -87,3 +87,4 @@ Lines that said more than their source:
 - **run.md**: "All uses allow a run that stops without success" removed; how uses 2 and 3 are read.
 
 Here in the README: the plan's quotations and line numbers now follow commit ef0c692, and "Which words were hard" and question 2 follow the entries.
+- After Ivy's second look: `acceptance.md` also cites the line that says a draft goes to the person's gate whether or not every criterion was met; `agent.md` no longer adds "someone else" to the glossary's line about the approval card.
