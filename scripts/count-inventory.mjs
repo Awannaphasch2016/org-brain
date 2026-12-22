@@ -8,9 +8,10 @@
 //            the two sources git can read here, the `where` values are also
 //            compared with the headings themselves, line by line, at a named
 //            commit: GLOSSARY.md at the commit INVENTORY.md names, and the
-//            research notes at the commit of the tag INVENTORY.md names (the
-//            notes are not on the main branch). A tag that is missing or that
-//            points at another commit is a problem. Where git cannot read the
+//            research notes at the commit INVENTORY.md names for the branch
+//            (or tag) that keeps the research record; the research notes are
+//            not on the main branch. A branch or tag that is missing, or whose
+//            head is another commit, is a problem. Where git cannot read the
 //            commit at all (a shallow copy), the script says that it could
 //            only count that source.
 //   lists    every source, fate and ruling comes from its closed list.
@@ -45,7 +46,7 @@ export const LOCAL_SOURCES = Object.freeze({
 // so that later changes to the glossary do not move the lines under the inventory.
 export const GLOSSARY_COMMIT = "9ecfaeb90977ec4702bea21346d7bd68c5de268a";
 // The line of INVENTORY.md that names where the research record is kept.
-export const RECORD_LINE = /Research record: tag `([^`]+)` at commit `([0-9a-f]{40})`/;
+export const RECORD_LINE = /Research record: (branch|tag) `([^`]+)` at commit `([0-9a-f]{40})`/;
 
 /** Reads CSV text (quoted fields, doubled quotes, commas and new lines inside quotes): [[field]]. */
 export function parseCsv(text) {
@@ -157,7 +158,7 @@ const runGit = (root) => (...args) => {
 /**
  * The headings of the sources git can read here, each at its named commit:
  * { headings: { source: ["file:line"] }, problems: [text], notes: [text] }.
- * record: { tag, commit } from INVENTORY.md, or null when it names none (then the research notes are read
+ * record: { kind: "branch" | "tag", name, commit } from INVENTORY.md, or null when it names none (then the research notes are read
  * from the working tree). git(...args) gives a command's output, or null when it fails.
  * A source that could not be read has no headings, and a note or a problem says why.
  */
@@ -185,24 +186,27 @@ export function sourceHeadings({ record = null, git, workingFile = () => null })
   if (!record) {
     const research = linesOf(LOCAL_SOURCES.Research, workingFile);
     if (research) headings.Research = research;
-    else problems.push("Research: the research notes are not in the working tree and INVENTORY.md names no tag for the research record");
+    else problems.push("Research: the research notes are not in the working tree and INVENTORY.md names no branch or tag for the research record");
     return { headings, problems, notes };
   }
-  const tagged = git("rev-parse", "-q", "--verify", `refs/tags/${record.tag}^{commit}`);
-  if (tagged === null) {
-    if (shallow) notes.push(`Research: the tag ${record.tag} is not in this shallow copy, so it was not checked.`);
-    else problems.push(`Research: the tag ${record.tag} is missing; INVENTORY.md says it stands at commit ${record.commit.slice(0, 7)}`);
-  } else if (tagged !== record.commit) problems.push(`Research: the tag ${record.tag} points at ${tagged.slice(0, 7)}, not at ${record.commit.slice(0, 7)} as INVENTORY.md says`);
+  // A branch is looked up as this copy last fetched it from origin, then as a local branch.
+  const refs = record.kind === "tag" ? [`refs/tags/${record.name}`] : [`refs/remotes/origin/${record.name}`, `refs/heads/${record.name}`];
+  const head = refs.map((ref) => git("rev-parse", "-q", "--verify", `${ref}^{commit}`)).find((commit) => commit !== null) ?? null;
+  const called = `the ${record.kind} ${record.name}`;
+  if (head === null) {
+    if (shallow) notes.push(`Research: ${called} is not in this shallow copy, so it was not checked.`);
+    else problems.push(`Research: ${called} is missing; INVENTORY.md says it stands at commit ${record.commit.slice(0, 7)}`);
+  } else if (head !== record.commit) problems.push(`Research: ${called} points at ${head.slice(0, 7)}, not at ${record.commit.slice(0, 7)} as INVENTORY.md says`);
   const research = linesOf(LOCAL_SOURCES.Research, at(record.commit));
   if (research) headings.Research = research;
   else cannot("Research", record.commit);
   return { headings, problems, notes };
 }
 
-/** What INVENTORY.md says about the research record: { tag, commit } or null. */
+/** What INVENTORY.md says about the research record: { kind, name, commit } or null. */
 export function researchRecord(inventoryRules) {
   const match = RECORD_LINE.exec(inventoryRules ?? "");
-  return match ? { tag: match[1], commit: match[2] } : null;
+  return match ? { kind: match[1], name: match[2], commit: match[3] } : null;
 }
 
 function main(argv) {
@@ -221,7 +225,7 @@ function main(argv) {
   const problems = [...sources.problems, ...rowProblems];
   console.log(`inventory: ${paths.length} file(s), ${counts.rows} rows, ${counts.entries} entries with a keep row, ${counts["rows waiting for a ruling"]} rows waiting for a ruling.`);
   for (const [source, { where, expected, rows: count }] of Object.entries(counts.sources)) console.log(`  ${source}: ${where} of ${expected ?? "any number of"} entries have a row (${count} rows)${sources.headings[source] ? `, each where compared with the ${sources.headings[source].length} headings` : expected === null ? "" : ", counted only"}`);
-  console.log(`  research record: ${record ? `tag ${record.tag} at commit ${record.commit.slice(0, 7)}` : "INVENTORY.md names no tag; the research notes are read from the working tree"}`);
+  console.log(`  research record: ${record ? `${record.kind} ${record.name} at commit ${record.commit.slice(0, 7)}` : "INVENTORY.md names no branch or tag; the research notes are read from the working tree"}`);
   for (const note of sources.notes) console.log(`  note: ${note}`);
   console.log(`  fates: ${Object.entries(counts.fates).map(([fate, count]) => `${fate} ${count}`).join(", ")}`);
   const all = [...shape, ...problems];

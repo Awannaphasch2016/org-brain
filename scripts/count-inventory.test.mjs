@@ -68,13 +68,18 @@ test("a keep row needs a book, every row a reason, and a drop row names no entry
 // ---- reading the headings at a named commit
 
 const TAG_COMMIT = "a".repeat(40);
-const RECORD = { tag: "research-2026-12", commit: TAG_COMMIT };
+const RECORD = { kind: "tag", name: "research-2026-12", commit: TAG_COMMIT };
+const BRANCH = { kind: "branch", name: "research/record", commit: TAG_COMMIT };
 const NOTE = "# Notes\n\n#### FIRST\ntext\n\n#### SECOND\n";
 const GLOSSARY = "# Org Brain\n\n**Platform agent**:\nA named AI worker.\n";
 // A stand-in for git: the commits it has (commit -> file -> text), its tags, and whether the copy is shallow.
+// tags and branches are given by their full ref ("refs/remotes/origin/x"); a bare name is a tag.
 const fakeGit = ({ commits = {}, tags = {}, shallow = false }) => (...args) => {
   if (args[0] === "rev-parse" && args[1] === "--is-shallow-repository") return String(shallow);
-  if (args[0] === "rev-parse") return tags[/^refs\/tags\/(.+)\^\{commit\}$/.exec(args.at(-1))[1]] ?? null;
+  if (args[0] === "rev-parse") {
+    const ref = args.at(-1).replace(/\^\{commit\}$/, "");
+    return tags[ref] ?? tags[ref.replace(/^refs\/tags\//, "")] ?? null;
+  }
   const [commit, file] = args[1].split(":");
   return commits[commit]?.[file] ?? null;
 };
@@ -84,6 +89,7 @@ const whole = { [GLOSSARY_COMMIT]: { "GLOSSARY.md": GLOSSARY }, [TAG_COMMIT]: no
 test("INVENTORY.md names the research record by its tag and its commit", () => {
   assert.deepEqual(researchRecord(`Research record: tag \`research-2026-12\` at commit \`${TAG_COMMIT}\`.`), RECORD);
   assert.equal(researchRecord("Research record: tag `research-2026-12` at commit `abc1234`."), null); // a short id can come to name two commits
+  assert.deepEqual(researchRecord(`Research record: branch \`research/record\` at commit \`${TAG_COMMIT}\``), BRANCH);
   assert.equal(researchRecord("no such line"), null);
 });
 
@@ -119,6 +125,20 @@ test("with no tag named, the notes are read from the working tree, and their abs
   assert.equal(here.headings.Research.length, 8);
   assert.deepEqual(here.problems, []);
   const gone = sourceHeadings({ git: fakeGit({ commits: whole }) });
-  assert.deepEqual(gone.problems, ["Research: the research notes are not in the working tree and INVENTORY.md names no tag for the research record"]);
+  assert.deepEqual(gone.problems, ["Research: the research notes are not in the working tree and INVENTORY.md names no branch or tag for the research record"]);
   assert.equal(gone.headings.Research, undefined);
+});
+
+test("a branch keeps the research record as a tag does: fetched or local, missing or moved", () => {
+  const fetched = sourceHeadings({ record: BRANCH, git: fakeGit({ commits: whole, tags: { "refs/remotes/origin/research/record": TAG_COMMIT } }) });
+  assert.deepEqual([fetched.problems, fetched.notes, fetched.headings.Research.length], [[], [], 8]);
+  const local = sourceHeadings({ record: BRANCH, git: fakeGit({ commits: whole, tags: { "refs/heads/research/record": TAG_COMMIT } }) });
+  assert.deepEqual(local.problems, []);
+  const missing = sourceHeadings({ record: BRANCH, git: fakeGit({ commits: whole }) });
+  assert.deepEqual(missing.problems, ["Research: the branch research/record is missing; INVENTORY.md says it stands at commit aaaaaaa"]);
+  const moved = sourceHeadings({ record: BRANCH, git: fakeGit({ commits: whole, tags: { "refs/remotes/origin/research/record": "c".repeat(40) } }) });
+  assert.deepEqual(moved.problems, ["Research: the branch research/record points at ccccccc, not at aaaaaaa as INVENTORY.md says"]);
+  const shallow = sourceHeadings({ record: BRANCH, git: fakeGit({ shallow: true }) });
+  assert.deepEqual(shallow.problems, []);
+  assert.match(shallow.notes[1], /^Research: the branch research\/record is not in this shallow copy/);
 });

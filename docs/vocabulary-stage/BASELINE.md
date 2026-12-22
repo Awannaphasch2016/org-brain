@@ -60,7 +60,7 @@ Read from the four schemas as a database builds them in memory, the command list
 
 486 rows, 122 entries with a keep row, 106 rows waiting for a ruling; fates keep 122, merge 75, local 258, drop 31. **Problems: 0, exit 0.** On this branch alone, with one file, it reports the Karant and SS Automation rows as missing and exits 1.
 
-The research notes will not be on `main`. When `INVENTORY.md` carries the line "Research record: tag `<tag>` at commit `<the full commit id>`", the script reads the notes at that commit, and a tag that is missing or points at another commit is a problem. In a shallow copy that does not hold the commit, it says that it could only count.
+The research notes are not on `main`. `INVENTORY.md` carries the line "Research record: branch `<branch>` at commit `<the full commit id>`" (a tag may stand in place of the branch). The script reads the research notes at that commit, and a branch or tag that is missing, or whose head is another commit, is a problem. In a shallow copy that does not hold the commit, it says that it could only count.
 
 ## What the numbers do not say
 
