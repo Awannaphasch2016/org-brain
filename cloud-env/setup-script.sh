@@ -34,13 +34,13 @@ if [ -x /opt/node24/bin/npm ]; then
 else
   npm install -g --silent vercel@65.14.0 || echo "vercel CLI install failed; continuing"
 fi
-# Owner, 15 Dec 2026: environment updates for platform agents (org-brain/cloud-env/updates/README.md).
+# Owner, 15 Dec 2026 (CD-080): environment updates for platform agents (cloud-env/updates/README.md).
 # Every update in that folder is applied on each new machine; Claude-Mem is the first.
 if [ -f org-brain/cloud-env/apply-updates.sh ]; then
   ENV_UPDATE_CONTEXT=setup bash org-brain/cloud-env/apply-updates.sh || echo "environment updates: some failed; continuing"
 fi
-# Owner, 23 Dec 2026: every session that starts or resumes on this machine applies the
-# updates it lacks, whatever folder it starts in (org-brain/cloud-env/updates/README.md).
+# Owner, 23 Dec 2026 (CD-080): every session that starts or resumes on this machine applies
+# the updates it lacks, whatever folder it starts in.
 if [ -f org-brain/cloud-env/install-session-hook.sh ]; then
   bash org-brain/cloud-env/install-session-hook.sh "$PWD/org-brain" || echo "session hook: not installed; continuing"
 fi

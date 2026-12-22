@@ -1,4 +1,4 @@
-// Owner, 23 Dec 2026: every session that is launched has Claude-Mem and the
+// Owner, 23 Dec 2026 (CD-080): every session that is launched has Claude-Mem and the
 // other environment updates, and the set-up of a cloud machine is tested. A
 // session that started outside the org-brain folder never ran the check that
 // reports a missing update, so on such a machine nothing was ever installed.
