@@ -7,12 +7,12 @@
 **1. The product: what a step still waits for.** Quoted.
 > The claimant never discharges its own obligation, and a gate does not open while an obligation that blocks it is open.
 Source: /home/user/org-brain/GLOSSARY.md:99
-Read it here as: a recorded need, such as a check or an answer, that someone other than the one who claimed it must meet. Why it fits: it is open until discharged, or until it is waived or expires.
+Read it here as: a recorded need, such as a check or an answer, that someone other than the one who claimed it must meet. Why it fits: it is open until discharged or waived. It can also expire, and that end is neither met nor lifted.
 
 **2. What a request asks for (Karant).** Quoted.
 > What the request obliges, **quoted verbatim from the prompt** — station
 Source: /home/user/awannaphasch2016/karant/CONTEXT.md:948
-Read it here as: each thing the requester asked for, in the requester's own words. Why it fits: each stays open until the work has reached it.
+Read it here as: each thing the requester asked for, in the requester's own words. Why it fits: each is to come about, and the closing report asks which ones the work reached.
 
 **3. What would settle a judgment (Karant).** Quoted.
 > held: CONFIRMED, PLAUSIBLE, undecidable) · open obligations (what would
@@ -26,11 +26,13 @@ Read it here as: the reader need not buy after the call. Why it fits: it says th
 
 **5. Analogy: a loan.** Written for this sample.
 "The loan is an obligation until the last payment is made."
-It stops being true: the borrower pays their own loan. In use 1 the one who claimed the need may not be the one who meets it.
+It stops being true: an unpaid loan holds up nothing else by itself. In use 1 an open obligation can keep a gate shut.
 
 ## Where the uses differ
-- Org Brain's entry says "by someone other than the one who claimed it is needed". That is a rule about obligations in the product. In the general meaning it would make uses 3 and 5 wrong.
-- In Org Brain an obligation can expire. Karant's entry has no such end: what was asked was either reached or not.
+- Org Brain's entry says "by someone other than the one who claimed it is needed". That is a rule about obligations in the product. The general meaning leaves it out, because use 3 names neither of the two.
+- **Inside Org Brain**, the word covers something to be done (a check, an answer) and also a confirmation that a thing already decided took effect.
+- **Inside Karant**, the entry says an obligation is quoted from the request (2). The open obligations of use 3 are not: they come from the judgment itself.
+- In Org Brain an obligation can expire, which strains "until it is met or lifted". Karant's entry names no such end.
 
 ## The exact meaning lives on
 No compound exists. Org Brain has five kinds in code (check, answer, decision, confirmation, evidence), so "an obligation of kind check" does the work.

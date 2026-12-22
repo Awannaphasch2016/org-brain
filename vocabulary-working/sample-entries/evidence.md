@@ -17,7 +17,7 @@ Read it here as: durable evidence, the kind that outlives the conversation. Why 
 **3. Checking a system (SS Automation).** Quoted.
 > 4-layer verification from surface to ground truth. Evidence strengthens
 Source: /home/user/awannaphasch2016/ss-automation/.claude/kernel/glossary.yaml:416
-Read it here as: signs of different strength. A status code is weak; the changed row in the database is strong. Why it fits: all four layers bear on one claim, "it worked".
+Read it here as: signs of different strength. A status code is the weakest; an actual change of state is the strongest. Why it fits: every layer bears on a claim such as "it worked".
 
 **4. Testing the product.** Quoted.
 > A criterion that a passing scenario run checks is met on that evidence; cite the scenario, the browser, and the run link.
@@ -26,10 +26,11 @@ Read it here as: a recorded browser test. Why it fits: the claim is that one cri
 
 **5. Analogy: aviation.** Written for this sample.
 "The flight recorder is evidence of what the crew did."
-It stops being true: a recorder runs whether or not anyone has a claim. Evidence for a goal is gathered because the goal asks for it.
+It stops being true: the recorder has no goal in view. In use 1 a fact is evidence only toward a goal.
 
 ## Where the uses differ
-- What the context adds: Org Brain asks if it was checked, Karant if it can be found later, SS Automation how strong it is. These are three properties of evidence, and one piece can have all of them.
+- **Inside Org Brain**, the glossary says finished work is not evidence until someone has checked it (1). In use 4 a passing run counts as evidence, and no such check is named. The glossary's own entry also lists a piece of evidence as "produced (not yet checked)".
+- What the context adds: Org Brain's glossary asks if it was checked, Karant if it can be found later, SS Automation how strong it is. These are three properties of evidence, and one piece can have all of them.
 - Org Brain's entry speaks only of evidence that shows progress. In the general meaning evidence may also count against a claim.
 - Org Brain gives a piece of evidence the state "nothing yet". Nothing exists then, so what is recorded is a place for evidence.
 
@@ -37,6 +38,6 @@ It stops being true: a recorder runs whether or not anyone has a claim. Evidence
 durable evidence (Karant), progressive evidence (SS Automation), goal evidence (Org Brain's table `goal_evidence`).
 
 ## Where the word came from
-Borrowed: the ordinary sense, what gives ground for believing something. None of the entries quoted here names an outside source. SS Automation derives its layers from its own axiom:
+Borrowed: the ordinary sense, what gives ground for believing something. None of the entries quoted here names an outside source. SS Automation derives its layers from its own axioms, and one of them is:
 > statement: "Some evidence is stronger than other evidence"
 Source: /home/user/awannaphasch2016/ss-automation/.claude/kernel/axioms.yaml:136
