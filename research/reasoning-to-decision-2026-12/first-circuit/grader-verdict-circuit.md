@@ -2,6 +2,27 @@
 
 A paper exercise, for the owner's ruling of 23 Dec 2026. No model was run and nothing in the repository was changed. I did run two pieces of ordinary code on this machine, reading only: the existing SRS validator, and a throwaway script that compares ids and numbers.
 
+## Checked by Hugo and Ivy, 23 Dec 2026
+
+**Hugo, against the code on `main` and the calibration files. All six statements he was asked about hold.**
+
+- **Code judgments already in our code: 17, of which 15 are in the SRS validator itself** and 2 elsewhere (`lib/open-items.mjs`, `lib/scope-ids.mjs`).
+- **The accidental defect in `srs-1/twin.md` is real.** Our own structure check gives exactly one error on the twin and none on its reference. The trap item built from it has the same hash, so it carries the same accident.
+- **`srs-3-reference` has 37 acceptance criteria and no `Checked by:` line on any.** The structure check returns 37 errors of that one kind. Its "pass" rests on a real approval by the owner, made under an earlier validator.
+- **34 of 34 failing scores on good documents were 7**, by his own count.
+- **A constant "fail" scores 67%.** The three graders scored 0.667, 0.704 and 0.889.
+- **The two gaps for recording answers as obligations are real.** One addition: the four outcomes of this paper's verdict rule (pass, fail, input missing, cannot judge) are all already values of our judgment set, so the verdict needs no new word.
+- **The verdict rule can run inside one step as plain code**, as a pure function like the ones in `lib/loop-policy.mjs`. A spend reservation would force a cost ceiling before any model call. What does not exist is anything that asks one question per requirement: that is the small runner.
+- **A second judge on a different model contradicts the owner's decision of 11 Dec** that writer and grader share one default model. It needs his ruling.
+- **Not checked by Hugo:** the walked answers in section 6, the call counts in section 5, and the quotations in the table of 67 judgments.
+
+**Ivy, on the inference in section 7. Stronger on one point than this paper claimed, and not shown on another.**
+
+- **Confirmed:** 34 of 34. Also, of 250 criterion scores on good documents, 125 are 7 or 8: half the scores on good work sit within one point of the pass line.
+- **The contrast this paper lacked:** bad documents score differently. Their failing scores run from 2 to 7, and the lowest score in a run is 6 or below in 42 of 54 runs. Real defects drive scores well below the line; good work fails only by a single notch.
+- **Not shown:** "an unclear line" against "an unsteady judge". Both produce the same 7s. Read section 7 as "consistent with an unclear line". The test that tells them apart is step 5 of "Before any experiment": reword the line and run the same items again.
+- **A caution for that rerun:** 12 of 54 runs on bad documents also fail only at 7. A reworded line that rescues the good documents could let those through. The rerun must count bad documents passed, not only good documents failed.
+
 ## The answer in short
 
 - **Chosen:** the grader `srs-verifier`, on the Software Requirements Specification (SRS).
