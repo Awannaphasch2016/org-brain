@@ -35,9 +35,11 @@ An entry is one heading in its source. A heading that names several terms ("Met 
 
 ## One keep row per entry
 
-Every dictionary entry has exactly one `keep` row. It sits in the source whose definition is adopted, in this order when several have the word: Org Brain, Karant, SS Automation, Research, New. Every other row for the same concept is a `merge` row naming that entry.
+Every dictionary entry has exactly one `keep` row. It sits in the source whose definition is adopted. Only when two sources define it equally well does this order break the tie: Org Brain, Karant, SS Automation, Research, New. Every other row for the same concept is a `merge` row naming that entry.
 
-`inventory-orgbrain-research.csv` has merge rows that name these entries, expecting the keep row in the other file: from Karant, `authority`, `authorizer`, `banked`, `body`, `charter`, `dropped`, `edge`, `event`, `gap`, `handback`, `identity`, `refusal`, `sponsor`, `tripwire`; from SS Automation, `skill`. If the writer of the other file judges that one of these should not be kept, both rows are settled together.
+## A word of the core set does not leave quietly
+
+The owner ruled on 22 Dec 2026 that the whole core set enters now (`handoff/STAGE-B-merge.md` section 3, and the product family in `finalized-plan.md` section 4). "Nothing uses it yet" is therefore not a reason to drop a core-set word. Such a word leaves only by merging under the merge test, or by the owner's ruling, and in both cases its row carries a ruling id (a card, or `to add`), so that he sees it in milestone 2. A word outside the core set may be `local` or `drop` with a plain reason.
 
 ## The merge test (the owner's, 22 Dec 2026)
 
