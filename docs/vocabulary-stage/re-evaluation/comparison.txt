@@ -1,0 +1,13 @@
+words 240 | A has 240 | B has 240 | in both 240 | missing from one: []
+same action 158 of 240 | same class 170 of 240 | agreement beyond chance (kappa) 0.57
+A classes {'changed wording': 114, 'as it is': 51, 'reorganized': 16, 'no entry': 59}
+B classes {'changed wording': 94, 'as it is': 53, 'reorganized': 16, 'no entry': 77}
+A actions {'refine': 54, 'keep': 51, 'rename': 15, 'merge': 14, 'generalize': 42, 'drop': 59, 'redefine': 3, 'split': 2}
+B actions {'refine': 46, 'keep': 53, 'merge': 11, 'rename': 10, 'generalize': 35, 'drop': 77, 'redefine': 3, 'split': 5}
+used often, as briefed: 221 of 240 | by Org Brain alone: 177
+evaluator A: often field differs from the script on 3: ['grounded case', 'pause / resume', 'suspend / reactivate / retire']
+evaluator B: often field differs from the script on 4: ['grounded case', 'subagent log', 'pause / resume', 'suspend / reactivate / retire']
+evaluator A against the key: 4 of 8 | {'baseline': 'generalize', 'delivery': 'generalize', 'experience': 'drop', 'self': 'drop'}
+evaluator B against the key: 4 of 8 | {'baseline': 'generalize', 'delivery': 'generalize', 'experience': 'drop', 'self': 'drop'}
+agreed classes {'changed wording': 79, 'as it is': 31, 'reorganized': 8, 'no entry': 52} | contested 70
+words in the glossary today: 64 | both say keep as it is: 10 | both say no entry: 2 | both say change: 35 | contested: 17
