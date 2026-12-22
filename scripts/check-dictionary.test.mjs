@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readRows } from "./count-inventory.mjs";
+import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, passed, report, runChecks, slug } from "./check-dictionary.mjs";
 
 // The sample dictionary: every check passes on it, so one planted defect shows in one check.
 const sampleFile = (path) => readFileSync(new URL(`../tests/fixtures/dictionary/${path}`, import.meta.url), "utf8");
@@ -211,6 +214,49 @@ test("check 7: a change that is not a change of meaning flags nothing, and a new
   const input = sample();
   input.books[1].text = input.books[1].text.replace("## What one may not do oneself\n", "## What one may not do oneself\n\nEvery [record] of it stays.\n").replace("[obligation]: ../", "[record]: ../GLOSSARY.md#record\n[obligation]: ../");
   assert.deepEqual(messages(input, 7), ["book:books/4-work.md#what-one-may-not-do-oneself was never confirmed"]);
+});
+
+// ---- a check that reads nothing has not passed
+const sampleRows = () => readRows([{ path: "inventory-sample.csv", text: sampleFile("inventory-sample.csv") }]).rows;
+const notRead = (input) => Object.fromEntries(runChecks(input).map((result) => [result.number, result.notRead]));
+
+test("the sample is read in full by every check, and passes", () => {
+  const results = runChecks({ ...sample(), inventoryRows: sampleRows() });
+  for (const result of results) assert.deepEqual(result.notRead, [], `check ${result.number}`);
+  assert.equal(passed(results), true);
+  assert.doesNotMatch(report(results), /could not run/i);
+});
+
+test("an empty dictionary has no finding and passes no check", () => {
+  const results = runChecks({ glossary: "", books: [], inventory: {}, confirmed: {} });
+  for (const result of results) assert.ok(result.notRead.length > 0, `check ${result.number} must say it read nothing`);
+  assert.equal(results.filter((result) => result.findings.length > 0).length, 0);
+  assert.equal(passed(results), false);
+  assert.match(report(results), /check 1 \(form\): 0 findings on what it read\. COULD NOT RUN IN FULL: it read no entry/);
+  assert.match(report(results), /could not run in full: check 1, 2, 3, 3a, 4, 5, 7\./);
+});
+
+test("each thing a check needs is named when it is missing, and a true zero is not", () => {
+  const full = { ...sample(), inventoryRows: sampleRows() };
+  assert.deepEqual(notRead({ ...full, inventoryRows: null })[1], ["inventory row to hold the From line against"]);
+  assert.deepEqual(notRead({ ...full, books: [] })[2], ["book file"]);
+  assert.deepEqual(notRead({ ...full, inventory: {} })[5], ["name in the inventory of the code", "table in the inventory of the code"]);
+  // No view in the sample's code, and no finding: a zero that was looked for.
+  assert.deepEqual(full.inventory.views, []);
+  assert.deepEqual(notRead(full)[5], []);
+  // One finding and nothing unread is a failure of the dictionary, not of the reading.
+  const broken = runChecks({ ...planted("- **Avoid:** asker, client", "- **Avoid:**"), inventoryRows: sampleRows() });
+  assert.equal(passed(broken), false);
+  assert.ok(broken.every((result) => result.notRead.length === 0));
+});
+
+test("--strict exits 0 on the sample and 1 on a folder with an empty dictionary", () => {
+  const script = fileURLToPath(new URL("./check-dictionary.mjs", import.meta.url));
+  const run = (dir) => spawnSync(process.execPath, [script, "--dir", fileURLToPath(new URL(dir, import.meta.url)), "--strict"], { encoding: "utf8" });
+  assert.equal(run("../tests/fixtures/dictionary").status, 0);
+  const empty = run("../tests/fixtures/dictionary-empty");
+  assert.equal(empty.status, 1);
+  assert.match(empty.stdout, /could not run in full: check 1, 2, 3, 3a, 4, 5, 7\./);
 });
 
 // ---- the repository itself

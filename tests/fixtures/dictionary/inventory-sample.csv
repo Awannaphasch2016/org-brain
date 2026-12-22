@@ -1,0 +1,7 @@
+source,term,where,fate,entry,is_a,book,ruling,reason,by
+Org Brain,Obligation,GLOSSARY.md:20,keep,obligation,,4,,Something owed by someone other than the one who claimed it.,hugo
+Karant,Obligation,CONTEXT.md:1,merge,obligation,,4,,The same thing under the same word.,hugo
+Karant,Record,CONTEXT.md:2,keep,record,,1,,Something written once about a happening.,hugo
+Karant,Unit of work,CONTEXT.md:3,keep,unit of work,,4,,One piece of work with a requester and a doer.,hugo
+New,Doer,,keep,doer,,4,,The one who does a unit of work.,hugo
+New,Requester,,keep,requester,,4,,The one who asks for a unit of work.,hugo
