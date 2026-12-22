@@ -1,19 +1,26 @@
 [
  {
   "id": "titles",
-  "ask": "Should each book's title say more than one or two words?",
+  "ask": "Should every book be named by its key words, as Book 4 now is?",
   "ctx": [
-   "You asked what the book called \"Work\" is about and said the title did not tell you. On this page each book already shows its question under its title."
+   "You said the title \"Work\" did not tell you what the book holds, and asked for something like \"goal, work, task\". Book 4 is now titled \"Goal, work and acceptance\": what is wanted, the doing, and the yes that ends it.",
+   "I left out \"task\" because your dictionary lists it as a word to avoid (under Obligation and Evidence); the books say \"unit of work\".",
+   "Five other books have a title that names a subject and not its content. Named the same way they would be: Book 2 \"Fact and truth\", Book 5 \"Stores and sessions\", Book 6 \"Signal and protocol\", Book 7 \"Promise and delivery\", Book 8 \"Measure and claim\". Patterns, The manual and The algebra already say what they are."
   ],
   "opts": [
    [
-    "Short title, question shown under it",
-    "\"Work\", with \"How is a piece of work asked for, done and accepted, and what makes it done?\" directly below. Titles stay easy to cite.",
+    "Yes, rename those five the same way",
+    "All titles then name two or three key words, like \"Identity and record\" and \"Value and cost\" already do.",
     1
    ],
    [
-    "Longer titles",
-    "For example \"Work: from asking to accepting\", and the same for all seventeen.",
+    "Only Book 4",
+    "The other titles stay: Knowing, Infrastructure, Communication, The product, Measuring it.",
+    0
+   ],
+   [
+    "Go back to \"Work\"",
+    "With the question shown under each title, as now.",
     0
    ]
   ],

@@ -1,4 +1,4 @@
-# 4. Work
+# 4. Goal, work and acceptance
 
 - Poles: the one who asks | the one who does
 - Question: How is a piece of work asked for, done and accepted, and what makes it done?
