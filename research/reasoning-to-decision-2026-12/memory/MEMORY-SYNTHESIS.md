@@ -1,6 +1,6 @@
 # What "memory" is made of, and where a journal fits
 
-Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: not yet checked by Hugo or Ivy.** Research and planning only. Nothing here is a decision. The only thing built is the journal kept as a file, described in section 7.
+Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: Hugo has checked sections 5, 6 and 8 and the inventory's section on a journal table against the code, his own machine and the agent bus; his corrections are applied and marked. Ivy has not yet checked. Sections 2 to 4 are unchecked.** Research and planning only. Nothing here is a decision. The only thing built is the journal kept as a file, described in section 7.
 
 ## How to read this
 
@@ -17,7 +17,7 @@ Written by Zoe on 23 Dec 2026 from five readers' reports. **Status: not yet chec
 4. **None of them is a foundation for us.** Our problem is not a missing store. Our projects already keep things in 54 places, 23 of them written on purpose. The problem is that the same thing sits in several places and that little is read again.
 5. **The journal you describe is a real gap, in the field and in our own platform.** Nothing in Org Brain's database can hold an unfinished thought, and no system found records why the writer judged an entry worth keeping.
 6. **The evidence that a journal helps is thin.** One study, cost savings only, shrinking with a newer model. So the journal should be tested like the vocabulary: by use.
-7. **In our cloud sessions Claude-Mem does not do what you believe it does.**
+7. **In our cloud sessions Claude-Mem is installed on nine of fifteen platform agents' machines, not on mine, and what it records does not reach a new machine.**
 
 ## 2. Four questions that tell memory systems apart (my conclusion)
 
@@ -84,7 +84,9 @@ The inventory found **54 places**, of which **23 are written on purpose**. The f
 
 **Seven of them were made for something an AI agent or a person writes down because they judge it worth keeping, under seven names:** finding, lesson, agent profile, gap, mistake, meditation, journal entry.
 
-**Every such store in Org Brain asks for something settled.** A finding needs a disposition. A lesson needs a finding. A decision needs you. A hypothesis needs a line saying what would refute it. Nothing in the platform's database holds an unfinished thought.
+**Every such store in the platform's database asks for something settled.** A finding needs a disposition and a status at the moment it is recorded, even when its kind is "open question". A lesson needs a finding. A decision needs you. A hypothesis needs a line saying what would refute it. Nothing in the platform's database holds an unfinished thought.
+
+**Hugo's correction: "nowhere" is too strong for Org Brain as a whole.** The agent bus, a separate database, does hold unsettled free text by a platform agent: the progress entries on a work item, and published events, which ask for no status and are kept. Nobody reads them back.
 
 **Your six examples, against what we have:**
 
@@ -108,13 +110,16 @@ The inventory found **54 places**, of which **23 are written on purpose**. The f
 
 ## 6. Claude-Mem in our cloud sessions
 
-- **It is not installed on this machine.** I checked: no folder, no command, no plugin. The environment's setup script includes it, so the step has not completed here.
-- **Where it does install, its notes stay on that machine's disk.** Nothing copies them out. A new session on a new machine starts with none, and one platform agent's notes never reach another.
+**Corrected after Hugo's check. My first version generalized from my own machine and was wrong.**
+
+- **It is installed on nine of the fifteen platform agents' machines,** by the bus's own status report: ada, bruno, hugo, ivy, lila, mei, sara, uma, zane. On Hugo's machine our own check passes and its tools are in his session.
+- **It is not on mine.** No folder, no command, no plugin; I checked. Mine and five others have never reported a status. Why is not known: a setup script without the update step, or a check that never ran.
+- **Where it is installed, what it records stays on that machine's disk.** Our own README says so. A new session on a new machine starts with none, and one platform agent's records never reach another.
 - **It makes a model call on every tool call.**
-- **It updates itself past the version our script pins,** after which our own check would report it missing. That is the reader's hypothesis, not confirmed.
+- **It does not update itself past the pinned version on Hugo's machine:** its self-update is recorded there as disabled. The reader's hypothesis about that does not hold where that setting is in place.
 - **On your own computer, where the disk stays, it works as designed.**
 
-So for cloud sessions the choice is to remove it, to connect its paid sync so notes survive, or to leave it. I would remove it from the cloud setup: what carries over between our sessions today is the repository, the database and the agent bus, and those are the right places.
+Your decision of 15 Dec put it on every machine. Whether it stays is yours. My view is unchanged in substance: in the cloud it gives recall within one long or resumed session and nothing across sessions or between platform agents, at the price of a model call per tool call.
 
 ## 7. The journal, as kept today
 
@@ -136,7 +141,7 @@ So for cloud sessions the choice is to remove it, to connect its paid sync so no
 | What it is | Who writes | Where it lives in Org Brain | State |
 |---|---|---|---|
 | What happened | Programs | Run events, audit events, model calls, gate decisions | Exists. No vendor needed |
-| What is settled | A person's decision, or a checked process | Decision records, the glossary, lessons, known verdicts | Exists. Your recent rulings are missing from it |
+| What is settled | A person's decision, or a checked process | Decision records, the glossary, lessons, known verdicts | Exists. Your recent rulings are missing from it. The store of known verdicts exists and may hold none yet: the calibration files carry the author's labels, which do not count until a person confirms them (Hugo) |
 | **What someone noticed** | **The working AI agent or a person, on purpose. May be unsettled and unchecked** | **The journal** | **Missing from the database** |
 | How to do something | People, through pull requests | Skills, harness instructions, workflow definitions | Exists |
 | About one platform agent | That agent, at its end | The agent profile | Exists; one so far. The journal would be the material it is written from |
@@ -147,7 +152,7 @@ So for cloud sessions the choice is to remove it, to connect its paid sync so no
 - **Back:** a later entry corrects or builds on an earlier one by naming it.
 
 **Reading, designed before writing:**
-1. **At the start of a session, the platform agent reads its own recent entries.** The path exists: a starting session is already told to read its agent profile first.
+1. **At the start of a session, the platform agent reads its own recent entries.** Half of the path exists (Hugo): a starting session is already told to read its agent profile, and one more line could tell it to run a journal command. The start-up text is built from bus data only, so it can point to the entries but cannot show them.
 2. **An entry is cited from the place that uses it.** This is the only kind of reuse that left a trace in the earlier journal.
 3. **A regular pass over entries that were never cited.** Promote, link, or leave.
 
@@ -167,7 +172,17 @@ So for cloud sessions the choice is to remove it, to connect its paid sync so no
 2. Claude-Mem in the cloud setup: remove, connect its paid sync, or leave?
 3. Record your rulings of 22 and 23 December as decision records, so they have one home?
 4. The journal's first scope: platform agents only? A phase agent's entry about a client project belongs to that client and needs the organization on every row.
-5. Does each journal entry also get a row in the record of who acted for whom, as findings do? It would double the rows of a store meant to be cheap to write.
+5. ~~Does each journal entry also get a row in the record of who acted for whom?~~ Not a choice: Hugo found that every `ob` command writes such a record, allowed or refused, in the command layer. A journal written through `ob` gets one.
+
+## 10a. The smallest table and command, as Hugo describes them (not built)
+
+It needs your ruling against database changes in this stage to be lifted.
+
+- **One table, `journal_entries`,** with the ten fields of today's file under the same names. The id comes from the writer, so an import keeps it. The kind is limited to the seven values and declared in our list of value sets. Two columns are added by the platform: when it was recorded, and the record of who acted. It is append-only by the same trigger the findings tables use.
+- **No organization column.** It holds platform agents' entries only, as decisions and findings do. A phase agent's entry about a client project is a different table later.
+- **No second table.** An entry has no state. A correction is a new entry that names the old one.
+- **One command with three forms:** `ob journal add` on one line, with the writer taken from the account key; `ob journal import`, which takes the existing lines with their ids and times and refuses an id already there; `ob journal list`, the reader.
+- **The first reader:** one line in the start-up text telling a starting session to run `ob journal list` for itself.
 
 ## 11. The files
 
