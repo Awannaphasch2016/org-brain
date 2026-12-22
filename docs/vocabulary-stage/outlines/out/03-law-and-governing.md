@@ -19,31 +19,31 @@
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:402-411; karant/docs/record/gaps.jsonl:113; karant/docs/record/coordination-patterns-2026-0901.md:30-38; org-brain/books/1-identity-and-record.md:67-71
 - Analogy: "trust is a property of the *cage*, not the member" | karant/docs/record/coordination-patterns-2026-0901.md:38
 - State: part: an acted-for record already names "the person of record", and an account key says whom its user acts for; the word principal is new, and today the Identity entry lists it under Avoid
-- Links: Book 1 (person, identity, statement: Book 1 ends by handing this question to Book 3); 3.6; 3.29; 3.30
+- Links: 1.12 (person); 1.13 (identity); 1.16 (statement: Book 1 ends by handing this question to Book 3); 3.6; 3.22; 3.29; feeds 9.26 and 16.2
 
 ### 3.2 Being recognised is not being allowed
 - Asks: Once it is known who someone is, what says they may do this?
 - Situation: A member taps Approve in a chat app; the system knows for certain who tapped, yet nobody ever named this member to decide this step. Elsewhere a second way in is added, and someone assumes it lets them do what the first refused.
 - Structure: Who acted and whether they may are two questions, and the second is answered only by a record that gave the right, which every allowed act names. The way a request came in, or a choice the reader made on a screen, adds nothing; the place a request was made settles only which organization's records are read.
-- Arrives at: authority (new; from Org Brain; it is the given "may" of Book 0 made into a word)
+- Arrives at: authority record (existing; from Org Brain)
 - Ideas: b03-233, b03-024, b03-071, b03-190
 - Gaps: E1
 - Sources: karant/docs/record/telegram-recon-2026-0906.md:142; karant/docs/adr/0006-one-door.md:50; org-brain/GLOSSARY.md:93-96; org-brain/knowledge/decisions/CD-041.md:15
 - Analogy: none
-- State: built
-- Links: Book 1 (identity: how one is recognised); 3.3; 3.4
+- State: built (the entry is the authority record; "authority" itself is a plain word for what such a record gives, the noun of the given "may")
+- Links: 1.13 (identity); 1.14 (the ways one is recognised); 3.3; 3.4; feeds 12.22
 
 ### 3.3 Nothing named means nobody may
 - Asks: How does anyone come to have authority, and what if nobody was given it?
 - Situation: A step of a project has no approver named, and an admin assumes they may approve it anyway. Elsewhere a person gave a helper "everything" months ago and has since lost half of their own rights.
-- Structure: Authority is given by a written act that names each thing given: one gives only what one has at that moment, never "everything", and the receiver cannot pass it on. Where nothing is named, where the check cannot be made, or where the giving was only spoken or was changed afterwards, the answer is no; widening is never a setting but a new grant with its own decision.
-- Arrives at: grant (new; from Org Brain; its rules borrowed from delegated authority in public finance, HM Treasury's "Managing Public Money", by way of Karant)
+- Structure: A person gives part of their own authority to another by a written act that names each thing given: one gives only what one has at that moment, never "everything", and the receiver cannot pass it on. Where nothing is named, where the check cannot be made, or where the giving was only spoken or was changed afterwards, the answer is no; widening is never a setting but a new grant with its own decision.
+- Arrives at: grant (new; from Org Brain, in its own sense: what a person gives to another out of their own authority; its rules borrowed from delegated authority in public finance, HM Treasury's "Managing Public Money", by way of Karant)
 - Ideas: b03-158, b03-209, b03-191, b03-193, b03-210, b03-211, b03-034, b03-229, b03-078
 - Gaps: E1
 - Sources: org-brain/docs/agent-delegation.md:13; org-brain/knowledge/decisions/CD-045.md:23; org-brain/knowledge/decisions/CD-039.md:35; karant/docs/record/rnd-budget-recon-2026-0920.md:302-310
 - Analogy: none
 - State: built (for delegate agents and for the people named to approve a step; the one exception is in the doubts: without the database the owner alone decides)
-- Links: 3.2; 3.4; 3.29 (a licence is a grant with an end date)
+- Links: 3.2; 3.4; 3.29; feeds 12.10 (when a check cannot decide, it refuses) and 14.7
 
 ### 3.4 Each further layer can only take away
 - Asks: When several things bear on what one may do, how do they combine?
@@ -55,7 +55,7 @@
 - Sources: org-brain/knowledge/decisions/CD-046.md:22; karant/docs/record/gaps.jsonl:303; org-brain/docs/agent-delegation.md:24; karant/docs/spec/RUNNER.md:183
 - Analogy: "a forged GUC costs its forger access and cannot buy any" | karant/docs/spec/RUNNER.md:183
 - State: part: the three layers, the stop switch and the narrowing of one run are built; the lowest-limit rule is not, because Org Brain has no limits by amount
-- Links: 3.3; 3.29; Book 12 (how a ceiling is made to stand)
+- Links: 3.3; 3.29; feeds 12.10 and 12.22 (how a ceiling is made to stand is Book 12's)
 
 ### 3.5 What may be done is written down once, and not by the one who does it
 - Asks: Where is it written what a kind of act needs, and who answers for it?
@@ -67,19 +67,19 @@
 - Sources: org-brain/GLOSSARY.md:73-76; org-brain/docs/agent-ownership.md:3; org-brain/knowledge/decisions/CD-059.md:21; ss-automation/docs/guides/speculative-pruning.md:230 (the confirmed place of b03-147)
 - Analogy: none
 - State: part: built as a pilot for the acts a delegate agent can be given; other controlled acts have no control record yet
-- Links: 3.2; 3.6; Book 5 (tools and access)
+- Links: 3.2; 3.6; feeds 5.15 (keys) and 5.16 (walls first, doors one at a time)
 
 ### 3.6 The one who rules and the hand that acts are both written down
 - Asks: When one acts for another, whose act is it, and how can a reader tell?
 - Situation: An email goes out in the owner's name, written and sent by an AI agent. The reader cannot tell whose words they are, and when it proves wrong nobody can say whether the owner ruled on it or only lent a name.
-- Structure: One act can have two parties, the principal who ruled and the hand that carried it out on credentials that are not its own authority; the act counts as the principal's and the hand is always named in it. Authority enters once, where the principal gives it; what is handed over is the judging, not an order to say yes; and the hand may be a person, an AI agent or a plain program, which rules written for persons do not reach unless they say so.
+- Structure: One act can have two parties, the principal who ruled and the hand that carried it out on credentials that are not its own authority; the act counts as the principal's and the hand is always named in it. Authority enters once, where the principal gives it; what is handed over is the judging, not an order to say yes; a hand that is an AI agent gives its reason with every decision and the reason is kept, while a reason a person typed is not; and the hand may be a person, an AI agent or a plain program, which rules written for persons do not reach unless they say so.
 - Arrives at: acted-for record (existing; from Org Brain; the two-party rule borrowed from the scribal and legal tradition of signature by amanuensis, by way of Karant, whose word amanuensis is recorded and not taken)
-- Ideas: b03-005, b03-156, b03-026, b03-057, b03-149, b03-215
+- Ideas: b03-005, b03-156, b03-026, b03-057, b03-149, b03-215, b02-288
 - Gaps: E2
-- Sources: karant/CONTEXT.md:485-508; org-brain/GLOSSARY.md:78-81; org-brain/.claude/skills/gate-reviewer/SKILL.md:10; ss-automation/docs/guides/two-layer-drive-api.md:158 (the confirmed place of b03-149)
+- Sources: karant/CONTEXT.md:485-508; org-brain/GLOSSARY.md:78-81; org-brain/docs/agent-delegation.md:66-72; ss-automation/docs/guides/two-layer-drive-api.md:158 (the confirmed place of b03-149)
 - Analogy: "a signature made by another's hand at the signer's direction is the signer's own signature" | karant/CONTEXT.md:496-497
 - State: part: the acted-for record names who acted and for whom, and a delegate agent's decision is signed as its person's with the delegate agent named; a rule that every outward act names its hand is not stated for all acts
-- Links: 3.1; 3.3; 3.5; Book 1 (identity); Book 6 (messages sent for someone)
+- Links: 1.13 (identity); 1.14 (who it was is known in three ways); 3.1; 3.3; 3.5; feeds 6.28 (where a text came from decides whether it instructs)
 
 ### 3.7 A choice counts only from the one who may make it
 - Asks: What makes a choice a decision and not an opinion?
@@ -91,7 +91,7 @@
 - Sources: org-brain/docs/state-transitions/iso-slack-state-transitions.md:371; org-brain/GLOSSARY.md:263-266; karant/CLAUDE.md:148; karant/docs/agents/routing-tables.md:43
 - Analogy: none
 - State: built (five kinds; Karant's six kinds, each tied to the step that asks, are not taken)
-- Links: 3.2; Book 1 (record: a decision is the thing done, not a word about it)
+- Links: 1.1 (record: a decision is the thing done, not a word about it); 1.16; 3.2; feeds 4.17 (acceptance)
 
 ### 3.8 Anyone may propose, and a proposal changes nothing
 - Asks: What is the standing of a suggestion, a score or a vote?
@@ -103,19 +103,19 @@
 - Sources: karant/docs/record/deltas/workflow-vocabulary/RAISE.md:11-26; org-brain/knowledge/guidelines/precedence-and-conflicts.md:11; org-brain/knowledge/standards/STD-QUA-001.md:12; org-brain/docs/agent-bus/README.md:296 (the confirmed place of b03-167)
 - Analogy: none
 - State: part: built are the rules that a model's suggestion is the lowest source and that a score never replaces a person's decision; the form of a proposal is Karant's practice and is asked for here only in the reporting standard
-- Links: 3.7; 3.14; 3.20; Book 2 (evidence); Book 8 (scores)
+- Links: 2.7 (evidence); 3.7; 3.14; 3.20; feeds 6.24 (a question to a person), 8.11 (score), 10.2 (what a choice gives up) and 15.9
 
 ### 3.9 No one decides on their own work
 - Asks: Why can the one who made a thing not be the one who passes it?
 - Situation: One AI agent starts a piece of work, writes the report on it and marks it approved, and the report is glowing. Elsewhere the engine that stops a run to wait for a person is also able to mark the wait as answered.
 - Structure: Making, checking, telling and deciding are four powers, and one party with two of them is a fault that has been seen; the cure for a party judging itself is that no party is strong enough to dominate. So the adviser does not carry out, the one who reasons does not keep the keys, the engine that waits does not own what it waits for, and the place of the one whose choice counts has a name of its own.
-- Arrives at: decider (new; from Org Brain, where it is already a position word; the idea borrowed from separation of duties in accounting and audit)
+- Arrives at: none (said in plain words)
 - Ideas: b03-036, b03-051, b03-052, b03-058, b03-069, b03-141, b03-219
 - Gaps: none
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:111-117; karant/docs/record/gaps.jsonl:83; karant/docs/record/gaps.jsonl:100; karant/docs/record/infra-toolbox-recon-2026-0912.md:64
 - Analogy: "today the orchestrator wore launcher+narrator" | karant/docs/record/coordination-patterns-2026-0901.md:117
-- State: part: built are a writer with a different verifier, and the rule that a platform agent never approves its own change to the guidelines; the four powers as one stated list are not
-- Links: 3.7; 3.8; Book 2 (who checks, and how independent they are); Book 14 (arrangements of decision rights)
+- State: part: built are a writer with a different verifier, and the rule that a platform agent never approves its own change to the guidelines; the four powers as one stated list are not. The second pass takes no entry here: "decider" stays a position word of the entry form, and the arrangement is named in 14.8
+- Links: 2.14 (independence: the one who made it cannot say it is right); 3.7; 3.8; feeds 8.10, 14.7 and 14.8 (separation of duties, which Book 14 defines)
 
 ### 3.10 Some decisions are never handed over
 - Asks: Which decisions stay with a person whatever was granted?
@@ -127,7 +127,7 @@
 - Sources: org-brain/GLOSSARY.md:68-71; karant/docs/record/rnd-budget-recon-2026-0920.md:305; karant/docs/record/phantom-roster-2026-0901.md:6; karant/docs/record/browser-control-recon-2026-0905.md:21
 - Analogy: "a phantom may exercise permissions but never originate binding judgment" | karant/docs/record/phantom-roster-2026-0901.md:6-7
 - State: part: the mark on one step of a project is built; a class of acts that no grant can cover, and the rule for a third party's barrier, are not stated in Org Brain
-- Links: 3.3; 3.6; 3.16
+- Links: 3.3; 3.6; 3.16; feeds 14.7 and 16.2
 
 ### 3.11 An approval is of one exact version
 - Asks: What exactly has been approved when someone presses Approve?
@@ -139,7 +139,7 @@
 - Sources: org-brain/knowledge/standards/STD-GOV-002.md:12; org-brain/.claude/skills/gate-reviewer/SKILL.md:56; karant/docs/agents/issue-labels.md:55-59; org-brain/knowledge/standards/STD-GOV-003.md:12
 - Analogy: none
 - State: built
-- Links: 3.7; 3.12; 3.26 (what follows from "frozen"); Book 4 (acceptance of work)
+- Links: 1.8 (what cannot change is named by what it contains); 3.7; 3.12; 3.26 (what follows from "frozen"); feeds 4.17 (acceptance), 7.4 (the frozen terms of a project) and 8.9 (which takes another word for its sense)
 
 ### 3.12 A yes covers what was shown, in the words that were shown
 - Asks: How far does a yes reach?
@@ -151,7 +151,7 @@
 - Sources: karant/docs/spec/RUNNER.md:498-508; org-brain/knowledge/guidelines/precedence-and-conflicts.md:32; karant/.claude/skills/before-after/SKILL.md:29-32; karant/.claude/skills/before-after/SKILL.md:135
 - Analogy: "an option carrying the agent's interpretation launders misalignment into consent" | karant/.claude/skills/before-after/SKILL.md:31-32
 - State: part: built is the rule that consent to a tool's write is not approval of the document; keeping the version of the text a person agreed to is planned
-- Links: 3.11; 3.14; Book 6 (how a choice is put to a person)
+- Links: 3.11; 3.14; feeds 6.24, 6.25 (an answer is recorded with its question) and 15.9
 
 ### 3.13 A no is a decision, and it is kept with its reason
 - Asks: What is owed when the answer is no?
@@ -163,7 +163,7 @@
 - Sources: karant/.claude/skills/triage/OUT-OF-SCOPE.md:60-68; karant/.claude/skills/palad/SKILL.md:134; karant/docs/spec/SPRINTS.md:3666; org-brain/GLOSSARY.md:79
 - Analogy: "Not a fourth route — evidence the unit was **carved wrong**." | karant/.claude/skills/palad/SKILL.md:134-135
 - State: part: every refused controlled act writes an acted-for record, and a rejection carries its reason; keeping refusals under what was asked for is not built, and sending work on by the kind of reason is planned for Book 4
-- Links: 3.7; 3.11; Book 4 (where refused work goes next)
+- Links: 3.7; 3.11; feeds 4.18 (which links to refusal here and adds where the work goes next)
 
 ### 3.14 Not yet answered is not a yes
 - Asks: What happens to a question nobody has answered?
@@ -175,19 +175,19 @@
 - Sources: karant/preferences/decision-briefs.md:26-45; org-brain/knowledge/standards/STD-GOV-005.md:12; org-brain/knowledge/decisions/CD-009.md:13; org-brain/harness/instructions/karant-team.md:19
 - Analogy: none
 - State: part: a default as a proposal, confirmed one by one, is built; the two states (not yet answered, took the default) are planned, since a card today is open, decided or replaced
-- Links: 3.8; 3.12; 3.19; Book 2 (unknown)
+- Links: 1.10 (unknown); 2.10 (nothing there, zero and "could not look" are three answers); 3.8; 3.12; 3.19; feeds 6.25
 
 ### 3.15 How many must say yes is settled before anyone does
 - Asks: When several may decide, or a number decides, what counts as a yes?
 - Situation: Three approvers are named; two approve, one is away, and someone says two is surely enough. Elsewhere work is released automatically above a score of 0.8, and nobody can say who chose 0.8.
 - Structure: A threshold is the count or level at which a decision counts (all approvers or any one, a score, an amount, a degree of confidence), fixed together with the criteria before anyone knows how the work will turn out. It is set for each kind of act by the cost of being wrong, kept apart from the judgments it is applied to so it can change without asking again, never left buried in code where nobody signed it, and an answer of unknown or below the level goes to a person.
-- Arrives at: threshold (new; coined; the idea borrowed from delegated signing limits, which Karant names among its authority patterns)
+- Arrives at: threshold (new; coined; the idea borrowed from delegated signing limits, which Karant names among its authority patterns; one entry for three uses, to which 8.12 and 11.9 link)
 - Ideas: b03-032, b03-001, b03-013, b03-231, b03-256, b03-235, b03-254
 - Gaps: E4
 - Sources: org-brain/knowledge/decisions/CD-045.md:25; karant/.claude/skills/palad/SKILL.md:183-190; karant/docs/record/speed-to-lead-mapping-2026-0907.md:79; karant/docs/record/typesafe-smart-software-recon-2026-0920.md:340
 - Analogy: "Three constants nobody signed" | karant/docs/record/speed-to-lead-mapping-2026-0907.md:79
 - State: part: "all of them must approve, or any one is enough" is built; a threshold set per kind of act for a score or a degree of confidence is planned
-- Links: 3.7; 3.11; 3.17; Book 8 (scores); Book 14 (arrangements of decision rights)
+- Links: 2.11 (what would count is written before the run); 3.7; 3.11; 3.17; feeds 4.17, 8.12 (the line at which a score becomes a verdict), 11.9 (how sure before acting) and 14.7
 
 ### 3.16 Work waits in one place for the decision it needs
 - Asks: Where is a decision asked for, and what makes the asking real?
@@ -199,19 +199,19 @@
 - Sources: karant/docs/record/speed-to-lead-mapping-2026-0907.md:82; karant/docs/record/coordination-patterns-2026-0901.md:458-462; karant/docs/record/agent-ui-recon-2026-0920.md:153-157; org-brain/docs/state-transitions/iso-slack-state-transitions.md:308
 - Analogy: "A gate whose examination cost is high degrades into a rubber stamp without ever reporting that it did." | karant/docs/record/agent-ui-recon-2026-0920.md:155-157
 - State: built (cards at a gate; open questions that block approval; one named gate for a class of decisions). Org Brain has a gate for each phase; "one gate, where the organization commits outward" is Karant's finding and is not how Org Brain works
-- Links: 3.7; 3.10; 3.11; 3.17; Book 4 (a stop owed to a person; obligation); Book 12 (what keeps a gate shut)
+- Links: 3.7; 3.10; 3.11; 3.17; feeds 4.5 (obligation), 4.14 (stop reason), 7.7 (a step has one gate), 12.22 (what keeps a gate shut; links to gate here) and 12.23 (a stop owed to a person)
 
 ### 3.17 How much is asked depends on what is at stake
 - Asks: Must every decision get the same weight of checking?
 - Situation: Every change, from a spelling fix to a change of the database, must pass the same full review. Within a month reviews are skimmed, and the one change that could not be undone gets the same glance as the spelling fix.
-- Structure: Before work starts a decision is put in one of a few tiers, read from a table of impact, whether it can be undone, reach, duration and who is affected, so that the sorting is mechanical. The tier fixes how much is asked: check and block, check and record a debt that the person then decides on, or no check; in the same way findings carry a severity of which only the top one stops the work, and the strength of a person's gate follows the risk.
-- Arrives at: tier (new; from SS Automation)
+- Structure: Before work starts a decision is put in one of a few classes, read from a table of impact, whether it can be undone, reach, duration and who is affected, so that the sorting is mechanical. The class fixes how much is asked: check and block, check and record a debt that the person then decides on, or no check; in the same way findings carry a severity of which only the top one stops the work, and the strength of a person's gate follows the risk.
+- Arrives at: none (said in plain words)
 - Ideas: b03-125, b03-126, b03-115, b03-099, b03-142, b03-255
 - Gaps: none
 - Sources: ss-automation/.claude/diagrams/thinking-process-architecture.md:414; ss-automation/.claude/evolution/2026-01-04-principle-first-architecture-complete.md:160-185; ss-automation/.claude/commands/check-principles.md:156-171; ss-automation/docs/linkedin/IMPLEMENTATION_STATUS.md:239
 - Analogy: none
-- State: planned (Org Brain has no tiers of decision; the nearest built things are an obligation that does or does not block its gate, and a grader's three verdicts)
-- Links: 3.15; 3.16; 3.28; Book 12 (how hard a check is)
+- State: planned (Org Brain has no classes of decision, so no rule, record or check would treat "tier" differently and the word gets no entry; the nearest built things are an obligation that does or does not block its gate, and a grader's three verdicts)
+- Links: 3.15; 3.16; 3.28; feeds 10.4 (a step that cannot be taken back is dear), 10.25, 12.6 and 12.19 (when a check fires)
 
 ### 3.18 A rule decides every case of a kind before it arises
 - Asks: What is a rule, and when should one be written?
@@ -223,7 +223,7 @@
 - Sources: karant/docs/agents/changework.md:17; org-brain/knowledge/decisions/CD-066.md:21; ss-automation/.claude/commands/runbook.md:329-341; ss-automation/docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:5 and :152 (the confirmed places of b03-259)
 - Analogy: "a rule with no check is a record wearing a rule's clothes" | karant/docs/agents/storage.md:23-24
 - State: built
-- Links: 3.7; 3.19; 3.20; Book 12 (what makes a rule stand when it is broken, which this book leaves to it)
+- Links: 3.7; 3.19; 3.20; feeds 12.1 (knowing a rule is not applying it), 12.2 and 12.3 (an instruction binds only where it is loaded): what makes a rule stand when it is broken is left to Book 12
 
 ### 3.19 Rules differ in who may set them aside
 - Asks: Are all rules equally binding?
@@ -235,7 +235,7 @@
 - Sources: org-brain/knowledge/README.md:5-14; org-brain/harness/README.md:186-214; ss-automation/.claude/principles/README.md:43; ss-automation/.claude/analyses/2026-01-03-entity-identification-principle-analysis.md:352 (the confirmed place of b03-094)
 - Analogy: none
 - State: part: the classes, the two kinds of requirement and the failing build for a requirement nobody answers for are built; a mark on each rule saying where it applies is planned
-- Links: 3.14; 3.18; 3.21; 3.28; Book 2 (knowledge record)
+- Links: 2.28 (knowledge is kept apart from what happened); 3.14; 3.18; 3.21; 3.28; feeds 7.5 (requirement) and 7.10
 
 ### 3.20 A proposal binds only after a decision promotes it
 - Asks: How does something learned or agreed in talk become binding?
@@ -247,19 +247,19 @@
 - Sources: org-brain/knowledge/decisions/CD-014.md:13; org-brain/knowledge/README.md:14; karant/CONTEXT.md:682-710; ss-automation/.claude/analyses/2026-01-03-entity-configuration-intention-analysis.md:276 (the confirmed place of b03-093)
 - Analogy: ""Armored" is the difference between a lesson and a law." | karant/CONTEXT.md:702
 - State: part: built are promotion by the owner's merge and the rule that draft wording reaches no phase agent; the staged road with counted cases is SS Automation's practice and is planned
-- Links: 3.7; 3.8; 3.18; Book 2 (how a note becomes knowledge); Book 13 (what a failure leaves behind)
+- Links: 2.26 (note); 2.27 (graduation: the path of a note into knowledge, of which promoting is the last, binding act); 3.7; 3.8; 3.18; feeds 9.26, 12.26, 13.14 and 15.8
 
 ### 3.21 When two rules apply, the winner was named beforehand
 - Asks: Which rule wins when two disagree?
 - Situation: One approved standard says only the pinned approver's click counts at a gate; another says the people named for the phase decide. Both are in force, neither replaces the other, and an AI agent has to act today.
-- Structure: The order among sources is declared before any conflict (the project's baseline, then its approved decisions, then approved company knowledge, then a model's suggestion), a later source never overrides an earlier one, a minimum may be strengthened and never relaxed, and company standards stand outside the order with nothing in it above them. Equals that disagree are reported and never merged, the one who meets the conflict records it, passes it up and keeps to the standard meanwhile, and the settlement is written in the losing text beside the argument it overrules.
-- Arrives at: precedence (new; from Org Brain; borrowed from law: lex superior, the higher source prevails)
+- Structure: The order among sources is declared before any conflict (the project's baseline, then its approved decisions, then approved company knowledge, then a model's suggestion), a later source never overrides an earlier one, a minimum may be strengthened and never relaxed, and company standards stand outside the order with nothing in it above them. Equals that disagree are a contradiction, reported and never merged: the one who meets the conflict records it, passes it up and keeps to the standard meanwhile, and the settlement is written in the losing text beside the argument it overrules.
+- Arrives at: none (said in plain words)
 - Ideas: b03-185, b03-201, b03-212, b03-221, b03-134, b03-189, b03-055
 - Gaps: F6
 - Sources: org-brain/knowledge/guidelines/precedence-and-conflicts.md:6-19; org-brain/knowledge/standards/STD-GOV-009.md:12; karant/docs/record/issue-18-diagnosis.md:402-408; org-brain/knowledge/standards/STD-GOV-001.md:12 with org-brain/knowledge/standards/STD-SEC-003.md:12
 - Analogy: "enforcement bodies don't author intent" | karant/docs/record/gaps.jsonl:306
-- State: part: the order is declared in text for the sources of a project and nothing applies it; the general statement for any two rules is planned (the gap list says to state the order already there and add no mechanism)
-- Links: 3.11 (baseline); 3.19; 3.22; 3.28
+- State: part: the order is declared in text for the sources of a project and nothing applies it; the general statement for any two rules is planned (the gap list says to state the order already there and add no mechanism). The order is said in plain words, and the disagreement itself is the contradiction of 2.21
+- Links: 2.21 (contradiction); 3.11 (baseline); 3.19; 3.22; 3.28; feeds 12.13 (two copies of a rule are two rules) and 15.15
 
 ### 3.22 On what is so the record wins; on what is wanted the principal does
 - Asks: When the person in charge says one thing and the record shows another, which stands?
@@ -271,19 +271,19 @@
 - Sources: karant/docs/record/bending-semantic-space.md:241-279; org-brain/books/1-identity-and-record.md:85-99; ss-automation/.claude/domain_packs/brand_style_matching/deduction_rules.yaml:421-426; karant/docs/record/a2a-ecosystem-recon-2026-0917.md:50
 - Analogy: "data cannot hold a preference" | karant/docs/record/bending-semantic-space.md:268
 - State: planned (stated nowhere in Org Brain as a rule; one case of it is built: a message sent through a chat connector is never an approval at a gate)
-- Links: Book 1 (record, statement); Book 2 (which observation is the more direct); 3.1; 3.21; 3.23
+- Links: 1.1 (record); 1.16 (statement); 2.3 (a fact is on record); 2.7 (evidence is weighed by how directly it touches the thing, never by who offers it); 3.1; 3.21; 3.23; feeds 6.28 and 6.29
 
 ### 3.23 A taste is not a rule, and a rule outranks it
 - Asks: What is the standing of how a person likes things done?
 - Situation: The owner says once that diagrams should have a button to enlarge them. Six weeks later a new AI agent ships diagrams without one: nothing is wrong, it is only worse to use, and the owner has to say it again.
-- Structure: A preference is a person's lasting, stated choice about how things look or are done, where breaking it gives something that works but is worse to use, while breaking a rule gives a wrong answer. Rules outrank it and the disagreement is said aloud, it may override a default guard only on the record, a reversal is said in the change, and it must be the person's own statement: a guessed preference is the guesser's priorities under the person's name.
+- Structure: A preference is a person's lasting, stated choice about how things look or are done, where breaking it gives something that works but is worse to use, while breaking a rule gives a wrong answer. Rules outrank it and the disagreement is said aloud, it may override a default guard only on the record, a reversal is said in the change, and it must be the person's own statement: an answer becomes a standing one only when the person says so ("always", "never"), and a guessed preference is the guesser's priorities under the person's name.
 - Arrives at: preference (new; from Karant)
-- Ideas: b03-012, b03-021, b03-019
+- Ideas: b03-012, b03-021, b03-019, b07-025
 - Gaps: E7
-- Sources: karant/preferences/README.md:8-27; karant/preferences/README.md:46-50; karant/.claude/skills/unslop/references/calibrate.md:115; karant/.claude/skills/work-graph/triage.md:17-20
+- Sources: karant/preferences/README.md:8-27 and :46-50; ss-automation/.claude/what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:246; karant/.claude/skills/unslop/references/calibrate.md:115; karant/.claude/skills/work-graph/triage.md:17-20
 - Analogy: "launders the agent's priorities into the sponsor's" | karant/.claude/skills/work-graph/triage.md:19-20
 - State: planned
-- Links: 3.14; 3.21; 3.22; Book 11 (an AI agent's own leaning, to be called a tendency)
+- Links: 3.14; 3.21; 3.22; feeds 11.2 (an AI agent's own leaning, called a tendency) and 11.3 (which links to preference here)
 
 ### 3.24 A decision is written as it is made, with what it cost and what it turned down
 - Asks: What must the record of a decision that makes a rule contain?
@@ -295,31 +295,31 @@
 - Sources: ss-automation/docs/adr/README.md:15-137; org-brain/knowledge/decisions/CD-061.md:23; karant/docs/spec/PHASE-1.md:158; org-brain/.claude/skills/domain-modeling/ADR-FORMAT.md:36
 - Analogy: none
 - State: built (a decision record is written only through a command, and its text carries the reason, the limits and what is not decided); writing the reason in a note before the record is SS Automation's practice and is not built
-- Links: 3.7; 3.18; 3.25; 3.26
+- Links: 2.26 (note); 3.7; 3.18; 3.25; 3.26; feeds 10.2 and 15.7 (journal)
 
 ### 3.25 A decision is found again by an address that never moves
 - Asks: How is an earlier decision found and cited?
 - Situation: An AI agent meets a question that was settled eight months ago in a thread it cannot find, decides afresh and decides differently. Another finds an old approval made in a way no longer allowed, and copies the way.
-- Structure: Every rule and every decision has a fixed address that is cited wherever it is relied on, as a law is cited by article and a scripture by chapter and verse; the address stays when the text is replaced. Decisions are kept under a closed key for the question they answer, so "was this decided before?" has an answer; an authorisation is written in the thing it authorises, where its next reader will be; and an old decision can stay as history marked as no pattern for a new one.
-- Arrives at: precedent (new; from Karant; borrowed from law)
-- Ideas: b03-076, b03-197, b03-048
+- Structure: Every rule and every decision has a fixed address that is cited wherever it is relied on, as a law is cited by article and a scripture by chapter and verse; the address stays when the text is replaced. Decisions are kept under a closed key for the question they answer, so "was this decided before?" has an answer, and an earlier decision of the same kind is read together with what came of it; an authorisation is written in the thing it authorises, where its next reader will be; and an old decision can stay as history marked as no pattern for a new one.
+- Arrives at: none (said in plain words)
+- Ideas: b03-076, b03-197, b03-048, b02-201
 - Gaps: H3 (only the part about rules and decisions)
-- Sources: karant/docs/spec/FACTORY.md:222-225; org-brain/knowledge/decisions/CD-001.md:15; karant/docs/record/deltas/workflow-vocabulary/RAISE.md:342; org-brain/knowledge/README.md:57-62
+- Sources: karant/docs/spec/FACTORY.md:222-225; org-brain/knowledge/decisions/CD-001.md:15; karant/docs/record/deltas/workflow-vocabulary/RAISE.md:342; ss-automation/.claude/evolution/2026-01-04-problem-statement-command.md:398-406
 - Analogy: none
-- State: part: fixed ids, cited by the files that carry each rule, are built; finding an earlier decision by the question it answered is planned
-- Links: Book 0 (citing by fixed address); 3.24; 3.26
+- State: part: fixed ids, cited by the files that carry each rule, are built; finding an earlier decision by the question it answered, and reading it with what came of it, is planned
+- Links: 0.9 (address: every passage has a fixed address that can be said aloud); 0.10 (citation); 3.24; 3.26; feeds 15.5
 
 ### 3.26 What was decided is never edited: a new decision replaces it and names it
 - Asks: How is a decision or a rule changed?
 - Situation: A customer's reply contradicts the approved brief, and a phase agent quietly edits the brief to match. Elsewhere practice has moved away from a written rule and nobody says which of the two is right.
-- Structure: Correcting a record and changing its rule are two acts: to revise corrects the record and leaves the rule, and to supersede is a new decision that names the old one, which is kept and marked as replaced. So a baseline is never edited (an answer that contradicts it is rejected or passed up, never absorbed), nobody departs from a standard locally, a change to the way of changing goes through that same way and only for a real injury, and when practice and rule have parted, either practice returns or the rule is superseded, on the record.
+- Structure: Correcting a record and changing its rule are two acts: a correction puts the record right and leaves the rule (the command is called revise), and to supersede is a new decision that names the old one, which is kept and marked as replaced. So a baseline is never edited (an answer that contradicts it is rejected or passed up, never absorbed), nobody departs from a standard locally, a change to the way of changing goes through that same way and only for a real injury, and when practice and rule have parted, either practice returns or the rule is superseded, on the record.
 - Arrives at: supersede (new; from Org Brain)
 - Ideas: b03-199, b03-139, b03-246, b03-043, b03-117, b03-006, b03-183, b03-077, b03-188, b03-178, b03-106, b03-107, b03-108, b03-109
 - Gaps: W3
 - Sources: org-brain/knowledge/README.md:103-104 (the confirmed place of b03-199); org-brain/knowledge/guidelines/change-control.md:10-12; karant/.claude/skills/palad-evolve/SKILL.md:14; ss-automation/.claude/commands/evolve.md:686-690 and :871-873
 - Analogy: "A gap must cite its wound." | karant/.claude/skills/palad-evolve/SKILL.md:14
 - State: part: revise and supersede are built, and so is the rejection of an answer that contradicts a baseline; comparing practice with the written rules on a schedule is planned
-- Links: Book 1 (a record is never changed); 3.11 (baseline); 3.24; 3.27
+- Links: 1.1 (a record is never changed); 1.11 (nothing is removed); 2.23 (correction); 2.29 (written knowledge drifts from practice); 3.11 (baseline); 3.24; 3.27; feeds 4.13 and 14.25
 
 ### 3.27 A rule names what would end it
 - Asks: When does a rule stop applying?
@@ -331,19 +331,19 @@
 - Sources: org-brain/GLOSSARY.md:300-303; karant/docs/spec/PHASE-1.md:116; ss-automation/.claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:577; ss-automation/docs/linkedin/STORAGE_DECISION.md:319
 - Analogy: none
 - State: built
-- Links: 3.24; 3.26; Book 13 (how things end)
+- Links: 1.11; 3.24; 3.26; feeds 13.12 (which links to retirement trigger here)
 
 ### 3.28 Setting a rule aside once is itself a decision, and it leaves a debt
 - Asks: May a rule or a gate ever be passed around?
 - Situation: A release is blocked by a failing check that has nothing to do with the change, and the check cannot be mended without the release. Someone forces it through, and nobody ever learns that it happened.
 - Structure: A shut gate says nothing by itself about what stands behind it, so the block is first classed: caused by this change (mend it), unrelated (it may be passed), or about safety and permission (never passed). Passing is itself a decision by one who may make it (for a company standard, only the owner): it moves the very thing that was checked, is written down with its reason, and owes a follow-up for what was passed; and when a person overrules advice, the advice stays on the record beside the choice.
-- Arrives at: waiver (new; from Org Brain, where the owner "waives" a standard by a company decision; borrowed from law)
+- Arrives at: none (said in plain words)
 - Ideas: b03-121, b03-122, b03-088, b03-146, b03-020, b03-092
 - Gaps: F3
 - Sources: ss-automation/docs/guides/deployment-blocker-resolution.md:62-82; ss-automation/.claude/evolution/2026-01-03-deployment.md:135; org-brain/knowledge/standards/STD-GOV-009.md:12; karant/.claude/skills/work-graph/sequence.md:130
 - Analogy: none
-- State: part: that only the owner waives a standard is stated in text; a waiver has no record form of its own, and the conditions for passing a gate are SS Automation's and are planned
-- Links: 3.16; 3.17; 3.19; 3.21; Book 12 (exceptions are counted there)
+- State: part: that only the owner waives a standard is stated in text; setting a rule aside has no record form of its own here (the record is the override of 12.25), and the conditions for passing a gate are SS Automation's and are planned
+- Links: 3.16; 3.17; 3.19; 3.21; feeds 12.25 (override: the record of setting a rule aside, and the count of how often) and 12.7
 
 ### 3.29 What is permitted to act is set up by a written act, for a term, and can be stopped
 - Asks: How does something come to be allowed to act at all, and how is that ended?
@@ -355,19 +355,19 @@
 - Sources: karant/CONTEXT.md:465-483; karant/docs/record/bending-semantic-space.md:131-150; org-brain/GLOSSARY.md:38-66; org-brain/knowledge/decisions/CD-076.md:21
 - Analogy: "the seat registry was the census, MCP connection expiry was a licence, revoke-on-exit was dissolution" | karant/docs/record/bending-semantic-space.md:143-144
 - State: part: built are the account key (minted by a person, ending on a date, taken back by revoking), pause, the stop switch, suspend and retire; charter, registration, licence and liability as words and as records are planned
-- Links: 3.1; 3.3; 3.6; Book 5 (keys and where they are kept); Book 13 (ending)
+- Links: 1.11; 3.1; 3.3; 3.6; feeds 5.14 (secret), 5.15 (credential, which links to account key here), 12.10, 13.9 (stopped is a call made by a watcher), 13.11 (expiry) and 14.14 (a new group ends unless it earns its place)
 
 ### 3.30 More freedom is earned by the role, on the record
 - Asks: When may an actor do without a person's yes what it had to ask for before?
 - Situation: An AI agent has handled fifty replies well, so its owner stops checking, for that one and, by habit, for the next one started in its place. The next runs on another model and gets the forty-first reply wrong.
 - Structure: A person's decision is the default and acting alone is the exception that has to be granted, with doubt counting as no; each actor's record says whether it may act alone and lists by name the acts that still need a yes. Freedom grows only on recorded evidence that, over a counted sample, the person changed nothing; it is earned by the role and never by the member filling it, and how far a unit is trusted is a different measure from how well its work is written down.
-- Arrives at: autonomy (new; from Karant; the ladder borrowed from craft apprenticeship: apprentice, journeyman, master)
+- Arrives at: none (said in plain words)
 - Ideas: b03-035, b03-049, b03-091, b03-110, b03-220, b03-243, b03-061, b03-030
 - Gaps: E4
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:294-299; karant/docs/record/oz-research-2026-0902.md:146-148; karant/CONTEXT.md:4153-4162; ss-automation/.claude/research/2026-01-17-linkedin-llm-automated-response.md:675
 - Analogy: "which is journeyman certification re-cut: the ROLE earns autonomy (a recorded property of the unit), never the member" | karant/docs/record/coordination-patterns-2026-0901.md:298-299
 - State: planned (Org Brain keeps no evidence for moving a step off a person's gate; the nearest built thing is a grader that must be calibrated before a step may use it)
-- Links: 3.9; 3.15; 3.16; 3.29; Book 8 (the counted sample); Book 14 (arrangements of decision rights)
+- Links: 3.9; 3.15; 3.16; 3.29; feeds 8.5 (a count says of how many), 8.23, 12.27 (a rule switched on in stages), 14.7 (authority pattern) and 14.13 (maturity ladder), where Book 14 defines the words
 
 ## Fates
 
@@ -631,73 +631,83 @@ b03-257 out too-thin: the words justify one choice of tool only
 b03-258 merged b03-248
 b03-259 placed 3.18
 
+## Received
+
+b01-016 merged b03-224
+b01-043 merged b03-241
+b02-201 placed 3.25
+b02-288 placed 3.6
+b07-025 placed 3.23
+
 ## Entries
 
 principal | new | 3.1 | The person for whom an act is done and who answers for it.
-authority | new | 3.2 | What an identity may decide or do, as given by a record that every allowed act names.
-authority record | existing | 3.2 | A record that gives someone authority, kept with when it began and ended.
-grant | new | 3.3 | A written act by which one who has authority gives a named part of it to another.
+authority record | existing | 3.2 | A record that gives someone authority, kept with when it began and ended; every allowed act names one.
+grant | new | 3.3 | A written act by which a person gives another a named part of their own authority, never more than they have at that moment.
 role | new | 3.4 | A place in an organization, from one fixed list, that sets the most a person can be allowed.
 control record | existing | 3.5 | The four-part description of one kind of controlled act: authority, responsibility, access, execution.
 acted-for record | existing | 3.6 | The record of one controlled act, naming both the principal and the hand that carried it out.
 delegate agent | existing | 3.6 | An AI agent a person registered and gave some of their own decisions to; its decisions count as that person's.
 decision | existing | 3.7 | A recorded choice, by one with the authority for it, that changes what happens next.
 proposal | new | 3.8 | Something put forward for a decision; it changes nothing until one who may decide accepts it.
-decider | new | 3.9 | The place, in one act, of the one whose choice counts; never the maker or the checker of the thing decided.
 decided by a person only | existing | 3.10 | A mark on a step, or a class of acts, that no grant can give to anyone but a person.
 approval | new | 3.11 | A decision that one exact version of a thing may go forward.
 baseline | new | 3.11 | An approved version, frozen from the moment of approval.
 consent | new | 3.12 | A person's yes to specific words or one specific act, recorded with what was shown.
-refusal | new | 3.13 | A decision that says no, kept with a reason that will still be true later.
+refusal | new | 3.13 | A decision that says no, kept with its reason.
 default | new | 3.14 | The usual answer to a question, a proposal until a named person confirms it.
-threshold | new | 3.15 | The count or level, fixed beforehand, at which a decision counts.
+threshold | new | 3.15 | A level fixed beforehand at which a count, a score or a degree of sureness becomes a decision.
 gate | new | 3.16 | The point where work stops until a decision is recorded.
-tier | new | 3.17 | The class a decision is put in before work starts, which fixes how much checking is asked.
 rule | new | 3.18 | A decision made in advance for every case of a kind.
 standard | new | 3.19 | A rule every project follows, which only the owner can set aside.
 promote | new | 3.20 | To turn a proposal into binding rule text, by a decision of one who may make it.
-precedence | new | 3.21 | The order, declared beforehand, that says which of two sources or rules wins.
 preference | new | 3.23 | A person's lasting, stated choice about how things look or are done, which is not a rule.
 decision record | existing | 3.24 | The dated record of a decision that makes or changes a rule, with its reason and what it turned down.
-precedent | new | 3.25 | An earlier decision, found by its address, that is followed in a like case or marked as not to be followed.
 supersede | new | 3.26 | To change a rule by a new decision that names the old one, which is kept.
-revise | new | 3.26 | To correct the record of a decision without changing its rule.
 retirement trigger | existing | 3.27 | The condition, written on a rule, that would make the rule unnecessary.
-waiver | new | 3.28 | A recorded decision to set a rule or a gate aside once, with its reason and what it owes afterwards.
 charter | new | 3.29 | The written act that sets up something permitted to act: its purpose, what it may do and what it owes.
-licence | new | 3.29 | A grant with a named scope and an end date, which can be taken back.
 account key | existing | 3.29 | A secret a person mints for a tool that acts for them, with that person's permissions and no more.
 pause / resume | existing | 3.29 | To stop named delegate agents from acting until someone lets them act again, keeping their grants.
 stop switch | existing | 3.29 | An organization's switch that pauses all of its delegate agents at once.
 suspend / reactivate / retire | existing | 3.29 | To stop an identity acting at once, to let it act again, or to end it for good.
-autonomy | new | 3.30 | What a role may do without a person's yes, earned on recorded evidence.
 
 ## Disagreements and doubts
 
-- **Poles.** Kept as proposed, "the rule | the ruler". The material shows the tension the same way from end to end: a rule decides every case beforehand and cannot be asked; a ruler can be asked but is not always there and may be tempted. Each word of the book is either a way the ruler is bound (rule, baseline, threshold, precedence) or a way a rule gets its force from someone who may decide (principal, grant, decision, promote, waiver). I weighed the owner's own phrase, "who decides | what binds", and found it says the same with less force. One caution: "ruler" is a pole and not an entry; the entry is principal.
-- **Opening quote.** The second candidate was "whichever claim rests on the more direct substrate wins on facts; the sovereign wins on values" (karant/docs/record/bending-semantic-space.md:276-277). It carries the owner's point about record and statement, but it needs two Karant words explained first, so I took the plainer one.
-- **"Principal" is today a word to avoid.** The Identity entry lists "principal" under Avoid, and the Delegate agent entry lists "agent principal" (org-brain/GLOSSARY.md:335 and :50). The owner's decision to use the word means both lines change. Org Brain's built word for the same thing is "the person of record" (GLOSSARY.md:79). Karant uses "principal" in two senses: the one in whose name a hand acts (CONTEXT.md:485-487), which is the sense taken here, and any identity that signs in (CONTEXT.md:449-452, 3297-3312), which is not. Karant's other words for the person at the top, sponsor and sovereign, are not taken.
-- **Refusal is placed here; the gap list places it in Book 4** (gap E9). The owner's note for this book names approval and refusal together, so 3.13 defines it and leaves to Book 4 the part about where refused work goes next. If refusal stays a Book 4 word, 3.13 loses its word and becomes a connecting section.
-- **Gate and stop** (gap W9). Karant keeps two words: a gate is authority that a table enforces, a stop is a halt owed to a person. This outline defines gate broadly in 3.16, as Org Brain uses it. If the owner splits the word, the halt half moves to Book 4.
-- **Threshold covers three things** that the sources name separately: how many approvers must agree (Org Brain, CD-045), a level a score or a degree of confidence must reach (Karant, SS Automation), and an amount below which an actor decides alone (Karant's "Threshold Delegation"). Org Brain's own text calls the first one "the rule" (GLOSSARY.md:95). I am fairly sure one word serves; the writer should check that with the owner.
+- **Demoted in the second pass (nine words, 38 entries down to 29).** Each failed the test that a rule, a record or a check must treat it differently from its nearest neighbour.
+  - authority: its neighbour is authority record, which is the thing kept and checked. "Authority" stays a plain word, the noun of the given "may". Section 3.2 now arrives at authority record.
+  - decider: a position word of the entry form, beside requester and doer, and not a kind of thing. The arrangement it belongs to is defined in 14.8 (separation of duties) and rests on 2.14 (independence).
+  - tier: Org Brain has no classes of decision, so nothing treats the word differently. Section 3.17 says it in plain words.
+  - precedence: it is the content of one rule (the declared order), not a kind of thing. Two sources that disagree are the contradiction of 2.21, which Org Brain already records (`class: conflict`). If the owner wants a word for the order, "precedence" is Org Brain's own (`knowledge/guidelines/precedence-and-conflicts.md`).
+  - precedent: an earlier decision record used again. No record or check tells it apart from any other decision record.
+  - revise: the correction of 2.23 applied to a decision record. It stays as the name of a command (`ob decisions revise`), which is not a dictionary entry.
+  - waiver: the record of setting a rule aside is the override of 12.25, and Org Brain has no separate record for it. Section 3.28 keeps its claim, which is who may set a rule aside.
+  - licence: a grant with an end date. No rule treats it differently from a grant.
+  - autonomy: the named arrangements are the authority pattern of 14.7 and the rungs are the maturity ladder of 14.13. Section 3.30 says in plain words what must be on record before an actor does more alone.
+- **Entries I weighed and kept.** Consent: a rule tells it apart from approval ("That card only consents to a GitHub write", `precedence-and-conflicts.md:32`). Role: a rule tells it apart from being named for a step ("The role is the limit of what can be allowed", CD-046). Approval: it is counted per approver and bound to one version, which no other kind of decision is. Charter: nothing built in Org Brain treats it differently yet; it is kept only because the inventory ruled it in, and it is the first I would cut next.
+- **What the book needs "principal" for, and what is lost without it.** The Identity entry lists "principal" under Avoid (`GLOSSARY.md:335`). The book needs one word for the person for whom an act is done and who answers for it, in four places: 3.1 (every appeal ends with one person), 3.6 (an act has two parties, and the other one is the hand), 3.22 (on what is wanted, this person's word wins) and 3.29 (who answers for a thing that is permitted to act). "Person" is too wide, since many persons stand around one act and only one stands in this place. "Identity" is the wrong side, since the hand has an identity too. Org Brain's built phrase is "the person of record" (`GLOSSARY.md:79`): it would serve in 3.6, reads badly in 3.22, and cannot name a pole. Without the word nothing is lost that plain words cannot say; what is lost is one short name for the pair "principal and hand", which gap E2 asks for. If the owner keeps the Avoid line, the book says "the person of record" and has one entry fewer. If the owner takes the word, the Avoid line narrows to the sense it was written against: any identity that signs in, which is how Karant also uses the word in places (`CONTEXT.md:449-452`). The sense taken here is Karant's other one: the one in whose name a hand acts (`CONTEXT.md:485-487`). Karant's sponsor and sovereign are not taken.
+- **Poles.** Kept as proposed, "the rule | the ruler". The material shows the tension the same way from end to end: a rule decides every case beforehand and cannot be asked; a ruler can be asked but is not always there and may be tempted. Each word of the book is either a way the ruler is bound (rule, baseline, threshold) or a way a rule gets its force from someone who may decide (principal, grant, decision, promote). I weighed the owner's own phrase, "who decides | what binds", and found it says the same with less force. "Ruler" is a pole and not an entry.
+- **Opening quote.** The second candidate was "whichever claim rests on the more direct substrate wins on facts; the sovereign wins on values" (`karant/docs/record/bending-semantic-space.md:276-277`). It carries the owner's point about record and statement, but it needs two Karant words explained first, so I took the plainer one.
+- **Received ideas.** Five came from other books. Two say what ideas of mine already say and are merged (b01-016 into b03-224, b01-043 into b03-241). b02-288 is placed in 3.6 and is built. b07-025 is placed in 3.23; it fits the rule that a preference is the person's own statement, because the person says "always" or "never". b02-201 is placed in 3.25 but is thin: in its source it is a possible later addition, so the section marks it planned.
+- **Promote and graduation.** 2.27 defines graduation as the path of a note into knowledge. Promote is the last act on that path where the result binds: "it binds only once a decision promotes it". A rule treats the two differently, so both stay; the writer of 3.20 should link to 2.27 and not retell it.
+- **Refusal, gate and threshold are settled by the second pass.** Refusal is defined in 3.13 and 4.18 links to it. Gate is defined in 3.16; 12.22 links to it and 12.23 defines stop. Threshold is one entry in 3.15 for three uses; 8.12 and 11.9 link to it. Org Brain's own text calls the choice between all approvers and any one "the rule" (`GLOSSARY.md:95`).
 - **A score that releases work, against "a score never replaces the person's gate".** b03-256 (SS Automation: publish only if all scores meet their thresholds) reads as a score deciding. b03-206 (Org Brain, STD-QUA-001) forbids it. Section 3.15 joins them by saying the threshold is a person's decision made beforehand; Org Brain does not allow even that at a gate today.
 - **Two Org Brain rules disagree on a fallback.** CD-045 says "There is no fallback" and nobody decides a phase nobody is named for (b03-193). STD-SEC-003 says that without the database the owner alone decides (b03-211). Both are placed in 3.3 and the State line names the exception.
 - **Two approved standards disagree on who approves a gate** (b03-212): STD-GOV-001 says only the pinned approver's click counts; STD-SEC-003 says the people named for the phase decide. Neither supersedes the other. I used it as the situation of 3.21 because it is a live case of the section's subject; it is also a fault in Org Brain to be settled by a decision.
 - **Defaults: one by one, or accepted with the document.** STD-GOV-005 says each default keeps its own confirm or change choice (b03-205). The Karant team's instruction says a marked default is built on and "approving the document accepts it" (b03-177). Karant's own rule (gap C8) is that silence accepts nothing. SS Automation lets a spoken "your call" stand as acceptance (b03-155). Section 3.14 carries all four; the owner should say whether approving a document may accept several defaults at once.
 - **Stored grants or permission worked out at the moment of use** (gap E1). Karant's Authorizer entry says what one may do is "never stored on the principal"; Org Brain stores grants and authority records and also checks them at every use. The outline describes what is built. Idea b03-054 comes from the Karant side and is placed in 3.4 for its "layers only narrow" half only.
-- **Separation of powers.** Karant's Agenthood entry says "one sovereign — no separation of powers" (CONTEXT.md:477-479), while its coordination record separates four powers (b03-036). I read them as consistent: the four are separated among those who work under the principal, and none stands against the principal. The writer should say so in 3.9.
+- **Grant is kept in Org Brain's sense.** The first pass widened it to any giving of authority. It is now what a person gives another out of their own authority; naming a person to approve a step is an authority record and not a grant.
+- **Separation of powers.** Karant's Agenthood entry says "one sovereign — no separation of powers" (`CONTEXT.md:476-478`), while its coordination record separates four powers (b03-036). I read them as consistent: the four are separated among those who work under the principal, and none stands against the principal. The writer should say so in 3.9.
 - **One gate or a gate per phase.** b03-039 finds that one gate, where the organization commits outward, is all that is needed with AI agents as members. Org Brain has a gate for each phase. Placed in 3.16 as Karant's finding, with the State line saying Org Brain differs.
 - **b03-090 is dropped as too thin**, but note what it would have said: approval owed to another AI agent's role. That would disagree with Org Brain's "a person approves every gate".
 - **What went to Book 12.** Twelve ideas are moved, ten of them to Book 12, and five more ride on those by merge (b03-080, b03-100, b03-123, b03-222, b03-239). The line I drew: what the limit is stays here; where and how it is made to stand goes to Book 12. Two ideas sit on the line and were kept: b03-064 and b03-066 (what an actor writes about itself can only narrow) are stated here as a rule of authority, and their mechanism half belongs in Book 12. The audit ideas (b03-097, b03-098) could also be argued into Book 8.
-- **Tier (3.17) is the section I trust least.** All its ideas come from SS Automation, Org Brain has nothing like it, and it could equally be a chapter of Book 11 (how to think before acting) or of Book 12 (how hard a check is). I kept it because the owner's subject list includes kinds of rule and what a decision needs, and because 3.15, 3.16 and 3.28 lean on the idea that not everything is weighed alike.
-- **Fixed addresses** (gap H3, and the owner's model of law and scripture). No idea in my input states this model in the owner's words, so 3.25 has no quotation for it. The citation scheme itself belongs to Book 0; 3.25 only says that rules and decisions have addresses and that an earlier decision can be found.
-- **Drift gets no entry.** Gap W3 leaves open which sense of the word, if either, Org Brain takes. The ideas (b03-106 to b03-109) are carried by 3.26 without the word.
-- **Charter has two uses in Karant**: the rules text that binds every run of a skill (CONTEXT.md:682-696) and the act that grants something the standing to act (CONTEXT.md:465-470). Section 3.29 takes the second and treats the first as the same document seen from the side of the one bound. If the owner wants only the first, charter belongs in 3.20 beside promote.
+- **Section 3.17 is the section I trust least.** All its ideas come from SS Automation and Org Brain has nothing like it. It now has no word. It could equally be part of 12.6 or 12.19; I kept it because 3.15, 3.16 and 3.28 lean on the idea that not everything is weighed alike.
+- **Fixed addresses** (gap H3, and the owner's model of law and scripture). 0.9 defines address. No idea in my input states the model in the owner's words, so 3.25 has no quotation for it and only applies 0.9 to rules and decisions.
+- **Drift.** Both 0.14 and 2.29 arrive at a word "drift", in two senses (gap W3). Section 3.26 links to 2.29 and carries ideas b03-106 to b03-109 without the word.
+- **Charter has two uses in Karant**: the rules text that binds every run of a skill (`CONTEXT.md:682-696`) and the act that grants something the standing to act (`CONTEXT.md:465-470`). Section 3.29 takes the second and treats the first as the same document seen from the side of the one bound. If the owner wants only the first, charter belongs in 3.20 beside promote.
 - **"Decided by a person only" is widened.** Today it is a mark on one step. Section 3.10 uses it for a class of acts that no grant can cover. That is a change of meaning to an existing entry and needs the owner's yes.
-- **Grant is widened.** Today the word is used only for what a person gives a delegate agent. Section 3.3 uses it for any written giving of authority, including naming a person to approve a step.
 - **When a decision earns a record.** SS Automation lists several conditions, any of which is enough (b03-138); Org Brain's skill says all three of its conditions must be true (b03-165). Section 3.24 states Org Brain's.
 - **A refusal that tells an outsider nothing** (b03-083) pulls against "a refusal always carries its reason" (gap E9). Section 3.13 keeps both by saying who is entitled to the reason.
-- **Words this book needs from other books.** It uses evidence, unknown, knowledge record and lesson, and assumes Book 2 defines them. It uses step, phase and project only as plain words in situations; they are Book 7's. "Put to rest" and "disable" are named in 3.29 as neighbours of pause and are not defined here; put to rest looks like a Book 13 word.
-- **The entry form still calls this book "3. Authority"**, with the question "Whose word counts?" and the given "may" (org-brain/docs/vocabulary-stage/ENTRY-FORM.md:28). The question here is wider because the book now also covers what binds.
-- **Size.** Thirty sections is the brief's upper limit. If it must shrink, the pairs I would join are 3.2 with 3.3, 3.24 with 3.25, and 3.27 with 3.26.
+- **Existing entries placed here that another book might want.** "Suspend / reactivate / retire" is about an identity's accounts and could sit with 1.11 or 1.13; no other book listed it, so it stays in 3.29. "Put to rest" and "disable" are named in 3.29 as neighbours of pause and are not defined here.
+- **The entry form still calls this book "3. Authority"**, with the question "Whose word counts?" and the given "may" (`org-brain/docs/vocabulary-stage/ENTRY-FORM.md:28`). The question here is wider because the book now also covers what binds.
+- **Size.** Thirty sections is the brief's upper limit, and seven of them now have no word of their own (3.9, 3.17, 3.21, 3.22, 3.25, 3.28, 3.30). Addresses are fixed, so none is joined to another; a later pass could.
 - **No place in the set.** I found nothing in this input that no book could take. b03-245 is a licence text shipped with a third-party skill and is not the owner's idea.

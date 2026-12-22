@@ -12,86 +12,86 @@
 ### 10.1 Value is the weight that tips a choice
 - Asks: What makes one thing more worth doing than another?
 - Situation: A tool that replaces long command sequences is judged by the tokens it saves, about four dollars a year, and is nearly turned down. The same document counts 52 hours of a developer's time saved a year, which the four dollars never showed.
-- Structure: Nothing is worth something by itself: a thing has value only inside a choice, as the weight it puts on one side against the other. The weight comes from what the organization wants and the evidence that would show it, it is counted and not felt, and it is never the same as what was spent: hours reported and tokens used are cost, a finished and checked piece of work is value.
+- Structure: Nothing is worth something by itself: a thing has value only inside a choice, as the weight it puts on one side against the other. The weight comes from what the organization wants and the evidence that would show it, it is counted and not felt, and it is never the same as what was spent: hours reported and tokens used are cost, a finished and checked piece of work is value. A build order can say it step by step: what each step is worth if the work stops there.
 - Arrives at: value (new; from Org Brain, the owner's own definition of 22 Dec 2026; no field is named in the sources, and the nearest form is the weighted score SS Automation uses to choose among actions)
-- Ideas: b10-062, b10-067, b10-076, b10-111, b10-144
+- Ideas: b10-062, b10-067, b10-076, b10-111, b10-144, b04-058
 - Gaps: none
-- Sources: ss-automation/.claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:81; ss-automation/.claude/agents/goal/agent.md:542; org-brain/knowledge/sources/project-plan-template/2026-11-13/project-plan-template.md:38; karant/docs/record/recon-leaderboard-rewards-2026-0904.md:213
+- Sources: ss-automation/.claude/specifications/workflow/2025-12-26-add-recommended-mcp-servers-to-codebase.md:81; ss-automation/.claude/agents/goal/agent.md:542; org-brain/knowledge/sources/project-plan-template/2026-11-13/project-plan-template.md:38; karant/docs/spec/DAYTONA-RUNNER.md:141
 - Analogy: none
 - State: part: a goal is defined by the evidence that would show it is done, and the owner's report ranks fixes by the idle hours they would remove (built); no choice records the weights it was made on (planned)
-- Links: leans on 3 (decision) and 4 (goal, and the measures of which work unblocks most); feeds 10.2, 10.18, 10.20
+- Links: leans on 2.7 (evidence), 3.7 (decision), 4.2 (goal), 4.8 (how much waits behind a unit of work) and 8.4 (a number that is rewarded stops measuring); feeds 10.2, 10.18, 10.20, 16.1
 
 ### 10.2 A choice says what it gives up, and when the other choice would win
 - Asks: How is a choice written down so that it can be judged again later?
 - Situation: One of three stores is chosen for kept answers. Months later the load has grown and nobody can say what was given up for the choice, or what would make one of the other two the right answer now.
 - Structure: Every choice gives something up. So a choice is written with both sides named, where the system now stands between them, why, what limited it, and the condition under which the other side would win; a saving may be turned down for what it would cost elsewhere, and no choice is claimed to be best in every case.
-- Arrives at: trade-off (new; from SS Automation; an ordinary word of economics and engineering, and the source names no field)
+- Arrives at: none (said in plain words)
 - Ideas: b10-046, b10-066, b10-084, b10-115
 - Gaps: none
 - Sources: ss-automation/.claude/commands/architect.md:318; ss-automation/.claude/what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:216; karant/docs/spec/PHASE-1.md:196; org-brain/knowledge/sources/tor-reference/2026-11-10/1. TOR.txt:112
 - Analogy: "**Current position**: Where on spectrum?" | ss-automation/.claude/commands/architect.md:318
 - State: part: a decision record carries its reason and its retirement trigger (built); it is not asked to name what was given up or the other choice (planned)
-- Links: leans on 10.1 and on 3 (decision record, retirement trigger); feeds 10.22
+- Links: leans on 10.1, 3.24 (decision record: what it cost and what it turned down) and 3.27 (retirement trigger); feeds 10.22
 
 ### 10.3 What a thing takes is never one number
 - Asks: What does doing something cost, apart from money?
 - Situation: A trial of an outside tool is written up as having cost nothing. Its own row reads "0฿ + ~20min sponsor time": no money moved, and twenty minutes of the one person everything waits for were spent.
-- Structure: What a thing takes comes in kinds that do not turn into one another by themselves: money, tokens, time, a person's attention, risk, and what it would take to undo. Each kind is counted by what really drives it and never guessed from size, a cost two things share is counted once, a mistake and a false alarm each carry a price, and the time people spend supervising AI agents is a cost even when the AI agents do the work.
+- Structure: What a thing takes comes in kinds that do not turn into one another by themselves: money, tokens, time, a person's attention, risk, and what it would take to undo. Each kind is counted by what really drives it and never guessed from size, a cost two things share is counted once, a mistake and a false alarm each carry a price, what one round of work costs is measured and kept as a point to compare against, and the time people spend supervising AI agents is a cost even when the AI agents do the work.
 - Arrives at: cost (new; from Karant and Org Brain; an ordinary word, with the kinds as the owner listed them; no borrow)
-- Ideas: b10-016, b10-035, b10-056, b10-110
+- Ideas: b10-016, b10-035, b10-056, b10-110, b08-120
 - Gaps: none
-- Sources: karant/docs/record/capability-trials.jsonl:12; karant/docs/record/event-model-diff-2026-0902.md:60; karant/docs/spec/SPRINTS.md:4310; org-brain/knowledge/sources/project-plan-template/2026-11-13/project-plan-template.md:99
+- Sources: karant/docs/record/capability-trials.jsonl:12; org-brain/knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt:130; karant/docs/spec/SPRINTS.md:4310; org-brain/knowledge/sources/project-plan-template/2026-11-13/project-plan-template.md:99
 - Analogy: none
 - State: part: the money cost of each model call is recorded, as measured or estimated (built); time, attention, risk and cost to undo are recorded nowhere (planned)
-- Links: leans on 1 (record); feeds 10.4, 10.5, 10.10, 10.15
+- Links: leans on 1.1 (record), 8.1 (reading) and 8.6 (estimate); feeds 10.4, 10.5, 10.10, 10.15
 
 ### 10.4 A step that cannot be taken back is dear, however small
 - Asks: How much care does one step deserve?
 - Situation: A change across forty files is shown in full and checked line by line, though it can be taken back with one command. In the same hand-over a one-line step that creates an account in the outside world passes with a glance.
-- Structure: Size is the wrong measure of a step. What it would take to undo it is the right one: a step undone by deleting one thing is cheap at any size, and a step that cannot be undone is dear at one line, so how much is studied, shown and checked beforehand follows the cost to undo; where undoing is cheap, the check may be left to a later net.
-- Arrives at: cost to undo (new; from Karant, where it is called reversal cost; no field is named)
-- Ideas: b10-004, b10-070, b10-073
+- Structure: Size is the wrong measure of a step. What it would take to undo it is the right one: a step undone by deleting one thing is cheap at any size, and a step that cannot be undone is dear at one line, so how much is studied, shown and checked beforehand follows the cost to undo; where undoing is cheap, the check may be left to a later net. The cost to undo also grows with time: a move that is free while a store is empty stops being free the day it fills, so what will be dear to change later is done first.
+- Arrives at: none (said in plain words)
+- Ideas: b10-004, b10-070, b10-073, b13-035
 - Gaps: none
-- Sources: karant/.claude/skills/before-after/SKILL.md:107; ss-automation/.claude/commands/explore.md:54; ss-automation/.claude/diagrams/thinking-process-architecture.md:561; ss-automation/docs/architecture/AWS_MCP_INFRASTRUCTURE_RESEARCH.md:539
+- Sources: karant/.claude/skills/before-after/SKILL.md:107; ss-automation/.claude/commands/explore.md:54; ss-automation/.claude/diagrams/thinking-process-architecture.md:561; karant/docs/spec/SPRINTS.md:950
 - Analogy: none
 - State: part: no command deletes or overwrites, so what a command wrote is put right by adding (built); nothing sizes a check or a display by cost to undo (planned)
-- Links: leans on 10.3 and on 1 (a record is never changed); feeds 10.19, 10.23, 10.25, and 12
+- Links: leans on 10.3, 1.1 (a record is never changed) and 3.17 (tier: how much is asked follows what is at stake); feeds 10.19, 10.23, 10.25, 12.9, 13.6
 
 ### 10.5 The dearest steps are the ones that wait for a person
 - Asks: When should the one who acts stop and ask a person, and when go on?
 - Situation: An AI agent drafts a design in minutes; the one-word answer it needs from a person comes the next day, and every step after it waits. Another time it guesses so as not to ask, and a day of work is built on the wrong guess.
 - Structure: A person's attention is the scarcest thing spent, so the dear steps in any chain are the ones that pass through a person. Effort is therefore sized by what a person has to decide, stopping to ask is right when guessing wrong would cost more than the pause, asking early is a different thing from being stuck, and a design that needs no new permission is cheaper by the time the asking would take.
-- Arrives at: attention (new; from Karant and SS Automation; no field is named, and Karant's own phrase is "attention-rationing")
+- Arrives at: none (said in plain words)
 - Ideas: b10-017, b10-034, b10-072, b10-091, b10-155
 - Gaps: none
 - Sources: karant/docs/record/concurrency-vocabulary-2026-0902.md:465; karant/docs/record/deltas/register-audit/PROPOSAL.md:416; ss-automation/.claude/commands/run.md:493; agent-kernel-mcp/resources/.claude/commands/run.md:659
 - Analogy: "long causal chains through a person are the expensive edges" | karant/docs/record/concurrency-vocabulary-2026-0902.md:465
 - State: part: Waiting on you lists what waits on one person, and a delegate agent takes some of a person's decisions (built); no rule prices asking against guessing (planned)
-- Links: leans on 10.3, on 1 (person), on 3 (who decides) and on 4 (obligation); feeds 10.18
+- Links: leans on 10.3, 1.12 (person), 3.7 (decision), 3.16 (gate), 4.5 (obligation) and 4.12 (ask); feeds 10.18
 
 ### 10.6 What is always loaded is paid for on every turn
 - Asks: Why does a line of instructions cost more than its length?
 - Situation: Every instruction for every case is loaded at the start of every session, and the tool descriptions alone take tens of thousands of tokens before any work begins. A model follows only so many instructions reliably, so each line added for one case takes room from all the others.
 - Structure: Some costs are paid again on every turn or every hour, whether or not the thing is used: text that is always loaded, state that is sent whole each time, a machine left running after the work ended. Such a cost is counted by how often it comes round and not by its size; what is loaded only when needed, kept unchanged, sent as a difference, or shut down at the end stops being paid.
-- Arrives at: running cost (new; coined as the plain form of accounting's operating expenditure, which Karant borrows beside capital expenditure)
+- Arrives at: none (said in plain words)
 - Ideas: b10-077, b10-080, b10-114, b10-117, b10-118, b10-120, b10-132, b10-143, b10-145
 - Gaps: none
 - Sources: ss-automation/.claude/explorations/2025-12-26-claude-md-layering-and-skill-compatibility.md:127; karant/CONTEXT.md:2091; karant/docs/record/token-economy-recon-2026-0917.md:100; org-brain/knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt:116
 - Analogy: "a habitual rule is OPERATING expenditure — CLAUDE.md is ~64KB loaded every session, paid per turn whether or not the rule fires — while a structural one is CAPITAL, paid once and nothing until called" | karant/CONTEXT.md:2092
 - State: part: knowledge is loaded for a step by its audience and phase (built); nothing counts what is always loaded, and shutting down every paid service when the work ends is a requirement the reference run did not meet (planned)
-- Links: leans on 10.3 and on 5 (what is loaded, and when); feeds 10.7, 10.12, and 12 (a rule kept in words against a rule kept in code)
+- Links: leans on 10.3 and 5.17 (resource: whatever is started goes on costing until someone ends it); feeds 10.7, 10.12, 11.4, 12.3, 12.7
 
 ### 10.7 An act repeated without a name is paid for in full each time
 - Asks: When is it worth turning something done by hand into a thing that is kept?
 - Situation: In one month 190 helper runs are started, each described from scratch, and only one description is ever used twice. Nothing can be tested or used again, because nothing has a name.
 - Structure: An act done again without a name is paid for in full every time. Given a name, a contract and a place, it becomes something made once and used many times; which act to turn next is chosen by how often it comes round against what making it costs, and it keeps its place only while it saves more than its upkeep, since every further copy of a thing is itself a cost.
-- Arrives at: asset (new; from Karant; borrowed from accounting)
+- Arrives at: none (said in plain words)
 - Ideas: b10-002, b10-003, b10-064, b10-083, b10-146
 - Gaps: none
 - Sources: karant/.claude/agents/recon.md:11; karant/.claude/agents/miner.md:63; ss-automation/.claude/explorations/2025-12-25-beneficial-commands-and-skills.md:1106; ss-automation/.claude/analyses/2026-01-03-metacognition-skill-analysis.md:540
 - Analogy: "190 rentals, zero assets. This is the first purchase." | karant/.claude/agents/recon.md:11
 - State: part: skills, commands and knowledge records are named things made once and used again (built); nothing counts the acts that are repeated without a name (planned)
-- Links: leans on 10.6; feeds 10.8, 10.9, 10.25, and 14 and 15
+- Links: leans on 10.6; feeds 10.8, 10.9, 10.25, 14.1, 14.29, 15.18
 
 ### 10.8 What another already has is rented, and the mapping is kept
 - Asks: When is it right to depend on someone else's service in place of building?
@@ -101,9 +101,9 @@
 - Ideas: b10-015, b10-036, b10-037, b10-119, b10-136
 - Gaps: none
 - Sources: karant/CONTEXT.md:3327; karant/docs/record/gaps.jsonl:428; karant/docs/record/gaps.jsonl:517; karant/docs/record/fact-graph-toolbox-recon-2026-0915.md:6
-- Analogy: "rented capability can be repriced or evicted" | karant/CONTEXT.md:3337
+- Analogy: "the join between the landlord's identifiers and ours lives in our store, so the landlord is swappable" | karant/CONTEXT.md:3332
 - State: part: karant.ai rents model access, Slack and GitHub and keeps the join to their accounts in its own tables (built); no entry or record marks a capability as rented, or what would end the dependence (planned)
-- Links: leans on 10.7 and on 1 (identity, and how it was recognised) and 5; feeds 10.22
+- Links: leans on 10.7, 1.13 (identity), 1.14 (binding: how it was recognised), 5.4 (dependency), 5.6 (seam) and 5.21 (fallback); feeds 10.22
 
 ### 10.9 Two things that need the same part are one build
 - Asks: In what order should work be built so that later work costs less?
@@ -115,7 +115,7 @@
 - Sources: karant/CONTEXT.md:1179; karant/CONTEXT.md:1189; karant/CONTEXT.md:1207; ss-automation/docs/guides/two-layer-drive-api.md:112
 - Analogy: "one thing wearing five names" | karant/CONTEXT.md:1203
 - State: planned
-- Links: leans on 10.7 and on 4 (the order of work); feeds 14
+- Links: leans on 10.7 and 4.8 (dependency: what must come first); feeds 14.21, 14.29
 
 ### 10.10 A limit nobody set limits nothing
 - Asks: What is a budget, and who can make one?
@@ -127,7 +127,7 @@
 - Sources: karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:363; karant/docs/spec/FACTORY.md:517; karant/docs/record/rnd-budget-recon-2026-0920.md:304; karant/docs/spec/SPRINTS.md:1964
 - Analogy: "the chain's TWO fuses" | karant/CLAUDE.md:692
 - State: part: the monthly spend cap, the limit of three rounds in a step and the stop reason "budget exhausted" (built); budgets of time, turns or attention for a piece of work (planned)
-- Links: leans on 10.3, on 3 (authority) and on 4 (run, stop reason); feeds 10.11, 10.13
+- Links: leans on 10.3, 3.2 (authority), 3.3 (grant), 4.7 (run) and 4.14 (stop reason); feeds 10.11, 10.13
 
 ### 10.11 An allowance is a budget with a window
 - Asks: What is different about a limit that is given again each day, week or month?
@@ -145,13 +145,13 @@
 - Asks: What happens to the part of an allowance that was not used?
 - Situation: A long working session fills its context. Clearing it brings the room back and loses detail, so it is a choice with a price. The week's model allowance, by contrast, comes back at its appointed moment whatever anyone does, and what was not used by then is gone.
 - Structure: Limits come back in two ways, and some never do. What comes back by the calendar cannot be saved up: unused, it is lost, and a refusal for "limit reached" cannot be tried again in this window and can in the next. What comes back only by an act, such as compacting a session's context, costs that act and is worth it only when staying costs more than it saves. Money spent does not come back at all.
-- Arrives at: renewal (new; coined, the owner's word; the sources say "reset")
+- Arrives at: none (said in plain words)
 - Ideas: none (carried by the readers' notes on the owner's subjects; the Sources line gives the places)
 - Gaps: none
 - Sources: karant/CONTEXT.md:373; karant/CONTEXT.md:2483; karant/.claude/skills/ask-matt/PHASE-BOUNDARIES.md:51; karant/docs/record/poke-ledger.jsonl:23
 - Analogy: "one compact = one lap; the whole session = the race; compacting = **boxing** (a pit stop)" | karant/CONTEXT.md:374
 - State: planned
-- Links: leans on 10.6 and 10.11; feeds 10.18
+- Links: leans on 10.6, 10.11 and 5.21 (fallback: a spent allowance may be a reason to move to the next stand-in); feeds 10.18, 11.4
 
 ### 10.13 The cap is checked before the money goes, against what is left
 - Asks: What makes a limit on spending real?
@@ -163,7 +163,7 @@
 - Sources: org-brain/GLOSSARY.md:198; karant/docs/spec/SPRINTS.md:1959; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:107; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:354
 - Analogy: none
 - State: built
-- Links: leans on 10.10, 10.11, on 3 (who decides at the cap) and on 4 (stop reason); feeds 10.14, 10.18
+- Links: leans on 10.10, 10.11, 3.7 (the decision at the cap) and 4.14 (stop reason); feeds 10.14, 10.18, 12.10
 
 ### 10.14 Money promised is already gone
 - Asks: Why must a call set money aside before it is sent?
@@ -175,19 +175,19 @@
 - Sources: org-brain/GLOSSARY.md:203; org-brain/GLOSSARY.md:208; karant/docs/record/rnd-budget-recon-2026-0920.md:897; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:274
 - Analogy: none
 - State: built
-- Links: leans on 10.13 and on 1 (record; unknown is never shown as zero); feeds 10.15
+- Links: leans on 10.13, 1.1 (record), 1.10 (unknown is never shown as zero) and 8.6 (estimate); feeds 10.15
 
 ### 10.15 The ledger is what we believe we spent
 - Asks: Which number is the spend, and what settles it?
 - Situation: After one run, four places show what it cost and three different numbers appear. And a paid call that was never written down is invisible to everyone who asks afterwards, so every later reading of what is left is too generous.
-- Structure: The ledger is the organization's own record of what it spent: written after the money has gone and never refused, even over the cap, because a refusal would destroy the only record that the charge happened. It is a belief, and the supplier's invoice settles. Every figure shown is one projection of it: the same number wherever it appears, shown where the act is taken, saying whether it was measured or estimated and what it could not see, and giving each spend the job it was for. A key stops a cost being counted twice; only a kept result stops it being paid twice.
-- Arrives at: ledger (new; from Karant; borrowed from accounting)
+- Structure: The record of spending, which the sources call the ledger, is the organization's own account of what it spent: written after the money has gone and never refused, even over the cap, because a refusal would destroy the only record that the charge happened. It is a belief, and the supplier's invoice settles. Every figure shown is one projection of it: the same number wherever it appears, shown where the act is taken, saying whether it was measured or estimated and what it could not see, and giving each spend the job it was for. A key stops a cost being counted twice; only a kept result stops it being paid twice.
+- Arrives at: none (said in plain words)
 - Ideas: b10-008, b10-018, b10-025, b10-030, b10-045, b10-047, b10-050, b10-051, b10-057, b10-104, b10-130
 - Gaps: M1 (its first part: every model call has a stated job)
 - Sources: karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:92; karant/docs/spec/SPRINTS.md:1953; karant/CLAUDE.md:693; org-brain/harness/README.md:176
 - Analogy: "it is an invariant about the *ledger*, not about the *wallet*" | karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:92
 - State: part: each model call leaves a usage record with its caller, project and whether the cost was measured or estimated, and every reservation and settlement is a row (built); a stated job for each call, one figure on every page, and a comparison with the supplier's invoice (planned)
-- Links: leans on 10.14 and on 1 (record, projection); feeds 10.16, 10.22, and 8
+- Links: leans on 10.14, 1.1 (record), 1.4 (projection), 1.5 (as-of), 2.5 (the record against what is really there), 8.1 (reading) and 8.6 (estimate); feeds 10.16, 10.22
 
 ### 10.16 Only what is left over the work still owed is spare
 - Asks: How much is really free to spend?
@@ -199,7 +199,7 @@
 - Sources: karant/CONTEXT.md:288; karant/docs/record/lens-runs.md:409; karant/docs/record/gaps.jsonl:269; org-brain/knowledge/decisions/CD-074.md:17
 - Analogy: "**fuel** ("how much chill can I afford?" — slack vs buffer, insurance zone hatched, only the surplus free)" | karant/CONTEXT.md:322
 - State: part: before any spend on the outside model key, one command reads what is left and answers whether the estimate fits (built); slack in time to a goal, or in any other allowance, is worked out nowhere (planned)
-- Links: leans on 10.10, 10.11, 10.15, on 1 (a projection that reads the clock) and on 4 (goal); feeds 10.17, 10.18, 10.20
+- Links: leans on 10.10, 10.11, 10.15, 1.4 (a projection that reads the clock), 4.2 (goal) and 8.1 (reading); feeds 10.17, 10.18, 10.20
 
 ### 10.17 Part of what is spare is kept for surprises and never spent on wants
 - Asks: Why not use all of the slack?
@@ -211,7 +211,7 @@
 - Sources: karant/CONTEXT.md:310; ss-automation/.claude/commands/decompose.md:360; ss-automation/.claude/explorations/2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:81; org-brain/knowledge/decisions/CD-074.md:17
 - Analogy: "The part of slack you pretend you do not have — insurance against estimates being guesses" | karant/CONTEXT.md:311
 - State: part: the same command keeps one dollar back for calls already running and for the supplier's lag (built); no buffer is kept on time or on any other allowance (planned)
-- Links: leans on 10.16; feeds 10.18, 10.20
+- Links: leans on 10.16 and 8.6 (estimate); feeds 10.18, 10.20
 
 ### 10.18 How fast to spend is read from what is left and when it comes back
 - Asks: When is the right move to use as much as possible, and when is it to save?
@@ -223,19 +223,19 @@
 - Sources: karant/CONTEXT.md:320; karant/.claude/skills/work-graph/lens.md:188; karant/docs/record/gaps.jsonl:229; karant/docs/record/poke-ledger.jsonl:23
 - Analogy: "**pace** ("is chill self-sustaining?" — required rate as a tick whose TREND is the real reading: flat sustains, falling compounds ease, rising means lock-in approaching)" | karant/CONTEXT.md:323
 - State: part: the owner's report colours every stop by its cause and ranks fixes by the idle hours they would remove, and work stops at the spend cap (built); no rate of spending is set against what is left and the next renewal, and nothing speeds work up before a renewal or slows it before the cap (planned)
-- Links: leans on 10.5, 10.11, 10.12, 10.13, 10.16, 10.17; feeds 10.19, 10.20, and 8
+- Links: leans on 10.5, 10.11, 10.12, 10.13, 10.16, 10.17 and 4.14 (every stop says why); feeds 10.19, 10.20, 13.10
 
 ### 10.19 Full effort goes to distance or to precision, and the instruction says which
 - Asks: What does "go as fast as you can" leave unsaid?
 - Situation: "Maximum pace" is called just before a design decision. The AI agent covers a great deal of ground quickly, and the decision, taken at that speed, has to be taken again.
 - Structure: Full effort can be spent in two ways: on distance, where doing more is pure gain and overdoing costs nothing, or on precision, where the whole effort goes into getting the next step right and speed turns against you. A pacing instruction names which; care at a decision is not slowness, it is the fastest way through it.
-- Arrives at: corner / straight (new; from Karant; borrowed from racing craft)
+- Arrives at: none (said in plain words)
 - Ideas: none (carried by the readers' notes on the owner's subjects; the Sources line gives the places)
 - Gaps: none
 - Sources: karant/CONTEXT.md:3638; karant/docs/record/gaps.jsonl:361
 - Analogy: "slow in, fast out" | karant/docs/record/gaps.jsonl:361
 - State: planned
-- Links: leans on 10.4 and 10.18; feeds 11
+- Links: leans on 10.4 and 10.18; feeds 11.10
 
 ### 10.20 Work that turns up is weighed against the work that was planned
 - Asks: What may spare capacity be spent on?
@@ -247,67 +247,67 @@
 - Sources: karant/CONTEXT.md:3227; karant/CONTEXT.md:519; karant/.claude/skills/work-graph/lens.md:180; karant/docs/record/lens-runs.md:114
 - Analogy: "the **free pit stop for fastest lap** — a lead bigger than a stop costs, spent on a point that has nothing to do with this race's finishing order" | karant/CONTEXT.md:533
 - State: planned
-- Links: leans on 10.1, 10.16, 10.17, 10.18 and on 4; feeds 10.24
+- Links: leans on 10.1, 10.16, 10.17, 10.18, 4.1 (request), 4.2 (goal) and 4.9 (frontier); feeds 10.24
 
 ### 10.21 The free step runs first and decides what the paid step costs
 - Asks: In what order should free and paid steps run?
 - Situation: Every page of every uploaded file is sent to a paid reading service; measured, that costs 5.51 dollars a project. Sorting first for free, and sending only the pages that carry no text, costs 0.78.
 - Structure: Steps are put in order from free to dear, and each cheaper step decides whether the next dearer one runs at all: free sorting, then a kept result if there is one, then the check before paying, then the meter after. The free step must be allowed to run and to fail before a paid one can be priced, a paid fallback is put in place before it is needed and fires only when the cheaper steps already shown to work have failed, and what each step in the order is worth is measured.
-- Arrives at: cascade (new; from Karant, which also says "free-first ladder" and "trial cascade"; no field is named in the source)
+- Arrives at: none (said in plain words)
 - Ideas: b10-007, b10-011, b10-013, b10-014, b10-043, b10-044, b10-112, b10-134, b10-139, b10-140, b10-153
 - Gaps: none
 - Sources: karant/CLAUDE.md:475; karant/docs/record/capability-trials.jsonl:1; karant/docs/spec/PHASE-1.md:663; org-brain/knowledge/standards/STD-QUA-001.md:12
 - Analogy: "free rung (Playwright, on box, browsers uninstalled) must be ALLOWED TO FAIL before any rent is priceable" | karant/docs/record/capability-trials.jsonl:17
 - State: part: in every step a fixed check runs before any model judges, and the judging loop stops after three rounds (built); no other order from free to dear is declared (planned)
-- Links: leans on 10.3, 10.13; feeds 10.22, 10.23, and 12
+- Links: leans on 10.3, 10.13 and 5.21 (fallback); feeds 10.22, 10.23, 12.5
 
 ### 10.22 A cheaper substitute needs evidence that the result survives
 - Asks: When may a cheaper model, or code, or a kept answer, stand in for the dear one?
 - Situation: The owner asks for the strongest model to read scanned pages. A measurement shows the cheapest one reads characters as well, and it is used. Later the same thought is stretched to "any mechanical task", tested, and found false.
-- Structure: A cheaper way of doing the same thing is allowed only with evidence that the result survives, for that kind of work: a cheaper model, code in place of a model, a kept answer in place of a fresh one, a free provider for a draft. The evidence belongs to the exact setup, so a change of model cancels it. Moving judgement out of model calls and into code is the largest saving, a bigger model does not repair instructions that contradict each other, and no substitute is ever silent: when a provider fails or its credit runs out, the call fails and says so.
-- Arrives at: substitution (new; from Karant, the second law of its Resource algebra; Karant names linear logic and the practice called FinOps as the traditions behind it)
+- Structure: A cheaper way of doing the same thing is allowed only with a certificate that the result survives, for that kind of work: a cheaper model, code in place of a model, a kept answer in place of a fresh one, a free provider for a draft. The certificate belongs to the exact setup, so a change of model cancels it. Moving judgement out of model calls and into code is the largest saving, a bigger model does not repair instructions that contradict each other, and no substitute is ever silent: when a provider fails or its credit runs out, the call fails and says so.
+- Arrives at: none (said in plain words)
 - Ideas: b10-005, b10-041, b10-061, b10-068, b10-069, b10-086, b10-087, b10-108, b10-113, b10-131, b10-151
 - Gaps: M1
 - Sources: karant/CONTEXT.md:2494; karant/docs/spec/SPRINTS.md:1729; karant/CLAUDE.md:1255; org-brain/knowledge/decisions/CD-048.md:27
 - Analogy: "the motorsport power-unit change (same chassis and team, new unit, setup re-learned)" | karant/CONTEXT.md:2561
 - State: part: a grader may be used only while its calibration stands, and any change to its model or instructions cancels that; model calls never move to another platform by themselves (built); for every other model call no purpose is stated and no evidence is asked before a cheaper one takes its place (planned)
-- Links: leans on 10.15, 10.21, on 8 (evaluate, calibrated grader) and on 9 (the laws of resources); feeds 10.23
+- Links: leans on 10.15, 10.21, 5.21 (fallback), 8.17 (calibrate), 8.22 (evaluate), 8.23 (certificate) and 9.12 (law); feeds 10.23, 12.11
 
 ### 10.23 Checking is spending, and the next grade has a price
 - Asks: How much checking is enough, and when is it time to stop trying and start studying?
 - Situation: A deployment fails. The same fix is tried a second and a third time, eight minutes each, with the same result and nothing learned; an hour of reading first would have found the cause.
-- Structure: Checking is spending. Every fact stands at a grade, and looking into it means paying to raise the grade; that price is the premium, and it is also the rule for when to stop. Whether to try first or to study first depends on what one try costs, two tries that teach nothing mean stop and study, how often a check runs follows what it costs, a question that is nearly free is asked before it is known to be needed, and study itself has a limit of time and of options.
-- Arrives at: premium (new; from Karant; borrowed from finance, where it is the price paid for an option)
+- Structure: Checking is spending. Every fact stands at a grade, and looking into it means paying to raise the grade; that price is also the rule for when to stop. Whether to try first or to study first depends on what one try costs, two tries that teach nothing mean stop and study, how often a check runs follows what it costs, a question that is nearly free is asked before it is known to be needed, and study itself has a limit of time and of options.
+- Arrives at: none (said in plain words)
 - Ideas: b10-010, b10-071, b10-094, b10-096, b10-097, b10-138, b10-142, b10-149
 - Gaps: none
 - Sources: karant/docs/record/conclusions.jsonl:11; ss-automation/.claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:571; agent-kernel-mcp/resources/.claude/skills/research/SKILL.md:114; ss-automation/docs/TYPE_SYSTEM_INTEGRATION.md:537
 - Analogy: "Gradient = new_information_gained / attempt_cost" | ss-automation/.claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:571
 - State: part: an experiment's most it can cost is checked against what is left before it runs (built); facts carry no grade, and nothing prices the next check or counts tries that taught nothing (planned)
-- Links: leans on 10.4, 10.21 and on 2 (how strongly a thing is known); feeds 10.24, and 11 (kinds of trying again)
+- Links: leans on 10.4, 10.21, 2.3 (fact), 2.7 (evidence is weighed by how directly it touches the thing) and 2.8 (check); feeds 10.24, 11.16, 11.17
 
 ### 10.24 An untested idea is kept with the price of testing it and what would end it
 - Asks: What is done with a promising thing nobody has tried yet?
 - Situation: "It would be good to try that" is said for the fifth time. Nobody can say what trying would cost, what result would settle it, or what was learned the last time it came up.
-- Structure: A capability that has been noticed and not tested is kept as an option: keeping it costs nothing, testing it has a named premium, and the entry says what result would end it, written before the premium is paid. Which to test next is chosen by the options it would open, shared out so that the promising and uncertain come first and exploring never falls to zero; money is granted one stage at a time; one that failed stays on the list; and a bet is graded by its evidence, not by how long it is expected to take. Reading and research pay back as the ability to use what others publish, which shows up later as speed somewhere else.
+- Structure: A capability that has been noticed and not tested is kept as an option: keeping it costs nothing, testing it has a named price, which Karant calls the premium, and the entry says what result would end it, written before that price is paid. Which to test next is chosen by the options it would open, shared out so that the promising and uncertain come first and exploring never falls to zero; money is granted one stage at a time; one that failed stays on the list; and a bet is graded by its evidence, not by how long it is expected to take. Reading and research pay back as the ability to use what others publish, which shows up later as speed somewhere else.
 - Arrives at: potential (new; from Karant; borrowed from corporate finance, the real options of Myers, with the scale of confidence taken from the classing of mineral reserves)
 - Ideas: b10-009, b10-012, b10-039, b10-040, b10-125, b10-126, b10-127, b10-128, b10-129
 - Gaps: none
 - Sources: karant/docs/experiments/POTENTIALS.md:7; karant/CONTEXT.md:2685; karant/docs/record/rnd-budget-recon-2026-0920.md:855; karant/docs/record/gaps.jsonl:440
 - Analogy: "Holding it costs nothing; finding out costs a **premium**" | karant/docs/experiments/POTENTIALS.md:7
 - State: part: a hypothesis is written before any run with the result that would refute it, and an experiment run wrongly is kept (built); no list keeps untested capabilities with the price of testing them (planned)
-- Links: leans on 10.20, 10.23, on 2 and on 8 (hypothesis, experiment)
+- Links: leans on 10.20, 10.23, 8.18 (hypothesis), 8.19 (experiment) and 8.21 (invalid experiment)
 
 ### 10.25 Ceremony is earned by how long the work lives
 - Asks: How much procedure does a piece of work deserve?
 - Situation: A typing mistake is corrected through the full procedure: a written plan, an agreed check, a hand-over and a record. The correction took a minute and the procedure an hour. The week after, a change that will run for months goes in with no check at all.
 - Structure: Plans, records, checks and splitting work among several all cost something each time, so they are earned by how long the work will live and what it would take to undo. Below a certain size, writing a task down or handing it over costs more than doing it; above that size, skipping the ceremony costs more later. Knowledge is the standing exception: it is meant to last, so the whole of it is done every time.
-- Arrives at: ceremony (new; from Karant; no field is named in the source)
+- Arrives at: none (said in plain words)
 - Ideas: b10-001, b10-063, b10-081, b10-085, b10-105
 - Gaps: none
 - Sources: karant/.claude/skills/palad-run/SKILL.md:22; ss-automation/.claude/explorations/2026-01-17-task-manager-for-agent-kernel.md:70; org-brain/harness/instructions/team-lead.md:25; ss-automation/.claude/what-if/2025-12-30-consolidate-always-persist-always-abstract.md:254
 - Analogy: "The protocol earns its ceremony on units that outlive a sitting, not on typo fixes." | karant/.claude/skills/palad-run/SKILL.md:22
 - State: part: the lead of a coding team is told to do a small lookup itself because handing it over costs more than doing it (built, as an instruction); no rule sets how much procedure a piece of work gets by how long it lives (planned)
-- Links: leans on 10.4, 10.7 and on 4; feeds 15
+- Links: leans on 10.4, 10.7, 3.17 (tier), 4.3 (unit of work) and 5.3 (lifetime); feeds 13.6, 15.1
 
 ## Fates
 
@@ -467,56 +467,66 @@ b10-153 placed 10.21
 b10-154 out local: how long one project keeps a stored answer
 b10-155 placed 10.5
 
+## Received
+
+b04-058 placed 10.1
+b08-120 placed 10.3
+b13-035 placed 10.4
+
 ## Entries
 
 value | new | 10.1 | The weight a thing puts on one side of a choice, by which that side outweighs the other.
-trade-off | new | 10.2 | What a choice gives up to get what it gets, written with the condition under which the other choice would win.
 cost | new | 10.3 | What doing something takes, in one of its kinds: money, tokens, time, a person's attention, risk, or what it would take to undo.
-cost to undo | new | 10.4 | What it would take to bring things back to how they were before a step; the measure of how much care the step deserves.
-attention | new | 10.5 | The time and judgement of a person, the scarcest thing work spends.
-running cost | new | 10.6 | A cost paid again on every turn or every hour, whether or not the thing paid for is used.
-asset | new | 10.7 | Something made once, given a name and a place, and used again without paying to make it again.
 capability rent | new | 10.8 | Getting a capability by depending on another who already has it; the price is the dependence.
 economies of scope | new | 10.9 | The saving when two pieces of work need the same part, so that building it first makes the second a matter of settings.
 budget | new | 10.10 | The most that may be spent on one thing in one kind of cost, set beforehand by someone with the authority to commit it.
 allowance | new | 10.11 | A budget with a window: an amount for a stated stretch of time, a count of what is left, and a known moment when it comes back.
-renewal | new | 10.12 | The moment an allowance comes back whole; what was not used by then is lost.
 spend cap | existing | 10.13 | The allowance for paid model calls in one calendar month; reaching it stops the work and asks a person.
 spend reservation | existing | 10.14 | What one paid call sets aside from the spend cap before it is sent, settled or released afterwards.
 model price | existing | 10.14 | What one model costs through one vendor; without a recorded price the model is not called.
-ledger | new | 10.15 | The organization's own record of what it spent, written after the fact and never refused; the supplier's invoice settles.
 slack | new | 10.16 | What is left of a budget after taking away what the work still owed will need.
 buffer | new | 10.17 | The part of the slack kept back for surprises and never spent on wants.
-pace | new | 10.18 | The rate at which something is being spent, set against the rate that would use up what is free by its renewal or its due date.
-corner / straight | new | 10.19 | The two ways of spending full effort: on getting the next step right, or on covering distance.
+pace | new | 10.18 | The rate at which something is being spent, set against the rate that would use up what is free by the time it comes back or the work is due.
 opportunistic | new | 10.20 | Said of work that turns up from contact and not from the agreed goals; it is taken only after being weighed against the planned work.
-cascade | new | 10.21 | An order of steps from free to dear in which each cheaper step decides whether the next dearer one runs.
-substitution | new | 10.22 | Putting a cheaper way in place of a dearer one, allowed only with evidence that the result survives for that kind of work.
-premium | new | 10.23 | The price of finding out: what it costs to raise how strongly a thing is known.
-potential | new | 10.24 | A capability noticed and not yet tested, kept with the premium of testing it and the result that would end it.
-ceremony | new | 10.25 | The plans, records, checks and hand-overs put around a piece of work, earned by how long the work lives.
+potential | new | 10.24 | A capability noticed and not yet tested, kept with the price of testing it and the result that would end it.
 
 ## Disagreements and doubts
 
 - Poles kept as proposed. "What it takes" is better than "what it costs" because the book's point is that money is only one kind; "what it is worth" is the owner's weight in a choice. A second pair, spend against save, was considered and left as the inside of Part V: it is one choice among those the first pair governs.
 - Opening quote. Two other candidates from the sources: "A large step that is trivially reversible is cheap; a one-line step that cannot be undone is not." (karant/.claude/skills/before-after/SKILL.md:107) and "Checkpoint when the **cost of guessing wrong** exceeds the **cost of pausing to ask**." (ss-automation/.claude/commands/run.md:493). The one chosen shows value as weight: two mistakes do not weigh the same, so the choice tips. No sentence in any source states the owner's race picture well enough to open with; if he wants the opening to carry pace, it is to be written.
-- The owner's rule for an allowance that renews (use as much as possible just before it comes back, save at other times) is stated as a rule in no source. The sources show it only as practice: one broadcast before a weekly reset (karant/docs/record/poke-ledger.jsonl:23), a second runtime kept as a spare allowance (karant/docs/experiments/POTENTIALS.md:34), and work that died on a model limit (karant/docs/record/gaps.jsonl:327). The readers of SS Automation and agent-kernel-mcp found nothing on it at all. Section 10.18 therefore rests on his decision of 22 Dec 2026 and is planned.
-- Slack, buffer and fuel. In Karant slack and buffer are about time to a goal only, and "fuel" is the gauge that shows slack ("the same concept re-displayed", karant/.claude/skills/explain-visually/SKILL.md:119). This outline widens slack and buffer to any budget so that they carry the owner's picture, and makes no entry for fuel because Karant itself says it is slack shown again. The owner may prefer his own word, fuel, as the entry. An earlier book (4 or 8) may also claim slack, buffer and the measured ratio of real to estimated; if so this book links to them and keeps only the widening.
+- The pace rule is the owner's own, and it is widened from Karant. His rule for an allowance that renews (use as much as possible just before it comes back, save at other times) is stated as a rule in no source. The sources show it only as practice: one broadcast before a weekly reset (karant/docs/record/poke-ledger.jsonl:23), a second runtime kept as a spare allowance (karant/docs/experiments/POTENTIALS.md:34), and work that died on a model limit (karant/docs/record/gaps.jsonl:327). The readers of SS Automation and agent-kernel-mcp found nothing on it at all. Karant's slack, buffer and pace are about time to a goal only; sections 10.16 to 10.18 widen them to any allowance so that they carry his picture. Section 10.18 rests on his decision of 22 Dec 2026 and is planned. He rules on the widening.
+- Fuel. In Karant "fuel" is the gauge that shows slack ("the same concept re-displayed", karant/.claude/skills/explain-visually/SKILL.md:119), so this outline makes no entry for it. The owner may prefer his own word, fuel, as the entry in place of slack. No other book claimed slack or buffer in the first pass; Book 4 sent its one idea on planned slack to Book 8 as a measure.
 - Pit stop has two uses in Karant: compacting a session's context (karant/CONTEXT.md:373) and the "free pit stop", spare capacity spent on side work (karant/CONTEXT.md:529). Neither is the calendar renewal of an allowance. Section 10.12 uses the first and section 10.20 the second; the owner's picture may mean a third.
 - "Rent" also has two uses in Karant: an unnamed act paid for each time ("190 rentals", karant/.claude/agents/recon.md:11) and depending on an outside provider (capability rent). This outline keeps "rent" for the second and says "paid for each time" for the first.
-- Three new entries collide with Avoid lines of today's glossary, and a check forbids an avoided word that is another entry's term: Spend cap avoids "budget (alone)" and "quota"; Model price avoids "cost"; Spend reservation and Acted-for record avoid "ledger entry". The Avoid lines of those entries need a ruling before budget, cost and ledger can be entries.
-- Spend cap, spend reservation and model price exist in the glossary with no book yet. This outline takes them; Book 5 or Book 8 may have a claim.
-- Karant and Org Brain disagree on what happens when an allowance runs out. Karant declares an order of providers that moves on when one is spent, and says a "limit reached" refusal is not to be retried this month and is to be retried next (karant/CONTEXT.md:2475 to 2492). Org Brain's decision is that nothing switches by itself: the call fails, says why, and the owner switches (org-brain/knowledge/decisions/CD-048.md:27). Section 10.22 states Org Brain's rule as built; Karant's order of providers is left to Book 5.
+- Demoted in the second pass, twelve words, each now said in plain words in its section. None has a rule, a record or a check in Org Brain that would treat it differently from its nearest neighbour. The source's word and the field it came from are kept here so that they are not lost:
+  - trade-off (10.2; SS Automation; ordinary word). Nearest neighbour: decision record, 3.24, whose form already asks for what was turned down and the cost accepted.
+  - cost to undo (10.4; Karant's "reversal cost"). It is one kind of cost, named in the cost entry; the rule that acts on it is the tier of 3.17, whose table already reads whether a thing can be undone.
+  - attention (10.5; Karant's "attention-rationing"). It is one kind of cost; the rule for asking a person is in 4.12 (ask).
+  - running cost (10.6; coined in the first pass after accounting's operating expenditure, which Karant borrows). Nearest neighbours: cost, and resource in 5.17.
+  - asset (10.7; Karant; borrowed from accounting). Nothing records what counts as one; the named thing that is used again is a pattern (14.1), a skill or a knowledge record.
+  - renewal (10.12; the owner's word; "reset" in the sources). It is the moment named in the allowance entry, a part of that entry and not a second thing.
+  - ledger (10.15; Karant; borrowed from accounting). It is the set of records of spending; the rules in the section are about records (1.1) and projections (1.4). Dropping it also removes the collision with "ledger entry" in two Avoid lines.
+  - corner / straight (10.19; Karant; borrowed from racing craft). No rule, record or check uses it; the section says that a pacing instruction names distance or precision.
+  - cascade (10.21; Karant, which itself uses three phrases: free-first ladder, trial cascade, cost gate). Nearest neighbour: fallback, 5.21, an ordered list of stand-ins.
+  - substitution (10.22; Karant, the second law of its Resource algebra; traditions named there: linear logic and FinOps). The word that carries the rule is certificate, 8.23; Book 8 left the rule "a cheaper stand-in is allowed only with one" to this section, and it is stated here.
+  - premium (10.23; Karant; borrowed from finance, the price of an option). It is a field of a potential (the price of testing it), named inside that entry's section.
+  - ceremony (10.25; Karant; no field named). Nearest neighbour: tier, 3.17, whose table already reads how long the effect lasts and whether it can be undone.
+- Kept, with the reason a rule or record treats each apart: value against cost (what was spent is never read as what it was worth); budget against allowance (an allowance has a window and comes back, so the pace rule applies to it and not to a budget for one piece of work); slack against buffer (the buffer is spent only by surprises); potential against hypothesis, 8.18 (a potential needs no run, has a price and stays listed after it fails); opportunistic, capability rent and economies of scope are Karant's borrowed economic words that the owner asked for by name, each with a rule of its own (weigh against the planned work; keep the mapping and label the trust; build the shared part first, and the claim can fail). If he wants fewer still, economies of scope and opportunistic are the next to go.
+- Two kept entries collide with Avoid lines of today's glossary, and a check forbids an avoided word that is another entry's term: Spend cap avoids "budget (alone)" and "quota"; Model price avoids "cost". Those Avoid lines need a ruling before budget and cost can be entries.
+- Spend cap, spend reservation and model price exist in the glossary with no book yet. This outline takes them; no other book claimed them in the first pass.
+- Overlaps with earlier books found in the second pass, each now linked by address. Section 10.2 says in terms of worth what 3.24 already asks a decision record to carry. Sections 10.4 and 10.25 give the reasons behind the tier of 3.17. Section 10.5 gives the cost side of 4.12, which already has the rule "ask when a wrong guess would cost more than the stop". Section 10.6 and 5.17 both say that what is started goes on costing; 5.17 keeps the thing, 10.6 the cost. The same source sentence about rules as operating and capital expenditure is the analogy of both 10.6 and 12.7; one of the two should change. Section 10.23 and 11.17 both draw on SS Automation's "gradient"; 11.17 has the word, 10.23 only the price of a try.
+- Karant and Org Brain disagree on what happens when an allowance runs out. Karant declares an order of providers that moves on when one is spent, and says a "limit reached" refusal is not to be retried this month and is to be retried next (karant/CONTEXT.md:2475 to 2492); section 5.21 now carries that order. Org Brain's decision is that nothing switches by itself: the call fails, says why, and the owner switches (org-brain/knowledge/decisions/CD-048.md:27). Section 10.22 states Org Brain's rule as built.
+- The four grades of a fact that section 10.23 rests on (ran, by a tested procedure, searched within a stated scope, declared; karant/docs/record/conclusions.jsonl:11) are carried by no section of Book 2 in the first pass. Section 10.23 states them in plain words and links to 2.3 and 2.7; if Book 2 takes them, 10.23 keeps only the price.
+- Book 9 points to this book for Karant's Resource algebra (9.12). This book states two of its four laws in plain words: every spend has a job (10.15) and a cheaper stand-in needs a certificate (10.22). It makes no entry for the algebra itself.
 - Org Brain today has the fault section 10.15 opens with. The glossary's Spend cap entry names three figures for spending: the monthly spend cap, the UI/UX model test's own older cap, and the Spend page's monthly budget, which is "a figure to compare with, not a cap". A separate decision stops work when a balance falls below 10 (org-brain/knowledge/decisions/CD-011.md). The spend cap also has no state before "reached": nothing slows work as it comes near, while SS Automation's allowance has ok, approaching and blocked.
-- Inside Karant, "a cheaper model was measured to be right" (karant/docs/spec/SPRINTS.md:1729) and "the claim that a cheaper model does mechanical work the same was ruled false" (karant/CLAUDE.md:1255) are both on record. They agree once the evidence is tied to one kind of work, which is how section 10.22 states it.
-- Estimates: SS Automation prices nearly everything in minutes and dollars ahead of time; Karant replaces estimates with counted turns of finished work and calls its estimates rough. Section 10.17 follows Karant (an estimate shows size; real counts shrink the buffer).
+- Inside Karant, "a cheaper model was measured to be right" (karant/docs/spec/SPRINTS.md:1729) and "the claim that a cheaper model does mechanical work the same was ruled false" (karant/CLAUDE.md:1255) are both on record. They agree once the certificate is tied to one kind of work, which is how section 10.22 states it.
+- Estimates: SS Automation prices nearly everything in minutes and dollars ahead of time; Karant replaces estimates with counted turns of finished work and calls its estimates rough. Section 10.17 follows Karant (an estimate shows size; real counts shrink the buffer) and leans on 8.6 for the word.
 - Inside SS Automation, "no cost to capturing data" about failures (ss-automation/.claude/commands/observe.md:770) sits beside "If task < 2 min, do it now (overhead of tracking > doing)" (ss-automation/.claude/explorations/2026-01-17-task-manager-for-agent-kernel.md:70). Section 10.25 treats knowledge as the exception to the size rule; a writer should check that this reading is fair.
 - Judging research spending: Karant's research finds that judging it as a cost centre and judging it as a profit centre both lead to spending too little, and names no answer (karant/docs/record/rnd-budget-recon-2026-0920.md:958). Section 10.24 carries the finding without a rule.
-- Allowance as a reward ("the more you use, the more is given to you", karant/docs/record/gaps.jsonl:406, not sent because no mechanism exists) pulls against "never rank people by what they spent" (karant/docs/record/recon-leaderboard-rewards-2026-0904.md:213). Neither is placed as a rule.
+- Allowance as a reward ("the more you use, the more is given to you", karant/docs/record/gaps.jsonl:406, not sent because no mechanism exists) pulls against "never rank people by what they spent" (karant/docs/record/recon-leaderboard-rewards-2026-0904.md:213; Book 8 has the general rule at 8.4). Neither is placed as a rule here.
+- Received ideas. b08-120 arrived with no file found; its words are at org-brain/knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt:130, given in the Sources line of 10.3. b04-058 and b13-035 were checked at their stated lines.
 - b10-087: the idea says a score from 1 to 11; the source at that line shows three tiers of handler with their costs. It is placed for the three tiers only.
 - b10-110 is about the price a customer is charged. Only its sentence on the cost of people's time is used here; the rest may belong to Book 7.
 - b10-127 to b10-129 (how research pays back, and how a bet is graded) are placed in 10.24 for want of a better home; they are about judging spending after the fact and Book 8 may want them.
-- Words this book leans on that other books may define: the grades of a fact (Book 2), authority to spend (Book 3), the work that unblocks most and the one limit that binds (Book 4), the declared order of providers and how many are qualified (Book 5), evidence that a setting still does the work (Book 8), the laws of resources (Book 9). Corner / straight may sit better in Book 11.
-- The weakest entries, should the owner want fewer words: running cost (coined here), cascade (Karant uses three phrases for it), renewal (could be one line of allowance), corner / straight (two words for one instruction).
-- Twenty-five sections is more than the usual sixteen. The owner's list for this book names eight subjects, three of them with several words each, and three existing entries needed a home; merging further would put two words in one section in at least six places.
+- Twenty-five sections is more than the usual sixteen. The owner's list for this book names eight subjects and three existing entries needed a home. After the second pass twelve of the sections arrive at no word; a writer may find that 10.4 and 10.5 read better as parts of 10.3, and 10.19 as part of 10.18, but the addresses are fixed.
 - Material with no place in any book: the tables of monthly dollar cost per cloud service in SS Automation, the deliberate random delays in sending messages for outreach, and the per-step minute estimates on every specification. They are details of those projects.

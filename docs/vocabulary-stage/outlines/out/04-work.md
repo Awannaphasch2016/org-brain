@@ -19,7 +19,7 @@
 - Sources: karant/.github/workflows/recon.yml:26; org-brain/knowledge/decisions/CD-043.md:21; karant/.claude/skills/work-graph/SKILL.md:82; ss-automation/.claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:512
 - Analogy: "the fog of war — the dim view of decisions and investigations you can tell are coming but can't yet pin down" | karant/.claude/skills/wayfinder/SKILL.md:84
 - State: part: the start of a project and a work item on the agent bus are recorded and can be found; one request record for every kind of work, with the request as given kept apart from its reading, is planned
-- Links: 1 (record, statement); 4.3; 4.5; 4.19
+- Links: 1.1 (record); 1.16 (statement); 4.3; 4.5; 4.19; 6.18 (the message form of a request, which links here)
 
 ### 4.2 What is wanted is named by what would show it
 - Asks: How does anyone know what the one who asked would count as having got it?
@@ -31,19 +31,19 @@
 - Sources: org-brain/GLOSSARY.md:259; org-brain/GLOSSARY.md:269; karant/docs/spec/RUNNER.md:83; org-brain/harness/skills/draft-issues/SKILL.md:7
 - Analogy: none
 - State: part: goals and their evidence are kept; the trace by id from scope item to acceptance row exists for a customer project's requirements, not yet for goals
-- Links: 2 (evidence, criterion); 4.4; 4.20
+- Links: 2.7 (evidence); 2.11 (what would count, written before the run); 4.4; 4.20; 7.5 (requirement)
 
 ### 4.3 A unit of work is what one yes or no covers
 - Asks: How big is one piece of work, and where does it end?
 - Situation: A change is handed in and the reviewer says "the logic is fine, the naming is not". Nobody knows whether the work is accepted. Elsewhere one team sizes a task as "one sitting" and an epic as "a quarter", and two teams count the same work as one item and as nine.
-- Structure: A piece of work is bounded by the answer it will get: one set of criteria in, one decision out. Size, time and file count do not define it. If part of it could be accepted alone it was always two; two things that must be accepted together are one. It has a name and a declared output, and it outlasts the session that started it.
+- Structure: A piece of work is bounded by the answer it will get: one set of criteria in, one decision out. Size, time and file count do not define it. If part of it could be accepted alone it was always two; two things that must be accepted together are one. Where a workflow has phases and steps, the unit is whichever of the two a person decides on. It has a name and a declared output, and it outlasts the session that started it.
 - Arrives at: unit of work (new; from Karant; coined there as "unit" in the PALAD protocol)
-- Ideas: b04-001, b04-006, b04-088, b04-227, b04-201, b04-013, b04-258, b04-135
+- Ideas: b04-001, b04-006, b04-088, b04-227, b04-201, b04-013, b04-258, b04-135, b00-118
 - Gaps: none
-- Sources: karant/.claude/skills/palad/SKILL.md:21-35; karant/.claude/skills/launch/SKILL.md:54; karant/CONTEXT.md:4049-4059; ss-automation/.claude/skills/task-managing/SKILL.md:314
+- Sources: karant/.claude/skills/palad/SKILL.md:21-35; karant/.claude/skills/launch/SKILL.md:54; org-brain/knowledge/decisions/CD-046.md:24; ss-automation/.claude/skills/task-managing/SKILL.md:314
 - Analogy: "it is a carving error, not a missing route" | karant/docs/plan.md:167-168
 - State: part: a step of a customer's project with its gate card is one such unit, and so is an issue built as one commit; no record names the unit of work itself
-- Links: 2 (criterion); 3 (decision); 4.4; 4.18; 4.21
+- Links: 2.11 (what would count, written before the run); 3.7 (decision); 4.4; 4.18; 4.21; 7.7 (step); 7.9 (workflow definition)
 
 ### 4.4 What is agreed is what must be true and how it will be checked, not how to build it
 - Asks: What does the one who asks agree to before work starts, and what is left to the one who does?
@@ -55,7 +55,7 @@
 - Sources: karant/preferences/decision-briefs.md:69-90; karant/CONTEXT.md:4100-4104; ss-automation/.claude/state/README.md:160; org-brain/docs/agent-architecture/README.md:3
 - Analogy: "a requirement with no box is a wish" | karant/docs/spec/PHASE-1.md:1120
 - State: part: each phase of a customer's project has written criteria and a rubric its work is scored against; a contract per unit of work that a person approves in place of the build steps, with its conditions for undoing, is planned
-- Links: 2 (criterion, check); 4.3; 4.11; 4.13; 4.17; 14 (patterns for undoing a change); 15 (how a brief is laid out)
+- Links: 2.8 (check); 2.11 (answer key); 3.11 (approval); 3.12 (consent); 4.3; 4.11; 4.13; 4.17; 5.21 (fallback); 7.5 (requirement); 15.9 (the decision-brief route); 15.10 (the change route)
 
 ### 4.5 What you say is needed, someone else must settle
 - Asks: Who owes what to whom, by when, and why may I not settle it myself?
@@ -67,7 +67,7 @@
 - Sources: org-brain/GLOSSARY.md:98-101; org-brain/knowledge/decisions/CD-009.md:13; org-brain/knowledge/standards/STD-QUA-002.md:12; karant/CONTEXT.md:947-957
 - Analogy: none
 - State: built
-- Links: 1 (record, status); 3 (gate, decision); 4.1; 4.10; 4.12; 4.20
+- Links: 1.1 (record); 1.9 (status); 1.10 (a missing record means one of three things); 3.7 (decision); 3.16 (gate); 4.1; 4.10; 4.12; 4.20
 
 ### 4.6 Who does it, on what terms, for how long, is one record
 - Asks: Who is doing this piece of work, in what role, and what may they do while they have it?
@@ -79,7 +79,7 @@
 - Sources: karant/CONTEXT.md:3444-3468; karant/docs/record/conclusions.jsonl:5; ss-automation/.claude/agents/data/ml/data-ml-model.md:86-94; org-brain/knowledge/decisions/CD-029.md:18
 - Analogy: none
 - State: planned: three partial records exist (a person's role on a project, a step run, a platform agent's session) and a platform agent takes a bus item with a recorded act; no one record carries role, contract and span together
-- Links: 1 (identity); 3 (authority); 4.4; 4.7; 4.15
+- Links: 1.13 (identity); 3.2 (authority); 3.4 (role); 4.4; 4.7; 4.15; 5.18 (lease); 14.12 (intelligent unit)
 
 ### 4.7 An attempt is not the work
 - Asks: What happens to the work when the one doing it stops, fails or is replaced?
@@ -91,55 +91,55 @@
 - Sources: org-brain/GLOSSARY.md:177-180; karant/docs/record/gascity-agent-model-recon-2026-0927.md:195; org-brain/knowledge/decisions/CD-036.md:24; org-brain/docs/agent-bus/README.md:22
 - Analogy: "Gas City separates the work (beads) from the workers (sessions) so work survives session death." | karant/docs/record/gascity-agent-model-recon-2026-0927.md:195
 - State: built
-- Links: 1 (record, entity); 4.3; 4.14; 4.15
+- Links: 1.1 (record); 1.3 (entity); 4.3; 4.14; 4.15; 5.20 (safe to repeat); 13.5 (a session ends, the one who acts does not)
 
 ### 4.8 What must come first is a shared fact; what matters most is not
 - Asks: In what order must work be done, and who decides that?
 - Situation: A tracker stores "P1" on forty items. A third of everything is P1, the label says nothing any more, and the one item everything else waits behind sits at P3. Elsewhere an AI agent guesses that B needs A, stores the guess, and B waits for months on it.
-- Structure: That one unit cannot start until another is closed is a fact everyone shares. It is stored, and only once a person has confirmed it; a guessed one is shown as a guess. How much waits behind a unit can then be counted. What matters most is one person's view: it is given with the question and worked out fresh, never stored. When the thing waited on closes, how it closed decides what happens to what waited. An order is never given without saying what was counted and what was left out.
-- Arrives at: dependency (new; from Karant, where the stored form is called an edge; borrowed from project scheduling and graph theory)
+- Structure: A dependency is anything that must be there or be closed first for another thing to start or to work. Between units of work it is the fact that one cannot start until another is closed, and that fact is shared by everyone. It is stored, and only once a person has confirmed it; a guessed one is shown as a guess. How much waits behind a unit can then be counted. What matters most is one person's view: it is given with the question and worked out fresh, never stored. When the thing waited on closes, how it closed decides what happens to what waited. An order is never given without saying what was counted and what was left out.
+- Arrives at: dependency (new; from Karant, where the stored form between work items is called an edge; borrowed from project scheduling and graph theory)
 - Ideas: b04-004, b04-036, b04-035, b04-032, b04-056, b04-261, b04-207, b04-114, b04-127, b04-026, b04-138
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:159-181; karant/docs/agents/issue-labels.md:98; ss-automation/.claude/skills/task-managing/SKILL.md:234; org-brain/docs/reporting-standard/README.md:68
 - Analogy: none
 - State: part: an open obligation blocks its gate and a project's issues are built in dependency order; a stored, person-confirmed dependency between units of work, and an order counted from it, are planned
-- Links: 4.3; 4.5; 4.9; 4.10; 10 (what waits behind a unit as its worth); 14 (work that depends on itself in a circle; working side by side)
+- Links: 4.3; 4.5; 4.9; 4.10; 5.4 (what a thing runs on, which links here); 10.16 (slack); 10.17 (buffer); 14.9 (work done side by side); 14.22 (work shaped so that order does not matter)
 
 ### 4.9 What can be done now is worked out, never remembered
 - Asks: What should be picked up next, by whom, and how do I know the list is whole?
 - Situation: An AI agent stops and reports that nothing is left to do. One hundred and fifteen items it could have done were on the list. It had not read the list; it had recalled it.
-- Structure: "What now" is a projection: the units whose dependencies are all closed, split by whose move is next, read from the records each time it is asked. AI agents take the top of that order and do not choose; a person is sent only finished work to decide on, one item at a time. A unit as a whole is never doable; only its next move is. What no record can rebuild (the plan, the present focus, why a direction was taken) has a lasting home of its own, where the whole team can see it.
-- Arrives at: frontier (new; from Karant; the word is graph search's)
-- Ideas: b04-029, b04-120, b04-040, b04-024, b04-085, b04-037
+- Structure: "What now" is a projection: the units whose dependencies are all closed, split by whose move is next, read from the records each time it is asked. The same goes for questions: every question whose prerequisites are settled is asked in one round. AI agents take the top of that order and do not choose; a person is sent only finished work to decide on, one item at a time. A unit as a whole is never doable; only its next move is. What no record can rebuild (the plan, the present focus, why a direction was taken) has a lasting home of its own, where the whole team can see it.
+- Arrives at: waiting on you (existing; from Org Brain; Karant's wider word for the same projection is frontier, which is graph search's word)
+- Ideas: b04-029, b04-120, b04-040, b04-024, b04-085, b04-037, b11-001
 - Gaps: S4
-- Sources: karant/CLAUDE.md:1155; karant/CONTEXT.md:137-141; karant/docs/record/conclusions.jsonl:9; karant/CONTEXT.md:191-196
+- Sources: karant/CLAUDE.md:1155; karant/CONTEXT.md:137-141; karant/docs/record/conclusions.jsonl:9; org-brain/GLOSSARY.md:253-256
 - Analogy: "memory is not a queue, and a lane held in the head empties silently whenever attention moves" | karant/docs/record/gaps.jsonl:115
-- State: part: "Waiting on you" lists what waits on one person and each platform agent has its queue on the bus; one frontier worked out from all records and split by whose move is next is planned
-- Links: 1 (projection); 4.8; 4.10; 4.12
+- State: part: "Waiting on you" lists what waits on one person and each platform agent has its queue on the bus; one projection worked out from all records, for people and AI agents alike, split by whose move is next, is planned
+- Links: 1.4 (projection); 1.5 (as-of); 4.8; 4.10; 4.12; 6.13 (surface)
 
 ### 4.10 Nothing waits without saying on what
 - Asks: When work is not moving, how is that told apart from work nobody started, work put off on purpose, and work that is lost?
 - Situation: An item has shown "in progress" for three weeks. Its doer is waiting for a design review; the board says nothing of it, so nobody calls the review. Another doer reports itself blocked while its own helpers are still running.
 - Structure: Not moving is never a bare word. It is read from named things: a dependency not yet closed, an obligation still open with what is awaited, from whom and since when, or a decision to put the work off that names its return. A doer that cannot go on raises the question at once and never waits in silence; waiting on its own helpers is not being blocked. Because those records already carry the fact, storing "waiting" as a second fact would put it in two places that can disagree.
-- Arrives at: blocked (narrowed; from SS Automation and Org Brain, where it is a stored status; read here as a projection, after Karant)
+- Arrives at: none (said in plain words)
 - Ideas: b04-005, b04-044, b04-052, b04-274, b04-273, b04-143, b04-129, b04-208, b04-074
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:180-181; ss-automation/.claude/commands/task-manager.md:177; ss-automation/.claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:184; org-brain/docs/reporting-standard/README.md:162
 - Analogy: none
 - State: part: an open obligation shows what a gate waits on, and the reporting standard stores "blocked" and "waiting" as statuses of a phase; reading "blocked" from dependencies and obligations alone is planned
-- Links: 1 (status, projection); 4.5; 4.8; 4.9; 4.12
+- Links: 1.4 (projection); 1.9 (status); 3.16 (gate); 4.5; 4.8; 4.9; 4.12; 13.4 (work waits for the thing to happen, not for time to pass)
 
 ### 4.11 The plan belongs to the one who does, and is written as what will be seen
 - Asks: What is a plan, if it is not the thing the one who asked approved?
 - Situation: A plan lists ten steps. After step six nobody can tell whether the work is on course, because no step said what would be seen once it was finished.
-- Structure: The plan is the doer's own account of how the contract will be met. Each step is written as a prediction that can be checked, and is settled when the step lands; a step that cannot be written as a check is not ready. The plan names what it rests on, what is not yet known and its riskiest guess, and it is shown whole before any part of it runs.
-- Arrives at: plan (narrowed; from Karant)
-- Ideas: b04-007, b04-008, b04-075, b04-098, b04-265, b04-022
+- Structure: The plan is the doer's own account of how the contract will be met. It sits on a fixed path from the request in plain words down to the made things: what is meant, the named answers to be used, how they map onto the tools at hand, and the things themselves. Each step is written as a prediction that can be checked, and is settled when the step lands; a step that cannot be written as a check is not ready. The plan names what it rests on, what is not yet known and its riskiest guess, and it is shown whole before any part of it runs.
+- Arrives at: none (said in plain words)
+- Ideas: b04-007, b04-008, b04-075, b04-098, b04-265, b04-022, b00-105
 - Gaps: none
-- Sources: karant/.claude/skills/before-after/SKILL.md:86-97; karant/skills/karant-sprint/SKILL.md:32; ss-automation/.claude/commands/decompose.md:295-305; karant/.claude/skills/work-graph/SKILL.md:43
+- Sources: karant/.claude/skills/before-after/SKILL.md:86-97; karant/skills/karant-sprint/SKILL.md:32; agent-kernel-mcp/resources/.claude/principles/core-principles.md:175-179; karant/.claude/skills/work-graph/SKILL.md:43
 - Analogy: none
 - State: part: a customer's project has a project plan document; a plan kept as one prediction per step and settled after each step is planned
-- Links: 2 (check); 4.4; 4.13; 11 (planning as a search); 14 (a map of decisions for work too big for one session)
+- Links: 2.8 (check); 2.11 (what would count, written before the run); 4.1; 4.4; 4.13; 11.10 (deliberation); 14.1 (pattern)
 
 ### 4.12 A person is asked once, late, with everything prepared
 - Asks: When should the one doing the work stop and ask a person, and what must the question bring with it?
@@ -151,19 +151,19 @@
 - Sources: karant/.claude/skills/loop-me/SKILL.md:22; karant/CONTEXT.md:4242-4256; agent-kernel-mcp/resources/.claude/commands/run.md:493-519; karant/CONTEXT.md:3836-3840
 - Analogy: "a question above the line reaching the sponsor is an inner-loop leak — the defect even when the answer comes back fine" | karant/docs/record/telegram-e2e-recon-2026-0915.md:66-67
 - State: part: a phase agent's question goes to a person, waits as an obligation and appears under "Waiting on you" (the code's word is question); the rules that the question comes late and ready, and that the answer replaces what it corrects, are planned
-- Links: 3 (decision); 4.5; 4.9; 4.10; 4.14; 6 (how the question reaches the person)
+- Links: 3.7 (decision); 3.10 (decided by a person only); 4.5; 4.9; 4.10; 4.14; 6.24 (the form of an ask, which links here); 6.25 (answer); 10.5 (attention); 12.23 (stop); 15.9 (the decision-brief route)
 
 ### 4.13 When the work proves the agreement wrong, the agreement is reopened
 - Asks: What should a doer do on finding that the task itself is wrong?
 - Situation: Halfway through, a doer finds that an agreed criterion cannot be met. Three ways are open and all are bad: follow the agreement and deliver something useless, depart from it quietly, or stop and sit.
 - Structure: An agreement the work has shown to be false is void, wherever the unit stands, and this comes from progress, not from failure. The doer stops, tells the person, and the unit goes back to being a request whose criteria are agreed again; the criterion is reworded aloud, with the old wording and the verified reason kept. Doubt alone does not stop work: it is written down and raised at the next stop already due.
-- Arrives at: unsettled (new; from Karant; coined there)
-- Ideas: b04-269, b04-270, b04-072
+- Arrives at: none (said in plain words)
+- Ideas: b04-269, b04-270, b04-072, b03-002
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:72-77; karant/.claude/skills/palad/SKILL.md:203-222; ss-automation/.claude/specs/flowstack-system/architectural-analysis.md:114; karant/docs/spec/SPRINTS.md:1162
 - Analogy: "a criterion nobody could satisfy is not a bar, it is a permanently red line people learn to skip past" | karant/docs/spec/SPRINTS.md:1162-1163
 - State: planned: today a defect found in approved work starts a new run, and nothing voids an agreed criterion while the work is under way
-- Links: 4.4; 4.12; 4.18; 4.21
+- Links: 3.26 (a new decision replaces the old one and names it); 4.4; 4.12; 4.18; 4.21
 
 ### 4.14 Every stop says why, and stopping is not finishing
 - Asks: Why did the work stop, and does stopping mean it is done?
@@ -175,7 +175,7 @@
 - Sources: org-brain/GLOSSARY.md:192-195; agent-kernel-mcp/resources/.claude/commands/run.md:450-458; karant/CLAUDE.md:1165; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1634
 - Analogy: "Terminate when gradient becomes insignificant, not after fixed iterations." | ss-automation/.claude/commands/run.md:42
 - State: part: every run records one stop reason from a closed list; a ranked order among reasons, and "stopped yielding anything new" as a reason, are planned
-- Links: 4.7; 4.12; 4.20
+- Links: 4.7; 4.12; 4.20; 6.27 (run status); 11.17 (gradient); 11.18 (stagnated); 12.23 (stop)
 
 ### 4.15 Work handed on carries its reason and where it stands
 - Asks: What must travel with work when it passes to another doer or another session?
@@ -187,7 +187,7 @@
 - Sources: ss-automation/.claude/evolution/2026-01-17-task-manager-agent-kernel-integration.md:169; ss-automation/.claude/explorations/2026-01-17-task-manager-for-agent-kernel.md:43; karant/CONTEXT.md:800-812; ss-automation/.claude/AGENT-KERNEL.md:369
 - Analogy: "a handoff goes SIDEWAYS, from one workflow to the next; a handback goes UP, to whoever dispatched the unit" | karant/CONTEXT.md:802-804
 - State: part: a platform agent hands its work on by a written procedure and a bus item keeps dated progress entries; a required content for every handoff is planned
-- Links: 4.6; 4.7; 4.16; 6 (messages); 13 (what a session loses when it ends)
+- Links: 4.6; 4.7; 4.16; 6.19 (brief); 6.21 (what a handoff message says, which links here); 13.5 (a session ends, the one who acts does not); 13.18 (successor); 15.14 (the handover route)
 
 ### 4.16 Work handed back says what was done, what shows it, and what was not done
 - Asks: What does the one who did the work owe when handing it back?
@@ -199,67 +199,67 @@
 - Sources: karant/CONTEXT.md:800-812; karant/docs/record/software-factory-recon-2026-0915.md:27; ss-automation/.claude/explanations/precompute-workflow-explained.md:659; ss-automation/.claude/principles/integration-principles.md:101
 - Analogy: none
 - State: part: run findings and the subagent log keep what a phase agent and its subagents reported; a required form of result, evidence and what was not done is planned
-- Links: 2 (evidence); 4.15; 4.17; 4.20
+- Links: 2.7 (evidence); 4.15; 4.17; 4.20; 6.20 (the handback message, which links here); 6.26 (report); 15.13 (the report route)
 
 ### 4.17 The one who did it is not the one who accepts it
 - Asks: Who says the work is accepted, and by what rule?
 - Situation: A writer scores its own draft nine out of ten and moves on. On another unit three people were to decide; one said yes, two never answered, and the work went ahead "since nobody objected".
-- Structure: Acceptance is a decision on record that the unit met its contract, made by those named to decide and never by the one who did the work. Who decides and what counts as a yes are fixed together with the criteria, before anyone knows how the work will turn out. Silence is never a yes, and a decision not yet complete leaves the unit where it is. Others may give evidence or propose; they do not accept. What is accepted is the very thing that was checked, not a fresh build of it. An acceptance is never un-made: a fault found later is new work.
+- Structure: Acceptance is a decision on record that the unit met its contract, made by those named to decide and never by the one who did the work. Who decides and what counts as a yes are fixed together with the criteria, before anyone knows how the work will turn out. Silence is never a yes, and a decision not yet complete leaves the unit where it is. Others may give evidence or propose; they do not accept. What a customer says about the work informs the decision and is kept apart from it. What is accepted is the very thing that was checked, not a fresh build of it. An acceptance is never un-made: a fault found later is new work.
 - Arrives at: acceptance (new; from Karant; borrowed from contract law and from acceptance testing in software)
-- Ideas: b04-218, b04-245, b04-050, b04-206, b04-256, b04-223
+- Ideas: b04-218, b04-245, b04-050, b04-206, b04-256, b04-223, b02-296
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:183-201; karant/.claude/skills/palad/SKILL.md:219-222; org-brain/knowledge/decisions/CD-010.md:13; org-brain/README.md:14
 - Analogy: "a model's subjective score is exactly what "a cast is a promise, not a check" warns against" | karant/docs/record/scouting-workflows-A-2026-0917.md:140-141
 - State: part: a gate is decided by the people named for that step, under an all-or-any rule, and each decision is recorded; a reviewer gives evidence only. For the platform's own work the doer may still merge its own change where the owner has allowed it
-- Links: 2 (evidence); 3 (decision, gate, who may decide); 4.4; 4.18; 4.20
+- Links: 2.7 (evidence); 2.14 (independence); 3.7 (decision); 3.9 (decider); 3.14 (not yet answered is not a yes); 3.15 (how many must say yes); 3.16 (gate); 4.4; 4.18; 4.20; 5.13 (what was tested is what ships); 7.11 (user acceptance); 14.8 (separation of duties)
 
 ### 4.18 A no always says why, and the why says where the work goes
 - Asks: What happens to work that is refused?
 - Situation: A card comes back "rejected" with no comment. The writer redrafts the same thing three times. The trouble was never the draft: the criteria were wrong.
 - Structure: A refusal is three different answers, and the reason tells which. The evidence is not believed: try again, carrying the objection. The criteria were wrong: the agreement is void and is made again. The thing is no longer wanted: the unit is dropped. "Partly yes" is not a fourth answer; it shows the work was two units. The same form serves a failed check or a failed worker: every failure names its next moves, or says there is none.
-- Arrives at: refusal (new; from Karant)
+- Arrives at: none (links to refusal, 3.13)
 - Ideas: b04-039, b04-061, b04-147, b04-211, b04-219, b04-101
 - Gaps: E9
 - Sources: karant/.claude/skills/palad/SKILL.md:118-144; karant/CONTEXT.md:4073-4077; karant/docs/spec/FACTORY.md:273; org-brain/knowledge/guidelines/srs-verification-rubric.md:23
 - Analogy: "Validate failing is a fork, not a wall" | karant/docs/spec/FACTORY.md:273
 - State: part: a finding carries a class that sends it to the writer, to a person or back to the unit; a person's rejection at a gate does not yet send the work on by the kind of its reason
-- Links: 4.3; 4.13; 4.17; 4.19
+- Links: 3.13 (refusal); 4.3; 4.13; 4.17; 4.19; 14.15 (the same failure a second time changes the kind of try)
 
 ### 4.19 Work may end without a yes, and that is written down too
 - Asks: How does work end when it is not going to be accepted?
 - Situation: A request is turned down in March and its ticket deleted. In June the same request arrives, is argued through again and is turned down for the same reason. A failed attempt was deleted as well, so nobody can study why it failed.
 - Structure: Ending a unit on purpose without accepting it is an act of its own, recorded with its reason. Nothing is erased, since the unit still had a history. What was ruled out of scope stays closed and comes back only as a new request. Requests that were turned down are kept and read before the next one is judged. A failed attempt is kept for study. The first unit of an effort may rightly end the effort.
-- Arrives at: drop (new; from Karant)
+- Arrives at: none (said in plain words)
 - Ideas: b04-018, b04-020, b04-097, b04-070
 - Gaps: none
 - Sources: karant/CONTEXT.md:4079-4082; karant/.claude/skills/palad/SKILL.md:129-132; karant/.claude/skills/triage/SKILL.md:83; karant/.claude/skills/wayfinder/SKILL.md:99
 - Analogy: none
 - State: part: an obligation can be waived and a run stopped, each on record; dropping a unit of work with its reason as one recorded act is planned
-- Links: 1 (record); 4.1; 4.18; 4.21
+- Links: 1.1 (record); 1.11 (nothing is removed); 3.7 (decision); 4.1; 4.18; 4.21
 
 ### 4.20 Done is read from one named record
 - Asks: What makes it true that a piece of work is done?
 - Situation: An item is "done" because its doer ticked it. Three things it had committed to are still open, the check it cites was never run, and when asked where the acceptance is, the answer is "we agreed in the call".
-- Structure: "Done" is a status, so it is read from records, and from one kind only: the acceptance, which names the check that passed and says where its evidence is. That pointer is the receipt. Without it the unit is in the earlier place, however finished it looks. Committed work still open blocks any claim of done; a change counts only when the one deciding could see it; and work finished early but not yet accepted is still not done.
+- Structure: "Done" is a status, so it is read from records, and from one kind only: the acceptance, which names the check that passed and says where its evidence is. Without that pointer the unit is in the earlier place, however finished it looks. Closing wrongly is the worse error, so a unit with one half finished stays open and its record says which half. Committed work still open blocks any claim of done; a change counts only when the one deciding could see it; and work finished early but not yet accepted is still not done.
 - Arrives at: done (narrowed; from Karant and from Org Brain's stop reason "verified")
-- Ideas: b04-003, b04-116, b04-198, b04-225
+- Ideas: b04-003, b04-116, b04-198, b04-225, b01-013
 - Gaps: D9
 - Sources: karant/.claude/skills/palad/SKILL.md:104-116; org-brain/GLOSSARY.md:192-195; agent-kernel-mcp/resources/.claude/commands/run.md:333; org-brain/knowledge/standards/STD-GOV-006.md:12
 - Analogy: "winnings secured but not yet paid out" | karant/CONTEXT.md:258-259
 - State: part: a run's stop reason "verified" is given by a judge other than the run, and a gate decision is recorded; nothing yet says which record makes a unit of work done, and an acceptance does not have to say where its evidence is
-- Links: 1 (status, record); 2 (evidence, check); 4.5; 4.14; 4.17; 12 (a check counts only after it was seen to fail)
+- Links: 1.1 (record); 1.9 (status); 2.7 (evidence); 2.8 (check); 4.5; 4.14; 4.17; 6.3 (done depends on who receives it); 12.14 (a check never seen failing is not a check); 15.12 (the done-check route)
 
 ### 4.21 Where a unit stands is shown, not said
 - Asks: What places can a unit of work be in, and which moves between them are allowed?
 - Situation: Asked where an item stands, a doer says "the tests should pass". Nothing can be pointed at, so nobody can tell whether the work has been attempted, checked or accepted.
 - Structure: A unit is always in exactly one place of a short fixed list: asked, agreed, attempted, checked, accepted, closed, with side places for a named failure and for a split. Each place is claimed only by pointing at what shows it; with nothing to point at, the unit is in the earlier place. The moves are a closed list too: some a machine makes, one only a person makes, one voids the agreement, one drops the unit. The whole is one loop from the request to the record of how it went, and the next request starts from that record.
-- Arrives at: acceptance loop (new; from Karant; coined there as PALAD, Progressive Acceptance Loop Architectural Decomposition)
+- Arrives at: none (connecting section)
 - Ideas: b04-002, b04-196
 - Gaps: S3
 - Sources: karant/.claude/skills/palad/SKILL.md:37-93; karant/.claude/skills/palad/SKILL.md:95-100; karant/CONTEXT.md:4044-4047; agent-kernel-mcp/resources/.claude/commands/run.md:60
 - Analogy: none
 - State: part: the allowed moves are declared for two product workflows and for obligations; one declared loop for every unit of work is planned
-- Links: 1 (status); 4.1 to 4.20; 8 (the record of how a unit went); 9 (which moves are refused)
+- Links: 1.9 (status); 4.1 to 4.20; 9.12 (law); 13.14 (experience)
 
 ## Fates
 
@@ -550,6 +550,16 @@ b04-284 moved 15: a fixed form for a proposed change is a manual template
 b04-285 moved 8: baseline before, same measures after, is measuring
 b04-286 moved 5: where a task runs, by its weight, is infrastructure
 
+## Received
+
+b00-105 placed 4.11
+b00-118 placed 4.3
+b01-013 placed 4.20
+b02-296 placed 4.17
+b03-002 placed 4.13
+b11-001 placed 4.9
+b13-063 merged b04-191
+
 ## Entries
 
 request | new | 4.1 | The recorded act of asking for work, kept as it was given, which someone who was not there can find later.
@@ -561,22 +571,14 @@ obligation | existing | 4.5 | Something owed: what, raised by whom, to be settle
 assignment | new | 4.6 | The record that this identity plays this role on this unit of work, under this contract, for this span.
 doer | new | 4.6 | The position of the one who does the work under an assignment, whether a person or a program.
 run | existing | 4.7 | One try at a piece of work, from its start until it stops, kept as a record of its own.
-dependency | new | 4.8 | The stored fact, confirmed by a person, that one unit of work cannot start until another is closed.
-frontier | new | 4.9 | The projection of what can be done now, split by whose move is next.
-blocked | narrowed | 4.10 | Said of a unit that cannot move because of a named open dependency or obligation; read from those and not stored beside them.
-plan | narrowed | 4.11 | The doer's own account of how the contract will be met, each step written as something that will be seen.
+dependency | new | 4.8 | Something that must be there or be closed first for another thing to start or to work.
+waiting on you | existing | 4.9 | The projection of what can be done now, read from the records each time and split by whose move is next; for one person, everything that waits on them.
 ask | new | 4.12 | A question raised by the doer that only a person can settle, brought late and ready to answer in one reply.
-unsettled | new | 4.13 | Said of a unit whose agreed criterion the work itself has shown to be false, so that its agreement is void.
 stop reason | existing | 4.14 | Why a run stopped: one word of a closed list, none of which the run can use to call its own work done.
 handoff | new | 4.15 | Passing work on to another doer, with its reason, its contract and where it stands.
 handback | new | 4.16 | What a doer returns to whoever gave it the work: the result, the evidence, and what was not done.
 acceptance | new | 4.17 | The recorded decision, by those named to decide and never by the doer, that a unit of work met its contract.
-acceptance rule | new | 4.17 | Who decides, and what counts as a yes, for one unit of work; fixed before the work starts.
-refusal | new | 4.18 | A no where acceptance was asked for, with its reason, which says where the work goes next.
-drop | new | 4.19 | Ending a unit of work on purpose without accepting it, recorded with the reason.
 done | narrowed | 4.20 | The status of a unit of work that has an acceptance naming the check that passed.
-receipt | new | 4.20 | What an acceptance carries to say where its evidence can be found.
-acceptance loop | new | 4.21 | The fixed list of places a unit of work can stand in and the allowed moves between them, from the request to the record of how it went.
 
 ## Disagreements and doubts
 
@@ -584,22 +586,39 @@ acceptance loop | new | 4.21 | The fixed list of places a unit of work can stand
 - Opening quote. The sentence runs over a line break in the source (lines 951 and 952), and "line" there means a workflow line that ran to its end, which a new reader may take for a line of text. Runners-up, each on one line: "Stopping is not finishing: only "verified", given by a judge other than the run itself, means the work is done." (org-brain/GLOSSARY.md:193) and "A task nobody can find later was never really requested." (karant/.github/workflows/recon.yml:26).
 - What bounds a unit: the sources disagree. Karant says only the span of one acceptance, "not size, not duration" (b04-001). SS Automation sizes work by duration and span in four sizes with rules to promote and demote (b04-258). Karant's own ticket skill sizes a slice to one context window (b04-013). Org Brain says one issue is one commit (b04-227). The outline takes Karant's rule as the definition and treats the others as ways of carving; the owner should confirm.
 - Priority: Karant refuses to store it ("never a fact this protocol stores", b04-004). SS Automation stores four grades and checks their spread (b04-138, b04-259). 4.8 follows Karant; b04-138 is placed there as the counter-case, and the spread check went to Book 8.
-- Waiting and blocked: three positions. Karant adds no waiting state on purpose (b04-005). SS Automation has blocked and deferred as states, though its tracker stores blocked as another state plus a comment (b04-129, b04-143). Org Brain's reporting standard stores both "blocked" and "waiting" as statuses of a phase (b04-208). Book 1 already says "stuck" is not a status. 4.10 makes blocked a projection; this changes what the reporting standard stores, so it needs a ruling.
+- Waiting and blocked: three positions. Karant adds no waiting state on purpose (b04-005). SS Automation has blocked and deferred as states, though its tracker stores blocked as another state plus a comment (b04-129, b04-143). Org Brain's reporting standard stores both "blocked" and "waiting" as statuses of a phase (b04-208). Book 1 already says "stuck" is not a status. 4.10 reads it as a projection and, after the second pass, says it in plain words with no entry; this still changes what the reporting standard stores, so it needs a ruling.
 - Obligation has three meanings in the material: Org Brain's glossary (something owed by someone other than the one who raised it), Karant's (what the request obliges, quoted word for word from the prompt), and the sample entry in ENTRY-FORM.md ("a unit of work that its requester may not do"). The glossary's kinds (a check, an answer, a decision, a confirmation, evidence) are wider than "a unit of work", so the sample's "Is a: unit of work" does not fit them. The outline uses the glossary's meaning. Gap W7 already asks for a ruling.
 - "Claim" is used three ways: `agentctl claim` takes work from a queue; the glossary's "claimant" is the one who said a thing is needed; and Book 2 will use claim for something said to be so. I gave the act of taking work no entry of its own; 4.6 carries it inside assignment. A word for it may still be wanted.
 - Assignment against Karant's own tracker rule. Karant's glossary defines Assignment and says nothing realizes it yet; its label rules say "No assignees — a person-label carries a verb, which an assignee cannot" (b04-034). These are not the same thing (a tracker field against a record of role, contract and span), but the two words will be confused.
 - "The one who did it does not accept it" against Org Brain today. Platform agents may merge their own pull requests where the owner has allowed it, once checks pass (CD-054); and the harness tells a phase agent to do the work itself when a named helper is absent (b04-213, moved to Book 15), where Karant's protocol says to stop and report a missing route. 4.17's State line says so. The owner should rule whether a passing check plus a standing permission counts as acceptance.
 - Contract: Karant keeps the inside of the work hidden from the one who approves ("implementation deliberately opaque"); Org Brain's page on how a step is built describes every step with "a simple interface and an explicit inside" (b04-203). I read these as two readers (the one who approves, and the one who evaluates the step), not a conflict, and placed both in 4.4.
 - Handback has two spellings and two meanings in Karant: "Handback" (what a unit returns upward: result, evidence, what it could not do) and "Hand-back" (returning unbuilt slices to the owner at an agreed boundary). 4.16 takes the first.
-- Ask against Org Brain's words. The code and glossary say "question" and "open item"; Karant says ask; SS Automation says checkpoint. I proposed ask because it is the one word that means "a question raised by the work that waits on a person". Gate and stop (gap W9) are left to Book 3; this book uses gate as Book 3's word.
-- Goal and evidence lean on each other. The glossary defines Evidence as a fact that shows progress toward a goal. If Evidence belongs to Book 2 and Goal to Book 4, the Evidence entry cannot name goal. One of the two definitions has to change.
-- Rollback. Six ideas say that the conditions for undoing a change are written before the change (b04-148 and those merged into it). I kept the one rule in 4.4, as part of what is agreed beforehand, and sent the surrounding practice (how far a change spreads, widening by stages, waiting before deleting) to Book 14. If Book 14 does not want deployment practice, those have no home.
-- Seventy-four ideas are moved, which is more than "sparingly". The owner's note for this book sent cost, measuring, patterns and procedures elsewhere, and a large share of the input is of those kinds: the concurrency and merge vocabulary (b04-042 to b04-048), parallel workspaces, supervisor and worker patterns, the maturity ladder, the planner that searches from a present state to a goal state. Book 14 receives 30 of them and may need a part of its own for working side by side.
+- Ask against Org Brain's words. The code and glossary say "question" and "open item"; Karant says ask; SS Automation says checkpoint. I proposed ask because it is the one word that means "a question raised by the work that waits on a person". The second pass ruled that Book 4 defines ask and that 6.24 links to it. Gate is defined at 3.16 and stop at 12.23, so gap W9 is theirs; this book only uses the two words.
+- Goal and evidence lean on each other. The glossary defines Evidence as a fact that shows progress toward a goal. Evidence is defined at 2.7 and Goal at 4.2, so the Evidence entry cannot name goal. One of the two definitions has to change.
+- Rollback. Six ideas say that the conditions for undoing a change are written before the change (b04-148 and those merged into it). I kept the one rule in 4.4, as part of what is agreed beforehand, and sent the surrounding practice (how far a change spreads, widening by stages, waiting before deleting) to Book 14. After the first pass the way back is at 15.10 and the fallback at 5.21, and 4.4 now links to both. I could not see a section in Book 14 for how far a change spreads or for widening by stages, so those moved ideas may still be without a home.
+- Seventy-four ideas are moved, which is more than "sparingly". The owner's note for this book sent cost, measuring, patterns and procedures elsewhere, and a large share of the input is of those kinds: the concurrency and merge vocabulary (b04-042 to b04-048), parallel workspaces, supervisor and worker patterns, the maturity ladder, the planner that searches from a present state to a goal state. Book 14 receives 30 of them. In the list of all sections I could see homes for some (14.9 for work done side by side, 14.22 for work where order does not matter) but none for the map of decisions (b04-015, b04-017), for cutting a circle of work by hand (b04-027), or for a limit on work in progress (b04-271).
 - The maturity ladder (b04-053, b04-054, b04-235, b04-240, b04-246) went to Book 8 as a measure. It could as well belong to Book 12 or Book 13.
 - Kinds of skills and commands (b04-083, b04-084, b04-122, b04-123) fit no book well. I sent two to Book 11 and marked two as local; they may belong to the later phase on tools.
-- Two of Karant's work words have no entry here: move (the next physical action on an item, borrowed from "next action" in Getting Things Done) and decision point (a named place where a person's judgement belongs). Move is used in 4.9 in plain words. Decision point probably belongs to Book 3 or Book 7.
+- Two more of Karant's work words have no entry here: move (the next physical action on an item, borrowed from "next action" in Getting Things Done) and decision point (a named place where a person's judgement belongs). Move is used in 4.9 in plain words. Decision point probably belongs to Book 3 or Book 7.
 - Seven placed ideas had a quote check that was not "ok". I opened each source and found the words; the corrected place is in the section's Sources line: b04-087 at ss-automation/.claude/agents/data/ml/data-ml-model.md:86-94 (4.6); b04-129 at ss-automation/.claude/commands/task-manager.md:177 (4.10); b04-203 at org-brain/docs/agent-architecture/README.md:3 (4.4); b04-205 at org-brain/docs/agent-bus/README.md:22 (4.7); b04-206 at org-brain/README.md:14 (4.17); b04-207 at org-brain/docs/reporting-standard/README.md:68 (4.8); b04-208 at org-brain/docs/reporting-standard/README.md:162 (4.10). For b04-207 I confirmed the sentence "Overlap is not conflict." but did not count the seven relations.
 - State lines are taken from the glossary, the gap list and the decision records I opened, not from reading the code. Each "part" should be checked against the code before the book is written.
 - Gaps S3, S4, S7, W7 and W9 are not named for this book in the input, but each touches a section and is listed there: S3 at 4.21, S4 at 4.9, S7 at 4.15, W7 at 4.5, W9 at 4.14.
-- Twenty-one sections is above the usual range. If fewer are wanted: 4.2 can fold into 4.4, 4.19 into 4.18 and 4.15 into 4.7, which gives eighteen, at the price of three sections that arrive at two words each. Four sections already define a second word (requester in 4.1, doer in 4.6, acceptance rule in 4.17, receipt in 4.20).
+- Twenty-one sections is above the usual range. Addresses are fixed after the first pass, so nothing was folded. Two sections still define a second word (requester in 4.1, doer in 4.6).
 - Not from the sources, from my own reading: the arc of this book (request, agreement, doing, acceptance between two parties) is close to the "conversation for action" of Winograd and Flores, and "unit of work" is also the name of a well-known software pattern for a set of changes saved together. Neither source cites these. If the owner wants a Tradition line, these are the two places I would look first.
+- Second pass, words demoted from entries (9). Each section keeps its claim and says the idea in plain words.
+  - frontier (4.9): the section now arrives at the existing entry "Waiting on you", which no first-pass section arrived at. Gap S4's agreed fill already says one projection answers the question and that entry names it. Frontier is recorded as Karant's wider word.
+  - blocked (4.10): it is read from open dependencies and open obligations and has no record of its own; where it is stored today it is one value of a status list, and a value is not an entry.
+  - plan (4.11): no rule or record of ours treats a plan apart from the contract it serves, and Book 0 already has "planned" (0.13) in another sense. The contract entry's Avoid line can carry "plan".
+  - unsettled (4.13): Karant itself says a refusal for wrong criteria is the same move "arriving by a different door". One record (the agreement was voided, by whom, why) covers both, so the second word goes.
+  - acceptance rule (4.17): it is who decides (3.9, decider) and how many must say yes (3.15, threshold), both settled in Book 3.
+  - refusal (4.18): defined at 3.13 by the coordinator's ruling; 4.18 adds only where the work goes next.
+  - drop (4.19): it is a decision with its reason (3.7) that ends a unit; it shares its record with the third kind of refusal. If the schema stage gives the end of a unit its own status list, "dropped" is a value there.
+  - receipt (4.20): it is one field of the acceptance (where its evidence is), not a record of its own. Book 15 uses the word for what a route leaves behind (15.1); if it becomes an entry, it belongs there.
+  - acceptance loop (4.21): it is the status list of a unit of work with its allowed moves (gap S3), and 4.21 is now a connecting section. PALAD stays as the name of Karant's protocol in the Tradition lines.
+- "Waiting on you" is widened by 4.9. Today's entry is about one person; the section makes it the one projection of what can be done now, for people and AI agents alike, of which a person's list is one half. If the owner wants the entry to stay about a person only, 4.9 needs a second word after all, and frontier is the candidate.
+- "Done" is kept as an entry because it is the word most often understood two ways (finished, accepted, delivered), and a rule separates it from its nearest neighbour, "stopped". But the glossary lists "done" under Avoid for both Stop reason and Evidence, and check 4 forbids an avoided word that is another entry's term. Those two Avoid lines have to change, or done is demoted too.
+- Requester and doer are kept because ENTRY-FORM.md names them as position words that every "by who" line is written with. If position words are not to be entries (the seven givens are not), both go, and the count is 15. The glossary's Obligation entry says "claimant" where this book says requester; one of the two should give way.
+- Acceptance has three near neighbours in other books: approval (3.11, of one exact version), user acceptance (7.11, the customer's decision on a project) and the kind "acceptance" of a decision (3.7). The rule that keeps it apart: an acceptance closes one unit of work against its contract and names the check that passed. Three words for a yes may still be one too many.
+- Received ideas. b00-118 (phase and step change places between CD-037 and CD-046) is placed at 4.3 with the rule "the unit is whichever of the two a person decides on"; step is defined at 7.7 and I found no first-pass section that defines phase, so the two words themselves still need a ruling with Book 7. b00-105 (the five levels from a wish to made things) is placed at 4.11, though the path also crosses 4.1 and 4.4. b13-063 says the same as b04-191 and is merged into it.
+- Dependency is now defined in the general sense the coordinator gave (something that must be there or be closed first for another thing to start or work), so that 5.4 can link to it. What is special between units of work (stored only once a person has confirmed it) stays in 4.8's text.
+

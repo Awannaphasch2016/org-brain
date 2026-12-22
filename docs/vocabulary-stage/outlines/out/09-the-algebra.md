@@ -20,7 +20,7 @@
 - Sources: org-brain/docs/vocabulary-stage/ENTRY-FORM.md:36; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:81; ss-automation/docs/adr/011-eleven-primitive-ontology.md:30-57; org-brain/books/1-identity-and-record.md:112-120
 - Analogy: "atoms of the ontology" | ss-automation/.claude/CLAUDE.md:266
 - State: part: both sets are written down, each in its own project; the owner's ruling between them is not made
-- Links: Book 0 (states the givens by name); Book 1 "What this book takes for granted"; 9.6; 9.7
+- Links: 0.16; 1.18; 1.19; 9.6; 9.7
 
 ### 9.2 What has happened cannot be made not to have happened
 - Kind: axiom
@@ -33,33 +33,33 @@
 - Sources: org-brain/books/1-identity-and-record.md:19-31; org-brain/books/1-identity-and-record.md:116; karant/CONTEXT.md:3055-3066; ss-automation/.claude/kernel/axioms.yaml:16-20
 - Analogy: "append-only is an algebra with subtraction removed on purpose" | karant/CONTEXT.md:590-591
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
-- Links: Book 1 "What was written stays written"; 9.8; 9.18
+- Links: 1.1; 1.2; 9.8; 9.18
 
 ### 9.3 The same one stays the same one, whatever is said about it
 - Kind: axiom
 - Asks: What makes a thing the same thing when everything said about it has changed?
 - Situation: A project is renamed, its people replaced, its deadline moved and its brief rewritten, until nothing said of it in March is true in May. SS Automation defines sameness by the properties that must match, and Karant avoids the word "entity" because for it a thing is "nothing deeper than its matured property bundle". On that view the May project is a different project.
-- Structure: Grounds: sameness over time is not read off what is said about a thing; it is kept. The thing was set up once, as one thing, with a mark that means nothing, and every line about it carries that mark; otherwise no two records could be known to be about the same one. The case refines the axiom: it covers one thing over time. Whether two different things (a copy and its original) count as the same is another question, answered only under a declared test (9.17 and Book 2), and that is where SS Automation's matching properties belong.
+- Structure: Grounds: sameness over time is not read off what is said about a thing; it is kept. The thing was set up once, as one thing, with a mark that means nothing, and every line about it carries that mark; otherwise no two records could be known to be about the same one. The case refines the axiom: it covers one thing over time. Whether two different things (a copy and its original) count as the same is another question, answered only under a declared test (2.13 and 9.17), and that is where SS Automation's matching properties belong.
 - Arrives at: none (connecting section)
 - Ideas: none
 - Gaps: A10, B1
 - Sources: org-brain/books/1-identity-and-record.md:33-41; org-brain/books/1-identity-and-record.md:117; ss-automation/docs/adr/011-eleven-primitive-ontology.md:93-105; karant/CONTEXT.md:3242-3252
 - Analogy: none
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
-- Links: Book 1 "What the writing is about"; Book 2 (sameness under a declared test, gap D10); 9.17; 9.19
+- Links: 1.3; 2.13; 9.17; 9.19
 
 ### 9.4 Saying that something is so does not make it so
 - Kind: axiom
 - Asks: Why is a sentence never kept as if the system itself knew it?
 - Situation: The customer presses Approve and a line appears; here the saying and the doing are one act, and the line cannot be wrong about whether they approved. And when the owner rules that a word means one thing, it means that from then on. In both cases saying seems to make it so.
-- Structure: Grounds: a system does not know things; it has only that someone, at some moment, said that something was so. A login reported as verified from one machine was false on the real one, and a line saying "healthy" stayed in a file two days after the site went down. The cases refine the axiom: where the saying is itself the act, what is kept is the record of the act, not a word about it; and where a ruling makes something so, it does so by authority (Book 3), not by being said.
+- Structure: Grounds: a system does not know things; it has only that someone, at some moment, said that something was so. A login reported as verified from one machine was false on the real one, and a line saying "healthy" stayed in a file two days after the site went down. The cases refine the axiom: where the saying is itself the act, what is kept is the record of the act, not a word about it; and where a ruling makes something so, it does so by authority (3.2), not by being said.
 - Arrives at: none (connecting section)
 - Ideas: none
 - Gaps: A10
 - Sources: org-brain/books/1-identity-and-record.md:85-99; org-brain/books/1-identity-and-record.md:118; ss-automation/.claude/kernel/axioms.yaml:61-76; karant/docs/record/bending-semantic-space.md:65-87
 - Analogy: "A cast is a promise, not a check." | karant/CLAUDE.md:231
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
-- Links: Book 1 "Who said so"; Book 2; Book 3 (authority); 9.20; 9.23
+- Links: 1.16; 2.1; 3.2; 9.20; 9.23; feeds 16.3
 
 ### 9.5 What is true in general is not yet known in the case, and what is seen in cases is not yet known in general
 - Kind: axiom
@@ -72,20 +72,20 @@
 - Sources: ss-automation/.claude/kernel/axioms.yaml:186-208; ss-automation/.claude/CLAUDE.md:406-415; karant/CONTEXT.md:32-41; karant/.claude/skills/why/SKILL.md:56-61
 - Analogy: none
 - State: planned
-- Links: Book 0 (gap A6); 9.13; 9.14; 9.16; 9.22; 9.23
+- Links: 0.6; 9.13; 9.14; 9.16; 9.22; 9.23; feeds 11.24 and 12.1
 
 ### 9.6 A given is a word used without a definition, admitted on three tests
 - Kind: definition
 - Asks: Which words do these books use without defining, and how does a word get onto that list?
 - Situation: Someone proposes to add "time" to the undefined words, because everything happens in time. The next week it is "space", then "kind", and the list of undefined words grows into a second dictionary that nobody can check.
-- Structure: A given is a word these books use and never define. It is admitted only if it cannot be built from the other givens, is already in use without a definition, and naming it lets something new be said. A candidate that fails stays on a list of the refused with its reason, as SS Automation keeps Kind, Time and Space. The definition is the same whichever set of 9.1 the owner chooses; only the word and the members change.
-- Arrives at: given (new; from Org Brain; borrowed from mathematics, the primitive notion of an axiomatic system; SS Automation's word for it is primitive)
+- Structure: A given is a word these books use and never define. It is admitted only if it cannot be built from the other givens, is already in use without a definition, and naming it lets something new be said. A candidate that fails stays on a list of the refused with its reason, as SS Automation keeps Kind, Time and Space. The word itself is defined at 0.16; this section adds the tests of admission and the list of the refused, which hold whichever set of 9.1 the owner chooses.
+- Arrives at: none (links to given, 0.16)
 - Ideas: b09-017, b09-018
 - Gaps: none
 - Sources: ss-automation/docs/adr/011-eleven-primitive-ontology.md:62-91 (b09-018 corrected: the words are on line 90, "| **Time** | Excluded | Covered by `Event.timestamp` and `State.valid_transitions` |"); org-brain/docs/vocabulary-stage/ENTRY-FORM.md:23-36; org-brain/books/1-identity-and-record.md:112-120
 - Analogy: none
 - State: part: the entry form lists seven givens and Book 1 names four of them; the three tests and the list of the refused are planned
-- Links: 9.1; 9.8; 9.21; Book 0
+- Links: 0.16; 9.1; 9.8; 9.21
 
 ### 9.7 A root is an entry that is a kind of nothing
 - Kind: definition
@@ -98,7 +98,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:101-110; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:58; org-brain/GLOSSARY.md:316-392; org-brain/scripts/check-dictionary.mjs:76-78
 - Analogy: none
 - State: part: the seven entries of Book 1 carry an "Is a" line that ends at one of the four; the older entries of the glossary have no such line, and the script's list of roots is empty
-- Links: Book 1 "What the later books build on"; 9.1; 9.9; 9.21
+- Links: 0.5; 1.18; 9.1; 9.9; 9.21
 
 ### 9.8 An axiom is a sentence argued from nothing, stated with its grounds and the case that seems to break it
 - Kind: definition
@@ -111,20 +111,20 @@
 - Sources: ss-automation/.claude/kernel/axioms.yaml:13-20; ss-automation/.claude/kernel/axioms.yaml:238-264; ss-automation/.claude/explorations/2026-02-01-traceable-derivation-pattern.md:321-324; org-brain/books/1-identity-and-record.md:114-120
 - Analogy: "Axioms are to principles what axioms are to theorems in mathematics." | ss-automation/.claude/kernel/axioms.yaml:13
 - State: part: Book 1 calls its three sentences "taken as true without argument"; the word, the two things an axiom carries and the rule of demotion are planned
-- Links: 9.2 to 9.5; 9.6; 9.10
+- Links: 0.16; 1.19; 9.2 to 9.5; 9.6; 9.10
 
 ### 9.9 An operation is a named, fixed way of making or placing a word from words already held
 - Kind: definition
 - Asks: In what ways can one word be built from, or tied to, another?
 - Situation: Asked how a statement differs from a record, one writer answers "they are related" and another "it depends". Neither answer can be checked, drawn on a map, or contradicted.
-- Structure: An operation takes words already held and gives a new word or a line that places one. To find which operation ties two words, first list what they share and where they differ, then test the named ties one by one, each answered yes or no: is one a kind of the other, a part of it, its complement, able to stand in for it, made by joining it with something else, or derived from it. Each operation is written as a labelled line that a script can read.
+- Structure: An operation takes words already held and gives a new word or a line that places one. To find which operation ties two words, first list what they share and where they differ, then test the named ties one by one, each answered yes or no: is one a kind of the other, a part of it, its complement, able to stand in for it, made by joining it with something else, or derived from it. Each operation is written as a labelled line that a script can read. The source's way of finding them in a description: the nouns give the things, the verbs give the ties, and each is then placed under a starting notion. The same word covers what may be done to a kind of thing, such as adding a record; 9.12 and 9.18 use it so.
 - Arrives at: operation (new; from Org Brain; borrowed from algebra; the four tested ties are SS Automation's, borrowed from the ontology languages OWL and RDF)
-- Ideas: b09-009
+- Ideas: b09-009, b00-132
 - Gaps: A18
-- Sources: ss-automation/.claude/commands/what-if.md:1089-1114; ss-automation/.claude/principles/meta-principles.md:43-45; karant/docs/record/recon-identity-equivalence-2026-0904.md:61-65; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:58-59
+- Sources: ss-automation/.claude/commands/what-if.md:1089-1114; ss-automation/.claude/principles/meta-principles.md:43-45; ss-automation/.claude/skills/agent-kernel-management/SKILL.md:214-236; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:58-59
 - Analogy: none
 - State: part: "Is a" and "Differs from" (by what, by who) are built and read by script; part of, complement, stands in for, joined from and derives from are planned
-- Links: 9.7; 9.10; 9.11; Book 0 (the form of an entry)
+- Links: 0.5; 0.7; 9.7; 9.10; 9.11; 9.12; feeds 11.14
 
 ### 9.10 A derivation is the stored reasoning that ties a sentence to each axiom it rests on
 - Kind: definition
@@ -137,20 +137,20 @@
 - Sources: ss-automation/.claude/kernel/principles.yaml:54-70; ss-automation/.claude/explorations/2026-02-01-traceable-derivation-pattern.md:93-125; ss-automation/.claude/explorations/2026-02-01-traceable-derivation-pattern.md:238-247; ss-automation/.claude/explorations/2026-02-01-traceable-derivation-pattern.md:305-319
 - Analogy: "This is to principles what stack traces are to code execution." | ss-automation/.claude/kernel/principles.yaml:17
 - State: planned
-- Links: 9.8; 9.9; 9.12; Book 2 (gap C6, a belief names the facts it rests on); Book 3 (the form of a rule record)
+- Links: 0.23; 2.20; 3.18; 9.8; 9.9; 9.12; feeds 12.28
 
-### 9.11 Composition is the operation that makes a new word by joining words already held
+### 9.11 A new word can be made by joining words already held, and that is the test of the starting set
 - Kind: definition
 - Asks: How do we know the starting words are the right ones, and not only the first page of a longer list?
 - Situation: Karant had named two things, a watch and an authorizer. Later someone asked what a communication channel is, and the answer needed no new idea: it was a watch joined with an authorizer and an adapter for the carrier. In the opposite case every new need gets a new name, the list grows by one each week, and nothing on it explains anything else.
-- Structure: Composition joins words already held into a new word, which then costs nothing extra to learn; once the words are written in a form a machine checks, the joined thing can be run as well as said. It gives the test of the whole set of starting notions: joining them must yield words nobody added by hand, and a word that resists composition shows a starting notion is missing. The sources show the shape twice: eleven coordination patterns reduce to four declarations, and SS Automation sorts its commands into those that cannot be split, chains of those, other names for them, and ones bound to a field.
-- Arrives at: composition (new; from Karant; borrowed from functional programming, combinator bases, and from mathematics)
+- Structure: Joining words already held gives a new word, which then costs nothing extra to learn; once the words are written in a form a machine checks, the joined thing can be run as well as said. It gives the test of the whole set of starting notions: joining them must yield words nobody added by hand, and a word that cannot be reached by joining shows a starting notion is missing. The sources show the shape twice: eleven coordination patterns reduce to four declarations, and SS Automation sorts its commands into those that cannot be split, chains of those, other names for them, and ones bound to a field.
+- Arrives at: none (said in plain words)
 - Ideas: b09-002, b09-003, b09-007
 - Gaps: A9
 - Sources: karant/docs/record/bending-semantic-space.md:44-61; karant/docs/record/coordination-patterns-2026-0901.md:427-430; karant/docs/record/gaps.jsonl:304; ss-automation/.claude/commands/metadata.yaml:61-67
 - Analogy: "THE DSL IS A REIFICATION ENGINE." | karant/docs/record/gaps.jsonl:297
 - State: planned
-- Links: 9.9; 9.12; Book 14 (the catalogue the four declarations come from)
+- Links: 6.6; 9.9; 9.12; feeds 14.7
 
 ### 9.12 A law says what an operation always gives, or that it is refused, and enters only if kept or derived
 - Kind: definition
@@ -163,20 +163,20 @@
 - Sources: karant/CONTEXT.md:585-606; karant/docs/record/gaps.jsonl:443; karant/CONTEXT.md:2494-2527; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:78-84
 - Analogy: "an algebra without laws is automation wearing a math word" | karant/docs/record/gaps.jsonl:443
 - State: part: the rule of entry is the owner's decision of 22 Dec 2026 and single refusals are kept in the database today; no list of laws exists
-- Links: 9.9; 9.10; 9.18 to 9.24; Book 5 (Karant's Substrate algebra); Book 10 (Karant's Resource algebra); the schema stage, where a law that refuses becomes a database rule
+- Links: 3.18; 9.9; 9.10; 9.18 to 9.24; feeds 10.22 and 12.5; the schema stage, where a law that refuses becomes a database rule
 
-### 9.13 A statement's level of abstraction is told by what it leaves open
+### 9.13 A statement's level is told by what it leaves open
 - Kind: definition
-- Asks: How can I tell that two statements are at the same level of abstraction, or that one sits at the wrong level for its place?
+- Asks: How can I tell that two statements are at the same level, or that one sits at the wrong level for its place?
 - Situation: A page of principles contains the line "no more than five profiles an hour". A list is read as kinds of output when it names product lines. A definition of watching a channel says "email gives us polling", and the definition breaks on the day the carrier changes.
-- Structure: The level of a statement is told by what it leaves open: the field, the tool, the number, the single case. The sources name the levels by the question each answers (why; how in general; how here; what to do, step by step) and give each level its own home and a limit of size, so a statement at the wrong level can be detected: a number among principles, a reason among steps. Two statements are at the same level when they answer the same question and leave the same things open.
-- Arrives at: level of abstraction (new; from SS Automation; borrowed from computer science, layers of abstraction; Karant's word for it is altitude, from flying)
+- Structure: Level is defined at 0.19 for kinds of content; for a single statement it is told by what the statement leaves open: the field, the tool, the number, the single case. The sources name the levels by the question each answers (why; how in general; how here; what to do, step by step) and give each level its own home and a limit of size, so a statement at the wrong level can be detected: a number among principles, a reason among steps. Two statements are at the same level when they answer the same question and leave the same things open.
+- Arrives at: none (said in plain words; section 0.19 says the same idea, also in plain words)
 - Ideas: none
 - Gaps: A16
 - Sources: ss-automation/.claude/kernel/abstraction-levels.yaml:28-64; ss-automation/.claude/kernel/abstraction-levels.yaml:259-284; ss-automation/.claude/kernel/axioms.yaml:186-208; karant/CONTEXT.md:32-41
 - Analogy: "same word, wrong altitude" | karant/CONTEXT.md:1350
 - State: part: one boundary is kept (guidelines that fit any project stand apart from each project's own files); no test of level is stated
-- Links: Book 0 (the writing rules, gaps A16 and A6); 9.5; 9.14; 9.16; 9.22
+- Links: 0.19; 0.6; 9.5; 9.14; 9.16; 9.22
 
 ### 9.14 To instantiate is to move a statement one level down by fixing one thing it left open
 - Kind: definition
@@ -189,20 +189,20 @@
 - Sources: ss-automation/.claude/CLAUDE.md:406-417; ss-automation/.claude/kernel/principles.yaml:246-291; ss-automation/.claude/domain_packs/web-motion/backends.yaml:212; ss-automation/.claude/skills/domain-web-animation/skill.yaml:23
 - Analogy: "Abstract Principle → GAP → Domain-Specific Check" | ss-automation/.claude/CLAUDE.md:406
 - State: planned
-- Links: 9.5; 9.13; 9.15; 9.23
+- Links: 0.19; 9.5; 9.13; 9.15; 9.23; feeds 11.24
 
-### 9.15 To bind is to fix what a general form left open only at the moment it is used
+### 9.15 What a general form leaves open may be fixed only at the moment it is used
 - Kind: definition
 - Asks: Must a general form be made concrete once and for all?
 - Situation: A team writes one procedure for checking websites, a second for checking deployments and a third for checking interfaces. The three drift apart, and a correction made in one never reaches the other two.
-- Structure: To bind is to instantiate at the moment of use while the stored form stays general: one command that detects the field of the task and takes that field's procedure, one property that is true in any field unless it names one. What is stored is then the kind, and each use is one occurrence of it.
-- Arrives at: bind (new; from SS Automation; borrowed from programming languages, late binding and polymorphism)
+- Structure: A statement may be instantiated at the moment of use while the stored form stays general: one command that detects the field of the task and takes that field's procedure, one property that is true in any field unless it names one. What is stored is then the kind, and each use is one occurrence of it.
+- Arrives at: none (said in plain words)
 - Ideas: b09-005, b09-020
 - Gaps: none
 - Sources: ss-automation/.claude/commands/metadata.yaml:47-58; ss-automation/.claude/commands/design.md:16; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:120-124; ss-automation/.claude/commands/step.md:663-665
 - Analogy: none
 - State: part: a control record describes a kind of action and each acted-for record one occurrence, and one template is filled in for every step of a project; nothing detects a field at the moment of use
-- Links: 9.14; 9.22; Book 3 (control record, acted-for record)
+- Links: 3.5; 3.6; 9.14; 9.22; feeds 14.23 and 14.24
 
 ### 9.16 To generalize is to move a statement one level up by dropping what belongs to single cases
 - Kind: definition
@@ -215,20 +215,20 @@
 - Sources: karant/.claude/skills/preference/SKILL.md:18-19; karant/.claude/skills/why/SKILL.md:56-61; ss-automation/.claude/commands/abstract.md:34-46; ss-automation/.claude/skills/refacter/SKILL.md:249
 - Analogy: "It is a DSL trying to be born" | karant/docs/adr/0005-parity-first-dsl-adoption.md:7
 - State: part: people generalize when they write decision records, and the phase agent that closes a project proposes lessons from its findings; the three limits are stated nowhere
-- Links: 9.5; 9.13; 9.23; 9.26; Book 2 (evidence; gap C10, a mistake carries a class)
+- Links: 2.7; 2.25; 2.27; 9.5; 9.13; 9.23; 9.26; feeds 14.1 and 14.29
 
-### 9.17 Parity is the finding, under a declared test, that a general form gives back exactly the cases it replaces
+### 9.17 A general form is the same as its cases when a declared test finds that it gives back exactly those cases
 - Kind: definition
 - Asks: How is it known that a general form and the cases it came from say the same thing?
 - Situation: Karant wrote its work sequences once as plain lists and once in a small language, and wanted to know whether the language meant what the lists meant. The answer was a run: the language was compiled and its output compared with the lists, byte for byte.
-- Structure: A general form has parity with its cases when instantiating it gives back those cases and a declared test finds no difference. The test is named, because sameness is only ever sameness under a test. The comparison has a fixed order: pair off what is the same one, test the rest for behaving the same, and what still differs is the cost of moving from one to the other.
-- Arrives at: parity (new; from Karant; borrowed from software practice, Fowler's parallel run and Feathers's characterization tests, and from compiler correctness)
+- Structure: A general form is the same as its cases, in the sense of 2.13, when instantiating it gives back those cases and a declared test finds no difference. The test is named, because sameness is only ever sameness under a test. The comparison has a fixed order: pair off what is the same one, test the rest for behaving the same, and what still differs is the cost of moving from one to the other.
+- Arrives at: none (links to sameness, 2.13)
 - Ideas: b09-021, b09-023
 - Gaps: D10
 - Sources: karant/docs/record/recon-identity-equivalence-2026-0904.md:107-113; karant/docs/record/recon-identity-equivalence-2026-0904.md:119-137; karant/docs/adr/0005-parity-first-dsl-adoption.md:14-22; karant/docs/record/bending-semantic-space.md:65-87
 - Analogy: "is already an identity-equivalence test in miniature" | karant/docs/record/recon-identity-equivalence-2026-0904.md:109
-- State: part: two parity tests exist in Org Brain (9.24); the word and the fixed order of comparison are stated nowhere
-- Links: 9.3; 9.14; 9.16; 9.24; Book 2 (sameness under a declared set of observations, gap D10)
+- State: part: two such tests exist in Org Brain (9.24), each named "parity" in the code; the fixed order of comparison is stated nowhere
+- Links: 2.13; 9.3; 9.14; 9.16; 9.24; feeds 14.26
 
 ### 9.18 A record cannot be edited or removed; what needs putting right is put right by a second record
 - Kind: lemma
@@ -243,7 +243,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:19-31; org-brain/GLOSSARY.md:361-370; org-brain/lib/platform-schema.mjs:1079-1082; karant/CONTEXT.md:585-606
 - Analogy: "append-only is an algebra with subtraction removed on purpose" | karant/CONTEXT.md:590-591
 - State: part: kept by the database for the tables named, each by its own trigger; the entry record names nothing in code yet
-- Links: 9.2; 9.12; Book 1 "What was written stays written"; Book 12 (gap F1)
+- Links: 1.1; 1.4; 1.11; 2.23; 9.2; 9.12; feeds 12.6
 
 ### 9.19 Nothing said about an entity changes which one it is, and its mark is never used again
 - Kind: lemma
@@ -258,7 +258,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:33-41; org-brain/books/1-identity-and-record.md:73-83; org-brain/GLOSSARY.md:316-337; org-brain/lib/platform-schema.mjs:1252-1258
 - Analogy: none
 - State: part: kept by the database for runs; the entries entity and identity name nothing in code yet
-- Links: 9.3; Book 1 "What the writing is about" and "The same one, each time"
+- Links: 1.3; 1.7; 1.13; 9.3
 
 ### 9.20 A statement is kept with its author, and keeping it does not make it true
 - Kind: lemma
@@ -272,7 +272,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:85-99; org-brain/GLOSSARY.md:372-381; karant/CLAUDE.md:231
 - Analogy: "A cast is a promise, not a check." | karant/CLAUDE.md:231
 - State: planned
-- Links: 9.4; 9.18; Book 1 "Who said so"; Book 2
+- Links: 1.16; 2.1; 9.4; 9.18; feeds 16.3
 
 ### 9.21 Every chain of "Is a" lines ends at a root, and no chain of definitions goes in a circle
 - Kind: lemma
@@ -287,7 +287,7 @@
 - Sources: org-brain/scripts/check-dictionary.mjs:482-525; org-brain/scripts/check-dictionary.mjs:76-78; org-brain/docs/vocabulary-stage/BASELINE.md:28; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:104
 - Analogy: none
 - State: part: the script exists and reports; four circles stood among the older entries on 22 Dec 2026, and the list of roots the script compares against is empty until the form names them
-- Links: 9.6; 9.7; 9.25; Book 0
+- Links: 0.5; 0.15; 0.16; 9.6; 9.7; 9.25
 
 ### 9.22 A kind and one occurrence of it are never at the same level
 - Kind: lemma
@@ -301,7 +301,7 @@
 - Sources: org-brain/GLOSSARY.md:73-81; karant/docs/spec/FACTORY.md:195; ss-automation/.claude/analyses/2026-01-03-entity-identification-principle-analysis.md:62-63
 - Analogy: none
 - State: part: Org Brain keeps the two apart for controlled actions (a control record for the kind, an acted-for record each time); the lemma is stated nowhere in general
-- Links: 9.13; 9.15; Book 3 (control record, acted-for record)
+- Links: 3.5; 3.6; 9.13; 9.15
 
 ### 9.23 Moving down keeps the claim and loses reach; moving up gains reach and loses the single case
 - Kind: lemma
@@ -315,22 +315,22 @@
 - Sources: karant/CONTEXT.md:32-41; karant/.claude/skills/preference/SKILL.md:18-19; ss-automation/.claude/analyses/2026-01-03-entity-identification-principle-analysis.md:62-63; ss-automation/.claude/commands/what-if.md:1111
 - Analogy: "too concrete and the product moves underneath the definition; too general and the reader fills the gap from their own priors, silently" | karant/CONTEXT.md:39-41
 - State: planned
-- Links: 9.14; 9.16; 9.24; Book 0 (gap A6); Book 2 (evidence)
+- Links: 0.6; 2.7; 9.14; 9.16; 9.24
 
-### 9.24 A general form that has parity with its cases can replace them by deletion; without parity nothing can say what the move changed
+### 9.24 A general form shown the same as its cases can replace them by deletion; unshown, nothing can say what the move changed
 - Kind: lemma
 - Derived from: 9.14; 9.16; 9.17; 9.23
 - Held by: for two moves only: `org-brain/tests/obligations.test.mjs` line 306 (the obligations refuse exactly where the older register check refused, for every case of the fixture) and `org-brain/tests/decisions.test.mjs` line 56 (after the import, the database gives every phase agent exactly the decisions the files gave)
 - Asks: When may a general form take the place of what it was raised from?
 - Situation: Ten work sequences are written out as plain lists in code. A general form is designed to replace them, from what its designer imagines they need, and the lists are rewritten in one movement. Afterwards nothing is left that can say whether behaviour changed.
-- Structure: Steps. By 9.16 the general form was raised from the cases; by 9.14 it can be lowered again, so the two moves run the same ladder in opposite directions, and a made thing can likewise be raised to its meaning and lowered again. If the form has parity (9.17), lowering it gives back exactly the cases under the declared test, so replacing the cases changes nothing that test can see, and the replacement is a deletion. If parity was never measured, there is no statement about what changed. So the general form is built first and run beside what it replaces, and nothing depends on it before parity is found; what the test cannot see is the loss named in 9.23.
+- Structure: Steps. By 9.16 the general form was raised from the cases; by 9.14 it can be lowered again, so the two moves run the same ladder in opposite directions, and a made thing can likewise be raised to its meaning and lowered again. If the form has been shown the same as its cases (9.17), lowering it gives back exactly the cases under the declared test, so replacing the cases changes nothing that test can see, and the replacement is a deletion. If that was never measured, there is no statement about what changed. So the general form is built first and run beside what it replaces, and nothing depends on it before the two are shown the same; what the test cannot see is the loss named in 9.23.
 - Arrives at: none (connecting section)
 - Ideas: b09-001, b09-006, b09-027
 - Gaps: D10
 - Sources: karant/docs/adr/0005-parity-first-dsl-adoption.md:9-22; ss-automation/.claude/commands/animate.md:60-87; ss-automation/.claude/specifications/workflow/2025-12-28-implement-locate-command.md:619; org-brain/tests/obligations.test.mjs:306
 - Analogy: "/locate: f⁻¹(y) → x    (task → files, range → domain)" | ss-automation/.claude/specifications/workflow/2025-12-28-implement-locate-command.md:619
-- State: part: kept by test for obligations and for decision records; a rename is accepted when the checks pass and the counts of rows are equal, which is weaker than parity
-- Links: 9.17; 9.23; Book 2 (gap D10)
+- State: part: kept by test for obligations and for decision records; a rename is accepted when the checks pass and the counts of rows are equal, which is a weaker test
+- Links: 2.13; 9.17; 9.23; feeds 14.26
 
 ### 9.25 The algebra is written as typed lines for a reader who reasons, not as logic for a machine
 - Kind: note
@@ -343,7 +343,7 @@
 - Sources: ss-automation/docs/adr/011-eleven-primitive-ontology.md:193-200; ss-automation/.claude/journals/architecture/2026-01-20-eleven-primitive-ontology-for-agent-kernel.md:81; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:65; ss-automation/.claude/kernel/axioms.yaml:48
 - Analogy: none
 - State: built
-- Links: Book 0 (the form of an entry); 9.9; 9.12; 9.21
+- Links: 0.4; 0.5; 9.9; 9.12; 9.21
 
 ### 9.26 Either a person or the AI agent may start the move up; only a person makes the result binding
 - Kind: note
@@ -356,7 +356,7 @@
 - Sources: ss-automation/.claude/commands/abstract.md:48-58; ss-automation/.claude/commands/metadata.yaml:889-897; ss-automation/.claude/commands/consolidate.md:69-83; karant/docs/record/maturity-ladders.md:102-103
 - Analogy: "Never auto-climb" | karant/docs/record/maturity-ladders.md:102
 - State: part: in Org Brain the phase agent that closes a project proposes lessons and the owner promotes them; no instruction has an AI agent make a rule concrete before acting
-- Links: 9.14; 9.16; Book 3 (promote, gap E6)
+- Links: 3.8; 3.20; 9.14; 9.16; feeds 14.16
 
 ## Fates
 
@@ -388,42 +388,41 @@ b09-025 merged b09-009
 b09-026 moved 0: a rule for admitting words; nothing keeps it or derives it here
 b09-027 placed 9.24
 
+## Received
+
+b00-132 placed 9.9
+
 ## Entries
 
-given | new | 9.6 | A word these books use without defining, admitted because it cannot be built from the others.
 root | new | 9.7 | An entry that is a kind of nothing; every other entry is, in the end, a kind of a root.
 axiom | new | 9.8 | A sentence argued from nothing, stated with its grounds and the case that seems to break it.
-operation | new | 9.9 | A fixed, named way of making or placing a word from words already held, written as a labelled line.
+operation | new | 9.9 | A fixed, named way of making or placing a word from words already held, or of acting on a kind of thing; a law may refuse it.
 derivation | new | 9.10 | The stored reasoning that ties a sentence to each axiom, entry or earlier lemma it rests on and says what each contributes.
-composition | new | 9.11 | The operation that makes a new word by joining words already held.
 law | new | 9.12 | A sentence saying what an operation always gives, or that it is refused, kept by a script or a database rule or derived in written steps.
-level of abstraction | new | 9.13 | Where a statement sits between the general and the single case, told by what it leaves open.
 instantiate | new | 9.14 | To move a statement one level down by fixing one thing it left open.
-bind | new | 9.15 | To instantiate at the moment of use, while the stored form stays general.
 generalize | new | 9.16 | To move a statement one level up by dropping what belongs to single cases and keeping what holds across them.
-parity | new | 9.17 | The finding, under a declared test, that a general form gives back exactly the cases it replaces.
 
 ## Disagreements and doubts
 
 - **How the labels are used in this book.** The owner's decision of 22 Dec 2026 stands (`docs/vocabulary-stage/ENTRY-FORM.md` lines 76 to 84): this book is written as axiom, definition and lemma with its derivation, not as situation, structure and word. Every section has a Kind line. In an axiom, Situation is the case that seems to break it and Structure is its grounds and what the case changes. In a definition, Situation is the case that shows the word is needed and Structure is the definition. In a lemma, Structure is the derivation in written steps, and a Held by or Derived from line names what it rests on. Only a definition arrives at a word; every other section writes "none (connecting section)" so that the script still reads the file. The axioms come before the word "axiom" is defined (9.8), which the required order (axioms, then definitions, then lemmas) makes unavoidable; 9.1 stands first because it had to.
 - **The book's question joins two.** The entry form gives "What must always hold, whatever happens?"; the owner's note for this book asks what is taken as given and what can be built from it. The Question line carries both.
 - **What choosing each set of starting notions would change in this book (9.1).**
-  - If the owner chooses the seven givens: 9.6 keeps the word "given" and lists seven members; the axioms 9.2 to 9.4 stand as written, since each is made only of givens (happen; same; say and so); axioms for may, want and can are owed by Books 3, 4 and 5 and would be added after 9.5; the eleven appear only in 9.6, as the source of the three tests and of the refused Time, Kind and Space; the script's list of roots (9.21) is filled with Book 1's four. Still to do: the three tests of 9.6 have never been run on the seven (for instance, whether "so" can be built from "say" and "same").
-  - If the owner chooses the eleven primitives: the entry of 9.6 is "primitive" and its members are kinds of thing, so 9.7 changes most: Book 1's four roots must each be placed under a primitive (entity under Entity is direct; record has no primitive, since Event is the happening and not the line that records it; projection falls between State and Function; person has none), or "root" merges into "primitive". Axiom 9.2 is restated about Event. Axiom 9.3 meets a conflict, because Identity in that set is defined by properties that must match, which is the very case 9.3 answers. Axiom 9.4 loses its footing: "say" and "so" have no primitive, so either they stay as undefined words anyway or the axiom is rebuilt on Modality, which tells the actual from the supposed and not the said from the true. In return, Part III's definitions gain a direct base: Relation for the ties of 9.9, Function for 9.11, Constraint for 9.12 and Context for 9.15. Time stays refused, while Book 1 lets a projection read the clock.
+  - If the owner chooses the seven givens: 0.16 keeps the word "given" with seven members, and 9.6 adds the tests; the axioms 9.2 to 9.4 stand as written, since each is made only of givens (happen; same; say and so); axioms for may, want and can are owed by Books 3, 4 and 5 (3.2 already calls authority "the given may made into an entry") and would take the next free numbers here; the eleven appear only in 9.6, as the source of the three tests and of the refused Time, Kind and Space; the script's list of roots (9.21) is filled with Book 1's four. Still to do: the three tests of 9.6 have never been run on the seven (for instance, whether "so" can be built from "say" and "same").
+  - If the owner chooses the eleven primitives: the word at 0.16 becomes "primitive" and its members are kinds of thing, so 9.7 changes most: Book 1's four roots must each be placed under a primitive (entity under Entity is direct; record has no primitive, since Event is the happening and not the line that records it, which 1.2 and 6.4 also say; projection falls between State and Function; person has none), or "root" merges into "primitive". Axiom 9.2 is restated about Event. Axiom 9.3 meets a conflict, because Identity in that set is defined by properties that must match, which is the very case 9.3 answers. Axiom 9.4 loses its footing: "say" and "so" have no primitive, so either they stay as undefined words anyway or the axiom is rebuilt on Modality, which tells the actual from the supposed and not the said from the true. In return, the definitions gain a direct base: Relation for the ties of 9.9, Function for 9.11, Constraint for 9.12 and Context for 9.15. Time stays refused, while Book 1 lets a projection read the clock (1.4) and Book 13 opens with the clock (13.1).
   - A third reading, which I think the material supports best: the two sets do different jobs. The seven are words never defined; the eleven are kinds of thing and compete with the four roots, not with the givens. Then the questions are separate: are seven the right givens, and are four roots enough against eleven.
 - **Candidate lemmas that do not enter, because nothing keeps them and nothing derives them (ENTRY-FORM line 83).**
-  - "Joining the starting notions yields at least N words that nobody added by hand" (gap A9). No list of such words exists for Org Brain; Karant records two and marks its own finding "Open — a third independent derivation would strengthen it". 9.11 keeps the definition; the lemma waits for the list, and the number is the owner's to set. Book 1's three "is a" lines (identity, statement, status) are narrowings designed by hand and do not count.
+  - "Joining the starting notions yields at least N words that nobody added by hand" (gap A9). No list of such words exists for Org Brain; Karant records two and marks its own finding "Open — a third independent derivation would strengthen it". 9.11 keeps the idea in plain words; the lemma waits for the list, and the number is the owner's to set. Book 1's "is a" lines (identity, statement, status) are narrowings designed by hand and do not count. One candidate from another book: 6.6 says a channel is three things, which is Karant's own example of a word reached by joining.
   - "Every rule names the axioms it derives from" (gap A10). A knowledge record has sources and an origin and no chain of reasoning; 9.10 keeps the definition, and the lemma waits for the "derives from" line on a rule record.
-  - "A new word that covers part of an existing word is not added; the existing word is widened" (b09-026). SS Automation applied it once to a command. Nothing in Org Brain keeps it, and it does not follow from 9.2 to 9.17; it is a rule for admitting words, so its idea is moved to Book 0, beside "fewest words, furthest apart".
+  - "A new word that covers part of an existing word is not added; the existing word is widened" (b09-026). SS Automation applied it once to a command. Nothing in Org Brain keeps it, and it does not follow from 9.2 to 9.17; it is a rule for admitting words, so its idea is moved to Book 0, beside 0.3 (one word, one meaning) and the owner's "fewest words, furthest apart".
   - "A general statement binds only after a person rules" (the claim of 9.26). In Org Brain it is carried by a procedure (the owner merges a pull request, CD-014 line 13) and is a matter of authority; it belongs to Book 3. 9.26 stays as a note that reports the sources.
   - "Wait for the third case before generalizing" and "a statement at the wrong level shows by its size". Both are rules of practice in the sources with no holder here; they stay inside the definitions 9.16 and 9.13 as what the sources say. On the second, Org Brain today disagrees in fact: gap A16 notes a check that keeps numbers in skill text, where the source moves them out.
-- **Axiom 9.5 may have to be demoted by this book's own rule.** It is SS Automation's A7 ("Knowledge exists at different levels of abstraction") restated without the defined term, and the source gives it no counter-example; the one in 9.5 is taken from Karant. Half of it may follow from 9.4: a generalization says more than was seen, and saying so does not make it so. If a writer can derive the whole of it from 9.4 and the definitions 9.13 to 9.16, it becomes a lemma, and 9.22 and 9.23 are re-derived from 9.4 alone. SS Automation's A6 ("The same action has different implications in different contexts") would also serve 9.14; I left it to Book 0, where scope is treated (gap A7).
+- **Axiom 9.5 may have to be demoted by this book's own rule.** It is SS Automation's A7 ("Knowledge exists at different levels of abstraction") restated in plain words, and the source gives it no counter-example; the one in 9.5 is taken from Karant. Half of it may follow from 9.4: a generalization says more than was seen, and saying so does not make it so. If a writer can derive the whole of it from 9.4 and the definitions 9.13 to 9.16, it becomes a lemma, and 9.22 and 9.23 are re-derived from 9.4 alone. Two later sections say nearly the same from the side of behaviour (11.24 "A rule that is known does not act by itself", 12.1 "Knowing a rule is not applying it"); they may lean on 9.5, and 9.5 does not lean on them. SS Automation's A6 ("The same action has different implications in different contexts") would also serve 9.14; I left it to 2.2, where scope is treated.
 - **The three lemmas from Book 1's axioms (9.18 to 9.20) are not in my input.** I added them because Book 1 says "The record rests on the first, the entity on the second and the statement on the third. Book 9 sets them out in full", and because the entry form makes a refusing law the first input to the schema stage. If they are thought to repeat Book 1, they can go without touching Part III. The same holds for 9.21.
 - **"Held by" is weaker than it sounds in three places.** The dictionary script reports and fails only under `--strict`, and its list of roots is empty (9.21). The append-only rule is kept table by table, and no rule covers every record (9.18). Parity is kept by test for two moves only (9.24). Each section says so in its State line.
-- **Which sentences are Org Brain's axioms beyond these is not settled.** SS Automation's eight (A1 to A8) are maxims of engineering, and most belong to other books: A2, A5 and A8 to Book 2, A1 to Book 12. Each later book has to name its own axioms before this book can list them all.
-- **The poles are kept as proposed.** I tested "what is given | what is built" against them. It fits Parts I to III and fails the lemmas on moving up and down, because the two moves run opposite ways: moving down, the general statement is given and the case is built; moving up, the cases are given and the general statement is built. "The general statement | the concrete case" runs through all of it: an axiom is the most general thing here and is made answerable to a concrete case that seems to break it, and a general form is answerable to its cases by parity.
-- **Whether "given" is this book's entry or Book 0's.** ENTRY-FORM line 36 says the givens "are stated in book 0 and never defined. They are not entries". I made the word "given" itself an entry here (the seven members stay without entries); if Book 0 defines the word, 9.6 keeps only the tests of admission and the list of the refused.
-- **Two proposed terms collide with existing Avoid lines, and "lemma" has no entry.** "operation" is on the Avoid line of Command, and "level" is on the Avoid line of Grade; check 4 of the entry form forbids an avoided word that is another entry's term. ENTRY-FORM line 57 itself names "operation and law" as candidates for this book. Either Command's Avoid line gains a note or 9.9 needs another word. I wrote "level of abstraction" as a three-word term so that it does not match "level" alone. "Lemma" is used only as a kind of section; the entry is "law", and a lemma is a law that has entered.
+- **Which sentences are Org Brain's axioms beyond these is not settled.** SS Automation's eight (A1 to A8) are maxims of engineering, and most belong to other books: A2 and A5 to 2.7, A8 to 0.21, A1 to 12.11. Each later book has to name its own axioms before this book can list them all.
+- **The poles are kept as proposed.** I tested "what is given | what is built" against them. It fits Parts I to III and fails the lemmas on moving up and down, because the two moves run opposite ways: moving down, the general statement is given and the case is built; moving up, the cases are given and the general statement is built. "The general statement | the concrete case" runs through all of it: an axiom is the most general thing here and is made answerable to a concrete case that seems to break it, and a general form is answerable to its cases by being shown the same as them.
+- **Words demoted from entries in the second pass (12 entries became 7).** "given": Book 0 defines it at 0.16; 9.6 keeps the tests of admission and the list of the refused and links there. "level of abstraction": Book 0 defines "level" at 0.19, and no rule, record or check would treat the level of one statement differently from the level of a kind of content; 9.13 links there and adds the test "what it leaves open". "parity": it is sameness (2.13) between a general form and its cases, and the tests that carry the name in the code are sameness tests; 9.17 links to 2.13, and Book 14 keeps the pattern at 14.26. "composition": said as "joining"; it would return as an entry only if the entry form gains a "joined from" line that a check reads. "bind": said as "instantiated at the moment of use"; the word would also have met "binding" at 1.14 and 6.16. The five sections keep their Kind (definition), because lemmas 9.21 to 9.24 are derived from them by address; five headings were reworded into plain words (9.11, 9.13, 9.15, 9.17, 9.24) and no address moved. Kept, each because something treats it differently from its nearest neighbour: root (the script's list of roots), axiom and law (this book's Kind line and the rule of entry, against a rule of 3.18, which may be carried by instructions alone), operation (a database trigger refuses one), derivation (the "derives from" line a rule record gains), and instantiate and generalize (the move up needs a person's ruling before it binds, 3.20; the move down does not).
+- **One proposed term collides with an existing Avoid line, and "lemma" has no entry.** "operation" is on the Avoid line of Command; check 4 of the entry form forbids an avoided word that is another entry's term. ENTRY-FORM line 57 itself names "operation and law" as candidates for this book. Either Command's Avoid line gains a note or 9.9 needs another word. "Lemma" is used only as a kind of section; the entry is "law", and a lemma is a law that has entered.
 - **The words for the two moves need the owner's ruling.** SS Automation says abstract (a command) and instantiate; Karant says generalize and concretize in one sentence (`CONTEXT.md` line 32). I propose generalize and instantiate, one from each, because "abstract" is also an adjective and a noun in the sources (an "abstraction" is a dated file there). The owner's own phrase was "making something concrete or abstract".
 - **The test for "the same level" is assembled, not found.** No source states it in one place. SS Automation gives levels by the question answered, each with a home and a size limit (`abstraction-levels.yaml`); Karant gives "what would make this untrue" and "concretize when the concrete thing is constitutive; generalize when it is merely current"; the kernel schema gives a property that is true in any field or bound to one. 9.13 joins these as "what the statement leaves open", and 9.22 and 9.23 are derived from that definition, so they stand or fall with it. The sources also do not say what exactly "one level" is: SS Automation has two ladders with different rungs (five layers of content from why to execution; five steps from intent to artifacts) and uses the same L-numbers a third time for strength of evidence.
 - **"Up" means two things in Karant.** Its Maturity ladder runs text, then code, then code with infrastructure, and climbing means more enforced; the same entry lists "abstraction itself (instances → terms → laws — this file's whole practice)" as a ladder (`CONTEXT.md` line 1230), where climbing means more general. This book uses "up" only for more general. Whichever book owns the Maturity ladder should say so.
@@ -434,7 +433,7 @@ parity | new | 9.17 | The finding, under a declared test, that a general form gi
   - Karant, moving down. `wait-what`, which asks for a simpler re-telling, is marked `disable-model-invocation: true`: only a person can call it.
   - Org Brain. Raising is done by people in decision records and by the closing phase agent as a proposal, which the owner promotes (`knowledge/decisions/CD-014.md` line 13); nothing lowers a rule before acting.
   - Two notes in the input are weaker than they look: "optimizeMemory: true" comes from a skill that appears to be a third party's, not the owner's design, and "there will be no auto" is a speaker's view in a scouted talk, not a Karant rule. One reader (T2-36) saw nothing in their slice showing the model raising unasked; the `/consolidate` ruling shows it does.
-- **"Derives from" and "rests on" may be one line or two.** Gap A10 adds a "derives from" line to a rule record; gap C6 adds "rests on" links to rule and knowledge records. 9.10 treats derivation as the reasoning from axioms to a sentence; "rests on" (a belief names the facts under it) is left to Book 2. If the owner wants one line, it belongs here.
-- **Gaps shared with other books.** A16 (levels of content) is assigned to the writing half of Book 0, D10 (sameness under declared observations) to Book 2, and B1 (Karant's objection to "entity") to Book 1; 9.13, 9.17, 9.24 and 9.3 lean on them and should use those books' entries if they come first. A18 ("Is a" says the kind; what a kind takes from its parent is declared apart) is not in my input and is marked "later" with no home; if it gets one, it is 9.9.
-- **Material the set may have no place for.** Karant's Merge type (nine kinds of merge, sorted by what the carrier permits) is named in the entry form as a source for this book, and I found no section it serves; it reads as a later-phase matter. The Resource algebra's four kinds of law (conservation, substitution with a certificate, exchange rates, assignment) are the best worked example of laws in the sources, and they are about spending, so I left them to Book 10 and cite them in 9.12 only as an example. The "formal expression" lines on SS Automation's axioms (symbols beside the sentence) have no place, by 9.25.
-- **Placement I am unsure of.** b09-007 (the sorting of commands into kinds) is close to a detail of one project; I kept it in 9.11 because the kinds (cannot be split, a chain, another name, bound to a field) are composition shown on a real set.
+- **"Derives from" and "rests on" may be one line or two, and "warrant" is near.** Gap A10 adds a "derives from" line to a rule record; gap C6 adds "rests on" links to rule and knowledge records (2.20); 0.23 defines a warrant as the written step from grounds to a claim that reaches past what was checked. 9.10 treats derivation as the reasoning from axioms to a sentence, which a record line would carry. If the owner wants one word for all three, derivation is the next to demote.
+- **Gaps and ideas shared with other books.** A16 (levels of content) is carried by 0.19, D10 (sameness under declared observations) by 2.13, and B1 (Karant's objection to "entity") by 1.3; 9.13, 9.17, 9.24 and 9.3 link to them. The four named ties of 9.9 (b09-009) also appear at 11.14, as a way of answering an "X or Y" question; 9.9 defines them and 11.14 may lean on it. 14.29 (rule of three) and 14.26 (parity first) are the pattern forms of what 9.16 and 9.24 state. A18 ("Is a" says the kind; what a kind takes from its parent is declared apart) is not in my input and is marked "later" with no home; if it gets one, it is 9.9. The received idea b00-132 (nouns give the things, verbs the ties) is placed in 9.9 as the source's way of finding operations in a description.
+- **Material the set may have no place for.** Karant's Merge type (nine kinds of merge, sorted by what the carrier permits) is named in the entry form as a source for this book, and I found no section it serves; it reads as a later-phase matter. Karant's Substrate algebra (what a store permits and refuses) is the main source of 9.12 and has no section of its own in Book 5 that I could link. The Resource algebra's four kinds of law (conservation, substitution with a certificate, exchange rates, assignment) are the best worked example of laws in the sources, and they are about spending, so I left them to Book 10 (10.22 carries the second) and cite them in 9.12 only as an example. The "formal expression" lines on SS Automation's axioms (symbols beside the sentence) have no place, by 9.25.
+- **Placement I am unsure of.** b09-007 (the sorting of commands into kinds) is close to a detail of one project; I kept it in 9.11 because the kinds (cannot be split, a chain, another name, bound to a field) are joining shown on a real set.

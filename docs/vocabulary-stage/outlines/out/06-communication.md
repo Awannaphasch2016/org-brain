@@ -19,43 +19,43 @@
 - Sources: org-brain/.claude/skills/self-contained-message/SKILL.md:8-18; org-brain/harness/instructions/karant-team.md:11; karant/docs/record/harness-tips.md:135; karant/mcp/README.md:266
 - Analogy: none
 - State: built
-- Links: 6.3, 6.19, 6.26; Book 0 (the shared dictionary)
+- Links: 6.3, 6.19, 6.26; 0.20 (self-contained: the same rule for all writing); 0.1 (semantic coupling); 0.4 (dictionary)
 
 ### 6.2 What is known in one conversation stays there
 - Asks: Why does something agreed in one conversation not bind, or even reach, anyone outside it?
 - Situation: Two people agree in their own conversation that a deadline moves to tomorrow. An AI agent working with one of them in another conversation goes on working to the old date, until that person carries the change across.
-- Structure: What parties have said to each other is known between exactly those parties. It reaches anyone else only by an act: a message carried across, or a line added to the record, which is the one place shared by everyone allowed to read it. So a fact known in one conversation and absent from the record is absent everywhere else; a thread opened for one task ends with that task; and text written with two customers' material in view cannot be separated afterwards.
-- Arrives at: common ground (new; from Karant; borrowed from Herbert Clark, "Using Language", 1996, with the roles of ratified participant, addressee and bystander from Erving Goffman, "Footing", 1979)
+- Structure: What parties have said to each other is known between exactly those parties. It reaches anyone else only by an act: a message carried across, or a line added to the record, which is the one place shared by everyone allowed to read it (the sources call what the parties share their common ground, after Herbert Clark, "Using Language", 1996, with the roles of ratified participant, addressee and bystander from Erving Goffman, "Footing", 1979). So a fact known in one conversation and absent from the record is absent everywhere else; a thread opened for one task ends with that task; and text written with two customers' material in view cannot be separated afterwards.
+- Arrives at: none (said in plain words)
 - Ideas: b06-053, b06-072
 - Gaps: B11
 - Sources: karant/CONTEXT.md:1838-1863; karant/CONTEXT.md:4084-4087; karant/docs/record/gaps.jsonl:350; karant/skills/karant-review/SKILL.md:76
 - Analogy: "A fact known in one ground and absent from the record is absent from every other ground — claiming otherwise is [[Confabulation]] about who was in the room." | karant/CONTEXT.md:1855-1857
 - State: part: that everything done is kept on record is built; no rule of Org Brain says that what is known in one conversation is private until someone carries it across, and none names the act that carries it
-- Links: 6.1, 6.28, 6.29; Book 1 (record); Book 2 (a confident account of what was never fetched, gap C9)
+- Links: 6.1, 6.28, 6.29; 0.20 (self-contained); 1.1 (record); 2.9 (confabulation)
 
 ### 6.3 Done depends on who receives it
 - Asks: When is a message, or a piece of work handed over, finished?
 - Situation: On 3 September 2026 material prepared for a team was shown to them after only the person in between had looked at it. The team asked where the document was and why the scope was hard to check, and the demonstration failed although the work existed.
 - Structure: A message is finished for one named receiver, in the form that receiver can use. So the sender settles first who it goes to and what must come back, agrees the form with them, checks one step past the one it hands to, and sends a deliverable only against a request its recipient made. A reader that is a model is a recipient too, and is given numbers already turned into worded meaning.
-- Arrives at: recipient (new; from Karant)
+- Arrives at: none (said in plain words)
 - Ideas: b06-014, b06-015, b06-042, b06-043, b06-054, b06-065, b06-090, b06-105
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:246; karant/docs/record/gaps.jsonl:265; karant/docs/record/gaps.jsonl:552; karant/.claude/skills/to-questionnaire/SKILL.md:9
 - Analogy: "Say which room the deck may leave." | karant/.claude/skills/gamma/SKILL.md:43
 - State: part: writing for one named reader is built (the self-contained message check); the check one step further and a form kept for each reader are not
-- Links: 6.1, 6.10, 6.26; Book 4 (what makes work done, gap D9); Book 11 (one character for every reader, gap G5)
+- Links: 6.1, 6.10, 6.26; 4.1 (request); 4.20 (done); 7.8 (deliverable); 11.23 and 16.7 (the same one speaks to every reader, gap G5)
 
 ### 6.4 What happened is not the line that says it happened
 - Asks: What is an event, and why is the list of its kinds closed?
 - Situation: An AI agent reads a file a thousand times in a session and nothing is written. Then a message arrives by a way nobody had listed, and the writer is tempted to file it under the nearest listed kind, after which every later reader would count it as that kind.
 - Structure: Most of what happens is never written. An event is a record that something of a declared kind happened, with its context. One writer keeps the list of kinds, and readers work from the kept lines, never from the place the thing came through. Because readers add events up into the story of what went on, a new kind of event is a decision and not one more line.
-- Arrives at: event (narrowed; from Karant; borrowed from CloudEvents, which calls the happening an occurrence and its record an event)
+- Arrives at: none (links to event, 1.2)
 - Ideas: b06-037, b06-112
 - Gaps: S6, B4, W6
 - Sources: karant/CONTEXT.md:3055-3082; karant/docs/record/events.jsonl:1; org-brain/docs/agent-bus/README.md:13; ss-automation/docs/guides/logging-discipline.md:3
 - Analogy: "An event is a *budgeted* vocabulary, not a log line" | karant/CONTEXT.md:3063
 - State: part: the bus keeps every event as a row that is never changed; its kind is free text with no closed list, so a bus event is not yet an event in this sense
-- Links: 6.5, 6.12, 6.15; Book 1 (record, statement)
+- Links: 1.2 (event, defined there); 1.1 (record); 1.16 (statement); 6.5, 6.12, 6.15
 
 ### 6.5 Not everything that happens is published
 - Asks: Which events leave the part that raised them, and how does an event that left not come back as new work?
@@ -67,19 +67,19 @@
 - Sources: karant/CONTEXT.md:1353-1366; ss-automation/.claude/research/2026-01-22-linear-github-claude-pipeline.md:344; ss-automation/docs/guides/linear-github-claude-pipeline-setup.md:129; org-brain/docs/agent-bus/README.md:26
 - Analogy: none
 - State: part: a platform agent's marker keeps its own posts from coming back to it as work (built); no event of ours says whether it crosses a boundary or stays inside (planned)
-- Links: 6.4, 6.9; Book 5 (boundary)
+- Links: 6.4, 6.9; 1.2 (event); 5.5 (boundary)
 
 ### 6.6 A channel is three things, and each can fail alone
 - Asks: What has to be in place before it is true that word can reach us, or leave us, by some way?
 - Situation: A shared folder is set up so that a customer's staff can send files. Files arrive and nobody is told; and when someone does look, nothing shows which person put a file there, because being able to reach the folder says nothing about who used it.
-- Structure: A channel is three things. A watch, so that an arrival is noticed. A check of who is speaking and who may send (the source's word is authorizer), so that an arrival has an author and nothing goes outward without a say-so for that sending. An adapter to the tool that carries, so that the tool can be replaced. A way with only the third is plumbing. A conversation belongs to the person and may pass over several channels; and a command line is a deliberately narrow channel for an AI agent, because it is predictable and describes itself.
+- Structure: A channel is three things. A watch, so that what comes in is noticed. A check of who is speaking and who may send (the source's word is authorizer), so that what comes in has an author and nothing goes outward without a say-so for that sending, because what is done in public cannot be withdrawn the way a draft can. An adapter to the tool that carries, so that the tool can be replaced. A way with only the third is plumbing. A conversation belongs to the person and may pass over several channels; and a command line is a deliberately narrow channel for an AI agent, because it is predictable and describes itself.
 - Arrives at: channel (new; from Karant)
-- Ideas: b06-046, b06-047, b06-048, b06-067, b06-192
+- Ideas: b06-046, b06-047, b06-048, b06-067, b06-192, b02-323
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:302; karant/docs/record/subscriptions.jsonl:19; karant/docs/record/gaps.jsonl:368; ss-automation/docs/cli.md:604
-- Analogy: none
+- Analogy: "A footprint is not a draft." | karant/docs/record/recon-computer-use-2026-0904.md:396
 - State: part: Org Brain records the channel an act came through and has one command line for all talk between platform agents; no rule says what a channel is made of, and whether permission is kept or worked out at the moment of use is still open (gap E1)
-- Links: 6.7, 6.8; Book 1 (identity: how one was recognised); Book 3 (authority)
+- Links: 6.7, 6.8; 1.14 (the ways one is recognised); 3.2 (authority); 3.12 (consent)
 
 ### 6.7 A channel nobody watches tells nobody
 - Asks: What does it mean to say that a channel is watched?
@@ -91,19 +91,19 @@
 - Sources: karant/CONTEXT.md:433-447; karant/CONTEXT.md:3670-3690; karant/docs/agents/cadences/funnel-sweep.md:38; karant/docs/record/gaps.jsonl:279
 - Analogy: "watching lived in agent memory, and memory is not a queue" | karant/docs/record/gaps.jsonl:370
 - State: part: a platform agent's session keeps one watch on its queue, and the bus decides from heartbeats whether it is listening (built); the written list of reasons and the four rungs are not
-- Links: 6.6, 6.12; Book 12 (a check counts only after it was seen to fail, gap D2)
+- Links: 6.6, 6.12; 2.12 (control); 5.19 (heartbeat); 12.14 (planted breach, gap D2); 13.9 (sign of life)
 
 ### 6.8 The carrier can be swapped; what it carries is settled first
 - Asks: Why does putting a better carrier between two parties not make them understand each other?
-- Situation: A team builds the layer that routes notices of a change before settling what a change is and what a notice of one must say. Three pieces of delivery work are open and none can be finished, because nothing has been agreed that could be delivered.
-- Structure: Two parties can depend on each other in four ways that a carrier can loosen: knowing each other's address, being present at the same moment, one waiting on the other, and agreeing on the shape of a message. It loosens nothing of a fifth: the receiver still has to understand what the sender meant. So content is settled before delivery; reaching a person and saying something to them are judged apart; an outside chat tool is a carrier and never the place of record (text may pass through it, nothing lives in it); a copy sent to another system never becomes the truth; between independent sessions the carrier takes plain text only and any form is our own; and a letter posted on an issue is one delivery of a message, not a channel of its own.
-- Arrives at: transport (new; from Karant; the four ways are borrowed from Eugster, Felber, Guerraoui and Kermarrec, "The Many Faces of Publish/Subscribe", 2003)
-- Ideas: b06-036, b06-041, b06-157, b06-166, b06-169, b06-174
+- Situation: A team builds the layer that routes notices of a change before settling what a change is and what a notice of one must say. Three pieces of work on carrying notices are open and none can be finished, because nothing has been agreed that could be carried.
+- Structure: Two parties can depend on each other in four ways that a carrier can loosen: knowing each other's address, being present at the same moment, one waiting on the other, and agreeing on the shape of a message. It loosens nothing of a fifth: the receiver still has to understand what the sender meant. So content is settled before the carrying; what an exchange asks for is described once, apart from any channel, and each channel adds only its own presentation; reaching a person and saying something to them are judged apart; every way in ends by adding one event of one shape to the record, and readers read the record, never the channel; an outside chat tool is a carrier and never the place of record (text may pass through it, nothing lives in it); a copy sent to another system never becomes the truth; between independent sessions the carrier takes plain text only and any form is our own; and a letter posted on an issue is one way of sending a message, not a channel of its own. The sources' word for the carrier is transport.
+- Arrives at: none (said in plain words)
+- Ideas: b06-036, b06-041, b06-157, b06-166, b06-169, b06-174, b05-020, b05-106
 - Gaps: A20
-- Sources: karant/CONTEXT.md:1329-1351; karant/docs/record/gaps.jsonl:89; karant/docs/record/telegram-recon-2026-0906.md:42; org-brain/knowledge/decisions/CD-079.md:17
+- Sources: karant/CONTEXT.md:1329-1351; karant/docs/record/gaps.jsonl:431; org-brain/knowledge/decisions/CD-043.md:27; org-brain/knowledge/decisions/CD-079.md:17
 - Analogy: "Transit-through (like Slack message text) is allowed; *residence* is not." | karant/docs/record/telegram-recon-2026-0906.md:42
-- State: part: one command line carries all talk between platform agents and a letter is one delivery of a message (decision CD-079, recorded as proposed); that a carrier leaves meaning untouched is stated nowhere in Org Brain
-- Links: 6.6, 6.14, 6.16; Book 0 (why there is a shared dictionary); Book 5 (boundary)
+- State: part: what a workflow definition asks for at the start is described once, apart from any channel, and the chat cards are one presentation of it (decision CD-043); one command line carries all talk between platform agents and a letter is one way of sending a message (decision CD-079, recorded as proposed); that every way in ends in one event of one shape is not built
+- Links: 6.6, 6.14, 6.16; 0.1 (semantic coupling, defined there; this section repeats it for messages, gap A20); 1.1 (record); 1.2 (event); 5.5 (boundary); 5.6 (seam)
 
 ### 6.9 Where a message lands is decided by the side that receives it
 - Asks: Who decides where a message goes: the one who sends it or the one who receives it?
@@ -115,21 +115,21 @@
 - Sources: karant/docs/agents/routing-tables.md:21-24; karant/docs/agents/routing-tables.md:84-96; org-brain/docs/agent-bus/README.md:90-102; karant/docs/record/gaps.jsonl:558
 - Analogy: "Placement is a desk rule; raising is a unit's." | karant/docs/agents/routing-tables.md:24
 - State: part: tags, subscriptions and sending to a name are built on the bus; a stated result for every arrival is not
-- Links: 6.4, 6.6, 6.12, 6.18
+- Links: 6.4, 6.6, 6.12, 6.18; 1.2 (event)
 
-### 6.10 Sent is not delivered
+### 6.10 A message sent has not yet arrived
 - Asks: What evidence shows that a message arrived, and that what it asked for began?
 - Situation: On 6 December 2026 a gate card had one section of 4,076 characters where the chat tool allows 3,000. The tool refused the whole message, nothing read its answer, and the thread said "decide on the card above" with no card there.
-- Structure: Three successes are three different facts with different evidence: the carrier took the message; the work it asked for started; the work finished. A message counts as delivered only when the channel says so; the carrier's "ok" says nothing about the job; a sender that fires a request and does not look again has no evidence that anything began; and for a message to a person the only evidence that counts is that person receiving it. A failure that another try can mend gets one more try, and a failure that stays is said in plain words where the person is looking.
-- Arrives at: delivery (new; from Org Brain)
+- Structure: Three successes are three different facts with different evidence: the carrier took the message; the work it asked for started; the work finished. A message counts as arrived only when the channel says so; the carrier's "ok" says nothing about the job; a sender that fires a request and does not look again has no evidence that anything began; and for a message to a person the only evidence that counts is that person receiving it. A failure that another try can mend gets one more try, and a failure that stays is said in plain words where the person is looking.
+- Arrives at: arrival (new; coined, because Book 7 keeps "delivery" at 7.12 for the accepted build handed over; Org Brain's lesson L-111 says "delivered" and "posted")
 - Ideas: b06-111, b06-154, b06-178, b06-180
 - Gaps: none
 - Sources: org-brain/knowledge/lessons/L-111.md:11-18; ss-automation/.claude/bug-hunts/2026-01-05-precompute-workflow-checkworkersuccess-failure.md:432; ss-automation/.claude/bug-hunts/2026-01-02-generate-pdf-true-not-executing.md:89; ss-automation/docs/guides/external-service-credential-isolation.md:96
 - Analogy: none
 - State: built
-- Links: 6.6, 6.11; Book 2 (evidence); Book 4 (what makes work done, gap D9)
+- Links: 6.6, 6.11; 2.7 (evidence); 4.20 (done); 7.12 (delivery, a different thing)
 
-### 6.11 Delivered is not attended, and attended is not understood
+### 6.11 Arrived is not attended, and attended is not understood
 - Asks: How is it known that a person or an AI agent took a message in?
 - Situation: An alarm worked: it noticed a real silence and sent its warning. The warning then sat unread in an inbox for thirteen hours.
 - Structure: A message to someone has three states, and the third is the receiver's own act: sent; brought to their attention; acknowledged by them. Understanding is shown by saying the thing back in one's own words: the bus refuses a restatement shorter than forty characters, and a replacement session takes a platform agent over only after restating the task. Silence is none of the three: in some company a quiet reader is still reading, and asking them for a correction costs them less than asking for a draft.
@@ -139,31 +139,31 @@
 - Sources: karant/docs/record/recon-cross-session-comms-2026-0904.md:10-11; karant/docs/record/soak-trials.jsonl:4; org-brain/docs/agent-bus/README.md:111; org-brain/docs/agent-bus/README.md:292
 - Analogy: none
 - State: part: acknowledgement in one's own words is built on the bus (for announcements and for the takeover in a handoff); nothing of ours tells "reached the inbox" from "reached attention"
-- Links: 6.10, 6.21, 6.26
+- Links: 6.10, 6.21, 6.26; 10.5 (attention); 13.18 (successor)
 
 ### 6.12 A receiver is woken for work, not for news
 - Asks: Of everything that happens, what should reach someone, and what should wake them?
 - Situation: A failure is written to the log at the level that is kept but raises no alert. It is there for anyone who looks, nobody looks, and the level it was written at decided that nobody ever would.
-- Structure: Three layers are named apart: the sources that are watched and the events they give; the rules that fold events into signals, each rule saying who is told when which event appears; and the surfaces where a signal is shown. A signal that asks for work wakes its receiver, and news waits for the receiver's next turn; whoever waits for an answer is woken by it and does not keep asking; and a message's weight (does a decision hang on it, is it urgent, is this reader the one who acts, is it new) is scored, and the score picks its look and whether it notifies.
+- Structure: Three layers are named apart: the sources that are watched and the events they give; the rules that fold events into signals, each rule saying who is told when which event appears; and the places where a signal is shown. A signal that asks for work wakes its receiver, and news waits for the receiver's next turn; whoever waits for an answer is woken by it and does not keep asking; and a message's weight (does a decision hang on it, is it urgent, is this reader the one who acts, is it new) is scored, and the score picks its look and whether it notifies.
 - Arrives at: signal (new; from Karant, where the owner's own phrase is "signal layer"; the tradition is event sourcing, in which every view is a fold over the log)
 - Ideas: b06-030, b06-134, b06-143, b06-189
 - Gaps: S6
 - Sources: karant/CONTEXT.md:2665-2683; org-brain/docs/agent-bus/README.md:300-308; org-brain/docs/slack-message-style.md:62-79; ss-automation/.claude/validations/2026-01-03-logging-principles-status.md:40
 - Analogy: "A session's doorbell (`agentctl watch`) sends a heartbeat on an interval." | org-brain/docs/agent-bus/README.md:210
 - State: part: built on the bus (work wakes, updates wait, the report on a request counts as work) and in the signal score, which today decides only where a chapter begins; the three layers are named nowhere in Org Brain, and the bus and the platform's records are two stores
-- Links: 6.4, 6.7, 6.9, 6.13; Book 1 (projection)
+- Links: 6.4, 6.7, 6.9, 6.13; 1.2 (event); 1.4 (projection); 10.5 (attention)
 
 ### 6.13 Each thing is shown in one place, in one way
 - Asks: How should what is told be laid out so that the reader can take it in and decide?
 - Situation: A reviewer must decide from a card. The card answers none of their questions without leaving the chat, the page behind it runs past what they can keep in view, and the same colour means "urgent" on one page and "finished" on the next.
-- Structure: A surface is where one kind of thing is shown to one reader. It is rendered from what is kept, rebuilt whole each time and never patched. Its kind is fixed by four things: the question it serves, the kind of evidence that reads best, what counts as a reply, and how often it is read; the medium is chosen afterwards by where the reader is. On it each concept has one place; each mark has one meaning, declared before it is used; each means of emphasis has one job; a figure that moves brings its colours and sizes with it; the kind of claim chooses the kind of diagram; the first level fits what the reader can keep in view, with detail one step away; and a link is named for what the reader wants to do.
-- Arrives at: surface (new; from Karant, where the full term is decision surface)
+- Structure: A thing is shown to one reader in a place made for one kind of thing (Karant's word for such a place is decision surface). What is shown there is worked out from what is kept, rebuilt whole each time and never patched. The kind of place is fixed by four things: the question it serves, the kind of evidence that reads best, what counts as a reply, and how often it is read; the medium is chosen afterwards by where the reader is. In it each concept has one place; each mark has one meaning, declared before it is used; each means of emphasis has one job; a figure that moves brings its colours and sizes with it; the kind of claim chooses the kind of diagram; the first level fits what the reader can keep in view, with detail one step away; and a link is named for what the reader wants to do.
+- Arrives at: none (said in plain words)
 - Ideas: b06-009, b06-010, b06-012, b06-058, b06-059, b06-060, b06-142, b06-144, b06-155
 - Gaps: S6
 - Sources: karant/CONTEXT.md:870-890; karant/.claude/skills/explain-visually/SKILL.md:95-149; org-brain/docs/slack-message-style.md:83-90; org-brain/knowledge/lessons/L-112.md:11-21
 - Analogy: "The thread should read like a high-end book, where the reader knows without thinking when a chapter begins, when a decision is needed, and when something is only a note." | org-brain/docs/slack-message-style.md:60
-- State: part: built for the chat thread (one job for each means of emphasis, chapter headings, the gate card as the first page of a review); a table of marks declared before use, and one answer to "what waits on this person" across every surface (gap S4), are not
-- Links: 6.12, 6.24, 6.26, 6.27; Book 0 (one meaning for one mark); Book 1 (projection; a view never becomes a fact, gap D1)
+- State: part: built for the chat thread (one job for each means of emphasis, chapter headings, the gate card as the first page of a review); a table of marks declared before use, and one answer to "what waits on this person" wherever it is shown (gap S4), are not
+- Links: 6.12, 6.24, 6.26, 6.27; 0.3 (one word, one meaning; here one mark, one meaning); 1.4 (projection); 1.5 (nothing is concluded from a projection, gap D1); 7.14 (brand: a page must mean the same for every organization)
 
 ### 6.14 A protocol is a list of statements, each true or false of a message
 - Asks: What is a protocol, where do its rules come from, and what does it owe on the questions it leaves out?
@@ -175,19 +175,19 @@
 - Sources: karant/.claude/skills/palad/SKILL.md:145-150; karant/docs/agents/changework.md:5-20; karant/docs/record/event-model-diff-2026-0902.md:54; org-brain/knowledge/decisions/CD-032.md:13-19
 - Analogy: none
 - State: part: Org Brain's rules are kept as decision records and lessons that each carry the dated case behind them, and its checklists are pass or fail; no rule asks a protocol to name what it leaves out, and nothing exchanges versions at first contact
-- Links: 6.15, 6.16, 6.17; Book 2 (criterion); Book 3 (standard; promoting a lesson into a rule, gap E6); Book 4 (acceptance criteria)
+- Links: 6.15, 6.16, 6.17; 2.8 (check); 3.18 (rule); 3.19 (standard); 3.20 (promote, gap E6); 4.4 (contract); 14.29 (nothing is built ahead of need)
 
 ### 6.15 A form has a fixed number of slots, and each is there for a reason
 - Asks: What happens when someone wants to say something the form has no place for?
 - Situation: On 16 September 2026 the person who designed a set of decision cards could not give his own answer through one of them: the card offered fixed choices and no place to write another.
 - Structure: A form is a closed list of slots, and each slot is kept because of something a receiver must be able to do with it. A new thing to say is first tried against the slots there are, and most fit: twenty-nine points at which a person decides collapse into six kinds of question, and five ways for AI agents to coordinate are settings of one request. What truly cannot be said is written down as a gap with its case and is never pushed into the nearest slot; adding a slot or a value is a decision; choices that only make sense together get one form, not a string of single questions; and the list of gaps is the plan for what the form becomes.
-- Arrives at: slot (new; coined, from the owner's words "five fixed slots"; Karant writes "a defined slot")
+- Arrives at: none (said in plain words)
 - Ideas: b06-027, b06-029, b06-038
 - Gaps: none
 - Sources: karant/docs/record/card-types.md:6-9; karant/docs/record/card-types.md:22-39; karant/docs/agents/routing-tables.md:28-43; karant/docs/record/events.jsonl:23
 - Analogy: "widening the closed set is a decision (Event entry), flagged not shoehorned" | karant/docs/record/events.jsonl:23
 - State: part: closed lists that include "unknown" are built for status words; the bus's event kind is free text, and Org Brain keeps no list of what its forms cannot yet say
-- Links: 6.14, 6.18, 6.24; Book 1 (status: one value of a closed list that includes unknown)
+- Links: 6.14, 6.18, 6.24; 1.2 (a closed list of types, widened only by a decision); 1.9 (status); 1.10 (unknown); 11.11 (the parts of a step of reasoning, a different thing)
 
 ### 6.16 A protocol names no tool
 - Asks: How can the tools that carry out a protocol be changed without rewriting the protocol?
@@ -199,7 +199,7 @@
 - Sources: karant/.claude/skills/palad/SKILL.md:12-16; karant/.claude/skills/palad/BINDING.md:10-24; karant/.claude/skills/palad/bindings/pocock-v0.md:24-38; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1870
 - Analogy: none
 - State: planned
-- Links: 6.8, 6.14; Book 12 (mechanism); Book 15 (one named door for each kind of task, gap F5)
+- Links: 6.8, 6.14; 5.6 (seam); 9.15 (bind); 12.1 (mechanism); 12.2 (carrier); 15.1 (route, gap F5)
 
 ### 6.17 The outside of a message is read by code; the inside is read for meaning
 - Asks: What must every message between AI agents carry on its outside, and what is each field for?
@@ -211,19 +211,19 @@
 - Sources: agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1056-1087; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:2380-2395; karant/docs/record/events.jsonl:1; karant/docs/record/software-factory-deep-pull-2026-0915.md:13
 - Analogy: "INCOMPATIBLE as kinds, MAPPABLE as cargo" | karant/docs/record/event-model-diff-2026-0902.md:53
 - State: part: an Org Brain command answers with one envelope, and a bus message carries its source, kind, tags and body; a closed list of kinds, a grade of how the sender was recognised, and a declared landing place and effect are not built
-- Links: 6.4, 6.14, 6.18, 6.20; Book 1 (statement; identity and how it was recognised, gap B2); Book 5 (boundary); Book 11 (the shared working state is SS Automation's Thinking Tuple)
+- Links: 6.4, 6.14, 6.18, 6.20; 1.2 (event); 1.14 (how the sender was recognised, gap B2); 1.16 (statement); 5.5 (boundary); 11.11 (thinking tuple: the shared working state of the source)
 
 ### 6.18 A request says when it is satisfied
 - Asks: How does one AI agent ask others for something and know when it may stop waiting?
 - Situation: A platform agent sends the same question to three others. One answers, one is silent, one has no session running. The sender cannot tell whether to go on, wait or ask again, and nothing will ever tell it.
-- Structure: A request is a message with three slots and one return. Recipients, by name or by role: who must act. A rule: when the sender may stop waiting, which is one of every recipient has acknowledged in its own words, all have finished, a stated number have finished (the other copies are withdrawn), or the first to take it has it. A deadline: so that silence ends, for at the deadline the request expires and the report names who did not respond and whether each is available, silent, lost or without a session. And one report, put into the sender's own queue as work: so that the sender is woken and does not keep asking. The five patterns of coordination (direct, announcement, all, quorum, any) are settings of this one form. Only a finished response counts; long work is answered at once with a handle and its result is fetched later; and AI agents agreeing among themselves never stands in for a person's approval.
-- Arrives at: request (narrowed; from Org Brain; "quorum" is borrowed from distributed systems)
+- Structure: Sent as a message between platform agents, a request has three slots and one return. Recipients, by name or by role: who must act. A rule: when the sender may stop waiting, which is one of every recipient has acknowledged in its own words, all have finished, a stated number have finished (the other copies are withdrawn), or the first to take it has it. A deadline: so that silence ends, for at the deadline the request expires and the report names who did not respond and whether each is available, silent, lost or without a session. And one report, put into the sender's own queue as work: so that the sender is woken and does not keep asking. The five patterns of coordination (direct, announcement, all, quorum, any) are settings of this one form. Only a finished response counts; long work is answered at once with a handle and its result is fetched later; and AI agents agreeing among themselves never stands in for a person's approval.
+- Arrives at: none (links to request, 4.1)
 - Ideas: b06-032, b06-096, b06-133, b06-194
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:278-298; ss-automation/.claude/patterns/pipeline-parallel.md:105-125; karant/docs/record/coordination-patterns-literature-audit-2026-0903.md:198-215; ss-automation/docs/TWINBAR_DR_API_INTEGRATION.md:116
 - Analogy: none
 - State: part: built on the bus since 14 December 2026 (direct, announcement, all, quorum, any); sharing work out by announcing it and taking bids (the Contract Net of Reid G. Smith, 1980) is not built
-- Links: 6.9, 6.11, 6.15; Book 3 (a person's approval); Book 4 (work asked for, if Book 4 takes the word "request")
+- Links: 4.1 (request, defined there; this section gives its form as a message); 6.9, 6.11, 6.15; 3.11 (approval); 5.18 (lease); 13.11 (expiry); 14.9 (barrier: all, any, a majority, a quorum)
 
 ### 6.19 A helper knows only its brief
 - Asks: What must be written down when work is passed to someone who shares none of your context?
@@ -235,79 +235,79 @@
 - Sources: org-brain/harness/instructions/team-lead.md:39-44; org-brain/harness/instructions/karant-team.md:11; ss-automation/.claude/patterns/supervisor-worker.md:134-160; karant/docs/record/gascity-agent-model-recon-2026-0927.md:274-279
 - Analogy: none
 - State: part: the four-part brief and each subagent's rule for what to do when unclear are built (the two rules are at org-brain/harness/subagents/haiku-coder.md:12 and sonnet-coder.md:13); the typed unit of work with dependencies and a time limit is SS Automation's and is not built here
-- Links: 6.1, 6.20; Book 4 (unit of work, acceptance criteria)
+- Links: 6.1, 6.20; 2.14 (independence: why a reviewer is not given the maker's reasoning); 4.3 (unit of work); 4.4 (contract); 4.6 (assignment); 15.14 (the handover route)
 
 ### 6.20 What comes back up says what was not done
 - Asks: What does a helper owe the one who sent it when it finishes?
 - Situation: A subagent judges one finding minor and skips one check. Its report says the work went well. The parent never sees the finding or the skipped check, because nothing else carries them up.
-- Structure: A handback has three parts: the result; the evidence, meaning what was run and what it showed; and what could not be done or was not checked. Its status is one word from a closed list (completed, failed, blocked); a failure says whether it can be recovered, and the one who sent the work, not the helper, chooses what happens next. Three rules follow from who reads it. What the helper skipped or thought minor is asked for at the handback. Long findings go into a file or onto the shared record, and the handback carries a short summary and the place. A verdict about someone's work goes straight to the owner, not back through the one it judges. And the receiver never assumes that the form it designed is what came back.
-- Arrives at: handback (new; from Karant, coined on 31 August 2026 because "report" was doing four jobs)
+- Structure: A handback (4.16) has three parts: the result; the evidence, meaning what was run and what it showed; and what could not be done or was not checked. Its status is one word from a closed list (completed, failed, blocked); a failure says whether it can be recovered, and the one who sent the work, not the helper, chooses what happens next. Three rules follow from who reads it. What the helper skipped or thought minor is asked for at the handback. Long findings go into a file or onto the shared record, and the handback carries a short summary and the place. A verdict about someone's work goes straight to the owner, not back through the one it judges. And the receiver never assumes that the form it designed is what came back.
+- Arrives at: none (links to handback, 4.16)
 - Ideas: b06-006, b06-007, b06-068, b06-076, b06-077, b06-130, b06-175
 - Gaps: none
 - Sources: karant/CONTEXT.md:800-813; karant/scripts/hooks/README.md:26; ss-automation/.claude/agents/worker.md:55-94; org-brain/harness/subagents/sonnet-coder.md:22-23
 - Analogy: "a handoff goes SIDEWAYS, from one workflow to the next; a handback goes UP, to whoever dispatched the unit" | karant/CONTEXT.md:802
 - State: part: each subagent of ours ends with a fixed short report (what changed, how it was checked, assumptions, what is left undone or risky), and a check that was not run is reported as not run; a closed status word and the question about skipped work at the handback are not built
-- Links: 6.19, 6.21, 6.26; Book 2 (evidence; the independence of whoever checks, gap D4)
+- Links: 4.16 (handback, defined there; this section gives what it carries as a message and who reads it); 6.19, 6.21, 6.26; 2.7 (evidence); 2.14 (independence, gap D4); 2.18 (verdict)
 
 ### 6.21 A handoff says what stays, what moves and what is left open
 - Asks: How does work pass from one party to the next without anything falling between them?
 - Situation: An item is reported "done" by the one whose part is finished. Three steps that only the owner can take are still needed; the item drops out of the owner's list, and nobody takes them.
 - Structure: Three forms, each slot with its reason. A status that one party cannot finish alone is reported as a handoff in four parts: the true state of my part; the named remainder; whose hands it is in; and what is ready behind it, so that the item stays in the next party's list. A session passing a platform agent to its successor writes five things: the task, the context, the decisions made, what is outstanding, and why it is leaving; the bus adds the open work and the subscriptions, the successor restates the task in its own words, and every step is checked by the bus and not taken on a session's word, so that two sessions never act as one platform agent. A change passed to another party is a branch plus a contract of five sections: the intent, quoting the request; what moved; the admission criteria written before the work, with their verdicts; who decided to land it and on what; and what a consumer builds on, namely the files, the meanings that survive a rewrite, and what was deliberately not decided. At its smallest a handoff between phases is a kept marker the next phase looks up, and a session's closing report exists so that the work can be taken up again.
-- Arrives at: handoff (new; from Org Brain and Karant)
+- Arrives at: none (links to handoff, 4.15)
 - Ideas: b06-020, b06-021, b06-049, b06-078, b06-087, b06-176
 - Gaps: S7
 - Sources: karant/docs/record/gaps.jsonl:396; org-brain/docs/agent-bus/README.md:104-118; org-brain/docs/agent-bus/README.md:230-244; karant/docs/agents/changework.md:27-37
 - Analogy: "the unearned status and the lost 'here's your part' are the same coin" | karant/docs/record/gaps.jsonl:396
 - State: part: the handoff of a platform agent between sessions is built, with each step checked by the bus; measuring that the work shows no break across the change (gap S7) is planned; the four-part status and the contract of a change are Karant's and are not built here
-- Links: 6.11, 6.20, 6.22; Book 1 (identity outlasts the session); Book 4 (what makes work done, gap D9)
+- Links: 4.15 (handoff, defined there; this section gives its three written forms); 6.11, 6.20, 6.22; 1.13 (identity); 4.20 (done); 5.8 (session); 13.18 (successor); 15.14 (the handover route)
 
 ### 6.22 When the one behind a name changes, it says so
 - Asks: What does an AI agent owe the person steering it when its model or its runtime has been changed?
 - Situation: The model behind a named AI agent is replaced overnight. Nothing the person can see has changed, so they go on trusting it exactly as they did the day before, on the strength of experience with something that is no longer there.
-- Structure: A reintroduction has five parts, in order. What changed, and on whose evidence: said as verified or as reported, because it cannot check its own model from inside. What carried over: the record, the rules, the vocabulary; this is the reassuring half, and it is true. What is now void: every measurement made on the earlier configuration, and the unwritten fit between it and its person. What to watch for: its honest guess at how it may now differ, given as things to correct early. How the fit is earned again: a named procedure, not a hope. It may not claim an identity it cannot check, perform a continuity it lacks, or promise that nothing will change; and a standing limit placed on it is shown to whoever steers it.
-- Arrives at: reintroduction (new; from Karant)
+- Structure: It reintroduces itself to its person, in five parts and in this order. What changed, and on whose evidence: said as verified or as reported, because it cannot check its own model from inside. What carried over: the record, the rules, the vocabulary; this is the reassuring half, and it is true. What is now void: every measurement made on the earlier configuration, and the unwritten fit between it and its person. What to watch for: its honest guess at how it may now differ, given as things to correct early. How the fit is earned again: a named procedure, not a hope. It may not claim an identity it cannot check, perform a continuity it lacks, or promise that nothing will change; and a standing limit placed on it is shown to whoever steers it.
+- Arrives at: none (said in plain words)
 - Ideas: b06-023, b06-055
 - Gaps: none
 - Sources: karant/docs/agents/swap-handover.md:8-48; karant/docs/record/gaps.jsonl:524
 - Analogy: "not a courtesy, a **certificate-revocation notice**" | karant/docs/agents/swap-handover.md:10
 - State: planned
-- Links: 6.21; Book 1 (identity); Book 8 (a change of model cancels what was measured, gap M1); Book 13 (what survives the end of a session)
+- Links: 6.21; 1.13 (identity); 8.23 (certificate: what was shown is good only where it was shown, gap M1); 13.5 (a session ends, the one who acts does not); 16.3 (what one says of oneself is still only said)
 
 ### 6.23 AI agents can work together without sending each other anything
 - Asks: Must AI agents message each other in order to coordinate?
 - Situation: Two sessions start on the same ticket at the same moment. Neither told the other, and neither needed to: what was missing was a place where the first to start could be seen.
-- Structure: A blackboard is one shared space that all read and write, beside a private space each keeps. Nobody directs: one writes when it has something, and the work ends when the shared space says the goal is met. Three rules keep it usable. An entry must pass a bar of confidence and carry three fields: the fact, its source (whom to ask) and its evidence (how to check). One announces what it is working on before starting, so that nobody repeats it. And each reads the shared space before deciding.
-- Arrives at: blackboard (new; from SS Automation; borrowed from the blackboard architecture of the Hearsay-II system, Erman, Hayes-Roth, Lesser and Reddy, 1980)
+- Structure: The arrangement is one shared space that all read and write, beside a private space each keeps (the sources call it a blackboard, after the blackboard architecture of the Hearsay-II system: Erman, Hayes-Roth, Lesser and Reddy, 1980). Nobody directs: one writes when it has something, and the work ends when the shared space says the goal is met. Three rules keep it usable. An entry must pass a bar of confidence and carry three fields: the fact, its source (whom to ask) and its evidence (how to check). One announces what it is working on before starting, so that nobody repeats it. And each reads the shared space before deciding.
+- Arrives at: none (said in plain words)
 - Ideas: b06-033, b06-182, b06-183
 - Gaps: none
 - Sources: ss-automation/.claude/consolidate/shared-memory-layer-research.md:10; ss-automation/.claude/consolidate/shared-memory-layer-research.md:327-343; karant/docs/record/coordination-patterns-literature-audit-2026-0903.md:217-224; org-brain/docs/agent-bus/README.md:17-19
 - Analogy: "a **Blackboard Pattern** - a shared memory space where agents read/write opportunistically without central coordination" | ss-automation/.claude/consolidate/shared-memory-layer-research.md:10
 - State: part: taking a work item before starting on it, so that another session leaves it alone, is built on the bus; a shared space of facts with a bar for entry is not
-- Links: 6.9, 6.18; Book 1 (record); Book 2 (evidence)
+- Links: 6.9, 6.18; 1.1 (record); 2.7 (evidence); 5.18 (lease); 14.22 (work shaped so that order does not matter)
 
 ### 6.24 A question to a person is kept, has a fixed form, and says why it is asked
 - Asks: How should a person be asked to decide something?
 - Situation: On 30 November 2026 a phase agent put five questions, one after another, to get three figures, a rate and a name. Elsewhere a person returns after a break to "A or B?" with no memory of what the choice is for.
-- Structure: An ask is a kept row and not a line in a stream, so it outlasts the screen and every surface shows the same row. Its slots, each for a reason. What is being decided: so the answer can be one line. The context, meaning how we got here: because the reader has not seen the work. Why it is asked and what the answer changes: so the reader can tell that it could not be looked up, since finding facts is the asker's job and a person is asked only what is theirs to decide. The realistic options, each with its trade-off. The recommendation and why: so that "your call" has a meaning, namely that the recommendation is used. And what happens next. It says whether it is a genuine question or a recommendation, and which loop raised it and on what grounds; its fields are worked out from the observed run and never typed in by the one asking; related questions are asked together and early; a person may at any time ask for the whole context to be rebuilt; and an answer the owner gives is written back so that the next asker does not need him. A request for authority is the same idea with its own slots: who, exactly what, why, the cost, the limits, a narrower alternative, and by when.
-- Arrives at: ask (new; from Karant, coined; Org Brain today says "question" and "gate card")
+- Structure: An ask (4.12) is a kept row and not a line in a stream, so it outlasts the screen and every place it is shown shows the same row. Its slots, each for a reason. What is being decided: so the answer can be one line. The context, meaning how we got here: because the reader has not seen the work. Why it is asked and what the answer changes: so the reader can tell that it could not be looked up, since finding facts is the asker's job and a person is asked only what is theirs to decide. The realistic options, each with its trade-off. The recommendation and why: so that "your call" has a meaning, namely that the recommendation is used. And what happens next. It says whether it is a genuine question or a recommendation, and which loop raised it and on what grounds; its fields are worked out from the observed run and never typed in by the one asking; related questions are asked together and early; a person may at any time ask for the whole context to be rebuilt; and an answer the owner gives is written back so that the next asker does not need him. A request for authority is the same idea with its own slots: who, exactly what, why, the cost, the limits, a narrower alternative, and by when.
+- Arrives at: none (links to ask, 4.12)
 - Ideas: b06-008, b06-026, b06-028, b06-069, b06-089, b06-115, b06-146, b06-149, b06-164, b06-195
 - Gaps: none
 - Sources: org-brain/.claude/skills/self-contained-message/SKILL.md:16; org-brain/docs/slack-message-style.md:166-179; agent-kernel-mcp/resources/.claude/commands/run.md:524-541; karant/docs/spec/SPRINTS.md:4192-4196
 - Analogy: "A card that asks the user something must never feel like a quiz." | org-brain/docs/slack-message-style.md:168
 - State: part: built (a phase agent's question card with a reason under each choice, the recommendation card, the decision check of the self-contained message, an answer owed as an obligation); saying which loop raised an ask, and fields worked out from the run, are not
-- Links: 6.13, 6.15, 6.25; Book 3 (decision, gate; not yet answered is not accepting the default, gap C8); Book 4 (obligation)
+- Links: 4.12 (ask, defined there; this section gives the form in which it reaches the person); 6.13, 6.15, 6.25; 3.7 (decision); 3.14 (default: not yet answered is not a yes, gap C8); 3.16 (gate); 4.5 (obligation); 15.9 (the decision-brief route)
 
 ### 6.25 An answer is recorded with its question before anyone acts on it
 - Asks: What happens between a person's answer and the work that follows from it?
 - Situation: On 2 December 2026 a person pressed an answer by mistake. Nothing in the thread repeated what had been answered, so neither the person nor the platform saw the mistake until someone pointed it out. The same day an ordinary thread message reached a phase agent while a gate card was pending and changed the work under review.
 - Structure: Three acts come, in order, before the work moves. The answer is acknowledged where it was given (what was asked, what was answered, who, when): so a slip is seen at once. It is logged. And the one who acts receives the record of the decision, not only the option chosen. While a gate is pending, the only accepted actions are its three (approve, reject, ask for a revision); anything else reaches nobody, the person is told how to use the card, and the message is logged as refused: so that a gate cannot be passed by an ordinary message. The asker owes the answerer three things: each option says exactly what to do to choose it; accepting the recommendation costs one act and any other choice no more; and the options are framed with care, because a wrongly framed option gets pressed as the nearest fit. A run never waits for a person: it ends with its draft and its questions, and the answers start a new run. And a refusal is said as a refusal, or it reads as a fault.
-- Arrives at: answer (new; from Org Brain)
+- Arrives at: none (said in plain words)
 - Ideas: b06-061, b06-132, b06-147, b06-148, b06-152, b06-153, b06-177
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-031.md:13-21; org-brain/knowledge/decisions/CD-032.md:13-19; org-brain/docs/agent-architecture/iso-step-runner.md:12; karant/docs/record/lens-runs.md:326
 - Analogy: none
 - State: built
-- Links: 6.24, 6.28; Book 3 (decision, gate); Book 4 (a refusal carries its reason, gap E9)
+- Links: 6.24, 6.28; 3.7 (decision: an answer is one); 3.13 and 4.18 (refusal, gap E9); 3.16 and 12.22 (gate); 4.7 (run); 4.12 (ask)
 
 ### 6.26 Work that does not reach a report did not happen
 - Asks: What does a report owe its reader, and when is it finished?
@@ -319,19 +319,19 @@
 - Sources: org-brain/docs/reporting-standard/README.md:7-48; org-brain/docs/reporting-standard/README.md:175-183; karant/docs/record/gaps.jsonl:90; karant/docs/record/reading-position.md:8-70
 - Analogy: "issues are a storage normal form, atomising is lossy, and every list-shaped view makes the reader reassemble the problem" | karant/docs/plan.md:105
 - State: part: the owner's project report with its recorded "I caught up" is in use; the reporting standard itself is marked proposed and says that no project uses it yet; the walk through the requests for unreported work is Karant's and is not built here
-- Links: 6.1, 6.11, 6.13, 6.20; Book 1 (statement: who said so); Book 2 (evidence)
+- Links: 6.1, 6.11, 6.13, 6.20; 1.16 (statement: who said so); 2.7 (evidence); 4.16 (handback, a different thing); 7.12 (delivery: what is delivered says what is missing); 15.13 (the report route)
 
 ### 6.27 While work runs, one message says where it stands
 - Asks: How is a person told that work is going on, without a new message for every step?
 - Situation: On 4 December 2026 a healthy run showed "Under a minute so far" for six minutes and was about to be reported as stopped. Its message was refreshed only when the phase agent did something, and the run had two messages where it should have had one.
-- Structure: Every message the platform posts is one of two types, told apart by one question: what is this message for? A state record is a fact or a request for a decision; it never changes with time and is edited only when the fact changes. A run status says that work is going on. There is exactly one for each run: so there is one place to look. It is refreshed on a clock whether or not anything happened: so quiet is not mistaken for stopped. It is edited one last time with the outcome. And it counts output produced, not tasks ticked, because an AI agent's tasks are not known in advance. The same rule reaches wider: an AI agent's work is kept where the people concerned already look, labelled as its own, and not in its own files.
+- Structure: Every message the platform posts is one of two types, told apart by one question: what is this message for? A run status says that work is going on; every other message records a fact or asks for a decision, never changes with time and is edited only when the fact changes (decision CD-035 calls that type a state record). For the run status: there is exactly one for each run, so there is one place to look. It is refreshed on a clock whether or not anything happened: so quiet is not mistaken for stopped. It is edited one last time with the outcome. And it counts output produced, not tasks ticked, because an AI agent's tasks are not known in advance. The same rule reaches wider: an AI agent's work is kept where the people concerned already look, labelled as its own, and not in its own files.
 - Arrives at: run status (new; from Org Brain)
 - Ideas: b06-114, b06-125, b06-145, b06-151
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-035.md:13-26; org-brain/docs/slack-message-style.md:111-123; agent-kernel-mcp/resources/.claude/commands/task-manager.md:103; org-brain/docs/agent-bus/README.md:310-315
 - Analogy: "The run record is the scoreboard." | org-brain/docs/agent-bus/README.md:139
 - State: built
-- Links: 6.12, 6.13, 6.26; Book 1 (status, projection)
+- Links: 6.12, 6.13, 6.26; 1.4 (projection); 1.9 (status); 4.7 (run); 13.9 (sign of life)
 
 ### 6.28 Where a text came from decides whether it instructs
 - Asks: When is a piece of text an instruction to the one reading it, and when is it only something to weigh?
@@ -343,19 +343,19 @@
 - Sources: org-brain/.claude/skills/gate-reviewer/SKILL.md:129; org-brain/docs/agent-bus/README.md:317-323; org-brain/docs/agent-bus/README.md:206; karant/docs/record/scouting-protocols-measurement-2026-0917.md:164
 - Analogy: none
 - State: built
-- Links: 6.2, 6.29; Book 1 (identity: how one was recognised); Book 3 (authority, gate)
+- Links: 6.2, 6.29; 1.14 (how one was recognised); 3.1 (principal); 3.2 (authority); 3.16 (gate); 5.16 (sandbox)
 
 ### 6.29 A fact that arrives by a way we cannot see enters as a claim
 - Asks: What is done with something learned outside every channel the system can observe?
 - Situation: The owner promises an outside partner, in a private chat, an analysis by Friday. Nothing in the system saw the promise. On another day a person says: "he told me he finished it".
-- Structure: An out-of-band arrival is a fact that reached us by a channel the system cannot observe: one person relaying another, or a change in a world the system has no access to. It enters as a claim and never as a fact: it is checked against evidence the system can see before anything is built on it, and the check is reported with its evidence named. A promise made that way is recorded, and is then owed. Acts outside the system are logged by class as a lower bound and never as a score. And when the same kind of thing keeps arriving out of band, that is the sign to build the channel.
-- Arrives at: out-of-band (narrowed; from Karant; borrowed from telecommunications)
+- Structure: A fact can reach us by a channel the system cannot observe: one person relaying another, or a change in a world the system has no access to (the sources say such a fact came out of band, a term narrowed from telecommunications). It enters as a claim and never as a fact: it is checked against evidence the system can see before anything is built on it, and the check is reported with its evidence named. A promise made that way is recorded, and is then owed. Acts outside the system are logged by class as a lower bound and never as a score. And when the same kind of thing keeps arriving out of band, that is the sign to build the channel.
+- Arrives at: none (said in plain words)
 - Ideas: b06-057, b06-168
 - Gaps: C1
 - Sources: karant/CONTEXT.md:1051-1060; karant/docs/record/out-of-band-robert-2026-0904.md:23; karant/docs/record/leak-ledger.jsonl:1; karant/docs/record/events.jsonl:23
 - Analogy: "the relay is a bridge, not an architecture" | karant/CONTEXT.md:1059
 - State: part: one case is a rule today (a message sent through a chat connector is never a gate approval); the general rule, that such a fact enters as a claim and is checked first, is planned
-- Links: 6.2, 6.6, 6.28; Book 2 (claim, evidence, verification); Book 4 (obligation)
+- Links: 6.2, 6.6, 6.28; 2.1 (claim); 2.7 (evidence); 2.16 (primary source); 4.5 (obligation)
 
 ## Fates
 
@@ -556,57 +556,55 @@ b06-194 placed 6.18
 b06-195 placed 6.24
 b06-196 placed 6.14
 
+## Received
+
+b02-323 placed 6.6
+b02-373 merged b06-090
+b05-020 placed 6.8
+b05-106 placed 6.8
+b07-004 merged b06-058
+
 ## Entries
 
 message | new | 6.1 | What one party gives another in order to tell it something; it is all the receiver has of what the sender knew.
-common ground | new | 6.2 | What the parties to one conversation know between them; it reaches no one else except by an act that carries it across or writes it on the record.
-recipient | new | 6.3 | The one a message or a deliverable is for; whether it is finished is judged by what that one can do with it.
-event | narrowed | 6.4 | A record that something of a declared kind happened, with its context; the kinds are a closed list.
 integration event | new | 6.5 | An event published across a boundary, as against one that stays inside the part that raised it.
 channel | new | 6.6 | A way by which word reaches us or leaves us, made of a watch, a check of who speaks and who may send, and an adapter to the tool that carries it.
 watch | narrowed | 6.7 | A standing observation of one source that remembers what it last saw and passes on only what changed, kept with a written list of reasons to act.
-transport | new | 6.8 | The tool that carries a message; it can be replaced, and nothing is kept in it.
 subscription | new | 6.9 | A lasting tie of a receiver to one kind of event, made on the receiving side, that decides where such events land.
-delivery | new | 6.10 | The channel's own confirmation that a message arrived; it says nothing about attention or about the work asked for.
+arrival | new | 6.10 | That a message reached the place it was sent to, shown by the channel's own answer; it says nothing about attention or about the work asked for.
 acknowledgement | new | 6.11 | The receiver's own act that shows a message was taken in, given by restating it in the receiver's own words.
 signal | new | 6.12 | What a rule makes of events for one receiver: something to be told, which may or may not wake them.
-surface | new | 6.13 | A place where one kind of thing is shown to one reader, rendered from what is kept.
 protocol | new | 6.14 | What parties agree before any message: a list of statements, each true or false of a message or an exchange, each with its reason.
-slot | new | 6.15 | One named part of a form, kept for a stated reason; a form's slots are a closed list.
 binding | new | 6.16 | The one place that maps each step of a protocol to what carries it out, with what that needs on entry and what evidence it gives back.
 envelope | new | 6.17 | The fixed outer fields every message carries whatever its content, read by code to route it and place it.
-request | narrowed | 6.18 | A message to chosen recipients with a rule for when it is satisfied and a deadline, answered by one report to the sender.
 brief | new | 6.19 | The whole of what a helper is given: the goal and why, where it may work, how done is checked, and what to leave alone.
-handback | new | 6.20 | What a helper returns to the one who sent it: the result, the evidence, and what it could not do.
-handoff | new | 6.21 | The passing of work or of a role from one party to the next, written so that the receiver knows what stays, what moves and what is open.
-reintroduction | new | 6.22 | What an AI agent tells its person after its model or runtime changed: what changed, what carried over, what is void, what to watch for, and how the fit is earned again.
-blackboard | new | 6.23 | One shared space that several AI agents read and write, so that they coordinate without messaging each other.
-ask | new | 6.24 | A kept question to a person, in a fixed form, on which work depends.
-answer | new | 6.25 | A person's recorded reply to an ask, kept with its question and acknowledged before anything acts on it.
 report | new | 6.26 | An account of work for a reader who saw none of it, answering fixed questions in fixed places, finished when the reader acknowledges it.
 run status | new | 6.27 | The one message for each run that says work is going on and where it stands, refreshed on a clock.
-state record | new | 6.27 | A message that states a fact or asks for a decision and is edited only when that fact changes.
 relay | new | 6.28 | A message that reports what someone else said; it does not carry that person's authority.
-out-of-band | narrowed | 6.29 | Said of a fact that arrived by a channel the system cannot observe; it enters as a claim and is checked before anything is built on it.
 
 ## Disagreements and doubts
 
 - Poles. I kept the proposed pair, signal and protocol, because the material splits that way: one half is about a single telling (did it arrive, was it attended to, was it understood: sections 6.1 to 6.13) and the other about what was agreed beforehand so that a short telling can carry much (6.14 to 6.27). One caution: in the sources "signal" is the narrower thing of section 6.12 (what a rule makes of events), so as a pole it is read in its plain sense, one telling at one moment. A pair that names the tension more directly is "sent | understood", since most of the faults in the material are a thing sent and taken as understood; I did not switch because the owner's pair also names the remedy.
-- Opening quote. The one chosen speaks for the protocol pole. Two others were close: "it sees only your message, never this conversation" (org-brain/harness/instructions/karant-team.md:11), which is Org Brain's own sentence and speaks for the other pole; and "the consumer still has to understand what the producer MEANT" (karant/CONTEXT.md:1336-1337), which gap A20 also gives to Book 0, so I left it for that book. The chosen quote contains "agent" standing alone; it is the source's wording.
+- Opening quote. The one chosen speaks for the protocol pole. Two others were close: "it sees only your message, never this conversation" (org-brain/harness/instructions/karant-team.md:11), which is Org Brain's own sentence and speaks for the other pole; and "the consumer still has to understand what the producer MEANT" (karant/CONTEXT.md:1336-1337), which belongs to Book 0's section 0.1. The chosen quote contains "agent" standing alone; it is the source's wording.
 - The owner's description of protocols, standards and acceptance criteria as collections of true-or-false statements refined over time is carried by no idea id. Section 6.14 rests on his statement and on instances in the sources (pass-or-fail checklists; decision records and lessons that each carry the dated case behind them; Karant's rule that an option nobody has used is not written). A writer needs his own words for it.
-- Reasons for each slot: which are the sources' and which are mine. The sources state the purpose of each part for the request (6.18), the reintroduction (6.22), the contract of a change and the four-part handoff status (6.21), the binding (6.16), the ask (6.24), the answer (6.25), the two message types (6.27) and the report (6.26). For four forms the sources list the parts and give no reason for each, and the reasons in the Structure line are my reading: the four parts of the brief and the fields of SS Automation's typed unit of work (6.19); the five things a leaving session writes in a bus handoff (6.21); the bar of confidence for a blackboard entry (6.23); several envelope fields (6.17). These need the owner's confirmation before they are written as the reason.
+- Reasons for each slot: which are the sources' and which are mine. The sources state the purpose of each part for the request (6.18), the reintroduction after a change of model (6.22), the contract of a change and the four-part handoff status (6.21), the binding (6.16), the ask (6.24), the answer (6.25), the two message types (6.27) and the report (6.26). For four forms the sources list the parts and give no reason for each, and the reasons in the Structure line are my reading, to be confirmed by the owner before they are written as the reason: (1) the four parts of the brief and the fields of SS Automation's typed unit of work (6.19); (2) the five things a leaving session writes in a bus handoff (6.21); (3) the bar of confidence for an entry in the shared space (6.23); (4) several envelope fields (6.17).
 - Derivations. The sources give one in these cases: five coordination patterns as settings of one request (org-brain/docs/agent-bus/README.md:280); twenty-nine decision points collapsing into six kinds, headed "DERIVED, not invented" (karant/docs/agents/routing-tables.md:28); two message types from the one question "what is this message for?" (decision CD-035); handback coined because "report" was doing four jobs; the bus handoff going from five steps to four after the archive step was refused; the card types growing by filed gaps. For the brief and the envelope there is no derivation in the sources, only the form.
-- Event. The gap list (B4, W6) gives "event" to Book 1 as a kind of record; the owner's note for this book gives the two distinctions to Book 6. I wrote sections 6.4 and 6.5 here. If Book 1 takes the first distinction, 6.4 shrinks to a reference and 6.5 stays. Also, the glossary's entries Acted-for record and Decision list "event" under Avoid, and the entry form says an avoided word may not be another entry's term; those lines must change if "event" becomes an entry.
+- Second pass: words settled with other books. Event is defined at 1.2, request at 4.1, ask at 4.12, handoff at 4.15 and handback at 4.16; sections 6.4, 6.18, 6.24, 6.21 and 6.20 keep their claims, link to those entries, and say only what belongs to communication (the form of the thing as a message and who reads it). Semantic coupling is defined at 0.1 and self-contained at 0.20; sections 6.8 and 6.1 link to them. "Binding" stays here (6.16); Book 1 takes another word for its sense at 1.14. Book 15 asked whether the word is handover or handoff: it is handoff, as at 4.15, and 15.14's route name still says handover.
+- Second pass: a conflict for the owner. "Delivery" is Book 7's word (7.12, the accepted build handed over). Section 6.10's sense, the channel's own confirmation that a message reached the place it was sent to, now takes the word "arrival", and the headings of 6.10 and 6.11 changed with it (they were "Sent is not delivered" and "Delivered is not attended, and attended is not understood"); the addresses did not change. The sources say "delivered" and "posted" (Org Brain, lesson L-111) and "delivered-to-attention" (Karant). The only other candidate I found in the sources is "receipt" (Karant: "a send is a receipt"), which elsewhere means evidence that work was done, so I did not take it.
+- Second pass: entries cut from thirty to fifteen. Five are defined in other books and are linked, not defined, here: event, request, ask, handoff, handback. Ten were demoted to plain words, because no rule, record or check of Org Brain treats them differently from their nearest neighbour: common ground (6.2; neighbour: record), recipient (6.3; plain word), transport (6.8; neighbour: channel, of which it is one part), surface (6.13; neighbour: projection), slot (6.15; plain word for a part of a form, though it is the owner's word and he may want it back), reintroduction (6.22; neighbour: handoff, and nothing of it is built), blackboard (6.23; nothing of it is built beyond taking work first), answer (6.25; an answer is a decision, 3.7), state record (6.27; it is every message that is not a run status, and its name contains "state", which the Status entry avoids), out-of-band (6.29; such a fact is a claim, 2.1). Where a demoted word is borrowed, the Structure line still names the source's word and the field it came from, so a writer can mention it. "Delivery" was renamed to "arrival" and kept.
+- Second pass: the fifteen kept, with what treats each differently. Message (sent to a name without a subscription; checked for standing on its own) against event. Integration event (only these would be published across a boundary; planned) against event; kept because the owner named the distinction, though nothing of ours records it yet. Channel (a column on the acted-for record). Watch (a command, and the four rungs) against subscription (a table). Arrival (a check reads the channel's answer) against acknowledgement (the receiver's own act; the bus refuses a short one). Signal (work wakes, news does not) against event. Protocol against rule (3.18) and contract (4.4): it is agreed between parties to an exchange and checked against their messages; this is the weakest of the fifteen on the owner's test and stays because it is a pole of the book. Binding (settled with Book 1). Envelope (a command's fixed answer form) against message. Brief (a template every subagent call must follow) against handoff. Report (its own store, its own check, and the owner's press that ends its cycle) against handback. Run status (one for each run, refreshed on a clock, enforced by a test) against every other message. Relay (does not count as the owner's words) against message.
+- Second pass: ideas received. b02-323 (what is done in public cannot be withdrawn) sits in 6.6 with the rule that nothing goes outward without a say-so. b05-020 (every way in ends by adding one event of one shape) and b05-106 (an exchange is described once, apart from any channel) sit in 6.8; b05-106 is built (decision CD-043) and changed that section's State. b02-373 says the same as b06-090, and b07-004 the same as b06-058. None was returned.
+- Overlap left for the owner to judge. Section 6.18 and Book 14's 14.9 both describe the bus's request as one form with five settings; 6.18 gives the reason for each slot and 14.9 the pattern. Section 6.1 and Book 0's 0.20 both say a text must stand on its own; 6.1 is the rule for a message and carries the Org Brain skill. The existing glossary entries Request trace id and Eve trace id have no home section in any outline (Book 5 notes this); section 6.17 could teach them, since the envelope's "which task it belongs to" is where such an id travels, and they would then be two existing entries of this book. I left b06-161 as it was.
 - Karant and Org Brain disagree on routing (gap S6). Karant routes nothing: readers ask the record and find the fact. Org Brain's bus routes each event to subscribers when it arrives, so a subscription added later misses earlier events. Section 6.9 describes the bus as built and names Karant's table of where things land; the book has to say which of the two Org Brain means to keep.
-- The sources disagree on whether AI agents message each other at all. SS Automation: no direct messaging, everything through files and one coordinator, and no helper starts helpers. Org Brain's bus: platform agents send to each other by name. The blackboard (6.23): no messages, one shared space. The outline gives each its section and does not rank them.
+- The sources disagree on whether AI agents message each other at all. SS Automation: no direct messaging, everything through files and one coordinator, and no helper starts helpers. Org Brain's bus: platform agents send to each other by name. The shared space of 6.23: no messages at all. The outline gives each its section and does not rank them.
 - SS Automation describes voting among AI agents with nothing enforcing it ("No quorum enforcement. No timeouts.", ss-automation/.claude/specs/flowstack-system/hive-mind-visual-model.md:288); Org Brain's request enforces its rule and its deadline. No source says what happens when AI agents disagree on a finding, beyond one rule that I moved to Book 2 (b06-099).
 - Karant's ask has its fields worked out by code from the observed run; in Org Brain a phase agent writes its own question and reasons. Section 6.24 states Karant's rule and marks it not built.
-- Words that collide with other books or entries. "request": Book 4 may define it as work asked for, while the bus's request is a message with a rule and a deadline. "binding": gap B2 uses "three bindings" of an identity in Book 1. "claim": the bus's command for taking a work item, against Book 2's claim as something said and not yet checked; I avoided the bus sense in my own text. "watch": gap W7 lists it as used differently across the projects. "state record": contains "state", which the Status entry lists under Avoid. "answer" overlaps the glossary's Decision, one kind of which is an answer to a phase agent's question. "surface" and Book 1's projection: Karant calls surfaces projections; I took a surface as where a projection or a signal is shown. "report": Karant keeps it for the published page, while Org Brain's subagent instructions say "final report" for what this outline calls a handback. "authorizer" (one of a channel's three parts) is not a word of ours and waits on gap E1.
-- The envelope's "where it lands and with what effect" comes from SS Automation's Agent Kernel, where the landing places are the slots of the Thinking Tuple, a Book 11 subject. Section 6.17 says "the shared working state" so that no later book's word is used; if the owner wants the tuple named here, the order of the books is in the way. Note also that "slot" in 6.15 (a part of a form) is not the tuple's slot.
-- Meaning and presentation. I moved to Book 0 the ideas about what words mean (b06-103, b06-104, b06-107) and three rules of writing (b06-106, b06-172, b06-185). I kept in 6.13 the rules about marks, emphasis and diagrams (b06-010, b06-012, b06-059, b06-060, b06-144), because they are about how a thing is shown to a receiver; "one mark, one meaning" is close to Book 0's one meaning for one word and could move there.
-- The boundary ideas (b06-092, b06-100, b06-101, b06-188, b06-190, b06-191) repeat ideas already in Book 5's input, so I moved them. If Book 5 does not take them, they make one section here, after 6.17: what crosses a boundary is tested by sending it across and back.
-- Uncertain placements: b06-112 (a log is written so that the story can be rebuilt) sits in 6.4, though Karant says an event is not a log line and the Record entry lists "log" under Avoid; b06-072 (mixed context cannot be unmixed) sits in 6.2 and could be a rule of Book 3; b06-048 (nothing is sent outward without approval) sits in 6.6 and is also a matter of authority; b06-195 (the form of a request for authority) sits in 6.24 and could be Book 3's.
-- Quote checks I redid myself. b06-071: the words are at karant/mcp/README.md:266. b06-115: agent-kernel-mcp/resources/.claude/commands/run.md:524-541 and :648. b06-118: agent-kernel-mcp/resources/.claude/kernel/schema.yaml:2392. b06-133 to b06-136: org-brain/docs/agent-bus/README.md:280, :302, :323, :111 and :292. b06-138 to b06-142: org-brain/docs/reporting-standard/README.md:183, :181, :7, :41, :48. b06-158: org-brain/harness/subagents/haiku-coder.md:12 and sonnet-coder.md:13. b06-165: karant/docs/record/recon-cross-session-comms-2026-0904.md:10-11. b06-183: ss-automation/.claude/consolidate/shared-memory-layer-research.md:335-340. b06-088: ss-automation/.claude/commands/orchestrate.md:126. b06-160 is at line 103 of a customer project's reference specification under org-brain/agents/planning/agent/sandbox/workspace/knowledge/sources/srs-reference/2026-11-10/, which is why it is out as local.
+- Words still to watch. "claim": the bus's command for taking a work item, against Book 2's claim (2.1); I avoided the bus sense in my own text. "watch": gap W7 lists it as used differently across the projects. "report": Karant keeps it for the published page, while Org Brain's subagent instructions say "final report" for what 4.16 calls a handback. "authorizer" (one of a channel's three parts) is not a word of ours and waits on gap E1. "slot" is used in this outline as a plain word for a part of a form; the parts of the thinking tuple (11.11) are a different thing.
+- The envelope's "where it lands and with what effect" comes from SS Automation's Agent Kernel, where the landing places are the parts of the thinking tuple (11.11), a later book. Section 6.17 says "the shared working state" so that no later book's word is used; if the owner wants the tuple named here, the order of the books is in the way.
+- Meaning and presentation. I moved to Book 0 the ideas about what words mean (b06-103, b06-104, b06-107) and three rules of writing (b06-106, b06-172, b06-185). I kept in 6.13 the rules about marks, emphasis and diagrams (b06-010, b06-012, b06-059, b06-060, b06-144), because they are about how a thing is shown to a receiver; "one mark, one meaning" is close to 0.3 and could move there.
+- The boundary ideas (b06-092, b06-100, b06-101, b06-188, b06-190, b06-191) repeat ideas already in Book 5's input, so I moved them in the first pass. If Book 5 does not take them, they make one section here, with the next free number and read after 6.17: what crosses a boundary is tested by sending it across and back.
+- Uncertain placements: b06-112 (a log is written so that the story can be rebuilt) sits in 6.4, though Karant says an event is not a log line and the Record entry lists "log" under Avoid; b06-072 (mixed context cannot be unmixed) sits in 6.2 and could be a rule of Book 3; b06-048 (nothing is sent outward without approval) sits in 6.6 and is also a matter of consent (3.12); b06-195 (the form of a request for authority) sits in 6.24 and could be Book 3's.
+- Quote checks I redid myself. b06-071: the words are at karant/mcp/README.md:266. b06-115: agent-kernel-mcp/resources/.claude/commands/run.md:524-541 and :648. b06-118: agent-kernel-mcp/resources/.claude/kernel/schema.yaml:2392. b06-133 to b06-136: org-brain/docs/agent-bus/README.md:280, :302, :323, :111 and :292. b06-138 to b06-142: org-brain/docs/reporting-standard/README.md:183, :181, :7, :41, :48. b06-158: org-brain/harness/subagents/haiku-coder.md:12 and sonnet-coder.md:13. b06-165: karant/docs/record/recon-cross-session-comms-2026-0904.md:10-11. b06-183: ss-automation/.claude/consolidate/shared-memory-layer-research.md:335-340. b06-088: ss-automation/.claude/commands/orchestrate.md:126. b06-160 is at line 103 of a customer project's reference specification under org-brain/agents/planning/agent/sandbox/workspace/knowledge/sources/srs-reference/2026-11-10/, which is why it is out as local. For the received ideas I opened b02-323 (karant/docs/record/recon-computer-use-2026-0904.md:396), b05-020 (karant/docs/record/gaps.jsonl:431) and b05-106 (org-brain/knowledge/decisions/CD-043.md:27) and found the words there.
 - State. Two things marked built rest on records that are themselves provisional: decision CD-079 is recorded as proposed until the owner confirms it, and the reporting standard says it is a draft that no project uses yet. Sections 6.8 and 6.26 say so. Karant's routing tables, card types and reintroduction each carry the banner "AI draft · not run · not tested · not reviewed"; the sections that lean on them (6.9, 6.15, 6.22) are marked part or planned.
-- Size. Twenty-nine sections for 196 ideas, in five parts. If that is too many, the first candidates to merge are 6.5 into 6.4, 6.22 into 6.21, and 6.10 with 6.11. Section 6.27 defines two entries (run status and state record), so there are thirty entries.
+- Size. Twenty-nine sections for 196 ideas of its own and five received, in five parts; fifteen entries. Fourteen sections now arrive at no entry of their own: five link to an entry of an earlier book and nine say their idea in plain words. If twenty-nine sections is too many, the first candidates to merge are 6.5 into 6.4, 6.22 into 6.21, and 6.10 with 6.11.
 - No place in any book, as far as I can see: b06-082 (an overview note on one workflow tool's canvas) and b06-160. One gap not listed for this book belongs here and is carried: S7 (a handoff is measured), in 6.21.

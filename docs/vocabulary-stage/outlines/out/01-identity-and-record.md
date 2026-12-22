@@ -3,7 +3,7 @@
 - Poles: the one who acts | what stays written
 - Question: Who is there, and what is on record?
 - Opening quote: "decisions by five humans write one name" | karant/docs/record/gaps.jsonl:421
-- After reading: A reader can take any line, row, name or blank in Org Brain and say what kind of thing it is, whom it is written against and by which binding, and what may and may not be worked out from it.
+- After reading: A reader can take any line, row, name or blank in Org Brain and say what kind of thing it is, whom it is written against and how they were recognised, and what may and may not be worked out from it.
 - Uses words from: 0
 - Parts: What is written (1.1 to 1.2); What it is about and how it is now (1.3 to 1.8); Where it stands and how it ends (1.9 to 1.11); Who acts and who says (1.12 to 1.16); Sorting and closing (1.17 to 1.19)
 
@@ -19,7 +19,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:19; karant/CONTEXT.md:2962; org-brain/knowledge/lessons/L-113.md:11; karant/docs/record/lens-runs.md:426
 - Analogy: none
 - State: built
-- Links: 1.2, 1.16, 1.17, 12
+- Links: 1.2, 1.16, 1.17, 2.23, 5.2, 9.2, 9.18
 
 ### 1.2 Most of what happens is never written
 - Asks: Which happenings get a record, and who decides that?
@@ -31,7 +31,7 @@
 - Sources: karant/CONTEXT.md:3055-3066; ss-automation/.claude/abstractions/architecture-2026-01-03-logging-as-storytelling.md:204; org-brain/docs/agent-delegation.md:76; ss-automation/.claude/kernel/glossary.yaml:584
 - Analogy: "An event is a *budgeted* vocabulary, not a log line" | karant/CONTEXT.md:3063-3064
 - State: part: closed lists of types exist for obligations and stop reasons, an acted-for record is written before the effect, and a later effect is its own row; the bus's event kind is free text, so a bus event is not yet an event in this sense
-- Links: 1.1, 1.16, 4, 6
+- Links: 1.1, 1.16, 3.6, 6.4, 6.5, 12.8
 
 ### 1.3 What the writing is about
 - Asks: What makes a thing the same thing when everything about it has changed?
@@ -43,7 +43,7 @@
 - Sources: org-brain/GLOSSARY.md:316; karant/CONTEXT.md:3242-3252; org-brain/knowledge/guidelines/traceability.md:51; ss-automation/.claude/evolution/2026-01-19-cross-project-isolation.md:166
 - Analogy: none
 - State: built
-- Links: 1.1, 1.4, 1.8, 1.11
+- Links: 1.1, 1.4, 1.8, 1.11, 0.11, 9.3, 9.19
 
 ### 1.4 How things are now
 - Asks: Where does a thing's current name, price or set of keys come from?
@@ -60,14 +60,14 @@
 ### 1.5 Nothing is concluded from a projection
 - Asks: May a check, a decision or a new record rest on what a page shows?
 - Situation: A gate reads a label on a page to decide whether work may go on. The label was set by whoever touched the page last, so the gate checks what someone happened to write; and a copy of the page sent out last week still reads as if it were today's.
-- Structure: The direction runs one way: a projection is worked out from records, and no record, check or decision is worked out from a projection; whoever needs the answer reads the records again, and where a copy and the records disagree the records are right. Nobody owes a projection a refresh, because it is rebuilt when asked. A copy that leaves the store carries the moment it describes; a projection declares which records it reads, and one that cannot be worked out again says it is stale. What no record can yield, such as a plan or the reason for a direction, is not a projection and needs a record of its own.
-- Arrives at: as-of (new; from Karant)
+- Structure: The direction runs one way: a projection is worked out from records, and no record, check or decision is worked out from a projection; whoever needs the answer reads the records again, and where a copy and the records disagree the records are right. Nobody owes a projection a refresh, because it is rebuilt when asked. A copy that leaves the store carries the moment it describes, written on it as a date; a projection declares which records it reads, and one that cannot be worked out again says it is stale. What no record can yield, such as a plan or the reason for a direction, is not a projection and needs a record of its own.
+- Arrives at: none (said in plain words)
 - Ideas: b01-001, b01-002, b01-004, b01-010
 - Gaps: D1
 - Sources: karant/CONTEXT.md:2224-2233; karant/CONTEXT.md:2038-2056; karant/.claude/skills/palad/SKILL.md:234-243; karant/CONTEXT.md:1294-1301
 - Analogy: "Projection is not a witness" | karant/CONTEXT.md:2224
-- State: part: some answers are already worked out and never stored by hand (a hypothesis's status, a finding's current state); the as-of mark, the declared list of records a projection reads, and the stale notice are planned
-- Links: 1.4, 2, 12
+- State: part: some answers are already worked out and never stored by hand (a hypothesis's status, a finding's current state); the date a copy describes, the declared list of records a projection reads, and the stale notice are planned
+- Links: 1.4, 2.3, 12.16, 13.15
 
 ### 1.6 What a row is about settles how it is kept
 - Asks: Why do some tables change in place while others only grow?
@@ -79,19 +79,19 @@
 - Sources: karant/CONTEXT.md:3512-3537; org-brain/lib/platform-schema.mjs:1170; org-brain/GLOSSARY.md:98
 - Analogy: none
 - State: part: the pairs exist unnamed (obligations with obligation_events; organization_settings with acted_for_records); saying for each table which of the two it is, is planned for the schema stage
-- Links: 1.1, 1.4, 9
+- Links: 1.1, 1.4, 5.1
 
 ### 1.7 One thing has many names
 - Asks: How is a thing found when each system and each speaker calls it something else?
 - Situation: A program hears a man's name spoken, writes it down as it sounded, and for days treats that spelling as a different man; it nearly writes to the wrong person. In another system a lookup under one naming scheme answers "not found" for a thing that is there under another scheme, and "not found" reads the same as "does not exist".
-- Structure: A name is not part of the thing; one thing carries several at once, each belonging to a system or a speaker. Every such name is kept as a record tied to the entity's mark. At each edge where a name comes in it is looked up to the mark before anything else is done, work inside uses the mark, and the person is shown the name they used. A weak match is asked about and never guessed, a newly heard form is added and not written over the old, and how far each thing known about a person can be trusted is kept piece by piece.
-- Arrives at: alias (new; from Karant)
+- Structure: A name is not part of the thing; one thing carries several at once, each belonging to a system or a speaker. Every such name is kept as a statement that this name, in this system or from this speaker, means that entity. At each edge where a name comes in it is looked up to the mark before anything else is done, work inside uses the mark, and the person is shown the name they used. A weak match is asked about and never guessed, a newly heard form is added and not written over the old, and how far each thing known about a person can be trusted is kept piece by piece.
+- Arrives at: none (said in plain words)
 - Ideas: b01-021, b01-038, b01-073, b01-075, b01-081
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:277; karant/docs/record/phantom-roster-2026-0901.md:92; ss-automation/.claude/evolution/2026-01-02-ticker-resolution.md:146; ss-automation/.claude/bug-hunts/2025-12-30-linebot-returns-errors-symbol-resolution-issue.md:437
 - Analogy: "Outward reach resolves through the WRITTEN name, never the agent's accent." | karant/docs/record/phantom-roster-2026-0901.md:92
 - State: part: a person's Slack, GitHub and sign-in names are joined to one person (external_identities), and a renamed field keeps its old name as a deprecated alias; a kept list of heard or foreign names, with the rule to ask on a weak match, is planned
-- Links: 1.3, 1.4, 1.10, 1.14, 6
+- Links: 1.3, 1.4, 1.10, 1.14, 1.16
 
 ### 1.8 What cannot change is named by what it contains
 - Asks: When are two texts the same text, and what exactly did an approval approve?
@@ -103,7 +103,7 @@
 - Sources: org-brain/knowledge/decisions/CD-078.md:17; org-brain/GLOSSARY.md:119; org-brain/docs/uiux-workflow-manual.md:180; ss-automation/.claude/skills/deployment/ZERO_DOWNTIME.md:479
 - Analogy: none
 - State: built
-- Links: 1.1, 1.3, 2, 5
+- Links: 1.1, 1.3, 2.13, 3.11, 5.13
 
 ### 1.9 Where it stands
 - Asks: Why must "where is it now?" be answered with one word from a fixed list?
@@ -115,7 +115,7 @@
 - Sources: org-brain/lib/vocabulary.mjs:18; org-brain/lib/platform-schema.mjs:1178; org-brain/docs/agent-bus/README.md:210; karant/CONTEXT.md:1288
 - Analogy: none
 - State: part: closed lists that include unknown are built; allowed moves are declared and refused for obligations and declared for two product workflows, not for the other lists; the bus reads "silent" and "lost" from the clock and calls them statuses
-- Links: 1.4, 1.10, 4, 6
+- Links: 1.4, 1.10, 4.20, 5.19, 13.9
 
 ### 1.10 A missing record means one of three things
 - Asks: What does it mean when nothing is written where a record could be?
@@ -127,7 +127,7 @@
 - Sources: karant/CONTEXT.md:150-153; org-brain/GLOSSARY.md:231; karant/docs/record/seatworthiness-battery-v1.md:70; karant/evals/agents/miner/weak-evidence/fixtures/pass.md:15
 - Analogy: "absence IS the signal, no alive:false is ever written" | karant/docs/record/seatworthiness-battery-v1.md:70
 - State: part: unknown is a value of every closed list and is never replaced by a guess, and what is owed and by when is kept wherever an obligation exists; telling the three cases apart for every kind of record is planned
-- Links: 1.7, 1.9, 2, 4, 13
+- Links: 1.7, 1.9, 2.10, 4.5, 5.19, 13.9, 15.16
 
 ### 1.11 Nothing is removed
 - Asks: How does a thing stop counting if no line may be deleted?
@@ -139,7 +139,7 @@
 - Sources: org-brain/docs/commands.md:71; org-brain/knowledge/guidelines/requirement-quality.md:24; karant/docs/record/gaps.jsonl:320; karant/.claude/skills/work-graph/write-ops.md:57
 - Analogy: none
 - State: part: retirement is built for a model price, and a withdrawn requirement keeps its mark by rule; other kinds of thing have no retirement yet
-- Links: 1.1, 1.3, 1.9, 3, 4
+- Links: 1.1, 1.3, 1.9, 3.26, 3.27, 4.19, 13.13
 
 ### 1.12 The one who is there
 - Asks: Who can, in the end, be asked to answer for what was done?
@@ -151,7 +151,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:63; org-brain/GLOSSARY.md:339; karant/docs/record/gaps.jsonl:169
 - Analogy: "An account is a door, and she is the one who walks through it." | org-brain/books/1-identity-and-record.md:67
 - State: built
-- Links: 1.13, 1.14, 3
+- Links: 1.13, 1.14, 3.1, 16.2
 
 ### 1.13 The same one, each time
 - Asks: How is it known that the same one acted, across accounts, keys and machines?
@@ -163,19 +163,19 @@
 - Sources: karant/CONTEXT.md:3297-3304; org-brain/docs/agent-bus/README.md:114; karant/docs/record/gaps.jsonl:458; org-brain/GLOSSARY.md:14
 - Analogy: "because if it were, moving would be dying" | karant/CONTEXT.md:3371
 - State: part: a platform agent keeps one name across sessions and machines on the bus, and a person is one row however they sign in; no one table keeps an identity for every one who acts
-- Links: 1.3, 1.12, 1.14, 1.15, 5, 13
+- Links: 1.3, 1.12, 1.14, 1.15, 5.7, 5.8, 13.5
 
 ### 1.14 Who it was is known in three ways
 - Asks: When a record says who did it, how much is that worth?
 - Situation: Five people do real work through one sign-in, and every decision they make is written under one name. On another day a session becomes "Hugo" by typing a start command, and what it then writes looks exactly like what a signed-in Hugo would write.
-- Structure: An identity is met only through bindings, of three kinds: declared (someone says who it is), authenticated (a secret or key is shown, sometimes through another party's sign-in), and attributed (the name the record itself writes down). Each has its own grade of trust, and the grade is always named: a record of who did something says which binding carried it and sets what the writer claimed beside what the store itself saw. A declared binding is honest as long as it is called declared. An account is one authenticated binding, kept as an entity while its keys change; many who act through one account, or one account speaking as many, both cut the tie between the one who acted and the name written.
-- Arrives at: binding (new; from Karant; borrowed from identity and access management)
+- Structure: An identity is never met bare; it is recognised, in one of three ways: declared (someone says who it is), authenticated (a secret or key is shown, sometimes through another party's sign-in), and attributed (the name the record itself writes down). Each way has its own grade of trust, and the grade is always named: a record of who did something says which way carried it and sets what the writer claimed beside what the store itself saw. A declared recognition is honest as long as it is called declared. An account is one way of being authenticated, kept as an entity while its keys change; many who act through one account, or one account speaking as many, both cut the tie between the one who acted and the name written.
+- Arrives at: recognition (new; from Org Brain; the three ways are Karant's "bindings", borrowed from identity and access management)
 - Ideas: b01-003, b01-009, b01-017, b01-018, b01-058, b01-079
 - Gaps: B2
 - Sources: karant/CONTEXT.md:3297-3320; karant/docs/record/gaps.jsonl:421; karant/CONTEXT.md:3380; karant/docs/record/events.jsonl:2
 - Analogy: "KARANT must NOT know who pulls the strings behind a seat" | karant/docs/record/gaps.jsonl:201
-- State: part: an acted-for record says who acted, through which key and for whom; no record carries a grade, and a session takes a platform agent's name by a typed command, a declared binding that is not named as one; naming the grades is planned
-- Links: 1.12, 1.13, 1.16, 2, 3, 5
+- State: part: an acted-for record says who acted, through which key and for whom; no record carries a grade, and a session takes a platform agent's name by a typed command, a declared recognition that is not named as one; naming the grades is planned
+- Links: 1.12, 1.13, 1.16, 3.2, 3.6, 5.15, 6.16
 
 ### 1.15 An identity is the outside view
 - Asks: Is an identity everything there is to the one who acts?
@@ -187,19 +187,19 @@
 - Sources: karant/docs/record/gaps.jsonl:220; ss-automation/docs/guides/consciousness-architecture.md:11-16; org-brain/GLOSSARY.md:23
 - Analogy: "like humans note things about each other" | karant/docs/record/gaps.jsonl:220
 - State: part: a platform agent's profile is kept apart from its name and its accounts; nothing in Org Brain is called a self, and where personality is kept is planned and is Book 16's to settle
-- Links: 1.13, 1.16, 11, 13, 16
+- Links: 1.13, 1.16, 11.2, 16.1, 16.3, 16.10
 
 ### 1.16 Who said so
 - Asks: What is kept when someone tells us that something is so?
 - Situation: A line in a file reads "The deployment is healthy." Two days later the site is down and the line is still there; nothing says who said it, when, or whether they had looked. (The written book's case, kept.) Added case: a row said a machine had no access to the code; it was true when written, the machine was given access a day later, and the row, undated, went on being read as true.
-- Structure: A system does not know things; what it has is that, at some moment, an identity said something was so. That saying is kept, tied to its author, and may be false. Added: the rule between the two kinds of record. An event says a thing happened and cannot be mistaken about it; a statement says someone takes a thing to be so, and its making is kept as its author and date, not as a second record. A statement about something that can change also says as of when and by whom or what it was measured; what was seen is kept apart from what was made of it, so it can be read again when the reading proves wrong; and a report that code wrote from a run is the code's word, not the word of the one who did the work.
+- Structure: A system does not know things; what it has is that, at some moment, an identity said something was so. That saying is kept, tied to its author, and may be false. Added: the rule between the two kinds of record. An event says a thing happened and cannot be mistaken about it; a statement says someone takes a thing to be so, and its making is kept as its author and date, not as a second record. A statement about something that can change also says as of when and by whom or what it was measured; what was seen is kept apart from what was made of it, so it can be read again when the reading proves wrong; and a report that code wrote from a run is the code's word, not the word of the one who did the work. The author named on a text follows who wrote it, in both directions: a program's draft is not passed off as a person's, and a text a person rewrote is not left marked as a program's draft.
 - Arrives at: statement (existing; from Org Brain)
-- Ideas: b01-022, b01-031, b01-060
+- Ideas: b01-022, b01-031, b01-060, b04-069
 - Gaps: B4
-- Sources: org-brain/books/1-identity-and-record.md:85; karant/docs/record/gaps.jsonl:453; ss-automation/.claude/commands/README.md:367; org-brain/README.md:16
+- Sources: karant/docs/record/gaps.jsonl:453; ss-automation/.claude/commands/README.md:367; org-brain/README.md:16; karant/docs/spec/SPRINTS.md:4549
 - Analogy: "Nobody touched the row; the world moved under it." | karant/docs/record/gaps.jsonl:453
 - State: part: knowledge records and acted-for records carry author and date; a statement record that also says as of when and measured by whom is planned
-- Links: 1.1, 1.2, 1.14, 2, 3, 13
+- Links: 1.1, 1.2, 1.14, 2.1, 2.3, 2.4, 13.2, 13.15
 
 ### 1.17 What would make it untrue decides how it is kept
 - Asks: Given any passage of writing, how do I know how it must be kept?
@@ -211,19 +211,19 @@
 - Sources: karant/docs/agents/storage.md:7-25; karant/CONTEXT.md:2955-2971; karant/docs/record/shelve-runs.md:26; org-brain/GLOSSARY.md:275
 - Analogy: "a record wearing a rule's clothes" | karant/docs/agents/storage.md:24
 - State: planned
-- Links: 1.1, 2, 3, 12, 15
+- Links: 1.1, 2.26, 3.18, 3.23, 3.27, 13.17, 15.1
 
 ### 1.18 What the later books build on
 - Asks: What kinds of thing are there in these books?
 - Situation: A later book brings a new word, and the reader cannot tell whether it names someone who is there, something kept as one, something written, or something worked out.
-- Structure: The four kinds stay as written: a person is someone who is there; an entity is kept as the same one; a record is written and stays written; a projection is worked out from what was written. Changed: sixteen words, not seven. Identity is an entity; event, statement, retirement and alias are records; status and fingerprint are projections; unknown is a value of a status. As-of, binding, age test and self are not kinds of kept thing, and the section says of each what it is said of (a projection; an identity; a passage; the one who acts).
+- Structure: The four kinds stay as written: a person is someone who is there; an entity is kept as the same one; a record is written and stays written; a projection is worked out from what was written. Changed: fourteen words, not seven. Identity is an entity; event, statement and retirement are records; status and fingerprint are projections; unknown is a value of a status. Recognition, age test and self are not kinds of kept thing, and the section says of each what it is said of (one act by an identity; a passage; the one who acts).
 - Arrives at: none (connecting section)
 - Ideas: none
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:101; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:53
 - Analogy: none
 - State: built
-- Links: 0, 9, 16
+- Links: 0.16, 9.7, 9.21, 16.1
 
 ### 1.19 What this book takes for granted
 - Asks: Which words and sentences does this book assume without argument?
@@ -235,7 +235,7 @@
 - Sources: org-brain/books/1-identity-and-record.md:112; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:36
 - Analogy: none
 - State: built
-- Links: 0, 2, 4, 9
+- Links: 0.16, 2.13, 4.5, 9.2, 9.3, 9.4
 
 ## Fates
 
@@ -330,21 +330,23 @@ b01-088 placed 1.9
 b01-089 moved 2: drawing a lesson from a check is knowing
 b01-090 out duplicate-of-book: glossary Mechanism: a rule and its file cite each other
 
+## Received
+
+b04-069 placed 1.16
+
 ## Entries
 
 record | existing | 1.1 | A dated line, written as something happens and kept in one home, that nothing later can make untrue; it is put right only by adding another.
 event | new | 1.2 | A record that a happening took place, of a type from a closed list; it says the thing happened and nothing about whether it worked.
 entity | narrowed | 1.3 | Something set up once and kept as the same one, which records are about; it carries a mark that means nothing, and its kind says which change would make it another one.
 projection | existing | 1.4 | What the records about an entity add up to on one question, worked out and never written by hand.
-as-of | new | 1.5 | The moment a projection describes, carried by every copy of it that leaves the store.
-alias | new | 1.7 | A record that a given name, in one system or from one speaker, means a given entity.
 fingerprint | new | 1.8 | The mark of a content that must not change, worked out from the content itself, so the same content is the same thing and any change is another.
 status | existing | 1.9 | The projection that says where one entity stands: one word of a closed list that includes unknown, read from records alone, with its allowed moves declared.
 unknown | existing | 1.10 | The value shown when the records do not say; it is never replaced by a guess, and under it lies one of three cases (nothing owed, an owed record missing, or a record that says "not known").
 retirement | new | 1.11 | The record that ends a thing: it names that one thing and the reason, and nothing is deleted.
 person | existing | 1.12 | A human being: the only one who can, in the end, be asked to answer for what was done.
 identity | existing | 1.13 | The entity kept for one who acts, a person or a program; everything done is written against it, never against an account or a machine.
-binding | new | 1.14 | One way an identity is met (declared, authenticated or attributed), each with a named grade of trust.
+recognition | new | 1.14 | The way an identity was recognised in one act (declared, authenticated or attributed), with its named grade of trust; the word replaces "binding", which Book 6 keeps.
 self | new | 1.15 | The inside view of an identity: what it is like to be the one who acts; its character belongs here, not to the identity.
 statement | existing | 1.16 | A record that an identity said something is so, with its date and, where the thing can change, as of when and how it was measured; what was said may be false.
 age test | new | 1.17 | The one question that sorts any passage of writing: what would make this untrue? The answer fixes how the passage is kept.
@@ -353,40 +355,48 @@ age test | new | 1.17 | The one question that sorts any passage of writing: what
 
 What changes against the written book
 
-- Added sections (ten): 1.2 event, 1.5 as-of, 1.6 (connecting, gap B5), 1.7 alias, 1.8 fingerprint, 1.10 unknown, 1.11 retirement, 1.14 binding, 1.15 self, 1.17 age test. The nine written sections keep their headings and their order relative to each other (now 1.1, 1.3, 1.4, 1.9, 1.12, 1.13, 1.16, 1.18, 1.19). The opening lines change from "seven words" to sixteen, the contents table gains ten rows, and the book gains five parts and an opening quotation.
-- New entries (nine): event, as-of, alias, fingerprint, unknown (it has an entry in the old form under "Status words"; here it gets its book and the three cases), retirement, binding, self, age test.
+- Added sections (ten): 1.2 event, 1.5 (a projection is not a source; no word), 1.6 (connecting, gap B5), 1.7 (names; no word), 1.8 fingerprint, 1.10 unknown, 1.11 retirement, 1.14 recognition, 1.15 self, 1.17 age test. The nine written sections keep their headings and their order relative to each other (now 1.1, 1.3, 1.4, 1.9, 1.12, 1.13, 1.16, 1.18, 1.19). The opening lines change from "seven words" to fourteen, the contents table gains ten rows, and the book gains five parts and an opening quotation.
+- New entries (seven): event, fingerprint, unknown (it has an entry in the old form under "Status words"; here it gets its book and the three cases), retirement, recognition, self, age test.
 - 1.1, changed claim: adds "one home" (a second copy or a line on an unread side copy is not kept). The sentence "it is written as the thing happens" stays, but 1.2 now says a row filled in afterwards must say so (b01-008 shows such rows exist).
 - 1.3, changed claim: the written sentence "Everything that can be said about it may change" and the entry's "nothing else about it is fixed" are too strong. Org Brain's own rule gives a requirement a new mark when what it demands changes (traceability.md:51). The outline says each kind of entity states which change makes a new one. The entry's From line changes from "new" to a narrowed borrow, and its Tradition line gains Karant's objection ("entity" is under Avoid at karant/CONTEXT.md:3252, because it "drops the finite-set discipline"). "Domain modelling" is the field named in gap B1; I did not find a source that names the author borrowed from, so the writer must confirm it before the dictionary names one.
-- 1.4, changed entry line only: the glossary says projection is "From: new"; Karant has the projection law with a stated tradition (CONTEXT.md:2038-2051), so From should name Karant. The entry's Avoid line lists "cache" and "snapshot"; Karant uses "cache" for a published copy that carries its as-of. The Avoid line can stay, but the writer should know the source uses the word.
+- 1.4, changed entry line only: the glossary says projection is "From: new"; Karant has the projection law with a stated tradition (CONTEXT.md:2038-2051), so From should name Karant. The entry's Avoid line lists "cache" and "snapshot"; Karant uses "cache" for a published copy that carries its date. The Avoid line can stay, but the writer should know the source uses the word.
 - 1.9, changed claims: adds "covers every case exactly once" and the declared allowed moves (gap S3). The written sentence that unknown is "for when the records do not say" now points on to 1.10.
-- 1.13, changed claims: the last three written paragraphs (the account as a door that is also an entity; how an identity is recognised; "the ways are not equally strong") move to 1.14 and are replaced there by the three bindings with named grades. 1.13 states which sense of "identity" is meant (gap W1).
-- 1.16, changed claims: adds the rule between event and statement (gap B4), and "as of when, measured by whom or what" for a statement about something that can change. The written paragraph "Not every record is a statement … It was the approval" now uses the word event.
+- 1.13, changed claims: the last three written paragraphs (the account as a door that is also an entity; how an identity is recognised; "the ways are not equally strong") move to 1.14 and are replaced there by the three ways of being recognised, with named grades. 1.13 states which sense of "identity" is meant (gap W1).
+- 1.16, changed claims: adds the rule between event and statement (gap B4), "as of when, measured by whom or what" for a statement about something that can change, and the rule that the author named on a text follows who wrote it (b04-069, received from Book 4). The written paragraph "Not every record is a statement … It was the approval" now uses the word event.
 - 1.18 and 1.19: the list of kinds and the list of givens are revised as their Structure lines say.
+
+Second pass: words demoted, and the word that had to change
+
+- Demoted from entries (two): as-of and alias. As-of: its nearest neighbour is a record's own date, and nothing built treats the two differently; 1.5 now says "the moment it describes, written on it as a date", and Book 13 has valid time (13.2) and stale (13.15) for the rest. Alias: a kept name is a statement that this name means that entity, with its author and how far it is trusted; no table, rule or check of ours treats it differently from a statement today (the one table that joins names, external_identities, joins sign-ins, which is recognition). If a general table of names is built, with the rule to ask on a weak match, alias would earn its entry back.
+- Kept after the same test: retirement (its own table, its own command, and a check that refuses it while anything open points at the thing); recognition (a record of an act must say which way was used, and a declared one uses no credential at all, so it is not Book 5's credential, 5.15); event, fingerprint, unknown, self and age test stay because other books link to them (6.4, 5.13, 2.10, 16.1, 13.17).
+- "Binding" is Book 6's word (6.16), so this book's sense needs another. Proposed: recognition. Reasons: the written book and the Identity entry already say "recognised" ("a record of who did something says which way was used"), Book 3 uses the same plain word in 3.2 ("Being recognised is not being allowed"), and it covers all three ways. Considered and set aside: credential (Book 5's word, and it names only the authenticated way: a declaration shows no credential); attestation (Karant uses it for the store vouching for a claim, again one way only); way in (the written book's phrase for an account; it does not cover the name a record writes down); tie and link (link is Book 0's word, 0.7). Karant itself uses "binding" for both senses, so whichever word the owner rules, one of the two departs from the source and its entry should say so.
 
 Where sources disagree with each other or with Org Brain today
 
 - Event: SS Automation uses it for the happening (glossary.yaml:584), Karant for the record (CONTEXT.md:3055-3066). Taken as ruled in gap B4. Two glossary entries of ours (Acted-for record, Decision) list "event" under Avoid, and the entry form forbids an avoided word that is another entry's term; those two Avoid lines must change, and someone must say whether an acted-for record is an event.
+- Avoid lines of this book's entries that other books now run into: Statement avoids "fact" and "note", which Book 2 defines (2.3, 2.26); Identity avoids "principal", which Book 3 defines (3.1); Record avoids "log" and "history". From this book's side, "fact" is the hard one: 2.3 calls what is on record a fact, while 1.16 says that keeping a statement does not make it so. If "fact" is allowed, it must mean an event or a statement as kept, never what a statement says.
+- Overlap to settle between books: 1.5 and 2.3 both carry Karant's "Projection is not a witness" (1.5 for projections, 2.3 for facts); 1.1's "one home" and 5.2 (copy); 1.1's "put right by adding" and 2.23 (correction); 1.11 and 3.26 (supersede), 4.19 (drop), 13.13 (tombstone). Each pair should end as one claim in one book and a link from the other.
 - Missing records: Karant says "State is always stored, never implied by absence" (CONTEXT.md:150) and also "absence IS the signal, no alive:false is ever written" (seatworthiness-battery-v1.md:70). 1.10 reconciles them through the owed case: a beat is owed, so its absence is a fault that can be found, not a meaning read into a blank. The owner should check that this reading is his.
 - Status and the clock: the bus calls "silent", "unresponsive" and "lost" statuses and reads them from a heartbeat's age (docs/agent-bus/README.md:210). The book says a status never reads the clock. Either the bus words become projections of another kind, or "lost" becomes a status only once the bus writes the record that ends the session. The outline assumes the second.
 - No reopen: Karant's ledger has no record that reopens (gaps.jsonl:320); Org Brain's obligations allow expired to become discharged (platform-schema.mjs:1178). Both fit 1.9's "allowed moves are declared", but they are different choices.
-- Identity: the glossary has three uses in one file: the new-form entry (an entity kept for one who acts), "Agent identity" (a platform agent's accounts outside Org Brain, which 1.14 would call bindings), and "The name is the identity" (line 14). The entry "Agent identity" needs another name or a note once binding exists.
-- Grades of trust: the sources name the three bindings but give no closed list of grades. Karant's event log uses declared, authenticated with the provider named, and system (events.jsonl), and its vocabulary adds attested for a machine (CONTEXT.md:3384). The owner must fix the list before the entry is written.
-- Karant says the product must not know who is behind a party while the log must know the whole chain (gaps.jsonl:201). Org Brain is both product and log. 1.14 keeps only the second half; the first half may belong to Book 3 with the two-party rule (gap E2).
+- Identity: the glossary has three uses in one file: the new-form entry (an entity kept for one who acts), "Agent identity" (a platform agent's accounts outside Org Brain, which 1.14 would call ways of being recognised), and "The name is the identity" (line 14). The entry "Agent identity" needs another name or a note once recognition exists.
+- Grades of trust: the sources name the three ways but give no closed list of grades. Karant's event log uses declared, authenticated with the provider named, and system (events.jsonl), and its vocabulary adds attested for a machine (CONTEXT.md:3384). The owner must fix the list before the entry is written.
+- Karant says the product must not know who is behind a party while the log must know the whole chain (gaps.jsonl:201). Org Brain is both product and log. 1.14 keeps only the second half; the first half belongs with the two-party rule (3.6, gap E2).
 
 Doubts about placement and form
 
-- Self (least sure). The owner's ruling gives self a meaning that leans on identity, and Book 16 treats it in full. I gave it an entry here because a book may not use a word from a later book. It fits none of the four kinds in 1.18: it is not kept, and it is not a person. Either "self" becomes a fifth root beside person, or the entry moves to Book 16 and 1.15 becomes a connecting section in plain words.
-- Binding fits the four kinds badly as well: a declared binding is a record, an account is an entity, and attribution is a field of a record. Its "Is a" line is not settled by the sources.
-- "Owed" in 1.10. Gap B7 puts "a record is owed, and by when" on the obligation, which is Book 4's word. Book 1 says "owed" and "due point" in plain words and links forward. If that is not acceptable, 1.10 must move to Book 4 or the obligation must move down to Book 1.
+- Self (least sure; the owner will rule). It is defined here, in the one short section 1.15, as the inside view of an identity, and Book 16 links to it. It fits none of the four kinds of 1.18. It is not a person (a program has an identity and, on the ruling, an inside view, and is not a human being). It is not an entity, because nothing is set up and kept: what is kept for the one who acts is the identity. It is not a record, because it says nothing. It is not a projection, because a projection is worked out from records by anyone who reads them, which is the outside view again. A fifth root would mean four things. First, 1.18 would name five kinds, and the fifth would be the only one besides person that is there whether or not anything is kept. Second, Book 9's rule that every "Is a" chain ends at a root (9.7, 9.21) gains a root that nothing in the store can carry: its "In code" line would read "none" by nature, not "none yet". Third, the words of Books 11, 13 and 16 about character, values and what was lived through would hang from it, where today they hang from records about an identity (a tendency read from the record, 11.2). Fourth, it would say in the dictionary that a program has an inside, which 16.10 ("they do not make it a person") must then bound. The alternatives: keep four roots and give self the line "Is a: nothing" with the note "said of an identity", which is a root in form if not in name; or rule that self is only a plain word for what Book 16 describes, and drop the entry.
+- Recognition fits the four kinds badly as well: a declaration is a record, an account is an entity, and attribution is a field of a record. 1.18 treats it as something said of one act, with no kind; its "Is a" line is not settled by the sources.
+- "Owed" in 1.10. Gap B7 puts "a record is owed, and by when" on the obligation, which is Book 4's word (4.5). Book 1 says "owed" and "due point" in plain words and links forward. If that is not acceptable, 1.10 must move to Book 4 or the obligation must move down to Book 1.
 - "Program". The written book uses it for anyone who acts and is not a person; the glossary's words are platform agent, phase agent and delegate agent, all later books' words. I kept "program" as a plain word (b01-072 flags it). It reads oddly for a platform agent that has a name and a profile; the owner may want a ruling.
-- Account, key and mark stay plain words. Account is explained in 1.14 as one authenticated binding; "Account key" exists in the glossary. If account should be an entry, it is an entity and belongs in 1.14.
-- The six kinds in 1.17 name rule, procedure, preference, working note and tripwire before the books that define them (3, 15, 2). They are written there in plain words. Karant's own run of the test found it leaks: "a rule carrying its own measurement has no type" (shelve-runs.md:26), which 1.17 handles by splitting the passage; a rule whose subject was deleted has no answer in the sources. Our "Retirement trigger" looks like Karant's tripwire; I did not merge them.
+- Account, key and mark stay plain words. Account is explained in 1.14 as one way of being authenticated; "Account key" exists in the glossary. If account should be an entry, it is an entity and belongs in 1.14.
+- The six kinds in 1.17 name rule, procedure, preference, working note and tripwire before the books that define them (3.18, 15.1, 3.23, 2.26, 3.27). They are written there in plain words. Karant's own run of the test found it leaks: "a rule carrying its own measurement has no type" (shelve-runs.md:26), which 1.17 handles by splitting the passage; a rule whose subject was deleted has no answer in the sources. Our "Retirement trigger" (3.27) looks like Karant's tripwire; I did not merge them. Book 13 also has a section on the age test (13.17), which now links here.
 - Fingerprint as "a projection" in 1.18 is my reading (it is worked out from what was written). It could equally be left with no kind.
-- Sixteen words is more than twice the written seven, against the owner's rule of fewest words. If words must go, drop first: age test as an entry (keep the section), as-of (fold into 1.4), fingerprint (fold into 1.3 as the second kind of sameness).
-- The opening quotation carries the binding half of the book best. A candidate for the record half is "Nobody touched the row; the world moved under it." (karant/docs/record/gaps.jsonl:453), used here as the analogy of 1.16.
+- Fourteen words is twice the written seven, against the owner's rule of fewest words. If more must go, age test could become a plain question (the section stays), but Book 13 links to it as a word.
+- The opening quotation carries the recognition half of the book best. A candidate for the record half is "Nobody touched the row; the world moved under it." (karant/docs/record/gaps.jsonl:453), used here as the analogy of 1.16.
 - Poles: the input proposed "the one who acts | what is written about it". I dropped "about it": most records are about things that do not act (a project, a price), and many are written by the one who acts, not about it. "Stays" carries the first section's claim.
 - Moved ideas I am unsure of: the two on writing a thing's intention on the thing itself (b01-030, b01-037) went to Book 5 because every case is a cloud resource; they could instead sit in 1.3 as "a record made when the entity is set up". The journal ideas (b01-053, b01-083 to b01-085) went to Book 2 after gap G7.
-- b01-003 (only text of evidenced authorship counts as a person's writing) is placed in 1.14 as a case of attribution; it is thin there and could be `out local`.
+- b01-003 (only text of evidenced authorship counts as a person's writing) is placed in 1.14 as a case of attribution; it is thin there and could be `out local`. It now has a neighbour in 1.16 (b04-069), and the two could sit together.
 - Quote checks corrected by opening the source: b01-057 is at org-brain/docs/agent-bus/README.md:210, b01-059 at the same file line 114, b01-060 at org-brain/README.md:16. Of the merged ones: b01-030 is at ss-automation/.claude/analyses/2026-01-03-entity-configuration-intention-analysis.md:640, b01-050 at ss-automation/docs/guides/speculative-pruning.md:289, b01-051 at agent-kernel-mcp/resources/.claude/commands/evolve.md:1246, b01-054 at ss-automation/.claude/skills/database-migration/SKILL.md:405.
-- Gaps not in my input that touch this book: C7 (absence inside a declared reach) continues 1.10 in Book 2; B8 (a record's two times, and when a statement stops being quotable) continues 1.16 in Books 2 and 13; E2 (the one who ruled and the hand that carried it out) continues 1.14 in Book 3; A10 and D10 take 1.19's givens to Books 9 and 2; F1 notes that Book 1 states rules without saying what makes them fail when broken, which the State lines here answer only in part.
+- Gaps not in my input that touch this book: C7 (absence inside a declared reach) continues 1.10 at 2.10; B8 (a record's two times, and when a statement stops being quotable) continues 1.16 at 13.2 and 13.15; E2 (the one who ruled and the hand that carried it out) continues 1.14 at 3.6; A10 and D10 take 1.19's givens to 9.2 to 9.4 and 2.13; F1 notes that Book 1 states rules without saying what makes them fail when broken, which the State lines here answer only in part.
 - No place in the set: b01-036 (keeping git history in one line), which is a habit of one project.
