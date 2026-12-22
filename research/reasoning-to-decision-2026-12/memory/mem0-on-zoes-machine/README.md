@@ -10,3 +10,9 @@ Set up on 23 Dec 2026 at the owner's request, to try memory systems through ever
 - **Capture is on purpose only.** Nothing is captured automatically. Automatic capture would cost one model call a turn and is the owner's to decide.
 - **Usage reporting** is off (`MEM0_TELEMETRY=false`).
 - **Cost.** The first test (one text turned into seven facts, one text kept, three searches) cost well under one US cent.
+
+## Later the same night: the hosted plugin replaces this for everyday use
+
+The owner then put a Mem0 key in the key store, so Mem0's own plugin for Claude Code (version 0.3.3) is installed on Zoe's machine with that key, and `api.mem0.ai` is allowed on her environment. It captures and recalls by itself and keeps what it stores on Mem0's servers, so it survives a new machine. Its usage reporting is off. It is given the stable user id `zoe-org-brain`.
+
+The open-source setup above stays on the machine, unused. Its recall hook was removed after an hour, for a reason worth keeping: it fired on every event the session received, background task notices included, and each time put four whole journal entries in front of Zoe, most of them unrelated to the event. Recall that costs nothing to trigger is not free to read.
