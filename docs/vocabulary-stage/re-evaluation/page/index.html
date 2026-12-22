@@ -88,7 +88,7 @@ textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
 <h2>How far to trust this</h2>
 <ul>
 <li><b>Agreement shows a verdict is stable, not that it is right.</b> The two chose the same kind of action on 170 of 240 words. Both run on the same kind of model, and both were shown our present definitions. Ivy measured what that did.</li>
-<li><b>Where both say "keep", they mostly copied us.</b> On 28 words both files carry the identical sentence, which is the outline's own proposal word for word. So a "keep" here means neither found a fault while reading our wording. It does not show the wording is right. A test without the definitions is running to settle this.</li>
+<li><b>Where both say "keep", they mostly copied us, so I tested those words with the definitions hidden.</b> On 28 words both evaluators wrote the identical sentence, which was our own. A third reader was then given 31 "keep" words with only real lines of use, and no definition. By my reading of the two side by side: on 21 the reader arrived at the same meaning as ours, on 8 ours says more than the uses show (it adds a rule or narrows the word), and on 2 the reader's meaning is not ours. The reader's sentence is on each of those cards. This count is my own reading and Ivy has not checked it.</li>
 <li><b>Where both say "change", they agree on the fault, not on the fix.</b> Of 48 words that both reworded well away from our text, the two new meanings resemble each other on only 8. So each card shows both rewordings. Neither is "the agreed new meaning".</li>
 <li><b>Against a key of eight words you had already ruled on, each scored 4.</b> Two misses were the key's fault. Two were real: both would drop "experience" and "self", and both would drop "threshold". The cause is my brief, not two separate judgements: its second test asked whether a word is used more narrowly than its ordinary meaning, and words kept for the sake of a shared reading cannot pass that.</li>
 <li><b>So treat every "no entry" verdict as a candidate, not a finding.</b> A second step is running on those 52 words and on the 70 contested ones. It asks for one place where Org Brain relies on a shared reading of the word.</li>
@@ -177,7 +177,7 @@ function card(t){
   return `<article id="w-${t.id}" class="${c[2]}"><h3>${esc(t.w)}</h3><div class="chips"><span class="chip ${c[1]}">${c[0]}</span><span class="chip">${t.today?"In the glossary today":"Proposed by the outlines"}</span>${t.often?"":'<span class="chip contested">Not used often</span>'}${t.often&&!t.oftenOB?'<span class="chip reorg">Little used in Org Brain itself</span>':""}</div>
 <p class="def">${esc(t.def||t.outline||"No definition yet.")}</p>
 <div class="cnt">${u("Org Brain",t.o)} · ${u("Karant",t.k)} · ${u("SS Automation",t.s)}</div>
-<button class="more" aria-expanded="false">Show both verdicts</button><div class="two" hidden></div>
+${t.blind?`<div class="ev" style="margin:8px 0"><h4>What a reader made of it from the uses alone, shown no definition</h4><p>${esc(t.blind)}</p>${t.blindread?`<small>Zoe's reading: ${esc(t.blindread)}</small>`:""}</div>`:""}<button class="more" aria-expanded="false">Show both verdicts</button><div class="two" hidden></div>
 <div class="opts">${opts.map(([k,l])=>`<button class="opt" data-c="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
 <textarea id="n-${t.id}" hidden placeholder="What should happen to this word?" aria-label="Note on ${esc(t.w)}"></textarea><div class="saved" id="s-${t.id}"></div></article>`;
 }
