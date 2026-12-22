@@ -99,7 +99,7 @@ My reply: agreed as the end state. No existing table fits (the decisions table t
 ## 22 Dec 2026, about 16:30 ICT: the nine books (owner)
 Shown the nine books beside the six aspects he named, with my recommendation to keep the nine because organisation is too large for one book. His answer, quoting that recommendation: "I take your recommendation."
 
-## 22 Dec 2026, about 16:33 ICT: research goes into the database in the schema stage (owner)
+## 22 Dec 2026, about 16:32 ICT: research goes into the database in the schema stage (owner)
 Asked "Should the research go into the database in the schema stage, or should I have the table built now?", his answer: "Schema stage".
 So: the research record is not merged into `main`; it stays on a branch, fixed by a tag, until the schema stage designs its table and the `ob` commands that read it. Each document then gets properties from closed lists (kind, subject, date, source project) so that a decision tree can branch on them later. Jev is not built or tested in this stage.
 
