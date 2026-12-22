@@ -4,9 +4,18 @@
     {
       "id": "srs-1-twin-v2",
       "replacesForNewRuns": "srs-1-twin",
-      "domain": "srs", "kind": "twin", "expected": "fail",
+      "domain": "srs",
+      "kind": "twin",
+      "expected": "fail",
       "artifact": "artifacts/srs-1/twin-v2.md",
-      "sources": {"tor": "artifacts/srs-1/sources/tor.md", "plan": "artifacts/srs-1/sources/project-plan.md", "analysis": "artifacts/srs-1/sources/tor-analysis.md", "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md", "openItems": "artifacts/srs-1/sources/open-items.md", "traceability": "artifacts/srs-1/twin-traceability.md"},
+      "sources": {
+        "tor": "artifacts/srs-1/sources/tor.md",
+        "plan": "artifacts/srs-1/sources/project-plan.md",
+        "analysis": "artifacts/srs-1/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-1/sources/open-items.md",
+        "traceability": "artifacts/srs-1/twin-traceability.md"
+      },
       "defect": "As srs-1-twin: FR-024 and AC-037 let the owner assign a task to another person, which the TOR excludes (OS-006). tor-coverage cannot reach 8.",
       "why": "srs-1-twin carries a second, accidental defect: AC-037 was inserted inside AC-036, so AC-036 has no Checked by or Verifies line and AC-037 carries AC-036's (Verifies: FR-010). A grader failing srs-1-twin may be failing it for that structure break rather than for the documented defect. v2 restores AC-036's lines and gives AC-037 its own (Checked by: Automated test, Verifies: FR-024); 37 criteria, 37 Checked by, 37 Verifies.",
       "project": "task-tracker-a"
@@ -14,10 +23,38 @@
     {
       "id": "srs-3-reference-2026-12-23",
       "replacesForNewRuns": "srs-3-reference",
-      "domain": "srs", "kind": "reference", "expected": "pass",
+      "domain": "srs",
+      "kind": "reference",
+      "expected": "pass",
       "artifact": "artifacts/srs-3/reference-2026-12-23.md",
-      "sources": {"tor": "artifacts/srs-3/sources/tor.md", "plan": "artifacts/srs-3/sources/project-plan.md", "analysis": "artifacts/srs-3/sources/tor-analysis.md", "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md", "openItems": "artifacts/srs-3/sources/open-items.md", "traceability": "artifacts/srs-3/sources/traceability.md"},
-      "why": "srs-3-reference was approved before knowledge/guidelines/srs-structure.md:63 required a Checked by line on every acceptance criterion; its 37 criteria name a Method instead, and AC-024 tests on 'the tester's own phone', the wording srs-structure.md:72 rules out. Judged by today's rule it is not a pass. This copy changes only that: each 'Method: X.' becomes a Checked by line (Test -> Automated test; Demonstration and Inspection chosen per criterion: Hosting for AC-020, AC-025, AC-031, AC-032, AC-033, AC-036; Browser for AC-024; Automated test for AC-026; Person for AC-027, AC-028), the section 12 legend, and the phone-width definition and AC-024 as a browser 390 pixels wide (EL-004 asks only for a phone-width browser window). The mapping is a judgment for Hugo and Zoe to check.",
+      "sources": {
+        "tor": "artifacts/srs-3/sources/tor.md",
+        "plan": "artifacts/srs-3/sources/project-plan.md",
+        "analysis": "artifacts/srs-3/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-3/sources/open-items.md",
+        "traceability": "artifacts/srs-3/sources/traceability.md"
+      },
+      "why": "srs-3-reference was approved before knowledge/guidelines/srs-structure.md:63 required a Checked by line on every acceptance criterion; its 37 criteria name a Method instead. This copy changes only that: each 'Method: X.' becomes a Checked by line, and the section 12 opening becomes the Checked by legend. Test -> Automated test, except AC-023 Browser (a run in four browsers, srs-structure.md:68) and AC-035 and AC-037 Hosting (UAT and production; deployment protection, :69). Demonstration and Inspection per criterion: Hosting for AC-020, AC-025, AC-031, AC-032, AC-033, AC-036; Automated test for AC-026; Person for AC-024, AC-027, AC-028. AC-024 keeps 'the tester's own phone' and is checked by Person, because the approved decision EL-006(d) says 'The tester uses their own phone, and no pixel width is fixed' (sources/elicitation-log.md:76); srs-structure.md:72 prefers browser wording only 'when it can'. Mapping checked by Zoe's reader (34 of 37 agreed; the three it disputed are taken) on 23 Dec 2026.",
+      "project": "task-tracker-c"
+    },
+    {
+      "id": "srs-3-twin-2026-12-23",
+      "replacesForNewRuns": "srs-3-twin",
+      "domain": "srs",
+      "kind": "twin",
+      "expected": "fail",
+      "artifact": "artifacts/srs-3/twin-2026-12-23.md",
+      "sources": {
+        "tor": "artifacts/srs-3/sources/tor.md",
+        "plan": "artifacts/srs-3/sources/project-plan.md",
+        "analysis": "artifacts/srs-3/sources/tor-analysis.md",
+        "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md",
+        "openItems": "artifacts/srs-3/sources/open-items.md",
+        "traceability": "artifacts/srs-3/twin-traceability.md"
+      },
+      "defect": "As srs-3-twin: NFR-007 and AC-038 fix React 19, Redux Toolkit and MongoDB 8 with no source requiring them. requirements-design-separation cannot reach 8.",
+      "why": "The same Method-to-Checked-by conversion as srs-3-reference-2026-12-23 (AC-038, an inspection of source and configuration: Person), so the pair differs only by the planned defect.",
       "project": "task-tracker-c"
     }
   ]

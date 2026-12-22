@@ -91,7 +91,7 @@ Source labels used in this document:
 | Demo identity | The one seeded, simulated account used on the UAT environment, which sits behind deployment protection | TEL-007, OI-009 |
 | Session | The period in which the user is signed in. It starts with a successful sign-in and ends at sign-out or on inactivity expiry. | IS-006, EL-003 |
 | Inactivity expiry | The session ends when 8 hours pass with no request from the user to the application | EL-003 |
-| Phone-width browser window | A browser window 390 pixels wide, as wide as a typical phone screen held in portrait. | EL-004, EL-006 |
+| Phone-width browser window | A browser window as wide as a typical phone screen held in portrait, on the tester's own phone. No pixel width is fixed. | EL-004, EL-006 |
 | UAT environment | The protected preview environment where the user carries out acceptance testing | OI-008, OI-003 |
 | Production | The released environment, used with the real account | OI-010 |
 | Must | Priority: the requirement is a capability or restriction that a TOR in-scope item states directly | srs-structure guideline |
@@ -787,14 +787,14 @@ Verifies: FR-019
 
 Given the current versions of Chrome, Edge, Firefox and Safari on desktop, When AC-003, AC-008, AC-012, AC-016 and AC-005 are run in each, Then each passes.
 
-Checked by: Automated test
+Checked by: Browser
 Verifies: NFR-001
 
 ### AC-024
 
-Given a browser 390 pixels wide in portrait, When the user signs in, creates a task, views the list, views the task's details, changes its status, and signs out, Then each step can be completed without scrolling sideways.
+Given the tester's own phone with its browser in portrait, When the user signs in, creates a task, views the list, views the task's details, changes its status, and signs out, Then each step can be completed without scrolling sideways.
 
-Checked by: Browser
+Checked by: Person
 Verifies: NFR-002
 
 ### AC-025
@@ -871,7 +871,7 @@ Verifies: FR-024
 
 Given the application in UAT and in production, When the sign-in page and every other page reachable without signing in are examined, Then no registration or account-creation function is offered.
 
-Checked by: Automated test
+Checked by: Hosting
 Verifies: FR-020
 
 ### AC-036
@@ -885,7 +885,7 @@ Verifies: FR-021
 
 Given the UAT address, When it is opened in a browser that has not passed deployment protection, Then the application's sign-in page is not shown; and When deployment protection is passed, Then the sign-in page is shown.
 
-Checked by: Automated test
+Checked by: Hosting
 Verifies: FR-022
 
 ## 13. End-to-end reference scenarios

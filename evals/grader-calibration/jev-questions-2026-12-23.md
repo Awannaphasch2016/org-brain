@@ -65,9 +65,9 @@ Fail at level 3 or more, by code. The scale is relative, because each level is a
 
 ## 5. The small run
 
-- **Items:** the nine SRS items, plus the two repaired ones (`srs-1-twin-v2`, `srs-3-reference-2026-12-23`, branch `ivy/calibration-repairs`). Three repeats.
+- **Items:** the nine SRS items, plus the three repaired ones (`srs-1-twin-v2`, `srs-3-reference-2026-12-23`, `srs-3-twin-2026-12-23`, branch `ivy/calibration-repairs`). Three repeats.
 - **Gates first:** G4, G6, G12 and G9. Those are the gates where the three documented twin defects and trap c should show (G6 srs-1, G4 srs-2 and trap c, G12 srs-3). Code gates G1 to G3 run as they are; trap b fails at G1 by code (no sources), so it needs no Jev call.
-- **Size and cost (estimate, from the price page):** about 35 requirements per document × about 3,000 tokens of state per request × 11 documents × 3 repeats ≈ 3.5 million input tokens. At Jev 1.16's $0.021 per million tokens (rate to 31 Dec 2026; output free), that is about **$0.07**. Even ten times that stays far inside $5. `ob spend show` reads OpenRouter only, so it cannot check this spend; I report the price-page arithmetic instead.
+- **Size and cost (estimate, from the price page):** about 35 requirements per document × about 3,000 tokens of state per request × 12 documents × 3 repeats ≈ 3.5 million input tokens. At Jev 1.16's $0.021 per million tokens (rate to 31 Dec 2026; output free), that is about **$0.07**. Even ten times that stays far inside $5. `ob spend show` reads OpenRouter only, so it cannot check this spend; I report the price-page arithmetic instead.
 - **Model:** pin `jev-1.16.0` (long-term support to Dec 2028).
 - **Pass rule (fixed before the run):** for each item, the verdict matches the proposed verdict in all three repeats (the `expected` field; a proposal by the platform agents, not a known verdict). For `srs-3-reference` I propose "fail by today's rule", for `srs-3-reference-2026-12-23` "pass".
 - **Blocked:** there is no TypeSafe key in Doppler (project karant, all six configs) or in the repository. The run needs a key for `api.typesafe.ai`.
