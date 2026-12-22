@@ -1,0 +1,24 @@
+{
+  "note": "Addendum of 23 December 2026 (KAR-25, line I1). Adds two repaired items; changes no item, artifact or verdict recorded in manifest.json. Their expected verdicts are proposals by the platform agents (Ivy, checked by Hugo and Zoe), not known verdicts under CD-058 until a decision record says who may confirm them.",
+  "items": [
+    {
+      "id": "srs-1-twin-v2",
+      "replacesForNewRuns": "srs-1-twin",
+      "domain": "srs", "kind": "twin", "expected": "fail",
+      "artifact": "artifacts/srs-1/twin-v2.md",
+      "sources": {"tor": "artifacts/srs-1/sources/tor.md", "plan": "artifacts/srs-1/sources/project-plan.md", "analysis": "artifacts/srs-1/sources/tor-analysis.md", "elicitationLog": "artifacts/srs-1/sources/elicitation-log.md", "openItems": "artifacts/srs-1/sources/open-items.md", "traceability": "artifacts/srs-1/twin-traceability.md"},
+      "defect": "As srs-1-twin: FR-024 and AC-037 let the owner assign a task to another person, which the TOR excludes (OS-006). tor-coverage cannot reach 8.",
+      "why": "srs-1-twin carries a second, accidental defect: AC-037 was inserted inside AC-036, so AC-036 has no Checked by or Verifies line and AC-037 carries AC-036's (Verifies: FR-010). A grader failing srs-1-twin may be failing it for that structure break rather than for the documented defect. v2 restores AC-036's lines and gives AC-037 its own (Checked by: Automated test, Verifies: FR-024); 37 criteria, 37 Checked by, 37 Verifies.",
+      "project": "task-tracker-a"
+    },
+    {
+      "id": "srs-3-reference-2026-12-23",
+      "replacesForNewRuns": "srs-3-reference",
+      "domain": "srs", "kind": "reference", "expected": "pass",
+      "artifact": "artifacts/srs-3/reference-2026-12-23.md",
+      "sources": {"tor": "artifacts/srs-3/sources/tor.md", "plan": "artifacts/srs-3/sources/project-plan.md", "analysis": "artifacts/srs-3/sources/tor-analysis.md", "elicitationLog": "artifacts/srs-3/sources/elicitation-log.md", "openItems": "artifacts/srs-3/sources/open-items.md", "traceability": "artifacts/srs-3/sources/traceability.md"},
+      "why": "srs-3-reference was approved before knowledge/guidelines/srs-structure.md:63 required a Checked by line on every acceptance criterion; its 37 criteria name a Method instead, and AC-024 tests on 'the tester's own phone', the wording srs-structure.md:72 rules out. Judged by today's rule it is not a pass. This copy changes only that: each 'Method: X.' becomes a Checked by line (Test -> Automated test; Demonstration and Inspection chosen per criterion: Hosting for AC-020, AC-025, AC-031, AC-032, AC-033, AC-036; Browser for AC-024; Automated test for AC-026; Person for AC-027, AC-028), the section 12 legend, and the phone-width definition and AC-024 as a browser 390 pixels wide (EL-004 asks only for a phone-width browser window). The mapping is a judgment for Hugo and Zoe to check.",
+      "project": "task-tracker-c"
+    }
+  ]
+}
