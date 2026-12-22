@@ -38,7 +38,7 @@ It stops being true: the buyer may settle what counts as good while looking. In 
 > A verifier's score never replaces the person's gate.
 Source: /home/user/org-brain/docs/agent-architecture/README.md:30
 > The work then goes to the person's gate whether or not every criterion was met
-Source: /home/user/org-brain/docs/agent-architecture/README.md:25
+Source: /home/user/org-brain/docs/agent-architecture/README.md:26
 An open item due at the gate makes the gate refuse Approve until a person decides (the same file, line 23).
 - Who accepts: a person (1), a grader (2), named people under a rule (3), the receiving session (4), nobody named (5).
 - The owner's rule of 22 Dec 2026 is about acceptance and is not part of its meaning. Read in the plan at commit ef0c692:
