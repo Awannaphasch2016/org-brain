@@ -10,6 +10,10 @@ The owner asked for this reset for one reason: so that Linear tools run without 
 - **Hugo** (engineer) and **Ivy** (evaluator of phase agents) are the two platform agents you work with. At each step all three agree before it is concluded. Each proves a doubt for itself.
 - The owner decides. A report from Hugo, Ivy or a reader you started is never his approval.
 
+## Read this first: the Linear workspace is not settled
+
+On 23 Dec 2026 Zoe put the work into the Linear workspace `software-factory-wwp` (team `SOF`, issues SOF-12 to SOF-23). Later in the same hour the session's Linear connection pointed to another workspace, `karant` (team `KAR`), which holds six older issues and has another member. The owner was asked which one is meant. **Find his answer before you create anything in Linear.** Every issue's text is kept in `LINEAR-SEED.md` beside this file, with what to do for either answer. Until he answers, treat section 4 of this document and that file as the list of work.
+
 ## 2. First ten minutes, in this order
 
 1. Read `AGENTS.md` and `CLAUDE.md` in `/home/user/org-brain`.
@@ -35,10 +39,10 @@ The owner asked for this reset for one reason: so that Linear tools run without 
 
 | What | Where |
 |---|---|
-| Your work: plans, steps, what waits on what, what waits for the owner | Linear, workspace `software-factory-wwp`, team `SOF`, four projects named "Org Brain · …" |
+| Your work: plans, steps, what waits on what, what waits for the owner | Linear. Made in workspace `software-factory-wwp`, team `SOF`, four projects named "Org Brain · …". Which workspace is meant is not settled: see the top of this document. A copy of every issue is in `LINEAR-SEED.md` |
 | Every ruling the owner made, dated, with his words | `docs/vocabulary-stage/TRANSITION-PLAN.md` on branch `zoe/vocab-m1`, section "The owner's decisions since the record was frozen" |
 | The plan for working without him, and its rules | `docs/vocabulary-stage/EXECUTION-PLAN.md`, same branch |
-| The ten decisions he has not answered, as a page | Artifact slug `fc86ed10-93f3-4a7c-b046-8252f12b06b7`, answers in its collection `answers` |
+| The eleven decisions he has not answered, as a page | Artifact slug `fc86ed10-93f3-4a7c-b046-8252f12b06b7`, answers in its collection `answers` |
 | What you learned: mistakes, lessons, connections | Branch `journal/zoe`, file `journal/zoe.jsonl` (33 entries on 23 Dec). `journal/README.md` says how to write one |
 | Research on Jev projects, DSPy, Mulligan, memory systems | Branch `research/reasoning-to-decision-2026-12`, folder of the same name. Start with `SYNTHESIS.md` and `memory/MEMORY-SYNTHESIS.md` |
 | Vocabulary working files: outlines of 17 books, re-evaluation, gaps, readers' reports, earlier plans, the owner's inputs | Branch `research/vocabulary-working-files-2026-12` |
@@ -58,7 +62,7 @@ Linear holds it. This is only the map, so you can check Linear against it.
 | SOF-14 | **Owner:** a Linear key in Doppler | Host `api.linear.app` is allowed since 23 Dec. The key `LINEAR_API_KEY` was not in Doppler yet |
 | SOF-15 | Every launched session gets the environment updates | Pull request 743 merged. The environment's stored setup script was replaced. Unproven until a fresh session starts: you are the first such session |
 | SOF-16 | The journal in the platform's database | Hugo's pull request 744 waits on CD-081 |
-| SOF-17 | Linear is where platform agents keep their work | Pull request from branch `zoe/linear-work-tracking` waits on CD-082 |
+| SOF-17 | Linear is where platform agents keep their work | Pull request 745 (draft) waits on CD-082. The workspace is not settled |
 | SOF-18 | Trial of Claude-Mem and Mem0 | Running. See section 6: Mem0 must be put back on a new machine |
 | SOF-19 | The first hour of unattended work | Not approved yet. Do not start it before he approves |
 | SOF-20 | Vocabulary stage, M1 to M9 | M0 done. Two pages await his review |
@@ -70,10 +74,11 @@ Not yet in Linear, and yours to add when you take them up: fold Ivy's nine amend
 
 ## 5. What only the owner can unblock
 
+0. **Which Linear workspace holds Zoe's work:** `karant`, where the connection points now, or `software-factory-wwp`, where the twelve issues are.
 1. **The plan for the first hour and its spending figure** (page decisions 1 and 2). Until he gives a figure, spend nothing on paid model calls.
 2. **Two commands that add decision records.** Each writes to the platform's database, and your session refuses such a write unless he allows that exact command, once. Prepare the worktree, show him the exact command, and wait. Never get it done another way.
    - CD-081, for the journal. Draft: `CD-081.draft.md` on the research branch.
-   - CD-082, for Linear. The current draft text is in the pull request's description on branch `zoe/linear-work-tracking`.
+   - CD-082, for Linear. The current draft text is in the description of pull request 745 (draft, branch `zoe/linear-work-tracking`).
 3. **A Linear key** as `LINEAR_API_KEY` in Doppler config `platform-defaults`. Then sign the command in with the line in the `linear-work` skill.
 4. **Whether Mem0 may receive a session that holds a client's material** (page decision 10). Until he answers, keep client work out of your session.
 5. **His review of two pages:** outlines of the seventeen books (artifact slug `6fb57efe-c43d-4ba5-be68-8290d1e3c74b`) and the re-evaluation findings (slug `416d4446-8d3e-4ae1-b33b-f2b20614987e`).
@@ -93,7 +98,7 @@ claude plugin list
 
 Put back by hand:
 
-- **The Linear command**, until the pull request from `zoe/linear-work-tracking` is merged:
+- **The Linear command**, until pull request 745 is merged:
   `git fetch origin zoe/linear-work-tracking && git show origin/zoe/linear-work-tracking:cloud-env/updates/0003-linear-cli.sh > /tmp/0003.sh && bash /tmp/0003.sh apply`
 - **Mem0's plugin.** It is on Zoe's machine only, on purpose, until the owner answers decision 10. The key never appears on screen:
   ```bash
