@@ -1,23 +1,31 @@
 # Synthesis: what exists, what we have, and the smallest foundation
 
-Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: Hugo has checked sections 2, 7 and 8 against the code on `main` and corrected them (see "Hugo's check" in section 2). Ivy has not yet checked.** Research and planning only. Nothing here is a decision, and nothing has been built.
+Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: Hugo has checked sections 2, 7 and 8 against the code on `main` and corrected them (see "Hugo's check" in section 2). Ivy has traced twelve statements to the readers' reports and said where the conclusions go beyond them; her corrections are applied and listed under "Ivy's check" below. She could not check the reports against the primary sources, which her session does not have.** Research and planning only. Nothing here is a decision, and nothing has been built.
 
 ## How to read this
 
 - **What the readers did.** Each read one source from its code or text and cited file and line. None ran any code. Their reports are in `projects/` (the existing projects) and `ledger/` (Mulligan's ideas).
 - **What I did.** I read the two DSPy reports in full and the core sections of the others, spot-checked that eight cited papers exist under the numbers given, and checked three statements about Org Brain in our own code.
 - **What is mine.** Sections 1, 2, 7 and 11 to 14 are my conclusions. They are marked where they go beyond a reader's finding.
+- **Ivy's check (23 Dec 2026).** Ten of twelve statements held against the reports; one was overstated and is corrected (who can wait for a person); one she could not find, and it is now cited (section 10, point 1). Three findings were prompted by my briefs and should be read with that in mind:
+  - **The column "What its README overstates" in section 3.** The brief asked every reader for one such mismatch. A full column shows that they looked, not that these projects exaggerate more than others.
+  - **The table in section 4.** The brief had every reader judge a project by your eight steps. "Step 7 not covered" partly reflects that the projects were not built for your step 7.
+  - **The shape in section 2 and the order "code, then Jev, then a model, then a person".** Both were in the sheet given to every reader, and both come from text you passed on. The readers did not discover them.
+  
+  Not prompted, and stronger for it: the DAF-JEV recomputation, the canned benchmark, the wins against a random opponent, the callback that cannot refuse a call, and the one-model limit of generated programs.
 - **Limits.** The readers ran on a substitute model. Most of the Jev projects are weeks old with one author. "Tested" means a test exists, not that anyone here saw it pass.
 
 ## 1. The answer in short
 
 1. **No existing project turns an intent into a circuit of decisions by itself.** In every project read, an AI agent or a person does that step by following written instructions, and nothing measures how well it goes. Two papers that come closest list it as future work.
 2. **Everything after that step exists somewhere, at least once:** a checked form for one decision, a checked form for a flow of decisions, running, pausing for a person, replay, fitting thresholds, rewording questions, rewriting a whole flow.
-3. **DSPy is a good optimizer and a poor representation.** It speaks Jev natively. A DSPy program is not data that can be inspected, cannot ask a person, cannot answer "cannot tell", and lives in Python while our platform is Node.
-4. **The one step nobody has is the check against the intent.** No project derives the test of success from the intent and then has it judged independently. Our acceptance rule, known verdicts and experiment protocol already do part of this.
+3. **DSPy is a good optimizer and a poor representation.** It has a Jev client of its own, marked experimental. A DSPy program is not data that can be inspected, cannot ask a person, cannot answer "cannot tell", and lives in Python while our platform is Node.
+4. **The step no project read has is the check against the intent.** None derives the test of success from the intent and then has it judged independently. In the wider field such checks exist only where the result is formal, such as access-control policy; for a flow that mixes code and judgments none was found. Our acceptance rule, known verdicts and experiment protocol already do part of this.
 5. **My recommendation: do not build a compiler. Extend the obligations and judgments we already have.** Section 2 explains why, and how Hugo's check changed what I first wrote.
 
-## 2. One form under all of it (my conclusion)
+## 2. One form under all of it
+
+**Whose idea this is.** The shape below is the building block from the text you passed on, and every reader was given it. What is mine is the claim about where it already lives in our code, which Hugo then corrected.
 
 The following are the same shape:
 
@@ -71,7 +79,7 @@ Two of your rulings bear on the order of any work: no database change in the voc
 | **prompt2jev** | A written method for splitting a prompt into six destinations (choice, yes or no, score, code, keep for a language model, drop), a decision contract, and a checker of shape and wording | As a skill plus one Python file, MIT | A wording check is said to enforce more than it does. It covers one request, not a circuit |
 | **DSPy** | Declaring typed operations; one question answerable by Jev or a language model; tuning prompts and thresholds against a metric | Yes: version 3.5.1, MIT, Python only. Its Jev types are marked experimental | The docs say optimizers tune only instructions, examples and weights; two also change code and thresholds |
 | **Jev Decision Graph** | Four ideas: no node without a fallback, dependencies declared by name, the model answers and code routes, tests that check the path taken | Only as a readable example: 409 lines, no licence | "Replay decisions, compare model versions": no replay exists. Its benchmark uses canned answers |
-| **DAF-JEV** | Sound arithmetic for networks of beliefs; choosing the next question by current uncertainty | Yes as a Python 3.14 library, MIT | "Calibration" compares Jev with itself. Its one real run gives 0.434 where the textbook answer is 0.110 |
+| **DAF-JEV** | Sound arithmetic for networks of beliefs; choosing the next question by current uncertainty | Yes as a Python 3.14 library, MIT | "Calibration" compares Jev with itself. Its one real run reports 0.434 where the textbook tables in its own tests give 0.110 (the reader's recomputation; the README does not mention the gap) |
 | **TypeWright** | The discipline: four separate files of labelled cases (train, validate, calibrate, test), a review flag when evidence is thin, a frozen file that runs without DSPy | From source only. Its live path needs DSPy 3.4.0 exactly; DSPy has since removed the class it builds on | "Alignment with DSPy is done" holds for one old version |
 | **The Intent Compiler** | A checkable plan between the sentence and the action; a closed list turns inventing into choosing | No: an article with no code and no results | Its "reliability bound" is a definition of average error, not a bound |
 | **JevHarness** (found in the lists) | The whole flow as one text a model can rewrite; the validator shown to the writer; an outage never counted as a bad flow | Partly: no licence, some nodes run on macOS only | Its diagram shows a model writing the first flow; no code does that. Five of six newly won games were against a random opponent |
@@ -87,9 +95,9 @@ Two of your rulings bear on the order of any work: no database change in the voc
 | 2. Find the questions, decisions, relations, limits and outcomes | jevc's five rules; prompt2jev's split table | Written methods only, carried out by an AI agent, **never measured** |
 | 3. A form in between | jevc (one decision); jevy and Sapho (a flow); TypeWright (Jev only); JevHarness | Good forms exist. None holds the intent, the reasons or what was left out, except jevc's list of the remainder |
 | 4. Turn the form into something that runs | jevc (six targets), JevHarness, jevy | Covered |
-| 5. Each operation by Jev, code, a model or a person | DSPy swaps Jev and a model by hand; prompt2jev has a rubric | **Nobody chooses among all four from evidence.** A person as a judge appears only in jevy's wait |
+| 5. Each operation by Jev, code, a model or a person | DSPy swaps Jev and a model by hand; prompt2jev has a rubric | **Nobody chooses among all four from evidence.** Only jevy can wait for a person's answer; Jev Decision Graph and DAF-JEV can only end by handing a case to one |
 | 6. Run it | all of them | Covered. Only jevy can stop and continue days later |
-| 7. Judge the result against the intent, independently | none | **Not covered anywhere.** Sapho and our own protocol have the discipline; nobody derives the test from the intent |
+| 7. Judge the result against the intent, independently | none | **Not covered in any project read.** Sapho and our own protocol have the discipline; nobody derives the test from the intent |
 | 8. Improve the decisions and how they are joined | DSPy, DecisionOps, TypeWright, JevHarness | Covered for wording and thresholds. For the joining, one project with thin evidence |
 
 ## 5. DSPy at the six levels you named
@@ -210,7 +218,7 @@ Items 3 and 7 fold into the experiment on writing a first flow. Item 9 folds int
 
 From the wider-field reader, each with its source in `ledger/related-work.md`. I checked that the papers exist; I did not read them.
 
-1. **Put everything code can settle into code first.** In one study code checks alone reached 68%, decision-model questions alone 57%, both 72%, neither 50%. In another, every condition in two hand-built graphs turned out to have a code rule.
+1. **Put everything code can settle into code first.** In one study code checks alone reached 68%, decision-model questions alone 57%, both 72%, neither 50%. In another (DeciderGraph, `ledger/related-work.md:156`), every edge condition in two hand-built graphs turned out to have a code rule.
 2. **A checker cannot repair an intent nobody stated.** Complete it, have it approved in small pieces, then freeze it before generating anything.
 3. **Write the first flow from a real run, not from the description alone.** Flows made without evidence of a run were brittle.
 4. **Always include the plain baseline.** For 37% to 63% of 35 techniques from one 2026 conference, a newer model with a single prompt did better.
@@ -246,7 +254,7 @@ That is five things, plus a small runner for a flow (section 8). A language, an 
 - **"Compiler" is the wrong word for the step that matters.** Karant's glossary already warns against "semantic compiler" because it "promises soundness over natural language that nothing can provide". DSPy uses "compile" for tuning. jevc itself separates the two honestly: an AI agent "lifts" plain language into the form, and only the checked steps after that are compiling. I would say "writing a flow" for the first and keep "compile" for steps a checker can refuse.
 - **DSPy as the foundation.** See sections 5 to 7.
 - **Mulligan as a foundation.** See section 9.
-- **Networks of beliefs as the next step for circuits.** The one project that does it feeds unvalidated numbers into exact arithmetic and gets a wrong answer with full precision.
+- **Networks of beliefs as the next step for circuits.** The one project that does it feeds unvalidated numbers into exact arithmetic and reports 0.434 where the textbook tables give 0.110.
 - **My own first version of section 2 was wrong** about where the gate lives in our code. Hugo corrected it.
 - **My own summary sheet was wrong** to say we keep no provenance inside generated text.
 - **My own interim note was wrong** to say JevHarness has a model write the first flow.
