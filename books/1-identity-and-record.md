@@ -76,6 +76,8 @@ Three [records][record] say that "Mali", "mali-w" and account 4471 each did some
 
 The renamed project had the same trouble, and the answer is the same. Whoever acts in Org Brain is kept as an [entity], set up once and outlasting every account, name, key and machine. That entity is an [identity]. Mali is a [person], and what is kept for her is her identity. Hugo is a program, and has one too.
 
+An account is one way in. It is an entity as well, kept as the same account while its keys change, but it is not the one who acts: it is a door that an identity comes through.
+
 Everything done is written against the identity, never against the account or the machine it was done through. So tomorrow's Hugo is held to today's promise, because the promise was never attached to today's machine.
 
 How an identity is recognised when it turns up is a separate matter, and it changes. Hugo gets a new key. Mali adds a phone number. Each time, a record is added about the identity: this key was given on this day, that one was withdrawn on that day. Which keys count now is a [projection]. And the ways are not equally strong. Typing a name into a form proves little. Signing in with a password proves more. Someone reading later may need to weigh that, so a record of who did something also says how they were recognised.
@@ -92,7 +94,7 @@ So what is kept is never the bare sentence. It is a record that a given [identit
 
 Not every record is a statement. When the customer pressed Approve, the line that appeared was not anyone's word about the approval. It was the approval. Pressing the button and writing the line were one thing, so the line cannot be mistaken about whether the customer approved.
 
-Now suppose the developer writes in a weekly report: "The customer approved the design." Nothing later can change whether the customer approved on Monday, so the line passes the test of the first section. It may still be false: it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. A bare sentence with nobody behind it is not kept at all.
+Now suppose the developer writes in a weekly report: "The customer approved the design." Nothing later can change whether the customer approved on Monday, so the line passes the test of the first section. It may still be false: it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. What is recorded is the saying: "On Friday the developer said that the customer approved the design." That line is written as the saying happens, and nothing later can change whether it is true. Whether the customer approved is what the statement says, and that may be false. A bare sentence with nobody behind it is not kept at all.
 
 A program can make a statement too, since it has an identity: a program that checks the site and reports it healthy is making one. Which [person] answers for a program's word is a question of authority, and Book 3 takes it up. How a statement comes to be relied on is the whole subject of Book 2.
 

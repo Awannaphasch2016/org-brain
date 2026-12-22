@@ -371,7 +371,7 @@ A dated line, written as something happens, that nothing later can make untrue. 
 
 ### Statement
 
-A [record] that an [identity] said something is so. It ties the word to its author and makes nothing true.
+A [record] that an [identity] said something is so. What is recorded is the saying, which ties the word to its author; what was said may be false.
 
 - **Book:** 1. Identity and record
 - **Is a:** [record]
