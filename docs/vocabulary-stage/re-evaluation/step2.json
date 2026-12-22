@@ -1,0 +1,856 @@
+{
+"alias": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/harness.mjs, function `modelId` (the model aliases of harness/models.mjs)",
+"quote": "\"unknown model \\\"${value}\\\": use an alias from harness/models.mjs or a gateway id\""
+},
+"allowance": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "All three searched. Org Brain: Neon's data-transfer allowance in code comments and one test. Karant: free-tier allowances in dated records. No rule."
+},
+"answer key": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "experiments/PROTOCOL.md, \"The judge\", item 1 (Code)",
+"quote": "\"The answer key is checked by a person before it counts\""
+},
+"anti-pattern": {
+"rely": "sister",
+"own": false,
+"kind": "skill",
+"where": "karant/.claude/skills/tdd/SKILL.md, section \"Anti-patterns\"; ss-automation/.claude/CLAUDE.md, principle 10 \"Testing Anti-Patterns\" and principle 35",
+"quote": "\"Anti-Pattern: Principle Amnesia - knowing a principle abstractly but forgetting to apply it in new domains.\""
+},
+"arm": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "experiments/schema.sql, table `experiment_arms`; command `ob experiments invalidate --arm` (docs/commands.md)",
+"quote": "\"An arm: one approach compared in the experiment\""
+},
+"arrival": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Org Brain: \"arrival order\" of queue items only. Karant: glossary entries (Out-of-band; an unbuilt \"arrival check\"). No rule, skill or check turns on it."
+},
+"authority pattern": {
+"rely": "sister",
+"own": false,
+"kind": "skill",
+"where": "karant/.claude/skills/map-workflow/SKILL.md, step 4 \"shape and authority\"; type `AuthorityPattern` in karant/src/lib/dsl/core.ts",
+"quote": "\"per decision: judgment shape (comparison · threshold · selection · approval) and authority pattern (the five in core.ts)\""
+},
+"authority record": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/platform-schema.mjs, table `authority_records` (migration 045) and its append-only trigger; tests/authority.test.mjs",
+"quote": "\"authority_records is append-only: % is refused\""
+},
+"backing": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "karant/docs/record/coordination-patterns-literature-audit-2026-0903.md, the audit's gate (one dated audit record, not a standing rule)",
+"quote": "\"one we coined without backing is legitimate but speculative and must be LABELLED as ours\""
+},
+"behaviour": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/guidelines/srs-completeness.md, \"Classifying what is missing\" (the product's behaviour, not an agent's)",
+"quote": "\"Never use D for something that defines the product's behaviour, its scope, or its acceptance.\""
+},
+"body": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/TRANSITION-PLAN.md, owner's ruling of 22 Dec 2026 21:59 on the closing book; outside it Org Brain's uses are the body of a message, letter or request, and the built place is Karant's (karant/CLAUDE.md, `fleet-alarm-checks`, docs/agents/bodies.json)",
+"quote": "\"what ran and what was written (body)\""
+},
+"book": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs, `BOOKS` and checks 1 and 2",
+"quote": "\"Book \\\"${book}\\\" is not one of the nine\""
+},
+"borrowed word": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/TRANSITION-PLAN.md, owner's rule of 22 Dec 2026 23:53; the same rule stands in Karant (CONTEXT.md preamble; .claude/skills/semantic-alignment/SKILL.md)",
+"quote": "\"Borrow words that are not conflicting. Standing in shoulder of giant.\""
+},
+"boundary": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "karant/CLAUDE.md, \"Security is in the database, not the UI\"; ss-automation/.claude/CLAUDE.md, principle 19 \"Cross-Boundary Testing\"",
+"quote": "\"RLS is the boundary. Hiding a nav link is presentation; redirecting is courtesy.\""
+},
+"buffer": {
+"rely": "sister",
+"own": false,
+"kind": "skill",
+"where": "karant/.claude/skills/work-graph/lens.md (and CONTEXT.md \"Buffer\"); Org Brain's uses are the Buffer of program code",
+"quote": "\"At slack ≤ buffer that goal's chain becomes the ⏰ deadline-bound constraint\""
+},
+"capability rent": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant only: its own glossary entry and gap-log rows; no skill, rule or check turns on it. None in Org Brain or SS Automation."
+},
+"charter": {
+"rely": "sister",
+"own": false,
+"kind": "skill",
+"where": "karant/.claude/skills/explain-visually/SKILL.md and other skills, which call their own SKILL.md \"this charter\" (CONTEXT.md \"Charter\")",
+"quote": "\"A reported break is a failure case for improving this charter.\""
+},
+"claim": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "docs/reporting-standard/README.md, principle 5 \"Evidence for every conclusion\"; `claimant` in lib/obligations.mjs (`agentctl claim` is another sense: taking a work item)",
+"quote": "\"Every fact, completion claim, conflict and blocker links to evidence\""
+},
+"clock": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "scripts/signoff.mjs (the sign-off hooks); docs/agent-architecture/subagent-execution.md, run record (\"On Karant's clock\"); GLOSSARY.md \"Status\" (\"never from the clock\")",
+"quote": "\"A model has no clock, so a typed time can be a guess.\""
+},
+"concept": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": ".claude/skills/domain-modeling/GLOSSARY-FORMAT.md; scripts/check-dictionary.mjs, check 4 \"one entry per concept\" (both about writing the glossary)",
+"quote": "\"When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.\""
+},
+"confabulation": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant only: its glossary entry and dated records (conclusions.jsonl); no skill, rule or check. None in Org Brain or SS Automation."
+},
+"configuration": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "experiments/PROTOCOL.md, \"The judge\", and column `experiments.configuration` (experiments/schema.sql); knowledge/decisions/CD-070",
+"quote": "\"The judge is named before any run and recorded in the experiment's configuration as `judge`\""
+},
+"consent": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/guidelines/precedence-and-conflicts.md, \"Boundaries\" (the verb; the noun is used nowhere)",
+"quote": "\"That card only consents to a GitHub write.\""
+},
+"contradiction": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/change-review.mjs (class must be elaboration or contradiction); knowledge/guidelines/change-control.md, \"Rules\" (feedback against the frozen TOR)",
+"quote": "\"A contradiction is rejected. It does not change the TOR and it is not added as a requirement.\""
+},
+"cost": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-052; GLOSSARY.md \"Model price\", Avoid line (cost is kept for a spend reservation's amount)",
+"quote": "\"The platform's paid model calls may cost at most $40 in a calendar month (UTC).\""
+},
+"definition": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs, check 1; Karant's recon agent has a rule on it (.claude/agents/recon.md)",
+"quote": "\"the definition is more than two sentences\""
+},
+"delegate agent": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/vocabulary.mjs, `actorKind` and `dischargerKind` value `delegate_agent`; knowledge/decisions/CD-049",
+"quote": "\"or by their delegate agents within the grants those people gave\""
+},
+"dependency": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "harness/skills/draft-issues/SKILL.md; check `validate_feature_issues` (lib/issues-validate.mjs)",
+"quote": "\"Dependencies must be acyclic.\""
+},
+"dictionary": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs (the command's name); docs/vocabulary-stage/ENTRY-FORM.md, \"Where things live\"",
+"quote": "\"**The dictionary** is `GLOSSARY.md`. One entry per concept.\""
+},
+"doer": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs, `POSITION_WORDS`",
+"quote": "\"a \\\"by who\\\" rule names none of the position words (requester, doer, rater, decider, sponsor)\""
+},
+"economies of scope": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "One use in all three: Karant's own glossary entry. No rule, skill or check."
+},
+"entry": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "knowledge/README.md (a knowledge entry, held by scripts/check-knowledge.mjs); scripts/check-dictionary.mjs, check 4 (a dictionary entry)",
+"quote": "\"An entry is a Markdown file in a class folder. It opens with front matter\""
+},
+"envelope": {
+"rely": "yes",
+"own": false,
+"kind": "two documents",
+"where": "docs/commands.md, \"What a command is\", and scripts/ob.mjs with lib/commands/index.mjs",
+"quote": "\"Every answer is one JSON envelope\""
+},
+"environment": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-SEC-001; knowledge/decisions/CD-015 (\"one database per environment\")",
+"quote": "\"Secrets stay in the host environment.\""
+},
+"estimate": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/reporting-standard/tools/check-report.mjs; command `ob spend show --estimate` (knowledge/decisions/CD-074)",
+"quote": "\"a known estimate needs a confidence\""
+},
+"experience": {
+"rely": "sister",
+"own": false,
+"kind": "skill",
+"where": "karant/.claude/skills/explain-visually/SKILL.md, evidence grammar (CONTEXT.md \"Evidence grammar\", \"Merge type\"): a person's felt experience of a product, not what an agent went through in a session",
+"quote": "\"a running prototype walk-off for experience\""
+},
+"expiry": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/agent-delegation.mjs, function `expiry`; knowledge/decisions/CD-073 and CD-076; state `expired` in `obligationState`",
+"quote": "\"It may carry an expiry of up to a year.\""
+},
+"fallback": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-048 (also CD-037, CD-045, CD-057)",
+"quote": "\"There is no automatic fallback.\""
+},
+"feedback loop": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "ss-automation/.claude/principles/meta-principles.md, Principle #9 \"Feedback Loop Awareness\"; karant/.claude/skills/diagnosing-bugs/SKILL.md, \"Phase 1 — Build a feedback loop\"",
+"quote": "\"When failures persist, use `/reflect` to identify which loop type you're using\""
+},
+"fingerprint": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/platform-schema.mjs, table `grader_calibrations`; lib/grader-fingerprint.mjs; knowledge/decisions/CD-058",
+"quote": "\"fingerprint text not null check (fingerprint ~ '^[0-9a-f]{64}$')\""
+},
+"gate": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-GOV-004, \"Open items are gate criteria\"",
+"quote": "\"The gate for that phase refuses Approve while the item is open.\""
+},
+"generalize": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/TRANSITION-PLAN.md, owner's method of 22 Dec 2026 about 23:52, \"How it evolves\"; SS Automation's `/abstract` command also turns on it",
+"quote": "\"can the definition be generalized without losing its essential meaning\""
+},
+"given": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/ENTRY-FORM.md, \"The books\" (a draft the owner has not yet answered); every other use is the participle",
+"quote": "\"The seven givens (same, happen, say, so, may, want, can) are stated in book 0 and never defined.\""
+},
+"grant": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/vocabulary.mjs, `grantAction` and `actedForAuthority` value `grant`; table `agent_grants`; knowledge/decisions/CD-049",
+"quote": "\"On what authority: the person's own right, a grant, or none found (a refusal)\""
+},
+"grounded case": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-070; experiments/PROTOCOL.md, \"Before any run\" and \"Versions\"",
+"quote": "\"every case an experiment counts is grounded.\""
+},
+"handback": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "karant/scripts/hooks/README.md, the `SubagentStop` hook (scripts/hooks/gap-checkpoint.mjs)",
+"quote": "\"the parent never sees it, so the handback is where it has to be asked\""
+},
+"heartbeat": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/agent-bus/README.md, \"Liveness: the bus acts on heartbeats\"; column `agent_sessions.last_heartbeat_at` (docs/agent-bus/schema.sql)",
+"quote": "\"no heartbeat for `lost_after_seconds`: the session is ended and its claimed work returns to the queue\""
+},
+"hook": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "CLAUDE.md, \"Agent bus\"; command `agentctl hook session-start` (docs/agent-bus/README.md); PreToolUse hook scripts/decisions-guard.mjs",
+"quote": "\"The SessionStart hook says which agent you are, or asks you to find out.\""
+},
+"instantiate": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "ss-automation/.claude/CLAUDE.md, principle 35 \"Principle Instantiation Discipline\"; ss-automation/.claude/commands/kernel.md",
+"quote": "\"Full Tuple Protocol: Every prompt instantiates a Thinking Tuple\""
+},
+"integration event": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant: its own glossary entry only. SS Automation: \"API Gateway integration event\", another meaning. None in Org Brain."
+},
+"intelligent unit": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-QUA-001 (enforcedBy lib/intelligent-unit.mjs); knowledge/decisions/CD-010",
+"quote": "\"Every step of ISO Workflows is built as an Intelligent Unit: a writer, an independent verifier with a rubric, and at most three rounds.\""
+},
+"intuition": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "ss-automation/.claude/commands/validate.md, \"Evidence Over Intuition\"; karant/.claude/skills/explain-visually/SKILL.md (\"detection chooses, never intuition\")",
+"quote": "\"Intuition is a hypothesis. Validate with evidence.\""
+},
+"journal": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "ss-automation/.claude/commands/journal.md, command `/journal` (writes .claude/journals/)",
+"quote": "\"Log architecture decisions, error solutions, patterns, and process improvements with automatic category detection\""
+},
+"knowledge debt": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "scripts/check-knowledge.mjs (`grade: debt`); knowledge/README.md, front matter table",
+"quote": "\"grade debt and mechanism debt go together\""
+},
+"known verdict": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-058; lib/known-verdicts.mjs; action `platform.confirm_known_verdict`",
+"quote": "\"A grader is calibrated only against known verdicts.\""
+},
+"lease": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/agent-bus/README.md, \"Terms\"; column `work_items.lease_until` (docs/agent-bus/schema.sql)",
+"quote": "\"An expired lease returns the item to the queue.\""
+},
+"lifetime": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-076; lib/account-keys.mjs (how long a key lasts, not how long a store keeps a thing)",
+"quote": "\"The new key gets the old key's lifetime counted from now, or no expiry if the old one had none.\""
+},
+"link": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/vocabulary-stage/ENTRY-FORM.md, check 2, held by scripts/check-dictionary.mjs (the entry's sense); knowledge/lessons/L-112 (a link on a gate card)",
+"quote": "\"Every link leads to exactly one entry, and every entry is linked from the book its Book line names.\""
+},
+"memory": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-074; .claude/skills/investigate-run/SKILL.md (\"Don't guess from memory or from chat\")",
+"quote": "\"A report of cost to the owner gives the numbers the command returned, not a figure worked out from memory.\""
+},
+"message": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-GOV-001; CLAUDE.md, \"Slack\"",
+"quote": "\"A bot or assistant click, or a Slack message, is never an approval.\""
+},
+"metacognition": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "ss-automation/.claude/commands/list-commands.md, command category (and `mode: metacognitive` in commands/metadata.yaml; the adjective, not the noun)",
+"quote": "\"Metacognitive Commands (Thinking About Thinking)\""
+},
+"mind": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/TRANSITION-PLAN.md, owner's ruling of 22 Dec 2026 21:59 on the closing book; no use elsewhere in Org Brain, and the built place is Karant's (karant/CLAUDE.md, `npm run mind`, `mind-live-checks`)",
+"quote": "\"what was known and how it was decided (mind)\""
+},
+"model price": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-057; table `model_prices`; command `ob retire model_price`",
+"quote": "\"If the database has no price for a model, the call fails fast with a clear error and is not sent.\""
+},
+"note": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-026; GLOSSARY.md \"Run findings\" and \"Subagent log\", Avoid \"notes (alone)\", which the vocabulary lint holds",
+"quote": "\"The card carries the summary, and the agent's full notes go to the pull request.\""
+},
+"obligation": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/obligations.mjs, function `assertDischargerNotClaimant`; tables `obligations`, `obligation_events`; `obligationState` in lib/vocabulary.mjs",
+"quote": "\"the claimant (${claimant}) cannot discharge its own obligation\""
+},
+"observation": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "experiments/schema.sql, column `experiment_findings.kind`; lib/commands/experiments.mjs `FINDING_KIND`",
+"quote": "\"kind text not null check (kind in ('observation', 'conclusion', 'limitation', 'follow_up'))\""
+},
+"opportunistic": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant only: its own glossary entry and one analogy record. None in Org Brain or in SS Automation's rules."
+},
+"pattern": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "harness/skills/write-closure-report/SKILL.md; docs/agent-bus/README.md, \"Requests\" (the five coordination patterns)",
+"quote": "\"Propose a new lesson only for a pattern no existing lesson covers\""
+},
+"planned": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "experiments/schema.sql, status of `experiments` and `experiment_arms`; `FINDING_DISPOSITIONS` in lib/platform-schema.mjs (a status value, not a mark on a passage)",
+"quote": "\"status text not null default 'planned' check (status in ('planned', 'running', 'concluded', 'abandoned'))\""
+},
+"playground run": {
+"rely": "yes",
+"own": false,
+"kind": "two documents",
+"where": "docs/agent-playground.md (written for the Org Brain UI agent, naming GLOSSARY.md \"Playground run\") and lib/agent-playground.mjs",
+"quote": "\"A playground run gives the writer no tools: it gets the input as text, cannot ask a person, and returns the SRS itself.\""
+},
+"primary source": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "docs/reporting-standard/AGENT-INSTRUCTIONS.md; docs/reporting-standard/README.md, evidence confidence",
+"quote": "\"`met` needs a primary source that shows it (a merged PR, a passing test, a deployment, a signed document).\""
+},
+"priming": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant only: glossary entries (Priming, Captured open) and analogy records; no skill, rule or check. None in Org Brain; SS Automation one guide."
+},
+"project": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-037; table `projects`; `grantAction` value `project.create`",
+"quote": "\"A project whose `workflowDefinition` is missing or unknown follows nothing: no agent is started for it\""
+},
+"project team": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/project-team.mjs, function `projectTeamView` (tests/project-setup-flow.test.mjs); in prose the phrase stands only in its GLOSSARY.md entry",
+"quote": "\"The people assigned to a project during setup, each with a job role and the steps they approve.\""
+},
+"proposal": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-GOV-005, \"A default is a proposal, never a decision\"; table `workflow_finding_proposals` (CD-063)",
+"quote": "\"A default is a proposal until a person confirms it for the project.\""
+},
+"put to rest": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "scripts/agentctl.mjs, the session-start text given to every platform agent; docs/agent-bus/README.md, \"Put an agent to rest, and rehire it\"",
+"quote": "\"Keep it up to date, and put this agent to rest before the session closes\""
+},
+"rater": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/platform-schema.mjs, column `calibration_verdicts.rater_kind`; evals/grader-calibration/label.mjs `--rater-kind`",
+"quote": "\"rater_kind text not null check (rater_kind in ('person', 'delegate_agent', 'platform_agent', 'grader'))\""
+},
+"reader test": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "The phrase stands once, in the vocabulary plan, as a condition the owner has not ruled. No use in Karant or SS Automation."
+},
+"reading": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/platform-schema.mjs, tables `vercel_usage_readings` and `report_goal_readings`; lib/vercel-usage.mjs `fitReadings`",
+"quote": "\"Append-only: a reading is never changed, a newer one replaces it.\""
+},
+"recognition": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "The noun is used nowhere in Org Brain; the verb appears (\"a value nobody recognises\"). Karant has \"non-recognition\", SS Automation \"pattern recognition\": other meanings."
+},
+"reference reading": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "No use in any of the three outside the vocabulary plan; code and documents say baseline."
+},
+"relay": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "docs/agent-bus/README.md, \"The owner's messages from the web\"; lib/web-platform-agents.mjs",
+"quote": "\"A message from another agent that *reports* what the owner said is still a relay, and does not count as the owner's words.\""
+},
+"report": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/reporting-standard/README.md and docs/reporting-standard/tools/check-report.mjs",
+"quote": "\"A report answers ten questions, always in the same place\""
+},
+"request": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/agent-bus/README.md, \"Requests: one primitive for coordination\"; command `agentctl request`; table `requests` with its state check",
+"quote": "\"A request is a message to chosen agents with a rule for when it is satisfied and a deadline.\""
+},
+"requester": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs, `POSITION_WORDS`",
+"quote": "\"a \\\"by who\\\" rule names none of the position words (requester, doer, rater, decider, sponsor)\""
+},
+"resource": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/resources.mjs with lib/resources-vercel.mjs (run event kind `resource`, name `sandbox.reconciled`); the owner's rule of 18 Dec 2026 quoted there",
+"quote": "\"no orphaned sandboxes, builds, or other resources\""
+},
+"retirement trigger": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "The phrase stands only in its own GLOSSARY.md entry. The rule is carried under another name: the `retireWhen` field that scripts/check-knowledge.mjs requires."
+},
+"root": {
+"rely": "yes",
+"own": true,
+"kind": "check",
+"where": "[vocabulary work only] scripts/check-dictionary.mjs, `ROOTS` and `conceptMap`; every other use is a file root or \"root cause\"",
+"quote": "\"its \\\"Is a\\\" chain ends at \\\"${node.root}\\\", which is not one of the roots\""
+},
+"run crew": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/run-outcome.mjs, `runCrewMember` (the states of lib/run-team.mjs `TEAM_STATES`); two uses in all",
+"quote": "\"a run crew member's state (TEAM_STATES, lib/run-team.mjs)\""
+},
+"run findings": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "The phrase stands only in its own GLOSSARY.md entry. Code and decisions say notes (`recordNotes`, CD-026)."
+},
+"safe to repeat": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Two code comments in Org Brain (lib/gate-chain.mjs, lib/vercel-previews.mjs). The rule that exists says idempotent (knowledge/lessons/L-109)."
+},
+"sameness": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "ss-automation/.claude/commands/sameness.md, command `/sameness`; ss-automation/.claude/invariants/behavior-invariants.md",
+"quote": "\"Run full sameness test between original and clone websites using Layer 4 (Behavior) instrumentation\""
+},
+"score": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-QUA-001",
+"quote": "\"Each criterion is scored 1 to 10 and must reach 8; scores are not averaged, and an unscored criterion fails.\""
+},
+"secret": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-SEC-001; knowledge/engineering/ENG-004; CLAUDE.md, \"Secrets\"",
+"quote": "\"Never read, print, or commit secret values\""
+},
+"self": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "ss-automation/.claude/CLAUDE.md, principle 33 \"Consciousness Architecture\" (the Self layer is CLAUDE.md); Org Brain's uses are \"self-contained\" and `--self-marker`",
+"quote": "\"Self layer is small/persistent.\""
+},
+"session": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "CLAUDE.md, \"Agent bus\"; table `agent_sessions` with its `end_reason` check (docs/agent-bus/schema.sql)",
+"quote": "\"Every session here is an agent on the agent bus\""
+},
+"setting": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-048",
+"quote": "\"A setting karant.ai does not know stops every model call and says why; it does not fall back to AI Gateway.\""
+},
+"shared fate": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "One sentence in one Karant reference case (\"The checker shared fate with the checked\"). No rule, skill or check anywhere."
+},
+"signal": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": ".claude/skills/investigate-run/SKILL.md, check `step-runner-silent`; run event `step.signal` (lib/platform-store.mjs): a sign of life, not what a rule makes of events",
+"quote": "\"A step run has sent no signal for 20 minutes or more.\""
+},
+"sitemap": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "harness/subagents/figma-design-grader.md, the Flows metric; `JOURNEYS_PAGE` in lib/uiux-step.mjs",
+"quote": "\"a sitemap step with no screen behind it, scores Flows at 5 or less\""
+},
+"soul": {
+"rely": "yes",
+"own": true,
+"kind": "rule",
+"where": "[vocabulary work only] docs/vocabulary-stage/TRANSITION-PLAN.md, owner's ruling of 22 Dec 2026 21:59 on the closing book; no other use in any of the three",
+"quote": "\"who gave it and by what right (soul)\""
+},
+"spend reservation": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/platform-schema.mjs, table `spend_reservations` (migration 042); lib/spend-reservation.mjs; knowledge/decisions/CD-052",
+"quote": "\"A call whose reservation would pass the cap is not made\""
+},
+"stale": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/commands/hypotheses.mjs, `HYPOTHESIS_STATUSES` value `stale`; knowledge/decisions/CD-029",
+"quote": "\"Earlier evidence stops counting; it is stale until tested again.\""
+},
+"standard": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "lib/skills/load-knowledge.mjs, the skill every phase agent loads first; knowledge/standards/",
+"quote": "\"rules no project can waive. Follow every one.\""
+},
+"stop switch": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": ".claude/skills/gate-reviewer/SKILL.md; docs/agent-delegation.md, \"The stop switch\"; knowledge/decisions/CD-053",
+"quote": "\"`pausedReason` says why: `delegation_paused` (the organisation's stop switch)\""
+},
+"store": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-028 (the profile's package store; in code `store` is the data handle of lib/platform-store.mjs)",
+"quote": "\"A package not in the store is fetched from the project's registries, read-only\""
+},
+"subagent log": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "The phrase stands only in its own GLOSSARY.md entry. Code says team notes."
+},
+"subscription": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "docs/agent-bus/README.md, \"Terms\"; table `subscriptions` (docs/agent-bus/schema.sql); command `agentctl subscribe`",
+"quote": "\"A durable binding of an agent to a topic (`subscriptions`).\""
+},
+"supersede": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "command `ob decisions supersede` (docs/commands.md); `decisionStatus` value `superseded` in lib/vocabulary.mjs; knowledge/README.md",
+"quote": "\"A changed rule gets a new decision (`CD-nnn`) that names what it supersedes. Decisions are not rewritten.\""
+},
+"tendency": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "karant/docs/agents/behavior-inventory.md, the \"TENDS-TO\" table (columns tendency, incident, countermeasure, eval case)",
+"quote": "\"Every TENDS-TO row cites the incident that proved it\""
+},
+"term": {
+"rely": "yes",
+"own": false,
+"kind": "instruction",
+"where": "CLAUDE.md, \"Shared vocabulary\"; `lint-vocabulary.mjs --terms`; harness/skills/web-design-spec/SKILL.md",
+"quote": "\"Read it before you name anything: a route, a table, a page, a label, a file, or a term in a message.\""
+},
+"thinking mode": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "ss-automation/.claude/commands/step.md, command `/step`, step 4; ss-automation/.claude/kernel/schema.yaml (\"The thinking mode active in this modality\")",
+"quote": "\"Step 4: Select Process (Thinking Mode)\""
+},
+"threshold": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "harness/README.md, binding field `loop.threshold`, held by lib/grade-refine-loop.mjs; knowledge/guidelines/srs-structure.md (\"Do not invent a threshold: raise an open item.\")",
+"quote": "\"the loop stops when every median reaches the threshold or the round cap is reached\""
+},
+"truth": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/standards/STD-QUA-002 and knowledge/decisions/CD-057: only inside the phrases \"ground truth\" and \"single source of truth\"; the word alone is no term anywhere in Org Brain",
+"quote": "\"The verifier gets the writer's ground truth and decision record.\""
+},
+"universal claim": {
+"rely": "sister",
+"own": false,
+"kind": "rule",
+"where": "ss-automation/.claude/principles/meta-principles.md, checklist for Principle #25 \"Universal Property Verification\"",
+"quote": "\"Recognize universal claims (∀ implicit in \\\"same\\\", \\\"all\\\", \\\"complete\\\")\""
+},
+"user journey": {
+"rely": "yes",
+"own": false,
+"kind": "two documents",
+"where": "harness/skills/web-design-spec/SKILL.md, section 4 (with harness/formats/web-design-spec.mjs) and harness/subagents/figma-design-grader.md, which grades against it",
+"quote": "\"`## 4. User journeys`: each journey (`J-n`) as numbered steps across screens\""
+},
+"valid time": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Karant: glossary entries only, the \"valid-time check\" named there is not built. Org Brain's one use means a well-formed timestamp."
+},
+"value": {
+"rely": "no",
+"own": false,
+"kind": "",
+"where": "",
+"quote": "Every relied use is another meaning: a data value, one member of a closed set (lib/vocabulary.mjs, \"value set\"). The weight-in-a-choice sense has no rule."
+},
+"volatile fact": {
+"rely": "sister",
+"own": false,
+"kind": "check",
+"where": "karant/scripts/facts.mjs (`npm run facts`), field `volatile.until`",
+"quote": "\"Volatile fact (CONTEXT.md): expired IS superseded, mechanically\""
+},
+"waiting on you": {
+"rely": "yes",
+"own": false,
+"kind": "two documents",
+"where": "lib/web-waiting.mjs (`GET /eve/v1/web/waiting`) and docs/agent-delegation.md, where Org Brain names the Org Brain UI page",
+"quote": "\"A decision can come from a Slack click, a reason typed in Slack, the Waiting on You page or a delegate agent.\""
+},
+"waiver": {
+"rely": "yes",
+"own": false,
+"kind": "check",
+"where": "lib/vocabulary.mjs, `obligationState` value `waived`; lib/skills/load-knowledge.mjs (the verb and participle; the noun is used nowhere)",
+"quote": "\"rules no project can waive\""
+},
+"workflow definition": {
+"rely": "yes",
+"own": false,
+"kind": "rule",
+"where": "knowledge/decisions/CD-037; `workflowDefinition` in project.yaml and lib/workflows.mjs",
+"quote": "\"A workflow definition is a named, ordered sequence of phases; it refers to each phase by its id.\""
+}
+}

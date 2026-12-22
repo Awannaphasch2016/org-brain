@@ -73,7 +73,7 @@ textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
 </div></header>
 <div class="bar"><div class="w">
 <select id="fsrc" aria-label="Which words"><option value="">All 240 words</option><option value="today">In the glossary today</option><option value="new">Proposed by the outlines only</option></select>
-<select id="fcls" aria-label="Which finding"><option value="">Every finding</option><option value="contested">The two disagree</option><option value="changed wording">Both: it needs changing</option><option value="as it is">Both: keep as it is</option><option value="no entry">Both: no entry, a plain word</option><option value="reorganized">Both: merge or split</option><option value="decided">I have decided</option><option value="open">I have not decided</option></select>
+<select id="fcls" aria-label="Which finding"><option value="">Every finding</option><option value="contested">The two disagree</option><option value="changed wording">Both: it needs changing</option><option value="as it is">Both: keep as it is</option><option value="no entry">Both: no entry, a plain word</option><option value="reorganized">Both: merge or split</option><option value="droprely">Both would drop it, but Org Brain relies on it</option><option value="decided">I have decided</option><option value="open">I have not decided</option></select>
 <input type="search" id="q" placeholder="Search words" aria-label="Search words">
 <span class="shown" id="shown"></span>
 </div></div>
@@ -91,7 +91,8 @@ textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
 <li><b>Where both say "keep", they mostly copied us, so I tested those words with the definitions hidden.</b> On 28 words both evaluators wrote the identical sentence, which was our own. A third reader was then given 31 "keep" words with only real lines of use, and no definition. By my reading of the two side by side: on 21 the reader arrived at the same meaning as ours, on 8 ours says more than the uses show (it adds a rule or narrows the word), and on 2 the reader's meaning is not ours. The reader's sentence is on each of those cards. This count is my own reading and Ivy has not checked it.</li>
 <li><b>Where both say "change", they agree on the fault, not on the fix.</b> Of 48 words that both reworded well away from our text, the two new meanings resemble each other on only 8. So each card shows both rewordings. Neither is "the agreed new meaning".</li>
 <li><b>Against a key of eight words you had already ruled on, each scored 4.</b> Two misses were the key's fault. Two were real: both would drop "experience" and "self", and both would drop "threshold". The cause is my brief, not two separate judgements: its second test asked whether a word is used more narrowly than its ordinary meaning, and words kept for the sake of a shared reading cannot pass that.</li>
-<li><b>So treat every "no entry" verdict as a candidate, not a finding.</b> A second step is running on those 52 words and on the 70 contested ones. It asks for one place where Org Brain relies on a shared reading of the word.</li>
+<li><b>The "no entry" verdicts do not hold as they stand, and a second look shows why.</b> For the 52 words both would drop, another reader looked for one place where Org Brain relies on everyone reading the word the same way: a rule, a check, an instruction to an AI agent, or two documents that must agree. It found such a place in Org Brain for 23 of them, among them threshold, message, report, cost and dependency. Five more are relied on only by the vocabulary work itself. Twelve are relied on only in Karant or SS Automation, and "experience" and "self" are two of those. Twelve have no such place anywhere. Each of those cards now shows what was found, with the file and the words.</li>
+<li><b>Of the 70 contested words, 50 have such a place in Org Brain.</b> Seven more only in the vocabulary work, seven only in Karant or SS Automation, and six nowhere.</li>
 <li><b>"Used often" is an upper bound.</b> A script found 221 of 240 words used often, but it counts spellings. "Slack" is mostly the chat tool, "self" is mostly the programming word, "body" is mostly the body of a request.</li>
 <li><b>Hugo checked the three patterns that are claims about the code</b> (a happening defined as its record; one act with several words; entries that name product features). Each stands in part, and his corrections are written into them below.</li>
 </ul>
@@ -112,6 +113,22 @@ textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
 <li><b>Ordinary words were given entries.</b> The definition is the ordinary meaning with a rule attached: report, message, proposal, estimate, dependency, cost. The rule belongs with the rules.</li>
 <li><b>The dictionary breaks its own entries.</b> "Record" is used for an edited file, "identity" for accounts, "status" for a message, "fact" for a reading.</li>
 </ol></div>
+
+<h2 class="sec" id="avoid">The words the glossary tells people to avoid</h2>
+<p class="lead">You said the glossary must not forbid a use merely because nobody wrote it down. This is the one place where it forbids today. Hugo counted it; nothing has been changed.</p>
+<div class="note tw"><table>
+<thead><tr><th>Avoided words across the 64 entries</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>All</td><td class="n">215</td></tr>
+<tr><td>With a note saying where the word belongs or what it would be mistaken for</td><td class="n">43</td></tr>
+<tr><td>With only the note "(alone)"</td><td class="n">20</td></tr>
+<tr><td>With nothing after the word: no reason given</td><td class="n">152</td></tr>
+</tbody></table>
+<ul>
+<li>Of the 152 with no reason, a check enforces 73 (they are phrases it can match) and no script reads the other 79.</li>
+<li>On 19 entries, every avoided word is given without a reason.</li>
+<li>Hugo's caution, which I share: a missing reason is not a missing ambiguity. Some of these prevent real confusion and simply never said so. Each of the 172 without a real reason needs a reader before it is kept or dropped.</li>
+</ul></div>
 
 <h2 class="sec" id="missing">Words we rely on that have no entry</h2>
 <p class="lead">Named by both evaluators. The numbers are uses in Org Brain's own product and documents unless marked. I recounted state, phase and actor myself; the rest are the evaluators' counts.</p>
@@ -177,7 +194,7 @@ function card(t){
   return `<article id="w-${t.id}" class="${c[2]}"><h3>${esc(t.w)}</h3><div class="chips"><span class="chip ${c[1]}">${c[0]}</span><span class="chip">${t.today?"In the glossary today":"Proposed by the outlines"}</span>${t.often?"":'<span class="chip contested">Not used often</span>'}${t.often&&!t.oftenOB?'<span class="chip reorg">Little used in Org Brain itself</span>':""}</div>
 <p class="def">${esc(t.def||t.outline||"No definition yet.")}</p>
 <div class="cnt">${u("Org Brain",t.o)} · ${u("Karant",t.k)} · ${u("SS Automation",t.s)}</div>
-${t.blind?`<div class="ev" style="margin:8px 0"><h4>What a reader made of it from the uses alone, shown no definition</h4><p>${esc(t.blind)}</p>${t.blindread?`<small>Zoe's reading: ${esc(t.blindread)}</small>`:""}</div>`:""}<button class="more" aria-expanded="false">Show both verdicts</button><div class="two" hidden></div>
+${t.blind?`<div class="ev" style="margin:8px 0"><h4>What a reader made of it from the uses alone, shown no definition</h4><p>${esc(t.blind)}</p>${t.blindread?`<small>Zoe's reading: ${esc(t.blindread)}</small>`:""}</div>`:""}${t.rely?`<div class="ev" style="margin:8px 0"><h4>Does Org Brain rely on a shared reading of it?</h4><div class="a">${t.rely.rely==="yes"?(t.rely.own?"Yes, but only in the vocabulary work itself":"Yes"):t.rely.rely==="sister"?"Only in Karant or SS Automation":"No place found"}</div>${t.rely.where?`<small>${esc(t.rely.kind)}: ${esc(t.rely.where)}</small>`:""}<p>${esc(t.rely.quote)}</p></div>`:""}<button class="more" aria-expanded="false">Show both verdicts</button><div class="two" hidden></div>
 <div class="opts">${opts.map(([k,l])=>`<button class="opt" data-c="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
 <textarea id="n-${t.id}" hidden placeholder="What should happen to this word?" aria-label="Note on ${esc(t.w)}"></textarea><div class="saved" id="s-${t.id}"></div></article>`;
 }
@@ -187,7 +204,7 @@ function paint(){
 }
 function filter(){
   const q=$("q").value.trim().toLowerCase(),fs=$("fsrc").value,fc=$("fcls").value;let n=0;
-  for(const t of T){const ok=(!q||t._s.includes(q))&&(!fs||(fs==="today")===t.today)&&(!fc||(fc==="decided"?!!dec[t.id]:fc==="open"?!dec[t.id]:t.cls===fc));$("w-"+t.id).hidden=!ok;if(ok)n++}
+  for(const t of T){const ok=(!q||t._s.includes(q))&&(!fs||(fs==="today")===t.today)&&(!fc||(fc==="decided"?!!dec[t.id]:fc==="open"?!dec[t.id]:fc==="droprely"?(t.cls==="no entry"&&t.rely&&t.rely.rely==="yes"&&!t.rely.own):t.cls===fc));$("w-"+t.id).hidden=!ok;if(ok)n++}
   $("shown").textContent=`Showing ${n} of ${T.length} words`+(nodb?" · decisions cannot be saved in this view":"");$("empty").hidden=n>0;
 }
 const chain={};
