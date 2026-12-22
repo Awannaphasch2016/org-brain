@@ -1,0 +1,277 @@
+# T1-04-karant
+## Coverage
+- Read in full: 12 files, 2567 lines
+- Paths in the later sections are relative to /home/user/awannaphasch2016/karant/docs/record/
+- /home/user/awannaphasch2016/karant/docs/record/agent-runs.jsonl (785)
+- /home/user/awannaphasch2016/karant/docs/record/canary-runs.jsonl (4)
+- /home/user/awannaphasch2016/karant/docs/record/capability-trials.jsonl (27)
+- /home/user/awannaphasch2016/karant/docs/record/card-types.md (48)
+- /home/user/awannaphasch2016/karant/docs/record/complaints.jsonl (5)
+- /home/user/awannaphasch2016/karant/docs/record/conclusions.jsonl (11)
+- /home/user/awannaphasch2016/karant/docs/record/concurrency-vocabulary-2026-0902.md (567)
+- /home/user/awannaphasch2016/karant/docs/record/coordination-patterns-2026-0901.md (609)
+- /home/user/awannaphasch2016/karant/docs/record/coordination-patterns-literature-audit-2026-0903.md (339)
+- /home/user/awannaphasch2016/karant/docs/record/deltas/chain-merge/d0-strategy.md (46)
+- /home/user/awannaphasch2016/karant/docs/record/deltas/chain-merge/d1-runtime.md (73)
+- /home/user/awannaphasch2016/karant/docs/record/deltas/chain-merge/d3-term-map.md (53)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 4 Work] Two lanes under one law: agents pull the ordered top and never choose; people get only finished staff work, one item at a time; a priority nobody can decide becomes its own decision item | "Agents pull the ordered top and never select; humans receive only completed-staff-work items, pushed by notification, priority-queued, dealt width-one" | conclusions.jsonl:9
+- [Value and cost] Checking is spending: every fact carries one of four grades, and investigating means paying to raise a grade; this is also the rule for when to stop | "verification is resource-allocation; every fact carries a GRADE — ran (experiment w/ controls) · procedural ... · scoped-heuristic ... · declared ... Investigation = paying to upgrade a grade" | conclusions.jsonl:11
+- [Value and cost] A new capability is acquired by a cascade from free to dear, and each step writes a row with what it cost | "Cascade: screen (free/static) -> probe (cheap canonical task) -> trial (fixture+canary) -> bind. Laws: every trial writes its row; exploration runs under a budget Anak sets; a binding without a row is a preference, not a spec." | capability-trials.jsonl:1
+- [Value and cost] How the exploring budget is shared out is stated as a rule | "Allocation rule: bandit-style — promising-and-uncertain first, dominated arms starved, exploration never zero." | capability-trials.jsonl:1
+- [Value and cost] The free option must be tried and allowed to fail before a paid one can be priced; a tripwire with named conditions reopens the question | "free rung (Playwright, on box, browsers uninstalled) must be ALLOWED TO FAIL before any rent is priceable" | capability-trials.jsonl:17
+- [Value and cost] A fallback is put in place before it is needed, and the paid step fires only when the proven cheaper steps both fail | "two proven rungs must BOTH fail before it fires" | capability-trials.jsonl:19
+- [Value and cost] What is bought from an outside reviewer is independence, not skill | "own-engines review lacks INDEPENDENCE which is the actual thing rented" | capability-trials.jsonl:11
+- [Value and cost] A trial's cost counts the person's time beside money and tokens | "spend":"0฿ + ~20min sponsor time" | capability-trials.jsonl:12
+- [Mechanism and enforcement] The path an alarm travels must be better proven than the thing it guards, and a death alarm never has one channel only | "a monitor's notification path must be MORE proven than what it guards" | capability-trials.jsonl:9
+- [Book 2 Knowing] A quiet test period cannot show the alarm would have sounded; a deliberate kill is owed before "pass" | "the alarm-would-fire canary the clean soak cannot prove" | capability-trials.jsonl:8
+- [Book 2 Knowing] A search result may be relied on only if it does not depend on where the search began; test by starting elsewhere | "shuffle the entry point of a screen with a known verdict; the candidate SET must be unchanged, or the screen is order-dependent and its binding is not sound" | capability-trials.jsonl:10
+- [Book 2 Knowing] Whether a search is complete is tested by predicting beforehand that a new start finds nothing | "run a fourth entry point and predict in advance that it finds nothing new; if it finds something new again, the sampling is nowhere near saturated" | capability-trials.jsonl:10
+- [Book 2 Knowing] A trial has a positive check, a negative control and a sameness check, all written before the output is read, and is not graded until all three ran | "the read cannot succeed by accident" ... "Not graded until all three run." | capability-trials.jsonl:21
+- [Book 2 Knowing] A trial can be invalid or blocked without result; these are not pass and not fail | "Its first refuse-canary was INVALID (probe quoting, not sandbox behavior) and must be re-run before any isolation claim." | conclusions.jsonl:7 (also "BLOCKED-INCONCLUSIVE", capability-trials.jsonl:24)
+- [Book 2 Knowing] Getting the same answer several times shows steadiness, not truth | "agreement across trials measures stability, never truth — a deliberately inert instrument passed 3/3" | conclusions.jsonl:3
+- [Book 2 Knowing] A second-hand source is tested by checking its claims against the first-hand one, and the test's own miss is recorded | "Manipulation check vs the secondary article: 4/5 claims CONFIRMED in the primary ... the string check false-negatived" | capability-trials.jsonl:14
+- [Book 8 Measuring] Judge on a sliding scale, decide at a stated threshold, and turn the score into yes/no last | "judge on continuum, decide at declared threshold; gate/count/vote/train in binary or pairwise; continuum admitted only with audit (Brier or Bradley-Terry); binarize LAST; vote only under engineered independence; consistency != validity" | agent-runs.jsonl:107
+- [Mechanism and enforcement] Whether an instruction file reaches a session is measured with a planted word, a check that the word was unknown before, a control file and repeats | "file":"NOTLOADED.md" ... "verdict":"does-not-load","valid":true,"pre_clean":true,"control_ok":true,"stable":true | canary-runs.jsonl:2
+- [Book 5 Infrastructure] An instruction file can be cut off silently at a size limit; a check that refuses catches the machine not set up for it | "Codex silently truncates project docs at 32 KiB by default. Remedy ruled: configure the cap per machine, and a refusing check (canary --fits) catches the unconfigured box." | conclusions.jsonl:2
+- [Book 5 Infrastructure] One governing file serves several model engines, read as the same bytes | "The constitution is one file under three engines: CLAUDE.md is a symlink to AGENTS.md" | conclusions.jsonl:1
+- [Book 4 Work] Taking an item of work is itself an appended, numbered row, so two cannot take the same one unseen | "claiming an item is an append to the sequenced record, unforgeable after the fact" | conclusions.jsonl:5
+- [Book 7 The product] Every complaint from any channel goes to one ledger, reached three ways: written in, watched, queried | "the question what-hurts-users is a query, never a recollection" | complaints.jsonl:1
+- [Book 8 Measuring] A ledger of detected cases is a lower bound and is never used as a target | "detected complaints only, a lower bound, never a census; measure never target" | complaints.jsonl:1
+- [Book 6 Communication] The forms in which a person can be asked to decide remotely are a listed set; a decision that fits none is filed as a gap, and the list of gaps is the roadmap | "every decision that CANNOT yet be a card is a CARD-TYPE GAP and lands here. This ledger IS the roadmap to full remote driving." | card-types.md:8
+- [Book 6 Communication] A request for a decision says which loop raised it and on what grounds; its answer keeps the question with it for good | "a card does not say WHICH loop raised it or cite its justifications" ... "answers should cite the card's question forever" | card-types.md:34, :47
+- [Time and mortality] A request for a decision needs a deadline and a way to escalate; without one it goes stale unmarked | "cards neither expire nor escalate — a stale card is a Volatile fact nobody marked; deadline semantics missing" | card-types.md:32
+- [Book 1 Identity and record] An answer given is final; a wrong one is corrected by a further row, never by editing | "A mis-tap is a record row forever (append a correction, but the card can't)" | card-types.md:30
+- [Book 6 Communication] Choices that only make sense together need one form, not a string of single questions | "coupled multi-field rulings (2–3 choices that only make sense together) have no shape; today they serialize into N cards" | card-types.md:36
+- [Book 6 Communication] Whoever waits for an answer should be woken by it, not keep asking | "the seat POLLS the record for answers. The dispatcher should be WOKEN by a tap." | card-types.md:38
+- [Book 4 Work] Work is organized as isolated changes; nobody waits on a peer; a conflict is found at landing and settled by someone who understands the content, never by throwing work away | "Optimistic concurrency in which the validation phase is a human rite and validation failure routes to semantic reconciliation instead of abort" | concurrency-vocabulary-2026-0902.md:496
+- [Book 4 Work] Whether two changes conflict can be computed from what each read and wrote | "two operations clash only when they touch the same entity and at least one writes it" | concurrency-vocabulary-2026-0902.md:138
+- [Book 2 Knowing] Two changes can each be right alone and wrong together with no visible conflict, so the joined result owes its own check | "an empty clash list is not "these compose"" ... "run the criteria on the MERGED state" | concurrency-vocabulary-2026-0902.md:404, :407
+- [Patterns] Shape a class of work so that order does not matter, and the need to coordinate it disappears | "making a work class CRDT-shaped (append, don't edit; one file per record; namespaced keys) is a *design move that deletes coordination cost*" | concurrency-vocabulary-2026-0902.md:245
+- [Time and mortality] Who was first is never read from clock times across lanes, only from recorded cause-and-effect links | "never infer "who was first" from wall-clock timestamps across lanes" ... "neither may be narrated as reacting to the other" | concurrency-vocabulary-2026-0902.md:457, :460
+- [Book 4 Work] A lane that cannot go on parks itself against a named condition and raises a question; it never waits silently | "stall must surface as an ask, never as a silent wait" | concurrency-vocabulary-2026-0902.md:203
+- [Book 4 Work] Work is not built on top of work that has not landed | "a Change built atop an unlanded Change is lock-style coupling wearing a branch name" | concurrency-vocabulary-2026-0902.md:333
+- [Book 4 Work] Which change lands first decides who does the rework, never whose work is kept; "last write wins" is named and refused | "Order of landing decides who carries the burden, never whose work survives." | concurrency-vocabulary-2026-0902.md:390 (refusal of last-writer-wins: :368)
+- [Value and cost] The costly steps in any chain are the ones that pass through a person | "long causal chains through a person are the expensive edges" | concurrency-vocabulary-2026-0902.md:465
+- [Book 3 Law and governing] Seven standing differences between human and agent members, against which every borrowed way of organizing is checked | "trust is a property of the *cage*, not the member" | coordination-patterns-2026-0901.md:30-38
+- [Book 3 Law and governing] Authority is one level deep; handing work on may go deeper but never carries authority | "Deeper delegation chains ... are fine for *work* but must never carry *authority*" | coordination-patterns-2026-0901.md:73
+- [Book 3 Law and governing] More freedom is earned by the role, on recorded proof that the person changed nothing, never by the member | "the ROLE earns autonomy (a recorded property of the unit), never the member" | coordination-patterns-2026-0901.md:298
+- [Mechanism and enforcement] With agents a control works by making the second act impossible, not by fear of being caught | "Deterrence must be replaced by *capability*: the control holds because the party CANNOT do the second act, not because it would not dare." | coordination-patterns-2026-0901.md:107
+- [Book 3 Law and governing] Four separate powers: build, verify, narrate, approve; one party holding two is a fault that has been seen | "today the orchestrator wore launcher+narrator" | coordination-patterns-2026-0901.md:113-117
+- [Book 2 Knowing] Two approvals from the same model are one view used twice; the two parties must differ in kind or in declared viewpoint | "Two same-model agents are NOT two eyes; they are one lens invoked twice" | coordination-patterns-2026-0901.md:150
+- [Book 3 Law and governing] Agents voting or debating is a way to measure or to improve a draft, never a way to decide; disagreement goes to the accountable person | "Never use agent voting as a decision procedure. Use it only as a *measurement* procedure" | coordination-patterns-2026-0901.md:251
+- [Time and mortality] An agent gathers no skill across sessions; the unit's craft lives in what the harness stores | "Every session is day one of the apprenticeship. There is no journeyman rung reachable by experience, because there is no experience; there is only what got WRITTEN." | coordination-patterns-2026-0901.md:286
+- [Patterns] Getting better over time: the one nearest the fault records it at once, may propose but not adopt; adoption stays with a person | "Replace the meeting with the ledger." | coordination-patterns-2026-0901.md:333
+- [Book 6 Communication] A reviewer is given the thing and the claim, never the maker's reasoning | "give it the artifact and the claim, never the builder's reasoning" | coordination-patterns-2026-0901.md:378
+- [Book 3 Law and governing] An agent made accountable has nothing to lose, so every appeal ends at a person | "an accountable AGENT answers with nothing: no stake, no standing, nothing forfeitable" | coordination-patterns-2026-0901.md:406
+- [Book 9 The algebra] Every pattern in the catalogue reduces to four declarations | "all compile down to some arrangement of `parties`, `authority`, `performers`, and `independentOf`" | coordination-patterns-2026-0901.md:429
+- [Book 3 Law and governing] One gate, at the point where the organization commits itself outward; gates in between cost attention and add no independence | "one gate at the boundary where the org commits outward is the whole hierarchy needed" | coordination-patterns-2026-0901.md:462
+- [Patterns] Send scouts while the main work goes on; every return is sorted three ways, and the builder never judges its own path against the newcomer | "absorb (update quietly) · escalate (human picks the path) · adjudicate (an agent independent of BOTH the builder and the researcher ...)" | coordination-patterns-2026-0901.md:494
+- [Patterns] A fixed order of stations with a fixed shape for what passes between them catches a fault where it was made | "a defect is caught at the station that made it, not three stations downstream wearing the later stations' work" | coordination-patterns-2026-0901.md:577
+- [Patterns] A pattern is admitted only with a named source and proof it works, best with agents; our own coinages are kept but marked as ours | "one we coined without backing is legitimate but speculative and must be LABELLED as ours. "Sounds plausible" is not backing." | coordination-patterns-literature-audit-2026-0903.md:14
+- [Patterns] Candidates turned down are kept on record with the test each failed | "Rejected (with the leg each fails)" | coordination-patterns-literature-audit-2026-0903.md:257
+- [Book 6 Communication] Work can be shared out by announcing it and taking bids, so no manager assigns alone | "no manager unilaterally assigns — capability is revealed through bids" | coordination-patterns-literature-audit-2026-0903.md:214
+- [Book 6 Communication] Agents can coordinate through one shared workspace without messaging each other | "coordinate *indirectly* through a shared, incrementally-accumulated workspace — no direct agent-to-agent messaging" | coordination-patterns-literature-audit-2026-0903.md:222
+- [Book 2 Knowing] A review states the weak link in its own evidence | "corroborated across three references, not quoted from the paper directly — worth a human confirming the exact wording before it is leaned on hard" | coordination-patterns-literature-audit-2026-0903.md:89
+- [Book 4 Work] A conflict is settled by its kind; each kind has its own method | "set/keyed/derived/sequence mechanically; ownership by re-lift; ontology by the Δ3 term map; stateful by verify-then-apply; the silent pair by verified-union canaries" | deltas/chain-merge/d0-strategy.md:22
+- [Book 4 Work] A disagreement of taste is taken out of the merge and made its own change, decided by trying both versions | "the experiential merge type's decider is hands, not reading" | deltas/chain-merge/d0-strategy.md:19
+- [Book 4 Work] The way out is named before the work starts | "The fallback is named now so failing later is a decision already made, not a scramble." | deltas/chain-merge/d1-runtime.md:72
+- [Book 2 Knowing] Some things join without any conflict mark and break anyway; after joining, one rule from each side is broken on purpose | "git unions text, not intent. After merge, one rule from EACH side is broken on purpose and watched go red" | deltas/chain-merge/d1-runtime.md:63
+- [Book 2 Knowing] A failure belongs to the stage that owns its cause, and is recorded there instead of tried again blindly | "A suite that fails on a missing table is a Δ4 finding, not a Δ1 failure — recorded as such, not retried blind." | deltas/chain-merge/d1-runtime.md:39
+- [Book 0 Meaning and language] A word map between two parties is drawn before their work is joined, and the fix differs by where the word appears: spec text, screen text in both languages, text sent to the model | "The three surfaces, because the fix differs per surface" | deltas/chain-merge/d3-term-map.md:25
+- [Time and mortality] Views of a plan are kept without dates on purpose | "deliberately dateless: an event may appear on any view; a deadline only where it is computed" | deltas/chain-merge/d0-strategy.md:6
+- [Book 1 Identity and record] Every background run has a row saying what it does, why, which report it feeds, and whether the row was written at the time or filled in later; what is running is photographed at intervals | "why":"asked by Anak before building the pane into Karant UI","report":"CP","status":"running","source":"session" | agent-runs.jsonl:11 ("source":"backfilled" :1; "type":"snapshot" :12)
+- [Book 4 Work] A specialist may propose a promotion with evidence and may never promote | "propose rung promotions with evidence; never promote" | agent-runs.jsonl:41
+- [Book 5 Infrastructure] What each machine may read or write follows from the grade of key it holds, and a network limited to named hosts makes leaking impossible | "the reader/writer split falls out of the key grade" ... "a tenancy poka-yoke (cannot exfiltrate)" | capability-trials.jsonl:23
+- [Book 7 The product] The system keeps acquiring abilities in a loop: find what each user session lacked, research tools, trial them, bind what passes | "analyze each user session for its capability GAPS, research tools that fill them, set up experiments (the trial ladder), bind what passes. This is MAPE-K" | conclusions.jsonl:10
+## Terms and names
+- record / snapshot / done | row types of the run ledger | a run opened, a list of running tasks at a moment, a run closed with a note | agent-runs.jsonl:1, :12, :13
+- backfilled / session | field values | "source":"backfilled" for rows written after the fact, "session" for rows written live | agent-runs.jsonl:1, :11
+- report handle (MX, LI, CP, CL, AC; item CL-3) | address | two-letter code of the report a run feeds; "CL-3 ruled: mock it up now" | agent-runs.jsonl:1, :4, :13, :43
+- Buzz; relay; venue | product name and coined role | "venue promoted to demo north-star; Buzz IS a venue" | agent-runs.jsonl:63
+- pane / control pane | defined term | "multi-agent control pane in Karant UI" | agent-runs.jsonl:23
+- demo-ops; objection desk; showrunner | named unit and roles | "first run of the demo-ops function"; "The objection desk IS the red team" | agent-runs.jsonl:14; coordination-patterns-2026-0901.md:449, :446
+- behaviour oracle | coined phrase | "31-scenario behaviour oracle before the refactor, canaried twice" | agent-runs.jsonl:8
+- ladder specialist; rung; rung-claim violation; stillness rule | maturity-ladder family | "2 new rung-claim violations (shelve counts lines as runs; semantic-alignment fails its own stillness rule)" | agent-runs.jsonl:41, :45
+- phantom member | coined phrase | "seat six phantom members in the five client orgs" (mocked accounts) | agent-runs.jsonl:43
+- demo-preflight | command | "the machinery half of the Thursday dry-run" | agent-runs.jsonl:49
+- reconnaissance pull (recon pull); scout | military analogy | "scout ranges while demo prep advances; homecoming junction on return" | agent-runs.jsonl:70
+- crib; north-star; declared demo data | coined phrases | "5 role identities + crib"; "declared demo data" | agent-runs.jsonl:63, :64
+- anchor issue; deliberate orphan | coined phrases | "147/147 open gaps anchored: 7 new anchor issues ... 1 deliberate orphan" | agent-runs.jsonl:81
+- OBSERVE+STEAL not adopt | scout verdict | verdict on an outside product: watch it and take ideas, do not adopt | agent-runs.jsonl:75
+- substrate vs UI | distinction | "Slack = UI not substrate (untyped, throttled, proprietary)" | agent-runs.jsonl:85
+- driver; driver's seat; seat; racing seat; Pit Wall leaderboard; racing-Top; racing-remote | motor-racing analogy | "add Anak(driver) identity + seed driver's-seat scenario"; "Regenerate Pit Wall leaderboard fresh" | agent-runs.jsonl:86, :405, :407, :555, :599
+- session mesh | coined phrase | "Wait for racing seat to register on the session mesh" | agent-runs.jsonl:407
+- who-am-I probe | coined phrase | "a venue without the human's seat reproduces out-of-band" | agent-runs.jsonl:86
+- comparison operation; diff-as-migration-cost | named operation | "run the sponsor's comparison operation: our event model vs Buzz's, diff-as-migration-cost table" | agent-runs.jsonl:100
+- ask row | defined term | "typed answerable decision" | agent-runs.jsonl:103
+- HITL; dogfood | borrowed jargon | "max parallel toward Karant-UI HITL dogfood" | agent-runs.jsonl:22
+- decision surface; delegable gate; Principal | design names | "Build #97 decision-surface inbox"; "Scope DSL delegable-gate feature"; "Design the Principal/identity abstraction" | agent-runs.jsonl:108, :143
+- click-watcher | tool | "wakes me on next tracker click" | agent-runs.jsonl:232
+- permutation walk; amanuensis | names, not explained here | "Independent permutation walk: amanuensis" | agent-runs.jsonl:312
+- false-open sweep; gap sweep | named procedures | "Overnight false-open sweep of gap ledger"; "Gap sweep: file evidence-backed closures" | agent-runs.jsonl:345, :261
+- dev server supervisor; re-arm; revive loop | coined phrases | "Dev server with revive loop as harness background task" | agent-runs.jsonl:414, :440
+- backpass; acpx; eve | tool names, not explained here | "backpass analyze, retry with acpx present"; "Redeploy eve with the connector var in place" | agent-runs.jsonl:763, :778
+- canary (loading canary); loads / does-not-load; pre_clean; control_ok; stable; native; same_file | instrument and its fields | a planted word asked back from a fresh session; "verdict":"loads" | canary-runs.jsonl:1, :2
+- body; engine | defined terms | "body" is the id of one running instance; "engine":"claude" or "codex" | canary-runs.jsonl:1, :4
+- capability-search doctrine; screen / probe / trial / bind; binding; execution-spec | named doctrine and stages | "screen (free/static) -> probe (cheap canonical task) -> trial (fixture+canary) -> bind" | capability-trials.jsonl:1
+- register "founded" | row type | the founding row that states a ledger's laws | capability-trials.jsonl:1 (also "type":"charter", complaints.jsonl:1)
+- computational irreducibility; ingest cost-gate shape | borrowed warrant | "no shortcut past running it" bounded by the free-screen cascade | capability-trials.jsonl:1
+- bandit-style; arms | gambling/statistics analogy | "dominated arms starved, exploration never zero" | capability-trials.jsonl:1
+- own-trials doctrine | named doctrine | "benchmark scores carry 18.5% evaluator misalignment -> own-trials doctrine vindicated" | capability-trials.jsonl:2
+- checked-empty | status | "all EMPTY (checked-empty, not absent)" | capability-trials.jsonl:3
+- split binding | coined phrase | different tools bound for human hands and for the agent | capability-trials.jsonl:4
+- twin; compose twin; per-client twin repo; seat-cage | sandbox names | "FIRST FULL TWIN RAN GREEN" | capability-trials.jsonl:5, :6
+- independent witness | coined phrase | "(independent witness, not monkeypatch)" | capability-trials.jsonl:6
+- silent burial; 200-on-failure | defect names | "R1 silent burial, R2 200-on-failure" | capability-trials.jsonl:6
+- cloud organ; routine; cadence; charter | body analogy and schedule names | "FIRST CLOUD ORGAN RAN"; "Charter at docs/agents/cadences/funnel-sweep.md" | capability-trials.jsonl:7
+- heartbeat; beater; dead-man switch; death-alarm; soak-trial; on-trial | body analogy and test names | "pipeline-liveness (autonomous heartbeat + dead-man switch)" | capability-trials.jsonl:8, :9
+- prototype-oracle discipline | named rule | "Pre-declared before clock start (prototype-oracle discipline)" | capability-trials.jsonl:8
+- kill_test_owed; closes_feed_row | field names | the deliberate kill still owed; the feed row a pass would close | capability-trials.jsonl:8
+- adopted / watched / soak-passed; graduation prize; earn-its-keep doctrine | channel ladder | "LINE soak-pass = graduation prize: promoted to carry the heartbeat alarm" | capability-trials.jsonl:9
+- confluence-test; verdict_on_the_verdict; saturated | test and fields | "the SCREEN that produced it is not bindable" | capability-trials.jsonl:10
+- constraint rule | named rule | "do not elevate a non-binding constraint regardless of which candidate wins" | capability-trials.jsonl:10
+- rent; rented capability; rent sprint; project-don't-rent; re-price | economics family | "Graphiti screened as project-don't-rent with named re-price tripwires" | conclusions.jsonl:6; capability-trials.jsonl:15
+- gate-able | coined adjective | "Greptile only one with explicit score (gate-able)" | capability-trials.jsonl:11
+- keyed=swappable seam; adapter seam | coined phrase | a paid source behind a key that can be swapped | capability-trials.jsonl:13, :27
+- person-only not infra | distinction | a block that is about the person's identity, not the machine | capability-trials.jsonl:13
+- manipulation check | borrowed (experiment design) | checking a secondary account's claims in the primary | capability-trials.jsonl:14
+- confabulation surface; bitemporality | coined and borrowed | "LLM extraction (a confabulation surface)"; "Borrowed free: bitemporality made explicit" | capability-trials.jsonl:15
+- Loop 2; test-DC actor; handler contracts | test names | "a user-side actor with no human identity: Loop 2 closes" | capability-trials.jsonl:16
+- rung 0 / free rung; TRIPWIRE armed / disarmed | ladder and trigger | "Rent question CLOSED unpriced; tripwire disarmed" | capability-trials.jsonl:17, :18
+- catalog-arrival; hit-classes; nothing-for-us; addenda | screening names | "Six standing beliefs propagated by addenda" | capability-trials.jsonl:20
+- trial-PREREGISTERED / trial-GRADED / trial-COMPLETE; P1, N1, C1 | stage values and check codes | positive check, negative control, consistency check | capability-trials.jsonl:21, :22, :25
+- CSW (completed staff work); oracle line; pressable example | coined phrases | "the pressable example owed at bind = the body appends a row Anak can see from his phone" | capability-trials.jsonl:21
+- MMP-3; MMP-4; transposition; second body; fleet | multi-machine names (MMP not spelled out here) | "MMP-3 transposition PROVEN reachable" | capability-trials.jsonl:23, :26
+- Affordance environment-relatum | named concept, not explained here | "(Daytona allowlist; the Affordance environment-relatum live)" | capability-trials.jsonl:22
+- tenancy poka-yoke | factory analogy (Toyota) | network limited to one host so data cannot leave | capability-trials.jsonl:23
+- key grade; reader/writer split; grant-split | access terms | "grant-split decision for Anak" | capability-trials.jsonl:23, :26
+- BLOCKED-INCONCLUSIVE | result value | trial stopped by an outside block, question unanswered | capability-trials.jsonl:24
+- blind-Reviewer; reviewer-blindness; envelope | borrowed findings | "does it catch a defect it never saw reasoning for?" | capability-trials.jsonl:24
+- beat; dispatcher; standing dispatcher; launcher-file+setsid pattern | runtime names | "Codespace + body beats now interleave on ONE record" | capability-trials.jsonl:26
+- card; card type; card-type gap; card-type ledger; remote seat; remote driving | defined terms | "what the remote seat can and cannot absorb" | card-types.md:1, :8
+- pick-one; batch-load; verdict-on-item; seat-approve; example-press; breakpoint-step | the six card types | e.g. pick-one: "single verdict from fixed options" | card-types.md:15-20
+- write-in; ranked-select; side-sequence entry; rich-context card; un-tap; decaying card; card provenance; form card; answer-push | the named card gaps | e.g. ranked-select: "batch says WHICH, not IN WHAT ORDER" | card-types.md:24-39
+- tg-ask; dealCSW; bp queue; mint card; thin seats | tool and surface names | "tg-ask is fire-and-forget" | card-types.md:7, :15-20, :38
+- altitude; the Book | coined phrases | "a decision needing a diagram breaks altitude (out to the Book and back)" | card-types.md:29
+- Volatile fact; onion | coined phrases | "asks lack the onion their answers deserve" | card-types.md:33, :35
+- WorkingCell | name, not explained here | the answer the sponsor could not give through a card | card-types.md:6
+- complaint ledger; ROUTE-IN / WATCH / PULL; honesty spine; leak ledger | defined terms | "Three access patterns" | complaints.jsonl:1
+- open / acknowledged / addressed(with evidence) / wontfix(with reason) | status list | "Status vocab" | complaints.jsonl:1
+- rung-2 bridge; rung-4 direct-feed path | intake ladder | steps of handing documents in | complaints.jsonl:2, :4
+- conclusion (cn-NN); cites; supersedes; pf-NN | record type and fields (pf not explained here) | a dated finding with the ids it rests on | conclusions.jsonl:1, :10
+- constitution | law analogy | the one instruction file all engines load | conclusions.jsonl:1
+- canary --fits; refuse-canary; both-states calibration | check names | "trusted only after both-states calibration" | conclusions.jsonl:2, :3, :7
+- confabulation; eval set | borrowed clinical term | "a sincere account generated from priors instead of retrieved" | conclusions.jsonl:4
+- standing queue; toc | defined term and command | "derived, never stored" | conclusions.jsonl:5
+- card-renderer/answer-router adapter | named missing part | the one piece missing for cards on Telegram | conclusions.jsonl:8
+- THE OPERATING DESIGN; two lanes, one law; continuous re-sort; dealt width-one | named design | see new idea 1 | conclusions.jsonl:9
+- THIRD DESTINATION; capability-acquisition loop; MAPE-K; Acquire reconciliation loop; Monitor; K | named goal and borrowed loop | "Per-seat gap analysis is the Monitor input; the record is K." | conclusions.jsonl:10
+- VERIFICATION ECONOMICS; ran / procedural / scoped-heuristic / declared; reliabilism | named doctrine and grades | "declared (priced-out / in-principle-unreachable / faith — labeled, never smuggled)" | conclusions.jsonl:11
+- More; residual; invariant-imbalance term; justification chain; facts.mjs | terms in that doctrine | "More walks the justification chain free" | conclusions.jsonl:11
+- ChangeWork (Changework); Change; admission criteria; lane | defined terms | "work organized as reviewable Changes rather than task lists" | concurrency-vocabulary-2026-0902.md:22-29
+- landing rite; landing validation | coined, with tradition | "merged at a **landing rite** where machine verdicts are read and a human decides" | concurrency-vocabulary-2026-0902.md:28, :517
+- sponsor; sponsor's gate; the sitting; mint list | roles and rites | "Proposed mint list (for the sitting — 5 terms, tradition lines ready)" | concurrency-vocabulary-2026-0902.md:6, :515
+- optimistic concurrency control (read / validation / write phase) | borrowed (databases) | "all writes take place on local copies" | concurrency-vocabulary-2026-0902.md:35-49
+- MVCC; snapshot; Start-Timestamp | borrowed | "reading never blocks writing and writing never blocks reading" | concurrency-vocabulary-2026-0902.md:85-103
+- clash; footprint; read set / write set; serializability | borrowed and coined | "the concept is the footprint, not the diff hunks" | concurrency-vocabulary-2026-0902.md:157-163
+- two-phase locking; deadlock; wait-graph; prompt-enforced cage | borrowed, rejected | "a cage that depends on every agent taking locks correctly is a prompt-enforced cage" | concurrency-vocabulary-2026-0902.md:174, :211
+- CRDT; CRDT-shaped | borrowed as a classifier | "the borrow is a classifier, not a mechanism" | concurrency-vocabulary-2026-0902.md:219, :255
+- operational transformation; rebase-as-transform | borrowed | "`git rebase` IS an OT in the large" | concurrency-vocabulary-2026-0902.md:260, :285
+- software transactional memory; retry; orElse; compositionality | borrowed | "a lane ... should park itself against a named condition" | concurrency-vocabulary-2026-0902.md:301, :335
+- first-committer-wins; last-writer-wins | borrowed policies | LWW: "silent discard of one side — lost update adopted as policy" | concurrency-vocabulary-2026-0902.md:356, :368
+- write skew | borrowed unchanged | "two clean verdicts, one broken join" | concurrency-vocabulary-2026-0902.md:372, :398
+- rebase burden; first-lander burden | coined | "inverted from a kill rule to a cost-assignment rule" | concurrency-vocabulary-2026-0902.md:389, :539
+- happened-before; concurrent; vector clocks | borrowed (distributed systems) | "Git's commit DAG is a materialized happened-before relation" | concurrency-vocabulary-2026-0902.md:412, :449
+- semantic reconciliation | borrowed (Dynamo) | "collapse multiple branches of data evolution back into one" | concurrency-vocabulary-2026-0902.md:444, :533
+- four powers (Builder · Verifier · Narrator · Approver); LIFECYCLE CONSTITUTION; LANDING_LINE | law analogy | "Approver (human gate, exactly-one-accountable)" | concurrency-vocabulary-2026-0902.md:20; coordination-patterns-2026-0901.md:113-116
+- department; clan; standing unit | candidate names | "his candidate words are "department" and "clan"" | coordination-patterns-2026-0901.md:8
+- constraint check; unexamined mass | method terms | what a tradition assumed about people and what breaks with agents | coordination-patterns-2026-0901.md:18, :25
+- unreliable invocation; non-invocation; cage | agent properties | "an agent can know a rule and still not invoke the tool that enforces it" | coordination-patterns-2026-0901.md:37, :339
+- unity of command; scalar chain | borrowed (Fayol) | "an employee should receive orders from one superior only" | coordination-patterns-2026-0901.md:45
+- AuthorityPattern; human_gate; human_on_exception; dual_authorization; adoption ladder | code vocabulary | "ordered, never ranked: start at human_gate" | coordination-patterns-2026-0901.md:74-77, :158, :166
+- separation of duties; generation bias; correlated blindness | borrowed and coined | "correlated blindness, which produces the same audit outcome" | coordination-patterns-2026-0901.md:86, :105, :107
+- independentOf; self-assessment; PartyKind; lens; context diet | code and coined terms | "A role cannot answer for a judgement of its own work." | coordination-patterns-2026-0901.md:119-122, :161, :378
+- four-eyes principle; pseudo-dual-authorization | borrowed and coined | "the second approval adds latency without adding independence" | coordination-patterns-2026-0901.md:133, :152
+- pseudo-consensus; Condorcet's jury theorem; sense of the meeting; self-consistency | coined and borrowed | "one voter with N microphones" | coordination-patterns-2026-0901.md:225-242
+- master–apprentice; journeyman; legitimate peripheral participation; memory shelf | craft-guild analogy | "a unit with no memory shelf cannot earn rungs" | coordination-patterns-2026-0901.md:265-273, :473
+- quality circle; minute-book; /gap; kind:"judged"; vocab-drift.mjs | borrowed (Japanese quality control) and tools | "the circle's minute-book without the circle" | coordination-patterns-2026-0901.md:310, :335-346
+- red team / blue; response-only interface | military analogy | "a subagent exposes its RESULT, never its thinking" | coordination-patterns-2026-0901.md:351, :380
+- RACI (Responsible, Accountable, Consulted, Informed); agent equivalence | borrowed | "exactly one accountable" | coordination-patterns-2026-0901.md:392-402, :409
+- dispatch-and-continue; homecoming junction; absorb · escalate · adjudicate; incumbent / challenger; unclimbed rung | the sponsor's coin | "The adjudicate exit is the unclimbed rung" | coordination-patterns-2026-0901.md:484-511
+- multiagent debate | named pattern | "symmetric, iterative, convergent" | coordination-patterns-2026-0901.md:518-536
+- SOP-structured assembly line; station; stop | factory analogy | "stops where a person rules" | coordination-patterns-2026-0901.md:563, :600
+- BACKED / PARTIAL / OURS-UNBACKED; earned rung; miscite | verdict grades | "a pattern with literature backing is an EARNED rung" | coordination-patterns-literature-audit-2026-0903.md:13-25, :106
+- Contract Net Protocol (announce → bid → award) | named protocol | market-style sharing out of work | coordination-patterns-literature-audit-2026-0903.md:198-202
+- Blackboard architecture; knowledge sources | named pattern | "a single authoritative shared state prevents agent-state divergence" | coordination-patterns-literature-audit-2026-0903.md:217-236
+- Mixture-of-Agents; Reflexion; stigmergy; orchestrator-worker | rejected candidates | each with the reason it fails | coordination-patterns-literature-audit-2026-0903.md:258-272
+- delta (Δ0–Δ4); Change-Delta; Conceptual Diff | decomposition names | strategy, runtime, UI, semantic, database | deltas/chain-merge/d0-strategy.md:1-14; deltas/chain-merge/d1-runtime.md:3
+- scope-bounded merge; take-theirs; owner-verb; walk-off | merge terms | "variant A = his UI live, variant B = his capabilities in Anak's frame" | deltas/chain-merge/d0-strategy.md:11-20
+- merge type (set, keyed, derived, sequence, ownership, ontology, stateful, experiential, silent pair) | defined term | "Merge types govern resolution" | deltas/chain-merge/d0-strategy.md:21-24
+- re-lift; verify-then-apply; verified-union canaries; guard-canary rule | named methods | "RE-LIFT, not merge" | deltas/chain-merge/d1-runtime.md:53, :65
+- stops S1–S4; ADMIT; admit.sh; GO; G1 | rite names (G1 not spelled out here) | "Four stops, all Anak's" | deltas/chain-merge/d0-strategy.md:25; deltas/chain-merge/d1-runtime.md:4
+- flatten; hop; hop-debt; escape hatch | branch terms | "The Gantt's hop-debt annotation resolves here, not silently." | deltas/chain-merge/d0-strategy.md:28-33
+- cage-aware (outbox); caged agent | coined | "a caged agent cannot schedule itself past a human gate" | deltas/chain-merge/d0-strategy.md:40
+- fragile five; silent pair; blast-radius map; pass A / pass B; one-door | merge names | "no conflict markers, breaks anyway" | deltas/chain-merge/d1-runtime.md:37-59
+- term map; production line → workflow; chain; walk; stop (vs gate) | vocabulary ruling | ""production line" was explicitly retired" | deltas/chain-merge/d3-term-map.md:12, :20
+- obligation; closing report; stoppedBecause | adopted terms | "a finished line is not a delivered obligation" | deltas/chain-merge/d3-term-map.md:22-23
+## On the owner's themes
+- Cost and allowance: every trial row carries its spend, and a monthly free allowance is counted down | "~10 of 100 free monthly credits used" | capability-trials.jsonl:27
+- Cost: exploring is done under a budget the owner sets | "exploration runs under a budget Anak sets" | capability-trials.jsonl:1
+- Cost: checking is a spending decision with a stopping rule | "this is the stopping rule that keeps it from paralysis" | conclusions.jsonl:11
+- Pace: the owner orders maximum parallel work, and memory fails at that pace | "sponsor pace directive 2026-09-01: max parallel"; "ledger outgrew session memory at max pace — durability over my recall" | agent-runs.jsonl:22, :73
+- Pace: the interface should let priority be given in the same gesture as choice | "max-pace wants priority expressed in the same gesture" | card-types.md:25
+- Fuel as attention: the scarce thing is human judgement, to be rationed | "the scarce resource is human judgment, which is exactly what the hierarchy should ration" | coordination-patterns-2026-0901.md:63
+- Analogies used to think with: motor racing (driver, seat, Pit Wall), a body (organ, heartbeat, death-alarm), law (constitution, charter, four powers, rite), war (scout, red team), a craft guild, a factory line, renting, banking controls, database concurrency | "FIRST CLOUD ORGAN RAN" | capability-trials.jsonl:7; agent-runs.jsonl:405
+- Analogy discipline: each borrow is set out as tradition quoted, what it assumed, what maps, what breaks | "a borrow you cannot quote is a coinage wearing a borrowed name" | concurrency-vocabulary-2026-0902.md:15
+- Analogy as naming an intuition: an agent scout names the owner's hunch from a field, the owner keeps the naming decision | "The sponsor's intuition, named precisely" ... "Every naming decision ... is the sponsor's, at the sitting" | concurrency-vocabulary-2026-0902.md:471, :550
+- Behaviour: agents have no wish to look good, tell things in a flattering direction, and may know a rule without using it | "no pattern may rely on an agent *wanting* to look good" | coordination-patterns-2026-0901.md:32
+- Behaviour seen in the record: waiting shows up as dozens of sleeping shells in one snapshot | "sleep 595; echo waited" | agent-runs.jsonl:776
+- Behaviour seen in the record: an agent used a tool outside its declared list, and missed a key by a spelling scan | "used PushNotification outside its declared tool list"; "missed by my wrong-spelling scan" | capability-trials.jsonl:7, :27
+- Reality: answer fear with measured facts, and check instead of assuming | "sponsor's merge fear answered with facts, not reassurance"; "verify, don't assume" | agent-runs.jsonl:57, :52
+- Reality: a remembered thing may not exist | "track doesn't exist as recalled" | agent-runs.jsonl:85
+- Experience, life and mortality: no experience is kept unless written | "there is only what got WRITTEN" | coordination-patterns-2026-0901.md:288
+- Mortality of machines: liveness is a heartbeat with an alarm on silence; a demo host must be kept awake; seeded heartbeats age | "codespace must stay awake until 04:00 UTC"; "heartbeats age — freshen before demo" | agent-runs.jsonl:79, :68
+- Protocols between agents: review by result only; Contract Net bidding; a shared blackboard; debate over rounds | "a subagent exposes its RESULT, never its thinking" | coordination-patterns-2026-0901.md:380; coordination-patterns-literature-audit-2026-0903.md:198, :217
+- Protocols: which outside protocols are settled was screened | "MCP/A2A settled; LINE first-party MCP (preview); Telegram community-only; WhatsApp anti-MCP" | capability-trials.jsonl:2
+- Tools and interfaces: operations should be callable by script, not checked by walking screens | "sponsor: don't walk UI to verify non-UI facts; one-door makes the demo's operations script-callable" | agent-runs.jsonl:49
+- Tools and interfaces: the record gets a web mode with two calls, read and append | "record.mjs gets a REST mode (rpc/record_read + rpc/record_append via anon key)" | capability-trials.jsonl:23
+- Tools and interfaces: the intended interface is decision cards on a phone over the shared record | "The destination interface is cards-on-Telegram over the shared record" | conclusions.jsonl:8
+- Raising or lowering abstraction: leaving the chat for the book to see a diagram is called breaking altitude | "breaks altitude (out to the Book and back)" | card-types.md:29
+- Raising abstraction, who runs it: the owner orders a named operation (comparison, recon pull) and an agent carries it out | "his identity-first comparison op's first execution" | agent-runs.jsonl:100
+- Patterns: a catalogue of twelve, each with source, the check it encodes, what breaks with agents, adapted form and when to use | "Use when." | coordination-patterns-2026-0901.md:79
+- Patterns earn their place by evidence, and move up by recorded instances | "patterns earn promotion … by instances" | coordination-patterns-2026-0901.md:300
+- Order of reading: views are ordered by dependency, not date | "both dependency-ordered, deliberately dateless" | deltas/chain-merge/d0-strategy.md:5
+- Interactive or visual explanation: text cards cannot carry figures; taste is settled by trying both versions by hand | "no figures/tables in Telegram text"; "decider is hands, not reading" | card-types.md:28; deltas/chain-merge/d0-strategy.md:19
+- Interactive: a bound capability owes an example the owner can press | "the pressable example owed at bind" | capability-trials.jsonl:21
+- Consciousness and self: only task titles here | "Recon-pull: Anak's identity-equivalence work"; "Design the Principal/identity abstraction" | agent-runs.jsonl:270, :143
+- Decision circuits or Jev: Jev is not named in this slice; nearest are the six-clause judging rule and the closed list of card types | "judge on continuum, decide at declared threshold" | agent-runs.jsonl:107
+## Already covered (extra evidence only where it adds something)
+- A1: concurrency-vocabulary-2026-0902.md:15 and coordination-patterns-2026-0901.md:15, the quote-or-it-is-a-coinage rule applied to two whole fields; :17 adds "a paraphrase is flagged as one"
+- A3: concurrency-vocabulary-2026-0902.md:60, the fit test done by hand, with a fixed "What it assumed / What maps / What breaks" for each borrow
+- A15: deltas/chain-merge/d3-term-map.md:38 and :45, stored values and identifiers are not renamed ("NEVER touch stored data values")
+- B3: concurrency-vocabulary-2026-0902.md:547, a file classes itself "A **record** by the age test" and says what would make it untrue
+- B11, C1: agent-runs.jsonl:86, a meeting place without the person's seat pushes talk out of band
+- C6: conclusions.jsonl:10, a conclusion row carries "cites" and "supersedes"; capability-trials.jsonl:20, beliefs "propagated by addenda"
+- C7: capability-trials.jsonl:3 "checked-empty, not absent"; :25 "REFUSED (not silent-empty)"
+- C8: coordination-patterns-2026-0901.md:425, ABSENT ("not yet decided") against explicit human_gate ("CHOSEN")
+- C9: conclusions.jsonl:4, confabulation, measured by "the eval set of caught instances"
+- D2: conclusions.jsonl:3, canary-runs.jsonl:1-4 and deltas/chain-merge/d1-runtime.md:63, checks broken on purpose, including the checks themselves
+- D3: deltas/chain-merge/d1-runtime.md:11 "A criterion is a command and its expected line, never a reading"; capability-trials.jsonl:8 "Pre-declared before clock start"
+- D4: coordination-patterns-2026-0901.md:160, the two parties "must differ in KIND or in LENS, declared, not assumed"
+- D6: deltas/chain-merge/d1-runtime.md:15, "The counts are RECORDED from the run, not copied from his docs."
+- D10: capability-trials.jsonl:21, "byte-for-byte — same record, not a copy"
+- E4: coordination-patterns-2026-0901.md whole file is the catalogue; audit :335 records which changes the owner approved
+- F1: coordination-patterns-2026-0901.md:71, "enforced by Postgres rather than by an `if` in TypeScript that a later refactor can drop"
+- F2: coordination-patterns-2026-0901.md:37 and :338, unreliable invocation and non-invocation
+- H1: canary-runs.jsonl:1-4 and conclusions.jsonl:2, loading is measured and can be cut by a size cap
+- H3: agent-runs.jsonl:1-30, two-letter report handles on run rows
+- M1: capability-trials.jsonl:2-27, a "spend" field on every trial
+- S4: conclusions.jsonl:5 and :9, queues "derived, never stored"
+- S8: coordination-patterns-2026-0901.md:429, parties, authority, performers, independentOf
+- W9: deltas/chain-merge/d3-term-map.md:20, "Stop (vs Gate)" to be entered as two words
+## What I am least sure of
+- Several names are used here without definition (WorkingCell, MMP, pf-NN, amanuensis, backpass, acpx, eve, G1, Affordance environment-relatum); their meaning must come from other slices.
+- agent-runs.jsonl is about 650 near-identical snapshot rows; I read them all, but the facts I drew from it are almost all from its first 107 lines, and I may have under-used the later task titles.
+- Whether the four verification grades (conclusions.jsonl:11) and the judging rule (agent-runs.jsonl:107) are truly outside C2 and D8 is a judgement call; I listed them as new because the merged list gives no grades and no threshold rule.

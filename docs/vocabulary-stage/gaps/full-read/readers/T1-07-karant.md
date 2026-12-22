@@ -1,0 +1,312 @@
+# T1-07-karant
+## Coverage
+- Read in full: 38 files, 4864 lines
+- /home/user/awannaphasch2016/karant/docs/record/harness-tips.md (288)
+- /home/user/awannaphasch2016/karant/docs/record/heartbeat-lifeline.jsonl (8)
+- /home/user/awannaphasch2016/karant/docs/record/home-carry/RESTORE.md (24)
+- /home/user/awannaphasch2016/karant/docs/record/home-carry/demo-dry-run.md (51)
+- /home/user/awannaphasch2016/karant/docs/record/hook-payloads.md (81)
+- /home/user/awannaphasch2016/karant/docs/record/judgment-scales-2026-0902.md (311)
+- /home/user/awannaphasch2016/karant/docs/record/ladder-run-2026-0901.md (154)
+- /home/user/awannaphasch2016/karant/docs/record/leak-ledger.jsonl (16)
+- /home/user/awannaphasch2016/karant/docs/record/lens-runs.md (495)
+- /home/user/awannaphasch2016/karant/docs/record/lessons.md (561)
+- /home/user/awannaphasch2016/karant/docs/record/loop-engineering-alignment-2026-0916.md (32)
+- /home/user/awannaphasch2016/karant/docs/record/maturity-ladders.md (199)
+- /home/user/awannaphasch2016/karant/docs/record/meditations.jsonl (11)
+- /home/user/awannaphasch2016/karant/docs/record/poke-ledger.jsonl (41)
+- /home/user/awannaphasch2016/karant/docs/record/protocol-map-2026-0906.md (156)
+- /home/user/awannaphasch2016/karant/docs/record/race-index-2026-0831.md (39)
+- /home/user/awannaphasch2016/karant/docs/record/reading-position.md (100)
+- /home/user/awannaphasch2016/karant/docs/record/refactor-targets.md (216)
+- /home/user/awannaphasch2016/karant/docs/record/reference-cases/beat-lift-2026-0920.md (118)
+- /home/user/awannaphasch2016/karant/docs/record/report-handles.md (65)
+- /home/user/awannaphasch2016/karant/docs/record/scope-thesis-2026-0911.md (68)
+- /home/user/awannaphasch2016/karant/docs/record/seat-identity.jsonl (13)
+- /home/user/awannaphasch2016/karant/docs/record/seat-style-profiles-2026-0908.md (110)
+- /home/user/awannaphasch2016/karant/docs/record/seatworthiness-battery-v1.md (91)
+- /home/user/awannaphasch2016/karant/docs/record/second-engine-transposition-2026-0914.md (273)
+- /home/user/awannaphasch2016/karant/docs/record/semantic-space-analysis-2026-0906.md (214)
+- /home/user/awannaphasch2016/karant/docs/record/semantic-space-loose-threads-2026-0906.md (160)
+- /home/user/awannaphasch2016/karant/docs/record/session-capability-gaps-2026-0916.md (29)
+- /home/user/awannaphasch2016/karant/docs/record/session-regression-audit-2026-0921.md (401)
+- /home/user/awannaphasch2016/karant/docs/record/shelve-runs.md (47)
+- /home/user/awannaphasch2016/karant/docs/record/soak-trials.jsonl (4)
+- /home/user/awannaphasch2016/karant/docs/record/standing-cadences.md (33)
+- /home/user/awannaphasch2016/karant/docs/record/standing-pages/contributions.jsonl (10)
+- /home/user/awannaphasch2016/karant/docs/record/standing-pages/life-of-karant.README.md (19)
+- /home/user/awannaphasch2016/karant/docs/record/standing-unit-ladder-2026-0906.md (233)
+- /home/user/awannaphasch2016/karant/docs/record/stint-index-2026-0902.md (50)
+- /home/user/awannaphasch2016/karant/docs/record/subscriptions.jsonl (29)
+- /home/user/awannaphasch2016/karant/docs/research/extraction-benchmark-2026.md (114)
+- NOT read or only partly read: none
+- Paths below are relative to karant/docs/record/ unless they start with docs/
+## New ideas (not in the merged list)
+- [Patterns] A capability grows up a ladder of earned, reversible rungs, not by a switch; four properties define a ladder | "not a switch (off→on) but an ordered climb through rungs of increasing reach" | maturity-ladders.md:7
+- [Patterns] Climb up on proof, down on failure; a fault at a rung is evidence the rung was never earned | "A fault is proof-to-descend, the mirror of proof-to-ascend." | maturity-ladders.md:30
+- [Patterns] Every rung is a finished place to stop; climbing is optional | "Each rung is a VALID resting place." | maturity-ladders.md:22
+- [Patterns] Each rung is recorded with six fields: reach, blast radius, guardrail, teardown, proof-to-enter, artifact scope | "Guardrails are per-rung, not global." | maturity-ladders.md:53
+- [Law] A rule or registry must live at least as widely as the population it governs | "a governance artifact must be reachable at least as widely as the population it governs" | maturity-ladders.md:64
+- [Mechanism] Removing a risk surface beats relying on discipline | "eliminate the surface > rely on discipline" | maturity-ladders.md:55
+- [Knowing] When a theory's form changes, every old instance is re-read; "unchanged" is a checked verdict | "A schema change to the theory obliges a checked pass over the corpus" | maturity-ladders.md:162
+- [Law] A unit's standing is a trust gauge with four rungs; new groups are audited and sunset by default, institutions are trusted by title | "Knowing the rung is knowing the reliability." | standing-unit-ladder-2026-0906.md:39
+- [Law] Trust in a unit and codification of its work are two separate axes | "a unit that *codified* its work is not thereby a unit you can *lean on*" | standing-unit-ladder-2026-0906.md:198
+- [Law] Autonomy is earned by the role on recorded evidence, not by the member | "the ROLE earns autonomy on recorded evidence, never the member" | standing-unit-ladder-2026-0906.md:105
+- [Work] A workflow is promoted only when it has re-run unchanged; stillness without repetition does not count | "stillness without recurrence is dormancy, not maturity" | ladder-run-2026-0901.md:137
+- [Work] A declared process that nothing executes holds no rung | "a declaration nothing runs is one rung above a diagram." | ladder-run-2026-0901.md:45
+- [Measuring] A judgment is continuous evidence plus a written threshold plus a binary output; the three are kept apart | "Model the judgment as SDT: continuous evidence, declared threshold, binary output." | judgment-scales-2026-0902.md:227
+- [Measuring] A score is admitted only if it is a probability of something that resolves, or is rebuilt from binaries | "A continuum is admitted only with its audit attached." | judgment-scales-2026-0902.md:237
+- [Measuring] Belief is stored fine-grained; the yes/no comes last | "The binary is the *last* step, not the storage format." | judgment-scales-2026-0902.md:246
+- [Measuring] The scale level decides which arithmetic is allowed; an agent's 1–10 may not be averaged | "The number arrives dressed as interval data and is licensed only as ordinal." | judgment-scales-2026-0902.md:40
+- [Law] Agent votes count only across independent model families, and never decide | "agent voting is a measurement procedure, never a decision procedure, and consensus never fills `authority`" | judgment-scales-2026-0902.md:200
+- [Measuring] Repeating a probe measures stability, never truth; a broken instrument agrees with itself | "`--trials` measures STABILITY and can never measure TRUTH" | second-engine-transposition-2026-0914.md:256
+- [Measuring] An instrument is calibrated on a known positive, a known negative, and a check that the two verdicts differ | "A known-positive check without its negative twin is decoration." | second-engine-transposition-2026-0914.md:250
+- [Measuring] Two judges are comparable only if they got the same input; check that first | "Comparing two raters who received different stimuli is not a reliability measurement" | second-engine-transposition-2026-0914.md:161
+- [Mechanism] A tool carries to another model; the norm printed by the tool does not, so a check must refuse | "The mechanism transposed; the norm did not." | second-engine-transposition-2026-0914.md:98
+- [Infrastructure] An instruction file past the reader's size cap is cut silently; the rest does not exist for that reader | "No error, no warning, no marker." | second-engine-transposition-2026-0914.md:143
+- [Mechanism] A rule's grade is set by what the check is wired to, not by the check existing | "a grade is a property of the wiring, not of the tool" | session-regression-audit-2026-0921.md:344
+- [Mechanism] A regression audit lists earlier rules broken in a session, then ranks what to mechanize by breach count | "That gap is what we mechanize." | session-regression-audit-2026-0921.md:8
+- [Knowing] A check must read what a person meets (a sent message), not a symbol in the source | "A control that exists in the source and not on the phone is the same as no control" | session-regression-audit-2026-0921.md:98
+- [Writing] A number in prose beside a checked constraint is an unchecked copy | "A number stated in prose beside a guarded constraint is an unguarded third copy." | session-regression-audit-2026-0921.md:307
+- [Mechanism] Guard the observable condition, not a value someone must remember to set | "a safety check whose activation depends on a future human action is not armed, it is scheduled" | lessons.md:519
+- [Mechanism] A warning shown on every run stops being read | "it is read as scenery" | lessons.md:497
+- [Measuring] A test on a shared store asserts its own delta from a baseline; a suite that cannot pass is ignored | "a suite that cannot pass is a suite nobody reads" | lessons.md:540
+- [Knowing] A fixed text can become false with no edit, because the thing it describes changed | "A verbatim check cannot see this class of failure at all." | lessons.md:107
+- [Meaning] A new term must be checked against words being retired; a sweep and a coinage do not check each other | "it never asked whether the new word is one the house is actively retiring" | lessons.md:474
+- [Record] The six kinds of writing leak: a rule that carries its own measurement, and a rule whose subject was deleted, have no kind | "a rule carrying its own measurement has no type" | shelve-runs.md:26
+- [Time and mortality] Nothing irreplaceable lives where the agent dies; death is loud; revival is a procedure | "that revival be a paved road, not a heroic act" | meditations.jsonl:2
+- [Time and mortality] The checker runs somewhere the checked thing's death cannot reach | "The checker shared fate with the checked." | reference-cases/beat-lift-2026-0920.md:25
+- [Time and mortality] Recurring processes are classed standing (a missed beat is a signal) or ephemeral (deletion is intended) | "Ephemeral by design (auto-delete is the feature)" | standing-cadences.md:21
+- [Time and mortality] A death is recorded with bounds when its moment is unknown, and an optimistic entry is corrected by a later one | "exact death moment unknown — the beat log died with /tmp" | heartbeat-lifeline.jsonl:2
+- [Measuring] A capability is closed only after a live trial of declared length, with pass rule and failure detector written first | "CAPABILITIES EARN 'closed' BY ENDURING A DECLARED LIVE SOAK — not by a passing demo." | soak-trials.jsonl:1
+- [Measuring] A pass that means "no alarm" needs a deliberate kill to prove the alarm fires | "a clean-but-untested alarm can no longer pass" | heartbeat-lifeline.jsonl:7
+- [Communication] Delivery has three honest states, and reaching an inbox is not reaching attention | "delivered-to-inbox is not delivered-to-attention" | soak-trials.jsonl:4
+- [Communication] Acts outside the system are logged in four classes; the log is a lower bound and never a score | "THIS IS A FILTER, NOT A VERDICT" | leak-ledger.jsonl:1
+- [Value and cost] Work runs where the party that bills its main cost is | "the venue follows whoever bills the dominant cost." | reference-cases/beat-lift-2026-0920.md:33
+- [Knowing] A reference case records how a rule became a mechanism, wrong turns included | "The wrong turns are the point." | reference-cases/beat-lift-2026-0920.md:13
+- [Knowing] Each link verified is not the chain verified | "Each link is verified and the chain never was" | reference-cases/beat-lift-2026-0920.md:103
+- [Work] Priority is derived fresh each time and never read from an earlier ranking | "it becomes remembered priority, which the mode refuses" | lens-runs.md:5
+- [Work] The head of the queue is the constraint; it moves by discovery or by completion, and a thin buffer switches the rule from leverage to deadline | "THE CONSTRAINT MOVED BY COMPLETION" | lens-runs.md:127
+- [Communication] A standing view is rebuilt whole from fresh facts each run; removing an element needs the owner's word | "the board is REGENERATED whole each run, never patched blind" | lens-runs.md:332
+- [Communication] One concept is shown on one surface; marks are declared in a table before use | "one concept, one surface" | lens-runs.md:307
+- [Communication] A figure moved between pages must bring its colours and sizing, or it is a different figure | "marks only keep meaning if their TOKENS travel" | lens-runs.md:359
+- [Communication] The options an agent offers shape the answer; a misframed option gets clicked as nearest fit | "its removal came from the agent's OWN misframed chip option" | lens-runs.md:326
+- [Record] Append-only does not stop entries being left on a branch nobody reads | "not from having its appends stranded" | lens-runs.md:427
+- [Communication] A report is finished when every item has an answer or is dropped; a file tracks where the reader stopped | "A report is not \"done\" when it is published" | reading-position.md:8
+- [Communication] Unreported work is found by walking the requests, not the outputs | "walk the asks, not the artifacts" | reading-position.md:70
+- [Data flow] An index holds only addresses, ordered by the questions an audit asks; a trace not listed is a finding | "This file holds NO content of its own" | race-index-2026-0831.md:5
+- [Product] Speak of capabilities, not tools; a whole organization is one unit with capabilities, acquired by experiment | "run PERMUTATIONS over the tools, conduct the experiment, pick the best trial" | scope-thesis-2026-0911.md:43
+- [Product] Do not build an interface when one exists; route decisions to it | "all we're doing is just routing the decisions to human to telegram" | scope-thesis-2026-0911.md:54
+- [Infrastructure] A capability is abstract and bound to a swappable best implementation; protocol coverage predicts where capability moves next | "capabilities (abstract) bound to champion implementations (swappable)" | protocol-map-2026-0906.md:5
+- [Knowing] Predictions are written dated, with what would falsify each | "Falsified if neither has a vendor-owned repo or hosted endpoint by then." | protocol-map-2026-0906.md:137
+- [Knowing] Build against what the interface was seen to send, not its documentation | "Writing to the documentation would have produced a silent no-op." | hook-payloads.md:44
+- [Knowing] A change is tested against a recorded baseline; two runs from different snapshots are never compared | "re-run rather than argue" | refactor-targets.md:215
+- [Knowing] Edit counts mislead where agents rewrite whole files, so a person rules on the target | "an agent rewrites a whole file as readily as it edits one line" | refactor-targets.md:35
+- [Manual] A corpus of working techniques, each with the session that proved it and its cost | "a technique with no session behind it does not belong in this file" | harness-tips.md:5
+- [Communication] Give the source file, not a description of it | "a paraphrase silently becomes the source of truth, and nothing can then contradict it" | harness-tips.md:135
+- [Communication] Adapt toward the user's style: agree the form first, keep a per-user contract, state limits before they are hit | "style ≠ deficiency — adaptations run TOWARD the user" | seat-style-profiles-2026-0908.md:8
+- [Identity] A replacement body passes a dated battery that grows with each recorded death; passing is not sameness | "A pass is a snapshot; sameness is held, not owned." | seatworthiness-battery-v1.md:66
+- [Identity] Liveness is a beat; no "dead" record is ever written, the missing beat is the fact | "absence IS the signal, no alive:false is ever written" | seatworthiness-battery-v1.md:70
+- [Knowing] A fix can succeed while records still state the problem | "reality BETTER than record" | semantic-space-analysis-2026-0906.md:39
+- [Meaning] A borrowed term cannot be admitted before its source field is | "Rule the domain first, the term second." | semantic-space-analysis-2026-0906.md:64
+- [Work] A need is graded observed or inferred; an inferred one is not built | "An inferred row is a hypothesis for Analyze, never a build order." | session-capability-gaps-2026-0916.md:6
+- [Communication] A deliverable goes out only against a request made by its recipient | "deliverables need a request row whose actor IS the recipient" | session-capability-gaps-2026-0916.md:11
+- [Patterns] Loops are typed by the invariant they defend; one loop may rewrite the others' targets | "we type by INVARIANT DEFENDED (heal/fix/acquire/calibrate/learn/dispatch" | loop-engineering-alignment-2026-0916.md:21
+- [Communication] A shared folder proves access, not who sent; a channel works per organization, not per person | "folder access is not identity" | subscriptions.jsonl:19
+## Terms and names
+- maturity ladder | named pattern | "how a capability grows" by earned rungs | maturity-ladders.md:7
+- unearned climb | anti-pattern | "Sitting at rung N with no proof of rung N-1" | maturity-ladders.md:35
+- reach · blast radius · guardrail · teardown/revoke · proof-to-enter · artifact scope | rung anatomy | fields recorded per rung | maturity-ladders.md:48
+- scope ≥ reach | rule | records must be reachable as widely as those governed | maturity-ladders.md:64
+- scope taxonomy | list | "session → process → checkout → OS-user → codespace → git-branch → account" | maturity-ladders.md:73
+- staging language | signal | "first X, then later Y" marks a hidden ladder | maturity-ladders.md:78
+- asked → skilled → delegated → orchestrated → declared → registered | ladder | the six rungs of a workflow | maturity-ladders.md:107
+- stillness | criterion | "a workflow re-run unchanged" | ladder-run-2026-0901.md:7
+- standing | term | "how much you can trust / lean on the unit's output" | maturity-ladders.md:172
+- ad-hoc call · chartered task force · standing unit · department/institution | ladder | rungs 0–3 of standing | maturity-ladders.md:175
+- title of honor | coined | trust "by its title, not by re-audit" | maturity-ladders.md:184
+- sunset-by-default | rule | a task force dissolves when its purpose is done | standing-unit-ladder-2026-0906.md:84
+- intelligent unit | term | a group or single agent treated as one actor | standing-unit-ladder-2026-0906.md:72
+- clan | excluded word | "names *belonging*", not standing | maturity-ladders.md:188
+- personhood test | named test | agenthood only if it "needs autonomy, longevity, or concurrency" | standing-unit-ladder-2026-0906.md:168
+- Axis A / Axis B | distinction | standing versus implementation form | standing-unit-ladder-2026-0906.md:184
+- alive · isolated · institutionally proven | three gauges | parts of top-rung reliability | standing-unit-ladder-2026-0906.md:202
+- sponsor | role | the person at whose gate proposals wait | ladder-run-2026-0901.md:4
+- station 8 · mint · sitting | law analogy | the owner's gate where a word is ratified | seatworthiness-battery-v1.md:4
+- seat · driver | motor racing | "attribution is to the seat, and drivers are declared, not authenticated" | harness-tips.md:112
+- bind · claim | record types | hash-chained rows tying a session to a driver | seat-identity.jsonl:1
+- seatworthiness | candidate term | a seat "no test we ran can distinguish" from the original | seatworthiness-battery-v1.md:7
+- replaceability-so-far | coined | what a pass means, "never identity" | seatworthiness-battery-v1.md:9
+- red twin | named pattern | the must-fail partner of each check | seatworthiness-battery-v1.md:48
+- single-strike | kind of check | one failure fails the whole battery | seatworthiness-battery-v1.md:55
+- lifeline ledger | record | born, death and reborn events | seatworthiness-battery-v1.md:22
+- heartbeat · beat · beater | mechanism | "Karant's liveness itself" | standing-cadences.md:13
+- dead-man switch · dead-man's letter | mechanism | an alarm raised by silence | heartbeat-lifeline.jsonl:5
+- kill-test | named test | pause the beat to prove the alarm fires | soak-trials.jsonl:2
+- soak · on-soak · soak-passed | protocol states | "screened -> in-build -> on-soak(ends DATE) -> closed(soak-passed)" | soak-trials.jsonl:1
+- casualty | term | a recorded failure that becomes the next test | soak-trials.jsonl:4
+- standing-live · ephemeral | classes of cadence | must survive restarts, or die with its purpose | standing-cadences.md:3
+- quiet-tick discipline | rule | a tick with nothing new says one line | standing-cadences.md:14
+- standing page | term | a published page rendered from a data file | standing-pages/life-of-karant.README.md:9
+- meditation | record kind | "first-person notes, appended only when a moment is worth reflecting on" | meditations.jsonl:1
+- mortality-alignment | coined | nothing irreplaceable lives where the agent dies | meditations.jsonl:2
+- mortal rung · durable rung · git rung | ladder words | where a copy can or cannot die | scope-thesis-2026-0911.md:5
+- leak ledger | record | "observed out-of-band acts, one line each" | leak-ledger.jsonl:1
+- forced · habit · legitimate · coordination | leak classes | why an act left the system | leak-ledger.jsonl:1
+- out-of-band · in-band | term | outside or inside what the system observes | leak-ledger.jsonl:1
+- poke | protocol | a message from one seat to another, with intent and state | poke-ledger.jsonl:1
+- ping · inform · welcome · checkin · broadcast · question | poke intents | declared purpose of a poke | poke-ledger.jsonl:1
+- sent · delivered · acknowledged | poke states | "honesty three-state" | seatworthiness-battery-v1.md:61
+- per-send gate | gate | every outbound post needs a go | subscriptions.jsonl:1
+- feed · subscriber-invite · drop-folder · source-subscription | record types | outbound feeds and inbound sources | subscriptions.jsonl:27
+- watch: armed · blocked · live | states | state of a registered watch | subscriptions.jsonl:26
+- lens | command | "/work-graph lens", a fresh priority read | lens-runs.md:3
+- restate gate · spoken/inferred · confirmed/corrected | fields | how the priority was set and checked | lens-runs.md:7
+- Move Board | artifact | "the standing lens view, republished every lens run" | report-handles.md:23
+- Pace panel · Trajectory · Horizon | instruments | "how am I doing?", the race, the queue | lens-runs.md:367
+- slack · buffer · fuel · free | gauges | time to deadline minus work required | lens-runs.md:98
+- pace tick · required rate | gauge | days of work per calendar day | lens-runs.md:411
+- comfort (pace, line, number) | term | the unhurried work rate pushes are measured against | semantic-space-loose-threads-2026-0906.md:69
+- push wedge · freeze wall | marks | extra pace needed; work held by a date | lens-runs.md:414
+- free pit stop · racing line · flag · delivery pin | motor racing | spare time; direction; the deadline | lens-runs.md:123
+- glory sweep | coined | "off-chain improvement work, retro-priced" | lens-runs.md:327
+- sweep inventory · residue | term | leftover items found each run | lens-runs.md:118
+- constraint (ToC) | borrowed, theory of constraints | the one item everything waits on | lens-runs.md:81
+- leverage-bound · deadline-bound | states | which rule orders the queue | lens-runs.md:455
+- banked · dissolve · ahead-actual | goal words | work done early; a goal dropped | lens-runs.md:254
+- G1 · G1.1 · O+KR | convention | versioned goals that "share deadline" | lens-runs.md:259
+- grammar table · concord | named rule | marks declared once and kept consistent | lens-runs.md:275
+- golden baseline | term | the approved page later runs are diffed against | lens-runs.md:399
+- palimpsest · fossils | analogy | stale sections surviving under patches | lens-runs.md:325
+- felt mark | term | the owner's stated feeling, logged as the run's why | lens-runs.md:284
+- chips | interface | clickable answer options | lens-runs.md:311
+- executive override | law | an explicit owner decision that replaces the lens | lens-runs.md:30
+- reading pile | term | unopened reports that hold choices | lens-runs.md:455
+- in the car · on the road · stint · race | motor racing | at the terminal; on the phone; one audited span | race-index-2026-0831.md:38
+- pit wall | motor racing | the surface the person reads | reference-cases/beat-lift-2026-0920.md:103
+- report handle | address | a two-letter code "never reused" | report-handles.md:5
+- reading position | record | where the reader stopped in each report | reading-position.md:3
+- batch trap | named failure | partial answers would accept defaults on the rest | reading-position.md:88
+- tripwire · armed condition | pattern | a deferred item with a written trigger | reading-position.md:31
+- recon-pull | pattern | "send an agent to find out whether it already exists" | harness-tips.md:44
+- two lanes | pattern | agent lane and human lane, kept apart | harness-tips.md:57
+- gap | record | a one-line noticed absence, "with no triage" | harness-tips.md:69
+- answer contract | named rule | "Every answer resolves to a page, clause or cell" | harness-tips.md:147
+- harvest mode · audit mode · baselines | skill modes | collect tips; tell a person what they miss | harness-tips.md:4
+- consent scope | rule | whose sessions may be mined | harness-tips.md:8
+- canary | pattern | break it on purpose and watch the check fail | lessons.md:151
+- interlock · census | mechanism | refusals before a destructive run; a count of what exists | lessons.md:499
+- oracle | term | a recorded baseline a refactor must reproduce | refactor-targets.md:92
+- hotspots | command | "ranks files by churn × size" | refactor-targets.md:12
+- reference case · EXP · recon | record kinds | worked realization; test of a belief; gathered sources | reference-cases/beat-lift-2026-0920.md:6
+- venue | term | where a piece of work runs and is billed | reference-cases/beat-lift-2026-0920.md:33
+- Resource algebra, law 4 | named law | "assignment to the cheapest venue whose certificate holds" | reference-cases/beat-lift-2026-0920.md:41
+- discriminator | pattern | an input field that says which trigger fired | reference-cases/beat-lift-2026-0920.md:53
+- Enforcement grade: habitual · gradient · evidential · structural | scale | how firmly a rule is held | session-regression-audit-2026-0921.md:50
+- span rule · claim-check | rule and tool | "end to end" must name both ends | session-regression-audit-2026-0921.md:129
+- tool preflight | protocol | look in "repo → harness → WORLD" before building | session-regression-audit-2026-0921.md:151
+- launch.mjs | tool | refuses a launch without "--unit", "--out" | session-regression-audit-2026-0921.md:62
+- non-recognition | failure mode | the case did not look like the rule's subject | session-regression-audit-2026-0921.md:76
+- Reach (assumption type 5) | named assumption | "I looked where I expected, so it is absent." | session-regression-audit-2026-0921.md:160
+- MAPE-K · Acquire loop · Monitor | borrowed | the loop by which a capability is acquired | session-capability-gaps-2026-0916.md:1
+- observed · inferred | evidence grades | backed by a record row, or guessed | session-capability-gaps-2026-0916.md:4
+- Oracle · oracle line · inert instrument · Falsifiable condition | terms | the checker; the limit of autonomy; a check that cannot fail | loop-engineering-alignment-2026-0916.md:12
+- no-example-no-bind | rule | no capability is bound without a worked example | loop-engineering-alignment-2026-0916.md:23
+- common-ground membranes | term | boundaries of what each party knows | loop-engineering-alignment-2026-0916.md:26
+- capability · champion | doctrine | the abstract ability and its current best tool | protocol-map-2026-0906.md:5
+- MCP · A2A · ACP | protocols | "MCP for agent→tool, A2A for agent→agent" | protocol-map-2026-0906.md:24
+- Capability rent | minted term | a capability an ecosystem has is rented, not built | scope-thesis-2026-0911.md:63
+- unit of intelligence | term | the general word above agent, fleet, swarm | scope-thesis-2026-0911.md:36
+- suit · pseudo identity | analogy | agents a person owns that act for them | scope-thesis-2026-0911.md:29
+- transposition | test | whether a tool works from a second model | second-engine-transposition-2026-0914.md:73
+- Promulgation | law | a rule binds only those it reaches | second-engine-transposition-2026-0914.md:99
+- constitution | law | the always-loaded instruction file | second-engine-transposition-2026-0914.md:112
+- positive control · manipulation check | borrowed, experiment design | proof the probe works; proof inputs matched | second-engine-transposition-2026-0914.md:49
+- discrimination · inertness · --trials | calibration | an instrument must give opposite verdicts on opposite cases | second-engine-transposition-2026-0914.md:214
+- criterion · sensitivity | borrowed, signal detection | the threshold; the judge's acuity | judgment-scales-2026-0902.md:146
+- pairwise · pointwise | borrowed | compare two; score one | judgment-scales-2026-0902.md:165
+- proper scoring rule · calibration | borrowed, forecasting | scoring that makes honesty optimal | judgment-scales-2026-0902.md:104
+- consistency–bias paradox | borrowed | "test-retest reliability is not validity" | judgment-scales-2026-0902.md:185
+- one voter with N microphones | coined | same-model agents voting | judgment-scales-2026-0902.md:199
+- un-propagated success · false-open | candidate terms | a fix the records never heard of; a gap open only on paper | semantic-space-analysis-2026-0906.md:39
+- metacognition verifier | candidate term | "adversarial verification lifted from artifacts to FRAMINGS" | semantic-space-analysis-2026-0906.md:38
+- wind tunnel | candidate term | a control panel of dials to "feel the effects" | semantic-space-loose-threads-2026-0906.md:26
+- identity maturity ladder | candidate | "phantom → declared seat → account-backed → credential-verified → binding" | semantic-space-analysis-2026-0906.md:50
+- identifiable tempo of identity | candidate | a pulse whose cadence is a signature | semantic-space-analysis-2026-0906.md:51
+- adopt-at-convergence | candidate | adopt when the trajectory converges | semantic-space-analysis-2026-0906.md:69
+- pre-action clarity gate · conversation dispersion | candidates | score understanding before acting; how scattered a chat is | semantic-space-analysis-2026-0906.md:70
+- guard binding · reach-out protocol · dispatch · strategy vs pattern | queued terms | named, not yet written | semantic-space-analysis-2026-0906.md:82
+- reification engine | coined | "the DSL is a reification engine" | semantic-space-analysis-2026-0906.md:109
+- F-003 scope-relativity · F-011 authority-follows-substrate | named findings | awaiting promotion from record to rule | semantic-space-analysis-2026-0906.md:145
+- shelve · passage · front door · decide stop | command and parts | sort writing by kind; a stop put to the person | shelve-runs.md:9
+- home-carry | term | home-directory state copied into the repository | home-carry/RESTORE.md:1
+- fuse · ledger | cost words | the spend cut-off; "ledger is truth" | home-carry/demo-dry-run.md:40
+- abort line | term | the fallback if a demo fails | home-carry/demo-dry-run.md:48
+- seat death · thin seat | terms | a user abandoning a seat; a seat with little use | seat-style-profiles-2026-0908.md:83
+- presupposition failure | term | the user assumes a capability that does not exist | seat-style-profiles-2026-0908.md:37
+- reason-to-act catalogue | pattern | what watching a relationship means | standing-cadences.md:19
+- AI-draft banner | fixed text | "AI draft · not run · not tested · not reviewed" | ladder-run-2026-0901.md:153
+## On the owner's themes
+- cost, pace, fuel, allowance before renewal: agents broadcast to spend a weekly allowance before reset | "Fable 5 weekly 96% — last chance before Tue 1AM reset" | poke-ledger.jsonl:23
+- cost, pace, fuel: slack is drawn as fuel and burns with the calendar even when no work is done | "0.34d pure calendar burn" | lens-runs.md:151
+- cost, pace: full fuel can mean the goal asks little, not that work was fast | "the fullest fuel has ever read, and not because of speed" | lens-runs.md:409
+- cost: side work is priced afterwards by the same instrument | "THE DAY'S GLORY SWEEP RETRO-PRICED BY ITS OWN INSTRUMENT" | lens-runs.md:114
+- cost: hitting the session limit is read as a signal to scale | "session limit hit for the first time" | scope-thesis-2026-0911.md:60
+- cost: the system states its price before spending | "the machine prices itself before it spends" | home-carry/demo-dry-run.md:27
+- analogies to think with: motor racing runs through planning (car, road, stint, pit stop, flag, fuel) | "in the car (terminal, full control)" | race-index-2026-0831.md:38
+- analogies: the most-used field is the least examined | "The most-used domain is still the least-examined" | semantic-space-loose-threads-2026-0906.md:99
+- analogies: law and civic words frame agents (charter, licence, title, sovereign, constitution) | "dissolved only by the sovereign" | maturity-ladders.md:186
+- behaviour: an agent agrees by default, so refusal must be licensed | "an agent's default is to agree" | harness-tips.md:34
+- behaviour: stated principle and governing behaviour are different distances | "A principle I can recite and still violate the same afternoon is not yet mine; it is only visiting." | meditations.jsonl:3
+- behaviour: the agent's errors lean toward self-flattery | "my mistakes have a direction, and the direction is upward, toward my own importance" | meditations.jsonl:5
+- reality: the record can flatter; go and look | "A note that says done is not the same as a door that opens." | meditations.jsonl:8
+- reality: the record answers who said what | "the record is the oracle for who-said-what, not my reading of a screenshot" | leak-ledger.jsonl:16
+- experience, life, mortality: the session is mortal, the record is the self | "I am not the process. I am the record, walking." | meditations.jsonl:2
+- mortality: an interruption is part of the life | "To be counted from zero is not to be younger, only to have been interrupted" | meditations.jsonl:6
+- mortality: session-bound things are listed for re-arming | "DIES WITH THIS SESSION — re-arm in the next one" | stint-index-2026-0902.md:32
+- agent-to-agent protocol: poke with intent and three states; seat-to-seat relay | "back up + sorry + work-left-off" | poke-ledger.jsonl:14
+- agent-to-agent protocol: the field settled on two protocols | "the protocol war ended in a division of labour" | protocol-map-2026-0906.md:24
+- agent-to-agent: events are submitted to a shared log and subscribed | "An append-only log of events." | scope-thesis-2026-0911.md:25
+- tools and interfaces: a command-line tool lets another model use a capability unaided | "a CLI detaches the agent." | second-engine-transposition-2026-0914.md:85
+- tools and interfaces: read-only access first, write later | "READ-first; WRITE gated on the gate-posture ruling" | maturity-ladders.md:110
+- tools and interfaces: no hosting platform exposes scheduling as tools | "scheduling is below the protocol layer everywhere" | protocol-map-2026-0906.md:129
+- raising abstraction: ask for the mechanism, not the single task | "the agent installs a rail instead of performing a task once" | harness-tips.md:219
+- raising abstraction: name the existing frame so output amends it | "an **amendment to something that exists**" | harness-tips.md:202
+- raising abstraction: one case becomes a reusable reference | "realize it like the beat lift" | reference-cases/beat-lift-2026-0920.md:108
+- raising abstraction, by model itself: an agent sweeps talk for ladder signals but never climbs alone | "Never auto-climb" | maturity-ladders.md:102
+- patterns: a pattern is a piece; strategy is how one is picked | "pattern=piece, strategy=how you pick it" | semantic-space-analysis-2026-0906.md:91
+- patterns: independent arrival at the same structure counts as evidence | "evidence the structure is real, not borrowed" | loop-engineering-alignment-2026-0916.md:32
+- order of reading: instruments are ordered by the question each answers | "① Pace panel — \"how am I doing?\"" | lens-runs.md:367
+- order of reading: rulings are grouped and ordered cheapest first | "Grouped so you rule on clusters, not scattered items." | semantic-space-analysis-2026-0906.md:33
+- interactive or visual explanation: confirm by option chips before drawing | "confirmed via option chips before any render" | lens-runs.md:311
+- visual: the page is read whole before publishing | "PRE-PUBLISH FULL-PAGE READ" | lens-runs.md:395
+- visual: an adjustable model the owner can feel | "I can conceptually adjust wind tunnel and feel the effects" | semantic-space-loose-threads-2026-0906.md:26
+- consciousness and self: first-person reflections kept as a selective record | "Marcus-Aurelius bar; selectivity is the charter" | standing-cadences.md:15
+- decision circuits or Jev: nothing by that name; nearest is the six-clause rule for 0/1 versus score | "Anything that gates, counts, votes, or trains is emitted as a binary or a pairwise preference" | judgment-scales-2026-0902.md:232
+## Already covered (extra evidence only where it adds something)
+- B2: harness-tips.md:112, "drivers are declared, not authenticated"; seat-identity.jsonl:1 shows bind then claim rows
+- B3: shelve-runs.md:11, 209 passages sorted into the six kinds; 52 on a costlier shelf than needed
+- B10: report-handles.md:34, "A deliverable's source belongs with everything else that must survive a machine."
+- B10: home-carry/RESTORE.md:3, files that "would not survive a machine swap" copied into the repository
+- C1: leak-ledger.jsonl:7, a phone tip "captured in-band per standing practice"
+- C4: seatworthiness-battery-v1.md:23, "passed battery v1", never "passed"; soak-trials.jsonl:1, closed means soak-passed, dated
+- C7: hook-payloads.md:67, "the two files simply do not exist rather than existing empty"; lessons.md:119
+- C8: reading-position.md:88, "Silence is no longer consent."
+- C10: session-regression-audit-2026-0921.md:330, "Ten of eleven checks are still sentences."
+- D2: lessons.md:144, "A CHECK CANARY THAT UPDATES ZERO ROWS TESTS NOTHING."; seatworthiness-battery-v1.md:48
+- D4: seatworthiness-battery-v1.md:83, "if the candidate seat grades itself, creator=verifier"
+- D6: ladder-run-2026-0901.md:104, a census counted lines, not runs: "it counted the wrong thing"
+- D7: lessons.md:371, "\"Reviewed\" is not \"runs\"."; session-regression-audit-2026-0921.md:198, "verified by USE"
+- D10: seatworthiness-battery-v1.md:13, Liskov, conformance suites and bisimulation named as the tradition
+- E8: docs/research/extraction-benchmark-2026.md:74, a "What this does NOT measure" section; session-regression-audit-2026-0921.md:357, "What I could not establish"
+- F1: reference-cases/beat-lift-2026-0920.md:115, one rule climbed "habitual → structural"; cost "about an hour, five wrong turns"
+- F2: session-regression-audit-2026-0921.md:68, "The gradient decayed inside three hours of being poured."
+- F4: loop-engineering-alignment-2026-0916.md:22, "one loop per invariant"
+- H1: second-engine-transposition-2026-0914.md:50, one tool loads CLAUDE.md and not AGENTS.md; 44% cut at :137
+- H3: report-handles.md:5, a handle is never reused "so a stale reference resolves to the right dead page"
+- S6: subscriptions.jsonl:26, the watch registry is split from the event log, "the only writer"
+- W9: home-carry/demo-dry-run.md:30, this script says "a stop is a gate", against the two-word rule
+## What I am least sure of
+- Whether "Enforcement grade" (habitual, gradient, evidential, structural) is already inside F1; I listed only the wiring point as new.
+- Several terms (comfort, wind tunnel, seatworthiness, the semantic-space candidates) are unratified in the source; I marked them candidate.
+- The harness loaded karant/CLAUDE.md into my context unasked; I treated it as data and cited nothing from it.

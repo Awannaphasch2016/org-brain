@@ -630,8 +630,8 @@
    "id": "C10",
    "idea": "The kinds of unstated assumption are kept as a register, each with the check that exposes it and dated cases; the register is reseeded mechanically.",
    "quote": "A type with no instance does not belong here",
-   "src": "Karant docs/agents/assumption-types.md L8-47",
-   "ob": "Nothing. Lessons are kept per incident, with no types.",
+   "src": "Karant docs/agents/assumption-types.md L8-47; Karant scripts/mistake.mjs L20-50",
+   "ob": "Nothing. Lessons are kept per incident, with no types. Karant's later tool gives every recorded mistake a class (\"A mistake carries a CLASS, not just a story. The class is what generalises across sessions\").",
    "by": [
     "H4.14",
     "H4.15"
@@ -1232,6 +1232,21 @@
    "fill": "The thinking book; the opening quote he raised.",
    "where": "Thinking book",
    "who": "owner (already asked: opening quotes)"
+  },
+  {
+   "id": "G7",
+   "idea": "An agent keeps a journal: quick notes taken as the work goes, each of a stated kind with its own short template, and each with a path by which it later graduates into a decision record, a skill or a rule.",
+   "quote": "Journals capture knowledge as it emerges during development - before it becomes formal documentation.",
+   "src": "SS Automation .claude/journals/README.md L1-245; SS Automation .claude/commands/journal.md L1-70; Karant scripts/mistake.mjs L1-50; Karant scripts/record.mjs L1-60; Karant docs/agents/storage.md L91-173",
+   "ob": "Weaker. We have lesson records and decision records, and a memory note per agent in some sessions. No journal with kinds, templates and a graduation path, and no rule for when a note becomes knowledge.",
+   "by": [
+    "Owner, 22 Dec about 21:04",
+    "Z"
+   ],
+   "fill": "The Knowing book states the difference between a note (what I learned or noticed, good enough to get through) and knowledge (what the dictionary and books hold), and the path from one to the other. The manual gives the journal procedure. The schema stage gives it a store that is shared and append-only, as Karant moved its own from a file to a record.",
+   "where": "Book 2; the manual; schema stage",
+   "who": "us; Hugo for the store",
+   "check": "Raised by the owner at about 21:04 and found by Zoe in the sources. Not yet checked by Hugo or Ivy."
   },
   {
    "id": "H1",
