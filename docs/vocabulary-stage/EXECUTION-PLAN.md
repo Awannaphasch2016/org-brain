@@ -126,6 +126,7 @@ Ordered. Each has what counts as done and how I check it.
 - dropping or merging words in the dictionary itself;
 - anything that cannot be undone, or that other people or organizations would see;
 - merging another platform agent's work.
+- anything that runs on another platform agent's machine, or that sends session text off the machine.
 
 **When something new comes up while he is away,** I write it on the decisions page with its options and my recommendation, and work on what does not depend on it.
 
@@ -156,6 +157,17 @@ Applied above: the authority for the one merge is named; `main` is excluded from
 - **A self-improvement loop for our own rules is added to phase 3** as a proposal, Linear issue KAR-24. The owner's two source repositories have one (SS Automation's `/evolve`, Karant's `palad-evolve`) and no plan of ours carried it. It waits on his decision.
 - **Item 1 of the first hour is done:** pull request 743 was merged on his later order to update the session setup, and the stored setup script was replaced.
 
-## 9. Decisions for one sitting
+## 9. Hugo's check, 23 Dec 2026, after the owner approved the plan
+
+Kept as corrections, not as a gate.
+
+- **Section 2, phase 1.** What the first milestone built for the checks is on branch `zoe/vocab-m1` and not on `main`: the lint that reads both entry forms, Book 1 with its seven entries and its baseline, and the checks that refuse to pass on nothing (pull requests 739 to 742). Book 1's seven entries are in the entry form as it stood before the owner's dictionary method of 22 Dec. Whether that branch goes to `main`, and when, is open: M1's own acceptance asks the owner to say the form is right first.
+- **Section 2, journal.** Ivy's point is settled on pull request 744: a foreign key and a trigger tie an entry to the account key that wrote it.
+- **Section 3, item 1** was not simply undoable: merging pull request 743 changes what every platform agent's machine does at its next start, and replacing the stored setup script reaches every new session. The owner approved it on a card.
+- **Section 4, added to "I do not decide alone":** anything that runs on another platform agent's machine, which since pull request 743 includes every file under `cloud-env/updates/` on `main`; and anything that sends session text off the machine.
+- **Section 6, added to what needs him:** the two keys that run out on 27 and 28 Dec, which only he can renew; whether a pull request's preview deployment uses the production platform database, since a migration on a branch would then run before its merge; and whether `zoe/vocab-m1` goes to `main`.
+- Hugo still owes two follow-ups on the checks: which other checks of `pnpm check` pass on nothing, and one planted fault per rule with its date.
+
+## 10. Decisions for one sitting
 
 They are on the page named in the plan's log. Each has options, a recommendation and what waits on it.
