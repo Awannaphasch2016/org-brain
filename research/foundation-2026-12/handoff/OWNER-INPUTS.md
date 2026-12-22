@@ -92,3 +92,20 @@ My reply: the plan in `vocabulary-stage/TRANSITION-PLAN.md` (ten milestones, 0 t
 "I want 3 agents to work on this, to help you work on this. I want you to be the main guy, and then, you know, tell the other 2 to help you confirm on stuff, or help you review things for you, or have them do things for you regarding, you know, the plan, to speed things up. Because we have, you know, double token under 25." "Before I conclude, you know, at each steps at least, like, have all 3 of you agree on it. Just make sure each of you guys stand your ground, you know. Don't be persuaded easily. Stand your ground. If something you don't think is true, go prove for yourself." "Alright, I approve of this transition plan. Let's do it."
 What I did: Zoe leads; Hugo (engineer) and Ivy (agent-evaluator) are the other two. Milestone 0 opened as issue 733 of Awannaphasch2016/org-brain. A step is concluded only when each of the three has posted its own verdict with what it checked itself.
 
+## 22 Dec 2026, about 16:27 ICT: research in the database (owner)
+"Can we just put research in database? So the Git repo is not so cluttered, you know. And later on we can join it with our OP CLI to expose by having JV as a decision tree to see what to expose."
+My reply: agreed as the end state. No existing table fits (the decisions table takes only decision records), so it needs a new table and `ob` commands. Recommended doing it in the schema stage, because tables come after words by his own order, and keeping the research record out of `main` until then, on a branch that is never merged. Asked him which: schema stage, or build the table now.
+
+## 22 Dec 2026, about 16:30 ICT: the nine books (owner)
+Shown the nine books beside the six aspects he named, with my recommendation to keep the nine because organisation is too large for one book. His answer, quoting that recommendation: "I take your recommendation."
+
+## 22 Dec 2026, about 16:32 ICT: research goes into the database in the schema stage (owner)
+Asked "Should the research go into the database in the schema stage, or should I have the table built now?", his answer: "Schema stage".
+So: the research record is not merged into `main`; it stays on a branch, fixed by a tag, until the schema stage designs its table and the `ob` commands that read it. Each document then gets properties from closed lists (kind, subject, date, source project) so that a decision tree can branch on them later. Jev is not built or tested in this stage.
+
+## 22 Dec 2026, about 16:40 to 16:55 ICT: what comes next, and how the books are judged (owner)
+- "In the meantime, so after this, what are we doing next? And can you also plan the transition? Create transition plan for the once we done with this vocabulary too. So while waiting for work, let's do some work, and if the work come back and we need to change the plan, that's fine. At least keep things moving."
+  My reply: a draft transition plan for the schema stage, in chat only (S0 measure, S1 a safe way to change a database, S2 the form, S3 the whole design at one line per entry, S4 to S6 build in book order, S7 UI, S8 agent bus, S9 verified). Asked: build every table now, or reshape what exists and add each new table with its first reader. Not yet answered.
+- He asked what "one line per word" meant: "I thought we were writing a book that like intellectual person just read to learn about stuff." Answer given: milestone 2 is only the outline used for his rulings; the books are full prose, written in milestone 4, with Book 1 in full as the sample in milestone 1.
+- On how the books are judged: "when you start writing, I want to have another agent that just read and just be kind of like from a reader point of view, and another one is from like editor point of view, you know, and then you know you are the writer, the editor, the reader. Just kind of don't have to know what other people do, just from their point of view evaluate the outcome and give feedback. And then when all of them said things were good, then we have books that are verified by the first reader. He likes it, the editor likes it, and that the writer is so happy with it."
+
