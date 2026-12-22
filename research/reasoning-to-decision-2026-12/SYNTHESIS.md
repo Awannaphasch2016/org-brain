@@ -262,6 +262,8 @@ That is five things, plus a small runner for a circuit (section 8). A language, 
 
 ## 14. Open questions and decisions
 
+**All eight were answered by the owner on 23 Dec 2026, each as recommended:** 1 yes, as the working basis; 2 "write a circuit"; 3 Python offline only; 4 reword by hand until evidence asks for more; 5 probes only; 6 a grader's verdict on one phase document; 7 a test of use replaces the coverage criteria; 8 Jev after the experiments that need none. His note on 8 is `OWNER-NOTE-idea-integration-circuit.md`.
+
 1. Do you accept "a small gate is an obligation with a judgment" as the unifying statement? (Hugo's correction of my first wording.)
 2. Which word for the plain-language step?
 3. May a Python tool run offline beside our Node code (for fitting thresholds, and later for tuning)?
