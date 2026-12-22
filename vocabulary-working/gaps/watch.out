@@ -1,0 +1,3 @@
+agent-bus: zoe has 1 claimed work item(s) to resume (agentctl mine)
+agent-bus: the watch for zoe stops here so that you are woken. Handle the work (agentctl claim until "none"), then start the watch again.
+done

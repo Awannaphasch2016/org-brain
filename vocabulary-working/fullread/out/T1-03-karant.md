@@ -1,0 +1,297 @@
+# T1-03-karant
+## Coverage
+- Read in full: 37 files, 4729 lines
+- Paths in the sections below are relative to /home/user/awannaphasch2016/karant/
+- /home/user/awannaphasch2016/karant/CLAUDE.md (1387)
+- /home/user/awannaphasch2016/karant/README.md (432)
+- /home/user/awannaphasch2016/karant/changes/91-ui-consolidation/contract.md (170)
+- /home/user/awannaphasch2016/karant/changes/cut-v1-factory/contract.md (75)
+- /home/user/awannaphasch2016/karant/changes/portable-intelligence/contract.md (114)
+- /home/user/awannaphasch2016/karant/docs/adr/0000-anthropic-direct-key.md (220)
+- /home/user/awannaphasch2016/karant/docs/adr/0001-github-first-work-graph-substrate.md (31)
+- /home/user/awannaphasch2016/karant/docs/adr/0002-tracker-substrate-seam.md (83)
+- /home/user/awannaphasch2016/karant/docs/adr/0003-governance-phases.md (20)
+- /home/user/awannaphasch2016/karant/docs/adr/0004-read-path-custodian.md (25)
+- /home/user/awannaphasch2016/karant/docs/adr/0005-parity-first-dsl-adoption.md (68)
+- /home/user/awannaphasch2016/karant/docs/adr/0006-one-door.md (114)
+- /home/user/awannaphasch2016/karant/docs/agents/behavior-inventory.md (78)
+- /home/user/awannaphasch2016/karant/docs/agents/board/BOARD-SPEC.md (39)
+- /home/user/awannaphasch2016/karant/docs/agents/cadences/funnel-sweep.md (61)
+- /home/user/awannaphasch2016/karant/docs/agents/changework.md (63)
+- /home/user/awannaphasch2016/karant/docs/agents/domain.md (62)
+- /home/user/awannaphasch2016/karant/docs/agents/harness-handover-card.md (47)
+- /home/user/awannaphasch2016/karant/docs/agents/install-f1-car.md (121)
+- /home/user/awannaphasch2016/karant/docs/agents/issue-labels.md (257)
+- /home/user/awannaphasch2016/karant/docs/agents/issue-tracker.md (54)
+- /home/user/awannaphasch2016/karant/docs/agents/routing-tables.md (104)
+- /home/user/awannaphasch2016/karant/docs/agents/skills-manifest.md (126)
+- /home/user/awannaphasch2016/karant/docs/agents/swap-handover.md (51)
+- /home/user/awannaphasch2016/karant/docs/agents/triage-labels.md (23)
+- /home/user/awannaphasch2016/karant/docs/experiments/POTENTIALS.md (89)
+- /home/user/awannaphasch2016/karant/docs/experiments/TEMPLATE.md (55)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-001-verify-persistence.md (86)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-002-ephemeral-behavior-eval.md (84)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-003-fargate-dispatcher.md (81)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-004-free-model-grader.md (73)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-006-jev-substitution.md (85)
+- /home/user/awannaphasch2016/karant/docs/experiments/exp-007-harness-portability.md (78)
+- /home/user/awannaphasch2016/karant/docs/experiments/labels/card-quality.jsonl (4)
+- /home/user/awannaphasch2016/karant/docs/experiments/labels/lanes.jsonl (1)
+- /home/user/awannaphasch2016/karant/docs/loops/dispatcher.md (44)
+- /home/user/awannaphasch2016/karant/docs/plan.md (224)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 2] The check on whether the sources can answer runs before the search, not after | "A system that searches first and checks second will always find a reason to answer." | CLAUDE.md:453
+- [Book 0 writing] A warning text is fixed word for word, because a wording chosen each time can be weakened each time | "a wording chosen per deliverable is a wording that can be softened per deliverable" | CLAUDE.md:524
+- [Book 2] When another machine ran the test, the report names the machine, commit and time and never speaks as if the reporter ran it | "A RUNNER DOES NOT CHANGE THIS RULE. It changes who the sentence is about." | CLAUDE.md:497
+- [Time] A true statement can become false with no edit, because the thing it describes changed | "A BANNER DOES NOT HAVE TO DRIFT TO BECOME FALSE. THE PRODUCT CAN MOVE UNDERNEATH IT." | CLAUDE.md:249
+- [Mechanism] A step that reports a check it does not perform is worse than no step | "An interface that reports a check as done is worse than one that never offered it, because the reader stops looking." | CLAUDE.md:235
+- [Book 2] A check done by reading can find a defect and can never certify soundness | "It can say "this is wrong"; it can NEVER say "this builds"." | CLAUDE.md:197
+- [Mechanism] Some planted faults only prove a check when used as a pair, one that must be refused and one that must pass | "because either half alone passes an always-refuse implementation" | CLAUDE.md:653
+- [Mechanism] A grader is itself scored: it must fail a bad example that reads well | "The scored property is INERTNESS: at least one grader must FAIL the must-fail fixture" | CLAUDE.md:790
+- [Measuring] Repeating a model's judgement measures how stable it is, not whether it is right | "3/3 agreement on a false verdict, so trials measure STABILITY, never truth" | CLAUDE.md:873
+- [Mechanism] Checks are classed by what they touch (pure, behavioural and rolled back, live); a live one refuses when it cannot reach its subject | "of 115 checks, 0 asserted a live observable and 53 were regexes over its own source" | CLAUDE.md:985
+- [Mortality] A thing and what checks it must not live and die together | "a thing and the thing that checks it must not share a mortality span" | CLAUDE.md:730
+- [Tools] Every check ends in one standard result line; a refusal prints none and a skip is never a pass | "A refusal (missing env, an interlock) prints NO summary line." | CLAUDE.md:578
+- [Book 2] Each check states in words what it cannot establish | "What it CANNOT establish: that a link reaches a mailbox." | CLAUDE.md:655
+- [Book 0] A status word that other code reads is a contract; renaming it breaks callers silently | "Renaming an RPC status has no compiler behind it and fails in the flattering direction" | CLAUDE.md:89
+- [Book 0] A stored value is not its display label; an unknown value is shown raw | "an unlisted status is a schema change, and inventing wording for it would hide that" | CLAUDE.md:400
+- [Citing] A quotation is never translated or reworded, or it can no longer be matched to its source | "A translated quote could not be matched against the file on disk" | CLAUDE.md:409
+- [Book 3] Human decisions come in six kinds, each tied to the step that asks: scope, assessment, direction, approach, accuracy, approval | "every decision point is one of SIX types, each bound to the station that asks it" | CLAUDE.md:148
+- [Book 3] "No human decision owed" is a value in the same table, not a path around it | "the null case, and it is a VALUE" | docs/agents/routing-tables.md:43
+- [Book 6] Routing is two tables with two owners: a unit says what it can raise, the receiving surface says where it lands | "Placement is a desk rule; raising is a unit's." | docs/agents/routing-tables.md:24
+- [Measuring] A confidence number may steer routing only after it is calibrated | "an uncalibrated confidence carried into a routing decision is a guess wearing a number" | docs/agents/routing-tables.md:51
+- [Book 6] An agent that acts without asking still leaves its trace in one known place | "which is what makes unattended work auditable rather than invisible" | docs/agents/routing-tables.md:85
+- [Book 6] Replying wherever a message arrived is a default of the transport, not a decision | "right often enough to hide that it was never decided" | docs/agents/routing-tables.md:95
+- [Book 5] People and agents call the same function; an operation that exists only for one caller is the defect | "the only fix that does not recur is for the browser and the agent to call the same function" | docs/adr/0006-one-door.md:43
+- [Book 5] An agent given a partial interface grows its own way in | "an agent that grows its own way in is the colleague who bypasses the team's interface" | CLAUDE.md:362
+- [Book 3] A new interface is a new transport and grants nothing new | "A second transport, no new authority." | docs/adr/0006-one-door.md:50
+- [Book 3] Authority is enforced where the data is; what the screen hides is not a boundary | "Hiding a nav link is presentation; redirecting is courtesy." | CLAUDE.md:335
+- [Book 3] A system account is not a person, and rules written for persons stop applying to it | "they all authenticate as a database *role*, and a role is not a user" | CLAUDE.md:343
+- [Enforcement] Protect by listing what may be read, never by subtracting what may not | "so the secret is excluded by never being included" | CLAUDE.md:269
+- [Enforcement] The strongest privacy is not looking the thing up at all | "the privacy property comes from the ABSENCE of a lookup, not from a matched pair of answers" | CLAUDE.md:93
+- [Book 3] What one may do and what one may see are granted separately | "A second role grants CAPABILITIES, never project VISIBILITY." | CLAUDE.md:135
+- [Book 3] A remote agent that loses contact with its supervisor stops | "It FAILS CLOSED: a client that cannot reach Karant stops rather than running unsupervised." | CLAUDE.md:1089
+- [Enforcement] A guard that refuses on "could not look" gets bypassed; report unknown instead | "gets routed around, which is how an interlock dies" | CLAUDE.md:1129
+- [Enforcement] Permission for a destructive act is given per command, never left switched on | "so wiping a database stays a decision rather than an ambient setting" | CLAUDE.md:1120
+- [Book 4] A queue held in memory empties silently; the queue is read, not recalled | "I had not judged the lane empty; I had *recalled* it empty" | CLAUDE.md:1155
+- [Book 4] There are two reasons to stop, and both carry a report | "There are exactly two reasons to stop: the work is finished, or a judgement is needed that only he can make." | CLAUDE.md:1165
+- [Book 4] Agents empty their own queue so that only judgement reaches a person | "drive the agent-runnable queue toward zero, so that what remains in front of a person is only ever judgement" | CLAUDE.md:1172
+- [Book 4] Work is ordered by how much is blocked behind it; taking an item is itself a record | "so grabbing an item is itself evidence and two bodies cannot silently take the same one" | CLAUDE.md:865
+- [Closing book] What the agent system knows about itself is stored apart from the work it produces | "The mind is what the agent-system knows about ITSELF (rulings, mistakes, verdicts, audits, records); artifacts are a project's documents and run outputs." | CLAUDE.md:991
+- [Book 2] The index of what is known is generated, and each entry is the file's own opening words | "Each purpose below is the file's own first heading and lead sentence, never a summary written here." | CLAUDE.md:1260
+- [Book 4] Standing rulings: take work off the main thread; make a rule mechanical or admit it is not | "ANYTHING THAT CAN BE LIFTED OFF THE MAIN THREAD MUST BE" | CLAUDE.md:1248
+- [Measuring] A person's corrections of the agent are mined into a dated, classed corpus | "Mines the whole conversation corpus for moments the user corrected the agent" | CLAUDE.md:1378
+- [Value and cost] Paid steps sit behind gates whose worth is measured; cost is never guessed from size | "Ungated OCR measures **$5.51**, so the gate is worth ~7×." | CLAUDE.md:475
+- [Value and cost] Spend must be one number on every surface, with a fuse that stops the run | "trail 1 showed FOUR surfaces and THREE numbers" | CLAUDE.md:693
+- [Book 5] Shared knowledge is reached through files from any runtime; a runtime's shortcut is only convenience | "the shortcut is a convenience — the file is the authority" | CLAUDE.md:1188
+- [Book 6] A unit of change is a branch plus a five-part contract another party's agents can use without talking | "consumable — by a person, and by another party's agents — without conversation" | docs/agents/changework.md:6
+- [Book 3] A rule is written only when a real case needs it | "an unexercised option is not written" | docs/agents/changework.md:17
+- [Book 6] A handover says what to build on, which meanings survive a rewrite, and what was left undecided on purpose | "the semantics that survive even if the code is re-expressed, and what is deliberately NOT decided" | docs/agents/changework.md:36
+- [Citing] A pointer must be checkable, so it names a symbol or a marked place and never a line number | "A continuation clause should name a symbol or a seam, never a line." | changes/91-ui-consolidation/contract.md:139
+- [Citing] A dead pointer still reads as authoritative; one already recorded as dead is allowed | "the one kind of writing whose reader has no way to tell a live pointer from a dead one" | changes/91-ui-consolidation/contract.md:95
+- [Mechanism] A check over prose needs a closed grammar, or it misses or cries wolf | "A heuristic over prose has exactly two failure modes and both kill the rule" | changes/91-ui-consolidation/contract.md:118
+- [Book 5] The extra intelligence of working locally comes from the tools around the model | "The lift is a property of the tooling environment, not of the model." | changes/portable-intelligence/contract.md:49
+- [Closing book] The machine is disposable; identity and history are not | "the body is disposable while the identity and history are not" | changes/portable-intelligence/contract.md:106
+- [Citing] A citation records how its position was obtained, so it claims no more precision than it has | "so an answer never claims precision it does not have" | docs/adr/0000-anthropic-direct-key.md:188
+- [Time] A deferred decision carries written conditions for reopening; the reasoning stays in the decision record | "A tripwire detects; it cannot tell a future reader whether a firing is one the original analysis already considered and dismissed." | docs/adr/0001-github-first-work-graph-substrate.md:29
+- [Book 5] A boundary is defined by what could be swapped behind it, not by where the code sits | "a boundary defined by *where a component sits* cannot detect its own violation" | docs/adr/0002-tracker-substrate-seam.md:79
+- [Book 0] Procedures name concepts; one file alone knows how a tool spells them | "A migration rewrites one column." | docs/adr/0002-tracker-substrate-seam.md:73
+- [Enforcement] An inability is built into the structure, not asserted in text | "so a read-only mode's inability to write is structural rather than asserted" | docs/adr/0002-tracker-substrate-seam.md:15
+- [Book 3] Governance runs in phases, and a phase begins when measured conditions hold | "starts when the stabilization tripwires fire**, not when it feels ready" | docs/adr/0003-governance-phases.md:13
+- [Data flow] Where nothing pushes, every read validates and owns the changes between states | "detection latency equals time-to-next-read" | docs/adr/0004-read-path-custodian.md:18
+- [Book 9] A new abstraction is built first and must reproduce exactly what it replaces before anything depends on it | "A DSL built with no consumer is designed against imagined needs" | docs/adr/0005-parity-first-dsl-adoption.md:10
+- [Thinking] An agent's behaviour is listed as must, should, tends to, can; each tendency cites the incident that proved it | "this list is curated from the record, not from introspection" | docs/agents/behavior-inventory.md:5
+- [Measuring] Behaviour is graded by queries over records the agent already writes | "The record is the eval substrate — most evals are queries over rows I already emit." | docs/agents/behavior-inventory.md:8
+- [Book 7] A view is rebuilt whole from its spec and fresh facts, and its structure changes only by the owner's word | "REGENERATE WHOLE from this spec + fresh facts; never patch blind." | docs/agents/board/BOARD-SPEC.md:22
+- [Book 7] A view draws every number from one fact model and every mark from one declared table | "All numbers from ONE fact model per run; unratified dates stay out of the instruments; every mark from the grammar table." | docs/agents/board/BOARD-SPEC.md:31
+- [Book 6] A channel is watched only when something perceives its events; the stages are named | "Watch states: unwatched → catalogued → watched → attested (the watch itself watched)." | docs/agents/cadences/funnel-sweep.md:38
+- [Book 2] An observation names what it could see and what it could not | "a checked-empty inbox is "checked, nothing new", never "nothing happened". Name the granularity" | docs/agents/cadences/funnel-sweep.md:30
+- [Mortality] A recurring job is a fresh session each time, and its charter and ledgers are all it remembers | "I inherit nothing; this file plus the ledgers are my whole memory." | docs/agents/cadences/funnel-sweep.md:5
+- [Book 4] A label is either what an item is about or its present state; a person-label carries a verb | "No assignees — a person-label carries a verb, which an assignee cannot." | docs/agents/issue-labels.md:32
+- [Book 3] Approval can only be given by oneself, and any material edit removes every approval | "This asymmetry is what makes two approves mean agreement." | docs/agents/issue-labels.md:56
+- [Data flow] A derivation has no catch-all row; an unmatched shape is reported as the derivation's gap | "`UNCLASSIFIED` names the *ladder's* failure rather than the issue's" | docs/agents/issue-labels.md:134
+- [Book 4] How a blocker closed decides what happens to what it blocked | "flagged for re-triage, never silently unblocked** — their premise may have died with the blocker" | docs/agents/issue-labels.md:186
+- [Book 4] Only confirmed dependencies are stored; inferred ones are shown as guesses until a person confirms | "Agent-inferred low-confidence relations stay *advisory* — drawn dashed in the work graph, never labeled" | docs/agents/issue-labels.md:98
+- [Book 0] Where a document sits says who reads it; how settled it is goes in its header | "Location encodes audience — who reads a file, and when." | docs/agents/issue-labels.md:235
+- [Book 2] Material taken from elsewhere records the exact version taken, or later differences cannot be read | "Without a recorded base commit the direction is unrecoverable" | docs/agents/skills-manifest.md:36
+- [Measuring] For prompts, a record of what changed does not say whether it still works | "provenance tells you what changed and only an eval tells you whether it still works" | docs/agents/skills-manifest.md:51
+- [Book 6] After a change of model or runtime the agent owes the person a five-part reintroduction | "not a courtesy, a **certificate-revocation notice**" | docs/agents/swap-handover.md:10
+- [Closing book] An agent cannot check its own model from inside and must say so | "a seat CANNOT verify its own weights from inside, and must say so rather than guess" | docs/agents/swap-handover.md:17
+- [Value and cost] Unproven capabilities are kept in a register with the price of finding out; failures stay | "Holding it costs nothing; finding out costs a **premium**" | docs/experiments/POTENTIALS.md:7
+- [Book 2] An experiment has a fixed form and refuses to run when the form is incomplete | "An incomplete declaration must refuse to run, not run vaguely." | docs/experiments/TEMPLATE.md:6
+- [Book 2] Three controls: break it on purpose, reach the fact a second way, move the boundary | "Re-cut (M): move the loop boundary; the conclusion must survive." | docs/experiments/TEMPLATE.md:44
+- [Book 2] What the experiment proved and what the run happened to find are reported in separate sentences | "what the EXPERIMENT proved (its objective, via its controls) and what the RUN happened to find" | docs/experiments/TEMPLATE.md:49
+- [Book 2] The instrument is part of the proof and is committed; the judge is a command or a named person | ""Looks right to the runner" is not an oracle." | docs/experiments/TEMPLATE.md:39
+- [Measuring] A proof that a cheaper engine may stand in holds for one engine, one rubric, one step, one date | "never "System One models" as a class" | docs/experiments/exp-006-jev-substitution.md:5
+- [Thinking] A decision engine that writes no prose cannot invent text but can still choose wrongly | "Form is not correctness." | docs/experiments/exp-006-jev-substitution.md:57
+- [Book 5] Model, runtime and channel are three separate settings, recorded separately | "three axes, three fields, so a later reader can tell what actually varied" | docs/experiments/exp-007-harness-portability.md:60
+- [Book 6] A person's reaction to a message is kept as a good or bad label with the text | "this is hard to read, man. Format it for this channel" | docs/experiments/labels/card-quality.jsonl:1
+- [Mechanism] A loop is declared part by part, and the person who must notice is one of the parts | "a board nobody reads is a loop that silently opens" | docs/loops/dispatcher.md:40
+- [Book 4] The plan has a narrative half that no tracker can rebuild | "labels hold the objective graph, and this file holds everything labels deliberately do not" | docs/plan.md:5
+- [Book 4] Priorities are passed in with the question and computed fresh, never stored | "a stale stored priority reads as a current one" | docs/plan.md:115
+- [Book 3] Who accepts, and by what rule, is agreed before the outcome is known | "Default: unanimous to accept." | docs/plan.md:104
+- [Book 6] A list of items makes the reader rebuild the problem; the system should narrate | "issues are a storage normal form, atomising is lossy, and every list-shaped view makes the reader reassemble the problem" | docs/plan.md:105
+- [Book 2] An inferred relation is shown as an inference | "a relation the graph does not store is rendered as a visible inference, never as fact" | docs/plan.md:147
+- [Book 4] "Partly yes" means the work was two units | "it is a carving error, not a missing route" | docs/plan.md:168
+- [Book 6] Questions go to the documents first; the owner's answer is written back | "the answer is written back so the next asker does not need him" | docs/plan.md:152
+## Terms and names
+- Answered / Silent / Absent | defined states | "Three states, never two" of an answer | CLAUDE.md:456
+- coverage gate | named mechanism | "runs **before** retrieval" | CLAUDE.md:453
+- AI-draft banner (three forms) | named text | "⚠ AI draft · not run · not tested · not reviewed" | CLAUDE.md:528
+- agent cage | coined phrase | "12 tables, RLS on all, the agent cage" | CLAUDE.md:37
+- clearance vs assignment; 5-role ladder; last-owner guard | named structures | "5-role ladder, clearance vs assignment" | CLAUDE.md:39
+- one door | named rule | "every operation is a module with a route, and an action is thin" | docs/adr/0006-one-door.md:5
+- Ctx; buildCtx(credential); thin wrapper | tool names | "takes a `Ctx` and knows nothing about who is calling" | CLAUDE.md:355
+- Factory V1 / V2; station; gate; stop; line; factory floor | factory analogy | "eleven stations, stops rather than gates" | CLAUDE.md:18
+- decision point | defined term | "as `<line>.<decision>`", one of six types | CLAUDE.md:142
+- Scope, Assessment, Direction, Approach, Accuracy, Approval, None | named types | "what is being asked … may this go" | CLAUDE.md:151
+- rework ceiling | named limit | "packaged at the rework ceiling with a failing build" | CLAUDE.md:547
+- chain; walk; trail; virtual walk | coined | "an OPEN ask STOPS the walk" | CLAUDE.md:703
+- fuse (spend, ask) | mechanism analogy | "the chain's TWO fuses" | CLAUDE.md:692
+- ask | defined noun | "a stalled loop raises its OWN ask" | CLAUDE.md:67
+- canary; canaried | named practice | "broken on purpose, watched go red, restored" | CLAUDE.md:381
+- inertness; must-fail fixture | coined | a "MUST-FAIL fixture that READS WELL and violates the contract" | CLAUDE.md:789
+- interlock | mechanism analogy | "`npm run rls-test` deletes orgs. Five interlocks" | CLAUDE.md:1109
+- census | coined | "a read-only project census"; also "the census of bodies" (docs/agents/install-f1-car.md:117) | CLAUDE.md:1124
+- guards | command | "the static guards six acceptance boxes promise" | CLAUDE.md:170
+- SUMMARY line | interface convention | "`SUMMARY <name> <passed>/<total>`" | CLAUDE.md:577
+- PURE / BEHAVIOURAL / LIVE (of a suite) | check classes | "LIVE suites that must reach a real subject and refuse rather than pass" | CLAUDE.md:1384
+- surface coherence | coined | "the couplings that break silently when one end moves" | CLAUDE.md:716
+- fails in the flattering direction | coined phrase | a failure that reads as success | CLAUDE.md:90
+- the shared record; seq | named store | "rulings, mistakes, verdicts" | CLAUDE.md:1241
+- ruling / mistake / verdict | record kinds | verdicts read CONFIRMED, FALSE, UNVERIFIABLE | CLAUDE.md:1246
+- shipped-unshipped; asserted-unchecked; local-not-shared | named mistake classes | "a control existed in the code and never reached the user" | CLAUDE.md:1251
+- mechanize-or-admit; lift-off-the-main-thread; isolate-concurrent-agents | named rulings | "TURN IT MECHANICAL." | CLAUDE.md:1249
+- the mind (store) | body-and-mind analogy | "what the agent-system knows about ITSELF" | CLAUDE.md:991
+- knowledge-index; DERIVED INDEX | command | "answers what is already known" | CLAUDE.md:1032
+- toc | command (theory of constraints, not table of contents) | "the standing queue, DERIVED at read time, never stored" | CLAUDE.md:860
+- lane; agent lane | coined | "Run `npm run lane` before stopping." | CLAUDE.md:1154
+- desk; room; pit wall; opslog; receipts | surface names | "(capability × decision type) → WHICH ROOM ON THE DESK" | docs/agents/routing-tables.md:18
+- fleet; body; beat; fleet alarm | body analogy | "BOUND to a declared subject set" | CLAUDE.md:744
+- claim-check; span rule; span word; boundary marker | named check | "must name BOTH ends on its own line" | CLAUDE.md:757
+- facts; dirty; trace; suspect closure | command | "the justification graph, DERIVED from in-row names" | CLAUDE.md:854
+- builder; verifier; miner; recon | named agents | verifier checks "by observation rather than by reading its source" | CLAUDE.md:1380
+- family; lineage; stream; two hops; proto/ | branch vocabulary | "two hops deep and wide at the leaves" | CLAUDE.md:1140
+- sponsor; driver; seat | role names | "the sponsor's design; changes ONLY by his word" | docs/agents/board/BOARD-SPEC.md:1
+- constitution | law analogy | "MUST (constitution-bound — CLAUDE.md/AGENTS.md)" | docs/agents/behavior-inventory.md:11
+- tripwire | named kind | "The conditions and the pre-decided route now live in #64" | docs/adr/0001-github-first-work-graph-substrate.md:27
+- substrate | defined term | what a seam hides (tracker, publishing host) | docs/adr/0002-tracker-substrate-seam.md:3
+- seam; seam file; seam-check; vocab-check | named mechanism | "named operations in a seam file" | docs/adr/0002-tracker-substrate-seam.md:4
+- substitution test | named test | "a question about the other side rather than a fact about this one" | docs/adr/0002-tracker-substrate-seam.md:83
+- refuse-canary | coined | "proven structurally and by a refuse-canary, not asserted" | docs/adr/0002-tracker-substrate-seam.md:18
+- single-owner phase; two-human async | governance phases | "Anak owns every graph change" | docs/adr/0003-governance-phases.md:7
+- custodian (of transitions); push custodian | coined | "every read of the work graph is the custodian" | docs/adr/0004-read-path-custodian.md:9
+- Semantic Model; Characterization Tests; Branch by Abstraction; Parallel Run | borrowed patterns (Fowler, Feathers) | "Four named patterns, composed" | docs/adr/0005-parity-first-dsl-adoption.md:23
+- parity; the flip | coined | "duplication accepted on purpose and removed at the flip" | docs/adr/0005-parity-first-dsl-adoption.md:63
+- native citations; quoted-spans; citationSource; guillemets | citation terms | "`citationSource: "native" | "quoted-spans"`" | docs/adr/0000-anthropic-direct-key.md:188
+- distinctiveness | named rule | "a substantial span cites *every* document containing it" | docs/adr/0000-anthropic-direct-key.md:123
+- Changework; Change | named protocol | "A **Change** is: a branch + a contract." | docs/agents/changework.md:13
+- Intent; Delta record; Admission criteria + verdicts; Landing decision; Continuation clause | contract sections | "The contract's required sections" | docs/agents/changework.md:27
+- change-lifetime artifact; ephemeral residue | artifact classes | "Two classes, two mechanisms" | docs/agents/changework.md:41
+- age test | named test | "anything still true after the Change lands escapes to a durable shelf" | docs/agents/changework.md:55
+- contract-pointers-resolve | proposed check, not built | "every pointer it names resolves against the tree in the same commit" | changes/91-ui-consolidation/contract.md:107
+- CORRECTION paragraph | convention | "a pointer inside a paragraph whose first word is `CORRECTION` is exempt" | changes/91-ui-consolidation/contract.md:146
+- local intelligence lift | coined (owner) | "Working locally is not merely convenient; it is **smarter**" | changes/portable-intelligence/contract.md:40
+- the car; engine; chassis; cockpit; telemetry; verification lap | motor racing | "The car is the Claude session plus the harness" | docs/agents/install-f1-car.md:3
+- MUST / SHOULD / TENDS-TO / CAN | behaviour classes | "things you can do, should do, must do, tend to do" | docs/agents/behavior-inventory.md:3
+- eval shape | coined | "how a test case would grade it" | docs/agents/behavior-inventory.md:7
+- structural; habitual; contract; uncoded | enforcement grades | "`habitual` on the enforcement grade, like almost everything else" | docs/agents/routing-tables.md:101
+- silent caps; dead-letter; Norman gulf; poka-yoke | named tendencies and borrowed terms | "unaddressed input dead-letters" | docs/agents/behavior-inventory.md:46
+- fresh-context probe; colleague simulation; user-model probe | named probes | "after UI change: fresh-context probe (EXP-001 pattern)" | docs/agents/behavior-inventory.md:45
+- Move Board; Pace panel; Trajectory; Horizon; constraint band; quadrant grid; Δ strip; glory sweep | named view and its parts | "Element roster and ORDER, fixed" | docs/agents/board/BOARD-SPEC.md:3
+- grammar table; golden copy; approved baseline | view vocabulary | "single source of marks" | docs/agents/board/BOARD-SPEC.md:9
+- cadence; cadence charter; sweep; funnel | named pattern | "Karant's daily funnel sweep: a cold-started session" | docs/agents/cadences/funnel-sweep.md:3
+- durable / ephemeral label | label classes | "what the issue *is about*" against "the issue's *state machine*" | docs/agents/issue-labels.md:23
+- person-verb; [name]-comment; [name]-approve; blocked-by:N | label vocabulary | "closed at `comment` and `approve`" | docs/agents/issue-labels.md:49
+- Terminal / Blocked / Undecided / Ready / Settled / UNCLASSIFIED; Dormant (retired) | state clusters | "No cluster is ever a label" | docs/agents/issue-labels.md:124
+- queue; leverage; same breath; hard edges | work-graph vocabulary | "leverage (what each action unblocks)" | docs/agents/issue-labels.md:111
+- A1–A4 | index codes | the four phase-1 amendments | docs/agents/issue-labels.md:171
+- wayfinder; map; Fog; frontier query; claim; resolve | named pattern | "The **map** is a single issue with **child** issues as tickets." | docs/agents/issue-tracker.md:47
+- AFK agent; needs-triage; ready-for-agent; ready-for-human; wontfix | triage roles | "Fully specified, ready for an AFK agent" | docs/agents/triage-labels.md:9
+- intake; frontier; render; sweep; lens; narrate | work-graph modes | "a door you meet with a problem rather than a mode name" | docs/plan.md:107
+- confirm gate | named gate | "intake behind the sponsor confirm gate" | docs/plan.md:18
+- unit; capability; raise | routing vocabulary | "The unit owns what it can do and what it can raise." | docs/agents/routing-tables.md:21
+- DRIFTED; pin; vendored; patch-series model | provenance vocabulary | "upstream pristine + local deltas" | docs/agents/skills-manifest.md:47
+- Engine swap; Harness swap; reintroduction | defined events | "changes who is driving the seat without changing anything the driver can see" | docs/agents/swap-handover.md:8
+- The ratchet; Entrainment (of seat and driver); Resource algebra law 2 | cited mints, not defined in this slice | "[[The ratchet]] is the chassis" | docs/agents/swap-handover.md:32
+- certificate; substitution certificate; scope clause | finance and law analogy | "Certificates measured on the prior configuration" are void | docs/agents/swap-handover.md:33
+- potential; premium; exercise; grade | finance (options) analogy | "a capability we have IDENTIFIED but not PROVEN" | docs/experiments/POTENTIALS.md:7
+- declared · scoped-heuristic · procedural · ran | evidence grades | "current evidence (… per cn-11)" | docs/experiments/POTENTIALS.md:12
+- EXP; exp-check | named format and command | "no "it works" without one of these" | docs/experiments/TEMPLATE.md:3
+- residual; cog-set; couplings; boundary; context bundle; runner; oracle | experiment vocabulary | "measured as residuals against declared invariants" | docs/experiments/TEMPLATE.md:5
+- Controls N / C / M | named controls | Negative, Consistency, Re-cut | docs/experiments/TEMPLATE.md:42
+- loop identification; mesh-independence check; re-cut | mechanism analogy | "First loop identification under the 2026-09-16 mint." | docs/loops/dispatcher.md:3
+- lift-out law; lifted piece | named law | "the piece runs with NOTHING shared with any session" | docs/experiments/exp-003-fargate-dispatcher.md:18
+- Jev; TypeSafe; point-shaped decision; choice / score / boolean; System One | product and its terms | "typed questions of three primitives" | docs/experiments/exp-006-jev-substitution.md:44
+- declared confound; human oracle; meet-point; guided participation | experiment vocabulary | "Harness and channel vary together here" | docs/agents/harness-handover-card.md:42
+- seat rule 19; glanceable; wall | named rule | "format for the channel" | docs/experiments/exp-004-free-model-grader.md:4
+- dispatcher; tick; acquire; Heal; the wheel; push altitude; motor | loop names | "this loop IS that invariant's motor" | docs/loops/dispatcher.md:29
+- INV-1..6 | index codes | "INV-5: every beat ≤ interval old per live body" | docs/loops/dispatcher.md:29
+- PALAD; DECOMPOSED | named protocol and state | "it now routes to DECOMPOSED" | docs/plan.md:170
+- Override pattern | named pattern | "decision · the rule it suspends, named · the reason … · the falsifier" | docs/plan.md:116
+- slack rule; move verbs DO/DRAFT/UNBLOCK/SPLIT/DELEGATE/ASK/FILE | named rule | "spine/pool/ground" | docs/plan.md:78
+- projection law | named law | "the disease [[The projection law]] exists against" | docs/experiments/POTENTIALS.md:56
+- gap; gap ledger; route; doors | record vocabulary | "record/toc/gap/ask/notify/exp-check doors (wire-reachable via ops MCP)" | docs/agents/behavior-inventory.md:59
+## On the owner's themes
+- cost: paid work is fenced and the fence is priced | "Free: … Upload without limit." then "Paid, and gated" | CLAUDE.md:469
+- cost: a loop that spends on every lap | "a loop with no exit, costing a paid call per lap" | CLAUDE.md:689
+- cost: a place in always-loaded text is paid for in context | "that is a context-cost decision, not a maturity one" | docs/agents/issue-labels.md:238
+- cost: a second runtime is held as a spare allowance | "quota hedge + portability certificate"; "$0 (separate quota pools)" | docs/experiments/POTENTIALS.md:34
+- cost: the claim that a cheap model does mechanical work the same was ruled false | "VERDICT FALSE (user-facing) · claim: mechanical agent tasks are one class that a cheaper model handles identic" | CLAUDE.md:1255
+- cost: a record title names the theme | "Token economy for premium Claude: keeping Fable as daily driver" | CLAUDE.md:1367
+- pace and fuel: the board's first panel | "① Pace panel — "how am I doing?" (fuel · pace · traction)" | docs/agents/board/BOARD-SPEC.md:10
+- pace: the machine lives only while work happens | "the idle ceiling is four hours and cannot be disabled" | changes/portable-intelligence/contract.md:16
+- analogies: motor racing runs through the slice (car, driver, seat, pit wall, lap, stint, trail) | "The car is the Claude session plus the harness I put on top." | changes/portable-intelligence/contract.md:31
+- analogies: factory, law, options, machine parts and the body are also used to think with | "an invite outlives by 90 days the session that made it and a demoted admin's promise must stop being keepable" | CLAUDE.md:101
+- behaviour: the owner asked for an inventory to make behaviour structural | "we're going to attack those one by one to add structural determinism" | docs/agents/behavior-inventory.md:4
+- behaviour: named tendencies | "claiming motion that didn't happen"; "overbuilding past the ask"; "polling instead of evidence-driven waiting" | docs/agents/behavior-inventory.md:40
+- reality: faults showed in use, not in reading | "None of them was visible from reading; all surfaced from use." | docs/plan.md:27
+- reality: the owner's trust test | "run somewhere else, ephemeral — run, check, destroy, rerun — now I can believe you" | docs/experiments/exp-002-ephemeral-behavior-eval.md:3
+- mortality: sessions are born cold and die; text speaks of this plainly | "a cold-started session (cloud routine or reborn local)" | docs/agents/cadences/funnel-sweep.md:3
+- mortality: an ordering can die with its conversation | "stale banner ("this ordering died with its conversation")" | docs/agents/board/BOARD-SPEC.md:8
+- agent-to-agent protocol: the Changework contract is the written channel between parties' agents | "An agent that knows this document knows where every contract lives — that is the in-band channel" | docs/agents/changework.md:23
+- agent-to-agent protocol: an untried option for two agents and two principals | "two agents complete a delegated exchange; BOTH principals get a correct card" | docs/experiments/POTENTIALS.md:30
+- agent-to-agent protocol: the first words to a new runtime are scripted | "Say this first, verbatim" | docs/agents/harness-handover-card.md:14
+- tools and interfaces: one route prefix, one description per feature, merged | "`api/v1` is the ONE prefix"; "`/api/v1/openapi.json` merges them" | docs/adr/0006-one-door.md:23
+- tools and interfaces: the MCP surface is read-only by design | "Tools are READ-ONLY on purpose: no tool may open a gate, and no prompt may ask for one either" | CLAUDE.md:180
+- tools and interfaces: procedures speak concepts and a seam translates to the tool | "procedures name concepts" | docs/adr/0002-tracker-substrate-seam.md:71
+- abstraction: 29 concrete decision points were grouped into six types by a rule, not by taste | "Table 1 · Decision types — DERIVED, not invented" | docs/agents/routing-tables.md:28
+- abstraction: raw literals seen as a language waiting to exist; the slice does not say whether a person or the model does the raising | "It is a DSL trying to be born" | docs/adr/0005-parity-first-dsl-adoption.md:7
+- patterns: named and borrowed so they can be searched | "the parts are worth knowing separately because each is searchable" | docs/adr/0005-parity-first-dsl-adoption.md:23
+- reading order: the operating file opens with an ordered table saying when to read each file | "## Read these, in this order" | CLAUDE.md:11
+- reading order: a handover names what to read first | "**Read first, in this order:**" | changes/portable-intelligence/contract.md:95
+- visual explanation: the system is also kept as diagrams at four levels | "The same thing as diagrams, including C4 at four levels." | CLAUDE.md:17
+- self: knowledge of self comes from the record, and identity cannot be checked from inside | "Never assert an engine identity the seat cannot check." | docs/agents/swap-handover.md:29
+- Jev: planned as the engine for one small typed decision, with confidence tested for false certainty | "Our lane task is a textbook `choice`." | docs/experiments/exp-006-jev-substitution.md:47
+## Already covered (extra evidence only where it adds something)
+- C7: CLAUDE.md:253, "A NON-CHECKING STATION MUST REPORT ABSENT, NOT ZERO."
+- C7: CLAUDE.md:461, the product's own form: "absence of a clause" reported as "absence of an obligation"
+- C7: CLAUDE.md:752, a declared set must still report strangers: "binding must not become blindness"
+- D2: CLAUDE.md:517, "a check that cannot fail is not a check"; CLAUDE.md:261, a canary that touches nothing tests nothing
+- D7: CLAUDE.md:326, ""Reviewed" is not "runs"."
+- B8: CLAUDE.md:147, a number in prose will drift: "Read the guard, not this line."
+- B8: README.md:293, a figure quoted to a client carries its date and a fresh run
+- B9: CLAUDE.md:19, a spec file marked "DESIGN, NOT BUILT."
+- D1: docs/plan.md:100, "any published page is a cache with an as-of stamp, never a source"
+- D1: CLAUDE.md:706, the check reads the table, not the status word: "the label lags the fact"
+- S4: CLAUDE.md:220, "ONE definition of "waiting on you" across both machines. Derived, never stored"
+- B7: docs/agents/issue-labels.md:180, "a **violation, not a meaning**: absence never carries state"
+- C8: docs/agents/issue-labels.md:65, "Absence of an approve means only "not yet""
+- C5: CLAUDE.md:757, the span rule made a command; it checks ends are named, "never that they are the RIGHT ends"
+- C6: CLAUDE.md:856, "`dirty` lists beliefs citing superseded facts (13 found on first run"
+- D4: CLAUDE.md:954, "INDEPENDENCE declared per decision"; D5: docs/experiments/exp-004-free-model-grader.md:66, "the grader's rubric was written by the graded party"
+- D3: docs/agents/changework.md:31, criteria "machine-checkable, written before work"
+- D10: docs/adr/0005-parity-first-dsl-adoption.md:18, sameness "asserted by deep equality against the current literal"
+- E1: CLAUDE.md:100, clearance "re-checked AT ACCEPT TIME"
+- F3: docs/plan.md:116, "Override count per rule measures law maturity"
+- F7: docs/agents/behavior-inventory.md:53, "fixtures leaking into production surfaces"
+- H3: docs/plan.md:108, "a page-scoped ID never enters a durable record"
+- M1: docs/agents/swap-handover.md:33, a swap voids earlier certificates
+- B10: docs/agents/behavior-inventory.md:55, scratch that becomes load-bearing: "birth-category kept after status changed"
+- B2: docs/agents/cadences/funnel-sweep.md:58, "uploader = folder-access, not authenticated identity"
+- W3: docs/agents/skills-manifest.md:26, a third sense of drift (from an upstream copy): "A drift is not an improvement"
+## What I am least sure of
+- The ratchet, Entrainment, Resource algebra, projection law, cn-10/cn-11 and INV-1..6 are only cited here; their definitions are in files outside this slice.
+- Several "new" ideas sharpen covered gaps (D2, C7, F1) and may be merged into them; the book I assigned to each is my guess.
+- Line numbers for quotes that wrap give the line where the quote starts; a few may be one line off.

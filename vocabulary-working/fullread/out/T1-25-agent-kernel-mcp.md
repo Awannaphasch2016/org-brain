@@ -1,0 +1,234 @@
+# T1-25-agent-kernel-mcp
+
+Paths below are relative to /home/user/awannaphasch2016/agent-kernel-mcp/ . "CLAUDE" = assets/CLAUDE.md; "meta" = assets/commands/metadata.yaml; "schema" = assets/kernel/schema.yaml; "run", "evolve", "squeeze", "task" = assets/commands/<name>.md; "registry" = assets/domain_packs/registry.yaml.
+
+## Coverage
+- Read in full: 13 files, 9977 lines
+- README.md (59)
+- assets/CLAUDE.md (1196)
+- assets/commands/evolve.md (1273)
+- assets/commands/metadata.yaml (860)
+- assets/commands/run.md (1043)
+- assets/commands/squeeze.md (280)
+- assets/commands/task-manager.md (530)
+- assets/domain_packs/registry.yaml (288)
+- assets/kernel/schema.yaml (2698)
+- assets/principles/index.md (123)
+- assets/skills/README.md (530)
+- assets/skills/agentdb-advanced/SKILL.md (551)
+- assets/skills/agentdb-learning/SKILL.md (546)
+- NOT read or only partly read: none
+- On the modes of thinking the older record names: COMPARISON is here (`/what-if`, `/compare`, `compare_two`; see Terms). THESIS / ANTITHESIS / SYNTHESIS is NOT in these 13 files by name; the nearest are a merge mode "synthesize" (schema:804) and `/consolidate`. MIRROR is NOT in these 13 files at all; the nearest is `/reflect` (meta:259-263). The slice holds no step.md, what-if.md, reflect.md or AGENT-KERNEL.md, though the files cite them.
+
+## New ideas (not in the merged list)
+- [Thinking] A loop of work stops when it stops learning, not after a fixed count. | "Terminate when gradient becomes insignificant, not after fixed iterations." | run:42
+- [Thinking] Progress is judged on four separate parts (knowledge, success criteria, evidence, certainty); any one moving means continue. | "If ALL gradient components = insignificant → TERMINATE / If ANY gradient component = significant → CONTINUE" | run:324-325
+- [Thinking] The judgment of progress is made in words by the model, not computed. | "This is a natural language evaluation, not numeric computation." | schema:1539
+- [Thinking] "Converged" and "stuck" are different ends: two flat rounds in a row is stuck, and the advice is to reframe or ask. | "Zero gradient detected - thinking loop is stuck" ... "Consider reframing the problem or seeking user input" | schema:1607-1608
+- [Work] Ways a run can end are a closed list with a priority order (user interrupt 0, checkpoint 0.25, pending todos 0.5, invariant satisfied 1, gradient 2, max iterations 3). | "Pending todos at priority 0.5 means they block ALL other termination conditions except user interrupt." | run:450-460
+- [Work] Work the agent has written down as pending blocks any claim of being finished. | "This prevents \"declared done but work remains\" bug" | run:333-336
+- [Work] The iteration cap is a safety net, never the reason to stop. | "This is a fallback, not the primary condition" | schema:1634
+- [Value and cost] When to stop and ask a person is a cost comparison. | "Checkpoint when **cost of guessing wrong** > **cost of pausing to ask**." | CLAUDE:335
+- [Value and cost] Asking and being stuck are told apart; asking is done early to avoid thrashing. | "Checkpoints prevent getting stuck by asking before thrashing." | run:659
+- [Communication] A question to a person carries context, why it is asked, options with tradeoffs, a recommendation and the impact; questions are front-loaded and batched; a deferral means use the recommendation. | "Accept \"your call\": If user defers, use your recommendation" | run:530-541, 644-648
+- [Work] A person's answer is written into what the agent knows and the run resumes in the same iteration; the checkpoint is logged in the run history. | "Incorporate answer into Tuple Constraints" | run:517-519, 621-640
+- [Measuring it] Two explicit modes (plain chat, full protocol) exist so the protocol's worth can be measured against a baseline. | "Δ = Performance(Kernel) - Performance(Chat) = Agent Kernel value add" | CLAUDE:880
+- [Measuring it] Automatic choice of mode is rejected because it blurs the boundary and stops measurement. | "Automatic detection creates fuzzy boundaries and prevents benchmarking." | CLAUDE:840
+- [Thinking] A separate "mode" layer was dropped: a command's own prompt already says how to think; only parallelism was left to decide. | "\"Mode\" only added ONE dimension: parallelism/coordination. This can be determined dynamically." | CLAUDE:914
+- [Work] How many agents to use is decided at run time from hints a command declares (parallelizable, needs many views, needs one voice, max agents, model). | "Decides agent count dynamically" | CLAUDE:927; meta:117-128
+- [Value and cost] Each kind of thinking names the model it wants: cheap for wide search and checking, strong and several for proof. | "Exploration benefits from diverse parallel search; cheap agents work well" | meta:150; meta:256-257
+- [Body, mind and soul] Layers do not command each other; each enables the next. | "Metacognition doesn't tell Cognition what to think → It monitors whether thinking is going well and adjusts strategy" | CLAUDE:1004-1005
+- [Body, mind and soul] An agent is a pattern of activation (a "how to"), not a place; starting one is activating a pattern, not calling a function. | "Agent instantiation = pattern activation, not function invocation" | CLAUDE:1038; schema:1851-1862
+- [Body, mind and soul] A table maps cognitive science to system parts (working memory = Thinking Tuple, feeling of knowing = Gradient, long-term memory = HNSW Memory). | "Feeling of knowing | Gradient | Sensing pattern convergence" | CLAUDE:1016-1026
+- [Communication] Every component (skill, command, principle, DSLP, spec) has one shape, so a component is itself a typed message between agents. | "Components are messages with known schema" | CLAUDE:690; schema:1056-1087
+- [Communication] A message says which part of the shared reasoning state it lands in and what it does there; routing is by that label. | "tuple[message.tuple_binding.slot].append(message)" | schema:1445; schema:2385-2396
+- [Communication] The effect decides the write: expand adds, define replaces, verify appends. | "tuple[slot] = message  # Replace" | schema:2392
+- [Communication] A message records who made it, when, and which message it answers. | "ID of message this responds to (for chaining)" | schema:1064-1087
+- [Communication] Any backend may take part if its messages carry the right label. | "Agent-Kernel is executor-agnostic. Any backend that produces Messages with correct tuple_binding can participate." | schema:1870-1871
+- [Work] Parallel agents wait at a named barrier (all, any, majority, quorum) and a stage says what happens on timeout (fail, continue with partial, retry). | "Proceed when >50% complete" | schema:375-399
+- [Work] Outputs of parallel agents are combined by a named rule: union, weighted merge, vote, consensus, first wins; disagreement under consensus is returned as a conflict. | "return Message(status=\"conflict\", conflicts=results)" | schema:2176-2206, 2522-2529
+- [Work] Conflicts between agents can be settled by evidence strength. | "higher_evidence_layer_wins" | schema:2194-2201
+- [Work] A supervisor splits work into units, finds dependencies, groups units into waves, then merges. | "group_into_waves" | schema:2540-2602
+- [Work] Agent failures are typed (timeout, agent failure, context overflow, invalid output), each with its own recoveries. | "context_overflow: ... split_task / summarize_and_continue / fail_with_partial" | schema:2422-2449
+- [Infrastructure] In this runtime, parallelism exists only if all launches are in one message; broadcast between agents is not supported. | "All Task calls must be in SINGLE message for parallelism" ... "Not directly supported - use file-based communication" | schema:2346, 2406
+- [Mechanism and enforcement] The tool that finds drift must include itself in what it checks, and a change to it must not break its own detection. | "/evolve must be able to detect when IT ITSELF is out of sync with the system it's meant to evolve. This is the recursive closure property." | evolve:347, 407-414
+- [Knowing] Drift between written rule and practice has a direction: practice got better (update the rule) or worse (revert, or update the rule). | "DRIFT_POSITIVE (practice improved) or DRIFT_NEGATIVE (practice degraded)" | evolve:514-516, 698-700
+- [Knowing] Written principles are to describe what is done, not what is wished. | "Documented principles should reflect actual practices, not aspirational ideals." | evolve:1220
+- [Patterns] Patterns are sorted as new (done, not written), abandoned (written, not done in 30 days) and evolved, each with a confidence and a next move. | "Pattern exists in DOCUMENTED_PRINCIPLES but NOT in ACTUAL_PRACTICES (last 30 days) → Candidate for removal or investigation" | evolve:524-543, 730-735
+- [Patterns] A pattern climbs a path: journal, then abstraction, then skill, then the core document. | "Graduate pattern: {from journal to skill}" | evolve:613, 737-741
+- [Time and mortality] Review of drift runs on a clock: monthly, over the last 30 days, with the next date set. | "Monthly evolution reviews prevent large divergences." | evolve:1224; evolve:894-896
+- [Identity and record] The reason is written before the decision record. | "The \"why\" is documented before the \"what\"" | evolve:1245-1248
+- [Thinking] Commands are sorted by which part of the reasoning state they change; a plan is a pipeline of commands. | "The tuple is the OS; commands are apps running on it." | CLAUDE:253; CLAUDE:356-365
+- [Thinking] Commands have kinds: primitive, process, alias, meta, domain-specialized, output mode, utility. | "Primitive: Irreducible operations (~17 commands) - cannot be decomposed further" | CLAUDE:347-354
+- [Thinking] A plain prompt is routed by its intent to a default command (goal, exploration, verification, proof, explanation, comparison, cause). | "Comparison (X vs Y) | `[/what-if]`" | CLAUDE:276-285; meta:603-673
+- [Thinking] Rules say which command to run from which parts of the state are still empty. | "if: \"Invariant defined AND Strategy empty\" then: [what-if, design]" | schema:1810-1839
+- [Meaning and language] A domain language sits above specifications: the language defines vocabulary and grammar, a spec is an instance, a command acts on the spec; the spec names its language. | "Every specification implicitly or explicitly uses a DSLP. This registry makes the DSLP explicit." | registry:11-12; CLAUDE:426
+- [Meaning and language] Intent is lowered in five named steps, from words to artefacts, and can be raised back from an existing thing. | "L0: Natural Language Intent ... L4: Artifacts (code, configs, diagrams)" | CLAUDE:476-483, 537-550
+- [Patterns] Copying by named pattern converges better than copying detail by detail. | "Micro-level replication of complex behaviors ... is time-consuming and doesn't converge to Delta = 0." | CLAUDE:422, 519-524
+- [Meaning and language] Each domain language carries a status and a maturity (production, experimental, concept). | "status: planned / maturity: concept" | registry:203-204
+- [Infrastructure] A project's own copy of an asset wins over the bundled default. | "you can override any bundled asset by placing your version in `.claude/` within your project" | README:48-54
+- [Infrastructure] The server offers two layers of tools: fetching knowledge, and running the protocol. | "Provides 16 MCP tools organized in two layers" | README:7-21
+- [Work] Team task tracker, spec, commands and the run form one closed loop. | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → /run (execution) → Linear (done)" | CLAUDE:308
+- [Work] Work is kept where the team can see it, not in the agent's own files. | "No more hidden YAML files - everyone can see what Claude is working on." | task:44
+- [Work] Choosing the next task has a stated rule: ready state only, highest priority, oldest first, skip blocked. | "Within same priority, sorted by creation date ascending (FIFO)" | run:259-263
+- [Work] "Blocked" is not a state of its own in the tracker; it is a state plus a comment with the reason. | "`blocked` | Todo + comment | Cannot proceed (reason in comment)" | task:93
+- [Work] How a run ended decides what is written back to the task (done, still in progress with blocker, partial, timeout, paused). | "Converged (partial) | Keep In Progress, progress comment" | run:217-223
+- [Knowing] Hidden behaviour is found by a baseline run, then poking each candidate and subtracting the baseline. | "new_events = fuzz_trace.events - baseline_trace.events" | squeeze:89
+- [Knowing] Three named ways a "same" or "all" check goes wrong. | "Anti-pattern: Prominent Sample Bias" ... "Structural Proxy Bias" ... "Spatial Relationship Blindness" | CLAUDE:154-168
+- [Infrastructure] Where a setting lives is chosen by what varies. | "Choose config mechanism by WHAT varies" | CLAUDE:113
+- [Infrastructure] Logs are written so the story can be rebuilt, and where one logs decides what survives a failure. | "WHERE you log determines WHAT survives Lambda failures." | CLAUDE:98
+- [Manual] A skill is made when knowledge is specialised, asked for repeatedly and has several patterns; not for one-off tasks or paths that change. | "One-time tasks (use commit message or ADR)" | skills/README.md:332-341
+- [Manual] Skills declare what they need and what goes well with them, forming a graph. | "depends_on: Skills that MUST be available (loaded before this skill)" | skills/README.md:277-291
+- [Manual] A skill no longer current is marked, not deleted. | "Add `**Status:** Legacy - Maintenance only` at top of SKILL.md." | skills/README.md:457
+- [Knowing] A stored pattern carries its own track record. | "confidence: 0.9, usage_count: 1, success_count: 1, ... last_used: Date.now()" | assets/skills/agentdb-learning/SKILL.md:96-100
+- [Knowing] Retrieval can trade relevance for variety so results do not repeat each other. | "Retrieve diverse results to avoid redundancy" | assets/skills/agentdb-advanced/SKILL.md:319-345
+
+## Terms and names
+- Agent Kernel | coined name | "the cognitive operating system for AI-assisted development" | CLAUDE:7
+- Metacognitive protocol server | coined phrase | "Metacognitive protocol server for AI-assisted development" | README:3
+- Thinking Tuple | named protocol | "Tuple = (Constraints, Invariant, Principles, Strategy, Check)" | CLAUDE:256
+- Meta-Invariant | named rule | "Every reasoning episode runs through a Thinking Tuple." | CLAUDE:253
+- Tuple slot / TupleEffect / tuple_binding | schema types | slot is one of five parts; effect is "expand | define | guide | plan | verify" | schema:920-954
+- Tuple Router | named mechanism | maps intent of "any prompt, slash or plain" to a default strategy | CLAUDE:276
+- Check Loop | named step | "If insufficient, extend Strategy or spin new tuple with updated Constraints." | CLAUDE:287
+- Gradient | borrowed (gradient descent) | "gradient = Δ(TupleState_n, TupleState_n-1)"; "analogous to gradient descent: stop when steps become small" | run:306; schema:1491
+- Zero gradient | named state | "2+ consecutive iterations with insignificant gradient" | schema:1603
+- GradientProtocol / LoopProtocol / SupervisorWorkerProtocol / PipelineProtocol | named protocols | termination by gradient; the /run engine; supervisor and workers; staged pipeline | schema:1484, 1645, 2534, 2607
+- RuntimeState | schema type | "Tracks loop progress across iterations" | schema:1705-1706
+- Thinking Engine | coined name for /run | "the thinking engine that runs until Claude stops learning" | run:3
+- Todo Completion Gate | named rule | "If has_pending_todos() → CANNOT TERMINATE (regardless of gradient)" | run:328-333
+- User Checkpoint (Precision Gate) | named pattern | pause, ask via AskUserQuestion, resume with answer in Constraints | run:464-472
+- Linear-seeded execution | named mode | "/run can be seeded by a Linear issue" | run:60
+- Seed / Spec / Execute / Complete phase | named phases | the four phases of a Linear-seeded run | CLAUDE:317-321
+- Milestone comment | named practice | "At significant progress points, post to Linear" | run:198
+- Execution modes: Chat, Agent Kernel | named modes | "Two explicit execution modes with clean separation" | CLAUDE:842-847
+- /kernel, /chat, /mode | commands | enter, leave, query the mode | CLAUDE:850-859
+- /step | command | "Instantiate full Thinking Tuple, chain modes" (single pass) | meta:287-291
+- /run | meta command | "Execute /step in loop until gradient insignificant" | meta:683-686
+- /orchestrate | meta command | "Execute task using supervisor-worker pattern with parallel agents" | meta:723-726
+- /explore, /observe, /context, /hypothesis, /consolidate, /trace | primitives (Constraints) | "Expand what we know" | CLAUDE:360; meta:139-180
+- /understand, /decompose, /specify, /feature | primitives (Invariant) | "Define what must be true" | CLAUDE:361
+- /what-if, /design | primitives (Strategy) | "Compare alternatives, explore scenarios"; "Plan implementation" | meta:208-225
+- /validate, /proof, /reflect, /invariant, /reconcile | primitives (Check) | empirical test; deductive proof; "Analyze reasoning patterns, detect stuck states"; scan; fix | meta:233-284
+- /compare | alias (the comparison mode) | "Multi-way comparison (alias for what-if)", mode_override multi_way | meta:396-399
+- /summary, /explain, /research, /impact | aliases | to consolidate, understand, explore (thorough), trace (forward) | meta:401-419
+- /analysis, /bug-hunt, /reproduce, /abstract, /evolve, /onboard | processes | ordered chains of primitives | meta:305-389
+- /abstract | process | "Extract reusable patterns from concrete instances" = observe → consolidate → extract_pattern | meta:349-354
+- /evolve | process | "Detect drift, propose principle updates. Includes recursive self-evolution via protocol sync." | meta:356-362
+- Internal modes | named class | "Micro-operations, not user-invocable": summarize, rewrite_simple, extract_criteria, compare_two, extract_pattern, document, generate_checklist, propose_updates, evaluate_gradient, sync_protocol, check_coherence | meta:758-772
+- Output modes | named class | "Produces artifacts, not Tuple operations": journal, report, runbook, diff-explain, problem-statement | meta:522-546
+- Utility commands | named class | wt-spin-off, wt-list, wt-merge, wt-remove, copy-plan, restore-plan, task-manager, list-commands, list-cli, new-project | meta:552-596
+- Spec commands | named class | create/verify/analyze a spec in a DSLP: feature, invariant, specify, animate, architect, sameness, compare-behavior, check-principles, refacter, restructure, squeeze, locate, deploy | meta:431-516
+- Mode types | closed list | divergent, convergent, causal, verify, clarify, decompose, define, orchestrate | meta:93-101
+- Execution hints | schema field | parallelizable, benefits_from_multiple_perspectives, requires_coherence, max_agents, model_preference | meta:117-122
+- Execution patterns: focused, parallel_explore, parallel_verify, consensus | named patterns | chosen by /step from hints and context | meta:124-128
+- scatter-gather, supervisor_worker, pipeline_parallel | named patterns | parallel verification with typed aggregation; hierarchical delegation; staged | schema:2269-2291
+- Barrier | borrowed (concurrency) | "Synchronization behavior": all_complete, any_complete, majority, quorum | schema:375-383
+- Wave / WorkUnit | schema types | a group of units run together behind one barrier | schema:2587-2602
+- AgentPool / AggregationStrategy / ValidationResult / Finding / Evidence | schema types | pool of up to 10 agents; how outputs combine; typed verdict with delta 0.0-1.0 | schema:2029-2206
+- Activation pattern | borrowed (neuroscience) | "An activation pattern that produces behavior when instantiated" | schema:1851
+- Neural Substrate | analogy | "Token prediction = pattern completion" | CLAUDE:939-940
+- Cognitive modes: focused attention, divergent thinking, subconscious processing, deliberation | analogy family (mind) | the four executor backends | schema:1957-1960
+- Claude-Flow, swarm, hive, topology (mesh, hierarchical, ring, star), consensus (raft, byzantine, gossip, crdt) | outside tool names | execution backend and its options | schema:1969-2008
+- Enactive cognition | borrowed (Varela, Thompson, Rosch) | cited as what the pattern view "aligns with" | CLAUDE:1039
+- 11 metaphysical primitives | coined set | Entity, Property, Relation, Constraint; Event, Process, State, Context; Function, Identity, Modality | CLAUDE:593-626
+- Universal Component Signature | named structure | domain, entities, relations, properties, constraints, tuple_binding | CLAUDE:628-644
+- Domain polymorphism | borrowed (programming) | "null = domain-agnostic, Domain = domain-specific"; a command "Binds to detected domain at runtime" | schema:121-124; meta:268
+- Investigative process | coined | "Domain-specific methods for discovering and verifying properties" | schema:1261-1264
+- Agent Protocol / Unified Ontological Framework | named principle (#29) | typed messages, formal routing, parallel execution | CLAUDE:589-692
+- Semantic Inheritance, Template, Slot, Voice, MergeStrategy, TemplateInstance | named framework (#30) | "children have a \"voice\" to explain HOW they want to inherit" | CLAUDE:711; schema:603-886
+- Voice directives | closed list | before, after, instead, wrap, filter, transform, interleave, extend | CLAUDE:745-754
+- Base templates | named set | investigator, synthesizer, validator, explorer, deployer | CLAUDE:804-810
+- DSLP | coined; two expansions | "DSL-driven Semantic Layer Protocol" (CLAUDE:424) and "Domain-Specific Language Protocol" (registry:3) | CLAUDE:424; registry:3
+- Domain pack | coined | "Schema, patterns, backends for one DSL" | CLAUDE:490
+- feature_contract, behavioral_invariant, web_motion, api_contract, aws_architecture, code_complexity | registered DSLPs | each a language for one kind of spec | registry:44-235
+- L0-L4 pipeline | named ladder | intent, semantic spec, pattern plan, implementation plan, artefacts | CLAUDE:476-483
+- Micro-replication | coined | detail-by-detail copying, set against pattern-based | CLAUDE:519-524
+- Delta (Δ) | measure | weighted difference; "Acceptance: Δ ≤ 0.03 (97% match or higher)" | CLAUDE:560-562
+- Progressive Evidence Strengthening | named principle (#2) | Layer 1 surface, 2 content, 3 observability, 4 ground truth | CLAUDE:84-91
+- Universal Property Verification | named principle (#25) | correctness, sameness, completeness claims need the full envelope | CLAUDE:121-152
+- Invariant Feedback Loop | named loop | "/invariant → /reconcile → /invariant (detect) (converge) (verify)" | CLAUDE:214-218
+- Convergence tracking | named practice | ".claude/state/convergence/ - Track verification status" | CLAUDE:247
+- Spec-Driven Development (Two-Layer Model) | named model | feature specs plus shared invariants | CLAUDE:222-232
+- PRD Auto-Discovery | named practice | "always check for existing PRD first" | CLAUDE:234-241
+- Execution Boundary Discipline | named principle (#20) | "Reading code ≠ Verifying code works." | CLAUDE:102-103
+- Configuration Variation Axis | named principle (#23) | secret, environment-specific, complex structure, static | CLAUDE:112-117
+- Logging Discipline (Storytelling Pattern), boundary logging | named principle (#18) | "Beginning (context) → Middle (milestones) → End" | CLAUDE:93-98
+- Tier-0 / Tier-1/2/3, principle cluster, Principle Routing Index, keyword triggers | named structure | core always loaded; others loaded by task | CLAUDE:13-17; assets/principles/index.md:9-58
+- Loud Mock Pattern | named pattern | "Mock data in production code must be centralized, explicit, and loud" | evolve:1045-1046
+- Research Before Iteration | named principle | "After 2 failed attempts, STOP and research" | evolve:982-984
+- Test Sabotage Verification | named practice | "After writing test, break code to verify test catches it" | evolve:1159
+- Hidden behavior squeezing, BehaviorSpec | coined | "systematically pull out behavior that isn't visible through static inspection" | squeeze:35, 107
+- /sameness, /compare-behavior | commands | "Run full sameness test with instrumentation"; "Compare specific behavior between sites" | CLAUDE:208-210
+- Two-layer design (Justfile / dr CLI) | named principle | "Justfile = Intent (WHEN/WHY)"; "dr CLI = Implementation (HOW)" | evolve:239-241
+- Evolution report, focus area, graduation path | named artefact and parts | saved to ".claude/evolution/{date}-{focus_area}.md" | evolve:912
+- STRUCTURAL_MISMATCH | named drift kind | a command file lacking the protocol fields | evolve:321
+- Journal Before ADR | named rule | journal first, then the change, then the ADR | evolve:1238-1243
+- /task-manager | command | "Persistent task management using Linear MCP for team visibility and cross-session continuity" | task:3
+- Priority Framework (Eisenhower-Inspired): P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | borrowed | urgent against important | task:294-321
+- MCP tools | tool names | get_principle, list_principles, search_principles, get_command, list_commands, load_skill, get_dslp_pattern, list_dslp_domains, get_agent, get_claude_md, tuple_init, tuple_get, tuple_update, route_command, evaluate_gradient, format_prompt | README:10-21
+- format_prompt | tool | "Cognitive prompt generation for sub-agents" | README:21
+- Asset resolution | named rule | project-local first, then bundled | README:48-52
+- Skill, progressive disclosure, skill graph, auto-discovery | terms of the skill system | "Skills are model-invoked capabilities" | skills/README.md:11, 288, 295
+- "Goldilocks Zone" of abstraction | analogy | CLAUDE.md holds the WHY, skills the HOW | skills/README.md:478
+- AgentDB, ReasoningBank, agentic-flow | outside tool names | vector store with learning plugins | assets/skills/agentdb-advanced/SKILL.md:39
+- QUIC sync, hybrid search, MMR (Maximal Marginal Relevance), context synthesis, HNSW, quantization | outside terms | sync between stores; vector plus metadata filter; diverse results; narrative from memories | assets/skills/agentdb-advanced/SKILL.md:23-27, 191, 317, 349, 481-484
+- Decision Transformer, Q-Learning, SARSA, Actor-Critic, Active, Adversarial, Curriculum, Federated, Multi-Task Learning | outside terms | the nine learning algorithms | assets/skills/agentdb-learning/SKILL.md:115-281
+- Experience, experience replay | borrowed (reinforcement learning) | a stored step: state, action, reward, next_state, done | assets/skills/agentdb-learning/SKILL.md:88-94, 362
+- Linear → Pipedream → GitHub Issue → Claude (PRD) → Human Review → Claude (Implementation) → PR Merge | named pipeline | ideas become specs and then code | CLAUDE:1122
+
+## On the owner's themes
+- Cost and pace: stopping to ask is priced against guessing. | "cost of guessing wrong" exceeds the "cost of pausing to ask" | run:493
+- Cost and pace: loading rules by tier is justified by tokens. | "This reduces token usage by ~60% while maintaining full principle coverage." | CLAUDE:17
+- Cost and pace: the human's effort is a cost too. | "Low cognitive energy - just say what you want." | task:46
+- Cost and pace: slow feedback changes the method. | "Iteration on infrastructure is expensive (slow feedback)" | evolve:996
+- Cost and pace: nothing here on an allowance that renews, on fuel, or on spending before a reset. Limits named are only counts and times (max 20 iterations, 10 agents, 2/5/10 minute timeouts). | "agent_timeout: 120000      # 2 minutes per agent" | schema:2468
+- Analogies used to think with: operating system and apps (CLAUDE:253); gradient descent (schema:1491); mind and brain (CLAUDE:1016-1039); class inheritance (CLAUDE:716-731); storytelling for logs (CLAUDE:93-96); Eisenhower matrix (task:294); swarm and hive (schema:1958-1960). | "Why Patterns > Brain Regions" | CLAUDE:1028
+- Behaviour: behaviour is the top layer of "same" and cannot be read off code. | "Behavior verification REQUIRES runtime testing, not just code inspection." | CLAUDE:183
+- Reality: ground truth is the strongest evidence, and one world is marked as the real one. | "Layer 4 (Ground truth): Actual state changes (strongest)"; "True if this is the actual world (not hypothetical)" | CLAUDE:89; schema:590
+- Experience, life, mortality: "experience" appears only in the reinforcement-learning sense; nothing on life or mortality. Runs are kept 7 days if they succeeded, 30 if they failed. | "successful_runs: \"7 days\" / failed_runs: \"30 days\"" | schema:2670-2671
+- Protocols between agents: the whole schema is one. | "Messages are the atomic unit of the Agent Kernel Protocol." | schema:1059
+- Tools and interfaces: three surfaces are standardized here: an MCP server of 16 tools (README:7), slash commands with one front-matter shape (evolve:257-267), and a task tracker reached by MCP (task:64). | "Every command/skill must have: domain ... tuple_binding ... local_check ... entities ... relations" | evolve:259-266
+- Raising abstraction: `/abstract` is a user-invocable process whose last step, extract_pattern, is an internal mode "not user-invocable", so the model does the extraction. | "/abstract:    [observe → consolidate → extract_pattern]" | CLAUDE:372; meta:758
+- Raising abstraction: an existing thing can be raised to a semantic spec and matched to patterns. | "Reverse-engineer semantic spec (L1) / Match to known patterns (L2)" | CLAUDE:546-547
+- Lowering abstraction: L0 to L4, run by a command. | "L3: Implementation Plan (technology-specific mapping)" | CLAUDE:481
+- Person or model: skills are chosen by the model; modes are chosen by the person. | "Skills are model-invoked capabilities"; "User agency: Explicit choice over execution context" | skills/README.md:11; CLAUDE:882
+- Patterns: named patterns at three levels: domain pattern libraries (CLAUDE:498), parallel execution patterns (schema:2254), and practice patterns found by review (evolve:524). | "L2: Pattern Plan (named reusable solutions)" | CLAUDE:480
+- An order to read things: entry file first, detail after; core always, clusters by task; spec before work. | "SKILL.md: Quick decision trees ... Supporting docs: Detailed patterns ... Scripts" | skills/README.md:297-299; CLAUDE:1047; CLAUDE:1159
+- Interactive or visual explanation: only boxed text diagrams; `/explain` is an alias of `/understand` with "communication focus". Nothing interactive. | "Explain concepts (alias for understand)" | meta:406-409
+- Consciousness and self: metacognition as the top layer, a "feeling of knowing", and a tool that checks itself. No word "consciousness" or "self" as a layer in these files. | "METACOGNITION (Agent-Kernel) → COGNITION (Claude-Flow) → ACTIVATION PATTERNS (Agents) → NEURAL SUBSTRATE (Claude)" | schema:1954
+- Decision circuits or Jev: Jev is not named. The decision rules here are the intent router (meta:603), command selection rules (schema:1805), the agent-count table (CLAUDE:958-963) and domain detection by word pattern (meta:271-277). | "How /step decides which commands to run based on tuple state." | schema:1807
+- Modes of thinking, comparison: a first-class mode. | "what-if: slot: Strategy / mode: compare / description: \"Compare alternatives, explore scenarios\" / local_check: \"Comparison matrix with recommendation\"" | meta:208-212
+- Modes of thinking, other: divergent, convergent, causal, verify, hypothetical are reasoning modes of a "Modality". | "This is what enables the Thinking Tuple to shift modes properly." | schema:565, 591-600
+
+## Already covered (extra evidence only where it adds something)
+- G3: CLAUDE:256, 339, the structure has five parts here; "With tuples, error bounded by check frequency."
+- G3: CLAUDE:970, the message protocol lists only four slots (Principles left out), a third variant.
+- D6: CLAUDE:144-152, the six-step "Universal Verification Protocol" with "REQUIRE 100% for universal claims (or explicit threshold)".
+- D7: CLAUDE:103, same words as the SS source.
+- D10: CLAUDE:170-179, 560-562; schema:1267-1289, four layers with weights 0.1/0.3/0.2/0.4 and threshold 0.03.
+- D8: schema:1465 "pass | fail | partial"; schema:2044 adds a fourth value "unknown".
+- C2: CLAUDE:84-91, evidence as one ladder of four layers; schema:587-590, actual against hypothetical.
+- A18: CLAUDE:707-836; schema:715-779, voice, directives and "intent takes precedence" (schema:754).
+- F6: schema:815-823, conflict default "child_wins"; schema:2201, "higher_confidence_wins".
+- S3: schema:246-249, "valid_transitions" on a State.
+- B1 / W1: schema:508-534, identity as defining against incidental properties.
+- W6: schema:262-266, "Events are immutable facts once they occur."
+- W3: evolve:36, drift here is between "documented principles and actual practices".
+- W5: CLAUDE:262, invariant is "What must be true at end?"; schema:201, also a constraint type "Must hold throughout".
+- W7: schema:186-190 Constraint; schema:296-300 Process; schema:412-416 Context; schema:555-565 Modality.
+- H1: CLAUDE:13-17, 1045-1058; assets/principles/index.md:28-58, loading by tier, task and keyword.
+- A16: skills/README.md:478-481, the WHY in CLAUDE.md, the HOW in skills.
+- B10: schema:2669-2672, retention stated per kind of run.
+- C8: run:453, 657, a run waiting on a person has its own status "awaiting_input".
+- E8: run:476-482, the five situations where a person must be asked.
+- D9: run:455, success needs "Check slot = PASS with Layer 3+".
+- D2: evolve:1159-1160, the practice named, and found followed in "Only 2 out of 12 new tests".
+- G4: evolve:982-991, when to research before trying again.
+- F4: CLAUDE:214-220, detect, converge, verify until "delta = 0".
+- M1: meta:122, 149-150, a model preference per kind of call.
+
+## What I am least sure of
+- assets/CLAUDE.md is the "ss-automation - Development Guide" bundled as a default, so most of it likely repeats SS Automation files the earlier readers saw; I could not compare, and some "new ideas" above may be covered under SS paths I did not read.
+- The files disagree with themselves: effects used in front matter ("metacognitive", "discover", "loop", "manage_tasks") are outside the TupleEffect list (schema:932-939); the index puts #28 under "semantic clarification" (assets/principles/index.md:18) while CLAUDE:420 makes #28 DSLP; the skills README says 12 skills and lists 11. I reported the words, not which is right.
+- Whether the gradient loop, modes and MCP tools were built and used, or only specified, cannot be told from these 13 files; no server code is in the slice.

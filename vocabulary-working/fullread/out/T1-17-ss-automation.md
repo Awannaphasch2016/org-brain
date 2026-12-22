@@ -1,0 +1,255 @@
+# T1-17-ss-automation
+## Coverage
+- Read in full: 24 files, 11755 lines (line counts by `wc -l`)
+- Paths below the Coverage section are relative to /home/user/awannaphasch2016/ss-automation/.claude/
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/task-manager.md (882)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/trace-principle.md (295)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/trace.md (821)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/understand.md (198)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/validate.md (743)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/what-if.md (1226)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/wt-list.md (283)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/wt-merge.md (344)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/wt-remove.md (398)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/wt-spin-off.md (224)
+- /home/user/awannaphasch2016/ss-automation/.claude/diagrams/thinking-process-architecture-BACKUP-2026-01-04.md (1247)
+- /home/user/awannaphasch2016/ss-automation/.claude/diagrams/thinking-process-architecture-UPDATED.md (536)
+- /home/user/awannaphasch2016/ss-automation/.claude/diagrams/thinking-process-architecture.md (1527)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/README.md (107)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/api_contract/backends.yaml (192)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/api_contract/patterns.yaml (222)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/api_contract/schema.yaml (171)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/aws_architecture/backends.yaml (280)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/aws_architecture/patterns.yaml (268)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/aws_architecture/schema.yaml (237)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/brand_style_matching/deduction_rules.yaml (431)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/brand_style_matching/patterns.yaml (362)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/brand_style_matching/principles.yaml (499)
+- /home/user/awannaphasch2016/ss-automation/.claude/domain_packs/brand_style_matching/schema.yaml (262)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Law; Thinking] Decisions are sorted into three tiers before work starts, by impact, reversibility, scope, duration and who is affected | "Not all decisions require the same rigor. Claude classifies decisions into three tiers based on impact, reversibility, and scope." | diagrams/thinking-process-architecture.md:414 (table :580-586)
+- [Mechanism and enforcement] The same rules are enforced at three strengths by tier: a gate, a reference, or nothing | "[If STRATEGIC] Check Principles (MUST gate) / [If ANALYTICAL] Reference Principles (SHOULD include) / [If TACTICAL] Skip Principles (NO check)" | diagrams/thinking-process-architecture.md:1253-1255
+- [Mechanism and enforcement] The gate blocks only on critical breaches, shows the fixes, and is run again after the fix | "If CRITICAL violations → BLOCK decision, show required fixes" | diagrams/thinking-process-architecture.md:504 (loop :315-320)
+- [Value and cost] A check costs something; where a decision is cheap to undo the check is left to a later net | "Enforcement adds friction without benefit" | diagrams/thinking-process-architecture.md:561 (also :562 "Code review catches issues later")
+- [Law] In the middle tier a breach makes debt, not failure, so the person decides and is not blocked | "User makes decision (not blocked on violations)" | diagrams/thinking-process-architecture.md:540 (:517)
+- [Work] The order of work is not written down as a workflow; it follows from what each tool needs as input | "Natural ordering emerges from tool prerequisites (no hardcoded workflows)" | diagrams/thinking-process-architecture.md:785 (:802)
+- [Thinking] A method skill and a domain skill are combined for one task | "Generalized (HOW to think) + Domain-specific (WHAT to apply) = Complete solution" | diagrams/thinking-process-architecture.md:886
+- [Knowing] Knowledge sits in five layers ordered by how often it changes, from stable principles to session state | "Layer 1 (Principles): Rarely change, foundational" … "Layer 5 (Execution): Active session state" | diagrams/thinking-process-architecture.md:1125-1129
+- [Knowing] Execution feeds each upper layer by a named act (abstract then evolve; journal then document; observe then refine) | "Feedback loops: Execution results feed back to update higher layers" | diagrams/thinking-process-architecture.md:1131 (:1099-1101)
+- [Knowing] Each kind of working note feeds one standing source: explorations to docs, journals to the principles file, observations to skills | "O2 -.->|Feeds back| S1" | diagrams/thinking-process-architecture.md:1032-1035
+- [Thinking; Measuring it] Progress is a direction, not a state: failure is a step away from the goal, and not reaching it is not failure | "Failure Redefined: \"Step taken moves away from goal\"" | diagrams/thinking-process-architecture.md:1287 (:1292)
+- [Thinking] Standing still is not a failure; it is the trigger to change the kind of response | "Zero gradient (stuck at 0.3) = no progress (trigger for escalation, not failure itself)" | diagrams/thinking-process-architecture.md:1290
+- [Measuring it] Progress is read from repetition in tool output, with no number | "No numeric measurement required - pattern recognition sufficient" | diagrams/thinking-process-architecture.md:1302
+- [Knowing] A cause is recorded as a chain, link by link, each link with its evidence and its own confidence | "Confidence level: How certain are we about this link?" | commands/trace.md:88
+- [Knowing] A causal chain ends only at a declared kind of end point | "Backward: Reach root cause (external input, configuration, user action)" | commands/trace.md:78 (:79 forward)
+- [Knowing] Main cause and enabling conditions are kept apart at every link | "Primary cause: Main reason this occurred / Contributing factors: Conditions that enabled/amplified" | commands/trace.md:86-87
+- [Mechanism and enforcement] A failure analysis names, at each link, the rule that would have stopped it | "Pattern: Principle violation → Enabled failure → Appeared in causal chain" | commands/trace.md:108
+- [Mechanism and enforcement] A rule's failure to protect is one of three kinds | "Prevented failure … Early detection … Better recovery" | commands/trace.md:116-118
+- [Knowing] The kind of claim decides what evidence would prove or disprove it, and that is settled before collecting | "For each validation type, identify what evidence would prove/disprove" | commands/validate.md:183
+- [Knowing] Evidence is reported in three piles: for, against, and missing | "Inconclusive/Missing: [What we couldn't verify] [What data is missing]" | commands/validate.md:257-267
+- [Knowing] An inconclusive verdict states the missing evidence, how to get it and the risk of going on without it | "Risk: {risk of proceeding without validation}" | commands/validate.md:349-354 (:307-309)
+- [Knowing] Counter-evidence is looked for on purpose | "Don't just look for confirmation. Actively seek evidence that contradicts your claim." | commands/validate.md:717
+- [Knowing] A verdict comes with the next action for each possible outcome | "If TRUE … If FALSE: DO NOT proceed with assumption … If PARTIALLY TRUE: Proceed with caution" | commands/validate.md:333-347
+- [Knowing] Four questions, four tools: what is true, what must be true, what would be true, what was decided | "\"What IS true now?\" … \"What MUST be true?\" … \"What WOULD BE true if...?\" … \"What WAS decided?\"" | commands/what-if.md:97-100
+- [Law] A rule's reason is found by imagining it removed and listing what fails | "This principle exists because: {Revealed by failures}" | commands/what-if.md:559 (:328 "Why current design exists: {Revealed by what-if}")
+- [Thinking] A what-if is exploration and is never read as a forecast; it must trace second and third order effects | "Treat as prediction (it's exploration, not forecast)" (in the Don't list) | commands/what-if.md:884 (:874)
+- [Value and cost] A setting is judged by its boundary: threshold, current margin, safety factor, then labelled | "Current value is: {Minimum necessary | Optimal | Over-provisioned}" | commands/what-if.md:523 (:322-325)
+- [The algebra; Meaning] The relation between two concepts is tested on four named kinds, after listing what they share and where they differ | "Part-Whole Relationship … Complement Relationship … Substitution Relationship … Composition Relationship" | commands/what-if.md:1089-1114
+- [Communication] Understanding has two phases: build the model for oneself, then explain it at the reader's level | "Build mental model (for Claude) + explain clearly (for user)" | commands/understand.md:33 (levels :156-158)
+- [Knowing] Consolidation is a named act with four steps, ending in contradictions resolved and gaps named | "Gather → Understand → Consolidate → Communicate" | diagrams/thinking-process-architecture.md:698 (:702)
+- [Communication; Infrastructure] Every command carries the same header: domain, which slot it writes and with what effect, its completion check, its entities and relations | "# Agent Kernel Protocol (Principle #29)" | commands/task-manager.md:91-107 (same block in trace.md:15-29, validate.md:15-28, wt-list.md:6-20)
+- [Infrastructure] Plain language is the main interface; a table maps phrases to an intent and the intent to a backend call | "Low cognitive energy - just say what you want. Natural language is the primary interface." | commands/task-manager.md:123 (tables :306-339)
+- [Infrastructure] A tool is used in tiers: a small always-present set, and the full API reached directly when the intent needs it | "conceptually aware of the FULL Linear API surface" | commands/task-manager.md:26-27 (:437)
+- [Work] Work the team must see goes in the shared tracker; a single-session list stays local | "No more hidden YAML files - everyone can see what Claude is working on." | commands/task-manager.md:114 (:141-144)
+- [Work] A state the backend lacks is carried as another state plus a comment (so "blocked" is not a stored state) | "`blocked` | Todo + comment | Cannot proceed (reason in comment)" | commands/task-manager.md:177
+- [Work] Each priority name carries its action | "P0 Crisis … Do immediately / P1 Strategic … Schedule this sprint / P2 Tactical … Batch or delegate / P3 Backlog … Defer or drop" | commands/task-manager.md:668-671
+- [Work] The health of a work list is a set of named absences | "orphaned # Issues without project / unlabeled … / stale # No updates in 2+ weeks" | commands/task-manager.md:604-608
+- [Work; Infrastructure] Agents working in parallel each get an isolated copy, and notes made there reach the others only at merge | "Observations, journals, and specifications created in this worktree will be isolated from other worktrees until merged." | commands/wt-spin-off.md:186
+- [Time and mortality] Activity is a status read from the time since the last change, with declared thresholds | "Active: Last modified < 30 minutes ago / Idle: … 30 min - 12 hours ago / Stale: … > 12 hours ago" | commands/wt-list.md:224-226
+- [Mechanism and enforcement] A destructive act asks first, and the default answer is the safe one: no where work is lost, yes where it is safe | "Remove anyway? This will LOSE unmerged work! [y/N]" vs "Delete branch? [Y/n]" | commands/wt-remove.md:157, :235
+- [Mechanism and enforcement] A command states what it will never do, beside what it will do | "The command will NOT: Remove main repository …" | commands/wt-remove.md:309-320
+- [Mechanism and enforcement] A step that half-succeeds undoes its first half | "If worktree creation fails, automatically cleans up the branch to prevent orphaned state." | commands/wt-spin-off.md:208
+- [Identity and record] A record pointing at a thing that is gone is a named state with a named repair | "Missing directory (broken reference)" | commands/wt-list.md:100 (repair wt-remove.md:204-210)
+- [Identity and record] History is kept in one line so that cause reads in order | "Clearer causality (commits flow in order)" | commands/wt-merge.md:309
+- [Law; Identity and record] A standing document is changed by a dated proposal file, the person's approval, a dated backup of the old text, and a report of the reason | "1. Review proposed changes with user / 2. If approved, update …" | diagrams/thinking-process-architecture-UPDATED.md:533-535 (report :505-508; backup is the -BACKUP-2026-01-04 file)
+- [Patterns; The algebra] A domain's knowledge is packed in four levels (meaning, patterns, technology mappings, generators) and used by one domain-agnostic core | "Domain packs are domain-specific knowledge repositories used by the domain-agnostic DSLP Core skill." | domain_packs/README.md:13 (:8-11)
+- [Meaning and language] Each domain schema carries its own vocabulary and its named quality words, each defined in one line | "idempotent: \"Safe operations are idempotent\"" | domain_packs/api_contract/schema.yaml:135-166 (aws_architecture/schema.yaml:226-232)
+- [Patterns] A pattern entry holds when to use it, pros, cons, and the plain-language phrases that should call it up | "What natural language triggers match?" | domain_packs/README.md:67-70 (api_contract/patterns.yaml:70-73, :148-149)
+- [Thinking (decision circuits)] A decision is written as an ordered pipeline of rule sets, each step naming its input, output and rules | "Order of processing to arrive at final style recommendation" | domain_packs/brand_style_matching/deduction_rules.yaml:13 (:15-50)
+- [Thinking (decision circuits)] Rules are when/then, with graded adjustments, hard limits, weights across criteria and a stated confidence | "matching_priority: archetype_alignment: 40% / industry_fit: 30% / audience_fit: 30%" | domain_packs/brand_style_matching/deduction_rules.yaml:354-357 (:176-185, :365)
+- [Law] Where the client's given value conflicts with the deduced one, the client's wins and the mismatch is flagged | "priority: client_colors / note: \"Flag potential brand-archetype mismatch\"" | domain_packs/brand_style_matching/deduction_rules.yaml:421-426
+- [Patterns] A named base combination plus a modifier applied on top | "Adjustments to apply on top of base templates" | domain_packs/brand_style_matching/patterns.yaml:332 (:3-4)
+- [The product] A field's norms are recorded as what is expected and where one may depart | "differentiation_opportunity: \"warmth, accessibility, modern illustration\"" | domain_packs/brand_style_matching/principles.yaml:443
+- [Value and cost; Infrastructure] A generation pipeline checks the spec before generating, then estimates cost and scans security as its own steps | "name: \"estimate_cost\" … name: \"security_scan\"" | domain_packs/aws_architecture/backends.yaml:272-280 (:252-259)
+## Terms and names
+- /task-manager | command | "Persistent task management using Linear MCP as the backend" | commands/task-manager.md:112
+- Tier 1 / Tier 2 / Tier 3 (tool tiers) | structure | "Tier 1: Core tools (always available) … Tier 2-3: Extended tools (via Linear GraphQL API when intent detected)" | commands/task-manager.md:14-22
+- linear_awareness | config key | "conceptually aware of the FULL Linear API surface" | commands/task-manager.md:25-28
+- Agent Kernel Protocol | named protocol | the header block every command carries (domain, tuple_binding, local_check, entities, relations) | commands/task-manager.md:91
+- tuple_binding (slot, effect) | protocol field | which Thinking Tuple slot a command writes and how, e.g. "slot: Check / effect: verify_empirical" | commands/validate.md:17-19
+- local_check | protocol field | "Local Check (Mode Completion Criteria)" | commands/task-manager.md:96, :705
+- Thinking Tuple | named structure | "Tasks are Constraints … Active issues → \"what to do\"" | commands/task-manager.md:839
+- POPULATE / LINK / INFORM | tuple effects | what a command does to a slot | commands/task-manager.md:685-689
+- Mode Type | term | "Mode Type: `task_management`" | commands/task-manager.md:679
+- Low cognitive energy | design phrase | "just say what you want" | commands/task-manager.md:123
+- Intent Detection | named step | phrase to intent to backend action | commands/task-manager.md:304
+- proposed / ready / in_progress / blocked / deferred / done | status list | task states mapped to Linear states | commands/task-manager.md:174-179
+- P0 Crisis / P1 Strategic / P2 Tactical / P3 Backlog | priority ladder | mapped to Linear Urgent, High, Normal, Low | commands/task-manager.md:185-188
+- Eisenhower matrix | borrowed frame | "Priority assignment heuristics (Eisenhower matrix)" | commands/task-manager.md:118
+- Linear Method | borrowed method | "Scope issues small … Assign ownership … Work in cycles … Connect to goals … Mix work types" | commands/task-manager.md:615-623
+- Label Taxonomy | structure | type, domain, status modifier | commands/task-manager.md:625-644
+- cycle / sprint, milestone, initiative, project | borrowed (Linear) | units of grouped work | commands/task-manager.md:41-45, :58-61, :79-83
+- orphaned / unlabeled / stale / blocked | health words | "stale # No updates in 2+ weeks" | commands/task-manager.md:605-608
+- TodoWrite | tool | local checklist; "in_progress issues mirror to TodoWrite" | commands/task-manager.md:840
+- Session Start Hook | mechanism | "/task-manager load" at session start | commands/task-manager.md:845-852
+- Doppler | tool | source of the API key | commands/task-manager.md:437
+- /trace-principle | command | "Navigate the principle derivation graph to understand WHY a principle exists and HOW to apply it in a specific domain" | commands/trace-principle.md:3
+- reasoning trace | analogy (stack trace) | "Like a stack trace for code execution" | commands/trace-principle.md:5
+- Derivation Trace / Domain Instantiation / Axiom Query / Chain Query / Anti-Pattern Query | command modes | five ways to walk the graph | commands/trace-principle.md:23, :66, :102, :140, :181
+- A1_fail_visibly, A2 verify_dont_assume, A3_explicit_over_implicit | axiom names | "Failures must be visible to be fixed" | commands/trace-principle.md:40-45, :113
+- P1 Defensive Programming, P2 progressive evidence, P20 execution boundary, P25 universal property | principle names | derived from the axioms | commands/trace-principle.md:34, :123-130
+- verification_chain | named chain | "How to verify something is correct"; steps have roles Foundation, Method, Context, Completeness | commands/trace-principle.md:151-171
+- Silent fallback / Delayed validation | anti-patterns | "Catching an error and substituting a default value" | commands/trace-principle.md:57-63
+- Prominent Sample Bias / Structural Proxy Bias / Spatial Relationship Blindness | anti-patterns | each with Description, Example, Detection, Fix | commands/trace-principle.md:195-212
+- frame / aspect | kernel terms | "Frame detected: implementation → Aspect activated: defensive_coding" | commands/trace-principle.md:222-224
+- /trace | command | "Follow the thread" | commands/trace.md:36
+- backward tracing / forward tracing | modes | "Why did X happen?" / "What will X cause?" | commands/trace.md:51-56
+- terminal condition | term | where a chain may stop | commands/trace.md:77
+- causal diagram | output form | primary path horizontal, contributing factors vertical | commands/trace.md:799-802
+- Prevented failure / Early detection / Better recovery | violation categories | how following a rule would have helped | commands/trace.md:116-118
+- /understand, /explain | command and alias | "/explain is an alias (external only, focuses on communication)" | commands/understand.md:104-107
+- mental model | term | What it is, How it works, Why it exists, Relationships | commands/understand.md:65-70
+- audience level | parameter | "beginner, intermediate, expert (auto-detected if omitted)" | commands/understand.md:10
+- /validate | command | "Trust but verify" | commands/validate.md:35
+- code / performance / config / behavior / hypothesis | validation types | kinds of claim | commands/validate.md:66-116
+- Smart Type Detection | mechanism | type inferred from the claim's words, then confirmed "correct? (y/n)" | commands/validate.md:120, :168
+- TRUE / FALSE / PARTIALLY TRUE / INCONCLUSIVE | verdict list | four statuses of a validation report | commands/validate.md:288
+- .claude/validations/, observations/, journals/, abstractions/, what-if/, explorations/, evolution/ | note stores | where each kind of working note is kept | commands/validate.md:231-248, :389; what-if.md:807; diagrams/thinking-process-architecture.md:1002-1005
+- /what-if | command | "Explore scenarios, compare alternatives, and analyze relationships between concepts" | commands/what-if.md:3
+- Binary comparison / Multi-way comparison / Relationship analysis | modes | three uses of /what-if | commands/what-if.md:36-39
+- counterfactual assumption | term | typed as replacement, removal, addition, modification, general | commands/what-if.md:113, :121-131
+- Current Reality (Baseline) | step name | "How it works now - from code/docs/config" | commands/what-if.md:136-143
+- ripple effect / cascading effects Level 1, 2, 3 | analogy and structure | direct, indirect, system-wide | commands/what-if.md:169-180
+- Critical Failures (Showstoppers) / Degraded Functionality | terms | two grades of what breaks | commands/what-if.md:223-230
+- Assumptions Exposed / Trade-offs Clarified / Boundary Conditions / Design Rationale | insight kinds | what a what-if reveals | commands/what-if.md:310-331
+- threshold / current margin / safety factor | terms | parts of a boundary condition | commands/what-if.md:322-325
+- First bottleneck | term | "Component that fails first" | commands/what-if.md:589
+- Comparison matrix | output form | options scored per criterion | commands/what-if.md:940-948
+- Substitution / Complement / Composition / Part-Whole | relationship types | how two options or concepts relate | commands/what-if.md:975-985, :1089-1114
+- Necessary Condition Principle | named principle | used in examples, not defined in this slice | commands/what-if.md:61
+- /proof, /specify, /journal, /observe, /hypothesis, /impact, /decompose, /abstract, /evolve | commands | named as neighbours in workflows | commands/what-if.md:98-100, :844; commands/trace.md:648-655
+- worktree, main worktree | borrowed (git) | isolated working copy for one agent | commands/wt-spin-off.md:29
+- /wt-spin-off, /wt-list, /wt-merge, /wt-remove | commands | create, list, merge, remove a worktree | commands/wt-spin-off.md:212-216
+- slug | term | short name part used to address a worktree | commands/wt-spin-off.md:73, :84
+- Active / Idle / Stale | activity status | by time since last change | commands/wt-list.md:241-254
+- broken reference | term | record exists, directory gone | commands/wt-list.md:262
+- Fast-Forward Only | named rule | "Linear History … no merge commits" | commands/wt-merge.md:273, :290
+- Safety Guarantees | section name | will-not and will lists | commands/wt-remove.md:307
+- Deterministic Naming / Collision Resistance / Independent State / Clean Failures | named principles | "Key Principles" of worktree creation | commands/wt-spin-off.md:200-208
+- Commands / Skills / System Prompt / Tools | component kinds | "User-invoked workflows (explicit) … Auto-discovered knowledge (implicit) … Always-active principles (global)" | diagrams/thinking-process-architecture.md:61-64
+- Progressive Evidence Strengthening | named pattern | "Always verify from weakest to strongest, never stop at surface signals" | diagrams/thinking-process-architecture.md:174-176
+- Surface / Content / Observability / Ground Truth | evidence layers | with a per-domain table | diagrams/thinking-process-architecture.md:188-194
+- Decision Tier: STRATEGIC / ANALYTICAL / TACTICAL | classification | MUST check, SHOULD reference, NO check | diagrams/thinking-process-architecture.md:477, :511, :545
+- /check-principles | command | scopes DEPLOYMENT, ARCHITECTURE, DECISION | diagrams/thinking-process-architecture.md:426-429
+- CRITICAL violation / BLOCK | gate words | a critical breach stops the decision | diagrams/thinking-process-architecture.md:315-316
+- principle compliance matrix | term | to be included by /problem-statement | diagrams/thinking-process-architecture.md:488
+- Metacognitive Commands | group name | "Thinking About Thinking" | diagrams/thinking-process-architecture.md:624
+- /reflect | command | "Understand what happened and why you did what you did" | diagrams/thinking-process-architecture.md:628-630
+- /consolidate, /summary | command and subset | "Superset of: /summary" | diagrams/thinking-process-architecture.md:696-700
+- /compare | alias | "invokes /what-if with comparison mode" | diagrams/thinking-process-architecture.md:758
+- stuck signal / meta-loop trigger / escalation signal | terms | signs that the current loop is not working | diagrams/thinking-process-architecture.md:640-641, :1327
+- blast radius | analogy | "Before major changes (understand blast radius)" | diagrams/thinking-process-architecture.md:729
+- Tool Prerequisites | named idea | each tool's required input fixes the order | diagrams/thinking-process-architecture.md:783
+- Generalized Skills / Domain-Specific Skills | skill kinds | methodology against domain expertise | diagrams/thinking-process-architecture.md:827, :836
+- Command Composition Pattern | named pattern | meta-cognitive, exploration, validation, documentation, workflow commands feeding each other | diagrams/thinking-process-architecture.md:890-962
+- Working Memory / Loaded Guidance / Analysis State | terms | parts of the active context | diagrams/thinking-process-architecture.md:978-991
+- Thinking Layers | named structure | five layers, principles to execution | diagrams/thinking-process-architecture.md:1049
+- Cognitive Assistance Model | named model | UNDERSTAND, CLASSIFY, CHECK_PRINCIPLES, EXPLORE, DECIDE, DESIGN, IMPLEMENT, DEPLOY, LEARN | diagrams/thinking-process-architecture.md:1135-1207
+- Self-Healing | analogy | "self-healing mechanisms through five fundamental feedback loop types" | diagrams/thinking-process-architecture.md:1274-1276
+- Progress as Gradient; positive / negative / zero gradient | analogy (calculus) | "Failure is not binary (0 or 1), but a gradient (0.0 to 1.0)" | diagrams/thinking-process-architecture.md:1278-1290
+- Retrying / Initial-Sensitive / Branching / Synchronize / Meta-Loop | loop types | changes HOW, WHAT, WHERE, alignment with reality, PERSPECTIVE | diagrams/thinking-process-architecture.md:1308-1396
+- Single-Loop / Double-Loop / Triple-Loop learning | borrowed (Argyris & Schön, 1978) | "Error correction at execution level … Question assumptions/strategy … Update learning process itself" | diagrams/thinking-process-architecture.md:1453-1456
+- Metacognitive Self-Check | named check | questions to ask when stuck, one per tool | diagrams/thinking-process-architecture.md:1460
+- evolution report | record kind | "Document rationale for changes" | diagrams/thinking-process-architecture-UPDATED.md:505-507
+- DSLP (DSL-driven Semantic Layer Protocol) | named protocol | framework that domain packs feed | domain_packs/README.md:3
+- Domain pack | structure | "declarative knowledge" for one domain | domain_packs/README.md:3-13
+- L1 Semantic Schema / L2 Pattern Library / L3 Backend Mappings / L4 Generators | levels | "Universal L0→L4 pipeline" | domain_packs/README.md:8-11, :90
+- generate(semantic_spec, pattern, parameters) → code_string | interface | generator signature | domain_packs/README.md:79
+- semantic_spec, vocabulary, quality descriptors | schema parts | sections of every pack schema | domain_packs/api_contract/schema.yaml:9, :136, :162
+- backend | term | a technology that implements a pattern | domain_packs/README.md:72-75
+- generation pipeline | structure | steps with name, input, output | domain_packs/api_contract/backends.yaml:167-192
+- contract testing, property-based testing, mock server | borrowed | test kinds named as backends | domain_packs/api_contract/backends.yaml:116, :159, :131
+- collection / single_resource / nested_resource; offset_limit / cursor_based / page_based | API patterns | named pattern entries | domain_packs/api_contract/patterns.yaml:9-83
+- fixed_window / sliding_window / response_429 | rate-limit patterns | "100 requests per minute"; limit, remaining, reset | domain_packs/api_contract/patterns.yaml:181-202
+- least_privilege_iam | security pattern | "Start with no permissions / Add only what's needed" | domain_packs/aws_architecture/patterns.yaml:151-157
+- right_sizing, reserved_capacity, multi_az, alarm_strategy, DLQ | AWS patterns | named pattern entries | domain_packs/aws_architecture/patterns.yaml:190-268, :32
+- Well-Architected Framework | borrowed | "Follows AWS Well-Architected Framework" | domain_packs/aws_architecture/schema.yaml:237
+- infracost, checkov, localstack | tools | cost estimate, security scan, local emulation | domain_packs/aws_architecture/backends.yaml:213, :235, :181
+- deduction pipeline / inference engine | structure and analogy | "These are the \"inference engine\" that drives style selection" | domain_packs/brand_style_matching/deduction_rules.yaml:4, :15
+- client brief / StyleSpec | input and output | "Brand Inputs → Style Outputs" | domain_packs/brand_style_matching/schema.yaml:4, :17, :127
+- brand archetype (Innocent, Sage, Explorer, Outlaw, Magician, Hero, Lover, Jester, Everyman, Caregiver, Ruler, Creator) | analogy family (Jungian) | "Jungian brand archetype that defines personality" | domain_packs/brand_style_matching/schema.yaml:22-37
+- visual language | term | colours, typography, imagery, layout, effects tied to an archetype | domain_packs/brand_style_matching/principles.yaml:13, :19
+- trust_requirement (low, medium, high, critical) / trust signals | ladder | "How important trust signals are in this industry" | domain_packs/brand_style_matching/schema.yaml:101-104
+- style template / style modifier | pattern kinds | sage_trust, modern_professional, premium_minimal, elevated_modern, bold_challenger, friendly_accessible, playful_creative; dark_mode, high_contrast, compact, enterprise | domain_packs/brand_style_matching/patterns.yaml:15, :334
+- color psychology / typography psychology / industry norms / demographic preferences | principle tables | each entry with emotions, industries and a "caution" | domain_packs/brand_style_matching/principles.yaml:261, :321, :436, :351
+- decision_style (analytical, emotional, impulsive, deliberate); competitive_position (challenger, leader, niche, disruptor) | closed lists | audience and market inputs | domain_packs/brand_style_matching/schema.yaml:86-98
+## On the owner's themes
+- cost, pace, fuel: an allowance per window with a count left and a reset time is spelled out as an API pattern | "X-RateLimit-Limit: \"100\" / X-RateLimit-Remaining: \"95\" / X-RateLimit-Reset: \"1640000000\"" | domain_packs/api_contract/patterns.yaml:185-187 (Retry-After :197)
+- cost, pace, fuel: commitment against flexibility in buying capacity | "Use Savings Plans for flexibility / Reserve steady-state workloads / Use Spot for fault-tolerant work" | domain_packs/aws_architecture/patterns.yaml:197-199
+- cost: the person's attention is a cost the interface is built to save | "Low cognitive energy - just say what you want" | commands/task-manager.md:123
+- cost: every change is costed, and a saving that failures cancel is called negligible | "Ignore trade-offs (every change has costs)" (Don't list) | commands/what-if.md:882 (:291-295)
+- cost: disk is budgeted before parallel work | "Typical worktree ~500MB. Command warns if < 1GB available." | commands/wt-spin-off.md:206
+- analogies: stack trace for reasoning | "it shows the \"reasoning trace\"" | commands/trace-principle.md:5
+- analogies: thread, ripple, blast radius, gradient, self-healing, inference engine, Jungian archetypes | "Follow the thread" | commands/trace.md:36; what-if.md:169; diagrams/thinking-process-architecture.md:729, :1278, :1274; brand_style_matching/deduction_rules.yaml:4; principles.yaml:11
+- behaviour: the agent does not move the person without being asked | "DO NOT automatically switch to it. Let the user decide when to switch." | commands/wt-spin-off.md:177
+- behaviour: being stuck is detected from repetition in one's own output | "Pattern: Same /trace output 3 times (stuck in retrying loop)" | diagrams/thinking-process-architecture.md:647
+- reality: knowledge is re-aligned with reality as its own loop, not driven by failure | "What changes: Knowledge alignment with reality" | diagrams/thinking-process-architecture.md:1376-1378
+- reality: every what-if starts from the present, with sources | "Establish Current Reality (Baseline)" | commands/what-if.md:136; "Codebase / Ground Truth" diagrams/thinking-process-architecture.md:975
+- experience, life, mortality: work left untouched ages into a named state | "Likely abandoned or forgotten / Work day boundary crossed" | commands/wt-list.md:252-253; "Worktree branches are short-lived" commands/wt-merge.md:280
+- protocols between agents: no direct agent-to-agent messaging in this slice; what there is: a common header per command and isolation of parallel agents | "Enables multiple agents to work on different tasks simultaneously without file conflicts." | commands/wt-spin-off.md:29; commands/task-manager.md:91-107
+- tools and interfaces: one command over two interfaces, MCP tools first and the raw API for the rest | "For advanced features not available via MCP tools, /task-manager uses the Linear GraphQL API directly." | commands/task-manager.md:437
+- tools and interfaces: both a plain-language mode and an explicit subcommand mode | "Natural language query OR explicit subcommand" | commands/task-manager.md:8 (quick reference :552-609)
+- raising and lowering abstraction: lowering a principle into a domain is a command, usable by the model on itself | "# Claude can instantiate for domain: → /trace-principle P1 python" | commands/trace-principle.md:230-232
+- raising and lowering abstraction: raising is /abstract then /evolve, after journaling | "CMD_JOURNAL --> CMD_ABSTRACT[\"/abstract Extract pattern\"] … EVOLVE[\"/evolve Update principles\"]" | diagrams/thinking-process-architecture.md:363-364; commands/validate.md:733
+- raising and lowering abstraction: person or model: commands are "User-invoked", skills "Auto-discovered" | "User never explicitly invokes skills (auto-discovered)" | diagrams/thinking-process-architecture.md:170
+- raising and lowering abstraction: a fixed ladder from intent to artifact | "Universal L0→L4 pipeline" | domain_packs/README.md:90
+- patterns: pattern libraries per domain, and anti-patterns kept with detection and fix | "Detection: Claims \"all X\" after testing only 1-2 X / Fix: Enumerate all X, verify each, report coverage" | commands/trace-principle.md:198-199
+- an order to read: explanation order is what, how, why, connections, then takeaways and related concepts | "1. Start with clear definition … 5. Mention related concepts for further exploration" | commands/understand.md:160-165
+- interactive or visual explanation: one colour legend across all diagrams and four diagram kinds (graph, sequence, flowchart, mindmap) | "Commands (Blue boxes) … Skills (Green boxes) … System Prompt (Red boxes) … Tools (Gray boxes)" | diagrams/thinking-process-architecture.md:1223-1241
+- interactive or visual explanation: diagrams as generated artifacts, in three forms | "Diagrams as code (Python)" | domain_packs/aws_architecture/backends.yaml:112-154
+- consciousness and self: the agent inspects its own reasoning and names its own state | "Claude uses metacognitive tools to monitor and adjust its own thinking process." | diagrams/thinking-process-architecture.md:626; "\"I'm stuck in retrying loop\"" :1405
+- decision circuits or Jev: classify first, with a table of criteria, then route | "When Claude encounters a decision, classify using:" | diagrams/thinking-process-architecture.md:578-586
+- decision circuits or Jev: a classifier's guess is confirmed with the person before use | "Confirm: \"Detected config validation - correct? (y/n)\"" | commands/validate.md:168
+- decision circuits or Jev: a full circuit as data: six ordered steps, rules, weights, confidence | "recommend: sage_trust / confidence: high" | domain_packs/brand_style_matching/deduction_rules.yaml:364-365
+- notes kept as you go (journal): seven note stores are named, and commands end by sending findings to them | "Journal this: {If insights are significant, suggest journaling}" | commands/what-if.md:400-403; commands/validate.md:236-239 ("Journals … Architecture decisions / Error solutions / Pattern documentation"); commands/task-manager.md:842 ("Task completion → journal entry"); commands/trace.md:655
+## Already covered (extra evidence only where it adds something)
+- A10: commands/trace-principle.md:48-54, the derivation is printed as GIVEN / AND / THEREFORE with each axiom's "Contribution"; :122-137 walks from an axiom down to its principles
+- A10 (rule in a domain, H4.17): commands/trace-principle.md:76-99, "PRINCIPLE INSTANTIATION: P1 → Python" with instantiation, domain anti-patterns and verification
+- D6: commands/validate.md:468-489, "PARTIALLY TRUE (2 out of 5 have timeout)" with each of the five listed
+- D7: commands/trace-principle.md:126-127, "Reading code ≠ Verifying code works"
+- C2, C3: diagrams/thinking-process-architecture.md:176-194, evidence strength as four named layers with a table per domain; commands/trace.md:358 marks an inferred link "Medium (inferred from pattern, not confirmed)"
+- D8: commands/validate.md:288, four results, not three; :344-347 a partial result means "Proceed with caution", not failure, so the sources differ again
+- C7: commands/validate.md:634-654, "Cannot validate without data" is its own result
+- G3: commands/task-manager.md:683-689, the tuple is listed here with five parts and the third named "Principles"
+- G4: diagrams/thinking-process-architecture.md:1445-1451, loop table with learning level; :1466 reads "Same execution → Same outcome = normal progress", against the merged quote "= no progress"
+- W3 (drift): diagrams/thinking-process-architecture.md:1378, "Drift detected, knowledge outdated (NOT failure-driven)"
+- W5 (invariant): commands/task-manager.md:686, "Issue description defines success criteria"
+- W7 (constraint, layer): commands/task-manager.md:685, tasks are "Constraints"; "layer" has five senses in this slice alone (architecture :11-31, evidence :188, thinking :1125, impact levels :737, DSLP L0-L4)
+- H1: diagrams/thinking-process-architecture.md:1009-1013, "Always loaded … Auto-discovered … User-invoked … Referenced"; commands/task-manager.md:845-852 loads tasks at session start
+- B11: commands/task-manager.md:114 and commands/wt-spin-off.md:186, see new ideas
+- S3: commands/task-manager.md:861, "Invalid state transition | Show valid transitions from current state" (the legal moves are not listed anywhere in the file)
+- D9: commands/task-manager.md:707-713, a completion criterion per subcommand
+- B9: diagrams/thinking-process-architecture.md:211-212, "(currently stops at surface)" and "/verify (proposed)"; :486-487 "Already enforces" against "Should enforce"; domain_packs/README.md:97-98 lists aws_architecture as planned although the pack exists
+- H3: commands/task-manager.md:536-545, sayable identifier (SS-57) against UUID; commands/wt-merge.md:85-92, an ambiguous slug is refused and the full name asked for
+- E4: domain_packs/api_contract/patterns.yaml:143-161, a catalogue whose entries carry pros and cons
+- F6: domain_packs/brand_style_matching/deduction_rules.yaml:354-357, :424, which input wins is declared
+- S5: commands/trace.md:264-266, "Fix root cause … Address contributing factors … Prevent recurrence"
+- A15: diagrams BACKUP:909 "/decide command" is "/problem-statement command" in the current file :1172; commands/task-manager.md:829 "The YAML backend is deprecated."
+- F2: commands/validate.md:725, "If claim can be tested automatically … automate it."
+- G5: commands/understand.md:156-158, three audience levels change the delivery only
+- A8: commands/what-if.md:1059-1083, similarity and difference are both listed before a relation is named
+## What I am least sure of
+- Whether the evidence layers, the gradient and the loop material are new: gaps C3 and G4 cite sibling files I did not read (axioms.yaml, FEEDBACK_LOOP_TAXONOMY.md), so I listed only what the merged text does not state.
+- Principle and axiom numbers (#1, #20, #29, A2, P25) point to CLAUDE.md and the kernel YAML outside this slice; I quoted them as written and did not check them.
+- The three diagram files overlap heavily (BACKUP is the older text, UPDATED is the proposal, the plain file is the result), so I cite the current file; the three domain packs are mostly domain data and I took from them only form, not content.

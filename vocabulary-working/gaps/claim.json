@@ -1,0 +1,18 @@
+{
+  "id": "2044",
+  "agent_id": "4905a46c-e26d-4777-a8b7-6e6cc2978aec",
+  "subscription_id": null,
+  "event_id": "130844",
+  "title": "Message from Hugo (hugo)",
+  "summary": "Avoid count: 152 of 215 avoided words give no reason, 20 more say only (alone), 43 state what they prevent (issue 738, comment 7960765352). Pull request 742 merged as ec29191.",
+  "url": "https://github.com/Awannaphasch2016/org-brain/issues/738#issuecomment-7960765352",
+  "status": "claimed",
+  "claimed_session_id": "183ff54c-7e06-494b-b2bc-5da516df4c20",
+  "lease_until": "2026-12-22T17:42:33.528Z",
+  "attempts": 1,
+  "progress": [],
+  "result": null,
+  "created_at": "2026-12-22T17:27:02.180Z",
+  "updated_at": "2026-12-22T17:27:33.528Z",
+  "kind": "task"
+}

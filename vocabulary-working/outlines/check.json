@@ -1,0 +1,165 @@
+{
+ "00-meaning-and-language.md": {
+  "ideas": 145,
+  "sections": 23,
+  "placed": 104,
+  "out": 7,
+  "moved": 6,
+  "merged": 28,
+  "entries": 16,
+  "problems": []
+ },
+ "01-identity-and-record.md": {
+  "ideas": 90,
+  "sections": 19,
+  "placed": 56,
+  "out": 7,
+  "moved": 10,
+  "merged": 17,
+  "entries": 15,
+  "problems": []
+ },
+ "02-knowing.md": {
+  "ideas": 404,
+  "sections": 29,
+  "placed": 276,
+  "out": 13,
+  "merged": 94,
+  "moved": 21,
+  "entries": 24,
+  "problems": []
+ },
+ "03-law-and-governing.md": {
+  "ideas": 259,
+  "sections": 30,
+  "placed": 195,
+  "moved": 12,
+  "merged": 48,
+  "out": 4,
+  "entries": 32,
+  "problems": []
+ },
+ "04-work.md": {
+  "ideas": 286,
+  "sections": 21,
+  "placed": 137,
+  "merged": 71,
+  "moved": 74,
+  "out": 4,
+  "entries": 17,
+  "problems": []
+ },
+ "05-infrastructure.md": {
+  "ideas": 153,
+  "sections": 21,
+  "placed": 86,
+  "out": 36,
+  "moved": 3,
+  "merged": 28,
+  "entries": 18,
+  "problems": []
+ },
+ "06-communication.md": {
+  "ideas": 196,
+  "sections": 29,
+  "placed": 144,
+  "merged": 29,
+  "moved": 20,
+  "out": 3,
+  "entries": 15,
+  "problems": []
+ },
+ "07-the-product.md": {
+  "ideas": 52,
+  "sections": 14,
+  "placed": 36,
+  "merged": 5,
+  "out": 8,
+  "moved": 3,
+  "entries": 15,
+  "problems": []
+ },
+ "08-measuring-it.md": {
+  "ideas": 170,
+  "sections": 25,
+  "placed": 127,
+  "merged": 28,
+  "out": 6,
+  "moved": 9,
+  "entries": 17,
+  "problems": []
+ },
+ "09-the-algebra.md": {
+  "ideas": 27,
+  "sections": 26,
+  "placed": 21,
+  "merged": 5,
+  "moved": 1,
+  "entries": 7,
+  "problems": []
+ },
+ "10-value-and-cost.md": {
+  "ideas": 155,
+  "sections": 25,
+  "placed": 131,
+  "merged": 21,
+  "moved": 1,
+  "out": 2,
+  "entries": 15,
+  "problems": []
+ },
+ "11-thinking-and-behaviour.md": {
+  "ideas": 156,
+  "sections": 24,
+  "moved": 12,
+  "placed": 105,
+  "merged": 35,
+  "out": 4,
+  "entries": 10,
+  "problems": []
+ },
+ "12-mechanism-and-enforcement.md": {
+  "ideas": 209,
+  "sections": 28,
+  "placed": 173,
+  "merged": 26,
+  "out": 2,
+  "moved": 8,
+  "entries": 7,
+  "problems": []
+ },
+ "13-experience-and-mortality.md": {
+  "ideas": 105,
+  "sections": 18,
+  "placed": 89,
+  "merged": 13,
+  "moved": 3,
+  "entries": 5,
+  "problems": []
+ },
+ "14-patterns.md": {
+  "ideas": 139,
+  "sections": 36,
+  "placed": 98,
+  "merged": 37,
+  "moved": 4,
+  "entries": 6,
+  "problems": []
+ },
+ "15-the-manual.md": {
+  "ideas": 42,
+  "sections": 19,
+  "placed": 37,
+  "merged": 5,
+  "entries": 1,
+  "problems": []
+ },
+ "16-body-mind-and-soul.md": {
+  "ideas": 12,
+  "sections": 10,
+  "placed": 11,
+  "merged": 1,
+  "entries": 2,
+  "problems": []
+ }
+}

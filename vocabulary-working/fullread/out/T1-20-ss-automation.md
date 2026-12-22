@@ -1,0 +1,258 @@
+# T1-20-ss-automation
+## Coverage
+- Read in full: 24 files, 10598 lines
+- Paths below are relative to `/home/user/awannaphasch2016/ss-automation/.claude/` (short names in later sections: the file name only).
+- explorations/2025-12-25-beneficial-commands-and-skills.md (1146)
+- explorations/2025-12-25-claude-nested-skill-discovery.md (760)
+- explorations/2025-12-25-documentation-organization-patterns.md (823)
+- explorations/2025-12-25-skills-vs-mcp-modularity-principles.md (807)
+- explorations/2025-12-26-claude-md-layering-and-skill-compatibility.md (972)
+- explorations/2025-12-26-docs-vs-skills-content-boundaries.md (918)
+- explorations/2025-12-27-bias-detection-and-constraint-checking-in-architecture.md (536)
+- explorations/2026-01-17-task-manager-for-agent-kernel.md (649)
+- explorations/2026-02-01-traceable-derivation-pattern.md (406)
+- invariants/README.md (168)
+- invariants/TEMPLATE.md (91)
+- invariants/behavior-invariants.md (256)
+- invariants/schema.yaml (243)
+- patterns/README.md (242)
+- patterns/parallel-explore.md (260)
+- patterns/pipeline-parallel.md (442)
+- patterns/scatter-gather.md (401)
+- patterns/service-integration-verification.md (350)
+- patterns/supervisor-worker.md (556)
+- principles/README.md (121)
+- principles/configuration-principles.md (110)
+- principles/data-principles.md (73)
+- principles/deployment-principles.md (96)
+- principles/index.md (172)
+- NOT read or only partly read: none
+- Note: the harness also showed me `.claude/CLAUDE.md` of this repository (not in my slice). I did not report on it and did not act on it.
+
+## New ideas (not in the merged list)
+- [Book 0, writing half] Writing is layered by how often it changes; stable text never depends on volatile text, so each change has one place to go | "**Key innovation**: Layer by change frequency (stable → volatile)" | 2025-12-25-documentation-organization-patterns.md:821
+- [Book 0, writing half] The layers have stated rates: contract monthly, principles quarterly, patterns monthly, guides weekly | "Principles change quarterly → `.claude/principles/`" | 2025-12-25-documentation-organization-patterns.md:520
+- [Value and cost] Always-loaded text draws on a small fixed budget of instructions a model can follow; every always-loaded line is taken from what loads on demand | "Frontier LLMs reliably follow ~150-200 instructions total" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:127
+- [Value and cost] The budget is shared, so what is always loaded competes with the one-line pointers of everything else | "Every line in CLAUDE.md is a line NOT available for skills" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:867
+- [Book 0, writing half] Two kinds of content: principles (carry across projects, stable) and "material" (paths, commands; local, changes often) | "Principles Travel, Material Doesn't" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:890
+- [Book 0, writing half] A four-part test for what earns a place in always-loaded text | "Would cause bugs if not followed" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:417
+- [Book 5] Access to a system and knowledge of how to use it are two separate things, kept in two mechanisms and changed independently | "Skill+MCP  = \"I know how to Y using X\"" | 2025-12-25-skills-vs-mcp-modularity-principles.md:330
+- [Book 5] A tool with no procedure attached leaves the agent able but not competent | "Claude would have tools but not know how to use them effectively" | 2025-12-25-skills-vs-mcp-modularity-principles.md:299
+- [Manual] One decision tree, asked in fixed order, places any new content (external access? automatic when relevant? invoked by the person? always? reference?) | "New content to add?" | 2025-12-25-skills-vs-mcp-modularity-principles.md:691
+- [Book 0, writing half] Text for a person is read once, top to bottom; text for an agent at work is jumped into. The same subject is written twice only as summary plus link | "Read: Random access (jump to relevant section)" | 2025-12-26-docs-vs-skills-content-boundaries.md:79
+- [Book 0, writing half] Duplication has a rule: name the primary copy; every other copy is a short summary and a link | "Secondary location links to primary" | 2025-12-26-docs-vs-skills-content-boundaries.md:823
+- [Book 0, writing half] What must be updated depends on what kind of thing changed (principle, workflow, convention, new pattern) | "**Principle changed?**" | 2025-12-26-docs-vs-skills-content-boundaries.md:849
+- [Thinking] Known thinking errors are prevented by the order and shape of the steps, not by a separate "check for bias" step | "it **designs them out** through command sequencing" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:45
+- [Thinking] Each named bias has one named defence: anchoring (several alternatives first), confirmation (evidence against), availability (several instances), status quo (show the change) | "Prevents jumping to first solution" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:51
+- [Thinking; Patterns] A pattern may be extracted only from two or more instances | "Requires 2+ instances (preferably 3+) to prevent generalizing from memorable single case" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:39
+- [Mechanism and enforcement] The strongest guard is a step that cannot be finished without doing the safe thing | "Can't complete command without addressing bias" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:67
+- [Book 2] Limits are checked at several stages by different methods (assumptions found, thresholds, by test, by derivation), never at one final gate | "False sense of single-point validation (constraints need continuous checking)" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:389
+- [Value and cost] A limit is stated as three numbers: the threshold, the present margin, the safety factor | "Threshold/Current margin/Safety factor" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:81
+- [Book 4] A task record carries why it exists and a dated history of each move with its reason, so work can be picked up after the session that started it is gone | "Claude can resume a project after days/weeks with full context" | 2026-01-17-task-manager-for-agent-kernel.md:43
+- [Book 4] Blocked and deferred are different states: blocked waits on something named; deferred is put off on purpose | "`deferred`: Intentionally postponed (someday/maybe)" | 2026-01-17-task-manager-for-agent-kernel.md:515
+- [Book 4] The number of tasks in progress at once is capped | "`in_progress`: Actively being worked (limit: 1-2)" | 2026-01-17-task-manager-for-agent-kernel.md:514
+- [Value and cost] How much of a task is loaded depends on its priority | "load P0 tasks fully, P2 tasks as titles only" | 2026-01-17-task-manager-for-agent-kernel.md:166
+- [Value and cost] Below a size, recording a task costs more than doing it | "If task < 2 min, do it now (overhead of tracking > doing)" | 2026-01-17-task-manager-for-agent-kernel.md:70
+- [Book 4] Priority has two axes, urgent and important; the most valuable work is important and not urgent | "P1 | Strategic | Important, not urgent | Schedule (most valuable)" | 2026-01-17-task-manager-for-agent-kernel.md:581
+- [Book 9] In a derivation the reasoning is stored as data, in a fixed GIVEN / AND / THEREFORE form, so it can be queried and audited | "Key Insight: \"The BECAUSE is Data\"" | 2026-02-01-traceable-derivation-pattern.md:103
+- [Book 9] Each link from a rule to an axiom says what that axiom contributes | "derives_from: [{axiom: AxiomID, contribution: string}]" | 2026-02-01-traceable-derivation-pattern.md:96
+- [Book 9; finding] A derivation graph needs two indexes: from concept to its foundations, and from situation or keyword to the concepts | "Discovery requires knowing what you're looking for" | 2026-02-01-traceable-derivation-pattern.md:318
+- [Book 9] Too many axioms is a named fault, the mirror of a chain with no axiom | "Everything is an axiom; nothing derives" | 2026-02-01-traceable-derivation-pattern.md:322
+- [Book 9] The test for when to use a derivation graph: knowledge that builds on itself, as against a flat list | "When you can ask \"WHY does X exist?\" and the answer references other concepts" | 2026-02-01-traceable-derivation-pattern.md:241
+- [Book 2] What must be true is stated on five stacked levels (configuration, infrastructure, data, service, user); it is verified from the bottom up and diagnosed from the top down | "Infrastructure issues at Level 3 cause symptoms at Level 0" | invariants/README.md:23
+- [Book 2] Two separate axes: the level a condition sits on, and the strength of the evidence for it | "Express verification criteria across 5 levels with 4 evidence layers" | invariants/schema.yaml:7
+- [Book 2] Evidence has four named strengths and each carries its own stated weakness | "Logs can lie or be incomplete" | invariants/schema.yaml:104
+- [Book 4] Before a change, write what is being changed and what could break | "What could break" | invariants/README.md:77
+- [Book 2] A confidence word is tied to how much was verified and how strongly | "HIGH: All levels verified to Layer 4" | invariants/TEMPLATE.md:86
+- [Book 3] Conditions are kept in two arrangements: by domain (all things of a kind) and by objective (one feature) | "**Domain invariants**: \"All APIs must do X\"" | invariants/README.md:150
+- [Book 2] Sameness allows a declared tolerance per measure, and each breach has a severity | "| Missing animation | 0 | Major |" | invariants/behavior-invariants.md:196
+- [Patterns] Four named arrangements for several agents at once, with a guide for choosing, including "use none" | "Don't use multi-agent (use /step or /run)" | patterns/README.md:46
+- [Book 6] A stage of parallel agents ends on a declared rule: all, any, majority or a quorum; and a declared action on timeout | "- quorum          # Proceed when N agents complete" | patterns/pipeline-parallel.md:111
+- [Book 6] What one agent hands another is a typed unit of work: id, type, task, context, dependencies, expected output form, timeout | "Atomic unit of work assigned to a worker" | patterns/supervisor-worker.md:138
+- [Book 6] Each agent's output says which part of the shared reasoning state it fills and how (expand, define, verify) | "slot: Constraints  # or Invariant, Strategy, Check" | patterns/README.md:166
+- [Book 6] When parallel checkers disagree, the disagreement has a kind, and the kind decides the resolution | "Trust behavior agent (runtime > static)" | patterns/scatter-gather.md:350
+- [Book 4] Four responses to a failed worker, each with its condition: retry, reassign, split smaller, escalate | "when: \"Task too large\"" | patterns/supervisor-worker.md:305
+- [Value and cost] Splitting work among agents has a cost; below a size it loses | "The overhead of agent coordination exceeds benefit for simple tasks." | patterns/README.md:213
+- [Book 6] Faults sit at the joins between parts that each work alone; the join is what gets tested | "Service integration bugs hide between working components. Verify boundaries, not just endpoints." | patterns/service-integration-verification.md:350
+- [Book 2] The order of evidence by strength is not the order to look in when diagnosing; go first to the record of what crossed the boundary | "would have revealed root cause immediately, but was checked last instead of second" | patterns/service-integration-verification.md:325
+- [Book 6] Four kinds of boundary to test across | "execution phases, service components, data domains, and temporal states" | principles/deployment-principles.md:49
+- [Book 3] Each rule is marked, per project, as applying now, later or not at all, with the reason | "| Database | #3, #5, #14 | No | No database in project |" | principles/README.md:43
+- [Book 5] What was tested is the very thing that ships: build once, move the same unchangeable artefact, identify it by its digest | "Rebuild = risk. Same artifact = confidence." | principles/deployment-principles.md:27
+- [Mechanism and enforcement] When a check blocks work, there is a stated test for going round it or fixing it first; going round is recorded and the blocker gets its own issue | "Not all blockers require fixing—some can be safely bypassed when evidence supports safety." | principles/deployment-principles.md:67
+- [Time and mortality] Wait for a condition, never for a length of time | "never `sleep X`" | principles/deployment-principles.md:13
+- [Book 4] The conditions that force undoing a change are written before the change | "Rollback if:" | 2025-12-25-beneficial-commands-and-skills.md:233
+- [Time and mortality] One explicit time zone across the whole system; a time with no zone is a fault | "Single-timezone standardization eliminates mental conversion overhead and prevents date boundary bugs." | principles/data-principles.md:13
+- [Book 2] To learn whether something is loaded, plant a fact only it holds and ask for it, in a fresh session | "Ask Claude to perform task that ONLY test skill knows about" | 2025-12-25-claude-nested-skill-discovery.md:693
+- [Book 2] Ways of finding out a fact about a closed system are ranked; the model's own answer is quick and is not proof | "Cannot verify answer empirically (trust, not proof)" | 2025-12-25-claude-nested-skill-discovery.md:328
+- [Value and cost] A new command or skill is admitted by a score of value, effort and frequency, and by one question | "Ensure it saves more time than it takes to maintain" | 2025-12-25-beneficial-commands-and-skills.md:1106
+
+## Terms and names
+- Exploration | document kind | dated record with fixed parts: Problem Decomposition, Solution Space, Evaluation Matrix, Ranked Recommendations, Next Steps | 2025-12-25-documentation-organization-patterns.md:9
+- Divergent Phase | named step | "Solution Space (Divergent Phase)" | 2025-12-25-documentation-organization-patterns.md:86
+- Evaluation Matrix | named form | options scored per criterion and summed | 2025-12-25-beneficial-commands-and-skills.md:854
+- Hybrid Layered Approach | named pattern | "Layer documentation by audience and update frequency" | 2025-12-25-documentation-organization-patterns.md:348
+- The Contract / The Cookbook | analogy | "Core Principles (The Contract)" and "Common Patterns (The Cookbook)" | 2025-12-25-documentation-organization-patterns.md:395
+- Extension Points | defined term | "where to add new content" | 2025-12-25-documentation-organization-patterns.md:356
+- Material & Physics | analogy | "concrete \"where things are\"" and "how things work together" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:17
+- Principles Layer | defined term | "timeless principles that guide decision-making" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:23
+- constitution / laws | analogy (law) | "CLAUDE.md is the \"constitution\" (WHY), skills are the \"laws\" (HOW)" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:972
+- Goldilocks Zone | named principle | "not too abstract, not too specific" | 2025-12-26-docs-vs-skills-content-boundaries.md:16
+- Progressive disclosure | named pattern | "Layer 0" always loaded through "Layer 4" scripts run when used | 2025-12-26-claude-md-layering-and-skill-compatibility.md:871
+- Instruction budget | defined term | "The 150-200 Instruction Budget" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:126
+- Context budget | defined term | "Context window is shared resource" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:118
+- model-invoked | defined term | "Skills are **model-invoked** (Claude decides when to use them)" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:51
+- project-conventions skill | named thing | holds "Project-specific material that doesn't fit in CLAUDE.md principles" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:747
+- Skill | defined term | "Auto-discovered markdown files with instructions, scripts, and workflows" | 2025-12-25-skills-vs-mcp-modularity-principles.md:42
+- MCP tool | defined term | "Standardized protocol for connecting Claude to external systems" | 2025-12-25-skills-vs-mcp-modularity-principles.md:87
+- Command | defined term | "Explicit workflows users invoke with `/command`" | 2025-12-25-skills-vs-mcp-modularity-principles.md:174
+- System prompt (CLAUDE.md) | defined term | "Contract (what must always be true)" | 2025-12-25-skills-vs-mcp-modularity-principles.md:408
+- Scope of Applicability | named principle | "Match scope to intent" | 2025-12-25-skills-vs-mcp-modularity-principles.md:395
+- Stability Hierarchy | defined term | "most stable → most volatile" | 2025-12-25-skills-vs-mcp-modularity-principles.md:350
+- Thin wrapper | named pattern | "Thin workflow wrappers with links to docs/" | 2025-12-26-docs-vs-skills-content-boundaries.md:274
+- Divio four types | borrowed term | "Tutorials, How-Tos, Reference, Explanation" | 2025-12-25-documentation-organization-patterns.md:639
+- ADR | borrowed term | "Immutable after creation (append-only)" | 2025-12-25-documentation-organization-patterns.md:249
+- `/decide` | command (proposed) | "Document architectural/technical decisions with rationale" | 2025-12-25-beneficial-commands-and-skills.md:54
+- `/analyze`, `/review`, `/rollback`, `/learn`, `/template` | commands (proposed) | cost or performance analysis; pre-commit checklist; rollback plan; learning path; code template | 2025-12-25-beneficial-commands-and-skills.md:110
+- Meta-cognitive commands | command family | "abstract, decompose, evolve, explain, explore, what-if" | 2025-12-25-beneficial-commands-and-skills.md:16
+- Documentation commands | command family | "journal, observe, proof, validate" | 2025-12-25-beneficial-commands-and-skills.md:17
+- `/journal architecture` | command | records a finding or decision after it is made | 2025-12-25-claude-nested-skill-discovery.md:659
+- `/specify`, `/what-if`, `/validate`, `/explore` | commands | converge on a design; compare scenarios; test a claim; diverge over options | 2025-12-25-documentation-organization-patterns.md:774
+- STRIDE, OWASP Top 10 | borrowed frameworks | threat model and vulnerability list | 2025-12-25-beneficial-commands-and-skills.md:480
+- Black-box testing, canary testing | borrowed terms | "external behavior"; "incremental migration" | 2025-12-25-claude-nested-skill-discovery.md:609
+- 3-mode architecture | named model | "Divergent/Convergent/Validation" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:21
+- Procedural guardrails | coined term | prevention built into the steps "rather than explicit bias-naming" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:33
+- Cognitive Defense Mechanisms | coined term | "embedded defensive mechanisms to prevent cognitive biases and validate constraints" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:303
+- The Predetermined Outcome; Technology Resume (The Shiny Object); Shallow Research (The Checklist); Analysis Paralysis (The Thesis) | named anti-patterns | faults of an exploration | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:226
+- Steelman | borrowed term | "Steelman alternatives, invite critique" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:247
+- cognitive-integrity skill | named thing (proposed) | "Reviewing architectural decisions for bias" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:446
+- `/proof` | command | "Formal deductive verification" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:82
+- `/task-manager` | command | add, start, block, defer, done, drop, list, next, status, load, snapshot, review | 2026-01-17-task-manager-for-agent-kernel.md:468
+- TodoWrite | tool name | "session-scoped" task list | 2026-01-17-task-manager-for-agent-kernel.md:17
+- 6-state model | named model | "proposed → ready → in_progress → blocked → deferred → done" | 2026-01-17-task-manager-for-agent-kernel.md:644
+- GTD | borrowed method | "Capture", "Clarify", "Organize", "Reflect", "Engage" | 2026-01-17-task-manager-for-agent-kernel.md:62
+- Next Physical Action | borrowed term | "Always define concrete next step, not vague outcome" | 2026-01-17-task-manager-for-agent-kernel.md:71
+- Weekly Review | borrowed term | "Critical for system maintenance" | 2026-01-17-task-manager-for-agent-kernel.md:73
+- Eisenhower Matrix; P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | borrowed frame and local names | urgent against important | 2026-01-17-task-manager-for-agent-kernel.md:578
+- RAM vs Disk | analogy | "Core memory (in-context) vs archival memory (file-based)" | 2026-01-17-task-manager-for-agent-kernel.md:118
+- parking lot / backlog; someday-maybe; waiting-for; inbox | borrowed terms | places a task waits | 2026-01-17-task-manager-for-agent-kernel.md:14
+- Session snapshot | defined term | "Session snapshots for resumability" | 2026-01-17-task-manager-for-agent-kernel.md:321
+- Traceable Derivation / Reasoned Derivation Graph / Grounded Derivation | coined pattern (three names for one thing) | "Compound knowledge should be structured as a Grounded Derivation Graph" | 2026-02-01-traceable-derivation-pattern.md:284
+- Derivation chain | defined term | "Named sequences of principles for common tasks" | 2026-02-01-traceable-derivation-pattern.md:36
+- Usage index | defined term | "inverted index for discovery" | 2026-02-01-traceable-derivation-pattern.md:39
+- Ungrounded derivation; Implicit reasoning; Forward-only index; Axiom proliferation | named anti-patterns | faults of a derivation graph | 2026-02-01-traceable-derivation-pattern.md:306
+- Self-exemplifying | coined property | "the principle can be structured using itself" | 2026-02-01-traceable-derivation-pattern.md:396
+- Crystallize / Crystallization | coined verb | turn a found pattern into a stated principle | 2026-02-01-traceable-derivation-pattern.md:265
+- Gradient Evaluation | named check | rows Knowledge, Invariant, Evidence, Confidence | 2026-02-01-traceable-derivation-pattern.md:256
+- Invariant (this folder's sense) | defined term | "behavioral contracts that must hold at all times" | invariants/README.md:5
+- Invariant Envelope | coined term | "What I'm changing" and "What could break" | invariants/README.md:75
+- Invariant Levels 0 to 4 | named ladder | User, Service, Data, Infrastructure, Configuration | invariants/README.md:15
+- Evidence layers 1 to 4 | named ladder | Surface, Content, Observability, Ground truth | invariants/schema.yaml:78
+- Ground truth | defined term | "This is the actual state of the world" | invariants/schema.yaml:113
+- Invariant Feedback Loop | named loop | "(detect)    (converge)   (verify)" | invariants/README.md:159
+- `/invariant`, `/reconcile` | commands | generate or verify the checklist; "Generate fixes for violations" | invariants/README.md:56
+- `/sameness`, `/squeeze`, `/compare-behavior` | commands | "Full 4-layer comparison"; "Discover hidden behaviors"; "Compare specific behavior" | invariants/behavior-invariants.md:246
+- behavioral_invariant DSLP | named schema | "vocabulary and grammar" for stating what must be true of behaviour | invariants/schema.yaml:3
+- Quantifiers ∀ and ∃ | borrowed notation | "For all instances"; "There exists at least one" | invariants/schema.yaml:122
+- Static / Runtime verification | defined pair | "Code inspection, schema validation" against "Execute and observe" | invariants/schema.yaml:140
+- Sameness layers | named ladder | Elements, Appearance, Spatial, Behavior, with weights | invariants/schema.yaml:160
+- Delta; acceptance threshold | defined terms | weighted difference; "0.03  # 97% match" | invariants/schema.yaml:187
+- prominent_sample_bias; structural_proxy_bias; spatial_relationship_blindness; layer_1_only | named anti-patterns | faults of verification | invariants/schema.yaml:225
+- Parallel Explore | named pattern | "Independent subtasks"; union merge | patterns/README.md:21
+- Scatter-Gather | named pattern | "Partition verification by domain/layer/aspect" then "Structured aggregation with conflict resolution" | patterns/scatter-gather.md:14
+- Supervisor-Worker | named pattern | "a supervisor agent plans work and coordinates worker agents" | patterns/supervisor-worker.md:11
+- Pipeline Parallel | named pattern | "sequential stages with parallel execution within each stage" | patterns/pipeline-parallel.md:11
+- Barrier (all_complete, any_complete, majority, quorum) | named protocol part | "All agents in a stage must complete before next stage" | patterns/pipeline-parallel.md:17
+- Stage; execution_mode (sequential, parallel, pipeline, adaptive) | schema terms | "A phase in a pipeline with parallel agents" | patterns/pipeline-parallel.md:88
+- Wave execution | named mode | "Mix of parallel and sequential" | patterns/supervisor-worker.md:223
+- WorkUnit | schema term | types exploration, verification, generation, transformation | patterns/supervisor-worker.md:147
+- ValidationResult; UnifiedValidationReport | schema terms | layer, status, delta, evidence, findings, confidence, recommendations | patterns/scatter-gather.md:82
+- tuple_binding (slot, effect) | schema term | where an agent's output goes in the Thinking Tuple | patterns/README.md:165
+- MergeStrategy; union; child_wins | schema terms | how outputs of several agents combine | patterns/parallel-explore.md:170
+- existence_conflict; measurement_conflict; scope_conflict | named kinds | kinds of disagreement between checkers | patterns/scatter-gather.md:345
+- `/orchestrate` | command | "Execute task using supervisor-worker pattern" | patterns/supervisor-worker.md:432
+- Task tool; subagent | tool names | how parallel agents are started | patterns/README.md:13
+- Over-Parallelization; Over-Decomposition; Single Point of Failure; Sequential Tool Calls | named anti-patterns | faults of orchestration | patterns/README.md:212
+- Service Integration Verification | named pattern | 4-layer evidence applied at a service boundary | patterns/service-integration-verification.md:1
+- Zero-gradient | coined term | "multiple attempts, same outcome" | patterns/service-integration-verification.md:18
+- Integration contract; payload passthrough | defined terms | what one service must hand the next | patterns/service-integration-verification.md:12
+- Principle cluster | defined term | "Context-specific principles organized by task/domain for efficient loading" | principles/README.md:3
+- Tier-0 to Tier-3 | named ladder | Core (always), Domain, Task, Meta/Environment | principles/README.md:51
+- Routing table; keyword triggers; multi-cluster scenarios | named parts | "find which principle cluster to load based on current task" | principles/index.md:3
+- Hub-spoke | named arrangement | a hub file "routes to domain files" | principles/index.md:63
+- connascent clustering | borrowed term, not defined here | "Tier-based classification with connascent clustering" | principles/README.md:121
+- Secret Management Discipline (#13) | named principle | "Centralize secrets and validate at application startup (fail-fast)" | principles/configuration-principles.md:13
+- External Service Credential Isolation (#24) | named principle | "Service account per project/environment" | principles/configuration-principles.md:66
+- Timezone Discipline (#16) | named principle | "Use consistent timezone across all system components" | principles/data-principles.md:13
+- Database-First (#3); Migrations Immutability (#5); Resource Naming Centralization (#14) | named principles | marked not applicable here | principles/data-principles.md:36
+- Deployment Monitoring Discipline (#6) | named principle | waiters, exit codes, four evidence layers | principles/deployment-principles.md:11
+- Artifact Promotion (#11) | named principle | "Build once, promote same immutable Docker image through all environments" | principles/deployment-principles.md:25
+- Infrastructure-Application Contract (#15) | named principle | code, infrastructure and principles kept in step | principles/deployment-principles.md:35
+- Cross-Boundary Contract Testing (#19) | named principle | "Test transitions" between boundaries | principles/deployment-principles.md:49
+- Deployment Blocker Resolution (#21) | named principle | "LEAST RESISTANCE (bypass)" against "FIX BLOCKER FIRST" | principles/deployment-principles.md:69
+- copy-paste inheritance | coined term, not defined here | listed as a common failure | principles/deployment-principles.md:41
+- Smoke test; rollback trigger; waiter | borrowed terms | quick check after release; condition that forces undoing; wait for a condition | principles/deployment-principles.md:15
+
+## On the owner's themes
+- Cost, pace, fuel: attention is the budget that is counted. Nothing in this slice speaks of an allowance that renews | "Your CLAUDE.md + all skill frontmatter share remaining ~100-150 instructions" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:129
+- Cost: a budget check is written as cost against limit with the margin shown | "Constraint satisfied with 666x safety margin" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:109
+- Pace: parallel stages are justified by a measured speed-up | "Total time: 31.4s (vs ~120s sequential)" | patterns/pipeline-parallel.md:368
+- Pace: sequencing that looks parallel is not | "Multiple Task calls in separate messages run sequentially, not parallel." | patterns/README.md:223
+- Analogies: law (constitution and laws), physics (material and physics), computing (RAM and disk), cooking (cookbook), a map with an instruction manual | "Like a map + instruction manual for THIS codebase" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:21
+- Analogies: an analogy is used to argue a design point | "like adding \"error handling\" as a separate mode in a programming language architecture" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:169
+- Behaviour: behaviour is the heaviest layer of sameness and can only be shown by running | "REQUIRES runtime testing, not code inspection" | invariants/schema.yaml:184
+- Behaviour: existence is not behaviour | "Checking if animation CSS exists → 'animations work'" | invariants/schema.yaml:232
+- Reality: the top of the evidence ladder is the state of the world, not a report of it | "Ground truth = data actually appears in Google Sheet with correct values." | principles/configuration-principles.md:79
+- Reality: a silent default makes a wrong run look right | "Workflow appears successful but uses wrong data" | patterns/service-integration-verification.md:36
+- Experience, life and mortality: a session ends and takes its working state with it; the task record is built to outlive it | "Persist tasks across Claude sessions (survive context window reset)" | 2026-01-17-task-manager-for-agent-kernel.md:29
+- Experience (lessons): three forms of lesson record appear in this slice: a "LESSONS LEARNED" section of numbered Key Insights closing an exploration; a pattern file headed by "Date Discovered" and "Incident" and ending in a one-line "Lesson"; and `/journal` after a finding | "**Lesson**: Layer 3 (execution history) would have revealed root cause immediately" | patterns/service-integration-verification.md:325
+- Experience (lessons): the section heading itself | "## 9. LESSONS LEARNED" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:468
+- Protocols between agents: agents here cannot talk to each other; everything passes through files and one coordinator | "No direct agent-to-agent messaging" | patterns/README.md:140
+- Protocols between agents: no agent may start further agents | "**No Nested Delegation**: Workers cannot spawn sub-workers" | patterns/supervisor-worker.md:496
+- Protocols between agents: a worker's life is receive, execute, report, and it reports even when it runs out of time | "on_timeout: \"Report partial results\"" | patterns/supervisor-worker.md:125
+- Tools and interfaces: five mechanisms, each with one job and one way of being switched on (always, found when relevant, invoked by the person, called on demand, read when cited) | "| **Skills** | When relevant (contextual) | Auto-discovered |" | 2025-12-25-skills-vs-mcp-modularity-principles.md:390
+- Tools and interfaces: the stack composes downwards | "Commands compose skills" | 2025-12-25-skills-vs-mcp-modularity-principles.md:447
+- Raising abstraction, who runs it: here the person noticed and asked; the model extracted and named the pattern | "**Trigger**: User intuition that something valuable is embedded in the structure" | 2026-02-01-traceable-derivation-pattern.md:6
+- Raising abstraction, the owner's own words quoted in the source | "a way to structure things that allows for free-form dependencies growth" | 2026-02-01-traceable-derivation-pattern.md:12
+- Raising abstraction: `abstract` is listed among commands a person invokes; skills are what the model picks up by itself | "User-invoked (not auto-discovered)" | 2025-12-25-skills-vs-mcp-modularity-principles.md:178
+- Lowering abstraction: a principle is paired with a pattern that says how | "CLAUDE.md answers \"WHY\", skills answer \"HOW\"" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:633
+- Patterns: a pattern record has a fixed form: Problem, Symptoms, Anti-Pattern, Solution, When to Apply, Checklist, Related Patterns, Real-World Example | "**Date Discovered**: 2026-01-04" | patterns/service-integration-verification.md:5
+- Patterns: each orchestration pattern states when not to use it and names its neighbours | "Don't use Supervisor-Worker for simple parallel search (use Parallel Explore)." | patterns/README.md:219
+- Order of reading: verify from the bottom level up; diagnose from the symptom down | "Start at Level 0 (symptom observed)" | invariants/README.md:60
+- Order of reading: one text assumes another was read first | "skills/ assumes docs/ has been read (onboarding prerequisite)" | 2025-12-26-docs-vs-skills-content-boundaries.md:180
+- Order of reading: loading goes from a one-line pointer to the full text to supporting files | "**Layer 1**: Skill frontmatter (loaded at startup, 1-2 lines per skill)" | 2025-12-26-claude-md-layering-and-skill-compatibility.md:874
+- Interactive or visual explanation: only text diagrams and decision trees here; one diagram file is named but is outside this slice | "`.claude/diagrams/thinking-process-architecture.md`" | 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:296
+- Consciousness and self: nothing direct. Memory kinds are borrowed for task storage | "Task context captures \"why\" (episodic memory)" | 2026-01-17-task-manager-for-agent-kernel.md:123
+- Decision circuits or Jev: Jev is not mentioned. The nearest thing is a weighted choice of which worker gets which unit | "question: \"Which worker gets which unit?\"" | patterns/supervisor-worker.md:269
+
+## Already covered (extra evidence only where it adds something)
+- A10: 2026-02-01-traceable-derivation-pattern.md:45-53, the structure is a graph with several parents, not a tree; "Prevents infinite regress"
+- A16: 2025-12-26-claude-md-layering-and-skill-compatibility.md:76-78, principle says why, skill shows how; reference runs one way
+- B3, A15: 2025-12-25-documentation-organization-patterns.md:248-259, superseded decisions stay; the cost is that "current state" needs several records read
+- B7: patterns/service-integration-verification.md:35, a missing input replaced by a default hid the fault
+- C2: patterns/scatter-gather.md:359-364, two checkers that tested different scopes cannot be merged until the scope is aligned
+- C3: 2025-12-25-claude-nested-skill-discovery.md:702-703, documentation is still tested: "Docs may be outdated or incorrect"
+- C7: patterns/scatter-gather.md:218, the gather step checks "No missing layers" before it concludes
+- C9: 2025-12-25-claude-nested-skill-discovery.md:370, the model's own account "Depends on training data, may be outdated"
+- D2: 2025-12-26-claude-md-layering-and-skill-compatibility.md:249, "After writing test, break code to verify"
+- D6: invariants/schema.yaml:123-124 and invariants/TEMPLATE.md:79, "Must verify EVERY instance (100% coverage)"; "{X}/{Y}"
+- D7: invariants/schema.yaml:145, "Reading code ≠ verifying code works"
+- D8: patterns/scatter-gather.md:95 and :227-228, four statuses here (pass, fail, partial, unknown); any critical layer failing fails the whole
+- D9: principles/deployment-principles.md:17, "Exit code is weakest evidence"
+- D10: invariants/schema.yaml:186-187, the weighted formula and the 0.03 threshold; invariants/behavior-invariants.md:112, "similar (not necessarily identical count)"
+- F1, F2: 2025-12-27-bias-detection-and-constraint-checking-in-architecture.md:502, "make the right thing easy and the wrong thing hard"
+- F3: principles/deployment-principles.md:73, a manual bypass must "document why/what/follow-up"
+- F4: invariants/README.md:158-164, detect, converge, verify until "delta = 0"
+- F6: patterns/parallel-explore.md:170-171, "merge_strategy: union" and "conflict_resolution: child_wins"
+- G2: 2026-01-17-task-manager-for-agent-kernel.md:109-113, four memory kinds applied to tasks
+- G4: patterns/service-integration-verification.md:269-275, a number is given: after two tries with the same result, stop and change approach
+- H1: principles/index.md:35-83 and principles/README.md:96-100, a table from task and keyword to the rule file to load; 2025-12-25-skills-vs-mcp-modularity-principles.md:387-393, five ways of being switched on
+- H2: 2025-12-25-documentation-organization-patterns.md:201-203, "Requires Claude to follow links (may not always happen)"; "Risk of orphaned files"
+- S3: 2026-01-17-task-manager-for-agent-kernel.md:140-150, a task state diagram and "Transitions require reason (audit trail)"
+- S4: 2026-01-17-task-manager-for-agent-kernel.md:538-541, a blocker records reason, since when and "waiting_for"
+- W5: invariants/README.md:5, SS Automation itself also uses "invariant" for a condition that holds at all times, so both senses live in the one repository
+- W7 (Layer, Level): invariants/schema.yaml:22 and :75, "Level" is where a condition sits and "Layer" is evidence strength; "Layer" is then reused for sameness at :160
+
+## What I am least sure of
+- Whether the four evidence strengths (surface, content, observability, ground truth) count as new: no gap in the merged list names them, but C2 says Org Brain already has an "evidence order". I listed them as new.
+- Several files are proposals written by a model ("Author: Claude (Sonnet 4.5)", docs-vs-skills:917) and the same file calls itself a draft; scores, "research" figures (19%, 33%, 22.7% at task-manager:159-162) and the 150-200 instruction figure are quoted from blogs and were not checked by the source. Treat them as claims.
+- The slice disagrees with itself in places (principles/README.md:14-17 says about 80 lines and 8 core principles; principles/index.md:18 puts #28 in the meta cluster), so the principle numbering here may not match the kernel files other readers have.

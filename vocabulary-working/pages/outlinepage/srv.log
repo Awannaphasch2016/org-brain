@@ -1,0 +1,7 @@
+Serving HTTP on 0.0.0.0 port 8791 (http://0.0.0.0:8791/) ...
+127.0.0.1 - - [22/Dec/2026 15:21:00] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 15:21:00] "GET /books.json HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 15:21:00] "GET /rulings.json HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 15:21:02] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 15:21:02] "GET /books.json HTTP/1.1" 200 -
+127.0.0.1 - - [22/Dec/2026 15:21:02] "GET /rulings.json HTTP/1.1" 200 -

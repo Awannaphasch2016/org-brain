@@ -1,0 +1,278 @@
+# T1-15-ss-automation
+## Coverage
+- Read in full: 22 files, 12801 lines
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/evolve.md (1446)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/explain.md (93)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/explore.md (1052)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/extract-behavior.md (328)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/extract-layout.md (287)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/extract-structure.md (208)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/extract-style.md (268)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/feature.md (425)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/hypothesis.md (587)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/impact.md (731)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/invariant.md (865)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/journal.md (867)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/kernel-manage.md (387)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/kernel.md (252)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/list-cli.md (502)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/list-commands.md (420)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/locate.md (830)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/metadata.yaml (1038)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/mode.md (204)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/new-project.md (321)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/observe.md (788)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/onboard.md (902)
+- NOT read or only partly read: none
+- Paths below are relative to /home/user/awannaphasch2016/ss-automation/.claude/commands/
+- Not in my slice, so not read, though the journal depends on them: `.claude/journals/README.md` (the index and "Journal system overview", journal.md:864), abstract.md, report.md, decompose.md.
+
+## New ideas (not in the merged list)
+### The `journal` command: its schema (the owner asked today)
+- [Knowing; manual] A journal is a note taken the moment something is learned, in one of four fixed kinds, each with its own form | "Ensure category is `architecture`, `error`, `pattern`, or `meta`" | journal.md:68
+- [Knowing] What each kind is for: a design choice before it is a formal decision record; a bug and its fix; a reusable way of doing something; a thought about how the work itself is done | "architecture - Design decisions, pre-ADR exploration ... error - Bug investigations and solutions ... pattern - Reusable code or workflow patterns ... meta - Process improvements, tooling" | journal.md:218-221
+- [Data-flow] One file per entry, addressed by kind, date and title | "`.claude/journals/{category}/{YYYY-MM-DD}-{slug}.md`" | journal.md:69
+- [Data-flow] One index file lists every entry, newest first | "- [{date}] [{category}] [{title}]({category}/{filename}.md)" | journal.md:650, 658
+- [Data-flow] Header fields, architecture kind: title, category, date, plus a status that starts open and a list of the formal decision records it led to | "status: exploring / related_adrs: [] / tags: []" | journal.md:256-263
+- [Data-flow] Body, architecture kind: Context, Options Considered (pros, cons, trade-offs), Decision (what and why), Consequences (positive, negative, risks), Next Steps | "Create ADR if decision is significant" | journal.md:267-326
+- [Data-flow] Header fields, error kind | "resolved: yes / severity: high | medium | low / environment: production | staging | dev | local" | journal.md:338-346
+- [Data-flow] Body, error kind: Symptoms, Investigation (numbered hypotheses, each with test, result, evidence), Root Cause, Solution with Verification, Prevention | "**Why didn't we catch this earlier?**" | journal.md:350-420, 391
+- [Knowing] The error form ends in the lesson itself, held to one sentence | "**Lesson learned**: [One-sentence takeaway for future reference]" | journal.md:422-424
+- [Data-flow] Header fields, pattern kind: where it applies and how far it is trusted | "applies_to: [backend, frontend, infrastructure, testing, deployment] / confidence: proven | experimental | hypothesis" | journal.md:436-443
+- [Patterns] Body, pattern kind: Problem (with how often it occurs), Solution, When to Use and when not, Trade-offs, Examples in Project (file and line), Related patterns (similar to, complements, supersedes), Related Principles | "**Don't use when**" | journal.md:447-528
+- [Data-flow] Header fields, meta kind | "impact: high | medium | low / status: proposed | adopted | measuring" | journal.md:539-546
+- [Measuring] Body, meta kind: Observation with evidence, Analysis, Improvement, and a small experiment with a date to look again | "Hypothesis ... Measure ... Duration ... Success criteria ... Rollback plan" | journal.md:596-604, 615
+- [Decision circuits] The kind is guessed from words in the title, with a score, and the score decides whether to act, act and ask, or stop | "Required Keywords (2 pts) | Supporting Keywords (1 pt) | Confidence Boost (0.5 pts)" | journal.md:116
+- [Decision circuits] Four bands: 80% and over files it; 60-79% files it and asks if right; 40-59% and under 40% do not file | "→ STOP execution, wait for user to re-run with explicit category" | journal.md:151-203
+- [Knowing] The journal holds interpretation; raw fact is a different record (see the observation below) | "Document interpreted knowledge" | metadata.yaml:641
+- [Manual] How to write one: at once, honest, short, with the reason | "**Journal immediately** while context is fresh ... **Be honest** about uncertainties and failures ... **Keep it short** (2-5 minutes to create)" | journal.md:848-851
+- [Manual] What not to do | "**Over-think format** (templates are guidance) ... **Wait too long** (context fades fast) ... **Skip the \"why\"** (most important part) ... **Hide failures** (document what didn't work)" | journal.md:855-858
+- [Data-flow] A second entry with the same kind, date and title is not overwritten; the writer is given three choices | "Entry already exists" | journal.md:792-802
+
+### The `journal` command: its graduation path
+- [Knowing; law] A note is the first stage; it "graduates" into a lasting home chosen by its kind | "Tag for graduation: Add #to-adr, #to-skill, #to-claude-md" | journal.md:829
+- [Law] Architecture note → formal decision record, only if significant; and the principles file if it touches principles | "If decision is significant, consider creating ADR: docs/adr/" | journal.md:668; also 325-326
+- [Mechanism] Error note → a skill, a test that would have caught it, monitoring, docs, a look at similar code | "Update skill: [which skill] with [what pattern] ... Add test: [describe test that would have caught this]" | journal.md:416-420; 675-678
+- [Patterns] Pattern note → a skill or the style guide, after a stated count of uses | "After pattern proves useful (3+ uses), graduate to: - Skill documentation if general - CODE_STYLE.md if project-specific" | journal.md:685-687
+- [Law] Meta note → the principles file, if it proved to matter, after a dated review | "Schedule follow-up review (suggest 2-4 weeks) - If impactful, update CLAUDE.md principles" | journal.md:695-696
+- [Time] Three rhythms: write daily, tag and graduate weekly, compare against the principles monthly | "Daily Use ... Weekly Review ... Monthly Evolution" | journal.md:816-841
+- [Time] The monthly step is the `evolve` command, and it ends by archiving | "1. Run: /evolve 2. Review drift between journals and CLAUDE.md 3. Graduate patterns to skills 4. Archive old entries" | journal.md:837-840
+- [Knowing] `evolve` reads the last 30 days of journals, observations, abstractions, validations and commits as its evidence | "find .claude/journals/ -name \"*.md\" -mtime -30" | evolve.md:625-650
+- [Knowing] How sure the review is decides how far a found pattern travels | "If HIGH confidence: Add to CLAUDE.md or skill - If MEDIUM: Monitor for more instances - If LOW: Note as potential pattern" | evolve.md:905-908
+- [Patterns] The review's own list of where a pattern may go | "**Graduation path**: - [ ] Add to {skill_name} skill - [ ] Add to CLAUDE.md: {section} - [ ] Create abstraction for pattern - [ ] Create template/example" | evolve.md:910-914
+- [Law] The note is written before the formal decision record, so the reason is on file before the thing | "The \"why\" is documented before the \"what\"" | evolve.md:1411-1421
+- [Law] Which changes are large enough to need that | "Kernel schema (new primitive types) - Core principles (#26-#30) - Template registry (new templates) - Command ontology (new command types)" | evolve.md:1423-1427
+- [Knowing] The whole chain from raw fact to rule | "/observe failure → /decompose failure → /journal error (after root cause found) → /abstract (extract pattern from multiple failures) → /evolve (update skills/principles if needed)" | observe.md:670-680
+- [Knowing] Many journals saying the same thing is itself the signal to graduate | "Multiple architecture journals document same trade-off ↓ /evolve architecture ↓ (detects recurring decision pattern) Proposes: Create decision heuristic in CLAUDE.md" | evolve.md:1365-1372
+- [Work] A second, smaller home for lessons: each feature keeps its own dated list, loaded when that feature is worked on | "## Lessons Learned - **{Date}**: {What happened, what we learned}" | feature.md:289-290; "Learned restrictions (grows over time)" feature.md:174
+
+### Other ideas
+- [Knowing] An observation is recorded without interpretation so that it can be argued with later | "/observe captures what happened so that future selves, agents, or evaluators can disagree safely." | observe.md:35
+- [Knowing] An observation is never edited; new information is a new record | "Don't edit observations after creation. If new information emerges, create a new observation or journal entry. Maintains chronological integrity." | observe.md:717
+- [Knowing] A failure record lists what is not yet known, as open boxes | "## What We DON'T Know Yet - [ ] Root cause (requires investigation)" | observe.md:407-412
+- [Knowing] State is captured before any fix is tried | "Before attempting fixes (capture state first)" | observe.md:96
+- [Law] Written principles are compared with actual practice on a schedule, and the difference has a sign and a size | "Classify as: DRIFT_POSITIVE (practice improved) or DRIFT_NEGATIVE (practice degraded) - Measure magnitude: MINOR, MODERATE, MAJOR" | evolve.md:686-690
+- [Law] When practice is better than the rule, the rule changes | "When practices improve beyond documentation, update documentation." | evolve.md:1401
+- [Law] A rule describes what is done, not what is hoped | "Documented principles should reflect actual practices, not aspirational ideals." | evolve.md:1393
+- [Patterns] Three fates of a pattern: new (done, not written), abandoned (written, not done in 30 days), evolved (both, but different) | "**Abandoned patterns** (documented but not used)" | evolve.md:697-716
+- [Law] A rule found broken gets two options, not one | "Option A: Revert to documented principle (if principle is correct) - Option B: Update principle (if practice is better)" | evolve.md:871-873
+- [Mechanism] The checker of the system is itself inside what it checks | "`/evolve` must be able to detect when IT ITSELF is out of sync with the system it's meant to evolve. This is the recursive closure property." | evolve.md:405
+- [Mechanism] A self-check must survive its own change | "Recursive termination: changes to `/evolve` don't break `/evolve`" | evolve.md:446
+- [Measuring] The plain way of working is kept as the default so the structured way can be measured against it | "Δ = Kernel - Chat = Agent Kernel's value add" | kernel.md:209-216
+- [Work] Which way of working applies is chosen out loud, never guessed | "Explicit mode choice gives you control over execution context, rather than heuristics guessing which mode you need." | mode.md:172
+- [Thinking] Work stops when it stops teaching anything | "**Gradient-Based Termination**: Tasks continue until learning stops" | kernel.md:38
+- [Thinking] What "learning" is made of | "knowledge # New entities, relations, insights / invariant # Refinement of success criteria / evidence # Strengthening of evidence layers / confidence # Change in certainty" | metadata.yaml:841-845
+- [Work] Reasons to stop are ranked | "user_interrupt # Priority 0 (highest) ... invariant_satisfied # Priority 1 ... gradient_insignificant # Priority 2 ... max_iterations # Priority 3 (safety net)" | metadata.yaml:847-852
+- [Value and cost] Each kind of operation states whether many workers help, whether it needs one voice, and how costly a model it deserves | "parallelizable ... benefits_from_multiple_perspectives ... requires_coherence ... max_agents ... model_preference: haiku | sonnet | opus" | metadata.yaml:117-122
+- [Value and cost] Wide search goes to cheap workers; design stays with one mind; proof needs several that agree | "Exploration benefits from diverse parallel search; cheap agents work well" | metadata.yaml:220; "Design requires coherent single perspective; parallel would fragment" :300; "Critical proofs need multi-agent consensus" :327
+- [Communication] Every command, skill and principle carries the same typed header, so agents can route work to each other | "Agents to speak the same protocol - Orchestration via formal routing - Parallel execution via message passing" | metadata.yaml:22-25
+- [Work] Every command states its own test of being finished | "local_check: \"Verification criteria string\"" | evolve.md:268; e.g. "At least 3 alternatives identified with pros/cons" explore.md:19
+- [Meaning and language] Three levels: a language for a field, a statement written in that language, an operation on the statement | "Layer 2: DSLP (Domain Languages) ... Layer 1: Specification (Instances of DSLPs) ... Layer 0: Commands (Operations on Specs)" | metadata.yaml:31-44
+- [Algebra] Commands sorted by what they are: cannot be split, an ordered chain, another name, works on a spec, makes a file, a helper, controls others | "primitive ... composite ... alias ... spec_command ... output_mode ... utility" | metadata.yaml:62-67; meta :806-811
+- [Algebra] One command, bound to its field only when run | "domain_polymorphic: Binds to detected domain at runtime" | metadata.yaml:50-52
+- [Patterns] Four questions that describe anything: what exists, how it looks, how the parts relate, how it responds; asked alike of a website, an API, a codebase, a database | "L1 ... What exists / L2 ... How it looks / L3 ... How things relate spatially / L4 ... How it responds" | extract-structure.md:53-58; bindings metadata.yaml:157-201
+- [Knowing] Hidden behaviour is found by difference: record a baseline, poke everything, keep what is new | "new_events = fuzz_trace - baseline_trace" | extract-behavior.md:241-270
+- [Work] Conditions of success in five levels, checked from the bottom, each a precondition of the next | "**Verification order**: Always verify bottom-up (Level 4 → Level 0)" | invariant.md:145-157; "**Skip levels** (lower levels are prerequisites)" :828
+- [Work] Conditions are checked before the change as well as after | "## Pre-Implementation Invariants (State Before) ... ## Post-Implementation Invariants (State After)" | invariant.md:227, 249
+- [Work] Exploring and committing are two acts with two homes: a sketch that may be thrown away, a contract that is kept | "`.claude/specifications/` (disposable) ... `.claude/specs/{feature}/` (persistent)" | feature.md:332-333
+- [Work] A feature's contract is four files: facts, what must hold, what was learned, what done means; shared conditions are referenced, not copied | "Features have contracts." | feature.md:36; "Define deployment invariants once, reference from all features" :82
+- [Thinking] Several explanations are generated before any is tested | "\"Multiple working hypotheses\" - generate several candidate explanations, then test to determine which is correct" | hypothesis.md:33
+- [Thinking] Each explanation lists its stated and unstated assumptions, and those are checked first | "**Pattern**: \"I assume X\" → \"How do I verify X?\" → Verify assumption first" | hypothesis.md:99
+- [Thinking] An explanation resting on fewer unchecked assumptions ranks higher | "**Assumption count** (fewer unverified assumptions = more reliable)" | hypothesis.md:109
+- [Thinking] Options are generated wide, then narrowed, as two named phases with two commands | "**Phase**: Divergent (explores ALL potential solutions) **Pairs with**: `/specify` (convergent phase)" | explore.md:36-37
+- [Value and cost] Whether to study a choice at all depends on how costly it is to undo | "Decision is easily reversible" (skip) | explore.md:54; "Reversal is expensive (migration cost, downtime)" (do) :577
+- [Value and cost] Study has a time limit and an option limit | "Time-box research (1-2 hours), limit to 3-5 viable options, make decision" | explore.md:898
+- [Knowing] Sources are graded in three tiers, and age disqualifies | "Tier 1 (Primary sources) ... Tier 2 (Validated secondary) ... Tier 3 (Community)" | explore.md:444-461
+- [Work] Before a change: how far it spreads, direct and indirect, with a way back | "**Determine blast radius**: How far could effects propagate?" | impact.md:52; "always have escape hatch" :643
+- [Work] Things that share an assumption depend on each other even with no link in code | "**Conceptual dependencies**: - Similar patterns elsewhere - Shared assumptions - Related workflows" | impact.md:81-84
+- [Patterns] Two questions that are each other's inverse: from a task to its files, from a file to its effects | "/locate: f⁻¹(y) → x (inverse: task → files, range → domain) /impact: f(x) → y (forward: file → effects, domain → range)" | locate.md:60-64
+- [Infrastructure] One central repository holds the shared rules and commands; separate projects receive copies by a sync script | "# Copy Agent Kernel from hub" | new-project.md:97-102; "./scripts/sync-kernel.sh project-name" :235
+- [Tools] Two layers for a command line: one says when and why, the other how | "**Justfile** = Intent (WHEN/WHY) ... **dr CLI** = Implementation (HOW)" | evolve.md:243-245; list-cli.md:27
+- [Manual] Joining is a fixed sequence: tools, access, setup, reading in order, known pitfalls, a trivial end-to-end task, core concepts, one real task | "Onboarding should be systematic, documented, and include learned lessons" | onboard.md:42; phases :83-699
+- [Manual] The newcomer's trouble goes back into the joining guide | "Update this command with lessons learned" | onboard.md:788-799
+- [Communication] A person can only use what they can find | "\"Discoverability enables learning\" - you can't use what you don't know exists" | list-commands.md:32
+- [Communication] Many workers under one: how the task is split and what happens when one fails are declared | "values: [auto, by_domain, by_file, by_phase, by_concern] ... values: [retry, reassign, fail_fast]" | metadata.yaml:868-882
+
+## Terms and names
+- journal | command; output mode | "Log architecture decisions, error solutions, patterns, and process improvements with automatic category detection" | journal.md:3
+- graduate / graduation path | coined phrase | a note's move to a skill, the principles file, the style guide or a decision record | journal.md:685; evolve.md:910
+- #to-adr, #to-skill, #to-claude-md | tags | marks put on a journal entry at the weekly review | journal.md:829
+- smart detection / keyword registry | named mechanism | "category auto-detected from keywords", weighted 2 / 1 / 0.5 | journal.md:51, 114-121
+- output mode | command type | "Produce Artifacts, Not Tuple Operations" | metadata.yaml:634
+- observe | command | "Record facts without interpretation (immutable observations)" | metadata.yaml:225
+- execution / failure / behavior | observation modes | trace of actions; raw failure data; decision log | observe.md:66-118
+- failure surface | coined phrase | "Raw failure data without interpretation" | observe.md:85-100
+- behavioral drift | term | "Deviation from documented principles" seen in decisions over time | observe.md:104-110
+- baseline | term | "reference to previous behavior observation if exists" | observe.md:434
+- evolve | command; process | "Detect drift between documented principles and actual practices, propose updates to skills and CLAUDE.md" | evolve.md:3
+- DRIFT_POSITIVE, DRIFT_NEGATIVE, NEW_PATTERN, ABANDONED_PATTERN, STRUCTURAL_MISMATCH | closed values | kinds of finding in an evolution report | evolve.md:356-358, 756
+- Knowledge Evolution Report | named artifact | saved to `.claude/evolution/{date}-{focus_area}.md` | evolve.md:794, 1085
+- recursive self-evolution / closure property | named property | the checker includes itself in scope | metadata.yaml:448-452
+- Journal Before ADR | named rule | note first, then change, then decision record citing the note | evolve.md:1411
+- ADR | borrowed term | "Formal architecture decision records" | journal.md:866
+- 5-Layer Model / abstraction leak | named model; fault | L1 why, L2 how (abstract), L3 how (concrete), L4 what, L5 runtime; content at the wrong layer | evolve.md:517-550
+- Agent Kernel / Agent Kernel mode | named system; mode | "full Thinking Tuple protocol with gradient-based execution for all prompts" | kernel.md:3
+- chat mode | mode | "Normal conversational Claude (default execution context)" | metadata.yaml:968
+- Thinking Tuple; slots Constraints, Invariant, Principles (or Aspects), Strategy, Check | named structure | "What we know ... What must be true ... What guides us ... What modes to execute ... Did we satisfy invariant" | metadata.yaml:86-91
+- tuple_binding {slot, effect} | protocol field | "how it affects Thinking Tuple" | metadata.yaml:20
+- Protocol signature | named structure | domain, tuple_binding, local_check, entities, relations on every component | kernel-manage.md:42, 144-150
+- local_check | protocol field | a component's own completion criterion | evolve.md:268
+- Unified Ontological Framework (Principle #29) | named principle | every component is a typed record | metadata.yaml:7-20
+- primitive | command type | "Irreducible operation (cannot be decomposed)" | metadata.yaml:62
+- process | command type | "extended activities with ordered steps ... have duration and unfold over time"; replaces "composites" | metadata.yaml:367-372
+- alias / delegates_to / mode_override | command type | "Different name for another command" | metadata.yaml:64, 465-493
+- meta command | command type | "control HOW commands execute (looping, parallelism, etc.)" | metadata.yaml:810-811
+- internal mode | type | "Micro-operations, not user-invocable" (summarize, extract_pattern, propose_updates, sync_protocol, check_coherence, frame ...) | metadata.yaml:889-904
+- mode types | closed list | divergent, convergent, causal, verify, clarify, decompose, define, orchestrate | metadata.yaml:93-101
+- DSLP | coined term | "Domain Languages": "Defines vocabulary/grammar for specifications" | metadata.yaml:31-32
+- spec command | command type | "Creates/reads/verifies specifications (uses a DSLP)" | metadata.yaml:65
+- feature_contract, behavioral_invariant, api_contract, web_motion, aws_architecture, code_complexity, brand_style_matching | named DSLPs | the language each spec command writes in | metadata.yaml:505-579
+- domain polymorphism / domain_bindings | named pattern | one command, tools chosen per field at run time | extract-structure.md:28-42
+- extraction primitives | command family | extract-structure, extract-style, extract-layout, extract-behavior | metadata.yaml:149
+- StructureSpec, StyleSpec, LayoutSpec, BehaviorSpec | named outputs | what each extraction returns | extract-structure.md:158; extract-style.md:85; extract-layout.md:87; extract-behavior.md:94
+- squeeze / Behavior Squeezing Protocol | alias; named protocol | "squeezing out hidden behaviors"; four phases | extract-behavior.md:88, 237, 317
+- Structural Proxy Bias | named fault | "Checking if animation CSS exists → \"animations work\"" | extract-behavior.md:279-281
+- Spatial Relationship Blindness | named fault | "Verifying elements exist without verifying their spatial relationships" | extract-layout.md:254-260
+- spatial predicates | closed list | above, below, left-of, right-of, inside, contains, adjacent, overlapping, aligned-with | extract-layout.md:240-250
+- execution_hints | declared field | what `/step` reads to decide how many agents and which model | metadata.yaml:112-122
+- focused, parallel_explore, parallel_verify, consensus | execution patterns | one agent; mesh; hierarchical; "agents>=3, byzantine consensus" | metadata.yaml:124-128
+- run / LoopProtocol / GradientProtocol | meta command; protocols | "Execute /step in loop until gradient insignificant" | metadata.yaml:814-821
+- gradient | borrowed term (calculus) | how much an iteration changed knowledge, invariant, evidence, confidence | metadata.yaml:841-845; "Gradient: significant (knowledge=YES, evidence=NO)" mode.md:89
+- orchestrate / SupervisorWorkerProtocol | meta command | "supervisor-worker pattern with parallel agents" | metadata.yaml:854-861
+- RuntimeState | named record | session progress saved to `.claude/state/runs/` | metadata.yaml:835
+- checkpoint | term | "Checkpoints triggered on critical ambiguity" | kernel.md:96
+- frame / frame mode | internal mode | "Frame detection is the first cognitive act - it shapes all subsequent reasoning." | metadata.yaml:915-923
+- aspect weaving | borrowed term | "weave matching aspects into Tuple" | metadata.yaml:922
+- step_routing | routing table | "Maps user intent → default strategy (command sequence)" | metadata.yaml:730-804
+- invariant (command) | command | "Identify behavioral invariants that must remain true for a given goal" | invariant.md:3
+- Invariant Hierarchy, Levels 4-0 | named ladder | Configuration, Infrastructure, Data, Service, User | invariant.md:145-155
+- delta (δ) | term | count of violated invariants; goal "∀m ∈ Members: δ(m, I) = 0" | invariant.md:110-116
+- reconcile | command | "Execute actions to satisfy violated invariant" | metadata.yaml:350-354
+- Invariant Feedback Loop | named loop | "/invariant → /reconcile → /invariant" | invariant.md:118-122
+- invariant envelope | coined phrase | the set to verify "Before claiming \"done\"" | invariant.md:35
+- monotonic invariant | term | "Data never shrinks" | invariant.md:598
+- system-invariants.md | file with a rule | "always loaded - critical path" | invariant.md:204
+- feature (command) / Two-Layer Model / refs | command; model | feature specs plus shared invariants referenced by name | feature.md:51-79
+- spec.yaml, invariants.md, constraints.md, acceptance.md | the four contract files | metadata; what must hold; what was learned; what done means | feature.md:170-176
+- Definition of Done | borrowed term | functional, performance, quality, operational requirements | feature.md:308-323
+- spec-first development | phrase | "Create spec before coding" | feature.md:408
+- hypothesis | command | "Construct explanations - generate testable hypotheses to explain observations" | hypothesis.md:3
+- explicit / implicit assumptions | distinction | stated; "unstated but necessary for hypothesis to work" | hypothesis.md:537-538
+- initial-sensitive loop, retrying loop, branching loop, meta-loop | loop names | used as known terms, defined elsewhere | hypothesis.md:463-471; impact.md:620-627
+- explore / research | command; alias ("thorough explore") | "Systematically explore ALL potential solutions before committing" | explore.md:3; metadata.yaml:485-488
+- evaluation matrix / focus (weighted 2x) | named device | options scored 1-10 on performance, cost, complexity, maintainability | explore.md:233-241, 11
+- Shallow Research (The Checklist), Analysis Paralysis (The Thesis), Confirmation Bias (The Predetermined Outcome), Technology Resume (The Shiny Object) | named anti-patterns | ways study goes wrong | explore.md:873-927
+- steelman | borrowed word | "Invite critiques of preferred solution, steelman alternatives" | explore.md:913
+- impact | command; alias | "Assess ripple effects (forward trace)" | metadata.yaml:490-493
+- blast radius | borrowed term (military) | "How far could effects propagate?" | impact.md:52
+- locate | command | "Reverse-map from task/feature to implementing files" | locate.md:3
+- entry point | term | "main functions/classes to start reading" | locate.md:277
+- Reverse Discovery Principle | proposed principle name | the task-to-files idea, if it proves out | locate.md:804
+- explain / understand | alias; command | explain "focuses on the **communication step**"; understand builds a mental model first | explain.md:34
+- audience_level | argument | "beginner, intermediate, expert (auto-detected if omitted)" | explain.md:11
+- kernel-manage (add, validate, fix, list) | command | "Manage Agent Kernel components ... with Protocol compliance enforcement" | kernel-manage.md:3
+- hub / spoke | analogy (wheel) | central repository; "separate repo (spoke pattern)" | new-project.md:56, 81
+- WORKFLOWS.md | hub index | one row per project | new-project.md:164-168
+- Two-layer design | named pattern | intent layer and implementation layer for a CLI | list-cli.md:242-272
+- dr | CLI name | groups dev, test, build, deploy, clean, check, util | list-cli.md:3
+- metacognitive commands | category | "Thinking About Thinking" | list-commands.md:54
+- abstract (command) | process | "Extract reusable patterns from concrete instances": observe → consolidate → extract_pattern | metadata.yaml:419-424
+- trace-principle | utility | "Navigate principle derivation graph - trace axioms, instantiate for domains" | metadata.yaml:709-718
+- reflect | command | "Analyze reasoning patterns, detect stuck states" | metadata.yaml:329-333
+- prune / tombstone pattern / speculative deletion | command; borrowed terms | removing stale files with safety nets | metadata.yaml:589-604
+- task-manager | utility | "Persistent cross-session task tracking" | metadata.yaml:695-697
+- wt-spin-off, wt-list, wt-merge, wt-remove | utilities | git worktrees "for parallel agent execution" | list-commands.md:117-120
+- Loud Mock Pattern | named pattern | "Mock data in production code must be centralized, explicit, and loud" | evolve.md:1212-1219
+- Research Before Iteration | named principle | "After 2 failed attempts, STOP and research" | evolve.md:1155-1156
+- Test Sabotage Verification | named practice | "After writing test, break code to verify test catches it" | evolve.md:1331-1332
+- Aurora-First | named principle | "Aurora is the source of truth, data precomputed nightly" | onboard.md:578-580
+- Multi-Layer Verification | named principle | "Execution success ≠ Operational success" | onboard.md:606-613
+- Error Handling Duality | named principle | workflows collect errors in state; utilities raise | onboard.md:654-660
+- Hello World tasks | borrowed phrase | "Verify setup works end-to-end" | onboard.md:484-486
+- capability-based policies | term | how AWS access is granted | onboard.md:140
+
+## On the owner's themes
+- cost, pace, fuel: a note must be cheap to make or it is not made | "**Keep it short** (2-5 minutes to create)" | journal.md:851
+- cost: capturing a failure is treated as free | "**Use failure mode generously** - no cost to capturing data" | observe.md:770
+- cost: an execution record has a line for what the action cost | "**Cost**: {if applicable - API calls, compute}" | observe.md:261
+- cost: cheaper models for wide search, the dearest for proof | "model_preference: haiku" metadata.yaml:219; "model_preference: opus" :326
+- cost: structure has an overhead, so it is not the default | "**Overhead** | None | Tuple machinery" | mode.md:146
+- cost: slow feedback makes trial and error the dear option | "Iteration on infrastructure is expensive (slow feedback)" | evolve.md:1169
+- cost: switching is weighed against saving | "Stay with OpenAI (migration cost > savings for current usage)" | explore.md:144
+- cost: a hard stop on loops | "default: 20 / description: \"Safety limit for iterations\"" | metadata.yaml:824-827
+- cost: nothing in this slice about spending an allowance before it renews.
+- analogies: operating system (kernel, mode, protocol, primitives, runtime state) | "Agent Kernel mode is a distinct execution context from normal chat." | kernel.md:29
+- analogies: mathematics (inverse function, gradient, delta, ∀) | "f⁻¹(y) → x" | locate.md:62
+- analogies: carpentry | "\"Measure twice, cut once\" - understand consequences before acting" | impact.md:34
+- analogies: school (graduate), wheel (hub, spoke), squeezing, theatre ("Research is theater, decision already made" explore.md:911)
+- behaviour: behaviour can only be known by running it | "Level 0 (User/Behavior) verification MUST include runtime testing, not just code inspection." | invariant.md:315
+- behaviour: an agent's own choices are logged as data about it | "Decision points and choices made - Patterns in tool usage - Preference shifts over time" | observe.md:106-110
+- reality: the written rule is the thing that drifts | "documented principles drift from reality over time. Detect drift, update principles." | evolve.md:40
+- experience, mortality: memory of context is short-lived, which is the reason to write | "**Wait too long** (context fades fast)" | journal.md:856; "future you won't remember" observe.md:776
+- time: raw observations are archived after 90 days, but only once patterns are taken from them | "**Extract patterns before archiving**" | observe.md:745-758
+- protocols between agents: one header on every component; named protocols for looping, stopping and supervising | "Parallel execution via message passing" | metadata.yaml:25; "byzantine consensus" :128
+- tools and interfaces: a command file's front matter is the interface (name, arguments, composition, protocol fields) | "arg_schema:" | journal.md:5-14
+- tools: a CLI is listed by asking the CLI itself | "Use Click's introspection capabilities" | list-cli.md:50
+- raising abstraction, run by a person: `/abstract` over many observations | "Extract general patterns, templates, and heuristics from concrete experiences" | list-commands.md:76
+- raising abstraction, run by the model: the same step exists as an internal mode | "extract_pattern" under "not user-invocable" | metadata.yaml:889-897
+- lowering abstraction: a principle is traced down to its use in a field | "instantiation: \"Get domain-specific application\"" | metadata.yaml:715
+- abstraction: each layer has a size limit, so over-length is a detectable fault | "L1 ... Size limit: 5-20 lines per principle, ~300 lines total" | evolve.md:519-520
+- patterns: a pattern states how far it is trusted and where it must not be used | "confidence: proven | experimental | hypothesis" | journal.md:441
+- reading order: files are found, then read in a suggested order | "**Read order** (suggested)" | locate.md:406-409
+- reading order: a newcomer's reading is numbered, timed and justified | "**Essential** (read in order)" | onboard.md:269; "Why critical: Explains WHY we do things, not just HOW" :274
+- interactive explanation: only the level adapts to the reader | "Explain concepts clearly to the user at appropriate level (beginner/intermediate/expert)." | explain.md:40
+- interactive: when unsure, the command shows its guess and asks for a number | "Reply with number (1-3) or mode name." | observe.md:150-162
+- consciousness and self: knowing which way one is working | "Chat mode: \"I'm talking to Claude\" - Kernel mode: \"Claude is running my Agent Kernel protocol\"" | mode.md:176-178
+- self: watching one's own reasoning for being stuck | "metacognitive awareness for detecting stuck patterns" | list-commands.md:58
+- decision circuits: classify, score, and let the score pick among act, act-and-confirm, stop | "✅ Detected category: {CATEGORY} ({CONFIDENCE}% confidence)" | journal.md:153; same shape observe.md:181-184
+
+## Already covered (extra evidence only where it adds something)
+- C10: journal.md:422-424, the source does keep per-incident lesson records, one sentence each, inside the `error` journal; feature.md:289-290 keeps a second list per feature.
+- E6: journal.md:824-841, the step from lesson to law has named tags and a weekly and monthly rhythm.
+- B6: observe.md:701, "Observations capture **facts**, not **conclusions**"; journal is the interpreted record.
+- A16: evolve.md:517-550, the levels with size limits per layer and a list of leak signs.
+- A18: metadata.yaml:70-83, `extends` plus `voice` with a `directive: wrap` example.
+- D2: evolve.md:1331-1333, practised on "Only 2 out of 12 new tests" in the worked example.
+- D7: invariant.md:353-357, the wrong and right versions side by side.
+- D8: invariant.md:106-108, FAIL here means "Unable to verify (infrastructure unreachable)", which is C7's "I could not look", not a failed check.
+- D9: invariant.md:31, "\"Done\" means all relevant invariants verified, not just code written."; :438 "If ANY checkbox unchecked: Delta > 0".
+- D10: extract-structure.md:188-198 and the three sibling files, sameness computed as one delta per layer.
+- D6: invariant.md:115, the goal written as a universal quantifier.
+- F4: invariant.md:110-122, breach measured as a count and a loop that drives it to zero.
+- F5: metadata.yaml:730-804, a table from kind of request to default command.
+- F2, S3: kernel-manage.md:343-350 declares "Valid Effects by Slot", yet journal.md:21 (capture_knowledge), impact.md:17 (forward_trace), locate.md:16 (reverse_map), onboard.md:16 (onboard) use effects outside it; the list is stated and not enforced.
+- G3: metadata.yaml:86-91 names the third slot "Principles"; kernel-manage.md:333, 347 name it "Aspects".
+- G4: evolve.md:1159-1164, switching from trying again to research after two failures, and at once for slow-feedback work.
+- H1: metadata.yaml:915-923, frame detection runs first in every step and loads the matching principles.
+- C5: hypothesis.md:70-99, assumptions written beside each hypothesis.
+- E5: feature.md:415, "Don't make invariants aspirational (must be testable)".
+- B10: feature.md:332-333, disposable and persistent are decided by which command is used.
+- W3: evolve.md:686-689, drift here has a sign; positive drift is an improvement.
+- W5: invariant.md:29-31, invariant as what must hold for a goal to be done.
+- W7 (Process, Constraint, Frame): metadata.yaml:367-372; feature.md:36 (constraints = "what we've learned"); metadata.yaml:915.
+- M1: metadata.yaml:219-220, 326-327, the model tier is declared per kind of operation with a reason.
+
+## What I am least sure of
+- Whether the journal is in use as described. This slice holds the command file only; `.claude/journals/` and its README are outside it. journal.md says its tuple slot is Constraints (line 20) while metadata.yaml files it as an output mode "not Tuple operations" (line 634), and onboard.md calls it with a kind that does not exist: `/journal process` (lines 792, 797).
+- The files disagree with each other in places, so counts and names are unreliable: explore.md's usage is written as `/research` (line 62); list-commands.md counts 29 commands, kernel-manage.md's example 65, new-project.md "40+"; metadata.yaml still lists "composite" (line 63) after saying "process" replaces it (line 371); several examples carry leftovers of another project (stock tickers, Telegram, "entitys").
+- Two examples pull against each other on fallbacks: "Graceful degradation (stale data > no data)" (evolve.md:1201) and "No fallback to slow external APIs" (onboard.md:585). I have reported both and not judged which the source means as its rule.

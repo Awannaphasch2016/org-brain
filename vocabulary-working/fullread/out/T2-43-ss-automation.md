@@ -1,0 +1,247 @@
+# T2-43-ss-automation
+## Coverage
+- Read in full: 34 files, 15,091 lines
+- docs/ (23 files, 9,540 lines): FUND_DATA_SYNC_DEPLOYMENT.md (785), GOOGLE_SETUP.md (455), LAMBDA_DEPLOYMENT_INSTRUCTIONS.md (158), LAMBDA_RIE_TESTING.md (222), LINEAR_GITHUB_CLAUDE_PIPELINE.md (547), LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md (650),
+- docs/ continued: LINE_INTEGRATION_TEST.md (259), MCP_USAGE.md (527), ONBOARDING_PROMPT_ENGINEER.md (1044), QUICKSTART.md (226), QUICK_REFERENCE.md (133), REMAINING_WORK_ITEMS.md (484), SCHEMA_VALIDATION_IMPLEMENTATION.md (358), STATISTICAL_ANALYSIS_VALIDATION.md (132),
+- docs/ continued: TESTING_GUIDE.md (711), TESTING_IMPLEMENTATION.md (386), TEST_WITH_REAL_LINE.md (218), TROUBLESHOOTING.md (424), TWINBAR_DR_API_INTEGRATION.md (253), TYPE_SYSTEM_INTEGRATION.md (592), WF05_IMAGE_GENERATION_SETUP.md (204), WORKFLOW_LOGGING.md (123), cli.md (649)
+- docs/archive/ (2 files, 627 lines): IAM_ASSUMEROLE_MIGRATION.md (204), TERRAFORM_MIGRATION_SUMMARY.md (423)
+- docs/deployment/ (9 files, 4,924 lines): AUTOMATED_PRECOMPUTE.md (416), CI_CD.md (551), CI_CD_PIPELINE_ANALYSIS.md (713), DOPPLER_CONFIG.md (340), IAC_IMPLEMENTATION_PLAN.md (1261), LAMBDA_BEST_PRACTICES.md (210), LAMBDA_LOGGING.md (703), LAMBDA_VERSIONING.md (200), MONITORING.md (530)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Thinking; Mechanism] Work is split between code and model: code computes the numbers, code names what they mean, the model only writes the story | "Code decides what numbers MEAN, LLM decides how meanings COMBINE" | docs/ONBOARDING_PROMPT_ENGINEER.md:227
+- [Mechanism] The model never writes a number; it writes a placeholder and code fills in the exact value afterwards | "The LLM never sees actual numbers, only semantic descriptions. Numbers are injected deterministically after generation." | docs/ONBOARDING_PROMPT_ENGINEER.md:297
+- [Knowing] The model is not offered a slot for data that does not exist, because the slot itself invites invention | "If placeholder not in template, LLM doesn't try to use it." | docs/ONBOARDING_PROMPT_ENGINEER.md:329
+- [Knowing] What is missing is said to be missing in the material given to the model | "Missing data is acknowledged, not hidden." | docs/ONBOARDING_PROMPT_ENGINEER.md:547
+- [Writing half of Book 0] An example in a prompt teaches more strongly than a rule; a wrong habit in an example is copied | "Prompt examples show actual numbers, LLM learns to output numbers directly" | docs/ONBOARDING_PROMPT_ENGINEER.md:664
+- [Book 8 Measuring] Model output is graded on four named scores, each with a fixed penalty per fault | "Penalty: -20 points per hallucination" | docs/ONBOARDING_PROMPT_ENGINEER.md:638
+- [Book 7 Product] A generated report ends by stating which data it used | "**Transparency footer** (data sources disclosure)" | docs/ONBOARDING_PROMPT_ENGINEER.md:465
+- [Book 8 Measuring] A prompt is tuned by changing one thing at a time and comparing traces | "Change 1 variable at a time (tone, length, example count)" | docs/ONBOARDING_PROMPT_ENGINEER.md:967
+- [Knowing; Book 4] A run has two answers kept apart: whether it ended, and how it ended (near D9) | "`status: completed` = Workflow finished running" and "`conclusion: success` = Workflow achieved its goal" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:529-530; docs/deployment/MONITORING.md:118
+- [Time and mortality] Wait for the condition, never for an amount of time; a timed wait produces false findings | "**Too short**: Conclude "bug exists" when deployment isn't done yet" | docs/deployment/MONITORING.md:14
+- [Infrastructure; Patterns] Release by moving a pointer: new work lands in a changeable place, is tested there, is frozen as a snapshot, and only then the name users follow is moved; undoing is moving the name back | "The `live` alias is the contract with API Gateway. Until you move that pointer, users get the old code." | docs/deployment/LAMBDA_VERSIONING.md:20
+- [Knowing] The thing released must be the very thing that was tested, not a rebuild of it (near D10) | "What you test in staging is EXACTLY what deploys to prod" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:475
+- [Mechanism and enforcement] A check takes its expected values from the thing it guards, so no hand-kept list can go stale | "NO manual column lists - eliminates human error" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:18 (also :345)
+- [Data-flow] The store is changed before the code that depends on the change | "Schema changes require migration FIRST, code changes SECOND." | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:89
+- [Mechanism and enforcement] A blocking check's failure says where the fault is and what fixes it | "**Actionable error messages** - Include file locations, fix instructions" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:347; docs/deployment/MONITORING.md:494
+- [Mechanism] What a program needs is checked when it starts, not when first used | "Application must validate required secrets at startup, not on first use." | docs/deployment/DOPPLER_CONFIG.md:79
+- [Book 6; data-flow] Where two systems meet, a bad value fails in one of three ways (loudly, silently, or changed into something else), and each needs its own detection | "Appears successful, no data persisted" | docs/TYPE_SYSTEM_INTEGRATION.md:73-79
+- [Book 6] What crosses a boundary is tested by a round trip: write, read back, compare | "Data must survive a complete round-trip through the boundary." | docs/TESTING_GUIDE.md:83
+- [Value and cost] The price of finding a fault rises at each stage it passes, so the cheapest checks run first | "Tests are ordered by execution speed to catch errors early" | docs/TESTING_IMPLEMENTATION.md:282; docs/TYPE_SYSTEM_INTEGRATION.md:542-547
+- [Value and cost] Looking things up first is priced against debugging later | "**Cost**: 30 minutes upfront" and "**Benefit**: Avoid 2-4 hours of debugging + deployment cycles" | docs/TYPE_SYSTEM_INTEGRATION.md:537-538
+- [Infrastructure; manual] One command surface in two layers: recipes named by intent over commands that are explicit | ""WHEN and WHY to run commands"" and ""HOW to run commands cleanly"" | docs/cli.md:12, :21
+- [Book 6] For an agent a command line is a deliberately narrow channel: predictable, self-describing, composable, with exit codes | "The DR CLI provides a **narrower channel of communication** for AI agents" | docs/cli.md:604
+- [Value and cost] An agent run gets a cap on turns, sized by the kind of task | "Simple PRDs: 10-15 turns" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:346
+- [Value and cost] Spend follows the stage of the work: the free provider for drafts, the paid one for the deliverable | "# Use Pollinations for draft, OpenAI for final" | docs/WF05_IMAGE_GENERATION_SETUP.md:180
+- [Book 6; Book 8] The level a message is logged at decides who ever sees it | "**WARNING**: Logged but not alerted, requires manual log review" | docs/deployment/LAMBDA_LOGGING.md:304
+- [Book 6] Long work is answered at once with a handle and a pending status; the result is fetched later by the handle | "Async pattern: POST → poll status → GET result" | docs/TWINBAR_DR_API_INTEGRATION.md:116; docs/TROUBLESHOOTING.md:38-46
+- [Data-flow] Receiving the same message twice leaves the same state | "This is expected behavior (idempotency working)" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:640
+- [Data-flow] A message that keeps failing is set aside in a named place after a fixed number of tries, then fixed and replayed; the rest of the batch goes on | "Continue processing remaining messages even if one fails" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:133 (replay :562-574)
+- [Book 4; data-flow] When one job starts the next directly, the second's failure is recorded as the first's | "If controller fails, scheduler shows as failed (mixed concerns)" | docs/deployment/AUTOMATED_PRECOMPUTE.md:329
+- [Infrastructure] Whatever differs between environments is kept in one place per environment, secret or not | "Doppler holds anything that differs between environments, whether sensitive or not." | docs/deployment/DOPPLER_CONFIG.md:17
+## Terms and names
+- Three-Layer Semantic Architecture | named structure | code computes, code classifies, the model narrates | docs/ONBOARDING_PROMPT_ENGINEER.md:173
+- Ground Truth Calculation (Layer 1) | defined term | "Calculate exact numeric values from raw data" | docs/ONBOARDING_PROMPT_ENGINEER.md:181
+- Semantic state (Layer 2) | defined term | "Convert numbers into categorical semantic states" | docs/ONBOARDING_PROMPT_ENGINEER.md:198
+- Narrative Synthesis (Layer 3) | defined term | "LLM receives semantic context, generates narrative" | docs/ONBOARDING_PROMPT_ENGINEER.md:221
+- Placeholder-Based Number Injection | named pattern | "Prompt contains `{{PLACEHOLDERS}}`, code replaces with exact values AFTER LLM generation." | docs/ONBOARDING_PROMPT_ENGINEER.md:266
+- Dynamic Placeholder Filtering | named pattern | "Prompt builder filters placeholders based on actual data availability." | docs/ONBOARDING_PROMPT_ENGINEER.md:305
+- Semantic Context Building (ContextBuilder) | named pattern | "assembles semantic context with balanced coverage across all data sources" | docs/ONBOARDING_PROMPT_ENGINEER.md:346
+- Example-Driven Prompts (Few-Shot Learning) | named pattern | "3 detailed examples (bullish, bearish, high volatility) showing exact format" | docs/ONBOARDING_PROMPT_ENGINEER.md:388
+- Post-Processing Pipeline | named pattern | "Multi-stage post-processing after LLM generation." | docs/ONBOARDING_PROMPT_ENGINEER.md:441
+- Section presence detection | named mechanism | "Section presence detection + fallback messages." | docs/ONBOARDING_PROMPT_ENGINEER.md:518
+- Number leakage | named anti-pattern | "LLM output contains raw numbers instead of placeholders" | docs/ONBOARDING_PROMPT_ENGINEER.md:662
+- Numerical hallucination | term | "This prevents numerical hallucinations." | docs/ONBOARDING_PROMPT_ENGINEER.md:202
+- Faithfulness, Completeness, Compliance, Reasoning Quality | metrics | four scores of 0-100 on each report | docs/ONBOARDING_PROMPT_ENGINEER.md:636-650
+- Context engineering | term | "selective inclusion, not completeness" | docs/ONBOARDING_PROMPT_ENGINEER.md:547
+- Prompt Engineer + Context Engineer | role name | the reader the onboarding is written for | docs/ONBOARDING_PROMPT_ENGINEER.md:1
+- Langfuse | tool | "Traces every LLM call with inputs, outputs, latency, costs." | docs/ONBOARDING_PROMPT_ENGINEER.md:557
+- Narrative logging (storytelling approach) | named pattern | "Logs tell a story" | docs/ONBOARDING_PROMPT_ENGINEER.md:590, :622
+- "Hello World" tasks | analogy (programming) | the first small exercises of an onboarding | docs/ONBOARDING_PROMPT_ENGINEER.md:758
+- Story → Analysis → Action → Risks | report form | the four required sections of a report | docs/ONBOARDING_PROMPT_ENGINEER.md:431
+- /journal, /observe, /evolve | commands | "/evolve  # Detects drift, suggests improvements" | docs/ONBOARDING_PROMPT_ENGINEER.md:1023-1029
+- /consolidate, /explain expert, /context | commands | "Deep dive", "Expert-level explanation", "Get relevant context" | docs/ONBOARDING_PROMPT_ENGINEER.md:1036-1038
+- "narrative + number" Damodaran style | borrowed style | numbers woven into a story | docs/STATISTICAL_ANALYSIS_VALIDATION.md:44
+- Statistical Context (Percentiles) | term | the "5th Critical Element" a report must carry | docs/STATISTICAL_ANALYSIS_VALIDATION.md:46
+- Linear → GitHub → Claude pipeline | named pipeline | "Turn ideas in Linear into PRDs and implementations automatically" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:5
+- Pipedream (Bridge) | tool | carries a Linear event to GitHub | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:15
+- PRD (spec.yaml, invariants.md, constraints.md, acceptance.md) | file form | four files under `.claude/specs/{slug}/` | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:81-85
+- L0-L4 verification layers | named scale | "invariants.md covers L0-L4 verification layers" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md:160
+- from-linear, prd-draft, awaiting-claude, prd-ready-for-review, prd-approved, implementation-in-progress | status values (labels) | "Issues flow through these states tracked by labels" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:148-180
+- `@claude implement this` | command (comment) | starts implementation on a PRD-approved issue | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:97
+- @claude Responder | named workflow | answers an @claude mention in an issue or PR | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:131
+- `claude/{slug}-{issue-number}` | naming rule | branch name for agent work | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:101
+- `--max-turns` | tool option | "iteration limits" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:333-343
+- `--allowedTools` | tool option | "Restrict what Claude can do" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:363-368
+- `linear-idea-created` with `client_payload` | message form | linear_id, title, description, linear_url, team_key | docs/LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md:88-91
+- Approval gate | term | a manual approval step in a workflow | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:386
+- OpenRouter | tool | the service the model is called through | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:186
+- Test tiers 0 to 4 | named scale | unit, mocked, integration, smoke, e2e | docs/TESTING_GUIDE.md:36-42
+- integration, smoke, e2e, legacy, ratelimited | markers | which tier a test belongs to | docs/TESTING_GUIDE.md:46-50
+- Boundary Contract Testing | named pattern | "Test that data survives serialization/deserialization across every boundary." | docs/TESTING_GUIDE.md:59
+- Round-Trip Test | named pattern | write, read back, serialize, compare | docs/TESTING_GUIDE.md:81
+- Boundary Matrix | named pattern | "Test EVERY data type used in the system across ALL boundaries." | docs/TESTING_GUIDE.md:127
+- Smoke test | analogy (hardware) | "Test actual deployed Lambdas to catch environment-specific issues." | docs/TESTING_GUIDE.md:214
+- Type Observatory | coined (astronomy) | "Instrument JSON serialization to detect non-JSON types during tests." | docs/TESTING_GUIDE.md:283
+- Canary Queries | analogy (mining) | "After deployment, run queries that exercise all known data types." | docs/TESTING_GUIDE.md:382
+- Pre-Integration Research Tests | named pattern | "Test library behavior BEFORE using it in production code." | docs/TESTING_GUIDE.md:504
+- Test Sabotage Verification | named pattern | "After writing a test, verify it can detect failures." | docs/TESTING_GUIDE.md:550
+- Test outcomes, not execution | named rule | "Verify results, not just function calls" | docs/TESTING_IMPLEMENTATION.md:293
+- Explicit failure mocking | named rule | "MagicMock defaults are truthy; explicitly mock failures" | docs/TESTING_IMPLEMENTATION.md:294
+- Silent Failure Detection | named rule | "Check rowcount, not just absence of exceptions" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:280
+- Schema Contract Testing | named rule | "Validate types at system boundaries" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:279
+- 7-layer testing strategy | named scale | unit, Docker import, Docker local, contracts, Terraform, integration, OPA | docs/TESTING_IMPLEMENTATION.md:5
+- Step Functions Contract Tests | named test | "Validates Lambda outputs match Step Functions JSONPath expectations." | docs/TESTING_IMPLEMENTATION.md:145
+- Master Test Script | tool | "Orchestrates all test layers in correct order." | docs/TESTING_IMPLEMENTATION.md:214
+- RED, GREEN, REFACTOR (TDD) | borrowed method | tests first, minimal code, cleanup | docs/FUND_DATA_SYNC_DEPLOYMENT.md:254-264
+- Infrastructure TDD | coined | "OPA policies + Terratest" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:355-357
+- OPA, Rego, conftest; DENY and WARN | tool and two rule grades | a plan is refused on DENY and noted on WARN | docs/FUND_DATA_SYNC_DEPLOYMENT.md:188-197
+- Terratest | tool | Go tests against real infrastructure | docs/FUND_DATA_SYNC_DEPLOYMENT.md:207
+- Shift-left security | borrowed phrase | "catch issues before deployment" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:378
+- Policy-as-code | borrowed phrase | "version-controlled security rules" | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:379
+- RIE (Lambda Runtime Interface Emulator) | tool | runs handlers locally before deployment | docs/LAMBDA_RIE_TESTING.md:5
+- `just lambda-check`, `lambda-up`, `lambda-down`, `test-lambda`, `test-lambda-full` | commands | import check and local handler tests | docs/LAMBDA_RIE_TESTING.md:68-72
+- Schema Validation Prevention System | coined | checks that the database matches what the code writes | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:1
+- Auto-extraction (SchemaExtractor) | mechanism | "Auto-extracts expected columns from actual INSERT queries in code" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:16
+- PR Gate, Pre-Deploy Gate (BLOCKING) | named gates | two stages that refuse a mismatch | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:192, :200
+- BLOCKING GATE, Non-blocking | rule grades | a failing check stops the pipeline or only warns | docs/deployment/CI_CD.md:306, :295
+- "structurally impossible" | coined phrase | claim made for the two gates together | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:228
+- canonical schema | term | the one agreed shape of a cached report | docs/TROUBLESHOOTING.md:213
+- Artifact Promotion Pattern | named pattern | "Build once, promote everywhere" | docs/deployment/CI_CD.md:99-101
+- Zero-Downtime Pattern | named pattern | update, smoke test, publish version, move alias | docs/deployment/CI_CD.md:350-360
+- $LATEST, version, "live" alias | mental model | changeable landing place, frozen snapshot, pointer | docs/deployment/LAMBDA_VERSIONING.md:10-17
+- Test Before Promote | named strategy | new code is tested before users can reach it | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:219
+- Two-CloudFront pattern (TEST + APP) | named pattern | the same idea for the web front end | docs/TROUBLESHOOTING.md:79; docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:279
+- Auto-progressive deployment | coined | one push moves through dev, staging, prod | docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:5
+- Path filters, change detection | mechanism | "Path filters determine which app deploys based on code changes." | docs/deployment/CI_CD.md:19
+- Quality Gates | term | syntax check, unit tests, security audit | docs/deployment/CI_CD.md:272
+- Waiters (The Blocking Pattern) | named pattern | a command that returns only when the thing is done | docs/deployment/MONITORING.md:7
+- `--exit-status` | tool option | makes a watch command fail when the run failed | docs/deployment/MONITORING.md:88-101
+- status and conclusion | distinction | "Completion vs Success - The Critical Distinction" | docs/deployment/MONITORING.md:118
+- Infrastructure-Deployment Contract Validation | named pattern | "Query AWS infrastructure, validate secrets match reality." | docs/deployment/MONITORING.md:375-377
+- Configuration Drift, schema drift | term | a stored reference no longer matches the thing | docs/deployment/MONITORING.md:379; docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:207
+- Single source of truth | borrowed phrase | "AWS infrastructure is reality" | docs/deployment/MONITORING.md:492
+- Self-healing | borrowed word, used loosely | "Automatically detects when secrets are stale" | docs/deployment/MONITORING.md:489
+- Rollback plan, emergency stop | terms | the stated way back, written beside the way forward | docs/deployment/AUTOMATED_PRECOMPUTE.md:381-386
+- Blue/Green, Canary Deployments | borrowed patterns | named, compared, not used | docs/deployment/LAMBDA_VERSIONING.md:191; docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:629
+- Cold start, warm | analogy (engine) | first call in a new container against later calls | docs/deployment/LAMBDA_BEST_PRACTICES.md:55-98
+- Service singleton | pattern | one object kept across calls | docs/deployment/LAMBDA_BEST_PRACTICES.md:68
+- Response Transformer Pattern | named pattern | "Separates internal representation (AgentState) from API contract (Pydantic)" | docs/deployment/LAMBDA_BEST_PRACTICES.md:141, :199
+- environment isolation container | coined | what the secrets tool is for each environment | docs/deployment/DOPPLER_CONFIG.md:15
+- Single Project Standard | named rule | this codebase uses one secrets project only | docs/deployment/DOPPLER_CONFIG.md:68
+- Fail-fast principle | named rule | "catch missing secrets before processing user requests" | docs/deployment/DOPPLER_CONFIG.md:98
+- Least Privilege | borrowed rule | "Grant minimum required scopes for API tokens" | docs/deployment/DOPPLER_CONFIG.md:323-324
+- AssumeRole Pattern | named pattern | a user with almost no rights takes on a role for a session | docs/archive/IAM_ASSUMEROLE_MIGRATION.md:9
+- Service Account ("robot user") | analogy | "a special type of Google account designed for automated access (not human users)" | docs/GOOGLE_SETUP.md:12
+- Checkpoint | term | the check at the end of each setup step | docs/GOOGLE_SETUP.md:47
+- Key Rotation | practice | new key, test, delete old, every 90 days | docs/GOOGLE_SETUP.md:369
+- IaC, Terraform, CDK | tools | infrastructure written as files in the repository | docs/deployment/IAC_IMPLEMENTATION_PLAN.md:30-46
+- Runbook | file form | standard deployment, emergency rollback, monitoring, common issues | docs/deployment/IAC_IMPLEMENTATION_PLAN.md:971
+- DR CLI (`dr`) | tool | "a unified command-line interface for the Daily Report repository" | docs/cli.md:3
+- Justfile, recipe | tool | "intent-based recipes that describe WHEN and WHY you should run commands" | docs/cli.md:28
+- `just pre-commit`, `ship-it`, `daily`, `test-changes`, `pre-deploy` | commands | recipes named for what the person wants | docs/cli.md:339-356
+- `--doppler` | global option | run any command with the environment's secrets | docs/cli.md:54
+- `dr dev`, `test`, `build`, `deploy`, `clean`, `check`, `util` | command groups | each with `--help` | docs/cli.md:62-326
+- MCP, MCP server | protocol | "structured interfaces to external services ... that Claude can use more precisely and efficiently than raw CLI commands" | docs/MCP_USAGE.md:13
+- Circuit Breaker Pattern | analogy (electrical) | stop calling after 5 failures, for 60 seconds | docs/MCP_USAGE.md:226-237
+- SQS Queue Pattern (asynchronous MCP) | named pattern | long calls go through a queue | docs/MCP_USAGE.md:239-250
+- Dynamic Tool Loading | mechanism | "dynamically loads only tools needed for current task" | docs/MCP_USAGE.md:256-257
+- Dead Letter Queue (DLQ), poison message | analogy (postal) | where a message goes after 3 failed tries | docs/FUND_DATA_SYNC_DEPLOYMENT.md:45, :215
+- Idempotency | borrowed term | a second arrival updates the same row | docs/FUND_DATA_SYNC_DEPLOYMENT.md:44
+- Data Lineage | borrowed term | "s3_source_key tracks origin of every record" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:48
+- Fan out | term | one message per ticker to parallel workers | docs/deployment/AUTOMATED_PRECOMPUTE.md:33
+- The Boundary Problem | named problem | each of two systems has its own type system | docs/TYPE_SYSTEM_INTEGRATION.md:9
+- Exception, Silent Failure, Coercion | distinction | "Three failure modes" | docs/TYPE_SYSTEM_INTEGRATION.md:73-79
+- Defense in Depth Pattern | analogy (military) | five layers of conversion and checking at a boundary | docs/TYPE_SYSTEM_INTEGRATION.md:116
+- Cost of Late Discovery | coined measure | "3 deployment iterations, 60+ minutes debugging" | docs/TYPE_SYSTEM_INTEGRATION.md:413
+- Integration Checklist | file form | research, implementation, testing, documentation boxes | docs/TYPE_SYSTEM_INTEGRATION.md:474
+- success, error, skipped (node execution log) | status values | one entry per workflow node per run | docs/WORKFLOW_LOGGING.md:27, :32
+- Structured Logging (JSON) | pattern | log lines a query can filter | docs/deployment/LAMBDA_LOGGING.md:147
+- DEBUG, INFO, WARNING, ERROR, CRITICAL | scale | each with "Monitored?" | docs/deployment/LAMBDA_LOGGING.md:245-251
+- "Log Level Determines Discoverability" | named principle (quoted from CLAUDE.md) | who sees a message depends on its level | docs/deployment/LAMBDA_LOGGING.md:301
+- proof-of-life | analogy | what a bare print is good for | docs/deployment/LAMBDA_LOGGING.md:125
+- WF-05, Provider Selection Logic | name and rule | image generation; explicit setting, else paid key, else free | docs/WF05_IMAGE_GENERATION_SETUP.md:1, :72-78
+- review gallery | term | generated page where a person looks over the images | docs/WF05_IMAGE_GENERATION_SETUP.md:196
+- Status, Source, Effort Estimate, Priority | record form | the fields of a remaining work item | docs/REMAINING_WORK_ITEMS.md:23-24, :41
+- Stub Implementation, Technical Debt | status words | a placeholder; work owed | docs/REMAINING_WORK_ITEMS.md:95, :301
+- principles.mdc | file name | rules file the work claims to follow | docs/TWINBAR_DR_API_INTEGRATION.md:11
+- "UI Preserved" | acceptance phrase | stated after each change | docs/TWINBAR_DR_API_INTEGRATION.md:32
+- Telegram Mini App, LINE Bot, Twinbar, DR Daily Report | product names | two apps on one backend; Twinbar is the front end | docs/deployment/CI_CD.md:11-12
+- `v-telegram-*.*.*`, `v-line-*.*.*` | naming rule | a tag that releases one app to production | docs/deployment/CI_CD.md:53, :61
+- cloudflared tunnel, setup wizard | tools | expose a local server; walk a person through setup | docs/TEST_WITH_REAL_LINE.md:17; docs/QUICK_REFERENCE.md:39-40
+- Lessons Learned | record form | five numbered lines closing an implementation summary | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:343-349
+## On the owner's themes
+- Cost: each agent workflow has a token and money estimate per run and per month | "**Total**: ~$5/month" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:186-198
+- Cost, fuel: the turn cap is the fuel gauge of an agent run | "Default: 15 (PRD), 30 (implementation)" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:291
+- Cost: an alert on unusual spend is listed beside failure alerts | "Unusual API costs (>$20/day)" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:485
+- Allowance that renews: the only renewing allowance here is a monthly free tier; nothing on spending it before it renews | "**Free tier**: 2,000 minutes/month for private repos" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md:515
+- Cost: staying inside the free allowance is counted as zero cost | "**Total additional cost:** $0.00 (all within free tier)" | docs/deployment/AUTOMATED_PRECOMPUTE.md:377
+- Cost of an interface: the choice of tool interface is argued by tokens | "**50% token reduction** per deployment cycle (vs raw AWS CLI)" | docs/MCP_USAGE.md:16
+- Cost: loading tools only when needed | "160x token reduction vs loading all tools upfront" | docs/MCP_USAGE.md:258
+- Cost: two budgets are kept apart | "No, they reduce **Claude token costs** (API usage). AWS costs remain the same." | docs/MCP_USAGE.md:509
+- Cost: the source's own sums show time outweighs tokens | "Token cost: ~$3.90/year" against "Developer time: ~52 hours/year" | docs/MCP_USAGE.md:419-420
+- Cost: how much is logged is a spending choice | "**Use WARNING in production (cost-optimized):**" | docs/deployment/LAMBDA_LOGGING.md:275
+- Pace: checks are layered so that errors are met in seconds, not minutes | "catching errors early in local tests (seconds) before deploying to AWS (minutes)" | docs/TESTING_IMPLEMENTATION.md:5
+- Pace: every open item and every onboarding phase carries a time estimate | "**Estimated Time**: 4-5 hours" | docs/ONBOARDING_PROMPT_ENGINEER.md:4; docs/REMAINING_WORK_ITEMS.md:41
+- Analogies used: flow and factory (pipeline, gate, promote), mining (canary), postal (dead letter), electrical (circuit breaker), engine (cold start), disease | "`NaN * 20 = NaN`, infects all calculations" | docs/TYPE_SYSTEM_INTEGRATION.md:388
+- Analogy, law: a pointer is called a contract | "The `live` alias is the contract with API Gateway." | docs/deployment/LAMBDA_VERSIONING.md:20
+- Behaviour: jumping to "it is a bug" before reading the log is a named mistake | "Mistake 4: Not Tailing Logs Before Concluding "Bug"" | docs/deployment/MONITORING.md:357
+- Behaviour: tone is set by a sentence in the system block plus examples | "Tone: Conversational (เหมือนคุยกับเพื่อน), not academic." | docs/ONBOARDING_PROMPT_ENGINEER.md:731
+- Reality: the outside world is called reality and the stored copy is checked against it | "AWS (reality):" | docs/deployment/MONITORING.md:422
+- Reality: an assumption is replaced by looking | "# Don't assume - inspect!" | docs/TYPE_SYSTEM_INTEGRATION.md:60; docs/deployment/IAC_IMPLEMENTATION_PLAN.md:73
+- Experience, notes as you go: lessons are kept as a short numbered list at the end of a write-up, with no schema | "**Test the tests** - Verify tests can actually detect failures" | docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:343-349
+- Experience: the onboarding asks the newcomer to write back what was hard, by command | "/journal process "onboarding experience - what was hard"" | docs/ONBOARDING_PROMPT_ENGINEER.md:1018-1029
+- Experience: a past failure is kept as the reason for a check | "Real bug caught:" and "Test That Would Have Caught It" | docs/TESTING_GUIDE.md:224, :588; docs/LAMBDA_RIE_TESTING.md:7
+- Experience: troubleshooting entries share one form | Problem, Root Cause, Solution, Prevention | docs/TROUBLESHOOTING.md:33-79
+- Lesson record or journal tool: no schema for a lesson and no note-taking command is defined in this slice; `/journal` is only named | "/journal process" | docs/ONBOARDING_PROMPT_ENGINEER.md:1023
+- Time and mortality: working storage, links and credentials are stated to die | "Ephemeral (cleared on container recycle)" | docs/deployment/LAMBDA_BEST_PRACTICES.md:134; docs/WF05_IMAGE_GENERATION_SETUP.md:127; docs/archive/IAM_ASSUMEROLE_MIGRATION.md:20
+- Time: schedules are written in Bangkok time directly | "Schedule uses `Asia/Bangkok` timezone (no UTC conversion needed)" | docs/deployment/AUTOMATED_PRECOMPUTE.md:45
+- Time: one column changed meaning on a date, and only a document says so | "Both are acceptable - no conversion needed" | docs/FUND_DATA_SYNC_DEPLOYMENT.md:62-65
+- Protocols between agents: a typed event with a fixed payload hands an idea from one system to the agent | "event_type='linear-idea-created'" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE_TESTING.md:90
+- Protocols: a person addresses the agent by a mention in a comment, and a label must already permit the act | "Comment `@claude implement this` on PRD-approved issue" | docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:97
+- Protocols: producer and consumer shapes are tested against each other | "Output schema matches Step Functions expectations" | docs/TESTING_IMPLEMENTATION.md:30
+- Tools and interfaces: help at every level, explicit parameters, exit codes | "Every command has comprehensive help" | docs/cli.md:489, :608-612
+- Tools and interfaces: a narrow special-purpose interface is preferred to the general one | "Use Right Server for Task" | docs/MCP_USAGE.md:430
+- Tools: a planned form where the agent itself is a pipeline step | "claude-code exec "Use Lambda MCP to deploy telegram-api-dev with image $IMAGE_URI"" | docs/MCP_USAGE.md:481
+- Abstraction: numbers are raised to named states by code, never by the model | "RiskRegime.HIGH" | docs/ONBOARDING_PROMPT_ENGINEER.md:200-215
+- Abstraction, run by a person: commands for going deeper or to expert level | "/explain expert "three-layer pattern"" | docs/ONBOARDING_PROMPT_ENGINEER.md:1037
+- Abstraction: intent names sit above exact syntax | "Clear intent: "I want to deploy this"" | docs/cli.md:531
+- Patterns: guides are written as numbered named patterns, and "Pattern:" labels a rule of thumb | "**Pattern**: If same error persists after 2 fix attempts, STOP iterating and START researching." | docs/TYPE_SYSTEM_INTEGRATION.md:549
+- Order of reading: a fixed reading order with the first item marked | "Required Reading (read in this order)" and "Read this FIRST" | docs/ONBOARDING_PROMPT_ENGINEER.md:233, :239
+- Interactive or visual explanation: flow diagrams in plain characters, a "Mental Model" drawing, bad and good pairs, a wizard | "**Before (Bad)**:" | docs/LINE_INTEGRATION_TEST.md:163; docs/deployment/LAMBDA_VERSIONING.md:7; docs/QUICK_REFERENCE.md:39
+- Consciousness and self; decision circuits or Jev: nothing in this slice
+## Already covered (extra evidence only where it adds something)
+- D2: docs/TESTING_GUIDE.md:567, "If test still passes with this bug, the test is worthless"; docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:234-275, a planted mismatch as a written procedure
+- D3: docs/FUND_DATA_SYNC_DEPLOYMENT.md:529, expected result written beside the command, "# Expected: 3 (not 6)"
+- D6: docs/STATISTICAL_ANALYSIS_VALIDATION.md:6, "5/6 tests passed"; docs/deployment/MONITORING.md:291, "New completions: $NEW_JOBS/46"
+- D7: docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:200, "No Mocking: Queries real Aurora via Lambda"; docs/TYPE_SYSTEM_INTEGRATION.md:54, "Don't assume documentation is complete"
+- D9: docs/TYPE_SYSTEM_INTEGRATION.md:161, "Data not persisted despite 200 OK"; docs/deployment/MONITORING.md:513, a checklist before saying "successful"
+- F1: docs/SCHEMA_VALIDATION_IMPLEMENTATION.md:228 claims the top rung ("structurally impossible"), while docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:213 says of the same check "Currently non-blocking (can be skipped) - should be required"
+- F1: docs/FUND_DATA_SYNC_DEPLOYMENT.md:192-197, one policy file holds two rungs, DENY and WARN
+- F3: docs/LINE_INTEGRATION_TEST.md:112, an unrecorded exception, "(with test mode bypass)"; docs/deployment/CI_CD.md:295, "continue-on-error: true"
+- B5: docs/deployment/LAMBDA_VERSIONING.md:122-124, two writers share one object, each owning one field
+- B7: docs/deployment/LAMBDA_BEST_PRACTICES.md:195 disagrees, a missing value is filled, "Priority 3: Default to 'neutral'"
+- B8: docs/TEST_WITH_REAL_LINE.md:3-5 and docs/archive/TERRAFORM_MIGRATION_SUMMARY.md:143 store a perishable state as standing text ("Your LINE bot server is now running and ready to receive messages!"; "Running (downloading AWS provider ~400MB)")
+- B8: docs/deployment/MONITORING.md:389, the stored reference is re-read against the world at the start of every run
+- B9: docs/deployment/IAC_IMPLEMENTATION_PLAN.md:24, a plan kept after the build went another way, marked only by a banner; steps for the unused tool remain (:184-266)
+- B9: docs/deployment/CI_CD.md:128 "manual approval required" against docs/deployment/CI_CD_PIPELINE_ANALYSIS.md:394 "no manual approval gates"; docs/deployment/AUTOMATED_PRECOMPUTE.md:7 (5:00 AM, 46 tickers) against :221 and :111 (8:00 AM, 47)
+- B10: docs/deployment/LAMBDA_LOGGING.md:319-322, how long logs are kept is set per environment
+- C4: docs/STATISTICAL_ANALYSIS_VALIDATION.md:132, "ready for production use!" on 5 of 6 tests; docs/LINE_INTEGRATION_TEST.md:259, "Ready for Production: Yes" from mock tests (:6)
+- C7: docs/MCP_USAGE.md:382-389, an empty cost result may mean "no data yet"; docs/TWINBAR_DR_API_INTEGRATION.md:191, "Empty states handled explicitly (not assumed)"
+- C9: docs/archive/TERRAFORM_MIGRATION_SUMMARY.md:32, "(NOT us-east-1 as initially assumed)"
+- C10: docs/TESTING_GUIDE.md:504-546, an assumption about an outside library written as a test that records what was seen
+- E1: docs/archive/IAM_ASSUMEROLE_MIGRATION.md:19-20, rights taken at the moment of use and expiring; docs/GOOGLE_SETUP.md:98, access granted on the sheet, not on the account
+- E2, B2: docs/GOOGLE_SETUP.md:191, "it's a robot, not a human!"; docs/deployment/IAC_IMPLEMENTATION_PLAN.md:5, a document signed "**Author:** Claude"
+- E5: docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:532, "Two-phase approach ensures clear requirements before coding."; :523, "Never auto-merge."
+- S3: docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:148-180, the states are drawn and kept as labels, with nothing refusing an illegal move
+- G4: docs/TYPE_SYSTEM_INTEGRATION.md:549, a number for when to change kind of response, 2 failed fixes
+- H4: docs/deployment/AUTOMATED_PRECOMPUTE.md:306-356 and docs/archive/TERRAFORM_MIGRATION_SUMMARY.md:167-178, options with pros and cons, a recommendation, a way back
+- M1: docs/WF05_IMAGE_GENERATION_SETUP.md:173-175, a cheaper substitute allowed for drafts with no proof of quality asked
+- A16: docs/LINE_INTEGRATION_TEST.md:152, "Explains WHY, not just WHAT"; docs/cli.md:12-21, why and how as two layers of one tool
+- W3 Drift: two more uses, "Configuration Drift" (docs/deployment/MONITORING.md:379) and "Detects drift" by a command (docs/ONBOARDING_PROMPT_ENGINEER.md:1029)
+- W5 Invariant: docs/LINEAR_GITHUB_CLAUDE_PIPELINE.md:83, "invariants.md - Verification criteria (L0-L4)", the SS sense
+- W7 Layer: at least six different ladders here (semantic layers 1-3, test layers 1-7, defence layers 1-5, verification L0-L4, test tiers 0-4, the two layers of the CLI)
+- W7, W9 Contract and Gate: "contract" names a pointer, a schema, a boundary test and a secrets check; "gate" names quality, blocking, approval, PR and pre-deploy gates
+## What I am least sure of
+- Most of these files describe another project (the Daily Report LINE bot and Telegram app), kept inside ss-automation; docs/deployment/DOPPLER_CONFIG.md:72-75 itself says not to reference it. Many are agent-written status notes, so their claims and numbers (token savings, "300% accuracy improvement") are quoted, not checked.
+- Whether three of the new ideas (status and conclusion; test before promote; build once) are new or only stronger evidence for D9 and D10.
+- The owner's "blog CLI" with a lesson schema is not in this slice; only the `dr` CLI and a bare mention of `/journal` are.

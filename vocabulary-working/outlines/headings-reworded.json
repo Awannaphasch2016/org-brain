@@ -1,0 +1,62 @@
+[
+ {
+  "a": "11.9",
+  "old": "The answer says what; how sure it is says whether to act",
+  "new": "How sure may gate an act only after the sureness itself was checked",
+  "why": "2.19 says confidence is not permission to act; 11.9 read as the opposite. 2.19 keeps the claim; 11.9 says what it adds."
+ },
+ {
+  "a": "15.8",
+  "old": "A note becomes knowledge only when it has come back",
+  "new": "A note that has come back is moved up by the stated path",
+  "why": "2.27 says a note becomes knowledge by a stated path, not by being repeated; coming back is the signal to use the path."
+ },
+ {
+  "a": "15.18",
+  "old": "A route is written from several runs, for a stranger",
+  "new": "A route is first written from one real run, for a stranger, and firmed up as more runs agree",
+  "why": "14.28 (Karant) draws a procedure from one real run; SS Automation asks for several. Joined: one run to write it, more runs to trust it."
+ },
+ {
+  "a": "1.11",
+  "old": "Nothing is removed",
+  "new": "No record is removed",
+  "why": "13.13 describes taking a thing out of use. Records are never removed; things in use can be retired."
+ },
+ {
+  "a": "13.13",
+  "old": "Nothing is removed on one sign: it is marked, watched, then taken away",
+  "new": "A thing in use is not retired on one sign: it is marked, watched, then taken away, and its records stay",
+  "why": "Same pair as 1.11."
+ },
+ {
+  "a": "4.12",
+  "old": "A person is asked once, late, with everything prepared",
+  "new": "A person is asked once, with everything prepared, before the work that depends on the answer goes on",
+  "why": "6.24, 10.5 and 11.9 say questions go early and together; 4.12 said late. Joined: not before it is prepared, not after work has been spent on a guess."
+ },
+ {
+  "a": "6.3",
+  "old": "Done depends on who receives it",
+  "new": "A message is finished only for a named receiver, in a form that receiver can use",
+  "why": "4.20 says done is read from one named record. 6.3 is about a message being finished, not about a unit of work being done."
+ },
+ {
+  "a": "12.5",
+  "old": "A model may advise; only code refuses",
+  "new": "A rule holds only where code refuses; a model can only advise",
+  "why": "3.13 says a person's no is a decision. 12.5 is about what makes a rule hold, not about who may say no."
+ },
+ {
+  "a": "6.26",
+  "old": "Work that does not reach a report did not happen",
+  "new": "Work that reaches no report counts for nothing",
+  "why": "1.2 and 9.2 say what happened has happened whether or not it was written. The claim here is about what can be counted."
+ },
+ {
+  "a": "4.1",
+  "old": "A request nobody can find later was never made",
+  "new": "A request nobody can find later binds no one",
+  "why": "Same pair as 6.26: the claim is about what can be relied on, not about what happened."
+ }
+]

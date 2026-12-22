@@ -1,0 +1,278 @@
+# T1-14-ss-automation
+## Coverage
+- Read in full: 18 files, 11993 lines
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/README.md (1176)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/abstract.md (946)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/analysis.md (192)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/animate.md (433)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/architect.md (1047)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/beautify-workflow.md (402)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/bug-hunt.md (817)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/chat.md (151)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/check-principles.md (1091)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/compare-behavior.md (264)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/compare.md (124)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/consolidate.md (967)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/context.md (731)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/copy-plan.md (439)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/decompose.md (873)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/deploy.md (819)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/design.md (823)
+- /home/user/awannaphasch2016/ss-automation/.claude/commands/diff-explain.md (698)
+- NOT read or only partly read: none
+- Paths below are relative to /home/user/awannaphasch2016/ss-automation/.claude/commands/
+- Context files read: BRIEF.md and merged-draft.md. The harness also showed me .claude/CLAUDE.md of this repo; it is outside my slice, so I cite it nowhere as evidence.
+
+## New ideas (not in the merged list)
+- [Knowing; Patterns] A learning loop in five named stages: capture, analyse, generalise, interpret, revise the rules | "/observe → /decompose → /abstract → /journal → /evolve" "(capture)  (analyze)   (generalize) (interpret) (meta-learn)" | README.md:344-345
+- [Identity and record; Knowing] What happened is recorded without interpretation, so it can be read again when the interpretation turns out wrong | "Observations are immutable facts that can be re-analyzed when interpretations prove wrong" | README.md:367
+- [Identity and record] Three kinds of record in a fixed order of firmness: raw observation, interpreted journal entry, formal decision | "Observations (facts) → Journals (interpretation) → ADRs (formal decisions)" | README.md:432
+- [Knowing] The journal is the agent's own notebook of interpreted lessons, in four categories: design choices before a formal decision, bug solutions, reusable patterns, improvements to its own process | "`architecture` - Pre-ADR exploration, design decisions" … "`meta` - Process improvements, tooling enhancements" | README.md:93-97
+- [Patterns] A pattern cannot be drawn from one case; one case is only documentation | "Can't abstract from single case - that's just documentation, not pattern extraction. Minimum 2, prefer 3+." | abstract.md:911
+- [Patterns] Confidence in a pattern is set by how many instances it has: 5 or more high, 3 to 4 medium, 2 low | "High: 5+ instances, consistent pattern" "Low: 2 instances, possible pattern" | abstract.md:311-313
+- [Patterns; Law and governing] A promotion path for a lesson: low stays a note, medium stays in the working file, high moves into a skill or becomes a principle | "Graduate to skill documentation" "Add to CLAUDE.md as principle" | abstract.md:511-514
+- [Patterns] The same path stated as a chain ending in a change to the rules | "Skill graduation → Pattern moves into skill docs" "Principle evolution → /evolve detects drift, updates CLAUDE.md" | README.md:993-995
+- [Patterns] A first extraction is a hypothesis, and is tested against a new case before it is trusted | "After extracting pattern, test against new case to verify it actually generalizes." "First extraction is hypothesis" | abstract.md:919, 923
+- [Patterns] Four kinds of pattern, each with its own template: failure mode, workflow, decision, architecture | "Override auto-detection: failure_mode, workflow, decision, architecture" | abstract.md:11
+- [Patterns] A pattern's write-up states when not to use it and which patterns are similar or complementary | "When NOT to use:" "Related patterns: - {Similar pattern}: {How they differ} - {Complementary pattern}: {How they combine}" | abstract.md:486-492
+- [Thinking; Patterns] A decision pattern is a record with a decision point, options, a rule per option, and a default for the unclear case | "Selection Heuristic: Choose A when:" … "Default: {If unclear, choose this}" | abstract.md:434-446
+- [Thinking] The agent's own choices are captured as observations ("behavior" mode) and later abstracted into decision rules | "/observe \"Chose iterative approach over research\"   # Detects: behavior" | README.md:355; abstract.md:182-186
+- [Mechanism and enforcement; manual] Two ways material is brought in: a command the person invokes, and a skill the model picks up itself | "**Invocation** | Explicit (`/command-name`) | Auto-discovered by Claude" "**User Control** | High - you decide when to use | Low - Claude decides" | README.md:13-15
+- [Mechanism and enforcement] The split of roles: skills hold expertise, commands hold the order of steps | "Skills provide expertise, commands orchestrate workflows" | README.md:981
+- [manual] When a repeated request deserves to become a named command, and when it does not | "Create a command when you need: - **Explicit control** over when workflow runs" "**Don't create a command for**: … One-time operations (just ask Claude)" | README.md:936-945
+- [Measuring it] Two execution modes are kept apart on purpose so the plain one serves as the baseline for measuring what the structured one adds | "Δ = Performance(Kernel) - Performance(Chat) = Agent Kernel value add" | README.md:66
+- [Work; Thinking] A stop rule that is not "the person says stop": work continues until it stops yielding anything new | "Gradient-based termination (continues until learning stops)" | README.md:59; chat.md:32
+- [Work; Time and mortality] Leaving the structured mode writes the unfinished run to a file (task, iteration, snapshot, history, reason for exit) so a later session can resume | "status: paused  # Was in progress when mode switched" "exit_reason: \"user_mode_switch\"" | chat.md:88-97
+- [Communication; the algebra] Every command file declares, in a fixed header, its domain, which slot of the reasoning structure it writes to, with what effect, its own finishing check, and its entities and relations | "tuple_binding: slot: Constraints effect: abstract" "local_check: \"Pattern extracted to .claude/abstractions/ with confidence level\"" | abstract.md:16-30
+- [the algebra] A command may leave its domain open and bind to one when it runs | "domain: polymorphic  # Binds to detected domain at runtime" | design.md:16
+- [Mechanism and enforcement] Fixed composition and composition decided at run time are told apart | "`/animate` is a static wrapper - predictable composition" "For dynamic composition, use Thinking Tuple directly" | animate.md:422-423
+- [manual; Communication] An interface habit: infer the mode from the input, say what was inferred, ask when unclear, and always allow an explicit override | "Detected goal decomposition - correct? (y/n)" "Ambiguous decomposition - please clarify" | decompose.md:167, 139
+- [manual] Plain language is the main interface; explicit subcommands are kept for the practised user | "**Low cognitive energy** - just say what you want. Natural language is the primary interface." | README.md:164
+- [Knowing] Synthesis has two layers: tactical (resolve contradictions, fill gaps, unify) and strategic (extract what can be reused) | "**Tactical**: Resolve contradictions, fill gaps, unify model" "**Strategic**: Extract reusable patterns (always)" | consolidate.md:41-42
+- [Knowing] A resolved contradiction records what conflicted, which side reality supported, and why the conflict existed | "Explain why contradiction existed (outdated docs, misunderstanding)" | consolidate.md:423
+- [Knowing] A synthesis names its gaps and open questions; a list of sources is not a synthesis | "Don't hide gaps" "just listing sources isn't consolidating" | consolidate.md:567-568
+- [Identity and record] Saving is the default so nobody has to decide whether to keep a result | "**No decision overhead**: Always saved, no need to decide" | consolidate.md:330
+- [Communication; Patterns] The kind of diagram is chosen from the kind of content (process, structure, concept, state, architecture), and at most three are made | "Limit to maximum 3 diagrams (cognitive load management)" | consolidate.md:545, 522-529
+- [Communication; Identity and record] A generated diagram and a curated diagram are two grades: the first may be wrong, the second is the single source | "May have inaccuracies (LLM-generated)" "Hand-crafted for accuracy after refinement" "Single source of truth" | consolidate.md:880-885
+- [Meaning and language; the algebra] Two things are compared by naming the formal relation between them: part-whole, complement, substitution, composition | "**Complement** (`isComplementOf`): Mutually exclusive but exhaustive" | consolidate.md:920-923; README.md:302
+- [Meaning and language] "It depends" in a decision record is treated as a fault | "# Check for vague \"it depends\" (anti-pattern)" | check-principles.md:660
+- [Thinking] Widen before narrowing, with stated conditions for skipping the widening | "**Workflow**: Diverge → Converge" "**When to skip**: … Decision is easily reversible" | README.md:250, 236-240
+- [Thinking; Work] Four depths of commitment to a design: explore options, quick sketch, thorough design, implementation-ready plan | "`/specify` = Quick sketch, lightweight, exploratory" "`/design` = Thorough, domain-aware, implementation-ready" | design.md:73-74; README.md:333
+- [Thinking] Three stances toward a thing: inspect what exists, think about it, create something new | "\"Design\" explicitly means creating something new, distinguishing from `/x-ray` (inspect existing) and `/analysis` (think about existing)" | design.md:38
+- [Knowing] Two ways to establish a claim: by evidence, and by deduction from constraints | "\"What MUST be true given constraints?\" - deductive reasoning complements empirical validation" | README.md:155
+- [Knowing] A validation has four results, the fourth being "could not tell" | "✅ TRUE | ❌ FALSE | ⚠️ PARTIALLY TRUE | 🤔 INCONCLUSIVE" | README.md:119
+- [Law and governing; Mechanism and enforcement] A compliance audit has a fixed form per rule: a yes/no question, the method of checking, the evidence, the status, the gap, the impact | "Compliance Question: [Specific yes/no question based on current context]" | check-principles.md:131-146
+- [Law and governing] Which rules are audited depends on the occasion: before a release, after an incident, in review, on a weekly round | "Audit scope: [DEPLOYMENT | INCIDENT | CODE_REVIEW | HEALTH_CHECK]" | check-principles.md:117
+- [Mechanism and enforcement] A table from the kind of failure to the rules most likely broken, used to choose what to audit | "**Map production errors to likely principle violations**" "After incident, use error pattern to select principles to audit" | check-principles.md:696, 711
+- [Law and governing] A finding has one of four severities, and only the top one stops the work | "CRITICAL (blocking)" "HIGH (risky)" "MEDIUM (debt)" "LOW (nice-to-have)" | check-principles.md:156-171
+- [Thinking; enforcement] Two separate questions after a failure: which rule was broken, and why it was not followed | "`/check-principles` identifies which principles violated" "Then `/reflect` analyzes why those principles weren't followed" | check-principles.md:1038-1039
+- [Law and governing] An audit report names when the next audit is due and what it should look at | "## Next Audit **Recommended timing**: [Date/trigger] **Focus areas**: [Based on gaps found]" | check-principles.md:806-809
+- [Work; Infrastructure] Every change has its undo planned before approval: the earlier state is captured, the triggers for undoing are listed in advance, and the undo is itself verified and written up | "# Capture current state for rollback" "**Rollback triggers** (when to revert):" | deploy.md:254, 382-386
+- [Work] The person approves a plan that already shows blockers, affected things, duration and downtime | "Show: CRITICAL violations, affected resources, duration, downtime" "Ask: \"Proceed with deployment?\"" | deploy.md:784-785
+- [Work; Time and mortality] A failed attempt is kept for study, not deleted | "**Don't delete failed deployments** (preserve for investigation)" | deploy.md:707
+- [Knowing] Failure analysis asks two questions of every assumption: was it checked, and did it hold | "**Verified?** ✅ Yes | ❌ No | ❓ Unknown" "**Actually held?** {Check against observation}" | decompose.md:466-467
+- [Work; Knowing] Before starting, the things a goal depends on are sorted into known, unknown and at risk, and checked first | "1. Verify preconditions first (prevent surprises)" | decompose.md:295-305, 312
+- [Work] A goal's write-up lists what looks simple but is not, and what is not yet known | "**What looks simple but isn't**:" "**What you don't know yet**:" | decompose.md:326, 331
+- [Value and cost] An estimate is a way to see size, not a promise | "Estimates are for understanding scope, not commitments." | decompose.md:360
+- [Knowing] A failure is traced as a chain from root cause to what was seen | "Root cause … Immediate effect … Secondary effect … Observable symptom" | decompose.md:483-489
+- [Knowing] Hypotheses are ranked, tested one at a time, and each ends eliminated, confirmed or uncertain | "Status: Eliminated | Confirmed | Uncertain" "Test all hypotheses at once (confusing, can't isolate cause)" | bug-hunt.md:228, 783
+- [Knowing] How sure one is of a cause is defined by the kind of evidence behind it | "**Confidence**: High (reproduction steps work) | Medium (strong evidence) | Low (inference)" | bug-hunt.md:246
+- [Knowing; Value and cost] An investigation report keeps its trail: what was checked, what was ruled out and why, tools used, minutes spent | "## Investigation Trail" "**What was ruled out**:" "**Time spent**:" | bug-hunt.md:697-714
+- [Knowing] An unfinished investigation reports what is known, what is not, and the next steps | "**What we know**:" "**What we don't know**:" | bug-hunt.md:621-627
+- [Infrastructure; data-flow] Five kinds of boundary between parts (service, data, phase, network, permission), each described by its contract, how the contract is enforced, and what happens when it is broken | "- **Contract**: What format/protocol is expected? - **Validation**: How is contract enforced? - **Failure mode**: What happens if contract violated?" | architect.md:103-146
+- [Infrastructure] Boundaries are mapped as carefully as components | "**Don't skip boundary analysis** (boundaries reveal integration issues)" | architect.md:904
+- [Value and cost; Patterns] Trade-offs are named as pairs, and each records where the system stands, why, the alternatives, and what limited the choice | "- **Current position**: Where on spectrum? - **Rationale**: Why this choice? - **Alternatives** … - **Constraints**" | architect.md:318-322
+- [Work] Recommendations are sorted by horizon, and each carries what, why, how, effort, risk and priority | "**1. Immediate Improvements** (low effort, high impact)" | architect.md:403, 423-429
+- [Knowing; an order to read] A command that returns a reading list for one task: three to five files, why each matters, what to look for, which lines | "**Why relevant**: {Explanation} **What to look for**: … **Lines to focus on**: {Line ranges}" | context.md:136-139
+- [Thinking] Learning and doing need different material | "Use `/understand` to learn, `/context` to execute" | context.md:78
+- [manual] A tool's own page states when not to use it, the ways it is misused, the measures of its success, and what triggers an update to it | "### Update Triggers" "## Success Metrics" "### ❌ Using /context for Exploration" | context.md:656, 700, 713
+- [Knowing; Communication] An explanation of a change separates what changed from why, and marks the why as inferred | "**Why changed** (inferred):" | diff-explain.md:139, 83-86
+- [Law and governing] A machine's review is a first pass and does not replace the person's | "Automated analysis complements, doesn't replace human review" | diff-explain.md:610
+- [Work] Follow-up work is split into what blocks and what does not | "**Required** (blocking merge):" "**Recommended** (non-blocking):" | diff-explain.md:287, 292
+- [Work; Infrastructure] Agents working at once are kept apart by giving each its own copy of the workspace and its own agent state | "✅ No file conflicts between agents" "✅ Independent `.claude/` state per worktree" | README.md:670-671
+- [Time and mortality] Whether a line of work is alive is read from how long since it was touched, with stated thresholds | "🟢 **Active**: < 30 minutes" "🔴 **Stale**: > 12 hours (likely abandoned, should review)" | README.md:577-579
+- [Work] A plan is copied before an alternative is explored, and the copy is confirmed identical | "\"Explore freely without losing work\" - isolate exploration from working plan" "# Compare checksums (ensure identical)" | copy-plan.md:26, 123
+- [Communication] A workflow shown to a client carries an overview note: purpose, trigger, output, date | "**Purpose**: {one-line description} **Trigger**: {trigger type} **Output**: {what it produces}" | beautify-workflow.md:103-109
+- [Communication; tools] A change sent to a tool carries its stated intent as a field | "intent=\"Add visual organization for client presentation\"" | beautify-workflow.md:239
+- [the algebra; Patterns] Five rungs from a wish to a made thing: intent, semantic spec, pattern plan, implementation plan, artifacts; the ladder can also be climbed upward from an existing thing | "Parse natural language intent (L0→L1)" "Reverse-engineer semantic specification (L1)" | animate.md:61-64, 85
+- [Value and cost] Work is ranked by two measures together: how often a thing changes and how complex it is | "High (> 15) | High (> 10 CC) | **P0** 🔥 | Refactor immediately" | README.md:705
+- [Work] Task priority in four grades from urgent-and-important to neither | "**P1** (Strategic): Important, not urgent → Most valuable work" | README.md:199-202
+
+## Terms and names
+- Slash command | tool kind | "Explicit orchestration layer for composable workflows." | README.md:3
+- Skill | tool kind | "Tools in Claude's toolbox (auto-selected when relevant)" | README.md:20
+- Chat mode | execution mode | "the **default execution context** where Claude operates as a standard conversational assistant" | chat.md:28
+- Agent Kernel mode | execution mode | "ALL prompts route through `/run` → `/step` → primitives" | README.md:58
+- /kernel, /chat, /mode | commands | enter, leave, and check the mode | README.md:37-46
+- Tuple machinery | coined phrase | the structure a prompt passes through in kernel mode; "No tuple machinery" in chat | README.md:52
+- Thinking Tuple (as a command fills it) | named structure | sections Constraints, Invariant, Principles, Strategy, Check | animate.md:121-154
+- tuple_binding (slot, effect) | header field | which slot a command writes and how, e.g. "slot: Check effect: audit" | check-principles.md:10-12
+- local_check | header field | the command's own finishing condition, e.g. "Sub-components identified with dependencies" | decompose.md:20
+- entities / relations (header) | header fields | the nouns and verbs a command works with | abstract.md:21-30
+- Agent Kernel Protocol (Principle #29) | named protocol | the comment heading over those header fields | abstract.md:15
+- domain: null / polymorphic | header value | no domain, or "Binds to detected domain at runtime" | abstract.md:16; design.md:16
+- composition | header field | list of skills, commands or scripts a command uses | README.md:878-881
+- arg_schema; $1, $ARGUMENTS, ${n:-default} | command interface | argument list and placeholders in a prompt template | README.md:815-843
+- Prompt Template | file section | "[Command-specific instructions that Claude will follow...]" | README.md:900-904
+- Primitive | command kind | the units `/step` routes to; named, not defined in this slice | README.md:58
+- Alias | command kind | "`/compare` is a **specialized entry point** for multi-way comparison only" | compare.md:113
+- Static wrapper | command kind | "Static skill composition wrapper" | animate.md:37
+- Gradient | borrowed (mathematics) | measure of whether work still yields learning; "Gradient converged, work done" | chat.md:112
+- RuntimeState | named record | run state "Saved to .claude/state/runs/{session-id}.yaml" | chat.md:71
+- tuple_snapshot, gradient_history, exit_reason | fields of that record | saved on exit | chat.md:91-97
+- Meta-operations | named group | "/observe", "/decompose", "/abstract", "/report", "/evolve" | README.md:1148-1153
+- Observational Learning Loop / meta-cognitive learning loop | named loop | "captures experience, analyzes patterns, and evolves principles" | README.md:339-341
+- /observe (execution, failure, behavior) | command | "Capture **what happened** without interpretation" | README.md:349
+- /decompose (goal, failure; shallow, medium, deep) | command | "Break complex entities (goals, failures) into constituent parts for analysis" | decompose.md:34
+- /abstract | command | "Extract general rules, templates, and heuristics from concrete experiences" | abstract.md:35
+- /journal | command | "Capture interpreted solutions, decisions, and patterns" | README.md:416
+- /evolve | command | "detect drift between documented principles and actual practices" | README.md:458
+- /report | command | "Generate markdown summary of recent work, decisions, and next steps" | README.md:437
+- /validate | command | "Validate claims and assumptions with evidence" | README.md:102
+- /proof | command | "Construct formal proofs about system properties from constraints and axioms" | README.md:129
+- Proof types | closed list | direct, contradiction, counterexample, construction, induction | README.md:147-151
+- /explore | command | "Systematically explore ALL potential solutions before committing to an approach" | README.md:217
+- Anchoring bias | borrowed (psychology) | what exploring first is meant to prevent | README.md:217
+- /what-if | command | binary comparison, multi-way comparison, relationship analysis | README.md:272-275
+- /specify | command | "Create design specifications without full plan mode ceremony" | README.md:309
+- Spike | borrowed (software practice) | "Proof-of-concept experiments" | README.md:331
+- /analysis | process command | "automates explore → what-if → validate → consolidate chain" | analysis.md:3
+- /consolidate (alias /summary) | command | "Gather → Understand → Consolidate (Tactical + Strategic) → Save + Communicate" | consolidate.md:35
+- Tactical layer / Strategic layer | paired terms | understanding of this topic / patterns usable beyond it | consolidate.md:71-76
+- /context | command | "Smart context gathering to reduce overhead before starting a specific task" | context.md:30
+- /understand, /onboard, /x-ray, /adapt, /impact, /trace, /reflect, /hypothesis, /research, /sameness, /squeeze, /restore-plan, /refactor, /explain | commands named here, defined elsewhere | e.g. "/x-ray - Inspect existing" ; "/squeeze - Discover hidden behaviors" | design.md:59; compare-behavior.md:263
+- /check-principles | command | "Systematic compliance audit for CLAUDE.md principles" | check-principles.md:29
+- Error-to-Principle Matrix | named table | error pattern to likely violation to principles to check | check-principles.md:694
+- COMPLIANT / PARTIAL / VIOLATION | status list | result of one compliance question | check-principles.md:140
+- /deploy | command | "Execute safe deployments with forced pre-checks and validation" | deploy.md:33
+- Blocker | term | a CRITICAL violation that stops a deployment | deploy.md:90-98
+- Waiter | borrowed (AWS) | wait for a stated condition "instead of `sleep`" | check-principles.md:193
+- Smoke test | borrowed (engineering) | the ground-truth layer of deployment evidence | deploy.md:342-344
+- Rollback triggers | term | conditions listed in advance for reverting | deploy.md:382
+- Progressive Evidence Strengthening | named principle (#2) | Layer 1 surface, 2 content, 3 observability, 4 ground truth | deploy.md:306-342
+- Multi-Layer Verification | named practice | checking status, payload, logs; used as the same idea under a second name | diff-explain.md:183-185
+- Delta | named measure | "0.1 × Δ_elements + 0.3 × Δ_appearance + 0.2 × Δ_spatial + 0.4 × Δ_behavior"; accept at "Delta ≤ 0.03" | animate.md:373-376
+- Convergence loop | named loop | iterate "until Delta ≤ 0.03" | animate.md:108
+- DSLP | acronym | "DSL-driven Semantic Layer Protocol" | animate.md:39
+- L0 to L4 | named levels | intent, semantic spec, pattern plan, implementation plan, artifacts | animate.md:167-200
+- Domain pack | named store | "Domain knowledge documented in: `.claude/domain_packs/web-motion/`" | animate.md:424
+- Backend (animation) | term | the library chosen to implement a pattern | animate.md:334-347
+- /compare-behavior | command | "targeted verification for a single element or interaction" | compare-behavior.md:33
+- /architect | command | "Analyze system architecture from components to trade-offs" | architect.md:33
+- Service, data, phase, network, permission boundary | closed list | the five kinds of boundary | architect.md:103-141
+- Critical path | borrowed (project planning) | "Longest path: Determines end-to-end latency" | architect.md:200-203
+- God Object, Spaghetti Code, Golden Hammer, Premature Optimization, Not Invented Here | borrowed anti-pattern names | "Golden Hammer: Using same solution everywhere" | architect.md:242-247
+- RTO / RPO | borrowed (operations) | how long to recover / how much loss is acceptable | architect.md:373-374
+- /design | command | "Create new solutions with domain-specific thinking, checklists, and patterns." | design.md:34
+- /bug-hunt | command | "Systematic bug investigation with type-specific workflows" | bug-hunt.md:38
+- Bug types | closed list | production-error, performance, data-corruption, race-condition, memory-leak, integration-failure | bug-hunt.md:72-77
+- Check-then-act | borrowed (concurrency) | "Read state, then act on it (state changed between)" | bug-hunt.md:339
+- /diff-explain | command | "Analyze git diffs and explain what changed, why it changed, and impact" | diff-explain.md:33
+- Risk Level (of a change) | graded term | low, medium, high, each defined by kind of change | diff-explain.md:121-124
+- /copy-plan | command | "Backup current plan to `/tmp/` before exploration" | copy-plan.md:24
+- /beautify-workflow | command | "Add visual organization to n8n workflows for client presentations" | beautify-workflow.md:22
+- Sticky note, section, lane | n8n terms | a labelled coloured box behind a group of nodes | beautify-workflow.md:41-43
+- N21 (Folders + Tags), N22 (State Checkpointing) | principle names | cited, not defined here | beautify-workflow.md:388
+- /task-manager | command | "Cross-session task tracking with priority framework, rich states" | README.md:162
+- Task states | status list | "proposed → ready → in_progress → blocked/deferred → done" | README.md:196
+- P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | priority grades | "Eisenhower-inspired" | README.md:198-202
+- /wt-spin-off, /wt-list, /wt-merge, /wt-remove | commands | make, list, merge and remove a parallel workspace | README.md:531-618
+- Worktree | borrowed (git) | "isolated workspace" for one agent | README.md:557
+- Active / Idle / Stale | status list | by time since last change | README.md:577-579
+- Hotspot | term | "High churn (git commits) + high complexity" | README.md:699
+- Churn | borrowed | how often a file is changed | README.md:703
+- Failure mode | term | a recurring way of failing, with signature, precondition, detection, prevention | abstract.md:73-90
+- Signature (of a pattern) | term | "how to recognize it" | abstract.md:344
+- Graduation path | coined phrase | where a pattern goes at each confidence | abstract.md:509
+- Skill graduation | coined phrase | "Pattern moves into skill docs" | README.md:993
+- Failure tree / dependency tree | named outputs | of failure mode and goal mode | decompose.md:88, 107
+- Cascade analysis | term | "Failure propagation" from root to symptom | decompose.md:479-481
+- Failure surface | coined phrase | "Maps failure surface" | decompose.md:98
+- Data gaps | term | what is missing and how to get it | decompose.md:514-525
+- Stampeding herd | borrowed | cold-cache behaviour | decompose.md:604
+- The Liar | named test anti-pattern | tests that check a call happened, not its result | check-principles.md:447
+- Loud Mock Pattern | named principle (#7) | "Are mocks centralized, explicit, and loud?" | check-principles.md:624-626
+- Error Handling Duality | named principle (#8) | workflow nodes carry errors in state, utilities raise | check-principles.md:416-418
+- Storytelling Pattern | named principle (#18) | "Do logs tell a narrative with beginning, middle, and end?" | check-principles.md:467-469
+- Artifact Promotion | named principle (#11) | the same image digest moves across environments | check-principles.md:212-214
+- Infrastructure-Application Contract | named principle (#15) | deployed settings match what the code requires | check-principles.md:234-236
+- Execution Boundary Discipline | named principle (#20) | "WHERE code runs, WHAT it needs" | check-principles.md:518-520
+- Cross-Boundary Contract Testing | named principle (#19) | test the transitions, not only the logic inside | check-principles.md:493-495
+- Timezone Discipline | named principle (#16) | one timezone, Bangkok, across all parts | check-principles.md:259-261
+- Database Migrations Immutability | named principle (#5) | "Never edit committed migrations, create new migration files" | check-principles.md:573-594
+- Table Name Centralization, Aurora-First Data Architecture, Shared Virtual Environment Pattern, Secret Management Discipline, Type System Integration Research, Deployment Monitoring Discipline, Feedback Loop Awareness | named principles | one compliance question each | check-principles.md:548, 598, 317, 289, 391, 191, 672
+- OWL-Based Relationship Analysis | named principle (#12) | "Are \"X vs Y\" decisions analyzed with formal relationships?" | check-principles.md:651-653
+- Part-Whole, Complement, Substitution, Composition | relation types | the four relations used in comparisons | consolidate.md:920-923
+- Research vs Iterate | named decision pattern | "N = 1: Iterate", "N = 2: Research", "Infrastructure bugs: Always research first" | abstract.md:130-136
+- Inline diagram / persistent diagram | paired terms | generated in a consolidation / curated in `.claude/diagrams/` | consolidate.md:876-887
+- Stores named in this slice | folders | observations/, decompositions/, abstractions/, validations/, journals/, consolidate/, bug-hunts/, explorations/, what-if/, plans/, state/runs/, evolution/, diagrams/ | README.md:1048-1091; consolidate.md:102; bug-hunt.md:113
+- Analogy families | analogy | cooking ("Commands are recipes, skills are ingredients", README.md:1026); toolbox (README.md:20); operating system (kernel, primitives); school (graduation); medicine (x-ray, health check, post-mortem); hunting (bug-hunt); narrative (logs as a story with "Chapter separators", check-principles.md:474); military (tactical, strategic)
+
+## On the owner's themes
+- Cost: every command states when not to run it, on grounds of overhead | "**Use for simple lookups** (overkill for \"where is X defined?\")" | analysis.md:167
+- Cost: the structured mode has a price the plain mode does not | "**Overhead** | None | Tuple machinery" | chat.md:128
+- Cost: time spent is a field of a report, and a rule broken is priced in minutes | "Impact: 3 failed deployments, wasted 90 minutes" | check-principles.md:985; bug-hunt.md:711-714
+- Cost: the reader's attention is counted too | "Limit to maximum 3 diagrams (cognitive load management)" | consolidate.md:545
+- Cost: reuse before building | "\"Context before code - know what exists before building new\"" | context.md:34
+- Pace: parallel agents are not synchronised | "✅ Each agent works at own pace" "✅ Merge when ready (no coordination needed)" | README.md:672-673
+- Pace: stated rhythms for the learning loop: abstract after three similar cases, evolve monthly, report at the end of a day or week | "After 3+ similar cases" "Monthly review" | README.md:1114, 1118, 1122
+- Analogies used to think with: recipes and ingredients for commands and skills; a toolbox; a kernel with primitives; graduation for a lesson that has earned a place | "Think: Commands are recipes, skills are ingredients." | README.md:1026
+- Behaviour: the agent's own choices are a kind of observation, and behaviour is the heaviest layer when judging sameness (weight 0.4) | "`/behavior-` in filename (observations)" | abstract.md:183; animate.md:373
+- Reality: when sources conflict, the running system decides | "Resolution: Checked actual Lambda config → 60s is correct" | consolidate.md:429
+- Reality: a success signal is not the outcome | "**Don't assume success from exit code** (verify through ground truth)" | deploy.md:706
+- Experience: the loop starts from experience, and its first record is kept unedited | "Concrete experience → /observe (capture facts)" | README.md:985
+- Life and mortality: old observations are archived, idle work is called abandoned, temporary places are not trusted, a paused run is saved to be resumed | "archive/           # Old observations (>90 days)" | README.md:1065; copy-plan.md:353; chat.md:100-106
+- Life and mortality: starting afresh is a listed reason to leave the structured mode | "**Context reset**: Fresh start without accumulated state" | chat.md:116
+- Protocols between agents: nothing in this slice has one agent message another; what exists is a typed header on each command and isolation by workspace | "# Agent Kernel Protocol (Principle #29)" | abstract.md:15; README.md:557
+- Tools and interfaces worth standardizing: one file form for every command (name, description, arguments, composition, when to use, execution flow, prompt template, examples) | "Commands live in `.claude/commands/{command-name}.md`" | README.md:867-928
+- Tools and interfaces: naming rules for commands | "Match user's mental model of the action" "Meta-operations use single verbs: `/observe`, `/decompose`, `/abstract`" | README.md:952-953
+- Tools and interfaces: MCP calls are listed per command as a table of operation and purpose | "## MCP Operations Used" | beautify-workflow.md:331-339
+- Raising abstraction, run by a person: /abstract is an explicit command over files the person names | "/abstract \".claude/observations/*/failure-*.md\"" | abstract.md:52
+- Raising abstraction, run by the model itself: inside /consolidate the pattern step always runs without being asked | "Always attempt pattern extraction" | consolidate.md:77
+- Raising abstraction, the principle | "\"Intelligence generalizes\" - the foundation of learning across domains." | abstract.md:37
+- Lowering abstraction: /decompose, by depth | "`deep`: Full decomposition until atomic components" | decompose.md:214; "\"Everything has parts\"" | decompose.md:36
+- Lowering abstraction by rungs: L0 intent to L4 artifacts, and back up by extraction from an existing site | animate.md:61-64, 81-87
+- Patterns: four types with templates, confidence by instance count, a promotion path, and links back to the sources | "Always reference source files in abstraction. Enables re-analysis if pattern proves wrong." | abstract.md:927
+- An order in which to read: a reading list per task; broad before narrow; shallow before deep | "**Start broad, then narrow** (overall pattern → components → details)" | architect.md:896; decompose.md:829-831
+- An order in which to read: the README gives a starting order for the commands themselves | "1. **Start with `/observe`**" | README.md:1100
+- Explaining to an audience: the explain pipeline first fixes who is being told | "**Clarify**: Determine audience level, context, depth needed" | README.md:727
+- Visual explanation: twelve diagram types, chosen by content; each diagram must be explained and add something | "Each diagram must add unique value (no redundant information)" | consolidate.md:546, 593-613
+- Visual explanation: a view of a workflow arranged for a client to read | "Visual flow reads left-to-right" | beautify-workflow.md:382; "visual > text for architecture" | architect.md:899
+- Consciousness and self: only as the word "metacognitive", for looking at one's own working | "Are you using metacognitive commands when stuck?" | check-principles.md:674
+- Decision circuits: classify by keyword, state the result with a share, ask to confirm, allow override | "Detected: failure_mode (62% of content about failures)" | abstract.md:203
+- Decision circuits: one classifier falls back to a default class when nothing matches | "BUG_TYPE = \"production-error\"  # Default" | bug-hunt.md:158
+- Lessons and notes (the coordinator's added question): the journal is the note-taking place; notes come before formal decisions and can be wrong; the unedited observation underneath lets them be redone | "Observations (facts) → Journals (interpretation) → ADRs (formal decisions)" | README.md:432
+
+## Already covered (extra evidence only where it adds something)
+- A5: consolidate.md:83, a section is left out when it would be empty: "Omit Strategic Patterns section entirely (no message needed)"
+- A10: check-principles.md:156-171, a rule's breach has a severity here, which the merged list notes ours lacks
+- A15: check-principles.md:594, "Never edit committed migrations, create new migration files"
+- B6: README.md:432, the split is three-way here (fact, interpretation, formal decision), not two-way
+- B10: copy-plan.md:353, "Don't use /tmp/ for long-term storage (/tmp/ may be cleared)"; README.md:1065, a retention figure of 90 days
+- C2: bug-hunt.md:246, strength of a conclusion named by the kind of evidence; bug-hunt.md:779, "be honest about certainty"
+- C5: decompose.md:299-301, unverified assumptions are listed as such before work
+- C6: abstract.md:927 and decompose.md:854, derived writing links to its source "to maintain data trail and enable re-analysis if hypotheses prove wrong"
+- C6 and A15, a live case of the fault: check-principles.md:67 and :1056 say "all 20 principles" and :548 names #3 "Aurora-First Data Architecture", while deploy.md audits a different set (:80) than check-principles.md lists for deployment (:95)
+- C7: deploy.md:370-372, an absence read inside a declared reach: "Only START/END logs, no application logs" means a startup crash
+- C8: deploy.md:238-244, approval is explicit and its absence is not approval; decompose.md:139-148 asks when unclear
+- C10: abstract.md:911, the same demand for instances behind a type
+- D2: check-principles.md:463, "break code to verify test catches it"
+- D6: check-principles.md:728-734, an audit reports how many rules were checked and how many passed
+- D7: deploy.md:706; check-principles.md:1022, "Verify through evidence (commands, not assumptions)"
+- D8: check-principles.md:140 has three results; README.md:119 has four, adding INCONCLUSIVE
+- D9: every command header carries a local_check, e.g. deploy.md:17 "Deployment validated through 4-layer progressive evidence"
+- D10: animate.md:373-376, the weights and the 0.03 threshold; compare-behavior.md:35, testing one observation when the full set reports a difference
+- E5: deploy.md:782-787, the person approves a plan with its undo, the builder executes
+- E6: README.md:993-995, the path from a noted pattern to a rule
+- F1 and F2: deploy.md:75 and :781 say "forced, cannot skip" in a prompt; nothing in the file makes skipping impossible
+- F4: check-principles.md:193-208, each rule comes with the command that measures its breach
+- G3: animate.md:121-154, a third variant of the structure, with a "Principles" section where other files say "Aspects"
+- G4: abstract.md:130-136 and :718-730, a concrete rule for switching from retrying to investigating
+- H1: README.md:13-15, the two ways of loading (asked for, or picked up) as a stated property of each kind of writing
+- S3: README.md:196, task states are listed with arrows but no rule on which moves are illegal
+- W3: README.md:458, "drift" used for the gap between written principles and actual practice, the SS sense
+
+## What I am least sure of
+- "Gradient" and "primitive" are used in this slice but defined in files outside it (run.md, step.md, metadata.yaml); my one-line meanings come from usage here only.
+- Several new ideas overlap merged gaps at the edges (the observation/journal split with B6; the audit form with F4; the evidence layers with C2). I listed them as new where the slice adds a structure the merged list lacks; the coordinator may prefer to fold them in.
+- The command files describe intended behaviour in prompts. I saw no evidence in this slice that any of it runs, so "built" versus "planned" (B9) cannot be judged from these files.

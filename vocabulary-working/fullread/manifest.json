@@ -1,0 +1,407 @@
+[
+ {
+  "id": "T1-01-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 100,
+  "bytes": 329886,
+  "first": ".claude/agents/builder.md",
+  "last": ".claude/skills/triage/OUT-OF-SCOPE.md"
+ },
+ {
+  "id": "T1-02-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 58,
+  "bytes": 303557,
+  "first": ".claude/skills/triage/SKILL.md",
+  "last": "AGENT.md"
+ },
+ {
+  "id": "T1-03-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 37,
+  "bytes": 306950,
+  "first": "CLAUDE.md",
+  "last": "docs/plan.md"
+ },
+ {
+  "id": "T1-04-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 12,
+  "bytes": 328692,
+  "first": "docs/record/agent-runs.jsonl",
+  "last": "docs/record/deltas/chain-merge/d3-term-map.md"
+ },
+ {
+  "id": "T1-05-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 8,
+  "bytes": 158479,
+  "first": "docs/record/deltas/register-audit/PROPOSAL.md",
+  "last": "docs/record/false-open-sweep-2026-0906.md"
+ },
+ {
+  "id": "T1-06-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 1,
+  "bytes": 379201,
+  "first": "docs/record/gaps.jsonl",
+  "last": "docs/record/gaps.jsonl"
+ },
+ {
+  "id": "T1-07-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 38,
+  "bytes": 324444,
+  "first": "docs/record/harness-tips.md",
+  "last": "docs/research/extraction-benchmark-2026.md"
+ },
+ {
+  "id": "T1-08-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 5,
+  "bytes": 201932,
+  "first": "docs/research/extraction-tooling-2026.md",
+  "last": "docs/spec/RUNNER.md"
+ },
+ {
+  "id": "T1-09-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 1,
+  "bytes": 769552,
+  "first": "scripts/oracle/factory-v2/BASELINE.txt",
+  "last": "scripts/oracle/factory-v2/BASELINE.txt"
+ },
+ {
+  "id": "T1-10-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 7,
+  "bytes": 326198,
+  "first": "docs/spec/SPRINTS.md",
+  "last": "scripts/hooks/README.md"
+ },
+ {
+  "id": "T1-11-karant",
+  "tier": 1,
+  "repo": "karant",
+  "files": 2,
+  "bytes": 12022,
+  "first": "skills/karant-review/SKILL.md",
+  "last": "skills/karant-sprint/SKILL.md"
+ },
+ {
+  "id": "T1-12-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 20,
+  "bytes": 328950,
+  "first": ".claude/AGENT-KERNEL.md",
+  "last": ".claude/agents/core/planner.md"
+ },
+ {
+  "id": "T1-13-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 37,
+  "bytes": 312536,
+  "first": ".claude/agents/core/researcher.md",
+  "last": ".claude/analyses/2026-01-04-architecture-diagram-changes.md"
+ },
+ {
+  "id": "T1-14-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 18,
+  "bytes": 308994,
+  "first": ".claude/commands/README.md",
+  "last": ".claude/commands/diff-explain.md"
+ },
+ {
+  "id": "T1-15-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 22,
+  "bytes": 326797,
+  "first": ".claude/commands/evolve.md",
+  "last": ".claude/commands/onboard.md"
+ },
+ {
+  "id": "T1-16-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 18,
+  "bytes": 324382,
+  "first": ".claude/commands/orchestrate.md",
+  "last": ".claude/commands/summary.md"
+ },
+ {
+  "id": "T1-17-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 24,
+  "bytes": 329991,
+  "first": ".claude/commands/task-manager.md",
+  "last": ".claude/domain_packs/brand_style_matching/schema.yaml"
+ },
+ {
+  "id": "T1-18-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 19,
+  "bytes": 308828,
+  "first": ".claude/domain_packs/registry.yaml",
+  "last": ".claude/evolution/2026-01-03-thinking-architecture-boundary-framework.md"
+ },
+ {
+  "id": "T1-19-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 21,
+  "bytes": 320992,
+  "first": ".claude/evolution/2026-01-04-claude-md-abstraction-refactoring.md",
+  "last": ".claude/explorations/2025-12-25-architecture-best-practices-comparison.md"
+ },
+ {
+  "id": "T1-20-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 24,
+  "bytes": 326082,
+  "first": ".claude/explorations/2025-12-25-beneficial-commands-and-skills.md",
+  "last": ".claude/principles/index.md"
+ },
+ {
+  "id": "T1-21-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 20,
+  "bytes": 323420,
+  "first": ".claude/principles/integration-principles.md",
+  "last": "docs/BOT_REASONING_DESIGN.md"
+ },
+ {
+  "id": "T1-22-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 28,
+  "bytes": 324500,
+  "first": "docs/EVIDENCE_HIERARCHIES.md",
+  "last": "docs/diagrams/claude-flow-claude-code-integration-architecture.md"
+ },
+ {
+  "id": "T1-23-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 21,
+  "bytes": 329164,
+  "first": "docs/diagrams/claude-flow-vs-claude-code-explained.md",
+  "last": "docs/guides/logging-discipline.md"
+ },
+ {
+  "id": "T1-24-ss-automation",
+  "tier": 1,
+  "repo": "ss-automation",
+  "files": 6,
+  "bytes": 50458,
+  "first": "docs/guides/multi-project-orchestration.md",
+  "last": "docs/guides/universal-property-verification.md"
+ },
+ {
+  "id": "T1-25-agent-kernel-mcp",
+  "tier": 1,
+  "repo": "agent-kernel-mcp",
+  "files": 13,
+  "bytes": 325228,
+  "first": "README.md",
+  "last": "assets/skills/agentdb-learning/SKILL.md"
+ },
+ {
+  "id": "T1-26-agent-kernel-mcp",
+  "tier": 1,
+  "repo": "agent-kernel-mcp",
+  "files": 24,
+  "bytes": 321687,
+  "first": "assets/skills/agentdb-memory-patterns/SKILL.md",
+  "last": "resources/.claude/commands/metadata.yaml"
+ },
+ {
+  "id": "T1-27-agent-kernel-mcp",
+  "tier": 1,
+  "repo": "agent-kernel-mcp",
+  "files": 16,
+  "bytes": 320722,
+  "first": "resources/.claude/commands/run.md",
+  "last": "resources/.claude/skills/testing-workflow/SKILL.md"
+ },
+ {
+  "id": "T1-28-org-brain",
+  "tier": 1,
+  "repo": "org-brain",
+  "files": 43,
+  "bytes": 329607,
+  "first": ".claude/skills/cto-report/SKILL.md",
+  "last": "docs/prototypes/p6.md"
+ },
+ {
+  "id": "T1-29-org-brain",
+  "tier": 1,
+  "repo": "org-brain",
+  "files": 23,
+  "bytes": 329974,
+  "first": "docs/reporting-standard/AGENT-INSTRUCTIONS.md",
+  "last": "harness/skills/evaluate-acceptance/SKILL.md"
+ },
+ {
+  "id": "T1-30-org-brain",
+  "tier": 1,
+  "repo": "org-brain",
+  "files": 163,
+  "bytes": 322053,
+  "first": "harness/skills/generate-srs/SKILL.md",
+  "last": "knowledge/sources/project-plan-template/2026-11-13/project-plan-template.md"
+ },
+ {
+  "id": "T1-31-org-brain",
+  "tier": 1,
+  "repo": "org-brain",
+  "files": 31,
+  "bytes": 38629,
+  "first": "knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt",
+  "last": "knowledge/standards/STD-SEC-005.md"
+ },
+ {
+  "id": "T2-32-karant",
+  "tier": 2,
+  "repo": "karant",
+  "files": 38,
+  "bytes": 421597,
+  "first": ".github/workflows/behavior-evals.yml",
+  "last": "docs/record/harness-chat-ui-recon-2026-0905.md"
+ },
+ {
+  "id": "T2-33-karant",
+  "tier": 2,
+  "repo": "karant",
+  "files": 25,
+  "bytes": 401085,
+  "first": "docs/record/hft-issue7-sellable-analysis-2026-0907.md",
+  "last": "docs/record/recon-messaging-channels-2026-0904.md"
+ },
+ {
+  "id": "T2-34-karant",
+  "tier": 2,
+  "repo": "karant",
+  "files": 25,
+  "bytes": 397716,
+  "first": "docs/record/recon-messaging-line-source-2026-0904.md",
+  "last": "docs/record/scraping-toolbox-recon-2026-0915.md"
+ },
+ {
+  "id": "T2-35-karant",
+  "tier": 2,
+  "repo": "karant",
+  "files": 100,
+  "bytes": 407065,
+  "first": "docs/record/settings-sync-recon-2026-0921.md",
+  "last": "graphify-out/GRAPH_REPORT.md"
+ },
+ {
+  "id": "T2-36-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 30,
+  "bytes": 417231,
+  "first": ".claude/adaptations/README.md",
+  "last": ".claude/checklists/execution-boundaries.md"
+ },
+ {
+  "id": "T2-37-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 31,
+  "bytes": 424655,
+  "first": ".claude/checklists/lambda-deployment.md",
+  "last": ".claude/research/2026-01-22-linear-github-claude-pipeline.md"
+ },
+ {
+  "id": "T2-38-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 39,
+  "bytes": 428275,
+  "first": ".claude/research/2026-02-04-oauth-alternatives-google-sheets-scale.md",
+  "last": ".claude/skills/frontend-design/LICENSE.txt"
+ },
+ {
+  "id": "T2-39-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 39,
+  "bytes": 423764,
+  "first": ".claude/skills/frontend-design/SKILL.md",
+  "last": ".claude/skills/task-managing/SKILL.md"
+ },
+ {
+  "id": "T2-40-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 28,
+  "bytes": 418180,
+  "first": ".claude/skills/template-cloning/CONFIG-PATTERN.md",
+  "last": ".claude/specifications/workflow/2025-12-30-fund-data-etl-bangkok-timezone-migration.md"
+ },
+ {
+  "id": "T2-41-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 41,
+  "bytes": 421194,
+  "first": ".claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md",
+  "last": ".claude/validations/2026-01-04-langfuse-keys-copied-to-dev-local.md"
+ },
+ {
+  "id": "T2-42-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 40,
+  "bytes": 409376,
+  "first": ".claude/validations/2026-01-04-nightly-scheduler-workflow-chain.md",
+  "last": "docs/DATABASE_SCHEMA_DOCUMENTATION.md"
+ },
+ {
+  "id": "T2-43-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 34,
+  "bytes": 428050,
+  "first": "docs/FUND_DATA_SYNC_DEPLOYMENT.md",
+  "last": "docs/deployment/MONITORING.md"
+ },
+ {
+  "id": "T2-44-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 23,
+  "bytes": 419412,
+  "first": "docs/deployment/MULTI_ENV.md",
+  "last": "docs/linkedin/WORKFLOW_MAP.md"
+ },
+ {
+  "id": "T2-45-ss-automation",
+  "tier": 2,
+  "repo": "ss-automation",
+  "files": 32,
+  "bytes": 331163,
+  "first": "docs/patterns/web-motion-patterns.md",
+  "last": "scripts/example_tasks.yaml"
+ }
+]

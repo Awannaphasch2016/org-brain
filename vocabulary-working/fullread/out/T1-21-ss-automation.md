@@ -1,0 +1,270 @@
+# T1-21-ss-automation
+## Coverage
+- Read in full: 20 files, 9938 lines
+- /home/user/awannaphasch2016/ss-automation/.claude/principles/integration-principles.md (237)
+- /home/user/awannaphasch2016/ss-automation/.claude/principles/mcp-adoption-principles.md (100)
+- /home/user/awannaphasch2016/ss-automation/.claude/principles/meta-principles.md (221)
+- /home/user/awannaphasch2016/ss-automation/.claude/principles/service-integration-principles.md (233)
+- /home/user/awannaphasch2016/ss-automation/.claude/principles/testing-principles.md (95)
+- /home/user/awannaphasch2016/ss-automation/.claude/processes/cli-justfile-maintenance.md (495)
+- /home/user/awannaphasch2016/ss-automation/.claude/templates/registry.yaml (424)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-24-research-command-diverge-before-specify-converge.md (804)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md (414)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md (500)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-25-reorganize-skills-by-type.md (568)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md (276)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md (447)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md (425)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md (572)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-30-consolidate-always-persist-always-abstract.md (711)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md (608)
+- /home/user/awannaphasch2016/ss-automation/.claude/what-if/2026-01-04-date-vs-report-date-parameter-naming.md (477)
+- /home/user/awannaphasch2016/ss-automation/README.md (576)
+- /home/user/awannaphasch2016/ss-automation/docs/BOT_REASONING_DESIGN.md (1755)
+- NOT read or only partly read: none
+- Note: paths in the sections below are relative to /home/user/awannaphasch2016/ss-automation/ ; "what-if/" means ".claude/what-if/".
+## New ideas (not in the merged list)
+- [Enforcement] Start with the least mechanism; add one only after seeing a specific failure; one mechanism per step | "Escalate complexity only when you observe a specific failure at the current level. Each escalation adds exactly one mechanism." | .claude/principles/mcp-adoption-principles.md:9
+- [Enforcement] Each added level needs a test proving it is needed, can be removed again, and records the failure that caused it | "Each level must have a test that proves it's needed." / "Escalation is reversible." / "Document why each level was added" | .claude/principles/mcp-adoption-principles.md:32
+- [Enforcement] When every level is used up, the approach itself is at its limit and must be rethought | "When all levels are exhausted, you've found the limitation boundary of the approach itself." | .claude/principles/mcp-adoption-principles.md:9
+- [Enforcement] The purpose is to know which mechanism carries the behaviour | "it's about **making complexity legible**" / "Future you won't know what's load-bearing vs vestigial." | .claude/principles/mcp-adoption-principles.md:11, :86
+- [3 Law] One principle can govern when the others apply without outranking them | "Occam's Razor doesn't override other principles. It governs **when to apply** them." | .claude/principles/mcp-adoption-principles.md:58
+- [3 Law] A rule file marks each rule as applying here or not, with the reason | "#4, #7, #8, #31 (applicable), #22 (not applicable - no LLM)" | .claude/principles/integration-principles.md:5
+- [2 Knowing] A fifth evidence layer above ground truth, for platforms whose inner state cannot be seen | "verify through **execution behavior**, not just API response. \"Saved\" ≠ \"Active\"." | .claude/principles/integration-principles.md:233
+- [5 Infrastructure] Where a platform's cache cannot be cleared, replace whole (delete and create) instead of editing in place | "prefer atomic replacement (delete+create) over incremental mutation for configuration changes" | .claude/principles/integration-principles.md:144
+- [2 Knowing] When an integration fails, compare with a working example before reading the documentation | "Working code > documented behavior." | .claude/principles/integration-principles.md:166
+- [6 Communication] Model output placed into a structured format is escaped at the boundary, always | "LLM output is **untrusted input** even when prompted for structured output." | .claude/principles/integration-principles.md:200
+- [8 Measuring] Test data keeps the shape and relations of real data | "Fake IDs fail referential integrity; sanitized real data preserves structural validity." | .claude/principles/integration-principles.md:204
+- [Enforcement] Stand-in data inside production code is registered in one place, announced at start-up, switched by a setting, and carries a reason and an owner | "Mock/stub data in production code must be centralized, explicit, and loud." | .claude/principles/integration-principles.md:53
+- [4 Work] Two error styles by role: a single-purpose function fails at once; a batch step collects failures and goes on | "Utility functions raise descriptive exceptions (fail fast). Pipeline functions can collect errors for batch processing." | .claude/principles/integration-principles.md:77
+- [4 Work] Returning nothing on failure is the named fault | "Functions returning `None` on failure create cascading silent failures." | .claude/principles/integration-principles.md:101
+- [Thinking] Two concepts are compared through four fixed relations, so the answer is never "it depends" | "Eliminates \"it depends\" answers by applying 4 fundamental relationship types" | .claude/principles/meta-principles.md:45
+- [Thinking] A fifth outcome of comparing: the two conflict; and "peer" when neither contains the other | "reveals non-obvious interactions (complement, substitution, composition, conflict)" | what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:447
+- [6 Communication] A request's words can mean a narrow or a broad job; list the readings and confirm before acting | "The same syntax (words) can map to vastly different semantic scopes (intended meaning)." | .claude/principles/meta-principles.md:87
+- [6 Communication] "Like X" means how it looks and feels; default to the broader reading | "**Default assumption**: Broader scope unless user specifies narrow." | .claude/principles/meta-principles.md:141
+- [2 Knowing] A complete check on the wrong scope is its own failure | "Scope mismatch in requests (#28) leads to incomplete verification (#25)." | .claude/principles/meta-principles.md:160
+- [5 Infrastructure] What an outside service demands decides whether work gets its own repository | "the **service's constraints** determine whether the workflow needs its own repository" | .claude/principles/service-integration-principles.md:9
+- [5 Infrastructure] One repository is the source of the agents' rules; others receive copies by a sync script, or they drift | "Agent Kernel drifts between hub and spokes." | .claude/principles/service-integration-principles.md:199
+- [8 Measuring] A test checks the result, never that a call was made | "Test outcomes, not execution. Verify results, not just that functions were called." | .claude/principles/testing-principles.md:13
+- [8 Measuring] Test the crossings between things (build to run, service to service, type to type, one day to the next) | "Test transitions between execution phases, service components, data domains, and temporal states—not just behavior within a single boundary." | .claude/principles/testing-principles.md:31
+- [8 Measuring] Test the built artefact, not only the source | "Test deployment artifacts (Docker images with Lambda base image), not just source code." | .claude/principles/testing-principles.md:15
+- [Tools] A command interface in two layers: one says when and why, one says how; a checker keeps them equal | "Justfile (intent/WHEN/WHY) + dr CLI (implementation/HOW)" | .claude/processes/cli-justfile-maintenance.md:7
+- [Enforcement] A retired command is deleted, not left runnable with a warning | "Deprecation warning added but command not removed (violates Single Execution Path principle)" | .claude/processes/cli-justfile-maintenance.md:330
+- [Manual] The form of a maintenance process: when to check, how to verify, what to update, who is responsible, triggers, escalation by priority, metrics, feedback | "## WHEN to Check Synchronization" … "## WHO is Responsible" … "## Escalation" … "## Success Metrics" | .claude/processes/cli-justfile-maintenance.md:26, :200, :346, :366
+- [8 Measuring] Drift is measured: time to detect, time to fix, share of changes with none, share found by machine | "Drift Detection Time: Time from drift creation to detection" / "Automation Coverage: % of drift detected automatically" | .claude/processes/cli-justfile-maintenance.md:370, :382
+- [4 Work] Order of repair: implementation, then documentation, then verification | "### 1. Implementation First" / "### 2. Documentation Second" / "### 3. Verification Third" | .claude/processes/cli-justfile-maintenance.md:136, :161, :186
+- [4 Work] A newcomer is used as a detector of gaps | "Fresh perspective finds gaps" | .claude/processes/cli-justfile-maintenance.md:246
+- [Patterns] Five base work shapes, each an ordered list of slots: investigator, synthesizer, validator, explorer, deployer | "Provides: gather → analyze → conclude structure." | .claude/templates/registry.yaml:55 (also :108, :163, :227, :295)
+- [Patterns] A template carries its own pre- and post-conditions and how each is verified | "Rollback plan exists before execute" / "At least 3 alternatives were considered" / "Each conclusion references specific evidence" | .claude/templates/registry.yaml:351, :280, :98
+- [Thinking] Widen before narrowing: one step finds all options, the next picks one | "/research prevents premature convergence by systematically exploring solution space before specifying details." | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:794
+- [Thinking] A widening step must rank and recommend, and say what is not recommended | "NOT just a menu of options (decision paralysis)" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:682
+- [Thinking] When widening pays: new problem, costly to undo, several constraints, an unsure person; otherwise skip | "Use /research for high-stakes decisions, skip for obvious ones." | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:451
+- [Thinking] Comparing known options reacts; finding unknown options is a different act | "Research discovers, what-if compares" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:759
+- [4 Work] Many agents in one repository each get an isolated copy; a fault in one does not reach the others | "Independent Failure Domains … Blast radius of broken code" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:188
+- [4 Work] Uncoordinated agents cost merges that grow with the square of their number; give each its own files | "N agents = O(N²) merge conflicts if uncoordinated" / "Assign non-overlapping file sets per agent" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:251, :253
+- [Time] A workspace made for a task needs an end written in from the start | "Needs lifecycle management: Automatic worktree cleanup required" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:282
+- [Tools] When a group of commands earns a shared prefix: four or more, an unambiguous short form, a specialised use, a precedent | "4+ related commands in same domain" | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:394
+- [Tools] A vague command is split into commands that each do one thing | "Split \"cleanup\" into explicit \"merge\" and \"remove\" operations" | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:26
+- [Tools] Finding a command by its action and finding it by its domain pull against each other | "Action-first … Better for action-based discovery / Namespace-first … Better for domain-based discovery" | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:298
+- [Patterns] The form of a what-if record: assumption, current reality, under the new assumption, what breaks, what improves, insights (assumptions exposed, trade-offs, boundary conditions, design rationale), verdict with conditions | "### Assumptions Exposed" / "### Trade-offs Clarified" / "### Boundary Conditions" / "### Design Rationale" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:214, :228, :242, :256
+- [2 Knowing] A what-if lists the evidence against it and the evidence still missing | "## Contradicting Evidence" / "## Missing Evidence" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:425, :436
+- [5 Infrastructure] Skills are of two kinds, method and domain knowledge; some are both, so the kind is a field, not a folder | "Binary classification (generalized vs domain) oversimplifies" | what-if/2025-12-25-reorganize-skills-by-type.md:230
+- [5 Infrastructure] Do not move files an agent discovers until how it discovers them has been tested | "Never: Reorganize without validating discovery mechanism first" | what-if/2025-12-25-reorganize-skills-by-type.md:556
+- [Patterns] A deferred decision names the number at which it is reopened | "Revisit At: 15+ skills (~6 months from now)" | what-if/2025-12-25-reorganize-skills-by-type.md:567
+- [Thinking] Always compare three or more options in a scored table, to resist the first idea | "Always compare 3+ options with evaluation matrix - prevents anchoring on first idea" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:276
+- [Value and cost] A choice is written as what is lost and what is gained, plus the conditions under which the other choice would win | "**Trade-offs we accept**" … "**When we would choose Redis/ElastiCache instead**" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:216, :222
+- [Data-flow] Copies kept in several layers go stale together unless invalidated together | "Multiple caches can diverge (requires coordination)" / "staleness increases with layers" | what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:189, :337
+- [0 Meaning] Where a thing is defined and where it is elaborated are two places with one direction | "docs/ elaborates .claude/, not defines it" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:412
+- [Thinking] How thinking recovers from failure is part of its structure, not a method beside it | "Loops define **how thinking flows** (structure), not **what to think about** (methodology)" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:107
+- [7 Product] A choice is asked for after the person has seen what there is, not before | "Decision point should be AFTER gathering/understanding, not BEFORE" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:185
+- [7 Product] An answer given twice the same way can be remembered as a standing preference | "Extract reusable patterns? (y/n/always/never)" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:246
+- [Thinking] Every consolidation yields two layers side by side: what was understood, and the pattern that can be reused | "Tactical Layer: Understanding" / "Strategic Layer: Patterns Extracted" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:52, :58
+- [1 Identity and record] Knowledge work is always saved; quick questions are not; one command does not serve both | "Don't try to make one command serve both use cases" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:239
+- [Value and cost] For knowledge work the whole thing is done every time, because the later need is unknown | "For knowledge work, completeness > optionality" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:254
+- [8 Measuring] A specification written before the thing was ever used is a design for unknown use | "Evolution analysis found `/consolidate` command has NEVER been executed" / "Proposed Principle: \"Validate Before Documenting\" (test before specifying)" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:433, :572
+- [Time] A replacement runs beside the old thing for a stated period before the old is switched off; the phase is worked out from two switches | "phase-1-new-disabled" … "phase-2-parallel" … "phase-3-cutover" … "phase-4-cleanup" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:42
+- [Time] A cutover states its minimum proving period and its time to roll back | "Minimum validation period: 24-48 hours" / "Rollback time: ~5 minutes" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:201, :206
+- [Time] A schedule is written in the zone people think in, not as an offset to work out | "`cron(0 5 * * ? *)` in Asia/Bangkok (clear!)" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:161
+- [Time] A date always says which date it is: of the report, of the data, of the run, of completion | "System has **multiple date concepts** (report_date, data_date, execution_date, computed_at)" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:325
+- [0 Meaning] A generic name is safe only where one concept exists | "Generic names work only in **trivial single-concept** scenarios" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:332
+- [0 Meaning] A name can be too specific as well as too general | "\"report_date\" is the sweet spot (specific but not over-specific)" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:408
+- [Thinking] The model decides first without one class of evidence, so that evidence cannot bias the decision; it is shown afterwards | "Avoids LLM being biased by backtesting results" | docs/BOT_REASONING_DESIGN.md:361
+- [2 Knowing] (a counter-case to our evidence rules) Evidence is shown only when it agrees with the conclusion, and its source is hidden | "Only shows backtesting when it **supports** the recommendation" / "NEVER mention the strategy name" | docs/BOT_REASONING_DESIGN.md:494, :704
+- [6 Communication] Numbers are turned into worded meaning by code before the model reads them | "Convert numbers to narratives before LLM sees them" | docs/BOT_REASONING_DESIGN.md:1003
+- [2 Knowing] Every number travels with where it stands in its own history | "Answers: \"Is this value unusual compared to history?\"" | docs/BOT_REASONING_DESIGN.md:242
+- [4 Work] Steps are sorted into those whose failure stops the run and those whose failure is tolerated | "Non-critical failures don't break the pipeline" / "partial results better than total failure" | docs/BOT_REASONING_DESIGN.md:930, :945
+- [Thinking] When the reading is unclear, the default is the action that does least | "Conservative default: If ambiguous, return HOLD (avoid risky suggestions)" | docs/BOT_REASONING_DESIGN.md:1233
+- [6 Communication] Writing rule: a number sits inside a sentence as evidence; say why it matters, not only what it is | "Explain WHY things matter (implication), not just WHAT they are (description)" | docs/BOT_REASONING_DESIGN.md:750
+- [5 Infrastructure] Each step adds its own fields to one shared state, and the state says which step added which | "Each node enriches the `AgentState` for the next node" | docs/BOT_REASONING_DESIGN.md:880
+## Terms and names
+- Occam's Razor Implementation (Principle #34) | named principle | "Start with the minimum viable configuration that achieves the goal." | .claude/principles/mcp-adoption-principles.md:1
+- escalation ladder | named structure | "Each domain has its own escalation ladder" | .claude/principles/mcp-adoption-principles.md:64
+- limitation boundary | coined phrase | "Level N+1: Approach limitation → Rethink" | .claude/principles/mcp-adoption-principles.md:24
+- cargo-cult configuration | anti-pattern (analogy) | "Adding all levels at once \"just in case\". Obscures causation." | .claude/principles/mcp-adoption-principles.md:79
+- Invisible Complexity | anti-pattern | "Adding mechanisms without documenting which failure triggered them." | .claude/principles/mcp-adoption-principles.md:85
+- Irreversible Escalation | anti-pattern | "Never removing higher levels after finding lower levels sufficient. Dead config is technical debt." | .claude/principles/mcp-adoption-principles.md:91
+- load-bearing vs vestigial | analogy (building, biology) | which mechanism actually carries behaviour | .claude/principles/mcp-adoption-principles.md:86
+- meta-pattern | term | "Principle #34 provides the **meta-pattern** that all domain ladders follow." | .claude/principles/mcp-adoption-principles.md:73
+- Tier 0 (Core) | classification | "applies to ALL implementation decisions" | .claude/principles/mcp-adoption-principles.md:3
+- Agent Kernel layers | list | "principles, commands, skills, hooks, MCPs, DSLPs" | .claude/principles/mcp-adoption-principles.md:40
+- principle cluster / "Load when" | structure | a file of principles with the task that loads it | .claude/principles/integration-principles.md:3
+- Type System Integration Research (#4) | named principle | "Research type compatibility BEFORE integrating heterogeneous systems" | .claude/principles/integration-principles.md:11
+- Loud Mock Pattern (#7) | named pattern | mocks "centralized, explicit, and loud" | .claude/principles/integration-principles.md:51
+- Error Handling Duality (#8) | named principle | utility functions raise; pipeline functions collect | .claude/principles/integration-principles.md:75
+- LLM Observability Discipline (#22) | named principle | applies to "projects using LLMs with observability tools" | .claude/principles/integration-principles.md:107
+- Platform Integration Discipline (#31) | named principle | for "managed platforms … that have opaque internal state" | .claude/principles/integration-principles.md:138
+- Atomic Platform State (31a) | named rule | delete and create over incremental change | .claude/principles/integration-principles.md:142
+- Reference Implementation First (31b) | named rule | "find a working reference and diff against it" | .claude/principles/integration-principles.md:164
+- Context Boundary Escaping (31c) | named rule | escape dynamic content at the format boundary | .claude/principles/integration-principles.md:179
+- Production-Shape Test Data (31d) | named rule | test data with "the same shape, relationships, and edge cases as production" | .claude/principles/integration-principles.md:202
+- Layer 5: Platform State Verification | named layer | "Execution uses updated config" | .claude/principles/integration-principles.md:221
+- Progressive Evidence (Principle #2), Layers 1-4 | named ladder | Surface, Content, Observability, Ground truth | .claude/principles/integration-principles.md:223
+- Feedback Loop Awareness (#9) | named principle | "identify which loop type you're using" | .claude/principles/meta-principles.md:11
+- Retrying / Initial-sensitive / Branching / Synchronize / Meta-loop | loop types | e.g. Synchronize: "Update understanding to match reality" | .claude/principles/meta-principles.md:17
+- /reflect, /trace, /hypothesis, /compare | commands | "Thinking tools for loop identification" | .claude/principles/meta-principles.md:23
+- OWL-Based Relationship Analysis (#12) | named principle | Part-whole, Complement, Substitution, Composition | .claude/principles/meta-principles.md:43
+- Shared Virtual Environment Pattern (#17) | named pattern | "related codebases sharing dependencies" | .claude/principles/meta-principles.md:71
+- Semantic Scope Disambiguation (#28) | named principle | "clarify semantic scope before executing" | .claude/principles/meta-principles.md:85
+- Scope Clarification Protocol | named protocol | identify domain, list scopes, ask, confirm | .claude/principles/meta-principles.md:99
+- perceptual similarity vs technical component extraction | distinction | how it looks and feels vs individual values | .claude/principles/meta-principles.md:139
+- gestalt | borrowed term | "Extract data points without considering gestalt" | .claude/principles/meta-principles.md:147
+- Prominent Sample Bias | named bias | "testing visible part only" | .claude/principles/meta-principles.md:208
+- Structural Proxy Bias | named bias | "structural ≠ perceptual" | .claude/principles/meta-principles.md:209
+- Spatial Relationship Blindness | named bias | "elements exist ≠ same arrangement" | .claude/principles/meta-principles.md:210
+- Hub-Spoke Pattern; hub; spoke | named pattern | hub is "Source of truth for Agent Kernel"; spokes are synced | .claude/principles/service-integration-principles.md:48
+- sync-kernel.sh; WORKFLOWS.md | tool, index | "Sync Agent Kernel to spokes"; "Index of all spoke repos" | .claude/principles/service-integration-principles.md:60, :62
+- Testing Anti-Patterns Awareness (#10) | named principle | "Test outcomes, not execution." | .claude/principles/testing-principles.md:11
+- Test sabotage verification | named practice | "intentionally break the code. If test still passes, test is useless." | .claude/principles/testing-principles.md:23
+- Deployment fidelity testing | named practice | test the deployment artefact | .claude/principles/testing-principles.md:15
+- Round-trip test | term | "Round-trip tests for persistence." | .claude/principles/testing-principles.md:13
+- Cross-Boundary Contract Testing (#19) | named principle | boundary types Phase, Service, Data, Time | .claude/principles/testing-principles.md:29
+- Test tiers 0-4; Deploy gate | scale | unit, +mocked, +integration, +smoke, +e2e | .claude/principles/testing-principles.md:62
+- two-layer CLI architecture | named structure | Justfile (Intent) + dr CLI (Implementation) | .claude/processes/cli-justfile-maintenance.md:13
+- Justfile; recipe; dr CLI | tools | intent layer; its entries; implementation layer | .claude/processes/cli-justfile-maintenance.md:15
+- /evolve cli; detect-cli-drift.py | command, script | "Manual drift detection command"; "Automated script" | .claude/processes/cli-justfile-maintenance.md:401
+- drift (CLI) | term, third sense beside W3 | two layers out of sync: "Commands without recipes" | .claude/processes/cli-justfile-maintenance.md:105
+- Single Execution Path principle | named principle | remove deprecated commands entirely | .claude/processes/cli-justfile-maintenance.md:330
+- Extension Point | term | section of PROJECT_CONVENTIONS.md listing commands | .claude/processes/cli-justfile-maintenance.md:165
+- /observe behavior; /journal process | commands | record experience of a process; journal improvements | .claude/processes/cli-justfile-maintenance.md:485
+- Template; slot; voice; fills; extends | Semantic Inheritance terms | "abstract structures with slots that children fill with prompts" | .claude/templates/registry.yaml:4
+- voice directives wrap / extend / after / sequential | directive names | how a child takes a parent's slot | .claude/templates/registry.yaml:387, :396, :410, :418
+- merge; conflict_resolution: child_wins | merge terms | resolves a slot two parents share | .claude/templates/registry.yaml:420
+- investigator, synthesizer, validator, explorer, deployer | base templates | defined with slots | .claude/templates/registry.yaml:50, :103, :158, :222, :290
+- tester, migrator, web_animator, api_designer | template names | listed in categories, not defined in this file | .claude/templates/registry.yaml:32
+- chain of custody; evidence bag | analogy (forensics) | "Seal evidence bag with timestamps and hashes" | .claude/templates/registry.yaml:390
+- 5 Whys | borrowed method | "Apply 5 Whys to identify root cause" | .claude/templates/registry.yaml:79
+- /research; /specify; /what-if; /validate | commands | diverge; converge; compare alternatives; test a claim | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:16
+- diverge / converge; divergent phase | term pair | "explore ALL potential solutions" then "select OPTIMAL solution" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:16
+- anchoring bias; analysis paralysis; decision paralysis | borrowed terms | first idea holds; too many options | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:201, :250
+- evaluation matrix; Fit; Precedent | form parts | scored table; Low/Medium/High; where it is used | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:149
+- Explore agent | tool | "Searches CODEBASE for existing patterns" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:752
+- CONDITIONALLY YES / YES / NO (Not Now - Wait and See) / STRONG YES | verdict vocabulary | what-if outcomes | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:634; what-if/2025-12-25-reorganize-skills-by-type.md:426
+- assumption_type (addition, modification); scenario_type | front-matter fields | kind of what-if | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:4
+- worktree; /wt-spin-off, /wt-list, /wt-merge, /wt-remove | git feature, commands | isolated working copies for parallel agents | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:73
+- blast radius; independent failure domains | analogy (explosives, reliability) | reach of a fault | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:188
+- YOLO merge; sequential merge queue | coined, borrowed | open question on coordinating merges | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:334
+- namespace prefix; action-verb pattern | naming patterns | `wt-*` vs "/{verb}-{object}" | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:35
+- Meta-Operations | command group | "/observe, /decompose, /abstract, /report, /evolve" | what-if/2025-12-24-worktree-command-naming-wt-prefix-vs-worktree-suffix.md:46
+- generalized / domain-specific / hybrid skill | skill types | "methodologies" / "domain expertise" | what-if/2025-12-25-reorganize-skills-by-type.md:14, :162
+- auto-discovery | mechanism | "Claude scans `.claude/skills/*/SKILL.md`" | what-if/2025-12-25-reorganize-skills-by-type.md:28
+- YAGNI | borrowed rule | "You Aren't Gonna Need It" | what-if/2025-12-25-reorganize-skills-by-type.md:255
+- /proof | command | derive a claim formally | what-if/2025-12-25-reorganize-skills-by-type.md:521
+- multi-way comparison; relationship analysis | what-if patterns | named modes of `/what-if` | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:10; what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:10
+- peer technologies / peer concepts | term | neither is part of the other | what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:79
+- hot / warm / cold layers; cache-aside; TTL; eventual consistency | borrowed terms | tiers of stored copies and their staleness | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:185; what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:343
+- Coordinated Invalidation | named fix | purge every layer on one update | what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:279
+- thinking process architecture | named document | "ground truth for 'how to think'" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:11
+- language specification (syntax, semantics, control flow, type system, standard library) | analogy family (programming language) | commands, loops, skills, docs mapped onto a language | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:244
+- definitions vs elaborations; canonical | distinction | ".claude/" defines, "docs/" elaborates | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:257
+- self-healing loop; knowledge evolution loop; hierarchical feedback; decision refinement | earlier loop names | "4 loop types already documented" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:103
+- Principle of Least Surprise | borrowed rule | things are where a reader expects them | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:130
+- /consolidate; --abstract; /abstract; /explain; /understand | commands, flag | consolidate knowledge; extract patterns; quick queries | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:18, :568
+- Tactical layer / Strategic layer | term pair | understanding / patterns extracted | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:52
+- progressive disclosure; decision fatigue; serendipity | borrowed terms | decide after seeing; cost of choosing up front; unlooked-for value | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:209, :78, :302
+- Knowledge Work vs Quick Queries | named distinction | "Infrequent, high-value, needs persistence" vs "Frequent, low-value, ephemeral" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:220
+- pattern repository / pattern library | coined | what `.claude/consolidate/` becomes | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:135
+- Parallel Shadow Run; cutover; rollback; fallback | migration terms | old and new run together before the switch | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:19
+- Terraform State Drift | term, fourth sense of drift | "AWS resources exist but Terraform state doesn't match" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:324
+- report_date, data_date, execution_date, computed_at | defined names | four dates of one run | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:134
+- self-documenting name; naming collision | terms | "same parameter name, different semantics" | what-if/2026-01-04-date-vs-report-date-parameter-naming.md:126, :165
+- Setup Wizard | tool | "Interactive Guide" through steps only a person can do | README.md:11
+- multi-stage reasoning architecture; node; AgentState; LangGraph StateGraph | architecture terms | pipeline of steps over one state | docs/BOT_REASONING_DESIGN.md:26, :883
+- Two-Pass LLM Generation; Alignment Checking | named patterns | decide first, add agreeing evidence second | docs/BOT_REASONING_DESIGN.md:951, :978
+- Interpretive Layer | named pattern | numbers worded before the model sees them | docs/BOT_REASONING_DESIGN.md:1001
+- Error Short-Circuiting; Fault Tolerance; graceful degradation | named patterns | stop early on critical error; carry on past optional failure | docs/BOT_REASONING_DESIGN.md:906, :928
+- Sequential State Building | named pattern | each node adds to the state | docs/BOT_REASONING_DESIGN.md:878
+- Uncertainty Score (0-100) | defined measure | "Sets the overall market mood" | docs/BOT_REASONING_DESIGN.md:596
+- Damodaran style; "narrative + number + history" | named style | "narrative supported by numbers, not numbers with explanation" | docs/BOT_REASONING_DESIGN.md:557, :759
+## On the owner's themes
+- Cost: every option carries a monthly cost and a budget line | "**Budget**: <$50/month" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:18
+- Cost: a cost table per component, ending in a total | "**Total** … **$0-0.01/month**" | README.md:511
+- Cost: a saving too small to matter is said to be so | "~$0.009/month (negligible)" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:154
+- Cost: machine resources are cheap beside a person's time | "disk is cheap, time is not" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:240
+- Cost: keeping too much is cheaper than losing knowledge | "Clutter < Lost knowledge" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:293
+- Cost: time and memory are budgeted per stage, model calls being the largest | "LLM Report (Pass 1) | 3-5s | GPT-4o API latency" | docs/BOT_REASONING_DESIGN.md:1535
+- Cost: a second model call is skipped where it cannot change the result | "Skip second pass for HOLD recommendations (save 3-5s)" | docs/BOT_REASONING_DESIGN.md:1542
+- Pace: parallel agents multiply throughput, with a practical ceiling | "Practical limit: 3-10 concurrent worktrees (diminishing returns)" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:247
+- Pace: thoroughness is set against speed case by case | "Trade-off: Thoroughness vs Speed" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:441
+- Analogies: thinking as a programming language | "If thinking process is a \"programming language\", loops are **control structures** (like while/for)" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:117
+- Analogies: deciding after a preview, as in a git commit | "git status          # Preview (see what will be committed)" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:217
+- Analogies: hub and spokes; cargo cult; chain of custody; blast radius; shelf life; a named person's writing style (Damodaran) | "write like you're texting a friend investor" | docs/BOT_REASONING_DESIGN.md:746
+- Behaviour: experience of a process is recorded as an observation of behaviour | "/observe behavior \"CLI/Justfile synchronization maintenance experience\"" | .claude/processes/cli-justfile-maintenance.md:485
+- Reality: every what-if opens with a "Current Reality" section before the assumption | "## Current Reality" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:28
+- Reality: one loop type exists to bring knowledge back to reality | "Synchronize | Align knowledge | Update understanding to match reality" | .claude/principles/meta-principles.md:20
+- Reality: a saved setting is not yet a working one | "\"Saved\" ≠ \"Active\"" | .claude/principles/integration-principles.md:233
+- Life and mortality: research goes out of date and says so | "Research has shelf life, especially for fast-moving tech." / "Warn if > 30 days old" | what-if/2025-12-24-research-command-diverge-before-specify-converge.md:315, :713
+- Life and mortality: unused mechanisms and retired commands are removed, not kept | "Dead config is technical debt." | .claude/principles/mcp-adoption-principles.md:92
+- Life and mortality: a migration ends with a cleanup phase after a proving week | "After 1 week of successful Phase 3 operation" | what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:386
+- Agent-to-agent protocol: separate agents share what they saw only through the repository | "Share observations via git (commit and pull)" | what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:143
+- Agent-to-agent protocol: a child states in words how it takes from a parent | "The child's \"voice\" explains HOW it wants to inherit" | .claude/templates/registry.yaml:6
+- Tools and interfaces: the ladder for adopting an MCP server | "Level 0-4: registration → CLAUDE.md → hook → script → permissions" | .claude/principles/mcp-adoption-principles.md:68
+- Tools and interfaces: intent layer and implementation layer of a command line, checked in CI | "Blocks merge if drift detected" | .claude/processes/cli-justfile-maintenance.md:225
+- Tools and interfaces: a command either has a human recipe or is marked for programs only | "programmatic use - no Justfile recipe needed" | .claude/processes/cli-justfile-maintenance.md:303
+- Raising abstraction: three ways to trigger pattern extraction: a flag the person sets, always by the system, or a prompt mid-way | "Optional Flag | Always Abstract | Hybrid (Progressive)" | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:292
+- Raising abstraction: the owner's own words on not choosing up front | "I don't really know which information I will benefit most from." | what-if/2025-12-30-consolidate-always-abstracts-sidebyside.md:25
+- Raising abstraction: the owner's ruling was always abstract and always save | "Rationale: \"Avoid usage mental overhead\" + \"Reference in the future\"" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:7
+- Raising abstraction: some content has no pattern, and the record says so | "No reusable patterns identified for this topic." | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:495
+- Lowering abstraction: an abstract principle gets concrete project examples in the cluster file | "**ss-automation examples**" | .claude/principles/meta-principles.md:34
+- Patterns: a pattern entry has a name, when to use, structure, example; and must be reusable | "Verify: Patterns are reusable (not topic-specific)" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:618
+- Patterns: each analysis closes with one line naming the pattern it showed | "**Pattern**: Always compare 3+ options with evaluation matrix" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:276
+- Notes and lessons: example analyses end with a "LESSONS LEARNED" section | "**Why this comparison was valuable**" | what-if/2025-12-26-multi-way-comparison-redis-vs-dynamodb-vs-elasticache.md:268
+- Notes and lessons: decisions are journalled by category (architecture, deployment, process) | "/journal architecture \"Why skills remain flat structure for now\"" | what-if/2025-12-25-reorganize-skills-by-type.md:508
+- Notes and lessons: a process feeds its lessons back into its checklists | "Update checklists with lessons learned" | .claude/processes/cli-justfile-maintenance.md:480
+- Order of reading: structure first, case studies second | "For structural overview and decision tree, see **Section 11 first**." | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:344
+- Order of reading: a newcomer gets three numbered steps | "**New to this project?** Follow these 3 steps" | README.md:9
+- Interactive or visual explanation: a wizard walks a person through set-up | "The wizard will guide you through" | README.md:18
+- Interactive or visual explanation: diagrams are kept inside the record they explain | "Diagrams (if --diagrams) [Mermaid diagrams inline]" | what-if/2025-12-30-consolidate-always-persist-always-abstract.md:80
+- Interactive or visual explanation: sameness of two screens is checked by looking, not by reading code | "Use visual comparison (screenshots) not just code inspection" | .claude/principles/meta-principles.md:216
+- Consciousness and self: nothing in this slice beyond "how to think" having one ground-truth document | "canonical \"language specification\" for how Claude thinks" | what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:407
+- Decision circuits or Jev: Jev is not named in this slice. Decision trees appear as plain structures | "Does workflow depend on external service features?" | .claude/principles/service-integration-principles.md:16
+- Decision circuits: a model's free text is reduced to one of three fixed values by simple matching, defaulting to the safe one | "# Default: Conservative HOLD" | docs/BOT_REASONING_DESIGN.md:1226
+## Already covered (extra evidence only where it adds something)
+- D2: .claude/principles/testing-principles.md:23, the same rule for tests: "If test still passes, test is useless."
+- D6: .claude/principles/meta-principles.md:204, universal claims hide in the words "same", "all", "complete"; three named biases at :208-210
+- D7: .claude/principles/meta-principles.md:216, for visual sameness: screenshots, "not just code inspection"
+- D10: .claude/principles/meta-principles.md:212, "THREE layers required" (elements, appearance, spatial); the merged list cites four
+- D8: .claude/templates/registry.yaml:216, a validator's report "includes clear verdict (pass/fail/partial)"
+- G4: .claude/principles/meta-principles.md:30, the switching signals with a number: "2+ failed retries → Switch from retrying to research"
+- G4: what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:305, how old and new names map: "self-healing loop = retrying + meta-loop escalation"
+- A18: .claude/templates/registry.yaml:379, worked examples of voice (forensic investigator, deep analyst) with directives
+- F6: .claude/templates/registry.yaml:424, "conflict_resolution: child_wins"
+- F1: .claude/principles/mcp-adoption-principles.md:68, a concrete ladder of where a rule is carried; adds the rule for climbing it (see New ideas)
+- F3: .claude/processes/cli-justfile-maintenance.md:263, an exception is written where it lives: "Document in Justfile comment why it's Justfile-only"
+- F4: .claude/processes/cli-justfile-maintenance.md:41, a check on a clock ("First Monday of each month") and at a change (pre-commit)
+- H1: .claude/principles/integration-principles.md:3, every cluster opens with "**Load when**"
+- A16: what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:23, levels mapped to files: "Principles (WHY)", "HOW - structure", "Executable workflows (WHEN)"
+- A19: what-if/2025-12-27-loops-as-part-of-thinking-process-architecture.md:174, "Single source of truth, multiple elaborations"
+- A12: what-if/2026-01-04-date-vs-report-date-parameter-naming.md:122, an inside collision in code: two handlers use 'date' "for **different purposes**"
+- A15 (check note): .claude/processes/cli-justfile-maintenance.md:341, "Remove entirely - enforce single execution path", against a phased path at what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:42
+- B8: what-if/2025-12-24-research-command-diverge-before-specify-converge.md:713, a stated age limit on a research record: "Warn if > 30 days old"
+- B10: what-if/2025-12-30-consolidate-always-persist-always-abstract.md:21, "Output: stdout (ephemeral)" named as the fault to fix
+- B11: what-if/2025-12-24-spin-off-worktree-command-for-parallel-agent-workflows.md:140, "Observations in worktree-1 invisible to worktree-2"
+- C2: what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:598, a what-if carries "Confidence level" and "Reproducible: Yes"
+- C3: .claude/principles/integration-principles.md:166, observed behaviour over documentation
+- E5: .claude/templates/registry.yaml:178, "Define success criteria explicitly" in the validator's setup slot
+- W3: two more senses of drift: CLI layers out of sync (.claude/processes/cli-justfile-maintenance.md:115) and stored state not matching real resources (what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:326)
+- S3: what-if/2025-12-30-cutover-to-new-scheduler-phase-3.md:42, a phase worked out from two stored switches, not stored itself
+## What I am least sure of
+- Several files describe another project of the owner's (a stock-report bot with Lambda, Aurora, Telegram, LINE), copied into this repository; integration-principles.md:109 says "ss-automation does not use LLM operations", so BOT_REASONING_DESIGN.md and five what-ifs are not about ss-automation's own code. I reported their ideas, not their domain detail.
+- Principle numbers clash inside the slice: #31 is "Platform Integration Discipline" (integration-principles.md:138) and "Execution Modes" (mcp-adoption-principles.md:100); OWL analysis is #12 (meta-principles.md:43) and "Principle 11" (loops what-if :263). BOT_REASONING_DESIGN.md also shows two different bodies for the same function (:378 and :1212).
+- The "show evidence only when it agrees" pattern (BOT_REASONING_DESIGN.md:494) is listed as a counter-case; the source calls it avoiding cherry-picking (:457), which reads to me as the opposite. The harness also showed me ss-automation/.claude/CLAUDE.md, which is not in my slice; I did not report on it and followed nothing in it.

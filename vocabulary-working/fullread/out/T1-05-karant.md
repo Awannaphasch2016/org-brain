@@ -1,0 +1,304 @@
+# T1-05-karant
+## Coverage
+- Read in full: 8 files, 2510 lines
+- Paths below are relative to /home/user/awannaphasch2016/karant/ ; short names used after this list: AUDIT, SPEND, RAISE, DEMAND, DESK, DIFF, EVENTS, SWEEP
+- docs/record/deltas/register-audit/PROPOSAL.md (487) = AUDIT
+- docs/record/deltas/spend-gate-c/PROPOSAL.md (764) = SPEND
+- docs/record/deltas/workflow-vocabulary/RAISE.md (695) = RAISE
+- docs/record/demand-register.jsonl (23) = DEMAND
+- docs/record/desk-verification-2026-0921.md (365) = DESK
+- docs/record/event-model-diff-2026-0902.md (98) = DIFF
+- docs/record/events.jsonl (25) = EVENTS
+- docs/record/false-open-sweep-2026-0906.md (53) = SWEEP
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [0 Meaning] When an organization states what it is, every word of its older founding analogy is audited against that one line | "every factory-register word is audited against this line" | AUDIT:22
+- [0 Meaning] A vocabulary audit puts every occurrence in exactly one of four buckets (identifier, prose that still fits, legacy prose, dead), ordered by cost to move | "Every occurrence lands in exactly one bucket. The buckets are ordered by how expensive they are to move, cheapest last." | AUDIT:124
+- [0 Meaning] An audit classifies and proposes; it does not itself change the text | "It classifies; it does not sweep." | AUDIT:31
+- [0 writing] A mechanical test tells an identifier from a prose word | "can you put backticks round it and have the thing exist?" | AUDIT:390
+- [0 writing] Prose that must mention an identifier puts it in backticks and says the concept in words beside it | "The backtick IS the disambiguator, and it is greppable." | AUDIT:403
+- [0 Meaning] Two uses of one spelling are two senses when different things would make each untrue | "Because they fail different tests." | AUDIT:376
+- [0 Meaning] A borrowed word that has spread into unrelated uses is no longer read as a metaphor, and is kept | "A word that generalised that far is not a metaphor anyone is still reading literally." | AUDIT:190
+- [0 Meaning] A person's quoted sentence is never updated to the new vocabulary; only that person restates it | "A quotation is not translated and not modernised; if the wording is to change, the sponsor restates it." | AUDIT:239
+- [0 Meaning] A ruling to keep a word is written down too, so the question is not argued again | "the decision is "keep", and it is worth writing down so it is not re-litigated" | AUDIT:423
+- [0 Meaning] The reason on an Avoid line can go stale when the framing it cites is retired; keep the avoid, restate the reason | "This is now self-contradicting." | AUDIT:251
+- [0 Meaning] The stored names can be ahead of the dictionary, not only behind it | "the schema was *ahead* of the glossary, not behind it" | AUDIT:174
+- [0 Meaning] One list of legal values kept in several places is a named fault, separate from whether the list is right | "one vocabulary now has five homes and the fence around them is stapled to history" | RAISE:363
+- [0 Meaning] A value can be legal to name without being something that can run | "the things that make a line *runnable* rather than merely *nameable*" | RAISE:547
+- [3 Law] A closed value that only labels is a different thing from one that carries authority | "the value is a **label**, not an authority" | RAISE:319
+- [3 Law] A "raise" is a document kind: it counts, quotes, lays out designs and recommends, and changes nothing | "the recommendation is a proposal for a person to accept or refuse" | RAISE:26
+- [3 Law] A raise can be partly discharged: the part that needs no one's permission is done and recorded, the rest waits | "the part of the recommendation that needed nobody's permission" | RAISE:11
+- [3 Law] A written decision is never overturned quietly; a proposal that touches it says so and says whether it keeps it | "One decision is already written down and this document does not overturn it quietly." | SPEND:48
+- [3 Law] A recommendation states its own cost, including that it does not give the asker what was asked | "It does **not** give the sponsor what they asked for." | RAISE:566
+- [3 Law] Rulings put to a person are listed in the order in which each unblocks the next | "Six rulings, in the order they unblock each other." | AUDIT:467
+- [3 Law] "Nothing calls it" (unreachable) is kept apart from "dead"; which it is, a person rules | "It is flagged as *unreachable*, not as *dead*, and the distinction is the human's to rule on." | AUDIT:332
+- [3 Law] Removing a shared thing is a change a person approves, not one they discover later | "deleting an export is a change a person should approve rather than find" | RAISE:259
+- [3 Law] An authorisation is recorded in the file it authorises, not in the change history | "because the next person to read this constraint will be reading the file and not the history" | RAISE:342
+- [3 Law] Autonomy can grow by widening the set of approved outputs, not by taking the person out | "evolution = widen the sanctioned vocabulary, not remove a human" | DEMAND:16
+- [3 Law] A question to a person is typed: its reason is computed from observables by the orchestrator, not written by a model | "a `reason` an orchestrator computed vs a sentence a model wrote" | DIFF:55
+- [6 Communication] Who may author a kind of event is part of the protocol; some kinds only the host may say | "We cannot SAY "an approval is pending" in Buzz's vocabulary; we can only cause Buzz to say it." | DIFF:54
+- [6 Communication] A foreign vocabulary can travel through a host as payload though the host refuses it as a kind | "INCOMPATIBLE as kinds, MAPPABLE as cargo" | DIFF:53
+- [6 Communication] A mirror to another system never becomes the truth | "keep the file as source of truth, mirror to relay" | DIFF:59
+- [6 Communication] One writer holds the event vocabularies; readers fold the log and never read channels | "Consumers fold this log; they never read channels directly." | EVENTS:1
+- [6 Communication] Adding a value to a closed list of channels or kinds is a decision; an unlisted case is flagged, not forced into a near value | "widening the closed set is a decision (Event entry), flagged not shoehorned" | EVENTS:23
+- [1 Identity and record] Records that carry no signature leave authorship implicit in whoever wrote | "Our records are UNSIGNED — authorship is implicit in the writer." | DIFF:52
+- [1 Identity and record] When a snapshot and a record disagree in a fold, the record's richer fields win | "snapshots update status only — they never overwrite the launcher's richer fields" | DIFF:12
+- [1 Identity and record] A fixed defect's description is kept as the record of why the fix was made | "this section is kept as the record of a defect that no longer exists, because it is the reason the fix was made" | RAISE:273
+- [1 Identity and record] An item fixed by later work but never closed keeps being counted: a named fault | "a gap fixed by later work but never closed, so every census still counts it" | SWEEP:4
+- [1 Identity and record] Closing wrongly is the worse error, so an item with one half done stays open, and its record says which half | "a wrongly-closed gap hides real work" | SWEEP:51
+- [2 Knowing] Checks fall into three classes: live observation, pattern over source text, pure logic on imported functions | "The 115 split three ways, not two" | DESK:257
+- [2 Knowing] A check that reads the source confirms only what the author wrote | "a check that reads the source can only confirm what the author wrote, never what the user gets" | DESK:9
+- [2 Knowing] A verifier's verdicts are confirmed, false or unverifiable; unverifiable is reported, never rounded | "CONFIRMED 6 · FALSE 1 · UNVERIFIABLE 2" | DESK:37
+- [2 Knowing] Before a probe's positive result is believed, the probe is tested on a case that should be negative | "The instrument was calibrated before this was believed" | DESK:77
+- [2 Knowing] Two sound observations that disagree mean the fact changed between them | "The two observations are both sound and they disagree, which means the fact changed between them." | DESK:87
+- [2 Knowing] A probe that would change the state it measures is not run | "is one that would change the state it is measuring, so it was not run" | DESK:126
+- [2 Knowing] A probe that cannot tell two causes apart is not run | "a probe that cannot discriminate would have produced a confident wrong answer rather than no answer" | DESK:178
+- [2 Knowing] A verifier discloses the side effects of its own probes and accounts for everything it sent | "**Side effect I caused, disclosed:**" | DESK:131
+- [2 Knowing] Means and opportunity are written as a correlation, not a finding | "That is means and opportunity, not evidence, and it is written here as a correlation rather than a finding." | DESK:100
+- [2 Knowing] A count states the definition it depends on, and what the counter was not cleared to see | "with the qualification that it depends on a definition" | DESK:297
+- [2 Knowing] A verification report ends by naming the most load-bearing claim still unverified and what would close it | "the claim closest to the user's hand and the furthest from any evidence" | DESK:311
+- [2 Knowing] If the subject changed during verification, that is said first and every observation is time-stamped | "A moving target, and it must be said first." | DESK:15
+- [2 Knowing] A store can return your data unchanged while the engine that acts on it has dropped it | "The worst kind of wrong: undetectable by read-back." | DIFF:56
+- [2 Knowing] Comparing two copies with each other does not compare either with the source | "parity holds over two identically broken files" | RAISE:99
+- [2 Knowing] A list of what must change is measured by adding one instance and reading the failures | "The original table was assembled by reading; it was then MEASURED" | RAISE:34
+- [2 Knowing] A claim that could not be proved in this run is kept, marked as resting on something other than evidence taken here | "on the strength of the check's own header, not on evidence taken here" | RAISE:188
+- [2 Knowing] A source cited with permission can be made citable under a visible label of its class | "citable WITH labeled provenance" | DEMAND:18
+- [Thinking] A comparison method: drop what is identical, test the rest for same behaviour and for what depends on it, add up what is left as cost | "sum the surviving contrast as **migration cost**" | DIFF:5
+- [Thinking] A long comparison is closed with one sentence for the person who decides | "**Verdict sentence for the sponsor:**" | DIFF:86
+- [Value and cost] A control on the record of spending is not a control on the money | "it is an invariant about the *ledger*, not about the *wallet*" | SPEND:92
+- [Value and cost] The record of a spend is never refused, even over the limit | "it destroys the only record that the charge happened" | SPEND:54
+- [Value and cost] A gate nobody is made to call is passed by not calling it | "Not by defeating anything. By **not calling it**." | SPEND:107
+- [Value and cost] Recording is not gating | "Recording is not the gate, and cannot be made into the gate without becoming (a) or (b)." | SPEND:243
+- [Value and cost] The gate writes a reservation that the later record consumes, so a missing ask shows as data | "An omission stops being a silence and becomes a row." | SPEND:274
+- [Value and cost] A spend control is built to fail toward refusal | "A refusal that is wrong costs a retry; a permission that is wrong costs money." | SPEND:288
+- [Value and cost] The only control that reaches the money sits where the credential is used | "The only design that reaches the money: put the credential behind the gate" | SPEND:295
+- [Value and cost] A ledger is the organization's belief about its spending; matching it to the supplier's invoice is separate | "Karant's ledger is Karant's belief" | SPEND:359
+- [Value and cost] A limit is enforced against an estimate, so the overshoot is bounded by one call's error | "The bound is "one call's error", not zero" | SPEND:354
+- [Value and cost] A limit nobody set limits nothing; whether no limit means refuse is a product decision | "a ceiling that nobody set enforces nothing" | SPEND:363
+- [Value and cost] Two askers at once can each see the same room left | "The overspend is bounded by concurrency, not by the cap." | SPEND:148
+- [Value and cost] One approval must not cover several purchases | "One verdict, three purchases." | SPEND:140
+- [Value and cost] A spend that is not recorded is invisible to every later asker | "an unrecorded spend is *invisible to the gate for every future caller*" | SPEND:133
+- [Value and cost] Asking "may I?" for a plan not yet confirmed must not hold budget | "must not consume headroom for a plan nobody has confirmed" | SPEND:474
+- [Value and cost] A retry reuses its reservation, or a bad network turns into a budget refusal | "a flaky network becomes a budget refusal" | SPEND:433
+- [Value and cost] Free use is recorded at zero cost so the free budget can be seen | "embeddings are `usd 0` today but the free tier is a budget" | SPEND:717
+- [Value and cost] Effort is sized by the decisions a person must make, and work is split into mechanical, needs judgement, must not be attempted | "Effort is expressed as *what a person has to decide*, because none of this is hard to type." | AUDIT:416
+- [Value and cost] In a cost table a cost shared by two rows is counted once | "priced there, not twice" | DIFF:60
+- [7 The product] Demand is kept as a register with kinds: stated, inferred, stated by behaviour, presupposed | "Two kinds: stated (a member's testimony, quoted-or-dropped per the v2-requirements rule) and inferred" | DEMAND:1
+- [7 The product] An inferred priority is always provisional and the person it is about verifies it | "ALWAYS provisional, he is the verifier; a later signal supersedes" | DEMAND:1
+- [7 The product] How one organization's needs rank against another's is spoken each time, not stored as a rule | "Cross-org arbitration itself stays spoken via the lens, never stored as doctrine." | DEMAND:1
+- [7 The product] Reliability and vocabulary integrity are not one more client; they carry every client | "load-bearing for every org above, not a competing org" | DEMAND:10
+- [Mechanism and enforcement] A check must point at the current definition, not at the files that once held it | "correct about the invariant and pinned to the wrong artefacts" | RAISE:299
+- [Mechanism and enforcement] A check that fails the correct way of working is worse than none; so is one people have learned to overrule | "A check people have learned to overrule is worse than no check" | RAISE:391
+- [Mechanism and enforcement] A check reports which input it read | "so a guard that silently changes its input can be audited" | RAISE:75
+- [Mechanism and enforcement] A rule is not switched on before the existing code can satisfy it | "a rule added before that would fail the build on twelve lines it cannot fix" | RAISE:124
+- [Mechanism and enforcement] Searching for a forbidden string is steadier than searching for an expected order | "a grep over a *forbidden string* is a far more stable thing than a grep over an *expected ordering*" | SPEND:315
+- [Mechanism and enforcement] Two checks for one fact: delete the weaker | "two checks for one fact means the weaker one is what people read" | SPEND:744
+- [Mechanism and enforcement] A weak check may stay if it is labelled weak | "Weak, and stated as weak." | SPEND:692
+- [Mechanism and enforcement] Before deleting from a hand-made list, the check that proves the list is written and checked in | "a hand-counted list of dead keys is exactly the kind of check this repo has been wrong about before" | AUDIT:480
+- [Mechanism and enforcement] Adding a legal value is safe; removing one silently leaves stored values the rule no longer covers | "Widening is therefore safe and *narrowing is silently wrong*" | RAISE:502
+- [Mechanism and enforcement] Text retyped by hand loses safeguards; generate it from the source | "retyping this body silently dropped five guards" | SPEND:602
+- [Mechanism and enforcement] A limit carried by the data is stronger than one an operator can switch | "A constraint the data carries vs a setting an operator can change." | DIFF:58
+- [Mechanism and enforcement] A unit of work writes one record row per act, so a second party can check it without touching the user | "one record row per dispatch converts the whole class from UNVERIFIABLE into a live check" | DESK:348
+- [Patterns] Unused look-alikes left in place teach the next person to add another | "add an eleventh that also does nothing" | RAISE:256
+- [Patterns] Two stale things that depend on each other are removed together or not at all | "deleting the key is right and deleting the `BUILT` entry is right, but only together" | AUDIT:315
+- [Patterns] Before dead text is cut, the rules in it that still hold are lifted out | "those need lifting out before the rest is cut, not deleting with it" | AUDIT:272
+- [Patterns] A prose copy of a list that no check covers is where drift happens | "a tenth place that **nothing enforces**" | RAISE:267
+- [8 Measuring] A count states its scope and what it excluded, so it can be reproduced | "Scope and exclusions, stated so the counts are reproducible" | AUDIT:44
+- [8 Measuring] A misleading cell carries its warning beside it | "stated so nobody quotes it wrongly" | AUDIT:99
+- [8 Measuring] Files that mention a thing and files that must change for it are two different counts | "The number that matters to somebody adding a workflow is the number of files that must CHANGE" | RAISE:45
+- [8 Measuring] An untidy result is left in the transcript | "omitting it would make the measurement look tidier than it was" | RAISE:182
+- [8 Measuring] A result of zero is reported with the reason it is zero | "The honest outcome is that the doc-gap remainder of the census is real, not inflated." | SWEEP:24
+- [8 Measuring] What earned a result is listed as characteristics with evidence, apart from facts that were only present | "earned_by" beside "obiter" | EVENTS:14
+- [Time and mortality] Syncing work off a machine that can die is an act with a name | "mortality sync executed on Anak agreement" | EVENTS:20
+- [Time and mortality] A reservation's life is set between the slowest honest use and a crashed holder | "short enough that a crashed run does not hold a ceiling hostage" | SPEND:438
+## Terms and names
+- register (factory register) | coined use | the family of words an analogy brought: "every factory-register word" | AUDIT:22
+- semantic-register sweep / line→workflow sweep | named operation | the rewrite of the old register's words; "the line→workflow sweep was instance one" | AUDIT:24
+- identity statement | named entry | "Karant is workflow-runtime infrastructure for HITL workflow creation" | AUDIT:20
+- continuation clause | law analogy | the clause of a deletion contract naming what is left for later | AUDIT:26
+- production line / factory floor / the Factory | retired factory words | "survives only as manufacturing-flavoured prose" | AUDIT:36
+- the documents machine | name | "already the repo's own phrase" for Factory V1 | AUDIT:227
+- identifier rule | named rule | "a column, table, function or constant moves only through a migration with a reason of its own" | AUDIT:40
+- identifier-form / bare-word | defined terms | touches `[A-Za-z0-9_./-]` or is "free prose" | AUDIT:86
+- IDENTIFIER / EVOLVED-COMPATIBLE / LEGACY / DEAD | the four audit buckets | must not change; keep; propose a replacement; "describes something that no longer exists" | AUDIT:127
+- frozen record / LIVE `comment on` string | distinction | header comments in applied migrations against "objects a reader queries, not history" | AUDIT:349
+- backtick rule | named rule | the rule for "line" a gate is asked to ratify | AUDIT:477
+- carve-out | law word | a narrow exception to a rule (typography; a quotation) | AUDIT:394
+- station | factory analogy | "the general word for a step in a walked process" | AUDIT:186
+- gate (coverage, spend, human, cost, page, PALAD, confirm, consent, naming) | one word, many senses | table of senses with counts and verdicts | AUDIT:198
+- stop | term | "V2's counterpart of the Factory's gate" | AUDIT:212
+- run / workflow / chain / walk / decision point | terms | "keep. Not register." | AUDIT:216
+- cage ("the cage with no escape clause") | analogy | the restrictive agent policy on `run_gates` | AUDIT:138
+- misnomer | term | a name whose words no longer mean anything (`v1` on V2 routes) | AUDIT:163
+- command ledger / command-list-is-real | named list and its check | suite names quoted "character for character" and enforced | AUDIT:168
+- Change (capital) | unit of work | "its own Change, its own reason" | AUDIT:422
+- candidate-orphan key / orphan check | terms | a key nothing references; the check that must prove it | AUDIT:297
+- coinage / minted | terms | "a coinage was minted and removed the same day" | AUDIT:371
+- human gate / "preparation for a human gate" | term | the point where a person rules | AUDIT:9
+- sponsor | role word | the person whose rulings and quotations stand | AUDIT:237
+- AI draft banner | named text | "⚠ AI draft · not run · not tested · not reviewed" | AUDIT:4
+- structural / conventional | distinction | a limit held by structure against one held by "convention plus a grep" | SPEND:40
+- spend gate / `spend_gate()` | tool name | the "may I?" asked of the database before paying a vendor | SPEND:19
+- cap / ceiling / headroom | cost terms | the limit and what is left under it; estimate must fit "what is **left**" | SPEND:97
+- `record_usage()` / `usage_ledger` | tool and table | the only writer of the usage record | SPEND:70
+- idempotency key | term | the stable key that makes a replay write nothing twice | SPEND:205
+- fuse (per-run fuses) | electrical analogy | "they bound one run, and by construction say nothing about the org" | SPEND:157
+- reservation ledger / `spend_authorize` / `spend_authorizations` | proposed mechanism | "the gate WRITES, and the ledger consumes what it wrote" | SPEND:251
+- reaper | name | the job that clears expired reservations | SPEND:283
+- no_cap_configured / cap_reached / would_exceed_cap / within_cap / already_authorized | status words | reasons the gate returns | SPEND:556
+- plan pre-flight | term | the read-only check of a plan "nobody has confirmed" | SPEND:474
+- one door (`callModel`) | named pattern | "the single door to every paid model" | SPEND:297
+- canary | named pattern | the planted case "that makes it capable of failing" | SPEND:672
+- behavioural check | term | a check that acts as real roles inside a rolled-back transaction | SPEND:661
+- SUMMARY line | interface convention | one `SUMMARY <name> <passed>/<total>` line per suite | SPEND:668
+- "a station that verifies nothing" | named failure | quoted from CLAUDE.md as the kind of check a grep is | SPEND:41
+- "false in the flattering direction" | coined phrase | wrong in the way that makes things look better | SPEND:375
+- reconciliation | accounting term | matching the ledger to the supplier's invoice | SPEND:213
+- data value / label (`labelKey`) | distinction | refusal reasons "stay as Postgres stores them" | SPEND:760
+- raise | document kind and act | "raise, not decision" | RAISE:1
+- PARTLY DISCHARGED | law word | status of a raise whose permission-free part is done | RAISE:8
+- fact pattern | law word | the measured state of affairs a raise rests on | RAISE:31
+- mention spread | coined | files that name a thing, against files that hold the list | RAISE:42
+- guards (workflow-row-vocabulary, decision-point-vocabulary, v2-message-keys, message-keys-resolve) | check names | static rules that keep copies in step | RAISE:53
+- messages-checks | check name | compares the two dictionaries "against each other" | RAISE:88
+- `labelOrRaw` | tool name | prints a data value's label or its raw id | RAISE:77
+- DSL / `DSL_LINES` / dsl-parity-checks | names | the authored form of a workflow and its parity check | RAISE:55
+- PHASE / unknown-order | names | where a workflow sits in the rough order of work; its honest absence | RAISE:56
+- lane | term | the stream that owns a change: "outside the lane that made this change" | RAISE:121
+- the fence ("gap in the fence") | analogy | the set of checks round a vocabulary | RAISE:229
+- dead weight / "a superseded vocabulary, not a spare one" | terms | keys kept for nobody | RAISE:236
+- "THE ONE THAT GATES" | phrase | the one axis of three that carries authority | RAISE:323
+- eleven universal cognitive functions / ten workflow types | named model | "The model was on a wall before it was in this schema" | RAISE:333
+- decision point `<line>.<decision>` / `find_precedent` | vocabulary and tool | compound id so "have we decided this before?" is asked per workflow | RAISE:519
+- IMMUTABLE / STABLE ("honestly") | database terms | marking a table-reading function immutable is "a lie to the planner" | RAISE:467
+- copy-drift failure / staleness failure | named failures | what a guard catches against what "nothing currently catches" | RAISE:507
+- "0011's ritual" | named step | the lock-down call every routine-creating migration ends with | RAISE:672
+- demand register | named record | "Org-scoped demand register" | DEMAND:1
+- stated / inferred / stated-by-behavior / presupposed | kinds of demand | testimony; read off choices; shown by what someone did; assumed to exist | DEMAND:19
+- quoted-or-dropped | named rule | a stated need is quoted exactly or left out | DEMAND:1
+- the lens | tool name | where cross-org ranking is spoken | DEMAND:1
+- seat / racing-<name> / seat-chat fallback | motor-racing analogy | a named place a person or agent drives from | DEMAND:17
+- reliability triad (liveness/isolation/standing) | coined | three properties every org's work rests on | DEMAND:10
+- semantic-space integrity | coined | the health of the shared vocabulary | DEMAND:10
+- cross-cut | term | a priority that runs under all orgs | DEMAND:10
+- help-in-silence / toolsmith watch / "offers not tasks" | coined | standing support with no asks made | DEMAND:9
+- funnel-advance | sales analogy | moving a prospect to the next stage | DEMAND:5
+- leak-ledger | named record | cited as context for out-of-band answers | DEMAND:6
+- seatworthiness | coined | the property a seat must pass before a new deal is taken | DEMAND:14
+- template inventory | term | the approved outputs that are "the bot's I/O vocabulary" | DEMAND:16
+- inbound intake membrane | biology analogy | "hand files/prompts to Karant without entering the app" | DEMAND:19
+- labeled provenance / not_citable | terms | a source class shown as distinct; chunks held back meanwhile | DEMAND:18
+- per-file receipt / deliverable-form negotiation | capabilities named | proof each file landed; agreeing the form before generating | DEMAND:21
+- shared event log / event-architecture ladder / rung | named structure | "rung 1 of the event-architecture ladder" | EVENTS:1
+- adapter / CHANNELS / KINDS / trust grammar | event vocabulary | one writer "holds the vocabularies" | EVENTS:1
+- watch REGISTRY | term | "what to watch", apart from "what HAPPENED" | EVENTS:1
+- named-not-built / "climbed on proof only" | coined | rungs that have a name and no build | EVENTS:1
+- charter, invite-sent, casualty, message, binding, reply, channel-live, signal | event kinds | the kinds seen in the log | EVENTS:1
+- declared / authenticated:<channel> / system | trust values | the grade on each event | EVENTS:2
+- voice: karant-own | field value | the system speaking as itself | EVENTS:8
+- climb-ratio / earned_by / characteristic / obiter | coined, law word | what earned a success against what was only present | EVENTS:14
+- pre-tick-poll era | coined | the time before the bot polled on a tick | EVENTS:9
+- casting-registry / role hole | theatre analogy | the list of who plays what, and a gap in it | EVENTS:18
+- mortality sync / "repo body" / "this box" | mortality analogy | pushing work so it "survives this box" | EVENTS:20
+- mortal rung | mortality analogy | a storage place that can be lost: "only copy was on a mortal rung" | EVENTS:25
+- OUT-OF-BAND | term | a commitment made on a channel the system does not watch | EVENTS:23
+- adoption-distance signal | coined | what out-of-band use says about how far a person is from the system | EVENTS:23
+- reserved-unclaimed | status word | a seat named and not yet taken | EVENTS:24
+- scope thesis / capability-rent / convergences | names | captured thesis and what it agreed with | EVENTS:25
+- delivered-to-attention | status word | a relay reached the person's notice | EVENTS:13
+- Crime Scene (method, skill) / visual grammar / live-on-open | names | a reusable visual method; "db-backed live-on-open recommended" | EVENTS:22
+- false-open / un-propagated-success pattern | named fault | fixed, never closed, still counted | SWEEP:3
+- anti-entropy pass | physics analogy | a sweep that removes stale open items | SWEEP:3
+- gap ledger / census | named record and count | `gaps.jsonl` and the count of what is open | SWEEP:1
+- CLOSES / ANSWERS / SUPERSEDES / PARTIAL … still open | record verbs | how a later record settles an earlier one | SWEEP:21
+- needs-verify | bucket | "machine/ephemeral state, out of read-only scope" | SWEEP:13
+- tree fact | coined | a fact settled by reading the repository, against machine or session state | SWEEP:45
+- cockpit / statusline / install-f1-car | motor-racing analogy | harness tooling named as a racing car | SWEEP:46
+- desk / room / topic / General | names | the Telegram surface and its places | DESK:7
+- verifier / implementer | roles | "a separate agent that did not build the desk" | DESK:3
+- live probe / live observable / regex-over-source / pure-logic | check classes | what a check actually touches | DESK:243
+- CONFIRMED / FALSE / UNVERIFIABLE / CONFIRMED (qualified) | verdict words | the verifier's results | DESK:25
+- moving target | term | a subject edited during verification | DESK:15
+- anchor message | term | the control case used to calibrate a probe | DESK:81
+- unit run / terminal / orphaned / casualty row | terms | a run's states as derived from the record | DESK:289
+- withheld row / clearance | terms | a row the reader may not see | DESK:285
+- shared record / seq / `record.mjs` | names | the common record and its reader | DESK:284
+- oracle | testing word | "turns the record into the oracle the desk currently lacks" | DESK:339
+- read-shaped / mutating | distinction | commands that only read against those that change state | DESK:341
+- hello, factory, tour, drivereset, flow | command names | walk-through, list lines, deeper tour, restore skipped, narrate changes | DESK:143
+- comparison operation / identity partition | named method | "identical → dropped, zero cost" | DIFF:3
+- behavioral equivalence / dependency impact / migration cost | method terms | the three tests on what is not identical | DIFF:5
+- IDENTICAL / MAPPABLE / MISSING-THERE / MISSING-HERE / INCOMPATIBLE | verdict words | "Cost is t-shirt per row" (S, M, L, XL) | DIFF:45
+- Buzz / relay / kinds / npub / h-tag channel / NIP-29, NIP-42 | outside protocol names | the Nostr-based venue compared against | DIFF:24
+- cargo | coined | a payload carried inside a kind the host accepts | DIFF:53
+- relay-emitted only | term | kinds only the host may write | DIFF:27
+- closure by later record | named rule | a gap "is closed by a later record, never by removing the noticing." | DIFF:36
+- fold | term | rebuilding state from the log | DIFF:37
+- bodies by reference | named rule | payloads capped; large text sent by pointer | DIFF:38
+- typed ask / asks | term | a question with a computed reason, options and a state | DIFF:55
+- product spine / dealbreaker / moat | analogies | the one row that decides the comparison | DIFF:79
+- seat registry | term | where seat identities are kept | DIFF:52
+- venue | term | a place to run or show work that one buys | DIFF:61
+- spike / FINDINGS / WF-08 | names | the trial branch, its findings file, a numbered finding | DIFF:21
+- transcribe / recreate / one-way projection | distinction | storing a run's transcript elsewhere against running it there | DIFF:57
+## On the owner's themes
+- cost: a whole proposal on making a spend limit real; its honest claim is narrower than "cannot be exceeded" | "**not** *"the spend limit cannot be exceeded."*" | SPEND:374
+- cost: the true ceiling is at the supplier, outside the system | "The key itself is the real ceiling." | SPEND:366
+- cost: which error is cheaper decides the design | "A wrong refusal costs a retry. A wrong permission costs money." | SPEND:416
+- cost: money that left cannot be refused after the fact | "Every post-hoc refusal is a refusal to write down a fact" | SPEND:348
+- cost: comparison costs given in t-shirt sizes, summed to a verdict | "two XLs with an L-sized moat around each" | DIFF:65
+- pace: one sprint, named as the only one | "the only explicit sprint ever declared" | DEMAND:2
+- pace: a deal deliberately placed after a quality bar is met | "gated AFTER a seatworthiness-passing seat exists" | DEMAND:14
+- fuel / allowance before renewal: nothing in this slice speaks of spending an allowance before it renews; nearest is a reservation that expires | "expires_at" | SPEND:441
+- analogies: factory (station, gate, line, floor), law (raise, ruling, carve-out, obiter, fact pattern, discharged), motor racing (seat, racing-<name>, cockpit, f1-car), mortality (mortal rung, repo body), electrical (fuse), fences and doors | "the founding 'software factory' analogy predates this identity" | AUDIT:21
+- analogies: a metaphor is judged by whether it is still read literally | "not a metaphor anyone is still reading literally" | AUDIT:191
+- behaviour: need is read from what a person did, as its own kind | "kind": "stated-by-behavior" | DEMAND:19
+- behaviour: an action counted as a reply | "the strongest possible reply" | DEMAND:17
+- reality: the system's records are its belief, and the world can differ | "a control on **Karant's belief about its own spending**" | SPEND:344
+- reality: claims about another system taken only from running it | "was **OBSERVED** there against a running relay" | DIFF:22
+- mortality: work on one machine is at risk until synced | "the day of mints/ledgers/tutorial/event-log survives this box" | EVENTS:20
+- mortality: the cause of dying sessions traced to a full disk | "likely the session-death driver all day" | EVENTS:17
+- agent-to-agent protocol: one event shape for every channel, with a trust grade | "{at, channel, actor, kind, payload, trust}" | EVENTS:1
+- agent-to-agent protocol: a second agent verifies the first without reading its tests | "did not read the implementer's suite as evidence" | DESK:3
+- agent-to-agent protocol: making each act a record row lets another seat observe it | "so the reply is observable from a second seat" | DESK:338
+- agent-to-agent protocol: an outside protocol was measured for fit; the log fits, the typed question does not | "the log layer is a natural fit" | DIFF:40
+- tools and interfaces: a required parameter makes the compiler the enforcer | "what makes `tsc` the enforcer" | SPEND:736
+- tools and interfaces: a bot's command menu read live as an interface contract | "Exactly the five named, in that order." | DESK:150
+- tools and interfaces: one writer script owns a log's vocabularies | "scripts/event.mjs is the ONLY writer" | EVENTS:1
+- raising abstraction: by the agent, a success is abstracted into the characteristics that earned it | "the causal differentiator" | EVENTS:14
+- raising abstraction: by the agent, a table is compressed to one sentence for the decider | "Verdict sentence for the sponsor" | DIFF:86
+- patterns: named recurring faults in this slice: false-open, station that verifies nothing, one vocabulary in five homes, one verdict for three purchases, guard pinned to history | "the un-propagated-success pattern" | SWEEP:3
+- reading order: a reading order can send every newcomer into text about a deleted thing | "**This is 90% of a 925-line spec that `CLAUDE.md`'s reading order still sends every new agent to.**" | AUDIT:273
+- interactive or visual explanation: a person needed a diagram, not text, and supplied an example | "3-turn diagram-not-text rework loop ending in him supplying an example URL" | DEMAND:23
+- interactive or visual explanation: the desk teaches by walk-through commands | "walk me through this desk, step by step" | DESK:143
+- consciousness and self: the system describes itself as one mind reached by several entrances | "same brain/different door" | EVENTS:8
+- decision circuits or Jev: nothing in this slice names Jev or decision circuits; nearest is the typed decision vocabulary | "the 29-value `<line>.<decision>` vocabulary" | DIFF:19
+## Already covered (extra evidence only where it adds something)
+- A1: AUDIT:38, "Borrow a word with its definition or coin a new one — never borrow and redefine."
+- A12: AUDIT:208, the gate/stop collision and the station/function collision are each logged as one concept under two words
+- A15: AUDIT:350, "A record is not repaired." applied to migration header comments; live database comments move by a new migration
+- W9: AUDIT:212, "stops rather than gates"
+- D9: AUDIT:236, the source of the quote: it is the sponsor's own sentence, kept verbatim in a message file
+- B9: SPEND:8, "PROPOSAL. Nothing in this document has been applied." (a planned thing marked planned at the top)
+- D2: SPEND:638, "a check that only asserts the happy path cannot fail, and a check that cannot fail is not a check"; pairs of canaries, "If (b) failed, (a) proves nothing" SPEND:647
+- F1: SPEND:695, "A type is a check that cannot go stale from a file move." (top rung in practice)
+- M1: SPEND:129, a whole product surface spends and "writes no ledger row at all"
+- D1: RAISE:358, "a hard-coded fact about the database is what went stale the first time, so it is not hard-coded a second time"
+- D7: RAISE:169, results "read off the failures rather than off the source"
+- F3: RAISE:303, "once a rule has been overruled to get a build through, the next real drift it reports is read as the pin being stale again"
+- D6: DESK:280, "38/38 is 38 of 42 attempted"; "A skipped guard has NOT passed."
+- D4: DESK:3, verifier independence stated by authorship and by evidence source
+- C7: DESK:302, a withheld row "cannot be excluded from this seat"; SWEEP:41, a needs-verify bucket
+- B8: DESK:222, "The conclusion holds only for the code as of `20:14:02Z`."
+- B2: EVENTS:5, trust grades on every event ("authenticated:telegram", "declared", "system"); DIFF:52, keys cannot be revoked, only membership
+- B4: EVENTS:1, "append-only; a wrong event is corrected by a later event, never edited"
+- S6: EVENTS:1, "what HAPPENED lands here" against the watch registry
+- C1: EVENTS:23, an out-of-band commitment entered with trust "declared"; DEMAND:16, a relayed need corrected by the person, "superseding the earlier HITL reading"
+- B10: EVENTS:17, only "regenerable-only" files deleted in a disk crisis
+- S4: DIFF:55, "waiting on you" derives from the typed ask
+- S3: DIFF:15, ask state open/answered/expired
+- C4: SPEND:372, "the honest claim after this work is" narrower than the flattering one
+## What I am least sure of
+- Whether "the lens" (DEMAND:1), "leak-ledger" (DEMAND:6), "climb-ratio" (EVENTS:14) and "capability-rent" (EVENTS:25) are defined elsewhere; these files only use them, so my one-line meanings are read from context.
+- Several "new ideas" on checks (three classes, calibrating a probe, skipped is not passed) sit close to D2, D6 and D7; I listed them as new where the source states a distinction the merged list does not.
+- DEMAND and EVENTS hold names and contact details of real people and clients; I kept those out of this file, so a few ideas are quoted from the register's founding line and not from the row that best shows them.

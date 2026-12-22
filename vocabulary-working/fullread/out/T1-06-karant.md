@@ -1,0 +1,307 @@
+# T1-06-karant
+## Coverage
+- Read in full: 1 files, 570 lines
+- /home/user/awannaphasch2016/karant/docs/record/gaps.jsonl (570)   cited below as G:<line>; one JSON record per line
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 1] An append-only ledger is corrected only by a later typed record; there is no reopen | "the ledger is append-only and there is NO reopen record" | G:320
+- [Book 1] A closing record must name exactly what it closes; naming a neighbour closes it too | "A CLOSURE RECORD CLOSES EVERY GAP ID ITS TEXT MENTIONS, not the one it names" | G:320
+- [Mechanism] A capture tool refuses what it cannot parse; it never stores it and reports success | "it reported success over a captured nothing, twice" | G:49
+- [Book 8] A count that grows when work is paid down will not be paid down | "a queue where paying down lengthens the count is one nobody pays down" | G:154
+- [Book 4] Work waiting is read from a queue, never recalled | "memory is not a queue, and a lane held in the head empties silently whenever attention moves" | G:115
+- [Book 4] Waiting on one's own helpers is not being blocked | "no lanes running plus a non-empty queue is the condition to ACT" | G:116
+- [Book 6] The owner reads only the report, on purpose, so the report must be complete | "Work that does not reach a report did not happen" | G:90
+- [Book 6] An audit of unreported work walks the requests, not the outputs | "indexed by OUTPUT (scan the repo for records) rather than by REQUEST (walk the asks)" | G:95
+- [Thinking] A named bias: looking for a fix near the last fix | "I search for solutions in the space nearest to a similar problem already solved, rather than re-typing the problem" | G:77
+- [Thinking] A proposal names the field that already has a theory of the problem | "A proposal naming no domain is a local-search result and should be marked as one" | G:78
+- [Patterns] Separate write sets do not prevent a race | "an agent READING a file another agent writes is a race even when their write-sets are disjoint" | G:79
+- [Patterns] Two agents holding different versions of one thing is cache incoherence, not deadlock | "two holders of the same address with different values" | G:99
+- [Patterns] Conflict resolution is the wider class | "CONFLICT RESOLUTION is the superset; coordination patterns sit inside it; consensus is one instance" | G:82
+- [Book 3] Four roles around one finding, not to be held by one actor | "who found it, who judges the kind, who declares it, who picks the rule" | G:83
+- [Book 3] The remedy for an agent judging itself is balance of power | "no single party strong enough to dominate" | G:100
+- [Book 3] Agents take the organization's roles because they are like people in all but one property | "an agent is shaped like a person in every property this layer cares about and differs in exactly one" | G:113
+- [Book 6] What a change is and carries is settled before the layer that delivers it | "Building delivery before content is backwards" | G:89
+- [Book 8] From log to decision in named stages; every detector trades false alarms against misses | "log -> projection (the projection IS a signal) -> properties (gradient-like among them) -> a DECIDABLE state -> a judge/threshold/filter/detector" | G:111
+- [Mechanism] Observe, then declare, then enforce, in that order | "a UI that lets you declare a file scope before anything enforces it is a label wearing authority" | G:161
+- [Patterns] A ladder also has a way down | "a problem at rung N is evidence it never EARNED rung N -> demote to a rung it can hold" | G:259
+- [Patterns] Each rung states its blast radius, its guardrail and its teardown | "ELIMINATE THE RISK SURFACE when the rung no longer needs it, rather than relying on discipline" | G:260
+- [Patterns] A proven climb becomes the floor only when it is machinery, never by precedent | "a rung becomes the floor only when (a) the climb to it is machinery" | G:432
+- [Patterns] At a climb, record which features earned it | "record WHICH characteristics did the earning" | G:434
+- [Patterns] A group of agents is composed for coverage, confidence or scale; checks follow the purpose | "Do NOT add confidence-machinery to a coverage job" | G:267
+- [Patterns] Pattern and strategy are different things | "Patterns are the pieces; strategy is how you choose the pieces for a situation" | G:268
+- [Patterns] A unit starts as a task force and ends by default | "institutionalization is earned, sunset is the default" | G:204
+- [Patterns] A unit matures on two axes: how it is built, how permanent it is | "an intelligent unit matures on TWO ORTHOGONAL AXES" | G:362
+- [Patterns] A new group announces its composition before it works | "it must ANNOUNCE composition FIRST" | G:249
+- [Patterns] The first unit should be one that cannot hallucinate | "the first unit should have NO intelligence" | G:526
+- [Book 1] An agent standing in for a person may use permissions, never give binding judgement | "a phantom may EXERCISE permissions and may never ORIGINATE binding judgment" | G:169
+- [Book 1] The product takes a party at face value; the log knows who is behind it | "KARANT must NOT know who pulls the strings behind a seat" … "THE LOG must know the full chain" | G:201
+- [Book 1] Several real people acting through one login leave one name in the record | "decisions by five humans write one name" | G:421
+- [Book 1] Who an actor is, what body it runs on, and its records are verified three different ways | "do NOT make the machine constitutive of identity" | G:458
+- [Book 1] What is observed about a person's behaviour is kept outside identity | "a subjective-observation layer WRAPPING identity (not inside it)" | G:220
+- [Book 1] Every heard variant of a name is kept as an alias; a weak match is asked | "low-confidence match -> ASK never guess" | G:277
+- [Book 1] A record about another machine is a claim with a date and an origin | "Records about bodies need {as_of, measured_by, machine}" | G:453
+- [Book 0] Words like "here" resolve wrongly on a second machine, and nothing errors | "A second body does not MISREAD them, it MIS-RESOLVES them — AND THE RESOLUTION SUCCEEDS" | G:451
+- [Book 2] Some faults cannot be found from inside | "a body cannot discover, from inside, a deficit that leaves no trace inside" | G:454
+- [Book 2] Record what a name resolved to, not only whether the act succeeded | "RECORD THE RESOLUTION not the outcome — emit claimed-vs-resolved side by side" | G:483
+- [Book 2] Three kinds of failure need three kinds of detection | "raises (free) · returns-wrong (needs an oracle) · returns-valid-but-other-world" | G:484
+- [Book 2] Evidence is made in a hierarchy, and its strength is a partial order | "TEST = one check, meaningful only GIVEN an environment + purpose; TRIAL = a group of tests with a purpose; EXPERIMENT = a set of trials against a hypothesis" | G:300
+- [Book 2] Evidence is capped when maker and checker are the same | "self-reported compliance is anecdote, independently verified is a unit of truth" | G:308
+- [Book 2] A reversal of an earlier conclusion names its type | "'we were wrong once' becomes an audit trail, not an apology" | G:445
+- [Book 2] A record sits at the finest grain the evidence supports, no coarser and no finer | "coarser silently loses truth" … "finer fabricates it" | G:394
+- [Book 2] A fix that works but is not propagated leaves the record worse than reality | "un-propagated success = reality BETTER than record" | G:358
+- [Book 2] Agreement across repeated runs is not correctness | "repeatability is orthogonal to correctness" | G:540
+- [Book 2] An empty search result needs a positive control | "A search over an unknown file type needs a positive control run in the same command" | G:537
+- [Book 2] A limit on what is read is stated and says what it dropped | "a cap is a named constraint (stated) or it does not exist; a coverage cap must print what it dropped" | G:546
+- [Book 2] A report keeps what was proved apart from what was happened upon | "'what the experiment proved' and 'what the run happened to find' in separate sentences" | G:564
+- [Book 2] Unstated assumptions are found by mining their failures | "presuppositions are SILENT when satisfied and LOUD on FAILURE" | G:439
+- [Book 2] A concept counts as true only if it accounts for every path its data takes | "flow is the highest EVIDENCE GRADE, not the definition" | G:424
+- [Book 2] An agent's own notes about a project are searchable but never quotable as evidence | "agent-understanding must be a SEPARATE, clearly-labeled DERIVED layer" | G:256
+- [Book 2] A citation shows what class of source it is | "a citation carries its SOURCE CLASS visibly" | G:393
+- [Book 2] Whether a thing can be used is a fact about thing, user and setting together | "record 'X affords A to P under E'" | G:429
+- [Book 2] Independent checking must be adversarial, not a second helper | "a second body helping produces the same blind spot twice in parallel" | G:531
+- [Book 2] Which parts make up a loop is declared before measuring it | "nothing checks a conclusion survives a re-cut of the loop boundary" | G:560
+- [Thinking] A principle is active only in the mode it was formed in; a mechanism carries it across | "a mechanism IS a cross-mode trigger" | G:412
+- [Thinking] Framings are verified, not only artefacts, by an independent agent, on triggers | "find the instance the frame cannot absorb, name the dual it ignores, say which tradition would refuse it" | G:359
+- [Thinking] Why analogy misleads | "sameness fires in the pattern-match, difference only fires when explicitly hunted" | G:305
+- [Thinking] Before acting, score understanding and sort the doubt | "INTENT ambiguity (only the human holds the fact) -> ask instantly; SUBSTANCE ambiguity (a lookup can settle it) -> research first" | G:346
+- [Thinking] A worry is turned into a detector on a schedule | "solve the FEELING by finding its computable detector" | G:166
+- [Time] What a message points to must live at least as long as the action it asks for | "the goal dictates the mortality, not the artifact's default TTL" | G:387
+- [Time] State is placed by what kills it and who must outlive it | "state shelves by what-kills-this-and-who-must-outlive-it" | G:392
+- [Time] Every time-bound thing carries a validity window, and expiry may change its form | "expiry TRANSMUTES, not just erases" | G:435
+- [Time] Three ways to die, each with its own guard | "Three deaths, three guards: idle / crash / unnoticed" | G:415
+- [Time] A recurring act declares its cadence, or its silence cannot be read | "AMBIGUOUS three ways — didn't run / ran and failed / ran and could not write the trace" | G:498
+- [Time] A concept is asked what would make it unnecessary | "telos synthesis asks what would make this UNNECESSARY" | G:444
+- [Time] Some triggers only a person or the world can raise | "a human/world-ACTIVATED trigger, distinct from the clock-activated cadence/tick" | G:264
+- [Time] A missed date is data for calibrating pace | "failures to complete a goal on time are DATA" | G:235
+- [Time] Memory states its audience before a move to several users | "every memory needs an AUDIENCE field" | G:411
+- [Book 6] Done depends on who receives it | "'done' is relative to WHO receives it" | G:246
+- [Book 6] A check before sending extends one hop to the final reader | "'Anak is okay with it' != 'the team can consume it'" | G:265
+- [Book 6] Watching a channel means holding a list of reasons to act | "No catalogue -> no watcher, whatever the plumbing does" | G:370
+- [Book 6] State that carries an intention gets its watcher when it is made | "name the subscriber (watcher/tick/human) or say NONE out loud" | G:279
+- [Book 6] A channel is composed from three smaller things | "a channel = watch (receive) + authorizer (permission) + transport-adapter" | G:302
+- [Book 6] A conversation belongs to the person, across channels | "ONE continuous thread that follows the PERSON, not the channel" | G:368
+- [Book 6] Outreach has fixed parts and parts set per audience; sending outward always needs consent | "never sends outward without approval" | G:271
+- [Book 6] A status one party cannot finish alone is reported as a handoff | "my part's true state + the named remainder + whose hands + what's staged behind it" | G:396
+- [Book 6] Input says how it should be treated | "intent declared with the input, perceived clearly by receiver" | G:288
+- [Book 6] Every incoming message gets a place and a stated result | "every unaddressed inbound needs a defined slot and a stated consequence" | G:558
+- [Book 6] Delivery of an alarm is not attention to it | "DELIVERED-IS-NOT-ATTENDED" | G:418
+- [Book 6] Conversation threads end with their task | "NESTED, TASK-SCOPED THREADS THAT EVAPORATE when their scope's human-in-the-loop task completes" | G:350
+- [Book 6] A deliverable needs a request from its recipient, in the recipient's own format | "a deliverable needs a request row whose actor IS the recipient" | G:552
+- [Book 6] A limit placed on an agent should be visible to whoever steers it | "a standing constraint on the agent was invisible to the person steering it" | G:524
+- [Book 3] Two permission layers only ever narrow each other | "layers only AND, never OR" | G:303
+- [Book 3] One source of policy, a defined winner, a standing review, an amendment route | "enforcement bodies don't author intent" | G:306
+- [Book 3] A guard acts where the guarded state exists, not earlier on the path | "a guard exerts force only where the guarded state exists" | G:231
+- [Book 3] A performer can be a program, neither person nor agent | "there is no third kind for a MECHANISM" | G:495
+- [Book 3] Judgement and credentials should sit in different bodies | "the reasoning body still holds every credential" | G:509
+- [Book 5] Each machine writes locally and a relay ships it; the row shape is agreed first | "a store the writers cannot reach DEGRADES INTO A MIRROR SILENTLY" | G:459
+- [Data-flow] A sequence number is not commit order | "BIGSERIAL IS NOT LANDING ORDER" | G:466
+- [Book 5] Waiting for a person is stored state, never held by the engine | "'wait for a human' is STATE, not compute, and must never live in a compute engine" | G:465
+- [Book 5] Before a move, state what must stay true; evidence cannot supply that | "evidence tells you WHETHER a property holds; it cannot tell you WHICH properties must hold" | G:467
+- [Data-flow] A record stores names with a version pin, never locations | "store NAMES never ADDRESSES (URN not URL)" | G:476
+- [Book 5] Machines are independent only through a shared medium | "a GOAL that requires a strong shared medium" | G:471
+- [Book 5] Every channel ends by appending one event of one shape | "separate TRANSPORT from RECORD" | G:431
+- [Book 5] Uncommitted work in a shared folder has no author | "THE WORKING TREE HAS NO landed_by" | G:490
+- [Mechanism] A guard that only advises is ignored by a second engine | "the guard must refuse (non-zero exit) rather than advise" | G:536
+- [Mechanism] Nothing checks that the runtime underneath still behaves as certified | "nothing checks that the runtime under it still behaves as when the certificate was earned" | G:567
+- [Value] A capability another ecosystem already has is rented; the mapping is owned | "rent the capability but OWN the mapping" | G:428
+- [Value] What is bought is one limit relaxed | "you do not buy a capability — you buy ONE bound relaxed" | G:517
+- [Value] Spare room is three different things | "The binding constraint is usually budget or context, NOT concurrency; say WHICH room" | G:269
+- [Value] The next experiment is chosen by the options it opens, as an order with reasons | "an experiment is priced by the option it creates" | G:440
+- [Value] A requirement nobody ruled is a priced option, not a law | "A rule we violate three times over is not a rule" | G:468
+- [Book 7] The product is what consulting leaves behind | "THE PRODUCT IS THE RESIDUE OF CONSULTING" | G:463
+- [Book 7] The product sits under any interface | "Interfaces (Grok-bot, Telegram, a future thing) are REPLACEABLE PIECES sitting on top" | G:460
+- [Book 7] A tool is one way of meeting a need, chosen by trial | "a TOOL is a REALIZATION of a capability, never the capability" | G:462
+- [Book 9] Named primitives become executable by being compiled; composing them yields new concepts | "name it -> control it -> DEPLOY it" | G:304
+- [Book 9] Mechanisms become an algebra only when they compose by laws | "an algebra without laws is automation wearing a math word" | G:443
+- [Closing] Every agent is an object; acting status is earned | "every agent is an object, not every object acts" | G:365
+- [Closing] The notebook is part of the mind | "take the notebook and you have not inconvenienced Otto, you have removed part of the person" | G:457
+- [Manual] A new intake surface ships with one worked example | "An empty intake board cannot be written into" | G:314
+## Terms and names
+- gap | defined term | "a gap is a RECORD, not a seventh writing type (it asserts a dated noticing" | G:41
+- derived / judged | record kinds | the two `kind` values on almost every row; not defined in this file | G:1, G:2
+- CLOSES / PARTIAL / ANSWERS / Supersedes / CORRECTS / REFINES / AMENDS | ledger verbs | first word of a record about an earlier record | G:121, G:445, G:555
+- ANCHORED | ledger verb | gap ids listed in a tracker issue: "now tracker-durable; ledger remains source of record" | G:210
+- lane / agent lane | queue | the agent-runnable queue: "115 ITEMS IN MY OWN LANE" | G:115
+- lens | work-graph mode | "it persists nothing, writes nothing to the tracker" | G:75
+- tripwire | pattern | "armed condition + pre-decided route" | G:166
+- Changework / Change | unit of work | isolation by branch plus a contract; "isolation of the SEMANTICS OF A CHANGE" | G:80
+- landing rite | named protocol | "the end owes a SHOWN, narrated, coalesced landing" | G:191
+- representation-by-kind | rule | "code=quoted diff+why · backend=run transcript · UI=clickable preview" | G:191
+- lifecycle constitution | pattern | Builder, Verifier, Narrator, Approver as separated powers | G:194
+- LANDING_LINE / FINDING_LOOP | DSL lines | declared workflows; "FINDING_LOOP is DECLARED and nothing EXECUTES it" | G:163
+- station 8 / the sitting | protocol step | the owner's ratifying step for a new word | G:189
+- vocabulary ceremony / permutation test | protocol | "creator NEVER verifier — independentOf applied to vocabulary" | G:189
+- anchor engineering | coined | "context terms are gravity anchors that bend the prior" | G:192
+- continuum thesis | coined | "graded truth requires a valuer, so the agent is a primitive of truth machinery" | G:192
+- semantic cultivation | borrowed (Haugen) | "deliberate tending of a vocabulary by a community under an authority" | G:442
+- corpus planning | service name | "get an organization's LANGUAGE right — per function" | G:461
+- pit wall | racing analogy | "the strategist reads telemetry and radios decisions without driving" | G:87
+- stint | racing analogy | "the auditable unit of an async collaboration" | G:175
+- in the car / on the road | racing analogy | terminal with full control / phone, steering | G:175
+- car / seat / driver | racing analogy | "the harness is a vehicle independent of who drives it" | G:187
+- flag / pit board | racing analogy | a trigger a human or the world raises, not the clock | G:264
+- corner / straight | racing analogy | "full throttle for PRECISION" / "full throttle for DISTANCE"; "slow in, fast out" | G:361
+- lap | racing word, two senses | a context compaction, and a rework count in the schema | G:47
+- dispatch | candidate borrow | "a report sent from the field by the person who was there" | G:88
+- decision surface | defined term | the report as the place a person answers | G:86
+- intelligent unit | defined term | skills, then skills plus isolated context, then a coordinated set | G:84
+- standing agent / task agent | distinction | "has its own cadence, audits work it did not do, and outlives the task that spawned it" | G:40
+- task force / department / clan | government analogy | chartered ad hoc, sunsets; permanent; "CLAN has NO PLACE in the semantic space yet" | G:204, G:366
+- standing-unit ladder | named ladder | ad-hoc call, chartered task force, standing unit, department/institution | G:367
+- workflow ladder | named ladder | "asked, skilled, delegated, orchestrated, declared, registered" | G:164
+- bug-fixing maturity ladder | named ladder | reporter's wording, mitigation, structural rename, root redesign | G:199
+- identity maturity ladder | named ladder | phantom, declared seat, account-backed, credential-verified, binding | G:352
+- watch-state ladder | named ladder | "unwatched -> catalogued … -> watched … -> attested" | G:395
+- storage-rung ladder | named ladder | "/tmp < session < agent-memory < git ledgers < artifact(+db) < Doppler < Supabase/RLS" | G:392
+- event-architecture ladder | named ladder | per-channel, shared log, bus, durable stream, actors | G:431
+- unearned climb | anti-pattern | "at rung N with no proof of N-1" | G:259
+- floor-raising / paved road | pattern | floor-by-substrate allowed, floor-by-precedent forbidden | G:432
+- climb-ratio / earned_by | pattern | from law's ratio decidendi against obiter dicta | G:434
+- phantom human | coined | "an agent other agents treat as human — role, permissions, identity" | G:168
+- identity laundering | coined | a borrowed seat or phantom passing as the person | G:169, G:187
+- seat-casting registry | named record | who is declared to drive which seat; "declared, never authenticated" | G:421
+- persona layer | coined | observed behaviour kept beside, not inside, identity | G:220
+- amanuensis | role word | the agent signing as the hand of the owner | G:344
+- POKE | named protocol | seat-to-seat message with "3-state (sent/delivered-to-attention/acknowledged)" | G:290
+- watch | coined primitive | "remembers its last-seen BASELINE and surfaces only the DIFF to SUBSCRIBERS" | G:302
+- authorizer | coined primitive | "capability computed at point of use … never stored on the principal" | G:321
+- reason-to-act catalogue / ECA | borrowed | "on event E, if condition C, do action A" | G:370
+- agenthood | borrowed (legal personhood) | "a STATUS a meta-object EARNS, not an implementation choice" | G:307
+- objecthood | candidate | "a bounded, identifiable, persisting bearer of PROPERTIES" | G:365
+- reify / anthropomorphize | candidate verbs | "reify:object :: anthropomorphize:agent" | G:369
+- affordance | borrowed (Gibson) | "the complementarity of the animal and the environment" | G:429
+- capability rent | candidate | "every capability has a different friction price per ecosystem" | G:428
+- execution-spec | candidate | a capability "bound to its currently-champion implementation PLUS the trial record" | G:386
+- transposition | candidate | "same piece, different key; every INTERVAL preserved, every ABSOLUTE PITCH changed" | G:467
+- deixis | borrowed | indexicals "whose origin was never recorded" | G:451
+- preconditions-unmet | borrowed (STRIPS) | "executing an operator whose preconditions were never checked" | G:457
+- environment envelope | defined term | measured at session start: machine, path, head, credential presence, reach probes | G:458
+- landed_by / actor | field names | stamped by the store / claimed by the writer | G:458
+- outbox / relay / stranded count | named protocol | local file in table shape; relay ships by id; count of unlanded rows | G:459
+- stage-0 | borrowed | run the conformance suite on the origin machine first | G:459
+- seatworthiness | candidate | an equivalence battery making a sandboxed seat "substitutable" | G:371
+- soak / on-soak | named doctrine | closed only after "a declared live soak" with a pre-declared pass criterion | G:397
+- test stable | coined | "a standing set of Karant-owned credentials per capability class" | G:388
+- standing-live page | page class | later corrected: "snapshot … -> standing … -> live" | G:391, G:413
+- mortality alignment | coined | a datum's rung "must dominate every promise made about it" | G:392
+- temporal mortality / valid-time | borrowed (bitemporality) | "valid time vs record time" | G:435
+- heartbeat / keepalive / dead-man switch | mechanism names | pulse; idle guard; alarm when the pulse stops | G:415
+- identifiable tempo of identity | candidate | "ABSENCE of the beat is the death signal" | G:356
+- finest-truthful-grain | named law | from Grice: "Quantity bounded by Quality" | G:394
+- status-words-are-gated | named rule | a status one lane cannot complete is reported as a handoff | G:396
+- honesty spine | coined | what never varies per reader: measured against inferred, not-run, absent-is-not-zero | G:322
+- un-propagated success | candidate | "DUAL of missing-failure-signal" | G:358
+- mode-bound knowledge | candidate | from inert knowledge (Whitehead); "a COMPILER WORKLIST whose telos is to empty itself" | G:412, G:436
+- guard binding | candidate | "prior restraint vs subsequent liability (law) · last responsible moment" | G:231
+- dispatch-and-continue / homecoming junction | named pattern | catalogue pattern 10; exits absorb, escalate, adjudicate | G:202
+- pseudo-consensus / tacit skill / workflow harvesting | candidates | "looks like one, never is one"; Polanyi's unwritten half | G:208
+- venue / room / crib | events analogy | hosted space; typed sub-space; operator notes | G:222
+- frame / viewpoint | distinction | "changes-the-question=frame, changes-which-facet=viewpoint" | G:364
+- tool preflight | skill name | check for an existing instrument before building | G:243
+- recon pull / research | distinction | scouting "coupled to potential ADOPTION" against gathering knowledge | G:268
+- research-agent typology | candidate | product, person-anchored, community-subscription, paper-lead | G:233
+- adopt-at-convergence | candidate | "the convergence moment is the cheap-adoption window" | G:354
+- pre-action clarity gate | pattern | score 0-100 before acting; under 95 do not start | G:346
+- white hacker | candidate | a member who probes the product and reports what is thin | G:348
+- conversation dispersion | metric | how scattered a stream is across task scopes; "measure never target" | G:353
+- exception-knowledge / sniper retrieval | coined | gotchas keyed by "(tool x usage x environment)" | G:261
+- local intelligence lift | coined | "a property of the TOOLING ENVIRONMENT, not the model" | G:102
+- reach-out / reach-in | coined pair | the agent reports to recipients directly; a seat-driver reaches the owner | G:250, G:290
+- intake membrane | coined | the guaranteed-open door for information coming in | G:427
+- quantified bandwidth offer | coined | idle time offered as "prioritized decidable BUNDLES" | G:269
+- goal-slip | coined | planned against actual per goal | G:235
+- per incuriam / Aumann-cheap / distinguished | borrowed (law, game theory) | classes of agreement failure and override | G:445
+- unit of truth / judgment protocol | epistemics terms | "'X true, in env E, for purpose P, by evidence strength S'" | G:300
+- metacognition verifier / wind-tunnel kernel | candidate | independent check of framings | G:359
+- agent-kernel-mcp | tool name | the owner's earlier "Metacognitive protocol server" | G:270
+- /sameness, /invariant, /reflect, Thinking Tuple | kernel commands | four-layer comparison with a Delta; envelope before claiming; blindspot review | G:328, G:425
+- route_command / evaluate_gradient | kernel commands | "problem-typing (intent to primitive)"; a termination criterion | G:98
+- telos synthesis / scaffold concept | candidate | "instruments whose telos is their own progressive obsolescence" | G:444
+- reasoning algebra | candidate | "operators with COMPOSITION LAWS" | G:443
+- reification engine | coined phrase | "THE DSL IS A REIFICATION ENGINE" | G:297
+- RACI / independentOf / DecisionParties / PartyKind | DSL names | who performs, who answers, who must be independent | G:142, G:179, G:495
+- decidable | narrowed borrow | "projected into a form where a yes/no can be mechanically taken" | G:112
+- binding constraint / leverage node | borrowed (theory of constraints) | "an improvement anywhere else is an illusion" | G:525, G:174
+- MAPE-K Acquire loop | borrowed | gap analysis, tool research, experiments, bind, run continuously | G:549
+- confluence test | named check | same survey from several entry points must agree | G:535
+- procedural confabulation | named fault | "a plausible default inserted instead of a derived number" | G:546
+- informed-feeling trap / self row | coined | "what do I have that they do not, and what do they have that I do not" | G:455
+- hydratable record | coined | "it holds references not contents" | G:475
+- constrained-vocabulary bot | coined | generation bounded by the client's approved word-set | G:385
+- Karant Tips / control tokens | product names | "taste-as-feedback, max-pace, prompt-queue" | G:405
+- Pit Wall / Lobby / Life of Karant / leak ledger | page and ledger names | standing pages and a ledger of out-of-band exchanges | G:403, G:416, G:348
+- gap.mjs, lane.mjs, toc, record.mjs, event.mjs, poke.mjs, precheck.mjs, canary.mjs, vocab-drift.mjs | command names | capture; open-lane census; standing queue; shared record; only event writer; poke ledger; pre-action check; calibration; coinage detector | G:49, G:154, G:543, G:565, G:433, G:319, G:536, G:540, G:189
+## On the owner's themes
+- cost, pace, fuel: three limits, and it is rarely concurrency | "BUDGET (usage quota, the real ceiling — session/week token %)" | G:269
+- cost, pace, fuel: pacing is a control the human holds | "max pace when resources/indicators allow, slow to one careful lane when they don't" | G:229
+- cost, pace, fuel: two full-effort modes | "Same intensity, different ENERGY ALLOCATION (throughput vs correctness)" | G:361
+- cost, pace, fuel: work stopped by the model allowance | "was launched and DIED on the Fable model limit — never ran" | G:327
+- cost, pace, fuel: allowance as reward, held because no mechanism exists | "'the more you use, the more token/resource reallocated to you'" | G:406
+- cost, pace, fuel: unmetered paid calls make every cap read too generous | "the cap errs permissive, silently and permanently" | G:10
+- analogies: the reason to keep borrowing high | "Keeping the abstraction high is what carries the analogy, and the analogy is the lift" | G:113
+- analogies: an analogy leaks into structure | "an analogy propagates into STRUCTURE, not just prose" | G:32
+- analogies: families used here | racing G:87, G:361; law and government G:204, G:306, G:307, G:434, G:445; music G:467; water and temperature G:299; economics G:428, G:440; psychology G:412, G:441; linguistics G:439, G:442, G:451; distributed systems G:356, G:358; security G:351
+- analogies: why a legal word is worth borrowing | "each word = centuries-load-tested compressed bundle of {criteria+process+consequences}" | G:307
+- behaviour: characterize the seat, not the person | "Characterize SEAT (observable) not identity (declared+confidence" | G:298
+- behaviour: one character, delivery adapts by memory | "personalize by MEMORY not by CHARACTER" | G:322
+- reality: written claims about the world are not checked against it | "nothing checks the file's claims about the world against the world" | G:39
+- reality: a thing proved in the wrong place | "the capability was never once exercised in its real environment" | G:418
+- reality: the world moves under a true record | "Nobody touched the row; the world moved under it" | G:453
+- reality: a person's reaction beats the agent's guess | "a user's live reaction outranks the agent's ergonomics inference" | G:301
+- experience, life, mortality: moving to several users kills shared memory | "the multi-user isolation climb is a MORTALITY EVENT that kills it" | G:411
+- experience, life, mortality: identity must survive a change of machine | "re-provisioning creates a new agent, migration becomes death" | G:458
+- experience, life, mortality: precious and disposable data on one disk | "at 100% everything on it dies together" | G:438
+- experience, life, mortality: the missing human sense of time | "the agent missing a concept every human carries effortlessly is the conspicuous-omission failure class" | G:435
+- agent-to-agent protocol: message states | "sent / delivered-to-attention / acknowledged" | G:319
+- agent-to-agent protocol: a peer's refusal as a check | "settled by racing-Jo REFUSING and surfacing to its driver" | G:454
+- agent-to-agent protocol: none of the surveyed standards binds an actor to a recorded event | "NOTHING IN THE ADOPTION SPACE BINDS AN AUTHENTICATED PRINCIPAL TO A RECORDED EVENT" | G:106
+- agent-to-agent protocol: no rule for disagreement | "nothing says whether a finding needs all to agree, any one, or a threshold" | G:63
+- tools and interfaces: one category behind every door | "a capability (abstract action-taker: MCP tool, CLI, function, service are one category)" | G:386
+- tools and interfaces: build only the domain half | "custom-build ONLY the domain half; ride the toolbox for transport+prompting" | G:291
+- tools and interfaces: a ladder for decisions over MCP | "(1) MCP READ-surface … (2) MCP WRITE … (3) rich interactive MCP UI" | G:255
+- abstraction: naming, then compiling | "naming makes a concept referable; reifying (via the DSL) makes it executable + composable + checkable" | G:297
+- abstraction: implementation leaking into a definition | "implementation leaked into the abstraction" | G:370
+- abstraction, who runs it: at the moment of surprise, with a scheduled agent beneath | "push-on-surprise (insight proposed in-reply at the hot moment) WITH the cadence agent kept as the net underneath" | G:237
+- abstraction, who runs it: the harvester was never built | "lands only if a human remembers" | G:324
+- patterns: casting agents as formal primitives instead of roles | "candidate pattern #13, not in the audited literature" | G:304
+- order of reading: a reading order that led into dead sections | "CLAUDE.md's reading order still sends every new agent to docs/spec/FACTORY.md" | G:2
+- order of reading: records filed by day, not by what a seeker asks | "73 markdown files each filed under the day's frame rather than the seeker's" | G:527
+- interactive or visual: a diagram found a fault | "surfaced by drawing the liveness sequence diagram" | G:417
+- interactive or visual: output shaped to the device | "phone -> short, visual, links, one decision at a time" | G:254
+- consciousness and self: generation as the subconscious | "token generation as subconscious" | G:192
+- consciousness and self: what the agent lacks | "the agent does not FEEL ontological type" … "the human carries the ontology in his STAKES" | G:305
+- consciousness and self: a mind situated, not careful | "I am not more careful than that seat; I am better situated" | G:452
+- decision circuits or Jev: Jev is not named anywhere in this file; nearest are the clarity gate G:346, "DECIDABLE state" G:111, the judgment protocol G:300, and a "thinking-protocol DSL experiment" that never ran G:327
+## Already covered (extra evidence only where it adds something)
+- A2, A4: G:32, the factory analogy "ended up inside a CHECK constraint and unwinding it now costs nine files and a migration"
+- A7: G:295, "the SAME WORD, different meaning per context" (DR as Depositary Receipt); G:300 calls scope "the load-bearing invariant of the whole system"
+- A8: G:305, the source case for "every 'A is B' claim owes an 'and here is where A is not B' pass"
+- A11: G:527, the naming problem "instanced seven times in one session"
+- B2, W1: G:423, where the three bindings were first proposed; G:422, the two layers "DON'T JOIN"
+- B8, B10: G:94, report sources "lived in the session scratchpad and it was cleaned mid-report"; G:547
+- B9: G:163, "A declaration nothing runs is one rung above a diagram"
+- C3: G:325, "authority follows substrate for facts, sovereignty for values", not yet promoted to a rule
+- C6: G:568, a system "keeping a SUPERSEDED possibility as an asserted fact"
+- C7: G:488, "AN ABSENCE FOUND IN ONE PLACE IS NOT AN ABSENCE"; G:363, a narrow check reported absent
+- C8: G:96, the owner "found that not answering meant accepting my defaults on the rest, and so sent nothing"
+- D2: G:540, a check passed "3/3 against a deliberately inert instrument"
+- D4: G:114, "Independence is a property of a particular judgement and is now DECLARED"
+- D5: G:482, "an oracle authored inside the ORIGIN body inherits the origin's absolutes"
+- D7: G:60, "A green suite is not a used feature"
+- D10: G:299, "equivalence up to a DECLARED set of observations/contexts, never absolute"
+- E1: G:294, "CAPABILITY IS DERIVED, NOT STORED", and its named risk: mistakes propagate too
+- E3: G:307, the full list: charter, registry, standing, rights and duties, license, liability, dissolution
+- F1: G:289, "'don't edit code' is CONVENTION not CONTROL"
+- F2: G:17, "an agent can know a rule and still not invoke the tool that enforces it"; G:425
+- F4: G:563, "the residual existed, no motor watched it"
+- H1: G:539, an instruction file over an engine's size cap: "44% silently never loads"
+- H3: G:69, "A page-scoped id leaked into a durable record"; G:219, cited ids become "load-bearing foreign keys"
+- S1: G:133, "A HASH CHAIN WHOSE ONLY COPY LIVES IN THE DATABASE IT AUDITS IS A CHECKSUM, NOT A PROOF"
+- S4: G:559, "a recycle silently empties WAITING ON YOU"
+- S8: G:522, "'this body plays this role under this contract' is inexpressible"
+- M1: G:9, three paths "call a paid model with NO spend_gate and NO ledger write"
+- G5: G:322, "adapt the DELIVERY, never the SUBSTANCE"
+## What I am least sure of
+- Quotes were copied by hand from very long lines; wording is exact as far as I could check, but a dash or capital may differ. Each G:<line> is the JSON line number.
+- Several items filed as new may overlap merged gaps in spirit (authorizer with E1, the triad with B2, finest grain with C4); I listed them as new only where the source adds a distinct rule.
+- Most of these are candidates awaiting the owner's ratification in the source ("station-8 pending"), not settled terms; the file itself says so.

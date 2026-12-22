@@ -1,0 +1,241 @@
+# T1-27-agent-kernel-mcp
+## Coverage
+- Read in full: 16 files, 9606 lines
+- Paths below are relative to R = /home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/
+- commands/run.md (1042)
+- commands/squeeze.md (279)
+- commands/task-manager.md (827)
+- kernel/schema.yaml (2697)
+- principles/core-principles.md (314)
+- principles/index.md (146)
+- principles/n8n-workflow-principles.md (356)
+- skills/README.md (529)
+- skills/code-review/SKILL.md (565)
+- skills/deployment/SKILL.md (375)
+- skills/error-investigation/SKILL.md (778)
+- skills/mcp-development/SKILL.md (304)
+- skills/mcp-integration/SKILL.md (260)
+- skills/refacter/SKILL.md (311)
+- skills/research/SKILL.md (633)
+- skills/testing-workflow/SKILL.md (190)
+- NOT read or only partly read: none
+- Note: this slice is the bundle of resources shipped inside the MCP package, not the server code. It names many files it does not contain (AGENT-KERNEL.md, CLAUDE.md, executors.yaml, meta-principles.md, the /step, /journal, /compare, /sameness commands, thinking-process-architecture.md).
+## New ideas (not in the merged list)
+- [Thinking] A thinking loop stops when it stops learning, not at a count | "Terminate when gradient becomes insignificant, not after fixed iterations." | commands/run.md:42
+- [Thinking] Progress is judged on four components (knowledge, invariant, evidence, confidence); any one moving means continue | "If ANY gradient component = significant → CONTINUE" | commands/run.md:325
+- [Thinking] The judgment of progress is made in words by the model, not computed | "This is a natural language evaluation, not numeric computation." | kernel/schema.yaml:1539
+- [Thinking] Two rounds running with no progress is a named state, "stuck", with its own advice | "Consider reframing the problem or seeking user input" | kernel/schema.yaml:1608
+- [Work] A fixed count of rounds is only a safety net | "This is a fallback, not the primary condition" | kernel/schema.yaml:1634
+- [Work] Stop reasons are a closed list with a priority order (interrupt, checkpoint, pending todos, invariant satisfied, converged, stuck, limit) | "| **Pending todos** | 0.5 | Any todo status = pending | `blocked` (cannot terminate) |" | commands/run.md:454
+- [Work] Work already committed to blocks any claim of done or converged | "If has_pending_todos() → CANNOT TERMINATE (regardless of gradient)" | commands/run.md:333
+- [Work] An agent pauses to ask a person when a wrong guess costs more than the pause | "Checkpoint when the **cost of guessing wrong** exceeds the **cost of pausing to ask**." | commands/run.md:493
+- [Work] Asking early is a different thing from being stuck (proactive, precise, resumable) | "Checkpoints prevent getting stuck by asking before thrashing." | commands/run.md:659
+- [Law] When the person defers, the agent's own recommendation stands (differs from C8: this is a spoken deferral, not silence) | "**Accept \"your call\"**: If user defers, use your recommendation" | commands/run.md:648
+- [Work] A person's answer at a checkpoint is written into the task's constraints and into the run's history | "Incorporate answer into Tuple Constraints" | commands/run.md:517
+- [Work] Work starts from the team's visible backlog and reports back to it, as one closed loop | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → `/run` (execution) → Linear (completion)" | commands/run.md:60
+- [Work] The spec of a piece of work is its stop condition | "Spec becomes Invariant for termination" | commands/run.md:99
+- [Work] How a work item is closed depends on why the run stopped; only a satisfied invariant moves it to Done | "| **Converged (partial)** | Keep In Progress, progress comment |" | commands/run.md:221
+- [Communication] An agent's task list lives where the whole team can see it, not in the agent's own files | "No more hidden YAML files - everyone can see what Claude is working on." | commands/task-manager.md:103
+- [Work] In the backing tool "blocked" is not a state: it is Todo plus a comment giving the reason | "| `blocked` | Todo + comment | Cannot proceed (reason in comment) |" | commands/task-manager.md:166
+- [Infrastructure] One interface in tiers: core actions through MCP tools, the rest through the service's own API when the intent calls for it | "When user intent maps to advanced features, use Linear GraphQL API directly." | commands/task-manager.md:27
+- [Communication] Every component is a typed record, and a message is a component plus who sent it, when, for what task and in reply to what | "Messages are the atomic unit of the Agent Kernel Protocol." | kernel/schema.yaml:1059
+- [Communication] A message declares which part of the shared reasoning state it fills and how (expand, define, guide, plan, verify); routing reads that declaration | "tuple[message.tuple_binding.slot].append(message)" | kernel/schema.yaml:1445
+- [Communication] Any runtime may take part if its messages carry the right declaration | "Key principle: Agent-Kernel is executor-agnostic. Any backend that" | kernel/schema.yaml:1870
+- [Patterns] Parallel work declares its barrier (all, any, majority, quorum) and what happens at timeout (fail, continue, retry) | "- majority        # Proceed when >50% complete" | kernel/schema.yaml:380
+- [Patterns] How parallel results are combined is a named strategy (union, weighted merge, vote, consensus, first wins) with a declared tie-break | "default: higher_confidence_wins" | kernel/schema.yaml:2201
+- [Work] Supervisor and workers have a contract in four phases (planning, assignment, execution, synthesis); work units are grouped into waves | "Defines the contract between supervisor and workers." | kernel/schema.yaml:2538
+- [Infrastructure] Each kind of agent failure (timeout, agent failure, context overflow, invalid output) has an ordered list of recoveries | "description: \"Agent context exceeded 200k\"" | kernel/schema.yaml:2438
+- [Closing book] An agent is a pattern that is instantiated, not a place and not a function | "Key insight: Agents are patterns, not locations. This framing captures" | kernel/schema.yaml:1962
+- [Closing book] A four-level stack from thinking-about-thinking down to the model | "METACOGNITION (Agent-Kernel) → COGNITION (Claude-Flow) → ACTIVATION PATTERNS (Agents) → NEURAL SUBSTRATE (Claude)" | kernel/schema.yaml:1954
+- [Thinking] How many agents run and how they coordinate is described as a cognitive mode (focused attention, divergent thinking, subconscious processing, deliberation) | "- claude_flow_worker: Pattern incubation in background (subconscious processing)" | kernel/schema.yaml:1959
+- [Thinking] A separate "mode" setting was judged unnecessary; the step decides the number of agents itself | "**Key Insight**: Mode is Redundant. Primitive prompts already provide explicit HOW." | principles/core-principles.md:261
+- [Thinking] Two explicit ways of working, chat and kernel, with different state | "| **Chat** (default) | Direct response | Conversation only | Quick questions, simple edits |" | principles/core-principles.md:245
+- [Algebra] A property is true in any domain (null) or bound to one domain, and the binding can happen at run time | "description: \"null = domain-agnostic, Domain = domain-specific\"" | kernel/schema.yaml:124
+- [Knowing] How to verify is bound to the domain, and the domain is detected from the wording of the task | "\"replicate|clone|copy|same as\": website.sameness_verification" | kernel/schema.yaml:1395
+- [Knowing] Evidence has four named layers (surface, content, observability, ground truth) and one does not stop at a weak one | "Never stop at weak evidence—progress until ground truth verified." | principles/core-principles.md:30
+- [Knowing] Three kinds of claim about all of something (correctness, sameness, completeness) and three named ways of checking too little | "- **Prominent Sample Bias**: Testing only the most visible part" | principles/core-principles.md:95
+- [Knowing] Correctness has five layers; the last is whether the use matches what the thing was designed for | "5. **Intentional**: Usage matches designed purpose (sync Lambda not for async work)" | skills/research/SKILL.md:276
+- [Knowing] The shape of failures across attempts names the kind of cause | "- **Deterministic failure** (first N succeed, last M fail) → Infrastructure bottleneck (NAT, VPC endpoint)" | skills/error-investigation/SKILL.md:468
+- [Knowing] How long something ran does not say where it hung; logs stopping does not say where the code stopped | "**Critical Insight:** **Execution Time ≠ Hang Location**" | skills/error-investigation/SKILL.md:461
+- [Mechanism] The level a failure is logged at decides whether anything can find it | "Log levels are not just severity indicators—they determine whether failures are discoverable by monitoring systems." | skills/error-investigation/SKILL.md:159
+- [Mechanism] Where a log is written decides what survives a failure | "Logs are Layer 3 evidence. WHERE you log determines WHAT survives failures." | principles/core-principles.md:44
+- [Knowing] Behaviour that reading cannot show is found by perturbing and comparing against a baseline run | "\"Hidden behavior squeezing\" - systematically pull out behavior that isn't visible through static inspection." | commands/squeeze.md:35
+- [Value and cost] After two failed fixes, stop trying and study the cause; the source does the arithmetic | "Total time: 76 minutes (vs 120+ minutes with blind iteration)" | skills/research/SKILL.md:114
+- [Knowing] A ladder of how far to trust a source, with an AI's answer at the bottom | "| **ChatGPT/AI** | Lowest | Starting point only, always verify |" | skills/research/SKILL.md:128
+- [Thinking] Comparing two things is done by asking four relationships: part-whole, complement, substitution, composition | "**Solution**: Apply OWL-based relationship analysis framework for systematic comparison" | skills/research/SKILL.md:314
+- [Mechanism] A ladder of how strongly an agent is made to use a tool; start at the bottom and climb only on observed failure | "Level 5: Approach limitation      <- Stop. Rethink." | skills/mcp-integration/SKILL.md:37
+- [Mechanism] Measured: a written instruction alone did not get a per-turn protocol followed; a hook did | "Without hooks (tests 1-5), CLAUDE.md alone was insufficient for per-turn protocol compliance." | skills/mcp-integration/SKILL.md:111
+- [Mechanism] Only the instruction file loads in every way of running; hooks fire in interactive sessions only | "Loads in every mode (interactive, pipe, Task agents). Hooks only fire in interactive mode." | skills/mcp-integration/SKILL.md:196
+- [Infrastructure] Tell an agent the intent, not the tool's name and parameters | "Claude discovers MCP tools from registration alone. Never list tool names in CLAUDE.md. Express **intent**, not **API reference**." | skills/mcp-integration/SKILL.md:202
+- [Mechanism] Using a tool when asked and reaching for it unasked need different strengths of setup | "Write path (explicit request -> tool use) works at Level 0. Read path (spontaneous retrieval) requires Level 1 minimum." | skills/mcp-integration/SKILL.md:205
+- [Mechanism] Added enforcement is removed again if a lower level proves enough | "If Level 1 sufficient after testing Level 2, remove the hook. Keep config minimal." | skills/mcp-integration/SKILL.md:208
+- [Infrastructure] A packaged server carries default knowledge that a project's own files override | "Users can override bundled resources by creating project-specific files, but the MCP works out-of-box with bundled defaults." | skills/mcp-development/SKILL.md:117
+- [Infrastructure] One version number stands for code and bundled knowledge together | "**Solution**: Version represents the **combined capability**." | skills/mcp-development/SKILL.md:191
+- [Measuring it] Planned: users' opt-in usage data improves the shared knowledge for everyone, under four privacy rules | "Users → Telemetry → Aggregate Analysis → Improved Bundle → New Version → Users" | skills/mcp-development/SKILL.md:242
+- [Knowing] A lesson is written up as a numbered principle in a fixed form: the problem, the rule, the source incident, a checklist | "**Source**: Derived from WF-05/06/07/09 debugging sessions (2026-01-27 through 2026-01-28). Ten bugs across two sessions." | principles/n8n-workflow-principles.md:9
+- [Communication] Name the producer of the data you read; never read "whatever came just before" | "**The rule**: Always use explicit node references when there are ANY intermediate nodes between data producer and consumer." | principles/n8n-workflow-principles.md:17
+- [Infrastructure] A partial update can replace the whole; read, modify, write back everything | "performs a **full replacement** of the parameters object, not a merge" | principles/n8n-workflow-principles.md:54
+- [Communication] A caller never assumes the called party returns its designed output | "**The rule**: Never assume a sub-workflow returns its designed output schema." | principles/n8n-workflow-principles.md:242
+- [The manual] A skill is knowledge the model reaches for by itself, in three depths (entry file, supporting files, scripts) | "Skills use **progressive disclosure** to balance detail and navigability:" | skills/README.md:295
+- [The manual] Skills declare what must load first and what goes well with them, forming a graph | "- **depends_on**: Skills that MUST be available (loaded before this skill)" | skills/README.md:277
+- [The manual] When not to make a skill, and how one is retired | "**Pattern**: Add `**Status:** Legacy - Maintenance only` at top of SKILL.md." | skills/README.md:457
+- [Patterns] An abstraction is extracted only on the third sighting | "**Pattern**: Only extract abstraction when you see the same pattern THREE times." | skills/refacter/SKILL.md:220
+- [Patterns] Coupling is graded by kind, and the further apart two parts are, the weaker the coupling allowed | "**Rule**: As distance increases, use weaker forms" | skills/refacter/SKILL.md:273
+- [Measuring it] What to fix first is how often it changes times how complex it is; measure before changing | "1. **Measure First, Refactor Second**: Use metrics to identify what needs refactoring" | skills/refacter/SKILL.md:205
+- [Infrastructure] Build once and promote the same artifact through every environment | "- What you test is what you deploy" | skills/deployment/SKILL.md:105
+- [Infrastructure] Wait on a condition, never on a fixed delay | "sleep 30  # ❌ Arbitrary delay, might be too short or too long" | skills/deployment/SKILL.md:336
+- [Infrastructure] Where a secret is kept is decided by who consumes it | "**The Deciding Question:** \"Does the Lambda function running in production need this value?\"" | skills/deployment/SKILL.md:158
+- [Infrastructure] Stored settings are checked against the live system before deploying; the live system is the truth | "- Single source of truth (AWS infrastructure is reality)" | skills/deployment/SKILL.md:217
+- [Knowing] Tests run in the environment the code will run in | "❌ Running tests in dev environment (setup-python) but deploying to Lambda (Docker container)" | skills/testing-workflow/SKILL.md:57
+- [Meaning and language] A fixed path from a wish in plain words down to made things, in five levels | "L2: Pattern Plan (named reusable solutions)" | principles/core-principles.md:177
+- [Time and mortality] Records of failed runs are kept longer than records of successful ones | "failed_runs: \"30 days\"" | kernel/schema.yaml:2671
+- [Work] Review effort is budgeted by size, and too large a change is sent back to be split | "| **> 500 lines** | Request split | Too large |" | skills/code-review/SKILL.md:524
+## Terms and names
+- Agent Kernel Protocol | named protocol | "the formal type system for ALL Agent Kernel components" | kernel/schema.yaml:3
+- Component | defined term | "The universal structure for ALL Agent Kernel components." | kernel/schema.yaml:975
+- ComponentType | closed list | command, skill, principle, dslp, spec, guide | kernel/schema.yaml:959
+- Message | defined term | "A Component with runtime context, used for agent-to-agent communication." | kernel/schema.yaml:1058
+- Thinking Tuple | named protocol | "Tuple = (Constraints, Invariant, Principles, Strategy, Check)" | principles/core-principles.md:106
+- TupleSlot / TupleEffect / TupleBinding | defined terms | "Declares how a component modifies the Thinking Tuple at runtime" | kernel/schema.yaml:945
+- Tuple Router | named rule | maps seven intents to a default command; "Comparison (X vs Y) | `[/what-if]`" | principles/core-principles.md:125
+- Meta-Invariant | coined phrase | "Every reasoning episode runs through a Thinking Tuple." | principles/core-principles.md:103
+- 11 metaphysical primitives | defined set | static: Entity, Property, Relation, Constraint; dynamic: Event, Process, State, Context; computational: Function, Identity, Modality | kernel/schema.yaml:165
+- Domain / Ontology | defined terms | "A domain defines an ontology for a specific area of knowledge" | kernel/schema.yaml:31
+- Action | defined term | "A domain-specific atomic action or verb (instantaneous)" | kernel/schema.yaml:138
+- Process | defined term | "Unlike atomic Actions, Processes have duration and can be observed mid-execution." | kernel/schema.yaml:299
+- Event | defined term | "Events are immutable facts once they occur." | kernel/schema.yaml:265
+- Constraint | defined term | six types: precondition, postcondition, invariant, cardinality, temporal, access | kernel/schema.yaml:199
+- Function | defined term | "Constraints say what MUST be true," then "Functions say HOW to compute something." | kernel/schema.yaml:470
+- Context | defined term | "The framing conditions that scope reasoning and action." | kernel/schema.yaml:414
+- Modality | defined term | "Represents alternative worlds or \"ways something can be.\"" | kernel/schema.yaml:557
+- reasoning_mode | closed list | divergent, convergent, causal, verify, hypothetical | kernel/schema.yaml:594
+- Stage / barrier / quorum | defined terms | "Stages execute sequentially, but agents within a stage run in parallel." | kernel/schema.yaml:360
+- Semantic Inheritance | named framework | Template, Slot, Voice, MergeStrategy, TemplateInstance, TemplateRegistry | kernel/schema.yaml:606
+- Voice directives | closed list | before, after, instead, wrap, filter, transform, interleave, extend | kernel/schema.yaml:745
+- domain-agnostic / domain-polymorphic | coined pair | "Properties can be domain-agnostic (NULL) or domain-polymorphic (domain=X)" | kernel/schema.yaml:8
+- domain_registry / domain_packs | names | website, api, database, animation, deployment, verification | kernel/schema.yaml:1139
+- investigative process | defined term | "These are the \"how to verify\" procedures bound to domains." | kernel/schema.yaml:1264
+- sameness verification / delta formula | named procedure | four weighted layers, "acceptance_threshold: 0.03" | kernel/schema.yaml:1289
+- GradientProtocol / gradient | named protocol | "gradient = Δ(TupleState_n, TupleState_n-1)" | commands/run.md:306
+- zero gradient / stuck / converged / limit_reached | status words | "2+ consecutive iterations with insignificant gradient" | kernel/schema.yaml:1603
+- LoopProtocol / RuntimeState | named protocol | "the \"thinking engine\" that runs until Claude stops learning" | kernel/schema.yaml:1649
+- SlotCompletionCriteria / CommandSelectionRules | named rules | "How /step decides which commands to run based on tuple state." | kernel/schema.yaml:1807
+- Todo Completion Gate | named rule | "Before evaluating gradient for termination, always check pending todos." | commands/run.md:330
+- User Checkpoint (Precision Gate) | named rule | status `awaiting_input`; pause, ask, resume | commands/run.md:464
+- Linear-seeded execution; seed, spec, execute, complete phases | named procedure | "Linear issues are the team-visible backlog." | commands/run.md:60
+- /run, /run next, /step | commands | "/run = /step in a gradient-based loop" | commands/run.md:270
+- commands named but not in this slice | commands | /explore /observe /context /hypothesis /consolidate /trace /understand /decompose /specify /feature /what-if /design /validate /proof /reflect /invariant /reconcile | principles/core-principles.md:149
+- more commands named only | commands | /compare, /impact (skills/refacter/SKILL.md:63); /research (skills/research/SKILL.md:74); /sameness, /compare-behavior (commands/squeeze.md:277); /journal (commands/task-manager.md:787); /kernel, /chat, /mode (principles/core-principles.md:250)
+- command types | closed list | Primitive, Process, Alias, Meta, Domain-specialized, Output mode, Utility | principles/core-principles.md:137
+- /squeeze, BehaviorSpec, replication checklist | command and output | element, trigger, effects | commands/squeeze.md:109
+- /task-manager; Tier 1, 2, 3 | command | "Persistent task management using **Linear MCP** as the backend." | commands/task-manager.md:101
+- P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | priority names | "Priority assignment heuristics (Eisenhower matrix)" | commands/task-manager.md:107
+- proposed, ready, in_progress, blocked, deferred, done | status words | mapped to Linear states | commands/task-manager.md:163
+- Agent (activation pattern) | defined term | "An **activation pattern** that produces behavior when instantiated." | kernel/schema.yaml:1851
+- ExecutorSpec / cognitive mode / executor backends | defined terms | claude_code, claude_flow_swarm, claude_flow_worker, claude_flow_hive, external | kernel/schema.yaml:1972
+- topology; consensus | closed lists | hierarchical, mesh, ring, star, adaptive; raft, byzantine, gossip, crdt | kernel/schema.yaml:2000
+- AgentPool, AggregationStrategy, ValidationResult, Finding, Evidence | record types | "0.0 = identical, 1.0 = completely different" | kernel/schema.yaml:2051
+- parallel_explore, scatter_gather_verify, supervisor_worker, pipeline_parallel | named patterns | "Named patterns for common parallel execution scenarios" | kernel/schema.yaml:2255
+- AgentRuntime; lifecycle manager, message router, error handler, timeout manager, result aggregator | named parts | "The complete orchestration system for multi-agent parallel execution." | kernel/schema.yaml:2305
+- SupervisorWorkerProtocol, WorkUnit, Wave, PipelineProtocol, handoff | named protocols | "Pass output to next stage" | kernel/schema.yaml:2636
+- Tier-0 | named level | "These principles guide EVERY task. They are non-negotiable" | principles/core-principles.md:3
+- Progressive Evidence Strengthening (#2) | named principle | "Execution completion ≠ Operational success." | principles/core-principles.md:21
+- Logging Discipline, Storytelling Pattern (#18) | named principle | "Beginning (context) → Middle (milestones) → End (success/failure)" | principles/core-principles.md:42
+- Execution Boundary Discipline (#20) | named principle | five questions: where, what environment, what systems, what properties, how verify | principles/core-principles.md:52
+- Universal Property Verification (#25) | named principle | "REQUIRE 100% for universal claims (or explicit threshold)" | principles/core-principles.md:91
+- Structural Proxy Bias; Spatial Relationship Blindness | named faults | "Substituting structural verification for perceptual verification" | principles/core-principles.md:96
+- DSLP | named protocol | "DSLP (DSL-driven Semantic Layer Protocol) - pattern-based reasoning framework." | principles/core-principles.md:162
+- Consciousness Architecture (#33); Self layer | named model | "The **Self layer** (CLAUDE.md) is unique." | principles/core-principles.md:294
+- Blackboard MCP, Graphiti MCP, Linear MCP | tool names | episodic, semantic and prospective memory | principles/core-principles.md:287
+- Principle Routing Index; cluster; keyword triggers | named structure | "Quick lookup to find which principle cluster to load based on current task." | principles/index.md:3
+- other principle numbers named | names | #0 Linear Task Management (commands/task-manager.md:825); #15 Infrastructure-Application Contract (skills/research/SKILL.md:304); #34 Occam's Razor Implementation (skills/mcp-integration/SKILL.md:8)
+- N1 to N8; The Interleaving Trap | named principles | "Explicit Node References (Never Trust $json)" | principles/n8n-workflow-principles.md:13
+- read-modify-write; Read-Before-Update | named pattern | "always use the read-modify-write pattern" | principles/n8n-workflow-principles.md:56
+- Sub-Workflow Data Contracts; Merge node deadlock | named principle and fault | "Deadlocks if only one branch fires" | principles/n8n-workflow-principles.md:284
+- skill; auto-discovery; progressive disclosure; skill graph | defined terms | "Skills are model-invoked capabilities" | skills/README.md:11
+- Goldilocks Zone | analogy | "**CLAUDE.md**: High-level principles (the WHY) - \"Goldilocks Zone\" of abstraction" | skills/README.md:478
+- validation gate; silent failure; None propagation | review terms | "Functions that return `None` on failure create cascading silent failures." | skills/code-review/SKILL.md:124
+- God Object, Magic Numbers, Long Parameter List | named code smells | "Single class/module with >500 lines doing many things." | skills/code-review/SKILL.md:222
+- The Liar; Happy Path Only | named test faults | "If I break the code, does this test fail?" | skills/code-review/SKILL.md:320
+- Boundary Verification; intention violation | named check | "Usage matches designed purpose (sync vs async)?" | skills/code-review/SKILL.md:188
+- process, data, configuration, permission, intention boundary | named kinds | "Missing env var → Process boundary (code → runtime)" | skills/error-investigation/SKILL.md:629
+- Version + Alias pattern; artifact promotion; waiter | deployment terms | "Zero downtime (alias swap is atomic)" | skills/deployment/SKILL.md:84
+- runtime secret / deployment secret | pair | Doppler against GitHub Secrets | skills/deployment/SKILL.md:159
+- retrying loop, synchronize loop, branching loop, meta-loop, initial-sensitive | loop names | "Stuck in retrying loop (execution changes, outcome doesn't)" | skills/research/SKILL.md:68
+- Escalation Trigger; Loop Pattern | section names in each skill | "Research skill naturally fits initial-sensitive loop" | skills/research/SKILL.md:78
+- Escalation Ladder, Level 0 to 5 | named ladder | registration, instruction, hook, hook script, allowed tools, approach limitation | skills/mcp-integration/SKILL.md:30
+- Cargo-Cult Configuration | named fault | "Adding all levels at once \"just in case\"." | skills/mcp-integration/SKILL.md:241
+- pipe mode; UserPromptSubmit hook; additionalContext | tool terms | "Hooks **do not fire** in pipe mode" | skills/mcp-integration/SKILL.md:113
+- resource bundling; npx distribution; Collective Learning Hooks | named patterns D1 to D4 | "Bundle resources INTO the npm package." | skills/mcp-development/SKILL.md:42
+- connascence (CoN, CoT, CoM, CoP, CoA, CoE, CoV, CoI); strength, locality, degree | borrowed terms | "Two components are connascent if changing one requires changing the other." | skills/refacter/SKILL.md:237
+- hotspot; code churn; cyclomatic and cognitive complexity | borrowed terms | "Hotspots (high churn + high complexity) are highest priority" | skills/refacter/SKILL.md:206
+- Rule of Three | named rule | see new ideas | skills/refacter/SKILL.md:218
+- refacter | name | the skill's name is spelt this way throughout | skills/refacter/SKILL.md:2
+- OWL-based relationship analysis | named method | Part-Whole, Complement, Substitution, Composition | skills/research/SKILL.md:321
+- Research Before Iteration | named principle | "STOP iterating and START researching" | skills/research/SKILL.md:89
+- test tiers 0 to 4; 7-layer progressive testing; runtime fidelity | testing terms | "Tests run in exact Lambda Python 3.11 environment" | skills/testing-workflow/SKILL.md:46
+## On the owner's themes
+- Modes of thinking, comparison: present in three places. The router sends "Comparison (X vs Y)" to /what-if | "| Comparison (X vs Y) | `[/what-if]` |" | principles/core-principles.md:125
+- Modes of thinking, comparison: a four-question method for "X vs Y" | "**Substitution**: Can one replace the other? Under what conditions?" | skills/research/SKILL.md:324
+- Modes of thinking, comparison: a /compare command is used but not defined here | "`/compare` - Compare refactoring strategies (extract method vs extract class vs redesign)" | skills/refacter/SKILL.md:63
+- Modes of thinking, thesis/antithesis/synthesis: NOTHING by those names in this slice (no "thesis", "antithesis", "dialectic"). Nearest: merging two parents by synthesis | "- synthesize      # Claude synthesizes from both" | kernel/schema.yaml:804
+- Modes of thinking, mirror: NOTHING. The word appears once, as a verb about a task list | "in_progress issues mirror to TodoWrite" | commands/task-manager.md:785
+- Modes of thinking, what is here: five reasoning modes on Modality | "- divergent    # Generate multiple options (explore)" | kernel/schema.yaml:594
+- Modes of thinking: commands are the modes | "Commands are not independent—they are **modes within Strategy**." | principles/core-principles.md:134
+- Lessons and journal: a /journal command is named, not defined here | "| **`/journal`** | Auto-journal option | Task completion → journal entry |" | commands/task-manager.md:787
+- Lessons and journal: skills and principles each carry a Source line saying which work taught them | "**Extract from real work**: Best patterns come from actual debugging, not theory" | skills/README.md:523
+- Cost and pace: nothing on an allowance that renews. Cost appears as time and tool calls | "- Fails fast (30 seconds vs 8 minute deploy)" | skills/deployment/SKILL.md:185
+- Cost and pace: a hook that pre-loads memory | "saves 2 tool calls per turn by pre-loading facts" | skills/mcp-integration/SKILL.md:140
+- Cost and pace: time limits and budgets are written down | "agent_timeout: 120000      # 2 minutes per agent" | kernel/schema.yaml:2468
+- Cost and pace: low effort for the person is a design aim | "**Low cognitive energy** - just say what you want." | commands/task-manager.md:112
+- Analogies, operating system | "The tuple is the OS; commands are apps running on it." | principles/core-principles.md:103
+- Analogies, machine learning | "This is analogous to gradient descent: stop when steps become small." | kernel/schema.yaml:1491
+- Analogies, brain and mind | "Neural Substrate (Claude API) - Token prediction = pattern completion" | principles/core-principles.md:273
+- Analogies, object-oriented programming, used by contrast | "Templates are the agent-native equivalent of abstract classes." | kernel/schema.yaml:624
+- Analogies, others: storytelling (logging), crime scene (hotspots, in references), Occam's razor, Eisenhower matrix, distributed consensus (quorum, byzantine), fuzzing | "Log for narrative reconstruction:" | principles/core-principles.md:36
+- Behaviour: weighted highest of the four sameness layers and must be tested live | "critical: \"REQUIRES runtime testing\"" | kernel/schema.yaml:1287
+- Reality: the live system outranks stored settings; top evidence layer is "Actual state changes" | "| **Layer 4** | Ground truth | Strongest | Actual state changes |" | principles/core-principles.md:28
+- Experience, life, mortality: only memory of experience | "| **Episodic Memory** | Blackboard MCP | Path-dependent experiences |" | principles/core-principles.md:287
+- Experience, life, mortality: nothing on mortality; nearest is retention of run records (kernel/schema.yaml:2669).
+- Agent-to-agent protocol: typed messages, routing by declared slot, supervisor-worker and pipeline contracts (see new ideas) | "Agents speak the same protocol" | kernel/schema.yaml:13
+- Agent-to-agent protocol: a stated limit | "note: \"Not directly supported - use file-based communication\"" | kernel/schema.yaml:2406
+- Agent-to-agent protocol: parallel launch rule | "constraint: \"All agents must be in single message for parallelism\"" | kernel/schema.yaml:2229
+- Tools and interfaces: MCP adoption ladder; MCP tools first and direct API second; natural language first and explicit subcommand second; npx with @latest | "Using `npx @scope/pkg@latest` without `-y` causes interactive prompts." | skills/mcp-development/SKILL.md:271
+- Raising and lowering abstraction: the L0 to L4 pipeline lowers; Rule of Three and Template/Slot raise | "L0: Natural Language Intent" | principles/core-principles.md:175
+- Raising and lowering abstraction, who runs it: a person starts /run; the model chooses the commands | "/step routes to commands based on needs:" | commands/run.md:106
+- Raising and lowering abstraction: no "abstract" or "analogy" command in this slice.
+- Patterns: registered parallel patterns; a Loop Pattern section in four skills; design patterns for n8n; the agent itself as a pattern | "Compose naturally (\"coder reviewing tests\" = two patterns combined)" | kernel/schema.yaml:1861
+- Order of reading: Tier-0 always, then a cluster picked by task or keyword; dependencies load first; entry file before detail | "1. Load dependencies first when invoking a skill" | skills/README.md:289
+- Interactive or visual explanation: text flow diagrams and decision trees only; nothing interactive.
+- Consciousness and self: principle #33 | "this has explicit representation of identity that shapes ALL processing" | principles/core-principles.md:294
+- Decision circuits or Jev: no Jev. Decisions are if/then/rationale rules and decision trees | "rationale: \"Must understand the goal before proceeding\"" | kernel/schema.yaml:1814
+## Already covered (extra evidence only where it adds something)
+- G3: principles/core-principles.md:128, "With tuples, error bounded by check frequency."; this slice gives the tuple five parts in both files (kernel/schema.yaml:923).
+- G1: principles/core-principles.md:282, headed "The Four-Layer Model" but its table has seven rows (Self, Episodic, Semantic, Procedural, Working, Priming, Prospective).
+- G2: principles/core-principles.md:286-292, seven kinds of memory here, each with the tool that holds it.
+- G4: skills/error-investigation/SKILL.md:76, each skill names its loop and the trigger to switch; "recurring errors trigger synchronize loop".
+- A9: kernel/schema.yaml:165, "11 irreducible metaphysical primitives" in three groups (4 static, 4 dynamic, 3 computational).
+- A10: kernel/schema.yaml:186-223, Constraint carries type, scope, violation_severity and verification_method.
+- A16: skills/README.md:481, "CLAUDE.md says \"fail fast and visibly.\" The code-review skill shows you 5 specific patterns for how to do that."
+- A18: kernel/schema.yaml:724, "In OOP, merge semantics are predetermined by MRO."; intent outranks the structural directive (kernel/schema.yaml:754).
+- B1, B2, W1: kernel/schema.yaml:514, "Which properties DEFINE the entity vs which are INCIDENTAL?"; persistence is immutable, mutable_within_bounds or evolving.
+- B10: kernel/schema.yaml:2669-2672, retention stated per kind of run record.
+- C2: kernel/schema.yaml:587, is_actual, "True if this is the actual world (not hypothetical)".
+- D2: skills/testing-workflow/SKILL.md:113, "**Verify test can fail**: Sabotage code, test should fail".
+- D6: principles/core-principles.md:90, "REPORT coverage: \"X of Y verified (Z%)\"".
+- D7: principles/core-principles.md:50, "**Reading code ≠ Verifying code works.**"
+- D8: kernel/schema.yaml:2044, a fourth value: "values: [pass, fail, partial, unknown]".
+- D9: commands/run.md:455, success needs "Check slot = PASS with Layer 3+"; skills/testing-workflow/SKILL.md:122, "Assert outcomes, not just execution".
+- D10: kernel/schema.yaml:1288, the weights: "0.1×Δ_elements + 0.3×Δ_appearance + 0.2×Δ_spatial + 0.4×Δ_behavior".
+- E4: kernel/schema.yaml:2254-2291, four named arrangements for parallel work, each pointing to its own document.
+- E8, H4: commands/run.md:530-541, checkpoint form: context, why asking, options, recommendation, impact of choice.
+- F1, F2: skills/mcp-integration/SKILL.md:30-38, a second ladder: how strongly a behaviour is installed, as opposed to what happens on a breach.
+- F6: kernel/schema.yaml:818-821, child_wins, first_parent, explicit_only, error.
+- H1: principles/index.md:11-21, a table from task to the rule cluster to load, with keyword triggers; principles/n8n-workflow-principles.md:3, "**Load when**:".
+- H2: skills/README.md:465, "Regular docs require user to know they exist and navigate to them."
+- S3: kernel/schema.yaml:246-249, valid_transitions on State; commands/task-manager.md:806, "Show valid transitions from current state".
+- C3: skills/deployment/SKILL.md:142, "AWS services returning 200 OK doesn't guarantee error-free execution."
+## What I am least sure of
+- kernel/schema.yaml here (version "2.1", last_updated "2026-01-25", 2697 lines) looks like an earlier, shorter copy of the SS Automation schema.yaml the merged list cites: its cited lines match this file up to about line 1134 and then run past this file's end. So several "new ideas" from the schema may already be known to the earlier readers under SS line numbers. principles/index.md:5 also says "**Project**: ss-automation".
+- The four evidence layers and the eleven primitives are listed as new or extra, but Org Brain may already hold them (the merged list mentions "evidence order" and "four roots and seven givens" without detail).
+- The older record's thinking modes (thesis/antithesis/synthesis, mirror) are not in these 16 files; they may be in commands this slice only names (/what-if, /reflect, /compare, /hypothesis) or elsewhere in the repository.

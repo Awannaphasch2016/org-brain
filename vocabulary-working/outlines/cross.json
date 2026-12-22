@@ -1,0 +1,1129 @@
+{
+"moved": {
+"15": [
+[
+"b00-011",
+"how a writer goes about a piece is a procedure"
+],
+[
+"b02-228",
+"fill-in checklists per domain are manual material"
+],
+[
+"b04-014",
+"where to look before building is a step-by-step procedure"
+],
+[
+"b04-080",
+"keeping the order of steps when a pipeline breaks is procedure"
+],
+[
+"b04-100",
+"a fixed form for recommendations is a manual template"
+],
+[
+"b04-151",
+"an order of repair steps is procedure"
+],
+[
+"b04-169",
+"looking for a spec before starting is a manual step"
+],
+[
+"b04-213",
+"what to do when a route is missing is the manual's rule"
+],
+[
+"b04-279",
+"waiting for a state by asking for it is procedure"
+],
+[
+"b04-284",
+"a fixed form for a proposed change is a manual template"
+],
+[
+"b14-057",
+"finding the files for a task is a route, which the manual carries"
+]
+],
+"2": [
+[
+"b00-063",
+"marking who wrote a passage is about how far to trust it"
+],
+[
+"b01-042",
+"checking another project's method before reuse is knowing"
+],
+[
+"b01-083",
+"a note that later becomes knowledge is Knowing (gap G7)"
+],
+[
+"b01-089",
+"drawing a lesson from a check is knowing"
+],
+[
+"b04-062",
+"the form of a check's result belongs to Knowing"
+],
+[
+"b04-078",
+"correcting a wrong fact where it lives is Knowing"
+],
+[
+"b04-109",
+"levels of conditions checked from the bottom are a way of checking"
+],
+[
+"b04-110",
+"checking conditions before a change is Knowing's precondition"
+],
+[
+"b04-152",
+"a fresh reader used as a check is Knowing"
+],
+[
+"b06-013",
+"writing the expectation before the result is Knowing's answer key (gap D3)"
+],
+[
+"b06-081",
+"two grades of trust for a made thing belong to Knowing"
+],
+[
+"b06-099",
+"which observation wins a disagreement is Knowing's rule (gap C3)"
+],
+[
+"b06-163",
+"lasting facts kept apart from dated impressions is Knowing's (gap B8)"
+],
+[
+"b07-045",
+"a claim with no evidence behind it is a hypothesis"
+],
+[
+"b08-067",
+"about when a written rule may be relied on, not about measuring"
+],
+[
+"b08-082",
+"an order of strength among kinds of evidence, which Book 2 keeps"
+],
+[
+"b08-139",
+"whether a citation backs its claim is a rule of evidence"
+],
+[
+"b11-027",
+"the climb from practice to written rule is the note-to-knowledge path"
+],
+[
+"b12-094",
+"what each place of testing is evidence of, not what holds a rule"
+],
+[
+"b12-119",
+"where a test must look to count as evidence"
+],
+[
+"b12-121",
+"whether a stand-in in a test is evidence about the real thing"
+],
+[
+"b12-178",
+"how a list of checks is ordered by the crossing each one tests"
+],
+[
+"b12-194",
+"same idea as b12-119, where a test must look"
+],
+[
+"b13-027",
+"who a memory is for is about knowing, not about how it ends"
+],
+[
+"b14-091",
+"reading a cause from the shape of failures is a way of knowing"
+]
+],
+"12": [
+[
+"b00-087",
+"what is always loaded decides where a rule binds"
+],
+[
+"b02-089",
+"it records how a rule became a mechanism"
+],
+[
+"b02-127",
+"a scan that refuses stand-ins in what ships is a mechanism"
+],
+[
+"b02-212",
+"where and how often limits are checked is enforcement"
+],
+[
+"b03-025",
+"it says where a limit is made to stand, not what the limit is"
+],
+[
+"b03-056",
+"it says where a guard takes effect, which is mechanism"
+],
+[
+"b03-067",
+"a ceiling built into the identity is a mechanism"
+],
+[
+"b03-068",
+"narrowing before untrusted text is read is a mechanism"
+],
+[
+"b03-087",
+"it is how a boundary is tested"
+],
+[
+"b03-097",
+"an audit finds whether rules were kept; it gives no authority"
+],
+[
+"b03-098",
+"when an audit runs is part of what keeps a rule kept"
+],
+[
+"b03-232",
+"the separate channel is the mechanism; the rule itself is in 3.10"
+],
+[
+"b03-240",
+"counting deliberate steps says how strongly an act is guarded"
+],
+[
+"b04-033",
+"making a rule mechanical or admitting it is not is enforcement"
+],
+[
+"b04-063",
+"one mechanism per kind of thing is an enforcement rule"
+],
+[
+"b04-276",
+"which tests run at which moment is when a check fires"
+],
+[
+"b06-073",
+"what a word-for-word check can and cannot catch is enforcement"
+],
+[
+"b11-097",
+"same idea as b12-074, fixed against run-time composition"
+],
+[
+"b14-094",
+"choosing inputs on which a check can fail belongs with checks"
+]
+],
+"4": [
+[
+"b00-105",
+"lowering a wish into made things is how work is specified"
+],
+[
+"b00-118",
+"phase and step are Work's words; the clash is settled there"
+],
+[
+"b01-013",
+"when half-done work may be closed is a judgment about work"
+],
+[
+"b02-296",
+"acceptance, and what only informs it, belong to closing work"
+],
+[
+"b03-002",
+"it is a state of the work loop, and accepting work is Book 4"
+],
+[
+"b11-001",
+"the frontier of settled prerequisites is Karant's word for what can be done now"
+],
+[
+"b13-063",
+"stop reasons and their order of priority belong to Work"
+]
+],
+"9": [
+[
+"b00-132",
+"finding objects and operations from a description is the algebra's method"
+]
+],
+"3": [
+[
+"b01-016",
+"whose judgement binds is a question of authority"
+],
+[
+"b01-043",
+"how a decision record is reasoned and prepared is governing"
+],
+[
+"b02-201",
+"weighing a decision against earlier decisions is governing"
+],
+[
+"b02-288",
+"what may be kept of a person's typed words is governing"
+],
+[
+"b07-025",
+"a standing preference belongs with the preference entry (gap E7)"
+]
+],
+"13": [
+[
+"b01-025",
+"replacing a machine and counting its deaths is mortality"
+],
+[
+"b03-015",
+"it is about learning from a fault, not about who may decide"
+],
+[
+"b04-105",
+"lessons kept per feature are experience"
+],
+[
+"b08-083",
+"a planned loop from many users' experience back into shared knowledge"
+]
+],
+"5": [
+[
+"b01-037",
+"what a resource is for and why it is set so is infrastructure"
+],
+[
+"b01-047",
+"release, build and logic versions say what is running"
+],
+[
+"b01-048",
+"where a credential works is a fact about infrastructure"
+],
+[
+"b02-122",
+"finding an untested boundary is a method for infrastructure"
+],
+[
+"b02-123",
+"kinds of boundary between running parts belong to infrastructure"
+],
+[
+"b02-262",
+"sorting a failure by the boundary it crossed is infrastructure"
+],
+[
+"b04-286",
+"where a task runs, by its weight, is infrastructure"
+],
+[
+"b06-092",
+"Book 5 says what every boundary carries (its idea b05-035)"
+],
+[
+"b06-100",
+"testing the join between parts is Book 5's (its idea b05-137)"
+],
+[
+"b06-101",
+"the kinds of boundary are Book 5's (its idea b05-138)"
+],
+[
+"b06-108",
+"retry, buffering and circuit breaking are infrastructure"
+],
+[
+"b06-109",
+"one gateway in front of many tools is infrastructure"
+],
+[
+"b06-188",
+"a round trip across a boundary is Book 5's test"
+],
+[
+"b06-190",
+"how a bad value fails where two systems meet is Book 5's"
+],
+[
+"b08-076",
+"says what is real in each environment, an infrastructure matter"
+],
+[
+"b08-148",
+"a dependency found from things changing together belongs with dependencies"
+],
+[
+"b12-116",
+"it is how environments are laid out and told apart"
+]
+],
+"8": [
+[
+"b02-094",
+"a count that misleads is a question of measuring"
+],
+[
+"b02-209",
+"a rule about how a measure is computed and shown"
+],
+[
+"b02-226",
+"a number shown against its own history is measuring"
+],
+[
+"b02-231",
+"where a threshold comes from is a question of measuring"
+],
+[
+"b02-278",
+"a test for the question put to a judging model"
+],
+[
+"b02-304",
+"versioning the method of an experiment is measuring"
+],
+[
+"b02-366",
+"scoring a run by likeness to past runs is measuring"
+],
+[
+"b04-053",
+"promotion on repeated unchanged runs measures maturity"
+],
+[
+"b04-054",
+"a rung earned only by what runs is the same ladder"
+],
+[
+"b04-125",
+"the form of an experiment belongs to measuring"
+],
+[
+"b04-131",
+"the health of a work list is a measure"
+],
+[
+"b04-235",
+"a maturity ladder climbed on recorded runs is measuring"
+],
+[
+"b04-240",
+"where a new capability earns its rungs is the same ladder"
+],
+[
+"b04-246",
+"climbing a capability cheapest rung first is the same ladder"
+],
+[
+"b04-259",
+"checking priority labels against an expected spread is a measure"
+],
+[
+"b04-260",
+"completion rate and planned slack are measures"
+],
+[
+"b04-285",
+"baseline before, same measures after, is measuring"
+],
+[
+"b06-024",
+"a person's reaction kept as a label is material for measuring"
+]
+],
+"6": [
+[
+"b02-323",
+"an act in public that cannot be withdrawn is communication"
+],
+[
+"b02-373",
+"understanding and telling as two acts is communication"
+],
+[
+"b05-020",
+"keeping transport apart from the record is the Communication book's subject"
+],
+[
+"b05-106",
+"describing an exchange apart from any channel is Communication's subject"
+],
+[
+"b07-004",
+"the standing view rebuilt whole is carried there (b06-058)"
+]
+],
+"11": [
+[
+"b02-354",
+"what a run loads, and when, is how it thinks"
+],
+[
+"b03-128",
+"it is an order of thinking, not of authority"
+],
+[
+"b04-019",
+"reading one's own urge as a signal is behaviour"
+],
+[
+"b04-081",
+"binding a domain's own way of investigating is thinking"
+],
+[
+"b04-083",
+"method skills and domain skills are kinds of know-how"
+],
+[
+"b04-084",
+"what a person invokes and what a model picks up is behaviour"
+],
+[
+"b04-089",
+"planning as a search from present state to goal is thinking"
+],
+[
+"b04-090",
+"an action's own fallback and test belong with that planner"
+],
+[
+"b04-091",
+"the planner's three modes belong with that planner"
+],
+[
+"b04-106",
+"choosing a way of working aloud is behaviour"
+],
+[
+"b06-186",
+"ordering parts by the reader's changing state is gap G6"
+],
+[
+"b08-056",
+"noticing one's own repetition is behaviour; the source says no number is needed"
+],
+[
+"b12-073",
+"it sorts kinds of instruction text, not what holds a rule"
+],
+[
+"b14-071",
+"the form of a what-if belongs with reasoning about a change"
+]
+],
+"0": [
+[
+"b02-357",
+"a writing rule: the form of a sentence follows its evidence"
+],
+[
+"b06-085",
+"finding what exists is Book 0's subject (gap A11)"
+],
+[
+"b06-103",
+"one wording with several possible meanings is meaning itself"
+],
+[
+"b06-106",
+"a rule of writing; Book 0's writing half keeps those"
+],
+[
+"b06-107",
+"a meaning kept apart from its wording in each language is Book 0's"
+],
+[
+"b06-172",
+"a promise sized to what is delivered is a writing rule (gap C4)"
+],
+[
+"b06-185",
+"a short form claims no more than its long form (gap C4)"
+],
+[
+"b09-026",
+"a rule for admitting words; nothing keeps it or derives it here"
+],
+[
+"b11-151",
+"it is the owner's test for the level a principle is written at"
+],
+[
+"b12-186",
+"a rule for writing instructions to an AI agent"
+]
+],
+"14": [
+[
+"b04-015",
+"planning oversized work as a map of decisions is a pattern"
+],
+[
+"b04-017",
+"an index that stores nothing is part of that planning pattern"
+],
+[
+"b04-027",
+"cutting a circle of work by hand is a named pattern"
+],
+[
+"b04-028",
+"the bounds on working side by side belong with the parallel patterns"
+],
+[
+"b04-042",
+"isolated changes reconciled at landing is a coordination pattern"
+],
+[
+"b04-043",
+"computing a clash from reads and writes serves that pattern"
+],
+[
+"b04-045",
+"not building on unlanded work is a rule of that pattern"
+],
+[
+"b04-046",
+"who carries the rework after landing is a rule of that pattern"
+],
+[
+"b04-047",
+"one method of settling per kind of conflict is a pattern catalogue"
+],
+[
+"b04-048",
+"settling taste by trying both versions is a pattern"
+],
+[
+"b04-059",
+"building the verifier before the generator is a build-order pattern"
+],
+[
+"b04-076",
+"keeping shape and behaviour changes apart is a refactoring pattern"
+],
+[
+"b04-077",
+"moving text by script is a refactoring pattern"
+],
+[
+"b04-102",
+"one workspace copy per parallel doer is a pattern"
+],
+[
+"b04-113",
+"sizing how far a change spreads is a change pattern"
+],
+[
+"b04-126",
+"snapshot before exploring, so both moves can be undone, is a pattern"
+],
+[
+"b04-154",
+"merge cost growing with the number of doers belongs with parallel patterns"
+],
+[
+"b04-159",
+"waiting without polling is an orchestration pattern"
+],
+[
+"b04-175",
+"barriers for parallel doers are an orchestration pattern"
+],
+[
+"b04-176",
+"rules for combining parallel outputs are an orchestration pattern"
+],
+[
+"b04-177",
+"settling a conflict by evidence strength belongs with those rules"
+],
+[
+"b04-186",
+"choosing how many doers from declared hints is a pattern"
+],
+[
+"b04-200",
+"supervisor and workers in four phases is a named pattern"
+],
+[
+"b04-237",
+"ordering moves by growing reach of harm is a change pattern"
+],
+[
+"b04-249",
+"waiting out a verification period before deleting is a change pattern"
+],
+[
+"b04-255",
+"how a failure travels by kind of unit is a coding pattern"
+],
+[
+"b04-271",
+"a limit on work in progress is a named pattern"
+],
+[
+"b04-278",
+"a chain of stages that stops everything downstream is a pipeline pattern"
+],
+[
+"b04-280",
+"act on the prediction, reconcile, undo on refusal is a pattern"
+],
+[
+"b04-283",
+"widening exposure by stages is a change pattern"
+],
+[
+"b05-075",
+"a pattern states where it does not apply"
+],
+[
+"b08-147",
+"a named recipe for where to rework code, a pattern"
+],
+[
+"b10-059",
+"it names a kind of loop, and the loops are kept with the patterns"
+],
+[
+"b11-006",
+"a clickable model of states is a reusable answer for testing an idea"
+],
+[
+"b11-035",
+"a decision pattern is one of the four types of pattern"
+],
+[
+"b11-040",
+"the record form of a decision pattern, with b11-035"
+],
+[
+"b11-070",
+"how a pattern is found, from practice or from watching, is Book 14's"
+],
+[
+"b11-081",
+"how many instances a pattern needs is Book 14's rule"
+],
+[
+"b11-090",
+"drawing the reusable pattern out of what was understood is Book 14's"
+]
+],
+"10": [
+[
+"b04-058",
+"what a step is worth if work stops there is value"
+],
+[
+"b08-120",
+"cost per round kept as a reference point is a cost matter"
+],
+[
+"b13-035",
+"what is free now and costly later is a matter of cost"
+]
+],
+"7": [
+[
+"b04-065",
+"a feature nobody ever set up is a product matter"
+],
+[
+"b04-066",
+"the eleven functions describe the product's workflows"
+],
+[
+"b04-092",
+"numbered gates between phases describe the product's workflow"
+],
+[
+"b04-210",
+"keeping workflow logic apart from its interface is product design"
+],
+[
+"b04-221",
+"phases as building blocks of a workflow definition are product"
+],
+[
+"b04-236",
+"finding a customer's workflow by two questions is product discovery"
+],
+[
+"b11-130",
+"it is the product's test for a complete specification"
+]
+],
+"1": [
+[
+"b04-069",
+"who wrote the words belongs with statement and its author"
+]
+],
+"16": [
+[
+"b11-031",
+"same idea as b16-007; the layers of a mind belong to the closing book"
+]
+]
+},
+"dup": {
+"drift": [
+[
+0,
+"new",
+"0.14"
+],
+[
+2,
+"new",
+"2.29"
+]
+],
+"given": [
+[
+0,
+"new",
+"0.16"
+],
+[
+9,
+"new",
+"9.6"
+]
+],
+"event": [
+[
+1,
+"new",
+"1.2"
+],
+[
+6,
+"narrowed",
+"6.4"
+]
+],
+"fingerprint": [
+[
+1,
+"new",
+"1.8"
+],
+[
+5,
+"new",
+"5.13"
+]
+],
+"unknown": [
+[
+1,
+"existing",
+"1.10"
+],
+[
+2,
+"existing",
+"2.10"
+]
+],
+"binding": [
+[
+1,
+"new",
+"1.14"
+],
+[
+6,
+"new",
+"6.16"
+]
+],
+"self": [
+[
+1,
+"new",
+"1.15"
+],
+[
+16,
+"new",
+"16.1"
+]
+],
+"age test": [
+[
+1,
+"new",
+"1.17"
+],
+[
+13,
+"new",
+"13.17"
+]
+],
+"volatile fact": [
+[
+2,
+"new",
+"2.6"
+],
+[
+13,
+"new",
+"13.16"
+]
+],
+"hypothesis": [
+[
+2,
+"existing",
+"2.11"
+],
+[
+8,
+"existing",
+"8.18"
+]
+],
+"journal": [
+[
+2,
+"new",
+"2.26"
+],
+[
+15,
+"new",
+"15.7"
+]
+],
+"baseline": [
+[
+3,
+"new",
+"3.11"
+],
+[
+8,
+"new",
+"8.9"
+]
+],
+"refusal": [
+[
+3,
+"new",
+"3.13"
+],
+[
+4,
+"new",
+"4.18"
+]
+],
+"threshold": [
+[
+3,
+"new",
+"3.15"
+],
+[
+8,
+"new",
+"8.12"
+],
+[
+11,
+"new",
+"11.9"
+]
+],
+"gate": [
+[
+3,
+"new",
+"3.16"
+],
+[
+12,
+"narrowed",
+"12.22"
+]
+],
+"preference": [
+[
+3,
+"new",
+"3.23"
+],
+[
+11,
+"new",
+"11.3"
+]
+],
+"retirement trigger": [
+[
+3,
+"existing",
+"3.27"
+],
+[
+13,
+"existing",
+"13.12"
+]
+],
+"account key": [
+[
+3,
+"existing",
+"3.29"
+],
+[
+5,
+"existing",
+"5.15"
+]
+],
+"request": [
+[
+4,
+"new",
+"4.1"
+],
+[
+6,
+"narrowed",
+"6.18"
+]
+],
+"dependency": [
+[
+4,
+"new",
+"4.8"
+],
+[
+5,
+"new",
+"5.4"
+]
+],
+"ask": [
+[
+4,
+"new",
+"4.12"
+],
+[
+6,
+"new",
+"6.24"
+]
+],
+"handoff": [
+[
+4,
+"new",
+"4.15"
+],
+[
+6,
+"new",
+"6.21"
+]
+],
+"handback": [
+[
+4,
+"new",
+"4.16"
+],
+[
+6,
+"new",
+"6.20"
+]
+],
+"lifetime": [
+[
+5,
+"new",
+"5.3"
+],
+[
+13,
+"new",
+"13.6"
+]
+],
+"body": [
+[
+5,
+"new",
+"5.7"
+],
+[
+16,
+"new",
+"16.1"
+]
+],
+"session": [
+[
+5,
+"new",
+"5.8"
+],
+[
+13,
+"new",
+"13.5"
+]
+],
+"delivery": [
+[
+6,
+"new",
+"6.10"
+],
+[
+7,
+"new",
+"7.12"
+]
+],
+"shared fate": [
+[
+12,
+"new",
+"12.20"
+],
+[
+13,
+"new",
+"13.8"
+]
+]
+}
+}

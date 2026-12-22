@@ -1,0 +1,266 @@
+# T2-32-karant
+## Coverage
+- Read in full: 38 files, 6437 lines (all paths relative to the karant repository root)
+- .github/workflows/ (3 files, 476 lines): behavior-evals.yml (33), ci.yml (294), recon.yml (149)
+- docs/outreach/ (2 files, 226): chris-one-pager.md (72), karant-explainer.md (154)
+- docs/outreach/cohort/ (3 files, 554): community-space-runbook.md (90), invites.md (121), session-plan.md (343)
+- docs/outreach/cohort/marketing/ (2 files, 560): landing-funnel.md (332), meta-ad-prep.md (228)
+- docs/outreach/robert/ (1 file): mastermind-pack.md (240)
+- docs/outreach/wannaphas/ (1 file): business-research-2026-0904.md (96)
+- docs/outreach/wewebplus/ (2 files, 522): gamma-prompts-2026-0911.md (229), scope.md (293)
+- docs/outreach/yuanta/ (8 files, 732): demo-plan.md (189), discovery-questions.md (133), glossary.md (21), objection-map.md (193), pane-crib.md (44), team-roster.md (43), venue-crib.md (57), vietnam-api-understanding.md (52)
+- docs/record/ (16 files, 3031): a2a-ecosystem-recon-2026-0917.md (99), activegraph-scout-2026-0920.md (94), agent-ui-recon-2026-0920.md (459), arch-views-scout-2026-0903.md (215), bench-recon-2026-0908.md (42), benchmark-env-recon-2026-0916.md (259), browser-control-recon-2026-0905.md (172), chrome-plugin-recon-2026-0908.md (29), code-graph-recon-2026-0921.md (325), context-layer-recon-2026-0917.md (126), daytona-runbook-2026-0901.md (73), dr-report-scope-2026-0905.md (155), fact-graph-toolbox-recon-2026-0915.md (56), factory-v2-map.md (236), gascity-agent-model-recon-2026-0927.md (336), harness-chat-ui-recon-2026-0905.md (355)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Time and mortality] A unit of work, what runs it and what checks it must each die separately, or one death erases all three | "a unit, the thing that runs it, and the thing that checks it must not share a mortality span" | .github/workflows/ci.yml:76
+- [Time and mortality] A started row is written before anything can fail and a finished row even on failure, so a crash and a death of the machine can be told apart | "Only a body death leaves STARTED with no FINISHED." | .github/workflows/recon.yml:140
+- [Work] A request is made by an act that leaves a durable, findable trace; a request nobody can find later does not count as made | "A task nobody can find later was never really requested." | .github/workflows/recon.yml:26
+- [Work] Keep the work (a lasting, claimed item) apart from the worker (a session that dies), so work outlives the worker | "Gas City separates the work (beads) from the workers (sessions) so work survives session death." | docs/record/gascity-agent-model-recon-2026-0927.md:195
+- [Work] The thing coordinated is the claimed work item; the ledger knows the claimant only as a name and does not care what kind of thing it is | "the ledger coordinates via claimed issues, and the claimant's nature is out of scope for the ledger" | docs/record/gascity-agent-model-recon-2026-0927.md:80
+- [Communication] Push and pull dispatch differ in what must be written down: a puller inherits no context, so the whole brief goes into the work item | "everything the worker needs must be **serialised into the bead**, because there is no parent context to inherit" | docs/record/gascity-agent-model-recon-2026-0927.md:277
+- [Infrastructure] An agent, to a runtime, is whatever it can start, observe and stop; a subagent inside another agent's turn is not one, and can only be read from its parent's files | "the only agent Gas City knows is one it can start, observe and stop" | docs/record/gascity-agent-model-recon-2026-0927.md:106
+- [Work] A role is configuration (an agent entry plus a prompt), never a name in engine code, and that is checked | "If a line of Go references a specific role name, it's a bug." | docs/record/gascity-agent-model-recon-2026-0927.md:98
+- [Law] The consent boundary differs by kind of worker: a subagent acts inside its parent's permissions, an autonomous session carries its own trust settings | "Subagents run inside the parent harness's permission system; no agent message can authorize anything." | docs/record/gascity-agent-model-recon-2026-0927.md:306
+- [Law] A gate that is costly to examine turns into a rubber stamp without saying so; the interface decides whether the human really decides | "A gate whose examination cost is high degrades into a rubber stamp without ever reporting that it did." | docs/record/agent-ui-recon-2026-0920.md:155
+- [The product] Eight axes on which two agent-driving interfaces differ, and a ten-question rubric scored from the screens with an evidence sentence per score | "a score with no sentence behind it is the unticked-box failure" | docs/record/agent-ui-recon-2026-0920.md:336
+- [The product] A long-running agent's progress is shown as a named state with a clock and a way to recover, the only form that stays true when the agent is dead | "the only one of the three that tells the truth when the agent has died" | docs/record/agent-ui-recon-2026-0920.md:288
+- [The product] While an agent works, the person keeps working on other open items; input is staged and sent as one event and one turn | "A UI that only lets you watch has made the agent's latency into the user's latency." | docs/record/agent-ui-recon-2026-0920.md:298
+- [Data flow] Each shared store has exactly one writer, so no locks are needed | "Nobody writes the other's file, so there are no locks and no half-written JSON reads." | docs/record/agent-ui-recon-2026-0920.md:166
+- [Value and cost] State kept outside the transcript must be written by the agent as a diff, or every turn costs more than the last | "each send cost more than the last" | docs/record/agent-ui-recon-2026-0920.md:224
+- [Value and cost] Two different token costs: what flows through per task, and what stays resident in context at the end of a long session | "Throughput tokens fall; resident context rises." | docs/record/code-graph-recon-2026-0921.md:238
+- [Value and cost] Before growing your own, ask who already sells the capability; renting has several prices (a new standing service, model calls per fact) and a refusal to rent names the tripwires that reopen it | "before growing our projection, who already sells this capability?" | docs/record/fact-graph-toolbox-recon-2026-0915.md:6
+- [Value and cost] Rent nothing that stands idle; call a model as a function from a machine that then dies | "rent nothing standing, call everything" | docs/record/benchmark-env-recon-2026-0916.md:245
+- [Knowing] What a model extracted from text may be used to find things but not as evidence | "graph output is admissible for RETRIEVAL, inadmissible as EVIDENCE" | docs/record/fact-graph-toolbox-recon-2026-0915.md:35
+- [Knowing] A derived index is trusted for where a thing is, never for what it says; it is acceptable when no person chooses when to refresh it and it names what it has not caught up on | "trust the graph to tell you WHERE, never to tell you WHAT" | docs/record/code-graph-recon-2026-0921.md:264
+- [Knowing] A paraphrase of a decision is a new decision; what is missing is an index over written decisions, not a model's summary of them | "a paraphrase of a decision is a new decision" | docs/record/code-graph-recon-2026-0921.md:271
+- [Time and mortality] Record two times for a fact: when it became true and when we learned it (and the same for when it stopped) | "record when a fact became true AND when we learned it; our rows have `at` vs `landed_at` already (claimed vs stamped)" | docs/record/fact-graph-toolbox-recon-2026-0915.md:49
+- [Measuring it] Every proposed trial of a tool states a time box, its cost and a claim with a number that can fail | "a head-to-head number, not a vibe check" | docs/record/context-layer-recon-2026-0917.md:110
+- [Measuring it] One run per arm gives a direction, not a size | "Treat the direction as evidence and the magnitudes as anecdote." | docs/record/code-graph-recon-2026-0921.md:122
+- [Measuring it] Compare two things on the same task, never each on its own demo | "a demo is chosen to flatter" | docs/record/agent-ui-recon-2026-0920.md:356
+- [Measuring it] Optimise for the one real event, not the cheap one that flatters the dashboard | "A cheap click that never signs up flatters the dashboard and empties the room." | docs/outreach/cohort/marketing/meta-ad-prep.md:55
+- [Work] A workflow climbs a six-rung maturity ladder on recorded runs; only the rung that leaves its project needs a person | "A workflow earns a rung on recorded evidence, never on enthusiasm." | docs/outreach/cohort/session-plan.md:298
+- [Work] Two mirror questions find a workflow: what must never be automated (the gates) and what feels beneath your judgement (the machine stretches) | "Between an answer to 10 and an answer to 11, a workflow line draws itself." | docs/outreach/yuanta/discovery-questions.md:104
+- [Patterns] A pre-agreed ladder of fallbacks for live work: slice ships; a stall is named and written as the next step; fall back to a prepared house example | "A named blocker is a better demo than a faked success." | docs/outreach/cohort/session-plan.md:209
+- [Patterns] Research agents are briefed by search strategy: product-research, person-anchored, community-subscription, paper-lead branching | "Each is briefed *by type*, which is the whole point of naming them" | docs/outreach/cohort/session-plan.md:238
+- [Patterns] A survey of an outside tool ends in "do not adopt, steal these ideas", with convergence counted as evidence the shape is right, not a reason to adopt | "Do not adopt. Steal two ideas." | docs/record/activegraph-scout-2026-0920.md:69
+- [Work] Refactoring moves are ordered by growing blast radius, with the moves whose failure cannot be seen last | "each move's blast radius is smaller than the next one's" | docs/record/factory-v2-map.md:205
+- [Work] Changes of shape and changes of behaviour never share a diff; what was noticed and not changed is written down for later | "Structural and behavioural never in one diff." | docs/record/factory-v2-map.md:227
+- [Mechanism and enforcement] Text that must not change is moved by script, since a hand can reword it and the rewording passes review | "a reworded comment passes review" | docs/record/factory-v2-map.md:224
+- [Meaning and language] A project glossary overrides the general meaning inside that project, and each entry records who said so, in their words, when, and how long it holds | "a global vocabulary used inside a client project produces confident wrong meanings" | docs/outreach/yuanta/glossary.md:17
+- [Meaning and language] Candidate terms wait on a bench and get a verdict (mint-ready, amend, defer) from counted, dated instances | "6 instances; ratified-for-capture by Anak 09-07" | docs/record/bench-recon-2026-0908.md:18
+- [Meaning and language, writing half] A description names its readers and their concerns, and each view says which concern it answers for which reader | "Each identified concern must be framed by at least one viewpoint." | docs/record/arch-views-scout-2026-0903.md:52
+- [Meaning and language, writing half] A research note sorts every statement into found (with source), inferred, or searched for and not found | "NOT FOUND (searched for, absent from every reachable source)" | docs/outreach/wannaphas/business-research-2026-0904.md:63
+- [Meaning and language, writing half] A requirement is the quoted clause; the writer's reading of it is kept apart and marked, so the reading can be corrected without touching the requirement | "A requirement with no ToR quote behind it is an assumption, and it is labelled as one." | docs/outreach/wewebplus/scope.md:38
+- [Communication] Notes about real people keep what they are responsible for apart from dated impressions of them, and are written to be read by them | "written as if they might read it" | docs/outreach/yuanta/team-roster.md:5
+- [Law] A gate a third party put up for humans (CAPTCHA, one-time code) is never automated; the agent drives, the person clears it on their own device | "a CAPTCHA is the operator saying automated access is unwanted" | docs/record/browser-control-recon-2026-0905.md:21
+- [Law] A claim someone else's credential makes about what a person authorized is input to check against our own records, never stored as authority | "treated as untrusted input and re-derived against Karant's own `org_members`/role tables — never stored as authority" | docs/record/a2a-ecosystem-recon-2026-0917.md:50
+- [The product] A capability is what an organization must be able to do, stated as what and never how; tools are replaceable ways of doing it | "stated as WHAT, never HOW" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:73
+- [The product] The human sits in the venue as one member among the agents, not above it as its operator | "the human is **in** the loop as a member, not above it as an operator" | docs/outreach/yuanta/venue-crib.md:34
+- [Value and cost] Access given free on a stated condition is a membership; given with none it is taken as free for good | "an unstated one trains them to treat it as free forever" | docs/outreach/robert/mastermind-pack.md:124
+## Terms and names
+- mortality span | coined term | the span over which things live and die together; unit, runner and checker must not share one | .github/workflows/ci.yml:78
+- body | coined term | a machine or process that carries a unit and can die ("a body that does not die when the codespace does") | .github/workflows/recon.yml:7
+- producer lift | named pattern | running the unit on a machine apart from the session that asked for it | .github/workflows/recon.yml:2
+- lifted operator / lift-out doctrine | named pattern | "an agent-in-a-container, waiting to be called, zero shared state" | docs/record/benchmark-env-recon-2026-0916.md:220
+- off-box | coined term | on a machine other than the session's own ("off-box orphan checker") | .github/workflows/recon.yml:11
+- orphan checker | tool name | a job on another machine that sees "a run that began and never ended" | .github/workflows/recon.yml:12
+- recon-queue | tool name | folder where "a task is QUEUED by committing a file" | .github/workflows/recon.yml:24
+- birth rule | named rule | cited only: a queued file "is what the birth rule asks for anyway" | .github/workflows/recon.yml:26
+- behavior evals / EXP-002 | named experiment | "operator behavior evals in an EPHEMERAL runner (nothing shared with any agent session)" | .github/workflows/behavior-evals.yml:1
+- skip is never a pass | named rule | a check that could not run says so and is not counted green | .github/workflows/behavior-evals.yml:26
+- interlock / un-overridable refusal | coined term | a guard with no override, e.g. refusing the production database | .github/workflows/ci.yml:193
+- CI gates CD | borrowed term | the property that a failed check stops a deployment; here moved into the deploy's own build command | .github/workflows/ci.yml:263
+- discard port | borrowed term | "127.0.0.1:9", so calls fail at once and give the signed-out state | .github/workflows/ci.yml:43
+- AI-draft banner / draft marker | named rule | fixed two-line banner on agent-written documents; the sponsor removes the marker on approval | docs/outreach/karant-explainer.md:1
+- three states, never two | named rule | Answered, Silent, Absent | docs/outreach/karant-explainer.md:33
+- coverage gate | coined term | the check that runs before retrieval, "because a system that searches first and checks second will always find a reason to answer" | docs/outreach/karant-explainer.md:37
+- stop / human stop | coined term | a point where "the machine waits ... until you decide" | docs/outreach/chris-one-pager.md:40
+- rehearsal chain | coined term | one request run as connected workflows, priced before it spent | docs/outreach/karant-explainer.md:73
+- workflow is a place, not a session | coined phrase | everything is persisted, so the thread is rebuilt on return | docs/outreach/karant-explainer.md:99
+- honesty spine | coined phrase | "never claim what has not been verified", applied to marketing copy | docs/outreach/cohort/marketing/landing-funnel.md:18
+- refusal-grade honesty / the refusal is the brand | coined phrase | in the source's words: where there is no honest answer, the scripted answer is "we do not solve this today" — the refusal is the brand, not a weakness | docs/outreach/yuanta/objection-map.md:12
+- [slot] | convention | a bracketed place for a fact only the owner holds, left blank rather than invented | docs/outreach/cohort/marketing/landing-funnel.md:15
+- {{INVITE_LINK}} placeholder convention | convention | "a search ... finding zero hits in outgoing text is the check" | docs/outreach/cohort/community-space-runbook.md:20
+- [Anak personally] / [Anak decides] | convention | marks a step or a judgement only the owner can do | docs/outreach/cohort/community-space-runbook.md:25
+- conversion event | borrowed term (marketing) | the one action a funnel is measured against | docs/outreach/cohort/marketing/landing-funnel.md:46
+- vanity event | borrowed term | a cheaper event (clicks, views) a campaign must not optimise toward | docs/outreach/cohort/marketing/meta-ad-prep.md:54
+- handoff bundle | coined term | the exact inputs handed to a pipeline, "nothing that launches on its own" | docs/outreach/cohort/marketing/meta-ad-prep.md:196
+- The Garage | name | the first cohort session, live coding plus workflow harvesting | docs/outreach/cohort/session-plan.md:1
+- harvest / harvest-live | coined term | building an attendee's own workflow in front of them | docs/outreach/cohort/session-plan.md:32
+- pre-harvest intake | named step | three questions sent before the session | docs/outreach/cohort/session-plan.md:178
+- thin working slice | coined term | "a capability that runs *once* on *one real input*" | docs/outreach/cohort/session-plan.md:194
+- graceful-degrade rule | named rule | the ordered fallbacks for a live build | docs/outreach/cohort/session-plan.md:202
+- house workflow | coined term | a prepared workflow the host harvests on himself when an attendee's fails | docs/outreach/cohort/session-plan.md:211
+- maturity ladder (asked, skilled, delegated, orchestrated, declared, registered) | named ladder | rungs a workflow climbs on recorded runs | docs/outreach/cohort/session-plan.md:280
+- reuse pressure | coined term | the same workflow wanted by two people; the trigger to consider promotion | docs/outreach/cohort/session-plan.md:309
+- census-evidence defect | named fault | "a line count is not a run count" | docs/outreach/cohort/session-plan.md:300
+- research-agent typology | named typology | four agent types by search strategy | docs/outreach/cohort/session-plan.md:234
+- scribe / Q&A drafter | role names | background task agents during a session; "task agents, not standing units" | docs/outreach/cohort/session-plan.md:265
+- work authority vs binding act | distinction | agents "carry *work* authority only — every binding act ... stays the Host's human gate" | docs/outreach/cohort/session-plan.md:270
+- master–apprentice pattern | named pattern (coordination catalogue) | the craft must live "in a harness the person keeps" | docs/outreach/cohort/session-plan.md:40
+- post-milestone vacuum | coined term | a group with no forward date after a milestone | docs/outreach/cohort/session-plan.md:161
+- mock-first | named ruling | "mock the whole flow, test the mocking quality, then real receipts, then the real model" | docs/outreach/robert/mastermind-pack.md:91
+- mirror, not a plan | coined phrase | a restatement written so the other person can correct it | docs/outreach/robert/mastermind-pack.md:136
+- ◦ ToR / ⚑ ASSUMPTION | convention | marks a verbatim clause versus the writer's inferred reading | docs/outreach/wewebplus/scope.md:15
+- boundary note | convention | states what the software computes and what stays an expert's judgement | docs/outreach/wewebplus/scope.md:125
+- Gamma one-shot prompt | tool name | one prompt that makes a whole deck | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:1
+- client-safe / partner-only | audience tiers | which deck may be shown to whom | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:7
+- "architected so that" | wording rule | "Never state a capability as guaranteed when it is architected" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:31
+- semantic space | coined term | "the shared vocabulary and rules an organization's agents reason with" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:56
+- substrate | coined term | the shared record agents and people work on | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:45
+- corpus planning | coined term | defining an organization's working vocabulary so "every agent gets smarter" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:199
+- tools → workflows → members | coined arc | agents as members "owned by named people, acting on their behalf" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:86
+- residue of consulting | coined phrase | the product as what engagements leave behind | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:221
+- seat / more seats in the car | analogy (motor racing) | a person's own session sharing one project context | docs/outreach/yuanta/demo-plan.md:93
+- driver / driver's seat / driver's-seat pattern | analogy (motor racing) | the human's own seat inside the venue, routing decisions by name | docs/outreach/yuanta/venue-crib.md:29
+- racing-remote, racing-Top | names | a remote machine and a seat named in the racing style | docs/outreach/yuanta/pane-crib.md:26
+- CP control pane / Move Board / report series | tool names | the owner's surfaces for running work from a phone | docs/outreach/yuanta/demo-plan.md:36
+- phantom seat / phantom roster | coined term | mocked accounts, "declared as such" | docs/outreach/yuanta/demo-plan.md:76
+- venue | coined term | a shared channel where seats coordinate on one problem; "carrier open, engine closed" | docs/outreach/yuanta/demo-plan.md:187
+- abort line / 30-second abort rule | named rule | "Do not debug in front of the room." | docs/outreach/yuanta/pane-crib.md:40
+- listen-for | coined term | the shape in an answer that becomes a candidate workflow | docs/outreach/yuanta/discovery-questions.md:12
+- gate list / corpus list / first-workflow candidate | named outputs | the three things discovery answers become | docs/outreach/yuanta/discovery-questions.md:121
+- machine stretch | coined term | the machine-runnable part between two human gates | docs/outreach/yuanta/discovery-questions.md:37
+- ubiquitous language | borrowed term (domain-driven design) | a project-scoped glossary everyone inside assumes | docs/outreach/yuanta/glossary.md:1
+- DR | project term | Depositary Receipt, not disaster recovery | docs/outreach/yuanta/glossary.md:10
+- [reuse: On] / [new] | convention | marks an answer carried over from an earlier list | docs/outreach/yuanta/objection-map.md:10
+- containment posture | coined term | the source's phrase: "an **unvalidated model and constrains it accordingly**" (line 104); "It is a containment posture" | docs/outreach/yuanta/objection-map.md:120
+- demo-seed | convention | marker on every synthetic row | docs/outreach/yuanta/pane-crib.md:18
+- stale chip / heartbeat / runner | product terms | a runner not seen recently shows as stale | docs/outreach/yuanta/pane-crib.md:26
+- recon / recon-pull / scout / screen / deep pull | named work kinds | read-only surveys of outside tools, by depth | docs/record/browser-control-recon-2026-0905.md:1
+- delta (recon) | named pattern | "a finding already in one of them is cited, not re-reported" | docs/record/agent-ui-recon-2026-0920.md:11
+- UNVERIFIED / UNVERIFIED-WITHOUT-RUNNING | marker | a claim taken from documents and not observed | docs/record/harness-chat-ui-recon-2026-0905.md:7
+- doctrine check / doctrine read | named step | judging a tool against house rules (standing service, second source of truth, $0 trial) | docs/record/a2a-ecosystem-recon-2026-0917.md:4
+- second source of truth | named fault | a store that can disagree with the record | docs/record/context-layer-recon-2026-0917.md:20
+- honest projection | coined term | "rebuildable from source, no fact born nowhere else" | docs/record/context-layer-recon-2026-0917.md:5
+- EXP claim / falsifiable claim | convention | the numbered claim a one-week probe would prove or break | docs/record/context-layer-recon-2026-0917.md:106
+- A2A, AgentCard | protocol | agent-to-agent, "explicitly point-to-point" | docs/record/a2a-ecosystem-recon-2026-0917.md:14
+- ACP (two meanings) | protocol names | Agent Communication Protocol (archived) and Agent Client Protocol (client to harness) | docs/record/a2a-ecosystem-recon-2026-0917.md:88
+- ANP, AGNTCY, AP2 Mandate, XAA, Entra Agent ID | protocols and products | identity, directory and payment layers for agents | docs/record/a2a-ecosystem-recon-2026-0917.md:17
+- room | coined term | three or more agents in one shared channel | docs/record/a2a-ecosystem-recon-2026-0917.md:14
+- MCP Registry, crawl-and-claim | tool, pattern | public index of MCP server manifests | docs/record/a2a-ecosystem-recon-2026-0917.md:58
+- projection law | named law | "`surface ≡ project(record)`; derive graphs, never store" | docs/record/activegraph-scout-2026-0920.md:44
+- fork-and-diff, replay cache | named technique | branch a run at an event, rerun, compare; the shared prefix "does not re-bill" | docs/record/activegraph-scout-2026-0920.md:55
+- context.read event / Bound check | named technique | the runtime records what a unit looked at | docs/record/activegraph-scout-2026-0920.md:62
+- Reach (assumption type 5) | named assumption | "I looked where I expected it, so it's absent." | docs/record/activegraph-scout-2026-0920.md:17
+- on the constraint | borrowed term (theory of constraints) | "Both are queue items, not builds. Neither is on the constraint." | docs/record/activegraph-scout-2026-0920.md:82
+- chat-first vs surface-first | distinction | conversation as the interface versus laid-out objects | docs/record/agent-ui-recon-2026-0920.md:252
+- frontier, round, design tree | borrowed terms (grilling skill) | "every decision whose prerequisites are already settled" | docs/record/agent-ui-recon-2026-0920.md:128
+- staged action / Send N | named technique | actions pile up and ship as "one event and one agent turn" | docs/record/agent-ui-recon-2026-0920.md:179
+- ask-as-row | coined term | a gate stored as a row "that survives the tab closing", not a stream frame | docs/record/harness-chat-ui-recon-2026-0905.md:99
+- tripwire | coined term | a stated condition that reopens a decision | docs/record/fact-graph-toolbox-recon-2026-0915.md:43
+- viewpoint, view, concern, correspondence | borrowed terms (ISO 42010) | parts of an architecture description | docs/record/arch-views-scout-2026-0903.md:49
+- 4+1, arc42, C4 | borrowed frameworks | ways to describe an architecture | docs/record/arch-views-scout-2026-0903.md:62
+- miss-list | coined term | what a framework requires that the document lacks | docs/record/arch-views-scout-2026-0903.md:55
+- bench / mint / sitting / struck | coined terms (vocabulary work) | candidates wait on the bench; a sitting mints them into the glossary | docs/record/bench-recon-2026-0908.md:10
+- finest-truthful-grain | candidate term | "root of the honesty spine" | docs/record/bench-recon-2026-0908.md:18
+- storage-rung / mortality; temporal mortality / valid-time | candidate terms | "expiry TRANSMUTES" | docs/record/bench-recon-2026-0908.md:19
+- mode-bound knowledge | candidate term | proposed names "mode-bound recall", "inert-knowledge boundary" | docs/record/bench-recon-2026-0908.md:39
+- name-falsification velocity / over-claiming-word check | coined terms | names "killed in 24h for over-claiming"; a proposed station of minting | docs/record/bench-recon-2026-0908.md:30
+- capability rent, substrate rent, ingestion rent, landlord, rent point | analogy family (renting) | what it costs to use someone else's capability | docs/record/fact-graph-toolbox-recon-2026-0915.md:27
+- confabulation surface | coined term | "the graph holds what a model read into the text, not what the row said" | docs/record/fact-graph-toolbox-recon-2026-0915.md:32
+- bitemporal | borrowed term | two time axes: true-at and learned-at | docs/record/fact-graph-toolbox-recon-2026-0915.md:18
+- truth maintenance | borrowed term (Doyle 1979) | "facts with justifications, superseded-not-deleted, provenance drill-down, suspect propagation" | docs/record/fact-graph-toolbox-recon-2026-0915.md:7
+- grader types (regex, tool_used, tool_order, file_exists, llm, baseline) | tool terms | the six graders of `claude plugin eval` | docs/record/benchmark-env-recon-2026-0916.md:120
+- with/without arms, delta | tool terms | each case run with and without the plugin to measure its effect | docs/record/benchmark-env-recon-2026-0916.md:122
+- attended vs autonomous | distinction | whether a tool needs a person present | docs/record/browser-control-recon-2026-0905.md:69
+- non-delegable gate / attended step-up | coined terms | a check only the human may clear, on their own device | docs/record/browser-control-recon-2026-0905.md:23
+- blast radius | borrowed term | how much a failure can touch | docs/record/browser-control-recon-2026-0905.md:102
+- materialised graph vs live derivation | distinction | "a second artefact derived from the source ... capable of disagreeing with the source" versus none | docs/record/code-graph-recon-2026-0921.md:152
+- transcript depth | coined term | read in full, "not description depth" | docs/record/code-graph-recon-2026-0921.md:31
+- spike (observe-not-adopt) | named work kind | a trial where "no Karant credentials enter the sandbox" | docs/record/daytona-runbook-2026-0901.md:6
+- agent-lane | coined term | the steps an agent can do, apart from "the two logins only a person can do" | docs/record/daytona-runbook-2026-0901.md:22
+- FINDINGS | convention | what a spike must answer, written before it runs | docs/record/daytona-runbook-2026-0901.md:45
+- oracle / re-baseline / canary | test terms | the recorded behaviour a refactor is compared against after every move | docs/record/factory-v2-map.md:200
+- seam | borrowed term | a cut "Named by **what each unit reads**, not by line count" | docs/record/factory-v2-map.md:100
+- station (of /refactor) | analogy (factory) | numbered steps of the refactor procedure | docs/record/factory-v2-map.md:9
+- step log | convention | "in the order things actually happened, false starts included, and what was **not** done" | docs/record/factory-v2-map.md:219
+- bead, bd | tool | "Git-backed atomic work unit"; its CLI (create, ready, update --claim, close) | docs/record/gascity-agent-model-recon-2026-0927.md:71
+- convoy, formula, order, wisp, pack, rig, city | Gas City terms | grouping, step graph, exec or formula order, child bead, config bundle, repo scope | docs/record/gascity-agent-model-recon-2026-0927.md:208
+- GUPP / hook | named rule (Gas Town) | "If there is work on your Hook, YOU MUST RUN IT." | docs/record/gascity-agent-model-recon-2026-0927.md:63
+- mayor, deacon, boot, dog, witness, refinery, polecat, crew | analogy family (a town) | Gas Town roles, now configuration | docs/record/gascity-agent-model-recon-2026-0927.md:48
+- Provider interface (Start, Stop, Nudge, Peek, Attach) | interface | what a runtime must do to own an agent session | docs/record/gascity-agent-model-recon-2026-0927.md:113
+- nudge | tool term | a message pushed into a running session | docs/record/gascity-agent-model-recon-2026-0927.md:91
+- PendingInteraction, converge gate | Gas City terms | a blocking question raised by a session; a gate that decides whether to iterate | docs/record/gascity-agent-model-recon-2026-0927.md:215
+- six decision types (Scope, Direction, Approval, Accuracy named here) | typology | typed decisions bound to a station; 32 points | docs/record/gascity-agent-model-recon-2026-0927.md:219
+- agents-off-box | named finding | "in-process subagents die with their session and are invisible off-box" | docs/record/gascity-agent-model-recon-2026-0927.md:13
+- responsibilities registry | config name | named people each carrying approval duties, some needing two approvers | docs/record/gascity-agent-model-recon-2026-0927.md:240
+- read cage / claims cage | coined term | a read-only path that narrows an agent to one run | docs/record/harness-chat-ui-recon-2026-0905.md:58
+- HITL, AG-UI, SessionStore, Managed Agents | borrowed terms | human in the loop; a UI event protocol; a session store adapter; a hosted agent loop | docs/record/harness-chat-ui-recon-2026-0905.md:141
+- the band must not lie about motion | named rule | a status display may not show movement that is not happening | docs/record/harness-chat-ui-recon-2026-0905.md:44
+## On the owner's themes
+- Cost and pace: a chain is priced before it spends, and the total is read, not estimated | "the machine priced the whole chain — a cost floor and ceiling, and the six points where it would stop for a human decision" | docs/outreach/karant-explainer.md:75
+- Cost, allowance: a free allowance ran out mid-work and a swappable second source saved the task | "the 100-credit free tier the 09-15 screen priced, spent" | docs/record/agent-ui-recon-2026-0920.md:92
+- Cost, allowance: an unpaid bill stopped every check and showed as failed tests | "recent account payments have failed or your spending limit needs to be increased" | .github/workflows/ci.yml:10
+- Cost: duplicated runs are named as a standing cost | "NOT DEDUPLICATED, and that is a live cost" | .github/workflows/ci.yml:19
+- Cost: a whole evaluation loop planned at zero spend from free models and short-lived machines | "the ENTIRE eval + experiment loop runs at $0" | docs/record/benchmark-env-recon-2026-0916.md:247
+- Cost: subscription use versus priced use is kept apart | "I ran these through my subscription, so I did not pay those amounts directly." | docs/record/code-graph-recon-2026-0921.md:96
+- Cost: waiting costs nothing when state is in the database | "wait a month at zero execution cost" | docs/record/agent-ui-recon-2026-0920.md:58
+- Pace and fuel (human): the host's attention is the scarce input that sets session length | "his sharpness is the scarcest resource in the room" | docs/outreach/cohort/session-plan.md:117
+- Analogies, motor racing: people as seats in one car | "five members in five worlds is five cars. One project, more seats, one shared context." | docs/outreach/yuanta/demo-plan.md:93
+- Analogies, discipline of borrowing: one borrowed line allowed for a quant audience | "the only borrowing from their vocabulary the demo should permit itself" | docs/outreach/yuanta/objection-map.md:192
+- Analogies, others in use: renting (landlord, rent), a town (mayor, polecat), physics ("The graph is the world. Behaviors are physics. The trace is the proof."), a trail map | docs/record/activegraph-scout-2026-0920.md:32
+- Behaviour: what is evaluated is the operator's conduct | "AGENT OPERATOR BEHAVIOR: tool selection, refusals when appropriate, evidence trails for claims" | docs/record/benchmark-env-recon-2026-0916.md:8
+- Behaviour: an interface changes how often a person really decides | "sometimes it's easy to just get lazy and be like, 'Okay, you know what? Let's just let's just go with your recommendation.'" | docs/record/agent-ui-recon-2026-0920.md:145
+- Reality: the call that works outranks the list that says it should | "the list is a projection and the invoke is the witness" | .github/workflows/recon.yml:112
+- Reality: a failure that looks like success is named | "returns the marketing SPA with HTTP 200, which is the failure mode that looks like success" | docs/record/code-graph-recon-2026-0921.md:39
+- Mortality: agents died and left nothing, because launcher, unit and observer shared one fate | "Two recon agents were killed by codespace recycles that day and wrote NOTHING" | .github/workflows/recon.yml:3
+- Mortality: identity lasts, sessions do not | "Worker agents with persistent identity but ephemeral sessions." | docs/record/gascity-agent-model-recon-2026-0927.md:58
+- Mortality: one cluster of terms with a parent and a time facet | "Mortality cluster = one parent + one facet + one worked example (not 3 peers)." | docs/record/bench-recon-2026-0908.md:28
+- Agent-to-agent protocols: a room is not in A2A and plain messages may do for two agents | "plain JSON in message text is enough — no new protocol" | docs/record/a2a-ecosystem-recon-2026-0917.md:77
+- Agent-to-agent protocols: an approval wire format in the owner's own fork | "APPROVAL_NEEDED: responsibility_type | title | details" | docs/record/gascity-agent-model-recon-2026-0927.md:247
+- Agent-to-agent protocols: agents may react to shared state and send no messages at all | "Behaviors react to a shared graph rather than messaging each other." | docs/record/activegraph-scout-2026-0920.md:33
+- Tools and interfaces: MCP is agent to tools, A2A agent to agent; these are things to speak, not services to run | "wire-protocol or directory choices Karant would need to *speak*, not services Karant must *run*" | docs/record/a2a-ecosystem-recon-2026-0917.md:21
+- Tools and interfaces: a small CLI anything can run is the common entry point | "the ingestion point is simply that `bd` is runnable from any process on the box" | docs/record/gascity-agent-model-recon-2026-0927.md:184
+- Tools and interfaces: exit codes and a JSON schema make an evaluation gateable | "Exit codes: 0 (pass), 1 (fail/load error), 2 (partial: cost/auth)" | docs/record/benchmark-env-recon-2026-0916.md:123
+- Raising abstraction (by a person, with agents recording): talk is turned into workflow shapes by listening for gates | "is a **human gate**; the stretch between gates is the machine-runnable part" (said of every sign-off they name) | docs/outreach/yuanta/discovery-questions.md:36
+- Raising abstraction (rung of a ladder, human gate at the top): a workflow becomes a written pattern, then shared tooling | "it is written down as a reusable pattern with its human gates explicit (the DSL / `map-workflow` shape)" | docs/outreach/cohort/session-plan.md:288
+- Lowering abstraction: one page that projects the general document onto one reader's work | "A one-page projection of Karant onto your work." | docs/outreach/chris-one-pager.md:14
+- Abstraction by mapping: a foreign vocabulary is laid against one's own, term by term | "Gas City term | Definition (source) | Karant analogue" | docs/record/gascity-agent-model-recon-2026-0927.md:208
+- Patterns: outside tools are sources of patterns even when they cannot be adopted | "it is a pattern source only" | docs/record/agent-ui-recon-2026-0920.md:381
+- Reading order: sections follow the reader's questions | "each section answers the one question a reader has at that point in the scroll, in the order they ask it" | docs/outreach/cohort/marketing/landing-funnel.md:61
+- Reading order: cut from the end, never the middle | "cut from the bottom of the ranked list, never from the middle of an act" | docs/outreach/yuanta/demo-plan.md:10
+- Visual and interactive explanation: the owner's ruling that understanding lands on something shown | "keeping every act SHOWN, never described, wherever a surface exists" | docs/outreach/yuanta/demo-plan.md:164
+- Visual and interactive explanation: seeing state beats reading a chat | "I don't have to read a chat to know what's going on. I can look at the state of the agents" | docs/record/agent-ui-recon-2026-0920.md:66
+- Visual explanation, limit: no single picture serves all readers | "one picture serving every reader serves none" | docs/record/arch-views-scout-2026-0903.md:202
+- Self and mind: the product is called a brain; little else on consciousness here | "What we own is the brain, not the screen" | docs/outreach/wewebplus/gamma-prompts-2026-0911.md:56
+- Decision circuits: decisions are typed and bound to stations; Jev is not named in this slice | "It has nothing shaped like **Scope** or **Direction** as a typed decision bound to a station" | docs/record/gascity-agent-model-recon-2026-0927.md:221
+- Notes taken as the work goes (the owner's journal idea): what was seen and left alone is written down | "Written down, left standing. Each is a finding for a later, separate diff." | docs/record/factory-v2-map.md:165
+- Notes taken as the work goes: a miss is recorded inside the record it led to | "Why the repo held nothing, and why that is not the excuse" | docs/record/activegraph-scout-2026-0920.md:8
+## Already covered (extra evidence only where it adds something)
+- A7: docs/outreach/yuanta/glossary.md:3, a scoped glossary with a NOT column, born from a dated misreading
+- A12: docs/record/a2a-ecosystem-recon-2026-0917.md:93, "the acronym does not disambiguate them"; docs/record/bench-recon-2026-0908.md:34, collisions "to say out loud"
+- A15 / B3: docs/record/a2a-ecosystem-recon-2026-0917.md:94, a wrong record is corrected by an appended note, not edited away
+- B8: docs/record/factory-v2-map.md:3, a record pins the file's hash and says its line numbers die when a line moves
+- B9: docs/outreach/yuanta/demo-plan.md:166, "describe, never fake"; docs/outreach/wewebplus/scope.md:246, a mockup is "a picture of the display system — **not a running system.**" (line 247)
+- B10: docs/record/arch-views-scout-2026-0903.md:40, a one-off diagram is published, never committed
+- B11: docs/outreach/yuanta/discovery-questions.md:77, a handoff that is "a conversation" has no record
+- C1: docs/outreach/wannaphas/business-research-2026-0904.md:66, a claim that "rests entirely on Anak's word" is marked so
+- C4: docs/record/bench-recon-2026-0908.md:32, proposes the over-claiming check as a mechanical station (the merged fill says no script); docs/record/browser-control-recon-2026-0905.md:107, the exact sentence a new tool earns
+- C5: docs/outreach/robert/mastermind-pack.md:31, the one interpretation a document rests on is flagged first
+- C7: .github/workflows/ci.yml:234, an empty index fails, not skips; docs/record/code-graph-recon-2026-0921.md:308, "I am reading absence from a list"
+- C9: docs/outreach/yuanta/glossary.md:14, a confident wrong expansion sent to a client
+- D1: docs/record/agent-ui-recon-2026-0920.md:310, three ways a derived view handles change; the one shipped is "**label itself Out of date and require a deliberate Regenerate**" (line 313)
+- D2: docs/record/factory-v2-map.md:218, the canary is re-run after a refactor to prove the suite "can still *fail*"
+- D3: docs/record/a2a-ecosystem-recon-2026-0917.md:74, a falsifiable claim written with each next move
+- D4: .github/workflows/ci.yml:75, adds fate (the machine) as an axis of independence
+- D6: docs/record/agent-ui-recon-2026-0920.md:401, "only zero have been looked at"; docs/record/factory-v2-map.md:171, "counted, not read"
+- D7: docs/record/factory-v2-map.md:9, "This is a READING"; docs/record/agent-ui-recon-2026-0920.md:397, "Nothing was run."
+- D9: docs/outreach/wewebplus/scope.md:272, done only on the client's acceptance, "never on our say-so"
+- D10: docs/record/factory-v2-map.md:74, sameness includes orderings that "print nothing"
+- E2: docs/record/browser-control-recon-2026-0905.md:172, "Drafted by the Karant agent on behalf of Anak."
+- E4: docs/record/gascity-agent-model-recon-2026-0927.md:244, approval needing two named people (`required_count: 2`)
+- E8: docs/outreach/cohort/session-plan.md:326, a closing list "Open decisions reserved to Anak"
+- E9: .github/workflows/recon.yml:71, every refusal prints "REFUSED:" and its reason
+- F2: docs/record/gascity-agent-model-recon-2026-0927.md:96, "a checked constraint, not a slogan"
+- F7: docs/outreach/yuanta/pane-crib.md:17, seeded demo rows carry `demo-seed` and are declared aloud
+- H1 / H2: docs/record/code-graph-recon-2026-0921.md:169, the failure is re-deriving a decision that was written but not found
+- M1: docs/record/benchmark-env-recon-2026-0916.md:237, free models are fine for own experiments, "NEVER for client/corpus data"
+- S4: docs/record/gascity-agent-model-recon-2026-0927.md:214, waiting is derived in Karant and stored in Gas City
+- S7: docs/record/gascity-agent-model-recon-2026-0927.md:293, "a dead recon dies silently with its session"
+- W8: docs/outreach/cohort/invites.md:26, "the Karant Harness" as the product name used with outsiders
+- W9: docs/outreach/chris-one-pager.md:47, outreach text uses "gates" and "human stops" for the same thing
+## What I am least sure of
+- Whether several "new ideas" are new or refinements: mortality span (D4), bitemporal time (B8), index trusted for where not what (D1), falsifiable trial claims (D3). I listed them as new because each adds a rule the merged entry does not state.
+- Many terms here are defined elsewhere (CONTEXT.md, FACTORY.md, the coordination-patterns record); my one-line meanings are from use in these files, not from their defining entry. "birth rule", "Bound check" and the full six decision types are only cited here, not defined.
+- Outside-tool facts (prices, star counts, protocol status) are the source's own unverified reports as of September 2026; I recorded the ideas and terms, not the figures.

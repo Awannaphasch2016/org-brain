@@ -1,0 +1,265 @@
+# T1-30-org-brain
+## Coverage
+- Read in full: 163 files, about 4650 lines (each file's count is the last line number the Read tool showed)
+- Path prefixes used below: `K/` = /home/user/org-brain/knowledge/ ; `H/` = /home/user/org-brain/harness/
+- H/skills/ (16 files, 646 lines): generate-srs 37, grade-refine-loop 116, implement-issue 9, interview-tor 34, map-tor-analysis 9, prepare-delivery 36, record-client-feedback 7, review-change 11, revise-plan 7, revise-tor 7, self-contained-message 27, web-app-grader/SKILL 86, web-app-grader/grader-template 38, web-design-spec 127, write-closure-report 38, write-system-tests 57
+- H/standards-resolved.md (1 file, 504 lines; generated file, the "What each step is told" blocks repeat per workflow)
+- H/subagents/ (6 files, 373 lines): code-grader 96, figma-design-grader 105, haiku-coder 16, sonnet-coder 23, srs-grader 46, web-design-spec-grader 87
+- K/README.md (1 file, 105 lines)
+- K/decisions/ (80 files, 1762 lines): CD-001 to CD-079 (13 to 46 lines each) and README 3
+- K/defaults/ (2 files, 21 lines): DEF-001 18, README 3
+- K/design-systems/ (3 files, 36 lines): DS-company 18, DS-ux-baseline 15, README 3
+- K/engineering/ (11 files, 125 lines): ENG-001 14, ENG-002 to ENG-010 12 each, README 3
+- K/guidelines/ (17 files, 615 lines): README 7, architecture-design 48, architecture-verification-rubric 23, change-control 15, feature-issues 20, implementation 19, precedence-and-conflicts 33, project-plan 62, release 14, requirement-quality 26, srs-completeness 47, srs-structure 96, srs-verification-rubric 23, tor-contract-fields 17, tor-drafting 77, tor-structure 37, traceability 51
+- K/lessons/ (21 files, 266 lines): L-001 to L-007 and L-101 to L-110 11 each, L-111 34, L-112 23, L-113 19, README 3
+- K/skills/ (3 files, 47 lines): README 6, SK-cto-report 28, SK-load-knowledge 13
+- K/sources/ (2 files, 150 lines): README 3, project-plan-template/2026-11-13/project-plan-template.md 147
+- NOT read or only partly read: none. (Data files the entries name, such as defaults.json and design-system.json, were not on my list.)
+## New ideas (not in the merged list)
+- [Book 2; Book 3] Org Brain sorts its own knowledge by a different question from Karant's (B3): can a project override it? Six classes follow, and the two sortings need a mapping. | "Every entry belongs to one class. The class decides whether a project can override it." | K/README.md:7
+- [Book 3] A default is a third thing between a rule and a decision: the usual answer, a proposal until a named person confirms it. | "a default is a proposal, never a decision" | K/decisions/CD-009.md:13
+- [Time and mortality; Enforcement] Every rule states in advance what would make it unnecessary, and a new decision retires it when that holds. | "When it holds, a new decision retires the rule; the rule does not stay on unenforced." | K/README.md:83
+- [Enforcement] A rule and the code that carries it cite each other, and a check fails when either end is missing. | "Each file named cites the record's id" | K/README.md:81 (checks at :89-93)
+- [Patterns; Enforcement] A list of tolerated old breaches may only shrink. | "It only shrinks: an entry that no longer matches a comment fails until it is removed" | K/README.md:93
+- [Enforcement] A check can run in record mode first: it logs the breach and lets the work start, before it refuses. | "The check runs in record mode for now" | K/decisions/CD-058.md:17
+- [Book 3] Company standards sit outside the precedence order; inside it, conflicting equals are reported, never merged. | "Equal-priority reusable sources that conflict are reported. They are not merged and they do not outrank the TOR." | K/guidelines/precedence-and-conflicts.md:13
+- [Book 3] What a model suggests is the lowest source. | "Model-generated suggestions are proposals. They are not approved requirements." | K/guidelines/precedence-and-conflicts.md:11
+- [Book 3] Consent to an action is not approval of the content. | "Do not treat a tool-approval card as approval of the specification. That card only consents to a GitHub write." | K/guidelines/precedence-and-conflicts.md:32
+- [Book 3] A change is an elaboration or a contradiction of the frozen source; a contradiction is rejected, never absorbed. | "A contradiction is rejected. It does not change the TOR and it is not added as a requirement." | K/guidelines/change-control.md:11
+- [Book 1] A requirement's identity follows the obligation, not the wording. | "Keep the identifier when the wording is clarified and the obligation stays the same. Assign a new identifier when the obligation changes." | K/guidelines/traceability.md:51
+- [Book 1] A removed thing stays, marked withdrawn; its id is never reused. | "A requirement ID is never reused; a removed requirement is marked Withdrawn." | K/guidelines/requirement-quality.md:24
+- [Book 1] Identity by content: the same text is the same thing, named by its hash. | "The same text stored again is the same prompt." | K/decisions/CD-078.md:17
+- [Book 1; Book 3] The frozen source is never changed; changing it means a new project. | "the TOR is never changed; a change to the TOR means a new project" | K/guidelines/project-plan.md:40
+- [Book 3; Patterns] A minimum may be strengthened, never relaxed. | "A section may be strengthened. It may not be dropped, reordered, or relaxed." | K/guidelines/project-plan.md:6
+- [Book 2] A detail carries one of four marks of how it is known. | "Record whether a detail is explicit, inferred, proposed, or unresolved." | K/guidelines/tor-structure.md:31
+- [Book 2] What the source says is kept apart from what is inferred. | "What the raw upload says, kept separate from inference." | K/guidelines/tor-drafting.md:33
+- [Thinking; Book 2] Completeness is tested by what the stated things imply: a table of "when it has X, it must say Y". | "A requirement statement existing does not make it complete." | K/guidelines/srs-completeness.md:6
+- [Book 4] A gap has one of four classes by who can close it (evidence, default, person, later phase); "later" is barred for what defines the thing. | "Never use D for something that defines the product's behaviour, its scope, or its acceptance." | K/guidelines/srs-completeness.md:45
+- [Book 4] Every open question names the phase that needs it, and that gate cannot pass while it is open. | "Every open question records the phase that needs it." | K/decisions/CD-009.md:13
+- [Book 4] The unit of work is a writer, an independent verifier with a rubric, and a round cap; the gate decides whatever the scores. | "The scores are decision support" | K/decisions/CD-010.md:13
+- [Book 8] Not passing within the cap is evidence about the agent, not grounds for more rounds; the cap stays fixed so pass rates compare over time. | "A step that does not pass by the third round is a signal to improve the phase agent (its harness, tools, prompt or context), not to allow more rounds." | K/decisions/CD-051.md:19
+- [Book 8] A score is the median of three graders who do not see each other; the best-scoring version is kept, not the last. | "Round 1, the unrevised input, can win." | H/skills/grade-refine-loop/SKILL.md:97
+- [Book 8] Verdicts are pass, revise, blocked (the judge could not judge); a total never changes a verdict. | "Averages and totals never change the verdict." | H/skills/web-app-grader/SKILL.md:36
+- [Book 8; Book 2] Missing evidence caps a score. | "A required check with **missing evidence caps its metric at 7**." | H/subagents/code-grader.md:70
+- [Book 8] Method and metrics are separate: one shared method, a fixed metric set per grader. | "Its metrics are then fixed: for a different metric set, create a different grader." | H/skills/web-app-grader/SKILL.md:86
+- [Book 8] A judge is itself calibrated against known verdicts; its identity is a fingerprint of everything it loads, and any change voids the calibration. | "A grading step may only use a calibrated grader." | K/decisions/CD-058.md:17
+- [Book 8; Thinking] Every verdict is kept with its rater, so the taste of each model and harness can be compared. | "so at least we can track taste of each model + harness that decide verdict." | K/decisions/CD-058.md:25
+- [Book 2] Whether a test was run correctly is separate from what it showed; an invalid run is kept, marked, and left out. | "Whether an experiment was run correctly is a separate question from what it showed." | K/decisions/CD-064.md:17
+- [Book 2] A hypothesis's status is computed from evidence and goes stale when its scope changes. | "A hypothesis's status is never set by hand." | K/decisions/CD-070.md:19
+- [Book 2] The judge is named before the run, in a preference order. | "Code is preferred, then Jev for yes/no judgments with fixed thresholds, then a rubric model that is never the model under test, then a person." | K/decisions/CD-070.md:23
+- [Book 2; Time] The method has a version, and each result records the version it was held to. | "it makes me having to explain myself a lot because of inertia from the past" | K/decisions/CD-070.md:25
+- [Book 2] Only grounded cases count: a case rests on an openable record of what really happened. | "Cases written for the test, controls included, do not count." | K/decisions/CD-070.md:27
+- [Value and cost] Cost is reserved before it is spent; at the cap work stops and a person is asked. | "Every paid call reserves its estimated cost within the cap before it is made." | K/decisions/CD-052.md:17
+- [Value and cost] No fallback when credit runs out. | "If u don't switch from one route to another in time, it will fail honestly." | K/decisions/CD-048.md:27
+- [Value and cost] An unknown price means no call; there is no default price. | "I don't want to introduce additional fallback logic or maintain extra states that could silently lead to unexpected costs." | K/decisions/CD-057.md:23
+- [Value and cost] A price balances delivery cost, profit and what the customer can afford; supervising agents is a cost; final figures come only from a named human. | "even when agents automate most of the execution, that time still has a cost" | K/sources/project-plan-template/2026-11-13/project-plan-template.md:99
+- [Value and cost; Book 4] Progress is a completed cycle with its evidence. | "Progress is shown by a completed cycle and its evidence, not by hours reported." | K/sources/project-plan-template/2026-11-13/project-plan-template.md:38
+- [Book 4; Thinking] Each cycle ends with two questions that route to a requirements gap or a design gap. | "Each cycle should shrink the gap between the current prototype and the result described in the TOR." | K/sources/project-plan-template/2026-11-13/project-plan-template.md:68
+- [Book 3] The organisation comes from the place a request was made. | "The place decides (the Slack workspace and channel), never the person." | K/decisions/CD-041.md:15
+- [Book 3] One check, deny by default, and "could not check" means no. | "When the database is connected but the check cannot be made, the answer is no." | K/decisions/CD-039.md:35
+- [Book 3] Access narrows in three layers (role, project member, named for a step), and the role caps what a project can allow. | "The role is the limit of what can be allowed." | K/decisions/CD-046.md:22
+- [Book 3] No fallback decider, and no operating mode that changes who decides. | "There is no fallback: a phase nobody is named for cannot be approved by anyone, an admin included." | K/decisions/CD-045.md:23 (modes: CD-049.md:30)
+- [Book 3; Mechanism] Limit what an agent can reach, not how it reasons. | "constrain what they can do, not how they think" | K/decisions/CD-059.md:21
+- [Book 3; Time] A credential is minted by a person, carries only that person's permissions, cannot be read back, and announces its own expiry. | "A key that expires within 7 days says so in every answer that uses it" | K/decisions/CD-076.md:21
+- [Book 3] Adding governance itself needs the owner's leave. | "Ask the owner before adding approval or governance infrastructure." | K/engineering/ENG-006.md:12
+- [Book 3] A past approval can stay as history and be marked as no precedent. | "It is not a pattern for a new approval" | K/decisions/CD-001.md:15
+- [Book 3] A decision says what it leaves undecided, unbuilt and limited, and gives its reason as a dated incident. | "Not decided here: lessons and decisions stay files" | K/decisions/CD-061.md:23
+- [Book 3] Correcting a record and changing a rule are two acts. | "`revise` corrects a decision's record without changing its rule; a changed rule is `supersede`." | K/README.md:104
+- [Book 6] Every message is one of two types. | "Every message ISO Workflows posts in Slack is one of two types." | K/decisions/CD-035.md:13
+- [Book 6] A person's decision is acknowledged and logged before the agent acts on it. | "The agent receives the decision record, not only the chosen option." | K/decisions/CD-031.md:17
+- [Book 6; Book 3] While a gate waits, only its three actions are accepted; anything else is refused and logged as refused. | "a person cannot bypass the gate, on purpose or by accident, with an ordinary message" | K/decisions/CD-032.md:13
+- [Book 6] A message is delivered only when the channel says so. | "A card counts as posted only when Slack accepted it." | K/lessons/L-111.md:16
+- [Book 6; interactive] The decision surface is the first page of the review. | "A link is named for what the reviewer wants to do, and lands on the place that answers it." | K/lessons/L-112.md:19
+- [Book 6; Book 0 writing] A reply must stand on its own. | "Could the person act on this today without asking a follow-up question?" | H/skills/self-contained-message/SKILL.md:27
+- [Book 6] A letter is one delivery of a message, not a channel. | "A letter on a GitHub issue or pull request is one way to deliver a message, not a separate channel." | K/decisions/CD-079.md:17
+- [Book 6; Book 4] The delegation contract differs by worker: the small one stops when unclear, the larger one proceeds and states its assumption. | "STOP and report back instead of guessing" / "Do not stop to ask." | H/subagents/haiku-coder.md:12 ; H/subagents/sonnet-coder.md:13
+- [Book 4] The workflow, not the agent, owns the container of the work. | "It never chooses, opens, supersedes, or closes a pull request, even when a person asks it to in the thread." | K/decisions/CD-029.md:18
+- [Book 4] Phases are building blocks and a workflow definition is an ordered list of them, with no default. | "The definition owns the phase order." | K/decisions/CD-037.md:13
+- [Book 4] Nothing exists before the start act. | "Nothing exists before Start: no project, no repository, no agent run." | K/decisions/CD-043.md:21
+- [Book 4] A defect in approved work starts a new run. | "Such a defect does not reopen the approved build." | K/decisions/CD-030.md:15
+- [Book 4; Patterns] A step can be run again safely. | "Each step finds what an earlier attempt did." | K/decisions/CD-036.md:24
+- [Patterns] A move between stores is made in steps, each proven equal first. | "The move is made in steps, each proven before the next" | K/decisions/CD-071.md:19
+- [Book 1; Book 5] One home per record. | "Two copies of one record must be kept in step by hand" | K/lessons/L-113.md:11
+- [Book 2; Book 5] Outside knowledge is read where it lives, read-only, and each read is recorded with its revision. | "Nothing is copied or synchronised, so there is no ingestion to run and no stale copy" | K/decisions/CD-040.md:15
+- [Book 5] The agent verifies in its own sandbox first. | "CI is a second, independent check, not the first place the application runs." | K/decisions/CD-028.md:14
+- [Book 5; Mechanism] An agent going around its tools is logged as a gap in the tools. | "so we would know like when agent missed something, and then provide or improve tools" | K/decisions/CD-069.md:19
+- [Book 5; Book 6] An interaction is described once, apart from any channel. | "What each definition asks for is described once, apart from any channel" | K/decisions/CD-043.md:27
+- [Book 7; Book 3] Each requirement of an outside standard is restated in the company's words, has one kind of checker (gate, grader, check, record, review) and one step that answers for it; unanswered ones are counted. | "In the company's words, never the standard's." | H/standards-resolved.md:111
+- [Book 7] A workflow either claims a standard or is only reported against it. | "yes: enforced by pnpm check" / "no: reported only" | H/standards-resolved.md:18
+- [Book 7; Book 2] Each acceptance criterion says who or what can check it. | "decides how much of the product's acceptance the workflow can show on its own" | K/guidelines/srs-structure.md:65
+- [Time] A test that depends on the date fixes the clock. | "so the check gives the same result on any day it runs" | H/skills/write-system-tests/SKILL.md:55
+- [Book 8] Every stop is classified, only two pauses are valid, and fixes are ranked by idle time removed. | "Every other stop shows red, and the fixes are ranked by the red hours they would remove." | K/skills/SK-cto-report.md:24
+- [Book 0] Vocabulary is set per audience: some words must not reach a client. | "Terms that do not belong in a client plan" | K/guidelines/project-plan.md:12
+- [Book 0; group W] Id prefixes mean several things: D- is an owner decision (K/README.md:60), a design candidate (architecture-design.md:16), a defect (write-system-tests SKILL.md:23) and a register decision (web-design-spec SKILL.md:77); R- is a risk and a role; F- is a finding and a principle (F6, F7). | "`### D-nnn` entry that compares at least two options" | K/guidelines/architecture-design.md:16
+- [Book 0; group W] Phase and step change places: in CD-037 a phase is the building block; in CD-046 a phase is a heading over steps. | "The steps are listed under phase names, in the workflow's order" | K/decisions/CD-046.md:24
+- [Book 3; behaviour] An unclear rule plus a context reset makes behaviour chance. | "depended on how it read the rule after a context reset, so overnight work stalled by chance" | K/decisions/CD-066.md:21
+## Terms and names
+- organizational brain | coined | "holds what the company already knows and has already decided" | K/README.md:3
+- class: Standard, Default, Decision, Lesson, Design system, Skill | defined set | "The class decides whether a project can override it." | K/README.md:7
+- audience: delivery, platform | defined set | phase agents that run a project; coding agents that build karant.ai | K/README.md:24
+- entry; front matter | defined | "a Markdown file in a class folder. It opens with front matter" | K/README.md:35
+- enforcedBy | field | "Paths of the code and tests that enforce it, or `prompt`, `review`, or `none`" | K/README.md:61
+- grade: tested, coded, prompted, debt (knowledge debt) | defined ladder | "One of four, strongest first." | K/README.md:80
+- mechanism | field | "The files that make the rule hold" (`path#symbol`) | K/README.md:81
+- origin | field | "`<who>, <YYYY-MM-DD>, <where>`" | K/README.md:82
+- retireWhen | field | "the condition that would make the rule unnecessary" | K/README.md:83
+- the write path | named | "grade, mechanism, origin, retirement" | K/README.md:67
+- principles F6 and F7 | named rules | "rules are enforced or retired"; "records are appended" | K/README.md:69
+- baseline (check baseline) | tool term | list of comments that predate a check; "It only shrinks" | K/README.md:93
+- supersede; revise; import (ob decisions) | commands | change a rule; correct a record; add a version | K/README.md:104 ; K/decisions/CD-071.md:21
+- promote (a lesson) | named act | "The owner promotes a proposal by reviewing and merging a pull request." | K/decisions/CD-014.md:13
+- waive | law | "the standard holds until the owner waives it by a company decision" | K/decisions/CD-012.md:13
+- conflict (`class: conflict`) | record class | an answer that conflicts with the TOR or a standard, escalated | K/guidelines/precedence-and-conflicts.md:17
+- open-items register; `decided-by`; OI-nnn | named record | where a default is confirmed or overridden | K/README.md:12
+- defaults catalogue | named | "The questions every project must answer" | K/defaults/DEF-001.md:12
+- TOR (Terms of Reference); frozen; baselined | product term | "A baselined TOR is immutable." | K/guidelines/tor-structure.md:33
+- IS-nnn, OS-nnn | ids | in-scope item, out-of-scope item | K/guidelines/tor-drafting.md:10
+- TEL-nnn, EL-nnn, PEL | ids | elicitation log entries (TOR, SRS, plan) | K/guidelines/tor-drafting.md:63 ; K/guidelines/project-plan.md:50
+- G-nnn; gap register; `blocking | unresolved` | ids | "\"blocking\" means Gate 1 readiness cannot be validated." | K/guidelines/tor-drafting.md:45
+- field states: missing, draft, clarified, confirmed | defined set | state of each required TOR field | K/guidelines/tor-drafting.md:17
+- A2-01; WP-PS-SOW-01; WP-SR-RS-01; WP-PS-PLAN-xx | codes | work-product references a document satisfies | K/sources/project-plan-template/2026-11-13/project-plan-template.md:143
+- FR-nnn, NFR-nnn, AC-nnn; `Source:`; `Verifies:` | ids and links | requirement, acceptance criterion, and the two trace lines | K/guidelines/traceability.md:10
+- C-nnn, P-nnn | ids | component; proof entry "with claim, method, result, and evidence" | K/guidelines/architecture-design.md:12
+- ISS-nnn | id | feature issue with "an acceptance statement a later test can check" | K/guidelines/feature-issues.md:10
+- TC-nnn; SC-nn; browser scenario | ids | test case; scenario walked in a real browser | H/skills/write-system-tests/SKILL.md:10
+- defect severity: critical, major, minor | defined set | "a requirement fails or data is lost" and down | H/skills/write-system-tests/SKILL.md:32
+- CR-nnn; elaboration; contradiction | ids and set | change-review item and its two classes | H/skills/review-change/SKILL.md:7
+- F-nnn; OD-n; Q-n; D-n | ids | finding; owner decision; iteration-3 owner question | K/README.md:60
+- I-nnn; R-nnn | ids | planned cycle; risk | K/guidelines/project-plan.md:44
+- B-n, R-n, S-n, J-n, E-n | ids | brief statement, role, screen, journey, data entity | H/skills/web-design-spec/SKILL.md:110
+- structure 2 | versioned layout | "`SRS structure: 2`"; "`Architecture structure: 2`" | K/guidelines/srs-structure.md:8
+- Priority Must, Should; Status Approved, Proposed, Withdrawn | defined sets | requirement fields | K/guidelines/srs-structure.md:57
+- Checked by: Automated test, Browser, Hosting, Person | defined set | who or what can check a criterion | K/guidelines/srs-structure.md:67
+- verification methods: Test, Inspection, Demonstration, Analysis | borrowed set | how a requirement is verified | K/guidelines/srs-structure.md:58
+- gap class A, B, C, D | defined set | derived, default, person's decision, later phase | K/guidelines/srs-completeness.md:40
+- implied capability | named check | "when the left side is true of the product, the right side must be specified" | K/guidelines/srs-completeness.md:6
+- reference scenario | named | "actors, preconditions, data, steps, expected result" | K/guidelines/srs-structure.md:24
+- Intelligent Unit | coined | "a writer, an independent verifier with a rubric, and at most three rounds" | K/decisions/CD-010.md:13
+- rubric; criterion; finding class writer, person, unit | defined | who can fix a finding | K/guidelines/srs-verification-rubric.md:23
+- grader; metric; anchors; PASS, REVISE, BLOCKED; N/A; Next level | defined | the shared grading method | H/skills/web-app-grader/SKILL.md:35
+- grade-refine loop; round; revision; round total; M | named loop | "Grade an artifact, revise it, and grade it again until it passes or the round cap is reached." | H/skills/grade-refine-loop/SKILL.md:8
+- required check; blocking gap | grader terms | "one the SRS or acceptance criteria call for" | H/subagents/code-grader.md:75
+- calibrated grader; fingerprint; known verdict; rater; taste; record mode | defined | see CD-058 | K/decisions/CD-058.md:17
+- `known_verdict_confirmer` | role | person allowed to confirm a known verdict | K/decisions/CD-058.md:21
+- grader prompt | defined | "The exact text a grader is given" | K/decisions/CD-078.md:17
+- gate; gate card; gate brief | product terms | the person's decision point; its card; the pull request's summary of it | K/lessons/L-112.md:15
+- Approve, Reject, Request revision | actions | "the only accepted human actions" at a pending gate | K/decisions/CD-032.md:13
+- step run | defined | "one attempt at a workflow step" | K/decisions/CD-029.md:13
+- send-back; stop reason; "budget exhausted" | named | work returned with a reason, capped | K/decisions/CD-051.md:17 ; K/decisions/CD-052.md:17
+- stale card | named | "a card for an older commit is stale" | K/decisions/CD-029.md:20
+- workflow definition; key; ISO, Prototype, Debug, UI/UX | defined | "a named, ordered sequence of phases" | K/decisions/CD-037.md:13
+- Setup (step 0); Create project | defined | "one shared step, not a copy per workflow" | K/decisions/CD-047.md:17
+- onboarding; Start | defined | "says what it needs and ends at Start" | K/decisions/CD-043.md:17
+- seed | named | what supplied the phases a debug project does not run; also `platform/seed.json` | K/decisions/CD-037.md:33
+- roles PM, SA, AE, Dev; organisation admin; platform owner | defined set | one role per member | K/decisions/CD-046.md:19
+- eligible; allowed | defined pair | what a role can be given; what a person was given on a project | K/decisions/CD-046.md:20
+- approver rule: all or any one | defined | "all of them must approve, or any one is enough" | K/decisions/CD-045.md:25
+- permission catalogue; approval policy | named | "lists every action, what it is for, and the roles that may do it" | K/decisions/CD-039.md:13
+- platform agent; phase agent; delegate agent | defined set | builds Org Brain; runs a phase; acts within a person's grants | K/decisions/CD-054.md:19
+- acted-for record | named record | written with a command's effect "in one transaction" | K/decisions/CD-059.md:17
+- account key; mint; roll over; revoke; notice ("The signal") | defined | see CD-073, CD-076 | K/decisions/CD-073.md:17
+- limited login; `calibration_price_writer`; `mayDecide` | named | add-only database role and the check it asks | K/decisions/CD-059.md:17
+- `ob` | command line | the only door for platform agents' writes; "There is no update, delete or SQL command." | K/decisions/CD-059.md:17
+- `agentctl send`; letter; sign-off; marker | command and protocol | post and queue a letter in one step | K/decisions/CD-079.md:19
+- agent bus; `tool-gap` event | named | event logged when a session reads old transcripts | K/decisions/CD-069.md:17
+- request trace id; Eve trace id | defined pair | follows one request; one Eve session | K/decisions/CD-056.md:19
+- Eve | product name | the agent framework the phase agents target | K/engineering/ENG-007.md:12
+- state record; run status | defined pair | a fact or request; "a message that says an agent... is working" | K/decisions/CD-035.md:15
+- decision log | named | "a GitHub issue that the workflow creates and owns" | K/decisions/CD-031.md:16
+- tool-approval card | named | consents to a write only | K/guidelines/precedence-and-conflicts.md:32
+- phase watch; Notify developers | named | scheduled job; button on a failure message | K/lessons/L-111.md:17
+- hypothesis; scope; rescope; stale; refuted; contested | science | see CD-070 | K/decisions/CD-070.md:17
+- judge: code, jev, model, person | defined set | "who or what decides each case's outcome" | K/decisions/CD-070.md:23
+- Jev | name | used for "yes/no judgments with fixed thresholds"; "Jev routing" | K/decisions/CD-070.md:23 ; K/decisions/CD-065.md:13
+- acceptance rule: all or majority; protocol version; grounded case; arm | defined | see CD-070 | K/decisions/CD-070.md:25
+- invalid (experiment); reinstate | defined | "its results count for nothing, whatever they showed" | K/decisions/CD-064.md:17
+- spend cap; reservation; `over_limit`; in-flight budget | cost terms | see CD-052, CD-074, CD-048 | K/decisions/CD-074.md:17
+- model route (`KARANT_MODEL_ROUTE`) | setting | which platform model calls go to | K/decisions/CD-048.md:17
+- stack profile; profile lockfile; controlled fallback | named layers | how dependencies reach a sandbox | K/decisions/CD-028.md:18
+- knowledge source | defined | "places outside the platform where its people keep documents that agents may need" | K/decisions/CD-040.md:13
+- project registry | named | "answers \"where does this project live?\" for every lookup" | K/decisions/CD-041.md:17
+- walkthrough link; demo identity; preview | product terms | link to walk the product at UAT and release | K/decisions/CD-005.md:14
+- pause; resume; stop switch; pending workspace | controls | see CD-053, CD-042 | K/decisions/CD-053.md:17
+- baseline standard; domain; format; work product; responsibility | harness terms | ISO/IEC 29110 Basic profile and what hangs on it | H/standards-resolved.md:7
+- "Answers for"; "Told to"; "Tailored out"; "Checked by" gate, grader, check, record, review | harness terms | who is accountable, who is told, what is dropped, what verifies | H/standards-resolved.md:16
+- 29110B-PM1-01 and the like; WEB-01 | ids | company-worded requirements of the standard and of a domain | H/standards-resolved.md:129
+- design system; token; DS-company; DS-ux-baseline | defined | "Use the tokens by name; do not invent colors." | K/design-systems/DS-company.md:14
+- Specification, Research, Prototype cycle; requirements gap; design gap | named cycle | weekly cycle and its two exits | K/sources/project-plan-template/2026-11-13/project-plan-template.md:34
+- person-days; economic evaluation; estimator | cost terms | "Final person-day estimates and economic assumptions must come from a named human." | K/sources/project-plan-template/2026-11-13/project-plan-template.md:88
+- Opus lead; sonnet-coder; haiku-coder | subagent roles | lead decides what, coders build | H/subagents/sonnet-coder.md:8
+- cto-report; "I caught up"; red hours; swimlanes; valid pause | reporting terms | see SK-cto-report | K/skills/SK-cto-report.md:15
+- load-knowledge | skill | "Every phase agent loads this skill first." | K/skills/SK-load-knowledge.md:11
+- snapshot; `provenance.json` | source terms | "Immutable extracted-text snapshots." | K/sources/README.md:3
+- fixture | test term | "A fixture is not a project baseline." | K/guidelines/implementation.md:18
+- karant.ai; ISO Workflows | product names | "where they say ISO Workflows, read karant.ai" | K/decisions/CD-044.md:17
+- Grokbot | name | "his authorized representative on his explicit approval" | K/guidelines/README.md:5
+- company.json | file with a rule | "The company name is data" | K/README.md:97
+- `vocab-lint: ignore` | marker | per-line exemption from the vocabulary lint | K/decisions/CD-066.md:21
+- plan item ids W2-1, W2-3, W2-6, W2-7, W1-5, W3-3 | ids | foundations-plan items cited in decisions | K/decisions/CD-051.md:23
+## On the owner's themes
+- Cost, pace, fuel: a hard monthly cap that stops work | "reaching the cap stops the work and asks the owner" | K/decisions/CD-052.md:3
+- Cost: check real numbers before spending | "so you can check for these and limit yourself, not like guessing" | K/decisions/CD-074.md:13
+- Cost: stop and replan when the balance is low | "work stops and a cost reduction is planned before more runs" | K/decisions/CD-011.md:13
+- Pace against reliability: | "the owner cares more about reliability than speed" | K/decisions/CD-070.md:25 ; and the other way, "merging into record mode, just to move things faster" | K/decisions/CD-058.md:17
+- Pace: more autonomy, overnight runs | "I'm going to relax it now, because I'm gonna go more agentic from now on." | K/decisions/CD-066.md:21
+- Analogies in use here: law (decision, supersede, waive, standard, precedent), science (hypothesis, judge, control, protocol), keys and money (mint, roll over, revoke, reserve), post (letter, sign-off), taste | "track taste of each model + harness" | K/decisions/CD-058.md:25
+- Behaviour: limit reach, not thought | "constrain what they can do, not how they think" | K/decisions/CD-059.md:21
+- Reality: evidence a reader can check for themselves | "the client (or any reader) can verify progress themselves, rather than relying on a status report alone" | K/sources/project-plan-template/2026-11-13/project-plan-template.md:50
+- Reality: numbers come from the source | "Report the numbers it gives, never a guess" is in CLAUDE.md; the decision says "not a figure worked out from memory" | K/decisions/CD-074.md:19
+- Experience and mortality: a session's working folder dies with it | "not in a session's working folder, which is lost when the session ends" | K/decisions/CD-065.md:19
+- Mortality of rules and keys: retireWhen on every graded record; keys expire and say so | "The old key keeps working for 24 hours, then expires" | K/decisions/CD-076.md:19
+- Agent-to-agent protocol: one command line | "so we would have interface for agent to communicate with other agents" | K/decisions/CD-079.md:13
+- Agent-to-agent protocol: fixed report shapes (grader: Verdict, Scorecard, Required revisions; coder: what changed, how checked, assumptions) | "Final report (short): what you changed (file list), how you verified it (commands + result), assumptions made, anything left undone or risky." | H/subagents/sonnet-coder.md:22
+- Tools and interfaces: tokens per tool, a CLI as the door | "maintain tokens for usage of our different tools now. OB… CLI" | K/decisions/CD-072.md:14
+- Tools: the query is the control point | "set a query at the beginning before agent run to pull in the data that it needs and feed it to it. So we have full control over query." | K/decisions/CD-071.md:26
+- Raising abstraction: done by people in decisions, not by a command or by the model: building blocks, one description apart from channels, shared method with per-grader metrics | "The phases are building blocks" | K/decisions/CD-037.md:13
+- Patterns found: Intelligent Unit; grade-refine loop; append-only with "the latest verdict holds"; parity first; record mode; shrinking baseline; read-only "in three places"; two attempts then notify | "Read-only is enforced in three places, not by instructions to the agent" | K/decisions/CD-040.md:17
+- Order of reading: | "Every phase agent loads this skill first." | K/skills/SK-load-knowledge.md:11 ; "Read the design system's data ... before you name a token" | H/skills/web-design-spec/SKILL.md:122
+- Interactive and visual: the card as a live surface | "the card's first button reads \"Checks running (x of y)\"" | K/decisions/CD-034.md:19 ; run status "a bar with one square per stage" | K/decisions/CD-035.md:20
+- Visual: diagrams are required, as Mermaid | "A contradiction or an undefined behaviour found while drawing is an open item, not a guess." | K/guidelines/srs-structure.md:89
+- Consciousness and self: nothing in this slice.
+- Decision circuits or Jev: Jev is a named judge and a routing target | "approving the first steps of collecting data for Jev routing" | K/decisions/CD-065.md:13
+## Already covered (extra evidence only where it adds something)
+- F6: K/guidelines/precedence-and-conflicts.md:6-13. The merged list says "Nothing"; Org Brain has a declared order and a numeric priority ("A higher number wins among reusable sources").
+- B10: K/decisions/CD-055.md:17. The merged list cites "bus events, 30 days"; since 20 Dec "Every agent bus event is kept."
+- S2: K/decisions/CD-071.md:22, "the versions it was given are recorded; a run that cannot read them does not start". Also CD-040.md:25 (revision read) and CD-070.md:25 (protocol version). Not "Nothing".
+- E4: K/decisions/CD-045.md:25. A threshold pattern exists: all named approvers, or any one.
+- E6: K/decisions/CD-014.md:13 and K/README.md:14. The act has a word here: promote.
+- E9: K/guidelines/srs-verification-rubric.md:23. A finding's class (writer, person, unit) already routes it.
+- D8: H/skills/prepare-delivery/SKILL.md:24, "partly met"; and PASS, REVISE, BLOCKED in web-app-grader SKILL.md:35-39. A partial value and a "could not judge" value exist.
+- A15: K/decisions/CD-044.md:17, dated records keep the old name with a read-as rule; and K/README.md:103, "Decisions are not rewritten."
+- B3, B6: K/README.md:9-16, the six classes; K/decisions/CD-061.md:17, findings (never changed) beside finding events.
+- B7: K/decisions/CD-037.md:23, "There is no default definition and no fallback."
+- B9: H/standards-resolved.md:254, "nowhere yet"; K/decisions/CD-037.md:18, "Defined, not startable"; "Not built:" lists in CD-040.md:31 and CD-042.md:35.
+- C1: K/engineering/ENG-005.md:12, a connector message "is never a gate approval".
+- C2, C5: H/skills/self-contained-message/SKILL.md:14, "Facts, assumptions, and recommendations kept apart."
+- C3: K/guidelines/project-plan.md:48, final figures only from the named human (values with the person); CD-074.md:19 (facts from the source).
+- C4: K/guidelines/srs-structure.md:6, "It does not claim certified conformance."; K/README.md:102, an unmerged entry "is not company knowledge, whatever its `status` says".
+- C7: K/lessons/L-105.md:11, "never treat it as an empty result"; K/decisions/CD-063.md:17, "A failed read stops the tool rather than report that there were none."; web-app-grader SKILL.md:55, "Silence alone never shows that something is out of scope."
+- C8: K/decisions/CD-017.md:13, each default "confirmed explicitly by a person"; grade-refine-loop SKILL.md:76, "Never write that the owner approved anything they have not approved."
+- C10: K/decisions/CD-061.md:17. A finding already has two axes close to types: "where it was found and where it should have been caught".
+- D1, S4: K/lessons/L-007.md:11, status lives in one place and a document's index points there.
+- D2, M1: K/decisions/CD-058.md:17, the calibrated grader and its voiding on any change.
+- D3: H/subagents/code-grader.md:75, "Derive the list per metric from them before you test, and report it."; CD-070.md:17, the refuting result written first.
+- D4: grade-refine-loop SKILL.md:48, graders "must not see each other's output"; CD-058.md:21, the agent "that wrote the calibration set" does not count; CD-070.md:23, "never the model under test".
+- D6: H/skills/write-closure-report/SKILL.md:35, "Every finding in findings.md is cited by id".
+- D7: H/subagents/code-grader.md:72, "Reading code is not evidence that behavior works; use it only to find where to check."
+- D9: K/guidelines/implementation.md:10, a commit "made only when the project's tests pass"; write-system-tests SKILL.md:32, "A closed defect cites its retest."
+- E1: K/decisions/CD-050.md:24, "a grant is checked against the current approvers at every use".
+- E2: K/decisions/CD-068.md:21, the commit shows the owner, the message names the platform agent; CD-072.md:23, "Authority comes from who issued the key, not from what the call says."
+- E5: H/subagents/sonnet-coder.md:8, "The lead has already decided WHAT to build"; web-design-spec SKILL.md:126.
+- E8: grade-refine-loop SKILL.md:113, "Open owner decisions".
+- F1, F2: K/decisions/CD-060.md:21, "not just a documented guideline"; CD-038.md:19, "enforced by the schema as well as by code"; K/README.md:61, a second, older scale (enforcedBy) beside grade.
+- F3: K/decisions/CD-050.md:22, an exception with "a written reason"; CD-066.md:21, an unexplained ignore marker in a decision file.
+- F5: K/decisions/CD-061.md:19, findings "only through `ob findings record`"; K/README.md:104.
+- H1: K/README.md:59, `phases`; K/decisions/CD-071.md:17, pushed at run start "instead of each phase agent choosing whether to read a file".
+- H3: self-contained-message SKILL.md:12, "Every id explained or removed."; CD-037.md:21, "A key never changes; a title may."
+- H4: self-contained-message SKILL.md:15, "Decisions ready to make."
+- S3: K/guidelines/srs-completeness.md:17. Org Brain requires "Every state, every allowed transition, and who may make it" of the products it builds, not yet of itself.
+- S5: H/standards-resolved.md:142, "Each deviation or problem gets a corrective action"; the Correction register is kept "nowhere yet" (:258).
+- S8: K/decisions/CD-046.md:20; H/standards-resolved.md:132.
+- W8: K/decisions/CD-032.md:13 ("workflow harness") and CD-051.md:19 ("its harness, tools, prompt or context") use harness in two senses inside Org Brain itself.
+## What I am least sure of
+- The corrections above (F6, B10, S2, E4, E6, E9, D8) rest on knowledge records only; I did not read the code, GLOSSARY.md or Book 1, so "Org Brain today" may already have been judged against those.
+- Line totals are the last line number shown per file and may be one off per file; the generated H/standards-resolved.md repeats the same block for five workflows, which I read but did not weigh separately.
+- K/guidelines/change-control.md:13 and review-change SKILL.md:9 name "external customer access", which looks like one project's exclusion inside project-agnostic text; I could not tell whether that is intended.
