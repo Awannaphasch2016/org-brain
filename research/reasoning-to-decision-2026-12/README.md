@@ -8,3 +8,5 @@ This branch is a research record. It is never merged into `main`.
 - `BRIEF.md`: the instructions and the ledger form each reader follows.
 - `sources.md`: which sources were fetched, at which commit, and which could not be.
 - `ledger/`: one file per pair of ideas, as the readers wrote them.
+- `HANDOFF-2.md`: the owner's second research handoff of 23 Dec 2026, word for word: seven existing projects (jevc, prompt2jev, DSPy, Jev Decision Graph, DAF-JEV, TypeWright, the Intent Compiler article) and two lists, read for what can be reused. Research and planning only; no commitment to DSPy or any framework.
+- `BRIEF-2.md`: the instructions and the form each reader of an existing project follows.

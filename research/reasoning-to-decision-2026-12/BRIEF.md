@@ -43,3 +43,11 @@ You are examining ideas from research done in 2021 by Shane Mulligan (Imaginary 
 ```
 
 Reply with three lines only: the output path; for each idea its number and recommended disposition; and the one thing you found that the handoff's summary got wrong or overstated, if any.
+
+## Added 23 Dec 2026, 01:10 ICT
+
+- The owner's own description of each idea, why he thinks it matters, and the sources he names for it are in `/tmp/claude-0/s/394193438995/scratchpad/ip/HANDOFF.md` under the idea's number. Read that section for each of your ideas. His summary is a claim to check, not a source.
+- Find further sources yourself: `/home/user/research-corpus/text/digest.md` lists all 213 posts with their first lines; search the posts folder and the Pen.el snapshot for the idea's key words.
+- The conference talk is now available: captions at `/home/user/research-corpus/web/emacsconf-talk-captions.vtt`, slides as text at `/home/user/research-corpus/web/emacsconf-talk-slides.txt`, the talk's page with its questions and answers at `/home/user/research-corpus/web/emacsconf-talk.txt`.
+- Three repositories could not be fetched (semiosis/ink.el, semiosis/dni, semiosis/creation). If your idea rests on one of them, say so.
+- For "Related work since 2022" do not search the web: another reader covers the field. Name only what you already know well, marked "not checked".
