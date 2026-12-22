@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
+import { BOOKS, CONFIRMED_PATH, checkConfirmed, codeInventory, conceptMap, confirm, fromByInventory, linkList, linksIn, parseDictionary, runChecks, slug } from "./check-dictionary.mjs";
 
 // The sample dictionary: every check passes on it, so one planted defect shows in one check.
 const sampleFile = (path) => readFileSync(new URL(`../tests/fixtures/dictionary/${path}`, import.meta.url), "utf8");
@@ -46,7 +46,15 @@ test("check 1: a missing labelled line, a value outside its closed list and a br
   assert.deepEqual(messages(planted("- **Book:** 1. Identity and record", "- **Book:** 9. Everything else"), 1), ['Book "9. Everything else" is not one of the nine']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Org Brain, Somewhere"), 1), ['From "Somewhere" is not one of Karant, SS Automation, Org Brain, new']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Karant, Karant"), 1), ['"From" names a project twice']);
-  assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** new, Karant"), 1), ['"From" names new together with a project']);
+});
+
+test("check 1: From is what the inventory's rows give, the keep row's project first", () => {
+  const row = (source, fate, entry) => ({ source, term: entry, fate, entry });
+  const inventoryRows = [row("Org Brain", "keep", "Obligation"), row("Karant", "merge", "obligation"), row("Research", "merge", "obligation"), row("Karant", "keep", "record"), row("Karant", "keep", "unit of work"), row("Research", "keep", "doer"), row("Karant", "merge", "doer"), row("Org Brain", "drop", "")];
+  assert.deepEqual(Object.fromEntries(fromByInventory(inventoryRows)), { obligation: ["Org Brain", "Karant"], record: ["Karant"], "unit of work": ["Karant"], doer: ["new", "Karant"] });
+  // The sample's Doer says "new" and Requester has no row at all.
+  assert.deepEqual(messages({ ...sample(), inventoryRows }, 1), ['"From" is "new"; the inventory\'s rows give "new, Karant"', "the inventory has no keep row for this entry"]);
+  assert.deepEqual(messages({ ...sample(), inventoryRows: [...inventoryRows.slice(0, 5), row("New", "keep", "doer"), row("New", "keep", "requester")] }, 1), []);
   assert.equal(findings(planted("`obligations` (table);", "`obligations` (sheet);"))[1], 1);
   assert.equal(findings(planted("`obligations` (table);", "the obligations table;"))[1], 1);
   assert.equal(findings(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester], because it is different."))[1], 1);
@@ -119,6 +127,26 @@ test("check 3a: a labelled value that is neither an entry nor in its closed list
   assert.deepEqual(messages(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester]"), "3a"), ['"Differs from" does not say by what or by who']);
   const old = runChecks({ glossary: "**Platform agent**:\nA named AI worker.\n_Avoid_: bot\n", inventory: sample().inventory }).find((result) => result.number === "3a");
   assert.equal(old.counts["entries that cannot be placed on the map"], 1);
+});
+
+test("check 2: a book's contents table may link to the book's own sections, and is held against the headings", () => {
+  const book = (change) => {
+    const input = sample();
+    input.books[1].text = change(input.books[1].text);
+    return messages(input, 2);
+  };
+  assert.deepEqual(book((text) => text), []);
+  // A heading is reworded and the table is not.
+  assert.deepEqual(book((text) => text.replace("## Asking and doing", "## Asking, then doing")), ['the contents table has no line that reads and leads to the section "Asking, then doing"', "the contents table's line [Asking and doing](#asking-and-doing) is no section of the book"]);
+  // A section is added and the table is not.
+  assert.deepEqual(book((text) => text.replace("<!-- entry links: start -->", "## Closing\n\nA [doer] closes nothing.\n\n<!-- entry links: start -->")), ['the contents table has no line that reads and leads to the section "Closing"']);
+  // The lines are right and in the wrong order.
+  const lines = /(\| \[Asking and doing\].*\n)(\| \[What one may not do oneself\].*\n)/;
+  assert.deepEqual(book((text) => text.replace(lines, "$2$1")), ["the contents table does not list the sections once each, in the book's order"]);
+  // No table at all.
+  assert.deepEqual(book((text) => text.replace(lines, "")), ["the book has no contents table under its title"]);
+  // A link with an address is still another kind of link anywhere but the contents table.
+  assert.deepEqual(book((text) => text.replace("a [doer] does it", "a [doer] does it (see [above](#asking-and-doing))")), ["a link of another kind: [above]"]);
 });
 
 // ---- check 3
