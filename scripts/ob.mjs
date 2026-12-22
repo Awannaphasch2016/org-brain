@@ -18,6 +18,9 @@
 //   node scripts/ob.mjs findings list [--status open|closed]
 //   node scripts/ob.mjs findings record --file <findings.json> [--dry-run]
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
+//   node scripts/ob.mjs journal add --kind lesson --title <one line> --body <text> --why <why kept> [--checked <who>] [--about <path or link>]... [--session <id>]
+//   node scripts/ob.mjs journal list [--of <name>|all] [--kind <kind>] [--limit 10]
+//   node scripts/ob.mjs journal import --file <entries.jsonl> [--dry-run]
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //   node scripts/ob.mjs spend show [--estimate <usd>]   what the OpenRouter key has spent and has left (CD-074)
 //
@@ -61,6 +64,8 @@ export function parseArgv(argv) {
   name ??= words.slice(0, 2).join(" ");
   const positional = words.slice(name.split(" ").length);
   const flags = new Set((COMMANDS[name]?.options ?? []).filter((option) => option.flag).map((option) => option.name));
+  // An option a command may be given several times (--about) is kept as a list.
+  const many = new Set((COMMANDS[name]?.options ?? []).filter((option) => option.many).map((option) => option.name));
   const options = {};
   const global = {};
   for (; i < argv.length; i += 1) {
@@ -81,6 +86,7 @@ export function parseArgv(argv) {
     }
     i += 1;
     if (GLOBAL.has(key)) global[key] = value;
+    else if (many.has(key)) options[key] = [...(options[key] ?? []), value];
     else options[key] = value;
   }
   return { name, positional, options, global };
