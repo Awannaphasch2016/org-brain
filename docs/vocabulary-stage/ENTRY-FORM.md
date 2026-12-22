@@ -70,7 +70,7 @@ One kind of link, in standard Markdown, readable as text and clickable on GitHub
 
 - In prose write the term in single square brackets: `a [unit of work] is closed by an [acceptance]`.
 - For another form of the word, name the entry: `[units of work][unit of work]`.
-- Outside code, square brackets in `GLOSSARY.md` and the books are links to entries and nothing else. There is no link with an address in round brackets: a file, a command or a decision record is written in backticks.
+- Outside code, square brackets in `GLOSSARY.md` and the books are links to entries and nothing else. There is no link with an address in round brackets, with one exception: the contents table at the head of a book links to that book's own sections. A file, a command or a decision record is written in backticks.
 - The addresses sit once at the foot of each file, between the comments `<!-- entry links: start -->` and `<!-- entry links: end -->`, and a script writes them: `[unit of work]: #unit-of-work` in the dictionary, `[unit of work]: ../GLOSSARY.md#unit-of-work` in a book.
 
 ## The tenth book: the algebra (the owner's decision, 22 Dec 2026)
@@ -90,6 +90,8 @@ A book is prose that a thoughtful reader goes through from start to finish. Each
 1. **A situation.** A short, concrete case in which the reader feels the problem before any term is named.
 2. **The structure.** What is always true behind the case, said plainly in a few sentences.
 3. **The word.** The term, linked to its entry, arriving as the name for what the first two steps showed.
+
+**A book opens with its contents** (the owner's decision, 22 Dec 2026, about 18:23 ICT: "a place to get the overview of what is the book about, which of the section that he or she even wanted to read, to answer the question that they have"). Under the title come the question the book answers, two or three sentences on what it is about, and a table with one line for each section: the section, the question a reader would bring to it, and the word it arrives at. The section names in that table are the one place a book has a link with an address in round brackets, and the address is always a section of the same file (`[Who said so](#who-said-so)`). A script holds that the table names every section, in order, and nothing else.
 
 A book has no list of definitions; the dictionary holds those. Every book is judged by a writer, an editor and a reader, and is accepted when all three say it is good.
 
