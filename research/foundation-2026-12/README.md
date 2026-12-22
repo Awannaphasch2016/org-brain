@@ -19,3 +19,10 @@ Nothing here is the source of truth for a word's meaning. That is `GLOSSARY.md`.
 | `vocabulary-stage/ENTRY-FORM.md` | The form of a dictionary entry and of a book. Draft until the owner accepts the sample (milestone 1). |
 | `vocabulary-stage/INVENTORY.md` | How the inventory of every existing term is built and checked (milestone 0). |
 | `vocabulary-stage/rulings-page.html` | Source of the page on which the owner rules on conflicts between words. |
+
+## This branch is the record, and it is never merged
+
+The owner decided on 22 Dec 2026 that this research goes into the database in the schema stage and stays out of `main` until then. This branch is fixed by the tag `research-foundation-2026-12`. `docs/vocabulary-stage/INVENTORY.md` on `main` names the tag and its commit, and `scripts/count-inventory.mjs` fails when the tag is missing or points elsewhere.
+
+The working files of the vocabulary stage (the plan, the entry form, the inventory and its rows, the baseline, the source of the rulings page) are not here: they live in `docs/vocabulary-stage/` on `main`. `vocabulary-stage/` here holds only the two records of the cross-checks of milestone 0. From this commit on, the owner's words for the vocabulary stage are recorded in the plan on `main`; `handoff/OWNER-INPUTS.md` ends at 22 Dec 2026, 17:08 ICT.
+
