@@ -43,7 +43,7 @@ On 23 Dec 2026 Zoe put the work into the Linear workspace `software-factory-wwp`
 | Every ruling the owner made, dated, with his words | `docs/vocabulary-stage/TRANSITION-PLAN.md` on branch `zoe/vocab-m1`, section "The owner's decisions since the record was frozen" |
 | The plan for working without him, and its rules | `docs/vocabulary-stage/EXECUTION-PLAN.md`, same branch |
 | The eleven decisions he has not answered, as a page | Artifact slug `fc86ed10-93f3-4a7c-b046-8252f12b06b7`, answers in its collection `answers` |
-| What you learned: mistakes, lessons, connections | Branch `journal/zoe`, file `journal/zoe.jsonl` (33 entries on 23 Dec). `journal/README.md` says how to write one |
+| What you learned: mistakes, lessons, connections | Branch `journal/zoe`, file `journal/zoe.jsonl` (35 entries on 23 Dec). `journal/README.md` says how to write one |
 | Research on Jev projects, DSPy, Mulligan, memory systems | Branch `research/reasoning-to-decision-2026-12`, folder of the same name. Start with `SYNTHESIS.md` and `memory/MEMORY-SYNTHESIS.md` |
 | Vocabulary working files: outlines of 17 books, re-evaluation, gaps, readers' reports, earlier plans, the owner's inputs | Branch `research/vocabulary-working-files-2026-12` |
 | Drafts of decision records CD-081 and CD-082 | `CD-081.draft.md` on the research branch; `vocabulary-working/CD-082.draft.md` on the working-files branch (see section 5 for the newer text) |
