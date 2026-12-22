@@ -24,7 +24,7 @@ On 23 Dec 2026 Zoe put the work into the Linear workspace `software-factory-wwp`
    node scripts/agentctl.mjs takeover zoe
    node scripts/agentctl.mjs takeover zoe --accept --understood "<the work in your own words>"
    ```
-   If no handoff is open, or it has run out (24 hours), run `node scripts/agentctl.mjs join zoe` instead. Either way you are the same Zoe: others address you by name, and your queue and subscriptions belong to the name.
+   While a handoff is open, do not run `agentctl join`, whatever the start-up hook says: you become Zoe only when your watch (step 3) has ended once after you accepted. If no handoff is open, or it has run out (24 hours), run `node scripts/agentctl.mjs join zoe` instead. Either way you are the same Zoe: others address you by name, and your queue and subscriptions belong to the name.
 3. Start the watch, as a background command, never with `&`. Start it again each time it ends.
    ```bash
    node scripts/agentctl.mjs watch --minutes 29 2>&1 | grep -vE "UNDICI|trace-warnings" | tail -5
