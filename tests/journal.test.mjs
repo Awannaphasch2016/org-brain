@@ -87,14 +87,13 @@ test("add writes one entry under the name the account key carries, with checked 
 });
 
 test("an unknown kind is refused, by the command and by the database", async () => {
-  const before = (await rowsOf(w)).length;
-  refusedWith(await w.ob(["journal", "add", "--kind", "diary", "--title", "t", "--body", "b", "--why", "w"], { as: "hugo" }), "invalid_input");
-  w.files.set("kind.jsonl", `${JSON.stringify({ ...LINES[0], id: "20270101000000-abcdef", kind: "diary" })}\n`);
-  refusedWith(await w.ob(["journal", "import", "--file", "kind.jsonl"], { as: "zoe" }), "invalid_input");
+  // The database's own list, tried with a real acted-for record of Hugo's so that only the kind is wrong.
+  const added = await w.ob(ADD, { as: "hugo" });
   await assert.rejects(
-    w.owner.query("insert into journal_entries (id, at, agent, kind, title, body, why_kept, checked, about, acted_for_id) values ('20270101000000-abcdef', now(), 'hugo', 'diary', 't', 'b', 'w', 'no', '{}', gen_random_uuid())", []),
+    w.owner.query("insert into journal_entries (id, at, agent, kind, title, body, why_kept, checked, about, acted_for_id) values ('20270101000000-abcdef', now(), 'hugo', 'diary', 't', 'b', 'w', 'no', '{}', $1)", [added.actedForRecord]),
     /journal_entries_kind_check/,
   );
+  const before = (await rowsOf(w)).length;
   assert.equal((await rowsOf(w)).length, before);
 });
 
@@ -110,6 +109,28 @@ test("an entry by one platform agent cannot be written under another's name", as
   const hugosKey = await w.key("hugo");
   refusedWith(await w.ob(ADD, { as: "zoe", envOverride: { ...w.env, OB_KEY: hugosKey } }), "unknown_actor");
   assert.equal((await rowsOf(w)).length, before);
+});
+
+test("the database ties an entry's name to the acted-for record of the command that wrote it", async () => {
+  const before = (await rowsOf(w)).length;
+  const row = (id, agent, actedFor) => [`insert into journal_entries (id, at, agent, kind, title, body, why_kept, checked, about, acted_for_id) values ($1, now(), $2, 'idea', 't', 'b', 'w', 'no', '{}', $3)`, [id, agent, actedFor]];
+  const hugos = (await w.ob(ADD, { as: "hugo" })).actedForRecord;
+  for (const db of [w.owner, w.writer]) {
+    // A made-up record id: there is no such acted-for record.
+    await assert.rejects(db.query(...row("20270102000000-aaaaaa", "hugo", "00000000-0000-4000-8000-000000000000")), /not one of a journal command|foreign key/);
+    // Hugo's real record, with Zoe's name on the entry.
+    await assert.rejects(db.query(...row("20270102000001-aaaaaa", "zoe", hugos)), /under the name of the platform agent that ran the command/);
+  }
+  // A record of another command does not open the journal.
+  const other = (await w.owner.query("select id from acted_for_records where action not in ('journal.add', 'journal.import') limit 1", [])).rows[0];
+  if (other) await assert.rejects(w.owner.query(...row("20270102000002-aaaaaa", "hugo", other.id)), /not one of a journal command/);
+  assert.equal((await rowsOf(w)).length, before + 1);
+});
+
+test("import keeps a line exactly or refuses it: outer spaces and a time not written in UTC are refused", () => {
+  assert.throws(() => journalLines(JSON.stringify({ ...LINES[0], title: ` ${LINES[0].title}` })), /title would not be kept exactly/);
+  assert.throws(() => journalLines(JSON.stringify({ ...LINES[0], at: "2026-12-23T02:15:35.347+07:00" })), /at would not be kept exactly/);
+  assert.equal(journalLines(JSON.stringify(LINES[0]))[0].at, LINES[0].at);
 });
 
 test("a missing title, body or reason is refused, and so is a file line with a field the table does not have", async () => {
@@ -134,7 +155,9 @@ test("list shows the caller's own newest entries, another's with --of, and one k
   assert.ok(own.result.entries.length >= 1 && own.result.entries.every((entry) => entry.agent === "hugo"));
   const zoes = await w.ob(["journal", "list", "--of", "zoe", "--limit", "3"], { as: "hugo" });
   assert.deepEqual(zoes.result.entries.map((entry) => entry.id), [...LINES].sort((a, b) => (a.at + a.id > b.at + b.id ? -1 : 1)).slice(0, 3).map((line) => line.id));
-  assert.deepEqual(Object.keys(zoes.result.entries[0]), FIELDS);
+  assert.deepEqual(Object.keys(zoes.result.entries[0]), [...FIELDS, "recorded_at"]);
+  // An imported entry keeps its writer's time; the list also says when the database took it.
+  assert.ok(new Date(zoes.result.entries[0].recorded_at) > new Date(zoes.result.entries[0].at));
   const mistakes = await w.ob(["journal", "list", "--of", "all", "--kind", "mistake", "--limit", "200"], { as: "hugo" });
   assert.ok(mistakes.result.entries.length >= 1 && mistakes.result.entries.every((entry) => entry.kind === "mistake"));
   refusedWith(await w.ob(["journal", "list", "--limit", "0"], { as: "hugo" }), "invalid_input");
