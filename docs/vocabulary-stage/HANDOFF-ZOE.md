@@ -17,14 +17,16 @@ The owner chose the Linear workspace `karant` (team `KAR`) on 23 Dec 2026. Fourt
 ## 2. First ten minutes, in this order
 
 1. Read `AGENTS.md` and `CLAUDE.md` in `/home/user/org-brain`.
-2. Take the identity over on the agent bus. The session before you prepared a handoff there.
+2. Take the identity over on the agent bus. First load your account key and see whether a handoff is open:
    ```bash
    cd /home/user/org-brain && export PATH=/opt/node24/bin:$PATH
    L(){ curl -s -H "Authorization: Bearer proxyinjected" "https://api.doppler.com/v3/configs/config/secret?project=karant&config=$2&name=$1" | jq -r .value.raw; }; export OB_KEY=$(L OB_KEY_ZOE karant-token)
-   node scripts/agentctl.mjs takeover zoe
-   node scripts/agentctl.mjs takeover zoe --accept --understood "<the work in your own words>"
+   node scripts/agentctl.mjs handoff-status zoe
    ```
-   While a handoff is open, do not run `agentctl join`, whatever the start-up hook says: you become Zoe only when your watch (step 3) has ended once after you accepted. If no handoff is open, or it has run out (24 hours), run `node scripts/agentctl.mjs join zoe` instead. Either way you are the same Zoe: others address you by name, and your queue and subscriptions belong to the name.
+   - **Most likely the status is `cancelled`.** The bus cancels a prepared handoff when no successor accepts within 15 minutes, and the session before you could not know when you would start. Then join by name: `node scripts/agentctl.mjs join zoe`. If that is refused because the earlier session still counts as live, the owner's reset of the session is his word to take it over: `node scripts/agentctl.mjs join zoe --force`.
+   - **If the status is `prepared`,** do not join. Run `node scripts/agentctl.mjs takeover zoe`, then `node scripts/agentctl.mjs takeover zoe --accept --understood "<the work in your own words>"`, then start the watch (step 3). You are Zoe only when that watch has ended once.
+
+   Either way you are the same Zoe: others address you by name, and your queue and subscriptions belong to the name.
 3. Start the watch, as a background command, never with `&`. Start it again each time it ends.
    ```bash
    node scripts/agentctl.mjs watch --minutes 29 2>&1 | grep -vE "UNDICI|trace-warnings" | tail -5
