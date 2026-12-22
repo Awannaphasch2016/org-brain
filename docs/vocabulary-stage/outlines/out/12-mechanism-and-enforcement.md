@@ -57,7 +57,7 @@
 - Gaps: F2
 - Sources: agent-kernel-mcp/resources/.claude/skills/mcp-integration/SKILL.md:105-113, 196; karant/scripts/hooks/README.md:1-8, 139-143; org-brain/.claude/settings.json:8-75; org-brain/CLAUDE.md:29
 - Analogy: none
-- State: built
+- State: part: the runtime calls registered code at session start, at each prompt, before a tool is used and when a turn ends (`.claude/settings.json`: `agentctl hook session-start`, `scripts/decisions-guard.mjs`, `scripts/history-guard.mjs`, `scripts/signoff.mjs stop`), and the bus hooks never stop a session (`docs/agent-bus/README.md`); the other limits (it fires only in the ways of running that call it; a second runtime ignores it) are stated nowhere in Org Brain.
 - Links: 5.8 (session); 12.1; 12.3; 12.18; 12.19; 12.26
 - Leans on: decision (3.7); rule (3.18); session (5.8); platform agent (5.8); protocol (6.14); mechanism (12.1)
 
@@ -70,9 +70,9 @@
 - Gaps: none
 - Sources: org-brain/docs/agent-architecture/README.md:24, 73 (b12-149 corrected: the words are on these two lines); karant/docs/record/typesafe-smart-software-recon-2026-0920.md:273; karant/docs/record/pr-review-rent-recon-2026-0915.md:11; ss-automation/docs/ONBOARDING_PROMPT_ENGINEER.md:297
 - Analogy: "an **adviser, not a bouncer**" | karant/docs/record/scouting-aie-talks-2026-0917.md:79
-- State: built
+- State: part: code owns the rounds, the retries and the acceptance (`lib/intelligent-unit.mjs`, STD-QUA-001; `decideStop` in `lib/loop-policy.mjs`); checks run script first, then a second model, then the person's gate, and findings go back to the writer (tests "a failing deterministic check goes back to the writer without spending a verifier turn" and "findings go back to the writer until the verifier accepts", `tests/intelligent-unit.test.mjs`); a known invocation is written down for the build's commands only ("ci.json decides the build's commands; the first build creates the lockfile", `tests/build-network.test.mjs`); choosing knowingly between an order fixed in a command and one put together on the spot is not built.
 - Links: 2.8 (check: a command that can return false, run and not recalled); 2.18 (verdict); 8.10 (grader); 4.3 (unit of work); 4.7 (run); 12.2; 12.10; 12.22
-- Leans on: person (1.12); check (2.8); rule (3.18); run (4.7); acceptance (4.17); report (6.26); step (7.7); score (8.11)
+- Leans on: person (1.12); check (2.8); run (4.7); acceptance (4.17); report (6.26); step (7.7); score (8.11)
 
 ### 12.6 What happens to a breach is written on the rule, and an unwritten answer means habit
 - Asks: How strongly is this rule held, and how would I know without reading the code?
@@ -109,7 +109,7 @@
 - Gaps: F1
 - Sources: karant/docs/record/desk-verification-2026-0921.md:348; org-brain/knowledge/standards/STD-GOV-008.md:12; agent-kernel-mcp/resources/.claude/skills/error-investigation/SKILL.md:159; agent-kernel-mcp/resources/.claude/principles/core-principles.md:44
 - Analogy: none
-- State: built
+- State: built: every controlled action writes its own row before the effect (`recordActedFor` in `lib/acted-for.mjs`; table `acted_for_records`; test "the audit record is written before the decision comment and the merge, with who decided and the outcome", `tests/gate-audit-before-effect.test.mjs`), and where prevention is the owner's setting on GitHub, the card detects a merge made outside the gate, reports it and says what to do (STD-GOV-008, `lib/slack-gate.mjs`). Holds for controlled actions and commands, not for every act.
 - Links: 1.1 (record); 3.6 (acted-for record); 2.7 (evidence); 12.6; 12.27
 - Leans on: level (0.19); check (2.8); request (4.1); done (4.20); setting (5.11); fallback (5.21); report (6.26)
 
@@ -135,7 +135,7 @@
 - Gaps: F1
 - Sources: org-brain/docs/agent-delegation.md:74; karant/CLAUDE.md:1120-1130; karant/docs/spec/SPRINTS.md:2355; agent-kernel-mcp/resources/.claude/skills/code-review/SKILL.md:91 (b12-134 corrected)
 - Analogy: "gets routed around, which is how an interlock dies" | karant/CLAUDE.md:1129
-- State: built
+- State: part: an unknown value or an authority that cannot be reached means no (tests "when the check cannot be made, the answer is no", `tests/authorization.test.mjs`; "without the platform's database no call gets a reservation (fail closed)", `tests/spend-reservation.test.mjs`); a command checks its login when it starts and says what is missing (`missing_writer_login`, `lib/commands/db.mjs`); a run without its decisions does not start ("before the import, a run's step knowledge is refused, not given the packaged decisions", `tests/decisions.test.mjs`); a command's effect and record are one transaction (`runCommand`, `lib/commands/index.mjs`); telling required from optional with what each optional thing loses, and a guard that reports unknown where it could not look, are Karant's rules with no carrier here.
 - Links: 1.10 (unknown); 2.10 (reach: "I could not look" is its own answer); 3.13 and 4.18 (refusal); 5.21 (fallback); 12.6; 12.11; 12.20
 - Leans on: record (1.1); unknown (1.10); check (2.8); decision (3.7); refusal (3.13); run (4.7); done (4.20); secret (5.14); report (6.26); step (7.7); value (10.1)
 
@@ -161,7 +161,7 @@
 - Gaps: F1
 - Sources: karant/CONTEXT.md:2740-2764; karant/docs/record/coordination-patterns-2026-0901.md:100-109; org-brain/docs/commands.md:3-12; org-brain/harness/README.md:155
 - Analogy: "a bad solution has a large intersection with the problem-space; a good one reshapes the landscape until the intersection is EMPTY" | karant/CONTEXT.md:2743-2744
-- State: built
+- State: part: cases of reaching the top by absence are built: a login with no UPDATE, DELETE or TRUNCATE (migration `051-guarded-writes`, `lib/platform-schema.mjs`), no command that takes SQL or deletes (scenario "allowed: ob help lists the commands, and none deletes", `tests/ob-scenarios.mjs`), a grader the model cannot call (`tool: false`, `harness/README.md`), a read-only client with no operation that writes (CD-040); the three-rung ladder (warn, check and refuse, unrepresentable), counting a guard as a lapse where the third rung is possible, and narrowing before untrusted text is read are Karant's and not built.
 - Links: 3.2 (authority); 3.3 (grant: nothing named means nobody may); 5.16 (sandbox); 5.20 (safe to repeat); 12.6; 12.10; 12.13
 - Leans on: check (2.8); reach (2.10); control (2.12); done (4.20); platform agent (5.8); step (7.7); grade (12.6)
 
@@ -356,7 +356,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-058.md:17; org-brain/GLOSSARY.md:118-121; karant/docs/record/gaps.jsonl:161; karant/docs/record/deltas/workflow-vocabulary/RAISE.md:124
 - Analogy: "a label wearing authority" | karant/docs/record/gaps.jsonl:161
-- State: built
+- State: part: one rule is switched on in stages: the calibrated-grader check runs in record mode, logging a grader never calibrated and refusing one whose version changed (`requireCalibratedGraders` in `lib/grader-gate.mjs`, CD-058; test beginning "record mode: a grader never calibrated is recorded and its step starts", `tests/grader-calibrations.test.mjs`), and `scripts/check-dictionary.mjs` reports without failing until `--strict`; observe, then declare, then enforce is not the rule for every new rule.
 - Links: 8.17 (calibrate); 12.8; 12.10; 12.21; 12.26
 - Leans on: record (1.1); check (2.8); rule (3.18); step (7.7); grader (8.10)
 

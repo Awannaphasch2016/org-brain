@@ -109,7 +109,7 @@
 - Gaps: S7
 - Sources: org-brain/docs/agent-bus/README.md:24-28, 104-118, 205 and 226-228; karant/docs/record/gascity-agent-model-recon-2026-0927.md:100-110; ss-automation/docs/diagrams/claude-flow-vs-claude-code-explained.md:178-180; org-brain/GLOSSARY.md:13-16
 - Analogy: "Calling it back is rehiring it." | org-brain/GLOSSARY.md:29
-- State: built (one live session per platform agent, takeover, and refusal of a replaced session are enforced by the bus's functions, not against SQL written by hand). A handoff measured as "no gap across the change" (gap S7) is planned.
+- State: built: unique index `agent_sessions_one_live`, functions `start_session` and `commit_takeover`, and `live_session`, which every session function calls first and which refuses an ended or replaced session (`docs/agent-bus/schema.sql`; `scripts/agentctl.mjs`). Enforced by the bus's functions, not against SQL written by hand; the bus refuses a replaced session and cannot stop it. A handoff measured as "no gap across the change" (gap S7) is planned.
 - Links: 5.7; 1.13; the existing entry platform agent is taught here; feeds 5.18, 5.19; 13.5 links here; 4.15, 6.21 and 13.18 say what is handed to the next session; 6.22
 - Leans on: identity (1.13); run (4.7); body (5.7)
 
@@ -135,7 +135,7 @@
 - Gaps: none
 - Sources: org-brain/cloud-env/updates/README.md:1-25; org-brain/docs/agent-bus/README.md:335-341; org-brain/GLOSSARY.md:18-21; ss-automation/.claude/bug-hunts/2026-01-05-line-bot-no-response.md:283-291
 - Analogy: none
-- State: built
+- State: built: one list of numbered scripts (`cloud-env/updates/`), each checked before it is applied so it is safe to run again (`cloud-env/apply-updates.sh`), run on a new machine by the setup script and on a running one through `agentctl env-rollout` and `env-apply` (`scripts/agentctl.mjs`); each machine reports through function `record_env_update_as` into table `env_update_status` (`docs/agent-bus/schema.sql`), read with `agentctl env-status`. "Never edited once merged" is a sentence in `cloud-env/updates/README.md`; no check holds it.
 - Links: 5.7, 5.8, 5.9, 5.2
 - Leans on: reach (2.10); run (4.7); session (5.8); platform agent (5.8); report (6.26); step (7.7)
 
@@ -200,7 +200,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:53-56 and 88-91; org-brain/docs/account-keys.md:1-33; karant/docs/record/capability-trials.jsonl:23; karant/docs/spec/RUNNER.md:467-470
 - Analogy: none
-- State: built: account keys are minted, end on a date, roll over and are revoked, and a guarded write fails at once without the limited login.
+- State: part: account keys are minted for one named platform agent, may carry an end date, roll over and are revoked (`postAccountKey`, `postAccountKeyRoll`, `postAccountKeyRevoke` in `lib/account-keys.mjs`; table `account_keys`), and a guarded write fails at once without the limited login and never falls back (`writerDatabase` in `lib/commands/db.mjs`; scenario "refused: a write without the limited login fails fast and never uses DATABASE_URL", `tests/ob-scenarios.mjs`); a grade that splits reading from writing by the key is not built (an account key acts with all of its person's permissions; the split is by database login), an end date is optional, and "a key copied to a second environment answers through the first one's channel" is Karant's finding.
 - Links: 5.14, 5.9; 3.29 (account key, defined there); 1.13 and 1.14 (how an identity is recognised); 3.2 and 3.3 (whose authority a key acts with); 12.10 (fail closed)
 - Leans on: record (1.1); identity (1.13); request (4.1); run (4.7); store (5.1); platform agent (5.8); environment (5.9); secret (5.14); channel (6.6); report (6.26); reading (8.1); grade (12.6)
 
@@ -213,7 +213,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/standards/STD-SEC-005.md:12; org-brain/knowledge/decisions/CD-028.md:14-22; karant/docs/spec/RUNNER.md:226-250; karant/docs/record/s2l-bench-2026-0907.md:128-131
 - Analogy: "a tenancy poka-yoke (cannot exfiltrate)" | karant/docs/record/capability-trials.jsonl:23
-- State: built (STD-SEC-005, enforced in `lib/run-config.mjs` and `lib/implementation.mjs`; CD-028).
+- State: part: every sandbox opens with no network, and an install opens only the project's registries for that one command (`withPackageNetwork` and `installNetworkPolicy` in `lib/run-config.mjs`; tests "every sandbox opens with no network" and "an install opens only the project's registries, for that command, and closes them again", `tests/build-network.test.mjs`; STD-SEC-005, CD-028); "no keys" is held by instructions only (STD-SEC-001, `enforcedBy: prompt`), and nothing checks "only the files the job needs" or that the source material never enters.
 - Links: 5.7, 5.5, 5.15; 2.10 (reach, declared before the work); feeds 5.17; 12.12 (the guard that leaves nothing to guard)
 - Leans on: reach (2.10); run (4.7); body (5.7); phase agent (7.7)
 
@@ -239,7 +239,7 @@
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:19-22 and 223; org-brain/docs/agent-bus/schema.sql:81-90; karant/docs/spec/RUNNER.md:205-215; karant/docs/spec/DAYTONA-RUNNER.md:31-34
 - Analogy: "a **reaper** that releases stale claims" | karant/docs/spec/RUNNER.md:214
-- State: built (a claim on the bus lasts 15 minutes, is renewed by the session's reports and by progress, and returns to the queue when it runs out; an item is parked after its allowed attempts).
+- State: part: function `claim_work` gives a claim for 15 minutes with `FOR UPDATE SKIP LOCKED`, so two takers never wait or get the same item, and counts the attempt; `heartbeat` and `record_progress` renew it; `sweep` returns a lost session's work to the queue with its notes and parks it after `max_attempts` (`docs/agent-bus/schema.sql`); a worker can only fetch (`agentctl claim`, `agentctl watch`), nothing sends work to it, so "fetched or sent depends only on whether it can be reached" is not built.
 - Links: 5.8; 4.6 (an assignment is given for a span by a decision; a lease runs out by itself); feeds 5.19, 5.20; 13.11 (what happens when the time runs out)
 - Leans on: given (0.16); person (1.12); claim (2.1); note (2.26); run (4.7); session (5.8)
 
@@ -252,7 +252,7 @@
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:208-228; karant/docs/spec/RUNNER.md:455-470; ss-automation/docs/guides/two-layer-drive-api.md:67-69 (corrected place for b05-082); agent-kernel-mcp/resources/.claude/skills/deployment/SKILL.md:330-340
 - Analogy: "A session's doorbell (`agentctl watch`) sends a heartbeat on an interval." | org-brain/docs/agent-bus/README.md:210
-- State: built (the reports, which the bus calls heartbeats, the five readings and the sweep that ends lost sessions run on the bus; the bus cannot stop a cloud session, only refuse it).
+- State: part: function `heartbeat` on an interval, the limits in table `bus_settings`, the five readings (available, busy, silent, unresponsive, lost) worked out from the heartbeat's age, and `sweep`, which ends lost sessions (`docs/agent-bus/schema.sql`; `agentctl status`); the doorbell tells a replaced session to stop, but a session that cannot reach the bus goes on working ("The hooks never stop a session", `docs/agent-bus/README.md`), no service report tests its connections outward, and "ask it, never wait a fixed time" is not built. The bus cannot stop a cloud session, only refuse it.
 - Links: 5.8, 5.18, 5.15; 1.4 and 1.9 (the bus calls this reading a status; Book 1 says a status never reads the clock); 13.9 (sign of life), 13.4 (waiting for the thing, not for time), 12.10, 12.20 and 13.8 (the watcher must not end with the watched)
 - Leans on: projection (1.4); status (1.9); reach (2.10); run (4.7); ask (4.12); session (5.8); report (6.26); clock (13.1)
 

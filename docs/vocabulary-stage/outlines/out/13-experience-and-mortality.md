@@ -70,7 +70,7 @@
 - Gaps: none
 - Sources: karant/docs/record/meditations.jsonl:2; org-brain/GLOSSARY.md:29; org-brain/docs/agent-bus/README.md:114; org-brain/docs/agent-bus/README.md:122
 - Analogy: "asking why a session isn't immortal is asking why a heartbeat isn't a stone" | karant/docs/record/meditations.jsonl:2
-- State: built
+- State: part: a session's end is noticed (function `sweep` ends a lost session and returns its work, `docs/agent-bus/schema.sql`) and starting again is an ordinary procedure (`agentctl join <name>`, `agentctl takeover`, `agentctl end`; functions `start_session`, `commit_takeover`); "nothing that cannot be made again is kept only in a session" rests on habit (the agent profile `docs/agent-bus/profiles/<name>.md`, progress notes), with no check.
 - Links: 5.8 (session); 5.7 (body); 1.13 (identity: the same one, each time); 3.29 (put to rest, suspend, retire); 13.7; 13.14; 13.18; feeds 16.9
 - Leans on: record (1.1); identity (1.13); ask (4.12); session (5.8); platform agent (5.8); mind (16.1)
 
@@ -122,7 +122,7 @@
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:214; org-brain/docs/state-transitions/uiux-slack-state-transitions.md:347; karant/.github/workflows/recon.yml:140; karant/docs/record/heartbeat-lifeline.jsonl:2
 - Analogy: "cloud heartbeat routine (trig_01W65, hourly -> pulse survives CRASH/box-death, off-machine) + healthchecks dead-man switch" | karant/docs/record/gaps.jsonl:415
-- State: built: the bus reads heartbeats against stated limits (silent, unresponsive, lost), a design run is called stopped after a stated time with no sign of life, and a run is called abandoned after seven days without activity
+- State: part: watchers set the newest sign against stated limits: the bus (function `sweep`, table `bus_settings`: silent, unresponsive, lost; it cannot say why, `docs/agent-bus/README.md`), a design run and a step run called stopped after 15 minutes with no sign of life (`lib/design-runs.mjs`, `lib/step-runs.mjs`), and a project's course on the cost report called abandoned after seven days without activity (`costReport`, `abandonedAfterDays`, `lib/platform-store.mjs`); a start written before anything can fail with a finish written even on failure, and an unknown moment of ending recorded as lying between two known times (here `runs.ended_at` stays null), are Karant's and not built.
 - Links: 5.19 (heartbeat); 5.18 (lease); 1.4 and 1.9 (these are projections that read the clock, not statuses); 1.10 (a missing record); 4.7 (run); 4.14 (stop reason); 13.4; 13.8; 13.10
 - Leans on: run (4.7); report (6.26)
 

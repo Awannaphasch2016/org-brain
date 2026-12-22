@@ -70,7 +70,7 @@
 - Gaps: W7
 - Sources: org-brain/GLOSSARY.md:98-101; org-brain/knowledge/decisions/CD-009.md:13; org-brain/knowledge/standards/STD-QUA-002.md:12; karant/CONTEXT.md:947-957
 - Analogy: none
-- State: built
+- State: built: table `obligations` holds the subject, the claimant, who may discharge it (`discharger_kind`), the due point (`due_at`, `step`) and `blocks_gate`; constraint `obligations_discharger_is_not_claimant` and function `obligation_events_project` refuse a discharge by the claimant (`lib/platform-schema.mjs`); tests "the claimant cannot discharge its own obligation: refused by the code and by the database", "a gate does not open while an open blocking obligation is due by it; nothing is commented, merged or recorded" and "every ask has a due point and expires: shown as expired, never answered for anyone" (`tests/obligations.test.mjs`), "a question still waiting after the last round is reported, never dropped" (`tests/intelligent-unit.test.mjs`).
 - Links: 1.1 (record); 1.9 (status); 1.10 (a missing record means one of three things); 3.7 (decision); 3.16 (gate); 4.1; 4.10; 4.12; 4.20
 - Leans on: record (1.1); gate (3.16); run (4.7); phase agent (7.7)
 
@@ -96,7 +96,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:177-180; karant/docs/record/gascity-agent-model-recon-2026-0927.md:195; org-brain/knowledge/decisions/CD-036.md:24; org-brain/docs/agent-bus/README.md:22
 - Analogy: "Gas City separates the work (beads) from the workers (sessions) so work survives session death." | karant/docs/record/gascity-agent-model-recon-2026-0927.md:195
-- State: built
+- State: part: table `runs` keeps each try with its start, end, `stop_reason` and `parent_run_id` (`lib/platform-schema.mjs`; test "a revision is a new run whose parent is the run it revises, and it carries the gate decision's request trace id", `tests/run-record.test.mjs`); that a new try finds what the earlier one did and can be repeated without harm holds case by case (Setup: "running Setup again finishes an earlier attempt and writes nothing twice", `tests/project-start.test.mjs`; on the agent bus it rests on the session reading its own progress notes), not for every run.
 - Links: 1.1 (record); 1.3 (entity); 4.3; 4.14; 4.15; 5.20 (safe to repeat); 13.5 (a session ends, the one who acts does not)
 - Leans on: record (1.1); doer (4.6); session (5.8); message (6.1); memory (11.5)
 

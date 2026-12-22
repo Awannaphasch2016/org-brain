@@ -113,7 +113,7 @@ th{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 <li><b>Answer the rulings first.</b> They are the points where two books or two sources disagree, and only you can settle them. Each has my recommendation.</li>
 <li><b>Then read the books in order.</b> Press a section to open it: the situation it starts from, the structure it shows, its sources as links, and the source's own analogy where there is one.</li>
 <li><b>Give each book a verdict</b> and mark any section you want changed. Add a note and I read it.</li>
-<li><b>Green, amber, pink</b> on a section say whether Org Brain does this today: built, built in part, or planned only.</li>
+<li><b>Green, amber, pink</b> on a section say whether Org Brain does this today: built, built in part, or planned only. Every "built" mark was checked against the code on 22 Dec and names what carries it; 39 of the first 60 turned out to be built only in part.</li>
 </ul>
 </div>
 <section id="yours">
@@ -133,10 +133,10 @@ th{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let B=[],R=[],db=null,nodb=false,rulings={},verdicts={},marks={},review=null;
-const STATE={built:"Built",part:"Built in part",planned:"Planned"};
+const STATE={built:"Built",part:"Built in part",planned:"Planned",na:"Not about behaviour"};
 function tiles(){
   const secs=B.reduce((n,b)=>n+b.secs.length,0),ents=B.reduce((n,b)=>n+b.ents.length,0);
-  const st={built:0,part:0,planned:0};for(const b of B)for(const s of b.secs)st[s.state]++;
+  const st={built:0,part:0,planned:0,na:0};for(const b of B)for(const s of b.secs)st[s.state]++;
   const placed=B.reduce((n,b)=>n+(b.fates.placed||0)+(b.fates.merged||0)+(b.rec.placed||0)+(b.rec.merged||0),0);
   const t=[[B.length,"books"],[secs,"sections"],[ents,"dictionary words"],[placed,"source ideas carried"],[st.built,"sections fully built today"],[Object.keys(rulings).length+" of "+R.length,"rulings answered"]];
   $("tiles").innerHTML=t.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join("");
@@ -151,7 +151,7 @@ function secDet(b,s){
   return `<dl><dt>The reader asks</dt><dd>${esc(s.asks)}</dd><dt>Starts from</dt><dd>${esc(s.sit)}</dd><dt>Shows</dt><dd>${esc(s.str)}</dd><dt>Arrives at</dt><dd>${esc(s.arr)}</dd>${k}${an}<dt>Built today?</dt><dd>${esc(s.statet)}</dd><dt>Leans on</dt><dd>${esc(s.links)}</dd><dt>Dictionary words it uses from elsewhere</dt><dd>${s.leans&&s.leans.length?s.leans.map(([w,a])=>esc(w)+" ("+esc(a)+(Number(a.split(".")[0])>b.n?", a later book":"")+")").join("; "):"none"}</dd><dt>Sources (${s.ideas} ideas from the read${s.gaps&&!/^none/i.test(s.gaps)?"; gaps "+esc(s.gaps):""})</dt><dd class="srcs">${src||"none listed"}</dd></dl><div class="verdict"><button class="mk" aria-pressed="false">Change this section</button></div><textarea id="n-${s.a.replace(".","-")}" hidden placeholder="What should change in ${s.a}?" aria-label="Note on section ${s.a}"></textarea><div class="saved" id="sv-${s.a.replace(".","-")}"></div>`;
 }
 function bookHtml(b){
-  const st={built:0,part:0,planned:0};for(const s of b.secs)st[s.state]++;const n=b.secs.length||1;
+  const st={built:0,part:0,planned:0,na:0};for(const s of b.secs)st[s.state]++;const n=b.secs.length||1;
   const f=b.fates,r=b.rec,carried=(f.placed||0)+(f.merged||0),got=(r.placed||0)+(r.merged||0);
   const quote=b.quote&&!/^to be written/i.test(b.quote)?`<blockquote>${esc(b.quote)}<cite>${b.quotelink?`<a href="${esc(b.quotelink)}">${esc(b.quotesrc)}</a>`:esc(b.quotesrc)}</cite></blockquote>`:`<blockquote>The opening quotation is still to be written.<cite>${esc(b.quote)}</cite></blockquote>`;
   const p=b.poles.split("|").map(x=>x.trim());

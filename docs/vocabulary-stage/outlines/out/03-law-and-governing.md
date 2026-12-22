@@ -31,7 +31,7 @@
 - Gaps: E1
 - Sources: karant/docs/record/telegram-recon-2026-0906.md:142; karant/docs/adr/0006-one-door.md:50; org-brain/GLOSSARY.md:93-96; org-brain/knowledge/decisions/CD-041.md:15
 - Analogy: none
-- State: built (the entry is the authority record; "authority" itself is a plain word for what such a record gives, the noun of the given "may")
+- State: built: `mayDecide` in `lib/authority.mjs` is the one place that answers whether someone may, and each allowed answer names in `via` the record that gave the right, kept in table `authority_records` (`lib/platform-schema.mjs`); tests "role ladder: each role × each action is allowed or refused as the rules say, and names its record" and "no other module decides authority on its own" (`tests/authority.test.mjs`), "no setting makes organisation admins decide gates: one authorisation model (owner, 19 Dec 2026)" and "nothing crosses from one organisation to the other" (`tests/authorization.test.mjs`). The entry is the authority record; "authority" itself is a plain word for what such a record gives.
 - Links: 1.13 (identity); 1.14 (the ways one is recognised); 3.3; 3.4; feeds 12.22
 - Leans on: record (1.1); request (4.1); organization (7.1); step (7.7)
 
@@ -44,7 +44,7 @@
 - Gaps: E1
 - Sources: org-brain/docs/agent-delegation.md:13; org-brain/knowledge/decisions/CD-045.md:23; org-brain/knowledge/decisions/CD-039.md:35; karant/docs/record/rnd-budget-recon-2026-0920.md:302-310
 - Analogy: none
-- State: built (for delegate agents and for the people named to approve a step; the one exception is in the doubts: without the database the owner alone decides)
+- State: built, for the one grant Org Brain has, a person's to their own delegate agent: table `agent_grants` and `grantDecisions` in `lib/agent-delegation.mjs`; tests "a person can delegate only decisions they may take themselves", "there is no everything grant: '*' and everything are refused, all eligible actions are granted, an ineligible one is refused", "each use is still checked against the person: a person who loses their role stops their delegate agent" and "a run can be narrowed when it starts, never widened" (`tests/agent-delegation.test.mjs`), "fail-closed: a step nobody is named for is decided by nobody, the owner included" (`tests/member-gate-approvals.test.mjs`), "when the check cannot be made, the answer is no" (`tests/authorization.test.mjs`). The one exception: without the database the owner alone decides (`decideWithoutDatabase`, `lib/authority.mjs`).
 - Links: 3.2; 3.4; 3.29; feeds 12.10 (when a check cannot decide, it refuses) and 14.7
 - Leans on: given (0.16); person (1.12); check (2.8); decision (3.7); setting (5.11); project (7.3); step (7.7)
 
@@ -96,7 +96,7 @@
 - Gaps: none
 - Sources: org-brain/docs/state-transitions/iso-slack-state-transitions.md:371; org-brain/GLOSSARY.md:263-266; karant/CLAUDE.md:148; karant/docs/agents/routing-tables.md:43
 - Analogy: none
-- State: built (five kinds; Karant's six kinds, each tied to the step that asks, are not taken)
+- State: part: decisions are recorded with who made them, in five kinds, and listed from `audit_events` (`DECISION_ACTIONS` in `lib/web-decisions.mjs`), and only one whom `mayDecide` allows can make one (`lib/authority.mjs`); nothing carries "no decision is owed here" as a value, ties each kind to the place that asks for it, or sends up only what lies beyond a worker's own authority; Karant's six kinds are not taken.
 - Links: 1.1 (record: a decision is the thing done, not a word about it); 1.16; 3.2; feeds 4.17 (acceptance)
 - Leans on: ask (4.12); value (10.1)
 
@@ -148,7 +148,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/standards/STD-GOV-002.md:12; org-brain/.claude/skills/gate-reviewer/SKILL.md:56; karant/docs/agents/issue-labels.md:55-59; org-brain/knowledge/standards/STD-GOV-003.md:12
 - Analogy: none
-- State: built
+- State: built: approvals are counted for one commit only, so a new commit leaves none standing (`approvalsOn` in `lib/slack-gate.mjs`); the merge is of that commit or is refused (tests "merge is refused when the head SHA moved after approval" and "merge sends sha=headSha and merge_method=merge for a verified decision", `tests/merge-guard.test.mjs`); approving and carrying out are two rows (`acted_for_records.kind`: decision, effect, `lib/platform-schema.mjs`); the approved version is frozen (`recordBaseline` in `lib/baseline.mjs`, `tests/change-control.test.mjs`). A delegate agent may approve under a grant, recorded as the person's own; "approving a report is not accepting the work" is a distinction no check holds.
 - Links: 1.8 (what cannot change is named by what it contains); 3.7; 3.12; 3.26 (what follows from "frozen"); feeds 4.17 (acceptance), 7.4 (the frozen terms of a project) and 8.9 (which takes another word for its sense)
 - Leans on: given (0.16); event (1.2); status (1.9); decision (3.7); report (6.26)
 
@@ -213,7 +213,7 @@
 - Gaps: W9
 - Sources: karant/docs/record/speed-to-lead-mapping-2026-0907.md:82; karant/docs/record/coordination-patterns-2026-0901.md:458-462; karant/docs/record/agent-ui-recon-2026-0920.md:153-157; org-brain/docs/state-transitions/iso-slack-state-transitions.md:308
 - Analogy: "A gate whose examination cost is high degrades into a rubber stamp without ever reporting that it did." | karant/docs/record/agent-ui-recon-2026-0920.md:155-157
-- State: built (cards at a gate; open questions that block approval; one named gate for a class of decisions). Org Brain has a gate for each phase; "one gate, where the organization commits outward" is Karant's finding and is not how Org Brain works
+- State: part: cards at a gate (table `gate_cards`), and open questions that name the gate they are due by and stop its Approve, are built (`lib/open-items.mjs`; tests "an Approve is refused, and nothing recorded, while an item due by the gate is open", `tests/open-items.test.mjs`, and "a gate does not open while an open blocking obligation is due by it; nothing is commented, merged or recorded", `tests/obligations.test.mjs`); working out why a gate asks from what can be observed, and the three outcomes of doubt, are not built. Org Brain has a gate for each step; "one gate, where the organization commits outward" is Karant's finding and is not how Org Brain works.
 - Links: 3.7; 3.10; 3.11; 3.17; feeds 4.5 (obligation), 4.14 (stop reason), 7.7 (a step has one gate), 12.22 (what keeps a gate shut; links to gate here) and 12.23 (a stop owed to a person)
 - Leans on: record (1.1); decision (3.7); approval (3.11); ask (4.12); message (6.1); channel (6.6); organization (7.1); step (7.7); phase agent (7.7); reading (8.1); cost (10.3)
 
@@ -239,7 +239,7 @@
 - Gaps: none
 - Sources: karant/docs/agents/changework.md:17; org-brain/knowledge/decisions/CD-066.md:21; ss-automation/.claude/commands/runbook.md:329-341; ss-automation/docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:5 and :152 (the confirmed places of b03-259)
 - Analogy: "a rule with no check is a record wearing a rule's clothes" | karant/docs/agents/storage.md:23-24
-- State: built
+- State: part: a rule is a knowledge record whose mechanism and grade are checked (`scripts/check-knowledge.mjs`), and approved standards are packaged into every phase agent's sandbox instead of being restated (`pnpm prepare:knowledge`, `knowledge/README.md`); nothing checks that a rule was written for a real case, that its reason was found by imagining it gone, or that it was tested from both sides (the one two-sided suite, `tests/ob-scenarios.mjs`, is for commands).
 - Links: 3.7; 3.19; 3.20; feeds 12.1 (knowing a rule is not applying it), 12.2 and 12.3 (an instruction binds only where it is loaded): what makes a rule stand when it is broken is left to Book 12
 - Leans on: person (1.12); reach (2.10); decision (3.7); done (4.20)
 
@@ -317,7 +317,7 @@
 - Gaps: none
 - Sources: ss-automation/docs/adr/README.md:15-137; org-brain/knowledge/decisions/CD-061.md:23; karant/docs/spec/PHASE-1.md:158; org-brain/.claude/skills/domain-modeling/ADR-FORMAT.md:36
 - Analogy: none
-- State: built (a decision record is written only through a command, and its text carries the reason, the limits and what is not decided); writing the reason in a note before the record is SS Automation's practice and is not built
+- State: part: a decision record is written only through `ob decisions add`, `revise` or `supersede` (`lib/commands/decisions.mjs`), direct edits are refused by the hook `scripts/decisions-guard.mjs`, and its front matter must carry the date and who decided (`knowledge/README.md`); the command does not require the options turned down, the cost accepted or what is left undecided (records carry them by habit), writing the reason in a note first is SS Automation's practice, and the three tests for earning a record are only in the skill file `.claude/skills/domain-modeling/ADR-FORMAT.md`.
 - Links: 2.26 (note); 3.7; 3.18; 3.25; 3.26; feeds 10.2 and 15.7 (journal)
 - Leans on: given (0.16); record (1.1); event (1.2); decision (3.7); rule (3.18); cost (10.3); context (11.4)
 
@@ -356,7 +356,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:300-303; karant/docs/spec/PHASE-1.md:116; ss-automation/.claude/specifications/workflow/2026-01-03-add-pdf-generation-to-sqs-workers.md:577; ss-automation/docs/linkedin/STORAGE_DECISION.md:319
 - Analogy: none
-- State: built
+- State: part: the `retireWhen` field holds the condition, `scripts/check-knowledge.mjs` fails a record that has some but not all of `grade`, `mechanism`, `origin` and `retireWhen`, and a rule is retired by a new record with `ob decisions supersede` (`lib/commands/decisions.mjs`); the field is not required on every rule (decision records first, standards not yet, `knowledge/README.md`), nothing watches for the condition coming true, and closing a deferred question with the number that would reopen it is not built.
 - Links: 1.11; 3.24; 3.26; feeds 13.12 (which links to retirement trigger here)
 - Leans on: record (1.1); decision (3.7); rule (3.18); decision record (3.24)
 

@@ -96,7 +96,7 @@
 - Gaps: none
 - Sources: karant/.claude/skills/launch/SKILL.md:14; ss-automation/docs/guides/memory-systems.md:25; karant/docs/spec/PHASE-1.md:163; org-brain/docs/agent-delegation.md:7
 - Analogy: "A louder rule cannot fix non-recognition. **This intercepts the habit instead.**" | karant/.claude/skills/launch/SKILL.md:22
-- State: built
+- State: built: PreToolUse hooks registered in `.claude/settings.json` fire on a condition computed over the tool call about to be made: `decisionTarget` in `scripts/decisions-guard.mjs` and `historyTarget` in `scripts/history-guard.mjs` (test "the hook exits 2 naming the ob command on a decision edit, 0 otherwise", `tests/decisions-guard.test.mjs`).
 - Links: 11.22; 11.24; feeds 12.1 (mechanism), 12.4 (hook) and 12.5 (deterministic check)
 - Leans on: rule (3.18); step (7.7)
 

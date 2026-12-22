@@ -18,7 +18,7 @@
 - Gaps: none
 - Sources: org-brain/.claude/skills/self-contained-message/SKILL.md:8-18; org-brain/harness/instructions/karant-team.md:11; karant/docs/record/harness-tips.md:135; karant/mcp/README.md:266
 - Analogy: none
-- State: built
+- State: part: carried as an instruction, the skill `harness/skills/self-contained-message/` that the `phase-agent` profile gives every phase agent (`harness/profiles.mjs`) and `.claude/skills/self-contained-message/SKILL.md` for platform agents (terms explained, sources linked, links add and never replace); a warning put into every result is built for one case, the `notice` of a key about to expire in every `ob` answer (`lib/key-expiry.mjs`, CD-076); nothing checks a message, and the skill covers messages to people only.
 - Links: 6.3, 6.19, 6.26; 0.20 (self-contained: the same rule for all writing); 0.1 (semantic coupling); 0.4 (dictionary)
 - Leans on: term (0.3); link (0.7); given (0.16); phase agent (7.7)
 
@@ -135,7 +135,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/lessons/L-111.md:11-18; ss-automation/.claude/bug-hunts/2026-01-05-precompute-workflow-checkworkersuccess-failure.md:432; ss-automation/.claude/bug-hunts/2026-01-02-generate-pdf-true-not-executing.md:89; ss-automation/docs/guides/external-service-credential-isolation.md:96
 - Analogy: none
-- State: built
+- State: part: built for gate cards (`lib/card-delivery.mjs`, L-111: a card counts as posted only when Slack accepted it, a failure that another attempt can mend gets one more, and a failure that stays is said in the thread; tests "a temporary failure: the thread is told attempt 2 of 2 follows, and the card waits on the pull request" and "two failed attempts end in the failure message, and no third attempt", `tests/card-delivery.test.mjs`) and for a revision sent to a phase agent ("the phase watch re-sends a recorded revision that never reached its agent, once", `tests/revision-delivery.test.mjs`); the three separate successes (taken, started, finished) are not held for every message the platform sends.
 - Links: 6.6, 6.11; 2.7 (evidence); 4.20 (done); 7.12 (delivery, a different thing)
 - Leans on: person (1.12); fact (2.3); evidence (2.7); gate (3.16); request (4.1); message (6.1); channel (6.6); carrier (12.2)
 
@@ -330,7 +330,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-031.md:13-21; org-brain/knowledge/decisions/CD-032.md:13-19; org-brain/docs/agent-architecture/iso-step-runner.md:12; karant/docs/record/lens-runs.md:326
 - Analogy: none
-- State: built
+- State: part: an answer is acknowledged in the thread, logged and handed on as a record (`lib/decision-log.mjs`, CD-031; test "the thread shows what was answered, by whom, and when, before the agent works", `tests/decision-log.test.mjs`), and at a pending gate any other message is refused, logged and kept from the phase agent (`lib/gate-lock.mjs`, CD-032; test "a message at a pending gate is refused privately, logged as refused, and never reaches the agent", `tests/gate-lock.test.mjs`); "a run never waits for a person" holds only for the steps on the step runner (`CLAUDE_HARNESS` in `harness/bindings.mjs`: TOR, project plan, feature-issue plan, ISO closure), and the asker's three duties to the answerer are Karant's and not built.
 - Links: 6.24, 6.28; 3.7 (decision: an answer is one); 3.13 and 4.18 (refusal, gap E9); 3.16 and 12.22 (gate); 4.7 (run); 4.12 (ask)
 - Leans on: given (0.16); record (1.1); person (1.12); reach (2.10); decision (3.7); refusal (3.13); gate (3.16); run (4.7); ask (4.12); message (6.1); phase agent (7.7); cost (10.3)
 
@@ -356,7 +356,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-035.md:13-26; org-brain/docs/slack-message-style.md:111-123; agent-kernel-mcp/resources/.claude/commands/task-manager.md:103; org-brain/docs/agent-bus/README.md:310-315
 - Analogy: "The run record is the scoreboard." | org-brain/docs/agent-bus/README.md:139
-- State: built
+- State: built: one module posts and edits both types (`lib/thread-messages.mjs`, CD-035); tests "no other file posts or edits a Slack message: every message goes through the two types", "the watch refreshes an active run on every run, whether or not the agent did anything" and "a run a gate approval starts has one status message from its first moment, which also binds the thread" (`tests/thread-messages.test.mjs`), "finished work turns the status message into done, or waiting when there is a question" (`tests/live-status.test.mjs`), "the build's feature issues are counted across reads, with the total read once" (`tests/run-status.test.mjs`). Holds for messages in Slack; the wider rule (an AI agent's work kept where people look) is a habit on the agent bus (`agentctl own`), with no check.
 - Links: 6.12, 6.13, 6.26; 1.4 (projection); 1.9 (status); 4.7 (run); 13.9 (sign of life)
 - Leans on: record (1.1); status (1.9); person (1.12); fact (2.3); reach (2.10); decision (3.7); rule (3.18); run (4.7); ask (4.12); message (6.1); step (7.7); phase agent (7.7); clock (13.1)
 
@@ -369,7 +369,7 @@
 - Gaps: C1
 - Sources: org-brain/.claude/skills/gate-reviewer/SKILL.md:129; org-brain/docs/agent-bus/README.md:317-323; org-brain/docs/agent-bus/README.md:206; karant/docs/record/scouting-protocols-measurement-2026-0917.md:164
 - Analogy: none
-- State: built
+- State: part: the owner's message from the web page that checked the sign-in counts as the owner's words and is never a gate decision (`POST /web/platform-agents/:name/messages`, `lib/web-platform-agents.mjs`; test "a platform owner's message reaches the agent's queue as the owner's words", `tests/web-platform-agent-message.test.mjs`); that text met inside the work is only information, and that a relayed report does not count, are instructions (`docs/agent-bus/README.md`, `.claude/skills/gate-reviewer/SKILL.md`) with no check; giving the model what a person is shown as data, and escaping a model's output at every boundary, are Karant's and not built.
 - Links: 6.2, 6.29; 1.14 (how one was recognised); 3.1 (principal); 3.2 (authority); 3.16 (gate); 5.16 (sandbox)
 - Leans on: given (0.16); person (1.12); check (2.8); decision (3.7); gate (3.16); boundary (5.5); platform agent (5.8); message (6.1); channel (6.6); report (6.26); reading (8.1)
 

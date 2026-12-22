@@ -18,7 +18,7 @@
 - Gaps: A20
 - Sources: karant/CONTEXT.md:1329-1351; ss-automation/.claude/skills/refacter/REFACTORING-PATTERNS.md:90; agent-kernel-mcp/assets/skills/database-migration/SKILL.md:184; ss-automation/.claude/principles/meta-principles.md:87
 - Analogy: "\"put a broker in\" reads as solving routing when it only solves delivery" | karant/CONTEXT.md:1346-1347
-- State: built
+- State: part: one dictionary is built (`GLOSSARY.md`, held by `scripts/lint-vocabulary.mjs` in `pnpm check`); nothing in Org Brain lists the readings of a wording that could be a small job or a large one and has one confirmed before anyone acts (that rule comes from Karant and SS Automation).
 - Links: feeds 0.3 and 0.4; 6.1 (the receiver has only the message) and 6.8 (the carrier can be swapped, gap A20) repeat it for messages; 14.20 defines connascence, the same dependence inside one program. Karant calls this semantic dependence, the part left over by the three kinds of decoupling of Eugster, Felber, Guerraoui and Kermarrec 2003
 - Leans on: dictionary (0.4); address (0.9); message (6.1); report (6.26); reading (8.1)
 
@@ -31,7 +31,7 @@
 - Gaps: A11
 - Sources: karant/docs/record/bending-semantic-space.md:22-40; karant/.claude/skills/map-workflow/SKILL.md:116; karant/.claude/skills/writing-fragments/SKILL.md:38; karant/docs/record/bending-semantic-space.md:44-61
 - Analogy: "Naming is what makes properties travel together" | karant/docs/record/bending-semantic-space.md:22
-- State: built
+- State: not a behaviour: it says how a name works; the nearest practice is the opening rule of `GLOSSARY.md` ("a term gets an entry the first time it is understood two ways"), which no check holds.
 - Links: feeds 0.3, 0.5 and 0.15; 9.11 (composition must yield concepts nobody added by hand, gap A9)
 - Leans on: none
 

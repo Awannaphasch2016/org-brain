@@ -343,7 +343,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-071.md:19-24 · karant/docs/adr/0005-parity-first-dsl-adoption.md:15-37 · karant/scripts/guards/REFACTOR-LOG.md:235-254 · karant/docs/record/factory-v2-map.md:205
 - Analogy: none
-- State: built
+- State: part: one move was made this way, decisions from files into the database (CD-071): the new place filled beside the old and shown equal (test "parity: after the import, the database gives every phase agent exactly the decisions the files give it", `tests/decisions.test.mjs`), then readers (table `step_run_decisions`), then writers (`ob decisions add`, `revise`, `supersede`, with `scripts/decisions-guard.mjs`); obligations were moved with a parity test too (`tests/obligations.test.mjs`); sizing each step's reach, ordering the steps by reach of harm, and never mixing a change of shape with a change of behaviour are not carried as a rule.
 - Links: 14.13, 14.25, 14.27, 14.34; 2.13 (sameness on a stated list of observations, gap D10); 9.17 (parity), 9.24 (with parity, the old form is replaced by deletion); 10.4 (cost to undo); feeds 15.10 (a change carries its way back)
 - Leans on: reach (2.10); decision (3.7); step (7.7); phase agent (7.7); reading (8.1); behaviour (11.1)
 
@@ -395,7 +395,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-052.md:17-19 · org-brain/GLOSSARY.md:202-205 · org-brain/knowledge/decisions/CD-057.md:19
 - Analogy: none
-- State: built
+- State: built: the ledger's `reserve`, `settle` and `release` in `lib/spend-reservation.mjs`, table `spend_reservations` with trigger `spend_reservations_no_change` (`lib/platform-schema.mjs`), and the one number `SPEND_CAP_USD`; tests "the ledger holds reservations within the cap, refuses past it, and settles each once", "the ledger is append-only", "a call that fails before the provider answers releases its reservation", "unknown cost is null, not 0: it is charged at an estimate from tokens, else at the whole reservation" and "the cap is the owner's $40 per calendar month (UTC), one number" (`tests/spend-reservation.test.mjs`).
 - Links: read after 14.24; 14.22, 14.31, 14.33; 1.10 (unknown); 4.14 (stop reason: budget exhausted); 10.13 (the cap is checked before the money goes), 10.14 (money promised is already gone)
 - Leans on: unknown (1.10); check (2.8); refusal (3.13); done (4.20); estimate (8.6); cost (10.3)
 
@@ -408,7 +408,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-039.md:13 · org-brain/knowledge/decisions/CD-057.md:19 · org-brain/harness/README.md:80-83 · org-brain/knowledge/lessons/L-105.md:11
 - Analogy: none
-- State: built
+- State: part: the four refusals are built: an action outside the catalogue (`isAction` in `lib/permissions.mjs`, asked by `mayDecide`), a step nobody is named for ("fail-closed: a step nobody is named for is decided by nobody, the owner included", `tests/member-gate-approvals.test.mjs`), a model with no price ("a model with no price is refused before it is sent: no reservation, no model call, and the error says how to add the price", `tests/spend-reservation.test.mjs`) and a step whose workflow is not known (test beginning "a session that does not know its project's workflow runs nothing", `tests/uiux-workflow-steps.test.mjs`); "a failed call is never read as empty" is a lesson with no check (L-105), and the rule that a failure travels by the kind of code it happens in is in no file of Org Brain.
 - Links: read after 14.30; 14.32; 1.10 (a missing record means one of three things); 2.10 (a check that read nothing has not passed); 3.3 (nothing named means nobody may); 5.21 (a fall-back is chosen before the failure); 12.10 (when a check cannot decide, it refuses), 12.11 (a fallback that keeps producing hides the fault)
 - Leans on: unknown (1.10); person (1.12); reach (2.10); decision (3.7); refusal (3.13); default (3.14); setting (5.11); step (7.7); value (10.1)
 
@@ -421,7 +421,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-040.md:17-21 · org-brain/knowledge/decisions/CD-071.md:17-26 · org-brain/harness/README.md:142-155 · org-brain/docs/agent-architecture/README.md:18
 - Analogy: none
-- State: built
+- State: part: built in several places: only the loop calls the grader (`tool: false`; test "delegation: the lead can call the Haiku and Sonnet coders; only the loop calls the grader; the ISO SRS offers none", `tests/uiux-workflow-steps.test.mjs`), what the outside service accepts and what the login can do (the three places of CD-040; the limited login of migration `051-guarded-writes`); a run given its decisions at its start by the platform's query, with the versions recorded and no start without them, is built for the step runner only (table `step_run_decisions`; test "a run of the step runner is given the decisions from the database, equal to the packaged files, and the versions are kept", `tests/decisions.test.mjs`): phase agents in their own sandboxes still read packaged files, and platform agents' sessions are not given theirs (CD-071, steps 2 and 4).
 - Links: read after 14.31; 14.8, 14.33; 11.24 (a rule that is known does not act by itself); 12.1 (mechanism), 12.2 (a rule is carried in code, in instructions, or nowhere), 12.3 (an instruction binds only where it is loaded), 12.5 (a model may advise; only code refuses), 12.12 (the best guard leaves nothing to guard)
 - Leans on: given (0.16); reach (2.10); control (2.12); decision (3.7); rule (3.18); run (4.7); phase agent (7.7); grader (8.10); carrier (12.2)
 
@@ -434,7 +434,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-059.md:17-21 · org-brain/knowledge/decisions/CD-061.md:19 · org-brain/knowledge/decisions/CD-071.md:23 · org-brain/knowledge/decisions/CD-035.md:24
 - Analogy: none
-- State: built
+- State: part: a platform agent's writes go through one door, `runCommand` in `lib/commands/index.mjs` (intent, `mayDecide`, rules, effect and acted-for record in one transaction, over the limited login; no command takes SQL or deletes); `scripts/decisions-guard.mjs` refuses direct edits of a decision file; `mayDecide` answers every question of permission (test "no other module decides authority on its own", `tests/authority.test.mjs`); `lib/thread-messages.mjs` posts every Slack message; Slack and the web call no command, and the app still writes through the `DATABASE_URL` login ("Not done yet", `docs/commands.md`), so not each kind of write has its door.
 - Links: read after 14.19; 14.19, 14.22, 14.30; 3.5 (control record), 3.6 (acted-for record); 5.15 (a key says who is asking; guarded write); 12.8 (an act that writes its own row can be found afterwards); feeds 15.1 (one kind of question has one route, gap F5)
 - Leans on: address (0.9); record (1.1); person (1.12); check (2.8); rule (3.18); platform agent (5.8); message (6.1)
 
@@ -447,7 +447,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/README.md:93 · org-brain/knowledge/decisions/CD-058.md:14-25 · org-brain/GLOSSARY.md:295-298 · org-brain/CLAUDE.md:50
 - Analogy: none
-- State: built
+- State: built: `scripts/check-knowledge.mjs` with the list `scripts/check-knowledge.baseline.json` (test "owner comments: a new one without a CD id fails, a baselined one passes, the baseline only shrinks", `scripts/check-knowledge.test.mjs`; an entry that no longer matches, or that the main branch's list lacks, fails, `knowledge/README.md`); the same shape in `GRANDFATHERED` of `scripts/check-database-copies.mjs`; record mode is `requireCalibratedGraders` in `lib/grader-gate.mjs`, and what ends it is written on its own record (`retireWhen` of CD-058).
 - Links: read after 14.26; 14.13, 14.26; 12.7 (knowledge debt), 12.21 (a rule must reach what was there before it), 12.24 (a count that should reach zero), 12.25 (a deliberate act against a rule is made legal by its record), 12.27 (a rule is switched on in stages)
 - Leans on: entry (0.5); record (1.1); check (2.8); decision (3.7); refusal (3.13); rule (3.18); request (4.1); run (4.7)
 

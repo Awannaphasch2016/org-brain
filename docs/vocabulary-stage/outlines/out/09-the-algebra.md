@@ -366,7 +366,7 @@
 - Gaps: none
 - Sources: ss-automation/docs/adr/011-eleven-primitive-ontology.md:193-200; ss-automation/.claude/journals/architecture/2026-01-20-eleven-primitive-ontology-for-agent-kernel.md:81; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:65; ss-automation/.claude/kernel/axioms.yaml:48
 - Analogy: none
-- State: built
+- State: built: `scripts/check-dictionary.mjs` reads the entries, builds the map of concepts from `GLOSSARY.md` alone (check 3a, `--map`) and reports each line that breaks the form (check 1), against the form in `docs/vocabulary-stage/ENTRY-FORM.md`; tests "check 3a: the map of concepts is built from the dictionary alone" and "check 1: a missing labelled line, a value outside its closed list and a broken shape each fail" (`scripts/check-dictionary.test.mjs`). It reports and fails only with `--strict`; seven entries are in the new form so far.
 - Links: 0.4; 0.5; 9.9; 9.12; 9.21
 - Leans on: concept (0.2); dictionary (0.4); entry (0.5); book (0.8); fact (2.3); rule (3.18); run (4.7); report (6.26); step (7.7); derivation (9.10); value (10.1)
 

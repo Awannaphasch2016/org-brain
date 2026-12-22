@@ -18,7 +18,7 @@
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:19; karant/CONTEXT.md:2962; org-brain/knowledge/lessons/L-113.md:11; karant/docs/record/lens-runs.md:426
 - Analogy: none
-- State: built
+- State: part: named tables refuse every change through their own triggers (`acted_for_records_no_change`, `obligation_events_no_change`, `spend_reservations_no_change`, `model_prices_no_change`, `authority_records_no_change`, `retirements_no_change` in `lib/platform-schema.mjs`), and `scripts/check-database-copies.mjs` fails on a second copy of a database's rows in the repository; other tables that say what happened (`audit_events`, `run_events`, `model_calls`) have no such trigger, so "never edited" is not the rule for every record.
 - Links: 1.2, 1.16, 1.17, 2.23, 5.2, 9.2, 9.18
 - Leans on: book (0.8)
 
@@ -44,7 +44,7 @@
 - Gaps: B1
 - Sources: org-brain/GLOSSARY.md:316; karant/CONTEXT.md:3242-3252; org-brain/knowledge/guidelines/traceability.md:51; ss-automation/.claude/evolution/2026-01-19-cross-project-isolation.md:166
 - Analogy: none
-- State: built
+- State: part: rows carry an id that means nothing (uuid keys), a run's identity is written once (trigger `runs_identity`, function `runs_identity_kept`, `lib/platform-schema.mjs`), and a requirement keeps its id on rewording and gets a new one when the obligation changes (`knowledge/guidelines/traceability.md`, "Revisions"; test "every requirement carries category, priority, verification, and status; a withdrawn one keeps its ID", `tests/srs-structure.test.mjs`); no kind other than the requirement says which change makes a thing another one, and `GLOSSARY.md` gives Entity "In code: none yet".
 - Links: 1.1, 1.4, 1.8, 1.11, 0.11, 9.3, 9.19
 - Leans on: book (0.8); given (0.16); brief (6.19); project (7.3); requirement (7.5)
 
@@ -57,7 +57,7 @@
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:43; karant/CONTEXT.md:2038-2044; org-brain/knowledge/standards/STD-QUA-004.md:12; org-brain/docs/commands.md:70
 - Analogy: "a hand-synced view is a stored belief wearing a screen" | karant/CONTEXT.md:2042
-- State: built
+- State: part: built for obligations (trigger `obligation_events_projected` updates `obligations.state` in the step that adds the event, and trigger `obligations_no_change` refuses a direct change, `lib/platform-schema.mjs`; test "state changes are an append-only history; obligations.state is only their projection", `tests/obligations.test.mjs`) and for views worked out on reading (`hypothesis_status` and `experiment_validity` in `experiments/schema.sql`; `workflow_findings_current`, `authority_periods`); other stored answers (`runs.status`, `step_runs.status`, `design_runs.status`) are updated in place, not worked out from records.
 - Links: 1.1, 1.3, 1.5, 1.6
 - Leans on: book (0.8); record (1.1); project (7.3); step (7.7); reading (8.1); clock (13.1)
 
@@ -109,7 +109,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-078.md:17; org-brain/GLOSSARY.md:119; org-brain/docs/uiux-workflow-manual.md:180; ss-automation/.claude/skills/deployment/ZERO_DOWNTIME.md:479
 - Analogy: none
-- State: built
+- State: part: built for grader prompts (table `grader_prompts`, whose check holds the hash to the text, and `experiment_runs.grader_prompt`, `experiments/schema.sql`; CD-078), for a grader's version (`lib/grader-fingerprint.mjs`, table `grader_calibrations`) and for approvals, which name the commit (test "merge is refused when the head SHA moved after approval", `tests/merge-guard.test.mjs`); it is not the rule for every text that must not change: a decision record is cited by its id `CD-nnn`, and `ob decisions revise` puts new text under the same id.
 - Links: 1.1, 1.3, 2.13, 3.11, 5.13
 - Leans on: record (1.1); entity (1.3); approval (3.11); score (8.11)
 
@@ -161,7 +161,7 @@
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:63; org-brain/GLOSSARY.md:339; karant/docs/record/gaps.jsonl:169
 - Analogy: "An account is a door, and she is the one who walks through it." | org-brain/books/1-identity-and-record.md:67
-- State: built
+- State: part: every controlled action names the person it was for (`acted_for_records.for_user_id`, not null, `lib/platform-schema.mjs`), and an `ob` command acts for the person whose account key it carries (function `command_account_by_key`); a platform agent on the agent bus has no person recorded behind it (table `agents` in `docs/agent-bus/schema.sql` has no such column), and the people table is still named `users`.
 - Links: 1.13, 1.14, 3.1, 16.2
 - Leans on: book (0.8); done (4.20)
 
@@ -239,7 +239,7 @@
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:101; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:53
 - Analogy: none
-- State: built
+- State: not a behaviour: it says how the book's words are sorted into kinds; for reference, `GLOSSARY.md` holds seven of the fourteen words in the new form (entity, identity, person, projection, record, statement, status), each with its "Is a" line.
 - Links: 0.16, 9.7, 9.21, 16.1
 - Leans on: book (0.8); record (1.1); event (1.2); entity (1.3); projection (1.4); fingerprint (1.8); status (1.9); unknown (1.10); retirement (1.11); person (1.12); identity (1.13); recognition (1.14); self (1.15); statement (1.16); age test (1.17); value (10.1)
 
@@ -252,7 +252,7 @@
 - Gaps: none
 - Sources: org-brain/books/1-identity-and-record.md:112; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:36
 - Analogy: none
-- State: built
+- State: not a behaviour: it lists the words and sentences the book assumes.
 - Links: 0.16, 2.13, 4.5, 9.2, 9.3, 9.4
 - Leans on: book (0.8); record (1.1); ask (4.12)
 

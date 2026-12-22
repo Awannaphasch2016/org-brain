@@ -148,7 +148,7 @@
 - Gaps: D4, D8, G4
 - Sources: org-brain/harness/skills/grade-refine-loop/SKILL.md:46-65; org-brain/harness/skills/grade-refine-loop/SKILL.md:67-94; org-brain/harness/skills/grade-refine-loop/SKILL.md:96-100; org-brain/harness/skills/grade-refine-loop/SKILL.md:102-113
 - Analogy: none
-- State: built: the skill is loaded by the product's steps, and the limit on rounds is a setting of each step.
+- State: built: the eight steps are in `harness/skills/grade-refine-loop/SKILL.md`, and the parts that must not rest on judgment run as code in `runGradeRefineLoop` (`lib/grade-refine-loop.mjs`: three graders in parallel, medians, the stop rule, the kept version, the report); tests "the loop stops as soon as every metric's median is at 8 or more" and "the loop runs at most three rounds, keeps the best total, puts it back, and reports every round's scores" (`tests/uiux-workflow-steps.test.mjs`). The skill is loaded by the `web-team` profile (`harness/profiles.mjs`), so by the UI/UX workflow's two graded steps and not by every step; the limit on rounds is a step's `loop.maxRounds` (`harness/bindings.mjs`).
 - Links: 15.9; 15.12; 15.13; 8.10 (grader); 0.22; 1.8; 2.14; 3.11; 3.14; 3.17; 4.4; 4.13; 4.14; 6.26; 8.3; 8.4; 8.7; 8.9; 8.12; 8.13; 8.15; 8.17; 10.10; 11.16; 14.8; 14.15; 14.25
 - Leans on: record (1.1); person (1.12); reach (2.10); default (3.14); revise (3.26); run (4.7); report (6.26); reading (8.1); metric (8.3); grader (8.10); score (8.11)
 

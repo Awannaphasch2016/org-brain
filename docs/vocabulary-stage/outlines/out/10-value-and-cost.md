@@ -174,7 +174,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:198; karant/docs/spec/SPRINTS.md:1959; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:107; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:354
 - Analogy: none
-- State: built
+- State: built: `SPEND_CAP_USD` and `reservingProvider` in `lib/spend-reservation.mjs` (CD-052): every paid model call must hold a reservation, checked against what is left, before it is sent; tests "every paid model call path goes through the reserved provider (scan of the call sites)", "a call is sent only with a reservation id, and is settled with its reported cost", "without the platform's database no call gets a reservation (fail closed)" and "at the cap no call is sent: it fails with budget_exhausted, and the owner is asked once" (`tests/spend-reservation.test.mjs`); the supplier's own ceiling is read by `ob spend show` (`lib/commands/spend.mjs`).
 - Links: leans on 10.10, 10.11, 3.7 (the decision at the cap) and 4.14 (stop reason); feeds 10.14, 10.18, 12.10
 - Leans on: person (1.12); claim (2.1); check (2.8); refusal (3.13); ask (4.12); estimate (8.6); allowance (10.11)
 
@@ -187,7 +187,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:203; org-brain/GLOSSARY.md:208; karant/docs/record/rnd-budget-recon-2026-0920.md:897; karant/docs/record/deltas/spend-gate-c/PROPOSAL.md:274
 - Analogy: none
-- State: built
+- State: part: a reservation of the most a call could cost, settled with the real cost or released, a model with no price not called, and an unreported cost kept as null (`lib/spend-reservation.mjs`, table `spend_reservations`; `currentPrice` in `lib/model-prices.mjs`; tests "a model with no price is refused before it is sent: no reservation, no model call, and the error says how to add the price" and "unknown cost is null, not 0: it is charged at an estimate from tokens, else at the whole reservation", `tests/spend-reservation.test.mjs`); the four states of money (may be spent, set aside, owed, paid) are not kept as states, and a retry reusing its own reservation and a skipped ask showing as a row are Karant's and not built.
 - Links: leans on 10.13, 1.1 (record), 1.10 (unknown is never shown as zero) and 8.6 (estimate); feeds 10.15
 - Leans on: record (1.1); unknown (1.10); run (4.7); ask (4.12); report (6.26); cost (10.3)
 

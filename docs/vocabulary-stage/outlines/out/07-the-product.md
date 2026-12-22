@@ -44,7 +44,7 @@
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-047.md:27; org-brain/knowledge/decisions/CD-043.md:21; org-brain/knowledge/decisions/CD-047.md:31; org-brain/GLOSSARY.md:172
 - Analogy: none
-- State: built
+- State: part: one act creates the project and nothing exists before it (`setupProject` in `lib/project-start.mjs`, CD-047; tests "what cannot be set up is refused before anything is made" and "a free name is kept, and a taken name gets a random number added", `tests/project-start.test.mjs`); the project belongs to one organization and has its own repository (table `projects`: `org_id`, `repository`, `lib/platform-schema.mjs`) and its own project team (`lib/project-team.mjs`); no customer is kept: table `projects` has no column for the party the starting document is agreed with (`created_by` is who started it).
 - Links: 1.3 (entity: the renamed project of Book 1 is this one); 4.1 (requester); 6.3 (recipient); 7.1; feeds 7.4 and 7.9
 - Leans on: term (0.3); approval (3.11); requester (4.1); run (4.7); organization (7.1); terms of reference (7.4)
 
@@ -70,7 +70,7 @@
 - Gaps: E5
 - Sources: org-brain/knowledge/guidelines/srs-structure.md:40; org-brain/knowledge/guidelines/srs-completeness.md:6; org-brain/knowledge/standards/STD-QUA-003.md:12; karant/docs/spec/SPRINTS.md:3126
 - Analogy: "a requirement with no box is a wish" | karant/docs/spec/PHASE-1.md:1120
-- State: built
+- State: part: `lib/srs-structure.mjs` and `lib/srs-validate.mjs` hold the form (tests "every requirement carries category, priority, verification, and status; a withdrawn one keeps its ID" and "with more than one user, the account lifecycle and the permission matrix are required", `tests/srs-structure.test.mjs`; "FR without IS source fails", `tests/spec-gate.test.mjs`; "every acceptance criterion says who or what checks it, and the card shows the ones the workflow cannot", `tests/srs-unit.test.mjs`; "an uncovered IS and an N/A without a reason fail", `tests/traceability.test.mjs`); of the implied-capability checks only accounts and permissions are in code, the rest (what a refused person sees) are in the guideline `knowledge/guidelines/srs-completeness.md`; wording a requirement as what can honestly be checked, a promise about the system and never about the model, is Karant's and not built.
 - Links: 7.4; 4.4 (contract: what must be true and the checks that can fail, b04-064); 4.2 (tracing, b04-060 and b04-214); 2.7 (evidence); 2.8 (check); feeds 7.6, 7.10 and 7.11
 - Leans on: term (0.3); person (1.12); check (2.8); acceptance (4.17); terms of reference (7.4)
 
@@ -96,7 +96,7 @@
 - Gaps: S3
 - Sources: org-brain/lib/phases.mjs:6; org-brain/knowledge/standards/STD-GOV-001.md:12; org-brain/knowledge/decisions/CD-047.md:17; karant/docs/outreach/yuanta/discovery-questions.md:94
 - Analogy: "Each gate groups stations." | karant/docs/spec/FACTORY.md:242
-- State: built
+- State: part: each step is defined once with its phase agent, its deliverable and its gate stage, under a group heading that decides nothing (`PHASES` in `lib/phases.mjs`; tests "every step names itself, its agent, and its deliverable", `tests/step-registry.test.mjs`, and "router, gate chain, and phase hop all follow the one table", `tests/phases.test.mjs`); work moves only on a person's Approve (STD-GOV-001, `tests/gate.test.mjs`); Setup is run by the platform and approved by nobody (`setupProject` in `lib/project-start.mjs`; test "the old ways of making a project are gone: no setup pull request, no setup approval, no agent tool", `tests/project-start.test.mjs`); the two mirror questions for finding where the cuts belong come from Karant's customer work and are not in Org Brain.
 - Links: 3.16 (gate); 3.7 (decision); 3.11 (approval); 4.3 (unit of work: a step is a kind of unit, defined once); 4.7 (run); 7.3; feeds 7.8, 7.9, 14.11 (assembly line), 14.12 (intelligent unit) and 14.23 (step core)
 - Leans on: person (1.12); decision (3.7); gate (3.16); run (4.7); ask (4.12); message (6.1); project (7.3); score (8.11)
 
@@ -109,7 +109,7 @@
 - Gaps: none
 - Sources: org-brain/lib/phases.mjs:8; org-brain/knowledge/standards/STD-GOV-002.md:12; org-brain/knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt:111; org-brain/GLOSSARY.md:269
 - Analogy: none
-- State: built
+- State: built: each step's deliverable has a path, a code and a name (`PHASES[].deliverable` in `lib/phases.mjs`; test "a complete run produced every step's deliverable where the registry says", `tests/step-registry.test.mjs`); phase agents open pull requests and never merge, and Approve merges exactly the approved commit (STD-GOV-002; tests "merge is refused without a decision" and "merge sends sha=headSha and merge_method=merge for a verified decision", `tests/merge-guard.test.mjs`); the approved version is recorded as the baseline the next step loads (`recordBaseline` in `lib/baseline.mjs`; test "an approved gate records one baseline, merges it, and writes one transition", `tests/gate-chain.test.mjs`).
 - Links: 7.7; 3.11 (approval and baseline); 3.16 (gate); 2.7 (evidence); 4.16 (handback); feeds 7.10, 7.11 and 7.12
 - Leans on: person (1.12); evidence (2.7); check (2.8); decision (3.7); baseline (3.11); gate (3.16); project (7.3); requirement (7.5); step (7.7); phase agent (7.7)
 
@@ -148,7 +148,7 @@
 - Gaps: D8
 - Sources: org-brain/harness/skills/evaluate-acceptance/SKILL.md:19; org-brain/knowledge/standards/STD-QUA-006.md:12; org-brain/knowledge/standards/STD-QUA-001.md:12; org-brain/README.md:17
 - Analogy: none
-- State: built
+- State: built: `lib/uat.mjs` refuses an incomplete report (tests "every in-scope item and acceptance criterion gets one result backed by approved test cases", "out-of-scope items are not evaluated, a Critical defect blocks UAT, and the tests must pass" and "the Acceptance Evaluator writes only the UAT report and the feedback log", `tests/uat-phase.test.mjs`; STD-QUA-006); acceptance is the Approve on the UAT gate card by the person named for the step, and a score never stands in for it (STD-GOV-001, STD-QUA-001).
 - Links: 4.17 (acceptance: this section is that word applied to a whole project); 2.18 (verdict: the three results); 2.7 (evidence); 3.16 (gate); 3.7 (decision of kind acceptance); 7.4; 7.5; 7.8; feeds 7.12
 - Leans on: term (0.3); person (1.12); decision (3.7); acceptance (4.17); message (6.1); project (7.3); terms of reference (7.4); step (7.7); score (8.11)
 
@@ -161,7 +161,7 @@
 - Gaps: none
 - Sources: org-brain/harness/skills/prepare-delivery/SKILL.md:7; org-brain/knowledge/standards/STD-QUA-006.md:12; org-brain/knowledge/standards/STD-GOV-010.md:12; karant/docs/spec/PHASE-1.md:9
 - Analogy: none
-- State: built
+- State: built: `lib/release.mjs` refuses release notes without "What is delivered", "How to run" and "Known limitations", notes that leave out an item partly met or not met at UAT or an open defect, and notes that claim a deployment (tests "the notes name every limitation and open defect, and never claim a deployment" and "the delivery record lists baselines, acceptance, the test run, and a hashed file manifest", `tests/release-phase.test.mjs`); production is deployed only for the commit approved at the release gate (`lib/vercel-previews.mjs`, STD-GOV-010; test "release Approve records the approved commit and deploys it to production", `tests/vercel-previews.test.mjs`).
 - Links: 7.11; 7.8; 7.2; 4.16 (handback: the result, the evidence, and what was not done); 6.26 (report, b06-159); feeds 7.13
 - Leans on: term (0.3); address (0.9); record (1.1); person (1.12); scope (2.2); note (2.26); gate (3.16); run (4.7); environment (5.9)
 

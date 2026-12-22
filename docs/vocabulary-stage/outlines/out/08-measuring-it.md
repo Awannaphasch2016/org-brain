@@ -135,7 +135,7 @@
 - Gaps: none
 - Sources: karant/.claude/agents/miner.md:13; org-brain/GLOSSARY.md:108; org-brain/harness/skills/web-app-grader/SKILL.md:86; org-brain/experiments/PROTOCOL.md:40-47
 - Analogy: "the user is the oracle of FEEL, the designer of FORM, the architect of FIT, the sponsor of INTENT" | karant/CONTEXT.md:1704
-- State: built
+- State: part: a grader is a read-only subagent the model cannot call, with metrics read from its own definition (`harness/subagents/*-grader.md`; tests "delegation: the lead can call the Haiku and Sonnet coders; only the loop calls the grader; the ISO SRS offers none" and "the graders' metrics are read from their definitions: ten for the specification, eight for the build", `tests/uiux-workflow-steps.test.mjs`); writer and verifier must differ ("the writer and the verifier must be separate, and a failed agent turn fails the unit", `tests/intelligent-unit.test.mjs`); a changed grader is another version (`lib/grader-fingerprint.mjs`); saying who gives the verdict, in the order script, typed yes-or-no model, model with a sheet, person, is required only of an experiment that tests a hypothesis (`configuration.judge`, `lib/commands/experiments.mjs`, `experiments/PROTOCOL.md`), not of every loop, and an uncalibrated grader is only logged while record mode lasts (CD-058).
 - Links: 8.3, 8.13, 8.17, 2.14 (independence), 2.18 (verdict), 7.7 (step), 14.8 (separation of duties)
 - Leans on: given (0.16); person (1.12); verdict (2.18); step (7.7); metric (8.3)
 
@@ -187,7 +187,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:133; org-brain/knowledge/decisions/CD-058.md:21; karant/eval/README.md:45; karant/.claude/skills/shelve/SKILL.md:100
 - Analogy: "A draft cannot become a measurement by being left alone." | karant/eval/README.md:45
-- State: built
+- State: part: the known verdict of a calibration item is the newest label from a rater allowed to confirm it (`knownVerdicts` in `lib/known-verdicts.mjs`; action `platform.confirm_known_verdict`; tests "a label counts as the known verdict only from a rater allowed to confirm: the owner, or a person the owner named" and "the runner refuses items with no confirmed known verdict, before any call", `tests/grader-calibrations.test.mjs`); marking a machine's draft unreviewed until a person reviews it, the one field of a run's record kept as the person's own word, and a person's good-or-bad reaction as where a verdict starts are Karant's and not built.
 - Links: 8.13, 8.17, 8.20, 2.11 (answer key), 3.2 (authority)
 - Leans on: record (1.1); person (1.12); evidence (2.7); check (2.8); verdict (2.18); run (4.7); platform agent (5.8); grader (8.10); rater (8.13); experiment (8.19)
 
@@ -200,7 +200,7 @@
 - Gaps: none
 - Sources: karant/docs/record/second-engine-transposition-2026-0914.md:252-260; karant/CLAUDE.md:873; ss-automation/docs/tmp/QOS_SCORING.md:88; org-brain/evals/grader-calibration/README.md:93-94
 - Analogy: "unanimity is the easiest thing in the world for a check that always says the same word" | karant/docs/record/second-engine-transposition-2026-0914.md:255
-- State: built
+- State: part: calibration measures repeat consistency apart from agreement with the known verdict (`evaluateGrader` in `lib/grader-calibration.mjs`; "Metrics" in `evals/grader-calibration/README.md`; test "the decision rule", `tests/grader-calibration.test.mjs`), and an experiment's repeats are reported as consistency, never added to the case count (`experiments/PROTOCOL.md`); measuring it first, and only on the parts meant to come out the same each time, is not built.
 - Links: 8.7, 8.16, 8.17
 - Leans on: check (2.8); reach (2.10); run (4.7); session (5.8); setting (5.11); reading (8.1)
 
@@ -239,7 +239,7 @@
 - Gaps: D3
 - Sources: org-brain/experiments/PROTOCOL.md:9-16; org-brain/knowledge/decisions/CD-070.md:17-25; karant/docs/record/rnd-budget-recon-2026-0920.md:749; karant/CONTEXT.md:1510-1528
 - Analogy: "Expected outcomes written down before a run, so judgment is graded against a fixed yardstick rather than the grader's mood." | karant/CONTEXT.md:1476
-- State: built
+- State: part: a hypothesis is written before any run with its subject, scope, prediction, refuted-if line and acceptance rule (table `hypotheses` in `experiments/schema.sql`; `ob hypotheses new`, `lib/commands/hypotheses.mjs`), its judge is named in the experiment (`configuration.judge`), and its status is worked out by the view `hypothesis_status`, never stored (scenario "allowed: a hypothesis recorded first, tested, linked, invalidated and rescoped; its status follows the evidence", `tests/ob-scenarios.mjs`); the same for a trial of a tool, a live trial of a capability and a change to a rule, and the expected figure set beside the actual one, are Karant's and not built.
 - Links: 8.3, 8.6, 8.12, 8.13, 1.9 (status), 2.1 (claim), 2.11 (hypothesis, answer key)
 - Leans on: status (1.9); claim (2.1); hypothesis (2.11); verdict (2.18); rule (3.18); run (4.7); ask (4.12); done (4.20); capability (7.2); step (7.7); reading (8.1); metric (8.3); experiment (8.19); cost (10.3)
 
@@ -278,7 +278,7 @@
 - Gaps: none
 - Sources: org-brain/GLOSSARY.md:148; org-brain/knowledge/decisions/CD-064.md:17-21; org-brain/experiments/PROTOCOL.md:69; org-brain/docs/commands.md:65
 - Analogy: none
-- State: built
+- State: built: `ob experiments invalidate` and `reinstate` add a verdict, with its kind of reason, its reason and its evidence, to table `experiment_validity_events`, which trigger `experiment_validity_no_change` keeps unchanged; view `usable_experiment_comparison` leaves invalid arms out (`experiments/schema.sql`, `lib/commands/experiments.mjs`; scenario "allowed: an experiment marked invalid and reinstated, kept whole, and left out of the usable comparison (CD-064)", `tests/ob-scenarios.mjs`). "Every arm passes, or every arm fails, is unsettled" is a written rule ("Ceiling and floor", `experiments/PROTOCOL.md`); no code checks it.
 - Links: 8.18, 8.19, 1.1 (record), 1.11 (retirement: nothing is removed)
 - Leans on: record (1.1); evidence (2.7); run (4.7); experiment (8.19); arm (8.19)
 
