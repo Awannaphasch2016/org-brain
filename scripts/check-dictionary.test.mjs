@@ -47,7 +47,7 @@ test("check 1: a missing labelled line, a value outside its closed list and a br
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Org Brain, Somewhere"), 1), ['From "Somewhere" is not one of Karant, SS Automation, Org Brain, new']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** Karant, Karant"), 1), ['"From" names a project twice']);
   assert.deepEqual(messages(planted("- **From:** Org Brain, Karant", "- **From:** new, Karant"), 1), ['"From" names new together with a project']);
-  assert.equal(findings(planted("`obligations` (table);", "`obligations` (view);"))[1], 1);
+  assert.equal(findings(planted("`obligations` (table);", "`obligations` (sheet);"))[1], 1);
   assert.equal(findings(planted("`obligations` (table);", "the obligations table;"))[1], 1);
   assert.equal(findings(planted("[requester], by who: the [doer] does what the [requester] asked for.", "[requester], because it is different."))[1], 1);
   assert.equal(findings(planted("by who: the [requester] asks and the [doer] does.", "by who: one asks and the other does."))[1], 1);
@@ -77,14 +77,17 @@ test("check 2: a link to no entry, a link of another kind and a stale link list 
   assert.equal(findings(planted("[doer]: #doer\n", ""))[2], 1);
   const input = sample();
   input.books[1].text = input.books[1].text.replace("a [doer] does it", "a [helper] does it");
-  assert.deepEqual(messages(input, 2), ["[helper] leads to no entry", "linked from no book", "the link list at the foot of the book is missing or not what its links give"]);
+  assert.deepEqual(messages(input, 2), ["[helper] leads to no entry", "not linked from its book (4. Work)", "the link list at the foot of the book is missing or not what its links give"]);
 });
 
-test("check 2: an entry no book links to fails", () => {
+test("check 2: an entry that its own book does not link to fails, though another book links to it", () => {
   const input = sample();
   input.books = input.books.slice(1);
-  assert.deepEqual(messages(input, 2), ["linked from no book"]);
+  assert.deepEqual(messages(input, 2), ["not linked from its book (1. Identity and record)"]);
   assert.equal(runChecks(input).find((result) => result.number === 2).findings[0].entry, "Record");
+  // Book 4 now links to the record, and that is not enough: the record's own book is book 1.
+  input.books[0].text = input.books[0].text.replace("An [obligation] is", "As a [record], an [obligation] is").replace("[obligation]: ../", "[record]: ../GLOSSARY.md#record\n[obligation]: ../");
+  assert.deepEqual(messages(input, 2), ["not linked from its book (1. Identity and record)"]);
 });
 
 // ---- check 3a
@@ -125,14 +128,24 @@ test("check 4: a term twice, an avoided word that is an entry's term and a name 
   assert.equal(findings(planted("### Requester", "### Doer"))[4], 1);
   assert.deepEqual(messages(planted("- **Avoid:** ticket, job", "- **Avoid:** ticket, obligation"), 4), ['avoids "obligation", which is the term of the entry "Obligation"']);
   assert.deepEqual(messages(planted("`units.requester` (column)", "`units.doer` (column)"), 4), ["the column units.doer is claimed by 2 entries: Doer; Requester"]);
+  // A file, an environment variable or an export may serve several entries.
+  assert.equal(findings(planted("`units.requester` (column)", "`units.requester` (column); `lib/obligations.mjs` (file); `OB_KEY` (environment variable); `OBLIGATION_STATES` (export)"))[4], 0);
+  assert.equal(findings(planted("- **Avoid:** ticket, job", "- **Avoid:** nothing"))[1], 0);
 });
 
 // ---- check 5
-test("check 5: a name that is not in the code fails, and so does a table, column, command or value set no entry names", () => {
+test("check 5: a name that is not in the code fails, whatever its kind", () => {
   assert.deepEqual(messages(planted("`lib/obligations.mjs` (file)", "`lib/duties.mjs` (file)"), 5), ["`lib/duties.mjs` (file) is not in the code"]);
+  const more = (names) => planted("`lib/obligations.mjs` (file)", `\`lib/obligations.mjs\` (file); ${names}`);
+  assert.deepEqual(findings(more("`GET /eve/v1/web/units/:id` (route); `OB_KEY` (environment variable); `OBLIGATION_STATES` (export)")), { ...CLEAN, 7: 3 }); // each new name is a new tie, not yet confirmed
+  assert.deepEqual(messages(more("`/web/duties` (route); `DUTY_KEY` (environment variable); `DUTIES` (export); `open_units` (view); `close_unit` (function)"), 5), ["`/web/duties` (route) is not in the code", "`DUTY_KEY` (environment variable) is not in the code", "`DUTIES` (export) is not in the code", "`open_units` (view) is not in the code", "`close_unit` (function) is not in the code"]);
+});
+
+test("check 5: a table, view, command, value set or column with a check list that no entry names fails; another column is covered by its table", () => {
   const input = sample();
-  input.inventory = { ...input.inventory, tables: [...input.inventory.tables, "platform.claims"], columns: [...input.inventory.columns, "platform.claims.id"], commands: [...input.inventory.commands, "ob claims add"], valueSets: [...input.inventory.valueSets, "claimState"] };
-  assert.deepEqual(messages(input, 5), ["the table platform.claims is named by no entry", "the column platform.claims.id is named by no entry", "the command ob claims add is named by no entry", "the value set claimState is named by no entry"]);
+  const add = (key, ...names) => [...(input.inventory[key] ?? []), ...names];
+  input.inventory = { ...input.inventory, tables: add("tables", "platform.claims", "platform.schema_migrations"), views: add("views", "platform.open_claims"), columns: add("columns", "platform.claims.id", "platform.claims.state"), checkedColumns: add("checkedColumns", "platform.claims.state"), commands: add("commands", "ob claims add"), valueSets: add("valueSets", "claimState") };
+  assert.deepEqual(messages(input, 5), ["the table platform.claims is named by no entry", "the view platform.open_claims is named by no entry", "the column platform.claims.state is named by no entry", "the command ob claims add is named by no entry", "the value set claimState is named by no entry"]);
 });
 
 test("check 5: a table two databases have must be written with its database", () => {
@@ -164,10 +177,16 @@ test("check 7: a change that is not a change of meaning flags nothing, and a new
 });
 
 // ---- the repository itself
-test("the code inventory reads the three schemas, the commands and the value sets", { timeout: 120_000 }, async () => {
+test("the code inventory reads the four schemas, the commands and the value sets", { timeout: 120_000 }, async () => {
   const inventory = await codeInventory();
-  for (const table of ["platform.gate_cards", "agent_bus.work_items", "experiments.experiments", "platform.agents", "agent_bus.agents"]) assert.ok(inventory.tables.includes(table), table);
+  for (const table of ["platform.gate_cards", "agent_bus.work_items", "agent_bus.agent_identities", "experiments.experiments", "developer_reports.report_revisions", "platform.agents", "agent_bus.agents"]) assert.ok(inventory.tables.includes(table), table);
   assert.ok(inventory.columns.includes("platform.gate_cards.state"));
+  assert.ok(inventory.checkedColumns.includes("platform.gate_cards.state"));
+  assert.ok(!inventory.checkedColumns.includes("platform.gate_cards.id"));
+  assert.ok(inventory.views.length > 0 && inventory.functions.length > 0);
+  assert.ok(inventory.routes.includes("/web/me/keys"));
+  assert.ok(inventory.environmentVariables.includes("OB_KEY"));
+  assert.ok(inventory.exports.includes("CONTROL_RECORDS"));
   for (const command of ["ob decisions add", "agentctl claim", "agentctl handoff-done"]) assert.ok(inventory.commands.includes(command), command);
   assert.ok(inventory.valueSets.includes("gateCardState"));
   assert.ok(inventory.files.includes("GLOSSARY.md"));

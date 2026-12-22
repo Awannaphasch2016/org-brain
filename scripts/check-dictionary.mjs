@@ -7,15 +7,17 @@
 //   1 form        every entry has a heading and every labelled line, with
 //                 values from the closed lists.
 //   2 links       every link leads to exactly one entry, and every entry is
-//                 linked from at least one book.
-//   3 order       no definition links to an entry of a later book, and the
-//                 links between definitions form no circle.
+//                 linked from the book its Book line names.
+//   3 order       no definition and no "Is a" points to an entry of a later
+//                 book, and neither forms a circle.
 //   3a map        the map of concepts is built from GLOSSARY.md alone: every
 //                 labelled value is an entry or a member of its closed list.
 //   4 one entry   no term twice, no avoided word that is another entry's
-//                 term, no name in code claimed by two entries.
-//   5 in code     every name under "In code" exists; every table, column,
-//                 command and value set is named by some entry.
+//                 term, no table, view, column, function, command, route or
+//                 value set claimed by two entries. A file may serve several.
+//   5 in code     every name under "In code" exists; every table, view,
+//                 command and value set is named by some entry, and so is
+//                 every column a check list is tied to.
 //   6             is the vocabulary lint (scripts/lint-vocabulary.mjs --older).
 //   7 confirmed   a changed entry flags every entry, book section and code
 //                 place tied to it until each is confirmed again.
@@ -59,7 +61,15 @@ export const BOOKS = Object.freeze([
 // The labelled lines of an entry, in the order the form gives them.
 export const LABELS = Object.freeze(["Book", "Is a", "Differs from", "Avoid", "In code", "From"]);
 export const OPTIONAL_LABELS = Object.freeze(["Tradition"]);
-export const CODE_KINDS = Object.freeze(["table", "column", "file", "command", "value set"]);
+export const CODE_KINDS = Object.freeze(["table", "view", "column", "function", "value set", "command", "route", "environment variable", "file", "export"]);
+// The kinds one entry alone may claim. A file, an environment variable or an export may serve several entries.
+export const CLAIMED_ONCE = Object.freeze(["table", "view", "column", "function", "command", "route", "value set"]);
+// The tables that need no entry, each with its reason.
+export const TABLES_WITHOUT_ENTRY = Object.freeze({
+  "platform.schema_migrations": "bookkeeping of the schema itself: which migrations ran. It carries no concept of the vocabulary.",
+});
+// Where each kind is looked up in the code inventory.
+const INVENTORY_LIST = Object.freeze({ table: "tables", view: "views", column: "columns", function: "functions", "value set": "valueSets", command: "commands", route: "routes", "environment variable": "environmentVariables", file: "files", export: "exports" });
 export const SOURCES = Object.freeze(["Karant", "SS Automation", "Org Brain", "new"]);
 export const POSITION_WORDS = Object.freeze(["requester", "doer", "rater", "decider", "sponsor"]);
 export const LINKS_START = "<!-- entry links: start -->";
@@ -119,7 +129,7 @@ function splitOutside(list, separator) {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-const avoidWords = (line) => splitOutside(line.replace(/\*\*/g, ""), ",").map((raw) => normalize(raw.replace(/\s*\([^)]*\)\s*$/, ""))).filter(Boolean);
+const avoidWords = (line) => (line.trim() === "nothing" ? [] : splitOutside(line.replace(/\*\*/g, ""), ",").map((raw) => normalize(raw.replace(/\s*\([^)]*\)\s*$/, ""))).filter(Boolean));
 
 /**
  * Reads a dictionary file.
@@ -371,17 +381,19 @@ export function checkLinks({ entries, linkList: written }, books = []) {
       } else resolve(link, entry.term, entry.line);
     }
   }
-  const inBooks = new Set();
+  // The entries each book links to, by the book's number ("books/4-work.md" is book 4).
+  const inBook = new Map();
   for (const book of books) {
+    const number = Number(/(?:^|\/)(\d)-[^/]*$/.exec(book.path)?.[1] ?? NaN);
     for (const section of bookSections(book.path, book.text)) {
       for (const link of linksIn(section.text)) {
         resolve(link, section.id, section.line);
-        if (link.kind === "entry") inBooks.add(link.label);
+        if (link.kind === "entry") inBook.set(number, (inBook.get(number) ?? new Set()).add(link.label));
       }
     }
   }
-  const unlinked = entries.filter((entry) => !entry.names.some((name) => inBooks.has(name)));
-  for (const entry of unlinked) findings.push({ entry: entry.term, line: entry.line, message: "linked from no book" });
+  const unlinked = entries.filter((entry) => !entry.names.some((name) => inBook.get(bookNumber(entry))?.has(name)));
+  for (const entry of unlinked) findings.push({ entry: entry.term, line: entry.line, message: bookNumber(entry) === null ? "has no book to be linked from" : `not linked from its book (${first(entry, "Book")})` });
 
   const slugs = new Map();
   for (const entry of entries.filter((item) => item.form === "new")) slugs.set(slug(entry.term), [...(slugs.get(slug(entry.term)) ?? []), entry]);
@@ -400,7 +412,7 @@ export function checkLinks({ entries, linkList: written }, books = []) {
     const has = start >= 0 && end > start ? book.text.slice(start + LINKS_START.length, end).split("\n").map((line) => line.trim()).filter(Boolean).sort() : null;
     if (used.size > 0 && (has === null || has.join("\n") !== wanted.join("\n"))) findings.push({ entry: book.path, line: 0, message: "the link list at the foot of the book is missing or not what its links give" });
   }
-  return { findings, counts: { links, "bold references to another entry (old form, not links)": boldReferences, "of those, naming no entry as written": boldUnmatched, "book files": books.length, "entries linked from no book": unlinked.length } };
+  return { findings, counts: { links, "bold references to another entry (old form, not links)": boldReferences, "of those, naming no entry as written": boldUnmatched, "book files": books.length, "entries not linked from their book": unlinked.length } };
 }
 
 // ---------------------------------------------------------------- check 3: order
@@ -496,7 +508,7 @@ export function conceptMap({ entries }) {
 
 // ---------------------------------------------------------------- check 4: one entry per concept
 
-export function checkOneEntry({ entries }) {
+export function checkOneEntry({ entries }, inventory = null) {
   const findings = [];
   const names = byName(entries);
   for (const [name, sharing] of names) if (sharing.length > 1) findings.push({ entry: sharing[1].term, line: sharing[1].line, message: `the term "${name}" has ${sharing.length} entries` });
@@ -509,109 +521,146 @@ export function checkOneEntry({ entries }) {
     }
   }
   const claims = new Map();
-  for (const entry of entries) for (const { name, kind } of codeNames(entry)) claims.set(`${kind ?? "name"} ${name}`, new Set([...(claims.get(`${kind ?? "name"} ${name}`) ?? []), entry.term]));
+  for (const entry of entries) {
+    for (const { name, kind } of codeNames(entry)) {
+      // A file, an environment variable or an export may serve several entries. The old form gives
+      // no kind: a name that is a tracked file is taken as a file.
+      if (kind !== null ? !CLAIMED_ONCE.includes(kind) : inventory !== null && fits(name, "file", inventory).length > 0) continue;
+      claims.set(`${kind ?? "name"} ${name}`, new Set([...(claims.get(`${kind ?? "name"} ${name}`) ?? []), entry.term]));
+    }
+  }
   for (const [name, claimants] of claims) if (claimants.size > 1) findings.push({ entry: [...claimants][1], line: 0, message: `the ${name} is claimed by ${claimants.size} entries: ${[...claimants].join("; ")}` });
-  return { findings, counts: { "avoided words": avoided, "names in code": claims.size } };
+  return { findings, counts: { "avoided words": avoided, "names in code that one entry alone may claim": claims.size } };
 }
 
 // ---------------------------------------------------------------- check 5: in code
 
 /**
- * What is in the code: { tables, columns, commands, valueSets, files }, each a sorted list.
- * Tables are "<database>.<table>" and columns "<database>.<table>.<column>", read from the three
- * schemas (platform, agent bus, experiments) as a database builds them in memory (PGlite), never
- * from a second copy of a schema.
+ * What is in the code, each a sorted list: tables, views, columns, checkedColumns (the columns a
+ * check list is tied to), functions, commands, valueSets, routes, environmentVariables, exports
+ * and files. Tables and views are "<database>.<name>", columns "<database>.<table>.<column>",
+ * read from the four schemas as a database builds them in memory (PGlite), never from a second
+ * copy of a schema.
  */
 export async function codeInventory(root = ROOT) {
   const { PGlite } = await import("@electric-sql/pglite");
-  const columnsOf = async (pg, database) => {
-    const { rows } = await pg.query("select table_name, column_name from information_schema.columns c join information_schema.tables t using (table_schema, table_name) where table_schema = 'public' and t.table_type = 'BASE TABLE' order by 1, 2");
-    return rows.map((row) => `${database}.${row.table_name}.${row.column_name}`);
-  };
+  const text = (path) => readFileSync(join(root, path), "utf8");
   const schema = await import(pathToFileURL(join(root, "lib/platform-schema.mjs")).href);
-  const platform = new PGlite();
-  for (const role of [schema.CALIBRATION_WRITER_ROLE, schema.FINDINGS_READER_ROLE].filter(Boolean)) await platform.exec(`create role ${role} nologin`);
-  await schema.ensureSchema({ query: (text, params = []) => platform.query(text, params) });
-  const bus = new PGlite();
-  await bus.exec("create role agent_bus_app nologin");
-  await bus.exec(readFileSync(join(root, "docs/agent-bus/schema.sql"), "utf8"));
-  const experiments = new PGlite();
-  await experiments.exec(readFileSync(join(root, "experiments/schema.sql"), "utf8"));
-  const columns = [];
-  for (const [database, pg] of Object.entries({ platform, agent_bus: bus, experiments })) {
-    columns.push(...(await columnsOf(pg, database)));
+  const databases = {
+    platform: async (pg) => {
+      for (const role of [schema.CALIBRATION_WRITER_ROLE, schema.FINDINGS_READER_ROLE].filter(Boolean)) await pg.exec(`create role ${role} nologin`);
+      await schema.ensureSchema({ query: (sql, params = []) => pg.query(sql, params) });
+    },
+    agent_bus: async (pg) => {
+      await pg.exec("create role agent_bus_app nologin");
+      await pg.exec(text("docs/agent-bus/schema.sql"));
+      // Two tables of the agent bus are made by this script, outside the schema file.
+      const identity = /const SCHEMA = `([^`]+)`/.exec(text("scripts/agent-identity.mjs"));
+      if (identity) await pg.exec(identity[1]);
+    },
+    experiments: (pg) => pg.exec(text("experiments/schema.sql")),
+    developer_reports: (pg) => pg.exec(text("docs/reporting-standard/sql/developer_reports.sql")),
+  };
+  const found = { tables: [], views: [], columns: [], checkedColumns: [], functions: [] };
+  for (const [database, build] of Object.entries(databases)) {
+    const pg = new PGlite();
+    await build(pg);
+    const names = async (sql) => (await pg.query(sql)).rows.map((row) => `${database}.${row.name}`);
+    found.tables.push(...(await names("select table_name as name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'")));
+    found.views.push(...(await names("select table_name as name from information_schema.views where table_schema = 'public'")));
+    found.columns.push(...(await names("select c.table_name || '.' || c.column_name as name from information_schema.columns c join information_schema.tables t using (table_schema, table_name) where table_schema = 'public' and t.table_type = 'BASE TABLE'")));
+    // A check list: a CHECK on one column that compares it with a list of values.
+    found.checkedColumns.push(...(await names("select distinct r.relname || '.' || a.attname as name from pg_constraint k join pg_class r on r.oid = k.conrelid join pg_namespace n on n.oid = r.relnamespace join pg_attribute a on a.attrelid = r.oid and a.attnum = k.conkey[1] where k.contype = 'c' and n.nspname = 'public' and array_length(k.conkey, 1) = 1 and pg_get_constraintdef(k.oid) like '%ARRAY[%'")));
+    found.functions.push(...(await names("select distinct p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'")));
     await pg.close();
   }
 
   const { VOCABULARY } = await import(pathToFileURL(join(root, "lib/vocabulary.mjs")).href);
   const { COMMANDS } = await import(pathToFileURL(join(root, "lib/commands/index.mjs")).href);
   // agentctl keeps its commands as the methods of one object; they are read from its text.
-  const agentctl = readFileSync(join(root, "scripts/agentctl.mjs"), "utf8");
+  const agentctl = text("scripts/agentctl.mjs");
   const body = agentctl.slice(agentctl.indexOf("\nconst commands = {"), agentctl.indexOf("\n};", agentctl.indexOf("\nconst commands = {")));
   const agentctlCommands = [...body.matchAll(/^  (?:async )?(?:"([\w-]+)"|([\w-]+))\s*\(/gm)].map((match) => `agentctl ${match[1] ?? match[2]}`);
   const files = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(Boolean);
+  // Routes, environment variables and exports have no list in the code: they are read from the
+  // text of the modules (not the tests), so "exists" here means "is written somewhere in the code".
+  const routes = new Set();
+  const environmentVariables = new Set();
+  const exports = new Set();
+  for (const file of files) {
+    if (!/^(lib|scripts|agents|api)\/.*\.(mjs|ts|mts)$/.test(file) || /\.test\.|\.d\.mts$|\/sandbox\//.test(file) || !existsSync(join(root, file))) continue;
+    const source = text(file);
+    for (const match of source.matchAll(/(?:\/eve\/v1)?(\/web\/[\w:/.-]*[\w])/g)) routes.add(match[1]);
+    for (const match of source.matchAll(/\benv(?:\.|\[")([A-Z][A-Z0-9_]{2,})/g)) environmentVariables.add(match[1]);
+    for (const match of source.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) exports.add(match[1]);
+    for (const match of source.matchAll(/^export\s*\{([^}]*)\}/gm)) for (const name of match[1].split(",")) exports.add(name.trim().split(/\s+as\s+/).at(-1));
+  }
   return {
-    tables: [...new Set(columns.map((column) => column.split(".").slice(0, 2).join(".")))].sort(),
-    columns: columns.sort(),
+    ...Object.fromEntries(Object.entries(found).map(([key, list]) => [key, [...new Set(list)].sort()])),
     commands: [...Object.keys(COMMANDS).map((name) => `ob ${name}`), ...agentctlCommands].sort(),
     valueSets: Object.keys(VOCABULARY).sort(),
+    routes: [...routes].sort(),
+    environmentVariables: [...environmentVariables].sort(),
+    exports: [...exports].filter(Boolean).sort(),
     files,
   };
 }
 
-// The things a name can be, by kind: every full name it fits. A table may be written without its
-// database and a column as "table.column"; either then fits every database that has it.
+// The things a name can be, by kind: every full name it fits. A table, view or function may be
+// written without its database and a column as "table.column"; either then fits every database
+// that has it. A route is compared with its ":name" parts open and without method or "/eve/v1".
 function fits(name, kind, inventory) {
+  const list = inventory[INVENTORY_LIST[kind]] ?? [];
   const tail = (full, parts) => full.split(".").slice(-parts).join(".");
-  if (kind === "table") return inventory.tables.filter((table) => table === name || tail(table, 1) === name);
-  if (kind === "column") return inventory.columns.filter((column) => column === name || tail(column, 2) === name);
-  if (kind === "command") return inventory.commands.filter((command) => command === name || command.startsWith(`${name} `));
-  if (kind === "value set") return inventory.valueSets.filter((set) => set === name);
+  if (kind === "table" || kind === "view" || kind === "function") return list.filter((full) => full === name || tail(full, 1) === name);
+  if (kind === "column") return list.filter((column) => column === name || tail(column, 2) === name);
+  if (kind === "command") return list.filter((command) => command === name || command.startsWith(`${name} `));
+  if (kind === "route") {
+    const open = (route) => route.replace(/^[A-Z]+\s+/, "").replace(/^\/eve\/v1/, "").replace(/:[\w]+/g, ":");
+    return list.filter((route) => open(route) === open(name));
+  }
   if (kind === "file") {
     const path = name.replace(/\/$/, "");
-    return inventory.files.some((file) => file === path || file.startsWith(`${path}/`)) ? [path] : [];
+    return list.some((file) => file === path || file.startsWith(`${path}/`)) ? [path] : [];
   }
-  return [];
+  return list.filter((item) => item === name);
 }
 
 export function checkInCode({ entries }, inventory) {
   const findings = [];
-  const named = { table: new Set(), column: new Set(), command: new Set(), "value set": new Set() };
+  const named = Object.fromEntries(CODE_KINDS.map((kind) => [kind, new Set()]));
   let names = 0;
   let found = 0;
   for (const entry of entries) {
     for (const { name, kind } of codeNames(entry)) {
       names += 1;
       // The old form gives no kind: the name is tried as each kind in turn.
-      const kinds = kind === null ? ["file", "table", "column", "value set", "command"] : [kind];
+      const kinds = kind === null ? ["file", "table", "view", "column", "function", "value set", "command", "route", "environment variable", "export"] : [kind];
       const matches = kinds.map((candidate) => ({ kind: candidate, full: fits(name, candidate, inventory) })).filter((match) => match.full.length > 0);
       if (matches.length === 0) {
-        findings.push({ entry: entry.term, line: entry.line, message: kind ? `\`${name}\` (${kind}) is not in the code` : `\`${name}\` is not found as a file, table, column, command or value set` });
+        findings.push({ entry: entry.term, line: entry.line, message: kind ? `\`${name}\` (${kind}) is not in the code` : `\`${name}\` is not found in the code as any kind` });
         continue;
       }
       found += 1;
-      if (kind !== null && kind !== "file" && kind !== "command" && matches[0].full.length > 1) findings.push({ entry: entry.term, line: entry.line, message: `\`${name}\` (${kind}) fits ${matches[0].full.length} places: ${matches[0].full.join(", ")}` });
-      for (const match of matches) for (const full of match.full) named[match.kind]?.add(full);
+      if (kind !== null && ["table", "view", "column", "function"].includes(kind) && matches[0].full.length > 1) findings.push({ entry: entry.term, line: entry.line, message: `\`${name}\` (${kind}) fits ${matches[0].full.length} places: ${matches[0].full.join(", ")}` });
+      for (const match of matches) for (const full of match.full) named[match.kind].add(full);
     }
   }
-  const unnamed = {
-    table: inventory.tables.filter((table) => !named.table.has(table)),
-    column: inventory.columns.filter((column) => !named.column.has(column)),
-    command: inventory.commands.filter((command) => !named.command.has(command)),
-    "value set": inventory.valueSets.filter((set) => !named["value set"].has(set)),
+  // A column is covered by its own name, and a column no check list is tied to by its table.
+  const needed = {
+    table: inventory.tables.filter((table) => !(table in TABLES_WITHOUT_ENTRY)),
+    view: inventory.views ?? [],
+    column: inventory.checkedColumns ?? [],
+    command: inventory.commands,
+    "value set": inventory.valueSets,
   };
-  for (const [kind, list] of Object.entries(unnamed)) for (const name of list) findings.push({ entry: name, line: 0, message: `the ${kind} ${name} is named by no entry` });
-  return {
-    findings,
-    counts: {
-      "names under In code": names,
-      "of those, found in the code": found,
-      "tables named by no entry": `${unnamed.table.length} of ${inventory.tables.length}`,
-      "columns named by no entry": `${unnamed.column.length} of ${inventory.columns.length}`,
-      "commands named by no entry": `${unnamed.command.length} of ${inventory.commands.length}`,
-      "value sets named by no entry": `${unnamed["value set"].length} of ${inventory.valueSets.length}`,
-    },
-  };
+  const counts = { "names under In code": names, "of those, found in the code": found };
+  for (const [kind, list] of Object.entries(needed)) {
+    const unnamed = list.filter((name) => !named[kind].has(name));
+    for (const name of unnamed) findings.push({ entry: name, line: 0, message: `the ${kind} ${name} is named by no entry` });
+    counts[`${kind === "column" ? "columns with a check list" : `${kind}s`} named by no entry`] = `${unnamed.length} of ${list.length}`;
+  }
+  return { findings, counts };
 }
 
 // ---------------------------------------------------------------- check 7: confirmed again
@@ -689,17 +738,17 @@ export function confirm(dictionary, books, confirmed, term, dependent = null) {
 
 export const CHECKS = Object.freeze([
   [1, "form", "entries have a heading and every labelled line, with values from the closed lists"],
-  [2, "links", "every link leads to exactly one entry, and every entry is linked from a book"],
-  [3, "order", "no definition links to an entry of a later book, and definitions form no circle"],
+  [2, "links", "every link leads to exactly one entry, and every entry is linked from the book its Book line names"],
+  [3, "order", 'no definition and no "Is a" points to an entry of a later book, and neither forms a circle'],
   ["3a", "map", "the map of concepts is built from the dictionary alone"],
-  [4, "one entry", "one entry per concept"],
-  [5, "in code", 'every name under "In code" exists, and everything in the code is named'],
+  [4, "one entry", "no term twice, no avoided word that is an entry's term, no name in code claimed by two entries (a file may serve several)"],
+  [5, "in code", 'every name under "In code" exists; every table, view, command, value set and column with a check list is named'],
   [7, "confirmed", "a changed entry's dependents are confirmed again"],
 ]);
 
 export function runChecks({ glossary, books = [], inventory, confirmed = {} }) {
   const dictionary = parseDictionary(glossary);
-  const results = [checkForm(dictionary), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
+  const results = [checkForm(dictionary), checkLinks(dictionary, books), checkOrder(dictionary), conceptMap(dictionary), checkOneEntry(dictionary, inventory), checkInCode(dictionary, inventory), checkConfirmed(dictionary, books, confirmed)];
   return CHECKS.map(([number, name, holds], index) => ({ number, name, holds, ...results[index] }));
 }
 

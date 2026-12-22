@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COLUMNS, checkInventory, parseCsv, readRows } from "./count-inventory.mjs";
+import { COLUMNS, GLOSSARY_COMMIT, LOCAL_SOURCES, checkInventory, parseCsv, readRows, researchRecord, sourceHeadings } from "./count-inventory.mjs";
 
 const HEADER = COLUMNS.join(",");
 // A small inventory that is whole for two sources of three and two entries each.
@@ -48,6 +48,8 @@ test("a source, fate or ruling outside its list is a problem", () => {
   assert.equal(check(changed(2, "Org Brain,Task", "Orgbrain,Task"), {}).length, 1);
   assert.deepEqual(check(changed(2, ",drop,", ",retire,")), ['inventory.csv row 4: the fate "retire" is not one of keep, merge, local, drop']);
   assert.deepEqual(check(changed(1, ",unit,", ",units,")), ['inventory.csv row 3: the ruling "units" is not a card of the rulings page or "to add"']);
+  assert.deepEqual(check(changed(1, ",unit,", ",wait,")), []);
+  assert.deepEqual(check(changed(1, ",unit,", ",rule,")), []);
 });
 
 test("an entry has exactly one keep row, and a merge row and an is_a name a keep row", () => {
@@ -61,4 +63,62 @@ test("a keep row needs a book, every row a reason, and a drop row names no entry
   assert.deepEqual(check(changed(1, "One go of a phase agent.", "")), ["inventory.csv row 3: no reason"]);
   assert.deepEqual(check(changed(2, ",drop,,", ",drop,run,")), ['inventory.csv row 4: a drop row names the entry "run"']);
   assert.deepEqual(check(changed(1, ",zoe", ",zoe,extra")), ["inventory.csv row 3: 11 fields, not 10", "Org Brain: the heading at GLOSSARY.md:20 has no row"]);
+});
+
+// ---- reading the headings at a named commit
+
+const TAG_COMMIT = "a".repeat(40);
+const RECORD = { tag: "research-2026-12", commit: TAG_COMMIT };
+const NOTE = "# Notes\n\n#### FIRST\ntext\n\n#### SECOND\n";
+const GLOSSARY = "# Org Brain\n\n**Platform agent**:\nA named AI worker.\n";
+// A stand-in for git: the commits it has (commit -> file -> text), its tags, and whether the copy is shallow.
+const fakeGit = ({ commits = {}, tags = {}, shallow = false }) => (...args) => {
+  if (args[0] === "rev-parse" && args[1] === "--is-shallow-repository") return String(shallow);
+  if (args[0] === "rev-parse") return tags[/^refs\/tags\/(.+)\^\{commit\}$/.exec(args.at(-1))[1]] ?? null;
+  const [commit, file] = args[1].split(":");
+  return commits[commit]?.[file] ?? null;
+};
+const notes = Object.fromEntries(LOCAL_SOURCES.Research.files.map((file) => [file, NOTE]));
+const whole = { [GLOSSARY_COMMIT]: { "GLOSSARY.md": GLOSSARY }, [TAG_COMMIT]: notes };
+
+test("INVENTORY.md names the research record by its tag and its commit", () => {
+  assert.deepEqual(researchRecord(`Research record: tag \`research-2026-12\` at commit \`${TAG_COMMIT}\`.`), RECORD);
+  assert.equal(researchRecord("Research record: tag `research-2026-12` at commit `abc1234`."), null); // a short id can come to name two commits
+  assert.equal(researchRecord("no such line"), null);
+});
+
+test("the headings are read at the named commits, not from the working tree", () => {
+  const { headings, problems, notes: said } = sourceHeadings({ record: RECORD, git: fakeGit({ commits: whole, tags: { "research-2026-12": TAG_COMMIT } }) });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(said, []);
+  assert.deepEqual(headings["Org Brain"], ["GLOSSARY.md:3"]);
+  assert.equal(headings.Research.length, 8);
+  assert.equal(headings.Research[0], "research/foundation-2026-12/notes/B1-work.md:3");
+});
+
+test("a tag that is missing, or that points at another commit, is a problem", () => {
+  const missing = sourceHeadings({ record: RECORD, git: fakeGit({ commits: whole }) });
+  assert.deepEqual(missing.problems, ["Research: the tag research-2026-12 is missing; INVENTORY.md says it stands at commit aaaaaaa"]);
+  const moved = sourceHeadings({ record: RECORD, git: fakeGit({ commits: whole, tags: { "research-2026-12": "b".repeat(40) } }) });
+  assert.deepEqual(moved.problems, ["Research: the tag research-2026-12 points at bbbbbbb, not at aaaaaaa as INVENTORY.md says"]);
+  assert.equal(moved.headings.Research.length, 8); // still read at the commit INVENTORY.md names
+});
+
+test("in a shallow copy without the commits the script says it could only count, and neither passes silently nor fails", () => {
+  const { headings, problems, notes: said } = sourceHeadings({ record: RECORD, git: fakeGit({ shallow: true }) });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(headings, {});
+  assert.equal(said.length, 3);
+  assert.match(said[0], /^Org Brain: could only count\. Commit 9ecfaeb is not in this copy of the repository \(a shallow copy\)/);
+  assert.match(said[1], /^Research: the tag research-2026-12 is not in this shallow copy/);
+  assert.match(said[2], /^Research: could only count/);
+});
+
+test("with no tag named, the notes are read from the working tree, and their absence is a problem", () => {
+  const here = sourceHeadings({ git: fakeGit({ commits: whole }), workingFile: (file) => notes[file] ?? null });
+  assert.equal(here.headings.Research.length, 8);
+  assert.deepEqual(here.problems, []);
+  const gone = sourceHeadings({ git: fakeGit({ commits: whole }) });
+  assert.deepEqual(gone.problems, ["Research: the research notes are not in the working tree and INVENTORY.md names no tag for the research record"]);
+  assert.equal(gone.headings.Research, undefined);
 });

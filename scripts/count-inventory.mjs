@@ -5,9 +5,14 @@
 //
 //   counts   the number of different `where` values of each source equals
 //            the number of entries the source has (57, 248, 49 and 108). For
-//            the two sources that are in this repository (GLOSSARY.md and the
-//            research notes) the `where` values are also compared with the
-//            headings themselves, line by line.
+//            the two sources git can read here, the `where` values are also
+//            compared with the headings themselves, line by line, at a named
+//            commit: GLOSSARY.md at the commit INVENTORY.md names, and the
+//            research notes at the commit of the tag INVENTORY.md names (the
+//            notes are not on the main branch). A tag that is missing or that
+//            points at another commit is a problem. Where git cannot read the
+//            commit at all (a shallow copy), the script says that it could
+//            only count that source.
 //   lists    every source, fate and ruling comes from its closed list.
 //   entries  exactly one keep row per entry; every entry on a merge row and
 //            every is_a names a keep row; local and drop rows name no entry.
@@ -17,6 +22,7 @@
 // node scripts/count-inventory.mjs            reads every inventory*.csv of the vocabulary-stage folder;
 //                                             prints the counts and each problem; exits 1 on any problem.
 // node scripts/count-inventory.mjs <file>...  reads these files instead.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,12 +35,17 @@ export const COLUMNS = Object.freeze(["source", "term", "where", "fate", "entry"
 export const SOURCES = Object.freeze({ "Org Brain": 57, Karant: 248, "SS Automation": 49, Research: 108, New: null });
 export const FATES = Object.freeze(["keep", "merge", "local", "drop"]);
 // The cards of the rulings page that INVENTORY.md lists, and "to add" for a conflict the page does not hold yet.
-export const RULINGS = Object.freeze(["claim", "unit", "end", "parties", "rater", "sponsor", "body", "criterion", "banked", "enforce", "evidence", "signals", "charter", "grant", "fit", "config", "handback", "new", "to add"]);
-// The sources whose headings are in this repository: [file, the pattern of an entry's heading].
+export const RULINGS = Object.freeze(["claim", "unit", "end", "parties", "rater", "sponsor", "body", "criterion", "banked", "enforce", "evidence", "signals", "charter", "grant", "fit", "config", "handback", "new", "rule", "wait", "to add"]);
+// The sources git can read here: the files and the pattern of an entry's heading.
 export const LOCAL_SOURCES = Object.freeze({
-  "Org Brain": [["GLOSSARY.md", /^\*\*.+\*\*:\s*$/]],
-  Research: ["B1-work", "B2-actors", "B3-signals", "B4-knowledge"].map((name) => [`research/foundation-2026-12/notes/${name}.md`, /^#### /]),
+  "Org Brain": { files: ["GLOSSARY.md"], heading: /^\*\*.+\*\*:\s*$/ },
+  Research: { files: ["B1-work", "B2-actors", "B3-signals", "B4-knowledge"].map((name) => `research/foundation-2026-12/notes/${name}.md`), heading: /^#### / },
 });
+// GLOSSARY.md is read as it was when the rows were written (INVENTORY.md, "Sources and counts"),
+// so that later changes to the glossary do not move the lines under the inventory.
+export const GLOSSARY_COMMIT = "9ecfaeb90977ec4702bea21346d7bd68c5de268a";
+// The line of INVENTORY.md that names where the research record is kept.
+export const RECORD_LINE = /Research record: tag `([^`]+)` at commit `([0-9a-f]{40})`/;
 
 /** Reads CSV text (quoted fields, doubled quotes, commas and new lines inside quotes): [[field]]. */
 export function parseCsv(text) {
@@ -135,17 +146,63 @@ export function checkInventory(rows, headings = {}) {
   };
 }
 
-/** The headings of the sources that are in this repository: { source: ["file:line"] }. */
-export function localHeadings(root = ROOT) {
-  const out = {};
-  for (const [source, files] of Object.entries(LOCAL_SOURCES)) {
-    out[source] = files.flatMap(([file, pattern]) =>
-      readFileSync(join(root, file), "utf8")
-        .split("\n")
-        .flatMap((line, index) => (pattern.test(line.trim()) ? [`${file}:${index + 1}`] : [])),
-    );
+const runGit = (root) => (...args) => {
+  try {
+    return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] }).replace(/\n$/, "");
+  } catch {
+    return null;
   }
-  return out;
+};
+
+/**
+ * The headings of the sources git can read here, each at its named commit:
+ * { headings: { source: ["file:line"] }, problems: [text], notes: [text] }.
+ * record: { tag, commit } from INVENTORY.md, or null when it names none (then the research notes are read
+ * from the working tree). git(...args) gives a command's output, or null when it fails.
+ * A source that could not be read has no headings, and a note or a problem says why.
+ */
+export function sourceHeadings({ record = null, git, workingFile = () => null }) {
+  const problems = [];
+  const notes = [];
+  const headings = {};
+  const shallow = git("rev-parse", "--is-shallow-repository") === "true";
+  const linesOf = ({ files, heading }, read) => {
+    const out = [];
+    for (const file of files) {
+      const text = read(file);
+      if (text === null) return null;
+      text.split("\n").forEach((line, index) => heading.test(line.trim()) && out.push(`${file}:${index + 1}`));
+    }
+    return out;
+  };
+  const at = (commit) => (file) => git("show", `${commit}:${file}`);
+  const cannot = (source, commit) => notes.push(`${source}: could only count. Commit ${commit.slice(0, 7)} is not in this copy of the repository${shallow ? " (a shallow copy)" : ""}, so the where values were not compared with the headings.`);
+
+  const glossary = linesOf(LOCAL_SOURCES["Org Brain"], at(GLOSSARY_COMMIT));
+  if (glossary) headings["Org Brain"] = glossary;
+  else cannot("Org Brain", GLOSSARY_COMMIT);
+
+  if (!record) {
+    const research = linesOf(LOCAL_SOURCES.Research, workingFile);
+    if (research) headings.Research = research;
+    else problems.push("Research: the research notes are not in the working tree and INVENTORY.md names no tag for the research record");
+    return { headings, problems, notes };
+  }
+  const tagged = git("rev-parse", "-q", "--verify", `refs/tags/${record.tag}^{commit}`);
+  if (tagged === null) {
+    if (shallow) notes.push(`Research: the tag ${record.tag} is not in this shallow copy, so it was not checked.`);
+    else problems.push(`Research: the tag ${record.tag} is missing; INVENTORY.md says it stands at commit ${record.commit.slice(0, 7)}`);
+  } else if (tagged !== record.commit) problems.push(`Research: the tag ${record.tag} points at ${tagged.slice(0, 7)}, not at ${record.commit.slice(0, 7)} as INVENTORY.md says`);
+  const research = linesOf(LOCAL_SOURCES.Research, at(record.commit));
+  if (research) headings.Research = research;
+  else cannot("Research", record.commit);
+  return { headings, problems, notes };
+}
+
+/** What INVENTORY.md says about the research record: { tag, commit } or null. */
+export function researchRecord(inventoryRules) {
+  const match = RECORD_LINE.exec(inventoryRules ?? "");
+  return match ? { tag: match[1], commit: match[2] } : null;
 }
 
 function main(argv) {
@@ -157,9 +214,15 @@ function main(argv) {
     return 1;
   }
   const { rows, problems: shape } = readRows(paths.map((path) => ({ path: path.replace(`${ROOT}/`, ""), text: readFileSync(path, "utf8") })));
-  const { problems, counts } = checkInventory(rows, localHeadings());
+  const rules = existsSync(join(dir, "INVENTORY.md")) ? readFileSync(join(dir, "INVENTORY.md"), "utf8") : null;
+  const record = researchRecord(rules);
+  const sources = sourceHeadings({ record, git: runGit(ROOT), workingFile: (file) => (existsSync(join(ROOT, file)) ? readFileSync(join(ROOT, file), "utf8") : null) });
+  const { problems: rowProblems, counts } = checkInventory(rows, sources.headings);
+  const problems = [...sources.problems, ...rowProblems];
   console.log(`inventory: ${paths.length} file(s), ${counts.rows} rows, ${counts.entries} entries with a keep row, ${counts["rows waiting for a ruling"]} rows waiting for a ruling.`);
-  for (const [source, { where, expected, rows: count }] of Object.entries(counts.sources)) console.log(`  ${source}: ${where} of ${expected ?? "any number of"} entries have a row (${count} rows)`);
+  for (const [source, { where, expected, rows: count }] of Object.entries(counts.sources)) console.log(`  ${source}: ${where} of ${expected ?? "any number of"} entries have a row (${count} rows)${sources.headings[source] ? `, each where compared with the ${sources.headings[source].length} headings` : expected === null ? "" : ", counted only"}`);
+  console.log(`  research record: ${record ? `tag ${record.tag} at commit ${record.commit.slice(0, 7)}` : "INVENTORY.md names no tag; the research notes are read from the working tree"}`);
+  for (const note of sources.notes) console.log(`  note: ${note}`);
   console.log(`  fates: ${Object.entries(counts.fates).map(([fate, count]) => `${fate} ${count}`).join(", ")}`);
   const all = [...shape, ...problems];
   console.log(`  problems: ${all.length}`);

@@ -1,7 +1,35 @@
 {
-  "tables": ["platform.obligations", "platform.units"],
-  "columns": ["platform.obligations.state", "platform.units.doer", "platform.units.id", "platform.units.requester"],
-  "commands": ["ob units list"],
-  "valueSets": ["obligationState"],
-  "files": ["lib/obligations.mjs"]
+  "tables": [
+    "platform.obligations",
+    "platform.units"
+  ],
+  "columns": [
+    "platform.obligations.state",
+    "platform.units.doer",
+    "platform.units.id",
+    "platform.units.requester"
+  ],
+  "commands": [
+    "ob units list"
+  ],
+  "valueSets": [
+    "obligationState"
+  ],
+  "files": [
+    "lib/obligations.mjs"
+  ],
+  "views": [],
+  "checkedColumns": [
+    "platform.obligations.state"
+  ],
+  "functions": [],
+  "routes": [
+    "/web/units/:unitId"
+  ],
+  "environmentVariables": [
+    "OB_KEY"
+  ],
+  "exports": [
+    "OBLIGATION_STATES"
+  ]
 }
