@@ -237,7 +237,9 @@ From the wider-field reader, each with its source in `ledger/related-work.md`. I
 | 4 | Is the circuit better than one prompt? | The same cases through the circuit and through a single prompt to a strong model | The single prompt is as good |
 | 5 | Is "the same form at two grains" true in our code? **Done, 23 Dec 2026.** | Hugo read the gate code, the workflow definition, obligations, judgments and the loop policy | Result: false for the gate code and the workflow definition, where the change would be large. True for obligations and judgments, where it is small. Option E stands with its base changed |
 
-Experiments on swapping a judge and on fitting thresholds need recorded Jev answers, so they come later.
+| 6 | Does a judge decide better when the text it is given stands on its own? (Proposed by the owner, 23 Dec 2026.) | The same cases with confirmed verdicts, given to the same judge as first written and after being rewritten to stand on their own. A language model as judge first; Jev when it enters | No gain, or a gain that comes only from the text being longer. Jev's own guidance warns that irrelevant detail lowers accuracy, so clearer must be kept apart from longer |
+
+Experiments on swapping a judge and on fitting thresholds need recorded Jev answers, so they come later. Every experiment here is to answer the six setup questions about its classes of case before any run (journal entry of 23 Dec 2026).
 
 ## 12. The smallest foundation I would establish
 
