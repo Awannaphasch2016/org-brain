@@ -70,6 +70,21 @@ The writes need the person to be a platform owner today.
 - `findings mark` gives a finding a new disposition and status: a new event, never a change. The latest event is the finding's state (`workflow_findings_current`). `findings list` shows every finding's current state.
 - `retire` is the only way to remove something: it writes a retirement record (`retirements`) and nothing is deleted. It is implemented for `model_price`: a retired price is no price, so the model is not called until a newer price is added. It is refused while an open obligation names the model, or while a call of the model is in flight (a spend reservation not yet settled or released) (`open_references`). The pattern for a new kind is in `lib/commands/retire.mjs`.
 
+## Keys
+
+`ob` reads its own keys from Doppler inside its own process (`lib/keys.mjs`, CD-083): the account key of the platform agent this session is on the agent bus, and the keys its commands use. A variable that is already set is left as it is. So a platform agent loads no key to run `ob`.
+
+```
+node scripts/ob.mjs keys has <NAME>
+node scripts/ob.mjs keys run --keys NAME[,NAME] -- <command>
+```
+
+- `keys has` says whether a key exists and where it was looked for (the configs `platform-defaults` and `karant-token` of project `karant`). It reads names only. When Doppler cannot be reached it answers `could_not_look`, never "absent".
+- `keys run` gives one command the named keys as environment variables, each under its own name, and replaces any of their values in what the command prints with the key's name in brackets. Its exit code is the command's. An account key is handed over only to the platform agent it names.
+- A hook (`scripts/keys-guard.mjs`) refuses a direct call to Doppler's API or to Doppler's own command.
+
+What this does not do: it does not contain a key. The session's connection to Doppler can read every key of both configs, and a command that is given a key can write it to a file or print it in another form (reversed, encoded). It makes printing a key by accident hard; it does not stop a deliberate act. `keys run` and `keys has` do not check the caller's account key against the platform's database, since they do not touch it.
+
 ## The limited login
 
 Migration `051-guarded-writes` gives `calibration_price_writer`, where it exists, exactly what the commands need: INSERT on `acted_for_records` and `retirements`, SELECT and INSERT on `model_prices`, SELECT on `retirements`, and EXECUTE on four narrow functions that answer what `mayDecide` asks for a platform action: whose account an identity is, whether an account exists, which platform roles it holds, and which organisation is the platform's own (`COMMAND_AUTHORITY_FUNCTIONS`). It reads no identity, role or organisation table itself (CD-059). It has no UPDATE, DELETE or TRUNCATE anywhere, and cannot touch `runs`, obligations or gate cards. Migration 050 creates the role where it is missing.

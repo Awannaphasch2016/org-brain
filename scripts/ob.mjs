@@ -20,6 +20,8 @@
 //   node scripts/ob.mjs findings mark F-050 --disposition fixed --status closed --pull-request 702
 //   node scripts/ob.mjs retire model_price <vendor>:<model> --reason <why>
 //   node scripts/ob.mjs spend show [--estimate <usd>]   what the OpenRouter key has spent and has left (CD-074)
+//   node scripts/ob.mjs keys has <NAME>                              whether a key exists, and where it was looked for
+//   node scripts/ob.mjs keys run --keys NAME[,NAME] -- <command>     run a command with the named keys in its environment
 //
 // Who runs it (CD-073, CD-075): a key in OB_KEY says both who acts and for
 // whom. ob accepts only account keys (kob_…, minted on the person's account
@@ -41,6 +43,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMMANDS, commandList, parsePerson, runCommand } from "../lib/commands/index.mjs";
+import { KeyError, busName, hasKey, ownKeys, runWithKeys } from "../lib/keys.mjs";
 
 const GLOBAL = new Set(["agent", "for", "request-trace"]);
 
@@ -90,7 +93,7 @@ export function parseArgv(argv) {
 export async function runOb(argv, { env = process.env, connect, now, readFile, writeFile, fetch } = {}) {
   const parsed = parseArgv(argv);
   if (parsed.name === "" || parsed.name.split(" ")[0] === "help") {
-    return { ok: true, command: "help", result: { commands: commandList(), actor: "OB_KEY=<account key>: it says who acts and for whom, and every command needs it (CD-077). Load yours from Doppler (project karant, config karant-token, secret OB_KEY_<YOUR NAME>)." } };
+    return { ok: true, command: "help", result: { commands: commandList(), actor: "ob reads its own keys: the account key of the platform agent this session is on the agent bus (Doppler, project karant, config karant-token, secret OB_KEY_<NAME>), which says who acts and for whom, and the keys its commands use. Every command but help needs the account key (CD-077). Never load a key yourself; for another command that needs one, use: ob keys run --keys NAME -- <command>. If you have no account key, ask the owner to mint one." } };
   }
   const unknownOption = Object.keys(parsed.options).find((key) => !(COMMANDS[parsed.name]?.options ?? []).some((option) => option.name === key));
   if (COMMANDS[parsed.name] && unknownOption) return { ok: false, command: parsed.name, error: { code: "invalid_input", message: `--${unknownOption} is not an option of ${parsed.name}` } };
@@ -110,8 +113,49 @@ export async function runOb(argv, { env = process.env, connect, now, readFile, w
   });
 }
 
+// `ob keys has NAME` and `ob keys run --keys A,B -- <command>` (lib/keys.mjs).
+// They are answered here and not through the registry: `run` passes a
+// command's output through as it comes, and neither touches the platform's
+// database. -> { code } for run, { envelope } for has, or null for any other
+// command.
+export async function runKeys(argv, { env = process.env, fetch, stdout, stderr, spawnChild } = {}) {
+  if (argv[0] !== "keys") return null;
+  const failed = (error) => ({ envelope: { ok: false, command: `keys ${argv[1] ?? ""}`.trim(), error: { code: error instanceof KeyError ? error.code : "failed", message: error instanceof Error ? error.message : String(error) } } });
+  try {
+    if (argv[1] === "has") return { envelope: { ok: true, command: "keys has", result: await hasKey(argv[2], { fetch }) } };
+    if (argv[1] === "run") {
+      const split = argv.indexOf("--");
+      const head = split < 0 ? argv.slice(2) : argv.slice(2, split);
+      const at = head.indexOf("--keys");
+      const names = at < 0 ? [] : String(head[at + 1] ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+      const [command, ...args] = split < 0 ? [] : argv.slice(split + 1);
+      return { code: await runWithKeys({ names, command, args, env, agent: busName({ env }), fetch, stdout, stderr, spawnChild }) };
+    }
+    throw new KeyError("unknown_command", "the keys commands are: ob keys has NAME, and ob keys run --keys NAME[,NAME] -- <command>");
+  } catch (error) {
+    return failed(error);
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const envelope = await runOb(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const keys = await runKeys(argv);
+  if (keys) {
+    if (keys.envelope) console.log(JSON.stringify(keys.envelope, null, 2));
+    process.exit(keys.envelope ? (keys.envelope.ok ? 0 : 1) : keys.code);
+  }
+  // ob reads its own keys: the account key of the platform agent this session
+  // is on the agent bus, and the keys its commands use. A variable already
+  // set is left as it is. Help needs none.
+  if (argv.length > 0 && argv[0] !== "help") {
+    try {
+      Object.assign(process.env, await ownKeys({ agent: process.env.AGENTCTL_AGENT ?? busName() }));
+    } catch (error) {
+      console.log(JSON.stringify({ ok: false, command: argv.slice(0, 2).join(" "), error: { code: error instanceof KeyError ? error.code : "failed", message: `ob could not read its own keys: ${error instanceof Error ? error.message : error}` } }, null, 2));
+      process.exit(1);
+    }
+  }
+  const envelope = await runOb(argv);
   console.log(JSON.stringify(envelope, null, 2));
   process.exitCode = envelope.ok ? 0 : 1;
 }
