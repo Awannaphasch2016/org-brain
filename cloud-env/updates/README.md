@@ -6,7 +6,8 @@ An **environment update** is a change to the machines platform agents run on: a 
 |---|---|---|
 | A new machine (new cloud session) | The environment's setup script runs `cloud-env/apply-updates.sh` | Before Claude starts |
 | A running session | `node scripts/agentctl.mjs env-apply`, asked for by a rollout on the agent bus | When the agent finishes its current step |
-| Any session that starts or resumes | The SessionStart hook checks (installs nothing) and tells the session what is missing | At start |
+| Any session that starts or resumes, in any folder | The machine's own SessionStart hook (`cloud-env/session-start.sh`) checks, and installs what is missing in the background | At start |
+| A session that starts in the org-brain checkout | The repository's SessionStart hook also checks, reports the machine's state to the bus and tells the session what is missing | At start |
 
 Every session reports what its machine has to the bus (`env_update_status`). `agentctl env-status` shows which platform agents have each update.
 
@@ -26,20 +27,37 @@ Updates are never edited after they are merged, because machines that already ha
 
 ## Setup script
 
-The setup script of every cloud environment that runs platform agents needs this once. It never changes again: new updates are new files here.
+`cloud-env/setup-script.sh` is the setup script of the cloud environment named org-brain, kept here so that it can be read, compared and tested (`tests/cloud-env.test.mjs`). The environment's settings hold a copy. When this file changes, the same text is put into the environment's settings; a platform agent does that with `update_environment`, and the owner approves it on a card.
+
+Two parts of it concern environment updates, and neither changes again when an update is added: new updates are new files here.
 
 ```bash
-# Owner, 15 Dec 2026: environment updates for platform agents (org-brain/cloud-env/updates/README.md).
 if [ -f org-brain/cloud-env/apply-updates.sh ]; then
   ENV_UPDATE_CONTEXT=setup bash org-brain/cloud-env/apply-updates.sh || echo "environment updates: some failed; continuing"
 fi
+if [ -f org-brain/cloud-env/install-session-hook.sh ]; then
+  bash org-brain/cloud-env/install-session-hook.sh "$PWD/org-brain" || echo "session hook: not installed; continuing"
+fi
 ```
 
-A setup script runs only when a machine is built, not when a session resumes. A resumed session gets updates through the rollout or the SessionStart notice instead.
+The first applies every update when a machine is built. The second registers `cloud-env/session-start.sh` as a SessionStart hook in the machine's own `~/.claude/settings.json` (owner, 23 Dec 2026: every session that is launched has the updates).
+
+Why the second is needed:
+
+- A setup script runs only when a machine is built, not when a session resumes. A machine built before an update was merged never gets it from the setup script.
+- The repository's own SessionStart hook runs only for a session that starts in the org-brain checkout. A session that works on several repositories starts in the folder above them, so it never ran the check and never reported what it lacked.
+
+The machine's own hook runs for every session on that machine. It only checks, which is fast. When something is missing it starts `apply-updates.sh` in the background and says so in one line; it never holds a session up. A failing setup step never stops a session from starting: it prints what failed and goes on, and the hook tries again at the next start.
+
+Every cloud environment that runs platform agents needs these two parts in its setup script.
 
 ## Files
 
-- `cloud-env/apply-updates.sh [--only <id>] [--check]`: applies the updates in order and prints `<id> present|applied|missing|failed <detail>` per update. It keeps each outcome and log in `~/.claude/env-updates/`.
+- `cloud-env/setup-script.sh`: the cloud environment's setup script.
+- `cloud-env/apply-updates.sh [--only <id>] [--check]`: applies the updates in order and prints `<id> present|applied|missing|failed <detail>` per update. It keeps each update's result and log in `~/.claude/env-updates/`. Only one run installs at a time; a second waits for the first.
+- `cloud-env/install-session-hook.sh <org-brain checkout>`: registers the machine's SessionStart hook. Safe to run again.
+- `cloud-env/session-start.sh`: that hook.
+- `tests/cloud-env.test.mjs`: tests of all four, run on a throwaway home folder with fake updates.
 - `scripts/agentctl.mjs`: `env-apply`, `env-check`, `env-rollout`, `env-status`.
 - `docs/agent-bus/schema.sql`: the `env_update_status` table and `record_env_update_as()`.
 
