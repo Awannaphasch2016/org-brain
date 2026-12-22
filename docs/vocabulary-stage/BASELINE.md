@@ -72,22 +72,22 @@ The research notes are not on `main`. `INVENTORY.md` carries the line "Research 
 - **Check 6 is narrower than its sentence.** The lint reads a phrase of two or more words everywhere and "agent (alone)" after a word like "the"; a single avoided word ("task", "session", "token") is read nowhere, because a script cannot tell which meaning is meant. 101 of today's 185 avoided words are of that kind.
 - **Check 7 flags a change of meaning only**: the definition, "Is a" and "Differs from". A change to "Avoid", "In code", "From", "Book" or "Tradition" flags nothing (checks 3 to 5 read those lines).
 
-## Milestone 1: book 1 and its six entries (22 Dec 2026)
+## Milestone 1: book 1 and its seven entries (22 Dec 2026)
 
-Measured on `zoe/vocab-m1` at commit `5418db9` (the second writing of book 1), with the lint and map changes of pull request 739. `GLOSSARY.md` now holds 63 entries: the 57 in the old form, untouched, and 6 in the new form (entity, identity, person, record, statement, status). There is 1 book file of 10, `books/1-identity-and-record.md`.
+Measured on `zoe/vocab-m1` at commit `2a462fe` (book 1 after its fifth reader). `GLOSSARY.md` now holds 64 entries: the 57 in the old form, untouched, and 7 in the new form (entity, identity, person, projection, record, statement, status). There is 1 book file of 10, `books/1-identity-and-record.md`.
 
-### The six new entries and the book
+### The seven new entries and the book
 
-| Check | Findings on the six entries and book 1 | What was read |
+| Check | Findings on the seven entries and book 1 | What was read |
 |---|---|---|
 | 1 form | 0 | Every labelled line once and in order, values from the closed lists, alphabetical. Each "From" line is what the inventory's rows give. |
-| 2 links | 0 | 37 links, each leading to exactly one entry; each of the six is linked from book 1; both link lists are what the entries give. |
-| 3 order | 0 | 10 links between entries of book 1; no circle among the six. |
-| 3a map | 0 | All six are placed. Their "Is a" chains end at 4 roots: entity (entity, identity), person, record (record, statement), status. |
-| 4 one entry | 0 | 10 avoided words, none another entry's term. |
-| 5 in code | 0 | 2 names: `users` (table) and `lib/vocabulary.mjs` (file); 4 entries say `none yet`. |
-| 6 lint | 0 on new lines | The six entries add 10 avoided words; all are single words, so the lint holds none of them. |
-| 7 confirmed | 33 | 33 ties from the six entries (20 book sections, 11 entries, 2 names in code), none confirmed. Whoever read each dependent against the entry confirms it with `--confirm`; the script cannot do that for them. |
+| 2 links | 0 | 53 links, each leading to exactly one entry; each of the seven is linked from book 1; both link lists are what the entries give; the book's contents table lists its 9 sections once each, in order, each line reading and leading to its section. |
+| 3 order | 0 | 14 links between entries of book 1; no circle among the seven. |
+| 3a map | 0 | All seven are placed. Their "Is a" chains end at 4 roots: entity (entity, identity), person, projection (projection, status), record (record, statement). |
+| 4 one entry | 0 | 12 avoided words, none another entry's term. |
+| 5 in code | 0 | 2 names: `users` (table) and `lib/vocabulary.mjs` (file); the other entries say `none yet`. |
+| 6 lint | 0 on new lines | The seven entries add 11 avoided words to the 185; all are single words, so the lint holds none of them. |
+| 7 confirmed | 47 | 47 ties from the seven entries (32 book sections, 13 entries, 2 names in code), none confirmed. Whoever read each dependent against the entry confirms it with `--confirm`; the script cannot do that for them. |
 
 ### The whole glossary, for comparison with the table above
 
@@ -99,12 +99,12 @@ Measured on `zoe/vocab-m1` at commit `5418db9` (the second writing of book 1), w
 | 3a | 228 | 228 | The same 57 cannot be placed. |
 | 4 | 15 | 15 | |
 | 5 | 278 | 277 | `users` is now named by Person: 52 of 90 tables are named by no entry. |
-| 6 | 1,797 | 1,797 | The lint reads 194 avoided words (185 and 9 new ones; "state" was there already) and still holds 84. |
-| 7 | 290 | 323 | The 33 new ties. |
+| 6 | 1,797 | 1,797 | The lint reads 196 avoided words and still holds 84. |
+| 7 | 290 | 337 | The 47 new ties. |
 
 ### What these numbers do not say
 
-- **Zero findings on six entries says the form can be written and checked. It does not say the entries are right.** Whether "entity" is the right word, or whether a definition is plain English, is the editor's and the reader's judgment.
-- **The roots are not yet a closed list in the script.** The form does not name them yet, so check 3a prints each entry's root and fails on none. With the four proposed roots named, the six would still give 0.
+- **Zero findings on seven entries says the form can be written and checked. It does not say the entries are right.** Whether "entity" is the right word, or whether a definition is plain English, is the editor's and the reader's judgment.
+- **The roots are not yet a closed list in the script.** The form does not name them yet, so check 3a prints each entry's root and fails on none.
 - **"From" is held against the inventory only while the inventory is in the repository** (until milestone 9).
-- **The old form and the new form live in one file.** The 6 group headings and the heading "Entries in the new form" stay findings of check 1 until milestone 3 moves every entry.
+- **The old form and the new form live in one file.** The 6 group headings stay findings of check 1 until milestone 3 moves every entry.

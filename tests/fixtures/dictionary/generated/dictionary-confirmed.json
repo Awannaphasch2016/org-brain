@@ -6,6 +6,7 @@
     "entry:requester": "03b810f29391"
   },
   "obligation": {
+    "book:books/4-work.md#4-work": "0ee8962a9f53",
     "book:books/4-work.md#what-one-may-not-do-oneself": "0ee8962a9f53",
     "code:column:obligations.state": "0ee8962a9f53",
     "code:file:lib/obligations.mjs": "0ee8962a9f53",
@@ -13,6 +14,7 @@
     "code:value set:obligationState": "0ee8962a9f53"
   },
   "record": {
+    "book:books/1-identity-and-record.md#1-identity-and-record": "af3f45b82394",
     "book:books/1-identity-and-record.md#what-is-written-stays": "af3f45b82394",
     "entry:unit of work": "af3f45b82394"
   },
@@ -24,6 +26,7 @@
     "entry:obligation": "72009143c15d"
   },
   "unit of work": {
+    "book:books/4-work.md#4-work": "7eec8d96ca35",
     "book:books/4-work.md#asking-and-doing": "7eec8d96ca35",
     "book:books/4-work.md#what-one-may-not-do-oneself": "7eec8d96ca35",
     "code:column:units.id": "7eec8d96ca35",

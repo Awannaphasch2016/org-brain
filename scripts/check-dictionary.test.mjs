@@ -129,6 +129,26 @@ test("check 3a: a labelled value that is neither an entry nor in its closed list
   assert.equal(old.counts["entries that cannot be placed on the map"], 1);
 });
 
+test("check 2: a book's contents table may link to the book's own sections, and is held against the headings", () => {
+  const book = (change) => {
+    const input = sample();
+    input.books[1].text = change(input.books[1].text);
+    return messages(input, 2);
+  };
+  assert.deepEqual(book((text) => text), []);
+  // A heading is reworded and the table is not.
+  assert.deepEqual(book((text) => text.replace("## Asking and doing", "## Asking, then doing")), ['the contents table has no line that reads and leads to the section "Asking, then doing"', "the contents table's line [Asking and doing](#asking-and-doing) is no section of the book"]);
+  // A section is added and the table is not.
+  assert.deepEqual(book((text) => text.replace("<!-- entry links: start -->", "## Closing\n\nA [doer] closes nothing.\n\n<!-- entry links: start -->")), ['the contents table has no line that reads and leads to the section "Closing"']);
+  // The lines are right and in the wrong order.
+  const lines = /(\| \[Asking and doing\].*\n)(\| \[What one may not do oneself\].*\n)/;
+  assert.deepEqual(book((text) => text.replace(lines, "$2$1")), ["the contents table does not list the sections once each, in the book's order"]);
+  // No table at all.
+  assert.deepEqual(book((text) => text.replace(lines, "")), ["the book has no contents table under its title"]);
+  // A link with an address is still another kind of link anywhere but the contents table.
+  assert.deepEqual(book((text) => text.replace("a [doer] does it", "a [doer] does it (see [above](#asking-and-doing))")), ["a link of another kind: [above]"]);
+});
+
 // ---- check 3
 test("check 3: a definition that links to an entry of a later book fails, and so does a circle", () => {
   const later = planted("Something written down that stays as it was written.", "Something written down about a [unit of work].");

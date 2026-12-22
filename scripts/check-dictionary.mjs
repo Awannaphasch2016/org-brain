@@ -219,7 +219,12 @@ export function parseDictionary(text) {
   return { entries, groups, linkList };
 }
 
-/** The sections of a book: [{ id, title, line, text }], one per heading. */
+/**
+ * The sections of a book: [{ id, title, level, line, text }], one per heading. The head of a book
+ * (its title's section) may open with a contents table whose links lead to the book's own
+ * sections; those links are taken out of the head's text and given as `contents` on it:
+ * [{ title, address }].
+ */
 export function bookSections(path, text) {
   const sections = [];
   let current = null;
@@ -234,12 +239,20 @@ export function bookSections(path, text) {
       return;
     }
     if (inLinkList) return;
-    const head = /^#{1,6}\s+(.+?)\s*$/.exec(line);
+    const head = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
     if (head) {
-      current = { id: `book:${path}#${slug(head[1])}`, title: head[1], line: index + 1, text: "" };
+      current = { id: `book:${path}#${slug(head[2])}`, title: head[2], level: head[1].length, line: index + 1, text: "" };
       sections.push(current);
     } else if (current) current.text += `${raw}\n`;
   });
+  const top = sections[0];
+  if (top?.level === 1) {
+    top.contents = [];
+    top.text = top.text.replace(/\[([^\]\[]+)\]\(#([^)\s]*)\)/g, (_, title, address) => {
+      top.contents.push({ title, address });
+      return " ";
+    });
+  }
   return sections;
 }
 
@@ -420,6 +433,27 @@ export function checkLinks({ entries, linkList: written }, books = []) {
         resolve(link, section.id, section.line);
         if (link.kind === "entry") inBook.set(number, (inBook.get(number) ?? new Set()).add(link.label));
       }
+    }
+  }
+  // A book's contents table: one line for each of its sections, in order, each link leading to
+  // that section and reading as its heading.
+  for (const book of books) {
+    const sections = bookSections(book.path, book.text);
+    const contents = sections[0]?.contents ?? [];
+    const wanted = sections.filter((section) => section.level === 2);
+    if (wanted.length === 0) continue;
+    if (contents.length === 0) {
+      findings.push({ entry: book.path, line: 0, message: "the book has no contents table under its title" });
+      continue;
+    }
+    const listed = contents.map((item) => `[${item.title}](#${item.address})`).join("\n");
+    const expected = wanted.map((section) => `[${section.title}](#${slug(section.title)})`).join("\n");
+    if (listed !== expected) {
+      const missing = wanted.filter((section) => !contents.some((item) => item.address === slug(section.title) && item.title === section.title));
+      const extra = contents.filter((item) => !wanted.some((section) => item.address === slug(section.title) && item.title === section.title));
+      for (const section of missing) findings.push({ entry: book.path, line: section.line, message: `the contents table has no line that reads and leads to the section "${section.title}"` });
+      for (const item of extra) findings.push({ entry: book.path, line: 0, message: `the contents table's line [${item.title}](#${item.address}) is no section of the book` });
+      if (missing.length === 0 && extra.length === 0) findings.push({ entry: book.path, line: 0, message: "the contents table does not list the sections once each, in the book's order" });
     }
   }
   const unlinked = entries.filter((entry) => !entry.names.some((name) => inBook.get(bookNumber(entry))?.has(name)));
