@@ -1,0 +1,29 @@
+# What "our infrastructure" means in this research
+
+A reader of Mulligan's work needs to know what we already have, to answer "where does this idea already exist with us" and "what does it add". This sheet is a summary; the files named are where to check. Everything here is as of 23 Dec 2026.
+
+## Three projects by the same owner
+
+- **Org Brain** (`/home/user/org-brain`): the platform in production. People and AI agents do work for an organization and everything is kept on record. Its vocabulary is `GLOSSARY.md`. Decisions of record are `knowledge/decisions/CD-*.md`. The harness that gives each AI agent its instructions, skills and tools is under `harness/`.
+- **Karant** (`/home/user/awannaphasch2016/karant`): the owner's earlier project. Its glossary is `CONTEXT.md` (about 4,300 lines, each entry with provenance and "where we depart"). Records under `docs/record/`, decisions under `docs/adr/`, skills under `.claude/skills/`.
+- **SS Automation** (`/home/user/awannaphasch2016/ss-automation`): earlier still. Its kernel is `.claude/kernel/` (`glossary.yaml`, `axioms.yaml`, `principles.yaml`); guides under `docs/guides/`.
+
+## What exists that bears on this research
+
+1. **Gates with fixed choices, judged by a person.** Every step of a project in Org Brain ends in a gate whose decision is one of approve, reject, revise (`lib/` code and `GLOSSARY.md`). A person may hand some of these decisions to a delegate agent under a grant; some steps are "decided by a person only". Karant calls the same thing a decision gate and rules that "the agent must not be able to answer its own gate".
+2. **The doer does not accept its own work.** Owner's ruling of 22 Dec 2026: acceptance belongs to an independent person or mechanism; the planned fix is a validator built from the cheapest thing that suffices: code, then Jev, then a model, then a specialized AI agent, then a person. Not built.
+3. **Jev.** A decision model the owner will use as it is: it answers a typed question (yes or no, a choice among options, a classification) with a calibrated probability. It is NOT built into Org Brain or tested in this phase. See `/home/user/org-brain/.claude/skills/typesafe-ai/` for what it is.
+4. **Graders, calibration, experiments.** Org Brain has graders (an AI agent or a script that scores work against a rubric), calibration of a grader against known verdicts, hypotheses written before a run, experiments with arms, and invalid experiments kept for their lesson (`GLOSSARY.md` entries Grader, Calibrate, Known verdict, Hypothesis, Evaluate; `knowledge/decisions/CD-070.md` and nearby).
+5. **A writer-and-verifier unit and a grade-and-revise loop** (`lib/intelligent-unit.mjs`, `lib/grade-refine-loop.mjs`): one AI agent writes, another checks, with a threshold and a cap on rounds.
+6. **Rules with a grade.** Each knowledge record says how its rule is held: by a test, by code, by instructions only, or not at all. Owner's ruling: two lines per rule (where it is carried; what happens to a breach).
+7. **Three ways a principle is carried** (owner, 22 Dec 2026): in context (raises the chance it is used); as an option in a decision circuit (an AI agent explicitly picks among a few choices, narrowed step by step until small enough for Jev); enforced by code.
+8. **The decision gate as the building block** (text the owner passed on, 23 Dec 2026): an input, the present state and context, and a fixed set of choices go in; one choice or an abstention comes out; the judge may be code, Jev, a model or a person. Gates compose into decision circuits; a gate may choose how to think, not only what to do. Nothing of this is built beyond item 1.
+9. **The vocabulary work in progress.** A curated dictionary, not a complete one: a word is in when we rely on it often and a shared reading is worth having. Each entry: a general definition, stated where it fits in the owner's eleven concepts (entity, property, relation, constraint; state, event, process, context; function, identity, modality; from SS Automation `docs/adr/011-eleven-primitive-ontology.md`); then examples of the word in several contexts, each with usage, interpretation and why it fits; analogies. A use nobody wrote down is allowed if it makes sense under the definition. Outlines of seventeen books exist at `/tmp/claude-0/s/394193438995/scratchpad/outlines/out/`.
+10. **A book of questions** (planned, text only): questions with a few options each that lead a reader to the one word or section that fits the case in hand. It is a decision circuit written as text.
+11. **Karant's related ideas.** Semantic conformance (probes with expected resolutions show agreement on the probes, never shared meaning); sameness testing (SS Automation: identity criteria against incidental properties); the analogy register and its test of whether an analogy can supply the next word; "false compression" (calling two things one is a claim that owes a check); routes (one entry point per class of task); the acceptance loop (PALAD) and its binding contract; the maturity ladder (ad hoc, then skill, then DSL, then charter); a "narrative borrow". Karant's glossary lists "semantic compiler" as a phrase to avoid because it "promises soundness over natural language that nothing can provide".
+12. **Records, runs, events, obligations, spend.** Org Brain keeps append-only records, runs with a stop reason from a closed list, obligations with a due point, a spend reservation before each model call and a usage record after it, and a fingerprint of what a grader was run with.
+13. **The agent bus.** Platform agents hand work to each other as items with dated progress entries.
+
+## What we do not have
+
+No mechanism that turns an intent into a circuit of decisions. No registry of capabilities searched by meaning. No simulation of a workflow before running it. No provenance carried inside a generated text. No cache of earlier judgments keyed by context. No decision circuits in code at all.
