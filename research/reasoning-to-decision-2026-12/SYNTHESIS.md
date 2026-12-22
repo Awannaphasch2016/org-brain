@@ -18,9 +18,9 @@ Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: Hugo 
 ## 1. The answer in short
 
 1. **No existing project turns an intent into a circuit of decisions by itself.** In every project read, an AI agent or a person does that step by following written instructions, and nothing measures how well it goes. Two papers that come closest list it as future work.
-2. **Everything after that step exists somewhere, at least once:** a checked form for one decision, a checked form for a flow of decisions, running, pausing for a person, replay, fitting thresholds, rewording questions, rewriting a whole flow.
+2. **Everything after that step exists somewhere, at least once:** a checked form for one decision, a checked form for a circuit of decisions, running, pausing for a person, replay, fitting thresholds, rewording questions, rewriting a whole circuit.
 3. **DSPy is a good optimizer and a poor representation.** It has a Jev client of its own, marked experimental. A DSPy program is not data that can be inspected, cannot ask a person, cannot answer "cannot tell", and lives in Python while our platform is Node.
-4. **The step no project read has is the check against the intent.** None derives the test of success from the intent and then has it judged independently. In the wider field such checks exist only where the result is formal, such as access-control policy; for a flow that mixes code and judgments none was found. Our acceptance rule, known verdicts and experiment protocol already do part of this.
+4. **The step no project read has is the check against the intent.** None derives the test of success from the intent and then has it judged independently. In the wider field such checks exist only where the result is formal, such as access-control policy; for a circuit that mixes code and judgments none was found. Our acceptance rule, known verdicts and experiment protocol already do part of this.
 5. **My recommendation: do not build a compiler. Extend the obligations and judgments we already have.** Section 2 explains why, and how Hugo's check changed what I first wrote.
 
 ## 2. One form under all of it
@@ -43,7 +43,7 @@ The shape: **a question with a closed set of answers, put to a judge over a stat
 
 **Hugo's check (23 Dec 2026): my first version of this section was wrong about where the shape lives in our code.** I wrote that a decision circuit is a workflow definition at a finer grain and that `lib/gate-*.mjs` is the thing to extend. I had read file headers, not the code. What the code says:
 
-- **A workflow definition is not a flow.** It is a constant in a module: a key, a title and an ordered list of phases. The next phase is the next item in the list (`lib/workflows.mjs:157-164`). No branch, no route for "cannot tell", no route for failure.
+- **A workflow definition is not a circuit.** It is a constant in a module: a key, a title and an ordered list of phases. The next phase is the next item in the list (`lib/workflows.mjs:157-164`). No branch, no route for "cannot tell", no route for failure.
 - **The gate in `lib/gate-*.mjs` is a decision on a pull request shown as a card.** It requires a pull request, a commit and a signed decision by a person on Slack or the web, and an approval merges the commit (`lib/platform-schema.mjs:403-418`; `lib/gate-decision.mjs:165-185`). A judge that is code, Jev or a model has no valid place in it. It is the most security-sensitive code we have and should not be made generic.
 - **`execution.mechanism` says how a step's team runs.** It is not a slot for a judge.
 
@@ -66,8 +66,8 @@ The shape: **a question with a closed set of answers, put to a judge over a stat
 - **Small size.** Obligations are created for a few things, not for each narrow question.
 - **A route for "cannot tell".** The value exists; a route per gate does not.
 - **The record.** No probability is stored anywhere (graders give scores from 0 to 10), an obligation has a subject but no question text, and nothing ties a verdict to what happened later.
-- **A form for a flow of gates, as data.** None exists.
-- **Something that walks a flow of small gates.** What runs today is a fixed list of phases, each a whole session ending in a pull request.
+- **A form for a circuit of gates, as data.** None exists.
+- **Something that walks a circuit of small gates.** What runs today is a fixed list of phases, each a whole session ending in a pull request.
 
 Two of your rulings bear on the order of any work: no database change in the vocabulary stage, and a new table is built with its first reader.
 
@@ -82,8 +82,8 @@ Two of your rulings bear on the order of any work: no database change in the voc
 | **DAF-JEV** | Sound arithmetic for networks of beliefs; choosing the next question by current uncertainty | Yes as a Python 3.14 library, MIT | "Calibration" compares Jev with itself. Its one real run reports 0.434 where the textbook tables in its own tests give 0.110 (the reader's recomputation; the README does not mention the gap) |
 | **TypeWright** | The discipline: four separate files of labelled cases (train, validate, calibrate, test), a review flag when evidence is thin, a frozen file that runs without DSPy | From source only. Its live path needs DSPy 3.4.0 exactly; DSPy has since removed the class it builds on | "Alignment with DSPy is done" holds for one old version |
 | **The Intent Compiler** | A checkable plan between the sentence and the action; a closed list turns inventing into choosing | No: an article with no code and no results | Its "reliability bound" is a definition of average error, not a bound |
-| **JevHarness** (found in the lists) | The whole flow as one text a model can rewrite; the validator shown to the writer; an outage never counted as a bad flow | Partly: no licence, some nodes run on macOS only | Its diagram shows a model writing the first flow; no code does that. Five of six newly won games were against a random opponent |
-| **jevy** (found in the lists) | A small checked language for one flow: doubt and failure as visible routes, a worst-case cost before the first call, a stopped flow stored as a small record | Yes from Node 22: npm, MIT, no dependencies. First released 6 Dec 2026 | "Uncertain or failed calls always route to an explicit fallback": a failed request can stop the run |
+| **JevHarness** (found in the lists) | The whole circuit as one text a model can rewrite; the validator shown to the writer; an outage never counted as a bad circuit | Partly: no licence, some nodes run on macOS only | Its diagram shows a model writing the first circuit; no code does that. Five of six newly won games were against a random opponent |
+| **jevy** (found in the lists) | A small checked language for one circuit: doubt and failure as visible routes, a worst-case cost before the first call, a stopped circuit stored as a small record | Yes from Node 22: npm, MIT, no dependencies. First released 6 Dec 2026 | "Uncertain or failed calls always route to an explicit fallback": a failed request can stop the run |
 | **Sapho** (found in the lists) | An acceptance test tied to exact fingerprints; a result must beat the best constant guess; a model may not mark its own work | As a Rust tool built from source, AGPL | "Measured once on held-out cases": nothing limits it to once |
 | **DecisionOps, trimset** (found in the lists) | Fitting a threshold to a stated error rate, or refusing when the cases are too few | Yes offline. DecisionOps is Apache-2.0 | Not examined for overstatement |
 
@@ -93,7 +93,7 @@ Two of your rulings bear on the order of any work: no database change in the voc
 |---|---|---|
 | 1. An intent in plain language | prompt2jev, jevc, JevHarness accept one | Accepted as text. None keeps it as a checked record. One paper (AutoCedar) completes and freezes it first, in one narrow domain |
 | 2. Find the questions, decisions, relations, limits and outcomes | jevc's five rules; prompt2jev's split table | Written methods only, carried out by an AI agent, **never measured** |
-| 3. A form in between | jevc (one decision); jevy and Sapho (a flow); TypeWright (Jev only); JevHarness | Good forms exist. None holds the intent, the reasons or what was left out, except jevc's list of the remainder |
+| 3. A form in between | jevc (one decision); jevy and Sapho (a circuit); TypeWright (Jev only); JevHarness | Good forms exist. None holds the intent, the reasons or what was left out, except jevc's list of the remainder |
 | 4. Turn the form into something that runs | jevc (six targets), JevHarness, jevy | Covered |
 | 5. Each operation by Jev, code, a model or a person | DSPy swaps Jev and a model by hand; prompt2jev has a rubric | **Nobody chooses among all four from evidence.** Only jevy can wait for a person's answer; Jev Decision Graph and DAF-JEV can only end by handing a case to one |
 | 6. Run it | all of them | Covered. Only jevy can stop and continue days later |
@@ -157,15 +157,15 @@ Two of your rulings bear on the order of any work: no database change in the voc
 |---|---|---|
 | Asking Jev a typed question | **Reuse** | Jev's own JavaScript client. jevc's request and response validators are a candidate |
 | The gate: question, closed answers, state, fallback | **Use what we have, and extend it** | Obligations and judgments, not `lib/gate-*.mjs` (Hugo). Borrow from jevc: ask for evidence, compute the verdict in code, list what could not be expressed |
-| A form for a flow of gates | **Borrow the idea; build small** | jevy's routes for doubt, failure and waiting. Held as data, with the judge named as a slot |
+| A form for a circuit of gates | **Borrow the idea; build small** | jevy's routes for doubt, failure and waiting. Held as data, with the judge named as a slot |
 | A checker of that form | **Borrow the list of checks; try jevy's package** | Missing fallbacks, loops, worst-case cost, unknown names. jevc's wording checks |
-| Running a flow, waiting for a person | **Build small; use what we have around it** | Waiting, stop reasons and records exist at the grain of a step. Nothing walks a flow of small gates (Hugo): that needs a small runner, or runs as code inside one step |
-| Writing the first flow from an intent | **Borrow the method** | jevc's translation request and prompt2jev's split table, carried out by an AI agent in our harness and corrected by the checker. No framework |
+| Running a circuit, waiting for a person | **Build small; use what we have around it** | Waiting, stop reasons and records exist at the grain of a step. Nothing walks a circuit of small gates (Hugo): that needs a small runner, or runs as code inside one step |
+| Writing the first circuit from an intent | **Borrow the method** | jevc's translation request and prompt2jev's split table, carried out by an AI agent in our harness and corrected by the checker. No framework |
 | Choosing the judge for each gate | **Build: missing everywhere** | Start by rule, by hand and on record: code first, then Jev, then a model, then a person |
 | The record of each decision | **Extend what we have** | Add the exact question, the version, the probability, the action and the later outcome. This cannot be added afterwards. Hugo agrees |
 | Fitting a threshold | **Reuse offline, later** | DecisionOps, or under 100 lines of our own. Only once recorded cases exist |
 | Rewording questions automatically | **Avoid for now** | Needs hundreds of labelled cases |
-| Rewriting a whole flow automatically | **Avoid for now** | One project, thin evidence |
+| Rewriting a whole circuit automatically | **Avoid for now** | One project, thin evidence |
 | Networks of beliefs | **Avoid; borrow one rule** | Record where a probability came from apart from what it means |
 | Judging the result against the intent | **Build: missing everywhere** | On our known verdicts and experiment protocol, which today cover graders only (Hugo). Borrow Sapho's binding to fingerprints and its rule that a result must beat the best constant guess |
 | A new language, an optimizer, a calibration library | **Avoid entirely** | |
@@ -203,7 +203,7 @@ Two of your rulings bear on the order of any work: no database change in the voc
 - **2, a dictionary word as a yes-or-no test.** It is the bridge between the vocabulary and the gates.
 - **16, fetching a definition when a word comes up.** It tests directly whether the vocabulary helps an AI agent.
 
-Items 3 and 7 fold into the experiment on writing a first flow. Item 9 folds into tuning. I would drop 4 and 17 as separate studies: his operation vocabulary gives us nothing our gate and plain code do not, and discovery needs a set of gates to search first.
+Items 3 and 7 fold into the experiment on writing a first circuit. Item 9 folds into tuning. I would drop 4 and 17 as separate studies: his operation vocabulary gives us nothing our gate and plain code do not, and discovery needs a set of gates to search first.
 
 **The sixteen further topics:** four are superseded by today's technology, six are already covered, two are kept as knowledge, one goes into the calibration set, and three could be tried (alternative reasoning paths, symbols read in context, discovery, which is item 17 again).
 
@@ -220,7 +220,7 @@ From the wider-field reader, each with its source in `ledger/related-work.md`. I
 
 1. **Put everything code can settle into code first.** In one study code checks alone reached 68%, decision-model questions alone 57%, both 72%, neither 50%. In another (DeciderGraph, `ledger/related-work.md:156`), every edge condition in two hand-built graphs turned out to have a code rule.
 2. **A checker cannot repair an intent nobody stated.** Complete it, have it approved in small pieces, then freeze it before generating anything.
-3. **Write the first flow from a real run, not from the description alone.** Flows made without evidence of a run were brittle.
+3. **Write the first circuit from a real run, not from the description alone.** Flows made without evidence of a run were brittle.
 4. **Always include the plain baseline.** For 37% to 63% of 35 techniques from one 2026 conference, a newer model with a single prompt did better.
 5. **A decision that helps in one workflow can hurt in another.** Test the whole, with a control.
 6. **Replace a judge only through a gate that can say no.** Agreement with the old judge is not correctness.
@@ -233,8 +233,8 @@ From the wider-field reader, each with its source in `ledger/related-work.md`. I
 |---|---|---|---|
 | 1 | Does the vocabulary help at all? | The same tasks by the same AI agent with the dictionary entries and without, scored by a judge named beforehand | No gain in accuracy, or a gain smaller than the added reading |
 | 2 | How much of a real workflow can code decide? | List every judgment in one existing step, and mark which a rule could settle | Few can, which would raise the worth of Jev and lower that of plain code |
-| 3 | Can an AI agent write a first flow that holds up? | From the record of one real run, write the gates by the borrowed method; compare with a flow written by hand; count limits it added and missed | It adds limits nobody stated, or misses more than the hand-written one |
-| 4 | Is the flow better than one prompt? | The same cases through the flow and through a single prompt to a strong model | The single prompt is as good |
+| 3 | Can an AI agent write a first circuit that holds up? | From the record of one real run, write the gates by the borrowed method; compare with a circuit written by hand; count limits it added and missed | It adds limits nobody stated, or misses more than the hand-written one |
+| 4 | Is the circuit better than one prompt? | The same cases through the circuit and through a single prompt to a strong model | The single prompt is as good |
 | 5 | Is "the same form at two grains" true in our code? **Done, 23 Dec 2026.** | Hugo read the gate code, the workflow definition, obligations, judgments and the loop policy | Result: false for the gate code and the workflow definition, where the change would be large. True for obligations and judgments, where it is small. Option E stands with its base changed |
 
 Experiments on swapping a judge and on fitting thresholds need recorded Jev answers, so they come later.
@@ -243,21 +243,21 @@ Experiments on swapping a judge and on fitting thresholds need recorded Jev answ
 
 1. **One definition of a small gate, as an obligation with a judgment.** Its parts: question, closed answers, state, judge slot, the route for "cannot tell", the route for failure. The approval of a step by a person stays as it is.
 2. **One record per decision**, extended as in section 8.
-3. **One form for a flow of gates, as data**, and one checker for it.
-4. **One written method for writing a first flow**, borrowed from jevc and prompt2jev, used by an AI agent and corrected by the checker. The result is an artifact like any other: an independent judge accepts it, and its writer does not.
-5. **One acceptance test per intent**, written by someone other than the writer of the flow, fixed before the flow is written.
+3. **One form for a circuit of gates, as data**, and one checker for it.
+4. **One written method for writing a first circuit**, borrowed from jevc and prompt2jev, used by an AI agent and corrected by the checker. The result is an artifact like any other: an independent judge accepts it, and its writer does not.
+5. **One acceptance test per intent**, written by someone other than the writer of the circuit, fixed before the circuit is written.
 
-That is five things, plus a small runner for a flow (section 8). A language, an optimizer and a calibration library are not among them.
+That is five things, plus a small runner for a circuit (section 8). A language, an optimizer and a calibration library are not among them.
 
 ## 13. Where I disagree with proposals of yours and with earlier work of mine
 
-- **"Compiler" is the wrong word for the step that matters.** Karant's glossary already warns against "semantic compiler" because it "promises soundness over natural language that nothing can provide". DSPy uses "compile" for tuning. jevc itself separates the two honestly: an AI agent "lifts" plain language into the form, and only the checked steps after that are compiling. I would say "writing a flow" for the first and keep "compile" for steps a checker can refuse.
+- **"Compiler" is the wrong word for the step that matters.** Karant's glossary already warns against "semantic compiler" because it "promises soundness over natural language that nothing can provide". DSPy uses "compile" for tuning. jevc itself separates the two honestly: an AI agent "lifts" plain language into the form, and only the checked steps after that are compiling. I would say "writing a circuit" for the first and keep "compile" for steps a checker can refuse. (I first wrote "flow" for the thing itself. Our glossary lists "flow" written alone as a word to avoid, because it is taken for a user journey, so I use your word, circuit.)
 - **DSPy as the foundation.** See sections 5 to 7.
 - **Mulligan as a foundation.** See section 9.
 - **Networks of beliefs as the next step for circuits.** The one project that does it feeds unvalidated numbers into exact arithmetic and reports 0.434 where the textbook tables give 0.110.
 - **My own first version of section 2 was wrong** about where the gate lives in our code. Hugo corrected it.
 - **My own summary sheet was wrong** to say we keep no provenance inside generated text.
-- **My own interim note was wrong** to say JevHarness has a model write the first flow.
+- **My own interim note was wrong** to say JevHarness has a model write the first circuit.
 - **My acceptance criteria for the books counted coverage.** Experiment 1 is the correction.
 
 ## 14. Open questions and decisions
