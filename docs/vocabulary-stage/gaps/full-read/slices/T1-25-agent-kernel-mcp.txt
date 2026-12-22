@@ -1,0 +1,13 @@
+/home/user/awannaphasch2016/agent-kernel-mcp/README.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/CLAUDE.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/commands/evolve.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/commands/metadata.yaml
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/commands/run.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/commands/squeeze.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/commands/task-manager.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/domain_packs/registry.yaml
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/kernel/schema.yaml
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/principles/index.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/skills/README.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/skills/agentdb-advanced/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/assets/skills/agentdb-learning/SKILL.md

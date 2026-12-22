@@ -1,0 +1,31 @@
+/home/user/org-brain/knowledge/sources/srs-reference/2026-11-10/3. Software Requirements Specification.txt
+/home/user/org-brain/knowledge/sources/tor-reference/2026-11-10/1. TOR.txt
+/home/user/org-brain/knowledge/standards/README.md
+/home/user/org-brain/knowledge/standards/STD-DEV-001.md
+/home/user/org-brain/knowledge/standards/STD-DEV-002.md
+/home/user/org-brain/knowledge/standards/STD-DEV-003.md
+/home/user/org-brain/knowledge/standards/STD-DOC-001.md
+/home/user/org-brain/knowledge/standards/STD-DOC-002.md
+/home/user/org-brain/knowledge/standards/STD-GOV-001.md
+/home/user/org-brain/knowledge/standards/STD-GOV-002.md
+/home/user/org-brain/knowledge/standards/STD-GOV-003.md
+/home/user/org-brain/knowledge/standards/STD-GOV-004.md
+/home/user/org-brain/knowledge/standards/STD-GOV-005.md
+/home/user/org-brain/knowledge/standards/STD-GOV-006.md
+/home/user/org-brain/knowledge/standards/STD-GOV-007.md
+/home/user/org-brain/knowledge/standards/STD-GOV-008.md
+/home/user/org-brain/knowledge/standards/STD-GOV-009.md
+/home/user/org-brain/knowledge/standards/STD-GOV-010.md
+/home/user/org-brain/knowledge/standards/STD-QUA-001.md
+/home/user/org-brain/knowledge/standards/STD-QUA-002.md
+/home/user/org-brain/knowledge/standards/STD-QUA-003.md
+/home/user/org-brain/knowledge/standards/STD-QUA-004.md
+/home/user/org-brain/knowledge/standards/STD-QUA-005.md
+/home/user/org-brain/knowledge/standards/STD-QUA-006.md
+/home/user/org-brain/knowledge/standards/STD-QUA-007.md
+/home/user/org-brain/knowledge/standards/STD-QUA-008.md
+/home/user/org-brain/knowledge/standards/STD-SEC-001.md
+/home/user/org-brain/knowledge/standards/STD-SEC-002.md
+/home/user/org-brain/knowledge/standards/STD-SEC-003.md
+/home/user/org-brain/knowledge/standards/STD-SEC-004.md
+/home/user/org-brain/knowledge/standards/STD-SEC-005.md

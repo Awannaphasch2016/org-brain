@@ -1,0 +1,268 @@
+# T1-18-ss-automation
+## Coverage
+- Read in full: 19 files, 9090 lines
+- All paths below are relative to /home/user/awannaphasch2016/ss-automation/.claude/
+- domain_packs/registry.yaml (517)
+- domain_packs/web-motion/backends.yaml (215)
+- domain_packs/web-motion/patterns.yaml (300)
+- domain_packs/web-motion/schema.yaml (101)
+- domain_packs/web-motion/verification.yaml (197)
+- evolution/2026-01-02-infrastructure-application-contract.md (777)
+- evolution/2026-01-02-python-project-management.md (324)
+- evolution/2026-01-02-ticker-resolution.md (698)
+- evolution/2026-01-03-boundary-framework-completion.md (351)
+- evolution/2026-01-03-boundary-verification-framework.md (696)
+- evolution/2026-01-03-deployment-testing.md (778)
+- evolution/2026-01-03-deployment-updates-ready.md (258)
+- evolution/2026-01-03-deployment.md (602)
+- evolution/2026-01-03-execution-boundary-verification.md (523)
+- evolution/2026-01-03-metacognition-phase2-phase3-complete.md (637)
+- evolution/2026-01-03-metacognition-reflect-enhancement.md (486)
+- evolution/2026-01-03-new-commands-implementation.md (754)
+- evolution/2026-01-03-skill-integration-complete.md (388)
+- evolution/2026-01-03-thinking-architecture-boundary-framework.md (488)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 0] A domain's vocabulary and grammar is itself a registered thing, one layer above the specs written in it; each spec names the language it is written in. | "Every specification implicitly or explicitly uses a DSLP." | domain_packs/registry.yaml:11
+- [Book 0] Three layers: the language, a spec that is an instance of the language, and commands that operate on specs. | "Layer 2: DSLP (this registry) - defines WHAT language specs use" | domain_packs/registry.yaml:7
+- [Book 0] A reader of a spec checks which language it declares before interpreting it. | "Commands that read specs should check the `dslp` field to know" | domain_packs/registry.yaml:503
+- [Book 0] Languages relate to each other by declared relations: one embeds another, one is verified by another. | "feature_contract specs can embed behavioral_invariant specs" | domain_packs/registry.yaml:472
+- [Patterns] A pattern is a record with fixed parts: id, natural-language triggers, an implementation-neutral template, parameters with defaults and ranges, variants. | "Patterns are implementation-neutral semantic templates" | domain_packs/web-motion/patterns.yaml:297
+- [Patterns] A pattern is found from plain words by its listed trigger phrases. | "Natural language triggers enable intent-to-pattern matching" | domain_packs/web-motion/patterns.yaml:300
+- [Patterns] A variant changes a pattern without making a new one; patterns compose into named combinations. | "Variants provide common modifications without creating new patterns" | domain_packs/web-motion/patterns.yaml:299
+- [The algebra] Stepwise lowering of abstraction: intent, semantic spec (L1), pattern plan (L2), implementation plan (L3), artifact; the choice of carrier happens at one named step and a person may override it. | "Backend selection happens at L2→L3 transition" | domain_packs/web-motion/backends.yaml:212
+- [Book 5] Each carrier (backend) is described by its capabilities and its limitations, and selection rules read those. | "selection_criteria:" | domain_packs/web-motion/backends.yaml:163
+- [Book 2] The same four questions are asked of any thing in any domain (what exists, how it looks, how things relate, how it responds), with tools bound per domain. | "Each domain provides tools/methods for extracting each layer." | domain_packs/registry.yaml:330
+- [Book 2] An observation is valid only after the observed thing has settled; the capture procedure is part of the check. | "All animated elements reached final state" | domain_packs/web-motion/verification.yaml:47
+- [Book 2] A cheap proxy tells whether an observation captured anything at all. | "Screenshot file size indicates content presence" | domain_packs/web-motion/verification.yaml:130
+- [Book 2] Known ways a check goes wrong are kept as symptom, cause, fix triples. | "cause: \"Screenshot taken mid-animation\"" | domain_packs/web-motion/verification.yaml:164
+- [Book 2] Evidence has four named strengths (surface, content, observability, ground truth); an exit code is the weakest. | "Exit code is weakest evidence - verify through smoke tests and ground truth." | evolution/2026-01-03-deployment.md:384
+- [Book 2] Five layers of correctness: syntactic, semantic, boundary, configuration, intentional. | "**Layer 5** | Intentional | Usage matches designed purpose" | evolution/2026-01-03-boundary-framework-completion.md:203
+- [Book 2] A thing has a designed purpose; use that works but goes against the purpose is a fault with its own name. | "Using async Lambda for sync API → works but WRONG" | evolution/2026-01-03-boundary-verification-framework.md:136
+- [Book 1] A thing's intention and the reasons for its settings are written on the thing itself, so use can be checked against them. | "# INTENTION: [What is this Lambda designed for?]" | evolution/2026-01-03-boundary-verification-framework.md:544
+- [Book 2] A claim about a kind cannot be verified; it must be lowered to named instances first. | "**Limitation**: Too abstract to verify" | evolution/2026-01-03-boundary-verification-framework.md:250
+- [Book 6] Every boundary between two parts carries a contract, a validation and a failure mode. | "For each: contract, validation, failure mode" | evolution/2026-01-03-new-commands-implementation.md:60
+- [Book 1] One thing has different names in different systems: resolve at the edge to one canonical record, use each system's own name inside it, show the person both. | "**Pattern**: \"Resolve at boundaries, use canonical internally\"" | evolution/2026-01-02-ticker-resolution.md:146
+- [Book 1] The person should never have to say which naming system a name comes from. | "Users should not need to specify symbol type" | evolution/2026-01-02-ticker-resolution.md:382
+- [Book 2] What a thing is used for is read from which of its fields are actually read, not from what it says it stores. | "Understanding ticker_info usage revealed intent diverged from implementation:" | evolution/2026-01-02-ticker-resolution.md:463
+- [Time and mortality] A periodic review compares written rules with actual practice and sorts findings four ways: positive drift, negative drift, new patterns, abandoned patterns. | "**Positive drift** (practices exceeding documented principles):" | evolution/2026-01-03-deployment.md:28
+- [Time and mortality] Each review names the date, focus and success criteria of the next one. | "**Recommended**: 2026-02-02 (30 days from now)" | evolution/2026-01-02-infrastructure-application-contract.md:741
+- [Book 3] A rule is promoted in stages: practice, extracted pattern with counted instances, a check of its level, then the rule text. | "Practice over weeks/months → Pattern emerges → Evidence accumulates → Principle graduates" | evolution/2026-01-03-boundary-verification-framework.md:345
+- [Book 3] A pattern can sit extracted and never promoted; that state is itself a finding. | "Pattern extracted in abstraction file but not graduated to principle." | evolution/2026-01-02-infrastructure-application-contract.md:28
+- [Patterns] A pattern record states how often it was seen and how sure the claim is; its instances include cases done right, not only failures. | "### Instance 3: Timezone Validation (Correct)" | evolution/2026-01-03-execution-boundary-verification.md:198
+- [Mechanism] A safeguard can be lost when the thing it guarded is restructured; an abandoned practice is marked intended or not. | "NOT intentionally abandoned - migration gap" | evolution/2026-01-02-infrastructure-application-contract.md:325
+- [Mechanism] A rule declares what it needs from the environment, and a test maps each rule to those needs. | "PRINCIPLE_ENV_VAR_CONTRACT = {" | evolution/2026-01-02-infrastructure-application-contract.md:547
+- [Book 5] Rules, code and infrastructure are three layers that must be changed together, in a stated order. | "Must maintain contract between all three layers" | evolution/2026-01-02-infrastructure-application-contract.md:368
+- [Book 3] A gate may be bypassed under stated conditions; the bypass uses only what the validated pipeline built, is traceable, is documented and leaves a follow-up. | "Not all blockers require fixing - some can be safely bypassed when evidence supports safety." | evolution/2026-01-03-deployment.md:301
+- [Book 3] Gates differ in weight; two gates can block each other in a circle, and the one least needed for safety is the one to bypass. | "In circular dependencies, bypass the constraint that's least essential to safety" | evolution/2026-01-03-deployment.md:135
+- [Book 5] What was tested is exactly what is released: build once, identify by content digest, never by a movable tag. | "Use immutable image digests, not tags." | evolution/2026-01-03-deployment.md:67
+- [Book 4] The conditions for undoing an act are declared before it; the failed result is kept for study. | "Don't delete failed deployment (preserve for investigation)" | evolution/2026-01-03-deployment.md:382
+- [Mechanism] Test the built artifact in an environment that matches where it will run; tests on what is already deployed miss a fresh start. | "Only tests EXISTING deployments (already have correct config)" | evolution/2026-01-03-deployment-testing.md:156
+- [Mechanism] Three test environments (local, container, deployed), each catching what the others cannot. | "**Progressive testing**: All three required, each catches different issues" | evolution/2026-01-03-deployment-testing.md:561
+- [Value and cost] Patterns are ranked by counted impact, not by how recent they are. | "**Lesson**: Prioritize patterns by evidence of impact, not recency" | evolution/2026-01-03-deployment-testing.md:708
+- [Measuring] A rule change states its expected effect as numbers with a baseline, and the effect is measured afterwards. | "Track deployment failures before/after updates" | evolution/2026-01-03-deployment.md:557
+- [Thinking] Blind-spot check in four parts: rule compliance, assumption inventory, paths not tried, local optimum. | "Blindspot: Never questioned the constraint itself" | evolution/2026-01-03-metacognition-reflect-enhancement.md:410
+- [Thinking] Count attempts by type (fixing the execution, questioning the constraint, trying another path); a lopsided ratio is the stuck signal. | "**Stuck signal threshold**: 3+ iterations same approach = likely local optimum" | evolution/2026-01-03-metacognition-reflect-enhancement.md:146
+- [Thinking] Hypotheses are ranked also by how many unverified assumptions they rest on; assumptions are checked before the hypothesis. | "Assumption count (fewer unverified assumptions = more reliable)" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:156
+- [Mechanism] A failure is traced step by step to the rule that was broken, and each breach is sorted by what keeping the rule would have done. | "1. Prevented failure: Following principle blocks step entirely" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:220
+- [Mechanism] A table from kind of error to the rules most likely broken. | "| Silent failure      | No validation             | #1, #2             |" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:72
+- [Book 3] An audit against the rules is scoped by the situation: before release, after an incident, in review, weekly. | "AFTER incident:" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:46
+- [The manual] Before adding a tool, test it for redundancy against existing ones; prefer extending an existing one. | "Enhance existing metacognitive commands instead of creating redundant skill." | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:19
+- [Book 3] A risky act needs explicit invocation by a person, a forced pre-check that cannot be skipped, and approval; automatic detection is not enough. | "**Explicit deployment intent** (user must invoke /deploy)" | evolution/2026-01-03-new-commands-implementation.md:254
+- [Book 4] Snapshot a plan before exploring an alternative, and snapshot again before restoring, so both moves can be undone. | "5. Creates safety backup before restore (undo capability)" | evolution/2026-01-03-new-commands-implementation.md:324
+- [Book 0] A review may conclude "change nothing", recorded with the question, the answer and the counter-arguments rebutted. | "**Answer**: **NO - Do not update Thinking Process Architecture**" | evolution/2026-01-03-thinking-architecture-boundary-framework.md:12
+- [Book 0] If content has no natural section in a document, it does not belong there. | "**No natural fit** → Strong signal it doesn't belong in this document" | evolution/2026-01-03-thinking-architecture-boundary-framework.md:177
+- [Book 0] Tests for whether a rule is written at the right level: two sentences, stable, no lists, no code, under 25 lines. | "- ✅ Can explain principle in 2 sentences" | evolution/2026-01-03-execution-boundary-verification.md:336
+- [Time and mortality] When the rule set moves to a new project, working notes are cleared and inherited rules must be checked against the new domain. | "- Journals: 0 (directory cleared during migration)" | evolution/2026-01-02-python-project-management.md:283
+- [Thinking] A pattern can come bottom-up from accumulated practice or top-down from a person's observation of the agent; the second is far faster. | "Process: Top-down (metacognitive observation → framework)" | evolution/2026-01-03-boundary-verification-framework.md:358
+## Terms and names
+- DSLP | coined protocol | "DSLP (Domain-Specific Language Protocol) is a META-LAYER above specifications." | domain_packs/registry.yaml:3
+- domain pack | structure | folder per domain holding schema, patterns, backends, verification | domain_packs/registry.yaml:513
+- specification (spec) | defined term | "Specifications - instances of DSLPs (desired state)" | domain_packs/registry.yaml:8
+- semantic_elements | field name | the vocabulary a DSLP offers (triggers, easings, drivers, effects) | domain_packs/registry.yaml:52
+- spec_commands | field name | which command creates, verifies, extracts or fixes a spec | domain_packs/registry.yaml:59
+- output_artifacts | field name | files a DSLP produces | domain_packs/registry.yaml:64
+- status / maturity | field names | "status: active" "maturity: production" | domain_packs/registry.yaml:69
+- web_motion | DSLP name | "Language for describing web animations and motion design" | domain_packs/registry.yaml:45
+- behavioral_invariant | DSLP name | "Language for describing what must be true about system behavior" | domain_packs/registry.yaml:76
+- feature_contract | DSLP name | "Language for describing feature contracts and acceptance criteria" | domain_packs/registry.yaml:116
+- api_contract | DSLP name | "Language for describing REST/GraphQL API contracts" | domain_packs/registry.yaml:154
+- aws_architecture | DSLP name | "Language for describing AWS infrastructure patterns" | domain_packs/registry.yaml:189
+- code_complexity | DSLP name | "Language for describing code quality metrics and refactoring needs" | domain_packs/registry.yaml:223
+- brand_style_matching | DSLP name | "Language for deducing optimal visual styles from brand + audience inputs" | domain_packs/registry.yaml:254
+- levels 0 to 4 (user, service, data, infra, config) | ladder | "level_0_user: \"User can perform action X\"" | domain_packs/registry.yaml:83
+- evidence layers 1 to 4 | ladder | "layer_4_ground_truth: \"Actual state changes\"" | domain_packs/registry.yaml:92
+- quantifiers (universal, existential) | borrowed from logic | "universal: \"∀ (all instances must satisfy)\"" | domain_packs/registry.yaml:94
+- verification modes (static, runtime) | distinction | "static: \"Code inspection\"" | domain_packs/registry.yaml:97
+- feature states | closed list | proposed, approved, implementing, verifying, complete | domain_packs/registry.yaml:127
+- traceability (links_to, depends_on) | field names | "links_to: \"ADRs, issues, PRs\"" | domain_packs/registry.yaml:134
+- priority matrix p0 to p3 | named rule | "p0_critical: \"High churn + high complexity\"" | domain_packs/registry.yaml:235
+- churn | metric | "Change frequency (git commits)" | domain_packs/registry.yaml:233
+- brand archetype | borrowed (Jung) | "Jungian brand personality (12 types)" | domain_packs/registry.yaml:263
+- deduction pipeline | named process | six steps from archetype to colour integration | domain_packs/registry.yaml:303
+- principles_library / pattern_library | field names | stores a DSLP deduces from | domain_packs/registry.yaml:286
+- domain extraction bindings | structure | "how extraction primitives (/extract-*) are implemented" | domain_packs/registry.yaml:329
+- L1 Elements, L2 Appearance, L3 Spatial, L4 Behavior | ladder | "L1 (Elements): What exists" | domain_packs/registry.yaml:333
+- detection_patterns | field name | clues that tell which domain a thing is in | domain_packs/registry.yaml:344
+- embeds / verified_by | relation names | relations between DSLPs | domain_packs/registry.yaml:474
+- WF-06, Auto4 | workflow names | receivers of a style spec | domain_packs/registry.yaml:319
+- scene_type | defined term | "High-level animation category" | domain_packs/web-motion/schema.yaml:11
+- driver | defined term | "What controls the animation timeline" | domain_packs/web-motion/schema.yaml:21
+- easing | borrowed (animation) | "Timing function for animation progression" | domain_packs/web-motion/schema.yaml:33
+- trigger | defined term | "When animation should start" | domain_packs/web-motion/schema.yaml:44
+- tracks | defined term | "Properties that change over time" | domain_packs/web-motion/schema.yaml:62
+- respect_reduced_motion | option | "Honor user's motion preferences" | domain_packs/web-motion/schema.yaml:78
+- scroll reveal, parallax, stagger, hover lift, number counter, fade and slide sequence | named patterns | the six library patterns | domain_packs/web-motion/patterns.yaml:10
+- semantic_template | field name | the implementation-neutral body of a pattern | domain_packs/web-motion/patterns.yaml:22
+- pattern_composition | field name | "Patterns can be combined for complex animations" | domain_packs/web-motion/patterns.yaml:286
+- backend | defined term | "Maps semantic patterns to specific implementation technologies" | domain_packs/web-motion/backends.yaml:2
+- declarative / imperative | backend type | value of a backend's type field | domain_packs/web-motion/backends.yaml:12
+- generator | defined term | "Each generator follows template: semantic_spec → code string" | domain_packs/web-motion/backends.yaml:215
+- stack_detection | structure | reads the project to recommend a primary and fallback backend | domain_packs/web-motion/backends.yaml:193
+- sameness / delta | named measure | "Δ_L4 = Σ(check_weight × check_delta)" | domain_packs/web-motion/verification.yaml:175
+- tolerance | field | "15% variance allowed" | domain_packs/web-motion/verification.yaml:16
+- capture methods (standard, animation_aware) | named protocols | "Full scroll-wait-capture protocol for scroll-triggered animations" | domain_packs/web-motion/verification.yaml:68
+- animation settlement | named check | all elements at final state before capture | domain_packs/web-motion/verification.yaml:46
+- animation states (initial, animating, final) | state machine | "State machine for scroll-triggered animations" | domain_packs/web-motion/verification.yaml:82
+- quality heuristics / failure patterns | structures | sanity proxies and symptom, cause, fix records | domain_packs/web-motion/verification.yaml:128
+- /animate, /sameness, /squeeze, /compare-behavior, /invariant | commands | create, verify, discover behaviour of a web_motion spec | domain_packs/web-motion/verification.yaml:186
+- /validate, /reconcile, /feature, /specify, /architect, /deploy, /refacter, /restructure, /recommend-style | commands | spec commands per DSLP | domain_packs/registry.yaml:100
+- Knowledge Evolution Report | document kind | dated review of rules against practice, made by /evolve | evolution/2026-01-02-infrastructure-application-contract.md:12
+- /evolve | command | "Report generated by `/evolve \"infrastructure-application contract\"`" | evolution/2026-01-02-infrastructure-application-contract.md:776
+- /abstract | command | finds a pattern across instances: "Detected via /abstract, not yet fixed!" | evolution/2026-01-02-infrastructure-application-contract.md:66
+- abstraction (file) | document kind | pattern record named kind-date-slug; kinds seen: failure_mode, decision, architecture | evolution/2026-01-03-deployment-testing.md:111
+- validations, analyses, bug-hunts, understanding, reports, checklists, examples, diagrams, specifications | note kinds (folders) | working-note kinds the reports cite as evidence | evolution/2026-01-03-boundary-framework-completion.md:316
+- journals, observations | note kinds | inputs counted in a review's scope | evolution/2026-01-02-python-project-management.md:283
+- positive drift / negative drift | defined terms | practice ahead of the rules / rules not followed | evolution/2026-01-03-deployment.md:28
+- documentation drift | term | "Commit messages reference non-existent principles" | evolution/2026-01-02-infrastructure-application-contract.md:93
+- abandoned pattern | term | a practice once done and no longer done | evolution/2026-01-02-infrastructure-application-contract.md:304
+- graduate / graduation checklist / graduation path | analogy (school) | promotion of a pattern to a rule | evolution/2026-01-02-infrastructure-application-contract.md:283
+- Infrastructure-Application Contract | named principle (#15) | code's needs and infrastructure's settings must match | evolution/2026-01-02-infrastructure-application-contract.md:346
+- startup validation | named pattern | check required settings before any work | evolution/2026-01-02-infrastructure-application-contract.md:306
+- silent fallback | anti-pattern | a default that hides a missing setting | evolution/2026-01-02-infrastructure-application-contract.md:360
+- copy-paste inheritance issue | coined phrase | a copy made before a requirement was added lacks it | evolution/2026-01-02-infrastructure-application-contract.md:68
+- God Lambda | analogy (God Object) | one oversized handler, later decomposed | evolution/2026-01-02-infrastructure-application-contract.md:51
+- contract test | term | test that config satisfies what rules require | evolution/2026-01-02-infrastructure-application-contract.md:544
+- Timezone Discipline | named principle | one time zone, stated explicitly, everywhere | evolution/2026-01-02-infrastructure-application-contract.md:392
+- Shared Virtual Environment Pattern | named pattern | several repositories share one environment by symlink | evolution/2026-01-02-python-project-management.md:22
+- Single Execution Path | named principle (#17) | "\"one way to do X\" philosophy" | evolution/2026-01-02-python-project-management.md:141
+- [PARENT_PROJECT] | placeholder | stands in for the earlier project's name | evolution/2026-01-02-python-project-management.md:32
+- ADAPTATION_STATUS.md | file | tracks moving the rule set to a new project | evolution/2026-01-02-python-project-management.md:232
+- dr dev verify / dr dev install / just setup | CLI commands | project CLI for setup and its check | evolution/2026-01-02-python-project-management.md:42
+- TickerResolver | component | resolves any symbol form to one canonical record | evolution/2026-01-02-ticker-resolution.md:35
+- Dual-symbol architecture | named pattern | two name forms, each used by its own subsystem | evolution/2026-01-02-ticker-resolution.md:80
+- ticker_master / ticker_aliases | tables | canonical record and its other names | evolution/2026-01-02-ticker-resolution.md:329
+- Intent Over Implementation | named principle (#11) | read purpose from use | evolution/2026-01-02-ticker-resolution.md:452
+- Execution Boundary Discipline | named principle (#20) | "Reading code ≠ Verifying code works." | evolution/2026-01-03-execution-boundary-verification.md:124
+- boundary types | closed list | Process, Network, Data, Permission, Deployment | evolution/2026-01-03-boundary-framework-completion.md:243
+- service / data / phase / network / permission boundary | closed list (second version) | the five kinds /architect names | evolution/2026-01-03-new-commands-implementation.md:54
+- phase boundary | term | a move between life stages, e.g. "Development → Lambda Runtime" | evolution/2026-01-03-deployment-testing.md:51
+- physical what / conceptual what | owner's distinction | named instance against kind | evolution/2026-01-03-boundary-framework-completion.md:45
+- entity identification / configuration / intention verification | named procedures | the three checklist sections | evolution/2026-01-03-boundary-framework-completion.md:43
+- Entity Mapping Table | structure | "boundary → source → target → contract" | evolution/2026-01-03-boundary-framework-completion.md:53
+- intention violation | term | use against designed purpose | evolution/2026-01-03-skill-integration-complete.md:119
+- Five Layers of Correctness | named ladder | syntactic, semantic, boundary, configuration, intentional | evolution/2026-01-03-boundary-framework-completion.md:193
+- Goldilocks Zone | analogy (fairy tale) | the right level for a rule: guides and explains why, no detail that changes | evolution/2026-01-03-execution-boundary-verification.md:30
+- content hierarchy | structure | "CLAUDE.md → Checklist → Skill → Code" | evolution/2026-01-03-execution-boundary-verification.md:407
+- Progressive Evidence Strengthening | named principle (#2) | verify through four evidence layers | evolution/2026-01-03-deployment-testing.md:278
+- Cross-Boundary Contract Testing | named principle (#19) | automated tests of boundaries | evolution/2026-01-03-boundary-verification-framework.md:422
+- Environment Parity Testing | named pattern | "Tests must run in environment matching production runtime" | evolution/2026-01-03-deployment-testing.md:14
+- Deployment Fidelity Through Runtime Simulation | named principle | test the artifact where it will run | evolution/2026-01-03-deployment.md:232
+- shift left | borrowed (testing) | catch at review, not after release | evolution/2026-01-03-deployment-testing.md:60
+- Tier 0 / Tier 1 / Tier 2+ tests | ladder | unit, container import, integration | evolution/2026-01-03-deployment-testing.md:547
+- smoke test | borrowed | first real run after release | evolution/2026-01-03-deployment.md:230
+- Artifact Promotion | named principle (#11) | "Build once, promote same immutable Docker image" | evolution/2026-01-03-deployment.md:67
+- Deployment Blocker Resolution | named principle (#21) | when to bypass a gate and how | evolution/2026-01-03-deployment.md:299
+- least resistance / weakest link | analogies | the path and the gate chosen in a circular block | evolution/2026-01-03-deployment.md:134
+- rollback triggers | term | conditions declared for reverting | evolution/2026-01-03-deployment.md:372
+- waiters (never sleep) | term | wait on the real condition, not a fixed time | evolution/2026-01-03-deployment.md:48
+- Quality Gates / PR gate / branch protection | terms | checks that block a merge or release | evolution/2026-01-03-deployment.md:181
+- defense in depth | borrowed (security) | a second check behind the first | evolution/2026-01-03-deployment.md:542
+- /reflect | command | "Metacognitive analysis with blindspot detection" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:300
+- /check-principles | command | "Systematic CLAUDE.md compliance audit" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:306
+- /hypothesis, /trace, /observe | commands | assumption surfacing; causal chain backward or forward; capture a phenomenon | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:312
+- blindspot detection | coined | principle compliance, assumption inventory, alternative path, local optimum | evolution/2026-01-03-metacognition-reflect-enhancement.md:41
+- explicit / implicit assumption | distinction | stated against "unstated but necessary" | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:179
+- local optimum, zero gradient | analogy (optimisation) | stuck improving the wrong thing; no progress between tries | evolution/2026-01-03-metacognition-reflect-enhancement.md:377
+- Retrying, Initial-Sensitive, Branching, Meta-Loop | named loops | the escalation order of feedback loops | evolution/2026-01-03-metacognition-reflect-enhancement.md:279
+- Error-to-Principle Matrix | structure | error pattern to likely broken rules | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:64
+- CRITICAL / HIGH / MEDIUM (debt) / LOW | severity ladder | blocking, risky, debt, optional | evolution/2026-01-03-metacognition-phase2-phase3-complete.md:84
+- /architect, /what-if, /impact | commands | architecture analysis; compare alternatives; assess a change | evolution/2026-01-03-new-commands-implementation.md:140
+- /copy-plan, /restore-plan, EnterPlanMode | commands | back up and restore the current plan | evolution/2026-01-03-new-commands-implementation.md:296
+- God Object, Spaghetti Code, Golden Hammer | borrowed anti-patterns | named in /architect's pattern step | evolution/2026-01-03-new-commands-implementation.md:77
+- SPOF, RTO, RPO, CAP theorem | borrowed (reliability) | terms of the architecture assessment | evolution/2026-01-03-new-commands-implementation.md:96
+- Thinking Process Architecture | document | "How Skills and Commands Guide Claude's Cognition" | evolution/2026-01-03-thinking-architecture-boundary-framework.md:33
+- generalized skill / domain-specific skill | distinction | method for any task against knowledge of one field | evolution/2026-01-03-thinking-architecture-boundary-framework.md:329
+- Cognitive Assistance Model | named model | "Understand, Explore, Validate, Execute, Reflect" | evolution/2026-01-03-thinking-architecture-boundary-framework.md:170
+## On the owner's themes
+- cost: a dependency already paid for is free to reuse | "Already in bundle, no additional cost" | domain_packs/web-motion/backends.yaml:209
+- cost: bypass or fix is decided by comparing costs | "Fixing blocker: Hours of investigation | Waiting: Blocks critical migration indefinitely" | evolution/2026-01-03-deployment.md:316
+- cost: return is stated as time spent against time lost | "**ROI**: Very high (2 hours investment vs 7-day outage + deployment blocker)" | evolution/2026-01-03-deployment-testing.md:778
+- cost: every report ends with its own build time | "*Total implementation time: ~30 minutes*" | evolution/2026-01-03-metacognition-reflect-enhancement.md:486
+- pace: reviews run on a 30-day clock | "**Schedule**: Next `/evolve` review (monthly)" | evolution/2026-01-03-execution-boundary-verification.md:467
+- pace: one session against the usual month | "**Acceleration**: 10-15x faster than typical" | evolution/2026-01-03-boundary-verification-framework.md:612
+- pace: time to detect is the measured quantity | "Time to detect import issues: <5 min (down from 7 days)" | evolution/2026-01-03-deployment-testing.md:657
+- time: one time zone everywhere, stated explicitly | "21:00 UTC Dec 30 ≠ 04:00 Bangkok Dec 31" | evolution/2026-01-02-infrastructure-application-contract.md:417
+- mortality: text that names tools ages; rule text should not | "Code examples age poorly (Python version changes, tools change)" | evolution/2026-01-03-execution-boundary-verification.md:115
+- mortality: notes die with a project move, rules are carried over | "- ✅ Cleared project history directories" | evolution/2026-01-02-python-project-management.md:253
+- analogies used to think with: Goldilocks, graduation, drift, gradient and local optimum, shift left, weakest link, God Lambda, layers | "Stuck signal: 3 iterations, zero gradient" | evolution/2026-01-03-metacognition-reflect-enhancement.md:377
+- behaviour (owner's words on the agent): | "it seems like you conclude that code is true without taking into account that code has to be run some where" | evolution/2026-01-03-boundary-verification-framework.md:44
+- behaviour (owner's words): | "I have a hard time communicate TICKER to claude." | evolution/2026-01-02-ticker-resolution.md:257
+- behaviour: a capability the agent is not told about goes unused | "**Root cause**: Knowledge exists in code but not in documentation → AI doesn't use it" | evolution/2026-01-02-ticker-resolution.md:683
+- reality: the physical instance against the concept | "the 'physical what' that is involve rather than just the 'conceptual what'" | evolution/2026-01-03-boundary-verification-framework.md:107
+- reality: contracts are checked against the world | "verify contracts at each boundary match reality" | evolution/2026-01-03-execution-boundary-verification.md:124
+- reality: a thing has an intention as well as properties (owner's words) | "Entities may have different configuration and properties or even 'intention' (of its usage)." | evolution/2026-01-03-boundary-verification-framework.md:123
+- experience and lessons: lessons are written as Observation, Lesson, Action | "**Lesson**: Pattern worked for one handler, should have generalized immediately" | evolution/2026-01-03-deployment-testing.md:690
+- experience and lessons: a report also records what worked and what could be better | "### What Could Be Better ⚠️" | evolution/2026-01-03-boundary-verification-framework.md:635
+- experience and lessons: a lesson on lessons | "Principles and tooling exist but aren't enforced. Need both documentation AND enforcement mechanisms." | evolution/2026-01-03-deployment.md:183
+- agent to agent protocols: little here; one command calls another, a spec is passed between workflows | "WF-06: \"Pass style_spec in webhook payload\"" | domain_packs/registry.yaml:319
+- tools and interfaces: a command is explicit invocation, a skill is detected | "| Explicit workflow | ⚠️ Auto-detected | ✅ Explicit invocation |" | evolution/2026-01-03-new-commands-implementation.md:248
+- tools and interfaces: a spec command set per language (create, verify, extract, fix, generate, deduce) | "spec_commands:" | domain_packs/registry.yaml:59
+- tools and interfaces: a good failure message says how to fix | "✅ **Actionable error messages** (tells you how to fix)" | evolution/2026-01-03-deployment-testing.md:615
+- raising abstraction, run by a person: /abstract and /evolve are invoked with a focus | "*Report generated by `/evolve \"boundary verification framework\"`*" | evolution/2026-01-03-boundary-verification-framework.md:695
+- raising abstraction, by the person's own observation | "User's metacognitive observation made implicit pattern EXPLICIT" | evolution/2026-01-03-boundary-verification-framework.md:51
+- lowering abstraction: kind, then instance, then properties | "1. **Level 1**: Boundary types (code → database)" | evolution/2026-01-03-boundary-verification-framework.md:19
+- lowering abstraction: each level has its home | "principles guide, checklists instruct, skills implement" | evolution/2026-01-03-execution-boundary-verification.md:514
+- patterns: generalise once a pattern has worked once | "**Should graduate to CLAUDE.md?**: YES (pattern recurred, broadly applicable)" | evolution/2026-01-03-deployment.md:155
+- order to read or apply: extensions before new rules | "Apply updates in this order to maintain CLAUDE.md coherence:" | evolution/2026-01-03-deployment-updates-ready.md:205
+- interactive or visual: step progress shown as a list of ticks | "[⏳] Step 3/6: Apply infrastructure changes (in progress...)" | evolution/2026-01-03-new-commands-implementation.md:214
+- interactive or visual: a whole language for motion, with a rule to honour the viewer | "respect_reduced_motion: boolean  # Honor user's motion preferences" | domain_packs/web-motion/schema.yaml:78
+- consciousness and self: how the agent thinks is kept apart from what it knows | "HOW Claude thinks, not WHAT Claude knows" | evolution/2026-01-03-thinking-architecture-boundary-framework.md:35
+- consciousness and self: the question the agent asks itself | "\"What did I take for granted that might be wrong?\"" | evolution/2026-01-03-metacognition-reflect-enhancement.md:81
+- consciousness and self: the owner asked for it | "guide claude to reflect on principles and move past 'blindspot' or local optimal solution path" | evolution/2026-01-03-metacognition-reflect-enhancement.md:473
+- decision circuits: a written two-sided heuristic (bypass when, fix first when) | "Prevents both \"never bypass\" (blocks progress) and \"always bypass\" (degrades quality)" | evolution/2026-01-03-deployment.md:347
+- decision circuits: automatic choice with human override | "User can override automatic selection" | domain_packs/web-motion/backends.yaml:213
+## Already covered (extra evidence only where it adds something)
+- A6: domain_packs/web-motion/schema.yaml:100, "Semantic specs map to multiple implementation backends": meaning kept apart from carrier, as a built pipeline
+- A10: evolution/2026-01-03-boundary-verification-framework.md:413, "#4 is special case of #20 (data boundary)": rules related as special case and general
+- A16: evolution/2026-01-03-execution-boundary-verification.md:408, "WHY/WHEN → WHAT → HOW → Implementation": levels given homes (rule file, checklist, skill, code)
+- A16, source disagrees with itself: evolution/2026-01-03-execution-boundary-verification.md:344 bans code in rules; evolution/2026-01-03-deployment-testing.md:424 adds commands to the same rule
+- B1: evolution/2026-01-03-boundary-framework-completion.md:45, "entity" here means a named instance with an id, against a kind
+- B7: evolution/2026-01-02-infrastructure-application-contract.md:360, a default value turns a missing setting into a meaning
+- B9: domain_packs/registry.yaml:79 and :110, schema "To be created" beside "maturity: production"
+- B10: evolution/2026-01-03-new-commands-implementation.md:383, "/tmp/ backups: Temporary exploration (not committed)"
+- C4: evolution/2026-01-03-skill-integration-complete.md:154 says "All 8 success criteria met"; :161 and :162 are unchecked boxes
+- C4: evolution/2026-01-03-boundary-framework-completion.md:346, "PRODUCTION READY" at 6 of 8 criteria, untested on a real task
+- C4: evolution/2026-01-03-deployment-testing.md:777, "Prevented incidents: 2" counts incidents that did happen
+- C7: evolution/2026-01-03-deployment.md:374, "only START/END logs (no application logs = startup crash)": absence inside a declared reach read as a fact
+- C10: evolution/2026-01-03-metacognition-phase2-phase3-complete.md:182, "\"I assume X\" → \"How do I verify X?\" → Verify first"
+- D2: evolution/2026-01-03-deployment.md:400, "After writing test, break code to verify test catches it."
+- D2: evolution/2026-01-03-deployment-testing.md:640, a check's failure rate "should be >0%"
+- D6: domain_packs/registry.yaml:93, universal and existential made fields of the invariant language
+- D7: evolution/2026-01-03-deployment.md:200, "import ≠ invoke"; evolution/2026-01-03-deployment-testing.md:631, tests marked done before being run
+- D10: domain_packs/web-motion/verification.yaml:175, sameness as weighted checks with tolerances; layer 4 is 40% of the total
+- E6: evolution/2026-01-03-boundary-verification-framework.md:88, "Principle Graduation" as the named act
+- F1/F2: evolution/2026-01-03-deployment.md:169, "Process violation, not missing tooling": the gate existed and a direct commit went round it
+- F3: evolution/2026-01-03-deployment.md:328, "Document: Why blocked, why bypass safe, what artifact used, follow-up issue"
+- G3/G4: evolution/2026-01-03-metacognition-reflect-enhancement.md:373, "Execution varies (different fixes) but outcome doesn't"
+- H1: evolution/2026-01-02-ticker-resolution.md:262, "exists in code but not in AI conversation context"
+- H3: evolution/2026-01-02-infrastructure-application-contract.md:30, a commit cited a rule by number and name; the number now means another rule, and the name is what exposed it
+- H3: evolution/2026-01-03-boundary-framework-completion.md:187, "#19 → #20": rule numbers move
+- W5: domain_packs/registry.yaml:76, invariant as "what must be true about system behavior" (a third use)
+- W7 (Layer): six ladders in this slice use "layer" or "level": DSLP 0 to 2, pipeline L0 to L4, extraction L1 to L4, evidence 1 to 4, invariant 0 to 4, correctness 1 to 5
+- W7 (Contract): feature contract, API contract, boundary contract, infrastructure-application contract
+- W3: evolution/2026-01-03-deployment.md:28, drift here is the gap between rules and practice, and can be positive
+## What I am least sure of
+- Whether the four evidence layers and the content hierarchy are truly new: the merged list does not quote them, but earlier readers read SS kernel files that define them.
+- The repository's CLAUDE.md (outside my slice, seen only in passing) expands DSLP as "DSL-driven Semantic Layer Protocol"; registry.yaml:3 says "Domain-Specific Language Protocol". I did not check which is current.
+- The evolution reports describe an earlier project (AWS, stock reports); I cannot tell from this slice which of their rules still stand in SS Automation today.

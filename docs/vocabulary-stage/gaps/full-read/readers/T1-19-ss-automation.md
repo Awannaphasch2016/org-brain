@@ -1,0 +1,289 @@
+# T1-19-ss-automation
+## Coverage
+- Read in full: 21 files, 9596 lines
+- All paths below are relative to /home/user/awannaphasch2016/ss-automation/.claude/
+- evolution/2026-01-04-claude-md-abstraction-refactoring.md (502)
+- evolution/2026-01-04-principle-first-architecture-complete.md (612)
+- evolution/2026-01-04-principle-first-decision-workflow.md (637)
+- evolution/2026-01-04-problem-statement-command.md (481)
+- evolution/2026-01-04-thinking-architecture-principle-checking.md (464)
+- evolution/2026-01-05-data-visualization-principles.md (367)
+- evolution/2026-01-09-generalization-complete.md (690)
+- evolution/2026-01-17-task-manager-agent-kernel-integration.md (528)
+- evolution/2026-01-18-proof-command-integration.md (262)
+- evolution/2026-01-19-changes-summary.md (267)
+- evolution/2026-01-19-cross-project-isolation.md (457)
+- evolution/2026-01-19-invariant-behavioral-verification.md (486)
+- evolution/2026-01-20-all.md (449)
+- evolution/2026-01-20-web-animation-capture.md (189)
+- evolution/2026-01-21-all.md (172)
+- evolution/2026-01-21-run-linear-seeded-execution.md (139)
+- evolution/2026-01-21-task-manager-linear-backend.md (139)
+- explanations/data-pipelines-overview.md (489)
+- explanations/precompute-data-sources.md (604)
+- explanations/precompute-workflow-explained.md (747)
+- explorations/2025-12-25-architecture-best-practices-comparison.md (915)
+- NOT read or only partly read: none
+## New ideas (not in the merged list)
+- [Book 3 Law; Enforcement] How hard a rule is checked depends on the class of decision: three tiers, must check and block, should reference, no check | "Not all decisions require the same rigor." | evolution/2026-01-04-principle-first-architecture-complete.md:160
+- [Book 3 Law] A decision is put in a tier by a table of five measures, so the sorting is mechanical | "Heuristic table enables mechanical classification (not subjective)" | evolution/2026-01-04-principle-first-architecture-complete.md:185
+- [Book 3 Law] The five measures are named | "Provides heuristic table for tier classification (Impact, Reversibility, Scope, Duration, Stakeholders)" | evolution/2026-01-04-principle-first-architecture-complete.md:61
+- [Enforcement] Checking everything is its own named fault | "Creates compliance theater without value" | evolution/2026-01-04-principle-first-decision-workflow.md:439
+- [Enforcement] Leaving a high-impact rule to goodwill is the opposite fault | "Voluntary compliance leads to inconsistency" | evolution/2026-01-04-principle-first-decision-workflow.md:553
+- [Thinking; decision circuits] Letting the model decide how important a decision is was rejected; a person or a table classifies | "Risk of AI misclassifying decision importance" | evolution/2026-01-04-principle-first-decision-workflow.md:561
+- [Book 3 Law] The owner's own order for a decision | "reflect on principles → think → make decision → execute" | evolution/2026-01-04-principle-first-decision-workflow.md:11
+- [Book 3 Law] Each option in a decision is laid against each rule that applies, and a clash is called a tension, not a breach | "⚠️ Tension with Principle #{M} ({trade-off})" | evolution/2026-01-04-principle-first-decision-workflow.md:230
+- [Enforcement] A blocking check may be passed around under five stated conditions, and the bypass is written up | "not all blockers require fixing - some can be safely bypassed when evidence supports safety" | evolution/2026-01-04-claude-md-abstraction-refactoring.md:184
+- [Enforcement] What the bypass record holds | "Document: Why blocked, why bypass safe, artifact used, follow-up issue" | evolution/2026-01-04-principle-first-architecture-complete.md:126
+- [Enforcement] Gates are not all of equal weight | "Prevents treating all validation gates as equally important" | evolution/2026-01-04-principle-first-architecture-complete.md:141
+- [Book 2 Knowing; Patterns] Knowledge climbs: observed pattern, abstraction, principle; each step needs counted instances and a stated confidence | "Action: Monitor for more instances before graduating to principles" | evolution/2026-01-05-data-visualization-principles.md:321
+- [Patterns] A candidate with too few cases is kept apart and marked | "Candidate patterns (LOW confidence - need more instances)" | evolution/2026-01-05-data-visualization-principles.md:299
+- [Writing half of Book 0] When knowledge moves up a level it is summarized and linked, not copied | "Entire abstraction copied into CLAUDE.md (instead of summary + link)" | evolution/2026-01-04-claude-md-abstraction-refactoring.md:85
+- [Writing half of Book 0] A level rule gets a measurable stand-in (length) and an alarm | "Track CLAUDE.md growth - Alert if any principle exceeds 20 lines" | evolution/2026-01-04-claude-md-abstraction-refactoring.md:473
+- [Book 2 Knowing; Time] The written knowledge is reviewed on a clock against what is actually done, and the next review is dated | "Knowledge base status: CURRENT - Documentation matches actual practices" | evolution/2026-01-04-principle-first-architecture-complete.md:603
+- [Book 2 Knowing] The review sorts findings into four classes: practice got better than the text, practice got worse, a new pattern, an abandoned pattern | "Positive drift: 3 patterns … Negative drift: 0 patterns … New patterns: 5 … Abandoned patterns: 0" | evolution/2026-01-04-principle-first-architecture-complete.md:559
+- [Mechanism] The part that keeps the system up to date must be able to find itself out of date | "Meta-systems must be able to detect when THEY THEMSELVES need updating." | evolution/2026-01-20-all.md:166
+- [Mechanism] Why | "The evolve mechanism itself can become stale" | evolution/2026-01-20-all.md:175
+- [Finding; Mechanism] A thing can exist and work and still not be reachable, because it was never entered in the list that routes to it | "But missing from cognitive routing layer (architectural gap)" | evolution/2026-01-18-proof-command-integration.md:61
+- [Manual] Adding a new command means registering it in every index that routes to it; a five-item list | "This checklist prevents future integration gaps." | evolution/2026-01-18-proof-command-integration.md:245
+- [Book 2 Knowing] Two ways to ground a claim, by deriving it and by observing it, and both are run | "\"What IS true?\" | \"What MUST be true?\"" | evolution/2026-01-18-proof-command-integration.md:170
+- [Book 2 Knowing] The pair in one example | "/proof \"Lambda can handle 100 req/s\" # Theoretical: should work … /validate \"Lambda handles 100 req/s\" # Empirical: does work" | evolution/2026-01-18-proof-command-integration.md:178
+- [Thinking] The kind of request picks the first move, by a table | "Tuple Router (for any prompt, slash or plain)" | evolution/2026-01-18-proof-command-integration.md:73
+- [Book 3 Law; Communication] The person asked to decide often does not know what is being decided; rebuilding that is a named step the person can call for | "Honestly, most of the time, I don't know what the problem statement is." | evolution/2026-01-04-problem-statement-command.md:11
+- [Communication] The rebuilt statement has five parts | "Restate problem in 5 parts (original goal, current situation, specific problem, why needed, impact)" | evolution/2026-01-04-problem-statement-command.md:264
+- [Communication] It shows the road to the decision as a timeline | "Timeline showing progression from original request to current decision point" | evolution/2026-01-04-problem-statement-command.md:256
+- [Book 3 Law] Each option says whom it suits and whom it does not | "For each option: pros, cons, best for, not good for" | evolution/2026-01-04-problem-statement-command.md:179
+- [Book 2 Knowing; Time] A decision is set beside earlier decisions of the same kind, with what came of them | "Note if outcome was successful or not" | evolution/2026-01-04-problem-statement-command.md:406
+- [Thinking] Each option is played forward in time to find what would be regretted | "Identify potential regret scenarios" | evolution/2026-01-04-problem-statement-command.md:428
+- [Book 4 Work] Between a to-do list that dies with the session and a full specification there is a third size of work record | "Lighter than full spec" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:56
+- [Book 4 Work; Time] A task must carry its reason, because both kinds of worker lose it | "LLM context windows reset between sessions" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:169
+- [Book 4 Work] Only two tasks may be in progress at once | "Completing tasks > starting tasks" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:430
+- [Book 4 Work] Priority has four grades from two questions, urgent and important; the important-not-urgent grade is the main work | "P1 (strategic) is most valuable work. P0 should be rare." | evolution/2026-01-17-task-manager-agent-kernel-integration.md:374
+- [Thinking; Book 4] A change of a task's status says which kind of retry is under way; being blocked again and again means the task itself is wrongly framed | "Repeated blocks → Meta-loop (reframe the task)" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:303
+- [Book 8 Measuring] Three measures of work records | "Track: Deferred task revival rate (indicates deferral quality)" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:491
+- [Data flow; Infrastructure] Moving one's statuses into an outside tool loses some: blocked becomes a comment, and proposed and deferred become one value | "| blocked | Todo + comment | - |" | evolution/2026-01-21-task-manager-linear-backend.md:50
+- [Infrastructure] Reason to take the outside tool anyway | "No Reinvention: Leverage Linear's mature task management" | evolution/2026-01-21-task-manager-linear-backend.md:127
+- [Book 4 Work] Work is a closed loop through one shared board | "Linear (what to do) → Spec (how to know done) → Commands (how to think) → /run (execution) → Linear (done)" | evolution/2026-01-21-run-linear-seeded-execution.md:25
+- [Book 4 Work] The reason a run stopped decides the status written back | "Complete Phase: Update Linear state based on termination reason" | evolution/2026-01-21-run-linear-seeded-execution.md:32
+- [Book 1 Identity; Communication] Every document that is about one project says so at its top | "Makes project identity explicit and prominent" | evolution/2026-01-19-cross-project-isolation.md:166
+- [Book 1 Identity] Why | "Implicit project context leads to confusion" | evolution/2026-01-19-cross-project-isolation.md:414
+- [Book 2 Knowing] Text is checked like code before it is trusted | "Documentation copied from another project is as dangerous as copy-pasted code without understanding" | evolution/2026-01-19-cross-project-isolation.md:398
+- [Book 1 Record] An archive may speak of other projects; it shows method, and is checked before reuse | "Always validate before applying to current project" | evolution/2026-01-19-cross-project-isolation.md:431
+- [Patterns; the algebra] Knowledge is made reusable by replacing each tie to one place with a named blank; the ties come in kinds (project, domain, geography, technology) | "Maintains principle intent while removing specifics" | evolution/2026-01-09-generalization-complete.md:81
+- [Patterns] A whole set of agent knowledge is a seed to plant in the next project, with a version and a guide | "Reduces setup time for new projects (seed vs start from scratch)" | evolution/2026-01-09-generalization-complete.md:396
+- [Book 8 Measuring] Reusability is scored | "Reusability: 9/10 - Production-ready seed template" | evolution/2026-01-09-generalization-complete.md:46
+- [Book 2 Knowing] Not enough evidence counts as a gap, not as a pass | "Delta > 0 if runtime test fails OR evidence insufficient" | evolution/2026-01-19-invariant-behavioral-verification.md:349
+- [Book 2 Knowing] Running comes first; reading the code is only a second confirmation | "Only AFTER runtime verification passes:" | evolution/2026-01-19-invariant-behavioral-verification.md:315
+- [Book 2 Knowing] "It is the same as X" and "it works" are two kinds of claim with two procedures | "For SAMENESS Claims (Replications)" / "For FUNCTIONALITY Claims (New Features)" | evolution/2026-01-19-invariant-behavioral-verification.md:100
+- [Book 2 Knowing; reality] The way of looking decides what can be seen; the capture method is declared | "\"Full page screenshot\" is misleading - it captures full DOM, not full visual state" | evolution/2026-01-20-web-animation-capture.md:172
+- [Book 2 Knowing] An observation is itself checked | "Must verify WHAT was captured, not just THAT capture occurred" | evolution/2026-01-20-web-animation-capture.md:121
+- [Book 2 Knowing] A cheap sanity measure on an observation | "Quality heuristics help - file size is a quick sanity check" | evolution/2026-01-20-web-animation-capture.md:175
+- [Book 1 Record] The reasoning is journalled before a weighty change, and the decision record cites the journal | "IF ADR-worthy: /journal first → Implement → Create ADR" | evolution/2026-01-21-all.md:68
+- [Book 1 Record] Why | "Captures decision context while fresh" | evolution/2026-01-21-all.md:72
+- [Book 2 Knowing] A calculation must be done in the same terms as the scale it is shown on | "Mathematical operations (regression) must use same domain as visualization axis" | evolution/2026-01-05-data-visualization-principles.md:64
+- [Book 2 Knowing] Tidy test data hides faults; irregular data shows them | "Regular spacing hides domain mismatches" | evolution/2026-01-05-data-visualization-principles.md:105
+- [Book 2 Knowing] The maker cannot see some faults | "Fresh eyes catch what implementer misses" | evolution/2026-01-05-data-visualization-principles.md:317
+- [Infrastructure] Use what the tool already does before building one's own | "Use charting framework's built-in features instead of custom implementations" | evolution/2026-01-05-data-visualization-principles.md:82
+- [Data flow] Collecting and using are two separate phases; the user's request never reaches the outside source | "API does NOT call Yahoo Finance or OnPrime during user request!" | explanations/data-pipelines-overview.md:338
+- [Data flow] Missing data stops the work; nothing is fetched in its place | "This is **intentional** (Aurora-First principle) - no fallback to live APIs." | explanations/precompute-data-sources.md:538
+- [Data flow] The untouched original is kept beside the working store | "Preserve original API responses (data lineage)" | explanations/data-pipelines-overview.md:249
+- [Data flow; Time] Each kind of data has a stated age and refresh rhythm in one table | "| Data Type | Last Updated | Refresh Frequency | Source |" | explanations/precompute-data-sources.md:420
+- [Book 4 Work; Data flow] A coordinator's "succeeded" does not mean its workers succeeded | "Step Functions still waits the full 5 minutes and completes successfully - you need to check DynamoDB to see individual failures." | explanations/precompute-workflow-explained.md:659
+- [Data flow] One failed part does not stop the others | "One ticker failure doesn't block others" | explanations/precompute-workflow-explained.md:724
+- [Finding] What a command writes is kept by kind in its own folder, so later steps can cite it | "Outputs are **artifacts** that can be referenced later (trail of reasoning)." | explorations/2025-12-25-architecture-best-practices-comparison.md:357
+- [Thinking; reading order] Each step ends by proposing the next step | "Commands suggest **next commands** based on output - scaffolds thinking process." | explorations/2025-12-25-architecture-best-practices-comparison.md:391
+- [Thinking] The order of work follows from what each tool needs as input | "Workflow emerges from tool design (self-documenting prerequisites)" | evolution/2026-01-04-principle-first-architecture-complete.md:346
+- [Book 0; Finding] References run both ways, so the knowledge is a graph | "Bidirectional references create a **knowledge graph** not just a hierarchy." | explorations/2025-12-25-architecture-best-practices-comparison.md:406
+- [Thinking] Ways of thinking that hold anywhere are kept apart from knowledge of one field | "Separate universal thinking from domain knowledge." | explorations/2025-12-25-architecture-best-practices-comparison.md:373
+- [Thinking] A command reads its input and picks its own mode | "Reduce cognitive load - Claude infers intent from context." | explorations/2025-12-25-architecture-best-practices-comparison.md:346
+- [The algebra; Book 0] Two concepts are compared by four fixed relations | "Eliminates \"it depends\" answers by applying 4 fundamental relationship types" | evolution/2026-01-04-principle-first-architecture-complete.md:287
+- [Communication; Record] A log is written so the story can be rebuilt from it | "Log for narrative reconstruction, not just event recording." | evolution/2026-01-04-principle-first-architecture-complete.md:207
+- [Infrastructure; Communication] Promises break where one part hands to another; four kinds of border | "Tests transitions between boundaries (phase, service, data, time), not just behavior within boundaries." | evolution/2026-01-04-principle-first-architecture-complete.md:84
+- [Book 8 Measuring] A change is judged by three sets of signs, at once, at three months, at six | "Leading Indicators (Immediate)" / "Lagging Indicators (3-month review)" / "Health Metrics (6-month review)" | evolution/2026-01-04-principle-first-decision-workflow.md:570
+- [Book 8 Measuring] An improvement needs the number from before | "Need baseline metric (false negative rate) for comparison" | evolution/2026-01-19-changes-summary.md:235
+- [Mechanism; agent protocols] Every component carries the same five declared fields, and the share that do is counted | "Protocol compliance | 53/54 commands (98.1%)" | evolution/2026-01-20-all.md:16
+- [Manual; Communication] An explanation names its reader and its form at the top, and ends with things to try | "**Audience**: Beginner / **Format**: Tutorial" | explanations/data-pipelines-overview.md:3
+## Terms and names
+- Evolution report | named document | dated review of documented knowledge against practice | evolution/2026-01-04-principle-first-architecture-complete.md:1
+- /evolve | command | "Report generated by `/evolve all`" | evolution/2026-01-04-principle-first-architecture-complete.md:609
+- /evolve protocol; /evolve kernel | command modes | "Detects /evolve itself is non-compliant" / "Checks Agent Kernel coherence" | evolution/2026-01-20-all.md:168
+- Positive drift / negative drift | coined pair | practice improved past the text / practice fell below it | evolution/2026-01-19-cross-project-isolation.md:44
+- Abandoned pattern | review class | "ABANDONED PATTERN (Skills No Longer Applicable)" | evolution/2026-01-09-generalization-complete.md:93
+- Graduation (graduated, graduation path) | analogy: school | a pattern promoted to a principle or to formal documentation | evolution/2026-01-05-data-visualization-principles.md:58
+- Abstraction (file) | artifact kind | pattern write-up under .claude/abstractions/, source of a principle | evolution/2026-01-04-claude-md-abstraction-refactoring.md:83
+- Confidence HIGH / MEDIUM / LOW | grade | how settled a pattern is | evolution/2026-01-04-principle-first-architecture-complete.md:350
+- MONITORING | status | pattern documented, use not yet validated | evolution/2026-01-04-principle-first-architecture-complete.md:352
+- Goldilocks Zone of abstraction | analogy: fairy tale | "principles that guide behavior and explain WHY, not implementation details that change frequently" | evolution/2026-01-04-claude-md-abstraction-refactoring.md:28
+- Principle Statement + Implementation Guide | named pattern | short why-and-when in CLAUDE.md, how-to in docs/guides/ | evolution/2026-01-04-claude-md-abstraction-refactoring.md:101
+- Principle graduation template | template | core insight, decision trigger, key pattern, link; 8 to 15 lines | evolution/2026-01-04-claude-md-abstraction-refactoring.md:370
+- Abstraction leakage | named fault | content at the wrong level of a file | evolution/2026-01-19-changes-summary.md:99
+- STRATEGIC / ANALYTICAL / TACTICAL (decision tiers) | classification | high, medium, low impact; MUST, SHOULD, NO principle check | evolution/2026-01-04-principle-first-architecture-complete.md:162
+- Selective enforcement | named policy | "Not all decisions need `/check-principles`, but critical decision types should enforce it." | evolution/2026-01-04-principle-first-decision-workflow.md:25
+- /check-principles | command | "CLAUDE.md compliance audit" | evolution/2026-01-04-problem-statement-command.md:456
+- Scope (of a principle check) | parameter | DEPLOYMENT, INCIDENT, CODE_REVIEW, HEALTH_CHECK, plus ARCHITECTURE, DECISION | evolution/2026-01-04-principle-first-decision-workflow.md:249
+- Principle Compliance Matrix | table form | principles down, options across, aligned or tension | evolution/2026-01-04-principle-first-decision-workflow.md:237
+- Compliance theater | analogy: theatre | checking with no value | evolution/2026-01-04-principle-first-decision-workflow.md:546
+- CLASSIFY, CHECK_PRINCIPLES, BLOCK, FIX_VIOLATIONS, REF_PRINCIPLES | diagram nodes | steps of the decision flow | evolution/2026-01-04-thinking-architecture-principle-checking.md:80
+- Red / yellow / green | colour code | "red = MUST, yellow = SHOULD, green = NO" | evolution/2026-01-04-thinking-architecture-principle-checking.md:214
+- Thinking process architecture | named diagram | .claude/diagrams/thinking-process-architecture.md | evolution/2026-01-04-thinking-architecture-principle-checking.md:14
+- Full Thinking Cycle | named flow | "Problem → Decompose → Explore → Specify → Validate → Implement" | evolution/2026-01-04-principle-first-architecture-complete.md:40
+- Cognitive Assistance Model | named flow | "UNDERSTAND → EXPLORE → DECIDE → DESIGN → IMPLEMENT → DEPLOY → LEARN" | evolution/2026-01-04-thinking-architecture-principle-checking.md:29
+- Metacognitive commands | family | "monitor and adjust Claude's own thinking process" | evolution/2026-01-04-principle-first-architecture-complete.md:318
+- /reflect, /understand, /hypothesis, /consolidate, /impact, /compare, /trace | commands | each one line of meaning | evolution/2026-01-04-principle-first-architecture-complete.md:321
+- /observe, /research, /validate | commands | notice, test a hypothesis, check a claim | evolution/2026-01-04-principle-first-architecture-complete.md:331
+- Tool prerequisites | named ordering | each command REQUIRES the output of the one before | evolution/2026-01-04-principle-first-architecture-complete.md:329
+- Loop types | taxonomy | "(retrying, initial-sensitive, branching, synchronize, meta-loop)" | evolution/2026-01-04-principle-first-architecture-complete.md:340
+- Triple-loop learning | borrowed term | switching the kind of loop | evolution/2026-01-04-principle-first-architecture-complete.md:348
+- /abstract | command | "PATTERN - Pattern extraction | detect → classify → template" | evolution/2026-01-04-principle-first-decision-workflow.md:49
+- /architect, /what-if, /explore, /restructure, /deploy | commands | decision type and workflow of each | evolution/2026-01-04-principle-first-decision-workflow.md:44
+- /problem-statement | command | "reconstructs complete decision context" | evolution/2026-01-04-problem-statement-command.md:19
+- Decision point | term | where the conversation is blocked on the user's input | evolution/2026-01-04-problem-statement-command.md:90
+- Decision framework; comparison matrix; weighted score | form | options with criteria and a winner per row | evolution/2026-01-04-problem-statement-command.md:199
+- Decision Impact Simulation | proposed phase | project each option 1, 3, 6 months ahead | evolution/2026-01-04-problem-statement-command.md:421
+- Least resistance | named heuristic | bypass a blocker when five conditions hold; otherwise fix first | evolution/2026-01-04-principle-first-architecture-complete.md:130
+- Artifact promotion | principle name | the same built artifact moves forward, traceable to a commit | evolution/2026-01-04-principle-first-architecture-complete.md:139
+- Cross-Boundary Contract Testing | principle name | test crossings, not insides | evolution/2026-01-04-claude-md-abstraction-refactoring.md:139
+- Boundary types: phase, service, data, time | taxonomy | where assumptions change | evolution/2026-01-04-principle-first-architecture-complete.md:86
+- Execution Boundary Discipline | principle name | "Reading code ≠ Verifying code works." | evolution/2026-01-04-claude-md-abstraction-refactoring.md:162
+- Boundary blindness | named fault | "Code correctness ≠ Execution correctness" | evolution/2026-01-20-all.md:140
+- Progressive Evidence Strengthening | principle name | "HTTP → Payload → Logs → DB state"; for screens "Visual → Code → Edge → Math" | evolution/2026-01-05-data-visualization-principles.md:224
+- Logging as Storytelling | analogy: story | beginning, middle, end; chapters; symbols | evolution/2026-01-04-principle-first-architecture-complete.md:199
+- Weaker ground truth | coined phrase | what logs are, third layer of evidence | evolution/2026-01-04-principle-first-architecture-complete.md:224
+- OWL-Based Relationship Analysis | borrowed method | Part-Whole, Complement, Substitution, Composition | evolution/2026-01-04-principle-first-architecture-complete.md:279
+- Shared Virtual Environment Pattern | named pattern | "share instead of duplicate" | evolution/2026-01-04-principle-first-architecture-complete.md:265
+- Infrastructure-Application Contract | principle name | fixed order of updates when a feature needs infrastructure | evolution/2026-01-04-claude-md-abstraction-refactoring.md:206
+- Domain compatibility | coined term | calculation and display share one domain | evolution/2026-01-05-data-visualization-principles.md:62
+- Framework-native | coined term | use the built-in feature | evolution/2026-01-05-data-visualization-principles.md:80
+- Seed template | analogy: planting | a .claude/ directory built for reuse across projects | evolution/2026-01-09-generalization-complete.md:374
+- Placeholder system | convention | "`[CATEGORY_NAME]`", for example [PROJECT_NAME], [DATABASE], [YOUR_TIMEZONE] | evolution/2026-01-09-generalization-complete.md:388
+- Coupling (project, domain, geographic, technology) | measure | how tied the knowledge is to one place | evolution/2026-01-09-generalization-complete.md:566
+- SEED_USAGE.md | named guide | how to plant the seed | evolution/2026-01-09-generalization-complete.md:416
+- Agent Kernel | named system | the set of commands, skills, principles, schema | evolution/2026-01-17-task-manager-agent-kernel-integration.md:22
+- TodoWrite | tool name | "Session-scoped task display … (ephemeral)" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:26
+- /task-manager | command | persistent tasks; later the natural-language front of Linear | evolution/2026-01-17-task-manager-agent-kernel-integration.md:47
+- Task as Constraint Bridge | named pattern | the active task fills the Constraints slot | evolution/2026-01-17-task-manager-agent-kernel-integration.md:65
+- P0 Crisis, P1 Strategic, P2 Tactical, P3 Backlog | grades | Eisenhower quadrants | evolution/2026-01-17-task-manager-agent-kernel-integration.md:105
+- proposed, ready, in_progress, blocked, deferred, done | states | six-state machine for knowledge work | evolution/2026-01-17-task-manager-agent-kernel-integration.md:139
+- WIP limit | borrowed term (Kanban) | "Limit simultaneous in_progress tasks to 2." | evolution/2026-01-17-task-manager-agent-kernel-integration.md:425
+- Context capture | named pattern | why, spec, acceptance, blockers on a task | evolution/2026-01-17-task-manager-agent-kernel-integration.md:152
+- Convergence; converges | term | a spec is met when all its tasks are done | evolution/2026-01-17-task-manager-agent-kernel-integration.md:247
+- Thinking Tuple; Constraints, Invariant, Check slots | protocol | slots a command reads or writes | evolution/2026-01-18-proof-command-integration.md:121
+- Tuple Router | named table | intent to default strategy | evolution/2026-01-18-proof-command-integration.md:73
+- Tuple effect | term | what a command does to the tuple | evolution/2026-01-18-proof-command-integration.md:103
+- /proof | command | "Adds axioms to Constraints, derives theorem conclusion"; ends in "QED or counterexample found" | evolution/2026-01-18-proof-command-integration.md:109
+- /step, /decompose, /feature, /invariant, /reconcile | commands | mode and tuple effect of each | evolution/2026-01-18-proof-command-integration.md:105
+- Command chaining | term | one command's tuple change feeds the next | evolution/2026-01-18-proof-command-integration.md:126
+- Structural Proxy Bias | named fault | "verified animation CSS exists instead of verifying animations actually work" | evolution/2026-01-19-invariant-behavioral-verification.md:14
+- Delta | measure | gap between claim and what was found; 0 means met | evolution/2026-01-19-invariant-behavioral-verification.md:347
+- Layer 4 (Behavior); the four sameness layers | taxonomy | Elements, Appearance, Spatial, Behavior | evolution/2026-01-19-invariant-behavioral-verification.md:201
+- Level 0: User | level name | the user-facing level of an invariant check (also called Layer 4 here) | evolution/2026-01-19-invariant-behavioral-verification.md:59
+- False negative | their usage | a check that reported no gap when there was one | evolution/2026-01-19-changes-summary.md:107
+- Pre-flight check | analogy: aviation | items before verifying | evolution/2026-01-19-invariant-behavioral-verification.md:257
+- Project Identity Header | named pattern | project, purpose, codebase at the top of a document | evolution/2026-01-19-cross-project-isolation.md:146
+- Cross-project contamination | named fault | one project's documents or commands acting on another | evolution/2026-01-19-cross-project-isolation.md:17
+- Isolation guarantee | section name | statement of what is now clean and what remains | evolution/2026-01-19-cross-project-isolation.md:360
+- Protocol compliance; Protocol fields | term | domain, tuple_binding, local_check, entities, relations | evolution/2026-01-20-all.md:42
+- Kernel coherence score | measure | "95% (Healthy)" | evolution/2026-01-20-all.md:96
+- Self-Reference Closure; Recursive Self-Evolution | named property | "Closure: /evolve can update /evolve" | evolution/2026-01-20-all.md:170
+- sync_protocol; check_coherence | internal modes | automated sync and coherence check | evolution/2026-01-20-all.md:196
+- 11 primitives: Entity, Property, Relation, Constraint; Event, Process, State, Context; Function, Identity, Modality | ontology | static, dynamic, computational | evolution/2026-01-20-all.md:405
+- Agent Kernel Protocol; Universal Component Signature | names | the kernel's own language and its common header | evolution/2026-01-20-all.md:425
+- DSLP; domain pack; web_motion | names | domain language registry and one domain's files | evolution/2026-01-20-all.md:82
+- Scroll-Wait-Capture Protocol; Animation-Aware Screenshot Capture | named protocol | scroll in steps, wait at each, then capture | evolution/2026-01-20-web-animation-capture.md:42
+- standard / animation_aware | capture methods | two declared ways of taking the picture | evolution/2026-01-20-web-animation-capture.md:96
+- animation_settlement | check name | all animated elements reached final state | evolution/2026-01-20-web-animation-capture.md:129
+- /sameness, /squeeze | commands | sameness verification; behaviour discovery | evolution/2026-01-20-web-animation-capture.md:146
+- Semantic Inheritance: Template, Slot, Voice, MergeStrategy, TemplateInstance, TemplateRegistry | type family | six types | evolution/2026-01-21-all.md:24
+- Base templates: investigator, synthesizer, validator, explorer, deployer | named templates | five | evolution/2026-01-21-all.md:29
+- Command ontology: primitives, processes, aliases, spec commands, output modes, utilities, meta | classification | counts of each | evolution/2026-01-21-all.md:34
+- ADR-011, ADR-012 | decision records | Eleven-Primitive Ontology; Semantic Inheritance Framework | evolution/2026-01-21-all.md:46
+- Journal-First ADR Workflow; Evolve → Journal → ADR Pipeline | named pattern | journal, implement, then the decision record | evolution/2026-01-21-all.md:84
+- /journal | command | categories seen: architecture, meta, pattern | evolution/2026-01-21-all.md:89
+- Linear-seeded execution | named mode | a Linear issue seeds a run and is updated at its end | evolution/2026-01-21-run-linear-seeded-execution.md:9
+- Seed / Spec / Execute / Complete phases | named flow | four phases of /run | evolution/2026-01-21-run-linear-seeded-execution.md:28
+- `SS-19`, `next`, `"task"` | input modes | issue id, auto-select highest priority, free-form | evolution/2026-01-21-run-linear-seeded-execution.md:54
+- --no-linear-update; --create-spec | flags | dry run; force a spec | evolution/2026-01-21-run-linear-seeded-execution.md:59
+- Milestone comments | term | progress notes posted to the issue | evolution/2026-01-21-run-linear-seeded-execution.md:18
+- Gradient-based termination | term | a run stops when progress stops | evolution/2026-01-21-run-linear-seeded-execution.md:127
+- linear_createIssue, linear_updateIssue, linear_createComment, linear_searchIssues, linear_getIssueById | tool names | the action each stands for | evolution/2026-01-21-task-manager-linear-backend.md:65
+- /task-manager migrate | command form | move file tasks into Linear and archive the file | evolution/2026-01-21-task-manager-linear-backend.md:113
+- /explain | command | "Explanation generated by `/explain \"data pipelines\"`" | explanations/data-pipelines-overview.md:488
+- Aurora-First | principle name | the database is the only source read at request time | explanations/data-pipelines-overview.md:319
+- Precompute | term | make reports before anyone asks | explanations/precompute-workflow-explained.md:11
+- Fan-out | term | one message per item, worked in parallel | explanations/precompute-workflow-explained.md:159
+- Fail-fast; fail-independent | terms | stop at missing data; one failure leaves the rest | explanations/precompute-workflow-explained.md:723
+- Data lake; data lineage | terms | store of untouched originals; the trail back to them | explanations/data-pipelines-overview.md:249
+- Progressive disclosure; three-level loading | borrowed term | metadata, core instructions, nested resources | explorations/2025-12-25-architecture-best-practices-comparison.md:55
+- Description as trigger | named rule | the description decides when a skill loads | explorations/2025-12-25-architecture-best-practices-comparison.md:71
+- 5-layer thinking model | named model | principles, methodologies, domain knowledge, workflows, tactical execution | explorations/2025-12-25-architecture-best-practices-comparison.md:292
+- Command-skill composition | named pattern | a command declares the skills it uses | explorations/2025-12-25-architecture-best-practices-comparison.md:323
+- Auto-detection | named pattern | a command infers its mode from the input | explorations/2025-12-25-architecture-best-practices-comparison.md:337
+- Thinking scaffolding; thinking pipeline | analogy: building | commands lead on to commands | explorations/2025-12-25-architecture-best-practices-comparison.md:807
+- Generative thinking framework | coined phrase | "a meta-layer above typical CLAUDE.md usage" | explorations/2025-12-25-architecture-best-practices-comparison.md:13
+- The Liar; Happy Path Only | named test faults | "Tests that pass regardless of code"; "Never testing failures" | explorations/2025-12-25-architecture-best-practices-comparison.md:776
+- $ARGUMENTS; arg_schema | interface terms | standard placeholder; the owner's own argument listing | explorations/2025-12-25-architecture-best-practices-comparison.md:505
+## On the owner's themes
+- cost: every run is priced by part | "**Total Cost** | ~$0.60-1.10 per run | Daily expense" | explanations/precompute-workflow-explained.md:651
+- cost: work done once ahead of time is cheaper than work done at each request | "Cost-effective: Fewer API calls = lower costs" | explanations/precompute-data-sources.md:44
+- cost: a check must be cheap or it will be skipped | "Make `/check-principles` fast (<5 seconds)" | evolution/2026-01-04-principle-first-decision-workflow.md:444
+- cost: attention has a switching price | "Context switching has 23-minute recovery cost (research)" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:428
+- cost: context is loaded by size | "**Level 1 (Metadata)**: ~100 tokens" | explorations/2025-12-25-architecture-best-practices-comparison.md:56
+- pace: rigor is spent where it pays | "Balances rigor with developer velocity" | evolution/2026-01-04-principle-first-architecture-complete.md:183
+- analogies: car dashboard against under the hood, for two data sources | "**Fund Data** = Looking under the hood for technical specs" | explanations/data-pipelines-overview.md:29
+- analogies: restaurant | "like a restaurant preparing popular dishes ahead of time (mise en place)" | explanations/precompute-workflow-explained.md:13
+- analogies: alarm clock | "EventBridge (AWS alarm clock) wakes up Scheduler Lambda" | explanations/data-pipelines-overview.md:69
+- analogies: families in use here are school (graduate), planting (seed), story (logs), theatre, traffic lights, aviation (pre-flight), operating system (kernel)
+- behaviour: behaviour is proved only by running | "Behavior verification REQUIRES runtime testing, not just code inspection." | evolution/2026-01-19-invariant-behavioral-verification.md:213
+- reality: what the instrument knows is not what the person sees | "Screenshot captures DOM state (what browser knows)" / "Visual state requires animation completion (what user sees)" | evolution/2026-01-20-web-animation-capture.md:124
+- reality: derive, then "check reality" | "routes to `/validate` (check reality)" | evolution/2026-01-18-proof-command-integration.md:93
+- experience, mortality: both kinds of mind lose the thread | "Humans forget context after breaks" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:170
+- experience (lessons, journal): reports close with a "Lessons Learned" section and a "Pattern to Reuse" | "This evolution workflow works well:" | evolution/2026-01-19-changes-summary.md:240
+- experience (lessons, journal): a journals/ folder is defined as lessons learned | "journals/ # Output: Lessons learned" | explorations/2025-12-25-architecture-best-practices-comparison.md:285
+- experience (lessons, journal): finishing a task prompts a journal entry | "Captures learnings at completion" | evolution/2026-01-17-task-manager-agent-kernel-integration.md:282
+- agent protocols: one header on every component, so parts can be routed and merged | "✅ `tuple_binding: {slot, effect}`" | evolution/2026-01-20-all.md:44
+- agent protocols: an agent and a team meet on a shared board | "Everyone can see what Claude is working on" | evolution/2026-01-21-run-linear-seeded-execution.md:122
+- tools and interfaces: a natural-language front over fine-grained MCP tools | "Clarified distinction between `/task-manager` (natural language) and direct MCP tools (fine-grained control)" | evolution/2026-01-21-task-manager-linear-backend.md:38
+- tools and interfaces: keep one's own argument listing but obey the standard placeholder | "Keep `arg_schema` for documentation purposes, but ensure commands work with standard `$ARGUMENTS` placeholder." | explorations/2025-12-25-architecture-best-practices-comparison.md:507
+- raising abstraction, by a person: commands are called by the user | "**User-invoked** via `/command-name`" | explorations/2025-12-25-architecture-best-practices-comparison.md:312
+- raising abstraction, by the model: skills are picked up unasked | "**Auto-discovered** by Claude based on task relevance" | explorations/2025-12-25-architecture-best-practices-comparison.md:301
+- raising abstraction: one case is widened in stated rings | "Primary: Financial charting … Secondary: Time-series visualization … Tertiary: Any data visualization with mathematical overlays" | evolution/2026-01-05-data-visualization-principles.md:213
+- raising abstraction: each file sits at one level | "No leakage across abstraction levels." | evolution/2026-01-19-invariant-behavioral-verification.md:469
+- patterns: every pattern entry has the same fields (where found, frequency, description, why significant, confidence, graduation status) | "**Confidence**: **HIGH** (documented abstraction + principle)" | evolution/2026-01-04-principle-first-architecture-complete.md:228
+- reading order: instruction files are read from general to local | "CLAUDE.md files are read in order:" | explorations/2025-12-25-architecture-best-practices-comparison.md:81
+- visual explanation: a picture was preferred over text on purpose | "Visual representation is key to understanding workflow" | evolution/2026-01-04-thinking-architecture-principle-checking.md:401
+- interactive explanation: each explanation has "Try It Yourself" exercises with expected output | "### Exercise 1: Check Latest Yahoo Finance Data" | explanations/data-pipelines-overview.md:345
+- consciousness and self: the system watches its own thinking and its own upkeep | "`/evolve` can detect its own drift" | evolution/2026-01-20-all.md:92
+- consciousness and self: Identity is a primitive | "What makes entity THE SAME across time/mutation" | evolution/2026-01-20-all.md:383
+- decision circuits: a fixed circuit of classify, check, block or pass; nothing here names Jev | "CLASSIFY --[STRATEGIC]--> CHECK_PRINCIPLES" | evolution/2026-01-04-thinking-architecture-principle-checking.md:91
+- decision circuits: the person gives the ruling | "Get explicit decision" | evolution/2026-01-04-principle-first-decision-workflow.md:347
+## Already covered (extra evidence only where it adds something)
+- A16: evolution/2026-01-19-invariant-behavioral-verification.md:456, a four-row table puts four files at highest, high, medium and low level
+- A16: evolution/2026-01-04-claude-md-abstraction-refactoring.md:107, levels are also told apart by how often they change ("Rarely" against "Frequently", line 113)
+- A6: evolution/2026-01-09-generalization-complete.md:191, "Aurora-First" became "Database-First": the rule kept, the carrier made a blank
+- A9: evolution/2026-01-20-all.md:427, primitives "evaluated against metaphysical completeness criteria"; "Kind/Type/Class" left out on purpose (line 437)
+- B6: evolution/2026-01-17-task-manager-agent-kernel-integration.md:26, session list (ephemeral) against lasting records
+- B8: explanations/precompute-data-sources.md:173, news is fetched live because "News changes rapidly (within hours)"
+- B10: explanations/precompute-workflow-explained.md:699, "Temporary job tracking (TTL: 7 days)" against "Long-term cache (persistent)"
+- A15, B3: evolution/2026-01-19-cross-project-isolation.md:126, dated archive files are left as written
+- C7: evolution/2026-01-20-web-animation-capture.md:74, "Off-screen elements never enter viewport": not seen because not reached
+- D2: evolution/2026-01-04-claude-md-abstraction-refactoring.md:250, "After writing test, break code to verify test catches it."
+- D6: evolution/2026-01-19-cross-project-isolation.md:80, "didn't verify ALL examples"
+- D7: evolution/2026-01-19-invariant-behavioral-verification.md:24, "Structural Verification ≠ Behavioral Verification", with a dated case
+- D9: evolution/2026-01-17-task-manager-agent-kernel-integration.md:264, "\"Done\" means acceptance verified"
+- D10: evolution/2026-01-20-web-animation-capture.md:23, "Initial delta was 0.140 (86% match)" while content was missing: a threshold alone misled
+- E1: evolution/2026-01-19-cross-project-isolation.md:49, the owner: "I don't want, claude in this project to edit my other project"
+- E8, H4: evolution/2026-01-04-problem-statement-command.md:13, why a bare "Which approach should we use?" fails the person
+- F2: evolution/2026-01-19-cross-project-isolation.md:66, a documented principle set beside the practice that broke it
+- F3: evolution/2026-01-04-principle-first-architecture-complete.md:134, "Manual bypass is safe and auditable"
+- G3: evolution/2026-01-18-proof-command-integration.md:103, a table of what each command does to the tuple
+- G4: explorations/2025-12-25-architecture-best-practices-comparison.md:403, "When same bug persists after 2 fix attempts, STOP iterating and START researching."
+- H1: explorations/2025-12-25-architecture-best-practices-comparison.md:55, three loading levels with token sizes
+- H2: explorations/2025-12-25-architecture-best-practices-comparison.md:77, anti-pattern: "When to Use" text placed where it loads only after triggering
+- S3: evolution/2026-01-17-task-manager-agent-kernel-integration.md:133, a drawn six-state machine for tasks
+- W1: evolution/2026-01-20-all.md:383, Identity as sameness over time, made a primitive on 2026-01-20
+- W3: evolution/2026-01-04-principle-first-architecture-complete.md:12, a third sense of drift: text against practice, and it can be positive
+- W5: evolution/2026-01-19-cross-project-isolation.md:189, "Invariant: Documentation must match actual project" used as the rule a fix restores
+## What I am least sure of
+- Whether the decision tiers and the graduation path should count as new or as extra evidence for F1 and C10; I listed them as new because the merged list has no tiering of rigor by decision class and no promotion path with counted instances.
+- These files are dated reports of proposals; several say "pending" or "Phase 2", so some ideas were planned, not built (for example the ARCHITECTURE and DECISION scopes). "Level 0: User" and "Layer 4 (Behavior)" are used for the same check in one file.
+- The harness showed me ss-automation/.claude/CLAUDE.md while I read; it is not in my slice and I cited nothing from it.

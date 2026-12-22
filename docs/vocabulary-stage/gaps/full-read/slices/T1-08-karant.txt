@@ -1,0 +1,5 @@
+/home/user/awannaphasch2016/karant/docs/research/extraction-tooling-2026.md
+/home/user/awannaphasch2016/karant/docs/spec/DAYTONA-RUNNER.md
+/home/user/awannaphasch2016/karant/docs/spec/FACTORY.md
+/home/user/awannaphasch2016/karant/docs/spec/PHASE-1.md
+/home/user/awannaphasch2016/karant/docs/spec/RUNNER.md

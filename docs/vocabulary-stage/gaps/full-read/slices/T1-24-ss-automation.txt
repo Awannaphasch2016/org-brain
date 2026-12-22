@@ -1,0 +1,6 @@
+/home/user/awannaphasch2016/ss-automation/docs/guides/multi-project-orchestration.md
+/home/user/awannaphasch2016/ss-automation/docs/guides/shared-virtual-environment.md
+/home/user/awannaphasch2016/ss-automation/docs/guides/speculative-pruning.md
+/home/user/awannaphasch2016/ss-automation/docs/guides/timezone-discipline.md
+/home/user/awannaphasch2016/ss-automation/docs/guides/two-layer-drive-api.md
+/home/user/awannaphasch2016/ss-automation/docs/guides/universal-property-verification.md

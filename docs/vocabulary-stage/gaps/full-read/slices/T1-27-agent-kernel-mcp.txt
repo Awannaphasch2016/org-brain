@@ -1,0 +1,16 @@
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/commands/run.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/commands/squeeze.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/commands/task-manager.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/kernel/schema.yaml
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/principles/core-principles.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/principles/index.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/principles/n8n-workflow-principles.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/README.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/code-review/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/deployment/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/error-investigation/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/mcp-development/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/mcp-integration/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/refacter/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/research/SKILL.md
+/home/user/awannaphasch2016/agent-kernel-mcp/resources/.claude/skills/testing-workflow/SKILL.md

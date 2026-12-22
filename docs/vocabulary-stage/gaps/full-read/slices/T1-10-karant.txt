@@ -1,0 +1,9 @@
+/home/user/awannaphasch2016/karant/docs/spec/SPRINTS.md
+/home/user/awannaphasch2016/karant/infra/lambda-cron/README.md
+/home/user/awannaphasch2016/karant/mcp/README.md
+/home/user/awannaphasch2016/karant/scripts/deltas/admit-report-2026-08-28.txt
+/home/user/awannaphasch2016/karant/scripts/deltas/d4-verify-2026-08-28.txt
+/home/user/awannaphasch2016/karant/scripts/guards/REFACTOR-LOG.md
+/home/user/awannaphasch2016/karant/scripts/hooks/README.md
+/home/user/awannaphasch2016/karant/skills/karant-review/SKILL.md
+/home/user/awannaphasch2016/karant/skills/karant-sprint/SKILL.md
