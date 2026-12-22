@@ -15,10 +15,10 @@ Decided since: the **nine books** as named below. The owner was shown how they c
 ## Where things live
 
 - **The dictionary** is `GLOSSARY.md`. One entry per concept. Alphabetical, because it is for looking a word up.
-- **The books** are `books/0-how-to-read.md` to `books/8-measuring-it.md`. Prose, in learning order. A book never defines a word: it uses the word and links to its entry.
+- **The books** are `books/0-how-to-read.md` to `books/8-measuring-it.md`, and a tenth, `books/9-the-algebra.md`. Prose, in learning order. A book never defines a word: it uses the word and links to its entry.
 - **Generated files** are never edited by hand: the map of concepts, the index, the "what links here" lists, the link lists at the foot of each file, and the record of which dependents were confirmed against which version of an entry.
 
-## The nine books
+## The books
 
 | Book | Question it answers | Taken as given |
 |---|---|---|
@@ -31,6 +31,7 @@ Decided since: the **nine books** as named below. The owner was shown how they c
 | 6. Communication | How does word get around? | nothing new |
 | 7. The product | What does a customer's project go through? | nothing new |
 | 8. Measuring it | Is it getting better? | nothing new |
+| 9. The algebra | What must always hold, whatever happens? | the starting notions of book 0, as axioms |
 
 The seven givens (same, happen, say, so, may, want, can) are stated in book 0 and never defined. They are not entries and are never linked.
 
@@ -53,7 +54,7 @@ A [unit of work] that its [requester] may not do.
 |---|---|
 | Heading | The term, as a level 3 heading, so the entry has its own address on GitHub. In `GLOSSARY.md` a level 3 heading is an entry and nothing else; entries stand in alphabetical order, and a letter may be a level 2 heading. |
 | Definition | One or two sentences, straight after the heading. Plain English plus links to entries of the same book or an earlier one. Never a link to a later book. |
-| **Book** | Exactly one of the nine, by number and name. Book 0 may hold entries (concept is one); the seven givens are not entries. |
+| **Book** | Exactly one of books 0 to 8, by number and name. Whether book 9 may hold entries of its own (operation and law are candidates) is settled in milestone 2. Book 0 may hold entries (concept is one); the seven givens are not entries. |
 | **Is a** | One entry, or `nothing` for a root. |
 | **Differs from** | Its nearest neighbour, then `by what:` or `by who:`, then the rule that separates the two. A "by who" rule is written with the position words (requester, doer, rater, decider, sponsor). `nothing` when it has no near neighbour. |
 | **Avoid** | The wrong words for this concept, comma separated, never as links; `nothing` when there are none. No word here may be another entry's term. A word may carry a note in brackets, as today: `(alone)` means it is wrong when it stands alone, any other note says when it is wrong. |
@@ -71,6 +72,26 @@ One kind of link, in standard Markdown, readable as text and clickable on GitHub
 - For another form of the word, name the entry: `[units of work][unit of work]`.
 - Outside code, square brackets in `GLOSSARY.md` and the books are links to entries and nothing else. There is no link with an address in round brackets: a file, a command or a decision record is written in backticks.
 - The addresses sit once at the foot of each file, between the comments `<!-- entry links: start -->` and `<!-- entry links: end -->`, and a script writes them: `[unit of work]: #unit-of-work` in the dictionary, `[unit of work]: ../GLOSSARY.md#unit-of-work` in a book.
+
+## The tenth book: the algebra (the owner's decision, 22 Dec 2026)
+
+Book 9 looks at the same vocabulary as objects, operations and laws. It is not written as situation, structure and word: it is written as axiom, definition, lemma and proof.
+
+- **Objects** are the kinds of thing the dictionary's entries name. **Operations** are what can be done to them. **Laws** are what holds whatever happens, including which operations are refused.
+- Its axioms are the starting notions of book 0. The seven givens proposed there and the owner's eleven primitives (SS Automation, `docs/adr/011-eleven-primitive-ontology.md`) are two candidate sets; the owner rules between them in milestone 1.
+- It is written after the owner's rulings of milestone 2, when the words are settled, and it is the first input to the schema stage: a law that refuses an operation becomes a rule the database enforces.
+- Every lemma is either held by a script or a database rule, or derived in written steps from named axioms, entries and earlier lemmas. A lemma with neither does not enter. The test of the whole (Karant, `docs/record/bending-semantic-space.md`, F-002): composition must yield concepts that were not separately added.
+- Sources to read first: SS Automation `.claude/kernel/axioms.yaml`, `.claude/kernel/principles.yaml`, `.claude/commands/proof.md`; Karant `CONTEXT.md` entries Substrate algebra, Merge type and Resource algebra.
+
+## How a book reads (the owner's decision, 22 Dec 2026)
+
+A book is prose that a thoughtful reader goes through from start to finish. Each idea is written in this order:
+
+1. **A situation.** A short, concrete case in which the reader feels the problem before any term is named.
+2. **The structure.** What is always true behind the case, said plainly in a few sentences.
+3. **The word.** The term, linked to its entry, arriving as the name for what the first two steps showed.
+
+A book has no list of definitions; the dictionary holds those. Every book is judged by a writer, an editor and a reader, and is accepted when all three say it is good.
 
 ## What the checks hold (milestone 0 writes them and records today's numbers)
 
