@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-093
 title: Mem0 may be used in any platform agent's session, including one that holds a client's material
 class: decision
 status: proposed

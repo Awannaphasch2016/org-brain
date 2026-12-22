@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-090
 title: A dictionary word has one general meaning that holds in every domain; its examples show how it is used in each
 class: decision
 status: proposed

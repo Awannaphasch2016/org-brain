@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-092
 title: Platform agents confirm known verdicts by consensus and calibrate graders themselves; generated examples are only probes
 class: decision
 status: proposed

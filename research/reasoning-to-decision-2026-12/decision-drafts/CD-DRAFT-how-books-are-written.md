@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-091
 title: A book is written after its sources are read in full, and accepted when its writer, an editor and a reader each say it is good
 class: decision
 status: proposed

@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-086
 title: Decision circuits build on the obligations and judgments Org Brain already has, with no outside framework at run time
 class: decision
 status: proposed

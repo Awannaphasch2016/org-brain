@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-096
 title: The dictionary holds the few words we rely on, borrows before it coins, and never forbids a use that makes sense
 class: decision
 status: proposed

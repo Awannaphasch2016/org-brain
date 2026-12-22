@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-085
 title: Platform agents settle among themselves what they can prove, and bring the owner only what needs his authority
 class: decision
 status: proposed

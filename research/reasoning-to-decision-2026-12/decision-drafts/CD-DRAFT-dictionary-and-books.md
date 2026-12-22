@@ -1,5 +1,5 @@
 ---
-id: CD-TBD
+id: CD-087
 title: The words live in one dictionary, GLOSSARY.md; the books explain them and are written separately
 class: decision
 status: proposed
