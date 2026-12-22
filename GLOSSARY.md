@@ -349,7 +349,7 @@ A human being: the only one who can, in the end, be asked to answer for what was
 
 ### Projection
 
-What the [records][record] about an [entity] add up to on one question, such as its name now or where it stands. Where it is stored, it changes only in the same step that adds a record.
+What the [records][record] about an [entity] add up to on one question, such as its name now or where it stands; some projections also read the clock. Where one is stored, it changes only in the same step that adds a record.
 
 - **Book:** 1. Identity and record
 - **Is a:** nothing
@@ -375,7 +375,7 @@ A [record] that an [identity] said something is so. It ties the word to its auth
 
 - **Book:** 1. Identity and record
 - **Is a:** [record]
-- **Differs from:** [record], by what: another record is of something done in Org Brain, and writing it is the doing; a statement is someone's word about how things are, which may be otherwise.
+- **Differs from:** [record], by what: a statement is someone's word about how things are, which may be otherwise; a record that is not a statement, such as the record of an approval, is the thing done and not a word about it.
 - **Avoid:** fact, assertion, note
 - **In code:** none yet
 - **From:** new

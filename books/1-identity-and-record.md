@@ -26,7 +26,7 @@ The customer did nothing wrong, and neither did the developer. The mistake was t
 
 A line that says what happened is therefore kept in a way of its own. It is written as the thing happens, and it carries its date. It is never edited. Tuesday's rejection does not replace Monday's approval. It is a second line with its own date, and both stay. On Wednesday both are there, in order, and Monday explains itself.
 
-Such a line is a [record]. One test rules a line out: *could anything that happens later make it untrue?* If so, it is not a record.
+Such a line is a [record]. One test rules a line out: *could anything that happens later make it untrue?* If so, it is not a record. The test does not show that a line is true. It shows only that time cannot change it. Whether to trust it depends on how it came to be written, and the section "Who said so" takes that up.
 
 These books are about one place where such lines are kept, Org Brain, and "kept" below always means kept there.
 
@@ -48,17 +48,17 @@ The same holds for nearly everything one wants to know about how things are. Wha
 
 Something worked out in this way is a [projection]. Monday's line was wrongly asked to say how things stand. That job belongs to a projection. What happened goes into records. How things are now comes out of them.
 
-Working it out afresh every time would be slow, so a projection is often stored. That is allowed, on one condition: the stored answer and the new record are changed together, as one change that either happens whole or does not happen. A stored answer that can be changed by hand, apart from the records, is Monday's edited line again.
+Working it out afresh every time would be slow, so a projection is often stored. That is allowed, on one condition: adding the record and updating the stored answer are one step, which either happens whole or does not happen. A stored answer that can be changed by hand, apart from the records, is Monday's edited line again.
 
 ## Where it stands
 
-A piece of work is asked for on Monday, taken up on Tuesday, handed in on Wednesday and sent back on Thursday. On Friday three people are asked where it is now. One says "nearly done". One says "with Mali, I think". One says nothing.
+A piece of work is asked for on Monday, taken up on Tuesday, handed in on Wednesday and sent back on Thursday. On Friday three people are asked where it is now. One says "nearly done". One says "fine, I think". One says nothing.
 
 All three had the same four [records][record] in front of them. Read in order, the last word is "sent back", and that is the [projection] wanted. What went wrong is the form of the answer. "Nearly done" cannot be counted, compared or acted on, and silence cannot be told apart from "I do not know".
 
 So for this one question, where an [entity] stands, the answer is always one word from a short list fixed in advance, and the list includes "unknown" for when the records do not say. A blank is never an answer. A projection of this kind is a [status].
 
-One more rule keeps a status honest: it is read from records alone. That is why "waiting too long" and "stuck" are not statuses, however useful they are. Work becomes stuck without anything happening to it. No record is added; only the clock moves. A stored answer that changes only when a record is added could never show it. So "stuck" is a projection of another kind, worked out from the status and the clock each time it is asked for.
+One more rule holds of a status: it is read from records alone, so it changes only when something happens. That is why "waiting too long" and "stuck" are not statuses, however useful they are. Work becomes stuck without anything happening to it: no record is added, and only the clock moves. If a status could change that way, there would be a change of status with no record to explain it. So "stuck" is a projection of another kind, worked out from the status and the clock each time it is asked for.
 
 ## The one who is there
 
@@ -92,7 +92,7 @@ So what is kept is never the bare sentence. It is a record that a given [identit
 
 Not every record is a statement. When the customer pressed Approve, the line that appeared was not anyone's word about the approval. It was the approval. Pressing the button and writing the line were one thing, so the line cannot be mistaken about whether the customer approved.
 
-Now suppose the developer writes in a weekly report: "The customer approved the design." That line passes the test of the first section, because nothing later can make it untrue. But it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. A bare sentence with nobody behind it is not kept at all.
+Now suppose the developer writes in a weekly report: "The customer approved the design." Nothing later can change whether the customer approved on Monday, so the line passes the test of the first section. It may still be false: it is the developer's word about something that happened elsewhere, and the developer may have misread the page. So the test is needed and is not enough. A line that passes it and is someone's word is kept as a statement, with its author. A bare sentence with nobody behind it is not kept at all.
 
 A program can make a statement too, since it has an identity. Which [person] answers for a program's word is a question of authority, and Book 3 takes it up. How a statement comes to be relied on is the whole subject of Book 2.
 
