@@ -21,7 +21,7 @@ A grader judges a phase agent's work, such as a software requirements specificat
 3. **What makes a consensus count:**
    - **Who.** The platform agents, each identified by its account key (CD-073, CD-077), never by a typed name. A mark is written through `ob`, so the database records which account wrote it.
    - **Blind.** Each mark is recorded, or its fingerprint posted, before its writer sees another's. Otherwise three agreeing marks may be one mark copied.
-   - **Not the writer.** The one who wrote an example does not mark it, by the rule that the doer never gives final acceptance.
+   - **Not the writer.** The one who wrote an example does not mark it, by the rule that the doer should not give final acceptance (CD-088).
    - **Disagreement.** No known verdict. The example is recorded as contested, with every mark kept.
    - **What a mark is about.** The example's exact text, by its hash. A consensus on one version does not carry to a corrected copy.
 4. **The owner's own mark outranks a consensus, whatever their dates.** His words: "If it ever becomes a problem in the future, I will make my judgement then."

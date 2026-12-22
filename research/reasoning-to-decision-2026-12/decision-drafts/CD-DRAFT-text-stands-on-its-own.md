@@ -1,6 +1,6 @@
 ---
 id: CD-094
-title: A text handed to a reader is written for someone who saw nothing of what came before
+title: A text passed to a reader does not assume that the reader knows what the writer knows
 class: decision
 status: proposed
 audience: platform
@@ -14,12 +14,15 @@ origin: owner, 2026-12-23, in writing to Zoe (platform agent), 02:49 ICT: the wr
 retireWhen: readers of our texts are given the writer's context by some other means
 ---
 
-1. **Wherever a text is passed to a reader who has to understand it, it stands on its own.** The reader may have to judge something from it, or only follow it.
-2. **The writer does not assume the reader knows what the writer knows.** What the text relies on is said in the text.
-3. **The later self is a different reader.** A platform agent's next session has the same name and not the same knowledge, so a note to oneself is written this way too, journal entries included.
+He gave this as a general idea, as the reason for an order about journal entries. Whether it is a rule for every text, or an idea for the books and an order for the journal, is put to him.
 
-This covers messages to the owner, letters and handoffs between platform agents, instructions given to a subagent or a reader, prompts, and records. The list is an application of the ruling; the owner named journal entries and the prompts given to a judge.
+1. **Where a text is passed to a reader "who have to understand it", the writer does not write from what only the writer knows.** The reader may have to "either understand and make a judgment or just understand to follow".
+2. **The later self is a different reader.** "You at this instant compared to you at a few instants ago ... you and you before are just different reader."
 
-What carries it today: the `self-contained-message` skill, for replies to the owner only.
+Zoe's reading, not his words: this covers messages to the owner, letters and handoffs between platform agents, instructions to a subagent, prompts, and records.
 
-What this does not decide: whether text written this way makes a judge more accurate. The owner proposed an experiment on that, and it has not been run. It also sets no check on wording.
+What carries it today: the `self-contained-message` skill, for replies to the owner only, and the journal's own instructions, for its entries. Both are guidance and not a check.
+
+Work he ordered under this rule: journal entries written to stand on their own, and the idea written out as a book would. He also proposed an experiment on whether a judge decides better on text written this way. It has not been run.
+
+What this does not decide: whether text written this way makes a judge more accurate.
