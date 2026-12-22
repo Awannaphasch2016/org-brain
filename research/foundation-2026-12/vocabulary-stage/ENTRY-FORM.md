@@ -72,6 +72,16 @@ One kind of link, in standard Markdown, readable as text and clickable on GitHub
 - Outside code, square brackets in `GLOSSARY.md` and the books are links to entries and nothing else. There is no link with an address in round brackets: a file, a command or a decision record is written in backticks.
 - The addresses sit once at the foot of each file, between the comments `<!-- entry links: start -->` and `<!-- entry links: end -->`, and a script writes them: `[unit of work]: #unit-of-work` in the dictionary, `[unit of work]: ../GLOSSARY.md#unit-of-work` in a book.
 
+## How a book reads (the owner's decision, 22 Dec 2026)
+
+A book is prose that a thoughtful reader goes through from start to finish. Each idea is written in this order:
+
+1. **A situation.** A short, concrete case in which the reader feels the problem before any term is named.
+2. **The structure.** What is always true behind the case, said plainly in a few sentences.
+3. **The word.** The term, linked to its entry, arriving as the name for what the first two steps showed.
+
+A book has no list of definitions; the dictionary holds those. Every book is judged by a writer, an editor and a reader, and is accepted when all three say it is good.
+
 ## What the checks hold (milestone 0 writes them and records today's numbers)
 
 After Hugo's report of 22 Dec 2026 each check says only what a script can hold. What a reader must judge is said beside it.
