@@ -4,14 +4,13 @@ Draft, 22 Dec 2026. It becomes fixed when the owner accepts the sample in milest
 
 ## What the owner has decided, and what is only proposed
 
-Decided by the owner (22 Dec 2026): the home is `GLOSSARY.md`; each entry records where it came from; fewest words, furthest apart; fundamentals first; books and a dictionary written separately and joined by one kind of link that is readable and clickable on GitHub; a book on infrastructure; the dictionary must let the map of concepts be rebuilt; a change of meaning must flag everything tied to it, in text and in code. The plan he approved speaks of nine books without naming them.
+Decided by the owner (22 Dec 2026): the home is `GLOSSARY.md`; each entry records where it came from; fewest words, furthest apart; fundamentals first; books and a dictionary written separately and joined by one kind of link that is readable and clickable on GitHub; a book on infrastructure; the dictionary must let the map of concepts be rebuilt; a change of meaning must flag everything tied to it, in text and in code. Proposed by Zoe and not yet answered by the owner. Milestone 1 is accepted only when he has been asked about each of these by name:
 
-Proposed by Zoe and not yet answered by the owner. Milestone 1 is accepted only when he has been asked about each of these by name:
+1. The **seven givens** (six, then "can" added for infrastructure).
+2. The **Is a** and **Differs from** lines.
+3. Writing a difference as **by what** or **by who**.
 
-1. The **names and questions of the nine books** below. The aspects he named himself were "linguistics, metaphysics, truth, identity, organisation and communication".
-2. The **seven givens** (six, then "can" added for infrastructure).
-3. The **Is a** and **Differs from** lines.
-4. Writing a difference as **by what** or **by who**.
+Decided since: the **nine books** as named below. The owner was shown how they cover the aspects he named himself (linguistics, metaphysics, truth, identity, organisation, communication, and infrastructure) and took the nine, with organisation split into Authority, Work and The product (22 Dec 2026, about 16:30 ICT).
 
 ## Where things live
 

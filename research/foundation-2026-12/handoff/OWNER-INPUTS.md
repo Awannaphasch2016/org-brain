@@ -92,3 +92,10 @@ My reply: the plan in `vocabulary-stage/TRANSITION-PLAN.md` (ten milestones, 0 t
 "I want 3 agents to work on this, to help you work on this. I want you to be the main guy, and then, you know, tell the other 2 to help you confirm on stuff, or help you review things for you, or have them do things for you regarding, you know, the plan, to speed things up. Because we have, you know, double token under 25." "Before I conclude, you know, at each steps at least, like, have all 3 of you agree on it. Just make sure each of you guys stand your ground, you know. Don't be persuaded easily. Stand your ground. If something you don't think is true, go prove for yourself." "Alright, I approve of this transition plan. Let's do it."
 What I did: Zoe leads; Hugo (engineer) and Ivy (agent-evaluator) are the other two. Milestone 0 opened as issue 733 of Awannaphasch2016/org-brain. A step is concluded only when each of the three has posted its own verdict with what it checked itself.
 
+## 22 Dec 2026, about 16:27 ICT: research in the database (owner)
+"Can we just put research in database? So the Git repo is not so cluttered, you know. And later on we can join it with our OP CLI to expose by having JV as a decision tree to see what to expose."
+My reply: agreed as the end state. No existing table fits (the decisions table takes only decision records), so it needs a new table and `ob` commands. Recommended doing it in the schema stage, because tables come after words by his own order, and keeping the research record out of `main` until then, on a branch that is never merged. Asked him which: schema stage, or build the table now. Not yet answered.
+
+## 22 Dec 2026, about 16:30 ICT: the nine books (owner)
+Shown the nine books beside the six aspects he named, with my recommendation to keep the nine because organisation is too large for one book. His answer, quoting that recommendation: "I take your recommendation."
+
