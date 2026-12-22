@@ -21,6 +21,7 @@
 - Analogy: "atoms of the ontology" | ss-automation/.claude/CLAUDE.md:266
 - State: part: both sets are written down, each in its own project; the owner's ruling between them is not made
 - Links: 0.16; 1.18; 1.19; 9.6; 9.7
+- Leans on: entry (0.5); book (0.8); given (0.16); event (1.2); entity (1.3); identity (1.13); project (7.3); root (9.7); context (11.4)
 
 ### 9.2 What has happened cannot be made not to have happened
 - Kind: axiom
@@ -34,6 +35,7 @@
 - Analogy: "append-only is an algebra with subtraction removed on purpose" | karant/CONTEXT.md:590-591
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
 - Links: 1.1; 1.2; 9.8; 9.18
+- Leans on: record (1.1); approval (3.11); axiom (9.8)
 
 ### 9.3 The same one stays the same one, whatever is said about it
 - Kind: axiom
@@ -47,6 +49,7 @@
 - Analogy: none
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
 - Links: 1.3; 2.13; 9.17; 9.19
+- Leans on: record (1.1); entity (1.3); sameness (2.13); brief (6.19); project (7.3); axiom (9.8)
 
 ### 9.4 Saying that something is so does not make it so
 - Kind: axiom
@@ -60,6 +63,7 @@
 - Analogy: "A cast is a promise, not a check." | karant/CLAUDE.md:231
 - State: part: Book 1 states the sentence; its grounds and the case against it are written nowhere
 - Links: 1.16; 2.1; 3.2; 9.20; 9.23; feeds 16.3
+- Leans on: record (1.1); rule (3.18); axiom (9.8)
 
 ### 9.5 What is true in general is not yet known in the case, and what is seen in cases is not yet known in general
 - Kind: axiom
@@ -73,6 +77,7 @@
 - Analogy: none
 - State: planned
 - Links: 0.6; 9.13; 9.14; 9.16; 9.22; 9.23; feeds 11.24 and 12.1
+- Leans on: term (0.3); definition (0.6); level (0.19); statement (1.16); gate (3.16); rule (3.18); step (7.7); reading (8.1); axiom (9.8)
 
 ### 9.6 A given is a word used without a definition, admitted on three tests
 - Kind: definition
@@ -86,6 +91,7 @@
 - Analogy: none
 - State: part: the entry form lists seven givens and Book 1 names four of them; the three tests and the list of the refused are planned
 - Links: 0.16; 9.1; 9.8; 9.21
+- Leans on: dictionary (0.4); definition (0.6); book (0.8); given (0.16); check (2.8)
 
 ### 9.7 A root is an entry that is a kind of nothing
 - Kind: definition
@@ -99,6 +105,7 @@
 - Analogy: none
 - State: part: the seven entries of Book 1 carry an "Is a" line that ends at one of the four; the older entries of the glossary have no such line, and the script's list of roots is empty
 - Links: 0.5; 1.18; 9.1; 9.9; 9.21
+- Leans on: entry (0.5); definition (0.6); book (0.8); given (0.16); record (1.1); entity (1.3); projection (1.4); person (1.12); decision (3.7)
 
 ### 9.8 An axiom is a sentence argued from nothing, stated with its grounds and the case that seems to break it
 - Kind: definition
@@ -112,6 +119,7 @@
 - Analogy: "Axioms are to principles what axioms are to theorems in mathematics." | ss-automation/.claude/kernel/axioms.yaml:13
 - State: part: Book 1 calls its three sentences "taken as true without argument"; the word, the two things an axiom carries and the rule of demotion are planned
 - Links: 0.16; 1.19; 9.2 to 9.5; 9.6; 9.10
+- Leans on: project (7.3); derivation (9.10)
 
 ### 9.9 An operation is a named, fixed way of making or placing a word from words already held
 - Kind: definition
@@ -125,6 +133,7 @@
 - Analogy: none
 - State: part: "Is a" and "Differs from" (by what, by who) are built and read by script; part of, complement, stands in for, joined from and derives from are planned
 - Links: 0.5; 0.7; 9.7; 9.10; 9.11; 9.12; feeds 11.14
+- Leans on: record (1.1); statement (1.16); done (4.20)
 
 ### 9.10 A derivation is the stored reasoning that ties a sentence to each axiom it rests on
 - Kind: definition
@@ -138,19 +147,21 @@
 - Analogy: "This is to principles what stack traces are to code execution." | ss-automation/.claude/kernel/principles.yaml:17
 - State: planned
 - Links: 0.23; 2.20; 3.18; 9.8; 9.9; 9.12; feeds 12.28
+- Leans on: concept (0.2); entry (0.5); given (0.16); check (2.8); knowledge (2.28); rule (3.18); ask (4.12); setting (5.11); axiom (9.8)
 
 ### 9.11 A new word can be made by joining words already held, and that is the test of the starting set
 - Kind: definition
 - Asks: How do we know the starting words are the right ones, and not only the first page of a longer list?
 - Situation: Karant had named two things, a watch and an authorizer. Later someone asked what a communication channel is, and the answer needed no new idea: it was a watch joined with an authorizer and an adapter for the carrier. In the opposite case every new need gets a new name, the list grows by one each week, and nothing on it explains anything else.
 - Structure: Joining words already held gives a new word, which then costs nothing extra to learn; once the words are written in a form a machine checks, the joined thing can be run as well as said. It gives the test of the whole set of starting notions: joining them must yield words nobody added by hand, and a word that cannot be reached by joining shows a starting notion is missing. The sources show the shape twice: eleven coordination patterns reduce to four declarations, and SS Automation sorts its commands into those that cannot be split, chains of those, other names for them, and ones bound to a field.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to operation, 9.9)
 - Ideas: b09-002, b09-003, b09-007
 - Gaps: A9
 - Sources: karant/docs/record/bending-semantic-space.md:44-61; karant/docs/record/coordination-patterns-2026-0901.md:427-430; karant/docs/record/gaps.jsonl:304; ss-automation/.claude/commands/metadata.yaml:61-67
 - Analogy: "THE DSL IS A REIFICATION ENGINE." | karant/docs/record/gaps.jsonl:297
 - State: planned
 - Links: 6.6; 9.9; 9.12; feeds 14.7
+- Leans on: check (2.8); run (4.7); channel (6.6); watch (6.7); cost (10.3); carrier (12.2); pattern (14.1)
 
 ### 9.12 A law says what an operation always gives, or that it is refused, and enters only if kept or derived
 - Kind: definition
@@ -164,19 +175,21 @@
 - Analogy: "an algebra without laws is automation wearing a math word" | karant/docs/record/gaps.jsonl:443
 - State: part: the rule of entry is the owner's decision of 22 Dec 2026 and single refusals are kept in the database today; no list of laws exists
 - Links: 3.18; 9.9; 9.10; 9.18 to 9.24; feeds 10.22 and 12.5; the schema stage, where a law that refuses becomes a database rule
+- Leans on: book (0.8); rule (3.18); done (4.20); step (7.7); axiom (9.8); operation (9.9); ledger (10.15); mechanism (12.1)
 
 ### 9.13 A statement's level is told by what it leaves open
 - Kind: definition
 - Asks: How can I tell that two statements are at the same level, or that one sits at the wrong level for its place?
 - Situation: A page of principles contains the line "no more than five profiles an hour". A list is read as kinds of output when it names product lines. A definition of watching a channel says "email gives us polling", and the definition breaks on the day the carrier changes.
 - Structure: Level is defined at 0.19 for kinds of content; for a single statement it is told by what the statement leaves open: the field, the tool, the number, the single case. The sources name the levels by the question each answers (why; how in general; how here; what to do, step by step) and give each level its own home and a limit of size, so a statement at the wrong level can be detected: a number among principles, a reason among steps. Two statements are at the same level when they answer the same question and leave the same things open.
-- Arrives at: none (said in plain words; section 0.19 says the same idea, also in plain words)
+- Arrives at: none (links to level, 0.19)
 - Ideas: none
 - Gaps: A16
 - Sources: ss-automation/.claude/kernel/abstraction-levels.yaml:28-64; ss-automation/.claude/kernel/abstraction-levels.yaml:259-284; ss-automation/.claude/kernel/axioms.yaml:186-208; karant/CONTEXT.md:32-41
 - Analogy: "same word, wrong altitude" | karant/CONTEXT.md:1350
 - State: part: one boundary is kept (guidelines that fit any project stand apart from each project's own files); no test of level is stated
 - Links: 0.19; 0.6; 9.5; 9.14; 9.16; 9.22
+- Leans on: definition (0.6); level (0.19); statement (1.16); channel (6.6); step (7.7); carrier (12.2)
 
 ### 9.14 To instantiate is to move a statement one level down by fixing one thing it left open
 - Kind: definition
@@ -190,19 +203,21 @@
 - Analogy: "Abstract Principle → GAP → Domain-Specific Check" | ss-automation/.claude/CLAUDE.md:406
 - State: planned
 - Links: 0.19; 9.5; 9.13; 9.15; 9.23; feeds 11.24
+- Leans on: level (0.19); person (1.12); statement (1.16); check (2.8); ask (4.12); step (7.7); carrier (12.2)
 
 ### 9.15 What a general form leaves open may be fixed only at the moment it is used
 - Kind: definition
 - Asks: Must a general form be made concrete once and for all?
 - Situation: A team writes one procedure for checking websites, a second for checking deployments and a third for checking interfaces. The three drift apart, and a correction made in one never reaches the other two.
 - Structure: A statement may be instantiated at the moment of use while the stored form stays general: one command that detects the field of the task and takes that field's procedure, one property that is true in any field unless it names one. What is stored is then the kind, and each use is one occurrence of it.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to instantiate, 9.14)
 - Ideas: b09-005, b09-020
 - Gaps: none
 - Sources: ss-automation/.claude/commands/metadata.yaml:47-58; ss-automation/.claude/commands/design.md:16; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:120-124; ss-automation/.claude/commands/step.md:663-665
 - Analogy: none
 - State: part: a control record describes a kind of action and each acted-for record one occurrence, and one template is filled in for every step of a project; nothing detects a field at the moment of use
 - Links: 3.5; 3.6; 9.14; 9.22; feeds 14.23 and 14.24
+- Leans on: drift (0.14); statement (1.16); reach (2.10)
 
 ### 9.16 To generalize is to move a statement one level up by dropping what belongs to single cases
 - Kind: definition
@@ -216,6 +231,7 @@
 - Analogy: "It is a DSL trying to be born" | karant/docs/adr/0005-parity-first-dsl-adoption.md:7
 - State: part: people generalize when they write decision records, and the phase agent that closes a project proposes lessons from its findings; the three limits are stated nowhere
 - Links: 2.7; 2.25; 2.27; 9.5; 9.13; 9.23; 9.26; feeds 14.1 and 14.29
+- Leans on: level (0.19); statement (1.16)
 
 ### 9.17 A general form is the same as its cases when a declared test finds that it gives back exactly those cases
 - Kind: definition
@@ -229,6 +245,7 @@
 - Analogy: "is already an identity-equivalence test in miniature" | karant/docs/record/recon-identity-equivalence-2026-0904.md:109
 - State: part: two such tests exist in Org Brain (9.24), each named "parity" in the code; the fixed order of comparison is stated nowhere
 - Links: 2.13; 9.3; 9.14; 9.16; 9.24; feeds 14.26
+- Leans on: sameness (2.13); run (4.7); cost (10.3)
 
 ### 9.18 A record cannot be edited or removed; what needs putting right is put right by a second record
 - Kind: lemma
@@ -244,6 +261,7 @@
 - Analogy: "append-only is an algebra with subtraction removed on purpose" | karant/CONTEXT.md:590-591
 - State: part: kept by the database for the tables named, each by its own trigger; the entry record names nothing in code yet
 - Links: 1.1; 1.4; 1.11; 2.23; 9.2; 9.12; feeds 12.6
+- Leans on: entry (0.5); record (1.1); projection (1.4); step (7.7); operation (9.9)
 
 ### 9.19 Nothing said about an entity changes which one it is, and its mark is never used again
 - Kind: lemma
@@ -259,6 +277,7 @@
 - Analogy: none
 - State: part: kept by the database for runs; the entries entity and identity name nothing in code yet
 - Links: 1.3; 1.7; 1.13; 9.3
+- Leans on: entry (0.5); record (1.1); entity (1.3); identity (1.13); done (4.20); project (7.3); step (7.7); reading (8.1)
 
 ### 9.20 A statement is kept with its author, and keeping it does not make it true
 - Kind: lemma
@@ -273,6 +292,7 @@
 - Analogy: "A cast is a promise, not a check." | karant/CLAUDE.md:231
 - State: planned
 - Links: 1.16; 2.1; 9.4; 9.18; feeds 16.3
+- Leans on: identity (1.13); statement (1.16); step (7.7); mind (16.1)
 
 ### 9.21 Every chain of "Is a" lines ends at a root, and no chain of definitions goes in a circle
 - Kind: lemma
@@ -288,6 +308,7 @@
 - Analogy: none
 - State: part: the script exists and reports; four circles stood among the older entries on 22 Dec 2026, and the list of roots the script compares against is empty until the form names them
 - Links: 0.5; 0.15; 0.16; 9.6; 9.7; 9.25
+- Leans on: entry (0.5); definition (0.6); given (0.16); record (1.1); control (2.12); knowledge (2.28); control record (3.5); acted-for record (3.6); decision (3.7); decision record (3.24); request (4.1); run (4.7); step (7.7); root (9.7)
 
 ### 9.22 A kind and one occurrence of it are never at the same level
 - Kind: lemma
@@ -302,6 +323,7 @@
 - Analogy: none
 - State: part: Org Brain keeps the two apart for controlled actions (a control record for the kind, an acted-for record each time); the lemma is stated nowhere in general
 - Links: 3.5; 3.6; 9.13; 9.15
+- Leans on: level (0.19); record (1.1); statement (1.16); control (2.12); control record (3.5); delegate agent (3.6); approval (3.11); step (7.7); reading (8.1)
 
 ### 9.23 Moving down keeps the claim and loses reach; moving up gains reach and loses the single case
 - Kind: lemma
@@ -316,6 +338,7 @@
 - Analogy: "too concrete and the product moves underneath the definition; too general and the reader fills the gap from their own priors, silently" | karant/CONTEXT.md:39-41
 - State: planned
 - Links: 0.6; 2.7; 9.14; 9.16; 9.24
+- Leans on: definition (0.6); level (0.19); statement (1.16); claim (2.1); evidence (2.7); reach (2.10); step (7.7)
 
 ### 9.24 A general form shown the same as its cases can replace them by deletion; unshown, nothing can say what the move changed
 - Kind: lemma
@@ -331,6 +354,7 @@
 - Analogy: "/locate: f⁻¹(y) → x    (task → files, range → domain)" | ss-automation/.claude/specifications/workflow/2025-12-28-implement-locate-command.md:619
 - State: part: kept by test for obligations and for decision records; a rename is accepted when the checks pass and the counts of rows are equal, which is a weaker test
 - Links: 2.13; 9.17; 9.23; feeds 14.26
+- Leans on: statement (1.16); run (4.7); step (7.7); behaviour (11.1)
 
 ### 9.25 The algebra is written as typed lines for a reader who reasons, not as logic for a machine
 - Kind: note
@@ -344,6 +368,7 @@
 - Analogy: none
 - State: built
 - Links: 0.4; 0.5; 9.9; 9.12; 9.21
+- Leans on: concept (0.2); dictionary (0.4); entry (0.5); book (0.8); fact (2.3); rule (3.18); run (4.7); report (6.26); step (7.7); derivation (9.10); value (10.1)
 
 ### 9.26 Either a person or the AI agent may start the move up; only a person makes the result binding
 - Kind: note
@@ -357,6 +382,7 @@
 - Analogy: "Never auto-climb" | karant/docs/record/maturity-ladders.md:102
 - State: part: in Org Brain the phase agent that closes a project proposes lessons and the owner promotes them; no instruction has an AI agent make a rule concrete before acting
 - Links: 3.8; 3.20; 9.14; 9.16; feeds 14.16
+- Leans on: person (1.12); statement (1.16); proposal (3.8); rule (3.18); ask (4.12); binding (6.16); step (7.7)
 
 ## Fates
 

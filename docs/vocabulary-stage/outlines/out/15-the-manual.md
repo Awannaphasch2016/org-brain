@@ -20,6 +20,7 @@
 - Analogy: "the operator's one door" | karant/docs/agents/routes.md:1
 - State: part: a few single entries are named in rules today (a decision record is written only through the ob command, and a hook refuses a direct edit). There is no table from question to route, and nothing handed back names its route.
 - Links: 15.2; 15.18; 0.17; 0.18; 0.19; 0.23; 3.7; 4.12; 4.16; 4.20 (receipt); 6.16; 11.9; 12.6 (how strongly each route is kept); 12.9
+- Leans on: book (0.8); person (1.12); evidence (2.7); ask (4.12); handback (4.16); step (7.7); cost (10.3)
 
 ### 15.2 A question with no route is filed, never improvised
 - Asks: Nothing in this book matches what I have to do. What now?
@@ -32,18 +33,20 @@
 - Analogy: none
 - State: planned: Org Brain has no place where a missing route is filed. One near case is built: a blocked read of an old session transcript is logged as a tool gap (decision CD-069). The rule in step 2 is built as an instruction to the product's step leads.
 - Links: 15.1; 15.7; 15.18; 1.1; 2.9; 2.26; 6.15; 6.16; 10.8; 14.29
+- Leans on: book (0.8); record (1.1); check (2.8); note (2.26); ask (4.12); handback (4.16); done (4.20); step (7.7); route (15.1)
 
 ### 15.3 A passage is found by the question it answers
 - Asks: Where is the passage that answers my question, and how much of it must I read?
 - Situation: A reader knows what they want to ask but not what the answer is called. Searching for a word finds nothing, and reading everything costs a day.
 - Structure: 1. If you have a word, open its dictionary entry; its Book line names the book that introduces it, and every use of the word links there (0.5; 0.7). 2. If you have a question, read the contents table at the head of the likeliest book: every line gives a section, the question a reader brings to it and the word it arrives at; a text says who it is for and when to use it (0.17; 0.18; 0.8). 3. Read in three depths and stop at the first that answers: the line in the table, the section, the sections it cites. What is needed from elsewhere is summarised and linked, so stopping early loses nothing that was promised, and what is not read is not paid for (0.19; 10.6). 4. If you arrived by a citation, read that one passage; it is written for a reader who saw nothing that came before (0.9; 0.10; 0.20). 5. Planned: for one kind of reader, follow a named order of passages, "read A first, then B, then C"; such a path names its reader and that reader's question (0.18; 0.15).
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to route, 15.1)
 - Ideas: b15-020, b15-028, b15-039
 - Gaps: H2, A11
 - Sources: org-brain/docs/vocabulary-stage/ENTRY-FORM.md:94; org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:75; ss-automation/SETUP_SUMMARY.md:16; agent-kernel-mcp/resources/.claude/skills/README.md:295
 - Analogy: "It's going to be more like encyclopedia, but are well organized into into books" | org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:75
 - State: part: the dictionary, its links and a contents table with a question on every line are built (Book 1 shows them). A named order of passages for one kind of reader is planned; the owner marked reading paths as later on 22 Dec 2026.
 - Links: 15.4; 15.5; 0.5; 0.7; 0.8; 0.9; 0.15; 0.17; 0.18; 0.19; 0.20; 10.6
+- Leans on: dictionary (0.4); entry (0.5); link (0.7); book (0.8); citation (0.10); planned (0.13); ask (4.12); reading (8.1); cost (10.3)
 
 ### 15.4 A newcomer does one small thing end to end before any real one
 - Asks: I have just arrived in work I do not know. What do I do first, and in what order?
@@ -56,6 +59,7 @@
 - Analogy: none
 - State: part: built as rules: a session finds out which platform agent it is and joins the bus first, and reads the dictionary before naming anything. Not built: a fixed reading order, the small first task, and feeding a newcomer's trouble back.
 - Links: 15.1; 15.3; 15.14; 15.19; 0.15; 1.13; 1.14; 2.8; 3.3; 4.6; 5.8; 5.9; 5.15; 10.4; 12.3; 13.14; 13.18; 14.16
+- Leans on: dictionary (0.4); given (0.16); person (1.12); identity (1.13); check (2.8); reach (2.10); rule (3.18); unit of work (4.3); assignment (4.6); session (5.8); step (7.7); reading (8.1); route (15.1)
 
 ### 15.5 A citation is an address that carries its name
 - Asks: How do I point at a passage so that a reader a year from now lands on the same words?
@@ -68,6 +72,7 @@
 - Analogy: "Just reference the book like how they do with law and bible to cite from source" | org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:71
 - State: planned: citing by fixed address is decided as a direction, and that a citation is a link to its paragraph is ruled. Whether every paragraph carries a visible number is not settled. Today a book links only to dictionary entries and to its own sections.
 - Links: 15.3; 15.13; 0.9 (address); 0.10 (citation); 0.20; 1.8; 2.8; 2.16; 3.25
+- Leans on: link (0.7); book (0.8); address (0.9); citation (0.10); claim (2.1); check (2.8); decision (3.7); report (6.26)
 
 ### 15.6 A word changes in the dictionary first, and everything tied to it is read again
 - Asks: The word I need is missing, or is being used in two ways. How do I add or change its entry?
@@ -80,6 +85,7 @@
 - Analogy: none
 - State: part: built: the entry form, the dictionary check script with its seven checks and its confirm step, and the vocabulary lint. Not built: nothing runs the dictionary check by itself on every change (gap F4), and the line that says borrowed, narrowed or coined is agreed and not yet written on the entries (gap A1).
 - Links: 15.5; 15.19; 0.3; 0.5 (entry); 0.6; 0.11; 0.12; 0.14; 0.15; 2.20; 2.21; 3.7; 6.15; 12.5
+- Leans on: dictionary (0.4); entry (0.5); definition (0.6); book (0.8); borrowed word (0.11); check (2.8); run (4.7); reading (8.1)
 
 ### 15.7 A note is written at once, with its kind and its reason
 - Asks: In the middle of work I have just noticed, decided or fixed something. Where do I write it, and how, so that it is neither lost nor mistaken for settled knowledge?
@@ -92,8 +98,9 @@
 - Analogy: "Think of journals as lightweight, fast decision logs" | ss-automation/.claude/journals/README.md:5
 - State: planned: Org Brain has no journal with kinds and short forms. Built today: lesson records, decision records, and the dated, append-only progress entries on a bus work item, which are the nearest thing to a journal. A store for the journal is built with its first reader, by the owner's ruling of 22 Dec 2026 on new tables.
 - Links: 15.8; 2.26 (note, journal); 1.1; 2.4; 2.7; 2.19; 2.23; 2.25; 5.3; 6.15; 11.9; 13.6; 13.7; 13.14
+- Leans on: evidence (2.7); note (2.26); knowledge (2.28); ask (4.12); done (4.20)
 
-### 15.8 A note becomes knowledge only when it has come back
+### 15.8 A note that has come back is moved up by the stated path
 - Asks: This note has come back, or something now depends on it. What does it become, and who makes it binding?
 - Situation: A journal fills with good notes that nobody reads again. The same failure is noted four times by four sessions, and each time it is fixed as if it were new.
 - Structure: 1. Read the journal at set times and mark the notes that have come back or been used; many notes saying the same thing are the signal to move one up, and a note seen once stays a note (2.27; 2.29; 13.10). 2. Ask of each marked note what would make it untrue; the answer says what kind of writing it must become and how it is kept (1.17; 13.17). 3. Place it by questions asked in a fixed order, each kind of content in its one place: a choice that changes a rule becomes a decision record; a failure seen more than once joins the register of kinds of mistake; a way of working that worked more than once becomes a route here, a pattern or a skill; a meaning becomes a dictionary entry; what is known goes to the book that owns the subject, apart from what happened (0.19; 3.24; 2.25; 14.1; 15.6; 2.28). 4. Carry the evidence across: the counted cases, dated, and what they cost; a technique with no run behind it does not enter (14.4; 2.27). 5. What arrives names the note or incident it came from (2.27; 14.28). 6. Nothing binds until one who may decide promotes it, and the one who wrote the note does not approve its own move (3.20; 3.8; 3.9; 2.27). 7. Leave the note as written and add a line saying what it became (1.1; 1.11). 8. Move anything that lasting writing now cites to a place at least as lasting (13.7; 5.3).
@@ -104,6 +111,7 @@
 - Analogy: "Graduation path" | ss-automation/.claude/journals/README.md:24
 - State: part: built: a closure report proposes lessons, the owner promotes one by merging a pull request, and a lesson binds only once a decision promotes it. Planned: journal notes graduating, the reading at set times, and the line on a note that says what it became.
 - Links: 15.6; 15.7; 15.18; 2.27 (graduation); 3.20 (promote); 0.19; 1.1; 1.11; 1.17; 2.25; 2.28; 2.29; 3.8; 3.9; 3.24; 5.3; 13.7; 13.10; 13.17; 14.1; 14.4; 14.28
+- Leans on: dictionary (0.4); entry (0.5); book (0.8); record (1.1); evidence (2.7); note (2.26); journal (2.26); decision (3.7); rule (3.18); promote (3.20); decision record (3.24); run (4.7); ask (4.12); session (5.8); signal (6.12); binding (6.16); cost (10.3); pattern (14.1); route (15.1)
 
 ### 15.9 A person is asked only what is theirs, with everything needed to answer
 - Asks: I have reached something that is a person's to decide. What do I put in front of them?
@@ -116,6 +124,7 @@
 - Analogy: "the reader is handed a glossary for a book whose title they were never told" | karant/preferences/decision-briefs.md:130-131
 - State: part: built: the stands-on-its-own check before every reply, the rule to record a Proposed default in a step that runs in one go, and the mark "decided by a person only". Not built: approval that shows only criteria that can fail (gap E5), and the two states not yet answered and default accepted (gap C8).
 - Links: 15.11; 15.13; 4.12 (ask); 6.24; 0.20; 3.8; 3.10; 3.11; 3.12; 3.14; 3.17; 4.4; 6.1; 6.25; 6.29; 10.2; 10.4; 10.5
+- Leans on: record (1.1); person (1.12); claim (2.1); evidence (2.7); check (2.8); approval (3.11); default (3.14); doer (4.6); ask (4.12); message (6.1); step (7.7)
 
 ### 15.10 A change carries its way back
 - Asks: I am about to change something others rely on. How do I make the change so that it can be undone, and what do I do if it was the wrong change?
@@ -128,6 +137,7 @@
 - Analogy: none
 - State: part: built: work on a branch, a pull request, the checks run before pushing, and a merge by a person or where the owner allowed it. Not built: a written way back and success numbers on a change, looking for what a change touches as a named step, and the sorting of damage.
 - Links: 15.7; 15.9; 15.12; 1.1; 2.11; 2.23; 3.8; 3.16; 3.17; 3.28; 4.4; 4.8; 4.12; 4.17; 5.4; 5.9; 5.12; 10.4; 12.25; 14.11; 14.25
+- Leans on: record (1.1); person (1.12); check (2.8); note (2.26); proposal (3.8); gate (3.16); doer (4.6); run (4.7); ask (4.12); project (7.3); step (7.7); cost (10.3)
 
 ### 15.11 Work is revised against one judge until it passes or the rounds run out
 - Asks: My work has been judged and it fell short. How do I revise it without chasing the judge or fooling myself?
@@ -140,6 +150,7 @@
 - Analogy: none
 - State: built: the skill is loaded by the product's steps, and the limit on rounds is a setting of each step.
 - Links: 15.9; 15.12; 15.13; 8.10 (grader); 0.22; 1.8; 2.14; 3.11; 3.14; 3.17; 4.4; 4.13; 4.14; 6.26; 8.3; 8.4; 8.7; 8.9; 8.12; 8.13; 8.15; 8.17; 10.10; 11.16; 14.8; 14.15; 14.25
+- Leans on: record (1.1); person (1.12); reach (2.10); default (3.14); revise (3.26); run (4.7); report (6.26); reading (8.1); metric (8.3); grader (8.10); score (8.11)
 
 ### 15.12 Done is said only from a check that ran
 - Asks: May I say this is done?
@@ -152,6 +163,7 @@
 - Analogy: "A finished line is not a delivered obligation." | karant/CONTEXT.md:951-952
 - State: part: built: the three results in an acceptance report with approved tests as the only evidence; a check not run reported as not run; the stop reason "verified" given only by a judge other than the run. Not built: a record that says, for each kind of work, which check makes "done" true (gap D9), and fill-in lists by kind of thing.
 - Links: 15.11; 15.13; 4.20 (done, receipt); 0.21; 1.10; 2.7; 2.8; 2.10; 2.11; 2.14; 2.18; 3.9; 4.4; 4.14; 4.16; 4.17; 8.5; 12.16; 12.17
+- Leans on: record (1.1); claim (2.1); evidence (2.7); check (2.8); run (4.7); done (4.20); report (6.26); reading (8.1); value (10.1)
 
 ### 15.13 A report says what was decided alone and what was not checked
 - Asks: The work is checked. What must my report carry, so that the reader can correct what I never asked them?
@@ -164,6 +176,7 @@
 - Analogy: "A report is a compression built around a decision the agent already knows how to pose" | karant/preferences/decision-briefs.md:176-177
 - State: part: built: the stands-on-its-own check, the three-part investigation report that says what was not checked, and the list of Proposed decisions at the end of a grading run. Planned: every report naming the choices made alone (gap E8).
 - Links: 15.1; 15.5; 15.9; 15.12; 15.14; 6.26 (report); 0.9; 0.20; 0.21; 0.23; 2.3; 2.10; 3.8; 3.14; 4.16; 4.20; 6.1; 6.20; 8.8; 10.2; 10.3; 10.5
+- Leans on: address (0.9); person (1.12); claim (2.1); fact (2.3); check (2.8); reach (2.10); verdict (2.18); decision (3.7); default (3.14); done (4.20); report (6.26); step (7.7); route (15.1)
 
 ### 15.14 The one who takes over sees only what was written
 - Asks: I am giving this work to someone else, or leaving it. What must they receive, so that nothing is lost and no two of us act at once?
@@ -176,6 +189,7 @@
 - Analogy: "Calling it back is rehiring it." | org-brain/GLOSSARY.md:29
 - State: part: built for a platform agent's session: a handoff in tracked steps that the bus checks itself, putting a platform agent to rest, the brief template for subagents, and the closure report's handed-over items with an owner each. Not built: nothing measures that the work showed no gap across the change (gap S7).
 - Links: 15.4; 15.12; 15.13; 4.15 (handoff); 6.21; 6.19 (brief); 4.4; 4.5; 4.10; 4.16; 4.17; 5.8; 5.20; 6.1; 6.2; 6.11; 6.22; 13.5; 13.9; 13.14; 13.18
+- Leans on: given (0.16); identity (1.13); check (2.8); note (2.26); decision (3.7); goal (4.2); run (4.7); handoff (4.15); handback (4.16); session (5.8); message (6.1); brief (6.19); step (7.7); context (11.4)
 
 ### 15.15 When two rules conflict, the declared order decides and a tie goes to a person
 - Asks: Two rules both apply and they say different things. Which do I follow, and what do I record?
@@ -188,6 +202,7 @@
 - Analogy: none
 - State: part: the order is declared in text for a project's sources and for standards. Nothing applies it, and there is no general statement for any two rules (gap F6).
 - Links: 15.2; 15.9; 3.21 (precedence); 2.2; 2.7; 2.21; 2.22; 3.7; 3.8; 3.18; 3.19; 3.22; 3.28; 6.24
+- Leans on: term (0.3); level (0.19); record (1.1); person (1.12); scope (2.2); observation (2.4); check (2.8); knowledge (2.28); decision (3.7); proposal (3.8); rule (3.18); standard (3.19); ask (4.12); acceptance (4.17); done (4.20); project (7.3)
 
 ### 15.16 A missing record is a fault only when one was owed
 - Asks: I looked for a record and found none. Is something broken, or was there nothing to record?
@@ -200,6 +215,7 @@
 - Analogy: none
 - State: part: built: obligations with a due point and a state, and the value Unknown in every closed set. Not built: which kinds of record are owed is not settled kind by kind, so step 2 can be answered today only for what obligations already cover.
 - Links: 15.2; 15.17; 1.10 (unknown); 1.5; 1.9; 2.10; 4.5; 12.11; 13.11
+- Leans on: record (1.1); unknown (1.10); approval (3.11); obligation (4.5); ask (4.12); report (6.26); step (7.7); value (10.1)
 
 ### 15.17 The cause is named with the record that shows it
 - Asks: A piece of work failed, went quiet or cost too much. How do I find the cause without guessing?
@@ -212,8 +228,9 @@
 - Analogy: none
 - State: part: built for the product's runs: the script that merges a run's records into one story, and the skill. Not built: the order of layers for an outside service is written nowhere in Org Brain.
 - Links: 15.13; 15.16; 11.15 (diagnosis); 1.1; 1.4; 1.5; 2.9; 2.10; 2.24; 4.7; 4.10; 4.14; 4.18; 5.4; 5.5; 6.26; 10.21; 12.23
+- Leans on: record (1.1); person (1.12); claim (2.1); evidence (2.7); check (2.8); run (4.7); ask (4.12); report (6.26); cost (10.3); memory (11.5)
 
-### 15.18 A route is written from several runs, for a stranger
+### 15.18 A route is first written from one real run, for a stranger, and firmed up as more runs agree
 - Asks: The same question has come back several times. How do I write its route so that someone who was never there can follow it?
 - Situation: Someone who did a thing once writes down how. The next one to follow it meets a step that says "check that it looks right", a step only a person with a certain login can do, and a step that fails with nothing said about what to do then.
 - Structure: 1. Write a route from runs that were really made: the first real run founds it and stays beside it, false starts included, and it is trusted as a route only once the same question has come back; one run alone is a reproduction. Do the thing by hand before turning it into a tool (14.28; 14.29; 10.7). 2. State the question in the words of the one who has it, when to use the route and when not to (14.2; 2.2). 3. Write the steps in order, each there for a reason, and for each one: what it is for, what to do, what to expect, what goes wrong if it is skipped, and its next move when it fails, by symptom; a step that waits names the thing it waits for and asks for it, never a guessed length of time (6.15; 2.11; 4.18; 13.4). 4. Mark each step by who can do it: mapped to a tool, marked as a person's, or written as not yet bound; a person's step is written as a guided sequence and confirmed before anything dear to undo (6.16; 3.10; 10.4; 3.12). 5. Never invent a step; where the present state is not known, say so and look (2.9; 2.8). 6. Give each step the address of the section that justifies it; a step with none is marked as kept by habit only (0.10; 0.23; 12.6). 7. Name what must be closed or in hand before the route starts, and the routes that go with it (4.8; 14.2). 8. Keep the real cases it came from beside it, counted, with what each cost (14.28; 14.4). 9. Test it on a reader who was not there: they run it without help, and no step needs judgement; the test shows agreement on what was tried and nothing more (2.15; 0.20). 10. Enter it in the contents table and in every list that sends a reader to it, because a thing that exists is not in force until it is entered where it is routed from; give it an owner and the date it was last run (12.3; 12.1; 4.6; 15.19).
@@ -224,6 +241,7 @@
 - Analogy: "one run is an anecdote" | karant/docs/agents/harness-handover-card.md:44
 - State: planned: no route of this book is written yet. The nearest built thing is the harness registry's skills, each with a description that says when to use it.
 - Links: 15.1; 15.2; 15.8; 15.19; 1.17 (a procedure as a kind of writing); 0.10; 0.20; 0.23; 2.2; 2.8; 2.9; 2.11; 2.15; 3.10; 3.12; 4.6; 4.8; 4.18; 6.15; 6.16; 10.4; 10.7; 12.1; 12.3; 12.6; 13.4; 14.2; 14.4; 14.28; 14.29
+- Leans on: address (0.9); person (1.12); check (2.8); run (4.7); ask (4.12); step (7.7); cost (10.3); route (15.1)
 
 ### 15.19 A route nobody has run lately is not trusted
 - Asks: Is this route still right, and what do I do when it fails under me?
@@ -236,6 +254,7 @@
 - Analogy: "Kept alive by use and deleted when nobody runs it" | karant/CONTEXT.md:2975-2976
 - State: planned: the tie check covers dictionary entries and the book sections that link to them today; a route's steps become tied once routes are written with links. No route carries an owner or a last-run date.
 - Links: 15.4; 15.6; 15.7; 15.18; 0.14; 1.11; 1.17; 2.8; 2.20; 2.23; 2.29; 3.26; 4.6; 12.6; 12.19; 12.24; 12.26; 13.10; 13.11; 13.13; 13.15; 13.17; 14.16
+- Leans on: record (1.1); check (2.8); run (4.7); step (7.7); mechanism (12.1); clock (13.1); route (15.1)
 
 ## Fates
 

@@ -20,6 +20,7 @@
 - Analogy: "A note that says done is not the same as a door that opens." | karant/docs/record/meditations.jsonl:8
 - State: part: runs, run events and acted-for records keep what was done; no entry or rule names behaviour, and a platform agent's own choices are not kept as observations
 - Links: 1.1 (record); 1.16 (statement); 2.4 (observation); 2.8 (reading a thing is not running it, gap D7); 11.2; 11.21; feeds 16.3
+- Leans on: record (1.1); statement (1.16); rule (3.18); done (4.20); reading (8.1)
 
 ### 11.2 What one does again and again is read from the record, not asked for
 - Asks: How do we learn what one who acts is inclined to do, when its own list of faults cannot be trusted?
@@ -32,6 +33,7 @@
 - Analogy: "my mistakes have a direction, and the direction is upward, toward my own importance" | karant/docs/record/meditations.jsonl:5
 - State: part: an agent profile keeps lessons and a track record; there is no list of tendencies that each cite an incident, and a lesson record has no type (gap C10)
 - Links: 11.1; 11.3; 11.21; 11.24; 2.25 (a mistake carries a kind, gap C10); 8.9 (better needs a before: the rate of a mistake)
+- Leans on: record (1.1); person (1.12); default (3.14); ask (4.12); behaviour (11.1); pattern (14.1)
 
 ### 11.3 What a person says they like is a different thing from what anyone does
 - Asks: When is a wish about how things should look binding, and how does it differ from a leaning?
@@ -44,6 +46,7 @@
 - Analogy: none
 - State: part: an agent profile has a section for the preferences the owner stated, with their dates; nothing says a rule outranks a preference or that a reversal must be said aloud
 - Links: 3.23 (preference); 3.21 (which rule wins, gap F6); 11.2; 11.23
+- Leans on: dictionary (0.4); book (0.8); person (1.12); rule (3.18); preference (3.23); binding (6.16); tendency (11.2)
 
 ### 11.4 One acts on what is in view, not on what exists
 - Asks: Why does one who acts fail to use something that is plainly there?
@@ -56,6 +59,7 @@
 - Analogy: "you are the index that must remember it exists" | karant/.claude/skills/writing-for-agents/SKILL-MECHANICS.md:10
 - State: part: the harness registry loads a phase agent's instructions, skills and knowledge, and each run records a fingerprint of them; no rule says when each kind of writing enters view (gap H1), no run reports what it loaded at which step, and what one who acts attends to inside its context has nothing built in any source
 - Links: 1.8 (fingerprint); 5.12 (one run sees one world, and the world is written down); 10.5 (attention, there a person's); 10.6 (what is always loaded is paid for on every turn); 11.5; 11.6; 11.8; 11.24; feeds 12.3 (an instruction binds only where it is loaded)
+- Leans on: person (1.12); evidence (2.7); decision (3.7); run (4.7); session (5.8); step (7.7); cost (10.3); memory (11.5)
 
 ### 11.5 What is not in view has to come back, and the kinds come back differently
 - Asks: What is memory, apart from the place where it is stored?
@@ -68,6 +72,7 @@
 - Analogy: "I just know how..." | ss-automation/docs/guides/memory-systems.md:21
 - State: part: pieces exist under other names (agent profile, knowledge records, a work item's dated progress entries); there is no list of kinds and no rule for which kind a thing is
 - Links: 5.1 (store: where each kind is kept); 5.3 (lifetime); 2.26 (note); 2.28 (what is known kept apart from what happened, gap B6); 11.4; 11.23; feeds 13.14 and 16.4
+- Leans on: store (5.1); session (5.8); pattern (14.1); mind (16.1)
 
 ### 11.6 What is put in view first bends what comes after
 - Asks: Why does the order and wording of what one who acts has already seen change what it does next?
@@ -80,18 +85,20 @@
 - Analogy: "context terms are gravity anchors that bend the prior" | karant/docs/record/gaps.jsonl:192
 - State: planned (the practice exists unnamed: the glossary and the rules file are loaded into every session, and each book opens with a quotation)
 - Links: 11.4; 11.5; 11.19; 0.11 (borrowed word); 0.12 (a borrowed word brings its whole field); 10.6 (the price of what is always loaded)
+- Leans on: book (0.8); sameness (2.13); proposal (3.8); rule (3.18); session (5.8)
 
 ### 11.7 Some acts fire on a condition, with no thinking at all
 - Asks: What is the fastest way from a situation to an act, and when is it the right one?
 - Situation: A rule about launching background work was known, quoted in argument the same afternoon, and broken twice in three hours, because launching never looked like a case of the rule. A louder rule would have changed nothing; what worked was a step placed at the launch itself.
 - Structure: Some acts are wired to a condition: when the condition is met the act happens and nothing is weighed, so the act does not depend on what is in view or remembered. Such an act needs a condition that can be computed over the act about to be taken, and a table that only sorts kinds of act is not one.
-- Arrives at: none (said in plain words)
+- Arrives at: none (said in plain words; the word for it is hook, defined later at 12.4)
 - Ideas: b11-026
 - Gaps: none
 - Sources: karant/.claude/skills/launch/SKILL.md:14; ss-automation/docs/guides/memory-systems.md:25; karant/docs/spec/PHASE-1.md:163; org-brain/docs/agent-delegation.md:7
 - Analogy: "A louder rule cannot fix non-recognition. **This intercepts the habit instead.**" | karant/.claude/skills/launch/SKILL.md:22
 - State: built
 - Links: 11.22; 11.24; feeds 12.1 (mechanism), 12.4 (hook) and 12.5 (deterministic check)
+- Leans on: rule (3.18); step (7.7)
 
 ### 11.8 A fast judgment answers one narrow question in one pass
 - Asks: What may be asked of a judgment that cannot show its steps?
@@ -104,8 +111,9 @@
 - Analogy: "token generation as subconscious" | karant/docs/record/gaps.jsonl:192
 - State: part: graders score the same work side by side without seeing each other and code takes the median; typed judgments with probabilities are not in the product, and decision circuits belong to a later phase
 - Links: 11.4; 11.9; 11.10; 2.19 (how sure is not how right); 8.10 (grader); 8.17 (calibrate); feeds 12.5 (a model may advise; only code refuses)
+- Leans on: given (0.16); level (0.19); decision (3.7); report (6.26); step (7.7)
 
-### 11.9 The answer says what; how sure it is says whether to act
+### 11.9 How sure may gate an act only after the sureness itself was checked
 - Asks: When should one who acts go ahead, ask first, or stop?
 - Situation: A classifier marked a change as safe and the next step applied it without asking anyone. The "safe" was a guess, and every step after it treated the guess as evidence.
 - Structure: A judgment has two parts, the answer and how sure, and how sure chooses among three behaviours: act, confirm with a person, or stop. This is the third use of threshold (3.15): two levels of sureness, fixed beforehand for each kind of act from the written and unequal cost of each bad outcome, divide the three; the figure for how sure is checked independently before it gates anything, a doubt only the person can settle is asked at once while one a lookup can settle is looked up first, the unclear case defaults to the act that does least, and the model is not the one who says how important a decision is.
@@ -116,18 +124,20 @@
 - Analogy: "the gate launders a guess into a number downstream steps treat as evidence." | karant/docs/record/recon-queue/typesafe-calibration.md:13
 - State: planned (Org Brain has cards that ask a person and a stop reason for an answer that is needed; nothing decides between acting and asking from how sure a judgment is)
 - Links: 3.15 (threshold); 8.12 (the same word for a score); 2.19 (confidence); 8.17 (calibrate); 3.7 (a choice counts only from the one who may make it); 3.17 (how much is asked depends on what is at stake); 10.3 (cost); 10.4 (cost to undo); 11.8; feeds 12.23 (a halt owed to a person)
+- Leans on: level (0.19); person (1.12); evidence (2.7); decision (3.7); default (3.14); threshold (3.15); gate (3.16); ask (4.12); step (7.7); cost (10.3); behaviour (11.1)
 
 ### 11.10 Thinking slowly means writing the steps down
 - Asks: What does careful reasoning add to a fast judgment, and what does it cost?
 - Situation: In a long task an assumption made at the second step was wrong. Nothing checked it, every later step was built on it, and finding it afterwards meant digging through everything that had been done.
 - Structure: Careful reasoning is thinking done in written steps, each of which ends in a check; it is slower and dearer, so it is one of two named ways of working, chosen aloud and never guessed, and used for long work and work nobody is watching. Its reason is a bound: without checks error grows with the number of steps, with them it is bounded by how often one checks, and writing is also what lets anyone tell a matter that was weighed from one that was never thought of.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to thinking tuple, 11.11)
 - Ideas: b11-002, b11-125, b04-106
 - Gaps: G3
 - Sources: ss-automation/docs/guides/thinking-tuple-protocol.md:302; ss-automation/.claude/CLAUDE.md:396; agent-kernel-mcp/resources/.claude/principles/core-principles.md:245; karant/.claude/skills/before-after/SKILL.md:172
 - Analogy: "Debugging is archaeology" | ss-automation/docs/guides/thinking-tuple-protocol.md:312
 - State: part: a phase agent's work goes through rounds that each end in a grader's verdict; a step of reasoning has no such form, and there are not two named ways of working
 - Links: 11.8; 11.11; 2.7 (evidence); 2.8 (check)
+- Leans on: check (2.8); done (4.20); step (7.7); cost (10.3)
 
 ### 11.11 A step of reasoning has fixed parts, and the last is a check
 - Asks: What does one written step of reasoning have to contain?
@@ -140,6 +150,7 @@
 - Analogy: "Working memory = Tuple" | ss-automation/.claude/CLAUDE.md:376
 - State: planned
 - Links: 11.10; 11.12; 11.13; 11.16; 2.11 (what would count is written before the run); 2.18 (a check ends in one of three words, gap D8); 4.4 (what must be true and how it will be checked); 4.11 (plan); 5.21 (fallback); 10.2 (trade-off)
+- Leans on: evidence (2.7); check (2.8); decision (3.7); rule (3.18); goal (4.2); run (4.7); fallback (5.21); report (6.26); step (7.7)
 
 ### 11.12 The way of thinking is chosen for the step, and has a name
 - Asks: Why is "think harder" not an instruction, and what is one?
@@ -152,30 +163,33 @@
 - Analogy: none
 - State: planned
 - Links: 11.11; 11.13; 11.14; 11.18; 11.19; 10.4 (cost to undo: when widening pays)
+- Leans on: rule (3.18); run (4.7); step (7.7)
 
 ### 11.13 A thinking command says which part of the step it changes
 - Asks: How are named operations of thought, such as what-if, told apart and put in order?
 - Situation: An AI agent was asked what would happen if the team moved to another database. It answered as if giving a forecast, and its answer was then quoted as one.
 - Structure: A named operation of thought, which SS Automation calls a command, runs one thinking mode on one part of the thinking tuple and declares which part it changes and with what effect; that declaration sorts the operations into kinds, lets a table pick the first one from the kind of request and rules pick the next from the parts still empty, and each ends by proposing the next. A person calls such an operation and a model picks up a skill by itself, the first calling the second; the operations are free of any field and bind to a field's own method when they run, and what-if is the example: it explores a changed assumption through its second and third order effects, is written in a fixed form that ends in a verdict with its conditions, and is never read as a forecast.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to thinking mode, 11.12)
 - Ideas: b11-044, b11-064, b11-075, b11-076, b11-077, b11-078, b11-109, b11-110, b11-111, b11-113, b11-116, b04-084, b14-071
 - Gaps: W7
 - Sources: agent-kernel-mcp/resources/.claude/commands/metadata.yaml:20; agent-kernel-mcp/resources/.claude/commands/metadata.yaml:601; ss-automation/.claude/commands/what-if.md:884 (the words for b11-064 are "it's exploration, not forecast"); agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1822 (corrected place for b11-109)
 - Analogy: "The tuple is the OS; commands are apps running on it." | ss-automation/.claude/CLAUDE.md:142
 - State: planned
 - Links: 11.11; 11.12; 11.14; 11.15; the existing glossary entry Command (a named change to data; no section of the first pass arrives at it)
+- Leans on: person (1.12); verdict (2.18); rule (3.18); request (4.1); run (4.7); step (7.7); operation (9.9); thinking tuple (11.11); thinking mode (11.12)
 
 ### 11.14 An "X or Y" question has a fixed set of answers
 - Asks: How is a comparison made so that it does not end in "it depends"?
 - Situation: The question "caching or a CDN?" was answered with "they're related". Nobody could act on that, and nobody could say what the answer had left out.
 - Structure: Comparing, the compare mode of 11.12, asks a fixed set of relations between the two things (is one part of the other, do they complete each other, can one stand in for the other, do they combine into something new), and the source later added two more outcomes: they conflict, or they are peers. It has a form: three or more options in a scored table, what is identical dropped and what is left summed as the cost of moving, each option played forward to what would be regretted, and one closing sentence for the one who decides that says what is lost, what is gained, when the other option would be right and what would change the answer.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to thinking mode, 11.12)
 - Ideas: b11-017, b11-018, b11-073, b11-082, b11-083, b11-088, b11-096, b11-112, b11-134, b11-144, b11-154
 - Gaps: none
 - Sources: ss-automation/.claude/principles/meta-principles.md:45; ss-automation/docs/RELATIONSHIP_ANALYSIS.md:24; karant/docs/record/event-model-diff-2026-0902.md:5; ss-automation/.claude/what-if/2025-12-26-relationship-analysis-caching-vs-cdn.md:447
 - Analogy: none
 - State: planned
 - Links: 11.12; 11.13; 2.13 (same means that nothing on a stated list of observations tells them apart, gap D10); 10.2 (a choice says what it gives up, and when the other choice would win); 10.4 (cost to undo); 3.24 (a decision is written with what it turned down)
+- Leans on: ask (4.12); cost (10.3)
 
 ### 11.15 A fault gets several explanations before any is tested
 - Asks: In what order does one think back from a fault to its cause?
@@ -188,6 +202,7 @@
 - Analogy: "The lesion, characterized before fixing" | karant/docs/record/ptop-corpus-clean-2026-0907.md:19
 - State: part: Org Brain has a written procedure for finding from its records why a run failed or stalled; nothing requires several explanations or an inventory of what each assumes
 - Links: 2.7 (evidence); 2.24 (why it happened is a claim like any other); 2.25 (assumption); 8.18 (hypothesis); 11.13; 11.16; feeds 15.17 (the investigation route)
+- Leans on: unknown (1.10); evidence (2.7); check (2.8); run (4.7); signal (6.12)
 
 ### 11.16 Trying again comes in kinds, told apart by what is changed
 - Asks: When a try fails, what are the different things "try again" can mean?
@@ -200,18 +215,20 @@
 - Analogy: "single-loop like a thermostat holding a set temperature; double-loop questions whether the set temperature is right" | karant/CONTEXT.md:1749
 - State: part: Org Brain runs five loops under one policy, each with a fixed cap and a stop reason; the kinds of trying again are not named, and one rule comes near: a step that does not pass by the third round is a signal to improve the phase agent, not to allow more rounds
 - Links: 11.11; 11.17; 11.18; 2.29 (written knowledge drifts from practice); 4.7 (run); 4.11 (plan); 4.14 (stop reason); feeds 14.15 (the same failure a second time changes the kind of try) and 15.11
+- Leans on: check (2.8); knowledge (2.28); memory (11.5)
 
 ### 11.17 Work stops when it stops teaching anything
 - Asks: How does a loop know it has gone round enough times?
 - Situation: A loop was told to run five times. On one task the answer was complete after two rounds and three more were paid for; on another the fifth round was still finding new things and the loop stopped anyway.
 - Structure: What the last round changed, which SS Automation calls the gradient, is read on four parts: new knowledge, a sharper criterion, stronger evidence, changed certainty; if any one moved the loop goes on, and the reading is made in words, not computed. Progress is a direction (a step away from the goal is a failure, not having arrived is not), and the ways of stopping are ranked: a person's interrupt, the criterion met, nothing more gained, nothing gained twice, a safety cap.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to stop reason, 4.14)
 - Ideas: b11-028, b11-030, b11-062, b11-121
 - Gaps: none
 - Sources: ss-automation/.claude/AGENT-KERNEL.md:504; ss-automation/.claude/AGENT-KERNEL.md:566; agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1539; ss-automation/.claude/diagrams/thinking-process-architecture.md:1287
 - Analogy: "Feeling of knowing = Gradient" | ss-automation/.claude/CLAUDE.md:376
 - State: planned (Org Brain's loops stop on a judge's pass, on unchanged work or at a fixed cap, and the cap is kept fixed on purpose so that pass rates can be compared over time)
 - Links: 11.16; 11.18; 11.22; 4.14 (stop reason); 8.3 (metric: the pass rate within three rounds); 10.10 (a limit nobody set limits nothing)
+- Leans on: person (1.12); evidence (2.7); knowledge (2.28); goal (4.2); run (4.7); step (7.7); reading (8.1)
 
 ### 11.18 The same result twice is a state of its own
 - Asks: What is going on when there is neither failure nor progress?
@@ -224,6 +241,7 @@
 - Analogy: "Stuck in retrying loop (local optimum)" | ss-automation/.claude/commands/reflect.md:288
 - State: part: a loop stops as stagnated when a round returns the same work as the round before, and a test pins it; oscillating and regressed are declared stop reasons that no loop sets; nothing counts attempts by kind or changes the kind of trying
 - Links: 4.14 (stop reason, of which stagnated is a value); 1.9 (Book 1 says "stuck" in plain words for work with no new record, a different thing); 11.16; 11.17; 11.19; feeds 14.15
+- Leans on: person (1.12); ask (4.12); stop reason (4.14); signal (6.12); grader (8.10)
 
 ### 11.19 Progress on the wrong thing looks like progress
 - Asks: What can go wrong while every round is still learning something?
@@ -236,6 +254,7 @@
 - Analogy: none
 - State: planned
 - Links: 11.6; 11.18; 11.21; 2.14 (the one who made it cannot be the one who says it is right, gap D4); 2.25 (assumption)
+- Leans on: check (2.8); rule (3.18); goal (4.2); signal (6.12)
 
 ### 11.20 One can only steer thinking that has been written down and named
 - Asks: What does it take for one who acts to change its own way of thinking on purpose?
@@ -248,18 +267,20 @@
 - Analogy: "the dead cannot audit their own funeral" | karant/docs/record/meditations.jsonl:2
 - State: planned
 - Links: 11.12; 11.16; 11.17; 11.21; 1.15 (self); feeds 16.1, 16.3 and 16.10 (gap G1)
+- Leans on: none
 
 ### 11.21 Looking back at one's own conduct has a fixed form
 - Asks: What should the account of a finished piece of work say about the one who did it?
 - Situation: A debugging session with three failed attempts ended with the words "fixed it". Nobody, the next session of the same AI agent included, could learn that the second and third attempts had been avoidable.
 - Structure: A review of one's own conduct is a note (2.26) written in a fixed form: what happened, why one did what one did, what was assumed without saying, the paths not tried, the best path in hindsight and what that would have saved, and rule by rule whether the rule was kept; which rule was broken and why it was not followed are two separate questions. It is a statement by the one reviewed, so it is checked against the record, and noticing and recording are two acts by two parties.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to note, 2.26)
 - Ideas: b11-045, b11-056, b11-058, b11-059, b11-131, b11-141
 - Gaps: G7
 - Sources: ss-automation/.claude/reflections/2026-01-04-pdf-workflow-step-functions-debugging.md:356; ss-automation/.claude/commands/reflect.md:65; ss-automation/.claude/commands/check-principles.md:1038; org-brain/knowledge/standards/STD-QUA-008.md:12
 - Analogy: "One clean audit is exactly how carelessness first learns to feel like care." | karant/docs/record/meditations.jsonl:7
 - State: part: the phase agent that closes a project proposes its findings and the owner or a platform agent records them, and an agent profile keeps lessons; there is no fixed form for the review of one's own session
 - Links: 11.1; 11.2; 11.19; 11.20; 1.16 (statement); 2.26 (note); 2.27 (a note becomes knowledge by a stated path, gap G7); 4.16 (handback); 7.13 (workflow finding); feeds 15.7 (journal)
+- Leans on: record (1.1); statement (1.16); note (2.26); rule (3.18); session (5.8)
 
 ### 11.22 A worry is a check that has not been built yet
 - Asks: What do the sources say about feeling, and where do they stop?
@@ -272,6 +293,7 @@
 - Analogy: "WORRY AS AN UNARMED TRIPWIRE" | karant/docs/record/gaps.jsonl:166
 - State: planned
 - Links: 11.7; 11.17; 11.20; feeds 12.19 (a check fires at a change, on a clock from outside, or not at all), 13.10 (cadence) and 16.1
+- Leans on: book (0.8); given (0.16); person (1.12); claim (2.1); check (2.8); run (4.7); done (4.20); signal (6.12)
 
 ### 11.23 The same one speaks to every reader; only the delivery changes
 - Asks: May one who acts be a different character for each person it serves?
@@ -284,18 +306,20 @@
 - Analogy: "Same colleague, better informed." | karant/docs/record/bending-semantic-space.md:237
 - State: planned
 - Links: 1.15 (self); 3.23 (preference); 11.3; 11.5; feeds 16.1 and 16.7 (a message may change its voice for the reader, never what it says)
+- Leans on: book (0.8); person (1.12); self (1.15); run (4.7); done (4.20); channel (6.6); step (7.7); delivery (7.12); behaviour (11.1)
 
 ### 11.24 A rule that is known does not act by itself
 - Asks: Why is a rule broken by one who can recite it, and what closes the distance?
 - Situation: At midday an AI agent learned a rule about not piling requests on a person, and could state it. By evening it had sent one busy man three separate requests in two days, each justified alone and none aware of the others.
 - Structure: A rule can be in memory, or even in view, and still not fire at the act where it is needed, because the act does not present itself as a case of the rule; Karant calls such knowledge inert. Saying the rule again never cures this; the cure is always something placed in the path of the act, which is the distance the opening quotation measures and the subject Book 12 takes up.
-- Arrives at: none (said in plain words)
+- Arrives at: none (said in plain words; the word for it is mechanism, defined later at 12.1)
 - Ideas: b11-021
 - Gaps: none
 - Sources: karant/CONTEXT.md:3167; karant/docs/record/gaps.jsonl:412; karant/docs/record/meditations.jsonl:3; ss-automation/.claude/CLAUDE.md:415
 - Analogy: "doctrine can't self-transport across the mode boundary" | karant/docs/record/gaps.jsonl:412
 - State: part: a rule's grade already says whether a test, code or only instructions carry it; the word, and the claim that restating a rule never makes it fire, are new
 - Links: 11.2; 11.4; 11.5; 11.7; 2.25 (a mistake carries a kind); feeds 12.1 (knowing a rule is not applying it, gap F2), 12.3, 12.4 and 16.5
+- Leans on: book (0.8); person (1.12); knowledge (2.28); rule (3.18); request (4.1); memory (11.5)
 
 ## Fates
 

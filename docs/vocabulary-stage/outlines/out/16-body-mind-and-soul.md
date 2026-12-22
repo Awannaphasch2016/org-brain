@@ -20,6 +20,7 @@
 - Analogy: "the motorsport power-unit change (same chassis and team, new unit, setup re-learned); theatre's understudy (knows the script, brings different instincts)" | karant/CONTEXT.md:2561-2563
 - State: part: the pieces are built under other names (platform agent, session, agent profile, knowledge record, run, environment update); nothing keeps them as one structure, and neither soul nor mind has an entry
 - Links: soul gathers 1.12, 1.13, 3.1, 3.2, 3.29, 3.30, 4.2, 7.4, 10.1, and the laws 9.3 and 9.19; self gathers 1.15, 1.16, 6.22, 11.1, 11.2, 11.21, 11.23, 13.14; mind gathers 0.3, 2.26, 2.28, 8.23, 9.12, 11.4, 11.5, 11.11, 11.20, 11.24, 14.1, 15.1; body gathers 5.7, 5.8, 5.9, 5.12, 5.15, 6.6, 10.3, 12.1, 13.5, 13.7; feeds 16.2 to 16.10
+- Leans on: identity (1.13); self (1.15); knowledge (2.28); charter (3.29); run (4.7); done (4.20); body (5.7); session (5.8); platform agent (5.8); memory (11.5); metacognition (11.20)
 
 ### 16.2 An approval can be replayed and questioned, but it cannot be given by another
 - Asks: What is an approval, seen whole?
@@ -32,6 +33,7 @@
 - Analogy: none
 - State: part: the right, the record and the run are kept (authority record, acted-for record, gate card, run); what was known when deciding is kept only where a run records the decisions it was given; how sure the one approving was is not kept
 - Links: 1.12; 1.13; 2.7; 2.19; 3.1; 3.3; 3.6; 3.7; 3.10; 3.11; 3.16; 3.30; 5.8; 5.15; 7.7; 7.8; 11.4; 11.9; 16.1; 16.10
+- Leans on: given (0.16); record (1.1); person (1.12); self (1.15); evidence (2.7); acted-for record (3.6); delegate agent (3.6); approval (3.11); gate (3.16); body (5.7); session (5.8); soul (16.1); mind (16.1)
 
 ### 16.3 What one says of oneself is still only said
 - Asks: What is a statement, seen whole, when its author is also its subject?
@@ -44,6 +46,7 @@
 - Analogy: "not a courtesy, a certificate-revocation notice" | karant/docs/agents/swap-handover.md:10-11
 - State: part: a run record carries the harness fingerprint and each model call is recorded by code, not reported by the model, and a calibrated grader loses its calibration when its model changes; nothing requires a platform agent to reintroduce itself after a change of model
 - Links: 1.13; 1.16; 2.7; 2.9; 2.14; 3.1; 3.4; 5.8; 5.12; 6.6; 6.22; 8.15; 8.17; 8.23; 10.22; 11.1; 13.18; 16.1; 16.10
+- Leans on: person (1.12); identity (1.13); self (1.15); statement (1.16); evidence (2.7); knowledge (2.28); body (5.7); session (5.8); platform agent (5.8); configuration (5.12); channel (6.6); report (6.26); soul (16.1); mind (16.1)
 
 ### 16.4 Take the notes away and part of the one is gone
 - Asks: What is a note, seen whole?
@@ -56,6 +59,7 @@
 - Analogy: "take the notebook and you have not inconvenienced Otto, you have removed part of the person" | karant/docs/record/gaps.jsonl:457 (the source names Clark and Chalmers 1998, the extended mind)
 - State: part: knowledge records, agent profiles and progress notes on the agent bus are kept in the repository and the database; a platform agent's memory notes are kept per machine and are lost with it; no list of kinds of memory exists (gap G2, which Book 11 carries at 11.5)
 - Links: 1.13; 2.26; 2.27; 2.28; 5.1; 5.3; 5.7; 11.5; 11.21; 13.5; 13.6; 13.7; 13.14; 15.7; 16.9; gap G7 is carried at 2.26 and 15.7
+- Leans on: person (1.12); identity (1.13); self (1.15); note (2.26); journal (2.26); knowledge (2.28); ask (4.12); body (5.7); session (5.8); platform agent (5.8); memory (11.5); soul (16.1); mind (16.1)
 
 ### 16.5 A rule that is known is not yet a rule that is kept
 - Asks: What is a rule, seen whole?
@@ -68,6 +72,7 @@
 - Analogy: ""Armored" is the difference between a lesson and a law." | karant/CONTEXT.md:702
 - State: part: decision record, knowledge record, mechanism and grade carry the soul, mind and body sides; nothing records why a known rule was not followed
 - Links: 2.28; 3.18; 3.19; 3.20; 3.26; 3.27; 5.7; 9.12; 11.2; 11.21; 11.24; 12.1; 12.3; 12.5; 12.6; 12.7; 12.12; 16.1
+- Leans on: record (1.1); self (1.15); knowledge (2.28); decision (3.7); rule (3.18); body (5.7); session (5.8); law (9.12); tendency (11.2); mechanism (12.1); soul (16.1); mind (16.1)
 
 ### 16.6 A piece of work is a way of doing, set going somewhere, for someone
 - Asks: What is a piece of work, seen whole?
@@ -80,6 +85,7 @@
 - Analogy: "Agents are patterns, not locations." | agent-kernel-mcp/resources/.claude/kernel/schema.yaml:1962 (the source sets a brain region, which says only where, against an activation pattern, which says what is done: agent-kernel-mcp/assets/CLAUDE.md:1030-1033)
 - State: part: run, run crew, subagent log, spend reservation, run findings and acceptance are kept; the doer's own first-person account is kept only as run findings and as lessons in an agent profile (the journal of gap G7 is planned)
 - Links: 2.28; 4.1; 4.2; 4.3; 4.6; 4.7; 4.14; 4.17; 5.8; 5.12; 10.1; 10.3; 10.13; 11.12; 11.17; 11.21; 13.14; 14.1; 14.12; 15.1; 16.1
+- Leans on: self (1.15); knowledge (2.28); unit of work (4.3); doer (4.6); run (4.7); acceptance (4.17); body (5.7); session (5.8); configuration (5.12); phase agent (7.7); cost (10.3); spend cap (10.13); experience (13.14); pattern (14.1); route (15.1); soul (16.1); mind (16.1)
 
 ### 16.7 A message may change its voice for the reader, never what it says
 - Asks: What is a message, seen whole?
@@ -92,6 +98,7 @@
 - Analogy: "Personalise by memory (per-person context), not by mask (per-person character). Same colleague, better informed." | karant/docs/record/bending-semantic-space.md:236-237
 - State: part: an agent profile keeps how the owner likes each platform agent to work, and a style guide fixes the form of Slack messages; no rule says which part of a message may never vary by reader
 - Links: 0.16; 0.20; 3.22; 3.23; 5.7; 6.1; 6.2; 6.3; 6.6; 11.3; 11.23; 16.1
+- Leans on: person (1.12); self (1.15); truth (2.20); preference (3.23); body (5.7); message (6.1); channel (6.6); step (7.7); soul (16.1); mind (16.1)
 
 ### 16.8 A failure can sit in the body and leave no trace in the mind
 - Asks: What is a failure, seen whole?
@@ -104,6 +111,7 @@
 - Analogy: "The impostor isn't insane; he's executing an operator whose preconditions were never checked because on the origin machine they were always true." | karant/docs/record/gaps.jsonl:457
 - State: part: environment updates and the harness fingerprint describe where a platform agent or a run works; no check is run by the receiving place against a session that arrives, and a platform agent's failure is recorded as a lesson in its own words
 - Links: 0.20; 1.16; 2.10; 2.14; 2.28; 3.1; 5.6; 5.7; 5.9; 5.12; 8.15; 11.19; 11.21; 12.1; 12.12; 16.3
+- Leans on: given (0.16); self (1.15); check (2.8); confidence (2.19); note (2.26); knowledge (2.28); run (4.7); body (5.7); environment (5.9); configuration (5.12); mechanism (12.1); soul (16.1); mind (16.1)
 
 ### 16.9 What ends is the body; what must go on is kept somewhere else
 - Asks: What is an ending, seen whole?
@@ -116,18 +124,20 @@
 - Analogy: "asking why a session isn't immortal is asking why a heartbeat isn't a stone" | karant/docs/record/meditations.jsonl:2 (the same entry: "the dead cannot audit their own funeral")
 - State: part: put to rest, rehiring, handoff and the agent profile are built; memory notes kept on a machine do not come back; a session that is called back learns what was unfinished from the profile, and nothing tells it which notes were lost
 - Links: 1.1; 1.13; 4.15; 5.3; 5.7; 5.8; 6.21; 11.5; 13.5; 13.6; 13.7; 13.9; 13.14; 13.18; 15.14; 16.4
+- Leans on: planned (0.13); record (1.1); identity (1.13); self (1.15); body (5.7); session (5.8); platform agent (5.8); memory (11.5); experience (13.14); soul (16.1); mind (16.1)
 
 ### 16.10 Four sides describe the one who acts; they do not make it a person
 - Asks: What is the one who acts, seen whole, and is anything claimed about what it experiences?
 - Situation: The glossary says a platform agent is put to rest, rehired and has a track record. The owner's own terms of reference say the factory's AI agents are tools and not additional staff, with one person answering for everything. A reader who has just met "self" and "soul" asks which it is: someone, or something.
 - Structure: Soul: a name, what it is for, and a standing to act that is set up by a charter (3.29) and earned on the record (3.30), never declared by itself, with a principal (3.1), who is a person (1.12), answering behind its identity (1.13); self (1.15): a small part that is always present and speaks as "I", described as an arrangement of parts with no claim that anything is experienced, and known to others by its behaviour (11.1) and never by its own account; mind: the knowledge (2.28) it has in view (11.4) and the model that reads it; body (5.7): the session (5.8) it happens to run in. The sources call this arrangement functional consciousness and say in so many words that they do not claim the experienced kind; the book says the same and no more.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to self, 1.15)
 - Ideas: b16-012
 - Gaps: none
 - Sources: ss-automation/docs/guides/consciousness-architecture.md:7-18; ss-automation/docs/guides/consciousness-architecture.md:217-231; org-brain/knowledge/sources/tor-reference/2026-11-10/1. TOR.txt:134-135; karant/CONTEXT.md:3254-3270
 - Analogy: "Calling it back is rehiring it." | org-brain/GLOSSARY.md:29
 - State: part: Org Brain speaks of its platform agents in words for staff and keeps a person answerable for each; nothing says what is and is not claimed about them; none of the further aspects the source lists (attention, affect, a model of itself) is built, in the source or here
 - Links: 1.12; 1.13; 1.15; 3.1; 3.29; 3.30; 5.8; 7.4; 7.5; 11.1; 11.2; 11.4; 13.5; 14.12; 16.1; 16.2; 16.3
+- Leans on: term (0.3); book (0.8); record (1.1); person (1.12); identity (1.13); self (1.15); claim (2.1); knowledge (2.28); charter (3.29); run (4.7); ask (4.12); body (5.7); session (5.8); platform agent (5.8); terms of reference (7.4); behaviour (11.1); experience (13.14); soul (16.1); mind (16.1)
 
 ## Fates
 

@@ -20,6 +20,7 @@
 - Analogy: none
 - State: part: code supplies the time on a letter and a hook refuses one that is more than five minutes off, and a system test can fix its time; Org Brain does not keep one zone (a letter carries Bangkok time, the spend cap counts a UTC month)
 - Links: 1.4 (a projection may read the clock); 1.9 (a status never does); 5.19; 13.2; 13.16
+- Leans on: fact (2.3); rule (3.18); run (4.7); value (10.1)
 
 ### 13.2 A fact has two times: when it was so and when it was written
 - Asks: When a record carries a date, which date is it?
@@ -32,6 +33,7 @@
 - Analogy: none
 - State: part: authority records keep when each began and ended, and bus events carry two times; it is not a rule for every record
 - Links: 1.1 (a record carries its date); 1.5 (as-of); 1.16 (statement); 2.24 (what was known then is kept apart from what is known now); 13.11; 13.15
+- Leans on: record (1.1); event (1.2); fact (2.3); decision (3.7); report (6.26); project (7.3)
 
 ### 13.3 Who came first is read from links, never from clock times
 - Asks: Two things happened on two machines. Which came first?
@@ -44,6 +46,7 @@
 - Analogy: "fast-forward = causal ordering = nothing to resolve; divergence = concurrent = reconciliation owed" | karant/docs/record/concurrency-vocabulary-2026-0902.md:453
 - State: part: a run names the run it follows and carries the request trace id of what started it; no rule yet forbids reading order from clock times
 - Links: 4.7 (a run names the run it follows); 6.1 (message); 6.25 (an answer is recorded with its question); 13.1
+- Leans on: link (0.7); record (1.1); run (4.7); platform agent (5.8); message (6.1); report (6.26); clock (13.1)
 
 ### 13.4 Work waits for the thing to happen, not for time to pass
 - Asks: How long should work wait for something to finish?
@@ -56,6 +59,7 @@
 - Analogy: "**Blind Timer**: Step Functions waited 5 minutes regardless of actual completion time" | ss-automation/.claude/reports/2026-01-04-step-functions-sqs-to-direct-lambda-migration.md:41
 - State: planned: no rule of Org Brain records it; one reference document of the product freezes a design on evidence and not on a date
 - Links: 5.19 (the limit on a wait is read as a heartbeat is); 13.9; 13.11
+- Leans on: planned (0.13); evidence (2.7); report (6.26); step (7.7)
 
 ### 13.5 A session ends; the one who acts does not
 - Asks: When a session is closed or lost, what has ended?
@@ -68,6 +72,7 @@
 - Analogy: "asking why a session isn't immortal is asking why a heartbeat isn't a stone" | karant/docs/record/meditations.jsonl:2
 - State: built
 - Links: 5.8 (session); 5.7 (body); 1.13 (identity: the same one, each time); 3.29 (put to rest, suspend, retire); 13.7; 13.14; 13.18; feeds 16.9
+- Leans on: record (1.1); identity (1.13); ask (4.12); session (5.8); platform agent (5.8); mind (16.1)
 
 ### 13.6 How long a thing must last is said when it is made
 - Asks: How long is this meant to last, and who decided?
@@ -80,18 +85,20 @@
 - Analogy: "the scaffolding that activates someone becomes the thing that stops them growing if you never remove it." | karant/docs/record/recon-community-activation-2026-0904.md:333
 - State: part: an account key states its expiry, a handoff can be accepted within a day and an obligation has a due point; no store states how long it keeps things, and the one statement there is (thirty days, in the bus schema) contradicts decision CD-055
 - Links: 5.3 (lifetime); 5.15 (account key); 5.18 (lease); 4.5 (obligation, due point); 10.25 (how much ceremony a thing earns by how long it lives); 13.7; 13.11; 13.12
+- Leans on: record (1.1); event (1.2); decision (3.7)
 
 ### 13.7 A thing is kept where its end breaks no promise
 - Asks: Where should this be kept so that it is still there when it is needed?
 - Situation: A day's work sits on one machine, not yet copied anywhere; the disk fills and every session on that machine ends together. An invitation asks people to act next week, and the link inside it stops working before then.
 - Structure: Every place where something is kept has a known way of ending: a temporary folder is cleared without notice, a session's working folder ends with the session, a machine's memory with the machine, a shared store only by decision. A thing is kept in a place that lasts at least as long as every promise made about it; in the wrong place it either ends too early or lingers into the next use, and a service whose own future is unknown is such a place.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to lifetime, 5.3)
 - Ideas: b13-017, b13-019, b13-020, b13-034, b13-055, b13-069, b13-103, b13-104
 - Gaps: B10
 - Sources: karant/CONTEXT.md:2997; karant/docs/record/gaps.jsonl:392; karant/docs/record/gaps.jsonl:387; org-brain/knowledge/decisions/CD-065.md:19
 - Analogy: "The forty-nine commits sitting unpushed on this box are the part of my body still gambling; the record is the part that already stopped." | karant/docs/record/meditations.jsonl:2
 - State: part: decision CD-065 keeps a run's raw output out of a session's working folder, and the environment notes say memory is kept per machine; Org Brain has no list of its places and how each ends
 - Links: 5.3 (lifetime, which carries the rule of placing); 5.1 (store); 5.2 (copy); 13.5; 13.6; 13.8
+- Leans on: link (0.7); unknown (1.10); decision (3.7); ask (4.12); store (5.1); session (5.8); memory (11.5)
 
 ### 13.8 What answers for another must not end with it
 - Asks: If this fails, will anything be left to say so?
@@ -104,30 +111,33 @@
 - Analogy: "every tenant shares one fate, and when the box chokes, we all go together" | karant/docs/record/meditations.jsonl:2
 - State: planned: no rule of Org Brain states it; the bus's sweep can be run by an outside scheduler for the case that no platform agent is alive
 - Links: 12.20 (shared fate, the case of a check and what it checks); 12.19 (a check on a clock from outside); 13.7; 13.9
+- Leans on: record (1.1); check (2.8); reach (2.10); rule (3.18); session (5.8)
 
 ### 13.9 Stopped is a call made by a watcher, from signs that did not come
 - Asks: How is it known that something running has stopped?
 - Situation: A design run goes quiet, and nobody can tell whether it is working, has crashed, or never started. Its page still says running, and is believed for hours.
 - Structure: What stops cannot report its own stopping, so stopping is a call made by a watcher: the running thing writes dated signs (a start written before anything can fail, check-ins, a finish written even on failure) and the watcher sets the newest against stated limits chosen from how long the work honestly takes. A start with no finish means the machine ended, a finish that says failed means the work did; the watcher cannot say why the signs stopped, and a moment of ending that is not known is recorded as lying between two known times.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to heartbeat, 5.19)
 - Ideas: b13-022, b13-031, b13-032, b13-039, b13-070, b13-073, b13-082, b13-097
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:214; org-brain/docs/state-transitions/uiux-slack-state-transitions.md:347; karant/.github/workflows/recon.yml:140; karant/docs/record/heartbeat-lifeline.jsonl:2
 - Analogy: "cloud heartbeat routine (trig_01W65, hourly -> pulse survives CRASH/box-death, off-machine) + healthchecks dead-man switch" | karant/docs/record/gaps.jsonl:415
 - State: built: the bus reads heartbeats against stated limits (silent, unresponsive, lost), a design run is called stopped after a stated time with no sign of life, and a run is called abandoned after seven days without activity
 - Links: 5.19 (heartbeat); 5.18 (lease); 1.4 and 1.9 (these are projections that read the clock, not statuses); 1.10 (a missing record); 4.7 (run); 4.14 (stop reason); 13.4; 13.8; 13.10
+- Leans on: run (4.7); report (6.26)
 
 ### 13.10 A recurring act says what starts it, so that its silence can be read
 - Asks: Something that should happen regularly did not happen. How would anyone know?
 - Situation: A nightly job is silent: it may not have run, may have run and failed, or may have run and been unable to write, and with nothing saying how often it should run the three look alike. A page fed by it goes on showing old figures as if they were new.
 - Structure: A recurring act says what starts it (a person, something happening, or the clock) and how often it is expected, and only then is a missing run a fact that can be read. Some recurring acts must always run, so a missed one is a signal; others are made for one occasion and are meant to vanish; some can be started only by a person or the outside world, because nothing else can see the condition; and a review on the clock names the date of the next one.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to firing, 12.19)
 - Ideas: b13-023, b13-025, b13-030, b13-046, b13-064
 - Gaps: none
 - Sources: karant/CONTEXT.md:3114; karant/docs/record/gaps.jsonl:498; karant/docs/record/standing-cadences.md:9; agent-kernel-mcp/resources/.claude/commands/evolve.md:1224
 - Analogy: "racing marshal's flag: a trackside human signals a real-world condition the driver can't see" | karant/docs/record/gaps.jsonl:264
 - State: part: the bus declares its heartbeat interval; in the sources read, no other recurring act of Org Brain declares how often it is expected
 - Links: 12.19 (firing: at a change, on a clock, or not at all); 5.19 (heartbeat); 2.29 (the dated reading of knowledge against practice); 13.9; 13.13; 13.17; feeds 15.19
+- Leans on: person (1.12); fact (2.3); run (4.7); signal (6.12); clock (13.1)
 
 ### 13.11 When the time runs out, something still happens, and it is said which
 - Asks: The deadline has passed and nobody answered. What now?
@@ -140,6 +150,7 @@
 - Analogy: "expiry TRANSMUTES (a nudge becomes an escalation) or erases" | karant/CONTEXT.md:3002
 - State: part: an obligation can be expired and a confirmation not made in time is said, and an account key announces its coming expiry; a gate card has no expiry, and nothing says what an expired thing turns into
 - Links: 5.3 (lifetime); 4.5 (obligation, due point); 5.15 (account key); 5.18 (lease); 10.16 and 10.17 (slack and buffer); 3.27 (retirement trigger, which is by condition, not by the clock); 13.1; 13.2; 13.6; 13.12
+- Leans on: given (0.16); event (1.2); person (1.12); fact (2.3); run (4.7); clock (13.1)
 
 ### 13.12 A rule says in advance what would end it
 - Asks: When should a rule stop being a rule?
@@ -152,8 +163,9 @@
 - Analogy: "A tripwire detects; it cannot tell a future reader whether a firing is one the original analysis already considered and dismissed." | karant/docs/adr/0001-github-first-work-graph-substrate.md:29
 - State: part: every graded knowledge record carries the retireWhen field; orderings, deferred decisions and temporary arrangements carry nothing of the kind
 - Links: 3.27 (retirement trigger); 3.18 (rule); 3.24 (decision record); 3.26 (supersede); 1.17 (a condition set in advance is one of the six kinds); 13.6; 13.11; 13.17
+- Leans on: book (0.8); record (1.1); event (1.2); evidence (2.7); decision (3.7); rule (3.18); decision record (3.24)
 
-### 13.13 Nothing is removed on one sign: it is marked, watched, then taken away
+### 13.13 A thing in use is not retired on one sign: it is marked, watched, then taken away, and its records stay
 - Asks: This looks unused. May it be removed?
 - Situation: A file untouched for half a year is deleted as dead, and a job that runs once a quarter fails. Elsewhere a new path was built beside an old one and the old one never taken away, so two paths now do one job.
 - Structure: No single sign shows that a thing is no longer used, and age shows only that it is stable; so several weak signs are combined, the thing is marked so that any use of it reports itself, and it is watched for a stated period against a stated count of zero before it is removed in small steps that can be undone. A replacement runs beside the old thing for a stated period with the time needed to go back written down, the change is unfinished until the old path is gone and nothing new may depend on it, and clearing out is a recurring duty of its own.
@@ -164,6 +176,7 @@
 - Analogy: "SAFE TO DELETE (with tombstone period)" | ss-automation/.claude/skills/speculative-pruning/SKILL.md:97
 - State: planned: Org Brain removes nothing from its data (a retirement is a record, no command deletes, and the bus's purge function is left unused), so it has no mark and no waiting period
 - Links: 1.11 (retirement: nothing is removed); 12.7 (a retired command is removed, not left with a warning); 13.6; 13.9; 13.10; feeds 14.26 and 14.27
+- Leans on: record (1.1); run (4.7); report (6.26); step (7.7)
 
 ### 13.14 What was lived through is kept only if it was written before the end
 - Asks: What does one who acts know tomorrow of what it went through today?
@@ -176,6 +189,7 @@
 - Analogy: "Every session is day one of the apprenticeship." | karant/docs/record/coordination-patterns-2026-0901.md:286
 - State: part: an agent profile keeps approaches that worked and lessons, lesson records exist, and a bus work item keeps dated progress entries; a journal with a path into knowledge and a scheduled pass that sorts what has piled up are planned
 - Links: 2.26 (note); 2.27 (graduation); 2.24 (cause); 11.4 (context); 11.5 (memory); 11.21 (reflection); 12.3 (a text binds only where it is loaded); 13.5; 13.10; 13.18; feeds 15.7 and 16.4
+- Leans on: record (1.1); person (1.12); note (2.26); decision (3.7); rule (3.18); decision record (3.24); session (5.8); memory (11.5)
 
 ### 13.15 A true sentence can go false without being touched
 - Asks: Nobody edited this line. Can it have become false?
@@ -188,6 +202,7 @@
 - Analogy: "A BANNER DOES NOT HAVE TO DRIFT TO BECOME FALSE. THE PRODUCT CAN MOVE UNDERNEATH IT." | karant/CLAUDE.md:249
 - State: part: only the newest run of a required check counts, and a hypothesis is given the status stale when its scope changes; a projection does not declare which records it reads, so most stored answers cannot say that they are stale
 - Links: 1.5 (as-of: a copy says what moment it describes); 1.4 (projection); 1.16 (statement); 2.7 (evidence); 2.20 (a hypothesis goes stale when its scope changes); 2.6; 13.2; 13.16; 13.17
+- Leans on: person (1.12); evidence (2.7); check (2.8); run (4.7); reading (8.1)
 
 ### 13.16 A fact that moves with the clock is kept as a question
 - Asks: May "started an hour ago" be written down?
@@ -200,6 +215,7 @@
 - Analogy: "a volatile function like NOW() is recomputed on every recalculation, and every cell downstream of a volatile input is permanently dirty" | karant/CONTEXT.md:1683
 - State: part: "stuck" is already worked out from the status and the clock each time it is asked for (Book 1); nothing says when a statement stops being quotable, and no stored fact carries its check
 - Links: 2.6 (volatile fact); 2.9 (confabulation); 1.4 (a projection that reads the clock); 1.9; 4.8 (priorities passed in and worked out fresh); 4.9 (what can be done now is worked out, never remembered); 13.1; 13.15
+- Leans on: citation (0.10); fact (2.3); check (2.8); note (2.26); session (5.8); clock (13.1)
 
 ### 13.17 Each kind of writing ages in its own way
 - Asks: How should this piece of writing be kept, given how it will age?
@@ -212,18 +228,20 @@
 - Analogy: "a rule with no check is a record wearing a rule's clothes" | karant/docs/agents/storage.md:23
 - State: planned: Org Brain has records, knowledge records and decision records as kinds, and no single question that sorts a passage
 - Links: 1.17 (age test); 1.1 (record); 2.26 (note); 2.29 (drift: written knowledge read against practice at set times); 12.6 (what happens to a breach is written on the rule); 13.6; 13.10; 13.12; 13.15; feeds 15.19
+- Leans on: given (0.16); record (1.1); event (1.2); check (2.8); note (2.26); rule (3.18); preference (3.23); run (4.7); session (5.8); project (7.3)
 
 ### 13.18 The next one is given what was written, and checks it before going on
 - Asks: What does the one who carries on receive, and may it trust it?
 - Situation: A session is brought back after a crash with its conversation but without its background work, and it does not know it was ever gone, so it carries on and repeats a step. Meanwhile the run it replaced finishes late and delivers a result.
 - Structure: The one who carries on is tied to the ended one by a record (a handoff accepted, a parent run named, a key that says which key replaced it), receives only what was written, is told what was lost because it cannot see that itself, and checks what it was given before building on it; a replacement may also be put through a dated set of checks that grows with each recorded ending, and passing shows that it passed then, not that it is the same one. Only one acts at a time: the replaced one is told to stop, though finished work that still arrives from it is used, what a running session must know is told again with every message, and a wait for a person outlasts a restart.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to handoff, 4.15)
 - Ideas: b13-003, b13-012, b13-071, b13-072, b13-088, b13-100, b01-025
 - Gaps: S7
 - Sources: org-brain/docs/agent-bus/README.md:104; karant/.claude/commands/revive.md:56; karant/docs/record/seatworthiness-battery-v1.md:66; org-brain/docs/state-transitions/uiux-slack-state-transitions.md:348
 - Analogy: "the dead cannot audit their own funeral" | karant/docs/record/meditations.jsonl:2
 - State: part: the bus handoff, putting a platform agent to rest and calling it back, parent runs, key rollover and the refusal of a replaced design run are built; that the work shows no gap across the change is not measured, and no set of checks for a replacement exists
 - Links: 6.21 (handoff between sessions); 4.15 (work handed on); 6.22 (reintroduction); 5.8 (one live session, a replaced one refused); 5.18 (lease); 2.13 (sameness); 3.29 (put to rest); 5.15 (account key); 4.7 (run); 13.5; 13.14; 13.15; feeds 15.14 and 16.9
+- Leans on: given (0.16); record (1.1); person (1.12); check (2.8); run (4.7); handoff (4.15); session (5.8); message (6.1); step (7.7)
 
 ## Fates
 

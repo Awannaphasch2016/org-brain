@@ -20,6 +20,7 @@
 - Analogy: "\"put a broker in\" reads as solving routing when it only solves delivery" | karant/CONTEXT.md:1346-1347
 - State: built
 - Links: feeds 0.3 and 0.4; 6.1 (the receiver has only the message) and 6.8 (the carrier can be swapped, gap A20) repeat it for messages; 14.20 defines connascence, the same dependence inside one program. Karant calls this semantic dependence, the part left over by the three kinds of decoupling of Eugster, Felber, Guerraoui and Kermarrec 2003
+- Leans on: dictionary (0.4); address (0.9); message (6.1); report (6.26); reading (8.1)
 
 ### 0.2 A name is what makes the parts of an idea arrive together
 - Asks: Why give a thing a name at all, and when has it earned one?
@@ -32,6 +33,7 @@
 - Analogy: "Naming is what makes properties travel together" | karant/docs/record/bending-semantic-space.md:22
 - State: built
 - Links: feeds 0.3, 0.5 and 0.15; 9.11 (composition must yield concepts nobody added by hand, gap A9)
+- Leans on: none
 
 ### 0.3 One word has one meaning inside Org Brain, and one meaning has one word
 - Asks: May a word mean two things here if the surroundings make it clear which?
@@ -44,6 +46,7 @@
 - Analogy: "one law wearing three costumes" | karant/docs/record/bending-semantic-space.md:68
 - State: part: one meaning per word is ruled and a script reports a term written twice or an avoided word that is another entry's term; a customer's or a project's own vocabulary that overrides ours inside its own bounds is not built
 - Links: leans on 0.2; feeds 0.6 and 0.14; 2.2 (scope: a claim is made within stated limits; Book 2 defines the word, this section uses plain words); 11.6 (why naming the unwanted word makes it more available, gap A13)
+- Leans on: record (1.1); decision (3.7); decision record (3.24); project (7.3); reading (8.1)
 
 ### 0.4 Everything written here is written in one declared language
 - Asks: What is the dictionary, compared with the books, the rules and the code?
@@ -56,6 +59,7 @@
 - Analogy: "The model that carries the meaning; the language is a thin veneer that populates it." | karant/CONTEXT.md:4280-4281
 - State: part: `GLOSSARY.md` is the one declared source and the vocabulary lint reads it; nothing yet says which version of the dictionary a text or an act was written under
 - Links: leans on 0.3; feeds 0.5 and 0.8; 14.24 (domain pack: a language for one field, kept as a pattern); 5.12 (gap S2: which version of the words an act was done under)
+- Leans on: book (0.8); rule (3.18); operation (9.9)
 
 ### 0.5 Each word has one entry, and its meaning lives nowhere else
 - Asks: Where is a word's meaning written, and which words get a place there?
@@ -68,6 +72,7 @@
 - Analogy: "one vocabulary now has five homes and the fence around them is stapled to history" | karant/docs/record/deltas/workflow-vocabulary/RAISE.md:363-365
 - State: part: `GLOSSARY.md` has one entry per word (57 in the old form when last counted, 7 in the new); the checks report and do not yet fail a build
 - Links: leans on 0.4; feeds 0.6, 0.7 and 0.10; 5.2 (a thing has one home), 12.13 (two copies of a rule are two rules) and 14.21 (one real copy) say the same of stores, rules and code; 14.29 (nothing is built ahead of need)
+- Leans on: term (0.3); definition (0.6); link (0.7); value (10.1)
 
 ### 0.6 A definition says what the thing is, not what carries it today
 - Asks: What belongs in a definition, and what are the other lines of an entry for?
@@ -80,6 +85,7 @@
 - Analogy: "too concrete and the product moves underneath the definition; too general and the reader fills the gap from their own priors, silently" | karant/CONTEXT.md:39-41
 - State: part: the form of an entry is drafted and a script reports against it; 7 entries follow it; the test "what would make this untrue" is applied by a reader, not by a script
 - Links: leans on 0.5; feeds 0.11 and 0.13; 1.17 (the same question, asked of any passage, decides how it is kept); 12.2 (where a rule is carried); the database work (what carries a term today)
+- Leans on: term (0.3); entry (0.5); ask (4.12); value (10.1)
 
 ### 0.7 One kind of link joins every use of a word to its entry
 - Asks: How are the books and the dictionary joined, and what happens to everything else when a meaning changes?
@@ -92,6 +98,7 @@
 - Analogy: "A STATUS WORD IS A CONTRACT." | karant/CLAUDE.md:78
 - State: part: Book 1's links are written by a script and the checks on links, order and the map report; no file yet records that a tied passage was read again after a change
 - Links: leans on 0.5 and 0.6; feeds 0.15; 9.7 (root) and 9.21 (every chain of "Is a" ends at a root); 2.20 (what a conclusion rests on, gap C6); 15.6 (the route for changing an entry)
+- Leans on: concept (0.2); term (0.3); dictionary (0.4); entry (0.5); book (0.8); status (1.9); request (4.1)
 
 ### 0.8 A book is a path through the dictionary and never defines a word
 - Asks: If the dictionary has every meaning, what is a book for?
@@ -104,6 +111,7 @@
 - Analogy: "Evergreen note titles are like APIs" | org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:91
 - State: part: Book 1 is written in this form; the other sixteen books are not written
 - Links: leans on 0.4 and 0.7; feeds 0.15, 0.18 and 0.19; 15.3 (a passage is found by the question it answers)
+- Leans on: dictionary (0.4); definition (0.6); claim (2.1)
 
 ### 0.9 Every passage has a fixed address that can be said aloud
 - Asks: How do I point at one passage so that the pointer still works next month?
@@ -116,6 +124,7 @@
 - Analogy: "Just reference the book like how they do with law and bible to cite from source" | org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:71
 - State: part: a section has an address through its heading and citing by book and number is ruled; a fixed address for each paragraph is decided as a direction and not built
 - Links: leans on 0.8; feeds 0.10 and 0.20; 1.3 (a mark that means nothing and is never reused); 3.25 (a decision is found by an address that never moves); 15.5 (the route for citing)
+- Leans on: decision (3.7)
 
 ### 0.10 A citation is a link to the paragraph it cites, and a quotation is exact
 - Asks: When I rely on another passage or on someone's words, what exactly do I write?
@@ -128,30 +137,33 @@
 - Analogy: none
 - State: planned: citations as links to paragraph addresses are not built; quoting word for word is practised in these outlines and held by no check
 - Links: leans on 0.5 and 0.9; feeds 0.14 and 0.23; 2.16 (primary source) and 2.17 (citable) say how a quoted source is weighed; 15.5 (the route for citing)
+- Leans on: link (0.7); address (0.9); claim (2.1); check (2.8); reading (8.1)
 
 ### 0.11 A word is borrowed with its meaning, narrowed out loud, or coined
 - Asks: Where does a word come from, and may I take a known word and give it our own meaning?
 - Situation: Karant's glossary made "production line" the right word and told readers to avoid "workflow", while the schema, the code and the screen all said workflow. A reader who knew the textbook meaning of a borrowed word applied it and was wrong, with nothing to warn them.
 - Structure: A word is taken from a field with that field's meaning (borrowed), taken with a stated restriction (narrowed), or made here because no field has it (coined). A borrowed word is never given a local meaning; the entry's From line says which of the three it is and names the field or the person; a new word is checked against the words being retired; and text taken over from elsewhere stays as written, with our differences kept apart from it.
-- Arrives at: none (said in plain words)
+- Arrives at: borrowed word (new; from Karant; "borrowed" is itself borrowed from linguistics, the loanword), with narrowed word and coined word as the other two values of the From line
 - Ideas: b00-046, b00-115
 - Gaps: A1
 - Sources: karant/docs/adr/0007-borrowed-vocabulary.md:14-24; karant/CONTEXT.md:11-30; karant/docs/record/concurrency-vocabulary-2026-0902.md:15; karant/docs/record/lessons.md:474
 - Analogy: "a borrow you cannot quote is a coinage wearing a borrowed name" | karant/docs/record/concurrency-vocabulary-2026-0902.md:15-16
 - State: part: every entry in the new form has a From line naming the project; the three values and the field or person are the agreed fill for gap A1 and are not on the entries yet
 - Links: leans on 0.5 and 0.6; feeds 0.12. Borrowed, narrowed and coined are the three values of the From line, not entries; Karant calls the line Provenance and takes "borrowed" from linguistics, the loanword
+- Leans on: entry (0.5); given (0.16); person (1.12)
 
 ### 0.12 A borrowed word brings its whole field with it
 - Asks: What comes along when a word or an analogy is taken from another field, and how is that kept in view?
 - Situation: Karant took "lap" from motor racing for one thing and then used it for a second, and the second use was inside a database rule before anyone had written what the racing analogy was meant to carry. In SS Automation, calling one code path the "main path" made engineers read a hierarchy and a failure into code that had neither.
 - Structure: A word is almost never borrowed alone: its field comes with it and keeps supplying structure, including the parts nobody meant to take. So the field is ruled on before the word, the fields in use are listed as a table built from the From lines, a metaphor's limit is written beside the metaphor, and an entry says when its word clashes with the meaning its source field gives it, which is a different fault from two of our own words colliding. A borrowed word that has spread so far that nobody reads it as a picture any more is kept.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to borrowed word, 0.11)
 - Ideas: b00-031, b00-037, b00-047, b00-053, b00-141
 - Gaps: A2, A3, A12
 - Sources: karant/docs/record/analogy-register.md:3-12; karant/docs/record/analogy-register.md:102-126; karant/CONTEXT.md:3034-3053; karant/CONTEXT.md:1097-1108
 - Analogy: "each word = centuries-load-tested compressed bundle of {criteria+process+consequences}" | karant/docs/record/gaps.jsonl:307
 - State: planned: the table of fields, the kind of clash on an Avoid line, and the numbered test of whether a borrowed frame still fits (gap A3, later) do not exist; Tradition is an optional line of the entry form today
 - Links: leans on 0.11; feeds 0.14; 11.6 (an analogy prepares a reader before the content, gap G6); the database work (gap A4: a word from a metaphor becomes a column only after its field is written down). Tradition stays a line of the entry form; Karant calls a clash with the source field a false friend (from linguistics, the faux ami) and takes analogy as the carrying over of structure from Dedre Gentner
+- Leans on: entry (0.5); borrowed word (0.11); rule (3.18)
 
 ### 0.13 What is only planned is marked, and what is unmarked is claimed as built
 - Asks: How do I tell, on the page, what Org Brain does from what it is meant to do?
@@ -164,6 +176,7 @@
 - Analogy: "construction and plant engineering keep the two document sets separate for the life of an asset, precisely because the built thing diverges from the drawn one" | karant/CONTEXT.md:3937-3939
 - State: part: "In code: none yet" exists on entries and is checked; a mark on planned passages of a book and the open mark on an entry are not in the form yet
 - Links: leans on 0.6; applies to every section of every book through its State line (gap B9); 12.6 (what keeps a rule is written on the rule). The open mark is said in plain words; Karant calls it captured open, narrowed from the Zeigarnik effect of 1927
+- Leans on: concept (0.2); entry (0.5); book (0.8); claim (2.1); check (2.8); run (4.7); value (10.1)
 
 ### 0.14 When a word changes, what was written before keeps its words
 - Asks: A word has been replaced. Which text do I bring up to date, and which do I leave alone?
@@ -176,18 +189,20 @@
 - Analogy: "sediment: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live" | karant/.claude/skills/writing-for-agents/SKILL.md:80
 - State: part: the vocabulary lint fails a build on an avoided phrase in changed lines; the table from old word to new is planned; whether dated writing keeps its old words is left to the database phase (gap A15)
 - Links: leans on 0.3, 0.6 and 0.10; 2.29 links to this entry for knowledge that no longer matches practice; 1.1 (what was written stays written); 2.23 (a correction is added, the old is kept); 15.6 (the route for changing an entry); the database phase, which decides gap A15 and gap S2
+- Leans on: dictionary (0.4); entry (0.5); book (0.8); person (1.12); note (2.26); done (4.20)
 
 ### 0.15 A word may be used only after the reader has met it
 - Asks: In what order must things be written so that a reader is never lost?
 - Situation: A section leans on an idea the reader has not met. There is no strange word in sight, so nothing warns either side, and the reader is lost from there on.
 - Structure: A passage may lean only on concepts the reader already has: brought along, or met in an earlier passage. That makes reading order a question of what can be reached from what, and it is why an entry links only to its own or an earlier book and why no chain of definitions may run in a circle.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to link, 0.7)
 - Ideas: b00-008, b00-009
 - Gaps: none
 - Sources: karant/.claude/skills/writing-beats/SKILL.md:27-36; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:104; org-brain/docs/vocabulary-stage/ENTRY-FORM.md:56
 - Analogy: "This is what shapes the choose-your-own-adventure." | karant/.claude/skills/writing-beats/SKILL.md:36
 - State: part: a script reports a link to a later book and a circle among definitions; inside a book the order is judged by a reader
 - Links: leans on 0.2 and 0.7; feeds 0.16 and 0.18; 9.21 (no chain of definitions goes in a circle); 6.2 (common ground, the same idea between two who talk). Karant's writing skill calls such a concept grounded
+- Leans on: concept (0.2); entry (0.5); definition (0.6); link (0.7); book (0.8); run (4.7); reading (8.1)
 
 ### 0.16 The chain of definitions ends in words every reader brings
 - Asks: If every word is defined by other words, where does it stop?
@@ -200,6 +215,7 @@
 - Analogy: none
 - State: part: Book 1 states four such words and three sentences it takes as true; the full set of seven is proposed and not yet ruled by the owner
 - Links: leans on 0.15; 1.19 (what Book 1 takes for granted); 9.1 (the two proposed sets of starting words), 9.6 (the three tests for admitting a given; links to this entry) and 9.8 (axiom)
+- Leans on: dictionary (0.4); entry (0.5); definition (0.6); link (0.7); ask (4.12)
 
 ### 0.17 A reader looks under their own word, not the writer's
 - Asks: Why can I not find a thing that I know has been written down?
@@ -212,6 +228,7 @@
 - Analogy: "an index is a stored guess" | karant/CONTEXT.md:2906
 - State: part: the dictionary is alphabetical, each entry lists the wrong words for its concept, and Book 1 opens with a contents table by question; a generated index and leading a reader's own word to the right entry are planned
 - Links: leans on 0.5; feeds 0.18; 1.7 (one thing has many names); 15.1 (one kind of question has one route) and 15.3 (a passage is found by the question it answers, gap H2). Karant calls this the vocabulary problem, borrowed with its definition from Furnas, Landauer, Gomez and Dumais 1987, and departs from the field by listing in full instead of adding aliases
+- Leans on: entry (0.5); note (2.26); ask (4.12)
 
 ### 0.18 Different readers take different paths through the same set
 - Asks: I am an owner, a new platform agent, or a developer at a customer. Where do I start, and what may I skip?
@@ -224,42 +241,46 @@
 - Analogy: "Load the **map** — the low-res view, not every ticket body." | karant/.claude/skills/wayfinder/SKILL.md:122
 - State: planned: named paths for kinds of reader do not exist (the plan lists reading paths as later); a contents table by question exists in Book 1
 - Links: leans on 0.8, 0.15 and 0.17; 15.3 (defines reading path) and 15.4 (a newcomer's first route); 12.3 (an instruction binds only where it is loaded, gap H1)
+- Leans on: dictionary (0.4); book (0.8); given (0.16); platform agent (5.8); reading (8.1)
 
 ### 0.19 Each kind of content has a level, and each level has one place
 - Asks: Does this sentence belong in a book, in the manual, or in neither?
 - Situation: A page of principles in SS Automation grew step-by-step procedures, timeouts and code until nobody could read it in two minutes. When one limit changed, three files had to be edited, and one was missed.
 - Structure: Content answers one of four questions: why, how in general, how here, or what to do. Each level has its own place and size; text that changes rarely never depends on text that changes often; and what is needed one level up is summarised and linked, not copied. A number or a tool's name in a statement of principle is the sign that it sits at the wrong level. The books keep to why and how, and the manual to what to do.
-- Arrives at: none (said in plain words)
+- Arrives at: level (new; from SS Automation; no field named in the source)
 - Ideas: b00-066, b00-079, b00-081, b00-084, b00-086, b11-151
 - Gaps: A16
 - Sources: ss-automation/.claude/kernel/abstraction-levels.yaml:28-64; ss-automation/.claude/kernel/abstraction-levels.yaml:259-284; ss-automation/.claude/kernel/axioms.yaml:186-208; ss-automation/.claude/explorations/2025-12-25-documentation-organization-patterns.md:821
 - Analogy: "Principles Travel, Material Doesn't" | ss-automation/.claude/explorations/2025-12-26-claude-md-layering-and-skill-compatibility.md:890
 - State: part: one boundary exists (guidelines that fit any project are kept apart from projects); the four levels are not stated anywhere and nothing checks them
 - Links: leans on 0.5 and 0.8; 9.13 (defines level of abstraction, gap A16); 15.1 (the manual keeps to what to do); 12.3 (an instruction binds only where it is loaded, gap H1); 10.6 (what is always loaded is paid for on every turn). The four levels are SS Automation's
+- Leans on: book (0.8); statement (1.16)
 
 ### 0.20 Write for a reader who saw nothing that came before
 - Asks: What must a page carry so that it can be understood on its own?
 - Situation: A report says "as discussed, the earlier issue is fixed here". Its reader saw none of the discussion and does not know which issue, and "here" names a different machine for them than for the writer.
 - Structure: Writing is for a reader who saw nothing that came before: every reference names itself where it is used, no word depends on where the writer happens to stand, and a number comes with what it means for the reader. When a careful reader gets it wrong, the page is examined before the reader is; and prose cut down to fragments fails this reader as surely as padded prose.
-- Arrives at: none (said in plain words)
+- Arrives at: none (said in plain words; the word for it is message, defined later at 6.1)
 - Ideas: b00-003, b00-006, b00-015, b00-044, b00-137, b00-145
 - Gaps: none
 - Sources: org-brain/.claude/skills/self-contained-message/SKILL.md:1-12; karant/.claude/skills/explain-visually/SKILL.md:50; karant/docs/record/gaps.jsonl:451; ss-automation/docs/tmp/COMPLIANCE_RULES_ANALYSIS.md:81-86
 - Analogy: "Could your grandmother understand this?" | ss-automation/.claude/skills/sales-landing-page/COPYWRITING-PRINCIPLES.md:398
 - State: part: a check of this kind is required for every reply to the owner; for books and entries it is a reader's judgment and no rule states it
 - Links: leans on 0.9; 6.1 (the receiver has only the message), 6.2 (what is known in one conversation stays there, gap B11) and 6.19 (a helper knows only its brief). Org Brain's skill for replies calls such writing self-contained
+- Leans on: report (6.26)
 
 ### 0.21 A claim about all of something needs a count of all of it
 - Asks: When may I write "all", "every" or "none"?
 - Situation: A report says "all the tests pass". The writer ran the three most visible ones.
 - Structure: A sentence about all of something is a different kind of sentence from one about some of it: it owes a count of the whole and of the part that was looked at, written "X of Y checked". What was looked for and not found, and what could not be looked at, go in a part of the report that is always present, even when it is empty.
-- Arrives at: none (said in plain words)
+- Arrives at: universal claim (new; from SS Automation; borrowed from logic, the universal quantifier set against the existential one)
 - Ideas: b00-002, b00-126
 - Gaps: D6
 - Sources: ss-automation/.claude/kernel/axioms.yaml:213-225; ss-automation/.claude/kernel/principles.yaml:197-231; karant/CONTEXT.md:1434-1437; karant/.claude/agents/recon.md:28
 - Analogy: none
 - State: part: the new dictionary scripts print "x of y" by habit; no rule requires it
 - Links: feeds 0.23; 8.5 (a count says of how many: census and sample, gap D6); 2.10 (a check that read nothing has not passed, gap C7); 2.8 (reading a thing is not running it, gap D7); 15.12 (done is said only from a check that ran). The rule is SS Automation's axiom that completeness requires enumeration
+- Leans on: claim (2.1); report (6.26)
 
 ### 0.22 A name or a word of standing claims no more than was shown
 - Asks: Which word may I use for how far a thing has come, and what may I call it?
@@ -272,18 +293,20 @@
 - Analogy: "a claim above its proven rung is the over-claiming-word failure" | karant/CONTEXT.md:3688-3689
 - State: planned: no rule states it, and the gap's fill expects an editor's question, not a script
 - Links: leans on 0.3; feeds 0.23; 2.18 (a check ends in one of three words); 8.23 (what was shown is good only where it was shown); 12.6 (grade). Karant calls the rule finest-truthful-grain, coined there and resting on Paul Grice's maxims of quantity and quality
+- Leans on: definition (0.6); claim (2.1); channel (6.6); mechanism (12.1)
 
 ### 0.23 When a claim reaches past what was checked, the step is written down
 - Asks: I checked one thing and want to say something wider. What do I owe the reader?
 - Situation: A fast test of one module was real. The report said the whole route was "proven", and the owner forwarded it to a third party within the hour; the step from "the module works" to "the route works" had never been written, so nobody could question it.
 - Structure: Between what was checked and what is claimed there is a step, and when the claim reaches further than the check, that step is written at the moment of claiming, with the range the claim is good for; "it depends" is not such a range until it says on what. A rewrite may not drop a quantifier, a condition or a cautious word that carries the range; a sentence that rests on nothing is shown and marked; and what the source says, what the writer reads into it and what the writer recommends are labelled as three things.
-- Arrives at: none (said in plain words)
+- Arrives at: warrant (new; from Karant; borrowed from Stephen Toulmin, The Uses of Argument, 1958, and narrowed: written at the moment of claiming, not found afterwards by a critic)
 - Ideas: b00-014, b00-019, b00-064, b00-069, b00-130
 - Gaps: C5
 - Sources: karant/CONTEXT.md:2164-2186; karant/.claude/skills/unslop/references/fact-preservation.md:53; karant/.claude/skills/unslop/references/packs/pack-register-guards.md:11; karant/docs/record/settings-sync-recon-2026-0921.md:868
 - Analogy: "The inferential license carrying GROUNDS to a CLAIM" | karant/CONTEXT.md:2165
 - State: part: the rule for replies labels an assumption; nothing yet requires the step itself to be written
 - Links: leans on 0.10, 0.21 and 0.22; 2.1 (claim) and 2.2 (scope) define the words this section says plainly (gap C2); 2.25 (assumption, the unstated step kept by kind); 15.13 (a report says what was not checked, gap C5). Karant calls the written step a warrant, borrowed from Stephen Toulmin, The Uses of Argument, 1958, and narrowed: written at the moment of claiming
+- Leans on: claim (2.1); check (2.8); reach (2.10); report (6.26); step (7.7); route (15.1)
 
 ## Fates
 
@@ -460,6 +483,10 @@ citation | new | 0.10 | A link from a sentence to the address of the passage tha
 planned | new | 0.13 | The mark on a passage or an entry that describes what Org Brain does not do yet; whatever is unmarked is claimed as built.
 drift | new | 0.14 | The difference that grows between what is written and what is said or done, without any failure; a use of an avoided word is the case this book meets.
 given | new | 0.16 | A word used without a definition, because every chain of definitions must end somewhere.
+borrowed word | new | 0.11 | A term taken from a field together with the meaning it has there.
+level | new | 0.19 | Which of four questions a piece of content answers: why, how in general, how here, or what to do.
+universal claim | new | 0.21 | A sentence about all of something; it states how many there are and how many were checked.
+warrant | new | 0.23 | The written step that carries a claim beyond what was checked.
 
 ## Disagreements and doubts
 

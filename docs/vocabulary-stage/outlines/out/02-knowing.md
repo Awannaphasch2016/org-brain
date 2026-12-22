@@ -1,4 +1,4 @@
-# 2. Knowing
+# 2. Fact and truth
 
 - Poles: fact | truth
 - Question: How do we come to know that something is so?
@@ -20,6 +20,7 @@
 - Analogy: "the relay is a bridge, not an architecture" | karant/CONTEXT.md:1059
 - State: part: a statement is kept with its author and time, a hypothesis is recorded with its scope and refuting result, and a report line carries a basis of fact, analysis or recommendation; a claim kept apart from its sayings, with grounds and strength, is planned (the schema stage decides which of these a statement carries)
 - Links: 1.16 (statement); 2.2; 2.8; 2.18; 0.21 (a claim about all of something); 0.22 (a word of standing claims no more than was shown); 6.29 (what arrives by a way we cannot see enters as a claim)
+- Leans on: book (0.8); statement (1.16); verdict (2.18); done (4.20); channel (6.6); report (6.26)
 
 ### 2.2 A claim holds inside a stated scope and nowhere else
 - Asks: Why can "it works" be true and the customer still be unable to use it?
@@ -32,6 +33,7 @@
 - Analogy: "Three apparently separate problems are one law wearing three costumes" | karant/docs/record/bending-semantic-space.md:67
 - State: part: a hypothesis states the scope it is claimed under, and its status goes stale when that scope changes; a scope on every claim is planned
 - Links: 2.1; 2.13; 2.20; 2.22; 0.3 (a word's meaning also holds inside a scope); 5.5 (boundary); 5.9 (environment)
+- Leans on: level (0.19); person (1.12); claim (2.1); evidence (2.7); check (2.8); run (4.7); setting (5.11); project (7.3); behaviour (11.1)
 
 ### 2.3 A fact is on record; nothing is ever concluded back into one
 - Asks: Which of the things written down may a check stand on?
@@ -44,18 +46,20 @@
 - Analogy: "a hand-synced view is a stored belief wearing a screen" | karant/CONTEXT.md:2042
 - State: part: records and projections are kept apart as Book 1 describes, and the one-way rule is planned as a rule record in milestone 1; no check yet refuses a gate that reads a projection
 - Links: 1.1 (record); 1.4 (projection); 1.5 (nothing is concluded from a projection); 1.16 (statement); 2.4; 2.7; 2.20
+- Leans on: link (0.7); given (0.16); record (1.1); statement (1.16); check (2.8); decision (3.7); approval (3.11); gate (3.16); done (4.20); reading (8.1)
 
 ### 2.4 What was seen is written down before what it means
 - Asks: How is a look at the world written so that a later reader can reject the conclusion and still trust the data?
 - Situation: A failure record reads "timed out because of memory". A week later the cause turns out to be the network. The record contained only the conclusion, so there is nothing left to reason from again.
 - Structure: The nearest a statement comes to a fact is the word of one who looked. It says what was looked at, by what means, as whom, when, and whether the thing had settled; it quotes exactly and never paraphrases; it is taken before any fix is tried; it discloses anything the looking changed; and it carries nothing of what the looker takes it to mean. A capture is itself checked: that something was captured, and what. Meaning comes afterwards in a separate record, each line marked as read from the source, inferred, proposed or unresolved.
-- Arrives at: none (said in plain words)
+- Arrives at: observation (new; from SS Automation, the observe command)
 - Ideas: b02-005, b02-068, b02-102, b02-148, b02-158, b02-161, b02-171, b02-188, b02-189, b02-206, b02-207, b02-289, b02-299, b02-350, b02-370
 - Gaps: none
 - Sources: ss-automation/.claude/commands/observe.md:35; ss-automation/.claude/observations/README.md:161; org-brain/docs/reporting-standard/README.md:42; karant/.claude/agents/builder.md:42
 - Analogy: none
 - State: part: a report line carries a basis of fact, analysis or recommendation, and an intake document marks each detail explicit, inferred, proposed or unresolved; an observation record of its own is planned
 - Links: 1.16 (statement); 2.3; 2.7; 2.16; 2.26 (a note carries the meaning that a first-hand account leaves out)
+- Leans on: record (1.1); statement (1.16); fact (2.3); memory (11.5)
 
 ### 2.5 The record says what was written; reality is what is there when someone looks
 - Asks: What is reality, as far as the sources say, and how does it stand to the record?
@@ -68,6 +72,7 @@
 - Analogy: "Nobody touched the row; the world moved under it." | karant/docs/record/gaps.jsonl:453
 - State: part: spend is read from the provider and never reported from memory, and the work topic Live names real data; nothing yet reads a stored statement against the world at set times
 - Links: 2.3; 2.6; 2.7; 2.29; 5.9 (environment); 13.15 (a true sentence can go false without being touched)
+- Leans on: address (0.9); record (1.1); fact (2.3); setting (5.11)
 
 ### 2.6 A reading of a moving thing carries the way to take it again
 - Asks: When does a true line stop being safe to repeat?
@@ -80,6 +85,7 @@
 - Analogy: "Quote the immortal ones; RUN the perishable ones." | karant/CONTEXT.md:1682
 - State: planned
 - Links: 1.4 (projection and the clock); 1.5 (as-of); 2.5; 2.20; 13.2 (the two times of a fact); 13.16 (links here for volatile fact)
+- Leans on: safe to repeat (5.20); reading (8.1); clock (13.1)
 
 ### 2.7 Evidence is weighed by how directly it touches the thing, never by who offers it
 - Asks: What makes one ground for a claim stronger than another?
@@ -92,6 +98,7 @@
 - Analogy: "Even the sponsor does not outrank a log." | karant/docs/record/bending-semantic-space.md:264
 - State: part: a piece of evidence has a type, a producer, a checker and a state, and where it is owed the only alternative is a person's stated reason for its absence; its strength is not recorded
 - Links: 2.3; 2.4; 2.5; 2.19; 2.22; 3.22 (on what is wanted the principal decides)
+- Leans on: person (1.12); claim (2.1); fact (2.3); observation (2.4); rule (3.18); run (4.7); done (4.20); setting (5.11); signal (6.12); derivation (9.10)
 
 ### 2.8 Reading a thing is not running it
 - Asks: What counts as having checked?
@@ -104,6 +111,7 @@
 - Analogy: "A `case` arm proves the code CAN receive the command; it does not prove anyone can GIVE it" | karant/evals/agents/verifier/regex-is-not-a-probe/fixtures/pass.md:4
 - State: part: `pnpm check` and the platform's own checks run commands, and the platform reads a design file itself in place of trusting a report of it; the rule that a reading is never reported as a check is planned as a writing rule
 - Links: 2.1; 2.2; 2.10; 2.12; 12.1 (knowing a rule is not applying it); 12.16 (a check must touch the thing it is about)
+- Leans on: status (1.9); person (1.12); claim (2.1); run (4.7); report (6.26); reading (8.1); pattern (14.1)
 
 ### 2.9 A confident account of something never fetched has a name
 - Asks: Why is a fluent, sincere answer from an AI agent sometimes built on nothing?
@@ -116,18 +124,20 @@
 - Analogy: "a patient gives a fluent, sincere, unfounded account to bridge a gap in recall or awareness" | karant/CONTEXT.md:1583
 - State: planned
 - Links: 2.6; 2.8; 2.10; 11.4 (one acts on what is in view); 11.6 (what is put in view first bends what comes after)
+- Leans on: step (7.7)
 
 ### 2.10 A check that read nothing has not passed
 - Asks: What does it mean when a check finds nothing?
 - Situation: A check on the dictionary passes. It passed because a change of form meant it no longer read any entry. A search for a word returns zero lines, and the file was of a kind the search tool cannot read.
 - Structure: Finding nothing means something only inside limits declared beforehand: where one may look, and did. Inside them, absence is a fact about the world. Outside them it is nothing at all. So "nothing there", "zero" and "I could not look" are three different answers; whether the sources can answer at all is settled before the search and not after; a check says what it read, what it dropped and what it cannot establish; a check or an act that touched nothing reports that it could not run; and a score is capped by what the scorer was able to see.
-- Arrives at: none (links to unknown, 1.10)
+- Arrives at: reach (new; from Karant, coined there; the existing entry Unknown gains it)
 - Ideas: b02-013, b02-024, b02-026, b02-029, b02-031, b02-040, b02-059, b02-060, b02-077, b02-100, b02-242, b02-293, b02-324, b02-363, b02-379, b02-381, b02-391
 - Gaps: C7
 - Sources: karant/CONTEXT.md:3391; karant/CLAUDE.md:453; karant/CLAUDE.md:253; ss-automation/docs/guides/speculative-pruning.md:41
 - Analogy: "What is within a body's grasp" | karant/CONTEXT.md:3392
 - State: part: every closed set of status words has unknown, the vocabulary lint fails when it reads no avoided word, and milestone 1 makes two checks say what they read and report "could not run"; a check that declares what it may read, on every check, is planned
 - Links: 1.9 (status); 1.10 (unknown, defined there; this section adds what a check may read to it); 2.8; 2.18; 0.21 (a count of all of it); 12.17 (a step that reports a check it does not do); 15.16 (the absence route)
+- Leans on: dictionary (0.4); entry (0.5); fact (2.3); check (2.8); run (4.7); report (6.26); score (8.11)
 
 ### 2.11 What would count is written before the run
 - Asks: How is a result kept from being fitted to the answer that was wanted?
@@ -140,18 +150,20 @@
 - Analogy: "judgment is graded against a fixed yardstick rather than the grader's mood" | karant/CONTEXT.md:1476
 - State: part: a hypothesis is recorded with its prediction, refuting result and judge before any run, and a grader is calibrated against a rule written before the check; the entry, and the same rule for every check, are planned
 - Links: 2.8; 2.12; 2.15; 4.4 (what must be true and how it will be checked, agreed before the work); 8.12 (the line is drawn before the score is read); 8.18 (links here for hypothesis); 8.19 (experiment)
+- Leans on: claim (2.1); run (4.7); report (6.26); reading (8.1); value (10.1)
 
 ### 2.12 A check that has never failed has not yet checked anything
 - Asks: Why believe a check that says yes?
 - Situation: An instrument is made deliberately inert and run three times. It gives the same answer each time, and each time the wrong one. A quiet week of testing is offered as a sign that the alarm works.
 - Structure: Agreement across repeats shows steadiness, never truth. A check is believed only after it has been tried on cases whose answer is known: one where it must say yes, one where it must say no, and a redrawn boundary that the conclusion must survive. An empty result needs a known-present case in the same command. Tidy test data hides faults, so irregular and generated cases are used; a pass that came about because a default happened to be right is tried again where the default is wrong; a probe that cannot tell two causes apart is not run; and counter-evidence is looked for on purpose.
-- Arrives at: none (said in plain words)
+- Arrives at: control (new; from Karant; borrowed from experimental science: positive and negative control)
 - Ideas: b02-034, b02-038, b02-039, b02-041, b02-043, b02-048, b02-053, b02-056, b02-076, b02-183, b02-210, b02-219, b02-244, b02-321, b02-390, b02-402
 - Gaps: none
 - Sources: karant/docs/record/conclusions.jsonl:3; karant/docs/experiments/TEMPLATE.md:44; karant/docs/record/desk-verification-2026-0921.md:77; ss-automation/docs/guides/speculative-pruning.md:121
 - Analogy: "a broken instrument is perfectly repeatable" | karant/docs/record/precondition-failures.jsonl:5
 - State: part: a grader is calibrated on good work, the same work with one planted defect, and trick cases; for checks it was done once by hand (18 planted defects in milestone 0) and is not yet a rule
 - Links: 2.8; 2.11; 8.15 (agreeing with itself is not being right); 8.16 (a test that could not have failed); 8.17 (calibrate); 12.14 (a check never seen failing, gap D2); 12.15 (control case)
+- Leans on: check (2.8); truth (2.20); default (3.14); run (4.7); boundary (5.5)
 
 ### 2.13 Same means that nothing on a stated list of observations tells them apart
 - Asks: When may two things be called the same?
@@ -164,6 +176,7 @@
 - Analogy: "seaworthiness — certified fit to leave harbor" | karant/CONTEXT.md:3697
 - State: part: a parity test exists for obligations; a rename is accepted today on the checks and equal row counts, and the entry and the layered check against a stated list are planned
 - Links: 1.3 (what makes a thing the same thing); 1.19 ("same", taken for granted there); 2.2; 2.15; 2.22; 9.17 (parity); 14.26 (a move made in steps, each shown equal)
+- Leans on: claim (2.1); observation (2.4); check (2.8); reading (8.1)
 
 ### 2.14 The one who made it cannot be the one who says it is right
 - Asks: Whose yes counts?
@@ -176,6 +189,7 @@
 - Analogy: "a second body helping produces the same blind spot twice in parallel" | karant/docs/record/gaps.jsonl:531
 - State: part: a claimant never discharges its own obligation, a grader is a separate subagent, and the writer's checker is a different party that is handed the writer's grounds; saying which axes hold is planned
 - Links: 2.8; 2.15; 2.18; 3.9 (no one decides on their own work); 4.17 (the one who did it does not accept it); 8.10 (grader); 12.20 (shared fate); 14.8 (separation of duties)
+- Leans on: evidence (2.7); check (2.8); verdict (2.18); approval (3.11); doer (4.6); run (4.7); report (6.26); step (7.7)
 
 ### 2.15 A reader test shows agreement on the questions asked, and nothing more
 - Asks: How do we know that a book, a rule or a brief was understood?
@@ -188,6 +202,7 @@
 - Analogy: "A conformance suite an agent wrote for itself certifies nothing." | karant/CONTEXT.md:3617
 - State: part: every book is judged by a writer, an editor and a fresh reader; the word, the key written beforehand and the stated limit of the result are planned
 - Links: 2.11; 2.13; 2.14; 0.8 (book); 0.20 (write for a reader who saw nothing that came before)
+- Leans on: book (0.8); given (0.16); claim (2.1); sameness (2.13); independence (2.14); rule (3.18); run (4.7); brief (6.19); report (6.26)
 
 ### 2.16 Only a first-hand source can settle a claim; the rest can point to it
 - Asks: Which sources may a claim rest on?
@@ -200,18 +215,20 @@
 - Analogy: "must not launder someone else's assertion into its own" | karant/docs/spec/RUNNER.md:358
 - State: part: a report's status is set from a primary source, and a person's word alone gives the lower status unverified; outside knowledge is read where it lives with its revision recorded; a ranked list of source kinds is planned
 - Links: 2.3; 2.4; 2.17; 0.10 (citation and quotation); 6.28 (where a text came from); 6.29 (out-of-band)
+- Leans on: record (1.1); status (1.9); claim (2.1); value (10.1)
 
 ### 2.17 What the system wrote itself may guide a search and may never be quoted back as evidence
 - Asks: How is the platform kept from citing itself?
 - Situation: The product writes a draft. Someone downloads it and uploads it again among the customer's documents. The next answer quotes it as a source.
 - Structure: Each piece of text carries a mark of what it may be used for: quoted as evidence, used to inform and to find but not quoted, or not used at all. The mark shows the class of the source, and it travels inside the content, because that is the only place that survives the route a person takes. Generated records and received records are kept in separate stores with one vocabulary. Whether a thing has been run, and what may be done with it once it has, are two separate fields.
-- Arrives at: none (said in plain words)
+- Arrives at: citable (new; from Karant; its pair "admissible" is borrowed from the law of evidence)
 - Ideas: b02-081, b02-082, b02-096, b02-097, b02-107, b02-115, b02-314, b00-063, b06-081
 - Gaps: none
 - Sources: karant/docs/spec/FACTORY.md:466; karant/docs/spec/SPRINTS.md:4579; karant/docs/record/fact-graph-toolbox-recon-2026-0915.md:35; karant/docs/record/gaps.jsonl:393
 - Analogy: none
 - State: planned
 - Links: 1.16 (a statement and its author); 2.3; 2.16; 6.28 (relay); 7.8 (deliverable); 7.12 (what is delivered says what is missing)
+- Leans on: record (1.1); person (1.12); evidence (2.7); run (4.7); done (4.20); store (5.1); route (15.1)
 
 ### 2.18 A check ends in one of three words, and "looks right" is not one of them
 - Asks: What may a check say when it is over?
@@ -224,18 +241,20 @@
 - Analogy: "A covered verdict without named carriers is a mood, not a verdict." | karant/.claude/skills/scenario-test/SKILL.md:46
 - State: part: partial values exist in two places ("partly met" in a delivery report; PASS, REVISE or BLOCKED from a grader), a piece of evidence is nothing yet, produced, verified or rejected, and an invalid experiment is kept and left out; one stated set of verdict values is planned
 - Links: 1.9 (status); 1.10 (unknown); 2.8; 2.10; 2.19; 2.20; 4.17 (acceptance); 4.20 (done is read from one named record); 8.14 (known verdict); 8.21 (invalid experiment)
+- Leans on: record (1.1); claim (2.1); scope (2.2); observation (2.4); evidence (2.7); check (2.8); decision (3.7); run (4.7); done (4.20); report (6.26); metric (8.3); value (10.1)
 
 ### 2.19 How sure is not how right
 - Asks: What does a confidence figure or a confidence word tell us?
 - Situation: A model answers a question with high confidence, and the answer is wrong. A low figure comes back, and it could mean that the documents are silent, that the file is missing or that the question was unclear.
 - Structure: Confidence describes the judgment and not the world: how concentrated the answer was. It is not the chance of being right and not permission to act, and where it has been calibrated it holds over a group of decisions and certifies no single one. A confidence word in a report is therefore tied to something that can be checked: it may not exceed the strongest evidence reached, and it is given together with what the remaining doubt consists of.
-- Arrives at: none (said in plain words)
+- Arrives at: confidence (new; from Org Brain and Karant, the guidance on typed judgments; narrowed from statistics)
 - Ideas: b02-016, b02-144, b02-216, b02-279, b02-329, b02-330, b02-378, b02-389
 - Gaps: none
 - Sources: org-brain/.claude/skills/typesafe-ai/SKILL.md:194; karant/docs/record/typesafe-smart-software-recon-2026-0920.md:486; ss-automation/.claude/validations/2026-01-03-validate-requires-progressive-evidence.md:515; ss-automation/.claude/invariants/TEMPLATE.md:86
 - Analogy: none
 - State: part: the guidance on judgments from models is written and in use; a confidence word tied to the evidence reached is planned
 - Links: 2.7; 2.18; 8.11 (score); 8.17 (calibrate); 11.9 (how sure it is says whether to act)
+- Leans on: given (0.16); evidence (2.7); decision (3.7); report (6.26)
 
 ### 2.20 A truth is concluded and can be overturned; the facts under it cannot
 - Asks: When may we say that something is known?
@@ -248,66 +267,72 @@
 - Analogy: "Truth has units, and they are scope-bearing" | karant/docs/record/bending-semantic-space.md:202
 - State: part: a hypothesis's status is computed from valid findings within its scope and is never set by hand; the same for any claim, and "rests on" links for knowledge records, are planned
 - Links: 1.4 (projection); 1.9 (status); 2.2; 2.3; 2.18; 2.23; 9.4 (saying that something is so does not make it so); 13.15 (stale)
+- Leans on: record (1.1); projection (1.4); claim (2.1); scope (2.2); fact (2.3); evidence (2.7); verdict (2.18); memory (11.5); stale (13.15)
 
 ### 2.21 Two sound readings that disagree are a finding, not a fault
 - Asks: What is done when two things we have reason to believe cannot both be so?
 - Situation: The document says the time limit is 30 seconds and the settings file says 60. A fresh browser shows the new page and the developer's browser shows the old one. A workflow is marked failed, and the file it was meant to write is there and correct.
 - Structure: The first move is not to pick a winner and not to average. Both readings are kept, the conflict is flagged where a reader will see it, and a direct look is taken. The result is recorded in three parts: what conflicted, which side the look supported, and why the conflict existed. Often both were sound and something changed between them, or the difference lay in the one looking. Putting sources together is this act: resolving what conflicts and naming what is still missing and open. A list of sources is not that.
-- Arrives at: none (said in plain words)
+- Arrives at: contradiction (new; from SS Automation, the consolidate command)
 - Ideas: b02-054, b02-136, b02-137, b02-138, b02-297, b02-327, b02-345, b06-099
 - Gaps: none
 - Sources: ss-automation/.claude/commands/consolidate.md:423; karant/docs/record/desk-verification-2026-0921.md:87; karant/docs/record/scouting-memory-2026-0917.md:30; ss-automation/.claude/bug-hunts/2026-01-05-flag-patterns-not-rendering-in-browser.md:115
 - Analogy: none
 - State: part: one rule exists (outside documents never override approved ones; a clash is recorded and asked); recording a conflict in three parts is planned
 - Links: 2.4; 2.7; 2.22; 2.23; 3.21 (when two rules apply, the winner was named beforehand)
+- Leans on: done (4.20); setting (5.11); reading (8.1)
 
 ### 2.22 The disagreement ends when the missing dimension is named, and the name is new knowledge
 - Asks: How can two views that contradict each other both be right, and what is gained by finding out how?
 - Situation: The person in charge says the test passed; the log says it failed. A limit is written down as a property of the product; it was a property of the machine it was measured on. A run is reported as completed, and the customer asks why nothing was achieved.
 - Structure: Each of two conflicting claims leaves out the same thing: where, when, as whom, about which subject, at which layer, or whether it speaks of what is or of what ought to be. Stated without it, they collide. Once it is named, each is true at its own place along it, and the conflict is gone without either having been wrong. The named thing is then knowledge in its own right: from now on every claim of that kind states it, as one more line of scope, and axes once told apart are reported apart and never folded into one winner. The owner ties this to thesis, antithesis and synthesis, the triad of dialectic usually credited to Hegel, whom the sources do not name. The sources carry the mechanism in three records: attach the scope to the claim (F-003); every "A is B" owes where A is not B, because likeness is noticed unasked and difference only when hunted (F-007); and facts are ordered by directness while values are ordered by who is in charge, two orderings and not one (F-011, which cites Hume on is and ought).
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to scope, 2.2)
 - Ideas: b02-008, b02-083, b02-311
 - Gaps: none
 - Sources: karant/docs/record/bending-semantic-space.md:65; karant/docs/record/bending-semantic-space.md:154; karant/docs/record/bending-semantic-space.md:241; org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:78
 - Analogy: "Analogy compresses along the *matched* dimension and silently drops unmatched ones" | karant/docs/record/bending-semantic-space.md:168
 - State: planned
 - Links: 2.2; 2.7; 2.13; 2.21; 3.22 (on what is so the record wins; on what is wanted the principal does); 11.14 (an "X or Y" question has a fixed set of answers; the thinking side, if the owner's earlier work on the triad is found)
+- Leans on: record (1.1); person (1.12); claim (2.1); scope (2.2); fact (2.3); knowledge (2.28); run (4.7); ask (4.12); value (10.1); mechanism (12.1)
 
 ### 2.23 Being wrong is put right by adding, and the reason is kept
 - Asks: What happens to a conclusion that turns out to be wrong?
 - Situation: A fact in a specification is found to be wrong and is mentioned in conversation. The document is not changed, and the error is copied into three later decisions.
 - Structure: A truth that is overturned is not erased, because the record of having concluded it is a fact. A later verdict is added that names the earlier one, says what kind of reversal it is, and keeps three things: what was believed, what is so, and why the confusion arose. The earlier record stays as written, with the confidence it stated. A correction given to a person says what they had right before what they had wrong, and misreadings of the same kind are queued to be checked. Saying it in conversation is not correcting it.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to verdict, 2.18)
 - Ideas: b02-072, b02-346, b02-385, b02-393, b02-394, b04-078
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:445; ss-automation/.claude/bug-hunts/2026-01-05-pdf-s3-upload-timeout.md:148; ss-automation/.claude/validations/2026-01-04-pdf-generation-two-path-understanding.md:191; karant/CLAUDE.md:1177
 - Analogy: "'we were wrong once' becomes an audit trail, not an apology" | karant/docs/record/gaps.jsonl:445
 - State: part: a record is never rewritten, and a changed rule is a new record that supersedes the old one; the three parts of a correction are planned
 - Links: 1.1 (what was written stays written); 1.16 (a statement is taken back by a second statement); 2.20; 2.21; 2.25; 3.26 (supersede)
+- Leans on: given (0.16); record (1.1); person (1.12); fact (2.3); verdict (2.18); confidence (2.19); truth (2.20); decision (3.7)
 
 ### 2.24 Why it happened is a claim like any other
 - Asks: How do we know the cause of a fault?
 - Situation: A fault is explained in a fluent paragraph, a fix is proposed in the same breath, and both are accepted. The same fault returns a week later: the explanation was a story fitted to the fix.
 - Structure: A chain of causes is a story, and a story persuades whether or not it is true. So each link cites its evidence or is marked as inferred; what was known at the time is kept apart from what is known now; a cause is told from a coincidence by a written "had this been different"; several guesses are ranked and each ends as ruled out, confirmed or uncertain, with the trail of what was ruled out; the fault is made to happen again before anything is fixed; and the explanation is kept apart from the remedy. A past fault has three stretches (what seeded it, what hid it, what exposed it), and the hiding says most about the system. The order in which evidence is strong is not the order in which to look. An inquiry may also end in "not a fault".
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to claim, 2.1)
 - Ideas: b02-018, b02-019, b02-020, b02-021, b02-022, b02-023, b02-049, b02-058, b02-133, b02-142, b02-143, b02-145, b02-146, b02-172, b02-178, b02-179, b02-218, b02-272, b02-273, b02-343
 - Gaps: none
 - Sources: karant/.claude/skills/why/SKILL.md:38; karant/.claude/skills/why/SKILL.md:52; ss-automation/.claude/commands/trace.md:88; ss-automation/.claude/analyses/2026-01-03-metacognition-skill-analysis.md:412
 - Analogy: "A cause that required knowing the future is not a cause; it is a wish." | karant/.claude/skills/why/SKILL.md:45
 - State: part: the skill for finding why a run failed names the cause with its record, apart from the fix, and says what was not checked; the rest is planned
 - Links: 2.7; 2.11; 2.25; 11.15 (a fault gets several explanations before any is tested); 13.14 (experience); 15.17 (the investigation route)
+- Leans on: link (0.7); claim (2.1); evidence (2.7)
 
 ### 2.25 A mistake carries a kind, and the kind is what travels
 - Asks: How does one failure teach anything about the next?
 - Situation: Lessons are written one per incident. A founding list of kinds drawn from memory has eight, all from one week. A blind draw over the record finds the kind that dominates its whole history, which memory had hidden completely.
 - Structure: What carries evidence to a claim is nearly always unstated, and it is silent while it holds and loud when it fails. So the unstated steps are found by mining failures and kept as a register: one row per kind, with the tacit claim, the check that exposes it and the dated cases that earned it. A kind with no case does not enter; the register is reseeded by a mechanical draw and not from recall; and after a failure every assumption is asked two things: was it checked, and did it hold.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to warrant, 0.23)
 - Ideas: b02-079, b02-132, b02-141, b02-190
 - Gaps: C10
 - Sources: karant/docs/agents/assumption-types.md:8; karant/docs/record/gaps.jsonl:439; karant/scripts/mistake.mjs:19; ss-automation/.claude/analyses/2026-01-03-metacognition-skill-analysis.md:435
 - Analogy: "presuppositions are SILENT when satisfied and LOUD on FAILURE" | karant/docs/record/gaps.jsonl:439
 - State: planned
 - Links: 2.9; 2.23; 2.24; 2.26; 0.23 (warrant: the step from grounds to claim is written down)
+- Leans on: record (1.1); claim (2.1); evidence (2.7); check (2.8); step (7.7); memory (11.5)
 
 ### 2.26 A note is what was learned in passing, good enough to get through
 - Asks: Where does what is noticed during the work go, before anyone has had time to check it?
@@ -320,18 +345,20 @@
 - Analogy: "Think of journals as lightweight, fast decision logs" | ss-automation/.claude/journals/README.md:5
 - State: part: a platform agent's profile keeps its lessons and mistakes, a work item on the bus keeps dated progress entries, and a run keeps its findings; a journal with kinds and forms is planned, and its store is built with its first reader
 - Links: 1.16 (statement); 2.4; 2.25; 2.27; 13.14 (experience); 15.7 (the journal route, which links here for journal)
+- Leans on: claim (2.1); observation (2.4); check (2.8); done (4.20); ledger (10.15)
 
 ### 2.27 A note becomes knowledge by a stated path, not by being repeated
 - Asks: When does something one worker noticed become something everyone may rely on?
 - Situation: Five journal entries are written in four weeks. Two became decision records, and those two were written after the decision. None carries the tag that was meant to send it onward, and the weekly review never ran.
 - Structure: Between a note and knowledge lies a path with named steps: what happened, how to make it happen again, what it was taken to mean, the pattern across several cases, the rule. Each step has its own home and its own test: counted cases, a stated confidence that decides how far the pattern travels, and a count of how often it was used and how often it worked. Many notes saying the same thing are the signal to move one up. What arrives names the note or incident it came from. The one who wrote the note does not move it up and does not approve its own change.
-- Arrives at: none (said in plain words)
+- Arrives at: none (said in plain words; the word for it is promote, defined later at 3.20)
 - Ideas: b02-134, b02-153, b02-155, b02-157, b02-170, b02-176, b02-196, b02-255, b02-276, b02-307
 - Gaps: G7
 - Sources: ss-automation/.claude/commands/journal.md:829; ss-automation/.claude/commands/README.md:344; ss-automation/.claude/evolution/2026-01-05-data-visualization-principles.md:321; org-brain/knowledge/standards/STD-GOV-007.md:12
 - Analogy: "Inboxes only work if you trust how they're drained" | org-brain/docs/vocabulary-stage/TRANSITION-PLAN.md:91
 - State: part: a lesson binds only once a decision promotes it into a standard or a default, and an AI agent never promotes a project's answer into company knowledge; the steps before that are planned
 - Links: 2.26; 2.28; 3.20 (promote: a proposal binds only after a decision promotes it); 12.26 (a mechanism is earned by a recorded breach); 14.29 (nothing is generalised ahead of need); 15.8 (the graduation route)
+- Leans on: record (1.1); confidence (2.19); note (2.26); journal (2.26); knowledge (2.28); decision (3.7); rule (3.18); decision record (3.24); signal (6.12); step (7.7); pattern (14.1)
 
 ### 2.28 What is known is kept apart from what happened
 - Asks: What is knowledge here, and how does it differ from the record of events?
@@ -344,6 +371,7 @@
 - Analogy: "I remember when I tried to deploy on Friday and it failed..." | ss-automation/docs/guides/consciousness-architecture.md:107
 - State: part: knowledge records exist in six classes and decision records are dated, in one folder with one header; the rule that tells the two kinds apart, and its reason, are planned
 - Links: 0.4 (dictionary); 0.5 (entry); 0.8 (book); 1.1 (record); 1.17 (age test); 2.20; 2.27; 2.29; 11.5 (memory); 16.1 (the four sides)
+- Leans on: dictionary (0.4); book (0.8); record (1.1); event (1.2); fact (2.3); store (5.1)
 
 ### 2.29 Written knowledge drifts from practice, and is read against it at set times
 - Asks: How is knowledge kept true once it is written?
@@ -356,6 +384,7 @@
 - Analogy: "A BANNER DOES NOT HAVE TO DRIFT TO BECOME FALSE. THE PRODUCT CAN MOVE UNDERNEATH IT." | karant/CLAUDE.md:249
 - State: part: a knowledge record carries a retirement trigger; reading knowledge against practice at set times is planned
 - Links: 0.14 (drift, defined there; this section links to it for knowledge against practice); 2.5; 2.28; 12.19 (a check fires at a change, on a clock from outside, or not at all); 13.15 (stale); 15.19 (a route nobody has run lately)
+- Leans on: drift (0.14); record (1.1); check (2.8); note (2.26); knowledge (2.28); rule (3.18); run (4.7); done (4.20); reading (8.1); pattern (14.1); mind (16.1)
 
 ## Fates
 
@@ -796,7 +825,7 @@ b14-091 merged b02-272
 
 claim | new | 2.1 | What a statement says is so, taken with its scope and its grounds as the thing to be checked; several statements may make one claim.
 scope | new | 2.2 | The stated limits a claim is made within: which things, in which place, for which purpose, at which layer and level.
-fact | new | 2.3 | A record that is the thing done or the reading taken, and not someone's word about it; views are produced from facts, and nothing is concluded back into one.
+fact | new | 2.3 | The event itself, such as the approval being given. A reading taken by an instrument is not a fact: it is the instrument's statement, kept with its calibration (the owner's ruling of 22 Dec 2026).
 volatile fact | new | 2.6 | A reading of something that keeps moving; it is true of its moment and is kept with the way to take it again.
 evidence | existing | 2.7 | A fact, or the word of one who looked, offered for or against a claim and weighed by how directly it touches the thing (today's entry ties it to a goal).
 check | new | 2.8 | An act that touches the thing a claim is about and could have come out against the claim.
@@ -812,6 +841,12 @@ truth | new | 2.20 | What the verdicts on record add up to about a claim, within
 note | new | 2.26 | What the one doing the work learned or noticed in passing, written at once, good enough to get through and not yet checked.
 journal | new | 2.26 | One worker's notes kept in order, each of a stated kind with its own short form.
 knowledge | new | 2.28 | What is taken to be so in general, apart from the record of what happened; it is what the dictionary and the books keep.
+citable | new | 2.17 | Marked as fit to be quoted as evidence; other text may inform or help to find, or may not be used at all.
+confidence | new | 2.19 | How concentrated a judgment was; not the chance of being right and not permission to act.
+contradiction | new | 2.21 | Two readings, each with grounds, that cannot both be so as stated; kept and flagged, never silently resolved.
+control | new | 2.12 | A case whose answer is known beforehand, on which a check is tried before its yes or no is believed.
+observation | new | 2.4 | A statement by one who looked, saying what was looked at, how, as whom and when, with nothing of what it is taken to mean.
+reach | new | 2.10 | The sources a check may consult, declared before it looks; absence means something only inside it.
 
 ## Disagreements and doubts
 

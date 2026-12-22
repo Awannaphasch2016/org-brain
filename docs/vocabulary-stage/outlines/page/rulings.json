@@ -1,11 +1,277 @@
 [
  {
+  "id": "invariant-form",
+  "ask": "One meaning across every use: is this the form you want for each dictionary entry?",
+  "ctx": [
+   "You wrote on six rulings that a word already has a meaning before we define it, and that our job is to find the one meaning that stays the same from the most abstract use to the most concrete, across domains. Where that cannot be done, it is a red flag to investigate, not a reason to add a second definition.",
+   "I had split three words in two (baseline, binding, delivery). That was the mistake you describe. The next rulings give one meaning for each of your six words, and for experience.",
+   "The form I propose: the definition states the one meaning. One new line, Uses, lists its uses from abstract to concrete, each with the book section it lives in, and one everyday use from outside Org Brain. A second new line says what the context supplies. Example: Baseline. A state fixed at a named moment, against which whatever comes later is compared. Uses: governing, the approved version frozen at approval (3.11); measuring, the earlier reading later ones are compared with (8.9); everyday, a lap time to beat. The context supplies: what is fixed, and who may move it.",
+   "Karant's own caution is built in (its finding on false compression): calling two things one is a claim, and it owes a check for where they differ. So each merged word also records what I looked for and did not find. And where no single meaning holds, the entry says which of your four causes it is: the abstraction is wrong, a boundary is inconsistent, the meanings are truly distinct, or a relation between concepts is missing.",
+   "Book 0 gains the method as its own part, drawn from Karant's analogy register and its record on semantic space: an analogy is a mapping between domains that must say where it departs, and it is tested by whether it can supply the next word without a correction."
+  ],
+  "opts": [
+   [
+    "Yes: the meaning, then Uses, then what the context supplies",
+    "Two new lines on every entry. All 222 words are reworked this way before any book is written.",
+    1
+   ],
+   [
+    "Yes, but no new lines",
+    "The definition carries the one meaning; the uses are shown only in the books.",
+    0
+   ],
+   [
+    "Not what I meant",
+    "Write what you meant in the note.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-baseline",
+  "ask": "\"Baseline\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: a state fixed at a named moment, against which whatever comes later is compared.",
+   "In governing (3.11): the approved version, frozen from the moment of approval. A later version is a change against it.",
+   "In measuring (8.9): the earlier reading of a measure. Later readings are compared with it.",
+   "Everyday: a lap time to beat; the \"before\" photograph.",
+   "What the context supplies: what is fixed (a version or a reading), and who may move it. In both books it moves only by a recorded act.",
+   "My \"reference reading\" for Book 8 is withdrawn."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-binding",
+  "ask": "\"Binding\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: a declared tie between something named and the concrete thing that stands for it or carries it out, saying what the tie may be relied on for.",
+   "In identity (1.14): an identity tied to the account, key or attribution by which it is met, with its grade of trust.",
+   "In communication (6.16): a step of a protocol tied to what carries it out, with what that needs on entry and what evidence it gives back.",
+   "In programming: a name bound to a value.",
+   "What the context supplies: what is tied to what, and what the tie lets you rely on.",
+   "Red flag, found by applying your test: \"binding\" as in \"a binding decision\" (in force, obliging) does not fit this meaning. I judge that a truly distinct sense, and the books say \"in force\" for it.",
+   "My \"recognition\" for Book 1 is withdrawn."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-delivery",
+  "ask": "\"Delivery\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: the handing of a thing to the one it is for, in a form they can use, complete when the receiving side confirms it has it.",
+   "In communication (6.10): a message reaches its recipient and the channel confirms it.",
+   "In the product (7.12): the accepted build is handed to the customer with its record.",
+   "Everyday: a parcel signed for.",
+   "What the context supplies: what is handed over, and who confirms.",
+   "What stays true in every use: delivery says the thing arrived. It never says what the receiver made of it.",
+   "My \"arrival\" for Book 6 is withdrawn."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-drift",
+  "ask": "\"Drift\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: a difference that grows a little at a time, with no single failure, between a thing and what it is meant to match.",
+   "In language (0.14): writing drifts from the dictionary: an avoided word comes into use.",
+   "In knowing (2.29): what is done drifts from what is written as known.",
+   "Everyday: a clock drifts from true time; a ship from its course.",
+   "What the context supplies: the pair that is meant to match."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-threshold",
+  "ask": "\"Threshold\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: a level fixed beforehand at which a quantity changes what happens next.",
+   "In governing (3.15): enough approvals, and the decision counts.",
+   "In measuring (8.12): a score high enough, and it becomes a verdict.",
+   "In thinking (11.9): sure enough, and the one who acts goes ahead; less sure, it asks a person; less still, it stops.",
+   "Everyday: the height a bar is set at.",
+   "What the context supplies: the quantity, and what changes when it is crossed."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-self",
+  "ask": "\"Self\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: what a thing refers to when it refers to itself: its own account of itself, held by itself.",
+   "In identity (1.15): the inside view of an identity: its account in the first person, and its manner.",
+   "In SS Automation: the self layer: what an AI agent knows of its own abilities and state.",
+   "In programming: the word \"self\", by which an object refers to itself.",
+   "For a person: character and personality, where you placed them.",
+   "What the context supplies: who is referring, and how full an account it can give.",
+   "This makes no claim about inner experience, which SS Automation says of its own design too. It also answers the question of a fifth kind: self is not a kind of thing. It is a relation a thing has to itself."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "inv-experience",
+  "ask": "\"Experience\": is this the one meaning that holds across its uses?",
+  "ctx": [
+   "One meaning: what one went through, as it is represented afterwards.",
+   "In Karant: \"there is no experience; there is only what got WRITTEN\": for a session, what it went through exists afterwards only as what was written.",
+   "In SS Automation and the agent kernel: an experience is a stored record that an AI agent consults later.",
+   "For a person: what was lived through, as remembered.",
+   "What the context supplies: who went through it, and what carries the representation: memory, a journal, a stored record.",
+   "You made this connection and I had missed it: I called these three unrelated senses. They are one.",
+   "For Book 13 it means: what ends is the going-through; what remains is its representation. The book is about reading that representation rightly."
+  ],
+  "opts": [
+   [
+    "Yes, that is the meaning",
+    "One entry, with these uses listed under it.",
+    1
+   ],
+   [
+    "Close, but change it",
+    "Write the meaning you want in the note.",
+    0
+   ],
+   [
+    "No, these are different words",
+    "Each use gets its own word after all.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
+  "id": "entry-test",
+  "ask": "When may a word be a dictionary entry if nothing in Org Brain carries it yet?",
+  "ctx": [
+   "The re-check you waited for is done. One reviewer went through all 178 cut words with one fixed test. 16 are restored, 133 now link to the word that covers them, and 29 stay cut. The dictionary has 222 words.",
+   "Your own words: dimension links to scope; deliberation links to thinking tuple; reflex is said in plain words (its built case is a hook); slot and reality stay cut.",
+   "The same strict test says 21 words that are still entries fail it too: concept, age test, answer key, confabulation, done, protocol, capability, instantiate, generalize, economies of scope, opportunistic, behaviour, memory, priming, intuition, thinking tuple, metacognition, shared fate, experience, mind, soul. Several are used all over the books: \"done\" in 68 other sections, memory in 20, mind in 14, behaviour in 11, soul in 10.",
+   "My view: your rule was about merging two words for one thing, and the 133 links apply it correctly. In the second pass I stretched it into a test of whether a word may exist at all. That stretch was mine, and your note on one meaning across uses points to a better test."
+  ],
+  "opts": [
+   [
+    "A word is an entry when it has one meaning across its uses and the books use it",
+    "Two words with the same meaning are merged. A word nothing carries yet is marked planned. This keeps done, memory, mind, soul, behaviour and protocol, and I re-test dimension, reflex, slot and reality the same way.",
+    1
+   ],
+   [
+    "Strict: a rule, a record or a check must carry it",
+    "The 21 are cut too, title words included, and said in plain words.",
+    0
+   ]
+  ],
+  "unchecked": true
+ },
+ {
   "id": "titles",
   "ask": "Should every book be named by its key words, as Book 4 now is?",
   "ctx": [
    "You said the title \"Work\" did not tell you what the book holds, and asked for something like \"goal, work, task\". Book 4 is now titled \"Goal, work and acceptance\": what is wanted, the doing, and the yes that ends it.",
    "I left out \"task\" because your dictionary lists it as a word to avoid (under Obligation and Evidence); the books say \"unit of work\".",
-   "Five other books have a title that names a subject and not its content. Named the same way they would be: Book 2 \"Fact and truth\", Book 5 \"Stores and sessions\", Book 6 \"Signal and protocol\", Book 7 \"Promise and delivery\", Book 8 \"Measure and claim\". Patterns, The manual and The algebra already say what they are."
+   "Five other books have a title that names a subject and not its content. Named the same way they would be: Book 2 \"Fact and truth\", Book 5 \"Stores and sessions\", Book 6 \"Signal and protocol\", Book 7 \"Promise and delivery\", Book 8 \"Measure and claim\". Patterns, The manual and The algebra already say what they are.",
+   "Done on 22 Dec after your answer: Books 2, 5, 6, 7 and 8 now carry the new titles."
   ],
   "opts": [
    [
@@ -24,58 +290,43 @@
     0
    ]
   ],
-  "unchecked": true
- },
- {
-  "id": "own-words",
-  "ask": "Four words you used yourself were cut as dictionary entries. Keep them cut, or restore them?",
-  "ctx": [
-   "Your rule is fewest words: a word is an entry only if a rule, a record or a check treats it differently from its nearest neighbour. Applying it took the set from 379 dictionary words to 206.",
-   "Four of the words cut are ones you used when describing the books: dimension (the missing dimension that resolves two views that seem to contradict), slot (the slots of a form), reflex and deliberation (two of your three speeds of thinking; intuition is kept).",
-   "Each idea keeps its section and is said in plain words. Only the dictionary entry is gone."
-  ],
-  "opts": [
-   [
-    "Keep them cut",
-    "Your rule is applied the same way to your words as to everyone's. The ideas stay in the books.",
-    1
-   ],
-   [
-    "Restore all four",
-    "They become entries again in Books 2, 6 and 11, as words you want people to use.",
-    0
-   ]
-  ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "fact-note",
   "ask": "May \"fact\" and \"note\" be dictionary words?",
   "ctx": [
    "Book 2 is built on your poles: fact against truth, and note against knowledge. Today's dictionary entry for Statement lists both \"fact\" and \"note\" under words to avoid.",
-   "The outline defines them narrowly. A fact is the thing done or the reading taken, not someone's report of it. A note is a worker's own statement about what was learned, marked as not yet checked.",
-   "If allowed, the Statement entry drops \"fact\" from its avoid line, and Note becomes a kind of statement."
+   "The outline defined a fact as the thing done or the reading taken. Ivy's objection, which I accept: a reading is taken by an instrument and can be wrong, so calling it a fact would give an uncalibrated reading the standing of the thing done.",
+   "So: a fact is the event itself, such as the approval being given. A reading is the instrument's statement, kept with its calibration. A note is a worker's own statement about what was learned, marked as not yet checked.",
+   "Done on 22 Dec after your answer: Book 2's entry for fact now means the event only."
   ],
   "opts": [
    [
-    "Allow both, with the narrow meanings",
-    "Book 2 keeps its poles. One line of the Statement entry changes.",
+    "Allow both: fact means the event only",
+    "A reading is a statement, not a fact. One line of the Statement entry changes.",
     1
    ],
    [
+    "Allow both: fact also covers a reading taken",
+    "As the outline first had it.",
+    0
+   ],
+   [
     "Keep both avoided",
-    "Book 2 must find other words for its poles, and \"note\" is said as \"an unchecked statement\".",
+    "Book 2 must find other words for its poles.",
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "principal",
   "ask": "Do we use the word \"principal\", or Org Brain's existing \"person of record\"?",
   "ctx": [
    "I told you earlier I would use \"principal\". I then found that the dictionary entry for Identity, which I wrote, lists \"principal\" under words to avoid, and that Org Brain already has a built phrase for the same thing: \"the person of record\".",
-   "Book 3 needs one name for the person for whom an act is done and who answers for it. Its writer says nothing is lost without \"principal\" that plain words cannot say; what is lost is a short name for the pair principal and hand."
+   "Book 3 needs one name for the person for whom an act is done and who answers for it. Its writer says nothing is lost without \"principal\" that plain words cannot say; what is lost is a short name for the pair principal and hand.",
+   "Done on 22 Dec after your answer: Book 3 now arrives at \"person of record\"."
   ],
   "opts": [
    [
@@ -89,112 +340,7 @@
     0
    ]
   ],
-  "unchecked": true
- },
- {
-  "id": "baseline",
-  "ask": "\"Baseline\" is used for two things. Which keeps the word?",
-  "ctx": [
-   "In Book 3 a baseline is an approved version, frozen from the moment of approval. Org Brain's own standard already uses the word this way.",
-   "In Book 8 a baseline is the fixed earlier measurement that later ones are compared with."
-  ],
-  "opts": [
-   [
-    "The approved, frozen version keeps it",
-    "Book 8 says \"reference reading\" for the earlier measurement.",
-    1
-   ],
-   [
-    "The earlier measurement keeps it",
-    "Book 3 says \"approved version\" in plain words, and the standard's wording changes later.",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "binding",
-  "ask": "\"Binding\" is used for two things. Which keeps the word?",
-  "ctx": [
-   "In Book 6 a binding is the one place that maps each step of a protocol to what carries it out. Karant defines the word this way.",
-   "In Book 1 it meant one way an identity is met (declared, authenticated or attributed), each with a grade of trust. The writer proposes \"recognition\" for that."
-  ],
-  "opts": [
-   [
-    "Book 6 keeps binding; Book 1 says recognition",
-    "Karant's defined term keeps its meaning.",
-    1
-   ],
-   [
-    "Book 1 keeps binding",
-    "Book 6 must find another word for the protocol map.",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "delivery",
-  "ask": "\"Delivery\" is used for two things. Which keeps the word?",
-  "ctx": [
-   "In Book 7 a delivery is the accepted build handed over with its record. Org Brain already uses the word this way.",
-   "In Book 6 it meant the channel's own confirmation that a message arrived. The writer now says \"arrival\" for that."
-  ],
-  "opts": [
-   [
-    "The handed-over build keeps it; a message has an arrival",
-    "Matches the product's existing use.",
-    1
-   ],
-   [
-    "The message sense keeps it",
-    "Book 7 must find another word, such as \"handover\".",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "threshold",
-  "ask": "Is \"threshold\" one word for three uses, or three words?",
-  "ctx": [
-   "Three books defined it: the count at which a decision counts (Book 3), the line at which a score becomes a verdict (Book 8), and the level of sureness at which an act is taken (Book 11).",
-   "All three are a level fixed beforehand at which something becomes a decision. I found no rule, record or check that treats them differently."
-  ],
-  "opts": [
-   [
-    "One word, defined once in Book 3",
-    "Books 8 and 11 link to it and describe their use. Fewest words.",
-    1
-   ],
-   [
-    "Three words",
-    "Each use gets its own name, for example quorum, pass line and confidence level.",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "drift",
-  "ask": "Is \"drift\" one word for two uses?",
-  "ctx": [
-   "Karant uses drift for a use of an avoided word. Book 2 used it for knowledge that no longer matches what is done.",
-   "Both are the difference that grows between what is written and what is said or done."
-  ],
-  "opts": [
-   [
-    "One word, defined once in Book 0 in the general sense",
-    "A use of an avoided word is one case of it; knowledge against practice is another.",
-    1
-   ],
-   [
-    "Karant's narrow sense only",
-    "Drift means a use of an avoided word. Knowledge against practice gets another word.",
-    0
-   ]
-  ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "grade",
@@ -207,7 +353,7 @@
   "opts": [
    [
     "Two lines on every rule",
-    "Where it is carried, and what happens to a breach, with the date that result was last seen on a planted breach, written by a test run. The 36 graded rules are graded again.",
+    "Where it is carried, and what happens to a breach, with the date that result was last seen on a planted breach. The date is written by a test run. Where no test plants the breach the record says \"none\", never a typed date. The 36 graded rules are graded again.",
     1
    ],
    [
@@ -216,82 +362,7 @@
     0
    ]
   ],
-  "unchecked": true
- },
- {
-  "id": "pace",
-  "ask": "Is your rule on pace stated as a rule in Book 10?",
-  "ctx": [
-   "Your rule: when an allowance renews, use as much as possible just before it comes back, and save at other times. No source states it as a rule. Karant shows it only as practice (one broadcast before a weekly reset).",
-   "Karant's words slack, buffer and pace are about time to a goal only. The outline widens them to any allowance (tokens, money, attention) so they carry your picture of fuel and pit stops.",
-   "In Karant \"fuel\" is the gauge that shows slack, so the outline uses slack as the word and fuel as the picture."
-  ],
-  "opts": [
-   [
-    "State it as a rule; widen the three words; fuel stays the picture",
-    "Sections 10.16 to 10.18, marked planned, resting on your decision.",
-    1
-   ],
-   [
-    "State it as a rule, and make \"fuel\" the dictionary word",
-    "Fuel replaces slack as the entry.",
-    0
-   ],
-   [
-    "Keep Karant's narrow sense",
-    "Your rule is told as a pattern in Book 14, and the three words stay about time to a goal.",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "experience",
-  "ask": "Is \"experience\" a dictionary word?",
-  "ctx": [
-   "You renamed Book 13 \"Experience and mortality\". No source defines experience. The nearest is one sentence in Karant: \"there is no experience; there is only what got WRITTEN.\"",
-   "The outline keeps it as an entry: what a session went through that is not yet context, memory or a note, until someone writes it down. By your fewest-words rule it is a borderline case, since by its own definition nothing records it."
-  ],
-  "opts": [
-   [
-    "Keep it as an entry",
-    "It is the book's title word, and two things do treat it: the last moments at which it must be written, and the rule that a profile is updated before a session ends.",
-    1
-   ],
-   [
-    "Say it in plain words",
-    "The book keeps its title and defines four words, not five.",
-    0
-   ]
-  ],
-  "unchecked": true
- },
- {
-  "id": "self-wording",
-  "ask": "How is \"self\" worded in the dictionary?",
-  "ctx": [
-   "Book 1 defines self as \"the inside view of an identity: what it is like to be the one who acts\". That phrase is the one philosophers use for conscious experience.",
-   "SS Automation, the source of the four layers, says the opposite of itself: \"not claiming phenomenal consciousness (subjective experience). This is a pragmatic engineering approach, not a philosophical claim.\"",
-   "Self also fits none of the four kinds of thing Book 1 builds on (person, entity, record, projection)."
-  ],
-  "opts": [
-   [
-    "The first-person account and manner of the one who acts",
-    "What the sources support: the part always present, its own account in the first person, and its manner. No experience is claimed. Self is said of an identity and has no kind of its own.",
-    1
-   ],
-   [
-    "Keep \"what it is like to be\"",
-    "The books then make a claim about inner experience that the source avoids.",
-    0
-   ],
-   [
-    "Make self a fifth root kind",
-    "Beside person, entity, record and projection. It would be the only kind that nothing in the database can carry.",
-    0
-   ]
-  ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "model",
@@ -312,28 +383,62 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "acceptance",
   "ask": "Does a passing check plus your standing permission count as acceptance?",
   "ctx": [
    "Book 4 states Karant's rule: the one who did the work is not the one who accepts it.",
-   "Org Brain today lets a platform agent merge its own pull request once checks pass, under your decision of record (CD-054)."
+   "Org Brain today lets a platform agent merge its own pull request once checks pass, under your decision of record (CD-054). The checks run on a separate machine.",
+   "Ivy's objection, which I accept: the same pull request can change the checks. Then the one who did the work has also written the test it is judged by, and the rule is broken in fact."
   ],
   "opts": [
    [
-    "Yes: the check accepts, under your permission",
-    "The book says acceptance is given by a named check or person other than the doer. Your standing permission is the grant that lets a check stand in for a person on the platform's own work.",
+    "Yes, but only when the same work did not change the checks",
+    "A check may accept the platform's own work under your standing permission, if that work altered no check it is judged by. Work that changes a check needs someone else's yes.",
     1
    ],
    [
-    "No: it is an exception to the rule",
-    "The book states the rule and lists self-merge as a recorded exception.",
+    "No: self-merge is a recorded exception",
+    "The book states the rule and lists self-merge as an exception you allowed. Ivy's first choice.",
+    0
+   ],
+   [
+    "Yes, without a condition",
+    "Any passing check counts as acceptance under your permission.",
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
+ },
+ {
+  "id": "pace",
+  "ask": "Is your rule on pace stated as a rule in Book 10?",
+  "ctx": [
+   "Your rule: when an allowance renews, use as much as possible just before it comes back, and save at other times. No source states it as a rule. Karant shows it only as practice (one broadcast before a weekly reset).",
+   "Karant's words slack, buffer and pace are about time to a goal only. The outline widens them to any allowance (tokens, money, attention) so they carry your picture of fuel and pit stops.",
+   "In Karant \"fuel\" is the gauge that shows slack, so the outline uses slack as the word and fuel as the picture.",
+   "Your note here, on analogies and one meaning across domains, is taken up in the first ruling on this page."
+  ],
+  "opts": [
+   [
+    "State it as a rule; widen the three words; fuel stays the picture",
+    "Sections 10.16 to 10.18, marked planned, resting on your decision.",
+    1
+   ],
+   [
+    "State it as a rule, and make \"fuel\" the dictionary word",
+    "Fuel replaces slack as the entry.",
+    0
+   ],
+   [
+    "Keep Karant's narrow sense",
+    "Your rule is told as a pattern in Book 14, and the three words stay about time to a goal.",
+    0
+   ]
+  ],
+  "unchecked": false
  },
  {
   "id": "thinking-size",
@@ -354,7 +459,7 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  },
  {
   "id": "starting-notions",
@@ -381,6 +486,6 @@
     0
    ]
   ],
-  "unchecked": true
+  "unchecked": false
  }
 ]

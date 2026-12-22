@@ -20,6 +20,7 @@
 - Analogy: "Patterns port; components do not." | karant/docs/record/ui-shell-scout-2026-0903.md:66
 - State: part: Org Brain keeps lessons, standards and skills as knowledge records; no kind of record is a pattern, and this book is the first catalogue.
 - Links: 14.2, 14.4; 2.26 (note), 2.28 (knowledge); 9.16 (generalize); 10.7 (an act repeated without a name is paid for in full each time); 11.5 (memory at three heights)
+- Leans on: record (1.1); note (2.26); setting (5.11)
 
 ### 14.2 A pattern says where it must not be used, and names the wrong answer it replaces
 - Asks: The pattern worked there. How do I tell whether it applies here, and how do I recognise the mistake it was written against?
@@ -32,6 +33,7 @@
 - Analogy: none
 - State: planned: Org Brain keeps no pattern entries; the section form of this book (asks, situation, structure, name, links) would be the first use.
 - Links: 14.1, 14.3; 2.25 (a mistake carries a kind, and the kind is what travels; gap C10)
+- Leans on: entry (0.5); default (3.14); setting (5.11); context (11.4); pattern (14.1)
 
 ### 14.3 A pattern taken from people is checked against what it assumed about them
 - Asks: This arrangement has worked in companies for a century. Why would it fail when some of the members are AI agents?
@@ -44,6 +46,7 @@
 - Analogy: "trust is a property of the *cage*, not the member" | karant/docs/record/coordination-patterns-2026-0901.md:38
 - State: planned: Org Brain took its arrangements on case by case and has no written check of this kind.
 - Links: 14.4, 14.7 to 14.17; 0.11 (a word is borrowed with its meaning), 0.12 (a borrowed word brings its whole field); 2.14 (independence, where two approvals from one model are one view); 11.24 (a rule that is known does not act by itself); 13.14 (nothing lived through is kept unless it was written)
+- Leans on: record (1.1); fact (2.3); rule (3.18); session (5.8); message (6.1); pattern (14.1)
 
 ### 14.4 A pattern earns its place with a source and evidence, or with counted cases of our own
 - Asks: Anyone can name a pattern. What entitles one to a place in the catalogue, how sure are we of it, and when does it leave?
@@ -56,18 +59,20 @@
 - Analogy: "a borrow you cannot quote is a coinage wearing a borrowed name" | karant/docs/record/coordination-patterns-2026-0901.md:15-16
 - State: planned: an Org Brain knowledge record carries its sources and, for a rule, a grade; nothing carries backing or a count of cases for a pattern.
 - Links: 14.1, 14.3, 14.13; 2.7 (evidence), 2.19 (how sure is not how right), 2.27 (graduation, gap G7), 2.29 (written knowledge read against practice); 3.20 (promote, gap E6); 13.17 (each kind of writing ages in its own way); feeds 15.8 (the graduation route)
+- Leans on: person (1.12); evidence (2.7); hypothesis (2.11); rule (3.18); pattern (14.1)
 
 ### 14.5 The patterns are the pieces, and choosing among them is a separate act
 - Asks: Three of the five patterns seem to fit my trouble. What decides which to use, and where is the choice written down?
 - Situation: A team names its workflow notation after its catalogue and can no longer say "this step uses human-on-exception". Another reaches for a supervisor with workers on a search that three parallel readers would have done.
 - Structure: The catalogue names arrangements and their trade-offs and prescribes nothing; a choice is written somewhere else, in the notation of the work, as a value. Choosing is an act of its own: name the kind of trouble first, score the candidates by a declared procedure with a tie-break and not by feel, keep the catalogue small (a variant before a new pattern), and count "use none" among the answers.
-- Arrives at: none (said in plain words; Karant's words are strategy for the choosing and pattern language for the catalogue, the second borrowed from Christopher Alexander)
+- Arrives at: none (links to pattern, 14.1)
 - Ideas: b14-028, b14-078, b14-079, b14-114, b14-126
 - Gaps: E4
 - Sources: karant/docs/record/gaps.jsonl:268 · karant/CONTEXT.md:4172-4187 · karant/docs/adr/0007-borrowed-vocabulary.md:45-49 · ss-automation/docs/dslp-architecture.md:149
 - Analogy: "Patterns are the pieces; strategy is how you choose the pieces for a situation" | karant/docs/record/gaps.jsonl:268
 - State: part: Org Brain writes one such choice as a value (all approvers, or any one, for each phase); it has no catalogue to choose from and no declared way of choosing.
 - Links: 14.6, 14.18; 3.15 (threshold: how many must say yes); 10.2 (a choice says what it gives up); feeds 15.1 (one kind of question has one route)
+- Leans on: reach (2.10); done (4.20); step (7.7); score (8.11); value (10.1); pattern (14.1)
 
 ### 14.6 The purpose of a group decides which patterns it needs
 - Asks: I am setting up work that people and AI agents will do together. Where do I start looking?
@@ -80,6 +85,7 @@
 - Analogy: "Picturing a life as loops within loops reveals how predictable its activities really are" | karant/.claude/skills/loop-me/SKILL.md:12
 - State: planned: no such map exists in Org Brain.
 - Links: 14.5; 14.7 to 14.17, 14.36
+- Leans on: planned (0.13); given (0.16); check (2.8); reach (2.10); confidence (2.19); setting (5.11); organization (7.1); pattern (14.1)
 
 ### 14.7 Who may decide is a named arrangement, and it moves only on evidence
 - Asks: An AI agent does this step well. May it now decide the step too, and how would anyone know that this was chosen and did not just happen?
@@ -92,30 +98,33 @@
 - Analogy: "they are locations in a design space, not rungs on a ladder" | karant/CONTEXT.md:4169-4170
 - State: part: a gate decided by named people, the all-or-any rule for several approvers, delegate agents acting on a person's grant, and steps marked as decided by a person only are built; which arrangement a step is under is not a stored value, there is no arrangement with a bound, and nothing records the evidence for moving off the person's gate.
 - Links: 14.5, 14.8, 14.13; 3.1 (every act is done for a person who answers for it), 3.2 (authority), 3.3 (grant), 3.10 (decided by a person only), 3.15 (threshold), 3.16 (gate), 3.30 (autonomy, which carries the rule for moving); 4.12 (a person is asked once, late, with everything prepared)
+- Leans on: level (0.19); record (1.1); person (1.12); evidence (2.7); rule (3.18); step (7.7); value (10.1)
 
 ### 14.8 The one who made the work does not judge it, and a second judge counts only if it differs
 - Asks: The work arrives with a report that says it is good. Whom should I believe, and does a second or third reviewer make me safer?
 - Situation: The AI agent that built a feature also writes the account of how well it went. Three reviewers on the same model agree with it, and the fault all four share goes through.
 - Structure: Five borrowed arrangements apply the rule of 2.14 and 3.9: the maker never attests to its own work (separation of duties), two must agree (four eyes), outsiders read for defects (peer review), a party is chartered to attack (red team), and several answer and are compared (voting, debate). With AI agents each counts only when the parties are made to differ (a person and an AI agent, another model, another brief, the result shown without the maker's reasoning), an empty list of findings means only that this check found nothing, and a panel's agreement is a reading for the accountable person and never the decision.
-- Arrives at: none (said in plain words; the names in Karant's catalogue are separation of duties, four eyes, peer review, red team, voting and debate, and its phrase for the condition is forced diversity; the word for the principle is independence, 2.14)
+- Arrives at: none (links to independence, 2.14)
 - Ideas: none
 - Gaps: E4
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:86-127 · karant/docs/record/coordination-patterns-2026-0901.md:131-167 · karant/docs/record/coordination-patterns-2026-0901.md:216-261 · org-brain/docs/agent-architecture/README.md:16-30
 - Analogy: "N copies of one model are one voter with N microphones" | karant/docs/record/coordination-patterns-2026-0901.md:240-241
 - State: part: a writer and a different verifier with a rubric on every step, graders calibrated before a step may use them, and the rule that agreement among platform agents never stands in for a person's approval are built; nothing requires the second judge to differ in model or brief, and the verifier is given the writer's decision record.
 - Links: 14.3, 14.7, 14.12; 2.14 (independence, stated per axis; gap D4); 3.8 (a proposal changes nothing; a vote measures and never decides), 3.9 (no one decides on their own work); 4.17 (the one who did it is not the one who accepts it); 8.10 (grader), 8.17 (calibrate); replaces the anti-patterns self-assessment, pseudo-dual-authorization and pseudo-consensus
+- Leans on: person (1.12); check (2.8); decision (3.7); rule (3.18); brief (6.19); report (6.26); reading (8.1)
 
 ### 14.9 Work done side by side declares when to go on and how the results join
 - Asks: I have sent the same question to several AI agents. How many should I send, when may the work move on, and what do I do with five answers?
 - Situation: Five readers are started and four return. Nothing says whether to go on with four or to fail, and when two of the four disagree the summary quietly takes the first.
 - Structure: Four arrangements recur: independent readers whose findings are united, specialised checkers whose verdicts are weighed, a supervisor who splits the work and sends it out in waves, and stages in sequence with parallel work inside each. Each states how many may run (bounded separately by what the dependencies allow, how many workplaces exist and which shared files collide, with a limit on work in progress checked when a task starts), the point at which it goes on (all, any, a majority, a stated number; in Org Brain the rule of a request, 6.18), what happens at the deadline, and how results are combined with a declared tie-break; the sender then waits for that point and does not poll.
-- Arrives at: none (said in plain words; SS Automation's word for the point is barrier, borrowed from parallel computing; Org Brain's word is the rule of a request, 6.18)
+- Arrives at: none (links to request, 4.1)
 - Ideas: b14-043, b14-095, b14-096, b04-028, b04-159, b04-186, b04-271
 - Gaps: none
 - Sources: ss-automation/.claude/patterns/README.md:19-46 · agent-kernel-mcp/resources/.claude/kernel/schema.yaml:375-399 · agent-kernel-mcp/resources/.claude/kernel/schema.yaml:2185-2201 · karant/.claude/skills/work-graph/sequence.md:118-126
 - Analogy: none
 - State: part: a request with a rule (all, quorum or any), a deadline and one report back is built on the agent bus; a declared way of combining the answers, and a stated bound on how many run at once, are not.
 - Links: 14.6, 14.8, 14.10, 14.11, 14.35; 6.18 (a request says when it is satisfied), 6.23 (working together without sending each other anything); 4.8 (dependency), 4.9 (what can be done now is worked out); 13.4 (work waits for the thing to happen, not for time to pass); replaces the anti-patterns over-parallelization and ignoring dependencies
+- Leans on: verdict (2.18); rule (3.18); request (4.1); run (4.7); done (4.20)
 
 ### 14.10 Scouts go out while the work goes on, and every return is sorted three ways
 - Asks: There is something I do not know that could change the plan. Must the work stop until I find out?
@@ -128,18 +137,20 @@
 - Analogy: "the main body advances on current best knowledge while scouts range" | karant/docs/record/coordination-patterns-2026-0901.md:488-489
 - State: planned: in Karant the first two exits were used (five cases on 2026-09-01) and the independent weighing was never built; Org Brain has no named form of it.
 - Links: 14.8, 14.9, 14.36; 2.14 (independence); 6.19 (a helper knows only its brief), 6.20 (what comes back up says what was not done); replaces the anti-pattern of the builder judging its own path against the newcomer
+- Leans on: person (1.12); run (4.7); route (15.1)
 
 ### 14.11 A fixed order of stations catches a fault where it was made
 - Asks: The final document is wrong and nobody can say which step made it wrong. How should work that passes through many hands be laid out?
 - Situation: One AI agent does everything in one breath, or five do it in an order they make up as they go. A mistake in the requirements comes to light three steps later, inside finished code.
 - Structure: The order of the stations and the shape of what passes between them are fixed in advance, each station's output is checked against the thing itself before the next one takes it, and the one who acts at a station fills a given frame with stated conditions before and after, inventing neither structure nor strategy. With AI agents keeping to the order comes free and the checking does not, since a reading on the same model misses what the writer missed.
-- Arrives at: none (said in plain words; the pattern's name in Karant's catalogue is the SOP-structured assembly line, borrowed from the standard operating procedure of manufacturing as carried to teams of AI agents by MetaGPT, Hong and others, 2023)
+- Arrives at: none (links to workflow definition, 7.9)
 - Ideas: b14-013, b14-069, b14-070, b14-113
 - Gaps: none
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:563-609 · ss-automation/.claude/templates/registry.yaml:55 · ss-automation/.claude/templates/registry.yaml:351 · ss-automation/.claude/skills/agency-copywriting/SKILL.md:39
 - Analogy: "a defect is caught at the station that made it, not three stations downstream wearing the later stations' work" | karant/docs/record/coordination-patterns-2026-0901.md:577-578
 - State: part: the product is a fixed line of ten steps, each checked by a script and by a verifier and ending at a person's gate; work shapes with stated conditions before and after, as in SS Automation's templates, are not in Org Brain.
 - Links: 14.8, 14.12, 14.23; 3.16 (gate); 7.7 (the work is cut where a person can decide), 7.8 (each step hands a person one document), 7.9 (one named order of steps); 12.17 (a step that reports a check it does not do is worse than no step)
+- Leans on: given (0.16); requirement (7.5); step (7.7); reading (8.1)
 
 ### 14.12 A group is called by name and keeps its staffing to itself
 - Asks: I want to ask for a piece of work without caring whether one AI agent, five, or a script does it. What must the thing I ask have?
@@ -152,6 +163,7 @@
 - Analogy: none
 - State: part: every step of the product is built as an Intelligent Unit in Org Brain's sense, in code; the wider sense (a charter, an intake, a memory, staffing hidden from the caller, a unit with no model) is written nowhere in Org Brain.
 - Links: 14.8, 14.14, 14.19; 3.29 (charter); 4.3 (unit of work), 4.4 (contract: every step has the same outside), 4.17 (acceptance: a writer, a verifier and a cap on rounds); 15.11 (the grade-and-revise route)
+- Leans on: given (0.16); check (2.8); charter (3.29); request (4.1); contract (4.4); ask (4.12); deliverable (7.8); memory (11.5); pattern (14.1)
 
 ### 14.13 Reach is earned one rung at a time and given back the same way
 - Asks: This works on my machine and I want it live for everyone. How far may it go today, and what happens when it breaks up there?
@@ -164,42 +176,46 @@
 - Analogy: "not a switch (off→on) but an ordered climb through rungs of increasing reach" | karant/docs/record/maturity-ladders.md:7-8
 - State: part: Org Brain has single ladders without the name (the grade of a rule; a check that records before it refuses; a grader that must be calibrated before a step may use it); no capability has recorded rungs with these six fields, and nothing steps a capability down on a fault.
 - Links: 14.4, 14.7, 14.14, 14.26, 14.34; ladders of one thing each, which this section generalises: 3.30 (autonomy of a role), 12.6 (grade of a rule), 12.26 (a mechanism is earned by a recorded breach), 12.27 (record mode), 13.7 (mortality rung); 3.18 (a rule reaches as widely as those it governs); 12.12 (the best guard leaves nothing to guard); replaces the anti-pattern unearned climb
+- Leans on: given (0.16); record (1.1); evidence (2.7); reach (2.10); capability (7.2); step (7.7); value (10.1)
 
 ### 14.14 A new group starts as a task force and ends unless it earns its place
 - Asks: A big job needs a group of AI agents, not one. How long should the group exist, and how far should I trust it on its first day?
 - Situation: A group put together for one launch is still running months later and is trusted like a department, though nobody ever looked at who is in it or checked what it produced.
 - Structure: A group is chartered for one purpose and ends when the purpose is met; staying is earned on recorded evidence of continued need, up a ladder of standing (an instance of 14.13), which is a different axis from how the group is built (improvised, written procedure, declared line). Because a new group is not yet trusted, it announces its composition before it works: how many, which roles, what each does.
-- Arrives at: none (said in plain words; the pattern's name in Karant is task force, borrowed from government, where a task force or commission is chartered for one purpose and then dissolved; the word for the written act is charter, 3.29)
+- Arrives at: none (links to charter, 3.29)
 - Ideas: b14-029, b14-030, b14-031
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:204 · karant/docs/record/gaps.jsonl:249 · karant/docs/record/gaps.jsonl:362 · karant/docs/record/standing-unit-ladder-2026-0906.md:14-30
 - Analogy: "a TASK FORCE/COMMISSION is chartered ad hoc for one purpose, sunsets when done, or on evidence of continued need INSTITUTIONALIZES into a department" | karant/docs/record/gaps.jsonl:204
 - State: planned: Org Brain has lasting, named platform agents and a run crew that exists for one run; it has no group with a charter, an announced composition and an end by default. In Karant the ladder of standing is itself a candidate that its owner had not yet ruled on.
 - Links: 14.12, 14.13; 3.29 (charter: set up by a written act, for a term; standing as a gauge of trust; gap E3), 3.30 (autonomy); 13.11 (when the time runs out, something still happens)
+- Leans on: evidence (2.7); role (3.4)
 
 ### 14.15 The same failure a second time changes the kind of try
 - Asks: I have tried three fixes and the error is the same. Do I try a fourth?
 - Situation: A timeout is attacked with caching, then a faster query, then more memory. Each attempt changes how the thing is done, and none asks whether the thirty-second limit is itself the wrong assumption.
 - Structure: The kinds of try are those of 11.16; the pattern is the rule for moving between them: the same outcome after a different execution is the signal to change kind, each procedure says which kind of loop it runs, and loops that run when nothing failed (to make a working thing cheaper or simpler) are still an open question in the source. Attempts are bounded and the fallbacks are agreed before live work, so that when they are used up the stall is named and handed to a person as the next step.
-- Arrives at: none (said in plain words; SS Automation's phrase is loop escalation, on Argyris and Schön's single-, double- and triple-loop learning, 1978; the word is feedback loop, 11.16)
+- Arrives at: none (links to feedback loop, 11.16)
 - Ideas: b14-037, b14-104, b14-124, b14-125, b10-059
 - Gaps: G4
 - Sources: ss-automation/docs/FEEDBACK_LOOP_TAXONOMY.md:19-74 · karant/docs/record/loop-engineering-alignment-2026-0916.md:19-27 · karant/docs/outreach/cohort/session-plan.md:202-212 · org-brain/knowledge/lessons/L-111.md:17-18
 - Analogy: "Same `/trace` output repeatedly (zero gradient)" | ss-automation/docs/FEEDBACK_LOOP_TAXONOMY.md:463
 - State: part: a cap of three rounds in a unit, and two attempts followed by a plain notice to the person, are built; no rule changes the kind of response when the same failure returns, and the stop reasons for a stalled or oscillating run are planned.
 - Links: 14.11, 14.16; 11.16 (trying again comes in kinds; gap G4), 11.17 (work stops when it stops teaching anything), 11.18 (the same result twice is a state of its own), 11.20 (naming the loop one is in); 4.14 (stop reason); 5.21 (a fall-back is chosen before the failure); 15.11 (the grade-and-revise route)
+- Leans on: person (1.12); rule (3.18); run (4.7); ask (4.12); done (4.20); fallback (5.21); signal (6.12); step (7.7); memory (11.5); pattern (14.1)
 
 ### 14.16 The one nearest the fault writes it down at once, and a person decides what changes
 - Asks: The same friction keeps slowing the work and everyone who meets it works round it. How does the group get better without a meeting?
 - Situation: An AI agent trips on a missing tool, finds a way round and finishes. The next session trips on the same thing, because nothing was written and nothing asked for it to be.
 - Structure: The one closest to a fault is the cheapest detector of it and must not need authority to change the process, so it records the fault in one line at the moment of contact and may propose, and a person adopts. With AI agents the danger is a rule to record that is known and not invoked, so the capture has to be made mechanical.
-- Arrives at: none (said in plain words; the pattern's name in Karant's catalogue is quality circles, borrowed from Kaoru Ishikawa's quality-control circles, with the meeting replaced by a ledger)
+- Arrives at: none (links to proposal, 3.8)
 - Ideas: b14-011
 - Gaps: none
 - Sources: karant/docs/record/coordination-patterns-2026-0901.md:310-347 · karant/docs/record/coordination-patterns-literature-audit-2026-0903.md:123 · org-brain/knowledge/decisions/CD-014.md:13
 - Analogy: "Replace the meeting with the ledger." | karant/docs/record/coordination-patterns-2026-0901.md:333
 - State: part: lessons proposed when a project closes and promoted only by the owner are built; recording a fault at the moment it is met rests on instructions, with one mechanical case (a blocked read of an old transcript is logged as a tool gap).
 - Links: 14.3, 14.4, 14.15; 3.8 (anyone may propose, and a proposal changes nothing), 3.20 (promote); 7.13 (workflow finding); 11.24 (a rule that is known does not act by itself); 13.14 (what was lived through is kept only if it was written); 15.7 (a note is written at once)
+- Leans on: record (1.1); person (1.12); rule (3.18); session (5.8)
 
 ### 14.17 A process from outside is named in its own words before it is fitted to ours
 - Asks: A customer already has a way of doing this. How do I bring it onto our model without bending it, or our model, to make it fit?
@@ -212,6 +228,7 @@
 - Analogy: "Mapping before naming smuggles the model into the observation." | karant/.claude/skills/map-workflow/SKILL.md:51
 - State: planned
 - Links: 14.5, 14.11, 14.24; 2.4 (what was seen is written down before what it means); 7.9 (workflow definition); 9.16 (generalize: moving a statement one level up), 9.24 (the same levels climbed from a made thing)
+- Leans on: step (7.7); law (9.12); pattern (14.1)
 
 ### 14.18 A contributor starts from the trouble, not from the code
 - Asks: I want to add something to Org Brain. Which of its habits must I keep to, and where are they written?
@@ -224,18 +241,20 @@
 - Analogy: none
 - State: planned: the patterns it points to are built or marked; the map itself is written nowhere.
 - Links: 14.5; 14.19 to 14.35
+- Leans on: planned (0.13); record (1.1); decision (3.7); rule (3.18); decision record (3.24); run (4.7); behaviour (11.1); pattern (14.1)
 
 ### 14.19 Much behaviour sits behind a small interface
 - Asks: I am adding a feature. Do I write a new module, widen an old one, or put another layer between two?
 - Situation: A change to how a message is delivered has to be made in six callers, because each grew its own way in. Elsewhere a "flexible" layer, added for a second implementation that never came, is passed through by every call and helps none.
 - Structure: A module earns its place when much behaviour sits behind little that a caller must know, and the test is to imagine it deleted: if the complexity vanishes it was a pass-through, and if it comes back in every caller it was earning its keep. A place where behaviour can be swapped is real only when two things already vary across it, and one function with one field to tell its callers apart can serve many triggers.
-- Arrives at: none (said in plain words; the pattern's name in Karant is deep module, borrowed from John Ousterhout with depth read as what a caller gains; the word for the place of swapping is seam, 5.6)
+- Arrives at: none (links to boundary, 5.5)
 - Ideas: b14-003, b14-004, b14-039
 - Gaps: none
 - Sources: karant/.claude/skills/codebase-design/SKILL.md:8-65 · karant/infra/lambda-cron/README.md:3 · org-brain/docs/agent-bus/README.md:271 · org-brain/harness/README.md:173
 - Analogy: "an agent that grows its own way in is the colleague who bypasses the team's interface" | karant/CLAUDE.md:362-363
 - State: part: Org Brain has cases of it (one database function, `deliver`, behind every way of publishing; one run request and one outcome for both ways of running a step's team); the words and the deletion test are in none of its rules, and the second way of running a team is built for no step yet.
 - Links: 14.12, 14.20, 14.29, 14.33; 5.5 (things break where one part hands to another), 5.6 (seam); feeds 15.1 (one kind of question has one route, gap F5)
+- Leans on: message (6.1); behaviour (11.1)
 
 ### 14.20 The further apart two parts are, the weaker the tie between them may be
 - Asks: These two pieces of code have to agree on something. Is that a problem?
@@ -248,78 +267,85 @@
 - Analogy: none
 - State: planned
 - Links: 14.19, 14.21; 0.1 (the tie no interface removes: the receiver must understand what the sender meant; gap A20); 5.4 (dependency), 5.5 (boundary)
+- Leans on: boundary (5.5); value (10.1); grade (12.6)
 
 ### 14.21 One real copy, and everything else points at it
 - Asks: The same list, price or setting is needed in four places. Do I copy it?
 - Situation: A count is written in the schema, in the code and in a paragraph of the specification. A check compares the first two; the paragraph goes on saying "six" for three weeks after the truth became ten.
 - Structure: Two copies of one thing can disagree, and two holders of one address with different values is a fault with a name and a theory of its own; so there is one real copy, the rest point at it or are generated from it, and any copy that must remain is covered by a check. A map of other things is an index and never restates them, and a copy in prose that no check covers is where the disagreement will show.
-- Arrives at: none (said in plain words; SS Automation's phrase is share instead of duplicate; the words are copy, 5.2, and projection, 1.4)
+- Arrives at: none (links to store, 5.1)
 - Ideas: b14-019, b14-021, b14-083, b14-084
 - Gaps: none
 - Sources: ss-automation/docs/guides/shared-virtual-environment.md:357-411 · karant/docs/record/deltas/workflow-vocabulary/RAISE.md:262-269 · org-brain/knowledge/decisions/CD-060.md:17 · org-brain/harness/README.md:16
 - Analogy: "two holders of the same address with different values" | karant/docs/record/gaps.jsonl:99
 - State: part: the repository keeps no file that copies what a database contains, and a check fails on one; a model's price has one copy; each part of a step's harness is written once and reused by name, and a check fails while a generated file is out of date. Prose that repeats a count or a list is covered by no check.
 - Links: 14.19, 14.23, 14.27, 14.36; 1.4 (projection); 2.13 (comparing two copies with each other compares neither with the source); 5.2 (a thing has one home), 5.14 (a secret has one home); 12.13 (two copies of a rule are two rules); replaces the anti-pattern of a separate copy made without knowing the pattern
+- Leans on: address (0.9); check (2.8); truth (2.20); setting (5.11); value (10.1)
 
 ### 14.22 Work shaped so that order does not matter needs no coordination
 - Asks: Several platform agents write to the same place at once, or a value I store will change later. Do I need locks, turns, or a row that is edited in place?
 - Situation: Two AI agents with separate sets of files to write still collide: one reads a file the other is writing, and reports that the tree moved underneath it.
 - Structure: Separate write sets do not prevent a race, because reading what another writes is one. Where a class of work can be shaped so that any order of arrival gives the same result (add and never edit; one file or one row for each record; keys that cannot clash; "now" read as the newest), nothing is left to resolve and the cost of coordinating disappears; edits to code cannot be shaped this way, and 14.35 is the answer for them.
-- Arrives at: none (said in plain words; Karant's phrase is CRDT-shaped, borrowed from distributed systems, the conflict-free replicated data type of Shapiro, Preguiça, Baquero and Zawirski, 2011; the word is record, 1.1)
+- Arrives at: none (links to record, 1.1)
 - Ideas: b14-010, b14-020
 - Gaps: none
 - Sources: karant/docs/record/concurrency-vocabulary-2026-0902.md:219-250 · karant/docs/record/gaps.jsonl:79 · org-brain/knowledge/decisions/CD-057.md:17 · org-brain/knowledge/decisions/CD-059.md:17-19
 - Analogy: "the tree moved underneath me" | karant/docs/record/gaps.jsonl:79
 - State: part: in Org Brain a changed price is a new row and the current price is the newest; findings, decisions' versions and acted-for records are added only; and the login platform agents write through can add and can neither change nor remove. It is not stated anywhere as a way to remove coordination.
 - Links: 14.9, 14.21, 14.33, 14.35; 1.1 (what was written stays written), 1.4 (how things are now), 1.11 (nothing is removed); 3.26 (a new decision replaces the old and names it); 13.3 (who came first is read from links)
+- Leans on: record (1.1); store (5.1); platform agent (5.8); arrival (6.10); report (6.26); reading (8.1); value (10.1); cost (10.3)
 
 ### 14.23 Every member of a family has the same core, written once
 - Asks: I am adding an eleventh step, or the same workflow in a second interface. What has to be the same as the others?
 - Situation: A workflow runs in a chat app and is rebuilt for the web. The web version lets a person approve in a state where the chat version refuses, because the rules lived in the first interface's buttons.
 - Structure: Every step has the same seven core states, with extras numbered after them, and the model of states and moves is written once and reused by id in each interface, which adapts only what a person sees. Each move says what triggers it, who may make it, its guards, its effects and where it goes on failure, and is one of three kinds (valid, failure, or prohibited, a move the workflow must refuse); a model of states that can be clicked through lets someone who does not write code find the faults in the idea before it is built.
-- Arrives at: none (said in plain words; Org Brain's phrase is that every step has the same core)
+- Arrives at: none (links to status, 1.9)
 - Ideas: b14-099, b14-100, b14-101, b11-006
 - Gaps: none
 - Sources: org-brain/docs/state-transitions/iso-slack-state-transitions.md:3-12 · karant/.claude/skills/prototype/LOGIC.md:54
 - Analogy: none
 - State: part: declared in prose and in a JSON file for the product's workflows; the platform's own status lists say which values exist and not which moves are legal.
 - Links: 14.11, 14.21; 1.9 (status; which moves are legal, gap S3); 6.13 (each thing is shown in one place, in one way); 7.7 (step), 7.9 (workflow definition)
+- Leans on: person (1.12); rule (3.18); run (4.7); step (7.7)
 
 ### 14.24 What varies goes into a pack, and the pipeline does not change
 - Asks: We do this for one field today and will do it for five. What do I build once, and what for each field?
 - Situation: Each new field gets its own copy of the generator, with the field's rules written into the code. By the fifth copy the first has drifted, and one fix has to be made five times.
 - Structure: A fixed pipeline takes a request down through named levels (intent, meaning, pattern, technology, the made thing), each of which can be read and changed, and it knows nothing of any field. Everything a field brings (its schema, its patterns, its mappings to technology, its generators) is declared in a pack beside the pipeline, so that adding a field changes nothing in it.
-- Arrives at: none (said in plain words; SS Automation's word is domain pack; the words are setting, 5.11, and configuration, 5.12)
+- Arrives at: none (links to configuration, 5.12)
 - Ideas: b14-058, b14-118
 - Gaps: none
 - Sources: ss-automation/.claude/domain_packs/README.md:13 · ss-automation/docs/dslp-architecture.md:58 · ss-automation/.claude/skills/dslp-core/instructions.md:348 · org-brain/harness/README.md:16
 - Analogy: none
 - State: part: Org Brain's harness is a case of it: each part of a step's harness is written once, which step gets which is decided in one file and layered by workflow, step and organization, and a test shows that replacing the standard or a document's format is configuration only. It has no pipeline of levels from intent to the made thing.
 - Links: 14.2, 14.17, 14.19; 5.11 (what makes a value differ decides where it lives), 5.12 (configuration); 7.14 (brand); 9.13 (level of abstraction), 9.14 (lowering a request in named steps)
+- Leans on: level (0.19); rule (3.18); request (4.1); pattern (14.1)
 
 ### 14.25 A new version is tested where nobody sees it, and then one pointer moves
 - Asks: I must put a change in front of users. How do I test exactly what they will get, and how do I take it back in a moment?
 - Situation: The version tested before release is rebuilt for production, and the rebuilt copy differs. Or a bad release needs a full new deployment to undo while users watch errors.
 - Structure: There are three parts: a working copy that changes, numbered snapshots that never change, and a named pointer that users follow. The thing is built once and the same snapshot passes through each stage in turn, a failure stopping everything after it; the users' pointer moves in one step only after the check passes, or exposure widens by stages (a test account, a few people, everyone) with a stated threshold that reverses it by itself, and going back is moving the pointer, which is also what makes it safe to try an alternative.
-- Arrives at: none (said in plain words; SS Automation's words are version and alias, and its decision record says artifact promotion; the word is fingerprint, 5.13)
+- Arrives at: none (links to fingerprint, 1.8)
 - Ideas: b14-073, b14-074, b14-116, b14-117, b14-131, b04-126, b04-278, b04-283
 - Gaps: none
 - Sources: ss-automation/.claude/skills/deployment/SKILL.md:100-109 · ss-automation/docs/adr/009-artifact-promotion-over-per-env-builds.md:92 · ss-automation/docs/adr/010-two-cloudfront-distributions-per-environment.md:206 · ss-automation/docs/deployment/TELEGRAM_DEPLOYMENT_RUNBOOK.md:1071
 - Analogy: none
 - State: planned: used in SS Automation; in Org Brain a merge to the main branch deploys production directly.
 - Links: 14.21, 14.26; 1.7 (alias); 5.9 (environment), 5.13 (what was tested is what ships; only its name moves); 10.4 (cost to undo); feeds 15.10 (a change carries its way back)
+- Leans on: check (2.8); threshold (3.15); watch (6.7); step (7.7)
 
 ### 14.26 A move is made in steps, each shown equal before the next
 - Asks: I must move live data, or change the shape of working code, while everything keeps running. How do I do it without a day on which things are half one way and half the other?
 - Situation: Decisions kept in files are to live in the database. A single switch would leave every phase agent reading from a place that nobody has compared with the old one.
 - Structure: The new place is filled beside the old one and a test shows that it gives every reader exactly what the old one gave; only then do readers move, then writers, and then the old way is closed. Before each step its reach is sized (how far the effect can spread, and the way back), the steps are ordered by growing reach of harm with those whose failure cannot be seen last, a change of shape never arrives together with a change of behaviour, since identical output can show only one of them, and text is moved by script so that it cannot be reworded on the way.
-- Arrives at: none (said in plain words; Org Brain's phrase is parity first, which Karant composed from characterization tests (Michael Feathers), branch by abstraction, and the parallel run (Martin Fowler); the word is parity, 9.17)
+- Arrives at: none (links to sameness, 2.13)
 - Ideas: b14-103, b04-076, b04-077, b04-113, b04-237
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-071.md:19-24 · karant/docs/adr/0005-parity-first-dsl-adoption.md:15-37 · karant/scripts/guards/REFACTOR-LOG.md:235-254 · karant/docs/record/factory-v2-map.md:205
 - Analogy: none
 - State: built
 - Links: 14.13, 14.25, 14.27, 14.34; 2.13 (sameness on a stated list of observations, gap D10); 9.17 (parity), 9.24 (with parity, the old form is replaced by deletion); 10.4 (cost to undo); feeds 15.10 (a change carries its way back)
+- Leans on: reach (2.10); decision (3.7); step (7.7); phase agent (7.7); reading (8.1); behaviour (11.1)
 
 ### 14.27 What still binds is lifted out before the dead text is cut
 - Asks: This old code and this old document describe a machine that no longer exists. May I just delete them?
@@ -332,6 +358,7 @@
 - Analogy: "a superseded vocabulary, not a spare one" | karant/docs/record/deltas/workflow-vocabulary/RAISE.md:251
 - State: part: Org Brain retires a rule by a new decision record when the rule's written retirement trigger is met, and a record is superseded, never rewritten; there is no stated habit for removing dead code or dead text.
 - Links: 14.21, 14.26; 1.11 (nothing is removed: this pattern is for rules, procedures and code, not for records); 3.26 (supersede), 3.27 (retirement trigger); 13.13 (nothing is removed on one sign: it is marked, watched, then taken away)
+- Leans on: person (1.12); evidence (2.7); decision (3.7); rule (3.18); stale (13.15)
 
 ### 14.28 A procedure is drawn from one real run, and keeps that run beside it
 - Asks: I have just done something hard for the first time and it worked. How do I make it repeatable without inventing a method I never used?
@@ -344,6 +371,7 @@
 - Analogy: "where a rule names a scar, the scar is that run's unless another is dated" | karant/.claude/skills/refactor/SKILL.md:12-13
 - State: part: an Org Brain lesson names the dated incident behind its rule, and its skills are written procedures; no rule says that a procedure must come from a real run or keep that run beside it.
 - Links: 14.1, 14.4, 14.11, 14.36; 2.26 (note), 2.27 (graduation); 9.16 (generalize), 9.26 (either may start the move up; only a person makes the result binding); 13.14 (experience); 15.18 (a route is written from several runs: see the doubt on one run or several)
+- Leans on: record (1.1); rule (3.18); run (4.7); done (4.20)
 
 ### 14.29 Nothing is built or generalised ahead of need
 - Asks: I can see how to make this general, or how to write my own tool for it. Should I, and where is rework worth its cost?
@@ -356,6 +384,7 @@
 - Analogy: none
 - State: part: the dictionary's own rule ("nothing is defined ahead of need") and the rule to ask before adding approval or governance machinery are written; no rule covers abstractions in code or home-made tools.
 - Links: 14.1, 14.19, 14.28; 10.7 (an act repeated without a name is paid for in full each time), 10.8 (what another already has is rented), 10.25 (ceremony is earned by how long the work lives)
+- Leans on: decision (3.7); cost (10.3)
 
 ### 14.30 The most a thing could cost is set aside before it is done, and settled after
 - Asks: Many calls draw on one limit at the same time. How do I make sure the limit is never passed, when the real cost is known only afterwards?
@@ -368,6 +397,7 @@
 - Analogy: none
 - State: built
 - Links: read after 14.24; 14.22, 14.31, 14.33; 1.10 (unknown); 4.14 (stop reason: budget exhausted); 10.13 (the cap is checked before the money goes), 10.14 (money promised is already gone)
+- Leans on: unknown (1.10); check (2.8); refusal (3.13); done (4.20); estimate (8.6); cost (10.3)
 
 ### 14.31 What cannot be told is refused, and the refusal is said
 - Asks: My code meets a value it does not know, a missing setting, or a call that did not answer. What should it do?
@@ -380,6 +410,7 @@
 - Analogy: none
 - State: built
 - Links: read after 14.30; 14.32; 1.10 (a missing record means one of three things); 2.10 (a check that read nothing has not passed); 3.3 (nothing named means nobody may); 5.21 (a fall-back is chosen before the failure); 12.10 (when a check cannot decide, it refuses), 12.11 (a fallback that keeps producing hides the fault)
+- Leans on: unknown (1.10); person (1.12); reach (2.10); decision (3.7); refusal (3.13); default (3.14); setting (5.11); step (7.7); value (10.1)
 
 ### 14.32 A rule is kept by something outside the instructions
 - Asks: I wrote the rule into the AI agent's instructions. Is that enough, and if not, where does the rule go?
@@ -392,6 +423,7 @@
 - Analogy: none
 - State: built
 - Links: read after 14.31; 14.8, 14.33; 11.24 (a rule that is known does not act by itself); 12.1 (mechanism), 12.2 (a rule is carried in code, in instructions, or nowhere), 12.3 (an instruction binds only where it is loaded), 12.5 (a model may advise; only code refuses), 12.12 (the best guard leaves nothing to guard)
+- Leans on: given (0.16); reach (2.10); control (2.12); decision (3.7); rule (3.18); run (4.7); phase agent (7.7); grader (8.10); carrier (12.2)
 
 ### 14.33 Every write goes through one named door
 - Asks: I need to change production data, post a message, or check a permission. May I do it directly from where I am?
@@ -404,6 +436,7 @@
 - Analogy: none
 - State: built
 - Links: read after 14.19; 14.19, 14.22, 14.30; 3.5 (control record), 3.6 (acted-for record); 5.15 (a key says who is asking; guarded write); 12.8 (an act that writes its own row can be found afterwards); feeds 15.1 (one kind of question has one route, gap F5)
+- Leans on: address (0.9); record (1.1); person (1.12); check (2.8); rule (3.18); platform agent (5.8); message (6.1)
 
 ### 14.34 A new rule records first, and old breaches go on a list that only shrinks
 - Asks: I am adding a check to a system that already breaks it in forty places. Do I fix all forty first, or switch the check on and stop everyone?
@@ -416,6 +449,7 @@
 - Analogy: none
 - State: built
 - Links: read after 14.26; 14.13, 14.26; 12.7 (knowledge debt), 12.21 (a rule must reach what was there before it), 12.24 (a count that should reach zero), 12.25 (a deliberate act against a rule is made legal by its record), 12.27 (a rule is switched on in stages)
+- Leans on: entry (0.5); record (1.1); check (2.8); decision (3.7); refusal (3.13); rule (3.18); request (4.1); run (4.7)
 
 ### 14.35 What cannot be made order-free is changed in isolation and reconciled at landing
 - Asks: Two of us must edit the same code this week. Do we take turns, or lock the file?
@@ -428,6 +462,7 @@
 - Analogy: "a Change built atop an unlanded Change is lock-style coupling wearing a branch name" | karant/docs/record/concurrency-vocabulary-2026-0902.md:333-334
 - State: part: in Org Brain every change is made on a branch of its own and lands through a pull request whose checks must be green; working out a clash from what each change read and wrote, and a method for each kind of conflict, are not built.
 - Links: read after 14.22; 14.9, 14.10, 14.22; 2.21 (two sound readings that disagree are a finding, not a fault); 5.2 (copy); 10.4 (cost to undo); 13.3 (who came first is read from links, never from clock times)
+- Leans on: refusal (3.13); doer (4.6); run (4.7); cost (10.3)
 
 ### 14.36 Work too big to see across is planned as decisions to make
 - Asks: The job is larger than one session can keep in view and I cannot see the way to the end. How do I plan it without pretending that I can?
@@ -440,6 +475,7 @@
 - Analogy: "wrapped in fog: the way from here to the **destination** isn't visible yet" | karant/.claude/skills/wayfinder/SKILL.md:7
 - State: part: a project's open questions are kept as obligations of the decision kind, and a step's gate does not open while one is open; planning large platform work as a map of decisions is no rule of Org Brain's.
 - Links: read after 14.10; 14.5, 14.10, 14.21, 14.28; 3.7 (decision); 4.5 (obligation), 4.8 (dependency), 4.9 (what can be done now is worked out), 4.11 (plan)
+- Leans on: planned (0.13); person (1.12); decision (3.7); proposal (3.8); done (4.20); session (5.8); route (15.1)
 
 ## Fates
 

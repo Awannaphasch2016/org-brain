@@ -1,4 +1,4 @@
-# 7. The product
+# 7. Promise and delivery
 
 - Poles: what is promised | what is delivered
 - Question: What does a customer's project go through, from what is promised at its start to what is handed over at its end, and how are the two compared?
@@ -20,6 +20,7 @@
 - Analogy: "the driver's seat" | karant/docs/outreach/yuanta/venue-crib.md:29
 - State: part: organizations, memberships and the separation between them are built and enforced by the database; technical defaults and hosting accounts are still one set shared by all organizations.
 - Links: 1.3 (entity); 1.12 (person); 1.13 (identity); 3.2 (membership as an authority record); 3.4 (role); feeds 7.3 and 7.14
+- Leans on: record (1.1); person (1.12); knowledge (2.28); role (3.4); approval (3.11); rule (3.18); standard (3.19); request (4.1); ask (4.12); channel (6.6); project (7.3); brand (7.14)
 
 ### 7.2 What is promised is what the organization will be able to do, not the tool or the screen
 - Asks: Why is a promise never written as the name of a tool, and if the screen can be replaced, why does it matter which screens exist?
@@ -32,6 +33,7 @@
 - Analogy: "REPLACEABLE PIECES sitting on top" | karant/docs/record/gaps.jsonl:460
 - State: part: one described workflow with two presentations (Slack and the web) is built, and a goal of kind capability can be recorded; choosing a tool for a customer's capability by a recorded trial, and the standing loop that looks for what each session lacked, are planned.
 - Links: 7.1; 4.2 (goal, whose kinds are capability, deliverable and outcome); 5.6 (seam: the part made to be replaced, b05-023); 6.6 (channel); 6.13 (surface); feeds 7.12, 8.22 (evaluate) and 10.8 (capability rent)
+- Leans on: person (1.12); claim (2.1); reach (2.10); rule (3.18); ask (4.12); organization (7.1); slack (10.16)
 
 ### 7.3 A project is one bounded piece of work for one customer
 - Asks: What comes into being when someone presses Create project, and what makes it this project and not another?
@@ -44,6 +46,7 @@
 - Analogy: none
 - State: built
 - Links: 1.3 (entity: the renamed project of Book 1 is this one); 4.1 (requester); 6.3 (recipient); 7.1; feeds 7.4 and 7.9
+- Leans on: term (0.3); approval (3.11); requester (4.1); run (4.7); organization (7.1); terms of reference (7.4)
 
 ### 7.4 The promise is written once and then frozen
 - Asks: When the customer and the builder disagree months later about what was agreed, what settles it?
@@ -56,6 +59,7 @@
 - Analogy: "one agreement governs the other" | karant/docs/record/scouting-agent-behaviour-2026-0917.md:125
 - State: part: the structure, the freeze, the order of sources and change control are built for the ISO workflow; a typed link that says which document governs which is planned (today the order is instruction text only, STD-DOC-002).
 - Links: 3.11 (approval and baseline, b03-204); 3.21 (precedence: the order of sources); 3.26 (an elaboration or a contradiction, b03-188); 3.14 (default: a proposal until confirmed); 4.4 (contract: the terms of reference are a project's contract); 1.8 (b01-067); 7.3; feeds 7.5 and 7.11
+- Leans on: term (0.3); person (1.12); scope (2.2); contradiction (2.21); knowledge (2.28); decision (3.7); proposal (3.8); approval (3.11); acceptance (4.17); project (7.3); requirement (7.5); phase agent (7.7); deliverable (7.8)
 
 ### 7.5 A requirement is a promise that can fail
 - Asks: How is a promise written so that, at the end, someone can say whether it was kept?
@@ -68,6 +72,7 @@
 - Analogy: "a requirement with no box is a wish" | karant/docs/spec/PHASE-1.md:1120
 - State: built
 - Links: 7.4; 4.4 (contract: what must be true and the checks that can fail, b04-064); 4.2 (tracing, b04-060 and b04-214); 2.7 (evidence); 2.8 (check); feeds 7.6, 7.10 and 7.11
+- Leans on: term (0.3); person (1.12); check (2.8); acceptance (4.17); terms of reference (7.4)
 
 ### 7.6 A design is promised as the paths people take
 - Asks: When the thing promised is a design, what is the requirement?
@@ -80,6 +85,7 @@
 - Analogy: none
 - State: part: journeys, sitemaps and the recording of a design choice are built in the UI/UX workflows; deducing a style through ordered frameworks, each choice with a stated confidence, is SS Automation's practice and is planned here.
 - Links: 7.5; 3.7 (decision); feeds 7.14
+- Leans on: person (1.12); decision (3.7); done (4.20); requirement (7.5)
 
 ### 7.7 The work is cut where a person can decide
 - Asks: Why is a project a row of steps and not one long run?
@@ -92,6 +98,7 @@
 - Analogy: "Each gate groups stations." | karant/docs/spec/FACTORY.md:242
 - State: built
 - Links: 3.16 (gate); 3.7 (decision); 3.11 (approval); 4.3 (unit of work: a step is a kind of unit, defined once); 4.7 (run); 7.3; feeds 7.8, 7.9, 14.11 (assembly line), 14.12 (intelligent unit) and 14.23 (step core)
+- Leans on: person (1.12); decision (3.7); gate (3.16); run (4.7); ask (4.12); message (6.1); project (7.3); score (8.11)
 
 ### 7.8 Each step hands a person one document to judge
 - Asks: What does a step leave behind, and when does it count?
@@ -104,6 +111,7 @@
 - Analogy: none
 - State: built
 - Links: 7.7; 3.11 (approval and baseline); 3.16 (gate); 2.7 (evidence); 4.16 (handback); feeds 7.10, 7.11 and 7.12
+- Leans on: person (1.12); evidence (2.7); check (2.8); decision (3.7); baseline (3.11); gate (3.16); project (7.3); requirement (7.5); step (7.7); phase agent (7.7)
 
 ### 7.9 A project follows one named order of steps, designed before anything runs
 - Asks: Who decides which steps a project goes through, and what is the product called if not by its workflow?
@@ -116,30 +124,33 @@
 - Analogy: "The conveyor is the easy half." | karant/docs/spec/FACTORY.md:94
 - State: part: the ISO, Debug and UI/UX definitions run; Prototype is defined and cannot be started yet.
 - Links: 7.7; 7.3; feeds 7.10, 7.13 and 14.11 (assembly line)
+- Leans on: definition (0.6); given (0.16); level (0.19); check (2.8); default (3.14); run (4.7); project (7.3); requirement (7.5); step (7.7); phase agent (7.7)
 
 ### 7.10 An outside standard is answered one requirement at a time
 - Asks: What may honestly be said when a customer asks whether the work follows a standard?
 - Situation: A customer asks, "Is this done to ISO 29110?" Saying yes because the documents carry the usual headings claims more than anyone has checked. Saying no throws away work that was in fact done.
 - Structure: Each requirement of the outside standard is restated in the company's own words and governs one named thing a project produces. Each has one kind of checker (gate, grader, check, record or review) and one step that answers for it, and the requirements no step answers for are counted. A workflow definition either claims the standard, and then a check fails when a requirement goes unanswered, or is only reported against it. No document claims certified conformance.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to deliverable, 7.8)
 - Ideas: b07-031, b07-032
 - Gaps: none
 - Sources: org-brain/harness/standards-resolved.md:111; org-brain/harness/standards-resolved.md:18; org-brain/harness/README.md:182; org-brain/knowledge/guidelines/requirement-quality.md:22
 - Analogy: none
 - State: part: the coverage table and its check are built for the ISO workflow; the standard's text is a draft taken from public summaries, so no phase agent is told its requirements yet.
 - Links: 7.5; 7.8; 7.9; 3.19 (standard); 2.8 (check); feeds 12.1 (mechanism) and 12.6 (grade)
+- Leans on: definition (0.6); record (1.1); claim (2.1); fact (2.3); check (2.8); gate (3.16); standard (3.19); ask (4.12); done (4.20); project (7.3); requirement (7.5); step (7.7); workflow definition (7.9); grader (8.10)
 
 ### 7.11 Acceptance is a person's decision, item by item, against what was frozen
 - Asks: When is the product accepted, and by whom?
 - Situation: All the tests pass, and the customer's contact writes "looks good" in the thread. The team treats the project as accepted. Two in-scope items were never built, and the message was about the home page.
 - Structure: Every in-scope item of the terms of reference and every acceptance criterion gets one result (met, partly met or not met), and a result of met or partly met must cite approved test cases. What the customer says is recorded as feedback and informs the decision; it is not the decision. Acceptance is the Approve of the person named for that step, a score never stands in for it, and an open critical defect blocks the way to it.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to acceptance, 4.17)
 - Ideas: none
 - Gaps: D8
 - Sources: org-brain/harness/skills/evaluate-acceptance/SKILL.md:19; org-brain/knowledge/standards/STD-QUA-006.md:12; org-brain/knowledge/standards/STD-QUA-001.md:12; org-brain/README.md:17
 - Analogy: none
 - State: built
 - Links: 4.17 (acceptance: this section is that word applied to a whole project); 2.18 (verdict: the three results); 2.7 (evidence); 3.16 (gate); 3.7 (decision of kind acceptance); 7.4; 7.5; 7.8; feeds 7.12
+- Leans on: term (0.3); person (1.12); decision (3.7); acceptance (4.17); message (6.1); project (7.3); terms of reference (7.4); step (7.7); score (8.11)
 
 ### 7.12 What is delivered says what is missing
 - Asks: What does the customer receive, and how do they learn what they did not get?
@@ -152,6 +163,7 @@
 - Analogy: none
 - State: built
 - Links: 7.11; 7.8; 7.2; 4.16 (handback: the result, the evidence, and what was not done); 6.26 (report, b06-159); feeds 7.13
+- Leans on: term (0.3); address (0.9); record (1.1); person (1.12); scope (2.2); note (2.26); gate (3.16); run (4.7); environment (5.9)
 
 ### 7.13 A finished project leaves the product better than it found it
 - Asks: What stays with the company after the customer has their delivery?
@@ -164,6 +176,7 @@
 - Analogy: "THE PRODUCT IS THE RESIDUE OF CONSULTING" | karant/docs/record/gaps.jsonl:463
 - State: part: findings are recorded for each project and the closure report cites them; one record for complaints from every channel is planned.
 - Links: 7.12; 7.9; 3.20 (promote: a lesson binds only once promoted); 2.26 (note); 2.27 (graduation); 2.28 (knowledge)
+- Leans on: record (1.1); knowledge (2.28); promote (3.20); run (4.7); done (4.20); channel (6.6); project (7.3); step (7.7); delivery (7.12)
 
 ### 7.14 A page may look different for each organization and must mean the same for all
 - Asks: What may a customer change about what they see, and what may a page claim?
@@ -176,6 +189,7 @@
 - Analogy: "instruments, not alarms" | karant/.claude/skills/work-graph/lens.md:108
 - State: part: the brand, and the split between words sent and words displayed, are built in Org Brain UI; the rules for what a page may claim come from Karant and are not yet checked on Org Brain's pages.
 - Links: 7.1; 7.6; 1.4 (projection); 1.5 (nothing is concluded from a projection); 1.9 (status); 1.10 (unknown: a blank is never an answer); 6.13 (surface, and the standing view of b06-058)
+- Leans on: record (1.1); status (1.9); claim (2.1); fact (2.3); refusal (3.13); organization (7.1); value (10.1)
 
 ## Fates
 

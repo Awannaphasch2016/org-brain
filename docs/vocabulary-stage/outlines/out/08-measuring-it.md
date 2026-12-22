@@ -1,4 +1,4 @@
-# 8. Measuring it
+# 8. Measure and claim
 
 - Poles: reading | claim
 - Question: Is it getting better, and what must a number carry before anyone may say so?
@@ -20,18 +20,20 @@
 - Analogy: "A number copied out of a terminal is correct exactly once, and every run afterwards moves the truth without moving the document." | karant/docs/spec/SPRINTS.md:2028
 - State: part: experiment results name the evidence they come from, and runs and model calls are kept as records; nothing yet requires a number in a report to name the query that produced it
 - Links: 1.1 (record), 1.4 (projection), 1.5 (as-of), 1.16 (statement), 2.1 (claim), 2.4 (observation), 2.6 (volatile fact), 8.6, 8.8, 8.24
+- Leans on: entry (0.5); book (0.8); given (0.16); record (1.1); statement (1.16); claim (2.1); observation (2.4); check (2.8); rule (3.18); run (4.7); cost (10.3); ledger (10.15)
 
 ### 8.2 To measure is to give a number by a rule
 - Asks: When is a number a measurement, and when is it only a number?
 - Situation: A review of a template ends with "Reusability: 9/10". Nobody can say what was counted, what a 7 would have looked like, or whether two such figures may be averaged. Elsewhere a page counts projects where runs were meant, and the figure goes quietly wrong on the day one project gets a second run.
 - Structure: To measure is to turn a thing into a number by a rule: what is counted, in which unit, by which instrument, and what is left out. The rule also fixes which arithmetic is allowed: a rank can be put in order but not averaged. Two rules give two numbers, so "files that mention it" and "files that must change" are different counts of one change, and work reached by several people is counted once. The rule also says what it cannot see.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to metric, 8.3)
 - Ideas: b08-020, b08-029, b08-036, b08-059, b08-097, b08-159
 - Gaps: none
 - Sources: karant/docs/record/judgment-scales-2026-0902.md:25-49; karant/docs/spec/FACTORY.md:686; karant/docs/record/deltas/workflow-vocabulary/RAISE.md:45; ss-automation/docs/features/SCORING_SYSTEM.md:978
 - Analogy: "The number arrives dressed as interval data and is licensed only as ordinal." | karant/docs/record/judgment-scales-2026-0902.md:40
 - State: part: an experiment's metric records its unit and which direction is better; no record says which kind of scale a number is on
 - Links: 8.1, 8.3, 8.11
+- Leans on: rule (3.18); run (4.7); project (7.3)
 
 ### 8.3 One metric answers one question
 - Asks: Which of the many numbers should be looked at, and how much can one of them say?
@@ -44,6 +46,7 @@
 - Analogy: none
 - State: part: an experiment fixes each metric with its unit and direction before results come in, and each grader has a fixed set of metrics; writing down a metric that was refused is not a practice here
 - Links: 8.2, 8.4, 8.9, 8.10, 8.18
+- Leans on: decision (3.7); rule (3.18); report (6.26); reading (8.1)
 
 ### 8.4 A number that is rewarded stops measuring
 - Asks: Why not simply reward people and AI agents for moving the number?
@@ -56,18 +59,20 @@
 - Analogy: "A cheap click that never signs up flatters the dashboard and empties the room." | karant/docs/outreach/cohort/marketing/meta-ad-prep.md:55
 - State: planned: nothing in Org Brain keeps a metric from being made a target. One decision record already reads a failed pass rate as a sign to improve the phase agent and not to allow more rounds (CD-051)
 - Links: 8.3, 8.5, 8.20, 11.19 (blind spot), 12.24 (residual)
+- Leans on: event (1.2); metric (8.3); value (10.1)
 
 ### 8.5 A count says of how many
 - Asks: When someone says "all of them" or "none found", how many did they look at?
 - Situation: The lines of a complaints ledger are counted, and someone writes that this is how many complaints there are. The ledger has only the complaints somebody heard and wrote down. Elsewhere a reviewer checks fifteen to twenty statements in a report, and the report is then called checked.
 - Structure: A count is one of three things. A count of all went through every member of a set that was named beforehand. A sample went through some of them and says how they were picked. A tally of what happened to be noticed is only a floor. Each is honest when it says which it is: "X of Y", with the set behind Y named, what was left out listed, and a zero given with the reason it is zero. A claim about all needs a count of all. Progress is counted only from criteria met with evidence, and when the set itself is redefined the change in the figure is split into the part caused by the new set and the part that is progress.
-- Arrives at: none (said in plain words; section 0.21 says the same idea, also in plain words)
+- Arrives at: none (links to universal claim, 0.21)
 - Ideas: b08-017, b08-018, b08-022, b08-094, b08-095, b08-096, b08-101, b08-104
 - Gaps: D6
 - Sources: karant/docs/record/complaints.jsonl:1; ss-automation/.claude/kernel/principles.yaml:220; org-brain/docs/reporting-standard/README.md:78; org-brain/docs/reporting-standard/README.md:126-150
 - Analogy: "so the number never runs ahead of the evidence" | org-brain/docs/reporting-standard/README.md:126
 - State: part: the reporting standard counts only criteria met with evidence and reports a change of scope apart from progress; printing "X of Y" is a habit of the newer scripts and no rule requires it
 - Links: 8.2, 8.8, 0.21 (universal claim), 1.10 (unknown), 2.10 (reach)
+- Leans on: given (0.16); statement (1.16); claim (2.1); evidence (2.7); check (2.8); report (6.26); ledger (10.15)
 
 ### 8.6 An estimate is not a reading
 - Asks: What do I have when nothing was measured and a figure is needed anyway?
@@ -80,30 +85,33 @@
 - Analogy: "That assumption is the largest error bar in every dollar figure." | karant/docs/research/extraction-tooling-2026.md:31
 - State: part: the reporting standard gives effort as a range with a confidence, and a model call's cost is marked measured or estimated; nothing yet compares an estimate with the reading that replaced it
 - Links: 8.1, 8.18, 1.10 (unknown), 10.14 (spend reservation), 10.15 (ledger)
+- Leans on: given (0.16); unknown (1.10); confidence (2.19); setting (5.11); reading (8.1)
 
 ### 8.7 A difference smaller than the instrument's own spread is no difference
 - Asks: The number moved. Did anything change?
 - Situation: A text-recognition test shows 3.7 points lost when pages are partly covered. The same model does not agree with its own earlier run on the same pages, and with four samples the loss cannot be told from that spread. On the same day three models are marked ready on one good sample and taken back after a later one.
 - Structure: Every instrument gives slightly different readings of the same thing. That spread is measured first, by repeating, and quoted beside every reading it limits. One run per side gives a direction at most and never a size, and uncertain work is read over many runs in a stated period, never run by run. An average hides the one run that failed, so the worst cases are read as well. How close counts as "the same" is a tolerance stated beforehand for each kind of number and scaled to how much the thing itself varies. A difference that cannot be closed is named, with its size.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to consistency, 8.15)
 - Ideas: b08-040, b08-042, b08-071, b08-125, b08-131, b08-143, b08-166
 - Gaps: none
 - Sources: karant/docs/spec/SPRINTS.md:168; karant/docs/spec/SPRINTS.md:530; karant/docs/record/code-graph-recon-2026-0921.md:122; ss-automation/docs/tmp/FAITHFULNESS_SCORING.md:18
 - Analogy: "Treat the direction as evidence and the magnitudes as anecdote." | karant/docs/record/code-graph-recon-2026-0921.md:122
 - State: part: calibration runs every item three times and the experiment protocol reports repeats apart from the count of cases; no experiment result carries the measured spread of its instrument
 - Links: 8.1, 8.15, 8.19
+- Leans on: run (4.7); reading (8.1)
 
 ### 8.8 A number travels with what limits it
 - Asks: What must stay attached to a number when it is quoted somewhere else?
 - Situation: A table counts uses of the word "line" in a repository and shows 3,393 in one folder. Nearly all of them are "inline", "deadline" and "pipeline". Quoted without that note, the cell says the opposite of what was found. In another document every error in a set of counts leaned to the safe side, which is why nobody caught them. A third counts how often each file was changed, in a repository where AI agents rewrite a whole file as readily as one line.
 - Structure: A reading is true under conditions. Each condition that would change how it is read is written beside it and goes wherever the number goes: what else the measure caught, which way its error leans, a bias that is known. The bias is reported and never subtracted, because a corrected number hides the fault it was meant to show. A result that spoils the picture stays in. Where a count can mean two things and the instrument cannot tell them apart, that is said with the count, and a person rules on what is done with it.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to scope, 2.2)
 - Ideas: b08-019, b08-021, b08-038, b08-043, b02-094
 - Gaps: none
 - Sources: karant/docs/record/deltas/register-audit/PROPOSAL.md:99; karant/docs/spec/SPRINTS.md:36; karant/docs/spec/SPRINTS.md:417; karant/docs/record/refactor-targets.md:32-38
 - Analogy: "A count that drifts downward is a suite quietly losing checks and looks identical on the page." | karant/docs/spec/SPRINTS.md:36
 - State: part: an experiment's findings include limitations as a kind of their own; nothing ties a caveat to a number outside the experiments database
 - Links: 8.1, 8.2, 8.5, 2.2 (scope)
+- Leans on: person (1.12); note (2.26); rule (3.18); done (4.20); reading (8.1)
 
 ### 8.9 Better needs a before
 - Asks: Better than what?
@@ -116,6 +124,7 @@
 - Analogy: "Commit the baseline. A moving baseline measures nothing." | karant/eval/README.md:108
 - State: part: the round limit is fixed so that pass rates compare over time, and the experiment protocol runs one setting as the point of comparison; no metric has a stored reference reading whose every move is recorded with its cause
 - Links: 8.3, 8.19, 8.22, 8.24, 3.11 (approval, where the word baseline is kept)
+- Leans on: check (2.8); note (2.26); run (4.7); store (5.1); reading (8.1); metric (8.3); value (10.1)
 
 ### 8.10 Whoever made the work does not give its verdict
 - Asks: Who says whether a piece of work is good, when no instrument can read that off?
@@ -128,6 +137,7 @@
 - Analogy: "the user is the oracle of FEEL, the designer of FORM, the architect of FIT, the sponsor of INTENT" | karant/CONTEXT.md:1704
 - State: built
 - Links: 8.3, 8.13, 8.17, 2.14 (independence), 2.18 (verdict), 7.7 (step), 14.8 (separation of duties)
+- Leans on: given (0.16); person (1.12); verdict (2.18); step (7.7); metric (8.3)
 
 ### 8.11 A score is a rank until it has earned more
 - Asks: What is a 7 out of 10 worth?
@@ -140,6 +150,7 @@
 - Analogy: "the statistics do not know where the numbers came from" | karant/docs/record/judgment-scales-2026-0902.md:47
 - State: part: a score for each metric, with what was found, is built; the rule for when scores may be added or averaged is Karant's and nothing here keeps it
 - Links: 8.1, 8.2, 8.10, 8.12, 11.8 (intuition)
+- Leans on: given (0.16); person (1.12); verdict (2.18); rule (3.18); ask (4.12); deliverable (7.8); reading (8.1); metric (8.3); grader (8.10)
 
 ### 8.12 The line is drawn before the score is read
 - Asks: How does a score become a decision?
@@ -152,6 +163,7 @@
 - Analogy: "the two scales are not rivals; they are the same judgment at two stages" | karant/docs/record/judgment-scales-2026-0902.md:14
 - State: part: a threshold for each criterion, the lowest score deciding, the cap for missing evidence and the three verdict words are built; no threshold has the cost of each kind of mistake written beside it
 - Links: 8.3, 8.11, 8.17, 8.18, 2.18 (verdict), 3.15 (threshold), 11.9 (the same word for how sure)
+- Leans on: level (0.19); unknown (1.10); evidence (2.7); verdict (2.18); decision (3.7); threshold (3.15); rule (3.18); requirement (7.5); step (7.7); reading (8.1); score (8.11); cost (10.3)
 
 ### 8.13 Every verdict is kept with who gave it
 - Asks: Whose verdict is this, and do two of them count as two?
@@ -164,6 +176,7 @@
 - Analogy: none
 - State: part: in calibration every verdict is kept with its rater and graders score without seeing each other; elsewhere only the passing score is kept (the reporting rubric), and agreement among people is reported, not required first
 - Links: 8.10, 8.14, 8.19, 1.13 (identity), 2.14 (independence), 3.23 (preference)
+- Leans on: person (1.12); verdict (2.18); score (8.11)
 
 ### 8.14 The right answer is the one a person allowed to confirm it has confirmed
 - Asks: Against what is a grader, or any rater, right or wrong?
@@ -176,6 +189,7 @@
 - Analogy: "A draft cannot become a measurement by being left alone." | karant/eval/README.md:45
 - State: built
 - Links: 8.13, 8.17, 8.20, 2.11 (answer key), 3.2 (authority)
+- Leans on: record (1.1); person (1.12); evidence (2.7); check (2.8); verdict (2.18); run (4.7); platform agent (5.8); grader (8.10); rater (8.13); experiment (8.19)
 
 ### 8.15 Agreeing with itself is not being right
 - Asks: The check gave the same answer three times. Is the answer right?
@@ -188,18 +202,20 @@
 - Analogy: "unanimity is the easiest thing in the world for a check that always says the same word" | karant/docs/record/second-engine-transposition-2026-0914.md:255
 - State: built
 - Links: 8.7, 8.16, 8.17
+- Leans on: check (2.8); reach (2.10); run (4.7); session (5.8); setting (5.11); reading (8.1)
 
 ### 8.16 A test that could not have failed shows nothing
 - Asks: The test passed. Could it have failed?
 - Situation: A watchdog is on trial: it should raise an alarm when a long-running process dies. The trial period passes with no alarm, and it is about to be called a pass. Nothing in that period shows that the alarm can sound at all. Elsewhere a suite of tests passes, and nobody has counted how many of its checks touch anything that is running.
 - Structure: A pass is evidence only if a fail was possible. So a test is shown one thing it must accept and one thing it must reject, and it counts only if its two answers differ. The thing to reject is made the way the fault really arrives: confident, well ordered and wrong. A pass that means "no alarm" is owed a deliberate kill first. A check of the form of an answer cannot see whether the answer was right; it checks the result and not that a call was made; and the half that was not run is reported as skipped, never as passed. A test whose answer would be the same whatever is true shows nothing, however often it passes. What the test is shown to find this out is a control (2.12). A hard test can rule a thing out without ruling it in.
-- Arrives at: none (said in plain words; section 2.12 says the same idea, also in plain words)
+- Arrives at: none (links to control, 2.12)
 - Ideas: b08-002, b08-031, b08-035, b08-041, b08-063, b08-141, b08-142
 - Gaps: D2
 - Sources: karant/docs/record/second-engine-transposition-2026-0914.md:244-251; karant/docs/record/heartbeat-lifeline.jsonl:7; karant/evals/README.md:89-141; karant/CONTEXT.md:1467-1469
 - Analogy: "A known-positive check without its negative twin is decoration." | karant/docs/record/second-engine-transposition-2026-0914.md:250
 - State: part: every calibration set pairs each good item with a broken twin and adds traps; for the platform's own checks this was done once, by hand
 - Links: 8.14, 8.15, 8.17, 2.8 (check), 2.12 (control); feeds 12.14 (planted breach), 12.15 (control case), 12.16 (live check), 12.17 (empty check)
+- Leans on: evidence (2.7); check (2.8); control (2.12); rule (3.18); run (4.7)
 
 ### 8.17 A grader is measured before it is believed
 - Asks: Why should anyone trust the grader?
@@ -212,6 +228,7 @@
 - Analogy: "an uncalibrated confidence carried into a routing decision is a guess wearing a number" | karant/docs/agents/routing-tables.md:51
 - State: part: built, and enforced in record mode: a grader never calibrated is logged and its step still starts, while one calibrated before whose fingerprint has changed is refused. Not every grader has a calibration set yet
 - Links: 8.10, 8.12, 8.14, 8.16, 8.23, 1.8 (fingerprint), 5.13 (fingerprint of what ships), 2.19 (confidence); feeds 12.27 (record mode)
+- Leans on: fingerprint (1.8); verdict (2.18); confidence (2.19); decision (3.7); rule (3.18); run (4.7); report (6.26); step (7.7); grader (8.10); score (8.11)
 
 ### 8.18 What would count as wrong is written before the run
 - Asks: How do I keep from reading the result I hoped for?
@@ -224,6 +241,7 @@
 - Analogy: "Expected outcomes written down before a run, so judgment is graded against a fixed yardstick rather than the grader's mood." | karant/CONTEXT.md:1476
 - State: built
 - Links: 8.3, 8.6, 8.12, 8.13, 1.9 (status), 2.1 (claim), 2.11 (hypothesis, answer key)
+- Leans on: status (1.9); claim (2.1); hypothesis (2.11); verdict (2.18); rule (3.18); run (4.7); ask (4.12); done (4.20); capability (7.2); step (7.7); reading (8.1); metric (8.3); experiment (8.19); cost (10.3)
 
 ### 8.19 Two readings compare only if one thing differed
 - Asks: Which of the two is better, and was the comparison fair?
@@ -236,6 +254,7 @@
 - Analogy: "a demo is chosen to flatter" | karant/docs/record/agent-ui-recon-2026-0920.md:356
 - State: part: recording an experiment with its arms, metrics, single runs and findings is built; running one through the platform (`ob experiments run`) is not
 - Links: 8.7, 8.9, 8.13, 8.18, 8.20, 2.24 (cause), 5.11 (setting), 5.12 (configuration)
+- Leans on: given (0.16); record (1.1); hypothesis (2.11); rule (3.18); run (4.7); protocol (6.14); reading (8.1); rater (8.13)
 
 ### 8.20 A test speaks for what it was run on
 - Asks: It passed here. Does that say anything about there?
@@ -248,6 +267,7 @@
 - Analogy: "A passage lifted from a chunk is a query no user would ever type, and finding it proves only that the index is self-consistent." | karant/eval/README.md:30
 - State: part: the rule is in the experiment protocol and its decision record (CD-070); no code checks that a case names its record, and nothing keeps tuning cases apart from checking cases
 - Links: 8.4, 8.14, 8.19, 1.1 (record), 5.5 (boundary), 5.9 (environment), 5.13 (what was tested is what ships); feeds 12.16 (live check)
+- Leans on: record (1.1); person (1.12); check (2.8); run (4.7); setting (5.11); score (8.11); experiment (8.19); value (10.1)
 
 ### 8.21 Run wrongly is not the same as came out badly
 - Asks: The experiment went against us. May it be set aside?
@@ -260,6 +280,7 @@
 - Analogy: none
 - State: built
 - Links: 8.18, 8.19, 1.1 (record), 1.11 (retirement: nothing is removed)
+- Leans on: record (1.1); evidence (2.7); run (4.7); experiment (8.19); arm (8.19)
 
 ### 8.22 A setting is chosen by its results, not by what changed in it
 - Asks: Which model, prompt or tool should do this work?
@@ -272,6 +293,7 @@
 - Analogy: "don't dogfood until the dog is healthy" | org-brain/experiments/PROTOCOL.md:108
 - State: part: evaluating a setting on tasks with known answers and keeping the best-scoring version are built; evaluating again in use, from what users do, is not
 - Links: 8.9, 8.17, 8.19, 4.7 (run), 5.11 (setting), 7.7 (step)
+- Leans on: given (0.16); record (1.1); verdict (2.18); doer (4.6); done (4.20); setting (5.11); step (7.7); reading (8.1); grader (8.10); calibrated grader (8.17)
 
 ### 8.23 What was shown is good only where it was shown
 - Asks: It passed last month with the other model. Does that still count?
@@ -284,6 +306,7 @@
 - Analogy: "laws BIND ONLY WHERE MEASURED — without a ledger the algebra degenerates into vibes wearing notation" | karant/CONTEXT.md:2514
 - State: part: built for graders (the fingerprint) and for hypotheses (stale after a new scope); no model call outside grading names the result that allows its model
 - Links: 8.17, 8.18, 2.2 (scope), 5.13 (fingerprint); feeds 10.22 (substitution), 13.15 (stale)
+- Leans on: fingerprint (1.8); claim (2.1); scope (2.2); hypothesis (2.11); setting (5.11); step (7.7); grader (8.10); calibrated grader (8.17); stale (13.15)
 
 ### 8.24 "Better" is a claim, and this is what it owes
 - Asks: So, is it getting better?
@@ -296,6 +319,7 @@
 - Analogy: none
 - State: part: each piece exists somewhere in Org Brain; no check yet asks a report's "better" for all of them
 - Links: 8.1 to 8.23, 8.25, 1.16 (statement), 2.1 (claim), 10.2 (trade-off: whether better was worth what it took)
+- Leans on: record (1.1); statement (1.16); claim (2.1); verdict (2.18); rule (3.18); report (6.26); reading (8.1); metric (8.3); reference reading (8.9)
 
 ### 8.25 How far a thing has got is read from its runs on record
 - Asks: This workflow is called settled. On what count?
@@ -308,6 +332,7 @@
 - Analogy: "stillness without recurrence is dormancy, not maturity" | karant/docs/record/ladder-run-2026-0901.md:137
 - State: planned: Org Brain has no levels that a workflow or a capability climbs. Its nearest rules are that a new prompt step, skill, hook or tool feeds the platform itself only after a hypothesis about it is supported, and that a rule is switched on in record mode first
 - Links: read after 8.23 and before 8.24; 8.16, 8.18, 8.22, 0.22 (finest truthful grain), 3.30 (autonomy); feeds 12.27 (record mode), 14.13 (maturity ladder)
+- Leans on: level (0.19); record (1.1); claim (2.1); promote (3.20); run (4.7); capability (7.2)
 
 ## Fates
 

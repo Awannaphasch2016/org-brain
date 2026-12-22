@@ -1,4 +1,4 @@
-# 6. Communication
+# 6. Signal and protocol
 
 - Poles: signal | protocol
 - Question: How does word get from one party to another so that it is taken as it was meant, and how do the two stay in step afterwards?
@@ -20,6 +20,7 @@
 - Analogy: none
 - State: built
 - Links: 6.3, 6.19, 6.26; 0.20 (self-contained: the same rule for all writing); 0.1 (semantic coupling); 0.4 (dictionary)
+- Leans on: term (0.3); link (0.7); given (0.16); phase agent (7.7)
 
 ### 6.2 What is known in one conversation stays there
 - Asks: Why does something agreed in one conversation not bind, or even reach, anyone outside it?
@@ -32,18 +33,20 @@
 - Analogy: "A fact known in one ground and absent from the record is absent from every other ground — claiming otherwise is [[Confabulation]] about who was in the room." | karant/CONTEXT.md:1855-1857
 - State: part: that everything done is kept on record is built; no rule of Org Brain says that what is known in one conversation is private until someone carries it across, and none names the act that carries it
 - Links: 6.1, 6.28, 6.29; 0.20 (self-contained); 1.1 (record); 2.9 (confabulation)
+- Leans on: record (1.1); person (1.12); fact (2.3); reach (2.10); role (3.4); message (6.1)
 
-### 6.3 Done depends on who receives it
+### 6.3 A message is finished only for a named receiver, in a form that receiver can use
 - Asks: When is a message, or a piece of work handed over, finished?
 - Situation: On 3 September 2026 material prepared for a team was shown to them after only the person in between had looked at it. The team asked where the document was and why the scope was hard to check, and the demonstration failed although the work existed.
 - Structure: A message is finished for one named receiver, in the form that receiver can use. So the sender settles first who it goes to and what must come back, agrees the form with them, checks one step past the one it hands to, and sends a deliverable only against a request its recipient made. A reader that is a model is a recipient too, and is given numbers already turned into worded meaning.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to message, 6.1)
 - Ideas: b06-014, b06-015, b06-042, b06-043, b06-054, b06-065, b06-090, b06-105
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:246; karant/docs/record/gaps.jsonl:265; karant/docs/record/gaps.jsonl:552; karant/.claude/skills/to-questionnaire/SKILL.md:9
 - Analogy: "Say which room the deck may leave." | karant/.claude/skills/gamma/SKILL.md:43
 - State: part: writing for one named reader is built (the self-contained message check); the check one step further and a form kept for each reader are not
 - Links: 6.1, 6.10, 6.26; 4.1 (request); 4.20 (done); 7.8 (deliverable); 11.23 and 16.7 (the same one speaks to every reader, gap G5)
+- Leans on: given (0.16); person (1.12); scope (2.2); check (2.8); request (4.1); message (6.1); step (7.7); deliverable (7.8)
 
 ### 6.4 What happened is not the line that says it happened
 - Asks: What is an event, and why is the list of its kinds closed?
@@ -56,6 +59,7 @@
 - Analogy: "An event is a *budgeted* vocabulary, not a log line" | karant/CONTEXT.md:3063
 - State: part: the bus keeps every event as a row that is never changed; its kind is free text with no closed list, so a bus event is not yet an event in this sense
 - Links: 1.2 (event, defined there); 1.1 (record); 1.16 (statement); 6.5, 6.12, 6.15
+- Leans on: record (1.1); event (1.2); decision (3.7); session (5.8); message (6.1); context (11.4)
 
 ### 6.5 Not everything that happens is published
 - Asks: Which events leave the part that raised them, and how does an event that left not come back as new work?
@@ -68,6 +72,7 @@
 - Analogy: none
 - State: part: a platform agent's marker keeps its own posts from coming back to it as work (built); no event of ours says whether it crosses a boundary or stays inside (planned)
 - Links: 6.4, 6.9; 1.2 (event); 5.5 (boundary)
+- Leans on: event (1.2); check (2.8); decision (3.7); run (4.7); boundary (5.5); step (7.7)
 
 ### 6.6 A channel is three things, and each can fail alone
 - Asks: What has to be in place before it is true that word can reach us, or leave us, by some way?
@@ -80,6 +85,7 @@
 - Analogy: "A footprint is not a draft." | karant/docs/record/recon-computer-use-2026-0904.md:396
 - State: part: Org Brain records the channel an act came through and has one command line for all talk between platform agents; no rule says what a channel is made of, and whether permission is kept or worked out at the moment of use is still open (gap E1)
 - Links: 6.7, 6.8; 1.14 (the ways one is recognised); 3.2 (authority); 3.12 (consent)
+- Leans on: person (1.12); check (2.8); reach (2.10); done (4.20); watch (6.7)
 
 ### 6.7 A channel nobody watches tells nobody
 - Asks: What does it mean to say that a channel is watched?
@@ -92,18 +98,20 @@
 - Analogy: "watching lived in agent memory, and memory is not a queue" | karant/docs/record/gaps.jsonl:370
 - State: part: a platform agent's session keeps one watch on its queue, and the bus decides from heartbeats whether it is listening (built); the written list of reasons and the four rungs are not
 - Links: 6.6, 6.12; 2.12 (control); 5.19 (heartbeat); 12.14 (planted breach, gap D2); 13.9 (sign of life)
+- Leans on: claim (2.1); observation (2.4); message (6.1); channel (6.6); memory (11.5)
 
 ### 6.8 The carrier can be swapped; what it carries is settled first
 - Asks: Why does putting a better carrier between two parties not make them understand each other?
 - Situation: A team builds the layer that routes notices of a change before settling what a change is and what a notice of one must say. Three pieces of work on carrying notices are open and none can be finished, because nothing has been agreed that could be carried.
 - Structure: Two parties can depend on each other in four ways that a carrier can loosen: knowing each other's address, being present at the same moment, one waiting on the other, and agreeing on the shape of a message. It loosens nothing of a fifth: the receiver still has to understand what the sender meant. So content is settled before the carrying; what an exchange asks for is described once, apart from any channel, and each channel adds only its own presentation; reaching a person and saying something to them are judged apart; every way in ends by adding one event of one shape to the record, and readers read the record, never the channel; an outside chat tool is a carrier and never the place of record (text may pass through it, nothing lives in it); a copy sent to another system never becomes the truth; between independent sessions the carrier takes plain text only and any form is our own; and a letter posted on an issue is one way of sending a message, not a channel of its own. The sources' word for the carrier is transport.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to channel, 6.6)
 - Ideas: b06-036, b06-041, b06-157, b06-166, b06-169, b06-174, b05-020, b05-106
 - Gaps: A20
 - Sources: karant/CONTEXT.md:1329-1351; karant/docs/record/gaps.jsonl:431; org-brain/knowledge/decisions/CD-043.md:27; org-brain/knowledge/decisions/CD-079.md:17
 - Analogy: "Transit-through (like Slack message text) is allowed; *residence* is not." | karant/docs/record/telegram-recon-2026-0906.md:42
 - State: part: what a workflow definition asks for at the start is described once, apart from any channel, and the chat cards are one presentation of it (decision CD-043); one command line carries all talk between platform agents and a letter is one way of sending a message (decision CD-079, recorded as proposed); that every way in ends in one event of one shape is not built
 - Links: 6.6, 6.14, 6.16; 0.1 (semantic coupling, defined there; this section repeats it for messages, gap A20); 1.1 (record); 1.2 (event); 5.5 (boundary); 5.6 (seam)
+- Leans on: address (0.9); record (1.1); event (1.2); person (1.12); truth (2.20); ask (4.12); session (5.8); message (6.1); channel (6.6); carrier (12.2); route (15.1)
 
 ### 6.9 Where a message lands is decided by the side that receives it
 - Asks: Who decides where a message goes: the one who sends it or the one who receives it?
@@ -116,6 +124,7 @@
 - Analogy: "Placement is a desk rule; raising is a unit's." | karant/docs/agents/routing-tables.md:24
 - State: part: tags, subscriptions and sending to a name are built on the bus; a stated result for every arrival is not
 - Links: 6.4, 6.6, 6.12, 6.18; 1.2 (event)
+- Leans on: event (1.2); decision (3.7); platform agent (5.8); message (6.1); arrival (6.10)
 
 ### 6.10 A message sent has not yet arrived
 - Asks: What evidence shows that a message arrived, and that what it asked for began?
@@ -128,6 +137,7 @@
 - Analogy: none
 - State: built
 - Links: 6.6, 6.11; 2.7 (evidence); 4.20 (done); 7.12 (delivery, a different thing)
+- Leans on: person (1.12); fact (2.3); evidence (2.7); gate (3.16); request (4.1); message (6.1); channel (6.6); carrier (12.2)
 
 ### 6.11 Arrived is not attended, and attended is not understood
 - Asks: How is it known that a person or an AI agent took a message in?
@@ -140,6 +150,7 @@
 - Analogy: none
 - State: part: acknowledgement in one's own words is built on the bus (for announcements and for the takeover in a handoff); nothing of ours tells "reached the inbox" from "reached attention"
 - Links: 6.10, 6.21, 6.26; 10.5 (attention); 13.18 (successor)
+- Leans on: person (1.12); session (5.8); platform agent (5.8); message (6.1); reading (8.1); cost (10.3)
 
 ### 6.12 A receiver is woken for work, not for news
 - Asks: Of everything that happens, what should reach someone, and what should wake them?
@@ -152,18 +163,20 @@
 - Analogy: "A session's doorbell (`agentctl watch`) sends a heartbeat on an interval." | org-brain/docs/agent-bus/README.md:210
 - State: part: built on the bus (work wakes, updates wait, the report on a request counts as work) and in the signal score, which today decides only where a chapter begins; the three layers are named nowhere in Org Brain, and the bus and the platform's records are two stores
 - Links: 6.4, 6.7, 6.9, 6.13; 1.2 (event); 1.4 (projection); 10.5 (attention)
+- Leans on: level (0.19); event (1.2); reach (2.10); decision (3.7); rule (3.18); ask (4.12); message (6.1); score (8.11)
 
 ### 6.13 Each thing is shown in one place, in one way
 - Asks: How should what is told be laid out so that the reader can take it in and decide?
 - Situation: A reviewer must decide from a card. The card answers none of their questions without leaving the chat, the page behind it runs past what they can keep in view, and the same colour means "urgent" on one page and "finished" on the next.
 - Structure: A thing is shown to one reader in a place made for one kind of thing (Karant's word for such a place is decision surface). What is shown there is worked out from what is kept, rebuilt whole each time and never patched. The kind of place is fixed by four things: the question it serves, the kind of evidence that reads best, what counts as a reply, and how often it is read; the medium is chosen afterwards by where the reader is. In it each concept has one place; each mark has one meaning, declared before it is used; each means of emphasis has one job; a figure that moves brings its colours and sizes with it; the kind of claim chooses the kind of diagram; the first level fits what the reader can keep in view, with detail one step away; and a link is named for what the reader wants to do.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to projection, 1.4)
 - Ideas: b06-009, b06-010, b06-012, b06-058, b06-059, b06-060, b06-142, b06-144, b06-155
 - Gaps: S6
 - Sources: karant/CONTEXT.md:870-890; karant/.claude/skills/explain-visually/SKILL.md:95-149; org-brain/docs/slack-message-style.md:83-90; org-brain/knowledge/lessons/L-112.md:11-21
 - Analogy: "The thread should read like a high-end book, where the reader knows without thinking when a chapter begins, when a decision is needed, and when something is only a note." | org-brain/docs/slack-message-style.md:60
 - State: part: built for the chat thread (one job for each means of emphasis, chapter headings, the gate card as the first page of a review); a table of marks declared before use, and one answer to "what waits on this person" wherever it is shown (gap S4), are not
 - Links: 6.12, 6.24, 6.26, 6.27; 0.3 (one word, one meaning; here one mark, one meaning); 1.4 (projection); 1.5 (nothing is concluded from a projection, gap D1); 7.14 (brand: a page must mean the same for every organization)
+- Leans on: concept (0.2); link (0.7); level (0.19); claim (2.1); evidence (2.7); decision (3.7); run (4.7); step (7.7)
 
 ### 6.14 A protocol is a list of statements, each true or false of a message
 - Asks: What is a protocol, where do its rules come from, and what does it owe on the questions it leaves out?
@@ -176,6 +189,7 @@
 - Analogy: none
 - State: part: Org Brain's rules are kept as decision records and lessons that each carry the dated case behind them, and its checklists are pass or fail; no rule asks a protocol to name what it leaves out, and nothing exchanges versions at first contact
 - Links: 6.15, 6.16, 6.17; 2.8 (check); 3.18 (rule); 3.19 (standard); 3.20 (promote, gap E6); 4.4 (contract); 14.29 (nothing is built ahead of need)
+- Leans on: given (0.16); event (1.2); statement (1.16); check (2.8); approval (3.11); rule (3.18); message (6.1); cost (10.3)
 
 ### 6.15 A form has a fixed number of slots, and each is there for a reason
 - Asks: What happens when someone wants to say something the form has no place for?
@@ -188,6 +202,7 @@
 - Analogy: "widening the closed set is a decision (Event entry), flagged not shoehorned" | karant/docs/record/events.jsonl:23
 - State: part: closed lists that include "unknown" are built for status words; the bus's event kind is free text, and Org Brain keeps no list of what its forms cannot yet say
 - Links: 6.14, 6.18, 6.24; 1.2 (a closed list of types, widened only by a decision); 1.9 (status); 1.10 (unknown); 11.11 (the parts of a step of reasoning, a different thing)
+- Leans on: person (1.12); decision (3.7); request (4.1); setting (5.11); value (10.1)
 
 ### 6.16 A protocol names no tool
 - Asks: How can the tools that carry out a protocol be changed without rewriting the protocol?
@@ -200,6 +215,7 @@
 - Analogy: none
 - State: planned
 - Links: 6.8, 6.14; 5.6 (seam); 9.15 (bind); 12.1 (mechanism); 12.2 (carrier); 15.1 (route, gap F5)
+- Leans on: entry (0.5); person (1.12); evidence (2.7); check (2.8); message (6.1); protocol (6.14); step (7.7)
 
 ### 6.17 The outside of a message is read by code; the inside is read for meaning
 - Asks: What must every message between AI agents carry on its outside, and what is each field for?
@@ -212,6 +228,7 @@
 - Analogy: "INCOMPATIBLE as kinds, MAPPABLE as cargo" | karant/docs/record/event-model-diff-2026-0902.md:53
 - State: part: an Org Brain command answers with one envelope, and a bus message carries its source, kind, tags and body; a closed list of kinds, a grade of how the sender was recognised, and a declared landing place and effect are not built
 - Links: 6.4, 6.14, 6.18, 6.20; 1.2 (event); 1.14 (how the sender was recognised, gap B2); 1.16 (statement); 5.5 (boundary); 11.11 (thinking tuple: the shared working state of the source)
+- Leans on: check (2.8); ask (4.12); boundary (5.5); message (6.1); report (6.26); reading (8.1)
 
 ### 6.18 A request says when it is satisfied
 - Asks: How does one AI agent ask others for something and know when it may stop waiting?
@@ -224,6 +241,7 @@
 - Analogy: none
 - State: part: built on the bus since 14 December 2026 (direct, announcement, all, quorum, any); sharing work out by announcing it and taking bids (the Contract Net of Reid G. Smith, 1980) is not built
 - Links: 4.1 (request, defined there; this section gives its form as a message); 6.9, 6.11, 6.15; 3.11 (approval); 5.18 (lease); 13.11 (expiry); 14.9 (barrier: all, any, a majority, a quorum)
+- Leans on: person (1.12); role (3.4); approval (3.11); rule (3.18); request (4.1); ask (4.12); session (5.8); platform agent (5.8); setting (5.11); message (6.1); report (6.26); pattern (14.1)
 
 ### 6.19 A helper knows only its brief
 - Asks: What must be written down when work is passed to someone who shares none of your context?
@@ -236,6 +254,7 @@
 - Analogy: none
 - State: part: the four-part brief and each subagent's rule for what to do when unclear are built (the two rules are at org-brain/harness/subagents/haiku-coder.md:12 and sonnet-coder.md:13); the typed unit of work with dependencies and a time limit is SS Automation's and is not built here
 - Links: 6.1, 6.20; 2.14 (independence: why a reviewer is not given the maker's reasoning); 4.3 (unit of work); 4.4 (contract); 4.6 (assignment); 15.14 (the handover route)
+- Leans on: claim (2.1); check (2.8); standard (3.19); goal (4.2); unit of work (4.3); acceptance (4.17); done (4.20); report (6.26); step (7.7); reading (8.1); behaviour (11.1); context (11.4)
 
 ### 6.20 What comes back up says what was not done
 - Asks: What does a helper owe the one who sent it when it finishes?
@@ -248,6 +267,7 @@
 - Analogy: "a handoff goes SIDEWAYS, from one workflow to the next; a handback goes UP, to whoever dispatched the unit" | karant/CONTEXT.md:802
 - State: part: each subagent of ours ends with a fixed short report (what changed, how it was checked, assumptions, what is left undone or risky), and a check that was not run is reported as not run; a closed status word and the question about skipped work at the handback are not built
 - Links: 4.16 (handback, defined there; this section gives what it carries as a message and who reads it); 6.19, 6.21, 6.26; 2.7 (evidence); 2.14 (independence, gap D4); 2.18 (verdict)
+- Leans on: record (1.1); status (1.9); evidence (2.7); check (2.8); verdict (2.18); rule (3.18); run (4.7); handback (4.16); done (4.20); report (6.26)
 
 ### 6.21 A handoff says what stays, what moves and what is left open
 - Asks: How does work pass from one party to the next without anything falling between them?
@@ -260,6 +280,7 @@
 - Analogy: "the unearned status and the lost 'here's your part' are the same coin" | karant/docs/record/gaps.jsonl:396
 - State: part: the handoff of a platform agent between sessions is built, with each step checked by the bus; measuring that the work shows no break across the change (gap S7) is planned; the four-part status and the contract of a change are Karant's and are not built here
 - Links: 4.15 (handoff, defined there; this section gives its three written forms); 6.11, 6.20, 6.22; 1.13 (identity); 4.20 (done); 5.8 (session); 13.18 (successor); 15.14 (the handover route)
+- Leans on: status (1.9); verdict (2.18); decision (3.7); request (4.1); contract (4.4); handoff (4.15); done (4.20); session (5.8); platform agent (5.8); subscription (6.9); report (6.26); step (7.7); context (11.4)
 
 ### 6.22 When the one behind a name changes, it says so
 - Asks: What does an AI agent owe the person steering it when its model or its runtime has been changed?
@@ -272,6 +293,7 @@
 - Analogy: "not a courtesy, a **certificate-revocation notice**" | karant/docs/agents/swap-handover.md:10
 - State: planned
 - Links: 6.21; 1.13 (identity); 8.23 (certificate: what was shown is good only where it was shown, gap M1); 13.5 (a session ends, the one who acts does not); 16.3 (what one says of oneself is still only said)
+- Leans on: given (0.16); record (1.1); person (1.12); identity (1.13); claim (2.1); evidence (2.7); check (2.8); rule (3.18); configuration (5.12); watch (6.7); experience (13.14)
 
 ### 6.23 AI agents can work together without sending each other anything
 - Asks: Must AI agents message each other in order to coordinate?
@@ -284,6 +306,7 @@
 - Analogy: "a **Blackboard Pattern** - a shared memory space where agents read/write opportunistically without central coordination" | ss-automation/.claude/consolidate/shared-memory-layer-research.md:10
 - State: part: taking a work item before starting on it, so that another session leaves it alone, is built on the bus; a shared space of facts with a bar for entry is not
 - Links: 6.9, 6.18; 1.1 (record); 2.7 (evidence); 5.18 (lease); 14.22 (work shaped so that order does not matter)
+- Leans on: entry (0.5); fact (2.3); evidence (2.7); check (2.8); confidence (2.19); rule (3.18); goal (4.2); ask (4.12); session (5.8); message (6.1)
 
 ### 6.24 A question to a person is kept, has a fixed form, and says why it is asked
 - Asks: How should a person be asked to decide something?
@@ -296,20 +319,22 @@
 - Analogy: "A card that asks the user something must never feel like a quiz." | org-brain/docs/slack-message-style.md:168
 - State: part: built (a phase agent's question card with a reason under each choice, the recommendation card, the decision check of the self-contained message, an answer owed as an obligation); saying which loop raised an ask, and fields worked out from the run, are not
 - Links: 4.12 (ask, defined there; this section gives the form in which it reaches the person); 6.13, 6.15, 6.25; 3.7 (decision); 3.14 (default: not yet answered is not a yes, gap C8); 3.16 (gate); 4.5 (obligation); 15.9 (the decision-brief route)
+- Leans on: person (1.12); fact (2.3); request (4.1); run (4.7); ask (4.12); phase agent (7.7); cost (10.3); context (11.4); memory (11.5)
 
 ### 6.25 An answer is recorded with its question before anyone acts on it
 - Asks: What happens between a person's answer and the work that follows from it?
 - Situation: On 2 December 2026 a person pressed an answer by mistake. Nothing in the thread repeated what had been answered, so neither the person nor the platform saw the mistake until someone pointed it out. The same day an ordinary thread message reached a phase agent while a gate card was pending and changed the work under review.
 - Structure: Three acts come, in order, before the work moves. The answer is acknowledged where it was given (what was asked, what was answered, who, when): so a slip is seen at once. It is logged. And the one who acts receives the record of the decision, not only the option chosen. While a gate is pending, the only accepted actions are its three (approve, reject, ask for a revision); anything else reaches nobody, the person is told how to use the card, and the message is logged as refused: so that a gate cannot be passed by an ordinary message. The asker owes the answerer three things: each option says exactly what to do to choose it; accepting the recommendation costs one act and any other choice no more; and the options are framed with care, because a wrongly framed option gets pressed as the nearest fit. A run never waits for a person: it ends with its draft and its questions, and the answers start a new run. And a refusal is said as a refusal, or it reads as a fault.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to decision, 3.7)
 - Ideas: b06-061, b06-132, b06-147, b06-148, b06-152, b06-153, b06-177
 - Gaps: none
 - Sources: org-brain/knowledge/decisions/CD-031.md:13-21; org-brain/knowledge/decisions/CD-032.md:13-19; org-brain/docs/agent-architecture/iso-step-runner.md:12; karant/docs/record/lens-runs.md:326
 - Analogy: none
 - State: built
 - Links: 6.24, 6.28; 3.7 (decision: an answer is one); 3.13 and 4.18 (refusal, gap E9); 3.16 and 12.22 (gate); 4.7 (run); 4.12 (ask)
+- Leans on: given (0.16); record (1.1); person (1.12); reach (2.10); decision (3.7); refusal (3.13); gate (3.16); run (4.7); ask (4.12); message (6.1); phase agent (7.7); cost (10.3)
 
-### 6.26 Work that does not reach a report did not happen
+### 6.26 Work that reaches no report counts for nothing
 - Asks: What does a report owe its reader, and when is it finished?
 - Situation: The owner reads only the report, on purpose, so that the report is forced to be complete. Something he asked for was done and never mentioned. For him it does not exist, and a search through what was produced will not find it, because the search starts from the wrong end.
 - Structure: A report answers a fixed set of questions, each always in the same place (where are we, what was done, what changed, what remains, what blocks, how long, who is involved, whom to talk to, where resources should go, what to decide next), so a reader knows where to look before reading. An item is included only if it changes what the reader would decide. Fact, analysis and recommendation are kept apart, and a fact names who observed it. It tells the story and does not leave the reader to reassemble it from a list. Every known limit and open defect is stated with its severity. Unreported work is found by walking the requests, not the outputs. An open item keeps the date it was first reported until it is resolved, then appears once and drops out. A report is finished when every item in it has an answer or is dropped, and its cycle ends only by the reader's recorded acknowledgement.
@@ -320,6 +345,7 @@
 - Analogy: "issues are a storage normal form, atomising is lossy, and every list-shaped view makes the reader reassemble the problem" | karant/docs/plan.md:105
 - State: part: the owner's project report with its recorded "I caught up" is in use; the reporting standard itself is marked proposed and says that no project uses it yet; the walk through the requests for unreported work is Karant's and is not built here
 - Links: 6.1, 6.11, 6.13, 6.20; 1.16 (statement: who said so); 2.7 (evidence); 4.16 (handback, a different thing); 7.12 (delivery: what is delivered says what is missing); 15.13 (the report route)
+- Leans on: fact (2.3); reach (2.10); request (4.1); done (4.20); resource (5.17); acknowledgement (6.11); reading (8.1)
 
 ### 6.27 While work runs, one message says where it stands
 - Asks: How is a person told that work is going on, without a new message for every step?
@@ -332,6 +358,7 @@
 - Analogy: "The run record is the scoreboard." | org-brain/docs/agent-bus/README.md:139
 - State: built
 - Links: 6.12, 6.13, 6.26; 1.4 (projection); 1.9 (status); 4.7 (run); 13.9 (sign of life)
+- Leans on: record (1.1); status (1.9); person (1.12); fact (2.3); reach (2.10); decision (3.7); rule (3.18); run (4.7); ask (4.12); message (6.1); step (7.7); phase agent (7.7); clock (13.1)
 
 ### 6.28 Where a text came from decides whether it instructs
 - Asks: When is a piece of text an instruction to the one reading it, and when is it only something to weigh?
@@ -344,18 +371,20 @@
 - Analogy: none
 - State: built
 - Links: 6.2, 6.29; 1.14 (how one was recognised); 3.1 (principal); 3.2 (authority); 3.16 (gate); 5.16 (sandbox)
+- Leans on: given (0.16); person (1.12); check (2.8); decision (3.7); gate (3.16); boundary (5.5); platform agent (5.8); message (6.1); channel (6.6); report (6.26); reading (8.1)
 
 ### 6.29 A fact that arrives by a way we cannot see enters as a claim
 - Asks: What is done with something learned outside every channel the system can observe?
 - Situation: The owner promises an outside partner, in a private chat, an analysis by Friday. Nothing in the system saw the promise. On another day a person says: "he told me he finished it".
 - Structure: A fact can reach us by a channel the system cannot observe: one person relaying another, or a change in a world the system has no access to (the sources say such a fact came out of band, a term narrowed from telecommunications). It enters as a claim and never as a fact: it is checked against evidence the system can see before anything is built on it, and the check is reported with its evidence named. A promise made that way is recorded, and is then owed. Acts outside the system are logged by class as a lower bound and never as a score. And when the same kind of thing keeps arriving out of band, that is the sign to build the channel.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to claim, 2.1)
 - Ideas: b06-057, b06-168
 - Gaps: C1
 - Sources: karant/CONTEXT.md:1051-1060; karant/docs/record/out-of-band-robert-2026-0904.md:23; karant/docs/record/leak-ledger.jsonl:1; karant/docs/record/events.jsonl:23
 - Analogy: "the relay is a bridge, not an architecture" | karant/CONTEXT.md:1059
 - State: part: one case is a rule today (a message sent through a chat connector is never a gate approval); the general rule, that such a fact enters as a claim and is checked first, is planned
 - Links: 6.2, 6.6, 6.28; 2.1 (claim); 2.7 (evidence); 2.16 (primary source); 4.5 (obligation)
+- Leans on: term (0.3); person (1.12); claim (2.1); fact (2.3); evidence (2.7); check (2.8); reach (2.10); done (4.20); channel (6.6); score (8.11)
 
 ## Fates
 

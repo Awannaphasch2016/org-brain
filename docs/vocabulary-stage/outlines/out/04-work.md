@@ -9,7 +9,7 @@
 
 ## Sections
 
-### 4.1 A request nobody can find later was never made
+### 4.1 A request nobody can find later binds no one
 - Asks: When has work actually been asked for?
 - Situation: In a call someone says a report is needed by Friday. On Friday nobody can show who asked, for what, or whether anyone agreed to do it; a passing idea from the same call was quietly turned into a ticket nobody wanted.
 - Structure: Asking is an act that leaves a record someone who was not there can find. Noticing a need, noting an idea and committing to work are three separate acts; a need that was only inferred is not an order to build; what is not taken up is dropped in the open with what it matched. The request is kept as given, apart from how it was read.
@@ -20,6 +20,7 @@
 - Analogy: "the fog of war — the dim view of decisions and investigations you can tell are coming but can't yet pin down" | karant/.claude/skills/wayfinder/SKILL.md:84
 - State: part: the start of a project and a work item on the agent bus are recorded and can be found; one request record for every kind of work, with the request as given kept apart from its reading, is planned
 - Links: 1.1 (record); 1.16 (statement); 4.3; 4.5; 4.19; 6.18 (the message form of a request, which links here)
+- Leans on: given (0.16); record (1.1); report (6.26)
 
 ### 4.2 What is wanted is named by what would show it
 - Asks: How does anyone know what the one who asked would count as having got it?
@@ -32,6 +33,7 @@
 - Analogy: none
 - State: part: goals and their evidence are kept; the trace by id from scope item to acceptance row exists for a customer project's requirements, not yet for goals
 - Links: 2.7 (evidence); 2.11 (what would count, written before the run); 4.4; 4.20; 7.5 (requirement)
+- Leans on: statement (1.16); evidence (2.7); check (2.8); requirement (7.5)
 
 ### 4.3 A unit of work is what one yes or no covers
 - Asks: How big is one piece of work, and where does it end?
@@ -44,6 +46,7 @@
 - Analogy: "it is a carving error, not a missing route" | karant/docs/plan.md:167-168
 - State: part: a step of a customer's project with its gate card is one such unit, and so is an issue built as one commit; no record names the unit of work itself
 - Links: 2.11 (what would count, written before the run); 3.7 (decision); 4.4; 4.18; 4.21; 7.7 (step); 7.9 (workflow definition)
+- Leans on: person (1.12); decision (3.7); session (5.8); step (7.7)
 
 ### 4.4 What is agreed is what must be true and how it will be checked, not how to build it
 - Asks: What does the one who asks agree to before work starts, and what is left to the one who does?
@@ -56,6 +59,7 @@
 - Analogy: "a requirement with no box is a wish" | karant/docs/spec/PHASE-1.md:1120
 - State: part: each phase of a customer's project has written criteria and a rubric its work is scored against; a contract per unit of work that a person approves in place of the build steps, with its conditions for undoing, is planned
 - Links: 2.8 (check); 2.11 (answer key); 3.11 (approval); 3.12 (consent); 4.3; 4.11; 4.13; 4.17; 5.21 (fallback); 7.5 (requirement); 15.9 (the decision-brief route); 15.10 (the change route)
+- Leans on: person (1.12); scope (2.2); check (2.8); approval (3.11); doer (4.6); ask (4.12); step (7.7)
 
 ### 4.5 What you say is needed, someone else must settle
 - Asks: Who owes what to whom, by when, and why may I not settle it myself?
@@ -68,6 +72,7 @@
 - Analogy: none
 - State: built
 - Links: 1.1 (record); 1.9 (status); 1.10 (a missing record means one of three things); 3.7 (decision); 3.16 (gate); 4.1; 4.10; 4.12; 4.20
+- Leans on: record (1.1); gate (3.16); run (4.7); phase agent (7.7)
 
 ### 4.6 Who does it, on what terms, for how long, is one record
 - Asks: Who is doing this piece of work, in what role, and what may they do while they have it?
@@ -80,6 +85,7 @@
 - Analogy: none
 - State: planned: three partial records exist (a person's role on a project, a step run, a platform agent's session) and a platform agent takes a bus item with a recorded act; no one record carries role, contract and span together
 - Links: 1.13 (identity); 3.2 (authority); 3.4 (role); 4.4; 4.7; 4.15; 5.18 (lease); 14.12 (intelligent unit)
+- Leans on: term (0.3); record (1.1); person (1.12); identity (1.13); role (3.4); contract (4.4); session (5.8); configuration (5.12)
 
 ### 4.7 An attempt is not the work
 - Asks: What happens to the work when the one doing it stops, fails or is replaced?
@@ -92,6 +98,7 @@
 - Analogy: "Gas City separates the work (beads) from the workers (sessions) so work survives session death." | karant/docs/record/gascity-agent-model-recon-2026-0927.md:195
 - State: built
 - Links: 1.1 (record); 1.3 (entity); 4.3; 4.14; 4.15; 5.20 (safe to repeat); 13.5 (a session ends, the one who acts does not)
+- Leans on: record (1.1); doer (4.6); session (5.8); message (6.1); memory (11.5)
 
 ### 4.8 What must come first is a shared fact; what matters most is not
 - Asks: In what order must work be done, and who decides that?
@@ -104,6 +111,7 @@
 - Analogy: none
 - State: part: an open obligation blocks its gate and a project's issues are built in dependency order; a stored, person-confirmed dependency between units of work, and an order counted from it, are planned
 - Links: 4.3; 4.5; 4.9; 4.10; 5.4 (what a thing runs on, which links here); 10.16 (slack); 10.17 (buffer); 14.9 (work done side by side); 14.22 (work shaped so that order does not matter)
+- Leans on: given (0.16); person (1.12); fact (2.3); done (4.20); store (5.1)
 
 ### 4.9 What can be done now is worked out, never remembered
 - Asks: What should be picked up next, by whom, and how do I know the list is whole?
@@ -116,32 +124,35 @@
 - Analogy: "memory is not a queue, and a lane held in the head empties silently whenever attention moves" | karant/docs/record/gaps.jsonl:115
 - State: part: "Waiting on you" lists what waits on one person and each platform agent has its queue on the bus; one projection worked out from all records, for people and AI agents alike, split by whose move is next, is planned
 - Links: 1.4 (projection); 1.5 (as-of); 4.8; 4.10; 4.12; 6.13 (surface)
+- Leans on: record (1.1); projection (1.4); person (1.12); done (4.20); report (6.26)
 
 ### 4.10 Nothing waits without saying on what
 - Asks: When work is not moving, how is that told apart from work nobody started, work put off on purpose, and work that is lost?
 - Situation: An item has shown "in progress" for three weeks. Its doer is waiting for a design review; the board says nothing of it, so nobody calls the review. Another doer reports itself blocked while its own helpers are still running.
 - Structure: Not moving is never a bare word. It is read from named things: a dependency not yet closed, an obligation still open with what is awaited, from whom and since when, or a decision to put the work off that names its return. A doer that cannot go on raises the question at once and never waits in silence; waiting on its own helpers is not being blocked. Because those records already carry the fact, storing "waiting" as a second fact would put it in two places that can disagree.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to status, 1.9)
 - Ideas: b04-005, b04-044, b04-052, b04-274, b04-273, b04-143, b04-129, b04-208, b04-074
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:180-181; ss-automation/.claude/commands/task-manager.md:177; ss-automation/.claude/specifications/workflow/2026-01-17-file-based-task-manager-for-agent-kernel.md:184; org-brain/docs/reporting-standard/README.md:162
 - Analogy: none
 - State: part: an open obligation shows what a gate waits on, and the reporting standard stores "blocked" and "waiting" as statuses of a phase; reading "blocked" from dependencies and obligations alone is planned
 - Links: 1.4 (projection); 1.9 (status); 3.16 (gate); 4.5; 4.8; 4.9; 4.12; 13.4 (work waits for the thing to happen, not for time to pass)
+- Leans on: record (1.1); fact (2.3); decision (3.7); obligation (4.5); doer (4.6); dependency (4.8); report (6.26)
 
 ### 4.11 The plan belongs to the one who does, and is written as what will be seen
 - Asks: What is a plan, if it is not the thing the one who asked approved?
 - Situation: A plan lists ten steps. After step six nobody can tell whether the work is on course, because no step said what would be seen once it was finished.
 - Structure: The plan is the doer's own account of how the contract will be met. It sits on a fixed path from the request in plain words down to the made things: what is meant, the named answers to be used, how they map onto the tools at hand, and the things themselves. Each step is written as a prediction that can be checked, and is settled when the step lands; a step that cannot be written as a check is not ready. The plan names what it rests on, what is not yet known and its riskiest guess, and it is shown whole before any part of it runs.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to hypothesis, 2.11)
 - Ideas: b04-007, b04-008, b04-075, b04-098, b04-265, b04-022, b00-105
 - Gaps: none
 - Sources: karant/.claude/skills/before-after/SKILL.md:86-97; karant/skills/karant-sprint/SKILL.md:32; agent-kernel-mcp/resources/.claude/principles/core-principles.md:175-179; karant/.claude/skills/work-graph/SKILL.md:43
 - Analogy: none
 - State: part: a customer's project has a project plan document; a plan kept as one prediction per step and settled after each step is planned
 - Links: 2.8 (check); 2.11 (what would count, written before the run); 4.1; 4.4; 4.13; 11.10 (deliberation); 14.1 (pattern)
+- Leans on: check (2.8); request (4.1); contract (4.4); doer (4.6); run (4.7); step (7.7)
 
-### 4.12 A person is asked once, late, with everything prepared
+### 4.12 A person is asked once, with everything prepared, before the work that depends on the answer goes on
 - Asks: When should the one doing the work stop and ask a person, and what must the question bring with it?
 - Situation: A run stops eleven times to ask things it could have looked up, and the person starts approving without reading. Another run never stops, and guesses a choice only the customer could make.
 - Structure: A question to a person is an obligation the doer raises. It must be something the inputs do not settle; it comes after everything a machine can do has been done; and it arrives as a brief that can be answered in one reply. A question a machine could have answered is a fault even when the answer comes back fine. The doer asks when a wrong guess would cost more than the stop, before effort is wasted and not after it is stuck. The answer is written into what the work must meet and into its history, and it replaces what it corrects.
@@ -152,18 +163,20 @@
 - Analogy: "a question above the line reaching the sponsor is an inner-loop leak — the defect even when the answer comes back fine" | karant/docs/record/telegram-e2e-recon-2026-0915.md:66-67
 - State: part: a phase agent's question goes to a person, waits as an obligation and appears under "Waiting on you" (the code's word is question); the rules that the question comes late and ready, and that the answer replaces what it corrects, are planned
 - Links: 3.7 (decision); 3.10 (decided by a person only); 4.5; 4.9; 4.10; 4.14; 6.24 (the form of an ask, which links here); 6.25 (answer); 10.5 (attention); 12.23 (stop); 15.9 (the decision-brief route)
+- Leans on: person (1.12); obligation (4.5); doer (4.6); run (4.7); done (4.20); brief (6.19); reading (8.1); cost (10.3)
 
 ### 4.13 When the work proves the agreement wrong, the agreement is reopened
 - Asks: What should a doer do on finding that the task itself is wrong?
 - Situation: Halfway through, a doer finds that an agreed criterion cannot be met. Three ways are open and all are bad: follow the agreement and deliver something useless, depart from it quietly, or stop and sit.
 - Structure: An agreement the work has shown to be false is void, wherever the unit stands, and this comes from progress, not from failure. The doer stops, tells the person, and the unit goes back to being a request whose criteria are agreed again; the criterion is reworded aloud, with the old wording and the verified reason kept. Doubt alone does not stop work: it is written down and raised at the next stop already due.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to contract, 4.4)
 - Ideas: b04-269, b04-270, b04-072, b03-002
 - Gaps: none
 - Sources: karant/.claude/skills/palad/SKILL.md:72-77; karant/.claude/skills/palad/SKILL.md:203-222; ss-automation/.claude/specs/flowstack-system/architectural-analysis.md:114; karant/docs/spec/SPRINTS.md:1162
 - Analogy: "a criterion nobody could satisfy is not a bar, it is a permanently red line people learn to skip past" | karant/docs/spec/SPRINTS.md:1162-1163
 - State: planned: today a defect found in approved work starts a new run, and nothing voids an agreed criterion while the work is under way
 - Links: 3.26 (a new decision replaces the old one and names it); 4.4; 4.12; 4.18; 4.21
+- Leans on: person (1.12); request (4.1); doer (4.6)
 
 ### 4.14 Every stop says why, and stopping is not finishing
 - Asks: Why did the work stop, and does stopping mean it is done?
@@ -176,6 +189,7 @@
 - Analogy: "Terminate when gradient becomes insignificant, not after fixed iterations." | ss-automation/.claude/commands/run.md:42
 - State: part: every run records one stop reason from a closed list; a ranked order among reasons, and "stopped yielding anything new" as a reason, are planned
 - Links: 4.7; 4.12; 4.20; 6.27 (run status); 11.17 (gradient); 11.18 (stagnated); 12.23 (stop)
+- Leans on: run (4.7); done (4.20); report (6.26)
 
 ### 4.15 Work handed on carries its reason and where it stands
 - Asks: What must travel with work when it passes to another doer or another session?
@@ -188,6 +202,7 @@
 - Analogy: "a handoff goes SIDEWAYS, from one workflow to the next; a handback goes UP, to whoever dispatched the unit" | karant/CONTEXT.md:802-804
 - State: part: a platform agent hands its work on by a written procedure and a bus item keeps dated progress entries; a required content for every handoff is planned
 - Links: 4.6; 4.7; 4.16; 6.19 (brief); 6.21 (what a handoff message says, which links here); 13.5 (a session ends, the one who acts does not); 13.18 (successor); 15.14 (the handover route)
+- Leans on: person (1.12); contract (4.4); doer (4.6); session (5.8); context (11.4); memory (11.5)
 
 ### 4.16 Work handed back says what was done, what shows it, and what was not done
 - Asks: What does the one who did the work owe when handing it back?
@@ -200,6 +215,7 @@
 - Analogy: none
 - State: part: run findings and the subagent log keep what a phase agent and its subagents reported; a required form of result, evidence and what was not done is planned
 - Links: 2.7 (evidence); 4.15; 4.17; 4.20; 6.20 (the handback message, which links here); 6.26 (report); 15.13 (the report route)
+- Leans on: given (0.16); claim (2.1); evidence (2.7); doer (4.6); done (4.20); report (6.26)
 
 ### 4.17 The one who did it is not the one who accepts it
 - Asks: Who says the work is accepted, and by what rule?
@@ -212,6 +228,7 @@
 - Analogy: "a model's subjective score is exactly what "a cast is a promise, not a check" warns against" | karant/docs/record/scouting-workflows-A-2026-0917.md:140-141
 - State: part: a gate is decided by the people named for that step, under an all-or-any rule, and each decision is recorded; a reviewer gives evidence only. For the platform's own work the doer may still merge its own change where the owner has allowed it
 - Links: 2.7 (evidence); 2.14 (independence); 3.7 (decision); 3.9 (decider); 3.14 (not yet answered is not a yes); 3.15 (how many must say yes); 3.16 (gate); 4.4; 4.18; 4.20; 5.13 (what was tested is what ships); 7.11 (user acceptance); 14.8 (separation of duties)
+- Leans on: record (1.1); evidence (2.7); decision (3.7); rule (3.18); contract (4.4); score (8.11)
 
 ### 4.18 A no always says why, and the why says where the work goes
 - Asks: What happens to work that is refused?
@@ -224,18 +241,20 @@
 - Analogy: "Validate failing is a fork, not a wall" | karant/docs/spec/FACTORY.md:273
 - State: part: a finding carries a class that sends it to the writer, to a person or back to the unit; a person's rejection at a gate does not yet send the work on by the kind of its reason
 - Links: 3.13 (refusal); 4.3; 4.13; 4.17; 4.19; 14.15 (the same failure a second time changes the kind of try)
+- Leans on: evidence (2.7); check (2.8); refusal (3.13)
 
 ### 4.19 Work may end without a yes, and that is written down too
 - Asks: How does work end when it is not going to be accepted?
 - Situation: A request is turned down in March and its ticket deleted. In June the same request arrives, is argued through again and is turned down for the same reason. A failed attempt was deleted as well, so nobody can study why it failed.
 - Structure: Ending a unit on purpose without accepting it is an act of its own, recorded with its reason. Nothing is erased, since the unit still had a history. What was ruled out of scope stays closed and comes back only as a new request. Requests that were turned down are kept and read before the next one is judged. A failed attempt is kept for study. The first unit of an effort may rightly end the effort.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to retirement, 1.11)
 - Ideas: b04-018, b04-020, b04-097, b04-070
 - Gaps: none
 - Sources: karant/CONTEXT.md:4079-4082; karant/.claude/skills/palad/SKILL.md:129-132; karant/.claude/skills/triage/SKILL.md:83; karant/.claude/skills/wayfinder/SKILL.md:99
 - Analogy: none
 - State: part: an obligation can be waived and a run stopped, each on record; dropping a unit of work with its reason as one recorded act is planned
 - Links: 1.1 (record); 1.11 (nothing is removed); 3.7 (decision); 4.1; 4.18; 4.21
+- Leans on: scope (2.2); request (4.1)
 
 ### 4.20 Done is read from one named record
 - Asks: What makes it true that a piece of work is done?
@@ -248,18 +267,20 @@
 - Analogy: "winnings secured but not yet paid out" | karant/CONTEXT.md:258-259
 - State: part: a run's stop reason "verified" is given by a judge other than the run, and a gate decision is recorded; nothing yet says which record makes a unit of work done, and an acceptance does not have to say where its evidence is
 - Links: 1.1 (record); 1.9 (status); 2.7 (evidence); 2.8 (check); 4.5; 4.14; 4.17; 6.3 (done depends on who receives it); 12.14 (a check never seen failing is not a check); 15.12 (the done-check route)
+- Leans on: record (1.1); status (1.9); claim (2.1); evidence (2.7); check (2.8); doer (4.6); run (4.7); acceptance (4.17)
 
 ### 4.21 Where a unit stands is shown, not said
 - Asks: What places can a unit of work be in, and which moves between them are allowed?
 - Situation: Asked where an item stands, a doer says "the tests should pass". Nothing can be pointed at, so nobody can tell whether the work has been attempted, checked or accepted.
 - Structure: A unit is always in exactly one place of a short fixed list: asked, agreed, attempted, checked, accepted, closed, with side places for a named failure and for a split. Each place is claimed only by pointing at what shows it; with nothing to point at, the unit is in the earlier place. The moves are a closed list too: some a machine makes, one only a person makes, one voids the agreement, one drops the unit. The whole is one loop from the request to the record of how it went, and the next request starts from that record.
-- Arrives at: none (connecting section)
+- Arrives at: none (links to status, 1.9)
 - Ideas: b04-002, b04-196
 - Gaps: S3
 - Sources: karant/.claude/skills/palad/SKILL.md:37-93; karant/.claude/skills/palad/SKILL.md:95-100; karant/CONTEXT.md:4044-4047; agent-kernel-mcp/resources/.claude/commands/run.md:60
 - Analogy: none
 - State: part: the allowed moves are declared for two product workflows and for obligations; one declared loop for every unit of work is planned
 - Links: 1.9 (status); 4.1 to 4.20; 9.12 (law); 13.14 (experience)
+- Leans on: record (1.1); person (1.12); request (4.1); unit of work (4.3); doer (4.6)
 
 ## Fates
 

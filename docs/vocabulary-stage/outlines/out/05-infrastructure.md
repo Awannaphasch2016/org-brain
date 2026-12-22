@@ -1,4 +1,4 @@
-# 5. Infrastructure
+# 5. Stores and sessions
 
 - Poles: what is carried | what carries it
 - Question: What is everything kept in and run on, and what becomes of it when that place fails or ends?
@@ -20,18 +20,20 @@
 - Analogy: none
 - State: part: four databases, the repository and a secrets manager are in use; no store says what it is for, who may write to it, or how strongly it resists a change nobody recorded (gap S1, left to the database phase).
 - Links: 1.1, 1.6 (what a row is about settles how it is kept), 1.17; feeds 5.2, 5.3
+- Leans on: platform agent (5.8); reading (8.1)
 
 ### 5.2 A thing has one home, and every other place says it has a copy
 - Asks: When the same thing is in two places, which one is right?
 - Situation: Karant had a table that was meant to be the record, but the machines doing the work could not reach it, so each wrote to a file; the file quietly became the real record and nobody was told. SS Automation copies its shared rules from one central repository to every project, and warns that a rule corrected in the project where the fault was found is written over by the next sync.
 - Structure: One store is a thing's home, the only place it is changed. Any other place has a copy: never changed where it lands, refreshed from the home (removals included), and able to say how old it is or to refuse to be used when too old. A stored reference to an outside thing is a copy too, and is checked against that thing before use. A second home is not a safeguard: it makes the two drift and then needs a check to close the drift.
-- Arrives at: none (said in plain words)
+- Arrives at: none (links to store, 5.1)
 - Ideas: b05-001, b05-009, b05-014, b05-016, b05-052, b05-063, b05-071, b05-073, b05-116, b05-117, b05-141
 - Gaps: none
 - Sources: karant/docs/record/settings-sync-recon-2026-0921.md:178-182 and 818-822; karant/docs/record/gaps.jsonl:459; ss-automation/docs/guides/multi-project-orchestration.md:178 and 365 (corrected place for b05-073 and b05-071); org-brain/knowledge/decisions/CD-060.md:17-19
 - Analogy: "a store the writers cannot reach DEGRADES INTO A MIRROR SILENTLY" | karant/docs/record/gaps.jsonl:459
 - State: part: a check refuses a repository file that copies what a database keeps (CD-060), model prices have one copy (CD-057), and generated files are never edited by hand; a copy that states its age or refuses to be used when stale is not built.
 - Links: 5.1; 1.4 (a projection is worked out; a copy is taken); feeds 5.10, 5.13, 5.14; taken further at 12.13 and 14.21
+- Leans on: drift (0.14); record (1.1); check (2.8); reach (2.10); rule (3.18); store (5.1); project (7.3)
 
 ### 5.3 How long a thing lasts is settled when it is made, by where it is put
 - Asks: Will this still be here when someone needs it?
@@ -44,6 +46,7 @@
 - Analogy: "the board source eaten by the tmp reaper three times before moving to the durable home" | karant/docs/agents/storage.md:72-74
 - State: part: one decision keeps every bus event (CD-055) and vendors set an expiry on saved sandbox snapshots; no store of Org Brain states how long it keeps things, and one schema comment contradicts the decision (gap B10).
 - Links: 5.1; 1.1, 1.17; feeds 5.17; 13.2, 13.6, 13.7 and 13.11 build on it
+- Leans on: event (1.2); decision (3.7); store (5.1); session (5.8); platform agent (5.8)
 
 ### 5.4 What a thing runs on comes first and changes first
 - Asks: What has to be there, and in what order, before this works?
@@ -56,6 +59,7 @@
 - Analogy: "This is the chicken-and-egg infrastructure - can't use remote state that doesn't exist yet." | ss-automation/docs/adr/007-single-root-terraform-architecture.md:47
 - State: part: single cases are built (the platform's schema is made the first time its database is used, and an environment update is applied before a new machine starts work); there is no kept list of what depends on what, and no place where a runtime's limits are written beside the design.
 - Links: 4.8 (dependency, defined there in the general sense); 5.1; feeds 5.5, 5.10, 5.11
+- Leans on: given (0.16); fact (2.3); run (4.7); store (5.1); step (7.7); value (10.1)
 
 ### 5.5 Things break where one part hands to another
 - Asks: Each part works; why does the whole not?
@@ -68,18 +72,20 @@
 - Analogy: "Each boundary represents a discontinuity where assumptions, configurations, or type systems change" | ss-automation/.claude/abstractions/architecture-2026-01-03-cross-boundary-contract-testing.md:13
 - State: part: single boundaries are enforced (an organisation's rows are kept apart by the schema, CD-038; a sandbox's network is closed); no list of Org Brain's boundaries gives for each what is agreed, how it is enforced and how it fails.
 - Links: 5.4; feeds 5.6, 5.9, 5.16; 2.2 and 2.12 use the word before this book and no earlier book defines it (see the doubts); 6.5, 6.8 and 6.17 link here; 2.8 and 12.16 say how a check must touch what it is about
+- Leans on: record (1.1); role (3.4); run (4.7); step (7.7); value (10.1)
 
 ### 5.6 A part can be replaced only where the line was drawn for replacing
 - Asks: Could this vendor, runtime or tool be swapped without rewriting what uses it?
 - Situation: Karant named one file as the only place that knew which tracker product was in use, so that changing tracker would mean rewriting that file. Four of the tracker's own label words sat outside it, and nothing noticed, because the rule was about where code sat.
 - Structure: A boundary defined by where a part sits cannot notice its own breach; one defined by what could be put in its place can. In front of it, work names what is wanted and one table alone turns that into the outside system's word. Behind it, each candidate is described by what it can and cannot do, gives back the same shape of result, and is chosen by scoring it against what must stay true, which has to be written before any evidence is gathered. A rented part stays replaceable only while that table is ours.
-- Arrives at: none (said in plain words; Karant's word is "seam", borrowed from software design, where Feathers' seam is a place where behaviour can be changed without editing there)
+- Arrives at: none (links to boundary, 5.5)
 - Ideas: b05-004, b05-011, b05-018, b05-023, b05-028, b05-041, b05-044, b05-113
 - Gaps: none
 - Sources: karant/docs/adr/0002-tracker-substrate-seam.md:70-82; karant/CONTEXT.md:114-122; karant/docs/spec/DAYTONA-RUNNER.md:75-78; karant/docs/record/infra-toolbox-recon-2026-0912.md:6-9
 - Analogy: "the rent metaphor coined here for its honest connotations: rented capability can be repriced or evicted" | karant/CONTEXT.md:3336-3337
 - State: part: a step can run through two mechanisms that take the same run request and give back the same outcome (harness/README.md:173), and the vendor for model calls is chosen by one setting (CD-048); no such line is checked by trying a substitute.
 - Links: 5.5, 5.4; feeds 5.21; 6.8 (the carrier can be swapped), 6.16 (a protocol names no tool), 10.8 (what is rented, and the mapping kept), 14.19
+- Leans on: evidence (2.7); rule (3.18); boundary (5.5)
 
 ### 5.7 The one who acts is not the machine it acts on
 - Asks: If the machine is replaced, what is lost?
@@ -92,6 +98,7 @@
 - Analogy: "identity is never constitutive of the body, because if it were, moving would be dying" | karant/CONTEXT.md:3370-3371
 - State: part: a cloud session records its own id on the bus and each machine reports which environment updates it has; no record says in which body an act was done, and the word is not yet in code.
 - Links: 1.13 (identity); 5.1; feeds 5.8, 5.16; 13.5, 16.1, 16.8 and 16.9 link here
+- Leans on: book (0.8); given (0.16); identity (1.13); run (4.7); done (4.20); store (5.1); platform agent (5.8); memory (11.5); hook (12.4)
 
 ### 5.8 One identity acts through one session at a time
 - Asks: Who is acting as Pia right now, and what if two are?
@@ -104,6 +111,7 @@
 - Analogy: "Calling it back is rehiring it." | org-brain/GLOSSARY.md:29
 - State: built (one live session per platform agent, takeover, and refusal of a replaced session are enforced by the bus's functions, not against SQL written by hand). A handoff measured as "no gap across the change" (gap S7) is planned.
 - Links: 5.7; 1.13; the existing entry platform agent is taught here; feeds 5.18, 5.19; 13.5 links here; 4.15, 6.21 and 13.18 say what is handed to the next session; 6.22
+- Leans on: identity (1.13); run (4.7); body (5.7)
 
 ### 5.9 The same code runs in separate surroundings, and a mistake stays in one
 - Asks: Can something done while trying things out reach the real thing?
@@ -116,6 +124,7 @@
 - Analogy: "Reduces blast radius (dev changes can't break prod)" | ss-automation/docs/deployment/MULTI_ENV.md:48
 - State: part: each project's database has a production and a preview branch (CD-023) and the bus has two sets of thresholds; test platform agents sit on the production list (gap F7, raised as its own issue).
 - Links: 5.1, 5.5, 5.7; feeds 5.10, 5.11, 5.13; 14.25
+- Leans on: address (0.9); person (1.12); reach (2.10); approval (3.11); run (4.7); done (4.20); store (5.1); session (5.8); platform agent (5.8); value (10.1)
 
 ### 5.10 A change to the machines reaches every machine, and each says whether it has it
 - Asks: How do I know every machine has the new tool?
@@ -128,6 +137,7 @@
 - Analogy: none
 - State: built
 - Links: 5.7, 5.8, 5.9, 5.2
+- Leans on: reach (2.10); run (4.7); session (5.8); platform agent (5.8); report (6.26); step (7.7)
 
 ### 5.11 What makes a value differ decides where it lives
 - Asks: Should this value be written in the code, kept in a file, or given from outside?
@@ -140,6 +150,7 @@
 - Analogy: "Configuration has a "variation axis"" | ss-automation/docs/guides/configuration-variation.md:13
 - State: part: Org Brain names its settings and keeps their values outside the code and outside the database (CD-038; `routines.mjs` names a setting's prefix, never its value); no stated rule sorts a value by what makes it differ.
 - Links: 5.4, 5.7, 5.9; feeds 5.12, 5.14; 8.22 (a setting is chosen by its results)
+- Leans on: address (0.9); given (0.16); run (4.7); body (5.7); environment (5.9); step (7.7); value (10.1)
 
 ### 5.12 One run sees one world, and the world is written down
 - Asks: What exactly was this run given?
@@ -152,6 +163,7 @@
 - Analogy: "the cockpit is ours (Telegram, the Karant UI), the engine bay is swappable" | karant/CONTEXT.md:2583-2584
 - State: part: a step's harness is resolved from layers and each run record carries the mechanism and a fingerprint of what the step loaded; a check of the whole configuration at the start, with no defaults for required values, is not claimed.
 - Links: 5.11; 4.3 (unit of work), 4.7 (run); 1.8 (the fingerprint is how a configuration is recorded); feeds 5.13; 11.4 (context)
+- Leans on: given (0.16); check (2.8); reach (2.10); default (3.14); rule (3.18); unit of work (4.3); run (4.7); body (5.7); setting (5.11); project (7.3); step (7.7); value (10.1)
 
 ### 5.13 What was tested is what ships; only its name moves
 - Asks: Is the thing now running the thing that was checked?
@@ -164,6 +176,7 @@
 - Analogy: "The `live` alias is the contract with API Gateway. Until you move that pointer, users get the old code." | ss-automation/docs/deployment/LAMBDA_VERSIONING.md:20
 - State: part: built for a step's harness, for a grader (a changed fingerprint makes it uncalibrated) and for a grader prompt (CD-078); not claimed for the platform's own releases, where a merge builds again.
 - Links: 1.8 (fingerprint, defined there), 1.7 (the name that moves is an alias); 5.9, 5.12, 5.2; 2.13 (sameness), 2.18 (verdict), 3.11 (an approval is of one exact version); 14.25 names the pattern
+- Leans on: given (0.16); verdict (2.18); knowledge (2.28); rule (3.18); environment (5.9)
 
 ### 5.14 A secret has one home and is pointed to, never copied
 - Asks: Where may a secret be, and who ever sees it?
@@ -176,6 +189,7 @@
 - Analogy: "the value stays in one home with one revoke point, and whoever writes the reference never holds it" | karant/.claude/skills/doppler/SKILL.md:45-46
 - State: part: built are a database that keeps a setting's name and never a secret (CD-038), an account key kept only as its hash and shown once, and a machine that gets a placeholder which the network fills in; the rule that an AI agent never reads or prints a secret is instruction only (STD-SEC-001), with one hook that blocks old transcripts.
 - Links: 5.11, 5.2; 1.8 (a hash kept in place of the value); feeds 5.15
+- Leans on: record (1.1); note (2.26); session (5.8); platform agent (5.8); setting (5.11); step (7.7); value (10.1)
 
 ### 5.15 A key says who is asking, has a grade, and can be taken back
 - Asks: What may this key do, and how is it stopped?
@@ -188,6 +202,7 @@
 - Analogy: none
 - State: built: account keys are minted, end on a date, roll over and are revoked, and a guarded write fails at once without the limited login.
 - Links: 5.14, 5.9; 3.29 (account key, defined there); 1.13 and 1.14 (how an identity is recognised); 3.2 and 3.3 (whose authority a key acts with); 12.10 (fail closed)
+- Leans on: record (1.1); identity (1.13); request (4.1); run (4.7); store (5.1); platform agent (5.8); environment (5.9); secret (5.14); channel (6.6); report (6.26); reading (8.1); grade (12.6)
 
 ### 5.16 Untrusted work gets walls first and doors one at a time
 - Asks: What can code that nobody has read yet reach?
@@ -200,6 +215,7 @@
 - Analogy: "a tenancy poka-yoke (cannot exfiltrate)" | karant/docs/record/capability-trials.jsonl:23
 - State: built (STD-SEC-005, enforced in `lib/run-config.mjs` and `lib/implementation.mjs`; CD-028).
 - Links: 5.7, 5.5, 5.15; 2.10 (reach, declared before the work); feeds 5.17; 12.12 (the guard that leaves nothing to guard)
+- Leans on: reach (2.10); run (4.7); body (5.7); phase agent (7.7)
 
 ### 5.17 Whatever is started goes on costing until someone ends it
 - Asks: What is still there that nobody needs, and who ends it?
@@ -212,6 +228,7 @@
 - Analogy: "An UNBOUND check survives what it watched and reports on something no longer there, which reads as a fault and is a ghost." | karant/CONTEXT.md:2134-2136
 - State: part: a watch finds running sandboxes that nothing keeps alive, stops them and records each stop; snapshots are only reported; an old cloud session is archived by a person; there is no one list of every kind of resource, and test platform agents stay listed (gap F7).
 - Links: 5.16, 5.8, 5.3, 5.9; 1.11 (nothing is removed from the record; a resource is ended); 10.3 and 10.6 (what it costs while it runs); 13.13 (marked, watched, then taken away)
+- Leans on: check (2.8); run (4.7); sandbox (5.16); watch (6.7)
 
 ### 5.18 Work in hand belongs to a session only for a while
 - Asks: What becomes of work a session took and never finished?
@@ -224,18 +241,20 @@
 - Analogy: "a **reaper** that releases stale claims" | karant/docs/spec/RUNNER.md:214
 - State: built (a claim on the bus lasts 15 minutes, is renewed by the session's reports and by progress, and returns to the queue when it runs out; an item is parked after its allowed attempts).
 - Links: 5.8; 4.6 (an assignment is given for a span by a decision; a lease runs out by itself); feeds 5.19, 5.20; 13.11 (what happens when the time runs out)
+- Leans on: given (0.16); person (1.12); claim (2.1); note (2.26); run (4.7); session (5.8)
 
 ### 5.19 Silence is not health
 - Asks: How do we know it is still running, and that our "stop" reached it?
 - Situation: A worker in Karant whose key had run out was answered "no work" each time it asked, and went on asking. From outside it looked like a quiet day: "the factory is quiet". On Org Brain's bus a session that stops reporting may have been archived, deleted, stopped by the cloud, or gone deaf, and the bus cannot tell which.
 - Structure: Whether something is alive cannot be read from its not complaining. The running thing reports on an interval, and the age of its last report, read against the clock, says available, silent or lost; this is a projection that reads the clock, not a status. A service's report tests its connections outward, not only itself. A remote worker that cannot reach home stops, and reporting in is also how a withdrawal reaches it. To learn that something is ready, ask it; never wait a fixed time and assume.
-- Arrives at: none (said in plain words; the bus's word is "heartbeat", and 13.9 defines "sign of life" for the same thing)
+- Arrives at: heartbeat (new as an entry; the agent bus's word; borrowed from distributed systems, which took it from medicine)
 - Ideas: b05-027, b05-082, b05-100
 - Gaps: none
 - Sources: org-brain/docs/agent-bus/README.md:208-228; karant/docs/spec/RUNNER.md:455-470; ss-automation/docs/guides/two-layer-drive-api.md:67-69 (corrected place for b05-082); agent-kernel-mcp/resources/.claude/skills/deployment/SKILL.md:330-340
 - Analogy: "A session's doorbell (`agentctl watch`) sends a heartbeat on an interval." | org-brain/docs/agent-bus/README.md:210
 - State: built (the reports, which the bus calls heartbeats, the five readings and the sweep that ends lost sessions run on the bus; the bus cannot stop a cloud session, only refuse it).
 - Links: 5.8, 5.18, 5.15; 1.4 and 1.9 (the bus calls this reading a status; Book 1 says a status never reads the clock); 13.9 (sign of life), 13.4 (waiting for the thing, not for time), 12.10, 12.20 and 13.8 (the watcher must not end with the watched)
+- Leans on: projection (1.4); status (1.9); reach (2.10); run (4.7); ask (4.12); session (5.8); report (6.26); clock (13.1)
 
 ### 5.20 Anything may happen twice, so every step is safe to repeat
 - Asks: After a crash, may the work simply be run again?
@@ -248,6 +267,7 @@
 - Analogy: none
 - State: part: a delegate agent's decision carries a key that makes a repeat harmless (`lib/agent-api.mjs`), and the bus gives a platform agent one copy of an event; the note before and after an outside act is an instruction to sessions, not something the bus enforces.
 - Links: 5.18; 1.1; 4.5 (an obligation is how waiting on a person is kept), 3.16; 6.10 (sent is not delivered); the data-flow book of the database phase
+- Leans on: given (0.16); record (1.1); person (1.12); fact (2.3); note (2.26); run (4.7); done (4.20); session (5.8); lease (5.18); step (7.7); delivery (7.12); value (10.1); clock (13.1)
 
 ### 5.21 A fall-back is chosen before the failure, and the result says which one was used
 - Asks: When the first choice fails, what happens, and can I tell that it happened?
@@ -260,6 +280,7 @@
 - Analogy: "Circuit breaker pattern (auto-disable failing MCPs)" | ss-automation/docs/report-generation/mcp-financial-analysis-integration.md:1001
 - State: part: what is built is the refusal (a guarded write never uses a stronger login, model calls never change vendor by themselves under CD-048, and reaching the spend cap stops the work). A declared order of stand-ins, with the one used recorded in the result, is planned.
 - Links: 5.6, 5.15, 5.19, 5.20; 4.14 (stop reason); 10.10 and 10.11 (limits and what is left); 12.10 (fail closed) and 12.11 (a silent fallback is the fault this section names)
+- Leans on: record (1.1); refusal (3.13); report (6.26); allowance (10.11)
 
 ## Fates
 
@@ -456,6 +477,7 @@ resource | new | 5.17 | Anything that, once started, goes on costing or taking u
 lease | new | 5.18 | A claim on a piece of work given for a stated time, renewed by signs of life and returned when it runs out.
 safe to repeat | new | 5.20 | Said of a step that leaves the same result whether it is done once or several times.
 fallback | new | 5.21 | A stand-in chosen in advance for when a part fails, used in a declared order and named in the result.
+heartbeat | new | 5.19 | A report, sent on an interval by whatever is running, that it is still running.
 
 ## Disagreements and doubts
 

@@ -20,6 +20,7 @@
 - Analogy: none
 - State: built
 - Links: 1.2, 1.16, 1.17, 2.23, 5.2, 9.2, 9.18
+- Leans on: book (0.8)
 
 ### 1.2 Most of what happens is never written
 - Asks: Which happenings get a record, and who decides that?
@@ -32,6 +33,7 @@
 - Analogy: "An event is a *budgeted* vocabulary, not a log line" | karant/CONTEXT.md:3063-3064
 - State: part: closed lists of types exist for obligations and stop reasons, an acted-for record is written before the effect, and a later effect is its own row; the bus's event kind is free text, so a bus event is not yet an event in this sense
 - Links: 1.1, 1.16, 3.6, 6.4, 6.5, 12.8
+- Leans on: record (1.1); decision (3.7); run (4.7); ask (4.12)
 
 ### 1.3 What the writing is about
 - Asks: What makes a thing the same thing when everything about it has changed?
@@ -44,6 +46,7 @@
 - Analogy: none
 - State: built
 - Links: 1.1, 1.4, 1.8, 1.11, 0.11, 9.3, 9.19
+- Leans on: book (0.8); given (0.16); brief (6.19); project (7.3); requirement (7.5)
 
 ### 1.4 How things are now
 - Asks: Where does a thing's current name, price or set of keys come from?
@@ -56,18 +59,20 @@
 - Analogy: "a hand-synced view is a stored belief wearing a screen" | karant/CONTEXT.md:2042
 - State: built
 - Links: 1.1, 1.3, 1.5, 1.6
+- Leans on: book (0.8); record (1.1); project (7.3); step (7.7); reading (8.1); clock (13.1)
 
 ### 1.5 Nothing is concluded from a projection
 - Asks: May a check, a decision or a new record rest on what a page shows?
 - Situation: A gate reads a label on a page to decide whether work may go on. The label was set by whoever touched the page last, so the gate checks what someone happened to write; and a copy of the page sent out last week still reads as if it were today's.
 - Structure: The direction runs one way: a projection is worked out from records, and no record, check or decision is worked out from a projection; whoever needs the answer reads the records again, and where a copy and the records disagree the records are right. Nobody owes a projection a refresh, because it is rebuilt when asked. A copy that leaves the store carries the moment it describes, written on it as a date; a projection declares which records it reads, and one that cannot be worked out again says it is stale. What no record can yield, such as a plan or the reason for a direction, is not a projection and needs a record of its own.
-- Arrives at: none (said in plain words)
+- Arrives at: none (said in plain words; the word for it is valid time, defined later at 13.2)
 - Ideas: b01-001, b01-002, b01-004, b01-010
 - Gaps: D1
 - Sources: karant/CONTEXT.md:2224-2233; karant/CONTEXT.md:2038-2056; karant/.claude/skills/palad/SKILL.md:234-243; karant/CONTEXT.md:1294-1301
 - Analogy: "Projection is not a witness" | karant/CONTEXT.md:2224
 - State: part: some answers are already worked out and never stored by hand (a hypothesis's status, a finding's current state); the date a copy describes, the declared list of records a projection reads, and the stale notice are planned
 - Links: 1.4, 2.3, 12.16, 13.15
+- Leans on: record (1.1); projection (1.4); check (2.8); decision (3.7); gate (3.16); run (4.7); store (5.1); stale (13.15)
 
 ### 1.6 What a row is about settles how it is kept
 - Asks: Why do some tables change in place while others only grow?
@@ -80,18 +85,20 @@
 - Analogy: none
 - State: part: the pairs exist unnamed (obligations with obligation_events; organization_settings with acted_for_records); saying for each table which of the two it is, is planned for the schema stage
 - Links: 1.1, 1.4, 5.1
+- Leans on: record (1.1); entity (1.3); projection (1.4); done (4.20); setting (5.11); step (7.7)
 
 ### 1.7 One thing has many names
 - Asks: How is a thing found when each system and each speaker calls it something else?
 - Situation: A program hears a man's name spoken, writes it down as it sounded, and for days treats that spelling as a different man; it nearly writes to the wrong person. In another system a lookup under one naming scheme answers "not found" for a thing that is there under another scheme, and "not found" reads the same as "does not exist".
 - Structure: A name is not part of the thing; one thing carries several at once, each belonging to a system or a speaker. Every such name is kept as a statement that this name, in this system or from this speaker, means that entity. At each edge where a name comes in it is looked up to the mark before anything else is done, work inside uses the mark, and the person is shown the name they used. A weak match is asked about and never guessed, a newly heard form is added and not written over the old, and how far each thing known about a person can be trusted is kept piece by piece.
-- Arrives at: none (said in plain words)
+- Arrives at: alias (new; from Karant)
 - Ideas: b01-021, b01-038, b01-073, b01-075, b01-081
 - Gaps: none
 - Sources: karant/docs/record/gaps.jsonl:277; karant/docs/record/phantom-roster-2026-0901.md:92; ss-automation/.claude/evolution/2026-01-02-ticker-resolution.md:146; ss-automation/.claude/bug-hunts/2025-12-30-linebot-returns-errors-symbol-resolution-issue.md:437
 - Analogy: "Outward reach resolves through the WRITTEN name, never the agent's accent." | karant/docs/record/phantom-roster-2026-0901.md:92
 - State: part: a person's Slack, GitHub and sign-in names are joined to one person (external_identities), and a renamed field keeps its old name as a deprecated alias; a kept list of heard or foreign names, with the rule to ask on a weak match, is planned
 - Links: 1.3, 1.4, 1.10, 1.14, 1.16
+- Leans on: entity (1.3); person (1.12); statement (1.16); done (4.20)
 
 ### 1.8 What cannot change is named by what it contains
 - Asks: When are two texts the same text, and what exactly did an approval approve?
@@ -104,6 +111,7 @@
 - Analogy: none
 - State: built
 - Links: 1.1, 1.3, 2.13, 3.11, 5.13
+- Leans on: record (1.1); entity (1.3); approval (3.11); score (8.11)
 
 ### 1.9 Where it stands
 - Asks: Why must "where is it now?" be answered with one word from a fixed list?
@@ -116,6 +124,7 @@
 - Analogy: none
 - State: part: closed lists that include unknown are built; allowed moves are declared and refused for obligations and declared for two product workflows, not for the other lists; the bus reads "silent" and "lost" from the clock and calls them statuses
 - Links: 1.4, 1.10, 4.20, 5.19, 13.9
+- Leans on: book (0.8); record (1.1); entity (1.3); projection (1.4); unknown (1.10); done (4.20); clock (13.1)
 
 ### 1.10 A missing record means one of three things
 - Asks: What does it mean when nothing is written where a record could be?
@@ -128,8 +137,9 @@
 - Analogy: "absence IS the signal, no alive:false is ever written" | karant/docs/record/seatworthiness-battery-v1.md:70
 - State: part: unknown is a value of every closed list and is never replaced by a guess, and what is owed and by when is kept wherever an obligation exists; telling the three cases apart for every kind of record is planned
 - Links: 1.7, 1.9, 2.10, 4.5, 5.19, 13.9, 15.16
+- Leans on: record (1.1); report (6.26); value (10.1)
 
-### 1.11 Nothing is removed
+### 1.11 No record is removed
 - Asks: How does a thing stop counting if no line may be deleted?
 - Situation: A price that is no longer right is deleted from its table, and next month nobody can explain a cost that was reckoned with it. A closing line written about one open item mentions its neighbour in passing; the count of open items falls by one too many, and nothing can open the neighbour again.
 - Structure: A thing stops counting by a later record that names exactly that thing and says why, and the record is refused while anything still open points at the thing. The thing and all that was written about it stay, its mark is never given to another, and "withdrawn" or "retired" is a status read from that record. Because an ending cannot be edited away, the record that ends a thing names that one thing and no other.
@@ -140,6 +150,7 @@
 - Analogy: none
 - State: part: retirement is built for a model price, and a withdrawn requirement keeps its mark by rule; other kinds of thing have no retirement yet
 - Links: 1.1, 1.3, 1.9, 3.26, 3.27, 4.19, 13.13
+- Leans on: given (0.16); record (1.1); status (1.9); cost (10.3)
 
 ### 1.12 The one who is there
 - Asks: Who can, in the end, be asked to answer for what was done?
@@ -152,6 +163,7 @@
 - Analogy: "An account is a door, and she is the one who walks through it." | org-brain/books/1-identity-and-record.md:67
 - State: built
 - Links: 1.13, 1.14, 3.1, 16.2
+- Leans on: book (0.8); done (4.20)
 
 ### 1.13 The same one, each time
 - Asks: How is it known that the same one acted, across accounts, keys and machines?
@@ -164,6 +176,7 @@
 - Analogy: "because if it were, moving would be dying" | karant/CONTEXT.md:3371
 - State: part: a platform agent keeps one name across sessions and machines on the bus, and a person is one row however they sign in; no one table keeps an identity for every one who acts
 - Links: 1.3, 1.12, 1.14, 1.15, 5.7, 5.8, 13.5
+- Leans on: book (0.8); record (1.1); entity (1.3); person (1.12); sameness (2.13); run (4.7); done (4.20)
 
 ### 1.14 Who it was is known in three ways
 - Asks: When a record says who did it, how much is that worth?
@@ -176,6 +189,7 @@
 - Analogy: "KARANT must NOT know who pulls the strings behind a seat" | karant/docs/record/gaps.jsonl:201
 - State: part: an acted-for record says who acted, through which key and for whom; no record carries a grade, and a session takes a platform agent's name by a typed command, a declared recognition that is not named as one; naming the grades is planned
 - Links: 1.12, 1.13, 1.16, 3.2, 3.6, 5.15, 6.16
+- Leans on: record (1.1); entity (1.3); identity (1.13); decision (3.7); store (5.1); session (5.8); secret (5.14); grade (12.6)
 
 ### 1.15 An identity is the outside view
 - Asks: Is an identity everything there is to the one who acts?
@@ -188,6 +202,7 @@
 - Analogy: "like humans note things about each other" | karant/docs/record/gaps.jsonl:220
 - State: part: a platform agent's profile is kept apart from its name and its accounts; nothing in Org Brain is called a self, and where personality is kept is planned and is Book 16's to settle
 - Links: 1.13, 1.16, 11.2, 16.1, 16.3, 16.10
+- Leans on: book (0.8); identity (1.13); statement (1.16); fact (2.3); note (2.26); run (4.7); body (5.7); value (10.1); soul (16.1); mind (16.1)
 
 ### 1.16 Who said so
 - Asks: What is kept when someone tells us that something is so?
@@ -200,6 +215,7 @@
 - Analogy: "Nobody touched the row; the world moved under it." | karant/docs/record/gaps.jsonl:453
 - State: part: knowledge records and acted-for records carry author and date; a statement record that also says as of when and measured by whom is planned
 - Links: 1.1, 1.2, 1.14, 2.1, 2.3, 2.4, 13.2, 13.15
+- Leans on: book (0.8); given (0.16); record (1.1); event (1.2); person (1.12); identity (1.13); rule (3.18); run (4.7); report (6.26); reading (8.1)
 
 ### 1.17 What would make it untrue decides how it is kept
 - Asks: Given any passage of writing, how do I know how it must be kept?
@@ -212,6 +228,7 @@
 - Analogy: "a record wearing a rule's clothes" | karant/docs/agents/storage.md:24
 - State: planned
 - Links: 1.1, 2.26, 3.18, 3.23, 3.27, 13.17, 15.1
+- Leans on: book (0.8); given (0.16); record (1.1); fact (2.3); note (2.26); rule (3.18); preference (3.23)
 
 ### 1.18 What the later books build on
 - Asks: What kinds of thing are there in these books?
@@ -224,6 +241,7 @@
 - Analogy: none
 - State: built
 - Links: 0.16, 9.7, 9.21, 16.1
+- Leans on: book (0.8); record (1.1); event (1.2); entity (1.3); projection (1.4); fingerprint (1.8); status (1.9); unknown (1.10); retirement (1.11); person (1.12); identity (1.13); recognition (1.14); self (1.15); statement (1.16); age test (1.17); value (10.1)
 
 ### 1.19 What this book takes for granted
 - Asks: Which words and sentences does this book assume without argument?
@@ -236,6 +254,7 @@
 - Analogy: none
 - State: built
 - Links: 0.16, 2.13, 4.5, 9.2, 9.3, 9.4
+- Leans on: book (0.8); record (1.1); ask (4.12)
 
 ## Fates
 
@@ -350,6 +369,7 @@ recognition | new | 1.14 | The way an identity was recognised in one act (declar
 self | new | 1.15 | The inside view of an identity: what it is like to be the one who acts; its character belongs here, not to the identity.
 statement | existing | 1.16 | A record that an identity said something is so, with its date and, where the thing can change, as of when and how it was measured; what was said may be false.
 age test | new | 1.17 | The one question that sorts any passage of writing: what would make this untrue? The answer fixes how the passage is kept.
+alias | new | 1.7 | A record that a given name, in one system or from one speaker, means a given entity.
 
 ## Disagreements and doubts
 
