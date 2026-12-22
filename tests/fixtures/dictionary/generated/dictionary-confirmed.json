@@ -1,0 +1,36 @@
+{
+  "doer": {
+    "book:books/4-work.md#asking-and-doing": "03b810f29391",
+    "code:column:units.doer": "03b810f29391",
+    "entry:obligation": "03b810f29391",
+    "entry:requester": "03b810f29391"
+  },
+  "obligation": {
+    "book:books/4-work.md#what-one-may-not-do-oneself": "0ee8962a9f53",
+    "code:column:obligations.state": "0ee8962a9f53",
+    "code:file:lib/obligations.mjs": "0ee8962a9f53",
+    "code:table:obligations": "0ee8962a9f53",
+    "code:value set:obligationState": "0ee8962a9f53"
+  },
+  "record": {
+    "book:books/1-identity-and-record.md#what-is-written-stays": "af3f45b82394",
+    "entry:unit of work": "af3f45b82394"
+  },
+  "requester": {
+    "book:books/4-work.md#asking-and-doing": "72009143c15d",
+    "book:books/4-work.md#what-one-may-not-do-oneself": "72009143c15d",
+    "code:column:units.requester": "72009143c15d",
+    "entry:doer": "72009143c15d",
+    "entry:obligation": "72009143c15d"
+  },
+  "unit of work": {
+    "book:books/4-work.md#asking-and-doing": "7eec8d96ca35",
+    "book:books/4-work.md#what-one-may-not-do-oneself": "7eec8d96ca35",
+    "code:column:units.id": "7eec8d96ca35",
+    "code:command:ob units list": "7eec8d96ca35",
+    "code:table:units": "7eec8d96ca35",
+    "entry:doer": "7eec8d96ca35",
+    "entry:obligation": "7eec8d96ca35",
+    "entry:requester": "7eec8d96ca35"
+  }
+}
