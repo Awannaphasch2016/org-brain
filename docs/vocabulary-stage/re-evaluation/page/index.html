@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocabulary re-evaluation findings</title>
+<meta name="claude:search" content="Findings from re-evaluating Org Brain's whole vocabulary of 240 words against five tests, judged twice by independent evaluators. It shows the patterns both found, the words that are missing, and every word with its use counts and both verdicts. The reader decides word by word what to change, keep or drop. A long scanning page with filters and a search box, also called a glossary audit or terminology review.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: one scanning column; what was done, then the patterns, then missing words, then every word as a card with two verdicts side by side; sticky filter bar */
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0a1a2b;--mute:#4d6075;--line:#d9e2ec;--sea:#0a2540;--sky:#8fd3ff;--pink:#c2185b;--ok:#0f7a4a;--warn:#8a5a00;--quote:#eef3f8;--body:"Hanken Grotesk",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#06182c;--card:#0d2440;--ink:#e9f2fb;--mute:#9fb4c9;--line:#1f3a5a;--pink:#ff8fb0;--ok:#5fd39b;--warn:#f0c060;--quote:#0a1d35}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#06182c;--card:#0d2440;--ink:#e9f2fb;--mute:#9fb4c9;--line:#1f3a5a;--pink:#ff8fb0;--ok:#5fd39b;--warn:#f0c060;--quote:#0a1d35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.w{max-width:860px;margin:0 auto}
+header.top{background:var(--sea);color:#fff;padding:28px 16px 24px}
+h1{font-weight:300;font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+header.top p{margin:0 0 10px;max-width:66ch;color:#d6e6f5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.tile{border:1px solid #1d3d61;border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:26px;font-weight:600;color:var(--sky);font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:14px;color:#d6e6f5}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .w{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+select{flex:1 1 180px}input[type=search]{flex:1 1 180px}
+.shown{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;flex:1 1 100%}
+main{padding:20px 16px 72px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 20px}
+.note h2{font-size:18px;margin:0 0 6px}
+.note ul,.note ol{margin:6px 0 0;padding-left:20px}
+.note li{margin:7px 0;max-width:70ch}
+.limit{border-left:4px solid var(--warn)}
+h2.sec{font-size:26px;font-weight:600;margin:32px 0 2px;scroll-margin-top:150px}
+p.lead{margin:0 0 12px;color:var(--mute);max-width:66ch}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+article{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+article.c-keep{border-left-color:var(--ok)}article.c-change{border-left-color:var(--sea)}article.c-drop{border-left-color:var(--mute)}article.c-reorg{border-left-color:var(--warn)}article.c-contested{border-left-color:var(--pink)}
+h3{font-size:20px;margin:0 0 6px;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid currentColor;color:var(--mute)}
+.chip.keep{color:var(--ok)}.chip.contested{color:var(--pink)}.chip.reorg{color:var(--warn)}
+.def{margin:6px 0;max-width:70ch}
+.cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.ev{background:var(--quote);border-radius:10px;padding:10px 12px}
+.ev h4{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ev .a{font-weight:700}
+.ev p{margin:4px 0;font-size:15px}
+.ev small{color:var(--mute);display:block;margin-top:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+button.more{font-weight:400;color:var(--mute);min-height:44px;background:none;border:0;padding:8px 0;text-decoration:underline}
+textarea{width:100%;margin-top:8px;min-height:72px;resize:vertical}
+.saved{font-size:13px;color:var(--mute);min-height:18px;margin-top:4px}
+#empty{color:var(--mute);padding:20px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<h1>Vocabulary re-evaluation findings</h1>
+<p>You asked whether the principle was applied consistently when the vocabulary was built, and told me not to assume it is right because it exists. This page is the answer for all 240 words: every entry in the glossary today, and every word the book outlines propose.</p>
+<p>Each word was judged twice, by two evaluators who did not see each other's work. Nothing has been changed. You decide here what happens to each word.</p>
+<div class="tiles" id="tiles"></div>
+</div></header>
+<div class="bar"><div class="w">
+<select id="fsrc" aria-label="Which words"><option value="">All 240 words</option><option value="today">In the glossary today</option><option value="new">Proposed by the outlines only</option></select>
+<select id="fcls" aria-label="Which finding"><option value="">Every finding</option><option value="contested">The two disagree</option><option value="changed wording">Both: it needs changing</option><option value="as it is">Both: keep as it is</option><option value="no entry">Both: no entry, a plain word</option><option value="reorganized">Both: merge or split</option><option value="decided">I have decided</option><option value="open">I have not decided</option></select>
+<input type="search" id="q" placeholder="Search words" aria-label="Search words">
+<span class="shown" id="shown"></span>
+</div></div>
+<main><div class="w">
+
+<div class="note">
+<h2>The short answer</h2>
+<p>No, the principle was not applied consistently. Of the 64 entries in the glossary today, both evaluators would keep 10 as they stand. The words the outlines added repeat the same faults, and several of those faults are mine.</p>
+</div>
+
+<div class="note limit">
+<h2>How far to trust this</h2>
+<ul>
+<li><b>Agreement shows a verdict is stable, not that it is right.</b> The two chose the same kind of action on 170 of 240 words. Both run on the same kind of model, and both were shown our present definitions. Ivy measured what that did.</li>
+<li><b>Where both say "keep", they mostly copied us.</b> On 28 words both files carry the identical sentence, which is the outline's own proposal word for word. So a "keep" here means neither found a fault while reading our wording. It does not show the wording is right. A test without the definitions is running to settle this.</li>
+<li><b>Where both say "change", they agree on the fault, not on the fix.</b> Of 48 words that both reworded well away from our text, the two new meanings resemble each other on only 8. So each card shows both rewordings. Neither is "the agreed new meaning".</li>
+<li><b>Against a key of eight words you had already ruled on, each scored 4.</b> Two misses were the key's fault. Two were real: both would drop "experience" and "self", and both would drop "threshold". The cause is my brief, not two separate judgements: its second test asked whether a word is used more narrowly than its ordinary meaning, and words kept for the sake of a shared reading cannot pass that.</li>
+<li><b>So treat every "no entry" verdict as a candidate, not a finding.</b> A second step is running on those 52 words and on the 70 contested ones. It asks for one place where Org Brain relies on a shared reading of the word.</li>
+<li><b>"Used often" is an upper bound.</b> A script found 221 of 240 words used often, but it counts spellings. "Slack" is mostly the chat tool, "self" is mostly the programming word, "body" is mostly the body of a request.</li>
+<li><b>Hugo has not yet checked</b> the claims about the product's code and tables in patterns 3, 4 and 6.</li>
+</ul>
+</div>
+
+<h2 class="sec" id="patterns">What went wrong</h2>
+<p class="lead">Two of these are your own points, which I had put in the evaluators' brief; both confirmed them. The other seven each evaluator found without being told to look.</p>
+<div class="note"><h2>Your two points, confirmed by both</h2><ol>
+<li><b>Your eleven concepts are mostly absent, and the four present are bent.</b> Only entity, event, context and identity have entries, and each is narrower than your meaning or contrary to it. "State" is listed as a word to avoid. Property, relation, constraint, process, function and modality have no entry.</li>
+<li><b>Definitions build in an actor.</b> A dozen proposed definitions say "one who acts". That phrase was mine. I counted: it appears in none of the files of Karant, SS Automation or Org Brain. The code's own word is "actor", used 519 times.</li>
+</ol></div>
+<div class="note"><h2>Seven found by both without prompting</h2><ol>
+<li><b>A happening is defined as the record of it.</b> Event, verdict, acceptance, retirement, request and assignment are each defined as a record, though the books themselves say a happening and its record are two things.</li>
+<li><b>One act gets a different word for each thing it is done to.</b> Pause for a delegate agent, suspend for an agent identity, put to rest for a platform agent, stop switch for an organization.</li>
+<li><b>A meaning is cut to the first case met, and the next case gets a new word.</b> Baseline and reference reading. Binding and recognition. Mechanism and carrier. Scope and reach. This is the fault you named.</li>
+<li><b>Many glossary entries are names of product features, tables or pages</b>, and their definitions carry rules, a figure, a role name or a date that can change without the meaning changing.</li>
+<li><b>Coined words were never adopted, while the word they replaced is what everyone writes.</b> The glossary writes "scoring sheet" for what a grader judges against. In the product "scoring sheet" is used 0 times and "rubric" 214 times. It lists "approvers" as a word to avoid for the project team, and "approver" is used 942 times. I counted these myself.</li>
+<li><b>Ordinary words were given entries.</b> The definition is the ordinary meaning with a rule attached: report, message, proposal, estimate, dependency, cost. The rule belongs with the rules.</li>
+<li><b>The dictionary breaks its own entries.</b> "Record" is used for an edited file, "identity" for accounts, "status" for a message, "fact" for a reading.</li>
+</ol></div>
+
+<h2 class="sec" id="missing">Words we rely on that have no entry</h2>
+<p class="lead">Named by both evaluators. The numbers are uses in Org Brain's own product and documents unless marked. I recounted state, phase and actor myself; the rest are the evaluators' counts.</p>
+<div class="note tw"><table>
+<thead><tr><th>Word</th><th>Why it is missing something</th><th>Uses</th></tr></thead>
+<tbody>
+<tr><td><b>agent</b></td><td>The glossary defines three kinds and never the meaning they share. The most used noun in the product.</td><td class="n">most used</td></tr>
+<tr><td><b>state</b></td><td>One of your eleven. Listed as a word to avoid, yet used throughout the code.</td><td class="n">2,379</td></tr>
+<tr><td><b>process</b></td><td>One of your eleven. Run, workflow and step are defined without it.</td><td class="n">556</td></tr>
+<tr><td><b>constraint</b></td><td>One of your eleven. Rule, budget and scope are kinds of it, each defined from scratch.</td><td class="n">803 in SS Automation</td></tr>
+<tr><td><b>relation</b></td><td>One of your eleven. Role, assignment, binding and grant are relations.</td><td class="n">203 in SS Automation</td></tr>
+<tr><td><b>property</b></td><td>One of your eleven. The entry for "concept" is defined with it.</td><td class="n">161 in SS Automation</td></tr>
+<tr><td><b>phase</b></td><td>The product says phase and step for the same thing. Only step has an entry.</td><td class="n">3,914</td></tr>
+<tr><td><b>workflow</b></td><td>Only "workflow definition" and "workflow finding" have entries.</td><td class="n">2,537</td></tr>
+<tr><td><b>owner</b></td><td>Nearly every entry says "the owner" and none says who that is.</td><td class="n">2,716</td></tr>
+<tr><td><b>harness</b></td><td>What surrounds a model in a step. Named in three entries, defined in none.</td><td class="n">1,781</td></tr>
+<tr><td><b>finding</b></td><td>Used by three entries; only two compound forms are defined.</td><td class="n">1,135</td></tr>
+<tr><td><b>skill</b></td><td>What an AI agent loads to do one kind of work.</td><td class="n">843</td></tr>
+<tr><td><b>open item</b></td><td>A question a project must answer before a gate.</td><td class="n">794</td></tr>
+<tr><td><b>gate card</b></td><td>The thing a person decides on at a gate. Three names in use, none defined.</td><td class="n">536</td></tr>
+<tr><td><b>actor</b></td><td>The code's word for whoever acted.</td><td class="n">519</td></tr>
+<tr><td><b>permission</b></td><td>Named in two avoid lines and defined nowhere.</td><td class="n">416</td></tr>
+<tr><td><b>lesson</b></td><td>A class of company knowledge that binds only once promoted.</td><td class="n">281</td></tr>
+<tr><td><b>authority</b></td><td>Eight entries rest on it.</td><td class="n">200</td></tr>
+<tr><td><b>principle</b></td><td>Your own word for guidance that is useful without being enforced. The most used term of SS Automation.</td><td class="n">4,191 in SS Automation</td></tr>
+<tr><td><b>invariant</b></td><td>Your own word. The outline coined "law" for it.</td><td class="n">972 in SS Automation</td></tr>
+</tbody></table></div>
+
+<h2 class="sec" id="words">Every word</h2>
+<p class="lead">Each card shows the word as it stands, how often it is used, and what each evaluator said. Press a choice to record your decision. A note is read by Zoe.</p>
+<div id="list"></div>
+<p id="empty" hidden>No word matches.</p>
+
+<section class="note" style="margin-top:36px">
+<h2>When you have gone through them</h2>
+<button id="done" aria-pressed="false">I have reviewed the findings</button>
+<div class="saved" id="donesaved"></div>
+</section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let T=[],db=null,nodb=false,dec={},review=null;
+const CLS={"as it is":["Both: keep as it is","keep","c-keep"],"changed wording":["Both: it needs changing","","c-change"],"no entry":["Both: no entry","","c-drop"],"reorganized":["Both: merge or split","reorg","c-reorg"],"contested":["The two disagree","contested","c-contested"]};
+function tiles(){
+  const n=T.length,ag=T.filter(t=>t.agreed).length,td=T.filter(t=>t.today),keep=td.filter(t=>t.cls==="as it is").length;
+  const t=[[n,"words judged twice"],[ag,"where the two agree"],[n-ag,"where they disagree"],[keep+" of "+td.length,"of today's entries both would keep"],[Object.keys(dec).length,"decided by you"]];
+  $("tiles").innerHTML=t.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join("");
+}
+function evBox(name,e){
+  const rows=[];
+  if(e.meaning)rows.push(`<p>${esc(e.meaning)}</p>`);
+  rows.push(`<small>Do we use it in a specific sense? ${esc(e.narrower)}</small>`);
+  rows.push(`<small>One meaning across uses? ${esc(e.one)}</small>`);
+  rows.push(`<small>Level: ${esc(e.level)}</small>`);
+  if(!/^no\b/i.test(e.redef))rows.push(`<small>Fights the ordinary meaning? ${esc(e.redef)}</small>`);
+  rows.push(`<small>How sure: ${esc(e.sure)}</small>`);
+  return `<div class="ev"><h4>${name}</h4><div class="a">${esc(e.act)}</div>${rows.join("")}</div>`;
+}
+function card(t){
+  const c=CLS[t.cls],u=(n,x)=>`${n} ${x[0].toLocaleString("en")} in ${x[1].toLocaleString("en")} files`;
+  const opts=t.agreed?[["both","Do what both say"],["keep","Leave it as it is"],["talk","Talk about it"]]:[["first","Go with the first"],["second","Go with the second"],["keep","Leave it as it is"],["talk","Talk about it"]];
+  return `<article id="w-${t.id}" class="${c[2]}"><h3>${esc(t.w)}</h3><div class="chips"><span class="chip ${c[1]}">${c[0]}</span><span class="chip">${t.today?"In the glossary today":"Proposed by the outlines"}</span>${t.often?"":'<span class="chip contested">Not used often</span>'}${t.often&&!t.oftenOB?'<span class="chip reorg">Little used in Org Brain itself</span>':""}</div>
+<p class="def">${esc(t.def||t.outline||"No definition yet.")}</p>
+<div class="cnt">${u("Org Brain",t.o)} · ${u("Karant",t.k)} · ${u("SS Automation",t.s)}</div>
+<button class="more" aria-expanded="false">Show both verdicts</button><div class="two" hidden></div>
+<div class="opts">${opts.map(([k,l])=>`<button class="opt" data-c="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
+<textarea id="n-${t.id}" hidden placeholder="What should happen to this word?" aria-label="Note on ${esc(t.w)}"></textarea><div class="saved" id="s-${t.id}"></div></article>`;
+}
+function paint(){
+  for(const t of T){const d=dec[t.id],el=$("w-"+t.id);for(const b of el.querySelectorAll(".opt"))b.setAttribute("aria-pressed",String(d?.choice===b.dataset.c));const ta=$("n-"+t.id);ta.hidden=!d;if(d&&document.activeElement!==ta&&ta.value!==(d.note||""))ta.value=d.note||""}
+  $("done").setAttribute("aria-pressed",String(!!review?.done));$("done").textContent=review?.done?"Reviewed. Press to undo":"I have reviewed the findings";tiles();
+}
+function filter(){
+  const q=$("q").value.trim().toLowerCase(),fs=$("fsrc").value,fc=$("fcls").value;let n=0;
+  for(const t of T){const ok=(!q||t._s.includes(q))&&(!fs||(fs==="today")===t.today)&&(!fc||(fc==="decided"?!!dec[t.id]:fc==="open"?!dec[t.id]:t.cls===fc));$("w-"+t.id).hidden=!ok;if(ok)n++}
+  $("shown").textContent=`Showing ${n} of ${T.length} words`+(nodb?" · decisions cannot be saved in this view":"");$("empty").hidden=n>0;
+}
+const chain={};
+function write(id,sid,fn){const s=$(sid);if(!db){s.textContent="Not saved: open this page signed in to claude.ai";return}s.textContent="Saving…";chain[id]=(chain[id]||Promise.resolve()).then(fn).then(()=>{s.textContent="Saved"},e=>{s.textContent="Not saved: "+(e?.message||"error")})}
+const now=()=>new Date().toISOString();
+$("list").addEventListener("click",e=>{
+  const a=e.target.closest("article");if(!a)return;const t=T.find(x=>"w-"+x.id===a.id);
+  const m=e.target.closest(".more");
+  if(m){const box=a.querySelector(".two"),open=m.getAttribute("aria-expanded")!=="true";if(open&&!box.innerHTML)box.innerHTML=evBox("First evaluator",t.A)+evBox("Second evaluator",t.B);m.setAttribute("aria-expanded",String(open));m.textContent=open?"Hide the verdicts":"Show both verdicts";box.hidden=!open;return}
+  const o=e.target.closest(".opt");if(!o)return;const c=o.dataset.c,note=$("n-"+t.id).value;
+  if(dec[t.id]?.choice===c){delete dec[t.id];write(t.id,"s-"+t.id,()=>db.doc("decisions/"+t.id).delete())}
+  else{const d=dec[t.id]={word:t.w,choice:c,first:t.A.act,second:t.B.act,note,at:now()};write(t.id,"s-"+t.id,()=>db.doc("decisions/"+t.id).set(d))}
+  paint();if(dec[t.id])$("n-"+t.id).focus();if($("fcls").value==="decided"||$("fcls").value==="open")filter();
+});
+const tm={};
+$("list").addEventListener("input",e=>{const ta=e.target;if(ta.tagName!=="TEXTAREA")return;const id=ta.id.slice(2);clearTimeout(tm[id]);tm[id]=setTimeout(()=>{if(dec[id]){const d=dec[id]={...dec[id],note:ta.value,at:now()};write(id,"s-"+id,()=>db.doc("decisions/"+id).set(d))}},800)});
+for(const i of["q","fsrc","fcls"])$(i).addEventListener("input",filter);
+$("done").addEventListener("click",()=>{review={done:!review?.done,at:now(),decided:Object.keys(dec).length};const d=review;write("review","donesaved",()=>db.doc("review/state").set(d));paint()});
+addEventListener("claude:export",e=>e.detail.setRows("#list",T.map(t=>({Word:t.w,"In the glossary today":t.today?"yes":"no",Finding:CLS[t.cls][0],"Definition today":t.def||t.outline,"Uses in Org Brain":t.o[0],"Uses in Karant":t.k[0],"Uses in SS Automation":t.s[0],"First evaluator":t.A.act,"First: proposed meaning":t.A.meaning,"Second evaluator":t.B.act,"Second: proposed meaning":t.B.meaning,"Your decision":dec[t.id]?.choice||"","Your note":dec[t.id]?.note||""}))));
+(async()=>{
+  try{T=await (await fetch("words.json")).json()}catch(e){$("shown").textContent="The words did not load. Reload the page.";return}
+  const rank={contested:0,"changed wording":1,reorganized:2,"no entry":3,"as it is":4};
+  T.sort((a,b)=>(b.today-a.today)||(rank[a.cls]-rank[b.cls])||a.w.localeCompare(b.w));
+  for(const t of T)t._s=[t.w,t.def,t.outline,t.A.meaning,t.B.meaning].join(" ").toLowerCase();
+  $("list").innerHTML=T.map(card).join("");paint();filter();
+  db=await window.claude?.use?.("db")??null;
+  if(!db){nodb=true;filter();return}
+  db.collection("decisions").onSnapshot(s=>{const m={};for(const d of s.docs)m[d.id]=d.data();dec=m;paint()},()=>{});
+  db.doc("review/state").onSnapshot(s=>{review=s.exists?s.data():null;paint()},()=>{});
+})();
+</script>
+</body>
+</html>
