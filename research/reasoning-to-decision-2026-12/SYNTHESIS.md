@@ -1,6 +1,6 @@
 # Synthesis: what exists, what we have, and the smallest foundation
 
-Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: not yet checked by Hugo or Ivy.** Research and planning only. Nothing here is a decision, and nothing has been built.
+Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: Hugo has checked sections 2, 7 and 8 against the code on `main` and corrected them (see "Hugo's check" in section 2). Ivy has not yet checked.** Research and planning only. Nothing here is a decision, and nothing has been built.
 
 ## How to read this
 
@@ -15,7 +15,7 @@ Written by Zoe on 23 Dec 2026 from twenty-five readers' reports. **Status: not y
 2. **Everything after that step exists somewhere, at least once:** a checked form for one decision, a checked form for a flow of decisions, running, pausing for a person, replay, fitting thresholds, rewording questions, rewriting a whole flow.
 3. **DSPy is a good optimizer and a poor representation.** It speaks Jev natively. A DSPy program is not data that can be inspected, cannot ask a person, cannot answer "cannot tell", and lives in Python while our platform is Node.
 4. **The one step nobody has is the check against the intent.** No project derives the test of success from the intent and then has it judged independently. Our acceptance rule, known verdicts and experiment protocol already do part of this.
-5. **My recommendation: do not build a compiler. Generalize the gate we already have.** Section 2 explains why this is the same thing at a smaller cost.
+5. **My recommendation: do not build a compiler. Extend the obligations and judgments we already have.** Section 2 explains why, and how Hugo's check changed what I first wrote.
 
 ## 2. One form under all of it (my conclusion)
 
@@ -33,16 +33,35 @@ The following are the same shape:
 
 The shape: **a question with a closed set of answers, put to a judge over a stated state, with a place to go when the judge cannot tell, recorded with who judged and on which version.**
 
-Org Brain already has this at a coarse grain. A workflow definition is "a named, ordered sequence of phases", and each phase has "its agent, its gate, and its document" (`lib/workflows.mjs:1-8`). Each step names how it is carried out (`harness/bindings.mjs:16`, `execution.mechanism`). A gate decision is one of three fixed actions (`lib/gate-decision.mjs:174`).
+**Hugo's check (23 Dec 2026): my first version of this section was wrong about where the shape lives in our code.** I wrote that a decision circuit is a workflow definition at a finer grain and that `lib/gate-*.mjs` is the thing to extend. I had read file headers, not the code. What the code says:
 
-So a "decision circuit" is a workflow definition at a finer grain, and a workflow definition is a decision circuit at a coarse one. What the research adds is not a new kind of thing. It adds four properties our gate lacks:
+- **A workflow definition is not a flow.** It is a constant in a module: a key, a title and an ordered list of phases. The next phase is the next item in the list (`lib/workflows.mjs:157-164`). No branch, no route for "cannot tell", no route for failure.
+- **The gate in `lib/gate-*.mjs` is a decision on a pull request shown as a card.** It requires a pull request, a commit and a signed decision by a person on Slack or the web, and an approval merges the commit (`lib/platform-schema.mjs:403-418`; `lib/gate-decision.mjs:165-185`). A judge that is code, Jev or a model has no valid place in it. It is the most security-sensitive code we have and should not be made generic.
+- **`execution.mechanism` says how a step's team runs.** It is not a slot for a judge.
 
-- **A judge named as a slot.** Today the judge is a person or a delegate agent. The slot should also take code, Jev and a language model.
-- **Small size.** A gate that answers one narrow question, not only "is this step's document acceptable".
-- **"Cannot tell" as an ordinary answer** with its own route.
-- **A record of the exact question, the version that answered, the probability, the action taken and what happened later.**
+**Where the shape does live, at the fine grain:**
 
-If Hugo's check of the code bears this out, the foundation is an extension of `lib/gate-*.mjs` and the workflow definition, and most of a "compiler runtime" is not needed.
+| What we have | Where | What it already gives |
+|---|---|---|
+| Obligations | `lib/platform-schema.mjs:1089-1181` | A kind (check, answer, decision, confirmation, evidence); who may discharge it, of four kinds (person, delegate agent, platform, phase agent); a due point; whether it blocks the step's gate; state changed only by appended events; **the database refuses a discharge by the one who made the claim** |
+| The judgment values | `lib/vocabulary.mjs:75` | pass, fail, not addressed, input missing, input pending, **cannot judge**, defined as "a non-claimant's verdict on evidence" |
+| The grade-and-revise loop | `lib/grade-refine-loop.mjs`, `lib/loop-policy.mjs` | Judges return a closed verdict with scores; code takes the medians and decides; "cannot judge" has its own stop reason |
+| Calibration verdicts | `lib/platform-schema.mjs:1732-1750` | Who judged, of which kind, with which model and on which fingerprint |
+| Step questions | | The wait for a person |
+| Spend reservation | | Every model call is metered and can be refused |
+
+**So the unifying statement is: a small gate is an obligation with a judgment.** Your acceptance rule, that the one who does the work does not accept it, is already held by the database at this grain.
+
+**What is still missing for the four properties:**
+
+- **A judge slot for Jev and for a language model.** There is no such kind of discharger today.
+- **Small size.** Obligations are created for a few things, not for each narrow question.
+- **A route for "cannot tell".** The value exists; a route per gate does not.
+- **The record.** No probability is stored anywhere (graders give scores from 0 to 10), an obligation has a subject but no question text, and nothing ties a verdict to what happened later.
+- **A form for a flow of gates, as data.** None exists.
+- **Something that walks a flow of small gates.** What runs today is a fixed list of phases, each a whole session ending in a pull request.
+
+Two of your rulings bear on the order of any work: no database change in the vocabulary stage, and a new table is built with its first reader.
 
 ## 3. Each project in three lines
 
@@ -103,16 +122,16 @@ If Hugo's check of the code bears this out, the foundation is an extension of `l
 - **B. DSPy writes and tunes; a form of our own in between.**
 - **C. Join the existing projects.**
 - **D. A small foundation of our own, borrowing ideas.**
-- **E. Extend the gate and workflow definition we already have** (section 2). E is D with one more claim: that the foundation is already half built in Org Brain.
+- **E. Extend the obligations and judgments we already have** (section 2). E is D with one more claim: that the records, the rule on who may decide, calibration and spending control are already built in Org Brain. Hugo's check: E is cheaper than D, by less than I first wrote.
 
 | Measure | A | B | C | D | E |
 |---|---|---|---|---|---|
-| Custom infrastructure | least code, most gaps | a form, a checker, a bridge to Python | glue between six code bases | a form, a checker, a runner | a form and a checker; the runner exists |
+| Custom infrastructure | least code, most gaps | a form, a checker, a bridge to Python | glue between six code bases | a form, a checker, a runner | a form, a checker and a small runner; records, authority, calibration and spending control exist |
 | Complexity | hidden in Python source | two languages | highest | moderate | lowest |
 | Works across domains | yes | yes | no, each project is narrow | yes | yes |
 | Fit with what we have | poor: Python, no person, no record | fair | poor | good | best |
 | Expressiveness | highest | high | uneven | enough | enough |
-| Joining decisions | free Python, not checkable | checkable | two rival forms | checkable | checkable, same form at two grains |
+| Joining decisions | free Python, not checkable | checkable | two rival forms | checkable | checkable |
 | Seeing what happened | in memory only | ours | uneven | ours | ours, already append-only |
 | Testing and checking | weak: branches are not data | strong | uneven | strong | strong |
 | Calibration and tuning | built in for wording | built in, offline | scattered | borrowed, small | borrowed, small; known verdicts exist |
@@ -129,18 +148,18 @@ If Hugo's check of the code bears this out, the foundation is an extension of `l
 | Part | What to do | From where |
 |---|---|---|
 | Asking Jev a typed question | **Reuse** | Jev's own JavaScript client. jevc's request and response validators are a candidate |
-| The gate: question, closed answers, state, fallback | **Use what we have, and extend it** | `lib/gate-*.mjs`. Borrow from jevc: ask for evidence, compute the verdict in code, list what could not be expressed |
+| The gate: question, closed answers, state, fallback | **Use what we have, and extend it** | Obligations and judgments, not `lib/gate-*.mjs` (Hugo). Borrow from jevc: ask for evidence, compute the verdict in code, list what could not be expressed |
 | A form for a flow of gates | **Borrow the idea; build small** | jevy's routes for doubt, failure and waiting. Held as data, with the judge named as a slot |
 | A checker of that form | **Borrow the list of checks; try jevy's package** | Missing fallbacks, loops, worst-case cost, unknown names. jevc's wording checks |
-| Running a flow, waiting for a person | **Use what we have** | Steps, runs, gates and stop reasons already do this. A separate runtime is unnecessary |
+| Running a flow, waiting for a person | **Build small; use what we have around it** | Waiting, stop reasons and records exist at the grain of a step. Nothing walks a flow of small gates (Hugo): that needs a small runner, or runs as code inside one step |
 | Writing the first flow from an intent | **Borrow the method** | jevc's translation request and prompt2jev's split table, carried out by an AI agent in our harness and corrected by the checker. No framework |
 | Choosing the judge for each gate | **Build: missing everywhere** | Start by rule, by hand and on record: code first, then Jev, then a model, then a person |
-| The record of each decision | **Extend what we have** | Add the exact question, the version, the probability, the action and the later outcome. This cannot be added afterwards |
+| The record of each decision | **Extend what we have** | Add the exact question, the version, the probability, the action and the later outcome. This cannot be added afterwards. Hugo agrees |
 | Fitting a threshold | **Reuse offline, later** | DecisionOps, or under 100 lines of our own. Only once recorded cases exist |
 | Rewording questions automatically | **Avoid for now** | Needs hundreds of labelled cases |
 | Rewriting a whole flow automatically | **Avoid for now** | One project, thin evidence |
 | Networks of beliefs | **Avoid; borrow one rule** | Record where a probability came from apart from what it means |
-| Judging the result against the intent | **Build: missing everywhere** | On our known verdicts and experiment protocol. Borrow Sapho's binding to fingerprints and its rule that a result must beat the best constant guess |
+| Judging the result against the intent | **Build: missing everywhere** | On our known verdicts and experiment protocol, which today cover graders only (Hugo). Borrow Sapho's binding to fingerprints and its rule that a result must beat the best constant guess |
 | A new language, an optimizer, a calibration library | **Avoid entirely** | |
 
 ## 9. Mulligan's ideas, judged by what they would change for us
@@ -208,19 +227,19 @@ From the wider-field reader, each with its source in `ledger/related-work.md`. I
 | 2 | How much of a real workflow can code decide? | List every judgment in one existing step, and mark which a rule could settle | Few can, which would raise the worth of Jev and lower that of plain code |
 | 3 | Can an AI agent write a first flow that holds up? | From the record of one real run, write the gates by the borrowed method; compare with a flow written by hand; count limits it added and missed | It adds limits nobody stated, or misses more than the hand-written one |
 | 4 | Is the flow better than one prompt? | The same cases through the flow and through a single prompt to a strong model | The single prompt is as good |
-| 5 | Is "the same form at two grains" true in our code? | Hugo reads `lib/gate-*.mjs` and the workflow definition and says what would have to change for a small gate with a judge slot | The change is large, which would send us back to option D |
+| 5 | Is "the same form at two grains" true in our code? **Done, 23 Dec 2026.** | Hugo read the gate code, the workflow definition, obligations, judgments and the loop policy | Result: false for the gate code and the workflow definition, where the change would be large. True for obligations and judgments, where it is small. Option E stands with its base changed |
 
 Experiments on swapping a judge and on fitting thresholds need recorded Jev answers, so they come later.
 
 ## 12. The smallest foundation I would establish
 
-1. **One definition of a gate**, general enough for a step's approval, a grader's verdict and a single narrow question. Its parts: question, closed answers, state, judge slot, the route for "cannot tell", the route for failure.
+1. **One definition of a small gate, as an obligation with a judgment.** Its parts: question, closed answers, state, judge slot, the route for "cannot tell", the route for failure. The approval of a step by a person stays as it is.
 2. **One record per decision**, extended as in section 8.
 3. **One form for a flow of gates, as data**, and one checker for it.
 4. **One written method for writing a first flow**, borrowed from jevc and prompt2jev, used by an AI agent and corrected by the checker. The result is an artifact like any other: an independent judge accepts it, and its writer does not.
 5. **One acceptance test per intent**, written by someone other than the writer of the flow, fixed before the flow is written.
 
-That is five things. A language, a runtime, an optimizer and a calibration library are not among them.
+That is five things, plus a small runner for a flow (section 8). A language, an optimizer and a calibration library are not among them.
 
 ## 13. Where I disagree with proposals of yours and with earlier work of mine
 
@@ -228,13 +247,14 @@ That is five things. A language, a runtime, an optimizer and a calibration libra
 - **DSPy as the foundation.** See sections 5 to 7.
 - **Mulligan as a foundation.** See section 9.
 - **Networks of beliefs as the next step for circuits.** The one project that does it feeds unvalidated numbers into exact arithmetic and gets a wrong answer with full precision.
+- **My own first version of section 2 was wrong** about where the gate lives in our code. Hugo corrected it.
 - **My own summary sheet was wrong** to say we keep no provenance inside generated text.
 - **My own interim note was wrong** to say JevHarness has a model write the first flow.
 - **My acceptance criteria for the books counted coverage.** Experiment 1 is the correction.
 
 ## 14. Open questions and decisions
 
-1. Do you accept "a circuit is a workflow definition at a finer grain" as the unifying statement, subject to Hugo's check?
+1. Do you accept "a small gate is an obligation with a judgment" as the unifying statement? (Hugo's correction of my first wording.)
 2. Which word for the plain-language step?
 3. May a Python tool run offline beside our Node code (for fitting thresholds, and later for tuning)?
 4. Is automatic rewording of a question within "use Jev as it is"?

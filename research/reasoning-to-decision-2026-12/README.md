@@ -9,7 +9,7 @@ This branch is a research record. It is never merged into `main`.
 - `sources.md`: which sources were fetched, at which commit, and which could not be.
 - `ledger/`: the readers' reports on Mulligan's twenty ideas, the sixteen further topics, a sweep of his archive, code the 2021 snapshot lacked, and the wider field since 2022.
 - `projects/`: the readers' reports on the existing projects, one per project.
-- `SYNTHESIS.md`: Zoe's synthesis across both handoffs. Not yet checked by Hugo or Ivy.
+- `SYNTHESIS.md`: Zoe's synthesis across both handoffs. Hugo has checked sections 2, 7 and 8 against the code and corrected them; Ivy has not yet checked.
 - `HANDOFF-2.md`: the owner's second research handoff of 23 Dec 2026, word for word: seven existing projects (jevc, prompt2jev, DSPy, Jev Decision Graph, DAF-JEV, TypeWright, the Intent Compiler article) and two lists, read for what can be reused. Research and planning only; no commitment to DSPy or any framework.
 - `BRIEF-2.md`: the instructions and the form each reader of an existing project follows.
 
