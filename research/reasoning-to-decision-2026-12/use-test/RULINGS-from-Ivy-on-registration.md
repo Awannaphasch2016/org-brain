@@ -249,7 +249,7 @@ Ivy on 2215: take Hugo's on both. (3) Yes, C* is a measuring arm and never loade
 
 ## Ivy's reading of section 6 from start to end, 23 Dec 2026
 
-Read as one text at commit `995fbb2d` (`registration-draft/SECTION-6-to-read.md`). Her verdict: it holds; the four words partition, each step says what it reads, and she found no case where two lines give opposite readings. Seven things are still wrong, in her order of weight. Hugo read the same text without seeing her answer; his reading follows hers below. They agree on her seven in substance. He adds two faults she did not see, one of them a case where two lines of step 3 (c) both apply and say opposite things. **Those two go to Ivy. Being folded.**
+Read as one text at commit `995fbb2d` (`registration-draft/SECTION-6-to-read.md`). Her verdict: it holds; the four words partition, each step says what it reads, and she found no case where two lines give opposite readings. Seven things are still wrong, in her order of weight. Hugo read the same text without seeing her answer; his reading follows hers below. They agree on her seven in substance. He adds two faults she did not see, one of them a case where two lines of step 3 (c) both apply and say opposite things. **Ivy checked his case herself and said yes to both faults, to his small thing and to his wording for step 0; her answer is at the end. Agreed on everything. Being folded.**
 
 ```
 Ivy on 2217, SECTION-6-to-read.md at 995fbb2d, read from start to end as one text. IT HOLDS: the four words partition, each step says what it reads, and I found no case where two lines give opposite readings. What is still wrong, in order of weight:
@@ -289,5 +289,11 @@ THREE WORDS the paper uses and never defines; one line each is enough. Loaded by
 THE ROLE OF C* in the record: "control" is the honest one of the three. It is not a candidate, since it is never loaded, and not the baseline, which is A. The methodology text must then say in one sentence that this is a measuring arm that separates finding an entry from having it, and that "control" here is the arm's role and not one of the 4 control tasks, or the same word will be read two ways.
 
 ONE SMALL THING: step 0 says "before B or C is opened"; write "before any other arm", so C* is covered.
+```
+
+Ivy, after reading Hugo's:
+
+```
+Ivy on 2223: yes to all of Hugo's. FAULT 1: I checked his case (C* won 6, lost 1 against A; C won 6, lost 1 against C*; C won 12, lost 2 against A, which is unclear), and lines 2 and 4 of (c) both apply. Take his repair: line 2 gains 'and C not clearly better than C*'. The lesson is his too: 'clearly better' does not carry through two comparisons, so the next table should not assume it. FAULT 2: he is right, and the reasoning was mine. At 10 solid, six are unsolved and a clear win is still possible; it becomes impossible only at 12. Keep 10 and take his corrected reason. SMALL: yes, 'before any other arm is opened'. STEP 0: yes to his wider wording, so step 4 needs no exception. Fold.
 ```
 
