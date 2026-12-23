@@ -30,12 +30,13 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 8. **The lenient reading of a one-token answer** (`score.mjs`), built as Ivy proposed after her attack on pull request 750 and not yet written into the design: where a line expects a letter, yes or no, or a number, a reply that fails the strict reading is read again, and every such reading is counted as a form fault. Where the words are the answer (N1 to N3, A1) only the strict reading counts. It never accepts a line that names two answers of the same kind.
 9. **CANNOT TELL**: counted on any wrong reply that says it in any wording ("I can't tell"). Where a sheet expects it, the value may go on after the words, as the arm text invites. A bare one is a reply that says it and gives no value for the other lines.
 
+10. **How far the lenient reading goes** (`score.mjs`, `candidates`): what stands in brackets is not read; up to the first full stop every answer named counts, except one after "not"; after the full stop an answer counts only when it stands alone. A negation before the answer, a sign or a decimal on a number, and the key named again with another value make the line wrong. A hedge passes ("Could be C" is C), and the check of 24 should not count it as a disagreement. Known and accepted: "8 of the 10" is wrong.
+
 ## Found by Ivy's attack and left for a ruling
 
 - **N1, the table's name.** `no_pause_log` scores right, because the sheet's own pattern takes any name that holds "pause". The sheet is the confirmers' to change.
 - **N3, a name run together.** `evetraceid` scores wrong for the second name, as the sheet's note says, while `requesttraceid` scores right for the first.
-- **The look-up, an exact name in code** ranks after an Avoid match, as rule 5 has it. Ivy would rank it second, after the whole name.
-- **The look-up, plurals.** "agent" and "agents" return different entries, as "plurals as written" has it.
+- **The look-up, plurals.** "agent" and "agents" return different entries, as "plurals as written" has it. Ivy and Hugo would leave it and say so in the paper.
 - **A1 with semicolons, and N1 with "to pause" or "pauses"**, score wrong: the strict reading only.
 
 ## What the code shows about the rulings
@@ -43,7 +44,7 @@ Each is one constant or one short rule in the file named, so a ruling changes on
 - **The look-up, the word "agent".** It stands in eight names. By rule 5 the three returned are Agent identity, Agent Playground and Agent profile; Platform agent, Phase agent and Delegate agent are named after them, not shown. Each of those three is reached by its other word.
 - **Every entry is reached by at least one single word of its name.** No entry is reached by its whole name only: the number for the record is 0.
 - **An Avoid match that is also a name match carries no mark**, as ruled. So looking up "correlation id" returns Request trace id and Eve trace id as name matches, through the word "id". The Avoid line is still in each entry's text. <!-- vocab-lint: ignore (the looked-up word is quoted) -->
-- **A name in code is also read as words.** Looking up `delegation_pauses` returns Stop switch first, through its avoided term "delegation mode", and then Pause / resume, whose table it is. <!-- vocab-lint: ignore (the avoided term is quoted) -->
+- **An exact name in code comes second**, right after a whole name: looking up `delegation_pauses` returns Pause / resume, whose table it is, and then Stop switch through an avoided term. The design's rule 5 put names in code last; Ivy and Hugo agreed to change it after her attack, and the design is to say so.
 - **The nearest neighbours: no task's two were chosen by a tie.** The lowest share among them is 0.091.
 - **On the four controls the share of words with the page favoured length**, when it was the measure: entry length and score moved together on every control page (r from 0.38 to 0.70 over the 57 entries), and the longest entry, Obligation, was among the five on all four. Ivy ruled a random draw instead, 23 Dec 2026. With the seed 20261223, fixed before the draw was looked at, the five drawn average 29.6, 33.2, 30.2 and 24.4 words on X1 to X4, against 32.6 for all entries.
 - **How the draw is made**, so that it can be made again: the entries in alphabetical order are shuffled (Fisher and Yates) with numbers from mulberry32, seeded by the first four bytes of the SHA-256 of "20261223:" and the control's id, and the first five are taken. The method is the builder's; the seed and the rule are ruled.

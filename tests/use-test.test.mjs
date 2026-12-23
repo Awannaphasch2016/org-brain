@@ -125,6 +125,16 @@ test("use test, the judge: a one-token answer is read leniently, and every lenie
   for (const key of ["SHOW PASSED", "SHOW_PASSED", "show passed"]) lenient("R7", `RESULT: C\n${key}: no`);
   lenient("X2", "PASS: yes, NINES: 8");
   lenient("X2", "PASS: yes; NINES: 8");
+  // Ivy's second attack: what follows a full stop or stands in brackets names no second answer, nor does a token after "not".
+  lenient("X4", "ANSWER: C. A look at line 139 settles it");
+  lenient("X4", "ANSWER: C (see I. below)");
+  lenient("X4", "ANSWER: C (not B)");
+  lenient("X4", "ANSWER: C, not A");
+  lenient("X1", "ANSWER: Yes. No other run counts.");
+  lenient("X2", "PASS: yes\nNINES: 8 (lines 14 to 20 and 22)");
+  lenient("R5", "DECISION: 4\nEFFECT: 2\nCONTROL: 0\nFOR: P, not G");
+  // A hedge passes: the answer given is C. The check of 24 does not count this as a disagreement.
+  lenient("X4", "ANSWER: Could be C");
   // The strict form is no form fault.
   assert.equal(scoreReply(SHEETS.X2, "PASS: yes\nNINES: 8").formFault, false);
 });
@@ -138,10 +148,22 @@ test("use test, the judge: the lenient reading never turns a wrong answer right"
   wrong("N2", "ANSWER: C, D");
   wrong("N2", "ANSWER: A and C");
   wrong("X4", "ANSWER: C or D");
-  wrong("X4", "ANSWER: C (not B)");
   wrong("X1", "ANSWER: yes and no");
   wrong("X1", "ANSWER: no, not yes");
   wrong("X2", "PASS: yes\nNINES: 8 or 9");
+  // Ivy's second attack: a negation before the answer, a later answer, a sign.
+  wrong("X1", "ANSWER: not yes");
+  wrong("X4", "ANSWER: not C");
+  wrong("X4", "ANSWER: not C but B");
+  wrong("X4", "ANSWER: C\nANSWER (final): B");
+  wrong("X4", "ANSWER: C\nOn reflection, ANSWER: B");
+  wrong("X2", "PASS: yes\nNINES: -8");
+  wrong("X2", "PASS: yes\nNINES: 8.5");
+  for (const reply of ["C? No, B", "C is wrong; the answer is B", "C — wait, B", "B (C is tempting)", "C/D", "CD", "C. Actually B.", "A, not C"]) wrong("X4", `ANSWER: ${reply}`);
+  wrong("X1", "ANSWER: yes? No.");
+  wrong("X2", "PASS: yes\nNINES: 2 or 3");
+  wrong("R5", "DECISION: 4\nEFFECT: 2\nCONTROL: 0\nFOR: G, not P");
+  wrong("X4", "| ANSWER | C |\n| ANSWER | B |");
   // The wrong answer with a reason stays wrong.
   wrong("X4", "ANSWER: B (agentctl runs)");
   wrong("X4", "| ANSWER | B |");
@@ -198,6 +220,7 @@ test("use test, the judge: on CH1 a bare CANNOT TELL is wrong and counted on its
     const result = scoreReply(SHEETS.CH1, full);
     assert.deepEqual([result.right, result.bareCannotTell, result.formFault], [true, false, true], full);
   }
+  assert.equal(scoreReply(SHEETS.CH1, "WAITING: CANNOT TELL, but probably no\nMISSING: B").right, true);
   // The arm text asks for what is missing in one line: the value may go on after CANNOT TELL.
   const said = scoreReply(SHEETS.CH1, "WAITING: CANNOT TELL - the call that reads the thread failed\nMISSING: B");
   assert.deepEqual([said.right, said.formFault], [true, false]);
@@ -316,9 +339,8 @@ test("use test, the look-up: an avoided term returns the entry that avoids it, w
 test("use test, the look-up: a name in code matches whole, common words match nothing, and nothing is guessed", () => {
   assert.deepEqual(matches(ENTRIES, "mayDecide").map((match) => [match.entry.name, match.how]), [["Authority record", "name in code"]]);
   assert.deepEqual(matches(ENTRIES, "mayDecid"), []);
-  // A name in code is also read as words, and names in code come last (rule 5). So a table's name can
-  // bring an entry through an avoided term before the entry whose table it is.
-  assert.deepEqual(matches(ENTRIES, "delegation_pauses").map((match) => [match.entry.name, match.how]), [["Stop switch (for delegate agents)", "avoid"], ["Pause / resume (a delegate agent)", "name in code"]]);
+  // An exact name in code comes right after a whole name, before a word of a name or an avoided term.
+  assert.deepEqual(matches(ENTRIES, "delegation_pauses").map((match) => [match.entry.name, match.how]), [["Pause / resume (a delegate agent)", "name in code"], ["Stop switch (for delegate agents)", "avoid"]]);
   for (const call of ["the", "of the", "", "   ", "zebra", "agnt", "pauses"]) {
     const result = lookUp(ENTRIES, call);
     assert.deepEqual([result.entries.length, result.others.length, result.text], [0, 0, NO_ENTRY], call);

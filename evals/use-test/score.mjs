@@ -20,7 +20,9 @@
 // Lenient, and counted: "=", " - " or a full-width colon for the colon; the
 // key written with a space, hyphen or underscore; a row of a table; two keys
 // on one line; "Option C", "(C)", "C)"; words after the answer on its line,
-// when they name no second answer of the same kind.
+// when they name no second answer of the same kind. A negation before the
+// answer, a second answer, or the key named again with another value make
+// the line wrong (Ivy's second attack, 23 Dec 2026).
 //
 // Chosen by the builder, not yet ruled: text around the asked-for lines is
 // ignored (a reply may explain itself), a line given twice with two
@@ -73,18 +75,49 @@ export function tokenKind(expected) {
   return null;
 }
 
-/** Every answer of a kind that a value names, each once, as it would be compared. */
+const TOKEN = {
+  letter: /(?<![A-Za-z0-9'’])([A-Z])(?![A-Za-z0-9'’])/g,
+  yesno: /\b(yes|no)\b/gi,
+  number: /\b(\d+|zero|none|one|two|three|four|five|six|seven|eight|nine|ten)\b/gi,
+};
+
+/**
+ * Every answer of a kind that a value names, each once, as it would be
+ * compared; null when the value cannot be read leniently at all.
+ *   - What stands in brackets is not read.
+ *   - Up to the first full stop every answer named counts, except one that follows
+ *     "not" ("C, not A" names C). After the full stop an answer counts only
+ *     when it stands alone, before a punctuation mark or the end ("C. A look
+ *     at line 139" names C; "C. Actually B." names two).
+ *   - A negation before the first token ("not yes"), and a sign or a decimal
+ *     on a number ("-8", "8.5"), refuse the reading.
+ */
 function candidates(raw, kind) {
-  const text = String(raw).replace(/[`*"“”‘’]/g, "");
-  if (kind === "letter") {
-    // The first token in any case, then any other capital letter standing alone ("a" is a word, "A" an answer).
-    const first = /^\W*(?:option\s+)?([A-Za-z])(?![A-Za-z0-9])/i.exec(text);
-    const rest = [...(first ? text.slice(first[0].length) : text).matchAll(/(?<![A-Za-z0-9'’])([A-Z])(?![A-Za-z0-9'’])/g)].map((match) => match[1].toLowerCase());
-    return [...new Set([...(first ? [first[1].toLowerCase()] : []), ...rest])];
+  const text = String(raw).replace(/[`*"“”‘’]/g, "").replace(/^\s*[(\[]\s*([A-Za-z0-9]+)\s*[)\]]/, "$1 ").replace(/\([^()]*\)|\[[^\][]*\]/g, " ").replace(/^\W*(?:option\s+)/i, "").trim();
+  if (kind === "number" && /[-−+]\s*\d|\d[.,]\d/.test(text)) return null;
+  const stop = /\.(?:\s|$)/.exec(text);
+  const head = stop ? text.slice(0, stop.index) : text;
+  const tail = stop ? text.slice(stop.index + 1) : "";
+  const value = (token) => (kind === "number" ? (NUMBER_WORDS[token.toLowerCase()] ?? token) : token.toLowerCase());
+  const afterNot = (part, index) => /\b(?:not|never)\s+$/i.test(part.slice(0, index));
+  const found = [];
+  // The first token of a letter may be in any case ("c"), when the value starts with it.
+  const first = kind === "letter" ? /^\W*([A-Za-z])(?![A-Za-z0-9'’])/.exec(head) : null;
+  if (first) found.push(first[1].toLowerCase());
+  let seenFirst = Boolean(first);
+  for (const match of head.matchAll(TOKEN[kind])) {
+    const negated = afterNot(head, match.index) || (kind !== "yesno" && /\bno\s+$/i.test(head.slice(0, match.index)));
+    if (!seenFirst) {
+      if (negated) return null;
+      seenFirst = true;
+    } else if (negated) continue;
+    found.push(value(match[1]));
   }
-  if (kind === "yesno") return [...new Set([...text.toLowerCase().matchAll(/\b(yes|no)\b/g)].map((match) => match[1]))];
-  const words = [...text.toLowerCase().matchAll(/\b(\d+|zero|none|one|two|three|four|five|six|seven|eight|nine|ten)\b/g)].map((match) => NUMBER_WORDS[match[1]] ?? match[1]);
-  return [...new Set(words)];
+  for (const match of tail.matchAll(TOKEN[kind])) {
+    const alone = /^\s*(?:[.,;:!?]|$)/.test(tail.slice(match.index + match[0].length));
+    if (alone && !afterNot(tail, match.index)) found.push(value(match[1]));
+  }
+  return [...new Set(found)];
 }
 
 const keyPattern = (key) => key.replace(/[-_ ]/g, "[-_ ]?");
@@ -92,7 +125,7 @@ const SEPARATOR = String.raw`\s*(?::|=|：|\s-\s|\s—\s|\s–\s|\|)\s*`;
 
 /**
  * The lines of a reply that a sheet asks for, read strictly and leniently.
- * { strict: { KEY: [raw] }, lenient: { KEY: [raw] } }
+ * { strict: { KEY: [raw] }, lenient: { KEY: [raw] }, mentions: { KEY: [raw] } }
  */
 export function replyLines(reply, keys) {
   const strict = Object.fromEntries(keys.map((key) => [key, []]));
@@ -115,7 +148,18 @@ export function replyLines(reply, keys) {
       lenient[mark.key].push(value);
     });
   }
-  return { strict, lenient };
+  // A key named again anywhere, with words between it and its colon ("ANSWER (final): B",
+  // "On reflection, ANSWER: B"): a model that changes its mind says so in these ways.
+  const mentions = Object.fromEntries(keys.map((key) => [key, []]));
+  const anywhere = new RegExp(String.raw`(?<![A-Za-z])(${keys.map((key) => key.replace(/[-_ ]/g, "[-_ ]")).join("|")})(?![A-Za-z])[^:=：\n|]{0,30}(?::|=|：)\s*`, "g");
+  for (const line of String(reply ?? "").split("\n")) {
+    const found = [...line.matchAll(anywhere)];
+    found.forEach((match, index) => {
+      const key = keys.find((candidate) => new RegExp(`^${keyPattern(candidate)}$`).test(match[1]));
+      if (key) mentions[key].push(line.slice(match.index + match[0].length, index + 1 < found.length ? found[index + 1].index : line.length));
+    });
+  }
+  return { strict, lenient, mentions };
 }
 
 function compare(sheet, key, raw) {
@@ -134,7 +178,7 @@ function compare(sheet, key, raw) {
 export function scoreReply(sheet, reply) {
   if (sheet.expected?.second_reader) throw new Error(`${sheet.id} is judged through its second reader: use scoreRecord`);
   const keys = Object.keys(sheet.expected);
-  const { strict, lenient } = replyLines(reply, keys);
+  const { strict, lenient, mentions } = replyLines(reply, keys);
   const expectsCannotTell = (key) => STARTS_CANNOT_TELL.test(plain(sheet.expected[key]));
   // A line "CANNOT TELL ..." with no key stands for the key that expects it.
   const loose = String(reply ?? "").split("\n").map((line) => line.trim()).find((line) => STARTS_CANNOT_TELL.test(plain(line)));
@@ -165,7 +209,7 @@ export function scoreReply(sheet, reply) {
     const lenientRaw = one(lenient[key]);
     if (kind && lenientRaw !== null) {
       const named = candidates(lenientRaw, kind);
-      if (named.length === 1 && compare(sheet, key, named[0])) {
+      if (named?.length === 1 && compare(sheet, key, named[0])) {
         formFault = true;
         lines[key] = { value: named[0], right: true, lenient: true };
         continue;
@@ -175,6 +219,22 @@ export function scoreReply(sheet, reply) {
     if (shown === null) unreadable = true;
     const many = [...new Set((strict[key].length > 0 ? strict[key] : lenient[key]).map(plain))];
     lines[key] = { value: shown === null ? (many.length > 0 ? many.join(" | ") : null) : plain(shown), right: false, lenient: false };
+  }
+  // A key named again with another value takes the line back: two different values cannot be read.
+  for (const key of keys) {
+    if (!lines[key].right) continue;
+    const kind = tokenKind(sheet.expected[key]);
+    const same = (mention) => {
+      if (expectsCannotTell(key)) return STARTS_CANNOT_TELL.test(plain(mention));
+      if (!kind) return plain(mention) === lines[key].value;
+      if (compare(sheet, key, mention)) return true;
+      const named = candidates(mention, kind);
+      return named !== null && named.length === 1 && compare(sheet, key, named[0]);
+    };
+    if (!mentions[key].every(same)) {
+      lines[key] = { value: [...new Set(mentions[key].map(plain))].join(" | "), right: false, lenient: false };
+      unreadable = true;
+    }
   }
   const right = keys.every((key) => lines[key].right);
   const says = SAYS_CANNOT_TELL.test(String(reply ?? ""));

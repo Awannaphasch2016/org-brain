@@ -11,9 +11,11 @@
 //      one of its words. Such a result carries AVOID_MARK. An entry found
 //      both by its name and through its Avoid line is a name match.
 //   4. A call that equals one of an entry's names in code matches.
-//   5. Order: whole name; a word of a name (fewest words in the name, then
-//      alphabetical); Avoid matches (fewest words in the avoided term, then
-//      the entry's name alphabetical); names in code (alphabetical).
+//   5. Order: whole name; a name in code given exactly (alphabetical); a
+//      word of a name (fewest words in the name, then alphabetical); Avoid
+//      matches (fewest words in the avoided term, then the entry's name
+//      alphabetical). The design's rule 5 put names in code last; an exact
+//      identifier now comes second.
 //   6. At most three entries; the names of all other matches are listed.
 //   7. Otherwise "no entry". Never a near match.
 //
@@ -48,6 +50,10 @@ export function matches(entries, call) {
   };
   // Whole name.
   take(entries.filter((entry) => entry.nameAll.join(" ") === asked.join(" ")).map((entry) => ({ entry, how: "whole name" })));
+  // A name in code, given exactly: the strongest match after a whole name
+  // (Ivy and Hugo, 23 Dec 2026, after the attack on pull request 750).
+  const raw = String(call).trim().toLowerCase();
+  take(entries.filter((entry) => entry.code.some((name) => name.toLowerCase() === raw)).map((entry) => ({ entry, how: "name in code" })).sort(byName));
   // A word of a name.
   take(
     entries
@@ -64,9 +70,6 @@ export function matches(entries, call) {
     avoided.push({ entry, how: "avoid", term });
   }
   take(avoided.sort((a, b) => allWords(a.term).length - allWords(b.term).length || byName(a, b)));
-  // A name in code.
-  const raw = String(call).trim().toLowerCase();
-  take(entries.filter((entry) => entry.code.some((name) => name.toLowerCase() === raw)).map((entry) => ({ entry, how: "name in code" })).sort(byName));
   return found;
 }
 
