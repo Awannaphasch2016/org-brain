@@ -374,7 +374,7 @@ That closes section 6 from my side.
 
 ## Rescoring, and two things the text said that were not meant, 23 Dec 2026
 
-Folded at commit `a5983b5a`. Two small points on rescoring were left, (a) and (b), and the reader asked whether two things the text then said clearly, (c) and (d), were meant. Hugo and Ivy answered without seeing each other. On (a) and (b) they agree. On (c), Ivy says harm on the controls never counts towards shrinking the work; Hugo proposed another wording and said he can accept hers; hers is taken. On (d) they differ: when A holds fewer than 2 controls, Ivy would load no arm on that round's result and hold a clearly better arm back until a round in which A holds at least 2 and step 4 finds no harm; Hugo would load it, with the report saying in its first lines that H0 could not be tested. **(d) is back with Hugo, with Ivy's reason. Being folded with her line.**
+Folded at commit `a5983b5a`. Two small points on rescoring were left, (a) and (b), and the reader asked whether two things the text then said clearly, (c) and (d), were meant. Hugo and Ivy answered without seeing each other. On (a) and (b) they agree. On (c), Ivy says harm on the controls never counts towards shrinking the work; Hugo proposed another wording and said he can accept hers; hers is taken. On (d) they differ: when A holds fewer than 2 controls, Ivy would load no arm on that round's result and hold a clearly better arm back until a round in which A holds at least 2 and step 4 finds no harm; Hugo would load it, with the report saying in its first lines that H0 could not be tested. **Hugo then said yes to Ivy's line on (d); his answer is at the end. Agreed on all four. Being folded.**
 
 Hugo:
 
@@ -398,5 +398,11 @@ Ivy on 2237. My word, Hugo to agree:
 (d) NOT MEANT. If A holds fewer than 2 controls, H0 cannot be tested, so no arm is loaded on that round's result. A clearly better arm is held back until a round in which A holds at least 2 controls and step 4 finds no harm. The controls are faulty in that case anyway, and are repaired first. On harm, the safe side.
 The reader's wording is right: harm by C* on the controls alone refutes H0-C*, not H3. H3 is about the 16, and when step 1 ended the reading only 'A clearly better' refutes it.
 Run the enumeration once more after (c) and (d) if either touches step 2's rows.
+```
+
+Hugo, on (d):
+
+```
+Hugo, on (d): yes, fold Ivy's. She is right and it is the consistent one: I ruled that such a round clears nobody, and loading an arm on it would trust the same untested controls I refused to trust for clearing. Held back until a round in which A holds at least 2 controls and step 4 finds no harm.
 ```
 
