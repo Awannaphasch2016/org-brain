@@ -2,7 +2,7 @@
 
 # Stress test 1: unified findings
 
-**Status: draft 2, by Zoe, 23 Dec 2026, after Hugo and Ivy attacked draft 1** (`compare/ivy-on-draft-1.md`; Hugo's letter of 22:52 is summarised in `LOG.md`). Where they disagree with me or with each other, the disagreement is printed, not settled. Nothing here is adopted. Nothing was built and nothing in the baseline was changed.
+**Status: draft 3, by Zoe, 23 Dec 2026.** Draft 2 followed Hugo's and Ivy's attacks on draft 1 (`compare/ivy-on-draft-1.md`; Hugo's letter of 22:52 is summarised in `LOG.md`). Draft 3 adds the result of the reader set to overturn the comparisons (`compare/refutation.md`). Where they disagree with me or with each other, the disagreement is printed, not settled. Nothing here is adopted. Nothing was built and nothing in the baseline was changed.
 
 ## How to read this, and how it was reached
 
@@ -26,7 +26,8 @@ Section 2 holds what was **observed** in those texts. Section 3 holds **readings
 - **All investigators and all auditors are language models from one maker.** Every one of them knew a kind response to the scene before reading a line.
 - **No program checks the written form.** Every statement below that a record "would be refused" or "cannot be written" is a reader's application of the form's rules by hand.
 - **The brief itself words two of the conclusions** the reports later reached: "offer her affection, assuming it is welcome" (section 2), and that one act may serve several intentions "without requiring the agent to determine which intention is correct" (section 6).
-- **Cost.** No product money was spent. The outside readers and their audits used about 0.7 million tokens of sub-agent work; the audits, comparisons and the overturning reader used more, and the figure is added below when the last of them ends.
+- **Cost.** No product money was spent. The outside readers and their audits used about 0.7 million tokens of sub-agent work; the audits, the four comparisons and the overturning reader used about 3.3 million.
+- **The overturning reader finished its page.** The weekly limit on the session's model was reached as it gave its closing answer, so its page is whole and only its short summary was lost.
 
 ## 2. What was observed
 
@@ -38,6 +39,8 @@ Section 2 holds what was **observed** in those texts. Section 3 holds **readings
 - one question for "what does she want" fails the rule that answers exclude one another (all four);
 - the list of readings cannot be shown complete and must be carried as open (Zoe and Ivy by one comparison's reading; all four by Ivy's);
 - a plain aim cannot be written, because a content of direction "up" must have a due point and someone to discharge it (Zoe, Hugo, the outside reader).
+
+The first of these fired only because each writer already knew that wants can coincide. And the usual repair, one yes-or-no question per want, leaves no record carrying the note that the list of wants may be incomplete, while the rule of choice in O4 ranges over that list as if it were complete.
 
 **O4. Three positive results appear in all four reports, and the baseline's words carry none of them whole.**
 
@@ -52,14 +55,16 @@ Section 2 holds what was **observed** in those texts. Section 3 holds **readings
 **O6. By the auditors' reading, no record in any of the four reports would pass the written form's own checks.** This includes the records written by the form's author.
 
 **O7. Applying the form's stated rules by hand exposed these faults in the baseline:**
-- **A goal cannot be written.** The form gives every content of direction "up" the fields of an obligation and no others: "`due` and `discharger` (a kind): required if and only if the direction is up". The glossary's Goal is "Something the owner wants to be true ... defined by the evidence that would show it is done", with neither. *(Checked by Zoe in both files.)*
-- **A check meant to keep an observation honest** either forbids "she looks tired, so she is tired" or lets any guess pass by listing the hidden state as "read". *(The outside reader alone; both auditors of Hugo reached it apart.)*
+- **A goal cannot be written as somebody's.** The form gives every content of direction "up" the fields of an obligation and no others: "`due` and `discharger` (a kind): required if and only if the direction is up". The glossary's Goal is "Something the owner wants to be true ... defined by the evidence that would show it is done", with neither. *(Checked by Zoe in both files. The overturning reader adds that it can be written as a property of a module with no owner.)*
+- **A check meant to keep an observation honest** either forbids "she looks tired, so she is tired" or lets any guess pass by listing the hidden state as "read". *(The outside reader alone; both auditors of Hugo reached it apart. The overturning reader holds it depends on how the signature is cut.)*
 - **Support of kind "empirical" requires nothing,** so any guess passes as empirical. *(The outside reader alone.)*
 - **The baseline froze two versions of the form without saying which governs.** Version 1 says a missing value is never replaced by a default; version 3, written later, allows a declared default with a reason. A later version differing is not a fault. Freezing both without a word is, and that omission is in `BASELINE.md`, which Zoe wrote. No report noticed.
 - **The form has no record for something that happened:** a saying, a seeing, an attempt, an effect.
-- **A contrary case on another occasion makes nothing stale.** A new answer to the same question supersedes the old one, and what rested on it goes stale; that much is derived. A different occasion that goes the other way supersedes nothing. So "revising a belief after a surprise" is not derived in any report, though three claimed it.
+- **A contrary case on another occasion makes nothing stale.** A new answer to the same question supersedes the old one, and what rested on it goes stale; that much is derived. A different occasion that goes the other way supersedes nothing. So "revising a belief after a surprise" is not derived in any report. Hugo claimed it and has withdrawn it. Whether Zoe and Ivy claimed it is disputed: two audits say so; the overturning reader says they wrote the rule as the form has it.
 
 **O8. The baseline had already declared many of the gaps** as open, untried or a deliberate boundary: readings from words, which outcome is right, probabilities, a clock, a thinking mode, analogy. By one comparison's count, nine of twenty-one groups of gaps were declared and eight were not. What was not declared: the faults in O7, that authority has no stated origin, and that permission, consent and plain liberty are not told apart.
+
+**O9. One prediction was written before deriving, and it held.** Ivy wrote, before she began, that the baseline can derive "the ENVELOPE of an acceptable response" and "not the RESPONSE". Every claim that the foundations produced something its writer "did not put in" was made afterwards.
 
 ## 3. Readings
 
@@ -68,7 +73,7 @@ Section 2 holds what was **observed** in those texts. Section 3 holds **readings
 2. shared prior belief: all four are language models that knew a kind response;
 3. salience (Hugo): "The baseline has one worked mechanism, the gate ... Each of the three results is the gate carried across."
 
-**R2. On this scene the foundations hold reasoning and check it; they do not produce it.** Hugo: "a checker and not a generator". Ivy: "a critic and a notation, not as a generator of responses". They hold supplied reasoning without strain, and they refuse some badly formed reasoning.
+**R2. On this scene the foundations hold reasoning and check it; they do not produce it.** Hugo: "a checker and not a generator". Ivy: "a critic and a notation, not as a generator of responses". They hold supplied reasoning without strain, and they refuse some badly formed reasoning. *Weakened by the overturning reader:* the foundations do have rules that carry one record forward to the next (supersession, staleness, a search over a module). What they lack is a rule that opens a new question, a new candidate or a new property.
 
 **R3. Most of the gaps are faces of four roots** (the comparison of gaps):
 1. nothing produces the next record: no rule turns an event into a question, a goal or a duty;
@@ -76,9 +81,11 @@ Section 2 holds what was **observed** in those texts. Section 3 holds **readings
 3. authority has no stated origin, so a party's say over herself has no place;
 4. a sign cannot be tied by rule to what it is a sign of.
 
+*A minority reading (the overturning reader):* roots 1 and 3 are one. The baseline does say where a property comes from: from whoever has the authority to state it. The scene shows there is nobody with that authority where there is no owner.
+
 **R4. The baseline presupposes an organisation.** It assumes a store of records; it treats authority as something recorded and looked up (the form checks it "by lookup"); and nothing in it prices asking. The scene has no store, no recorded authority, and asking has a cost. *Corrections taken:* Hugo withdrew the sentence draft 1 quoted here; what he holds is that the baseline "has no place to write what asking costs". Ivy: the settled text says only that authority is primitive; "down to a root, the owner" is from her superseded first position. So the gap is wider than draft 1 said: no origin is stated for **any** authority, the owner's included.
 
-**R5. A coincidence worth one line.** On the two small choices the baseline does not force (the order of names in the permission symbol, and the module's name), Zoe and Hugo, on one model, chose alike, and Ivy and the outside reader, on the other, chose alike. That is four reports and two choices. It suggests the choices follow the model and not the role; it does not show it.
+**R5. Dropped.** Draft 1 said that small choices the baseline does not force sort by model and not by role. The overturning reader showed that the same comparison's tables have as many choices sorting across the two models. With four reports a split can be found either way.
 
 **R6. Four tests of failure that the positions set for themselves are touched by this scene, and no report scored itself against them.**
 
@@ -108,7 +115,7 @@ The three roots first, then what follows from them, then small defects of the fo
 | | Gap | Declared? | Kind of problem |
 |---|---|---|---|
 | **Roots** | | | |
-| A | Nothing produces the next record: no step from an event to a question, goal or duty | Raised in the record as "where do contents come from", then marked answered. The test shows it is not | General foundations |
+| A | Nothing produces the next record: no step from an event to a question, goal or duty | Raised in the record as "where do contents come from". **Disputed** whether it was still open: two audits read the record as marking it answered; the overturning reader points to the record's own rule, "An entry is closed only by evidence or by the owner", so it was open, and Zoe's withdrawal conceded too much | General foundations |
 | B | No better or worse, and no rule for choosing; asking, waiting and a declined offer all count as free | Yes, as a boundary | **Disputed** (D3): a deficiency, or a boundary drawn on purpose |
 | C | Authority has no stated origin. No say of a person over herself; permission, consent and plain liberty not told apart; no rule between equals | No | General foundations |
 | **Following from them** | | | |
@@ -144,7 +151,7 @@ None is a new primitive. Each was tried on paper against three far cases: an app
 
 | | Proposal | From | The dispute |
 |---|---|---|---|
-| 6 | Give a refusal, a failed effect and doing nothing each their stated effects | Hugo, Ivy | Hugo: needed either way, since proving what holds for every outcome needs each outcome's effects, and "a refused attempt changes nothing" is an unstated assumption today. Ivy: for acts, "is doing nothing a default?" is D3 itself |
+| 6 | Give a refusal, a failed effect and doing nothing each their stated effects | Hugo, Ivy | Agreed for a refusal and a failed effect: proving what holds for every outcome needs each outcome's effects, and "a refused attempt changes nothing" is an unstated assumption today (Hugo). Disputed for doing nothing as a chosen act: Ivy holds that how it ranks against acting is D3 itself |
 
 **Presuppose an answer to D3, or to the question of authority:**
 
@@ -163,20 +170,23 @@ None is a new primitive. Each was tried on paper against three far cases: an app
 
 Not settled by counting.
 
-- **D1. Is a field that forces a question a kind of generating?** Ivy: yes, a weaker kind; the form "generates questions, not answers", as its one surviving statement predicts. Hugo: it counts only when it can be shown that the writer would not have asked without it; this run cannot show that either way, and his own step on when her welcome is read is the cautionary case: he called it generated, and both audits found he had carried a field across by analogy.
+- **D1. Is a field that forces a question a kind of generating?** Ivy: yes, a weaker kind; the form "generates questions, not answers", as its one surviving statement predicts. She holds this as a prediction to be tested, not a finding, and accepts that this run cannot tell; the test is an arm given the brief without the baseline. Hugo: it counts only when it can be shown that the writer would not have asked without it; this run cannot show that either way, and his own step on when her welcome is read is the cautionary case: he called it generated, and both audits found he had carried a field across by analogy.
 - **D2. What test decides "derived"?** The auditors asked whether a reader with only the baseline and no general knowledge could take the step. Hugo: no application of any formal system passes that; use two parts: every fact about the world is written as a record marked external, and given those the conclusion follows by a stated rule. One auditor goes further: the baseline states no rule by which a new record follows from old ones, so "Derivable" has no test in it at all.
 - **D3. Is the absence of value and choice a deficiency or a boundary?** The four reports call it a deficiency. Ivy's closing section and two auditors call it a boundary drawn on purpose: choosing is a judged step under contract, checked by cases. Ivy: "A theory of choosing would import decision theory whole." The texts cannot settle it. It is the owner's call.
 - **D4. Is the stop at motive the same stop as the stop at meaning?** The outside reader: motive is underneath; one with an aim and no theory of language can still act, and the reverse cannot start. Untested.
-- **D5. Were the audits too strict?** Hugo, on two points: reasoning over an unknown fact is the witness's own method (only choosing by it is borrowed); and the wide reading of "effects may fail" is in the record, as Zoe's reading of the gate. Ivy and Zoe, on a third: auditors cite "authority runs down to a root, the owner" as the baseline's, and it is from a superseded position.
-- **D6. Does proposal 6 belong with the neutral repairs?** Hugo yes, Ivy in part; see section 6.
+- **D5. Were the audits too strict?** Hugo, Ivy and Zoe, on one point: reasoning over an unknown fact is the witness's own method; only choosing by it is borrowed. Hugo, on a second: the wide reading of "effects may fail" is in the record, as Zoe's reading of the gate. Ivy and Zoe, on a third: auditors cite "authority runs down to a root, the owner" as the baseline's, and it is from a superseded position.
+- **D6. Does proposal 6 belong with the neutral repairs?** Narrowed after an exchange. Hugo and Ivy now agree that the stated effects of a refusal and of a failed effect are needed either way. What remains is one item: doing nothing as a chosen act, and how it ranks against acting. Ivy: that is D3 itself.
 - **D7. Checker first, or with the repairs?** Hugo: a program that checks the form must come before any repair to the form, because repairing by hand a form nobody can check by hand repeats the fault. Zoe: together, as one step; no repair counts as made until a program checks it. Both agree it is a building step and needs the owner's go-ahead by name.
+- **D8. Was "read her welcome again when the act lands" given by the foundations?** Two reports on two models reached it (Hugo, the outside reader). The audits call it an analogy with the gate, and Hugo has withdrawn it as derived. The overturning reader argues the other side: of the results that are more than a check refusing a record, it is the one that meets most tests of evidence, and the comparison ranked it too low.
+- **D9. Would the baseline's own method get him off the sofa?** The shared rule of choice lets doing nothing pass. The overturning reader: a property of the kind "something good eventually happens", with the assumption that she eventually answers, would rule out sitting still by the method the baseline already has. Nobody ran it.
 
 ## 8. What this run cannot show
 
 - Whether the foundations are adequate for what they were built on. They were tested far from home.
 - Anything from agreement among readers who all knew the answer beforehand. The protocol in force in the baseline says of such a case that it "cannot separate" the arms.
 - Whether the outside reader stayed closer to the text because it wrote none of it, or by chance. There is one.
-- How independent the auditors are of one another.
+- How independent the auditors are of one another. The six audits of reports applied one test in nearly the same words, and at least one ran on a model that two report writers use. Their agreement is not seven independent readings.
+- What the baseline added over the brief and general knowledge, for any positive result. There was no reader with the brief and no baseline, and no run on a changed baseline.
 - Whether an arm of outside readers can be had at all on this kind of question: three of four were stopped. That is a fact for the design of the next test, not something to word round.
 
 ## 9. Recommendations, in order
