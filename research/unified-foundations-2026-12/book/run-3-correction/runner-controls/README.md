@@ -2,7 +2,7 @@
 
 # Run 3: how the two control arms (instr, bare) are run
 
-By Zoe, 24 Dec 2026, 01:35 ICT. Written and published before any reply exists. The protocol is Ivy's (`../PROTOCOL.md`); this page says how I carry it out, and where my means differ from a chat conversation.
+By Zoe, 24 Dec 2026, 01:35 ICT. The wrapper, the gate and the instruction file were fixed before any reader was started. This page was written and published about a minute after the readers were started, when five first replies had been saved; I had read none of them. (The commit that first published it says "before any reply exists", which is wrong by that minute.) The protocol is Ivy's (`../PROTOCOL.md`); this page says how I carry it out, and where my means differ from a chat conversation.
 
 ## Settings, the same for every reader in both arms
 
