@@ -108,3 +108,36 @@ Measured on `zoe/vocab-m1` at commit `2a462fe` (book 1 after its fifth reader). 
 - **The roots are not yet a closed list in the script.** The form does not name them yet, so check 3a prints each entry's root and fails on none.
 - **"From" is held against the inventory only while the inventory is in the repository** (until milestone 9).
 - **The old form and the new form live in one file.** The 6 group headings stay findings of check 1 until milestone 3 moves every entry.
+
+## The two follow-ups on the checks (23 Dec 2026)
+
+Both were owed since pull request 741 (gap C7 of the merged gap list).
+
+### One planted fault for every rule of the dictionary check
+
+A rule here is each place `scripts/check-dictionary.mjs` records a finding: 54 places.
+
+- **How it was measured.** `node scripts/canary-dictionary.mjs` switches off one rule at a time in a copy of the check and runs the check's own tests on the copy. A rule whose removal no test notices has no planted fault.
+- **First run, before any repair: 36 of 46 noticed.** The ten that no test noticed: an entry with no definition; a label given twice; a label the form does not have; text after the labelled lines; an "Is a" line that is neither a link nor "nothing"; an empty "In code" line; an empty "From" line; a link that leads to two entries; two entries with one address; a dictionary with no link list.
+- **After the first repair: 46 of 46, which was wrong.** The canary then found a rule only where its message was written as a plain string. Ivy counted the recording calls herself and found 54 rules: the canary had not seen 8, and 3 of those 8 had no planted fault (a "From" outside its list, a missing "Is a" or "Differs from" line, and a name in code with no kind from the closed list, all in the map of concepts).
+- **Now: 54 of 54 noticed.** The canary finds a rule by its recording call, whatever the message is made of, and stops with an error if it finds fewer rules than a plain count of those calls. The helpers that record a finding are read from the check itself, so a new one is not missed (Ivy showed that a helper under a new name was). Each of the 13 rules that had no planted fault now has one in the sample dictionary.
+- **The record.** `docs/vocabulary-stage/CANARY.json` holds the time of the run, the commit, the version of the check's file and each rule with the test that noticed it. It is written by `--write` and never by hand, so the date a rule was last seen failing is a run's own.
+- **What this does not say.** That a test notices a rule's removal shows the rule is exercised by a planted fault. It does not show the rule is the right rule, and it does not cover check 6 (the vocabulary lint) or `scripts/count-inventory.mjs`, which have their own tests and no canary yet. The canary is not part of `pnpm check`: it takes about a minute.
+
+### Which other checks of `pnpm check` pass when they read nothing
+
+Tried on 23 Dec 2026 at `main` `8b5fa28`, by calling each check's own functions with an empty repository or an empty list of files.
+
+| Check | On nothing | How it was tried |
+|---|---|---|
+| Vocabulary lint | **Fails**, since pull request 739 | A glossary with no avoided word exits 1 |
+| Dictionary checks | **Say "could not run"**, since pull request 741 | An empty sample folder; `--strict` exits 1 |
+| Inventory count | **Fails**, since pull request 742 | A file with no rows; a source that cannot be read |
+| `check-knowledge.mjs` | **Passes.** No records and no code give "records ok, citations ok, owner ok" | `checkKnowledge()` on an empty repository returned no problem in any of its three parts |
+| `check-derivatives.mjs`, the three parts that read files | **Pass.** An empty list of files gives no finding | `checkStepLists`, `checkStateTransitionDocuments` and `checkDeclarations` with no files |
+| `check-derivatives.mjs`, as a whole | Stops with an error when `lib/phases.mjs` is missing | `checkDerivatives()` on an empty repository |
+| `check-database-copies.mjs` | **Fails today, by accident.** With no files it finds no copy, but its list of files allowed to stay then names files that are gone, which is a failure. That list only shrinks; once it is empty the check passes on nothing | `findCopies([])` and `staleGrandfathered([])` |
+| `generate-vocabulary.mjs --check` | Fails: a missing generated file differs from what is expected | Read from its code, not run |
+| `verify-knowledge.mjs`, `prepare-harness.mjs --check` | **Not tried** | Each is tied to the repository's own folders and takes no other root |
+
+So three parts of `pnpm check` pass on nothing today: the knowledge check and the file-reading parts of the derivatives check; and the database-copies check will, once its list is empty. None is repaired here: they are outside the vocabulary stage, and this is the report that was asked for.

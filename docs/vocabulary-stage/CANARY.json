@@ -1,0 +1,334 @@
+{
+  "ranAt": "2026-12-23T01:40:38.087Z",
+  "commit": "131faba1cac738ab64305634b32f1c18d1edbbe5",
+  "check": "scripts/check-dictionary.mjs",
+  "checkBlob": "7afa48da83b0412da2994d41d625a9188813fec0",
+  "rules": 54,
+  "noticed": 54,
+  "list": [
+    {
+      "check": "checkForm",
+      "rule": "a level 3 heading that is not an entry",
+      "noticed": true,
+      "by": "check 1: an old-form entry, a group heading and an entry out of alphabetical order fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "no heading: the entry is a bold line (old form)",
+      "noticed": true,
+      "by": "check 1: an old-form entry, a group heading and an entry out of alphabetical order fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "no \"${label}\" line in the new form",
+      "noticed": true,
+      "by": "check 1: an old-form entry, a group heading and an entry out of alphabetical order fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "no definition after the heading",
+      "noticed": true,
+      "by": "check 1: an entry with no definition, a label given twice, a label the form does not have, and text after the lines"
+    },
+    {
+      "check": "checkForm",
+      "rule": "the definition is more than two sentences",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "no \"${label}\" line",
+      "noticed": true,
+      "by": "check 1: a missing labelled line, a value outside its closed list and a broken shape each fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"${label}\" is given ${values.length} times",
+      "noticed": true,
+      "by": "check 1: an entry with no definition, a label given twice, a label the form does not have, and text after the lines"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"${label}\" is not a labelled line of the form",
+      "noticed": true,
+      "by": "check 1: an entry with no definition, a label given twice, a label the form does not have, and text after the lines"
+    },
+    {
+      "check": "checkForm",
+      "rule": "the labelled lines are not in the form's order",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "text after the labelled lines",
+      "noticed": true,
+      "by": "check 1: an entry with no definition, a label given twice, a label the form does not have, and text after the lines"
+    },
+    {
+      "check": "checkForm",
+      "rule": "Book \"${book}\" is not one of the nine",
+      "noticed": true,
+      "by": "check 1: a missing labelled line, a value outside its closed list and a broken shape each fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"Is a\" is neither one link nor the word nothing",
+      "noticed": true,
+      "by": "check 1: an Is a line that is neither a link nor the word nothing, and an empty In code or From line"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"Differs from\" is not \"[neighbour], by what: rule\", \"[neighbour], by who: rule\" or the word nothing",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "a \"by who\" rule names none of the position words (${POSITION_WORDS.join(\", \")})",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"Avoid\" is empty",
+      "noticed": true,
+      "by": "each thing a check needs is named when it is missing, and a true zero is not"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"Avoid\" holds a link",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"In code\" is empty",
+      "noticed": true,
+      "by": "check 1: an Is a line that is neither a link nor the word nothing, and an empty In code or From line"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"In code\": ${name} is not written as a name in backticks with its kind in brackets",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"In code\": the kind \"${kind}\" is not one of ${CODE_KINDS.join(\", \")}",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"From\" is empty",
+      "noticed": true,
+      "by": "check 1: an Is a line that is neither a link nor the word nothing, and an empty In code or From line"
+    },
+    {
+      "check": "checkForm",
+      "rule": "From \"${project}\" is not one of ${SOURCES.join(\", \")}",
+      "noticed": true,
+      "by": "check 1: a missing labelled line, a value outside its closed list and a broken shape each fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"From\" names a project twice",
+      "noticed": true,
+      "by": "check 1: a missing labelled line, a value outside its closed list and a broken shape each fail"
+    },
+    {
+      "check": "checkForm",
+      "rule": "the inventory has no keep row for this entry",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "\"From\" is \"${projects.join(\", \")}\"; the inventory's rows give \"${expected.join(\", \")}\"",
+      "noticed": true,
+      "by": "check 1: From is what the inventory's rows give, the keep row's project first"
+    },
+    {
+      "check": "checkForm",
+      "rule": "out of alphabetical order: it follows \"${written[index - 1].term}\"",
+      "noticed": true,
+      "by": "check 1: an old-form entry, a group heading and an entry out of alphabetical order fail"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "a link of another kind: [${link.label}]",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "[${link.label}] leads to no entry",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "[${link.label}] leads to ${found.length} entries",
+      "noticed": true,
+      "by": "check 2: a link that leads to two entries, two entries with one address, and a dictionary with no link list"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the book has no contents table under its title",
+      "noticed": true,
+      "by": "check 2: a book's contents table may link to the book's own sections, and is held against the headings"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the contents table has no line that reads and leads to the section \"${section.title}\"",
+      "noticed": true,
+      "by": "check 2: a book's contents table may link to the book's own sections, and is held against the headings"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the contents table's line [${item.title}](#${item.address}) is no section of the book",
+      "noticed": true,
+      "by": "check 2: a book's contents table may link to the book's own sections, and is held against the headings"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the contents table does not list the sections once each, in the book's order",
+      "noticed": true,
+      "by": "check 2: a book's contents table may link to the book's own sections, and is held against the headings"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "has no book to be linked from | not linked from its book (${first(entry, \"Book\")})",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "${sharing.length} entries share the address #${address}",
+      "noticed": true,
+      "by": "check 2: a link that leads to two entries, two entries with one address, and a dictionary with no link list"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "no link list at the foot of the dictionary",
+      "noticed": true,
+      "by": "check 2: a link that leads to two entries, two entries with one address, and a dictionary with no link list"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the link list at the foot of the dictionary is not what the entries give",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkLinks",
+      "rule": "the link list at the foot of the book is missing or not what its links give",
+      "noticed": true,
+      "by": "check 2: a link to no entry, a link of another kind and a stale link list each fail"
+    },
+    {
+      "check": "checkOrder",
+      "rule": "${link.where === \"definition\" ? \"the definition links\" : '\"Is a\" points'} to \"${target.term}\" of a later book (${BOOKS[other]})",
+      "noticed": true,
+      "by": "check 3: a definition that links to an entry of a later book fails, and so does a circle"
+    },
+    {
+      "check": "checkOrder",
+      "rule": "\"Is a\" goes round in a circle: ${cycle.join(\" -> \")}",
+      "noticed": true,
+      "by": "check 3: a definition that links to an entry of a later book fails, and so does a circle"
+    },
+    {
+      "check": "checkOrder",
+      "rule": "definitions go round in a circle: ${cycle.join(\" -> \")}",
+      "noticed": true,
+      "by": "check 3: a definition that links to an entry of a later book fails, and so does a circle"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "no book | the book \"${book}\" is not one of the nine",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"From\" is missing or names a project outside its list",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "no \"${label}\"",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"${label}\" names no entry",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"Differs from\" does not say by what or by who",
+      "noticed": true,
+      "by": "check 3a: a labelled value that is neither an entry nor in its closed list keeps the entry off the map"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "\"In code\": ${name} has no kind from the closed list",
+      "noticed": true,
+      "by": "check 3a: a From outside its list, a missing Is a line and a name in code with no kind from the closed list"
+    },
+    {
+      "check": "conceptMap",
+      "rule": "its \"Is a\" chain ends at \"${node.root}\", which is not one of the roots (${roots.join(\", \")})",
+      "noticed": true,
+      "by": "check 3a: once the roots are named, a chain that ends anywhere else fails"
+    },
+    {
+      "check": "checkOneEntry",
+      "rule": "the term \"${name}\" has ${sharing.length} entries",
+      "noticed": true,
+      "by": "check 4: a term twice, an avoided word that is an entry's term and a name in code claimed twice each fail"
+    },
+    {
+      "check": "checkOneEntry",
+      "rule": "avoids \"${word}\", which is the term of the entry \"${other.term}\"",
+      "noticed": true,
+      "by": "check 4: a term twice, an avoided word that is an entry's term and a name in code claimed twice each fail"
+    },
+    {
+      "check": "checkOneEntry",
+      "rule": "the ${name} is claimed by ${claimants.size} entries: ${[...claimants].join(\"; \")}",
+      "noticed": true,
+      "by": "check 4: a term twice, an avoided word that is an entry's term and a name in code claimed twice each fail"
+    },
+    {
+      "check": "checkInCode",
+      "rule": "\\ |  (${kind}) is not in the code | \\ |  is not found in the code as any kind",
+      "noticed": true,
+      "by": "check 5: a name that is not in the code fails, whatever its kind"
+    },
+    {
+      "check": "checkInCode",
+      "rule": "\\ |  (${kind}) fits ${matches[0].full.length} places: ${matches[0].full.join(\", \")}",
+      "noticed": true,
+      "by": "check 5: a table two databases have must be written with its database"
+    },
+    {
+      "check": "checkInCode",
+      "rule": "the ${kind} ${name} is named by no entry",
+      "noticed": true,
+      "by": "check 5: a table, view, command, value set or column with a check list that no entry names fails; another column is covered by its table"
+    },
+    {
+      "check": "checkConfirmed",
+      "rule": "${dependent} ${seen ? \"was confirmed against an earlier wording\" : \"was never confirmed\"}",
+      "noticed": true,
+      "by": "check 5: a name that is not in the code fails, whatever its kind"
+    }
+  ]
+}
