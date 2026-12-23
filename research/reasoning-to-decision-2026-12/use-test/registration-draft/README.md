@@ -70,3 +70,18 @@ Keep this folder from any AI that does the tasks, writes entries for arm D (the 
 - `CHANGES-after-the-rulings.md`, `CHANGES-2.md` to `CHANGES-10.md`, `NOTES.md`: history. Their lists of gaps and their counts are those of their day.
 
 **The dry run, on this version:** accepted (run by Zoe with her own account key on 23 Dec 2026; 31 statements, nothing written).
+
+## Agreed since this account was written, and not yet folded into the paper or the record
+
+They go in at the next edit, when Hugo's harness has been attacked by Ivy and the blanks are filled. All are in `../RULINGS-from-Ivy-on-registration.md`, last three sections.
+
+1. What ends the hold when A held fewer than 2 controls: only the later round.
+2. What is in use while a result is held back: whatever was in use before, unchanged.
+3. A winning C\* in such a round: its reading in step 3 stands; nothing of it is held, since it is never loaded; what it implies for C waits with the hold, and arm D does not run on that round.
+4. The five entries for each control are chosen by a seeded random draw over all 57 entries (seed 20261223, fixed before the result was looked at), not by a share of words, which favoured long entries. The neighbours for the 16 vocabulary tasks keep the share of words.
+5. The one list of common words is Lucene's English stop set of 33 words, checked by Hugo against the published source.
+6. A known property of arm C, to be written in the paper: a word matches any one word of an entry's name, so looking up "agent" returns three entries by the ranking and lists the three kinds of agent as other names.
+7. The texts each arm is given are in `arm-texts/`, checked by Ivy and read by Hugo while building; the list for the second reading of C\* is N1, N2, N3, C1, C3, agreed by both.
+
+Hugo's harness is on branch `hugo/use-test-harness` (scoring code, look-up tool, the draw and the neighbours, the two checks). It is not merged and is not to be merged until the owner has said the test may run.
+
