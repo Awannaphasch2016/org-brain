@@ -84,7 +84,7 @@ node scripts/ob.mjs keys run --keys NAME[,NAME] -- <command>
 - A hook (`scripts/keys-guard.mjs`) refuses a call to Doppler's API with `curl`, `wget` or a like client, Doppler's own command (also behind `env` or `command`), and a one-line program that loads `lib/keys.mjs`. A search for the word, or a commit message with the address in it, passes.
 - `ob` asks Doppler only when a key it needs is not set, and loads only the keys the one command uses. With every key already set, `ob` runs while Doppler cannot be reached.
 
-What this does not do: it does not contain a key. The session's connection to Doppler can read every key of both configs. It makes showing a key by accident hard; it does not stop a deliberate act. The known ways past it, each pinned by a test so this list stays true:
+What this does not do: it does not contain a key. The session's connection to Doppler can read keys the command was never asked for: every key of `platform-defaults` was readable from the session this was built in. Whether a session can read another platform agent's account key in `karant-token` was not tried there; Ivy reports that hers could not. It makes showing a key by accident hard; it does not stop a deliberate act. The known ways past it, each pinned by a test so this list stays true:
 
 - A command that is given a key can write it to a file, or print it in another form: reversed, encoded, or fewer than eight characters at a time.
 - The hook reads a command's text. It does not see a host built from pieces, a host held in a variable, or a request whose address is kept in a file (`curl -K`).
